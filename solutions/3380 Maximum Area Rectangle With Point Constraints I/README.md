@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`几何`、`数组`、`数学`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-area-rectangle-with-point-constraints-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-rectangle-with-point-constraints-i/description/) · [源码文件](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-area-rectangle-with-point-constraints-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-rectangle-with-point-constraints-i/description/) | 源码：[JavaScript](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.js) · [Go](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.go) · [Rust](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3380 Maximum Area Rectangle With Point Constraints I.js](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.js)
 
 ```javascript
@@ -171,9 +173,91 @@ function maxRectangleArea(points) {
 }
 ```
 
+### Go
+
+> 源码：[3380 Maximum Area Rectangle With Point Constraints I.go](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-area-rectangle-with-point-constraints-i/description/
+
+func maxRectangleArea(points [][]int) int {
+	check := func(x1, y1, x2, y2 int) bool {
+		cnt := 0
+		for _, point := range points {
+			x, y := point[0], point[1]
+			if x < x1 || x > x2 || y < y1 || y > y2 {
+				continue
+			}
+			if (x == x1 || x == x2) && (y == y1 || y == y2) {
+				cnt++
+				continue
+			}
+			return false
+		}
+		return cnt == 4
+	}
+
+	ans := -1
+	for i := 0; i < len(points); i++ {
+		x1, y1 := points[i][0], points[i][1]
+		for j := 0; j < i; j++ {
+			x2, y2 := points[j][0], points[j][1]
+			x3, y3 := min(x1, x2), min(y1, y2)
+			x4, y4 := max(x1, x2), max(y1, y2)
+			if check(x3, y3, x4, y4) {
+				ans = max(ans, (x4-x3)*(y4-y3))
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3380 Maximum Area Rectangle With Point Constraints I.rs](./3380%20Maximum%20Area%20Rectangle%20With%20Point%20Constraints%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-area-rectangle-with-point-constraints-i/description/
+
+impl Solution {
+    pub fn max_rectangle_area(points: Vec<Vec<i32>>) -> i32 {
+        let check = |x1: i32, y1: i32, x2: i32, y2: i32| -> bool {
+            let mut cnt = 0;
+            for p in &points {
+                let (x, y) = (p[0], p[1]);
+                if x < x1 || x > x2 || y < y1 || y > y2 {
+                    continue;
+                }
+                if (x == x1 || x == x2) && (y == y1 || y == y2) {
+                    cnt += 1;
+                } else {
+                    return false;
+                }
+            }
+            cnt == 4
+        };
+
+        let mut ans = -1;
+        for i in 0..points.len() {
+            let (x1, y1) = (points[i][0], points[i][1]);
+            for j in 0..i {
+                let (x2, y2) = (points[j][0], points[j][1]);
+                let (x3, y3) = (x1.min(x2), y1.min(y2));
+                let (x4, y4) = (x1.max(x2), y1.max(y2));
+                if check(x3, y3, x4, y4) {
+                    ans = ans.max((x4 - x3) * (y4 - y3));
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3380](https://leetcode.cn/problems/maximum-area-rectangle-with-point-constraints-i/description/) · [LeetCode #3380](https://leetcode.com/problems/maximum-area-rectangle-with-point-constraints-i/description/)。

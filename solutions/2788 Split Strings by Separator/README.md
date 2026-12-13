@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-strings-by-separator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-strings-by-separator/description/) · [源码文件](./2788%20Split%20Strings%20by%20Separator.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-strings-by-separator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-strings-by-separator/description/) | 源码：[JavaScript](./2788%20Split%20Strings%20by%20Separator.js) · [Go](./2788%20Split%20Strings%20by%20Separator.go) · [Rust](./2788%20Split%20Strings%20by%20Separator.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2788 Split Strings by Separator.js](./2788%20Split%20Strings%20by%20Separator.js)
 
 ```javascript
@@ -123,9 +125,53 @@ function splitWordsBySeparator(words, separator) {
 }
 ```
 
+### Go
+
+> 源码：[2788 Split Strings by Separator.go](./2788%20Split%20Strings%20by%20Separator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-strings-by-separator/description/
+
+func splitWordsBySeparator(words []string, separator byte) (ans []string) {
+	for _, w := range words {
+		for _, s := range strings.Split(w, string(separator)) {
+			if s != "" {
+				ans = append(ans, s)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2788 Split Strings by Separator.rs](./2788%20Split%20Strings%20by%20Separator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-strings-by-separator/description/
+
+impl Solution {
+    pub fn split_words_by_separator(words: Vec<String>, separator: char) -> Vec<String> {
+        let mut result = Vec::new();
+
+        for word in words {
+            result.extend(
+                word.split(separator)
+                    .filter(|&word| !word.is_empty())
+                    .map(str::to_string),
+            );
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2788](https://leetcode.cn/problems/split-strings-by-separator/description/) · [LeetCode #2788](https://leetcode.com/problems/split-strings-by-separator/description/)。

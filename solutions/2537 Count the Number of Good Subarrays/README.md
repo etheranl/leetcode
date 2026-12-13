@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-subarrays/description/) · [源码文件](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-subarrays/description/) | 源码：[JavaScript](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.js) · [Go](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.go) · [Rust](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2537 Count the Number of Good Subarrays.js](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.js)
 
 ```javascript
@@ -135,9 +137,70 @@ function countGood(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2537 Count the Number of Good Subarrays.go](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-subarrays/description/
+
+func countGood(nums []int, k int) int64 {
+	cnt := map[int]int{}
+	ans, cur := 0, 0
+	i := 0
+	for _, x := range nums {
+		cur += cnt[x]
+		cnt[x]++
+		for cur-cnt[nums[i]]+1 >= k {
+			cnt[nums[i]]--
+			cur -= cnt[nums[i]]
+			i++
+		}
+		if cur >= k {
+			ans += i + 1
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2537 Count the Number of Good Subarrays.rs](./2537%20Count%20the%20Number%20of%20Good%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-subarrays/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_good(nums: Vec<i32>, k: i32) -> i64 {
+        let mut cnt = HashMap::new();
+        let (mut ans, mut cur, mut i) = (0i64, 0i64, 0);
+
+        for &x in &nums {
+            cur += *cnt.get(&x).unwrap_or(&0);
+            *cnt.entry(x).or_insert(0) += 1;
+
+            while cur - (cnt[&nums[i]] - 1) >= k as i64 {
+                *cnt.get_mut(&nums[i]).unwrap() -= 1;
+                cur -= cnt[&nums[i]];
+                i += 1;
+            }
+
+            if cur >= k as i64 {
+                ans += (i + 1) as i64;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2537](https://leetcode.cn/problems/count-the-number-of-good-subarrays/description/) · [LeetCode #2537](https://leetcode.com/problems/count-the-number-of-good-subarrays/description/)。

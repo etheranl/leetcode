@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-prefixes-of-a-given-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefixes-of-a-given-string/description/) · [源码文件](./2255%20Count%20Prefixes%20of%20a%20Given%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-prefixes-of-a-given-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefixes-of-a-given-string/description/) | 源码：[JavaScript](./2255%20Count%20Prefixes%20of%20a%20Given%20String.js) · [Go](./2255%20Count%20Prefixes%20of%20a%20Given%20String.go) · [Rust](./2255%20Count%20Prefixes%20of%20a%20Given%20String.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2255 Count Prefixes of a Given String.js](./2255%20Count%20Prefixes%20of%20a%20Given%20String.js)
 
 ```javascript
@@ -105,9 +107,40 @@ function countPrefixes(words, s) {
 }
 ```
 
+### Go
+
+> 源码：[2255 Count Prefixes of a Given String.go](./2255%20Count%20Prefixes%20of%20a%20Given%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-prefixes-of-a-given-string/description/
+
+func countPrefixes(words []string, s string) (ans int) {
+	for _, w := range words {
+		if strings.HasPrefix(s, w) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2255 Count Prefixes of a Given String.rs](./2255%20Count%20Prefixes%20of%20a%20Given%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-prefixes-of-a-given-string/description/
+
+impl Solution {
+    pub fn count_prefixes(words: Vec<String>, s: String) -> i32 {
+        words.iter().filter(|w| s.starts_with(w.as_str())).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2255](https://leetcode.cn/problems/count-prefixes-of-a-given-string/description/) · [LeetCode #2255](https://leetcode.com/problems/count-prefixes-of-a-given-string/description/)。

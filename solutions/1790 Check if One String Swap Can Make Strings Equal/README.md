@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-one-string-swap-can-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-one-string-swap-can-make-strings-equal/description/) · [源码文件](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-one-string-swap-can-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-one-string-swap-can-make-strings-equal/description/) | 源码：[JavaScript](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.js) · [Go](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.go) · [Rust](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1790 Check if One String Swap Can Make Strings Equal.js](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.js)
 
 ```javascript
@@ -131,9 +133,60 @@ function areAlmostEqual(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[1790 Check if One String Swap Can Make Strings Equal.go](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-one-string-swap-can-make-strings-equal/description/
+
+func areAlmostEqual(s1 string, s2 string) bool {
+	cnt := 0
+	var c1, c2 byte
+	for i := range s1 {
+		a, b := s1[i], s2[i]
+		if a != b {
+			cnt++
+			if cnt > 2 || (cnt == 2 && (a != c2 || b != c1)) {
+				return false
+			}
+			c1, c2 = a, b
+		}
+	}
+	return cnt != 1
+}
+```
+
+### Rust
+
+> 源码：[1790 Check if One String Swap Can Make Strings Equal.rs](./1790%20Check%20if%20One%20String%20Swap%20Can%20Make%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-one-string-swap-can-make-strings-equal/description/
+
+impl Solution {
+    pub fn are_almost_equal(s1: String, s2: String) -> bool {
+        if s1 == s2 {
+            return true;
+        }
+        let (s1, s2) = (s1.as_bytes(), s2.as_bytes());
+        let mut idxs = vec![];
+        for i in 0..s1.len() {
+            if s1[i] != s2[i] {
+                idxs.push(i);
+            }
+        }
+        if idxs.len() != 2 {
+            return false;
+        }
+        s1[idxs[0]] == s2[idxs[1]] && s2[idxs[0]] == s1[idxs[1]]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1790](https://leetcode.cn/problems/check-if-one-string-swap-can-make-strings-equal/description/) · [LeetCode #1790](https://leetcode.com/problems/check-if-one-string-swap-can-make-strings-equal/description/)。

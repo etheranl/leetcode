@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reorder-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-list/description/) · [源码文件](./143%20Reorder%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/reorder-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-list/description/) | 源码：[JavaScript](./143%20Reorder%20List.js) · [Go](./143%20Reorder%20List.go) · [Rust](./143%20Reorder%20List.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[143 Reorder List.js](./143%20Reorder%20List.js)
 
 ```javascript
@@ -132,9 +134,97 @@ var reorderList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[143 Reorder List.go](./143%20Reorder%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reorder-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func reorderList(head *ListNode) {
+	fast, slow := head, head
+	for fast.Next != nil && fast.Next.Next != nil {
+		slow, fast = slow.Next, fast.Next.Next
+	}
+
+	cur := slow.Next
+	slow.Next = nil
+
+	var pre *ListNode
+	for cur != nil {
+		t := cur.Next
+		cur.Next = pre
+		pre, cur = cur, t
+	}
+	cur = head
+
+	for pre != nil {
+		t := pre.Next
+		pre.Next = cur.Next
+		cur.Next = pre
+		cur, pre = pre.Next, t
+	}
+}
+```
+
+### Rust
+
+> 源码：[143 Reorder List.rs](./143%20Reorder%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reorder-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+use std::collections::VecDeque;
+impl Solution {
+    pub fn reorder_list(head: &mut Option<Box<ListNode>>) {
+        let mut tail = &mut head.as_mut().unwrap().next;
+        let mut head = tail.take();
+        let mut deque = VecDeque::new();
+        while head.is_some() {
+            let next = head.as_mut().unwrap().next.take();
+            deque.push_back(head);
+            head = next;
+        }
+        let mut flag = false;
+        while !deque.is_empty() {
+            *tail = if flag {
+                deque.pop_front().unwrap()
+            } else {
+                deque.pop_back().unwrap()
+            };
+            tail = &mut tail.as_mut().unwrap().next;
+            flag = !flag;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #143](https://leetcode.cn/problems/reorder-list/description/) · [LeetCode #143](https://leetcode.com/problems/reorder-list/description/)。

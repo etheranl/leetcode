@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/parallel-courses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parallel-courses/description/) · [源码文件](./1136%20Parallel%20Courses.js)
+> [力扣中文题面](https://leetcode.cn/problems/parallel-courses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parallel-courses/description/) | 源码：[JavaScript](./1136%20Parallel%20Courses.js) · [Go](./1136%20Parallel%20Courses.go) · [Rust](./1136%20Parallel%20Courses.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1136 Parallel Courses.js](./1136%20Parallel%20Courses.js)
 
 ```javascript
@@ -135,9 +137,104 @@ function minimumSemesters(n, relations) {
 }
 ```
 
+### Go
+
+> 源码：[1136 Parallel Courses.go](./1136%20Parallel%20Courses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/parallel-courses/description/
+
+func minimumSemesters(n int, relations [][]int) (ans int) {
+	g := make([][]int, n)
+	indeg := make([]int, n)
+	for _, r := range relations {
+		prev, nxt := r[0]-1, r[1]-1
+		g[prev] = append(g[prev], nxt)
+		indeg[nxt]++
+	}
+	q := []int{}
+	for i, v := range indeg {
+		if v == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		ans++
+		for k := len(q); k > 0; k-- {
+			i := q[0]
+			q = q[1:]
+			n--
+			for _, j := range g[i] {
+				indeg[j]--
+				if indeg[j] == 0 {
+					q = append(q, j)
+				}
+			}
+		}
+	}
+	if n == 0 {
+		return
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1136 Parallel Courses.rs](./1136%20Parallel%20Courses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/parallel-courses/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn minimum_semesters(n: i32, relations: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut adj = vec![vec![]; n];
+        let mut degree = vec![0; n];
+        for edge in relations {
+            let x = edge[0] as usize - 1;
+            let y = edge[1] as usize - 1;
+            adj[x].push(y);
+            degree[y] += 1;
+        }
+        let mut visited = vec![false; n];
+        let mut queue = VecDeque::new();
+        for i in 0..n {
+            if degree[i] == 0 {
+                visited[i] = true;
+                queue.push_back(i);
+            }
+        }
+        let mut res = 0;
+        while !queue.is_empty() {
+            let n = queue.len();
+            res += 1;
+            for _ in 0..n {
+                let u = queue.pop_front().unwrap();
+                for &v in adj[u].iter() {
+                    degree[v] -= 1;
+                    if !visited[v] && degree[v] == 0 {
+                        visited[v] = true;
+                        queue.push_back(v);
+                    }
+                }
+            }
+        }
+        if visited.into_iter().all(|x| x) {
+            res
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1136](https://leetcode.cn/problems/parallel-courses/description/) · [LeetCode #1136](https://leetcode.com/problems/parallel-courses/description/)。

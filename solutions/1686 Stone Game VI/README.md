@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`极小化极大`、`数组`、`数学`、`博弈`、`排序`、`堆（优先队列）`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-vi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-vi/description/) · [源码文件](./1686%20Stone%20Game%20VI.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-vi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-vi/description/) | 源码：[JavaScript](./1686%20Stone%20Game%20VI.js) · [Go](./1686%20Stone%20Game%20VI.go) · [Rust](./1686%20Stone%20Game%20VI.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1686 Stone Game VI.js](./1686%20Stone%20Game%20VI.js)
 
 ```javascript
@@ -155,9 +157,80 @@ function stoneGameVI(aliceValues, bobValues) {
 }
 ```
 
+### Go
+
+> 源码：[1686 Stone Game VI.go](./1686%20Stone%20Game%20VI.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-vi/description/
+
+func stoneGameVI(aliceValues []int, bobValues []int) int {
+	vals := make([][2]int, len(aliceValues))
+	for i, a := range aliceValues {
+		vals[i] = [2]int{a + bobValues[i], i}
+	}
+	slices.SortFunc(vals, func(a, b [2]int) int { return b[0] - a[0] })
+	a, b := 0, 0
+	for k, v := range vals {
+		i := v[1]
+		if k%2 == 0 {
+			a += aliceValues[i]
+		} else {
+			b += bobValues[i]
+		}
+	}
+	if a > b {
+		return 1
+	}
+	if a < b {
+		return -1
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1686 Stone Game VI.rs](./1686%20Stone%20Game%20VI.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-vi/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn stone_game_vi(alice_values: Vec<i32>, bob_values: Vec<i32>) -> i32 {
+        let mut values = alice_values
+            .into_iter()
+            .zip(bob_values)
+            .map(|(alice_value, bob_value)| (alice_value + bob_value, alice_value))
+            .collect::<Box<_>>();
+
+        values.sort_unstable_by_key(|&(total_value, _)| Reverse(total_value));
+
+        let mut is_odd = false;
+        let mut alice_score = 0;
+        let mut bob_score = 0;
+
+        for &(total_value, alice_value) in &*values {
+            if is_odd {
+                bob_score += total_value - alice_value;
+            } else {
+                alice_score += alice_value;
+            }
+
+            is_odd = !is_odd;
+        }
+
+        alice_score.cmp(&bob_score) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1686](https://leetcode.cn/problems/stone-game-vi/description/) · [LeetCode #1686](https://leetcode.com/problems/stone-game-vi/description/)。

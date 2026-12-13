@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-email-addresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-email-addresses/description/) · [源码文件](./929%20Unique%20Email%20Addresses.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-email-addresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-email-addresses/description/) | 源码：[JavaScript](./929%20Unique%20Email%20Addresses.js) · [Go](./929%20Unique%20Email%20Addresses.go) · [Rust](./929%20Unique%20Email%20Addresses.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[929 Unique Email Addresses.js](./929%20Unique%20Email%20Addresses.js)
 
 ```javascript
@@ -131,9 +133,73 @@ var numUniqueEmails = function (emails) {
 };
 ```
 
+### Go
+
+> 源码：[929 Unique Email Addresses.go](./929%20Unique%20Email%20Addresses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-email-addresses/description/
+
+func numUniqueEmails(emails []string) int {
+	s := make(map[string]struct{})
+	for _, email := range emails {
+		parts := strings.Split(email, "@")
+		local := parts[0]
+		domain := parts[1]
+		var t strings.Builder
+		for _, c := range local {
+			if c == '.' {
+				continue
+			}
+			if c == '+' {
+				break
+			}
+			t.WriteByte(byte(c))
+		}
+		s[t.String()+"@"+domain] = struct{}{}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[929 Unique Email Addresses.rs](./929%20Unique%20Email%20Addresses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-email-addresses/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn num_unique_emails(emails: Vec<String>) -> i32 {
+        let mut s = HashSet::new();
+
+        for email in emails {
+            let parts: Vec<&str> = email.split('@').collect();
+            let local = parts[0];
+            let domain = parts[1];
+            let mut t = String::new();
+            for c in local.chars() {
+                if c == '.' {
+                    continue;
+                }
+                if c == '+' {
+                    break;
+                }
+                t.push(c);
+            }
+            s.insert(format!("{}@{}", t, domain));
+        }
+
+        s.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #929](https://leetcode.cn/problems/unique-email-addresses/description/) · [LeetCode #929](https://leetcode.com/problems/unique-email-addresses/description/)。

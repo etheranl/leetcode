@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-decoded-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-decoded-numbers/description/) · [源码文件](./4039%20Sum%20of%20Decoded%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-decoded-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-decoded-numbers/description/) | 源码：[JavaScript](./4039%20Sum%20of%20Decoded%20Numbers.js) · [Go](./4039%20Sum%20of%20Decoded%20Numbers.go) · [Rust](./4039%20Sum%20of%20Decoded%20Numbers.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4039 Sum of Decoded Numbers.js](./4039%20Sum%20of%20Decoded%20Numbers.js)
 
 ```javascript
@@ -174,9 +176,83 @@ function pow(x, y, mod) {
 }
 ```
 
+### Go
+
+> 源码：[4039 Sum of Decoded Numbers.go](./4039%20Sum%20of%20Decoded%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-decoded-numbers/description/
+
+func sumDecoded(nums []int64) int {
+	const mod int64 = 1000000007
+	var ans int64
+
+	for _, v := range nums {
+		d, w := v/10, int(v%10)
+		s := strconv.FormatInt(d, 10)
+
+		x, _ := strconv.ParseInt(s[:w], 10, 64)
+		y, _ := strconv.ParseInt(s[w:], 10, 64)
+
+		ans = (ans + pow(x, y, mod)) % mod
+	}
+
+	return int(ans)
+}
+
+func pow(x, y, mod int64) int64 {
+	res := int64(1)
+	for y > 0 {
+		if y&1 != 0 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+		y >>= 1
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[4039 Sum of Decoded Numbers.rs](./4039%20Sum%20of%20Decoded%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-decoded-numbers/description/
+
+impl Solution {
+    fn mod_pow(mut x: i64, mut y: i64, m: i64) -> i64 {
+        let mut res = 1_i64;
+        x %= m;
+        while y > 0 {
+            if y & 1 != 0 {
+                res = res * x % m;
+            }
+            x = x * x % m;
+            y >>= 1;
+        }
+        res
+    }
+
+    pub fn sum_decoded(nums: Vec<i64>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ans = 0_i64;
+        for v in nums {
+            let d = v / 10;
+            let w = (v % 10) as usize;
+            let s = d.to_string();
+            let x: i64 = s[..w].parse().unwrap();
+            let y: i64 = s[w..].parse().unwrap();
+            ans = (ans + Self::mod_pow(x, y, MOD)) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4039](https://leetcode.cn/problems/sum-of-decoded-numbers/description/) · [LeetCode #4039](https://leetcode.com/problems/sum-of-decoded-numbers/description/)。

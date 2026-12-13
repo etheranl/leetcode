@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`设计`、`数组`、`数学`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-an-expression-tree-with-evaluate-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/description/) · [源码文件](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-an-expression-tree-with-evaluate-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/description/) | 源码：[JavaScript](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.js) · [Go](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.go) · [Rust](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1628 Design an Expression Tree With Evaluate Function.js](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.js)
 
 ```javascript
@@ -177,10 +179,146 @@ class TreeBuilder {
 }
 ```
 
+### Go
+
+> 源码：[1628 Design an Expression Tree With Evaluate Function.go](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/description/
+
+import "strconv"
+
+type Node interface {
+	Evaluate() int
+}
+
+type numberNode struct {
+	value int
+}
+
+func (n *numberNode) Evaluate() int {
+	return n.value
+}
+
+type operatorNode struct {
+	op    string
+	left  Node
+	right Node
+}
+
+func (n *operatorNode) Evaluate() int {
+	leftVal := n.left.Evaluate()
+	rightVal := n.right.Evaluate()
+	switch n.op {
+	case "+":
+		return leftVal + rightVal
+	case "-":
+		return leftVal - rightVal
+	case "*":
+		return leftVal * rightVal
+	case "/":
+		return leftVal / rightVal
+	default:
+		return 0
+	}
+}
+
+type TreeBuilder struct{}
+
+func Constructor() TreeBuilder {
+	return TreeBuilder{}
+}
+
+func (this *TreeBuilder) BuildTree(postfix []string) Node {
+	var stack []Node
+	for _, token := range postfix {
+		if token == "+" || token == "-" || token == "*" || token == "/" {
+			right := stack[len(stack)-1]
+			left := stack[len(stack)-2]
+			stack = stack[:len(stack)-2]
+			stack = append(stack, &operatorNode{op: token, left: left, right: right})
+		} else {
+			val, _ := strconv.Atoi(token)
+			stack = append(stack, &numberNode{value: val})
+		}
+	}
+	return stack[0]
+}
+```
+
+### Rust
+
+> 源码：[1628 Design an Expression Tree With Evaluate Function.rs](./1628%20Design%20an%20Expression%20Tree%20With%20Evaluate%20Function.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/description/
+
+pub trait Node {
+    fn evaluate(&self) -> i32;
+}
+
+struct NumberNode {
+    value: i32,
+}
+
+impl Node for NumberNode {
+    fn evaluate(&self) -> i32 {
+        self.value
+    }
+}
+
+struct OperatorNode {
+    op: char,
+    left: Box<dyn Node>,
+    right: Box<dyn Node>,
+}
+
+impl Node for OperatorNode {
+    fn evaluate(&self) -> i32 {
+        let l = self.left.evaluate();
+        let r = self.right.evaluate();
+        match self.op {
+            '+' => l + r,
+            '-' => l - r,
+            '*' => l * r,
+            '/' => l / r,
+            _ => 0,
+        }
+    }
+}
+
+pub struct TreeBuilder;
+
+impl TreeBuilder {
+    pub fn new() -> Self {
+        TreeBuilder
+    }
+
+    pub fn build_tree(&self, postfix: Vec<String>) -> Box<dyn Node> {
+        let mut stack: Vec<Box<dyn Node>> = Vec::new();
+        for token in postfix {
+            match token.as_str() {
+                "+" | "-" | "*" | "/" => {
+                    let right = stack.pop().unwrap();
+                    let left = stack.pop().unwrap();
+                    let op = token.chars().next().unwrap();
+                    stack.push(Box::new(OperatorNode { op, left, right }));
+                }
+                _ => {
+                    let value = token.parse::<i32>().unwrap();
+                    stack.push(Box::new(NumberNode { value }));
+                }
+            }
+        }
+        stack.pop().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1628](https://leetcode.cn/problems/design-an-expression-tree-with-evaluate-function/description/) · [LeetCode #1628](https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-number-of-non-intersecting-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-number-of-non-intersecting-substrings/description/) · [源码文件](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-number-of-non-intersecting-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-number-of-non-intersecting-substrings/description/) | 源码：[JavaScript](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.js) · [Go](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.go) · [Rust](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3557 Find Maximum Number of Non Intersecting Substrings.js](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.js)
 
 ```javascript
@@ -112,10 +114,92 @@ var maxSubstrings = function(word) {
 };
 ```
 
+### Go
+
+> 源码：[3557 Find Maximum Number of Non Intersecting Substrings.go](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-number-of-non-intersecting-substrings/description/
+
+func maxSubstrings1(word string) (ans int) {
+	pos := [26]int{}
+	for i, b := range word {
+		b -= 'a'
+		if pos[b] == 0 {
+			pos[b] = i + 1
+		} else if i-pos[b] > 1 {
+			ans++
+			clear(pos[:])
+		}
+	}
+	return
+}
+
+func maxSubstrings(word string) (ans int) {
+	seen := 0
+	for i := 3; i < len(word); i++ {
+		seen |= 1 << (word[i-3] - 'a')
+		if seen>>(word[i]-'a')&1 > 0 { // 再次遇到 word[i]
+			ans++
+			seen = 0
+			i += 3
+		}
+	}
+	return
+}
+
+func maxSubstringsDP(word string) int {
+	pos := [26][]int{}
+	n := len(word)
+	f := make([]int, n+1)
+	for i, b := range word {
+		b -= 'a'
+		for len(pos[b]) > 1 && i-pos[b][1] > 2 {
+			pos[b] = pos[b][1:]
+		}
+		f[i+1] = f[i] // 不选 s[i]
+		if len(pos[b]) > 0 && i-pos[b][0] > 2 {
+			f[i+1] = max(f[i+1], f[pos[b][0]]+1) // 选 s[i]
+		}
+		pos[b] = append(pos[b], i)
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[3557 Find Maximum Number of Non Intersecting Substrings.rs](./3557%20Find%20Maximum%20Number%20of%20Non%20Intersecting%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-number-of-non-intersecting-substrings/description/
+
+impl Solution {
+    pub fn max_substrings(word: String) -> i32 {
+        let w = word.as_bytes();
+        let mut ans = 0i32;
+        let mut seen = 0u32;
+        let mut i = 3usize;
+        while i < w.len() {
+            seen |= 1 << (w[i - 3] - b'a');
+            if ((seen >> (w[i] - b'a')) & 1) != 0 {
+                ans += 1;
+                seen = 0;
+                i += 4;
+            } else {
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3557](https://leetcode.cn/problems/find-maximum-number-of-non-intersecting-substrings/description/) · [LeetCode #3557](https://leetcode.com/problems/find-maximum-number-of-non-intersecting-substrings/description/)。

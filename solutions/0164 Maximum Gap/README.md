@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`桶排序`、`基数排序`、`排序`、`抽屉原理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-gap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gap/description/) · [源码文件](./164%20Maximum%20Gap.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-gap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gap/description/) | 源码：[JavaScript](./164%20Maximum%20Gap.js) · [Go](./164%20Maximum%20Gap.go) · [Rust](./164%20Maximum%20Gap.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[164 Maximum Gap.js](./164%20Maximum%20Gap.js)
 
 ```javascript
@@ -133,9 +135,110 @@ var maximumGap = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[164 Maximum Gap.go](./164%20Maximum%20Gap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-gap/description/
+
+func maximumGap(nums []int) int {
+	n := len(nums)
+	if n < 2 {
+		return 0
+	}
+	inf := 0x3f3f3f3f
+	mi, mx := inf, -inf
+	for _, v := range nums {
+		mi = min(mi, v)
+		mx = max(mx, v)
+	}
+	bucketSize := max(1, (mx-mi)/(n-1))
+	bucketCount := (mx-mi)/bucketSize + 1
+	buckets := make([][]int, bucketCount)
+	for i := range buckets {
+		buckets[i] = []int{inf, -inf}
+	}
+	for _, v := range nums {
+		i := (v - mi) / bucketSize
+		buckets[i][0] = min(buckets[i][0], v)
+		buckets[i][1] = max(buckets[i][1], v)
+	}
+	ans := 0
+	prev := inf
+	for _, bucket := range buckets {
+		if bucket[0] > bucket[1] {
+			continue
+		}
+		ans = max(ans, bucket[0]-prev)
+		prev = bucket[1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[164 Maximum Gap.rs](./164%20Maximum%20Gap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-gap/description/
+
+impl Solution {
+    pub fn maximum_gap(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let maybe_min_value = nums.iter().copied().min();
+        let maybe_max_value = nums.iter().copied().max();
+
+        if maybe_min_value != maybe_max_value {
+            let min_value = maybe_min_value.unwrap();
+            let max_value = maybe_max_value.unwrap();
+            let length = max_value - min_value;
+
+            // The maximum gap must be greater than or equal to length / (n - 1), so as long as the bucket size is less
+            // than length / (n - 1) + 1, the maximum gap can not be inside one bucket. So we only need to check gaps
+            // between buckets.
+
+            let bucket_size = {
+                let n = nums.len() as i32;
+
+                (length + n - 2) / (n - 1)
+            };
+
+            let mut buckets = vec![(-1, 0); (length / bucket_size + 1) as _];
+
+            for num in nums {
+                let (left, right) = &mut buckets[((num - min_value) / bucket_size) as usize];
+
+                if *left == -1 {
+                    *left = num;
+                    *right = num;
+                } else if num < *left {
+                    *left = num;
+                } else if num > *right {
+                    *right = num;
+                }
+            }
+
+            let mut bucket_iter = buckets.into_iter().filter(|(left, _)| *left != -1);
+            let mut previous = bucket_iter.next().unwrap().1;
+
+            for (left, right) in bucket_iter {
+                result = result.max(left - previous);
+
+                previous = right;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #164](https://leetcode.cn/problems/maximum-gap/description/) · [LeetCode #164](https://leetcode.com/problems/maximum-gap/description/)。

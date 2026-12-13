@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`有向无环图`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/) · [源码文件](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/) | 源码：[JavaScript](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.js) · [Go](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.go) · [Rust](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1461 Check If a String Contains All Binary Codes of Size K.js](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.js)
 
 ```javascript
@@ -112,9 +114,80 @@ function hasAllCodes(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1461 Check If a String Contains All Binary Codes of Size K.go](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/
+
+func hasAllCodes(s string, k int) bool {
+	n, m := len(s), 1<<k
+	if n-k+1 < m {
+		return false
+	}
+	ss := map[string]bool{}
+	for i := 0; i+k <= n; i++ {
+		ss[s[i:i+k]] = true
+	}
+	return len(ss) == m
+}
+```
+
+### Rust
+
+> 源码：[1461 Check If a String Contains All Binary Codes of Size K.rs](./1461%20Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/
+
+impl Solution {
+    pub fn has_all_codes(s: String, k: i32) -> bool {
+        let k = k as usize;
+        let total_numbers = 1_usize << k;
+        let required_length = total_numbers + (k - 1);
+
+        if s.len() >= required_length {
+            let mut states = vec![false; required_length];
+            let mut required = total_numbers;
+            let (left, right) = s.as_bytes().split_at(k);
+            let mut value = 0_u32;
+
+            for &c in left {
+                value = (value << 1) | u32::from(c - b'0');
+            }
+
+            let mask = (1_u32 << k) - 1;
+
+            states[value as usize] = true;
+            required -= 1;
+
+            for &c in right {
+                value = ((value << 1) | u32::from(c - b'0')) & mask;
+
+                let state = &mut states[value as usize];
+
+                if !*state {
+                    *state = true;
+
+                    required -= 1;
+                }
+
+                if required == 0 {
+                    return true;
+                }
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1461](https://leetcode.cn/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/) · [LeetCode #1461](https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/description/)。

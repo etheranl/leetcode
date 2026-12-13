@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths/description/) · [源码文件](./62%20Unique%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths/description/) | 源码：[JavaScript](./62%20Unique%20Paths.js) · [Go](./62%20Unique%20Paths.go) · [Rust](./62%20Unique%20Paths.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[62 Unique Paths.js](./62%20Unique%20Paths.js)
 
 ```javascript
@@ -150,9 +152,57 @@ var uniquePaths = function (m, n) {
 };
 ```
 
+### Go
+
+> 源码：[62 Unique Paths.go](./62%20Unique%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-paths/description/
+
+func uniquePaths(m int, n int) int {
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	f[0][0] = 1
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if i > 0 {
+				f[i][j] += f[i-1][j]
+			}
+			if j > 0 {
+				f[i][j] += f[i][j-1]
+			}
+		}
+	}
+	return f[m-1][n-1]
+}
+```
+
+### Rust
+
+> 源码：[62 Unique Paths.rs](./62%20Unique%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-paths/description/
+
+impl Solution {
+    pub fn unique_paths(m: i32, n: i32) -> i32 {
+        let (m, n) = (m as usize, n as usize);
+        let mut f = vec![1; n];
+        for i in 1..m {
+            for j in 1..n {
+                f[j] += f[j - 1];
+            }
+        }
+        f[n - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #62](https://leetcode.cn/problems/unique-paths/description/) · [LeetCode #62](https://leetcode.com/problems/unique-paths/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-vowels-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-vowels-of-a-string/description/) · [源码文件](./345%20Reverse%20Vowels%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-vowels-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-vowels-of-a-string/description/) | 源码：[JavaScript](./345%20Reverse%20Vowels%20of%20a%20String.js) · [Go](./345%20Reverse%20Vowels%20of%20a%20String.go) · [Rust](./345%20Reverse%20Vowels%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[345 Reverse Vowels of a String.js](./345%20Reverse%20Vowels%20of%20a%20String.js)
 
 ```javascript
@@ -119,9 +121,69 @@ var reverseVowels = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[345 Reverse Vowels of a String.go](./345%20Reverse%20Vowels%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-vowels-of-a-string/description/
+
+func reverseVowels(s string) string {
+	vowels := [128]bool{}
+	for _, c := range "aeiouAEIOU" {
+		vowels[c] = true
+	}
+	cs := []byte(s)
+	i, j := 0, len(cs)-1
+	for i < j {
+		for i < j && !vowels[cs[i]] {
+			i++
+		}
+		for i < j && !vowels[cs[j]] {
+			j--
+		}
+		if i < j {
+			cs[i], cs[j] = cs[j], cs[i]
+			i, j = i+1, j-1
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[345 Reverse Vowels of a String.rs](./345%20Reverse%20Vowels%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-vowels-of-a-string/description/
+
+impl Solution {
+    pub fn reverse_vowels(s: String) -> String {
+        let vowel = String::from("aeiouAEIOU");
+        let mut data: Vec<char> = s.chars().collect();
+        let (mut i, mut j) = (0, s.len() - 1);
+        while i < j {
+            while i < j && !vowel.contains(data[i]) {
+                i += 1;
+            }
+            while i < j && !vowel.contains(data[j]) {
+                j -= 1;
+            }
+            if i < j {
+                data.swap(i, j);
+                i += 1;
+                j -= 1;
+            }
+        }
+        data.iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #345](https://leetcode.cn/problems/reverse-vowels-of-a-string/description/) · [LeetCode #345](https://leetcode.com/problems/reverse-vowels-of-a-string/description/)。

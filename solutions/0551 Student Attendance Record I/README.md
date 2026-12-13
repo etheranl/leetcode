@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/student-attendance-record-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/student-attendance-record-i/description/) · [源码文件](./551%20Student%20Attendance%20Record%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/student-attendance-record-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/student-attendance-record-i/description/) | 源码：[JavaScript](./551%20Student%20Attendance%20Record%20I.js) · [Go](./551%20Student%20Attendance%20Record%20I.go) · [Rust](./551%20Student%20Attendance%20Record%20I.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[551 Student Attendance Record I.js](./551%20Student%20Attendance%20Record%20I.js)
 
 ```javascript
@@ -103,9 +105,60 @@ var checkRecord = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[551 Student Attendance Record I.go](./551%20Student%20Attendance%20Record%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/student-attendance-record-i/description/
+
+func checkRecord(s string) bool {
+	return strings.Count(s, "A") < 2 && !strings.Contains(s, "LLL")
+}
+```
+
+### Rust
+
+> 源码：[551 Student Attendance Record I.rs](./551%20Student%20Attendance%20Record%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/student-attendance-record-i/description/
+
+impl Solution {
+    pub fn check_record(s: String) -> bool {
+        let mut absent = false;
+        let mut late = 0;
+
+        for c in s.bytes() {
+            match c {
+                b'A' => {
+                    if absent {
+                        return false;
+                    }
+
+                    absent = true;
+                    late = 0;
+                }
+                b'L' => {
+                    if late == 2 {
+                        return false;
+                    }
+
+                    late += 1;
+                }
+                _ => late = 0,
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #551](https://leetcode.cn/problems/student-attendance-record-i/description/) · [LeetCode #551](https://leetcode.com/problems/student-attendance-record-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Concurrency` | **标签**：`多线程`
 >
-> [力扣中文题面](https://leetcode.cn/problems/traffic-light-controlled-intersection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/traffic-light-controlled-intersection/description/) · [源码文件](./1279%20Traffic%20Light%20Controlled%20Intersection.py)
+> [力扣中文题面](https://leetcode.cn/problems/traffic-light-controlled-intersection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/traffic-light-controlled-intersection/description/) | 源码：[Python](./1279%20Traffic%20Light%20Controlled%20Intersection.py)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[1279 Traffic Light Controlled Intersection.py](./1279%20Traffic%20Light%20Controlled%20Intersection.py)
 
 ```python
@@ -148,5 +150,5 @@ class TrafficLight:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1279](https://leetcode.cn/problems/traffic-light-controlled-intersection/description/) · [LeetCode #1279](https://leetcode.com/problems/traffic-light-controlled-intersection/description/)。

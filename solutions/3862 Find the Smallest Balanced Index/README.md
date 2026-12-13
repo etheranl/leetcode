@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-smallest-balanced-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-smallest-balanced-index/description/) · [源码文件](./3862%20Find%20the%20Smallest%20Balanced%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-smallest-balanced-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-smallest-balanced-index/description/) | 源码：[JavaScript](./3862%20Find%20the%20Smallest%20Balanced%20Index.js) · [Go](./3862%20Find%20the%20Smallest%20Balanced%20Index.go) · [Rust](./3862%20Find%20the%20Smallest%20Balanced%20Index.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3862 Find the Smallest Balanced Index.js](./3862%20Find%20the%20Smallest%20Balanced%20Index.js)
 
 ```javascript
@@ -169,9 +171,70 @@ function smallestBalancedIndex(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3862 Find the Smallest Balanced Index.go](./3862%20Find%20the%20Smallest%20Balanced%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-smallest-balanced-index/description/
+
+func smallestBalancedIndex(nums []int) int {
+	s, p := 0, 1
+	for _, x := range nums {
+		s += x
+	}
+	for i := len(nums) - 1; i >= 0; i-- {
+		s -= nums[i]
+		if s == p {
+			return i
+		}
+		if p > math.MaxInt64/nums[i] {
+			break
+		}
+		p *= nums[i]
+		if p >= s {
+			break
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3862 Find the Smallest Balanced Index.rs](./3862%20Find%20the%20Smallest%20Balanced%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-smallest-balanced-index/description/
+
+impl Solution {
+    pub fn smallest_balanced_index(nums: Vec<i32>) -> i32 {
+        let mut s: i64 = nums.iter().map(|&x| x as i64).sum();
+        let mut p: i64 = 1;
+        for (i, &x) in nums.iter().enumerate().rev() {
+            let x = x as i64;
+            s -= x;
+            if s == p {
+                return i as i32;
+            }
+            match p.checked_mul(x) {
+                Some(np) => {
+                    p = np;
+                    if p >= s {
+                        break;
+                    }
+                }
+                None => break,
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3862](https://leetcode.cn/problems/find-the-smallest-balanced-index/description/) · [LeetCode #3862](https://leetcode.com/problems/find-the-smallest-balanced-index/description/)。

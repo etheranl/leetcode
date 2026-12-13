@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-calories-burnt-from-jumps/description/) · [源码文件](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-calories-burnt-from-jumps/description/) | 源码：[JavaScript](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.js) · [Go](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.go) · [Rust](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.rs)
 
 ## 题目描述
 
@@ -157,6 +157,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3730 Maximum Calories Burnt from Jumps.js](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.js)
 
 ```javascript
@@ -184,9 +186,65 @@ function maxCaloriesBurnt(heights) {
 }
 ```
 
+### Go
+
+> 源码：[3730 Maximum Calories Burnt from Jumps.go](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-calories-burnt-from-jumps/description/
+
+func maxCaloriesBurnt(heights []int) (ans int64) {
+	sort.Ints(heights)
+	pre := 0
+	l, r := 0, len(heights)-1
+	for l < r {
+		ans += int64(heights[r]-pre) * int64(heights[r]-pre)
+		ans += int64(heights[l]-heights[r]) * int64(heights[l]-heights[r])
+		pre = heights[l]
+		l++
+		r--
+	}
+	ans += int64(heights[r]-pre) * int64(heights[r]-pre)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3730 Maximum Calories Burnt from Jumps.rs](./3730%20Maximum%20Calories%20Burnt%20from%20Jumps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-calories-burnt-from-jumps/description/
+
+impl Solution {
+    pub fn max_calories_burnt(mut heights: Vec<i32>) -> i64 {
+        if heights.is_empty() {
+            return 0;
+        }
+        heights.sort_unstable();
+        let mut ans = 0i64;
+        let mut pre = 0i64;
+        let mut l = 0usize;
+        let mut r = heights.len() - 1;
+        while l < r {
+            let hr = heights[r] as i64;
+            let hl = heights[l] as i64;
+            ans += (hr - pre) * (hr - pre);
+            ans += (hl - hr) * (hl - hr);
+            pre = hl;
+            l += 1;
+            r -= 1;
+        }
+        let hr = heights[r] as i64;
+        ans += (hr - pre) * (hr - pre);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3730](https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/description/) · [LeetCode #3730](https://leetcode.com/problems/maximum-calories-burnt-from-jumps/description/)。

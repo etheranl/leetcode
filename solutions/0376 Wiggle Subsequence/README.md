@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/wiggle-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-subsequence/description/) · [源码文件](./376%20Wiggle%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/wiggle-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-subsequence/description/) | 源码：[JavaScript](./376%20Wiggle%20Subsequence.js) · [Go](./376%20Wiggle%20Subsequence.go) · [Rust](./376%20Wiggle%20Subsequence.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[376 Wiggle Subsequence.js](./376%20Wiggle%20Subsequence.js)
 
 ```javascript
@@ -133,9 +135,108 @@ var wiggleMaxLength = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[376 Wiggle Subsequence.go](./376%20Wiggle%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/wiggle-subsequence/description/
+
+func wiggleMaxLength(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	g := make([]int, n)
+	f[0], g[0] = 1, 1
+	ans := 1
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if nums[j] < nums[i] {
+				f[i] = max(f[i], g[j]+1)
+			} else if nums[j] > nums[i] {
+				g[i] = max(g[i], f[j]+1)
+			}
+		}
+		ans = max(ans, max(f[i], g[i]))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[376 Wiggle Subsequence.rs](./376%20Wiggle%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/wiggle-subsequence/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn increasing(mut prev: i32, nums: &mut impl Iterator<Item = i32>, result: &mut i32) {
+        while let Some(num) = nums.next() {
+            if num < prev {
+                *result += 1;
+
+                return Self::decreasing(num, nums, result);
+            }
+
+            prev = num;
+        }
+    }
+
+    fn decreasing(mut prev: i32, nums: &mut impl Iterator<Item = i32>, result: &mut i32) {
+        while let Some(num) = nums.next() {
+            if num > prev {
+                *result += 1;
+
+                return Self::increasing(num, nums, result);
+            }
+
+            prev = num;
+        }
+    }
+
+    pub fn wiggle_max_length(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let mut iter = nums.into_iter();
+
+        if let Some(first) = iter.next() {
+            loop {
+                if let Some(num) = iter.next() {
+                    match num.cmp(&first) {
+                        Ordering::Less => {
+                            result = 2;
+
+                            Self::decreasing(num, &mut iter, &mut result);
+
+                            break;
+                        }
+                        Ordering::Equal => {}
+                        Ordering::Greater => {
+                            result = 2;
+
+                            Self::increasing(num, &mut iter, &mut result);
+
+                            break;
+                        }
+                    }
+                } else {
+                    result = 1;
+
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #376](https://leetcode.cn/problems/wiggle-subsequence/description/) · [LeetCode #376](https://leetcode.com/problems/wiggle-subsequence/description/)。

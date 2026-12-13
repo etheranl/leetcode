@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/di-string-match/description/) · [LeetCode 英文题面](https://leetcode.com/problems/di-string-match/description/) · [源码文件](./942%20DI%20String%20Match.js)
+> [力扣中文题面](https://leetcode.cn/problems/di-string-match/description/) · [LeetCode 英文题面](https://leetcode.com/problems/di-string-match/description/) | 源码：[JavaScript](./942%20DI%20String%20Match.js) · [Go](./942%20DI%20String%20Match.go) · [Rust](./942%20DI%20String%20Match.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[942 DI String Match.js](./942%20DI%20String%20Match.js)
 
 ```javascript
@@ -119,9 +121,61 @@ function diStringMatch(s) {
 }
 ```
 
+### Go
+
+> 源码：[942 DI String Match.go](./942%20DI%20String%20Match.go)
+
+```go
+// @desc see:https://leetcode.com/problems/di-string-match/description/
+
+func diStringMatch(s string) (ans []int) {
+	low, high := 0, len(s)
+	for _, c := range s {
+		if c == 'I' {
+			ans = append(ans, low)
+			low++
+		} else {
+			ans = append(ans, high)
+			high--
+		}
+	}
+	ans = append(ans, low)
+	return
+}
+```
+
+### Rust
+
+> 源码：[942 DI String Match.rs](./942%20DI%20String%20Match.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/di-string-match/description/
+
+impl Solution {
+    pub fn di_string_match(s: String) -> Vec<i32> {
+        let mut low = 0;
+        let mut high = s.len() as i32;
+        let mut ans = Vec::with_capacity(s.len() + 1);
+
+        for c in s.chars() {
+            if c == 'I' {
+                ans.push(low);
+                low += 1;
+            } else {
+                ans.push(high);
+                high -= 1;
+            }
+        }
+
+        ans.push(low);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #942](https://leetcode.cn/problems/di-string-match/description/) · [LeetCode #942](https://leetcode.com/problems/di-string-match/description/)。

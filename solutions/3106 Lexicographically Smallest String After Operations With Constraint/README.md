@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-operations-with-constraint/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-operations-with-constraint/description/) · [源码文件](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-operations-with-constraint/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-operations-with-constraint/description/) | 源码：[JavaScript](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.js) · [Go](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.go) · [Rust](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3106 Lexicographically Smallest String After Operations With Constraint.js](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.js)
 
 ```javascript
@@ -146,9 +148,63 @@ function getSmallestString(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3106 Lexicographically Smallest String After Operations With Constraint.go](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-operations-with-constraint/description/
+
+func getSmallestString(s string, k int) string {
+	cs := []byte(s)
+	for i, c1 := range cs {
+		for c2 := byte('a'); c2 < c1; c2++ {
+			d := int(min(c1-c2, 26-c1+c2))
+			if d <= k {
+				cs[i] = c2
+				k -= d
+				break
+			}
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[3106 Lexicographically Smallest String After Operations With Constraint.rs](./3106%20Lexicographically%20Smallest%20String%20After%20Operations%20With%20Constraint.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-operations-with-constraint/description/
+
+impl Solution {
+    pub fn get_smallest_string(s: String, k: i32) -> String {
+        let mut s = s.into_bytes();
+        let mut k = k.cast_unsigned();
+
+        for c in &mut s {
+            let diff = u32::from(u8::min(*c - b'a', b'z' + 1 - *c));
+
+            if diff <= k {
+                *c = b'a';
+                k -= diff;
+            } else {
+                *c -= k as u8;
+
+                break;
+            }
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3106](https://leetcode.cn/problems/lexicographically-smallest-string-after-operations-with-constraint/description/) · [LeetCode #3106](https://leetcode.com/problems/lexicographically-smallest-string-after-operations-with-constraint/description/)。

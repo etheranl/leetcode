@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-value-of-function-in-a-ball-passing-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/description/) · [源码文件](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-value-of-function-in-a-ball-passing-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/description/) | 源码：[JavaScript](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.js) · [Go](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.go) · [Rust](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.rs)
 
 ## 题目描述
 
@@ -203,6 +203,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2836 Maximize Value of Function in a Ball Passing Game.js](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.js)
 
 ```javascript
@@ -264,9 +266,88 @@ var getMaxFunctionValue = function(receiver, k) {
 };
 ```
 
+### Go
+
+> 源码：[2836 Maximize Value of Function in a Ball Passing Game.go](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/description/
+
+func getMaxFunctionValue(receiver []int, k int64) (ans int64) {
+	n, m := len(receiver), bits.Len(uint(k))
+	f := make([][]int, n)
+	g := make([][]int64, n)
+	for i := range f {
+		f[i] = make([]int, m)
+		g[i] = make([]int64, m)
+		f[i][0] = receiver[i]
+		g[i][0] = int64(i)
+	}
+	for j := 1; j < m; j++ {
+		for i := 0; i < n; i++ {
+			f[i][j] = f[f[i][j-1]][j-1]
+			g[i][j] = g[i][j-1] + g[f[i][j-1]][j-1]
+		}
+	}
+	for i := 0; i < n; i++ {
+		p := i
+		t := int64(0)
+		for j := 0; j < m; j++ {
+			if k>>j&1 == 1 {
+				t += g[p][j]
+				p = f[p][j]
+			}
+		}
+		ans = max(ans, t+int64(p))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2836 Maximize Value of Function in a Ball Passing Game.rs](./2836%20Maximize%20Value%20of%20Function%20in%20a%20Ball%20Passing%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/description/
+
+impl Solution {
+    pub fn get_max_function_value(receiver: Vec<i32>, k: i64) -> i64 {
+        let n = receiver.len();
+        let m = (64 - k.leading_zeros()).max(1) as usize;
+        let mut f = vec![vec![0usize; m]; n];
+        let mut g = vec![vec![0i64; m]; n];
+        for i in 0..n {
+            f[i][0] = receiver[i] as usize;
+            g[i][0] = i as i64;
+        }
+        for j in 1..m {
+            for i in 0..n {
+                let mid = f[i][j - 1];
+                f[i][j] = f[mid][j - 1];
+                g[i][j] = g[i][j - 1] + g[mid][j - 1];
+            }
+        }
+        let mut ans = 0i64;
+        for i in 0..n {
+            let mut p = i;
+            let mut t = 0i64;
+            for j in 0..m {
+                if (k >> j) & 1 == 1 {
+                    t += g[p][j];
+                    p = f[p][j];
+                }
+            }
+            ans = ans.max(t + p as i64);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2836](https://leetcode.cn/problems/maximize-value-of-function-in-a-ball-passing-game/description/) · [LeetCode #2836](https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/description/)。

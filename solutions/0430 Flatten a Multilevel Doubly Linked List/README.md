@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`链表`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/description/) · [源码文件](./430%20Flatten%20a%20Multilevel%20Doubly%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/description/) | 源码：[JavaScript](./430%20Flatten%20a%20Multilevel%20Doubly%20Linked%20List.js) · [Go](./430%20Flatten%20a%20Multilevel%20Doubly%20Linked%20List.go)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[430 Flatten a Multilevel Doubly Linked List.js](./430%20Flatten%20a%20Multilevel%20Doubly%20Linked%20List.js)
 
 ```javascript
@@ -168,9 +170,46 @@ var flatten = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[430 Flatten a Multilevel Doubly Linked List.go](./430%20Flatten%20a%20Multilevel%20Doubly%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Prev *Node
+ *     Next *Node
+ *     Child *Node
+ * }
+ */
+func flatten(root *Node) *Node {
+	for node := root; node != nil; node = node.Next {
+		if node.Child == nil {
+			continue
+		}
+		tail := node.Child
+		for tail.Next != nil {
+			tail = tail.Next
+		}
+		tail.Next = node.Next
+		if node.Next != nil {
+			node.Next.Prev = tail
+		}
+		node.Next = node.Child
+		node.Child.Prev = node
+		node.Child = nil
+	}
+	return root
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #430](https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/description/) · [LeetCode #430](https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/description/)。

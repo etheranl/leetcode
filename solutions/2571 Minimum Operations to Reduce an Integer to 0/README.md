@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reduce-an-integer-to-0/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reduce-an-integer-to-0/description/) · [源码文件](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reduce-an-integer-to-0/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reduce-an-integer-to-0/description/) | 源码：[JavaScript](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.js) · [Go](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.go) · [Rust](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2571 Minimum Operations to Reduce an Integer to 0.js](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.js)
 
 ```javascript
@@ -138,9 +140,77 @@ function minOperations(n) {
 }
 ```
 
+### Go
+
+> 源码：[2571 Minimum Operations to Reduce an Integer to 0.go](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reduce-an-integer-to-0/description/
+
+func minOperations(n int) (ans int) {
+	cnt := 0
+	for ; n > 0; n >>= 1 {
+		if n&1 == 1 {
+			cnt++
+		} else if cnt > 0 {
+			ans++
+			if cnt == 1 {
+				cnt = 0
+			} else {
+				cnt = 1
+			}
+		}
+	}
+	if cnt == 1 {
+		ans++
+	} else if cnt > 1 {
+		ans += 2
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2571 Minimum Operations to Reduce an Integer to 0.rs](./2571%20Minimum%20Operations%20to%20Reduce%20an%20Integer%20to%200.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reduce-an-integer-to-0/description/
+
+impl Solution {
+    pub fn min_operations(n: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+        let mut result = 0;
+
+        while n != 0 {
+            n >>= n.trailing_zeros();
+
+            loop {
+                // Invariant: `n.trailing_ones() != 0`.
+
+                result += 1;
+
+                let trailing_ones = n.trailing_ones();
+                let has_one_one = trailing_ones < 2;
+
+                n += u32::from(!has_one_one);
+                n >>= trailing_ones;
+
+                if has_one_one {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2571](https://leetcode.cn/problems/minimum-operations-to-reduce-an-integer-to-0/description/) · [LeetCode #2571](https://leetcode.com/problems/minimum-operations-to-reduce-an-integer-to-0/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-index-sum-of-common-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-sum-of-common-elements/description/) · [源码文件](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-index-sum-of-common-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-sum-of-common-elements/description/) | 源码：[JavaScript](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.js) · [Go](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.go) · [Rust](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3682 Minimum Index Sum of Common Elements.js](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.js)
 
 ```javascript
@@ -154,9 +156,63 @@ function minimumSum(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3682 Minimum Index Sum of Common Elements.go](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-index-sum-of-common-elements/description/
+
+func minimumSum(nums1 []int, nums2 []int) int {
+	const inf = 1 << 30
+	d := make(map[int]int)
+	for i, x := range nums2 {
+		if _, ok := d[x]; !ok {
+			d[x] = i
+		}
+	}
+	ans := inf
+	for i, x := range nums1 {
+		if j, ok := d[x]; ok {
+            ans = min(ans, i + j)
+		}
+	}
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3682 Minimum Index Sum of Common Elements.rs](./3682%20Minimum%20Index%20Sum%20of%20Common%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-index-sum-of-common-elements/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_sum(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut d: HashMap<i32, usize> = HashMap::new();
+        for (i, &x) in nums2.iter().enumerate() {
+            d.entry(x).or_insert(i);
+        }
+        let mut ans = usize::MAX;
+        for (i, &x) in nums1.iter().enumerate() {
+            if let Some(&j) = d.get(&x) {
+                ans = ans.min(i + j);
+            }
+        }
+        if ans == usize::MAX { -1 } else { ans as i32 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3682](https://leetcode.cn/problems/minimum-index-sum-of-common-elements/description/) · [LeetCode #3682](https://leetcode.com/problems/minimum-index-sum-of-common-elements/description/)。

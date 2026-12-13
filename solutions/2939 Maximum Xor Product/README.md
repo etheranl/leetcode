@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-product/description/) · [源码文件](./2939%20Maximum%20Xor%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-product/description/) | 源码：[JavaScript](./2939%20Maximum%20Xor%20Product.js) · [Go](./2939%20Maximum%20Xor%20Product.go) · [Rust](./2939%20Maximum%20Xor%20Product.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2939 Maximum Xor Product.js](./2939%20Maximum%20Xor%20Product.js)
 
 ```javascript
@@ -144,9 +146,68 @@ function maximumXorProduct(a, b, n) {
 }
 ```
 
+### Go
+
+> 源码：[2939 Maximum Xor Product.go](./2939%20Maximum%20Xor%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-product/description/
+
+func maximumXorProduct(a int64, b int64, n int) int {
+	const mod int64 = 1e9 + 7
+	ax := (a >> n) << n
+	bx := (b >> n) << n
+	for i := n - 1; i >= 0; i-- {
+		x, y := (a>>i)&1, (b>>i)&1
+		if x == y {
+			ax |= 1 << i
+			bx |= 1 << i
+		} else if ax < bx {
+			ax |= 1 << i
+		} else {
+			bx |= 1 << i
+		}
+	}
+	ax %= mod
+	bx %= mod
+	return int(ax * bx % mod)
+}
+```
+
+### Rust
+
+> 源码：[2939 Maximum Xor Product.rs](./2939%20Maximum%20Xor%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-product/description/
+
+impl Solution {
+    pub fn maximum_xor_product(a: i64, b: i64, n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ax = (a >> n) << n;
+        let mut bx = (b >> n) << n;
+        for i in (0..n).rev() {
+            let x = (a >> i) & 1;
+            let y = (b >> i) & 1;
+            if x == y {
+                ax |= 1i64 << i;
+                bx |= 1i64 << i;
+            } else if ax < bx {
+                ax |= 1i64 << i;
+            } else {
+                bx |= 1i64 << i;
+            }
+        }
+        ax %= MOD;
+        bx %= MOD;
+        (ax * bx % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2939](https://leetcode.cn/problems/maximum-xor-product/description/) · [LeetCode #2939](https://leetcode.com/problems/maximum-xor-product/description/)。

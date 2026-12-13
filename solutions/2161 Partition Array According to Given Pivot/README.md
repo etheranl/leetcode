@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-according-to-given-pivot/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-according-to-given-pivot/description/) · [源码文件](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-according-to-given-pivot/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-according-to-given-pivot/description/) | 源码：[JavaScript](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.js) · [Go](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.go) · [Rust](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2161 Partition Array According to Given Pivot.js](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.js)
 
 ```javascript
@@ -125,9 +127,80 @@ function pivotArray(nums, pivot) {
 }
 ```
 
+### Go
+
+> 源码：[2161 Partition Array According to Given Pivot.go](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-according-to-given-pivot/description/
+
+func pivotArray(nums []int, pivot int) []int {
+	var ans []int
+	for _, x := range nums {
+		if x < pivot {
+			ans = append(ans, x)
+		}
+	}
+	for _, x := range nums {
+		if x == pivot {
+			ans = append(ans, x)
+		}
+	}
+	for _, x := range nums {
+		if x > pivot {
+			ans = append(ans, x)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2161 Partition Array According to Given Pivot.rs](./2161%20Partition%20Array%20According%20to%20Given%20Pivot.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-according-to-given-pivot/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn pivot_array(nums: Vec<i32>, pivot: i32) -> Vec<i32> {
+        let mut less_count = 0;
+        let mut equal_count = 0;
+
+        for &num in &nums {
+            less_count += usize::from(num < pivot);
+            equal_count += usize::from(num == pivot);
+        }
+
+        let mut result = vec![0; nums.len()];
+        let (left, rest) = result.split_at_mut(less_count);
+        let (middle, right) = rest.split_at_mut(equal_count);
+        let mut left_iter = left.iter_mut();
+        let mut right_iter = right.iter_mut();
+
+        for num in nums {
+            let iter = match num.cmp(&pivot) {
+                Ordering::Less => left_iter.by_ref(),
+                Ordering::Equal => continue,
+                Ordering::Greater => right_iter.by_ref(),
+            };
+
+            *iter.next().unwrap() = num;
+        }
+
+        middle.fill(pivot);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2161](https://leetcode.cn/problems/partition-array-according-to-given-pivot/description/) · [LeetCode #2161](https://leetcode.com/problems/partition-array-according-to-given-pivot/description/)。

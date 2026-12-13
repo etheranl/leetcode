@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-i/description/) · [源码文件](./3713%20Longest%20Balanced%20Substring%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-i/description/) | 源码：[JavaScript](./3713%20Longest%20Balanced%20Substring%20I.js) · [Go](./3713%20Longest%20Balanced%20Substring%20I.go) · [Rust](./3713%20Longest%20Balanced%20Substring%20I.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3713 Longest Balanced Substring I.js](./3713%20Longest%20Balanced%20Substring%20I.js)
 
 ```javascript
@@ -137,9 +139,77 @@ function longestBalanced(s) {
 }
 ```
 
+### Go
+
+> 源码：[3713 Longest Balanced Substring I.go](./3713%20Longest%20Balanced%20Substring%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-i/description/
+
+func longestBalanced(s string) (ans int) {
+	n := len(s)
+	for i := 0; i < n; i++ {
+		cnt := [26]int{}
+		mx, v := 0, 0
+		for j := i; j < n; j++ {
+			c := s[j] - 'a'
+			cnt[c]++
+			if cnt[c] == 1 {
+				v++
+			}
+			mx = max(mx, cnt[c])
+			if mx*v == j-i+1 {
+				ans = max(ans, j-i+1)
+			}
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3713 Longest Balanced Substring I.rs](./3713%20Longest%20Balanced%20Substring%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-i/description/
+
+impl Solution {
+    pub fn longest_balanced(s: String) -> i32 {
+        let n: i32 = s.len() as i32;
+        let bytes = s.as_bytes();
+        let mut ans: i32 = 0;
+
+        for i in 0..n {
+            let mut cnt: [i32; 26] = [0; 26];
+            let mut mx: i32 = 0;
+            let mut v: i32 = 0;
+
+            for j in i..n {
+                let c: usize = (bytes[j as usize] - b'a') as usize;
+                cnt[c] += 1;
+
+                if cnt[c] == 1 {
+                    v += 1;
+                }
+
+                mx = mx.max(cnt[c]);
+
+                if mx * v == j - i + 1 {
+                    ans = ans.max(j - i + 1);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3713](https://leetcode.cn/problems/longest-balanced-substring-i/description/) · [LeetCode #3713](https://leetcode.com/problems/longest-balanced-substring-i/description/)。

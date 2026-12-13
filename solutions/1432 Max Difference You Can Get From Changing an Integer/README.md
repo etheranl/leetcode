@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-difference-you-can-get-from-changing-an-integer/description/) · [源码文件](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-difference-you-can-get-from-changing-an-integer/description/) | 源码：[JavaScript](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.js) · [Go](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.go) · [Rust](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1432 Max Difference You Can Get From Changing an Integer.js](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.js)
 
 ```javascript
@@ -160,9 +162,76 @@ function maxDiff(num) {
 }
 ```
 
+### Go
+
+> 源码：[1432 Max Difference You Can Get From Changing an Integer.go](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-difference-you-can-get-from-changing-an-integer/description/
+
+func maxDiff(num int) int {
+	a, b := num, num
+	s := strconv.Itoa(num)
+	for i := range s {
+		if s[i] != '9' {
+			a, _ = strconv.Atoi(strings.ReplaceAll(s, string(s[i]), "9"))
+			break
+		}
+	}
+	if s[0] > '1' {
+		b, _ = strconv.Atoi(strings.ReplaceAll(s, string(s[0]), "1"))
+	} else {
+		for i := 1; i < len(s); i++ {
+			if s[i] != '0' && s[i] != '1' {
+				b, _ = strconv.Atoi(strings.ReplaceAll(s, string(s[i]), "0"))
+				break
+			}
+		}
+	}
+	return a - b
+}
+```
+
+### Rust
+
+> 源码：[1432 Max Difference You Can Get From Changing an Integer.rs](./1432%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-difference-you-can-get-from-changing-an-integer/description/
+
+impl Solution {
+    pub fn max_diff(num: i32) -> i32 {
+        let a = num.to_string();
+        let mut a = a.clone();
+        let mut b = a.clone();
+
+        for c in a.chars() {
+            if c != '9' {
+                a = a.replace(c, "9");
+                break;
+            }
+        }
+
+        let chars: Vec<char> = b.chars().collect();
+        if chars[0] != '1' {
+            b = b.replace(chars[0], "1");
+        } else {
+            for &c in &chars[1..] {
+                if c != '0' && c != '1' {
+                    b = b.replace(c, "0");
+                    break;
+                }
+            }
+        }
+
+        a.parse::<i32>().unwrap() - b.parse::<i32>().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1432](https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/description/) · [LeetCode #1432](https://leetcode.com/problems/max-difference-you-can-get-from-changing-an-integer/description/)。

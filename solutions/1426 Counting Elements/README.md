@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/counting-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-elements/description/) · [源码文件](./1426%20Counting%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/counting-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-elements/description/) | 源码：[JavaScript](./1426%20Counting%20Elements.js) · [Go](./1426%20Counting%20Elements.go) · [Rust](./1426%20Counting%20Elements.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1426 Counting Elements.js](./1426%20Counting%20Elements.js)
 
 ```javascript
@@ -104,9 +106,54 @@ var countElements = function (arr) {
 };
 ```
 
+### Go
+
+> 源码：[1426 Counting Elements.go](./1426%20Counting%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/counting-elements/description/
+
+func countElements(arr []int) (ans int) {
+	mx := slices.Max(arr)
+	cnt := make([]int, mx+1)
+	for _, x := range arr {
+		cnt[x]++
+	}
+	for x := 0; x < mx; x++ {
+		if cnt[x+1] > 0 {
+			ans += cnt[x]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1426 Counting Elements.rs](./1426%20Counting%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/counting-elements/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_elements(arr: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        for &num in &arr {
+            *cnt.entry(num).or_insert(0) += 1;
+        }
+        cnt.iter()
+            .filter(|&(&x, _)| cnt.contains_key(&(x + 1)))
+            .map(|(_, &v)| v)
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1426](https://leetcode.cn/problems/counting-elements/description/) · [LeetCode #1426](https://leetcode.com/problems/counting-elements/description/)。

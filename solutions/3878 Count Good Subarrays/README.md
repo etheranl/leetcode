@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`位运算`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-subarrays/description/) · [源码文件](./3878%20Count%20Good%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-subarrays/description/) | 源码：[JavaScript](./3878%20Count%20Good%20Subarrays.js) · [Go](./3878%20Count%20Good%20Subarrays.go) · [Rust](./3878%20Count%20Good%20Subarrays.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3878 Count Good Subarrays.js](./3878%20Count%20Good%20Subarrays.js)
 
 ```javascript
@@ -200,9 +202,113 @@ function countGoodSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3878 Count Good Subarrays.go](./3878%20Count%20Good%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-subarrays/description/
+
+func countGoodSubarrays(nums []int) int64 {
+	n := len(nums)
+
+	l := make([]int, n)
+	for i := range l {
+		l[i] = -1
+	}
+	stk := []int{}
+
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] < x &&
+			(nums[stk[len(stk)-1]]|x) == x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			l[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+
+	r := make([]int, n)
+	for i := range r {
+		r[i] = n
+	}
+	stk = stk[:0]
+
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 &&
+			(nums[stk[len(stk)-1]]|nums[i]) == nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			r[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+
+	var ans int64
+	for i := 0; i < n; i++ {
+		ans += int64(i-l[i]) * int64(r[i]-i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3878 Count Good Subarrays.rs](./3878%20Count%20Good%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-subarrays/description/
+
+impl Solution {
+    pub fn count_good_subarrays(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut l = vec![-1isize; n];
+        let mut stk: Vec<usize> = Vec::with_capacity(n);
+
+        for (i, &x) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if nums[top] < x && (nums[top] | x) == x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                l[i] = top as isize;
+            }
+            stk.push(i);
+        }
+
+        let mut r = vec![n; n];
+        stk.clear();
+        for i in (0..n).rev() {
+            while let Some(&top) = stk.last() {
+                if (nums[top] | nums[i]) == nums[i] {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                r[i] = top;
+            }
+            stk.push(i);
+        }
+
+        let mut ans = 0i64;
+        for i in 0..n {
+            ans += (i as isize - l[i]) as i64 * (r[i] - i) as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3878](https://leetcode.cn/problems/count-good-subarrays/description/) · [LeetCode #3878](https://leetcode.com/problems/count-good-subarrays/description/)。

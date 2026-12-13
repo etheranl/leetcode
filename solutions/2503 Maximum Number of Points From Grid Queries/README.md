@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`并查集`、`数组`、`双指针`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-points-from-grid-queries/description/) · [源码文件](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-points-from-grid-queries/description/) | 源码：[JavaScript](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.js) · [Go](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.go) · [Rust](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2503 Maximum Number of Points From Grid Queries.js](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.js)
 
 ```javascript
@@ -210,10 +212,78 @@ class _PQ {
 function _minPQ(fn) { return new _PQ((a, b) => fn(a) - fn(b)); }
 ```
 
+### Go
+
+> 源码：[2503 Maximum Number of Points From Grid Queries.go](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-points-from-grid-queries/description/
+
+func maxPoints(grid [][]int, queries []int) []int {
+	k := len(queries)
+	qs := make([]pair, k)
+	for i, v := range queries {
+		qs[i] = pair{v, i}
+	}
+	sort.Slice(qs, func(i, j int) bool { return qs[i].v < qs[j].v })
+	ans := make([]int, k)
+	m, n := len(grid), len(grid[0])
+	q := hp{}
+	heap.Push(&q, tuple{grid[0][0], 0, 0})
+	dirs := []int{-1, 0, 1, 0, -1}
+	vis := map[int]bool{0: true}
+	cnt := 0
+	for _, e := range qs {
+		v := e.v
+		k = e.i
+		for len(q) > 0 && q[0].v < v {
+			p := heap.Pop(&q).(tuple)
+			i, j := p.i, p.j
+			cnt++
+			for h := 0; h < 4; h++ {
+				x, y := i+dirs[h], j+dirs[h+1]
+				if x >= 0 && x < m && y >= 0 && y < n && !vis[x*n+y] {
+					vis[x*n+y] = true
+					heap.Push(&q, tuple{grid[x][y], x, y})
+				}
+			}
+		}
+		ans[k] = cnt
+	}
+	return ans
+}
+
+type pair struct{ v, i int }
+
+type tuple struct{ v, i, j int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2503 Maximum Number of Points From Grid Queries.rs](./2503%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-points-from-grid-queries/description/
+
+impl Solution {
+    pub fn max_points(grid: Vec<Vec<i32>>, queries: Vec<i32>) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2503](https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/description/) · [LeetCode #2503](https://leetcode.com/problems/maximum-number-of-points-from-grid-queries/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-all-odd-length-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-all-odd-length-subarrays/description/) · [源码文件](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-all-odd-length-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-all-odd-length-subarrays/description/) | 源码：[JavaScript](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.js) · [Go](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.go) · [Rust](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1588 Sum of All Odd Length Subarrays.js](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.js)
 
 ```javascript
@@ -144,9 +146,55 @@ function sumOddLengthSubarrays(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1588 Sum of All Odd Length Subarrays.go](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-all-odd-length-subarrays/description/
+
+func sumOddLengthSubarrays(arr []int) (ans int) {
+	n := len(arr)
+	f := make([]int, n)
+	g := make([]int, n)
+	f[0] = arr[0]
+	ans = f[0]
+	for i := 1; i < n; i++ {
+		f[i] = g[i-1] + arr[i]*(i/2+1)
+		g[i] = f[i-1] + arr[i]*((i+1)/2)
+		ans += f[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1588 Sum of All Odd Length Subarrays.rs](./1588%20Sum%20of%20All%20Odd%20Length%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-all-odd-length-subarrays/description/
+
+impl Solution {
+    pub fn sum_odd_length_subarrays(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut f = vec![0; n];
+        let mut g = vec![0; n];
+        let mut ans = arr[0];
+        f[0] = arr[0];
+        for i in 1..n {
+            f[i] = g[i - 1] + arr[i] * ((i as i32) / 2 + 1);
+            g[i] = f[i - 1] + arr[i] * (((i + 1) as i32) / 2);
+            ans += f[i];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1588](https://leetcode.cn/problems/sum-of-all-odd-length-subarrays/description/) · [LeetCode #1588](https://leetcode.com/problems/sum-of-all-odd-length-subarrays/description/)。

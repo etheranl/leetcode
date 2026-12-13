@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips/description/) · [源码文件](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips/description/) | 源码：[JavaScript](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.js) · [Go](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.go) · [Rust](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2128 Remove All Ones With Row and Column Flips.js](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.js)
 
 ```javascript
@@ -150,9 +152,59 @@ function removeOnes(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2128 Remove All Ones With Row and Column Flips.go](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips/description/
+
+func removeOnes(grid [][]int) bool {
+	s := map[string]bool{}
+	for _, row := range grid {
+		t := []byte{}
+		for _, x := range row {
+			if row[0] == 1 {
+				x ^= 1
+			}
+			t = append(t, byte(x)+'0')
+		}
+		s[string(t)] = true
+	}
+	return len(s) == 1
+}
+```
+
+### Rust
+
+> 源码：[2128 Remove All Ones With Row and Column Flips.rs](./2128%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn remove_ones(grid: Vec<Vec<i32>>) -> bool {
+        let n = grid[0].len();
+        let mut set = HashSet::new();
+
+        for row in grid.iter() {
+            let mut pattern = String::with_capacity(n);
+            for &x in row.iter() {
+                pattern.push(((row[0] ^ x) as u8 + b'0') as char);
+            }
+            set.insert(pattern);
+        }
+
+        set.len() == 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2128](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips/description/) · [LeetCode #2128](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips/description/)。

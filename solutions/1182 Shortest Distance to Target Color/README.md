@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-target-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-target-color/description/) · [源码文件](./1182%20Shortest%20Distance%20to%20Target%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-target-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-target-color/description/) | 源码：[JavaScript](./1182%20Shortest%20Distance%20to%20Target%20Color.js) · [Go](./1182%20Shortest%20Distance%20to%20Target%20Color.go) · [Rust](./1182%20Shortest%20Distance%20to%20Target%20Color.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1182 Shortest Distance to Target Color.js](./1182%20Shortest%20Distance%20to%20Target%20Color.js)
 
 ```javascript
@@ -123,9 +125,93 @@ function shortestDistanceColor(colors, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1182 Shortest Distance to Target Color.go](./1182%20Shortest%20Distance%20to%20Target%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-distance-to-target-color/description/
+
+func shortestDistanceColor(colors []int, queries [][]int) (ans []int) {
+	n := len(colors)
+	const inf = 1 << 30
+	right := make([][3]int, n+1)
+	left := make([][3]int, n+1)
+	right[n] = [3]int{inf, inf, inf}
+	left[0] = [3]int{-inf, -inf, -inf}
+	for i := n - 1; i >= 0; i-- {
+		for j := 0; j < 3; j++ {
+			right[i][j] = right[i+1][j]
+		}
+		right[i][colors[i]-1] = i
+	}
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 3; j++ {
+			left[i][j] = left[i-1][j]
+		}
+		left[i][colors[i-1]-1] = i - 1
+	}
+	for _, q := range queries {
+		i, c := q[0], q[1]-1
+		d := min(i-left[i+1][c], right[i][c]-i)
+		if d > n {
+			d = -1
+		}
+		ans = append(ans, d)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1182 Shortest Distance to Target Color.rs](./1182%20Shortest%20Distance%20to%20Target%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-distance-to-target-color/description/
+
+impl Solution {
+    pub fn shortest_distance_color(colors: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut res = vec![];
+        let n = colors.len();
+        let mut color_indexes: Vec<Vec<usize>> = vec![vec![]; 3];
+        for i in 0..n {
+            let c = colors[i] as usize - 1;
+            color_indexes[c].push(i);
+        }
+        for q in queries {
+            let i = q[0] as usize;
+            let c = q[1] as usize - 1;
+            let indexes = &color_indexes[c];
+            match indexes.binary_search(&i) {
+                Ok(_) => {
+                    res.push(0);
+                }
+                Err(j) => {
+                    let mut min = std::usize::MAX;
+                    if j > 0 {
+                        min = min.min(i - indexes[j - 1]);
+                    }
+                    if j < indexes.len() {
+                        min = min.min(indexes[j] - i);
+                    }
+                    if min == std::usize::MAX {
+                        res.push(-1);
+                    } else {
+                        res.push(min as i32);
+                    }
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1182](https://leetcode.cn/problems/shortest-distance-to-target-color/description/) · [LeetCode #1182](https://leetcode.com/problems/shortest-distance-to-target-color/description/)。

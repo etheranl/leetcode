@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-zeros-in-decimal-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-zeros-in-decimal-representation/description/) · [源码文件](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-zeros-in-decimal-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-zeros-in-decimal-representation/description/) | 源码：[JavaScript](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.js) · [Go](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.go) · [Rust](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3726 Remove Zeros in Decimal Representation.js](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.js)
 
 ```javascript
@@ -118,9 +120,60 @@ function removeZeros(n) {
 }
 ```
 
+### Go
+
+> 源码：[3726 Remove Zeros in Decimal Representation.go](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-zeros-in-decimal-representation/description/
+
+func removeZeros(n int64) (ans int64) {
+	k := int64(1)
+	for n > 0 {
+		x := n % 10
+		if x > 0 {
+			ans = k*x + ans
+			k *= 10
+		}
+		n /= 10
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3726 Remove Zeros in Decimal Representation.rs](./3726%20Remove%20Zeros%20in%20Decimal%20Representation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-zeros-in-decimal-representation/description/
+
+impl Solution {
+    pub fn remove_zeros(num: i64) -> i64 {
+        let mut num = num.cast_unsigned();
+        let mut result = 0;
+        let mut base = 1;
+
+        while num != 0 {
+            let digit = num % 10;
+
+            num /= 10;
+
+            if digit != 0 {
+                result += base * digit;
+                base *= 10;
+            }
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3726](https://leetcode.cn/problems/remove-zeros-in-decimal-representation/description/) · [LeetCode #3726](https://leetcode.com/problems/remove-zeros-in-decimal-representation/description/)。

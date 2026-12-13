@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/) · [源码文件](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/) | 源码：[JavaScript](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.js) · [Go](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.go) · [Rust](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3010 Divide an Array Into Subarrays With Minimum Cost I.js](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.js)
 
 ```javascript
@@ -136,9 +138,56 @@ function minimumCost(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3010 Divide an Array Into Subarrays With Minimum Cost I.go](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/
+
+func minimumCost(nums []int) int {
+	a, b, c := nums[0], 100, 100
+	for _, x := range nums[1:] {
+		if x < b {
+			b, c = x, b
+		} else if x < c {
+			c = x
+		}
+	}
+	return a + b + c
+}
+```
+
+### Rust
+
+> 源码：[3010 Divide an Array Into Subarrays With Minimum Cost I.rs](./3010%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/
+
+impl Solution {
+    pub fn minimum_cost(nums: Vec<i32>) -> i32 {
+        let a: i32 = nums[0];
+        let mut b: i32 = i32::MAX;
+        let mut c: i32 = i32::MAX;
+
+        for &x in nums.iter().skip(1) {
+            if x < b {
+                c = b;
+                b = x;
+            } else if x < c {
+                c = x;
+            }
+        }
+
+        a + b + c
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3010](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/) · [LeetCode #3010](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/description/)。

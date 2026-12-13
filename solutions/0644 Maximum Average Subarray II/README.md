@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subarray-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subarray-ii/description/) · [源码文件](./644%20Maximum%20Average%20Subarray%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subarray-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subarray-ii/description/) | 源码：[JavaScript](./644%20Maximum%20Average%20Subarray%20II.js) · [Go](./644%20Maximum%20Average%20Subarray%20II.go) · [Rust](./644%20Maximum%20Average%20Subarray%20II.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[644 Maximum Average Subarray II.js](./644%20Maximum%20Average%20Subarray%20II.js)
 
 ```javascript
@@ -188,9 +190,97 @@ function findMaxAverage(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[644 Maximum Average Subarray II.go](./644%20Maximum%20Average%20Subarray%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-average-subarray-ii/description/
+
+func findMaxAverage(nums []int, k int) float64 {
+	eps := 1e-5
+	l := float64(slices.Min(nums))
+	r := float64(slices.Max(nums))
+	check := func(v float64) bool {
+		s := 0.0
+		for _, x := range nums[:k] {
+			s += float64(x) - v
+		}
+		if s >= 0 {
+			return true
+		}
+		t := 0.0
+		mi := 0.0
+		for i := k; i < len(nums); i++ {
+			s += float64(nums[i]) - v
+			t += float64(nums[i-k]) - v
+			mi = math.Min(mi, t)
+			if s >= mi {
+				return true
+			}
+		}
+		return false
+	}
+	for r-l >= eps {
+		mid := (l + r) / 2
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[644 Maximum Average Subarray II.rs](./644%20Maximum%20Average%20Subarray%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-average-subarray-ii/description/
+
+impl Solution {
+    pub fn find_max_average(nums: Vec<i32>, k: i32) -> f64 {
+        let k = k as usize;
+        let eps = 1e-5;
+        let mut l = *nums.iter().min().unwrap() as f64;
+        let mut r = *nums.iter().max().unwrap() as f64;
+
+        let check = |v: f64| -> bool {
+            let mut s: f64 = nums[..k].iter().map(|&x| x as f64 - v).sum();
+            if s >= 0.0 {
+                return true;
+            }
+            let mut t = 0.0_f64;
+            let mut mi = 0.0_f64;
+            for i in k..nums.len() {
+                s += nums[i] as f64 - v;
+                t += nums[i - k] as f64 - v;
+                mi = mi.min(t);
+                if s >= mi {
+                    return true;
+                }
+            }
+            false
+        };
+
+        while r - l >= eps {
+            let mid = (l + r) / 2.0;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #644](https://leetcode.cn/problems/maximum-average-subarray-ii/description/) · [LeetCode #644](https://leetcode.com/problems/maximum-average-subarray-ii/description/)。

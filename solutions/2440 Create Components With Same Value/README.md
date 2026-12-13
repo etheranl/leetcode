@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-components-with-same-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-components-with-same-value/description/) · [源码文件](./2440%20Create%20Components%20With%20Same%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-components-with-same-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-components-with-same-value/description/) | 源码：[JavaScript](./2440%20Create%20Components%20With%20Same%20Value.js) · [Go](./2440%20Create%20Components%20With%20Same%20Value.go) · [Rust](./2440%20Create%20Components%20With%20Same%20Value.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2440 Create Components With Same Value.js](./2440%20Create%20Components%20With%20Same%20Value.js)
 
 ```javascript
@@ -158,10 +160,77 @@ var componentValue = function(nums, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2440 Create Components With Same Value.go](./2440%20Create%20Components%20With%20Same%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-components-with-same-value/description/
+
+func componentValue(nums []int, edges [][]int) int {
+	s, mx := 0, slices.Max(nums)
+	for _, x := range nums {
+		s += x
+	}
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	t := 0
+	var dfs func(int, int) int
+	dfs = func(i, fa int) int {
+		x := nums[i]
+		for _, j := range g[i] {
+			if j != fa {
+				y := dfs(j, i)
+				if y == -1 {
+					return -1
+				}
+				x += y
+			}
+		}
+		if x > t {
+			return -1
+		}
+		if x < t {
+			return x
+		}
+		return 0
+	}
+	for k := min(n, s/mx); k > 1; k-- {
+		if s%k == 0 {
+			t = s / k
+			if dfs(0, -1) == 0 {
+				return k - 1
+			}
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[2440 Create Components With Same Value.rs](./2440%20Create%20Components%20With%20Same%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-components-with-same-value/description/
+
+impl Solution {
+    pub fn component_value(nums: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2440](https://leetcode.cn/problems/create-components-with-same-value/description/) · [LeetCode #2440](https://leetcode.com/problems/create-components-with-same-value/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-and-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-and-earn/description/) · [源码文件](./740%20Delete%20and%20Earn.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-and-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-and-earn/description/) | 源码：[JavaScript](./740%20Delete%20and%20Earn.js) · [Go](./740%20Delete%20and%20Earn.go) · [Rust](./740%20Delete%20and%20Earn.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[740 Delete and Earn.js](./740%20Delete%20and%20Earn.js)
 
 ```javascript
@@ -116,10 +118,86 @@ var deleteAndEarn = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[740 Delete and Earn.go](./740%20Delete%20and%20Earn.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-and-earn/description/
+
+func deleteAndEarn(nums []int) int {
+
+	max := func(x, y int) int {
+		if x > y {
+			return x
+		}
+		return y
+	}
+
+	mx := math.MinInt32
+	for _, num := range nums {
+		mx = max(mx, num)
+	}
+	total := make([]int, mx+1)
+	for _, num := range nums {
+		total[num] += num
+	}
+	first := total[0]
+	second := max(total[0], total[1])
+	for i := 2; i <= mx; i++ {
+		cur := max(first+total[i], second)
+		first = second
+		second = cur
+	}
+	return second
+}
+```
+
+### Rust
+
+> 源码：[740 Delete and Earn.rs](./740%20Delete%20and%20Earn.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-and-earn/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn delete_and_earn(nums: Vec<i32>) -> i32 {
+        let mut totals = HashMap::with_capacity(nums.len());
+
+        for num in nums {
+            totals.entry(num).and_modify(|total| *total += num).or_insert(num);
+        }
+
+        let mut counts = totals.into_iter().collect::<Vec<_>>();
+
+        counts.sort_unstable_by_key(|&(num, _)| num);
+
+        let (&(first_num, first_total), rest) = counts.split_first().unwrap();
+        let mut passive = 0;
+        let mut active = first_total;
+        let mut prev = first_num;
+
+        for &(num, total) in rest {
+            let new_passive = passive.max(active);
+            let new_active = if num == prev + 1 { passive } else { new_passive } + total;
+
+            passive = new_passive;
+            active = new_active;
+            prev = num;
+        }
+
+        passive.max(active)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #740](https://leetcode.cn/problems/delete-and-earn/description/) · [LeetCode #740](https://leetcode.com/problems/delete-and-earn/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/restore-the-array-from-adjacent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/) · [源码文件](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/restore-the-array-from-adjacent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/) | 源码：[JavaScript](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.js) · [Go](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.go) · [Rust](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1743 Restore the Array From Adjacent Pairs.js](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.js)
 
 ```javascript
@@ -134,10 +136,101 @@ var restoreArray = function(adjacentPairs) {
 };
 ```
 
+### Go
+
+> 源码：[1743 Restore the Array From Adjacent Pairs.go](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/
+
+func restoreArray(adjacentPairs [][]int) []int {
+	n := len(adjacentPairs) + 1
+	g := map[int][]int{}
+	for _, e := range adjacentPairs {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ans := make([]int, n)
+	for k, v := range g {
+		if len(v) == 1 {
+			ans[0] = k
+			ans[1] = v[0]
+			break
+		}
+	}
+	for i := 2; i < n; i++ {
+		v := g[ans[i-1]]
+		ans[i] = v[0]
+		if v[0] == ans[i-2] {
+			ans[i] = v[1]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1743 Restore the Array From Adjacent Pairs.rs](./1743%20Restore%20the%20Array%20From%20Adjacent%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::BuildHasherDefault;
+use std::mem;
+
+impl Solution {
+    pub fn restore_array(adjacent_pairs: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = adjacent_pairs.len() + 1;
+
+        let mut graph =
+            HashMap::<_, (_, _), _>::with_capacity_and_hasher(n, BuildHasherDefault::<DefaultHasher>::default());
+
+        for pair in adjacent_pairs {
+            let [a, b] = pair.as_slice().try_into().unwrap();
+
+            graph
+                .entry(a)
+                .and_modify(|nexts| nexts.1 = Some(b))
+                .or_insert_with(|| (b, None));
+
+            graph
+                .entry(b)
+                .and_modify(|nexts| nexts.1 = Some(a))
+                .or_insert_with(|| (a, None));
+        }
+
+        let mut result = Vec::with_capacity(n);
+
+        let (mut prev, mut node) = graph
+            .iter()
+            .find_map(|(&node, &(a, b))| b.is_none().then_some((node, a)))
+            .unwrap();
+
+        result.push(prev);
+
+        loop {
+            result.push(node);
+
+            match graph[&node] {
+                (_, None) => break,
+                (a, Some(b)) => prev = mem::replace(&mut node, if a == prev { b } else { a }),
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1743](https://leetcode.cn/problems/restore-the-array-from-adjacent-pairs/description/) · [LeetCode #1743](https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/)。

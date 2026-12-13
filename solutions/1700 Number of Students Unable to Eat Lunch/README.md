@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`队列`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/description/) · [源码文件](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/description/) | 源码：[JavaScript](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.js) · [Go](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.go) · [Rust](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1700 Number of Students Unable to Eat Lunch.js](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.js)
 
 ```javascript
@@ -142,9 +144,56 @@ function countStudents(students, sandwiches) {
 }
 ```
 
+### Go
+
+> 源码：[1700 Number of Students Unable to Eat Lunch.go](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/description/
+
+func countStudents(students []int, sandwiches []int) int {
+	cnt := [2]int{}
+	for _, v := range students {
+		cnt[v]++
+	}
+	for _, v := range sandwiches {
+		if cnt[v] == 0 {
+			return cnt[v^1]
+		}
+		cnt[v]--
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1700 Number of Students Unable to Eat Lunch.rs](./1700%20Number%20of%20Students%20Unable%20to%20Eat%20Lunch.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/description/
+
+impl Solution {
+    pub fn count_students(students: Vec<i32>, sandwiches: Vec<i32>) -> i32 {
+        let mut count = [0, 0];
+        for &v in students.iter() {
+            count[v as usize] += 1;
+        }
+        for &v in sandwiches.iter() {
+            let v = v as usize;
+            if count[v as usize] == 0 {
+                return count[v ^ 1];
+            }
+            count[v] -= 1;
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1700](https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/description/) · [LeetCode #1700](https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/description/)。

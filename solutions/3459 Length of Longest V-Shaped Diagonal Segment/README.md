@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-v-shaped-diagonal-segment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-v-shaped-diagonal-segment/description/) · [源码文件](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-v-shaped-diagonal-segment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-v-shaped-diagonal-segment/description/) | 源码：[JavaScript](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.js) · [Go](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.go) · [Rust](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.rs)
 
 ## 题目描述
 
@@ -173,6 +173,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3459 Length of Longest V-Shaped Diagonal Segment.js](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.js)
 
 ```javascript
@@ -224,9 +226,123 @@ var lenOfVDiagonal = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[3459 Length of Longest V-Shaped Diagonal Segment.go](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-longest-v-shaped-diagonal-segment/description/
+
+func lenOfVDiagonal(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	dirs := []int{1, 1, -1, -1, 1}
+	f := make([][][4][2]int, m)
+	for i := range f {
+		f[i] = make([][4][2]int, n)
+	}
+
+	var dfs func(i, j, k, cnt int) int
+	dfs = func(i, j, k, cnt int) int {
+		if f[i][j][k][cnt] != 0 {
+			return f[i][j][k][cnt]
+		}
+
+		x := i + dirs[k]
+		y := j + dirs[k+1]
+
+		var target int
+		if grid[i][j] == 1 {
+			target = 2
+		} else {
+			target = 2 - grid[i][j]
+		}
+
+		if x < 0 || x >= m || y < 0 || y >= n || grid[x][y] != target {
+			f[i][j][k][cnt] = 0
+			return 0
+		}
+
+		res := dfs(x, y, k, cnt)
+		if cnt > 0 {
+			res = max(res, dfs(x, y, (k+1)%4, 0))
+		}
+		f[i][j][k][cnt] = res + 1
+		return res + 1
+	}
+
+	ans := 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				for k := 0; k < 4; k++ {
+					ans = max(ans, dfs(i, j, k, 1)+1)
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3459 Length of Longest V-Shaped Diagonal Segment.rs](./3459%20Length%20of%20Longest%20V-Shaped%20Diagonal%20Segment.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-longest-v-shaped-diagonal-segment/description/
+
+impl Solution {
+    pub fn len_of_v_diagonal(grid: Vec<Vec<i32>>) -> i32 {
+        let (m, n) = (grid.len(), grid[0].len());
+        let mut f = vec![vec![[[-1i32; 2]; 4]; n]; m];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            cnt: usize,
+            grid: &[Vec<i32>],
+            f: &mut [Vec<[[i32; 2]; 4]>],
+        ) -> i32 {
+            const DIRS: [isize; 5] = [1, 1, -1, -1, 1];
+            if f[i][j][k][cnt] != -1 {
+                return f[i][j][k][cnt];
+            }
+            let x = i as isize + DIRS[k];
+            let y = j as isize + DIRS[k + 1];
+            let target = if grid[i][j] == 1 { 2 } else { 2 - grid[i][j] };
+            let (m, n) = (grid.len() as isize, grid[0].len() as isize);
+            if x < 0 || x >= m || y < 0 || y >= n || grid[x as usize][y as usize] != target {
+                f[i][j][k][cnt] = 0;
+                return 0;
+            }
+            let (xu, yu) = (x as usize, y as usize);
+            let mut res = dfs(xu, yu, k, cnt, grid, f);
+            if cnt > 0 {
+                res = res.max(dfs(xu, yu, (k + 1) % 4, 0, grid, f));
+            }
+            f[i][j][k][cnt] = res + 1;
+            res + 1
+        }
+
+        let mut ans = 0i32;
+        for i in 0..m {
+            for j in 0..n {
+                if grid[i][j] == 1 {
+                    for k in 0..4 {
+                        ans = ans.max(dfs(i, j, k, 1, &grid, &mut f) + 1);
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3459](https://leetcode.cn/problems/length-of-longest-v-shaped-diagonal-segment/description/) · [LeetCode #3459](https://leetcode.com/problems/length-of-longest-v-shaped-diagonal-segment/description/)。

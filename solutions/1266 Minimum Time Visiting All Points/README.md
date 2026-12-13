@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-visiting-all-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-visiting-all-points/description/) · [源码文件](./1266%20Minimum%20Time%20Visiting%20All%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-visiting-all-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-visiting-all-points/description/) | 源码：[JavaScript](./1266%20Minimum%20Time%20Visiting%20All%20Points.js) · [Go](./1266%20Minimum%20Time%20Visiting%20All%20Points.go) · [Rust](./1266%20Minimum%20Time%20Visiting%20All%20Points.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1266 Minimum Time Visiting All Points.js](./1266%20Minimum%20Time%20Visiting%20All%20Points.js)
 
 ```javascript
@@ -123,9 +125,53 @@ function minTimeToVisitAllPoints(points) {
 }
 ```
 
+### Go
+
+> 源码：[1266 Minimum Time Visiting All Points.go](./1266%20Minimum%20Time%20Visiting%20All%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-visiting-all-points/description/
+
+func minTimeToVisitAllPoints(points [][]int) (ans int) {
+	for i, p := range points[1:] {
+		dx := abs(p[0] - points[i][0])
+		dy := abs(p[1] - points[i][1])
+		ans += max(dx, dy)
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1266 Minimum Time Visiting All Points.rs](./1266%20Minimum%20Time%20Visiting%20All%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-visiting-all-points/description/
+
+impl Solution {
+    pub fn min_time_to_visit_all_points(points: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        for i in 1..points.len() {
+            let dx = (points[i][0] - points[i - 1][0]).abs();
+            let dy = (points[i][1] - points[i - 1][1]).abs();
+            ans += dx.max(dy);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1266](https://leetcode.cn/problems/minimum-time-visiting-all-points/description/) · [LeetCode #1266](https://leetcode.com/problems/minimum-time-visiting-all-points/description/)。

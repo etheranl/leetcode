@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/climbing-stairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/climbing-stairs/description/) · [源码文件](./70%20Climbing%20Stairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/climbing-stairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/climbing-stairs/description/) | 源码：[JavaScript](./70%20Climbing%20Stairs.js) · [Go](./70%20Climbing%20Stairs.go) · [Rust](./70%20Climbing%20Stairs.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[70 Climbing Stairs.js](./70%20Climbing%20Stairs.js)
 
 ```javascript
@@ -122,9 +124,45 @@ var climbStairs = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[70 Climbing Stairs.go](./70%20Climbing%20Stairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/climbing-stairs/description/
+
+func climbStairs(n int) int {
+	a, b := 0, 1
+	for i := 0; i < n; i++ {
+		a, b = b, a+b
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[70 Climbing Stairs.rs](./70%20Climbing%20Stairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/climbing-stairs/description/
+
+impl Solution {
+    pub fn climb_stairs(n: i32) -> i32 {
+        let (mut p, mut q) = (1, 1);
+        for i in 1..n {
+            let t = p + q;
+            p = q;
+            q = t;
+        }
+        q
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #70](https://leetcode.cn/problems/climbing-stairs/description/) · [LeetCode #70](https://leetcode.com/problems/climbing-stairs/description/)。

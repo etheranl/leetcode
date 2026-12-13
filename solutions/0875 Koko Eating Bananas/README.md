@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/koko-eating-bananas/description/) · [LeetCode 英文题面](https://leetcode.com/problems/koko-eating-bananas/description/) · [源码文件](./875%20Koko%20Eating%20Bananas.js)
+> [力扣中文题面](https://leetcode.cn/problems/koko-eating-bananas/description/) · [LeetCode 英文题面](https://leetcode.com/problems/koko-eating-bananas/description/) | 源码：[JavaScript](./875%20Koko%20Eating%20Bananas.js) · [Go](./875%20Koko%20Eating%20Bananas.go) · [Rust](./875%20Koko%20Eating%20Bananas.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[875 Koko Eating Bananas.js](./875%20Koko%20Eating%20Bananas.js)
 
 ```javascript
@@ -141,9 +143,56 @@ function minEatingSpeed(piles, h) {
 }
 ```
 
+### Go
+
+> 源码：[875 Koko Eating Bananas.go](./875%20Koko%20Eating%20Bananas.go)
+
+```go
+// @desc see:https://leetcode.com/problems/koko-eating-bananas/description/
+
+func minEatingSpeed(piles []int, h int) int {
+	return 1 + sort.Search(slices.Max(piles), func(k int) bool {
+		k++
+		s := 0
+		for _, x := range piles {
+			s += (x + k - 1) / k
+		}
+		return s <= h
+	})
+}
+```
+
+### Rust
+
+> 源码：[875 Koko Eating Bananas.rs](./875%20Koko%20Eating%20Bananas.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/koko-eating-bananas/description/
+
+impl Solution {
+    pub fn min_eating_speed(piles: Vec<i32>, h: i32) -> i32 {
+        let mut l = 1;
+        let mut r = *piles.iter().max().unwrap_or(&0);
+        while l < r {
+            let mid = (l + r) >> 1;
+            let mut s = 0;
+            for x in piles.iter() {
+                s += (x + mid - 1) / mid;
+            }
+            if s <= h {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #875](https://leetcode.cn/problems/koko-eating-bananas/description/) · [LeetCode #875](https://leetcode.com/problems/koko-eating-bananas/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/adding-two-negabinary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adding-two-negabinary-numbers/description/) · [源码文件](./1073%20Adding%20Two%20Negabinary%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/adding-two-negabinary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adding-two-negabinary-numbers/description/) | 源码：[JavaScript](./1073%20Adding%20Two%20Negabinary%20Numbers.js) · [Go](./1073%20Adding%20Two%20Negabinary%20Numbers.go) · [Rust](./1073%20Adding%20Two%20Negabinary%20Numbers.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1073 Adding Two Negabinary Numbers.js](./1073%20Adding%20Two%20Negabinary%20Numbers.js)
 
 ```javascript
@@ -144,9 +146,123 @@ function addNegabinary(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[1073 Adding Two Negabinary Numbers.go](./1073%20Adding%20Two%20Negabinary%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/adding-two-negabinary-numbers/description/
+
+func addNegabinary(arr1 []int, arr2 []int) (ans []int) {
+	i, j := len(arr1)-1, len(arr2)-1
+	for c := 0; i >= 0 || j >= 0 || c != 0; i, j = i-1, j-1 {
+		x := c
+		if i >= 0 {
+			x += arr1[i]
+		}
+		if j >= 0 {
+			x += arr2[j]
+		}
+		c = 0
+		if x >= 2 {
+			x -= 2
+			c -= 1
+		} else if x == -1 {
+			x = 1
+			c += 1
+		}
+		ans = append(ans, x)
+	}
+	for len(ans) > 1 && ans[len(ans)-1] == 0 {
+		ans = ans[:len(ans)-1]
+	}
+	for i, j = 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1073 Adding Two Negabinary Numbers.rs](./1073%20Adding%20Two%20Negabinary%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/adding-two-negabinary-numbers/description/
+
+impl Solution {
+    pub fn add_negabinary(arr1: Vec<i32>, arr2: Vec<i32>) -> Vec<i32> {
+        let (arr1, mut arr2) = if arr2.len() < arr1.len() {
+            (arr2, arr1)
+        } else {
+            (arr1, arr2)
+        };
+
+        let mut iter = arr2.iter_mut().rev();
+        let mut carry = 0;
+
+        for (value, target) in arr1.into_iter().rev().zip(&mut iter) {
+            *target += value + carry;
+
+            match target {
+                -1 => {
+                    *target = 1;
+                    carry = 1;
+                }
+                2 => {
+                    *target = 0;
+                    carry = -1;
+                }
+                3 => {
+                    *target = 1;
+                    carry = -1;
+                }
+                _ => carry = 0,
+            }
+        }
+
+        if carry != 0 {
+            loop {
+                if let Some(target) = iter.next() {
+                    *target += carry;
+
+                    match target {
+                        -1 => {
+                            *target = 1;
+                            carry = 1;
+                        }
+                        0 => {
+                            if let Some(i) = arr2.iter().position(|&d| d != 0) {
+                                arr2.splice(0..i, []);
+                            } else {
+                                arr2.truncate(1);
+                            }
+
+                            break;
+                        }
+                        1 => break,
+                        _ => {
+                            *target = 0;
+                            carry = -1;
+                        }
+                    }
+                } else {
+                    arr2.splice(0..0, [1, 1]);
+
+                    break;
+                }
+            }
+        }
+
+        arr2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1073](https://leetcode.cn/problems/adding-two-negabinary-numbers/description/) · [LeetCode #1073](https://leetcode.com/problems/adding-two-negabinary-numbers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cinema-seat-allocation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cinema-seat-allocation/description/) · [源码文件](./1386%20Cinema%20Seat%20Allocation.js)
+> [力扣中文题面](https://leetcode.cn/problems/cinema-seat-allocation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cinema-seat-allocation/description/) | 源码：[JavaScript](./1386%20Cinema%20Seat%20Allocation.js) · [Go](./1386%20Cinema%20Seat%20Allocation.go) · [Rust](./1386%20Cinema%20Seat%20Allocation.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1386 Cinema Seat Allocation.js](./1386%20Cinema%20Seat%20Allocation.js)
 
 ```javascript
@@ -155,9 +157,75 @@ function maxNumberOfFamilies(n, reservedSeats) {
 }
 ```
 
+### Go
+
+> 源码：[1386 Cinema Seat Allocation.go](./1386%20Cinema%20Seat%20Allocation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cinema-seat-allocation/description/
+
+func maxNumberOfFamilies(n int, reservedSeats [][]int) int {
+	d := map[int]int{}
+	for _, e := range reservedSeats {
+		i, j := e[0], e[1]
+		d[i] |= 1 << (10 - j)
+	}
+	ans := (n - len(d)) * 2
+	masks := [3]int{0b0111100000, 0b0000011110, 0b0001111000}
+	for _, x := range d {
+		for _, mask := range masks {
+			if x&mask == 0 {
+				x |= mask
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1386 Cinema Seat Allocation.rs](./1386%20Cinema%20Seat%20Allocation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cinema-seat-allocation/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_number_of_families(n: i32, reserved_seats: Vec<Vec<i32>>) -> i32 {
+        let mut d: HashMap<i32, i32> = HashMap::new();
+
+        for e in reserved_seats {
+            let row = e[0];
+            let col = e[1];
+            let mask = 1 << (10 - col);
+
+            d.entry(row).and_modify(|x| *x |= mask).or_insert(mask);
+        }
+
+        let masks = [0b0111100000, 0b0000011110, 0b0001111000];
+
+        let mut ans = (n - d.len() as i32) * 2;
+
+        for mut x in d.values().copied() {
+            for &mask in &masks {
+                if (x & mask) == 0 {
+                    x |= mask;
+                    ans += 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1386](https://leetcode.cn/problems/cinema-seat-allocation/description/) · [LeetCode #1386](https://leetcode.com/problems/cinema-seat-allocation/description/)。

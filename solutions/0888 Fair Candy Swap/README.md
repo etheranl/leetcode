@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fair-candy-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fair-candy-swap/description/) · [源码文件](./888%20Fair%20Candy%20Swap.js)
+> [力扣中文题面](https://leetcode.cn/problems/fair-candy-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fair-candy-swap/description/) | 源码：[JavaScript](./888%20Fair%20Candy%20Swap.js) · [Go](./888%20Fair%20Candy%20Swap.go) · [Rust](./888%20Fair%20Candy%20Swap.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[888 Fair Candy Swap.js](./888%20Fair%20Candy%20Swap.js)
 
 ```javascript
@@ -125,9 +127,65 @@ function fairCandySwap(aliceSizes, bobSizes) {
 }
 ```
 
+### Go
+
+> 源码：[888 Fair Candy Swap.go](./888%20Fair%20Candy%20Swap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fair-candy-swap/description/
+
+func fairCandySwap(aliceSizes []int, bobSizes []int) []int {
+	s1, s2 := 0, 0
+	s := map[int]bool{}
+	for _, a := range aliceSizes {
+		s1 += a
+	}
+	for _, b := range bobSizes {
+		s2 += b
+		s[b] = true
+	}
+	diff := (s1 - s2) / 2
+	for _, a := range aliceSizes {
+		if b := a - diff; s[b] {
+			return []int{a, b}
+		}
+	}
+	return nil
+}
+```
+
+### Rust
+
+> 源码：[888 Fair Candy Swap.rs](./888%20Fair%20Candy%20Swap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fair-candy-swap/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn fair_candy_swap(alice_sizes: Vec<i32>, bob_sizes: Vec<i32>) -> Vec<i32> {
+        let alice_total = alice_sizes.iter().sum::<i32>();
+        let bob_total = bob_sizes.iter().sum::<i32>();
+        let diff = (bob_total - alice_total) / 2;
+        let alice_sizes = alice_sizes.into_iter().collect::<HashSet<_>>();
+
+        bob_sizes
+            .into_iter()
+            .find_map(|bob_size| {
+                let alice_size = bob_size - diff;
+
+                alice_sizes.contains(&alice_size).then(|| vec![alice_size, bob_size])
+            })
+            .unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #888](https://leetcode.cn/problems/fair-candy-swap/description/) · [LeetCode #888](https://leetcode.com/problems/fair-candy-swap/description/)。

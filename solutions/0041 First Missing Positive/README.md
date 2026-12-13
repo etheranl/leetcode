@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-missing-positive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-missing-positive/description/) · [源码文件](./41%20First%20Missing%20Positive.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-missing-positive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-missing-positive/description/) | 源码：[JavaScript](./41%20First%20Missing%20Positive.js) · [Go](./41%20First%20Missing%20Positive.go) · [Rust](./41%20First%20Missing%20Positive.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[41 First Missing Positive.js](./41%20First%20Missing%20Positive.js)
 
 ```javascript
@@ -116,9 +118,58 @@ var firstMissingPositive = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[41 First Missing Positive.go](./41%20First%20Missing%20Positive.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-missing-positive/description/
+
+func firstMissingPositive(nums []int) int {
+	n := len(nums)
+	for i := range nums {
+		for 0 < nums[i] && nums[i] <= n && nums[i] != nums[nums[i]-1] {
+			nums[i], nums[nums[i]-1] = nums[nums[i]-1], nums[i]
+		}
+	}
+	for i, x := range nums {
+		if x != i+1 {
+			return i + 1
+		}
+	}
+	return n + 1
+}
+```
+
+### Rust
+
+> 源码：[41 First Missing Positive.rs](./41%20First%20Missing%20Positive.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-missing-positive/description/
+
+impl Solution {
+    pub fn first_missing_positive(mut nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        for i in 0..n {
+            while nums[i] > 0 && nums[i] <= n as i32 && nums[i] != nums[nums[i] as usize - 1] {
+                let j = nums[i] as usize - 1;
+                nums.swap(i, j);
+            }
+        }
+        for i in 0..n {
+            if nums[i] != (i + 1) as i32 {
+                return (i + 1) as i32;
+            }
+        }
+        return (n + 1) as i32;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #41](https://leetcode.cn/problems/first-missing-positive/description/) · [LeetCode #41](https://leetcode.com/problems/first-missing-positive/description/)。

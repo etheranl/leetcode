@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-semi-repeating-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-semi-repeating-subarray/description/) · [源码文件](./3641%20Longest%20Semi-Repeating%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-semi-repeating-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-semi-repeating-subarray/description/) | 源码：[JavaScript](./3641%20Longest%20Semi-Repeating%20Subarray.js) · [Go](./3641%20Longest%20Semi-Repeating%20Subarray.go) · [Rust](./3641%20Longest%20Semi-Repeating%20Subarray.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3641 Longest Semi-Repeating Subarray.js](./3641%20Longest%20Semi-Repeating%20Subarray.js)
 
 ```javascript
@@ -146,9 +148,75 @@ function longestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3641 Longest Semi-Repeating Subarray.go](./3641%20Longest%20Semi-Repeating%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-semi-repeating-subarray/description/
+
+func longestSubarray(nums []int, k int) (ans int) {
+	cnt := make(map[int]int)
+	cur, l := 0, 0
+	for r := 0; r < len(nums); r++ {
+		if cnt[nums[r]]++; cnt[nums[r]] == 2 {
+			cur++
+		}
+		for cur > k {
+			if cnt[nums[l]]--; cnt[nums[l]] == 1 {
+				cur--
+			}
+			l++
+		}
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3641 Longest Semi-Repeating Subarray.rs](./3641%20Longest%20Semi-Repeating%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-semi-repeating-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let mut cnt = HashMap::new();
+        let mut ans = 0;
+        let mut cur = 0;
+        let mut l = 0;
+
+        for r in 0..nums.len() {
+            let entry = cnt.entry(nums[r]).or_insert(0);
+            *entry += 1;
+            if *entry == 2 {
+                cur += 1;
+            }
+
+            while cur > k {
+                let entry = cnt.entry(nums[l]).or_insert(0);
+                *entry -= 1;
+                if *entry == 1 {
+                    cur -= 1;
+                }
+                l += 1;
+            }
+
+            ans = ans.max(r - l + 1);
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3641](https://leetcode.cn/problems/longest-semi-repeating-subarray/description/) · [LeetCode #3641](https://leetcode.com/problems/longest-semi-repeating-subarray/description/)。

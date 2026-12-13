@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`数论`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-substrings-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-substrings-ii/description/) · [源码文件](./2949%20Count%20Beautiful%20Substrings%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-substrings-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-substrings-ii/description/) | 源码：[JavaScript](./2949%20Count%20Beautiful%20Substrings%20II.js) · [Go](./2949%20Count%20Beautiful%20Substrings%20II.go) · [Rust](./2949%20Count%20Beautiful%20Substrings%20II.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2949 Count Beautiful Substrings II.js](./2949%20Count%20Beautiful%20Substrings%20II.js)
 
 ```javascript
@@ -155,9 +157,112 @@ function pSqrt(n) {
 }
 ```
 
+### Go
+
+> 源码：[2949 Count Beautiful Substrings II.go](./2949%20Count%20Beautiful%20Substrings%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-beautiful-substrings-ii/description/
+
+func beautifulSubstrings(s string, k int) int64 {
+	const aeiouMask = 1065233
+	l := pSqrt(k * 4)
+	n := len(s)
+	sum := n
+	var ans int64
+
+	type key struct {
+		rem int
+		sum int
+	}
+	counter := make(map[key]int64)
+	counter[key{l - 1, sum}] = 1
+
+	for i := 0; i < n; i++ {
+		bit := int((aeiouMask >> (s[i] - 'a')) & 1)
+		sum += bit*2 - 1
+		cur := key{i % l, sum}
+		ans += counter[cur]
+		counter[cur]++
+	}
+	return ans
+}
+
+func pSqrt(n int) int {
+	res := 1
+	for i := 2; i*i <= n; i++ {
+		i2 := i * i
+		for n%i2 == 0 {
+			res *= i
+			n /= i2
+		}
+		if n%i == 0 {
+			res *= i
+			n /= i
+		}
+	}
+	if n > 1 {
+		res *= n
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[2949 Count Beautiful Substrings II.rs](./2949%20Count%20Beautiful%20Substrings%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-beautiful-substrings-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn beautiful_substrings(s: String, k: i32) -> i64 {
+        fn p_sqrt(mut n: i64) -> i64 {
+            let mut res = 1i64;
+            let mut i = 2i64;
+            while i * i <= n {
+                let i2 = i * i;
+                while n % i2 == 0 {
+                    res *= i;
+                    n /= i2;
+                }
+                if n % i == 0 {
+                    res *= i;
+                    n /= i;
+                }
+                i += 1;
+            }
+            if n > 1 {
+                res *= n;
+            }
+            res
+        }
+
+        let l = p_sqrt(k as i64 * 4);
+        let n = s.len() as i64;
+        let mut sum = n;
+        let mut ans = 0i64;
+        let mut counter: HashMap<(i64, i64), i64> = HashMap::new();
+        counter.insert((0, sum), 1);
+        for (i, b) in s.bytes().enumerate() {
+            let bit = i64::from(matches!(b, b'a' | b'e' | b'i' | b'o' | b'u'));
+            sum += bit * 2 - 1;
+            let key = ((i as i64 + 1) % l, sum);
+            if let Some(&c) = counter.get(&key) {
+                ans += c;
+            }
+            *counter.entry(key).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2949](https://leetcode.cn/problems/count-beautiful-substrings-ii/description/) · [LeetCode #2949](https://leetcode.com/problems/count-beautiful-substrings-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-leaf-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-leaf-in-a-binary-tree/description/) · [源码文件](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-leaf-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-leaf-in-a-binary-tree/description/) | 源码：[JavaScript](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.js) · [Go](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.go) · [Rust](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[742 Closest Leaf in a Binary Tree.js](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -158,10 +160,134 @@ var findClosestLeaf = function(root, k) {
 };
 ```
 
+### Go
+
+> 源码：[742 Closest Leaf in a Binary Tree.go](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-leaf-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findClosestLeaf(root *TreeNode, k int) int {
+	g := map[*TreeNode][]*TreeNode{}
+	var dfs func(*TreeNode, *TreeNode)
+	dfs = func(root, fa *TreeNode) {
+		if root != nil {
+			g[root] = append(g[root], fa)
+			g[fa] = append(g[fa], root)
+			dfs(root.Left, root)
+			dfs(root.Right, root)
+		}
+	}
+	dfs(root, nil)
+	q := []*TreeNode{}
+	vis := map[*TreeNode]bool{}
+	for node := range g {
+		if node != nil && node.Val == k {
+			q = append(q, node)
+			vis[node] = true
+			break
+		}
+	}
+	for {
+		node := q[0]
+		q = q[1:]
+		if node != nil {
+			if node.Left == node.Right {
+				return node.Val
+			}
+			for _, nxt := range g[node] {
+				if !vis[nxt] {
+					vis[nxt] = true
+					q = append(q, nxt)
+				}
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[742 Closest Leaf in a Binary Tree.rs](./742%20Closest%20Leaf%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-leaf-in-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn find_closest_leaf(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i32 {
+        struct NodeInfo {
+            val: i32,
+            is_leaf: bool,
+            adj: Vec<usize>,
+        }
+
+        fn build(
+            node: &Option<Rc<RefCell<TreeNode>>>,
+            parent: Option<usize>,
+            nodes: &mut Vec<NodeInfo>,
+        ) {
+            let Some(rc) = node else { return; };
+            let n = rc.borrow();
+            let id = nodes.len();
+            let is_leaf = n.left.is_none() && n.right.is_none();
+            nodes.push(NodeInfo {
+                val: n.val,
+                is_leaf,
+                adj: Vec::new(),
+            });
+            if let Some(p) = parent {
+                nodes[id].adj.push(p);
+                nodes[p].adj.push(id);
+            }
+            build(&n.left, Some(id), nodes);
+            build(&n.right, Some(id), nodes);
+        }
+
+        let mut nodes = Vec::new();
+        build(&root, None, &mut nodes);
+        let Some(start) = nodes.iter().position(|n| n.val == k) else {
+            return 0;
+        };
+
+        let mut vis = vec![false; nodes.len()];
+        let mut q = VecDeque::new();
+        vis[start] = true;
+        q.push_back(start);
+
+        while let Some(u) = q.pop_front() {
+            if nodes[u].is_leaf {
+                return nodes[u].val;
+            }
+            for &v in &nodes[u].adj {
+                if !vis[v] {
+                    vis[v] = true;
+                    q.push_back(v);
+                }
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #742](https://leetcode.cn/problems/closest-leaf-in-a-binary-tree/description/) · [LeetCode #742](https://leetcode.com/problems/closest-leaf-in-a-binary-tree/description/)。

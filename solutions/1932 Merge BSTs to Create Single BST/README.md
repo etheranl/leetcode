@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`数组`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-bsts-to-create-single-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-bsts-to-create-single-bst/description/) · [源码文件](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-bsts-to-create-single-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-bsts-to-create-single-bst/description/) | 源码：[JavaScript](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.js) · [Go](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.go) · [Rust](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1932 Merge BSTs to Create Single BST.js](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.js)
 
 ```javascript
@@ -187,10 +189,192 @@ var canMerge = function(trees) {
 };
 ```
 
+### Go
+
+> 源码：[1932 Merge BSTs to Create Single BST.go](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-bsts-to-create-single-bst/description/
+
+import "math"
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+func canMerge(trees []*TreeNode) *TreeNode {
+	valueToTree := make(map[int]*TreeNode, len(trees))
+	leafValues := make(map[int]bool)
+	inDegree := make(map[int]int)
+
+	for _, tree := range trees {
+		valueToTree[tree.Val] = tree
+		if tree.Left != nil {
+			leafValues[tree.Left.Val] = true
+		}
+		if tree.Right != nil {
+			leafValues[tree.Right.Val] = true
+		}
+	}
+
+	var root *TreeNode
+	for _, tree := range trees {
+		if !leafValues[tree.Val] {
+			if root != nil {
+				return nil
+			}
+			root = tree
+		}
+		if tree.Left != nil {
+			inDegree[tree.Left.Val]++
+		}
+		if tree.Right != nil {
+			inDegree[tree.Right.Val]++
+		}
+	}
+
+	if root == nil {
+		return nil
+	}
+
+	var mergeTrees func(node *TreeNode) *TreeNode
+	mergeTrees = func(node *TreeNode) *TreeNode {
+		if node == nil {
+			return nil
+		}
+		if node.Left == nil && node.Right == nil && valueToTree[node.Val] != nil && inDegree[node.Val] == 1 {
+			tree := valueToTree[node.Val]
+			if tree == node {
+				return node
+			}
+			delete(valueToTree, node.Val)
+			return mergeTrees(tree)
+		}
+		node.Left = mergeTrees(node.Left)
+		node.Right = mergeTrees(node.Right)
+		return node
+	}
+
+	var isValidBST func(node *TreeNode, mn, mx int) bool
+	isValidBST = func(node *TreeNode, mn, mx int) bool {
+		if node == nil {
+			return true
+		}
+		if node.Val <= mn || node.Val >= mx {
+			return false
+		}
+		return isValidBST(node.Left, mn, node.Val) && isValidBST(node.Right, node.Val, mx)
+	}
+
+	merged := mergeTrees(root)
+	if merged == nil || len(valueToTree) > 1 || !isValidBST(merged, math.MinInt, math.MaxInt) {
+		return nil
+	}
+	return merged
+}
+```
+
+### Rust
+
+> 源码：[1932 Merge BSTs to Create Single BST.rs](./1932%20Merge%20BSTs%20to%20Create%20Single%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-bsts-to-create-single-bst/description/
+
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::mem;
+use std::rc::Rc;
+
+impl Solution {
+    fn validate_binary_tree_option(prev: i32, node: Option<&RefCell<TreeNode>>) -> Option<i32> {
+        node.map_or(Some(prev), |node| Self::validate_binary_tree(prev, node))
+    }
+
+    fn validate_binary_tree(mut prev: i32, node: &RefCell<TreeNode>) -> Option<i32> {
+        let node = node.borrow();
+        let node = &*node;
+
+        prev = Self::validate_binary_tree_option(prev, node.left.as_deref())?;
+
+        if prev < node.val {
+            Self::validate_binary_tree_option(node.val, node.right.as_deref())
+        } else {
+            None
+        }
+    }
+
+    pub fn can_merge(trees: Vec<Option<Rc<RefCell<TreeNode>>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let trees = trees.into_iter().flatten().collect::<Vec<_>>();
+        let mut nodes = HashMap::new();
+        let mut non_roots = HashSet::new();
+
+        for tree in &trees {
+            let tree_holder = tree.borrow();
+            let tree_ref = &*tree_holder;
+
+            for child in [&tree_ref.left, &tree_ref.right].into_iter().flatten() {
+                if !non_roots.insert(child.borrow().val) {
+                    return None;
+                }
+            }
+
+            let tree_val = tree_ref.val;
+
+            drop(tree_holder);
+
+            nodes.insert(tree_val, Rc::clone(tree));
+        }
+
+        nodes
+            .keys()
+            .copied()
+            .find(|key| !non_roots.contains(key))
+            .and_then(|root_val| {
+                let root = nodes.remove(&root_val).unwrap();
+                let mut queue = VecDeque::from([Rc::clone(&root)]);
+
+                loop {
+                    for _ in 0..queue.len() {
+                        let node = queue.pop_front().unwrap();
+                        let mut node = node.borrow_mut();
+                        let node = &mut *node;
+
+                        for child in [&mut node.left, &mut node.right].into_iter().flatten() {
+                            let child_val = child.borrow().val;
+
+                            if let Some(real_child) = nodes.remove(&child_val) {
+                                drop(mem::replace(child, Rc::clone(&real_child)));
+                                queue.push_back(real_child);
+                            }
+                        }
+                    }
+
+                    if queue.is_empty() {
+                        break;
+                    }
+                }
+
+                if !nodes.is_empty() {
+                    return None;
+                }
+
+                Self::validate_binary_tree(i32::MIN, &root).map(|_| root)
+            })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1932](https://leetcode.cn/problems/merge-bsts-to-create-single-bst/description/) · [LeetCode #1932](https://leetcode.com/problems/merge-bsts-to-create-single-bst/description/)。

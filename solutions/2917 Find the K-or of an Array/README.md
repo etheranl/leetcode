@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-or-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-or-of-an-array/description/) · [源码文件](./2917%20Find%20the%20K-or%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-or-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-or-of-an-array/description/) | 源码：[JavaScript](./2917%20Find%20the%20K-or%20of%20an%20Array.js) · [Go](./2917%20Find%20the%20K-or%20of%20an%20Array.go) · [Rust](./2917%20Find%20the%20K-or%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2917 Find the K-or of an Array.js](./2917%20Find%20the%20K-or%20of%20an%20Array.js)
 
 ```javascript
@@ -185,9 +187,47 @@ function findKOr(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2917 Find the K-or of an Array.go](./2917%20Find%20the%20K-or%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-or-of-an-array/description/
+
+func findKOr(nums []int, k int) (ans int) {
+	for i := 0; i < 32; i++ {
+		cnt := 0
+		for _, x := range nums {
+			cnt += (x >> i & 1)
+		}
+		if cnt >= k {
+			ans |= 1 << i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2917 Find the K-or of an Array.rs](./2917%20Find%20the%20K-or%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-or-of-an-array/description/
+
+impl Solution {
+    pub fn find_k_or(nums: Vec<i32>, k: i32) -> i32 {
+        (0..32_u8).fold(0, |result, i| {
+            result | (i32::from(nums.iter().filter(|&&num| (num & (1 << i)) != 0).count() as u8 >= k as u8) << i)
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2917](https://leetcode.cn/problems/find-the-k-or-of-an-array/description/) · [LeetCode #2917](https://leetcode.com/problems/find-the-k-or-of-an-array/description/)。

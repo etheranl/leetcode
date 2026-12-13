@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/basic-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator/description/) · [源码文件](./224%20Basic%20Calculator.js)
+> [力扣中文题面](https://leetcode.cn/problems/basic-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator/description/) | 源码：[JavaScript](./224%20Basic%20Calculator.js) · [Go](./224%20Basic%20Calculator.go) · [Rust](./224%20Basic%20Calculator.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[224 Basic Calculator.js](./224%20Basic%20Calculator.js)
 
 ```javascript
@@ -148,9 +150,127 @@ var calculate = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[224 Basic Calculator.go](./224%20Basic%20Calculator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/basic-calculator/description/
+
+func calculate(s string) (ans int) {
+	stk := []int{}
+	sign := 1
+	n := len(s)
+	for i := 0; i < n; i++ {
+		switch s[i] {
+		case ' ':
+		case '+':
+			sign = 1
+		case '-':
+			sign = -1
+		case '(':
+			stk = append(stk, ans)
+			stk = append(stk, sign)
+			ans, sign = 0, 1
+		case ')':
+			ans *= stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			ans += stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+		default:
+			x := 0
+			j := i
+			for ; j < n && '0' <= s[j] && s[j] <= '9'; j++ {
+				x = x*10 + int(s[j]-'0')
+			}
+			ans += sign * x
+			i = j - 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[224 Basic Calculator.rs](./224%20Basic%20Calculator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/basic-calculator/description/
+
+use std::iter::Peekable;
+
+impl Solution {
+    fn whitespaces(iter: &mut Peekable<impl Iterator<Item = u8>>) {
+        while iter.peek().copied() == Some(b' ') {
+            iter.next();
+        }
+    }
+
+    fn term(iter: &mut Peekable<impl Iterator<Item = u8>>) -> i32 {
+        Self::whitespaces(iter);
+
+        match iter.next().unwrap() {
+            b'(' => {
+                let result = Self::expression(iter);
+
+                Self::whitespaces(iter);
+
+                iter.next();
+
+                result
+            }
+            b'+' => Self::term(iter),
+            b'-' => -Self::term(iter),
+            c => {
+                let mut num = i32::from(c - b'0');
+
+                while let Some(&c @ b'0'..=b'9') = iter.peek() {
+                    num *= 10;
+                    num += i32::from(c - b'0');
+
+                    iter.next();
+                }
+
+                num
+            }
+        }
+    }
+
+    fn expression(iter: &mut Peekable<impl Iterator<Item = u8>>) -> i32 {
+        let mut result = Self::term(iter);
+
+        loop {
+            Self::whitespaces(iter);
+
+            match iter.peek() {
+                Some(b'+') => {
+                    iter.next();
+
+                    result += Self::term(iter);
+                }
+                Some(b'-') => {
+                    iter.next();
+
+                    result -= Self::term(iter);
+                }
+                _ => break,
+            }
+        }
+
+        result
+    }
+
+    pub fn calculate(s: String) -> i32 {
+        Self::expression(&mut s.bytes().peekable())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #224](https://leetcode.cn/problems/basic-calculator/description/) · [LeetCode #224](https://leetcode.com/problems/basic-calculator/description/)。

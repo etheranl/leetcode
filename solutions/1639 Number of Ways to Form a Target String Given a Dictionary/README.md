@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/) · [源码文件](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/) | 源码：[JavaScript](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.js) · [Go](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.go) · [Rust](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1639 Number of Ways to Form a Target String Given a Dictionary.js](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.js)
 
 ```javascript
@@ -180,9 +182,94 @@ function numWays(words, target) {
 }
 ```
 
+### Go
+
+> 源码：[1639 Number of Ways to Form a Target String Given a Dictionary.go](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/
+
+func numWays(words []string, target string) int {
+	m, n := len(target), len(words[0])
+	f := make([][]int, m)
+	cnt := make([][26]int, n)
+	for _, w := range words {
+		for j, c := range w {
+			cnt[j][c-'a']++
+		}
+	}
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	const mod = 1e9 + 7
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= m {
+			return 1
+		}
+		if j >= n {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := dfs(i, j+1)
+		ans = (ans + dfs(i+1, j+1)*cnt[j][target[i]-'a']) % mod
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[1639 Number of Ways to Form a Target String Given a Dictionary.rs](./1639%20Number%20of%20Ways%20to%20Form%20a%20Target%20String%20Given%20a%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/
+
+impl Solution {
+    pub fn num_ways(words: Vec<String>, target: String) -> i32 {
+        // Count characters in each column.
+
+        let word_length = words.first().map_or(0, String::len);
+        let mut columns = vec![[0_u16; 26]; word_length].into_boxed_slice();
+
+        for word in words {
+            for (counts, c) in columns.iter_mut().zip(word.bytes()) {
+                counts[usize::from(c) - usize::from(b'a')] += 1;
+            }
+        }
+
+        // Dynamic programming.
+
+        let mut cache = vec![0_u32; target.len()].into_boxed_slice();
+
+        for counts in &*columns {
+            let mut top_left = 1;
+
+            for (target, c) in cache.iter_mut().zip(target.bytes()) {
+                let drop = u64::from(*target);
+                let pick = u64::from(top_left) * u64::from(counts[usize::from(c) - usize::from(b'a')]);
+
+                top_left = *target;
+                *target = ((drop + pick) % 1_000_000_007) as _;
+            }
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1639](https://leetcode.cn/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/) · [LeetCode #1639](https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/knight-probability-in-chessboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/knight-probability-in-chessboard/description/) · [源码文件](./688%20Knight%20Probability%20in%20Chessboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/knight-probability-in-chessboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/knight-probability-in-chessboard/description/) | 源码：[JavaScript](./688%20Knight%20Probability%20in%20Chessboard.js) · [Go](./688%20Knight%20Probability%20in%20Chessboard.go) · [Rust](./688%20Knight%20Probability%20in%20Chessboard.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[688 Knight Probability in Chessboard.js](./688%20Knight%20Probability%20in%20Chessboard.js)
 
 ```javascript
@@ -167,9 +169,88 @@ function knightProbability(n, k, row, column) {
 }
 ```
 
+### Go
+
+> 源码：[688 Knight Probability in Chessboard.go](./688%20Knight%20Probability%20in%20Chessboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/knight-probability-in-chessboard/description/
+
+func knightProbability(n int, k int, row int, column int) float64 {
+	f := make([][][]float64, k+1)
+	for h := range f {
+		f[h] = make([][]float64, n)
+		for i := range f[h] {
+			f[h][i] = make([]float64, n)
+			for j := range f[h][i] {
+				f[0][i][j] = 1
+			}
+		}
+	}
+	dirs := [9]int{-2, -1, 2, 1, -2, 1, 2, -1, -2}
+	for h := 1; h <= k; h++ {
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				for p := 0; p < 8; p++ {
+					x, y := i+dirs[p], j+dirs[p+1]
+					if x >= 0 && x < n && y >= 0 && y < n {
+						f[h][i][j] += f[h-1][x][y] / 8
+					}
+				}
+			}
+		}
+	}
+	return f[k][row][column]
+}
+```
+
+### Rust
+
+> 源码：[688 Knight Probability in Chessboard.rs](./688%20Knight%20Probability%20in%20Chessboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/knight-probability-in-chessboard/description/
+
+impl Solution {
+    pub fn knight_probability(n: i32, k: i32, row: i32, column: i32) -> f64 {
+        let n = n as usize;
+        let k = k as usize;
+
+        let mut f = vec![vec![vec![0.0; n]; n]; k + 1];
+
+        for i in 0..n {
+            for j in 0..n {
+                f[0][i][j] = 1.0;
+            }
+        }
+
+        let dirs = [-2, -1, 2, 1, -2, 1, 2, -1, -2];
+
+        for h in 1..=k {
+            for i in 0..n {
+                for j in 0..n {
+                    for p in 0..8 {
+                        let x = i as isize + dirs[p];
+                        let y = j as isize + dirs[p + 1];
+
+                        if x >= 0 && x < n as isize && y >= 0 && y < n as isize {
+                            let x = x as usize;
+                            let y = y as usize;
+                            f[h][i][j] += f[h - 1][x][y] / 8.0;
+                        }
+                    }
+                }
+            }
+        }
+
+        f[k][row as usize][column as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #688](https://leetcode.cn/problems/knight-probability-in-chessboard/description/) · [LeetCode #688](https://leetcode.com/problems/knight-probability-in-chessboard/description/)。

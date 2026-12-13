@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-the-winner-of-a-bowling-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-the-winner-of-a-bowling-game/description/) · [源码文件](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-the-winner-of-a-bowling-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-the-winner-of-a-bowling-game/description/) | 源码：[JavaScript](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.js) · [Go](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.go) · [Rust](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2660 Determine the Winner of a Bowling Game.js](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.js)
 
 ```javascript
@@ -163,9 +165,73 @@ function isWinner(player1, player2) {
 }
 ```
 
+### Go
+
+> 源码：[2660 Determine the Winner of a Bowling Game.go](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-the-winner-of-a-bowling-game/description/
+
+func isWinner(player1 []int, player2 []int) int {
+	f := func(arr []int) int {
+		s := 0
+		for i, x := range arr {
+			k := 1
+			if (i > 0 && arr[i-1] == 10) || (i > 1 && arr[i-2] == 10) {
+				k = 2
+			}
+			s += k * x
+		}
+		return s
+	}
+	a, b := f(player1), f(player2)
+	if a > b {
+		return 1
+	}
+	if b > a {
+		return 2
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[2660 Determine the Winner of a Bowling Game.rs](./2660%20Determine%20the%20Winner%20of%20a%20Bowling%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-the-winner-of-a-bowling-game/description/
+
+impl Solution {
+    pub fn is_winner(player1: Vec<i32>, player2: Vec<i32>) -> i32 {
+        let f = |arr: &Vec<i32>| -> i32 {
+            let mut s = 0;
+            for i in 0..arr.len() {
+                let mut k = 1;
+                if (i > 0 && arr[i - 1] == 10) || (i > 1 && arr[i - 2] == 10) {
+                    k = 2;
+                }
+                s += k * arr[i];
+            }
+            s
+        };
+
+        let a = f(&player1);
+        let b = f(&player2);
+        if a > b {
+            1
+        } else if a < b {
+            2
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2660](https://leetcode.cn/problems/determine-the-winner-of-a-bowling-game/description/) · [LeetCode #2660](https://leetcode.com/problems/determine-the-winner-of-a-bowling-game/description/)。

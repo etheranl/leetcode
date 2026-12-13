@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-string/description/) · [源码文件](./536%20Construct%20Binary%20Tree%20from%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-string/description/) | 源码：[JavaScript](./536%20Construct%20Binary%20Tree%20from%20String.js) · [Go](./536%20Construct%20Binary%20Tree%20from%20String.go) · [Rust](./536%20Construct%20Binary%20Tree%20from%20String.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[536 Construct Binary Tree from String.js](./536%20Construct%20Binary%20Tree%20from%20String.js)
 
 ```javascript
@@ -140,9 +142,109 @@ var str2tree = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[536 Construct Binary Tree from String.go](./536%20Construct%20Binary%20Tree%20from%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-string/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func str2tree(s string) *TreeNode {
+	var dfs func(s string) *TreeNode
+	dfs = func(s string) *TreeNode {
+		if s == "" {
+			return nil
+		}
+		p := strings.IndexAny(s, "(")
+		if p == -1 {
+			v, _ := strconv.Atoi(s)
+			return &TreeNode{Val: v}
+		}
+		v, _ := strconv.Atoi(s[:p])
+		root := &TreeNode{Val: v}
+		start := p
+		cnt := 0
+		for i := p; i < len(s); i++ {
+			if s[i] == '(' {
+				cnt++
+			} else if s[i] == ')' {
+				cnt--
+			}
+			if cnt == 0 {
+				if p == start {
+					root.Left = dfs(s[start+1 : i])
+					start = i + 1
+				} else {
+					root.Right = dfs(s[start+1 : i])
+				}
+			}
+		}
+		return root
+	}
+	return dfs(s)
+}
+```
+
+### Rust
+
+> 源码：[536 Construct Binary Tree from String.rs](./536%20Construct%20Binary%20Tree%20from%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-string/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn str2tree(s: String) -> Option<Rc<RefCell<TreeNode>>> {
+        fn parse(bytes: &[u8]) -> Option<Rc<RefCell<TreeNode>>> {
+            if bytes.is_empty() {
+                return None;
+            }
+            let Some(p) = bytes.iter().position(|&b| b == b'(') else {
+                let val: i32 = std::str::from_utf8(bytes).unwrap().parse().unwrap();
+                return Some(Rc::new(RefCell::new(TreeNode::new(val))));
+            };
+            let val: i32 = std::str::from_utf8(&bytes[..p]).unwrap().parse().unwrap();
+            let root = Rc::new(RefCell::new(TreeNode::new(val)));
+            let mut start = p;
+            let mut cnt = 0i32;
+            for i in p..bytes.len() {
+                if bytes[i] == b'(' {
+                    cnt += 1;
+                } else if bytes[i] == b')' {
+                    cnt -= 1;
+                }
+                if cnt == 0 {
+                    let child = parse(&bytes[start + 1..i]);
+                    if p == start {
+                        root.borrow_mut().left = child;
+                        start = i + 1;
+                    } else {
+                        root.borrow_mut().right = child;
+                    }
+                }
+            }
+            Some(root)
+        }
+
+        parse(s.as_bytes())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #536](https://leetcode.cn/problems/construct-binary-tree-from-string/description/) · [LeetCode #536](https://leetcode.com/problems/construct-binary-tree-from-string/description/)。

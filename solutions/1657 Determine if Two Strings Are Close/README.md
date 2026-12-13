@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-if-two-strings-are-close/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-two-strings-are-close/description/) · [源码文件](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-if-two-strings-are-close/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-two-strings-are-close/description/) | 源码：[JavaScript](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.js) · [Go](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.go) · [Rust](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1657 Determine if Two Strings Are Close.js](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.js)
 
 ```javascript
@@ -159,9 +161,63 @@ function closeStrings(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[1657 Determine if Two Strings Are Close.go](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-if-two-strings-are-close/description/
+
+func closeStrings(word1 string, word2 string) bool {
+	cnt1 := make([]int, 26)
+	cnt2 := make([]int, 26)
+	for _, c := range word1 {
+		cnt1[c-'a']++
+	}
+	for _, c := range word2 {
+		cnt2[c-'a']++
+	}
+	if !slices.EqualFunc(cnt1, cnt2, func(v1, v2 int) bool { return (v1 == 0) == (v2 == 0) }) {
+		return false
+	}
+	sort.Ints(cnt1)
+	sort.Ints(cnt2)
+	return slices.Equal(cnt1, cnt2)
+}
+```
+
+### Rust
+
+> 源码：[1657 Determine if Two Strings Are Close.rs](./1657%20Determine%20if%20Two%20Strings%20Are%20Close.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-if-two-strings-are-close/description/
+
+impl Solution {
+    pub fn close_strings(word1: String, word2: String) -> bool {
+        let mut cnt1 = vec![0; 26];
+        let mut cnt2 = vec![0; 26];
+        for c in word1.chars() {
+            cnt1[((c as u8) - b'a') as usize] += 1;
+        }
+        for c in word2.chars() {
+            cnt2[((c as u8) - b'a') as usize] += 1;
+        }
+        for i in 0..26 {
+            if (cnt1[i] == 0) != (cnt2[i] == 0) {
+                return false;
+            }
+        }
+        cnt1.sort();
+        cnt2.sort();
+        cnt1 == cnt2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1657](https://leetcode.cn/problems/determine-if-two-strings-are-close/description/) · [LeetCode #1657](https://leetcode.com/problems/determine-if-two-strings-are-close/description/)。

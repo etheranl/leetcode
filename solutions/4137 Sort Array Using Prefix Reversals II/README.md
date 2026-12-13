@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-array-using-prefix-reversals-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-using-prefix-reversals-ii/description/) · [源码文件](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-array-using-prefix-reversals-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-using-prefix-reversals-ii/description/) | 源码：[JavaScript](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.js) · [Go](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.go) · [Rust](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4137 Sort Array Using Prefix Reversals II.js](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.js)
 
 ```javascript
@@ -246,9 +248,121 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[4137 Sort Array Using Prefix Reversals II.go](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-array-using-prefix-reversals-ii/description/
+
+func sortArray(nums []int, pre []int, cost []int) int {
+	n := len(nums)
+	start, target := make([]byte, n), make([]byte, n)
+
+	for i, x := range nums {
+		start[i] = byte(x)
+		target[i] = byte(i)
+	}
+
+	s, t := string(start), string(target)
+	dist := map[string]int{s: 0}
+	pq := &PriorityQueue{{0, s}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(Node)
+		d, x := cur.d, cur.s
+
+		if d > dist[x] {
+			continue
+		}
+		if x == t {
+			return d
+		}
+
+		for i, k := range pre {
+			y := []byte(x)
+			slices.Reverse(y[:k])
+			ns := string(y)
+			nd := d + cost[i]
+
+			if old, ok := dist[ns]; !ok || nd < old {
+				dist[ns] = nd
+				heap.Push(pq, Node{nd, ns})
+			}
+		}
+	}
+
+	return -1
+}
+
+type Node struct {
+	d int
+	s string
+}
+
+type PriorityQueue []Node
+
+func (h PriorityQueue) Len() int           { return len(h) }
+func (h PriorityQueue) Less(i, j int) bool { return h[i].d < h[j].d }
+func (h PriorityQueue) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *PriorityQueue) Push(x any)        { *h = append(*h, x.(Node)) }
+func (h *PriorityQueue) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4137 Sort Array Using Prefix Reversals II.rs](./4137%20Sort%20Array%20Using%20Prefix%20Reversals%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-array-using-prefix-reversals-ii/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn sort_array(nums: Vec<i32>, pre: Vec<i32>, cost: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let start: Vec<u8> = nums.iter().map(|&x| x as u8).collect();
+        let target: Vec<u8> = (0..n as u8).collect();
+
+        let mut dist: HashMap<Vec<u8>, i32> = HashMap::new();
+        dist.insert(start.clone(), 0);
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0, start)));
+
+        while let Some(Reverse((d, x))) = pq.pop() {
+            if d > *dist.get(&x).unwrap_or(&i32::MAX) {
+                continue;
+            }
+            if x == target {
+                return d;
+            }
+
+            for (&k, &c) in pre.iter().zip(cost.iter()) {
+                let mut y = x.clone();
+                y[..k as usize].reverse();
+                let nd = d + c;
+                if nd < *dist.get(&y).unwrap_or(&i32::MAX) {
+                    dist.insert(y.clone(), nd);
+                    pq.push(Reverse((nd, y)));
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4137](https://leetcode.cn/problems/sort-array-using-prefix-reversals-ii/description/) · [LeetCode #4137](https://leetcode.com/problems/sort-array-using-prefix-reversals-ii/description/)。

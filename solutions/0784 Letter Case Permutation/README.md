@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/letter-case-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-case-permutation/description/) · [源码文件](./784%20Letter%20Case%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/letter-case-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-case-permutation/description/) | 源码：[JavaScript](./784%20Letter%20Case%20Permutation.js) · [Go](./784%20Letter%20Case%20Permutation.go) · [Rust](./784%20Letter%20Case%20Permutation.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[784 Letter Case Permutation.js](./784%20Letter%20Case%20Permutation.js)
 
 ```javascript
@@ -116,9 +118,65 @@ function letterCasePermutation(s) {
 }
 ```
 
+### Go
+
+> 源码：[784 Letter Case Permutation.go](./784%20Letter%20Case%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/letter-case-permutation/description/
+
+func letterCasePermutation(s string) (ans []string) {
+	t := []byte(s)
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= len(t) {
+			ans = append(ans, string(t))
+			return
+		}
+		dfs(i + 1)
+		if t[i] >= 'A' {
+			t[i] ^= 32
+			dfs(i + 1)
+		}
+	}
+
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[784 Letter Case Permutation.rs](./784%20Letter%20Case%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/letter-case-permutation/description/
+
+impl Solution {
+    pub fn letter_case_permutation(s: String) -> Vec<String> {
+        fn dfs(i: usize, t: &mut Vec<char>, ans: &mut Vec<String>) {
+            if i >= t.len() {
+                ans.push(t.iter().collect());
+                return;
+            }
+            dfs(i + 1, t, ans);
+            if t[i].is_alphabetic() {
+                t[i] = (t[i] as u8 ^ 32) as char;
+                dfs(i + 1, t, ans);
+            }
+        }
+
+        let mut t: Vec<char> = s.chars().collect();
+        let mut ans = Vec::new();
+        dfs(0, &mut t, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #784](https://leetcode.cn/problems/letter-case-permutation/description/) · [LeetCode #784](https://leetcode.com/problems/letter-case-permutation/description/)。

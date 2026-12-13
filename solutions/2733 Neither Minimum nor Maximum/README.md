@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/neither-minimum-nor-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/neither-minimum-nor-maximum/description/) · [源码文件](./2733%20Neither%20Minimum%20nor%20Maximum.js)
+> [力扣中文题面](https://leetcode.cn/problems/neither-minimum-nor-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/neither-minimum-nor-maximum/description/) | 源码：[JavaScript](./2733%20Neither%20Minimum%20nor%20Maximum.js) · [Go](./2733%20Neither%20Minimum%20nor%20Maximum.go) · [Rust](./2733%20Neither%20Minimum%20nor%20Maximum.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2733 Neither Minimum nor Maximum.js](./2733%20Neither%20Minimum%20nor%20Maximum.js)
 
 ```javascript
@@ -110,10 +112,60 @@ var findNonMinOrMax = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2733 Neither Minimum nor Maximum.go](./2733%20Neither%20Minimum%20nor%20Maximum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/neither-minimum-nor-maximum/description/
+
+func findNonMinOrMax(nums []int) int {
+	mi, mx := slices.Min(nums), slices.Max(nums)
+	for _, x := range nums {
+		if x != mi && x != mx {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2733 Neither Minimum nor Maximum.rs](./2733%20Neither%20Minimum%20nor%20Maximum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/neither-minimum-nor-maximum/description/
+
+impl Solution {
+    pub fn find_non_min_or_max(nums: Vec<i32>) -> i32 {
+        let mut mi = 100;
+        let mut mx = 0;
+
+        for &ele in nums.iter() {
+            if ele < mi {
+                mi = ele;
+            }
+            if ele > mx {
+                mx = ele;
+            }
+        }
+
+        for &ele in nums.iter() {
+            if ele != mi && ele != mx {
+                return ele;
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2733](https://leetcode.cn/problems/neither-minimum-nor-maximum/description/) · [LeetCode #2733](https://leetcode.com/problems/neither-minimum-nor-maximum/description/)。

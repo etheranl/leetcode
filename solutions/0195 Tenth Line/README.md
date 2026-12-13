@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Shell` | **标签**：`Shell`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tenth-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tenth-line/description/) · [源码文件](./195%20Tenth%20Line.sh)
+> [力扣中文题面](https://leetcode.cn/problems/tenth-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tenth-line/description/) | 源码：[Shell](./195%20Tenth%20Line.sh)
 
 ## 题目描述
 
@@ -62,6 +62,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Shell
+
 > 源码：[195 Tenth Line.sh](./195%20Tenth%20Line.sh)
 
 ```bash
@@ -75,5 +77,5 @@ sed -n 10p file.txt
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #195](https://leetcode.cn/problems/tenth-line/description/) · [LeetCode #195](https://leetcode.com/problems/tenth-line/description/)。

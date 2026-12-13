@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-among-children-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-among-children-i/description/) · [源码文件](./2928%20Distribute%20Candies%20Among%20Children%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-among-children-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-among-children-i/description/) | 源码：[JavaScript](./2928%20Distribute%20Candies%20Among%20Children%20I.js) · [Go](./2928%20Distribute%20Candies%20Among%20Children%20I.go) · [Rust](./2928%20Distribute%20Candies%20Among%20Children%20I.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2928 Distribute Candies Among Children I.js](./2928%20Distribute%20Candies%20Among%20Children%20I.js)
 
 ```javascript
@@ -115,9 +117,67 @@ function distributeCandies(n, limit) {
 }
 ```
 
+### Go
+
+> 源码：[2928 Distribute Candies Among Children I.go](./2928%20Distribute%20Candies%20Among%20Children%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-candies-among-children-i/description/
+
+func distributeCandies(n int, limit int) int {
+	comb2 := func(n int) int {
+		return n * (n - 1) / 2
+	}
+	if n > 3*limit {
+		return 0
+	}
+	ans := comb2(n + 2)
+	if n > limit {
+		ans -= 3 * comb2(n-limit+1)
+	}
+	if n-2 >= 2*limit {
+		ans += 3 * comb2(n-2*limit)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2928 Distribute Candies Among Children I.rs](./2928%20Distribute%20Candies%20Among%20Children%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-candies-among-children-i/description/
+
+impl Solution {
+    pub fn distribute_candies(n: i32, limit: i32) -> i32 {
+        const fn c2(x: u32) -> u32 {
+            x * x.wrapping_sub(1) / 2
+        }
+
+        let n = n.cast_unsigned();
+        let limit = limit.cast_unsigned();
+        let mut x = n + 2;
+        let mut result = c2(x);
+
+        x = x.saturating_sub(limit + 1);
+        result -= 3 * c2(x);
+
+        x = x.saturating_sub(limit + 1);
+        result += 3 * c2(x);
+
+        x = x.saturating_sub(limit + 1);
+        result -= c2(x);
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2928](https://leetcode.cn/problems/distribute-candies-among-children-i/description/) · [LeetCode #2928](https://leetcode.com/problems/distribute-candies-among-children-i/description/)。

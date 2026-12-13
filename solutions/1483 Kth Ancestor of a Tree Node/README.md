@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-ancestor-of-a-tree-node/description/) · [源码文件](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-ancestor-of-a-tree-node/description/) | 源码：[JavaScript](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.js) · [Go](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.go) · [Rust](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1483 Kth Ancestor of a Tree Node.js](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.js)
 
 ```javascript
@@ -168,9 +170,128 @@ class TreeAncestor {
 }
 ```
 
+### Go
+
+> 源码：[1483 Kth Ancestor of a Tree Node.go](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-ancestor-of-a-tree-node/description/
+
+type TreeAncestor struct {
+	p [][18]int
+}
+
+func Constructor(n int, parent []int) TreeAncestor {
+	p := make([][18]int, n)
+	for i, fa := range parent {
+		p[i][0] = fa
+		for j := 1; j < 18; j++ {
+			p[i][j] = -1
+		}
+	}
+	for j := 1; j < 18; j++ {
+		for i := range p {
+			if p[i][j-1] == -1 {
+				continue
+			}
+			p[i][j] = p[p[i][j-1]][j-1]
+		}
+	}
+	return TreeAncestor{p}
+}
+
+func (this *TreeAncestor) GetKthAncestor(node int, k int) int {
+	for i := 17; i >= 0; i-- {
+		if k>>i&1 == 1 {
+			node = this.p[node][i]
+			if node == -1 {
+				break
+			}
+		}
+	}
+	return node
+}
+
+/**
+ * Your TreeAncestor object will be instantiated and called as such:
+ * obj := Constructor(n, parent);
+ * param_1 := obj.GetKthAncestor(node,k);
+ */
+```
+
+### Rust
+
+> 源码：[1483 Kth Ancestor of a Tree Node.rs](./1483%20Kth%20Ancestor%20of%20a%20Tree%20Node.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-ancestor-of-a-tree-node/description/
+
+const NOT_CALCULATED: u16 = u16::MAX - 1;
+const COLUMNS: usize = 16;
+
+pub struct TreeAncestor {
+    parents: Box<[u16]>,
+}
+
+impl TreeAncestor {
+    fn new(n: i32, parent: Vec<i32>) -> Self {
+        let _ = n;
+        let mut parents = vec![NOT_CALCULATED; COLUMNS * parent.len()].into_boxed_slice();
+
+        for (target, parent) in parents.iter_mut().step_by(COLUMNS).zip(parent) {
+            *target = parent as _;
+        }
+
+        Self { parents }
+    }
+
+    fn get_kth_ancestor(&mut self, node: i32, k: i32) -> i32 {
+        fn get_jump(parents: &mut [u16], node: u16, i: u16) -> u16 {
+            let address = COLUMNS * usize::from(node) + usize::from(i);
+            let mut candidate = parents[address];
+
+            if candidate == NOT_CALCULATED {
+                let jump = get_jump(parents, node, i - 1);
+
+                candidate = if jump == u16::MAX {
+                    u16::MAX
+                } else {
+                    get_jump(parents, jump, i - 1)
+                };
+
+                parents[address] = candidate;
+            }
+
+            candidate
+        }
+
+        fn inner(parents: &mut [u16], mut node: u16, mut k: u16) -> u16 {
+            loop {
+                node = get_jump(parents, node, k.trailing_zeros() as _);
+
+                if node == u16::MAX {
+                    break;
+                }
+
+                k &= k - 1;
+
+                if k == 0 {
+                    break;
+                }
+            }
+
+            node
+        }
+
+        i32::from(inner(&mut self.parents, node as _, k as _) as i16)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1483](https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/description/) · [LeetCode #1483](https://leetcode.com/problems/kth-ancestor-of-a-tree-node/description/)。

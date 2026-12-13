@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-palindromes-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-palindromes-after-operations/description/) · [源码文件](./3035%20Maximum%20Palindromes%20After%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-palindromes-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-palindromes-after-operations/description/) | 源码：[JavaScript](./3035%20Maximum%20Palindromes%20After%20Operations.js) · [Go](./3035%20Maximum%20Palindromes%20After%20Operations.go) · [Rust](./3035%20Maximum%20Palindromes%20After%20Operations.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3035 Maximum Palindromes After Operations.js](./3035%20Maximum%20Palindromes%20After%20Operations.js)
 
 ```javascript
@@ -138,9 +140,88 @@ function maxPalindromesAfterOperations(words) {
 }
 ```
 
+### Go
+
+> 源码：[3035 Maximum Palindromes After Operations.go](./3035%20Maximum%20Palindromes%20After%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-palindromes-after-operations/description/
+
+func maxPalindromesAfterOperations(words []string) (ans int) {
+	var s, mask int
+	for _, w := range words {
+		s += len(w)
+		for _, c := range w {
+			mask ^= 1 << (c - 'a')
+		}
+	}
+	s -= bits.OnesCount(uint(mask))
+	sort.Slice(words, func(i, j int) bool {
+		return len(words[i]) < len(words[j])
+	})
+	for _, w := range words {
+		s -= len(w) / 2 * 2
+		if s < 0 {
+			break
+		}
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3035 Maximum Palindromes After Operations.rs](./3035%20Maximum%20Palindromes%20After%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-palindromes-after-operations/description/
+
+impl Solution {
+    pub fn max_palindromes_after_operations(words: Vec<String>) -> i32 {
+        let mut counts = [0_u32; 26];
+
+        let mut word_lengths = words
+            .into_iter()
+            .map(|word| {
+                for c in word.bytes() {
+                    counts[usize::from(c) - usize::from(b'a')] += 1;
+                }
+
+                word.len() as u16
+            })
+            .collect::<Vec<_>>();
+
+        let mut even_pairs = 0;
+
+        for count in counts {
+            even_pairs += (count / 2) as u16;
+        }
+
+        word_lengths.sort_unstable();
+
+        word_lengths
+            .iter()
+            .take_while(|&&length| {
+                let required_even_pairs = length / 2;
+
+                if even_pairs < required_even_pairs {
+                    false
+                } else {
+                    even_pairs -= required_even_pairs;
+
+                    true
+                }
+            })
+            .count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3035](https://leetcode.cn/problems/maximum-palindromes-after-operations/description/) · [LeetCode #3035](https://leetcode.com/problems/maximum-palindromes-after-operations/description/)。

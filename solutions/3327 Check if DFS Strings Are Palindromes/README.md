@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`字符串`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-dfs-strings-are-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-dfs-strings-are-palindromes/description/) · [源码文件](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-dfs-strings-are-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-dfs-strings-are-palindromes/description/) | 源码：[JavaScript](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.js) · [Go](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.go) · [Rust](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3327 Check if DFS Strings Are Palindromes.js](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.js)
 
 ```javascript
@@ -213,9 +215,148 @@ var findAnswer = function(parent, s) {
 };
 ```
 
+### Go
+
+> 源码：[3327 Check if DFS Strings Are Palindromes.go](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-dfs-strings-are-palindromes/description/
+
+type Hashing struct {
+	p   []int64
+	h   []int64
+	mod int64
+}
+
+func NewHashing(word string, base, mod int64) *Hashing {
+	n := len(word)
+	p := make([]int64, n+1)
+	h := make([]int64, n+1)
+	p[0] = 1
+	for i := 1; i <= n; i++ {
+		p[i] = p[i-1] * base % mod
+		h[i] = (h[i-1]*base + int64(word[i-1])) % mod
+	}
+	return &Hashing{p, h, mod}
+}
+
+func (hs *Hashing) query(l, r int) int64 {
+	return (hs.h[r] - hs.h[l-1]*hs.p[r-l+1]%hs.mod + hs.mod) % hs.mod
+}
+
+func findAnswer(parent []int, s string) (ans []bool) {
+	n := len(s)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+	dfsStr := []byte{}
+	pos := make([][2]int, n)
+	var dfs func(int)
+	dfs = func(i int) {
+		l := len(dfsStr) + 1
+		for _, j := range g[i] {
+			dfs(j)
+		}
+		dfsStr = append(dfsStr, s[i])
+		r := len(dfsStr)
+		pos[i] = [2]int{l, r}
+	}
+
+	const base = 13331
+	const mod = 998244353
+	dfs(0)
+	h1 := NewHashing(string(dfsStr), base, mod)
+	for i, j := 0, len(dfsStr)-1; i < j; i, j = i+1, j-1 {
+		dfsStr[i], dfsStr[j] = dfsStr[j], dfsStr[i]
+	}
+	h2 := NewHashing(string(dfsStr), base, mod)
+	for i := 0; i < n; i++ {
+		l, r := pos[i][0], pos[i][1]
+		k := r - l + 1
+		v1 := h1.query(l, l+k/2-1)
+		v2 := h2.query(n-r+1, n-r+1+k/2-1)
+		ans = append(ans, v1 == v2)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3327 Check if DFS Strings Are Palindromes.rs](./3327%20Check%20if%20DFS%20Strings%20Are%20Palindromes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-dfs-strings-are-palindromes/description/
+
+impl Solution {
+    pub fn find_answer(parent: Vec<i32>, s: String) -> Vec<bool> {
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            g[parent[i] as usize].push(i);
+        }
+
+        let mut dfs_str = Vec::with_capacity(n);
+        let mut pos = vec![(0usize, 0usize); n];
+        let mut stack = vec![(0usize, false)];
+        while let Some((u, visited)) = stack.pop() {
+            if !visited {
+                pos[u].0 = dfs_str.len();
+                stack.push((u, true));
+                for &v in g[u].iter().rev() {
+                    stack.push((v, false));
+                }
+            } else {
+                dfs_str.push(s[u]);
+                pos[u].1 = dfs_str.len();
+            }
+        }
+
+        struct Hashing {
+            p: Vec<i64>,
+            h: Vec<i64>,
+            m: i64,
+        }
+
+        impl Hashing {
+            fn new(word: &[u8], base: i64, m: i64) -> Self {
+                let n = word.len();
+                let mut p = vec![0i64; n + 1];
+                let mut h = vec![0i64; n + 1];
+                p[0] = 1;
+                for i in 1..=n {
+                    p[i] = p[i - 1] * base % m;
+                    h[i] = (h[i - 1] * base + word[i - 1] as i64) % m;
+                }
+                Self { p, h, m }
+            }
+
+            fn query(&self, l: usize, len: usize) -> i64 {
+                (self.h[l + len] - self.h[l] * self.p[len] % self.m + self.m) % self.m
+            }
+        }
+
+        const BASE: i64 = 13331;
+        const MOD: i64 = 998_244_353;
+        let h1 = Hashing::new(&dfs_str, BASE, MOD);
+        dfs_str.reverse();
+        let h2 = Hashing::new(&dfs_str, BASE, MOD);
+
+        pos.into_iter()
+            .map(|(l, r)| {
+                let half = (r - l) / 2;
+                h1.query(l, half) == h2.query(n - r, half)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3327](https://leetcode.cn/problems/check-if-dfs-strings-are-palindromes/description/) · [LeetCode #3327](https://leetcode.com/problems/check-if-dfs-strings-are-palindromes/description/)。

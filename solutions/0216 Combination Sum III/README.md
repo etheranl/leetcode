@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/combination-sum-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-iii/description/) · [源码文件](./216%20Combination%20Sum%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/combination-sum-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-iii/description/) | 源码：[JavaScript](./216%20Combination%20Sum%20III.js) · [Go](./216%20Combination%20Sum%20III.go) · [Rust](./216%20Combination%20Sum%20III.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[216 Combination Sum III.js](./216%20Combination%20Sum%20III.js)
 
 ```javascript
@@ -161,9 +163,92 @@ var combinationSum3 = function (k, n) {
 };
 ```
 
+### Go
+
+> 源码：[216 Combination Sum III.go](./216%20Combination%20Sum%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/combination-sum-iii/description/
+
+func combinationSum3(k int, n int) (ans [][]int) {
+	t := []int{}
+	var dfs func(i, s int)
+	dfs = func(i, s int) {
+		if s == 0 {
+			if len(t) == k {
+				ans = append(ans, slices.Clone(t))
+			}
+			return
+		}
+		if i > 9 || i > s || len(t) >= k {
+			return
+		}
+		t = append(t, i)
+		dfs(i+1, s-i)
+		t = t[:len(t)-1]
+		dfs(i+1, s)
+	}
+	dfs(1, n)
+	return
+}
+```
+
+### Rust
+
+> 源码：[216 Combination Sum III.rs](./216%20Combination%20Sum%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/combination-sum-iii/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn combination_sum3(k: i32, n: i32) -> Vec<Vec<i32>> {
+        let mut ret = Vec::new();
+        let mut candidates = (1..=9).collect();
+        let mut cur_vec = Vec::new();
+        Self::dfs(n, k, 0, 0, &mut cur_vec, &mut candidates, &mut ret);
+        ret
+    }
+
+    #[allow(dead_code)]
+    fn dfs(
+        target: i32,
+        length: i32,
+        cur_index: usize,
+        cur_sum: i32,
+        cur_vec: &mut Vec<i32>,
+        candidates: &Vec<i32>,
+        ans: &mut Vec<Vec<i32>>,
+    ) {
+        if cur_sum > target || cur_vec.len() > (length as usize) {
+            // No answer for this
+            return;
+        }
+        if cur_sum == target && cur_vec.len() == (length as usize) {
+            // We get an answer
+            ans.push(cur_vec.clone());
+            return;
+        }
+        for i in cur_index..candidates.len() {
+            cur_vec.push(candidates[i]);
+            Self::dfs(
+                target,
+                length,
+                i + 1,
+                cur_sum + candidates[i],
+                cur_vec,
+                candidates,
+                ans,
+            );
+            cur_vec.pop().unwrap();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #216](https://leetcode.cn/problems/combination-sum-iii/description/) · [LeetCode #216](https://leetcode.com/problems/combination-sum-iii/description/)。

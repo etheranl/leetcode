@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-kth-character-in-expanded-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-character-in-expanded-string/description/) · [源码文件](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-kth-character-in-expanded-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-character-in-expanded-string/description/) | 源码：[JavaScript](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.js) · [Go](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.go) · [Rust](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3744 Find Kth Character in Expanded String.js](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.js)
 
 ```javascript
@@ -150,9 +152,70 @@ function kthCharacter(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3744 Find Kth Character in Expanded String.go](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-kth-character-in-expanded-string/description/
+
+func kthCharacter(s string, k int64) byte {
+	for _, w := range strings.Split(s, " ") {
+		m := (1 + int64(len(w))) * int64(len(w)) / 2
+		if k == m {
+			return ' '
+		}
+		if k > m {
+			k -= m + 1
+		} else {
+			var cur int64
+			for i := 0; ; i++ {
+				cur += int64(i + 1)
+				if k < cur {
+					return w[i]
+				}
+			}
+		}
+	}
+	return ' '
+}
+```
+
+### Rust
+
+> 源码：[3744 Find Kth Character in Expanded String.rs](./3744%20Find%20Kth%20Character%20in%20Expanded%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-kth-character-in-expanded-string/description/
+
+impl Solution {
+    pub fn kth_character(s: String, mut k: i64) -> char {
+        for w in s.split(' ') {
+            let len = w.len() as i64;
+            let m = (1 + len) * len / 2;
+            if k == m {
+                return ' ';
+            }
+            if k > m {
+                k -= m + 1;
+            } else {
+                let mut cur = 0i64;
+                for (i, &b) in w.as_bytes().iter().enumerate() {
+                    cur += i as i64 + 1;
+                    if k < cur {
+                        return b as char;
+                    }
+                }
+            }
+        }
+        ' '
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3744](https://leetcode.cn/problems/find-kth-character-in-expanded-string/description/) · [LeetCode #3744](https://leetcode.com/problems/find-kth-character-in-expanded-string/description/)。

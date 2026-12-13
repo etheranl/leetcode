@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-vowel-strings-in-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowel-strings-in-ranges/description/) · [源码文件](./2559%20Count%20Vowel%20Strings%20in%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-vowel-strings-in-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowel-strings-in-ranges/description/) | 源码：[JavaScript](./2559%20Count%20Vowel%20Strings%20in%20Ranges.js) · [Go](./2559%20Count%20Vowel%20Strings%20in%20Ranges.go) · [Rust](./2559%20Count%20Vowel%20Strings%20in%20Ranges.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2559 Count Vowel Strings in Ranges.js](./2559%20Count%20Vowel%20Strings%20in%20Ranges.js)
 
 ```javascript
@@ -119,9 +121,77 @@ function vowelStrings(words, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2559 Count Vowel Strings in Ranges.go](./2559%20Count%20Vowel%20Strings%20in%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-vowel-strings-in-ranges/description/
+
+func vowelStrings(words []string, queries [][]int) []int {
+	vowels := map[byte]bool{'a': true, 'e': true, 'i': true, 'o': true, 'u': true}
+	nums := []int{}
+	for i, w := range words {
+		if vowels[w[0]] && vowels[w[len(w)-1]] {
+			nums = append(nums, i)
+		}
+	}
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		l, r := q[0], q[1]
+		ans[i] = sort.SearchInts(nums, r+1) - sort.SearchInts(nums, l)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2559 Count Vowel Strings in Ranges.rs](./2559%20Count%20Vowel%20Strings%20in%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-vowel-strings-in-ranges/description/
+
+impl Solution {
+    fn is_vowel(c: u8) -> bool {
+        matches!(c, b'a' | b'e' | b'i' | b'o' | b'u')
+    }
+
+    pub fn vowel_strings(words: Vec<String>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut count = 0;
+
+        let prefix_sums = words
+            .into_iter()
+            .map(|word| {
+                count += u32::from(
+                    word.as_bytes().first().copied().is_some_and(Self::is_vowel)
+                        && word.as_bytes().last().copied().is_some_and(Self::is_vowel),
+                );
+
+                count
+            })
+            .collect::<Box<_>>();
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [left, right] = query.try_into().ok().unwrap();
+
+                (prefix_sums[right.cast_unsigned() as usize]
+                    - prefix_sums
+                        .get((left.cast_unsigned() as usize).wrapping_sub(1))
+                        .copied()
+                        .unwrap_or(0)) as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2559](https://leetcode.cn/problems/count-vowel-strings-in-ranges/description/) · [LeetCode #2559](https://leetcode.com/problems/count-vowel-strings-in-ranges/description/)。

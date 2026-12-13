@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-the-slanted-ciphertext/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-the-slanted-ciphertext/description/) · [源码文件](./2075%20Decode%20the%20Slanted%20Ciphertext.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-the-slanted-ciphertext/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-the-slanted-ciphertext/description/) | 源码：[JavaScript](./2075%20Decode%20the%20Slanted%20Ciphertext.js) · [Go](./2075%20Decode%20the%20Slanted%20Ciphertext.go) · [Rust](./2075%20Decode%20the%20Slanted%20Ciphertext.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2075 Decode the Slanted Ciphertext.js](./2075%20Decode%20the%20Slanted%20Ciphertext.js)
 
 ```javascript
@@ -145,9 +147,58 @@ function decodeCiphertext(encodedText, rows) {
 }
 ```
 
+### Go
+
+> 源码：[2075 Decode the Slanted Ciphertext.go](./2075%20Decode%20the%20Slanted%20Ciphertext.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-the-slanted-ciphertext/description/
+
+func decodeCiphertext(encodedText string, rows int) string {
+	ans := []byte{}
+	cols := len(encodedText) / rows
+	for j := 0; j < cols; j++ {
+		for x, y := 0, j; x < rows && y < cols; x, y = x+1, y+1 {
+			ans = append(ans, encodedText[x*cols+y])
+		}
+	}
+	for len(ans) > 0 && ans[len(ans)-1] == ' ' {
+		ans = ans[:len(ans)-1]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2075 Decode the Slanted Ciphertext.rs](./2075%20Decode%20the%20Slanted%20Ciphertext.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-the-slanted-ciphertext/description/
+
+impl Solution {
+    pub fn decode_ciphertext(encoded_text: String, rows: i32) -> String {
+        let rows = rows.cast_unsigned() as usize;
+        let columns = encoded_text.len() / rows;
+        let mut result = Vec::with_capacity(encoded_text.len());
+        let mut iter = encoded_text.bytes();
+
+        for _ in 0..columns {
+            result.extend(iter.clone().step_by(columns + 1));
+            iter.next();
+        }
+
+        result.truncate(result.iter().rposition(|&c| c != b' ').map_or(0, |i| i + 1));
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2075](https://leetcode.cn/problems/decode-the-slanted-ciphertext/description/) · [LeetCode #2075](https://leetcode.com/problems/decode-the-slanted-ciphertext/description/)。

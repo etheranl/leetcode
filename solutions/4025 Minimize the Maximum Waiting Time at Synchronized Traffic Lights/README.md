@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/) · [源码文件](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/) | 源码：[JavaScript](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.js) · [Go](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.go) · [Rust](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4025 Minimize the Maximum Waiting Time at Synchronized Traffic Lights.js](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.js)
 
 ```javascript
@@ -182,9 +184,66 @@ function minPenalty(period, lights, arrivalTime) {
 }
 ```
 
+### Go
+
+> 源码：[4025 Minimize the Maximum Waiting Time at Synchronized Traffic Lights.go](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/
+
+func minPenalty(period int, lights []int, arrivalTime []int) int {
+	mx := slices.Max(lights)
+	ans := 0
+
+	for _, x := range arrivalTime {
+		r := x % period
+
+		if r >= mx {
+			ans = max(ans, period-r)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4025 Minimize the Maximum Waiting Time at Synchronized Traffic Lights.rs](./4025%20Minimize%20the%20Maximum%20Waiting%20Time%20at%20Synchronized%20Traffic%20Lights.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn min_penalty(period: i32, lights: Vec<i32>, arrival_time: Vec<i32>) -> i32 {
+        let period = NonZero::new(period.cast_unsigned()).unwrap();
+        let max_green = lights.into_iter().map(i32::cast_unsigned).fold(0, u32::max);
+
+        arrival_time
+            .into_iter()
+            .fold(0, |penalty, arrival_time| {
+                let arrival_time = arrival_time.cast_unsigned() % period;
+
+                u32::max(
+                    penalty,
+                    if arrival_time < max_green {
+                        0
+                    } else {
+                        period.get() - arrival_time
+                    },
+                )
+            })
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4025](https://leetcode.cn/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/) · [LeetCode #4025](https://leetcode.com/problems/minimize-the-maximum-waiting-time-at-synchronized-traffic-lights/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-between-unequal-words-in-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-between-unequal-words-in-array-i/description/) · [源码文件](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-between-unequal-words-in-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-between-unequal-words-in-array-i/description/) | 源码：[JavaScript](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.js) · [Go](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.go) · [Rust](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3696 Maximum Distance Between Unequal Words in Array I.js](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.js)
 
 ```javascript
@@ -140,9 +142,55 @@ function maxDistance(words) {
 }
 ```
 
+### Go
+
+> 源码：[3696 Maximum Distance Between Unequal Words in Array I.go](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-distance-between-unequal-words-in-array-i/description/
+
+func maxDistance(words []string) int {
+	n := len(words)
+	ans := 0
+	for i := 0; i < n; i++ {
+		if words[i] != words[0] {
+			ans = max(ans, i+1)
+		}
+		if words[i] != words[n-1] {
+			ans = max(ans, n-i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3696 Maximum Distance Between Unequal Words in Array I.rs](./3696%20Maximum%20Distance%20Between%20Unequal%20Words%20in%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-distance-between-unequal-words-in-array-i/description/
+
+impl Solution {
+    pub fn max_distance(words: Vec<String>) -> i32 {
+        let n = words.len();
+        let mut ans = 0usize;
+        for i in 0..n {
+            if words[i] != words[0] {
+                ans = ans.max(i + 1);
+            }
+            if words[i] != words[n - 1] {
+                ans = ans.max(n - i);
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3696](https://leetcode.cn/problems/maximum-distance-between-unequal-words-in-array-i/description/) · [LeetCode #3696](https://leetcode.com/problems/maximum-distance-between-unequal-words-in-array-i/description/)。

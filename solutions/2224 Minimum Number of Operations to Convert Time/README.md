@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-convert-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-convert-time/description/) · [源码文件](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-convert-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-convert-time/description/) | 源码：[JavaScript](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.js) · [Go](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.go) · [Rust](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2224 Minimum Number of Operations to Convert Time.js](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.js)
 
 ```javascript
@@ -108,10 +110,69 @@ var convertTime = function(current, correct) {
 };
 ```
 
+### Go
+
+> 源码：[2224 Minimum Number of Operations to Convert Time.go](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-convert-time/description/
+
+func convertTime(current string, correct string) int {
+	parse := func(s string) int {
+		h := int(s[0]-'0')*10 + int(s[1]-'0')
+		m := int(s[3]-'0')*10 + int(s[4]-'0')
+		return h*60 + m
+	}
+	a, b := parse(current), parse(correct)
+	ans, d := 0, b-a
+	for _, i := range []int{60, 15, 5, 1} {
+		ans += d / i
+		d %= i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2224 Minimum Number of Operations to Convert Time.rs](./2224%20Minimum%20Number%20of%20Operations%20to%20Convert%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-convert-time/description/
+
+impl Solution {
+    fn parse_time(s: &str) -> u16 {
+        let [h0, h1, _, m0, m1] = s.as_bytes().try_into().ok().unwrap();
+
+        u16::from(h0) * 600 + u16::from(h1) * 60 + u16::from(m0) * 10 + u16::from(m1)
+    }
+
+    pub fn convert_time(current: String, correct: String) -> i32 {
+        let current = Self::parse_time(&current);
+        let correct = Self::parse_time(&correct);
+        let mut diff = correct - current;
+        let mut result = diff / 60;
+
+        diff %= 60;
+
+        result += diff / 15;
+        diff %= 15;
+
+        result += diff / 5;
+        diff %= 5;
+
+        result += diff;
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2224](https://leetcode.cn/problems/minimum-number-of-operations-to-convert-time/description/) · [LeetCode #2224](https://leetcode.com/problems/minimum-number-of-operations-to-convert-time/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-total-cost-of-alternating-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-total-cost-of-alternating-subarrays/description/) · [源码文件](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-total-cost-of-alternating-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-total-cost-of-alternating-subarrays/description/) | 源码：[JavaScript](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.js) · [Go](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.go) · [Rust](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3196 Maximize Total Cost of Alternating Subarrays.js](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.js)
 
 ```javascript
@@ -181,9 +183,66 @@ function maximumTotalCost(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3196 Maximize Total Cost of Alternating Subarrays.go](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-total-cost-of-alternating-subarrays/description/
+
+func maximumTotalCost(nums []int) int64 {
+	n := len(nums)
+	f := make([][2]int64, n)
+	for i := range f {
+		f[i] = [2]int64{-1e18, -1e18}
+	}
+	var dfs func(int, int) int64
+	dfs = func(i, j int) int64 {
+		if i >= n {
+			return 0
+		}
+		if f[i][j] != -1e18 {
+			return f[i][j]
+		}
+		f[i][j] = int64(nums[i]) + dfs(i+1, 1)
+		if j > 0 {
+			f[i][j] = max(f[i][j], int64(-nums[i])+dfs(i+1, 0))
+		}
+		return f[i][j]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[3196 Maximize Total Cost of Alternating Subarrays.rs](./3196%20Maximize%20Total%20Cost%20of%20Alternating%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-total-cost-of-alternating-subarrays/description/
+
+impl Solution {
+    pub fn maximum_total_cost(nums: Vec<i32>) -> i64 {
+        let mut even_cost = 0;
+        let mut odd_cost = i64::MIN / 2;
+
+        for num in nums {
+            let num = i64::from(num);
+            let new_odd_cost = even_cost.max(odd_cost) + num;
+            let new_even_cost = new_odd_cost.max(odd_cost - num);
+
+            (even_cost, odd_cost) = (new_even_cost, new_odd_cost);
+        }
+
+        even_cost.max(odd_cost)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3196](https://leetcode.cn/problems/maximize-total-cost-of-alternating-subarrays/description/) · [LeetCode #3196](https://leetcode.com/problems/maximize-total-cost-of-alternating-subarrays/description/)。

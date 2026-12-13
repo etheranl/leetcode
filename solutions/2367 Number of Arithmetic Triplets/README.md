@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-arithmetic-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-arithmetic-triplets/description/) · [源码文件](./2367%20Number%20of%20Arithmetic%20Triplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-arithmetic-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-arithmetic-triplets/description/) | 源码：[JavaScript](./2367%20Number%20of%20Arithmetic%20Triplets.js) · [Go](./2367%20Number%20of%20Arithmetic%20Triplets.go) · [Rust](./2367%20Number%20of%20Arithmetic%20Triplets.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2367 Number of Arithmetic Triplets.js](./2367%20Number%20of%20Arithmetic%20Triplets.js)
 
 ```javascript
@@ -120,9 +122,59 @@ function arithmeticTriplets(nums, diff) {
 }
 ```
 
+### Go
+
+> 源码：[2367 Number of Arithmetic Triplets.go](./2367%20Number%20of%20Arithmetic%20Triplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-arithmetic-triplets/description/
+
+func arithmeticTriplets(nums []int, diff int) (ans int) {
+	n := len(nums)
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			for k := j + 1; k < n; k++ {
+				if nums[j]-nums[i] == diff && nums[k]-nums[j] == diff {
+					ans++
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2367 Number of Arithmetic Triplets.rs](./2367%20Number%20of%20Arithmetic%20Triplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-arithmetic-triplets/description/
+
+impl Solution {
+    pub fn arithmetic_triplets(nums: Vec<i32>, diff: i32) -> i32 {
+        let double_diff = diff + diff;
+        let mut seen = [false; 201];
+        let mut result = 0;
+
+        for num in nums {
+            seen[num.cast_unsigned() as usize] = true;
+
+            result += i32::from(
+                seen.get((num - double_diff) as usize)
+                    .is_some_and(|&first| first && seen[(num - diff) as usize]),
+            );
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2367](https://leetcode.cn/problems/number-of-arithmetic-triplets/description/) · [LeetCode #2367](https://leetcode.com/problems/number-of-arithmetic-triplets/description/)。

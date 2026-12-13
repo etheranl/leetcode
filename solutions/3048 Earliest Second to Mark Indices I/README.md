@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-second-to-mark-indices-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-second-to-mark-indices-i/description/) · [源码文件](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-second-to-mark-indices-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-second-to-mark-indices-i/description/) | 源码：[JavaScript](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.js) · [Go](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.go) · [Rust](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3048 Earliest Second to Mark Indices I.js](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.js)
 
 ```javascript
@@ -196,9 +198,92 @@ function earliestSecondToMarkIndices(nums, changeIndices) {
 }
 ```
 
+### Go
+
+> 源码：[3048 Earliest Second to Mark Indices I.go](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-second-to-mark-indices-i/description/
+
+func earliestSecondToMarkIndices(nums []int, changeIndices []int) int {
+	n, m := len(nums), len(changeIndices)
+	l := sort.Search(m+1, func(t int) bool {
+		last := make([]int, n+1)
+		for s, i := range changeIndices[:t] {
+			last[i] = s
+		}
+		decrement, marked := 0, 0
+		for s, i := range changeIndices[:t] {
+			if last[i] == s {
+				if decrement < nums[i-1] {
+					return false
+				}
+				decrement -= nums[i-1]
+				marked++
+			} else {
+				decrement++
+			}
+		}
+		return marked == n
+	})
+	if l > m {
+		return -1
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3048 Earliest Second to Mark Indices I.rs](./3048%20Earliest%20Second%20to%20Mark%20Indices%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-second-to-mark-indices-i/description/
+
+impl Solution {
+    pub fn earliest_second_to_mark_indices(nums: Vec<i32>, change_indices: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let m = change_indices.len();
+        let check = |t: usize| -> bool {
+            let mut last = vec![usize::MAX; n];
+            for s in 0..t {
+                last[change_indices[s] as usize - 1] = s;
+            }
+            let mut decrement = 0i64;
+            let mut marked = 0usize;
+            for s in 0..t {
+                let idx = change_indices[s] as usize - 1;
+                if last[idx] == s {
+                    if decrement < nums[idx] as i64 {
+                        return false;
+                    }
+                    decrement -= nums[idx] as i64;
+                    marked += 1;
+                } else {
+                    decrement += 1;
+                }
+            }
+            marked == n
+        };
+
+        let mut l = 0usize;
+        let mut r = m + 1;
+        while l < r {
+            let mid = l + (r - l) / 2;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if l > m { -1 } else { l as i32 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3048](https://leetcode.cn/problems/earliest-second-to-mark-indices-i/description/) · [LeetCode #3048](https://leetcode.com/problems/earliest-second-to-mark-indices-i/description/)。

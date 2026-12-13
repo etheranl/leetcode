@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`动态规划`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-distances-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-distances-in-tree/description/) · [源码文件](./834%20Sum%20of%20Distances%20in%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-distances-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-distances-in-tree/description/) | 源码：[JavaScript](./834%20Sum%20of%20Distances%20in%20Tree.js) · [Go](./834%20Sum%20of%20Distances%20in%20Tree.go) · [Rust](./834%20Sum%20of%20Distances%20in%20Tree.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[834 Sum of Distances in Tree.js](./834%20Sum%20of%20Distances%20in%20Tree.js)
 
 ```javascript
@@ -154,9 +156,126 @@ function sumOfDistancesInTree(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[834 Sum of Distances in Tree.go](./834%20Sum%20of%20Distances%20in%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-distances-in-tree/description/
+
+func sumOfDistancesInTree(n int, edges [][]int) []int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ans := make([]int, n)
+	size := make([]int, n)
+	var dfs1 func(i, fa, d int)
+	dfs1 = func(i, fa, d int) {
+		ans[0] += d
+		size[i] = 1
+		for _, j := range g[i] {
+			if j != fa {
+				dfs1(j, i, d+1)
+				size[i] += size[j]
+			}
+		}
+	}
+	var dfs2 func(i, fa, t int)
+	dfs2 = func(i, fa, t int) {
+		ans[i] = t
+		for _, j := range g[i] {
+			if j != fa {
+				dfs2(j, i, t-size[j]+n-size[j])
+			}
+		}
+	}
+	dfs1(0, -1, 0)
+	dfs2(0, -1, ans[0])
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[834 Sum of Distances in Tree.rs](./834%20Sum%20of%20Distances%20in%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-distances-in-tree/description/
+
+// <https://leetcode.com/problems/sum-of-distances-in-tree/solution/>.
+
+impl Solution {
+    fn dfs(graph: &[Vec<usize>], node: usize, parent: usize, counts: &mut [i32]) -> (i32, i32) {
+        let mut count = 1;
+        let mut total_distance = 0;
+
+        for &child in &graph[node] {
+            if child != parent {
+                let (child_count, child_sum) = Self::dfs(graph, child, node, counts);
+
+                count += child_count;
+                total_distance += child_count + child_sum;
+            }
+        }
+
+        counts[node] = count;
+
+        (count, total_distance)
+    }
+
+    fn dfs_2(
+        graph: &[Vec<usize>],
+        node: usize,
+        parent: usize,
+        total_distance: i32,
+        counts: &[i32],
+        result: &mut [i32],
+    ) {
+        result[node] = total_distance;
+
+        let n = graph.len() as i32;
+
+        for &child in &graph[node] {
+            if child != parent {
+                let left_count = counts[child];
+                let right_count = n - left_count;
+                let diff = right_count - left_count;
+
+                Self::dfs_2(graph, child, node, total_distance + diff, counts, result);
+            }
+        }
+    }
+
+    pub fn sum_of_distances_in_tree(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as _;
+        let mut graph = vec![Vec::new(); n];
+
+        for edge in &edges {
+            let [from, to] = edge.as_slice().try_into().unwrap();
+            let (from, to) = (from as usize, to as usize);
+
+            graph[from].push(to);
+            graph[to].push(from);
+        }
+
+        let mut counts = vec![0; n];
+        let root_total_distance = Self::dfs(&graph, 0, usize::MAX, &mut counts).1;
+        let mut result = vec![0; n];
+
+        Self::dfs_2(&graph, 0, usize::MAX, root_total_distance, &counts, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #834](https://leetcode.cn/problems/sum-of-distances-in-tree/description/) · [LeetCode #834](https://leetcode.com/problems/sum-of-distances-in-tree/description/)。

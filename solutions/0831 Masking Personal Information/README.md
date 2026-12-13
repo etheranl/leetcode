@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/masking-personal-information/description/) · [LeetCode 英文题面](https://leetcode.com/problems/masking-personal-information/description/) · [源码文件](./831%20Masking%20Personal%20Information.js)
+> [力扣中文题面](https://leetcode.cn/problems/masking-personal-information/description/) · [LeetCode 英文题面](https://leetcode.com/problems/masking-personal-information/description/) | 源码：[JavaScript](./831%20Masking%20Personal%20Information.js) · [Go](./831%20Masking%20Personal%20Information.go) · [Rust](./831%20Masking%20Personal%20Information.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[831 Masking Personal Information.js](./831%20Masking%20Personal%20Information.js)
 
 ```javascript
@@ -184,9 +186,78 @@ function maskPII(s) {
 }
 ```
 
+### Go
+
+> 源码：[831 Masking Personal Information.go](./831%20Masking%20Personal%20Information.go)
+
+```go
+// @desc see:https://leetcode.com/problems/masking-personal-information/description/
+
+func maskPII(s string) string {
+	i := strings.Index(s, "@")
+	if i != -1 {
+		s = strings.ToLower(s)
+		return s[0:1] + "*****" + s[i-1:]
+	}
+	t := []rune{}
+	for _, c := range s {
+		if c >= '0' && c <= '9' {
+			t = append(t, c)
+		}
+	}
+	s = string(t)
+	cnt := len(s) - 10
+	suf := "***-***-" + s[len(s)-4:]
+	if cnt == 0 {
+		return suf
+	}
+	return "+" + strings.Repeat("*", cnt) + "-" + suf
+}
+```
+
+### Rust
+
+> 源码：[831 Masking Personal Information.rs](./831%20Masking%20Personal%20Information.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/masking-personal-information/description/
+
+impl Solution {
+    pub fn mask_pii(s: String) -> String {
+        let mut s = s;
+
+        let (range, mask) = if let Some(i) = s.find('@') {
+            s[..1].make_ascii_lowercase();
+            s[i - 1..i].make_ascii_lowercase();
+            s[i + 1..].make_ascii_lowercase();
+
+            (1..i - 1, "*****")
+        } else {
+            let mut s_vec = s.into_bytes();
+
+            s_vec.retain(u8::is_ascii_digit);
+
+            s = String::from_utf8(s_vec).unwrap();
+
+            match s.len() {
+                10 => (0..6, "***-***-"),
+                11 => (0..7, "+*-***-***-"),
+                12 => (0..8, "+**-***-***-"),
+                _ => (0..9, "+***-***-***-"),
+            }
+        };
+
+        s.replace_range(range, mask);
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #831](https://leetcode.cn/problems/masking-personal-information/description/) · [LeetCode #831](https://leetcode.com/problems/masking-personal-information/description/)。

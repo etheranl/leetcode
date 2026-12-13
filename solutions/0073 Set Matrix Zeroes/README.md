@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/set-matrix-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-matrix-zeroes/description/) · [源码文件](./73%20Set%20Matrix%20Zeroes.js)
+> [力扣中文题面](https://leetcode.cn/problems/set-matrix-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-matrix-zeroes/description/) | 源码：[JavaScript](./73%20Set%20Matrix%20Zeroes.js) · [Go](./73%20Set%20Matrix%20Zeroes.go) · [Rust](./73%20Set%20Matrix%20Zeroes.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[73 Set Matrix Zeroes.js](./73%20Set%20Matrix%20Zeroes.js)
 
 ```javascript
@@ -131,9 +133,69 @@ var setZeroes = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[73 Set Matrix Zeroes.go](./73%20Set%20Matrix%20Zeroes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/set-matrix-zeroes/description/
+
+func setZeroes(matrix [][]int) {
+	row := make([]bool, len(matrix))
+	col := make([]bool, len(matrix[0]))
+	for i := range matrix {
+		for j, x := range matrix[i] {
+			if x == 0 {
+				row[i] = true
+				col[j] = true
+			}
+		}
+	}
+	for i := range matrix {
+		for j := range matrix[i] {
+			if row[i] || col[j] {
+				matrix[i][j] = 0
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[73 Set Matrix Zeroes.rs](./73%20Set%20Matrix%20Zeroes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/set-matrix-zeroes/description/
+
+impl Solution {
+    pub fn set_zeroes(matrix: &mut Vec<Vec<i32>>) {
+        let m = matrix.len();
+        let n = matrix[0].len();
+        let mut row = vec![false; m];
+        let mut col = vec![false; n];
+        for i in 0..m {
+            for j in 0..n {
+                if matrix[i][j] == 0 {
+                    row[i] = true;
+                    col[j] = true;
+                }
+            }
+        }
+        for i in 0..m {
+            for j in 0..n {
+                if row[i] || col[j] {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #73](https://leetcode.cn/problems/set-matrix-zeroes/description/) · [LeetCode #73](https://leetcode.com/problems/set-matrix-zeroes/description/)。

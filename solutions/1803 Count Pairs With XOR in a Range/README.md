@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-with-xor-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-with-xor-in-a-range/description/) · [源码文件](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-with-xor-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-with-xor-in-a-range/description/) | 源码：[JavaScript](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.js) · [Go](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.go) · [Rust](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1803 Count Pairs With XOR in a Range.js](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.js)
 
 ```javascript
@@ -192,10 +194,182 @@ function insert(num, root) {
 }
 ```
 
+### Go
+
+> 源码：[1803 Count Pairs With XOR in a Range.go](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-with-xor-in-a-range/description/
+
+type Trie struct {
+	children [2]*Trie
+	cnt      int
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+
+func (this *Trie) insert(x int) {
+	node := this
+	for i := 15; i >= 0; i-- {
+		v := (x >> i) & 1
+		if node.children[v] == nil {
+			node.children[v] = newTrie()
+		}
+		node = node.children[v]
+		node.cnt++
+	}
+}
+
+func (this *Trie) search(x, limit int) (ans int) {
+	node := this
+	for i := 15; i >= 0 && node != nil; i-- {
+		v := (x >> i) & 1
+		if (limit >> i & 1) == 1 {
+			if node.children[v] != nil {
+				ans += node.children[v].cnt
+			}
+			node = node.children[v^1]
+		} else {
+			node = node.children[v]
+		}
+	}
+	return
+}
+
+func countPairs(nums []int, low int, high int) (ans int) {
+	tree := newTrie()
+	for _, x := range nums {
+		ans += tree.search(x, high+1) - tree.search(x, low)
+		tree.insert(x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1803 Count Pairs With XOR in a Range.rs](./1803%20Count%20Pairs%20With%20XOR%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-with-xor-in-a-range/description/
+
+struct Node {
+    count: u16,
+    zero: u16,
+    one: u16,
+}
+
+impl Solution {
+    fn count_less_than(nodes: &[Node], node: &Node, high: u16, num: u16) -> u16 {
+        let mut node = node;
+        let mut result = 0;
+        let mut probe = 1 << 14;
+
+        loop {
+            let (zero_index, one_index) = if num & probe == 0 {
+                (node.zero, node.one)
+            } else {
+                (node.one, node.zero)
+            };
+
+            let child_index = if high & probe == 0 {
+                zero_index
+            } else {
+                result += nodes.get(usize::from(zero_index)).map_or(0, |node| node.count);
+
+                one_index
+            };
+
+            if let Some(child) = nodes.get(usize::from(child_index)) {
+                node = child;
+            } else {
+                break;
+            }
+
+            probe >>= 1;
+        }
+
+        result
+    }
+
+    fn trie_insert(nodes: &mut Vec<Node>, node: &mut Node, num: u16) {
+        let mut node = node;
+        let mut probe = 1 << 14;
+        let mut nodes_count = nodes.len() as u16;
+
+        loop {
+            node.count += 1;
+
+            let child_index = if num & probe == 0 {
+                &mut node.zero
+            } else {
+                &mut node.one
+            };
+
+            let child_index = if *child_index < nodes_count {
+                *child_index
+            } else {
+                let new_child_index = nodes_count;
+
+                *child_index = new_child_index;
+                nodes_count += 1;
+
+                nodes.push(Node {
+                    count: 0,
+                    zero: u16::MAX,
+                    one: u16::MAX,
+                });
+
+                new_child_index
+            };
+
+            node = &mut nodes[usize::from(child_index)];
+
+            probe >>= 1;
+
+            if probe == 0 {
+                break;
+            }
+        }
+
+        node.count += 1;
+    }
+
+    pub fn count_pairs(nums: Vec<i32>, low: i32, high: i32) -> i32 {
+        let low = low as u16;
+        let high = high as u16;
+        let mut nodes = Vec::new();
+
+        let mut root = Node {
+            count: 0,
+            zero: u16::MAX,
+            one: u16::MAX,
+        };
+
+        let mut result = 0;
+
+        for num in nums {
+            let num = num as u16;
+
+            result += u32::from(
+                Self::count_less_than(&nodes, &root, high + 1, num) - Self::count_less_than(&nodes, &root, low, num),
+            );
+
+            Self::trie_insert(&mut nodes, &mut root, num);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1803](https://leetcode.cn/problems/count-pairs-with-xor-in-a-range/description/) · [LeetCode #1803](https://leetcode.com/problems/count-pairs-with-xor-in-a-range/description/)。

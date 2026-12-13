@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`字符串`、`后缀数组`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-echo-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-echo-substrings/description/) · [源码文件](./1316%20Distinct%20Echo%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-echo-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-echo-substrings/description/) | 源码：[JavaScript](./1316%20Distinct%20Echo%20Substrings.js) · [Go](./1316%20Distinct%20Echo%20Substrings.go) · [Rust](./1316%20Distinct%20Echo%20Substrings.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1316 Distinct Echo Substrings.js](./1316%20Distinct%20Echo%20Substrings.js)
 
 ```javascript
@@ -120,10 +122,96 @@ var distinctEchoSubstrings = function(text) {
 };
 ```
 
+### Go
+
+> 源码：[1316 Distinct Echo Substrings.go](./1316%20Distinct%20Echo%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-echo-substrings/description/
+
+func distinctEchoSubstrings(text string) int {
+	n := len(text)
+	base := 131
+	h := make([]int, n+10)
+	p := make([]int, n+10)
+	p[0] = 1
+	for i, c := range text {
+		t := int(c-'a') + 1
+		p[i+1] = p[i] * base
+		h[i+1] = h[i]*base + t
+	}
+	get := func(l, r int) int {
+		return h[r] - h[l-1]*p[r-l+1]
+	}
+	vis := map[int]bool{}
+	for i := 0; i < n-1; i++ {
+		for j := i + 1; j < n; j += 2 {
+			k := (i + j) >> 1
+			a, b := get(i+1, k+1), get(k+2, j+1)
+			if a == b {
+				vis[a] = true
+			}
+		}
+	}
+	return len(vis)
+}
+```
+
+### Rust
+
+> 源码：[1316 Distinct Echo Substrings.rs](./1316%20Distinct%20Echo%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-echo-substrings/description/
+
+use std::collections::HashSet;
+
+const BASE: u64 = 131;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn distinct_echo_substrings(text: String) -> i32 {
+        let n = text.len();
+        let mut vis: HashSet<u64> = HashSet::new();
+        let mut base_vec: Vec<u64> = vec![1; n + 1];
+        let mut hash_vec: Vec<u64> = vec![0; n + 1];
+
+        // Initialize the base vector & hash vector
+        for i in 0..n {
+            let cur_char = ((text.chars().nth(i).unwrap() as u8) - ('a' as u8) + 1) as u64;
+            // Update base vector
+            base_vec[i + 1] = base_vec[i] * BASE;
+            // Update hash vector
+            hash_vec[i + 1] = hash_vec[i] * BASE + cur_char;
+        }
+
+        // Traverse the text to find the result pair, using rolling hash
+        for i in 0..n - 1 {
+            for j in i + 1..n {
+                // Prevent overflow
+                let k = i + (j - i) / 2;
+                let left = Self::get_hash(i + 1, k + 1, &base_vec, &hash_vec);
+                let right = Self::get_hash(k + 2, j + 1, &base_vec, &hash_vec);
+                if left == right {
+                    vis.insert(left);
+                }
+            }
+        }
+
+        vis.len() as i32
+    }
+
+    #[allow(dead_code)]
+    fn get_hash(start: usize, end: usize, base_vec: &Vec<u64>, hash_vec: &Vec<u64>) -> u64 {
+        hash_vec[end] - hash_vec[start - 1] * base_vec[end - start + 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1316](https://leetcode.cn/problems/distinct-echo-substrings/description/) · [LeetCode #1316](https://leetcode.com/problems/distinct-echo-substrings/description/)。

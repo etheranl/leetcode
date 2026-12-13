@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-max-distance-to-gas-station/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-max-distance-to-gas-station/description/) · [源码文件](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-max-distance-to-gas-station/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-max-distance-to-gas-station/description/) | 源码：[JavaScript](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.js) · [Go](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.go) · [Rust](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[774 Minimize Max Distance to Gas Station.js](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.js)
 
 ```javascript
@@ -125,10 +127,73 @@ var minmaxGasDist = function(stations, k) {
 };
 ```
 
+### Go
+
+> 源码：[774 Minimize Max Distance to Gas Station.go](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-max-distance-to-gas-station/description/
+
+func minmaxGasDist(stations []int, k int) float64 {
+	check := func(x float64) bool {
+		s := 0
+		for i, v := range stations[:len(stations)-1] {
+			s += int(float64(stations[i+1]-v) / x)
+		}
+		return s <= k
+	}
+	var left, right float64 = 0, 1e8
+	for right-left > 1e-6 {
+		mid := (left + right) / 2.0
+		if check(mid) {
+			right = mid
+		} else {
+			left = mid
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[774 Minimize Max Distance to Gas Station.rs](./774%20Minimize%20Max%20Distance%20to%20Gas%20Station.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-max-distance-to-gas-station/description/
+
+impl Solution {
+    pub fn minmax_gas_dist(mut stations: Vec<i32>, k: i32) -> f64 {
+        stations.sort_unstable();
+        let stations: Vec<f64> = stations.into_iter().map(|x| x as f64).collect();
+        let mut lo = 0.0;
+        let mut hi = 1e8;
+        while (hi - lo) > 1e-6 {
+            let mi = (hi + lo) / 2.0;
+            if Self::possible(mi, &stations, k) {
+                hi = mi;
+            } else {
+                lo = mi;
+            }
+        }
+        lo
+    }
+
+    fn possible(dist: f64, stations: &[f64], k: i32) -> bool {
+        let mut count = 0;
+        for i in 1..stations.len() {
+            count += ((stations[i] - stations[i - 1]) / dist) as i32;
+        }
+        count <= k
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #774](https://leetcode.cn/problems/minimize-max-distance-to-gas-station/description/) · [LeetCode #774](https://leetcode.com/problems/minimize-max-distance-to-gas-station/description/)。

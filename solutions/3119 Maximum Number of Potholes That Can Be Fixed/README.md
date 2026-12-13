@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-potholes-that-can-be-fixed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-potholes-that-can-be-fixed/description/) · [源码文件](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-potholes-that-can-be-fixed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-potholes-that-can-be-fixed/description/) | 源码：[JavaScript](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.js) · [Go](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.go) · [Rust](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3119 Maximum Number of Potholes That Can Be Fixed.js](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.js)
 
 ```javascript
@@ -143,9 +145,81 @@ function maxPotholes(road, budget) {
 }
 ```
 
+### Go
+
+> 源码：[3119 Maximum Number of Potholes That Can Be Fixed.go](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-potholes-that-can-be-fixed/description/
+
+func maxPotholes(road string, budget int) (ans int) {
+	road += "."
+	n := len(road)
+	cnt := make([]int, n)
+	k := 0
+	for _, c := range road {
+		if c == 'x' {
+			k++
+		} else if k > 0 {
+			cnt[k]++
+			k = 0
+		}
+	}
+	for k = n - 1; k > 0 && budget > 0; k-- {
+		t := min(budget/(k+1), cnt[k])
+		ans += t * k
+		budget -= t * (k + 1)
+		cnt[k-1] += cnt[k] - t
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3119 Maximum Number of Potholes That Can Be Fixed.rs](./3119%20Maximum%20Number%20of%20Potholes%20That%20Can%20Be%20Fixed.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-potholes-that-can-be-fixed/description/
+
+impl Solution {
+    pub fn max_potholes(road: String, budget: i32) -> i32 {
+        let mut cs: Vec<char> = road.chars().collect();
+        cs.push('.');
+        let n = cs.len();
+        let mut cnt: Vec<i32> = vec![0; n];
+        let mut k = 0;
+
+        for c in cs.iter() {
+            if *c == 'x' {
+                k += 1;
+            } else if k > 0 {
+                cnt[k] += 1;
+                k = 0;
+            }
+        }
+
+        let mut ans = 0;
+        let mut budget = budget;
+
+        for k in (1..n).rev() {
+            if budget == 0 {
+                break;
+            }
+            let t = std::cmp::min(budget / ((k as i32) + 1), cnt[k]);
+            ans += t * (k as i32);
+            budget -= t * ((k as i32) + 1);
+            cnt[k - 1] += cnt[k] - t;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3119](https://leetcode.cn/problems/maximum-number-of-potholes-that-can-be-fixed/description/) · [LeetCode #3119](https://leetcode.com/problems/maximum-number-of-potholes-that-can-be-fixed/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-assign-edge-weights-i/description/) · [源码文件](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-assign-edge-weights-i/description/) | 源码：[JavaScript](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.js) · [Go](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.go) · [Rust](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3558 Number of Ways to Assign Edge Weights I.js](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.js)
 
 ```javascript
@@ -160,9 +162,118 @@ function assignEdgeWeights(edges) {
 }
 ```
 
+### Go
+
+> 源码：[3558 Number of Ways to Assign Edge Weights I.go](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-assign-edge-weights-i/description/
+
+func assignEdgeWeights(edges [][]int) int {
+	const mod = 1_000_000_007
+
+	n := len(edges) + 1
+	g := make([][]int, n+1)
+
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+
+	var dfs func(int, int) int
+	dfs = func(i, fa int) int {
+		res := 0
+		for _, j := range g[i] {
+			if j != fa {
+				res = max(res, dfs(j, i)+1)
+			}
+		}
+		return res
+	}
+
+	return pow(2, dfs(1, 0)-1, mod)
+}
+
+func pow(a, n, mod int) int {
+	res := 1
+	for n > 0 {
+		if n&1 > 0 {
+			res = res * a % mod
+		}
+		a = a * a % mod
+		n >>= 1
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3558 Number of Ways to Assign Edge Weights I.rs](./3558%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-assign-edge-weights-i/description/
+
+impl Solution {
+    fn dfs(graph: &[Vec<u32>], node: u32, parent: u32) -> u32 {
+        graph[node as usize]
+            .iter()
+            .copied()
+            .filter(|&child| child != parent)
+            .map(|child| Self::dfs(graph, child, node))
+            .max()
+            .map_or(0, |depth| depth + 1)
+    }
+
+    fn get_depth(edges: Vec<Vec<i32>>) -> u32 {
+        let mut graph = vec![Vec::new(); edges.len() + 1].into_boxed_slice();
+
+        for edge in edges {
+            let [x, y] = <[_; 2]>::map(edge.try_into().ok().unwrap(), |x| x.cast_unsigned() - 1);
+
+            graph[x as usize].push(y);
+            graph[y as usize].push(x);
+        }
+
+        Self::dfs(&graph, 0, u32::MAX)
+    }
+
+    fn exp_mod(mut base: u64, mut exponent: u32) -> u64 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let mut result = 1;
+
+        if exponent != 0 {
+            loop {
+                if exponent & 1 != 0 {
+                    result = result * base % MODULUS;
+
+                    if exponent == 1 {
+                        break;
+                    }
+                }
+
+                exponent >>= 1;
+                base = base * base % MODULUS;
+            }
+        }
+
+        result
+    }
+
+    pub fn assign_edge_weights(edges: Vec<Vec<i32>>) -> i32 {
+        let depth = Self::get_depth(edges);
+
+        Self::exp_mod(2, depth - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3558](https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-i/description/) · [LeetCode #3558](https://leetcode.com/problems/number-of-ways-to-assign-edge-weights-i/description/)。

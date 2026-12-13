@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/non-decreasing-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-decreasing-subsequences/description/) · [源码文件](./491%20Non-decreasing%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/non-decreasing-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-decreasing-subsequences/description/) | 源码：[JavaScript](./491%20Non-decreasing%20Subsequences.js) · [Go](./491%20Non-decreasing%20Subsequences.go) · [Rust](./491%20Non-decreasing%20Subsequences.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[491 Non-decreasing Subsequences.js](./491%20Non-decreasing%20Subsequences.js)
 
 ```javascript
@@ -110,9 +112,120 @@ var findSubsequences = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[491 Non-decreasing Subsequences.go](./491%20Non-decreasing%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/non-decreasing-subsequences/description/
+
+func findSubsequences(nums []int) [][]int {
+	var ans [][]int
+	var dfs func(u, last int, t []int)
+	dfs = func(u, last int, t []int) {
+		if u == len(nums) {
+			if len(t) > 1 {
+				ans = append(ans, slices.Clone(t))
+			}
+			return
+		}
+		if nums[u] >= last {
+			t = append(t, nums[u])
+			dfs(u+1, nums[u], t)
+			t = t[:len(t)-1]
+		}
+		if nums[u] != last {
+			dfs(u+1, last, t)
+		}
+	}
+	var t []int
+	dfs(0, -1000, t)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[491 Non-decreasing Subsequences.rs](./491%20Non-decreasing%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/non-decreasing-subsequences/description/
+
+use std::cmp::Ordering;
+
+// https://leetcode.com/problems/increasing-subsequences/discuss/97147/Java-solution-beats-100/363291.
+
+impl Solution {
+    fn helper_2(base: &mut Vec<i32>, prev: i32, nums: &[i32], result: &mut Vec<Vec<i32>>) {
+        if let Some((&num, rest)) = nums.split_first() {
+            match num.cmp(&prev) {
+                Ordering::Less => {
+                    Self::helper_2(base, prev, rest, result);
+                }
+                Ordering::Equal => {
+                    base.push(num);
+                    Self::helper_2(base, num, rest, result);
+                    base.pop();
+                }
+                Ordering::Greater => {
+                    base.push(num);
+                    Self::helper_2(base, num, rest, result);
+                    base.pop();
+
+                    Self::helper_2(base, prev, rest, result);
+                }
+            }
+        } else {
+            result.push(base.clone());
+        }
+    }
+
+    fn helper_1(base: &mut Vec<i32>, prev: i32, nums: &[i32], result: &mut Vec<Vec<i32>>) {
+        if let Some((&num, rest)) = nums.split_first() {
+            match num.cmp(&prev) {
+                Ordering::Less => {
+                    Self::helper_1(base, prev, rest, result);
+                }
+                Ordering::Equal => {
+                    base.push(num);
+                    Self::helper_2(base, num, rest, result);
+                    base.pop();
+                }
+                Ordering::Greater => {
+                    base.push(num);
+                    Self::helper_2(base, num, rest, result);
+                    base.pop();
+
+                    Self::helper_1(base, prev, rest, result);
+                }
+            }
+        }
+    }
+
+    fn helper_0(base: &mut Vec<i32>, nums: &[i32], result: &mut Vec<Vec<i32>>) {
+        if let Some((&num, rest)) = nums.split_first() {
+            base.push(num);
+            Self::helper_1(base, num, rest, result);
+            base.pop();
+
+            Self::helper_0(base, rest, result);
+        }
+    }
+
+    pub fn find_subsequences(nums: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut result = Vec::new();
+
+        Self::helper_0(&mut Vec::new(), &nums, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #491](https://leetcode.cn/problems/non-decreasing-subsequences/description/) · [LeetCode #491](https://leetcode.com/problems/non-decreasing-subsequences/description/)。

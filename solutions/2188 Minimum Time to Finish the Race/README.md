@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-finish-the-race/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-finish-the-race/description/) · [源码文件](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-finish-the-race/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-finish-the-race/description/) | 源码：[JavaScript](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.js) · [Go](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.go) · [Rust](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2188 Minimum Time to Finish the Race.js](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.js)
 
 ```javascript
@@ -152,9 +154,139 @@ function minimumFinishTime(tires, changeTime, numLaps) {
 }
 ```
 
+### Go
+
+> 源码：[2188 Minimum Time to Finish the Race.go](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-finish-the-race/description/
+
+func minimumFinishTime(tires [][]int, changeTime int, numLaps int) int {
+	const inf = 1 << 30
+	cost := [18]int{}
+	for i := range cost {
+		cost[i] = inf
+	}
+	for _, e := range tires {
+		f, r := e[0], e[1]
+		s, t := 0, f
+		for i := 1; t <= changeTime+f; i++ {
+			s += t
+			cost[i] = min(cost[i], s)
+			t *= r
+		}
+	}
+	f := make([]int, numLaps+1)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = -changeTime
+	for i := 1; i <= numLaps; i++ {
+		for j := 1; j < min(18, i+1); j++ {
+			f[i] = min(f[i], f[i-j]+cost[j])
+		}
+		f[i] += changeTime
+	}
+	return f[numLaps]
+}
+```
+
+### Rust
+
+> 源码：[2188 Minimum Time to Finish the Race.rs](./2188%20Minimum%20Time%20to%20Finish%20the%20Race.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-finish-the-race/description/
+
+impl Solution {
+    pub fn minimum_finish_time(tires: Vec<Vec<i32>>, change_time: i32, num_laps: i32) -> i32 {
+        const QUEUE_BITS: u8 = 5;
+
+        let change_time = change_time.cast_unsigned();
+        let num_laps = num_laps.cast_unsigned() as usize;
+        let mut min_times = [u32::MAX; 16];
+
+        for tire in tires {
+            let [f, r] = <[_; 2]>::map(tire.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            let first_min_time = min_times.first_mut().unwrap();
+
+            (*first_min_time) = (*first_min_time).min(f);
+
+            let mut prev_lap_time = f;
+            let mut prev_lap_time_sum = f;
+            let mut half_lap_time = f;
+            let mut half_lap_time_sum = f;
+            let mut is_odd_lap = false;
+
+            let max_laps = min_times.len().min(num_laps);
+
+            for target in &mut min_times[1..max_laps] {
+                if let Some((lap_time, lap_time_sum)) = prev_lap_time.checked_mul(r).and_then(|lap_time| {
+                    prev_lap_time_sum
+                        .checked_add(lap_time)
+                        .map(|lap_time_sum| (lap_time, lap_time_sum))
+                }) {
+                    let saved_half_lap_time_sum = half_lap_time_sum;
+
+                    if is_odd_lap {
+                        half_lap_time *= r;
+                        half_lap_time_sum += half_lap_time;
+                    }
+
+                    let other_lap_time_sum = saved_half_lap_time_sum + half_lap_time_sum;
+
+                    if lap_time_sum - other_lap_time_sum < change_time {
+                        *target = (*target).min(lap_time_sum);
+
+                        prev_lap_time = lap_time;
+                        prev_lap_time_sum += lap_time;
+                        is_odd_lap = !is_odd_lap;
+
+                        continue;
+                    }
+                }
+
+                break;
+            }
+        }
+
+        let max_laps = min_times.iter().take_while(|&&time| time != u32::MAX).count();
+        let mut queue = [0; (1 << QUEUE_BITS)];
+        let queue_mask = queue.len() - 1;
+        let mut total_laps = 0_usize;
+
+        queue[0] = change_time.wrapping_neg();
+
+        loop {
+            total_laps += 1;
+
+            let min_time = (1..).zip(&min_times[..total_laps.min(max_laps)]).fold(
+                u32::MAX,
+                |min_time, (last_laps, &last_laps_time)| {
+                    min_time.min(
+                        queue[total_laps.wrapping_sub(last_laps as usize) & queue_mask].wrapping_add(change_time)
+                            + last_laps_time,
+                    )
+                },
+            );
+
+            queue[total_laps & queue_mask] = min_time;
+
+            if total_laps == num_laps {
+                break;
+            }
+        }
+
+        queue[total_laps & queue_mask] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2188](https://leetcode.cn/problems/minimum-time-to-finish-the-race/description/) · [LeetCode #2188](https://leetcode.com/problems/minimum-time-to-finish-the-race/description/)。

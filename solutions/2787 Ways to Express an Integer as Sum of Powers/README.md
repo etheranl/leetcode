@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ways-to-express-an-integer-as-sum-of-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-express-an-integer-as-sum-of-powers/description/) · [源码文件](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.js)
+> [力扣中文题面](https://leetcode.cn/problems/ways-to-express-an-integer-as-sum-of-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-express-an-integer-as-sum-of-powers/description/) | 源码：[JavaScript](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.js) · [Go](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.go) · [Rust](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2787 Ways to Express an Integer as Sum of Powers.js](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.js)
 
 ```javascript
@@ -142,9 +144,64 @@ var numberOfWays = function (n, x) {
 };
 ```
 
+### Go
+
+> 源码：[2787 Ways to Express an Integer as Sum of Powers.go](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ways-to-express-an-integer-as-sum-of-powers/description/
+
+func numberOfWays(n int, x int) int {
+	const mod int = 1e9 + 7
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		k := int(math.Pow(float64(i), float64(x)))
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if k <= j {
+				f[i][j] = (f[i][j] + f[i-1][j-k]) % mod
+			}
+		}
+	}
+	return f[n][n]
+}
+```
+
+### Rust
+
+> 源码：[2787 Ways to Express an Integer as Sum of Powers.rs](./2787%20Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ways-to-express-an-integer-as-sum-of-powers/description/
+
+impl Solution {
+    pub fn number_of_ways(n: i32, x: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let x = x as u32;
+        let mut f = vec![vec![0; n + 1]; n + 1];
+        f[0][0] = 1;
+        for i in 1..=n {
+            let k = (i as i64).pow(x);
+            for j in 0..=n {
+                f[i][j] = f[i - 1][j];
+                if j >= k as usize {
+                    f[i][j] = (f[i][j] + f[i - 1][j - k as usize]) % MOD;
+                }
+            }
+        }
+        f[n][n] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2787](https://leetcode.cn/problems/ways-to-express-an-integer-as-sum-of-powers/description/) · [LeetCode #2787](https://leetcode.com/problems/ways-to-express-an-integer-as-sum-of-powers/description/)。

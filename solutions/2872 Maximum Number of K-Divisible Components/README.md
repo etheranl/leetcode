@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-k-divisible-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-k-divisible-components/description/) · [源码文件](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-k-divisible-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-k-divisible-components/description/) | 源码：[JavaScript](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.js) · [Go](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.go) · [Rust](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2872 Maximum Number of K-Divisible Components.js](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.js)
 
 ```javascript
@@ -142,9 +144,92 @@ function maxKDivisibleComponents(n, edges, values, k) {
 }
 ```
 
+### Go
+
+> 源码：[2872 Maximum Number of K-Divisible Components.go](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-k-divisible-components/description/
+
+func maxKDivisibleComponents(n int, edges [][]int, values []int, k int) (ans int) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int, int) int
+	dfs = func(i, fa int) int {
+		s := values[i]
+		for _, j := range g[i] {
+			if j != fa {
+				s += dfs(j, i)
+			}
+		}
+		if s%k == 0 {
+			ans++
+		}
+		return s
+	}
+	dfs(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2872 Maximum Number of K-Divisible Components.rs](./2872%20Maximum%20Number%20of%20K-Divisible%20Components.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-k-divisible-components/description/
+
+impl Solution {
+    pub fn max_k_divisible_components(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        values: Vec<i32>,
+        k: i32,
+    ) -> i32 {
+        let n = n as usize;
+        let mut g = vec![vec![]; n];
+        for e in edges {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+
+        let mut ans = 0;
+
+        fn dfs(
+            i: usize,
+            fa: i32,
+            g: &Vec<Vec<usize>>,
+            values: &Vec<i32>,
+            k: i32,
+            ans: &mut i32,
+        ) -> i64 {
+            let mut s = values[i] as i64;
+            for &j in &g[i] {
+                if j as i32 != fa {
+                    s += dfs(j, i as i32, g, values, k, ans);
+                }
+            }
+            if s % k as i64 == 0 {
+                *ans += 1;
+            }
+            s
+        }
+
+        dfs(0, -1, &g, &values, k, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2872](https://leetcode.cn/problems/maximum-number-of-k-divisible-components/description/) · [LeetCode #2872](https://leetcode.com/problems/maximum-number-of-k-divisible-components/description/)。

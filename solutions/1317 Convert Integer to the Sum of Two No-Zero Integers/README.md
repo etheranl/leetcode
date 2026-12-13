@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/) · [源码文件](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/) | 源码：[JavaScript](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.js) · [Go](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.go) · [Rust](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1317 Convert Integer to the Sum of Two No-Zero Integers.js](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.js)
 
 ```javascript
@@ -126,9 +128,46 @@ function getNoZeroIntegers(n) {
 }
 ```
 
+### Go
+
+> 源码：[1317 Convert Integer to the Sum of Two No-Zero Integers.go](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/
+
+func getNoZeroIntegers(n int) []int {
+	for a := 1; ; a++ {
+		b := n - a
+		if !strings.Contains(strconv.Itoa(a)+strconv.Itoa(b), "0") {
+			return []int{a, b}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1317 Convert Integer to the Sum of Two No-Zero Integers.rs](./1317%20Convert%20Integer%20to%20the%20Sum%20of%20Two%20No-Zero%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/
+
+impl Solution {
+    pub fn get_no_zero_integers(n: i32) -> Vec<i32> {
+        for a in 1..n {
+            let b = n - a;
+            if !a.to_string().contains('0') && !b.to_string().contains('0') {
+                return vec![a, b];
+            }
+        }
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1317](https://leetcode.cn/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/) · [LeetCode #1317](https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-integers/description/)。

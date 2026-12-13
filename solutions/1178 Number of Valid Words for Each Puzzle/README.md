@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-words-for-each-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/description/) · [源码文件](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-words-for-each-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/description/) | 源码：[JavaScript](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.js) · [Go](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.go) · [Rust](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1178 Number of Valid Words for Each Puzzle.js](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.js)
 
 ```javascript
@@ -140,9 +142,179 @@ function findNumOfValidWords(words, puzzles) {
 }
 ```
 
+### Go
+
+> 源码：[1178 Number of Valid Words for Each Puzzle.go](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/description/
+
+func findNumOfValidWords(words []string, puzzles []string) (ans []int) {
+	cnt := map[int]int{}
+	for _, w := range words {
+		mask := 0
+		for _, c := range w {
+			mask |= 1 << (c - 'a')
+		}
+		cnt[mask]++
+	}
+	for _, p := range puzzles {
+		mask := 0
+		for _, c := range p {
+			mask |= 1 << (c - 'a')
+		}
+		x, i := 0, p[0]-'a'
+		for j := mask; j > 0; j = (j - 1) & mask {
+			if j>>i&1 > 0 {
+				x += cnt[j]
+			}
+		}
+		ans = append(ans, x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1178 Number of Valid Words for Each Puzzle.rs](./1178%20Number%20of%20Valid%20Words%20for%20Each%20Puzzle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/description/
+
+use std::collections::VecDeque;
+
+struct Node {
+    count: usize,
+    contains: usize,
+    not_contains: usize,
+}
+
+impl Default for Node {
+    fn default() -> Self {
+        Self {
+            count: 0,
+            contains: usize::MAX,
+            not_contains: usize::MAX,
+        }
+    }
+}
+
+impl Solution {
+    fn bfs<'a>(pool: &'a [Node], queue: &mut VecDeque<&'a Node>, first: u8, mut state: u32) -> usize {
+        queue.push_back(&pool[0]);
+
+        for _ in 0..first {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                if state & 1 != 0
+                    && let Some(contains) = pool.get(node.contains)
+                {
+                    queue.push_back(contains);
+                }
+
+                if let Some(not_contains) = pool.get(node.not_contains) {
+                    queue.push_back(not_contains);
+                }
+            }
+
+            state >>= 1;
+        }
+
+        for _ in 0..queue.len() {
+            let node = queue.pop_front().unwrap();
+
+            if let Some(contains) = pool.get(node.contains) {
+                queue.push_back(contains);
+            }
+        }
+
+        state >>= 1;
+
+        for _ in first + 1..26 {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                if state & 1 != 0
+                    && let Some(contains) = pool.get(node.contains)
+                {
+                    queue.push_back(contains);
+                }
+
+                if let Some(not_contains) = pool.get(node.not_contains) {
+                    queue.push_back(not_contains);
+                }
+            }
+
+            state >>= 1;
+        }
+
+        queue.drain(..).map(|node| node.count).sum()
+    }
+
+    pub fn find_num_of_valid_words(words: Vec<String>, puzzles: Vec<String>) -> Vec<i32> {
+        let mut pool = vec![Node::default()];
+
+        for word in words {
+            let mut state = 0_u32;
+
+            for c in word.into_bytes() {
+                state |= 1 << (c - b'a');
+            }
+
+            let mut node_index = 0;
+
+            for i in 0..26 {
+                let pool_length = pool.len();
+                let node = &mut pool[node_index];
+
+                let child_index = if state & (1 << i) == 0 {
+                    &mut node.not_contains
+                } else {
+                    &mut node.contains
+                };
+
+                let child_index = if *child_index < pool_length {
+                    *child_index
+                } else {
+                    *child_index = pool_length;
+
+                    pool.push(Node::default());
+
+                    pool_length
+                };
+
+                node_index = child_index;
+            }
+
+            pool[node_index].count += 1;
+        }
+
+        let mut queue = VecDeque::new();
+
+        puzzles
+            .into_iter()
+            .map(|puzzle| {
+                let mut iter = puzzle.into_bytes().into_iter().map(|c| c - b'a');
+                let first = iter.next().unwrap();
+                let mut state = 1 << first;
+
+                for c in iter {
+                    state |= 1 << c;
+                }
+
+                Self::bfs(&pool, &mut queue, first, state) as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1178](https://leetcode.cn/problems/number-of-valid-words-for-each-puzzle/description/) · [LeetCode #1178](https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/description/)。

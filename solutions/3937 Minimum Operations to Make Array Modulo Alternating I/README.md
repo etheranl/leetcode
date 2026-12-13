@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-i/description/) · [源码文件](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-i/description/) | 源码：[JavaScript](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.js) · [Go](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.go) · [Rust](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3937 Minimum Operations to Make Array Modulo Alternating I.js](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.js)
 
 ```javascript
@@ -145,9 +147,84 @@ function minOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3937 Minimum Operations to Make Array Modulo Alternating I.go](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-i/description/
+
+func minOperations(nums []int, k int) int {
+	for i, v := range nums {
+		nums[i] = v % k
+	}
+
+	ans := int(^uint(0) >> 1)
+
+	for x := 0; x < k; x++ {
+		for y := 0; y < k; y++ {
+			if x != y {
+				cnt := 0
+
+				for i, v := range nums {
+					target := x
+					if i&1 == 1 {
+						target = y
+					}
+
+					diff := abs(target - v)
+					cnt += min(diff, k-diff)
+				}
+
+				ans = min(ans, cnt)
+			}
+		}
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3937 Minimum Operations to Make Array Modulo Alternating I.rs](./3937%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-i/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let rems: Vec<i32> = nums.into_iter().map(|v| v.rem_euclid(k)).collect();
+        let mut ans = i32::MAX;
+        for x in 0..k {
+            for y in 0..k {
+                if x == y {
+                    continue;
+                }
+                let mut cnt = 0;
+                for (i, &v) in rems.iter().enumerate() {
+                    let target = if i & 1 == 1 { y } else { x };
+                    let diff = (target - v).abs();
+                    cnt += diff.min(k - diff);
+                }
+                ans = ans.min(cnt);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3937](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-i/description/) · [LeetCode #3937](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-i/description/)。

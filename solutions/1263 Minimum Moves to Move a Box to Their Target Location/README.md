@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-move-a-box-to-their-target-location/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/description/) · [源码文件](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-move-a-box-to-their-target-location/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/description/) | 源码：[JavaScript](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.js) · [Go](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.go) · [Rust](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.rs)
 
 ## 题目描述
 
@@ -164,6 +164,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1263 Minimum Moves to Move a Box to Their Target Location.js](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.js)
 
 ```javascript
@@ -243,9 +245,192 @@ var minPushBox = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[1263 Minimum Moves to Move a Box to Their Target Location.go](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/description/
+
+func minPushBox(grid [][]byte) int {
+	m, n := len(grid), len(grid[0])
+	var si, sj, bi, bj int
+	for i, row := range grid {
+		for j, c := range row {
+			if c == 'S' {
+				si, sj = i, j
+			} else if c == 'B' {
+				bi, bj = i, j
+			}
+		}
+	}
+	f := func(i, j int) int {
+		return i*n + j
+	}
+	check := func(i, j int) bool {
+		return i >= 0 && i < m && j >= 0 && j < n && grid[i][j] != '#'
+	}
+	q := [][]int{[]int{f(si, sj), f(bi, bj), 0}}
+	vis := make([][]bool, m*n)
+	for i := range vis {
+		vis[i] = make([]bool, m*n)
+	}
+	vis[f(si, sj)][f(bi, bj)] = true
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		si, sj, bi, bj = p[0]/n, p[0]%n, p[1]/n, p[1]%n
+		d := p[2]
+		if grid[bi][bj] == 'T' {
+			return d
+		}
+		for k := 0; k < 4; k++ {
+			sx, sy := si+dirs[k], sj+dirs[k+1]
+			if !check(sx, sy) {
+				continue
+			}
+			if sx == bi && sy == bj {
+				bx, by := bi+dirs[k], bj+dirs[k+1]
+				if !check(bx, by) || vis[f(sx, sy)][f(bx, by)] {
+					continue
+				}
+				vis[f(sx, sy)][f(bx, by)] = true
+				q = append(q, []int{f(sx, sy), f(bx, by), d + 1})
+			} else if !vis[f(sx, sy)][f(bi, bj)] {
+				vis[f(sx, sy)][f(bi, bj)] = true
+				q = append([][]int{[]int{f(sx, sy), f(bi, bj), d}}, q...)
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1263 Minimum Moves to Move a Box to Their Target Location.rs](./1263%20Minimum%20Moves%20to%20Move%20a%20Box%20to%20Their%20Target%20Location.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/description/
+
+use std::collections::HashSet;
+use std::mem;
+use std::num::NonZeroUsize;
+
+impl Solution {
+    pub fn min_push_box(grid: Vec<Vec<char>>) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().and_then(|row| NonZeroUsize::new(row.len())).unwrap();
+        let mut new_grid = vec![false; columns.get() * rows];
+        let mut i = 0;
+        let mut box_location = 0;
+        let mut player_location = 0;
+        let mut target_location = 0;
+
+        for row in grid {
+            for c in row {
+                match c {
+                    '#' => new_grid[i] = true,
+                    'B' => box_location = i,
+                    'S' => player_location = i,
+                    'T' => target_location = i,
+                    _ => {}
+                }
+
+                i += 1;
+            }
+        }
+
+        let mut queue_1 = vec![(box_location, player_location)];
+        let mut queue_2 = Vec::new();
+        let mut visited = HashSet::from([(box_location, player_location)]);
+        let mut result = 1;
+
+        loop {
+            while let Some((box_location, player_location)) = queue_1.pop() {
+                // Up and down.
+
+                for offset in [usize::MIN.wrapping_sub(columns.get()), columns.get()] {
+                    let next_player = player_location.wrapping_add(offset);
+
+                    if new_grid.get(next_player).copied() == Some(false) {
+                        if next_player == box_location {
+                            let next_box = box_location.wrapping_add(offset);
+
+                            if next_box == target_location {
+                                return result;
+                            }
+
+                            if new_grid.get(next_box).copied() == Some(false) {
+                                let next = (next_box, next_player);
+
+                                if visited.insert(next) {
+                                    queue_2.push(next);
+                                }
+                            }
+                        } else {
+                            let next = (box_location, next_player);
+
+                            if visited.insert(next) {
+                                queue_1.push(next);
+                            }
+                        }
+                    }
+                }
+
+                // Left and right.
+
+                let player_x = player_location % columns;
+                let box_x = box_location % columns;
+
+                for offset in [usize::MAX, 1] {
+                    let next_player = player_location.wrapping_add(offset);
+
+                    if player_x.wrapping_add(offset) < columns.get() && !new_grid[next_player] {
+                        if next_player == box_location {
+                            let next_box = box_location.wrapping_add(offset);
+
+                            if box_x.wrapping_add(offset) < columns.get() {
+                                if next_box == target_location {
+                                    return result;
+                                }
+
+                                if !new_grid[next_box] {
+                                    let next = (next_box, next_player);
+
+                                    if visited.insert(next) {
+                                        queue_2.push(next);
+                                    }
+                                }
+                            }
+                        } else {
+                            let next = (box_location, next_player);
+
+                            if visited.insert(next) {
+                                queue_1.push(next);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if queue_2.is_empty() {
+                return -1;
+            }
+
+            mem::swap(&mut queue_1, &mut queue_2);
+
+            result += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1263](https://leetcode.cn/problems/minimum-moves-to-move-a-box-to-their-target-location/description/) · [LeetCode #1263](https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/description/)。

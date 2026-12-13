@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-number-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-number-and-its-reverse/description/) · [源码文件](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-number-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-number-and-its-reverse/description/) | 源码：[JavaScript](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.js) · [Go](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.go) · [Rust](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2443 Sum of Number and Its Reverse.js](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.js)
 
 ```javascript
@@ -116,9 +118,59 @@ function sumOfNumberAndReverse(num) {
 }
 ```
 
+### Go
+
+> 源码：[2443 Sum of Number and Its Reverse.go](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-number-and-its-reverse/description/
+
+func sumOfNumberAndReverse(num int) bool {
+	for x := 0; x <= num; x++ {
+		k, y := x, 0
+		for k > 0 {
+			y = y*10 + k%10
+			k /= 10
+		}
+		if x+y == num {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2443 Sum of Number and Its Reverse.rs](./2443%20Sum%20of%20Number%20and%20Its%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-number-and-its-reverse/description/
+
+impl Solution {
+    pub fn sum_of_number_and_reverse(num: i32) -> bool {
+        for i in 0..=num {
+            if i + ({
+                let mut t = i;
+                let mut j = 0;
+                while t > 0 {
+                    j = j * 10 + (t % 10);
+                    t /= 10;
+                }
+                j
+            }) == num
+            {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2443](https://leetcode.cn/problems/sum-of-number-and-its-reverse/description/) · [LeetCode #2443](https://leetcode.com/problems/sum-of-number-and-its-reverse/description/)。

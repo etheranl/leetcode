@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/arithmetic-slices-ii-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-slices-ii-subsequence/description/) · [源码文件](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/arithmetic-slices-ii-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-slices-ii-subsequence/description/) | 源码：[JavaScript](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.js) · [Go](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.go) · [Rust](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[446 Arithmetic Slices II - Subsequence.js](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.js)
 
 ```javascript
@@ -129,9 +131,74 @@ var numberOfArithmeticSlices = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[446 Arithmetic Slices II - Subsequence.go](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/arithmetic-slices-ii-subsequence/description/
+
+func numberOfArithmeticSlices(nums []int) (ans int) {
+	f := make([]map[int]int, len(nums))
+	for i := range f {
+		f[i] = map[int]int{}
+	}
+	for i, x := range nums {
+		for j, y := range nums[:i] {
+			d := x - y
+			cnt := f[j][d]
+			ans += cnt
+			f[i][d] += cnt + 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[446 Arithmetic Slices II - Subsequence.rs](./446%20Arithmetic%20Slices%20II%20-%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/arithmetic-slices-ii-subsequence/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn number_of_arithmetic_slices(a: Vec<i32>) -> i32 {
+        let mut cache = Vec::<HashMap<_, _>>::with_capacity(a.len());
+        let mut result = 0;
+
+        for num in &a {
+            let mut step_to_count = HashMap::with_capacity(cache.len());
+
+            for (&prev, prev_step_to_count) in a.iter().zip(&cache) {
+                if let Some(step) = num.checked_sub(prev) {
+                    if let Some(prev_count) = prev_step_to_count.get(&step) {
+                        step_to_count
+                            .entry(step)
+                            .and_modify(|count| *count += prev_count + 1)
+                            .or_insert(prev_count + 1);
+
+                        result += prev_count;
+                    } else {
+                        step_to_count.entry(step).and_modify(|count| *count += 1).or_insert(1);
+                    }
+                }
+            }
+
+            cache.push(step_to_count);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #446](https://leetcode.cn/problems/arithmetic-slices-ii-subsequence/description/) · [LeetCode #446](https://leetcode.com/problems/arithmetic-slices-ii-subsequence/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`字符串`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/) · [LeetCode 英文题面](https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/) · [源码文件](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.js)
+> [力扣中文题面](https://leetcode.cn/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/) · [LeetCode 英文题面](https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/) | 源码：[JavaScript](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.js) · [Go](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.go) · [Rust](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2096 Step-By-Step Directions From a Binary Tree Node to Another.js](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.js)
 
 ```javascript
@@ -152,9 +154,183 @@ var getDirections = function (root, startValue, destValue) {
 };
 ```
 
+### Go
+
+> 源码：[2096 Step-By-Step Directions From a Binary Tree Node to Another.go](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.go)
+
+```go
+// @desc see:https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func getDirections(root *TreeNode, startValue int, destValue int) string {
+	var lca func(node *TreeNode, p, q int) *TreeNode
+	lca = func(node *TreeNode, p, q int) *TreeNode {
+		if node == nil || node.Val == p || node.Val == q {
+			return node
+		}
+		left := lca(node.Left, p, q)
+		right := lca(node.Right, p, q)
+		if left != nil && right != nil {
+			return node
+		}
+		if left != nil {
+			return left
+		}
+		return right
+	}
+	var dfs func(node *TreeNode, x int, path *[]byte) bool
+	dfs = func(node *TreeNode, x int, path *[]byte) bool {
+		if node == nil {
+			return false
+		}
+		if node.Val == x {
+			return true
+		}
+		*path = append(*path, 'L')
+		if dfs(node.Left, x, path) {
+			return true
+		}
+		(*path)[len(*path)-1] = 'R'
+		if dfs(node.Right, x, path) {
+			return true
+		}
+		*path = (*path)[:len(*path)-1]
+		return false
+	}
+
+	node := lca(root, startValue, destValue)
+	pathToStart := []byte{}
+	pathToDest := []byte{}
+	dfs(node, startValue, &pathToStart)
+	dfs(node, destValue, &pathToDest)
+	return string(bytes.Repeat([]byte{'U'}, len(pathToStart))) + string(pathToDest)
+}
+```
+
+### Rust
+
+> 源码：[2096 Step-By-Step Directions From a Binary Tree Node to Another.rs](./2096%20Step-By-Step%20Directions%20From%20a%20Binary%20Tree%20Node%20to%20Another.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/
+
+use std::cell::RefCell;
+use std::ops::ControlFlow;
+use std::rc::Rc;
+use std::{iter, mem};
+
+impl Solution {
+    fn find_1(
+        node: Option<&RefCell<TreeNode>>,
+        path: &mut Vec<u8>,
+        value: i32,
+        target: &mut Vec<u8>,
+    ) -> ControlFlow<()> {
+        if let Some(node) = node {
+            let node = node.borrow();
+            let node = &*node;
+
+            if node.val == value {
+                mem::swap(path, target);
+
+                return ControlFlow::Break(());
+            }
+
+            Self::find_1_children(node, path, value, target)?;
+        }
+
+        ControlFlow::Continue(())
+    }
+
+    fn find_1_children(node: &TreeNode, path: &mut Vec<u8>, value: i32, target: &mut Vec<u8>) -> ControlFlow<()> {
+        path.push(b'L');
+        Self::find_1(node.left.as_deref(), path, value, target)?;
+        path.pop();
+
+        path.push(b'R');
+        Self::find_1(node.right.as_deref(), path, value, target)?;
+        path.pop();
+
+        ControlFlow::Continue(())
+    }
+
+    fn find_2(
+        node: Option<&RefCell<TreeNode>>,
+        path: &mut Vec<u8>,
+        value_1: i32,
+        target_1: &mut Vec<u8>,
+        value_2: i32,
+        target_2: &mut Vec<u8>,
+    ) -> ControlFlow<()> {
+        if let Some(node) = node {
+            let node = node.borrow();
+            let node = &*node;
+
+            let (found, value, target) = if node.val == value_1 {
+                (target_1, value_2, target_2)
+            } else if node.val == value_2 {
+                (target_2, value_1, target_1)
+            } else {
+                path.push(b'L');
+                Self::find_2(node.left.as_deref(), path, value_1, target_1, value_2, target_2)?;
+                path.pop();
+
+                path.push(b'R');
+                Self::find_2(node.right.as_deref(), path, value_1, target_1, value_2, target_2)?;
+                path.pop();
+
+                return ControlFlow::Continue(());
+            };
+
+            drop(mem::replace(found, path.clone()));
+
+            Self::find_1_children(node, path, value, target)?;
+        }
+
+        ControlFlow::Continue(())
+    }
+
+    pub fn get_directions(root: Option<Rc<RefCell<TreeNode>>>, start_value: i32, dest_value: i32) -> String {
+        let mut start_path = Vec::new();
+        let mut dest_path = Vec::new();
+
+        _ = Self::find_2(
+            root.as_deref(),
+            &mut Vec::new(),
+            start_value,
+            &mut start_path,
+            dest_value,
+            &mut dest_path,
+        );
+
+        let mut common_length = 0_usize;
+
+        for (lhs, rhs) in start_path.iter().zip(&dest_path) {
+            if lhs == rhs {
+                common_length += 1;
+            } else {
+                break;
+            }
+        }
+
+        dest_path.splice(..common_length, iter::repeat_n(b'U', start_path.len() - common_length));
+
+        String::from_utf8(dest_path).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2096](https://leetcode.cn/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/) · [LeetCode #2096](https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/description/)。

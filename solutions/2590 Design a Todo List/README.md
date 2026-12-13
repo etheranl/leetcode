@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-todo-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-todo-list/description/) · [源码文件](./2590%20Design%20a%20Todo%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-todo-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-todo-list/description/) | 源码：[JavaScript](./2590%20Design%20a%20Todo%20List.js) · [Go](./2590%20Design%20a%20Todo%20List.go) · [Rust](./2590%20Design%20a%20Todo%20List.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2590 Design a Todo List.js](./2590%20Design%20a%20Todo%20List.js)
 
 ```javascript
@@ -203,10 +205,213 @@ TodoList.prototype.completeTask = function(userId, taskId) {
 };
 ```
 
+### Go
+
+> 源码：[2590 Design a Todo List.go](./2590%20Design%20a%20Todo%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-todo-list/description/
+
+import "sort"
+
+type todoTask struct {
+	id          int
+	description string
+	dueDate     int
+	tags        map[string]bool
+	completed   bool
+}
+
+type todoEntry struct {
+	userId int
+	task   *todoTask
+}
+
+type TodoList struct {
+	nextTaskId int
+	userTasks  map[int][]*todoTask
+	allTasks   map[int]todoEntry
+}
+
+func Constructor() TodoList {
+	return TodoList{
+		nextTaskId: 1,
+		userTasks:  make(map[int][]*todoTask),
+		allTasks:   make(map[int]todoEntry),
+	}
+}
+
+func (this *TodoList) AddTask(userId int, taskDescription string, dueDate int, tags []string) int {
+	taskId := this.nextTaskId
+	this.nextTaskId++
+
+	tagSet := make(map[string]bool, len(tags))
+	for _, tag := range tags {
+		tagSet[tag] = true
+	}
+
+	task := &todoTask{
+		id:          taskId,
+		description: taskDescription,
+		dueDate:     dueDate,
+		tags:        tagSet,
+	}
+	this.userTasks[userId] = append(this.userTasks[userId], task)
+	this.allTasks[taskId] = todoEntry{userId: userId, task: task}
+	return taskId
+}
+
+func (this *TodoList) queryTasks(userId int, tag string, filterByTag bool) []string {
+	tasks, ok := this.userTasks[userId]
+	if !ok {
+		return nil
+	}
+
+	var matched []*todoTask
+	for _, t := range tasks {
+		if !t.completed && (!filterByTag || t.tags[tag]) {
+			matched = append(matched, t)
+		}
+	}
+
+	sort.Slice(matched, func(i, j int) bool {
+		return matched[i].dueDate < matched[j].dueDate
+	})
+
+	res := make([]string, len(matched))
+	for i, t := range matched {
+		res[i] = t.description
+	}
+	return res
+}
+
+func (this *TodoList) GetAllTasks(userId int) []string {
+	return this.queryTasks(userId, "", false)
+}
+
+func (this *TodoList) GetTasksForTag(userId int, tag string) []string {
+	return this.queryTasks(userId, tag, true)
+}
+
+func (this *TodoList) CompleteTask(userId int, taskId int) {
+	if entry, ok := this.allTasks[taskId]; ok && entry.userId == userId && !entry.task.completed {
+		entry.task.completed = true
+	}
+}
+```
+
+### Rust
+
+> 源码：[2590 Design a Todo List.rs](./2590%20Design%20a%20Todo%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-todo-list/description/
+
+use std::collections::{HashMap, HashSet};
+
+#[derive(Clone)]
+struct Task {
+    task_id: i32,
+    description: String,
+    tags: HashSet<String>,
+    due_date: i32,
+}
+
+struct TodoList {
+    /// The global task id
+    id: i32,
+    /// The mapping from `user_id` to `task`
+    user_map: HashMap<i32, Vec<Task>>,
+}
+
+impl TodoList {
+    fn new() -> Self {
+        Self {
+            id: 1,
+            user_map: HashMap::new(),
+        }
+    }
+
+    fn add_task(
+        &mut self,
+        user_id: i32,
+        task_description: String,
+        due_date: i32,
+        tags: Vec<String>,
+    ) -> i32 {
+        if self.user_map.contains_key(&user_id) {
+            // Just add the task
+            self.user_map.get_mut(&user_id).unwrap().push(Task {
+                task_id: self.id,
+                description: task_description,
+                tags: tags.into_iter().collect::<HashSet<String>>(),
+                due_date,
+            });
+            // Increase the global id
+            self.id += 1;
+            return self.id - 1;
+        }
+        // Otherwise, create a new user
+        self.user_map.insert(
+            user_id,
+            vec![Task {
+                task_id: self.id,
+                description: task_description,
+                tags: tags.into_iter().collect::<HashSet<String>>(),
+                due_date,
+            }],
+        );
+        self.id += 1;
+        self.id - 1
+    }
+
+    fn get_all_tasks(&self, user_id: i32) -> Vec<String> {
+        if !self.user_map.contains_key(&user_id) || self.user_map.get(&user_id).unwrap().is_empty()
+        {
+            return vec![];
+        }
+        // Get the task vector
+        let mut ret_vec = (*self.user_map.get(&user_id).unwrap()).clone();
+        // Sort by due date
+        ret_vec.sort_by(|lhs, rhs| lhs.due_date.cmp(&rhs.due_date));
+        // Return the description vector
+        ret_vec.into_iter().map(|x| x.description).collect()
+    }
+
+    fn get_tasks_for_tag(&self, user_id: i32, tag: String) -> Vec<String> {
+        if !self.user_map.contains_key(&user_id) || self.user_map.get(&user_id).unwrap().is_empty()
+        {
+            return vec![];
+        }
+        // Get the task vector
+        let mut ret_vec = (*self.user_map.get(&user_id).unwrap()).clone();
+        // Sort by due date
+        ret_vec.sort_by(|lhs, rhs| lhs.due_date.cmp(&rhs.due_date));
+        // Return the description vector
+        ret_vec
+            .into_iter()
+            .filter(|x| x.tags.contains(&tag))
+            .map(|x| x.description)
+            .collect()
+    }
+
+    fn complete_task(&mut self, user_id: i32, task_id: i32) {
+        if !self.user_map.contains_key(&user_id) || self.user_map.get(&user_id).unwrap().is_empty()
+        {
+            return;
+        }
+        self.user_map
+            .get_mut(&user_id)
+            .unwrap()
+            .retain(|x| (*x).task_id != task_id);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2590](https://leetcode.cn/problems/design-a-todo-list/description/) · [LeetCode #2590](https://leetcode.com/problems/design-a-todo-list/description/)。

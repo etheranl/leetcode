@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-products-of-elements-of-big-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-products-of-elements-of-big-array/description/) · [源码文件](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-products-of-elements-of-big-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-products-of-elements-of-big-array/description/) | 源码：[JavaScript](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.js) · [Go](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.go) · [Rust](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.rs)
 
 ## 题目描述
 
@@ -198,6 +198,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3145 Find Products of Elements of Big Array.js](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.js)
 
 ```javascript
@@ -286,9 +288,171 @@ var findProductsOfElements = function(queries) {
 };
 ```
 
+### Go
+
+> 源码：[3145 Find Products of Elements of Big Array.go](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-products-of-elements-of-big-array/description/
+
+const m = 50
+
+var cnt [m + 1]int64
+var s [m + 1]int64
+var p int64 = 1
+
+func init() {
+	cnt[0] = 0
+	s[0] = 0
+	for i := 1; i <= m; i++ {
+		cnt[i] = cnt[i-1]*2 + p
+		s[i] = s[i-1]*2 + p*(int64(i)-1)
+		p *= 2
+	}
+}
+
+func numIdxAndSum(x int64) (int64, int64) {
+	var idx, totalSum int64
+	for x > 0 {
+		i := 63 - bits.LeadingZeros64(uint64(x))
+		idx += cnt[i]
+		totalSum += s[i]
+		x -= 1 << i
+		totalSum += (x + 1) * int64(i)
+		idx += x + 1
+	}
+	return idx, totalSum
+}
+
+func f(i int64) int64 {
+	l, r := int64(0), int64(1)<<m
+	for l < r {
+		mid := (l + r + 1) >> 1
+		idx, _ := numIdxAndSum(mid)
+		if idx < i {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+
+	_, totalSum := numIdxAndSum(l)
+	idx, _ := numIdxAndSum(l)
+	i -= idx
+	x := l + 1
+	for j := int64(0); j < i; j++ {
+		y := x & -x
+		totalSum += int64(bits.TrailingZeros64(uint64(y)))
+		x -= y
+	}
+	return totalSum
+}
+
+func qpow(a, n, mod int64) int64 {
+	ans := int64(1) % mod
+	a = a % mod
+	for n > 0 {
+		if n&1 == 1 {
+			ans = (ans * a) % mod
+		}
+		a = (a * a) % mod
+		n >>= 1
+	}
+	return ans
+}
+
+func findProductsOfElements(queries [][]int64) []int {
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		left, right, mod := q[0], q[1], q[2]
+		power := f(right+1) - f(left)
+		ans[i] = int(qpow(2, power, mod))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3145 Find Products of Elements of Big Array.rs](./3145%20Find%20Products%20of%20Elements%20of%20Big%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-products-of-elements-of-big-array/description/
+
+impl Solution {
+    pub fn find_products_of_elements(queries: Vec<Vec<i64>>) -> Vec<i32> {
+        const M: usize = 50;
+        let mut cnt = [0i64; M + 1];
+        let mut s = [0i64; M + 1];
+        let mut p = 1i64;
+        for i in 1..=M {
+            cnt[i] = cnt[i - 1] * 2 + p;
+            s[i] = s[i - 1] * 2 + p * (i as i64 - 1);
+            p *= 2;
+        }
+
+        let num_idx_and_sum = |mut x: i64| -> (i64, i64) {
+            let (mut idx, mut total_sum) = (0i64, 0i64);
+            while x > 0 {
+                let i = (63 - (x as u64).leading_zeros()) as usize;
+                idx += cnt[i];
+                total_sum += s[i];
+                x -= 1i64 << i;
+                total_sum += (x + 1) * (i as i64);
+                idx += x + 1;
+            }
+            (idx, total_sum)
+        };
+
+        let f = |i: i64| -> i64 {
+            let (mut l, mut r) = (0i64, 1i64 << M);
+            while l < r {
+                let mid = (l + r + 1) >> 1;
+                let (idx, _) = num_idx_and_sum(mid);
+                if idx < i {
+                    l = mid;
+                } else {
+                    r = mid - 1;
+                }
+            }
+            let (idx, mut total_sum) = num_idx_and_sum(l);
+            let rem = i - idx;
+            let mut x = l + 1;
+            for _ in 0..rem {
+                total_sum += x.trailing_zeros() as i64;
+                x &= x - 1;
+            }
+            total_sum
+        };
+
+        let qpow = |mut a: i64, mut n: i64, m: i64| -> i64 {
+            let mut ans = 1 % m;
+            a %= m;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = (ans * a) % m;
+                }
+                a = (a * a) % m;
+                n >>= 1;
+            }
+            ans
+        };
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let (left, right, m) = (q[0], q[1], q[2]);
+                let power = f(right + 1) - f(left);
+                qpow(2, power, m) as i32
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3145](https://leetcode.cn/problems/find-products-of-elements-of-big-array/description/) · [LeetCode #3145](https://leetcode.com/problems/find-products-of-elements-of-big-array/description/)。

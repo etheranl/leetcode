@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`字符串`、`最短路`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-i/description/) · [源码文件](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-i/description/) | 源码：[JavaScript](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.js) · [Go](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.go) · [Rust](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2976 Minimum Cost to Convert String I.js](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.js)
 
 ```javascript
@@ -169,9 +171,115 @@ var minimumCost = function (source, target, original, changed, cost) {
 };
 ```
 
+### Go
+
+> 源码：[2976 Minimum Cost to Convert String I.go](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-i/description/
+
+func minimumCost(source string, target string, original []byte, changed []byte, cost []int) (ans int64) {
+	const inf = 1 << 29
+	g := make([][]int, 26)
+	for i := range g {
+		g[i] = make([]int, 26)
+		for j := range g[i] {
+			if i == j {
+				g[i][j] = 0
+			} else {
+				g[i][j] = inf
+			}
+		}
+	}
+
+	for i := 0; i < len(original); i++ {
+		x := int(original[i] - 'a')
+		y := int(changed[i] - 'a')
+		z := cost[i]
+		g[x][y] = min(g[x][y], z)
+	}
+
+	for k := 0; k < 26; k++ {
+		for i := 0; i < 26; i++ {
+			for j := 0; j < 26; j++ {
+				g[i][j] = min(g[i][j], g[i][k]+g[k][j])
+			}
+		}
+	}
+	n := len(source)
+	for i := 0; i < n; i++ {
+		x := int(source[i] - 'a')
+		y := int(target[i] - 'a')
+		if x != y {
+			if g[x][y] >= inf {
+				return -1
+			}
+			ans += int64(g[x][y])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2976 Minimum Cost to Convert String I.rs](./2976%20Minimum%20Cost%20to%20Convert%20String%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-i/description/
+
+impl Solution {
+    pub fn minimum_cost(
+        source: String,
+        target: String,
+        original: Vec<char>,
+        changed: Vec<char>,
+        cost: Vec<i32>,
+    ) -> i64 {
+        let inf: i64 = i64::MAX / 4;
+        let mut g = vec![vec![inf; 26]; 26];
+
+        for i in 0..26 {
+            g[i][i] = 0;
+        }
+
+        for i in 0..original.len() {
+            let x = (original[i] as u8 - b'a') as usize;
+            let y = (changed[i] as u8 - b'a') as usize;
+            g[x][y] = g[x][y].min(cost[i] as i64);
+        }
+
+        for k in 0..26 {
+            for i in 0..26 {
+                for j in 0..26 {
+                    let v = g[i][k] + g[k][j];
+                    if v < g[i][j] {
+                        g[i][j] = v;
+                    }
+                }
+            }
+        }
+
+        let mut ans: i64 = 0;
+        for (a, b) in source.bytes().zip(target.bytes()) {
+            if a != b {
+                let x = (a - b'a') as usize;
+                let y = (b - b'a') as usize;
+                if g[x][y] >= inf {
+                    return -1;
+                }
+                ans += g[x][y];
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2976](https://leetcode.cn/problems/minimum-cost-to-convert-string-i/description/) · [LeetCode #2976](https://leetcode.com/problems/minimum-cost-to-convert-string-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frog-jump/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frog-jump/description/) · [源码文件](./403%20Frog%20Jump.js)
+> [力扣中文题面](https://leetcode.cn/problems/frog-jump/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frog-jump/description/) | 源码：[JavaScript](./403%20Frog%20Jump.js) · [Go](./403%20Frog%20Jump.go) · [Rust](./403%20Frog%20Jump.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[403 Frog Jump.js](./403%20Frog%20Jump.js)
 
 ```javascript
@@ -128,9 +130,108 @@ var canCross = function (stones) {
 };
 ```
 
+### Go
+
+> 源码：[403 Frog Jump.go](./403%20Frog%20Jump.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frog-jump/description/
+
+func canCross(stones []int) bool {
+	n := len(stones)
+	f := make([][]int, n)
+	pos := map[int]int{}
+	for i := range f {
+		pos[stones[i]] = i
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(int, int) bool
+	dfs = func(i, k int) bool {
+		if i == n-1 {
+			return true
+		}
+		if f[i][k] != -1 {
+			return f[i][k] == 1
+		}
+		for j := k - 1; j <= k+1; j++ {
+			if j > 0 {
+				if p, ok := pos[stones[i]+j]; ok {
+					if dfs(p, j) {
+						f[i][k] = 1
+						return true
+					}
+				}
+			}
+		}
+		f[i][k] = 0
+		return false
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[403 Frog Jump.rs](./403%20Frog%20Jump.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frog-jump/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn can_cross(stones: Vec<i32>) -> bool {
+        let n = stones.len();
+        let mut record = vec![vec![-1; n]; n];
+        let mut pos = HashMap::new();
+        for (i, &s) in stones.iter().enumerate() {
+            pos.insert(s, i);
+        }
+
+        Self::dfs(&mut record, 0, 0, n, &pos, &stones)
+    }
+
+    #[allow(dead_code)]
+    fn dfs(
+        record: &mut Vec<Vec<i32>>,
+        i: usize,
+        k: usize,
+        n: usize,
+        pos: &HashMap<i32, usize>,
+        stones: &Vec<i32>,
+    ) -> bool {
+        if i == n - 1 {
+            return true;
+        }
+
+        if record[i][k] != -1 {
+            return record[i][k] == 1;
+        }
+
+        let k = k as i32;
+        for j in k - 1..=k + 1 {
+            if j > 0
+                && pos.contains_key(&(stones[i] + j))
+                && Self::dfs(record, pos[&(stones[i] + j)], j as usize, n, pos, stones)
+            {
+                record[i][k as usize] = 1;
+                return true;
+            }
+        }
+
+        record[i][k as usize] = 0;
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #403](https://leetcode.cn/problems/frog-jump/description/) · [LeetCode #403](https://leetcode.com/problems/frog-jump/description/)。

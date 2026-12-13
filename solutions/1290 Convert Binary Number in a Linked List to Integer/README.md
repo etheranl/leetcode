@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`链表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-binary-number-in-a-linked-list-to-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/description/) · [源码文件](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-binary-number-in-a-linked-list-to-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/description/) | 源码：[JavaScript](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.js) · [Go](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.go) · [Rust](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1290 Convert Binary Number in a Linked List to Integer.js](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.js)
 
 ```javascript
@@ -110,9 +112,66 @@ var getDecimalValue = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[1290 Convert Binary Number in a Linked List to Integer.go](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func getDecimalValue(head *ListNode) (ans int) {
+	for ; head != nil; head = head.Next {
+		ans = ans<<1 | head.Val
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1290 Convert Binary Number in a Linked List to Integer.rs](./1290%20Convert%20Binary%20Number%20in%20a%20Linked%20List%20to%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn get_decimal_value(mut head: Option<Box<ListNode>>) -> i32 {
+        let mut ans = 0;
+        while let Some(node) = head {
+            ans = (ans << 1) | node.val;
+            head = node.next;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1290](https://leetcode.cn/problems/convert-binary-number-in-a-linked-list-to-integer/description/) · [LeetCode #1290](https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/description/)。

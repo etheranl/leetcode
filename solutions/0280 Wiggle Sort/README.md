@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/wiggle-sort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-sort/description/) · [源码文件](./280%20Wiggle%20Sort.js)
+> [力扣中文题面](https://leetcode.cn/problems/wiggle-sort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-sort/description/) | 源码：[JavaScript](./280%20Wiggle%20Sort.js) · [Go](./280%20Wiggle%20Sort.go) · [Rust](./280%20Wiggle%20Sort.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[280 Wiggle Sort.js](./280%20Wiggle%20Sort.js)
 
 ```javascript
@@ -103,9 +105,51 @@ var wiggleSort = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[280 Wiggle Sort.go](./280%20Wiggle%20Sort.go)
+
+```go
+// @desc see:https://leetcode.com/problems/wiggle-sort/description/
+
+func wiggleSort(nums []int) {
+	for i := 1; i < len(nums); i++ {
+		if (i%2 == 1 && nums[i] < nums[i-1]) || (i%2 == 0 && nums[i] > nums[i-1]) {
+			nums[i], nums[i-1] = nums[i-1], nums[i]
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[280 Wiggle Sort.rs](./280%20Wiggle%20Sort.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/wiggle-sort/description/
+
+impl Solution {
+    pub fn wiggle_sort(nums: &mut Vec<i32>) {
+        let n = nums.len();
+        for i in 0..n {
+            if i % 2 == 1 {
+                if nums[i] < nums[i - 1] {
+                    nums.swap(i, i - 1);
+                }
+            } else {
+                if i > 0 && nums[i] > nums[i - 1] {
+                    nums.swap(i, i - 1);
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #280](https://leetcode.cn/problems/wiggle-sort/description/) · [LeetCode #280](https://leetcode.com/problems/wiggle-sort/description/)。

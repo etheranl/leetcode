@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/house-robber/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber/description/) · [源码文件](./198%20House%20Robber.js)
+> [力扣中文题面](https://leetcode.cn/problems/house-robber/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber/description/) | 源码：[JavaScript](./198%20House%20Robber.js) · [Go](./198%20House%20Robber.go) · [Rust](./198%20House%20Robber.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[198 House Robber.js](./198%20House%20Robber.js)
 
 ```javascript
@@ -111,9 +113,62 @@ var rob = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[198 House Robber.go](./198%20House%20Robber.go)
+
+```go
+// @desc see:https://leetcode.com/problems/house-robber/description/
+
+func rob(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] < 0 {
+			f[i] = max(nums[i]+dfs(i+2), dfs(i+1))
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[198 House Robber.rs](./198%20House%20Robber.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/house-robber/description/
+
+impl Solution {
+    pub fn rob(nums: Vec<i32>) -> i32 {
+        fn dfs(i: usize, nums: &Vec<i32>, f: &mut Vec<i32>) -> i32 {
+            if i >= nums.len() {
+                return 0;
+            }
+            if f[i] < 0 {
+                f[i] = (nums[i] + dfs(i + 2, nums, f)).max(dfs(i + 1, nums, f));
+            }
+            f[i]
+        }
+
+        let n = nums.len();
+        let mut f = vec![-1; n];
+        dfs(0, &nums, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #198](https://leetcode.cn/problems/house-robber/description/) · [LeetCode #198](https://leetcode.com/problems/house-robber/description/)。

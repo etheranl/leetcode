@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`动态规划`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/) · [源码文件](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/) | 源码：[JavaScript](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.js) · [Go](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.go) · [Rust](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3505 Minimum Operations to Make Elements Within K Subarrays Equal.js](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.js)
 
@@ -327,9 +329,270 @@ function minOperations(nums, x, k) {
 }
 ```
 
+### Go
+
+> 源码：[3505 Minimum Operations to Make Elements Within K Subarrays Equal.go](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/
+
+type MedianCost struct {
+	l, r   *redblacktree.Tree
+	n1, n2 int
+	s1, s2 int64
+}
+
+func NewMedianCost() *MedianCost {
+	return &MedianCost{
+		l: redblacktree.NewWithIntComparator(),
+		r: redblacktree.NewWithIntComparator(),
+	}
+}
+
+func addTo(tree *redblacktree.Tree, x int) {
+	v, ok := tree.Get(x)
+	if ok {
+		tree.Put(x, v.(int)+1)
+	} else {
+		tree.Put(x, 1)
+	}
+}
+
+func removeFrom(tree *redblacktree.Tree, x int) {
+	v, _ := tree.Get(x)
+	if v.(int) == 1 {
+		tree.Remove(x)
+	} else {
+		tree.Put(x, v.(int)-1)
+	}
+}
+
+func (mc *MedianCost) adjust() {
+	for mc.n1-mc.n2 > 1 {
+		x := mc.l.Right().Key.(int)
+		removeFrom(mc.l, x)
+		mc.n1--
+		mc.s1 -= int64(x)
+
+		addTo(mc.r, x)
+		mc.n2++
+		mc.s2 += int64(x)
+	}
+
+	for mc.n2 > mc.n1 {
+		x := mc.r.Left().Key.(int)
+		removeFrom(mc.r, x)
+		mc.n2--
+		mc.s2 -= int64(x)
+
+		addTo(mc.l, x)
+		mc.n1++
+		mc.s1 += int64(x)
+	}
+}
+
+func (mc *MedianCost) add(x int) {
+	addTo(mc.r, x)
+	mc.n2++
+	mc.s2 += int64(x)
+
+	y := mc.r.Left().Key.(int)
+	removeFrom(mc.r, y)
+	mc.n2--
+	mc.s2 -= int64(y)
+
+	addTo(mc.l, y)
+	mc.n1++
+	mc.s1 += int64(y)
+
+	mc.adjust()
+}
+
+func (mc *MedianCost) remove(x int) {
+	if _, ok := mc.l.Get(x); ok {
+		removeFrom(mc.l, x)
+		mc.n1--
+		mc.s1 -= int64(x)
+	} else {
+		removeFrom(mc.r, x)
+		mc.n2--
+		mc.s2 -= int64(x)
+	}
+	mc.adjust()
+}
+
+func (mc *MedianCost) query() int64 {
+	mid := int64(mc.l.Right().Key.(int))
+	return int64(mc.n1)*mid - mc.s1 + mc.s2 - int64(mc.n2)*mid
+}
+
+func minOperations(nums []int, x int, k int) int64 {
+	n := len(nums)
+	const INF int64 = math.MaxInt64 / 4
+
+	f := make([][]int64, n+1)
+	for i := range f {
+		f[i] = make([]int64, k+1)
+		for j := range f[i] {
+			f[i][j] = INF
+		}
+	}
+	f[0][0] = 0
+
+	mc := NewMedianCost()
+	for i := 1; i <= n; i++ {
+		mc.add(nums[i-1])
+		w := mc.query()
+
+		for j := 0; j <= k; j++ {
+			f[i][j] = f[i-1][j]
+			if j > 0 && i >= x {
+				f[i][j] = min(f[i][j], f[i-x][j-1]+w)
+			}
+		}
+
+		if i >= x {
+			mc.remove(nums[i-x])
+		}
+	}
+
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[3505 Minimum Operations to Make Elements Within K Subarrays Equal.rs](./3505%20Minimum%20Operations%20to%20Make%20Elements%20Within%20K%20Subarrays%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, x: i32, k: i32) -> i64 {
+        struct MedianCost {
+            l: BTreeMap<i32, usize>,
+            r: BTreeMap<i32, usize>,
+            n1: usize,
+            n2: usize,
+            s1: i64,
+            s2: i64,
+        }
+
+        impl MedianCost {
+            fn new() -> Self {
+                Self {
+                    l: BTreeMap::new(),
+                    r: BTreeMap::new(),
+                    n1: 0,
+                    n2: 0,
+                    s1: 0,
+                    s2: 0,
+                }
+            }
+
+            fn insert_to(map: &mut BTreeMap<i32, usize>, val: i32) {
+                *map.entry(val).or_insert(0) += 1;
+            }
+
+            fn remove_from(map: &mut BTreeMap<i32, usize>, val: i32) {
+                if let Some(c) = map.get_mut(&val) {
+                    if *c == 1 {
+                        map.remove(&val);
+                    } else {
+                        *c -= 1;
+                    }
+                }
+            }
+
+            fn adjust(&mut self) {
+                while self.n1 > self.n2 + 1 {
+                    let v = *self.l.last_key_value().unwrap().0;
+                    Self::remove_from(&mut self.l, v);
+                    self.n1 -= 1;
+                    self.s1 -= v as i64;
+                    Self::insert_to(&mut self.r, v);
+                    self.n2 += 1;
+                    self.s2 += v as i64;
+                }
+                while self.n2 > self.n1 {
+                    let v = *self.r.first_key_value().unwrap().0;
+                    Self::remove_from(&mut self.r, v);
+                    self.n2 -= 1;
+                    self.s2 -= v as i64;
+                    Self::insert_to(&mut self.l, v);
+                    self.n1 += 1;
+                    self.s1 += v as i64;
+                }
+            }
+
+            fn add(&mut self, val: i32) {
+                Self::insert_to(&mut self.r, val);
+                self.n2 += 1;
+                self.s2 += val as i64;
+
+                let y = *self.r.first_key_value().unwrap().0;
+                Self::remove_from(&mut self.r, y);
+                self.n2 -= 1;
+                self.s2 -= y as i64;
+
+                Self::insert_to(&mut self.l, y);
+                self.n1 += 1;
+                self.s1 += y as i64;
+                self.adjust();
+            }
+
+            fn remove(&mut self, val: i32) {
+                if self.l.contains_key(&val) {
+                    Self::remove_from(&mut self.l, val);
+                    self.n1 -= 1;
+                    self.s1 -= val as i64;
+                } else {
+                    Self::remove_from(&mut self.r, val);
+                    self.n2 -= 1;
+                    self.s2 -= val as i64;
+                }
+                self.adjust();
+            }
+
+            fn query(&self) -> i64 {
+                let mid = *self.l.last_key_value().unwrap().0 as i64;
+                (self.n1 as i64) * mid - self.s1 + self.s2 - (self.n2 as i64) * mid
+            }
+        }
+
+        let n = nums.len();
+        let x = x as usize;
+        let k = k as usize;
+        const INF: i64 = i64::MAX / 4;
+
+        let mut f = vec![vec![INF; k + 1]; n + 1];
+        f[0][0] = 0;
+
+        let mut mc = MedianCost::new();
+        for i in 1..=n {
+            mc.add(nums[i - 1]);
+            let w = mc.query();
+            for j in 0..=k {
+                f[i][j] = f[i - 1][j];
+                if j > 0 && i >= x {
+                    f[i][j] = f[i][j].min(f[i - x][j - 1] + w);
+                }
+            }
+            if i >= x {
+                mc.remove(nums[i - x]);
+            }
+        }
+
+        f[n][k]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3505](https://leetcode.cn/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/) · [LeetCode #3505](https://leetcode.com/problems/minimum-operations-to-make-elements-within-k-subarrays-equal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apple-redistribution-into-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apple-redistribution-into-boxes/description/) · [源码文件](./3074%20Apple%20Redistribution%20into%20Boxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/apple-redistribution-into-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apple-redistribution-into-boxes/description/) | 源码：[JavaScript](./3074%20Apple%20Redistribution%20into%20Boxes.js) · [Go](./3074%20Apple%20Redistribution%20into%20Boxes.go) · [Rust](./3074%20Apple%20Redistribution%20into%20Boxes.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3074 Apple Redistribution into Boxes.js](./3074%20Apple%20Redistribution%20into%20Boxes.js)
 
 ```javascript
@@ -113,9 +115,57 @@ function minimumBoxes(apple, capacity) {
 }
 ```
 
+### Go
+
+> 源码：[3074 Apple Redistribution into Boxes.go](./3074%20Apple%20Redistribution%20into%20Boxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apple-redistribution-into-boxes/description/
+
+func minimumBoxes(apple []int, capacity []int) int {
+	sort.Ints(capacity)
+	s := 0
+	for _, x := range apple {
+		s += x
+	}
+	for i := 1; ; i++ {
+		s -= capacity[len(capacity)-i]
+		if s <= 0 {
+			return i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3074 Apple Redistribution into Boxes.rs](./3074%20Apple%20Redistribution%20into%20Boxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apple-redistribution-into-boxes/description/
+
+impl Solution {
+    pub fn minimum_boxes(apple: Vec<i32>, mut capacity: Vec<i32>) -> i32 {
+        capacity.sort();
+
+        let mut s: i32 = apple.iter().sum();
+
+        let n = capacity.len();
+        let mut i = 1;
+        loop {
+            s -= capacity[n - i];
+            if s <= 0 {
+                return i as i32;
+            }
+            i += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3074](https://leetcode.cn/problems/apple-redistribution-into-boxes/description/) · [LeetCode #3074](https://leetcode.com/problems/apple-redistribution-into-boxes/description/)。

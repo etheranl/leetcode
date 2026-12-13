@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-square-submatrices-with-all-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-square-submatrices-with-all-ones/description/) · [源码文件](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-square-submatrices-with-all-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-square-submatrices-with-all-ones/description/) | 源码：[JavaScript](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.js) · [Go](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.go) · [Rust](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1277 Count Square Submatrices with All Ones.js](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.js)
 
 ```javascript
@@ -148,9 +150,73 @@ var countSquares = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[1277 Count Square Submatrices with All Ones.go](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-square-submatrices-with-all-ones/description/
+
+func countSquares(matrix [][]int) int {
+	m, n, ans := len(matrix), len(matrix[0]), 0
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	for i, row := range matrix {
+		for j, v := range row {
+			if v == 0 {
+				continue
+			}
+			if i == 0 || j == 0 {
+				f[i][j] = 1
+			} else {
+				f[i][j] = min(f[i-1][j-1], min(f[i-1][j], f[i][j-1])) + 1
+			}
+			ans += f[i][j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1277 Count Square Submatrices with All Ones.rs](./1277%20Count%20Square%20Submatrices%20with%20All%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-square-submatrices-with-all-ones/description/
+
+impl Solution {
+    pub fn count_squares(matrix: Vec<Vec<i32>>) -> i32 {
+        let m = matrix.len();
+        let n = matrix[0].len();
+        let mut f = vec![vec![0; n]; m];
+        let mut ans = 0;
+
+        for i in 0..m {
+            for j in 0..n {
+                if matrix[i][j] == 0 {
+                    continue;
+                }
+                if i == 0 || j == 0 {
+                    f[i][j] = 1;
+                } else {
+                    f[i][j] =
+                        std::cmp::min(f[i - 1][j - 1], std::cmp::min(f[i - 1][j], f[i][j - 1])) + 1;
+                }
+                ans += f[i][j];
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1277](https://leetcode.cn/problems/count-square-submatrices-with-all-ones/description/) · [LeetCode #1277](https://leetcode.com/problems/count-square-submatrices-with-all-ones/description/)。

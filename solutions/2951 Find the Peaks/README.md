@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-peaks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-peaks/description/) · [源码文件](./2951%20Find%20the%20Peaks.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-peaks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-peaks/description/) | 源码：[JavaScript](./2951%20Find%20the%20Peaks.js) · [Go](./2951%20Find%20the%20Peaks.go) · [Rust](./2951%20Find%20the%20Peaks.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2951 Find the Peaks.js](./2951%20Find%20the%20Peaks.js)
 
 ```javascript
@@ -119,9 +121,43 @@ function findPeaks(mountain) {
 }
 ```
 
+### Go
+
+> 源码：[2951 Find the Peaks.go](./2951%20Find%20the%20Peaks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-peaks/description/
+
+func findPeaks(mountain []int) (ans []int) {
+	for i := 1; i < len(mountain)-1; i++ {
+		if mountain[i-1] < mountain[i] && mountain[i+1] < mountain[i] {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2951 Find the Peaks.rs](./2951%20Find%20the%20Peaks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-peaks/description/
+
+impl Solution {
+    pub fn find_peaks(mountain: Vec<i32>) -> Vec<i32> {
+        (1..mountain.len().checked_sub(1).unwrap())
+            .filter_map(|i| (mountain[i] > mountain[i - 1].max(mountain[i + 1])).then_some(i as _))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2951](https://leetcode.cn/problems/find-the-peaks/description/) · [LeetCode #2951](https://leetcode.com/problems/find-the-peaks/description/)。

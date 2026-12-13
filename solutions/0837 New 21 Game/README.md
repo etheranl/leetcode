@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`滑动窗口`、`概率与统计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/new-21-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/new-21-game/description/) · [源码文件](./837%20New%2021%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/new-21-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/new-21-game/description/) | 源码：[JavaScript](./837%20New%2021%20Game.js) · [Go](./837%20New%2021%20Game.go) · [Rust](./837%20New%2021%20Game.rs)
 
 ## 题目描述
 
@@ -231,6 +231,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[837 New 21 Game.js](./837%20New%2021%20Game.js)
 
 ```javascript
@@ -262,9 +264,75 @@ function new21Game(n, k, maxPts) {
 }
 ```
 
+### Go
+
+> 源码：[837 New 21 Game.go](./837%20New%2021%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/new-21-game/description/
+
+func new21Game(n int, k int, maxPts int) float64 {
+	f := make([]float64, k)
+	var dfs func(int) float64
+	dfs = func(i int) float64 {
+		if i >= k {
+			if i <= n {
+				return 1
+			}
+			return 0
+		}
+		if i == k-1 {
+			return float64(min(n-k+1, maxPts)) / float64(maxPts)
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		f[i] = dfs(i+1) + (dfs(i+1)-dfs(i+maxPts+1))/float64(maxPts)
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[837 New 21 Game.rs](./837%20New%2021%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/new-21-game/description/
+
+impl Solution {
+    pub fn new21_game(n: i32, k: i32, max_pts: i32) -> f64 {
+        let (n, k, max_pts) = (n as u16, k as u16, max_pts as u16);
+
+        if k == 0 || max_pts <= n - k + 1 {
+            1.0
+        } else {
+            let mut cache = vec![0.0; usize::from(k)];
+            let split = usize::from(k.saturating_sub(max_pts));
+
+            for i in (split..usize::from(k)).rev() {
+                let sum = cache[i + 1..].iter().sum::<f64>() + f64::from((max_pts + 1 + i as u16 - k).min(n - k + 1));
+
+                cache[i] = sum / f64::from(max_pts);
+            }
+
+            for i in (0..split).rev() {
+                let sum = cache[i + 1..=i + usize::from(max_pts)].iter().sum::<f64>();
+
+                cache[i] = sum / f64::from(max_pts);
+            }
+
+            cache[0]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #837](https://leetcode.cn/problems/new-21-game/description/) · [LeetCode #837](https://leetcode.com/problems/new-21-game/description/)。

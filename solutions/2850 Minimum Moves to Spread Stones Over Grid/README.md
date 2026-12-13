@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-spread-stones-over-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/description/) · [源码文件](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-spread-stones-over-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/description/) | 源码：[JavaScript](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.js) · [Go](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.go) · [Rust](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2850 Minimum Moves to Spread Stones Over Grid.js](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.js)
 
 ```javascript
@@ -159,9 +161,151 @@ function g(s) {
 }
 ```
 
+### Go
+
+> 源码：[2850 Minimum Moves to Spread Stones Over Grid.go](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/description/
+
+type Queue []string
+
+func (q *Queue) Push(s string) {
+	*q = append(*q, s)
+}
+
+func (q *Queue) Pop() string {
+	s := (*q)[0]
+	*q = (*q)[1:]
+	return s
+}
+
+func (q *Queue) Empty() bool {
+	return len(*q) == 0
+}
+
+func minimumMoves(grid [][]int) int {
+	q := Queue{f(grid)}
+	vis := map[string]bool{f(grid): true}
+	dirs := []int{-1, 0, 1, 0, -1}
+
+	for ans := 0; ; ans++ {
+		sz := len(q)
+		for ; sz > 0; sz-- {
+			p := q.Pop()
+			if p == "111111111" {
+				return ans
+			}
+			cur := g(p)
+
+			for i := 0; i < 3; i++ {
+				for j := 0; j < 3; j++ {
+					if cur[i][j] > 1 {
+						for d := 0; d < 4; d++ {
+							x, y := i+dirs[d], j+dirs[d+1]
+							if x >= 0 && x < 3 && y >= 0 && y < 3 && cur[x][y] < 2 {
+								nxt := make([][]int, 3)
+								for r := range nxt {
+									nxt[r] = append([]int(nil), cur[r]...)
+								}
+								nxt[i][j]--
+								nxt[x][y]++
+								s := f(nxt)
+								if !vis[s] {
+									vis[s] = true
+									q.Push(s)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func f(grid [][]int) string {
+	var sb strings.Builder
+	for _, row := range grid {
+		for _, x := range row {
+			sb.WriteByte(byte(x) + '0')
+		}
+	}
+	return sb.String()
+}
+
+func g(s string) [][]int {
+	grid := make([][]int, 3)
+	for i := range grid {
+		grid[i] = make([]int, 3)
+		for j := 0; j < 3; j++ {
+			grid[i][j] = int(s[i*3+j] - '0')
+		}
+	}
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[2850 Minimum Moves to Spread Stones Over Grid.rs](./2850%20Minimum%20Moves%20to%20Spread%20Stones%20Over%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn minimum_moves(grid: Vec<Vec<i32>>) -> i32 {
+        let mut start = [0u8; 9];
+        for i in 0..3 {
+            for j in 0..3 {
+                start[i * 3 + j] = grid[i][j] as u8;
+            }
+        }
+        let target = [1u8; 9];
+        let mut q = VecDeque::from([start]);
+        let mut vis = HashSet::from([start]);
+        let dirs = [-1isize, 0, 1, 0, -1];
+        let mut ans = 0;
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let cur = q.pop_front().unwrap();
+                if cur == target {
+                    return ans;
+                }
+                for i in 0..3 {
+                    for j in 0..3 {
+                        if cur[i * 3 + j] > 1 {
+                            for d in 0..4 {
+                                let x = i as isize + dirs[d];
+                                let y = j as isize + dirs[d + 1];
+                                if x >= 0 && x < 3 && y >= 0 && y < 3 {
+                                    let idx = x as usize * 3 + y as usize;
+                                    if cur[idx] < 2 {
+                                        let mut nxt = cur;
+                                        nxt[i * 3 + j] -= 1;
+                                        nxt[idx] += 1;
+                                        if vis.insert(nxt) {
+                                            q.push_back(nxt);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            ans += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2850](https://leetcode.cn/problems/minimum-moves-to-spread-stones-over-grid/description/) · [LeetCode #2850](https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/description/)。

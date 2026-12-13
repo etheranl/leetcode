@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/friends-of-appropriate-ages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/friends-of-appropriate-ages/description/) · [源码文件](./825%20Friends%20Of%20Appropriate%20Ages.js)
+> [力扣中文题面](https://leetcode.cn/problems/friends-of-appropriate-ages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/friends-of-appropriate-ages/description/) | 源码：[JavaScript](./825%20Friends%20Of%20Appropriate%20Ages.js) · [Go](./825%20Friends%20Of%20Appropriate%20Ages.go) · [Rust](./825%20Friends%20Of%20Appropriate%20Ages.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[825 Friends Of Appropriate Ages.js](./825%20Friends%20Of%20Appropriate%20Ages.js)
 
 ```javascript
@@ -141,9 +143,99 @@ function numFriendRequests(ages) {
 }
 ```
 
+### Go
+
+> 源码：[825 Friends Of Appropriate Ages.go](./825%20Friends%20Of%20Appropriate%20Ages.go)
+
+```go
+// @desc see:https://leetcode.com/problems/friends-of-appropriate-ages/description/
+
+func numFriendRequests(ages []int) (ans int) {
+	cnt := [121]int{}
+	for _, x := range ages {
+		cnt[x]++
+	}
+	for ax, x := range cnt {
+		for ay, y := range cnt {
+			if ay <= ax/2+7 || ay > ax || (ay > 100 && ax < 100) {
+				continue
+			}
+			if ax == ay {
+				ans += x * (x - 1)
+			} else {
+				ans += x * y
+			}
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[825 Friends Of Appropriate Ages.rs](./825%20Friends%20Of%20Appropriate%20Ages.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/friends-of-appropriate-ages/description/
+
+impl Solution {
+    fn lower_bound(values: &[i32], target: i32) -> usize {
+        values.partition_point(|&value| value < target)
+    }
+
+    fn iter_chunks(values: &[i32], mut f: impl FnMut(&[i32], i32, usize)) {
+        let mut prev = values[0];
+        let mut start = 0;
+        let mut i = 1;
+
+        while let Some(&value) = values.get(i) {
+            if value != prev {
+                f(&values[..start], prev, i - start);
+
+                prev = value;
+                start = i;
+            }
+
+            i += 1;
+        }
+
+        f(&values[..start], prev, i - start);
+    }
+
+    pub fn num_friend_requests(ages: Vec<i32>) -> i32 {
+        let ages = {
+            let mut ages = ages;
+
+            ages.sort_unstable();
+
+            ages
+        };
+
+        let mut result = 0;
+        let mut low = 0;
+        let mut high = 0;
+
+        Self::iter_chunks(&ages, |prev, age, count| {
+            if age > 14 {
+                result += count * (count - 1);
+            }
+
+            low += Self::lower_bound(&prev[low..], age / 2 + 8);
+            high = high.max(low);
+            high += Self::lower_bound(&prev[high..], age + 1);
+            result += (high - low) * count;
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #825](https://leetcode.cn/problems/friends-of-appropriate-ages/description/) · [LeetCode #825](https://leetcode.com/problems/friends-of-appropriate-ages/description/)。

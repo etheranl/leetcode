@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-seconds-to-equalize-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-seconds-to-equalize-a-circular-array/description/) · [源码文件](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-seconds-to-equalize-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-seconds-to-equalize-a-circular-array/description/) | 源码：[JavaScript](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.js) · [Go](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.go) · [Rust](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2808 Minimum Seconds to Equalize a Circular Array.js](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.js)
 
 ```javascript
@@ -135,9 +137,64 @@ function minimumSeconds(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2808 Minimum Seconds to Equalize a Circular Array.go](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-seconds-to-equalize-a-circular-array/description/
+
+func minimumSeconds(nums []int) int {
+	d := map[int][]int{}
+	for i, x := range nums {
+		d[x] = append(d[x], i)
+	}
+	ans := 1 << 30
+	n := len(nums)
+	for _, idx := range d {
+		m := len(idx)
+		t := idx[0] + n - idx[m-1]
+		for i := 1; i < m; i++ {
+			t = max(t, idx[i]-idx[i-1])
+		}
+		ans = min(ans, t/2)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2808 Minimum Seconds to Equalize a Circular Array.rs](./2808%20Minimum%20Seconds%20to%20Equalize%20a%20Circular%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-seconds-to-equalize-a-circular-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_seconds(nums: Vec<i32>) -> i32 {
+        let mut d: HashMap<i32, Vec<usize>> = HashMap::new();
+        for (i, &x) in nums.iter().enumerate() {
+            d.entry(x).or_default().push(i);
+        }
+        let n = nums.len();
+        let mut ans = n;
+        for idx in d.values() {
+            let mut t = idx[0] + n - idx[idx.len() - 1];
+            for w in idx.windows(2) {
+                t = t.max(w[1] - w[0]);
+            }
+            ans = ans.min(t / 2);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2808](https://leetcode.cn/problems/minimum-seconds-to-equalize-a-circular-array/description/) · [LeetCode #2808](https://leetcode.com/problems/minimum-seconds-to-equalize-a-circular-array/description/)。

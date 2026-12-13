@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximal-uncovered-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximal-uncovered-ranges/description/) · [源码文件](./2655%20Find%20Maximal%20Uncovered%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximal-uncovered-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximal-uncovered-ranges/description/) | 源码：[JavaScript](./2655%20Find%20Maximal%20Uncovered%20Ranges.js) · [Go](./2655%20Find%20Maximal%20Uncovered%20Ranges.go) · [Rust](./2655%20Find%20Maximal%20Uncovered%20Ranges.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2655 Find Maximal Uncovered Ranges.js](./2655%20Find%20Maximal%20Uncovered%20Ranges.js)
 
 ```javascript
@@ -146,9 +148,60 @@ function findMaximalUncoveredRanges(n, ranges) {
 }
 ```
 
+### Go
+
+> 源码：[2655 Find Maximal Uncovered Ranges.go](./2655%20Find%20Maximal%20Uncovered%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximal-uncovered-ranges/description/
+
+func findMaximalUncoveredRanges(n int, ranges [][]int) (ans [][]int) {
+	sort.Slice(ranges, func(i, j int) bool { return ranges[i][0] < ranges[j][0] })
+	last := -1
+	for _, r := range ranges {
+		if last+1 < r[0] {
+			ans = append(ans, []int{last + 1, r[0] - 1})
+		}
+		last = max(last, r[1])
+	}
+	if last+1 < n {
+		ans = append(ans, []int{last + 1, n - 1})
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2655 Find Maximal Uncovered Ranges.rs](./2655%20Find%20Maximal%20Uncovered%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximal-uncovered-ranges/description/
+
+impl Solution {
+    pub fn find_maximal_uncovered_ranges(n: i32, mut ranges: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        ranges.sort_by_key(|x| x[0]);
+        let mut last = -1;
+        let mut ans = Vec::new();
+        for range in ranges {
+            let l = range[0];
+            let r = range[1];
+            if last + 1 < l {
+                ans.push(vec![last + 1, l - 1]);
+            }
+            last = last.max(r);
+        }
+        if last + 1 < n {
+            ans.push(vec![last + 1, n - 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2655](https://leetcode.cn/problems/find-maximal-uncovered-ranges/description/) · [LeetCode #2655](https://leetcode.com/problems/find-maximal-uncovered-ranges/description/)。

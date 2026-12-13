@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`前缀和`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-ii/description/) · [源码文件](./1140%20Stone%20Game%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-ii/description/) | 源码：[JavaScript](./1140%20Stone%20Game%20II.js) · [Go](./1140%20Stone%20Game%20II.go) · [Rust](./1140%20Stone%20Game%20II.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1140 Stone Game II.js](./1140%20Stone%20Game%20II.js)
 
 ```javascript
@@ -145,9 +147,87 @@ function stoneGameII(piles) {
 }
 ```
 
+### Go
+
+> 源码：[1140 Stone Game II.go](./1140%20Stone%20Game%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-ii/description/
+
+func stoneGameII(piles []int) int {
+	n := len(piles)
+	s := make([]int, n+1)
+	f := make([][]int, n+1)
+	for i, x := range piles {
+		s[i+1] = s[i] + x
+		f[i] = make([]int, n+1)
+	}
+	var dfs func(i, m int) int
+	dfs = func(i, m int) int {
+		if m*2 >= n-i {
+			return s[n] - s[i]
+		}
+		if f[i][m] > 0 {
+			return f[i][m]
+		}
+		f[i][m] = 0
+		for x := 1; x <= m<<1; x++ {
+			f[i][m] = max(f[i][m], s[n]-s[i]-dfs(i+x, max(m, x)))
+		}
+		return f[i][m]
+	}
+	return dfs(0, 1)
+}
+```
+
+### Rust
+
+> 源码：[1140 Stone Game II.rs](./1140%20Stone%20Game%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-ii/description/
+
+impl Solution {
+    pub fn stone_game_ii(piles: Vec<i32>) -> i32 {
+        let mut sums = piles;
+        let mut sum = 0;
+
+        for value in &mut sums {
+            sum += *value;
+            *value = sum;
+        }
+
+        let n = sums.len();
+        let columns = usize::midpoint(n, 2);
+        let mut cache = vec![0; columns * (n + 1)];
+
+        for length in 1..=n {
+            let start = n - length;
+
+            for m in 1..=usize::midpoint(start, 2) {
+                let mut max_diff = i32::MIN;
+
+                for selection in 1..=length.min(m * 2) {
+                    let score = sums[start + selection - 1] - sums.get(start.wrapping_sub(1)).copied().unwrap_or(0);
+
+                    max_diff = max_diff.max(score - cache[columns * (length - selection) + m.max(selection) - 1]);
+                }
+
+                cache[columns * length + m - 1] = max_diff;
+            }
+        }
+
+        let diff = cache[columns * n];
+
+        i32::midpoint(sum, diff)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1140](https://leetcode.cn/problems/stone-game-ii/description/) · [LeetCode #1140](https://leetcode.com/problems/stone-game-ii/description/)。

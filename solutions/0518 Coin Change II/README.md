@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`完全背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coin-change-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-change-ii/description/) · [源码文件](./518%20Coin%20Change%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/coin-change-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-change-ii/description/) | 源码：[JavaScript](./518%20Coin%20Change%20II.js) · [Go](./518%20Coin%20Change%20II.go) · [Rust](./518%20Coin%20Change%20II.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[518 Coin Change II.js](./518%20Coin%20Change%20II.js)
 
 ```javascript
@@ -162,9 +164,63 @@ var change = function (amount, coins) {
 };
 ```
 
+### Go
+
+> 源码：[518 Coin Change II.go](./518%20Coin%20Change%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coin-change-ii/description/
+
+func change(amount int, coins []int) int {
+	m, n := len(coins), amount
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= coins[i-1] {
+				f[i][j] += f[i][j-coins[i-1]]
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[518 Coin Change II.rs](./518%20Coin%20Change%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coin-change-ii/description/
+
+impl Solution {
+    pub fn change(amount: i32, coins: Vec<i32>) -> i32 {
+        let amount = amount as usize;
+        let mut cache = vec![0; amount + 1];
+
+        cache[0] = 1;
+
+        for coin in coins {
+            for i in 1..=amount {
+                if let Some(&r) = cache.get(i.wrapping_sub(coin as usize)) {
+                    cache[i] += r;
+                }
+            }
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #518](https://leetcode.cn/problems/coin-change-ii/description/) · [LeetCode #518](https://leetcode.com/problems/coin-change-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-with-locked-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices/description/) · [源码文件](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-with-locked-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices/description/) | 源码：[JavaScript](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.js) · [Go](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.go) · [Rust](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4099 Minimum Operations to Sort With Locked Indices.js](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.js)
 
 ```javascript
@@ -209,9 +211,139 @@ function minOperations(nums, locked, k) {
 }
 ```
 
+### Go
+
+> 源码：[4099 Minimum Operations to Sort With Locked Indices.go](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{
+		n: n,
+		c: make([]int, n+1),
+	}
+}
+
+func (bit *BinaryIndexedTree) update(x int, delta int) {
+	for x <= bit.n {
+		bit.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += bit.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func minOperations(nums []int, locked []int, k int) int {
+	n := len(nums)
+	bit := NewBinaryIndexedTree(n)
+	inv := 0
+	for i := n - 1; i >= 0; i-- {
+		inv += bit.query(nums[i] - 1)
+		bit.update(nums[i], 1)
+	}
+
+	cnt, mx, j := 0, 0, 0
+	for i, x := range nums {
+		mx = max(mx, x)
+		if mx == i+1 {
+			if i > j {
+				for p := j; p <= i; p++ {
+					cnt += locked[p]
+				}
+			}
+			j = i + 1
+		}
+	}
+
+	if cnt > k {
+		return -1
+	}
+	return cnt + inv
+}
+```
+
+### Rust
+
+> 源码：[4099 Minimum Operations to Sort With Locked Indices.rs](./4099%20Minimum%20Operations%20to%20Sort%20With%20Locked%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, locked: Vec<i32>, k: i32) -> i32 {
+        struct Bit {
+            n: usize,
+            c: Vec<i32>,
+        }
+
+        impl Bit {
+            fn new(n: usize) -> Self {
+                Self { n, c: vec![0; n + 1] }
+            }
+
+            fn update(&mut self, mut x: usize, delta: i32) {
+                while x <= self.n {
+                    self.c[x] += delta;
+                    x += x & x.wrapping_neg();
+                }
+            }
+
+            fn query(&self, mut x: usize) -> i32 {
+                let mut s = 0;
+                while x > 0 {
+                    s += self.c[x];
+                    x -= x & x.wrapping_neg();
+                }
+                s
+            }
+        }
+
+        let n = nums.len();
+        let mut bit = Bit::new(n);
+        let mut inv = 0i32;
+        for &x in nums.iter().rev() {
+            let ux = x as usize;
+            inv += bit.query(ux - 1);
+            bit.update(ux, 1);
+        }
+
+        let (mut cnt, mut mx, mut j) = (0i32, 0i32, 0usize);
+        for (i, &x) in nums.iter().enumerate() {
+            mx = mx.max(x);
+            if mx == i as i32 + 1 {
+                if i > j {
+                    for p in j..=i {
+                        cnt += locked[p];
+                    }
+                }
+                j = i + 1;
+            }
+        }
+
+        if cnt > k {
+            return -1;
+        }
+        cnt + inv
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4099](https://leetcode.cn/problems/minimum-operations-to-sort-with-locked-indices/description/) · [LeetCode #4099](https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices/description/)。

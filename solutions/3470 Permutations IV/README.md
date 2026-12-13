@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`组合数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutations-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-iv/description/) · [源码文件](./3470%20Permutations%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutations-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-iv/description/) | 源码：[JavaScript](./3470%20Permutations%20IV.js) · [Go](./3470%20Permutations%20IV.go) · [Rust](./3470%20Permutations%20IV.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3470 Permutations IV.js](./3470%20Permutations%20IV.js)
 
 ```javascript
@@ -170,10 +172,111 @@ var permute = function(n, k) {
 };
 ```
 
+### Go
+
+> 源码：[3470 Permutations IV.go](./3470%20Permutations%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutations-iv/description/
+
+func permute(n int, k int64) []int {
+	cnt := make([]int64, n)
+	cnt[0] = 1
+	for i := 0; i < n-1; i++ {
+		mul := int64((i + 2) >> 1)
+		if cnt[i] > k/mul {
+			cnt[i+1] = k
+		} else {
+			cnt[i+1] = cnt[i] * mul
+		}
+	}
+
+	used := make([]bool, n)
+	result := make([]int, 0, n)
+	for i := 0; i < n; i++ {
+		ways := cnt[n-1-i]
+		needParity := 1
+		if i > 0 {
+			needParity = (result[i-1] & 1) ^ 1
+		}
+		picked := -1
+		for j := 0; j < n; j++ {
+			if used[j] {
+				continue
+			}
+			if !((i == 0 && n%2 == 0) || (((j + 1) & 1) == needParity)) {
+				continue
+			}
+			if k <= ways {
+				picked = j
+				break
+			}
+			k -= ways
+		}
+		if picked == -1 {
+			return []int{}
+		}
+		used[picked] = true
+		result = append(result, picked+1)
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3470 Permutations IV.rs](./3470%20Permutations%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutations-iv/description/
+
+impl Solution {
+    pub fn permute(n: i32, k: i64) -> Vec<i32> {
+        let n = n as usize;
+        let mut k_rem = k as i128;
+        let mut cnt = vec![0i128; n];
+        cnt[0] = 1;
+        for i in 0..n - 1 {
+            let v = cnt[i] * (((i + 2) >> 1) as i128);
+            cnt[i + 1] = v.min(k_rem);
+        }
+
+        let mut used = vec![false; n];
+        let mut result = Vec::with_capacity(n);
+        for i in 0..n {
+            let ways = cnt[n - 1 - i];
+            let need_parity = if i == 0 { 1 } else { (result[i - 1] & 1) ^ 1 };
+            let mut picked = None;
+            for j in 0..n {
+                if used[j] {
+                    continue;
+                }
+                if !((i == 0 && n % 2 == 0) || ((((j + 1) as i32) & 1) == need_parity)) {
+                    continue;
+                }
+                if k_rem <= ways {
+                    picked = Some(j);
+                    break;
+                }
+                k_rem -= ways;
+            }
+            match picked {
+                Some(p) => {
+                    used[p] = true;
+                    result.push((p + 1) as i32);
+                }
+                None => return Vec::new(),
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3470](https://leetcode.cn/problems/permutations-iv/description/) · [LeetCode #3470](https://leetcode.com/problems/permutations-iv/description/)。

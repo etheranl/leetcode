@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-index-sum-of-two-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-sum-of-two-lists/description/) · [源码文件](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-index-sum-of-two-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-sum-of-two-lists/description/) | 源码：[JavaScript](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.js) · [Go](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.go) · [Rust](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[599 Minimum Index Sum of Two Lists.js](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.js)
 
 ```javascript
@@ -130,9 +132,72 @@ var findRestaurant = function (list1, list2) {
 };
 ```
 
+### Go
+
+> 源码：[599 Minimum Index Sum of Two Lists.go](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-index-sum-of-two-lists/description/
+
+func findRestaurant(list1 []string, list2 []string) []string {
+	d := map[string]int{}
+	for i, s := range list2 {
+		d[s] = i
+	}
+	ans := []string{}
+	mi := 1 << 30
+	for i, s := range list1 {
+		if j, ok := d[s]; ok {
+			if i+j < mi {
+				mi = i + j
+				ans = []string{s}
+			} else if i+j == mi {
+				ans = append(ans, s)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[599 Minimum Index Sum of Two Lists.rs](./599%20Minimum%20Index%20Sum%20of%20Two%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-index-sum-of-two-lists/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_restaurant(list1: Vec<String>, list2: Vec<String>) -> Vec<String> {
+        let mut d = HashMap::new();
+        for (i, s) in list2.iter().enumerate() {
+            d.insert(s, i);
+        }
+
+        let mut ans = Vec::new();
+        let mut mi = std::i32::MAX;
+
+        for (i, s) in list1.iter().enumerate() {
+            if let Some(&j) = d.get(s) {
+                if (i as i32 + j as i32) < mi {
+                    mi = i as i32 + j as i32;
+                    ans = vec![s.clone()];
+                } else if (i as i32 + j as i32) == mi {
+                    ans.push(s.clone());
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #599](https://leetcode.cn/problems/minimum-index-sum-of-two-lists/description/) · [LeetCode #599](https://leetcode.com/problems/minimum-index-sum-of-two-lists/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-transactions-per-visit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-transactions-per-visit/description/) · [源码文件](./1336%20Number%20of%20Transactions%20per%20Visit.sql)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-transactions-per-visit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-transactions-per-visit/description/) | 源码：[SQL](./1336%20Number%20of%20Transactions%20per%20Visit.sql)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1336 Number of Transactions per Visit.sql](./1336%20Number%20of%20Transactions%20per%20Visit.sql)
 
 ```sql
@@ -180,5 +182,5 @@ ORDER BY n;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1336](https://leetcode.cn/problems/number-of-transactions-per-visit/description/) · [LeetCode #1336](https://leetcode.com/problems/number-of-transactions-per-visit/description/)。

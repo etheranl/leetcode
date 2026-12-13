@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-set-cooking-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-set-cooking-time/description/) · [源码文件](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-set-cooking-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-set-cooking-time/description/) | 源码：[JavaScript](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.js) · [Go](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.go) · [Rust](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2162 Minimum Cost to Set Cooking Time.js](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.js)
 
 ```javascript
@@ -177,10 +179,131 @@ var minCostSetTime = function(startAt, moveCost, pushCost, targetSeconds) {
 };
 ```
 
+### Go
+
+> 源码：[2162 Minimum Cost to Set Cooking Time.go](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-set-cooking-time/description/
+
+func minCostSetTime(startAt int, moveCost int, pushCost int, targetSeconds int) int {
+	m, s := targetSeconds/60, targetSeconds%60
+	f := func(m, s int) int {
+		if m < 0 || m > 99 || s < 0 || s > 99 {
+			return 0x3f3f3f3f
+		}
+		arr := []int{m / 10, m % 10, s / 10, s % 10}
+		i := 0
+		for ; i < 4 && arr[i] == 0; i++ {
+		}
+		t := 0
+		prev := startAt
+		for ; i < 4; i++ {
+			if arr[i] != prev {
+				t += moveCost
+			}
+			t += pushCost
+			prev = arr[i]
+		}
+		return t
+	}
+	return min(f(m, s), f(m-1, s+60))
+}
+```
+
+### Rust
+
+> 源码：[2162 Minimum Cost to Set Cooking Time.rs](./2162%20Minimum%20Cost%20to%20Set%20Cooking%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-set-cooking-time/description/
+
+impl Solution {
+    fn check_cost(mut current: u8, move_cost: u32, push_cost: u32, d0: u8, d1: u8, d2: u8, d3: u8) -> u32 {
+        let mut result = 0;
+
+        let mut press = |digit| {
+            result += push_cost;
+
+            if current != digit {
+                current = digit;
+                result += move_cost;
+            }
+        };
+
+        'b4: {
+            'b3: {
+                'b2: {
+                    if d0 == 0 {
+                        if d1 == 0 {
+                            if d2 == 0 {
+                                break 'b4;
+                            }
+
+                            break 'b3;
+                        }
+
+                        break 'b2;
+                    }
+
+                    press(d0);
+                }
+
+                press(d1);
+            }
+
+            press(d2);
+        }
+
+        press(d3);
+
+        result
+    }
+
+    pub fn min_cost_set_time(start_at: i32, move_cost: i32, push_cost: i32, target_seconds: i32) -> i32 {
+        let (start_at, move_cost, push_cost, target_seconds) = (
+            start_at as u8,
+            move_cost.cast_unsigned(),
+            push_cost.cast_unsigned(),
+            target_seconds as u16,
+        );
+
+        let minutes = (target_seconds / 60) as u8;
+        let seconds = (target_seconds % 60) as u8;
+        let mut m0 = minutes / 10;
+        let mut m1 = minutes % 10;
+        let mut s0 = seconds / 10;
+        let s1 = seconds % 10;
+
+        let mut result = if target_seconds < 6000 {
+            Self::check_cost(start_at, move_cost, push_cost, m0, m1, s0, s1)
+        } else {
+            u32::MAX
+        };
+
+        if target_seconds >= 60 && s0 < 4 {
+            s0 += 6;
+
+            if m1 == 0 {
+                m1 = 9;
+                m0 -= 1;
+            } else {
+                m1 -= 1;
+            }
+
+            result = result.min(Self::check_cost(start_at, move_cost, push_cost, m0, m1, s0, s1));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2162](https://leetcode.cn/problems/minimum-cost-to-set-cooking-time/description/) · [LeetCode #2162](https://leetcode.com/problems/minimum-cost-to-set-cooking-time/description/)。

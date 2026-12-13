@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/compute-decimal-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compute-decimal-representation/description/) · [源码文件](./3697%20Compute%20Decimal%20Representation.js)
+> [力扣中文题面](https://leetcode.cn/problems/compute-decimal-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compute-decimal-representation/description/) | 源码：[JavaScript](./3697%20Compute%20Decimal%20Representation.js) · [Go](./3697%20Compute%20Decimal%20Representation.go) · [Rust](./3697%20Compute%20Decimal%20Representation.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3697 Compute Decimal Representation.js](./3697%20Compute%20Decimal%20Representation.js)
 
 ```javascript
@@ -138,9 +140,65 @@ function decimalRepresentation(n) {
 }
 ```
 
+### Go
+
+> 源码：[3697 Compute Decimal Representation.go](./3697%20Compute%20Decimal%20Representation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/compute-decimal-representation/description/
+
+func decimalRepresentation(n int) []int {
+    ans := []int{}
+    p := 1
+    for n > 0 {
+        v := n % 10
+        n /= 10
+        if v != 0 {
+            ans = append(ans, p*v)
+        }
+        p *= 10
+    }
+    slices.Reverse(ans)
+    return ans
+}
+```
+
+### Rust
+
+> 源码：[3697 Compute Decimal Representation.rs](./3697%20Compute%20Decimal%20Representation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/compute-decimal-representation/description/
+
+impl Solution {
+    pub fn decimal_representation(n: i32) -> Vec<i32> {
+        let mut n = n.cast_unsigned();
+        let mut buffer = [0; 10];
+        let mut i = 10;
+        let mut base = 1;
+
+        while n != 0 {
+            let digit = n % 10;
+
+            n /= 10;
+
+            if digit != 0 {
+                i -= 1;
+                buffer[i] = (base * digit).cast_signed();
+            }
+
+            base = base.wrapping_mul(10);
+        }
+
+        buffer[i..].to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3697](https://leetcode.cn/problems/compute-decimal-representation/description/) · [LeetCode #3697](https://leetcode.com/problems/compute-decimal-representation/description/)。

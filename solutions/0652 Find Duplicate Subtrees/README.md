@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-duplicate-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-duplicate-subtrees/description/) · [源码文件](./652%20Find%20Duplicate%20Subtrees.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-duplicate-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-duplicate-subtrees/description/) | 源码：[JavaScript](./652%20Find%20Duplicate%20Subtrees.js) · [Go](./652%20Find%20Duplicate%20Subtrees.go) · [Rust](./652%20Find%20Duplicate%20Subtrees.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[652 Find Duplicate Subtrees.js](./652%20Find%20Duplicate%20Subtrees.js)
 
 ```javascript
@@ -124,9 +126,109 @@ function findDuplicateSubtrees(root) {
 }
 ```
 
+### Go
+
+> 源码：[652 Find Duplicate Subtrees.go](./652%20Find%20Duplicate%20Subtrees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-duplicate-subtrees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findDuplicateSubtrees(root *TreeNode) []*TreeNode {
+	var ans []*TreeNode
+	counter := make(map[string]int)
+	var dfs func(root *TreeNode) string
+	dfs = func(root *TreeNode) string {
+		if root == nil {
+			return "#"
+		}
+		v := strconv.Itoa(root.Val) + "," + dfs(root.Left) + "," + dfs(root.Right)
+		counter[v]++
+		if counter[v] == 2 {
+			ans = append(ans, root)
+		}
+		return v
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[652 Find Duplicate Subtrees.rs](./652%20Find%20Duplicate%20Subtrees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-duplicate-subtrees/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(
+        root: &Option<Rc<RefCell<TreeNode>>>,
+        map: &mut HashMap<String, i32>,
+        res: &mut Vec<Option<Rc<RefCell<TreeNode>>>>,
+    ) -> String {
+        if root.is_none() {
+            return String::from('#');
+        }
+
+        let s = {
+            let root = root.as_ref().unwrap().as_ref().borrow();
+            format!(
+                "{},{},{}",
+                root.val.to_string(),
+                Self::dfs(&root.left, map, res),
+                Self::dfs(&root.right, map, res)
+            )
+        };
+        *map.entry(s.clone()).or_insert(0) += 1;
+        if *map.get(&s).unwrap() == 2 {
+            res.push(root.clone());
+        }
+        return s;
+    }
+
+    pub fn find_duplicate_subtrees(
+        root: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        let mut map = HashMap::new();
+        let mut res = Vec::new();
+        Self::dfs(&root, &mut map, &mut res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #652](https://leetcode.cn/problems/find-duplicate-subtrees/description/) · [LeetCode #652](https://leetcode.com/problems/find-duplicate-subtrees/description/)。

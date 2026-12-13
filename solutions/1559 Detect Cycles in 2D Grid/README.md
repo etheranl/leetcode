@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/detect-cycles-in-2d-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-cycles-in-2d-grid/description/) · [源码文件](./1559%20Detect%20Cycles%20in%202D%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/detect-cycles-in-2d-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-cycles-in-2d-grid/description/) | 源码：[JavaScript](./1559%20Detect%20Cycles%20in%202D%20Grid.js) · [Go](./1559%20Detect%20Cycles%20in%202D%20Grid.go) · [Rust](./1559%20Detect%20Cycles%20in%202D%20Grid.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1559 Detect Cycles in 2D Grid.js](./1559%20Detect%20Cycles%20in%202D%20Grid.js)
 
 ```javascript
@@ -143,9 +145,106 @@ var containsCycle = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[1559 Detect Cycles in 2D Grid.go](./1559%20Detect%20Cycles%20in%202D%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/detect-cycles-in-2d-grid/description/
+
+func containsCycle(grid [][]byte) bool {
+	m, n := len(grid), len(grid[0])
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if !vis[i][j] {
+				q := [][]int{{i, j, -1, -1}}
+				vis[i][j] = true
+
+				for len(q) > 0 {
+					p := q[0]
+					q = q[1:]
+					x, y, px, py := p[0], p[1], p[2], p[3]
+
+					for k := 0; k < 4; k++ {
+						nx, ny := x+dirs[k], y+dirs[k+1]
+						if nx >= 0 && nx < m && ny >= 0 && ny < n {
+							if grid[nx][ny] != grid[x][y] || (nx == px && ny == py) {
+								continue
+							}
+							if vis[nx][ny] {
+								return true
+							}
+							q = append(q, []int{nx, ny, x, y})
+							vis[nx][ny] = true
+						}
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1559 Detect Cycles in 2D Grid.rs](./1559%20Detect%20Cycles%20in%202D%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/detect-cycles-in-2d-grid/description/
+
+impl Solution {
+    pub fn contains_cycle(grid: Vec<Vec<char>>) -> bool {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut vis = vec![vec![false; n]; m];
+        let dirs = vec![-1, 0, 1, 0, -1];
+
+        for i in 0..m {
+            for j in 0..n {
+                if !vis[i][j] {
+                    let mut q = vec![(i as isize, j as isize, -1, -1)];
+                    vis[i][j] = true;
+
+                    while !q.is_empty() {
+                        let (x, y, px, py) = q.pop().unwrap();
+
+                        for k in 0..4 {
+                            let nx = x + dirs[k];
+                            let ny = y + dirs[k + 1];
+                            if nx >= 0 && nx < m as isize && ny >= 0 && ny < n as isize {
+                                let nx = nx as usize;
+                                let ny = ny as usize;
+                                if grid[nx][ny] != grid[x as usize][y as usize]
+                                    || (nx == px as usize && ny == py as usize)
+                                {
+                                    continue;
+                                }
+                                if vis[nx][ny] {
+                                    return true;
+                                }
+                                q.push((nx as isize, ny as isize, x, y));
+                                vis[nx][ny] = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1559](https://leetcode.cn/problems/detect-cycles-in-2d-grid/description/) · [LeetCode #1559](https://leetcode.com/problems/detect-cycles-in-2d-grid/description/)。

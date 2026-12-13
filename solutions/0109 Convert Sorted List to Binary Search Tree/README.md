@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`链表`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-sorted-list-to-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/description/) · [源码文件](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-sorted-list-to-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/description/) | 源码：[JavaScript](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.js) · [Go](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.go) · [Rust](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[109 Convert Sorted List to Binary Search Tree.js](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -129,9 +131,120 @@ var sortedListToBST = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[109 Convert Sorted List to Binary Search Tree.go](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sortedListToBST(head *ListNode) *TreeNode {
+	nums := []int{}
+	for ; head != nil; head = head.Next {
+		nums = append(nums, head.Val)
+	}
+	var dfs func(i, j int) *TreeNode
+	dfs = func(i, j int) *TreeNode {
+		if i > j {
+			return nil
+		}
+		mid := (i + j) >> 1
+		left := dfs(i, mid-1)
+		right := dfs(mid+1, j)
+		return &TreeNode{nums[mid], left, right}
+	}
+	return dfs(0, len(nums)-1)
+}
+```
+
+### Rust
+
+> 源码：[109 Convert Sorted List to Binary Search Tree.rs](./109%20Convert%20Sorted%20List%20to%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn sorted_list_to_bst(head: Option<Box<ListNode>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut nums = Vec::new();
+        let mut current = head;
+        while let Some(node) = current {
+            nums.push(node.val);
+            current = node.next;
+        }
+
+        fn dfs(nums: &[i32]) -> Option<Rc<RefCell<TreeNode>>> {
+            if nums.is_empty() {
+                return None;
+            }
+            let mid = nums.len() / 2;
+            Some(Rc::new(RefCell::new(TreeNode {
+                val: nums[mid],
+                left: dfs(&nums[..mid]),
+                right: dfs(&nums[mid + 1..]),
+            })))
+        }
+
+        dfs(&nums)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #109](https://leetcode.cn/problems/convert-sorted-list-to-binary-search-tree/description/) · [LeetCode #109](https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/description/)。

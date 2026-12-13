@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/splitting-a-string-into-descending-consecutive-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/description/) · [源码文件](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/splitting-a-string-into-descending-consecutive-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/description/) | 源码：[JavaScript](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.js) · [Go](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.go) · [Rust](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1849 Splitting a String Into Descending Consecutive Values.js](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.js)
 
 ```javascript
@@ -149,9 +151,115 @@ function splitString(s) {
 }
 ```
 
+### Go
+
+> 源码：[1849 Splitting a String Into Descending Consecutive Values.go](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/description/
+
+func splitString(s string) bool {
+	var dfs func(i, x int) bool
+	dfs = func(i, x int) bool {
+		if i >= len(s) {
+			return true
+		}
+		y := 0
+		r := len(s)
+		if x < 0 {
+			r--
+		}
+		for j := i; j < r; j++ {
+			y = y*10 + int(s[j]-'0')
+			if (x < 0 || x-y == 1) && dfs(j+1, y) {
+				return true
+			}
+		}
+		return false
+	}
+	return dfs(0, -1)
+}
+```
+
+### Rust
+
+> 源码：[1849 Splitting a String Into Descending Consecutive Values.rs](./1849%20Splitting%20a%20String%20Into%20Descending%20Consecutive%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/description/
+
+use std::cmp::Ordering;
+use std::str::Bytes;
+
+impl Solution {
+    fn check(mut first: u8, mut iter: Bytes, mut expected: u64) -> bool {
+        while expected != 0 {
+            let mut value = u64::from(first - b'0');
+
+            loop {
+                match value.cmp(&expected) {
+                    Ordering::Less => {
+                        if let Some(next) = iter.next() {
+                            value = value * 10 + u64::from(next - b'0');
+                        } else {
+                            return false;
+                        }
+                    }
+                    Ordering::Equal => {
+                        if let Some(next) = iter.next() {
+                            first = next;
+                            expected -= 1;
+
+                            break;
+                        }
+
+                        return true;
+                    }
+                    Ordering::Greater => return false,
+                }
+            }
+        }
+
+        first == b'0' && iter.all(|c| c == b'0')
+    }
+
+    pub fn split_string(s: String) -> bool {
+        let mut iter = s.bytes();
+
+        let mut value = loop {
+            if let Some(c) = iter.next() {
+                if c != b'0' {
+                    break u64::from(c - b'0');
+                }
+            } else {
+                return false;
+            }
+        };
+
+        while let Some(c) = iter.next() {
+            if Self::check(c, iter.clone(), value - 1) {
+                return true;
+            }
+
+            if let Some(next_value) = value
+                .checked_mul(10)
+                .and_then(|value| value.checked_add(u64::from(c - b'0')))
+            {
+                value = next_value;
+            } else {
+                break;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1849](https://leetcode.cn/problems/splitting-a-string-into-descending-consecutive-values/description/) · [LeetCode #1849](https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/description/)。

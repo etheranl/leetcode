@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-preorder-traversal/description/) · [源码文件](./144%20Binary%20Tree%20Preorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-preorder-traversal/description/) | 源码：[JavaScript](./144%20Binary%20Tree%20Preorder%20Traversal.js) · [Go](./144%20Binary%20Tree%20Preorder%20Traversal.go) · [Rust](./144%20Binary%20Tree%20Preorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[144 Binary Tree Preorder Traversal.js](./144%20Binary%20Tree%20Preorder%20Traversal.js)
 
 ```javascript
@@ -132,9 +134,85 @@ var preorderTraversal = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[144 Binary Tree Preorder Traversal.go](./144%20Binary%20Tree%20Preorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-preorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func preorderTraversal(root *TreeNode) (ans []int) {
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		ans = append(ans, root.Val)
+		dfs(root.Left)
+		dfs(root.Right)
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[144 Binary Tree Preorder Traversal.rs](./144%20Binary%20Tree%20Preorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-preorder-traversal/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, ans: &mut Vec<i32>) {
+        if root.is_none() {
+            return;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        ans.push(node.val);
+        Self::dfs(&node.left, ans);
+        Self::dfs(&node.right, ans);
+    }
+
+    pub fn preorder_traversal(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        let mut ans = vec![];
+        Self::dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #144](https://leetcode.cn/problems/binary-tree-preorder-traversal/description/) · [LeetCode #144](https://leetcode.com/problems/binary-tree-preorder-traversal/description/)。

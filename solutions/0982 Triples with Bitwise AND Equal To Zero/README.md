@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/triples-with-bitwise-and-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/triples-with-bitwise-and-equal-to-zero/description/) · [源码文件](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/triples-with-bitwise-and-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/triples-with-bitwise-and-equal-to-zero/description/) | 源码：[JavaScript](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.js) · [Go](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.go) · [Rust](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[982 Triples with Bitwise AND Equal To Zero.js](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.js)
 
 ```javascript
@@ -134,9 +136,75 @@ function countTriplets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[982 Triples with Bitwise AND Equal To Zero.go](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/triples-with-bitwise-and-equal-to-zero/description/
+
+func countTriplets(nums []int) (ans int) {
+	mx := slices.Max(nums)
+	cnt := make([]int, mx+1)
+	for _, x := range nums {
+		for _, y := range nums {
+			cnt[x&y]++
+		}
+	}
+	for xy := 0; xy <= mx; xy++ {
+		for _, z := range nums {
+			if xy&z == 0 {
+				ans += cnt[xy]
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[982 Triples with Bitwise AND Equal To Zero.rs](./982%20Triples%20with%20Bitwise%20AND%20Equal%20To%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/triples-with-bitwise-and-equal-to-zero/description/
+
+impl Solution {
+    pub fn count_triplets(nums: Vec<i32>) -> i32 {
+        let nums = || nums.iter().map(|&num| num as u16);
+
+        #[expect(clippy::large_stack_arrays, reason = "by-design")]
+        let mut counts = [0_u32; 65536];
+
+        for left in nums() {
+            for right in nums() {
+                counts[usize::from(left & right)] += 1;
+            }
+        }
+
+        let mut result = 0;
+
+        for left in nums() {
+            let mut right = 0_u16;
+
+            for &count in &counts {
+                if right & left == 0 {
+                    result += count;
+                }
+
+                right = right.wrapping_add(1);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #982](https://leetcode.cn/problems/triples-with-bitwise-and-equal-to-zero/description/) · [LeetCode #982](https://leetcode.com/problems/triples-with-bitwise-and-equal-to-zero/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-number-after-digit-swaps-by-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-after-digit-swaps-by-parity/description/) · [源码文件](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-number-after-digit-swaps-by-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-after-digit-swaps-by-parity/description/) | 源码：[JavaScript](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.js) · [Go](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.go) · [Rust](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2231 Largest Number After Digit Swaps by Parity.js](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.js)
 
 ```javascript
@@ -121,9 +123,104 @@ function largestInteger(num) {
 }
 ```
 
+### Go
+
+> 源码：[2231 Largest Number After Digit Swaps by Parity.go](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-number-after-digit-swaps-by-parity/description/
+
+func largestInteger(num int) int {
+	s := []byte(fmt.Sprint(num))
+	cnt := [10]int{}
+
+	for _, c := range s {
+		cnt[c-'0']++
+	}
+
+	idx := [2]int{8, 9}
+	ans := 0
+
+	for _, c := range s {
+		x := int(c - '0')
+		for cnt[idx[x&1]] == 0 {
+			idx[x&1] -= 2
+		}
+		ans = ans*10 + idx[x&1]
+		cnt[idx[x&1]]--
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2231 Largest Number After Digit Swaps by Parity.rs](./2231%20Largest%20Number%20After%20Digit%20Swaps%20by%20Parity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-number-after-digit-swaps-by-parity/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn largest_integer(num: i32) -> i32 {
+        let mut num = num.cast_unsigned();
+        let mut digits = [0; 10];
+        let mut digits_len = 0;
+        let mut even_digits = ([0; 10], 0);
+        let mut odd_digits = ([0; 10], 0);
+
+        while num != 0 {
+            let digit = (num % 10) as u8;
+
+            num /= 10;
+
+            digits[digits_len] = digit;
+            digits_len += 1;
+
+            let digits = if digit.is_multiple_of(2) {
+                &mut even_digits
+            } else {
+                &mut odd_digits
+            };
+
+            digits.0[digits.1] = digit;
+            digits.1 += 1;
+        }
+
+        let digits = &digits[..digits_len];
+        let even_digits = &mut even_digits.0[..even_digits.1];
+        let odd_digits = &mut odd_digits.0[..odd_digits.1];
+        let reverse = |&x: &_| Reverse(x);
+
+        even_digits.sort_unstable_by_key(reverse);
+        odd_digits.sort_unstable_by_key(reverse);
+
+        let mut even_iter = even_digits.iter().copied().map(u32::from);
+        let mut odd_iter = odd_digits.iter().copied().map(u32::from);
+
+        let mut result = 0;
+
+        for &digit in digits.iter().rev() {
+            let iter = if digit % 2 == 0 {
+                even_iter.by_ref()
+            } else {
+                odd_iter.by_ref()
+            };
+
+            result = result * 10 + iter.next().unwrap();
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2231](https://leetcode.cn/problems/largest-number-after-digit-swaps-by-parity/description/) · [LeetCode #2231](https://leetcode.com/problems/largest-number-after-digit-swaps-by-parity/description/)。

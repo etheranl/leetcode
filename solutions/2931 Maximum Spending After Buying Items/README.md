@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-spending-after-buying-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-spending-after-buying-items/description/) · [源码文件](./2931%20Maximum%20Spending%20After%20Buying%20Items.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-spending-after-buying-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-spending-after-buying-items/description/) | 源码：[JavaScript](./2931%20Maximum%20Spending%20After%20Buying%20Items.js) · [Go](./2931%20Maximum%20Spending%20After%20Buying%20Items.go) · [Rust](./2931%20Maximum%20Spending%20After%20Buying%20Items.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2931 Maximum Spending After Buying Items.js](./2931%20Maximum%20Spending%20After%20Buying%20Items.js)
 
 ```javascript
@@ -201,9 +203,110 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2931 Maximum Spending After Buying Items.go](./2931%20Maximum%20Spending%20After%20Buying%20Items.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-spending-after-buying-items/description/
+
+func maxSpending(values [][]int) (ans int64) {
+	pq := hp{}
+	n := len(values[0])
+	for i, row := range values {
+		heap.Push(&pq, tuple{row[n-1], i, n - 1})
+	}
+	for d := 1; len(pq) > 0; d++ {
+		p := heap.Pop(&pq).(tuple)
+		ans += int64(p.v * d)
+		if p.j > 0 {
+			heap.Push(&pq, tuple{values[p.i][p.j-1], p.i, p.j - 1})
+		}
+	}
+	return
+}
+
+type tuple struct{ v, i, j int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2931 Maximum Spending After Buying Items.rs](./2931%20Maximum%20Spending%20After%20Buying%20Items.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-spending-after-buying-items/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+struct Item {
+    key: u32,
+    row: Vec<u32>,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.key.cmp(&self.key)
+    }
+}
+
+impl Solution {
+    pub fn max_spending(values: Vec<Vec<i32>>) -> i64 {
+        let mut queue = values
+            .into_iter()
+            .map(|row| {
+                let mut row = row.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+                let key = row.pop().unwrap();
+
+                Item { key, row }
+            })
+            .collect::<BinaryHeap<_>>();
+
+        let mut result = 0;
+        let mut day = 0;
+
+        while let Some(mut peek_mut) = queue.peek_mut() {
+            day += 1;
+            result += u64::from(peek_mut.key) * day;
+
+            if let Some(next_key) = peek_mut.row.pop() {
+                peek_mut.key = next_key;
+            } else {
+                PeekMut::pop(peek_mut);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2931](https://leetcode.cn/problems/maximum-spending-after-buying-items/description/) · [LeetCode #2931](https://leetcode.com/problems/maximum-spending-after-buying-items/description/)。

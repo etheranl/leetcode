@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-leaves-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-leaves-of-binary-tree/description/) · [源码文件](./366%20Find%20Leaves%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-leaves-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-leaves-of-binary-tree/description/) | 源码：[JavaScript](./366%20Find%20Leaves%20of%20Binary%20Tree.js) · [Go](./366%20Find%20Leaves%20of%20Binary%20Tree.go) · [Rust](./366%20Find%20Leaves%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[366 Find Leaves of Binary Tree.js](./366%20Find%20Leaves%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -107,9 +109,78 @@ function findLeaves(root) {
 }
 ```
 
+### Go
+
+> 源码：[366 Find Leaves of Binary Tree.go](./366%20Find%20Leaves%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-leaves-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findLeaves(root *TreeNode) (ans [][]int) {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		h := max(l, r)
+		if len(ans) == h {
+			ans = append(ans, []int{})
+		}
+		ans[h] = append(ans[h], root.Val)
+		return h + 1
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[366 Find Leaves of Binary Tree.rs](./366%20Find%20Leaves%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-leaves-of-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn find_leaves(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<Vec<i32>> {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut Vec<Vec<i32>>) -> usize {
+            let Some(rc) = node else {
+                return 0;
+            };
+            let n = rc.borrow();
+            let l = dfs(&n.left, ans);
+            let r = dfs(&n.right, ans);
+            let h = l.max(r);
+            if ans.len() == h {
+                ans.push(Vec::new());
+            }
+            ans[h].push(n.val);
+            h + 1
+        }
+
+        let mut ans = Vec::new();
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #366](https://leetcode.cn/problems/find-leaves-of-binary-tree/description/) · [LeetCode #366](https://leetcode.com/problems/find-leaves-of-binary-tree/description/)。

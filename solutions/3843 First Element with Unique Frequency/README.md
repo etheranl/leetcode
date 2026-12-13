@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-element-with-unique-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-element-with-unique-frequency/description/) · [源码文件](./3843%20First%20Element%20with%20Unique%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-element-with-unique-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-element-with-unique-frequency/description/) | 源码：[JavaScript](./3843%20First%20Element%20with%20Unique%20Frequency.js) · [Go](./3843%20First%20Element%20with%20Unique%20Frequency.go) · [Rust](./3843%20First%20Element%20with%20Unique%20Frequency.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3843 First Element with Unique Frequency.js](./3843%20First%20Element%20with%20Unique%20Frequency.js)
 
 ```javascript
@@ -151,9 +153,80 @@ function firstUniqueFreq(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3843 First Element with Unique Frequency.go](./3843%20First%20Element%20with%20Unique%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-element-with-unique-frequency/description/
+
+func firstUniqueFreq(nums []int) int {
+	cnt := make(map[int]int)
+	for _, x := range nums {
+		cnt[x]++
+	}
+
+	freq := make(map[int]int)
+	for _, v := range cnt {
+		freq[v]++
+	}
+
+	for _, x := range nums {
+		if freq[cnt[x]] == 1 {
+			return x
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3843 First Element with Unique Frequency.rs](./3843%20First%20Element%20with%20Unique%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-element-with-unique-frequency/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn first_unique_freq(nums: Vec<i32>) -> i32 {
+        let mut frequencies = HashMap::new();
+
+        for &num in &nums {
+            match frequencies.entry(num) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(0);
+                }
+            }
+        }
+
+        let mut frequency_frequencies = HashMap::new();
+
+        for &frequency in frequencies.values() {
+            match frequency_frequencies.entry(frequency) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() = true,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(false);
+                }
+            }
+        }
+
+        nums.iter()
+            .copied()
+            .find(|num| !frequency_frequencies[&frequencies[num]])
+            .unwrap_or(-1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3843](https://leetcode.cn/problems/first-element-with-unique-frequency/description/) · [LeetCode #3843](https://leetcode.com/problems/first-element-with-unique-frequency/description/)。

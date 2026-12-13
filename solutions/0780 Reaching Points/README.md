@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`最大公约数`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reaching-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reaching-points/description/) · [源码文件](./780%20Reaching%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/reaching-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reaching-points/description/) | 源码：[JavaScript](./780%20Reaching%20Points.js) · [Go](./780%20Reaching%20Points.go) · [Rust](./780%20Reaching%20Points.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[780 Reaching Points.js](./780%20Reaching%20Points.js)
 
 ```javascript
@@ -135,10 +137,75 @@ var reachingPoints = function(sx, sy, tx, ty) {
 };
 ```
 
+### Go
+
+> 源码：[780 Reaching Points.go](./780%20Reaching%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reaching-points/description/
+
+func reachingPoints(sx int, sy int, tx int, ty int) bool {
+	for tx > sx && ty > sy && tx != ty {
+		if tx > ty {
+			tx %= ty
+		} else {
+			ty %= tx
+		}
+	}
+	if tx == sx && ty == sy {
+		return true
+	}
+	if tx == sx {
+		return ty > sy && (ty-sy)%tx == 0
+	}
+	if ty == sy {
+		return tx > sx && (tx-sx)%ty == 0
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[780 Reaching Points.rs](./780%20Reaching%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reaching-points/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn reaching_points(sx: i32, sy: i32, tx: i32, ty: i32) -> bool {
+        let (mut sx, mut sy, mut tx, mut ty) = (
+            sx.cast_unsigned(),
+            sy.cast_unsigned(),
+            tx.cast_unsigned(),
+            ty.cast_unsigned(),
+        );
+
+        loop {
+            match tx.cmp(&sx) {
+                Ordering::Less => return false,
+                Ordering::Equal => return ty.checked_sub(sy).is_some_and(|diff| diff % sx == 0),
+                Ordering::Greater => {
+                    let (source_x, source_y, target_x, target_y) = (sy, sx, ty % tx, tx);
+
+                    sx = source_x;
+                    sy = source_y;
+                    tx = target_x;
+                    ty = target_y;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #780](https://leetcode.cn/problems/reaching-points/description/) · [LeetCode #780](https://leetcode.com/problems/reaching-points/description/)。

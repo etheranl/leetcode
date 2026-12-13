@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/01-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/01-matrix/description/) · [源码文件](./542%2001%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/01-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/01-matrix/description/) | 源码：[JavaScript](./542%2001%20Matrix.js) · [Go](./542%2001%20Matrix.go) · [Rust](./542%2001%20Matrix.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[542 01 Matrix.js](./542%2001%20Matrix.js)
 
 ```javascript
@@ -133,9 +135,97 @@ var updateMatrix = function (mat) {
 };
 ```
 
+### Go
+
+> 源码：[542 01 Matrix.go](./542%2001%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/01-matrix/description/
+
+func updateMatrix(mat [][]int) [][]int {
+	m, n := len(mat), len(mat[0])
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+		for j := range ans[i] {
+			ans[i][j] = -1
+		}
+	}
+	type pair struct{ x, y int }
+	var q []pair
+	for i, row := range mat {
+		for j, v := range row {
+			if v == 0 {
+				ans[i][j] = 0
+				q = append(q, pair{i, j})
+			}
+		}
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		for i := 0; i < 4; i++ {
+			x, y := p.x+dirs[i], p.y+dirs[i+1]
+			if x >= 0 && x < m && y >= 0 && y < n && ans[x][y] == -1 {
+				ans[x][y] = ans[p.x][p.y] + 1
+				q = append(q, pair{x, y})
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[542 01 Matrix.rs](./542%2001%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/01-matrix/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn update_matrix(mat: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut ans = vec![vec![-1; n]; m];
+        let mut q = VecDeque::new();
+
+        for i in 0..m {
+            for j in 0..n {
+                if mat[i][j] == 0 {
+                    q.push_back((i, j));
+                    ans[i][j] = 0;
+                }
+            }
+        }
+
+        let dirs = [-1, 0, 1, 0, -1];
+        while let Some((i, j)) = q.pop_front() {
+            for k in 0..4 {
+                let x = i as isize + dirs[k];
+                let y = j as isize + dirs[k + 1];
+                if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                    let x = x as usize;
+                    let y = y as usize;
+                    if ans[x][y] == -1 {
+                        ans[x][y] = ans[i][j] + 1;
+                        q.push_back((x, y));
+                    }
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #542](https://leetcode.cn/problems/01-matrix/description/) · [LeetCode #542](https://leetcode.com/problems/01-matrix/description/)。

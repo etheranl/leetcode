@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-trailing-zeros-in-a-cornered-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/description/) · [源码文件](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-trailing-zeros-in-a-cornered-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/description/) | 源码：[JavaScript](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.js) · [Go](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.go) · [Rust](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2245 Maximum Trailing Zeros in a Cornered Path.js](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.js)
 
 ```javascript
@@ -201,9 +203,199 @@ function maxTrailingZeros(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2245 Maximum Trailing Zeros in a Cornered Path.go](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/description/
+
+func maxTrailingZeros(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	r2 := get(m+1, n+1)
+	c2 := get(m+1, n+1)
+	r5 := get(m+1, n+1)
+	c5 := get(m+1, n+1)
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			x := grid[i-1][j-1]
+			s2, s5 := 0, 0
+			for ; x%2 == 0; x /= 2 {
+				s2++
+			}
+			for ; x%5 == 0; x /= 5 {
+				s5++
+			}
+			r2[i][j] = r2[i][j-1] + s2
+			c2[i][j] = c2[i-1][j] + s2
+			r5[i][j] = r5[i][j-1] + s5
+			c5[i][j] = c5[i-1][j] + s5
+		}
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			a := min(r2[i][j]+c2[i-1][j], r5[i][j]+c5[i-1][j])
+			b := min(r2[i][j]+c2[m][j]-c2[i][j], r5[i][j]+c5[m][j]-c5[i][j])
+			c := min(r2[i][n]-r2[i][j]+c2[i][j], r5[i][n]-r5[i][j]+c5[i][j])
+			d := min(r2[i][n]-r2[i][j-1]+c2[m][j]-c2[i][j], r5[i][n]-r5[i][j-1]+c5[m][j]-c5[i][j])
+			ans = max(ans, max(a, max(b, max(c, d))))
+		}
+	}
+	return
+}
+
+func get(m, n int) [][]int {
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[2245 Maximum Trailing Zeros in a Cornered Path.rs](./2245%20Maximum%20Trailing%20Zeros%20in%20a%20Cornered%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/description/
+
+impl Solution {
+    fn parse(value: i32) -> u8 {
+        let mut value = value.cast_unsigned();
+        let mut twos = 0;
+        let mut fives = 0;
+
+        while value.is_multiple_of(2) {
+            value /= 2;
+            twos += 1;
+        }
+
+        while value.is_multiple_of(5) {
+            value /= 5;
+            fives += 1;
+        }
+
+        (fives << 4) | twos
+    }
+
+    pub fn max_trailing_zeros(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let cache_size = columns * rows;
+        let mut factors = vec![0_u8; cache_size].into_boxed_slice();
+        let mut cache = vec![(0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32); cache_size].into_boxed_slice();
+
+        factors
+            .chunks_exact_mut(columns)
+            .zip(grid)
+            .for_each(|(target_row, source_row)| {
+                target_row
+                    .iter_mut()
+                    .zip(source_row)
+                    .for_each(|(target, source)| *target = Self::parse(source));
+            });
+
+        // Top down.
+
+        let mut iter = cache.chunks_exact_mut(columns).zip(factors.chunks_exact(columns));
+        let (mut top_cache_row, first_factor_row) = iter.next().unwrap();
+        let mut left = (0, 0);
+
+        top_cache_row
+            .iter_mut()
+            .zip(first_factor_row)
+            .for_each(|(target, factors)| {
+                let two_factors = u32::from(factors & ((1 << 4) - 1));
+                let five_factors = u32::from(factors >> 4);
+
+                left.0 += two_factors;
+                left.1 += five_factors;
+                (target.0, target.1) = (two_factors, five_factors);
+                (target.2, target.3) = left;
+            });
+
+        iter.for_each(|(cache_row, factor_row)| {
+            let mut left = (0, 0);
+
+            cache_row
+                .iter_mut()
+                .zip(&*top_cache_row)
+                .zip(factor_row)
+                .for_each(|((target, top), &factors)| {
+                    let two_factors = u32::from(factors & ((1 << 4) - 1));
+                    let five_factors = u32::from(factors >> 4);
+
+                    left.0 += two_factors;
+                    left.1 += five_factors;
+                    (target.0, target.1) = (top.0 + two_factors, top.1 + five_factors);
+                    (target.2, target.3) = left;
+                });
+
+            top_cache_row = cache_row;
+        });
+
+        // Bottom up.
+
+        let mut iter = cache.chunks_exact_mut(columns).zip(factors.chunks_exact(columns));
+        let (mut bottom_cache_row, last_factor_row) = iter.next_back().unwrap();
+        let mut right = (0, 0);
+
+        bottom_cache_row
+            .iter_mut()
+            .zip(last_factor_row)
+            .rev()
+            .for_each(|(target, factors)| {
+                let two_factors = u32::from(factors & ((1 << 4) - 1));
+                let five_factors = u32::from(factors >> 4);
+
+                right.0 += two_factors;
+                right.1 += five_factors;
+                (target.4, target.5) = right;
+                (target.6, target.7) = (two_factors, five_factors);
+            });
+
+        iter.rev().for_each(|(cache_row, factor_row)| {
+            let mut right = (0, 0);
+
+            cache_row
+                .iter_mut()
+                .zip(&*bottom_cache_row)
+                .zip(factor_row)
+                .rev()
+                .for_each(|((target, bottom), &factors)| {
+                    let two_factors = u32::from(factors & ((1 << 4) - 1));
+                    let five_factors = u32::from(factors >> 4);
+
+                    right.0 += two_factors;
+                    right.1 += five_factors;
+                    (target.4, target.5) = right;
+                    (target.6, target.7) = (bottom.6 + two_factors, bottom.7 + five_factors);
+                });
+
+            bottom_cache_row = cache_row;
+        });
+
+        // Calculate result.
+
+        cache.iter().zip(&*factors).fold(0_u32, |result, (values, &factors)| {
+            let two_factors = u32::from(factors & ((1 << 4) - 1));
+            let five_factors = u32::from(factors >> 4);
+
+            result
+                .max((values.0 + values.2 - two_factors).min(values.1 + values.3 - five_factors))
+                .max((values.0 + values.4 - two_factors).min(values.1 + values.5 - five_factors))
+                .max((values.2 + values.6 - two_factors).min(values.3 + values.7 - five_factors))
+                .max((values.4 + values.6 - two_factors).min(values.5 + values.7 - five_factors))
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2245](https://leetcode.cn/problems/maximum-trailing-zeros-in-a-cornered-path/description/) · [LeetCode #2245](https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/description/)。

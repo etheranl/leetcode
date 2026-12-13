@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-fair-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-fair-pairs/description/) · [源码文件](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-fair-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-fair-pairs/description/) | 源码：[JavaScript](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.js) · [Go](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.go) · [Rust](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2563 Count the Number of Fair Pairs.js](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.js)
 
 ```javascript
@@ -123,9 +125,77 @@ function countFairPairs(nums, lower, upper) {
 }
 ```
 
+### Go
+
+> 源码：[2563 Count the Number of Fair Pairs.go](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-fair-pairs/description/
+
+func countFairPairs(nums []int, lower int, upper int) (ans int64) {
+	sort.Ints(nums)
+	for i, x := range nums {
+		j := sort.Search(len(nums), func(h int) bool { return h > i && nums[h] >= lower-x })
+		k := sort.Search(len(nums), func(h int) bool { return h > i && nums[h] >= upper-x+1 })
+		ans += int64(k - j)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2563 Count the Number of Fair Pairs.rs](./2563%20Count%20the%20Number%20of%20Fair%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-fair-pairs/description/
+
+impl Solution {
+    pub fn count_fair_pairs(nums: Vec<i32>, lower: i32, upper: i32) -> i64 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut start = nums.len();
+        let mut end = nums.len();
+        let mut result = 0;
+
+        (0..).zip(&nums).for_each(|(i, &num)| {
+            let lower_target = lower - num;
+            let upper_target = upper - num;
+
+            loop {
+                let start_m1 = start.wrapping_sub(1);
+
+                if nums.get(start_m1).is_some_and(|&x| x >= lower_target) {
+                    start = start_m1;
+                } else {
+                    break;
+                }
+            }
+
+            loop {
+                let end_m1 = end.wrapping_sub(1);
+
+                if nums.get(end_m1).is_some_and(|&x| x > upper_target) {
+                    end = end_m1;
+                } else {
+                    break;
+                }
+            }
+
+            result += end.min(i) - start.min(i);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2563](https://leetcode.cn/problems/count-the-number-of-fair-pairs/description/) · [LeetCode #2563](https://leetcode.com/problems/count-the-number-of-fair-pairs/description/)。

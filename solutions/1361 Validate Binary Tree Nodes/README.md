@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/validate-binary-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-binary-tree-nodes/description/) · [源码文件](./1361%20Validate%20Binary%20Tree%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/validate-binary-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-binary-tree-nodes/description/) | 源码：[JavaScript](./1361%20Validate%20Binary%20Tree%20Nodes.js) · [Go](./1361%20Validate%20Binary%20Tree%20Nodes.go) · [Rust](./1361%20Validate%20Binary%20Tree%20Nodes.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1361 Validate Binary Tree Nodes.js](./1361%20Validate%20Binary%20Tree%20Nodes.js)
 
 ```javascript
@@ -152,10 +154,111 @@ var validateBinaryTreeNodes = function(n, leftChild, rightChild) {
 };
 ```
 
+### Go
+
+> 源码：[1361 Validate Binary Tree Nodes.go](./1361%20Validate%20Binary%20Tree%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/validate-binary-tree-nodes/description/
+
+func validateBinaryTreeNodes(n int, leftChild []int, rightChild []int) bool {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	vis := make([]bool, n)
+	for i, a := range leftChild {
+		for _, j := range []int{a, rightChild[i]} {
+			if j != -1 {
+				if vis[j] || find(i) == find(j) {
+					return false
+				}
+				p[find(i)] = find(j)
+				vis[j] = true
+				n--
+			}
+		}
+	}
+	return n == 1
+}
+```
+
+### Rust
+
+> 源码：[1361 Validate Binary Tree Nodes.rs](./1361%20Validate%20Binary%20Tree%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/validate-binary-tree-nodes/description/
+
+impl Solution {
+    fn dfs(children_data: &[&[i32]; 2], node: usize, states: &mut [u8]) -> bool {
+        for children in children_data {
+            let child = children[node] as usize;
+
+            if let Some(child_state) = states.get_mut(child) {
+                match child_state {
+                    0 => {
+                        *child_state = 2;
+
+                        if !Self::dfs(children_data, child, states) {
+                            return false;
+                        }
+                    }
+                    1 => *child_state = 2,
+                    _ => return false,
+                }
+            }
+        }
+
+        true
+    }
+
+    pub fn validate_binary_tree_nodes(n: i32, left_child: Vec<i32>, right_child: Vec<i32>) -> bool {
+        let n = n as _;
+        let children_data = [left_child.as_slice(), right_child.as_slice()];
+        let mut states = vec![0; n];
+
+        for node in 0..n {
+            if let state @ 0 = &mut states[node] {
+                *state = 2;
+
+                if !Self::dfs(&children_data, node, &mut states) {
+                    return false;
+                }
+
+                states[node] = 1;
+            }
+        }
+
+        let mut found_root = false;
+
+        for state in states {
+            if state == 1 {
+                if found_root {
+                    return false;
+                }
+
+                found_root = true;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1361](https://leetcode.cn/problems/validate-binary-tree-nodes/description/) · [LeetCode #1361](https://leetcode.com/problems/validate-binary-tree-nodes/description/)。

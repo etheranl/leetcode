@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`极小化极大`、`数学`、`博弈`、`Nim 游戏`、`无偏博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nim-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nim-game/description/) · [源码文件](./292%20Nim%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/nim-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nim-game/description/) | 源码：[JavaScript](./292%20Nim%20Game.js) · [Go](./292%20Nim%20Game.go) · [Rust](./292%20Nim%20Game.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[292 Nim Game.js](./292%20Nim%20Game.js)
 
 ```javascript
@@ -123,9 +125,35 @@ var canWinNim = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[292 Nim Game.go](./292%20Nim%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nim-game/description/
+
+func canWinNim(n int) bool {
+	return n%4 != 0
+}
+```
+
+### Rust
+
+> 源码：[292 Nim Game.rs](./292%20Nim%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nim-game/description/
+
+impl Solution {
+    pub fn can_win_nim(n: i32) -> bool {
+        n % 4 != 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #292](https://leetcode.cn/problems/nim-game/description/) · [LeetCode #292](https://leetcode.com/problems/nim-game/description/)。

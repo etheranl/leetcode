@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-first-player-to-win-k-games-in-a-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/description/) · [源码文件](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-first-player-to-win-k-games-in-a-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/description/) | 源码：[JavaScript](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.js) · [Go](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.go) · [Rust](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3175 Find The First Player to win K Games in a Row.js](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.js)
 
 ```javascript
@@ -168,9 +170,71 @@ function findWinningPlayer(skills, k) {
 }
 ```
 
+### Go
+
+> 源码：[3175 Find The First Player to win K Games in a Row.go](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/description/
+
+func findWinningPlayer(skills []int, k int) int {
+	n := len(skills)
+	k = min(k, n-1)
+	i, cnt := 0, 0
+	for j := 1; j < n; j++ {
+		if skills[i] < skills[j] {
+			i = j
+			cnt = 1
+		} else {
+			cnt++
+		}
+		if cnt == k {
+			break
+		}
+	}
+	return i
+}
+```
+
+### Rust
+
+> 源码：[3175 Find The First Player to win K Games in a Row.rs](./3175%20Find%20The%20First%20Player%20to%20win%20K%20Games%20in%20a%20Row.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/description/
+
+impl Solution {
+    pub fn find_winning_player(skills: Vec<i32>, k: i32) -> i32 {
+        let skills = skills.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut iter = skills.iter().copied();
+        let k = k.cast_unsigned();
+        let mut best_index = 0;
+        let mut best_skill = iter.next().unwrap();
+        let mut best_wins = 0;
+
+        for (index, skill) in (1..).zip(iter) {
+            if skill > best_skill {
+                best_index = index;
+                best_skill = skill;
+                best_wins = 1;
+            } else {
+                best_wins += 1;
+            }
+
+            if best_wins >= k {
+                break;
+            }
+        }
+
+        best_index
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3175](https://leetcode.cn/problems/find-the-first-player-to-win-k-games-in-a-row/description/) · [LeetCode #3175](https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/description/)。

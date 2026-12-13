@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-in-between-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-in-between-linked-lists/description/) · [源码文件](./1669%20Merge%20In%20Between%20Linked%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-in-between-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-in-between-linked-lists/description/) | 源码：[JavaScript](./1669%20Merge%20In%20Between%20Linked%20Lists.js) · [Go](./1669%20Merge%20In%20Between%20Linked%20Lists.go) · [Rust](./1669%20Merge%20In%20Between%20Linked%20Lists.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1669 Merge In Between Linked Lists.js](./1669%20Merge%20In%20Between%20Linked%20Lists.js)
 
 ```javascript
@@ -134,9 +136,95 @@ function mergeInBetween(list1, a, b, list2) {
 }
 ```
 
+### Go
+
+> 源码：[1669 Merge In Between Linked Lists.go](./1669%20Merge%20In%20Between%20Linked%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-in-between-linked-lists/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func mergeInBetween(list1 *ListNode, a int, b int, list2 *ListNode) *ListNode {
+	p, q := list1, list1
+	for ; a > 1; a-- {
+		p = p.Next
+	}
+	for ; b > 0; b-- {
+		q = q.Next
+	}
+	p.Next = list2
+	for p.Next != nil {
+		p = p.Next
+	}
+	p.Next = q.Next
+	q.Next = nil
+	return list1
+}
+```
+
+### Rust
+
+> 源码：[1669 Merge In Between Linked Lists.rs](./1669%20Merge%20In%20Between%20Linked%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-in-between-linked-lists/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn merge_in_between(
+        list1: Option<Box<ListNode>>,
+        a: i32,
+        b: i32,
+        list2: Option<Box<ListNode>>,
+    ) -> Option<Box<ListNode>> {
+        let mut list1 = list1;
+        let a = a.cast_unsigned();
+        let b = b.cast_unsigned();
+
+        // Find the node of index `a`.
+
+        let mut cursor = &mut list1;
+
+        for _ in 0..a {
+            cursor = &mut cursor.as_deref_mut().unwrap().next;
+        }
+
+        // Append `list2` at index `a`.
+
+        let mut list_1_rest = mem::replace(cursor, list2);
+
+        // Remove unused nodes.
+
+        for _ in a..=b {
+            list_1_rest = list_1_rest.unwrap().next;
+        }
+
+        // Find the tail of the new list.
+
+        while let Some(node) = cursor {
+            cursor = &mut node.next;
+        }
+
+        // Append remaining nodes to the new list.
+
+        *cursor = list_1_rest;
+
+        list1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1669](https://leetcode.cn/problems/merge-in-between-linked-lists/description/) · [LeetCode #1669](https://leetcode.com/problems/merge-in-between-linked-lists/description/)。

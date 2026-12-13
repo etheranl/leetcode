@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ant-on-the-boundary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ant-on-the-boundary/description/) · [源码文件](./3028%20Ant%20on%20the%20Boundary.js)
+> [力扣中文题面](https://leetcode.cn/problems/ant-on-the-boundary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ant-on-the-boundary/description/) | 源码：[JavaScript](./3028%20Ant%20on%20the%20Boundary.js) · [Go](./3028%20Ant%20on%20the%20Boundary.go) · [Rust](./3028%20Ant%20on%20the%20Boundary.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3028 Ant on the Boundary.js](./3028%20Ant%20on%20the%20Boundary.js)
 
 ```javascript
@@ -132,9 +134,51 @@ function returnToBoundaryCount(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3028 Ant on the Boundary.go](./3028%20Ant%20on%20the%20Boundary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ant-on-the-boundary/description/
+
+func returnToBoundaryCount(nums []int) (ans int) {
+	s := 0
+	for _, x := range nums {
+		s += x
+		if s == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3028 Ant on the Boundary.rs](./3028%20Ant%20on%20the%20Boundary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ant-on-the-boundary/description/
+
+impl Solution {
+    pub fn return_to_boundary_count(nums: Vec<i32>) -> i32 {
+        let mut position = 0;
+        let mut result = 0;
+
+        for num in nums {
+            position += num;
+            result += i32::from(position == 0);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3028](https://leetcode.cn/problems/ant-on-the-boundary/description/) · [LeetCode #3028](https://leetcode.com/problems/ant-on-the-boundary/description/)。

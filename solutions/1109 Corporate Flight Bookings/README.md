@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/corporate-flight-bookings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/corporate-flight-bookings/description/) · [源码文件](./1109%20Corporate%20Flight%20Bookings.js)
+> [力扣中文题面](https://leetcode.cn/problems/corporate-flight-bookings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/corporate-flight-bookings/description/) | 源码：[JavaScript](./1109%20Corporate%20Flight%20Bookings.js) · [Go](./1109%20Corporate%20Flight%20Bookings.go) · [Rust](./1109%20Corporate%20Flight%20Bookings.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1109 Corporate Flight Bookings.js](./1109%20Corporate%20Flight%20Bookings.js)
 
 ```javascript
@@ -125,9 +127,63 @@ var corpFlightBookings = function (bookings, n) {
 };
 ```
 
+### Go
+
+> 源码：[1109 Corporate Flight Bookings.go](./1109%20Corporate%20Flight%20Bookings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/corporate-flight-bookings/description/
+
+func corpFlightBookings(bookings [][]int, n int) []int {
+	ans := make([]int, n)
+	for _, e := range bookings {
+		first, last, seats := e[0], e[1], e[2]
+		ans[first-1] += seats
+		if last < n {
+			ans[last] -= seats
+		}
+	}
+	for i := 1; i < n; i++ {
+		ans[i] += ans[i-1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1109 Corporate Flight Bookings.rs](./1109%20Corporate%20Flight%20Bookings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/corporate-flight-bookings/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn corp_flight_bookings(bookings: Vec<Vec<i32>>, n: i32) -> Vec<i32> {
+        let mut ans = vec![0; n as usize];
+
+        // Build the difference vector first
+        for b in &bookings {
+            let (l, r) = ((b[0] as usize) - 1, (b[1] as usize) - 1);
+            ans[l] += b[2];
+            if r < (n as usize) - 1 {
+                ans[r + 1] -= b[2];
+            }
+        }
+
+        // Build the prefix sum vector based on the difference vector
+        for i in 1..n as usize {
+            ans[i] += ans[i - 1];
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1109](https://leetcode.cn/problems/corporate-flight-bookings/description/) · [LeetCode #1109](https://leetcode.com/problems/corporate-flight-bookings/description/)。

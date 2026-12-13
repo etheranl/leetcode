@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-permutation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-permutation-ii/description/) · [源码文件](./267%20Palindrome%20Permutation%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-permutation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-permutation-ii/description/) | 源码：[JavaScript](./267%20Palindrome%20Permutation%20II.js) · [Go](./267%20Palindrome%20Permutation%20II.go) · [Rust](./267%20Palindrome%20Permutation%20II.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[267 Palindrome Permutation II.js](./267%20Palindrome%20Permutation%20II.js)
 
 ```javascript
@@ -139,9 +141,132 @@ var generatePalindromes = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[267 Palindrome Permutation II.go](./267%20Palindrome%20Permutation%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-permutation-ii/description/
+
+func generatePalindromes(s string) []string {
+	cnt := map[byte]int{}
+	for i := range s {
+		cnt[s[i]]++
+	}
+	mid := ""
+	ans := []string{}
+	for k, v := range cnt {
+		if v%2 == 1 {
+			if mid != "" {
+				return ans
+			}
+			mid = string(k)
+		}
+	}
+	var dfs func(t string)
+	dfs = func(t string) {
+		if len(t) == len(s) {
+			ans = append(ans, t)
+			return
+		}
+		for k, v := range cnt {
+			if v > 1 {
+				cnt[k] -= 2
+				c := string(k)
+				dfs(c + t + c)
+				cnt[k] += 2
+			}
+		}
+	}
+	dfs(mid)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[267 Palindrome Permutation II.rs](./267%20Palindrome%20Permutation%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-permutation-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn generate_palindromes(s: String) -> Vec<String> {
+        let mut hm: HashMap<char, usize> = HashMap::new();
+        for c in s.chars() {
+            *hm.entry(c).or_default() += 1;
+        }
+        let mut odd = 0;
+        for &count in hm.values() {
+            if count % 2 == 1 {
+                odd += 1;
+            }
+        }
+        if odd > 1 {
+            return vec![];
+        }
+        let mut left: Vec<char> = vec![];
+        let mut mid: Vec<char> = vec![];
+        for (&c, &count) in &hm {
+            if count % 2 == 1 {
+                mid.push(c);
+            }
+            for _ in 0..count / 2 {
+                left.push(c);
+            }
+        }
+        let n = left.len();
+        left.sort_unstable();
+        let mut res: Vec<String> = vec![];
+        let mut used: Vec<bool> = vec![false; n];
+        let mut cur: Vec<char> = vec![];
+        Self::dfs(&mut cur, &mut used, &mut res, &mid, &left, n);
+        res.into_iter().collect()
+    }
+
+    fn dfs(
+        cur: &mut Vec<char>,
+        used: &mut Vec<bool>,
+        all: &mut Vec<String>,
+        mid: &[char],
+        left: &[char],
+        n: usize,
+    ) {
+        if cur.len() == n {
+            let mut v = vec![];
+            let mut l = cur.to_vec();
+            let mut m = mid.to_vec();
+            let mut r = cur.to_vec();
+            r.reverse();
+            v.append(&mut l);
+            v.append(&mut m);
+            v.append(&mut r);
+            all.push(v.into_iter().collect());
+        } else {
+            for i in 0..n {
+                if used[i] {
+                    continue;
+                }
+                if i > 0 && left[i] == left[i - 1] && !used[i - 1] {
+                    continue;
+                }
+                used[i] = true;
+                cur.push(left[i]);
+                Self::dfs(cur, used, all, mid, left, n);
+                used[i] = false;
+                cur.pop();
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #267](https://leetcode.cn/problems/palindrome-permutation-ii/description/) · [LeetCode #267](https://leetcode.com/problems/palindrome-permutation-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-users-with-high-token-usage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-users-with-high-token-usage/description/) · [源码文件](./3793%20Find%20Users%20with%20High%20Token%20Usage.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-users-with-high-token-usage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-users-with-high-token-usage/description/) | 源码：[SQL](./3793%20Find%20Users%20with%20High%20Token%20Usage.sql)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3793 Find Users with High Token Usage.sql](./3793%20Find%20Users%20with%20High%20Token%20Usage.sql)
 
 ```sql
@@ -154,5 +156,5 @@ ORDER BY avg_tokens DESC, user_id;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3793](https://leetcode.cn/problems/find-users-with-high-token-usage/description/) · [LeetCode #3793](https://leetcode.com/problems/find-users-with-high-token-usage/description/)。

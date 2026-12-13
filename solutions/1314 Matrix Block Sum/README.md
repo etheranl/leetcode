@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/matrix-block-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-block-sum/description/) · [源码文件](./1314%20Matrix%20Block%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/matrix-block-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-block-sum/description/) | 源码：[JavaScript](./1314%20Matrix%20Block%20Sum.js) · [Go](./1314%20Matrix%20Block%20Sum.go) · [Rust](./1314%20Matrix%20Block%20Sum.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1314 Matrix Block Sum.js](./1314%20Matrix%20Block%20Sum.js)
 
 ```javascript
@@ -149,9 +151,121 @@ function matrixBlockSum(mat, k) {
 }
 ```
 
+### Go
+
+> 源码：[1314 Matrix Block Sum.go](./1314%20Matrix%20Block%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/matrix-block-sum/description/
+
+func matrixBlockSum(mat [][]int, k int) [][]int {
+	m, n := len(mat), len(mat[0])
+	s := make([][]int, m+1)
+	for i := range s {
+		s[i] = make([]int, n+1)
+	}
+	for i, row := range mat {
+		for j, x := range row {
+			s[i+1][j+1] = s[i][j+1] + s[i+1][j] - s[i][j] + x
+		}
+	}
+
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			x1 := max(i-k, 0)
+			y1 := max(j-k, 0)
+			x2 := min(m-1, i+k)
+			y2 := min(n-1, j+k)
+			ans[i][j] = s[x2+1][y2+1] - s[x1][y2+1] - s[x2+1][y1] + s[x1][y1]
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1314 Matrix Block Sum.rs](./1314%20Matrix%20Block%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/matrix-block-sum/description/
+
+impl Solution {
+    pub fn matrix_block_sum(mat: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        let mut mat = mat;
+        let k = k as usize;
+        let rows = mat.len();
+        let columns = mat.first().map_or(0, Vec::len);
+        let mut iter = mat.iter_mut().map(Vec::as_mut_slice);
+        let first_row = iter.next().unwrap();
+        let mut sum = 0;
+
+        for target in &mut *first_row {
+            sum += *target;
+            *target = sum;
+        }
+
+        let mut prev_row = &*first_row;
+
+        for row in iter {
+            let mut sum = 0;
+
+            for (target, &prev_sum) in row.iter_mut().zip(prev_row) {
+                sum += *target;
+                *target = sum + prev_sum;
+            }
+
+            prev_row = row;
+        }
+
+        let last_row = mat.last().unwrap().as_slice();
+
+        let get_sum = |y: usize, x: usize| {
+            let row = if let Some(row) = mat.get(y) {
+                row.as_slice()
+            } else if y <= usize::MAX / 2 {
+                last_row
+            } else {
+                return 0;
+            };
+
+            if let Some(&value) = row.get(x) {
+                value
+            } else if x <= usize::MAX / 2 {
+                *row.last().unwrap()
+            } else {
+                0
+            }
+        };
+
+        (0..rows)
+            .map(|y| {
+                (0..columns)
+                    .map(|x| {
+                        let y_1 = y.wrapping_sub(k + 1);
+                        let y_2 = y + k;
+                        let x_1 = x.wrapping_sub(k + 1);
+                        let x_2 = x + k;
+
+                        get_sum(y_2, x_2) + get_sum(y_1, x_1) - get_sum(y_1, x_2) - get_sum(y_2, x_1)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1314](https://leetcode.cn/problems/matrix-block-sum/description/) · [LeetCode #1314](https://leetcode.com/problems/matrix-block-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-ii/description/) · [源码文件](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-ii/description/) | 源码：[JavaScript](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.js) · [Go](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.go) · [Rust](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2541 Minimum Operations to Make Array Equal II.js](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.js)
 
 ```javascript
@@ -138,9 +140,74 @@ function minOperations(nums1, nums2, k) {
 }
 ```
 
+### Go
+
+> 源码：[2541 Minimum Operations to Make Array Equal II.go](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-ii/description/
+
+func minOperations(nums1 []int, nums2 []int, k int) int64 {
+	var a, b int64
+	for i, x := range nums1 {
+		y := nums2[i]
+		if x == y {
+			continue
+		}
+		if k == 0 || (x-y)%k != 0 {
+			return -1
+		}
+		t := (x - y) / k
+		if t < 0 {
+			a += int64(-t)
+		} else {
+			b += int64(t)
+		}
+	}
+	if a == b {
+		return a
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2541 Minimum Operations to Make Array Equal II.rs](./2541%20Minimum%20Operations%20to%20Make%20Array%20Equal%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-ii/description/
+
+impl Solution {
+    pub fn min_operations(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> i64 {
+        let mut a: i64 = 0;
+        let mut b: i64 = 0;
+        for (&x, &y) in nums1.iter().zip(nums2.iter()) {
+            if x == y {
+                continue;
+            }
+            if k == 0 || (x - y) % k != 0 {
+                return -1;
+            }
+            let t = (x - y) / k;
+            if t < 0 {
+                a += (-t) as i64;
+            } else {
+                b += t as i64;
+            }
+        }
+        if a == b {
+            a
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2541](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-ii/description/) · [LeetCode #2541](https://leetcode.com/problems/minimum-operations-to-make-array-equal-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-valid-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-valid-substring/description/) · [源码文件](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-valid-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-valid-substring/description/) | 源码：[JavaScript](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.js) · [Go](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.go) · [Rust](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2781 Length of the Longest Valid Substring.js](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.js)
 
 ```javascript
@@ -118,9 +120,66 @@ function longestValidSubstring(word, forbidden) {
 }
 ```
 
+### Go
+
+> 源码：[2781 Length of the Longest Valid Substring.go](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-the-longest-valid-substring/description/
+
+func longestValidSubstring(word string, forbidden []string) (ans int) {
+	s := map[string]bool{}
+	for _, x := range forbidden {
+		s[x] = true
+	}
+	n := len(word)
+	for i, j := 0, 0; j < n; j++ {
+		for k := j; k > max(j-10, i-1); k-- {
+			if s[word[k:j+1]] {
+				i = k + 1
+				break
+			}
+		}
+		ans = max(ans, j-i+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2781 Length of the Longest Valid Substring.rs](./2781%20Length%20of%20the%20Longest%20Valid%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-the-longest-valid-substring/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn longest_valid_substring(word: String, forbidden: Vec<String>) -> i32 {
+        let set: HashSet<&[u8]> = forbidden.iter().map(|s| s.as_bytes()).collect();
+        let bytes = word.as_bytes();
+        let n = bytes.len();
+        let mut i = 0usize;
+        let mut ans = 0usize;
+        for j in 0..n {
+            let start = i.max(j.saturating_sub(9));
+            for k in (start..=j).rev() {
+                if set.contains(&bytes[k..=j]) {
+                    i = k + 1;
+                    break;
+                }
+            }
+            ans = ans.max(j - i + 1);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2781](https://leetcode.cn/problems/length-of-the-longest-valid-substring/description/) · [LeetCode #2781](https://leetcode.com/problems/length-of-the-longest-valid-substring/description/)。

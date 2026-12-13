@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/median-of-a-row-wise-sorted-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/description/) · [源码文件](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/median-of-a-row-wise-sorted-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/description/) | 源码：[JavaScript](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.js) · [Go](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.go) · [Rust](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2387 Median of a Row Wise Sorted Matrix.js](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.js)
 
 ```javascript
@@ -141,10 +143,81 @@ var matrixMedian = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[2387 Median of a Row Wise Sorted Matrix.go](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/description/
+
+func matrixMedian(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+
+	count := func(x int) int {
+		cnt := 0
+		for _, row := range grid {
+			left, right := 0, n
+			for left < right {
+				mid := (left + right) >> 1
+				if row[mid] > x {
+					right = mid
+				} else {
+					left = mid + 1
+				}
+			}
+			cnt += left
+		}
+		return cnt
+	}
+	left, right := 0, 1000010
+	target := (m*n + 1) >> 1
+	for left < right {
+		mid := (left + right) >> 1
+		if count(mid) >= target {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[2387 Median of a Row Wise Sorted Matrix.rs](./2387%20Median%20of%20a%20Row%20Wise%20Sorted%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/description/
+
+impl Solution {
+    pub fn matrix_median(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let target = (m * n + 1) >> 1;
+        let mut left = 0i32;
+        let mut right = 1_000_010i32;
+        while left < right {
+            let mid = left + ((right - left) >> 1);
+            let cnt: usize = grid
+                .iter()
+                .map(|row| row.partition_point(|&v| v <= mid))
+                .sum();
+            if cnt >= target {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2387](https://leetcode.cn/problems/median-of-a-row-wise-sorted-matrix/description/) · [LeetCode #2387](https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/description/)。

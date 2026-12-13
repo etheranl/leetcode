@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`动态规划`、`最短路`、`Dijkstra 算法`、`Floyd 算法`、`Bellman–Ford 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/) · [源码文件](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/) | 源码：[JavaScript](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.js) · [Go](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.go) · [Rust](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1334 Find the City With the Smallest Number of Neighbors at a Threshold Distance.js](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.js)
 
 ```javascript
@@ -150,9 +152,128 @@ function findTheCity(n, edges, distanceThreshold) {
 }
 ```
 
+### Go
+
+> 源码：[1334 Find the City With the Smallest Number of Neighbors at a Threshold Distance.go](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/
+
+func findTheCity(n int, edges [][]int, distanceThreshold int) int {
+	g := make([][]int, n)
+	dist := make([]int, n)
+	vis := make([]bool, n)
+	const inf int = 1e7
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+	}
+	for _, e := range edges {
+		f, t, w := e[0], e[1], e[2]
+		g[f][t], g[t][f] = w, w
+	}
+
+	dijkstra := func(u int) (cnt int) {
+		for i := range vis {
+			vis[i] = false
+			dist[i] = inf
+		}
+		dist[u] = 0
+		for i := 0; i < n; i++ {
+			k := -1
+			for j := 0; j < n; j++ {
+				if !vis[j] && (k == -1 || dist[j] < dist[k]) {
+					k = j
+				}
+			}
+			vis[k] = true
+			for j := 0; j < n; j++ {
+				dist[j] = min(dist[j], dist[k]+g[k][j])
+			}
+		}
+		for _, d := range dist {
+			if d <= distanceThreshold {
+				cnt++
+			}
+		}
+		return
+	}
+
+	ans, cnt := n, inf
+	for i := n - 1; i >= 0; i-- {
+		if t := dijkstra(i); t < cnt {
+			cnt = t
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1334 Find the City With the Smallest Number of Neighbors at a Threshold Distance.rs](./1334%20Find%20the%20City%20With%20the%20Smallest%20Number%20of%20Neighbors%20at%20a%20Threshold%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/
+
+impl Solution {
+    pub fn find_the_city(n: i32, edges: Vec<Vec<i32>>, distance_threshold: i32) -> i32 {
+        let n = n as usize;
+        let distance_threshold = distance_threshold.cast_unsigned();
+
+        // Floyd–Warshall algorithm.
+
+        let mut cache = vec![u32::MAX; n * n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to, weight] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned() as usize;
+            let to = to.cast_unsigned() as usize;
+            let weight = weight.cast_unsigned();
+
+            cache[n * from + to] = weight;
+            cache[n * to + from] = weight;
+        }
+
+        for distance in cache.iter_mut().step_by(n + 1) {
+            *distance = 0;
+        }
+
+        for middle in 0..n {
+            for start in 0..n {
+                for end in 0..n {
+                    cache[n * start + end] =
+                        cache[n * start + end].min(cache[n * start + middle].saturating_add(cache[n * middle + end]));
+                }
+            }
+        }
+
+        // Search.
+
+        let mut candidate = n;
+        let mut candidate_neighbors = usize::MAX;
+
+        for (i, row) in cache.chunks_exact(n).enumerate().rev() {
+            let count = row.iter().filter(|&&distance| distance <= distance_threshold).count();
+
+            if count < candidate_neighbors {
+                candidate_neighbors = count;
+                candidate = i;
+            }
+        }
+
+        candidate as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1334](https://leetcode.cn/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/) · [LeetCode #1334](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/)。

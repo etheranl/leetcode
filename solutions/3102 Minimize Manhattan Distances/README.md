@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-manhattan-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-manhattan-distances/description/) · [源码文件](./3102%20Minimize%20Manhattan%20Distances.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-manhattan-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-manhattan-distances/description/) | 源码：[JavaScript](./3102%20Minimize%20Manhattan%20Distances.js) · [Go](./3102%20Minimize%20Manhattan%20Distances.go) · [Rust](./3102%20Minimize%20Manhattan%20Distances.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3102 Minimize Manhattan Distances.js](./3102%20Minimize%20Manhattan%20Distances.js)
 
@@ -552,9 +554,92 @@ class TreapMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[3102 Minimize Manhattan Distances.go](./3102%20Minimize%20Manhattan%20Distances.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-manhattan-distances/description/
+
+func minimumDistance(points [][]int) int {
+	st1 := redblacktree.New[int, int]()
+	st2 := redblacktree.New[int, int]()
+	merge := func(st *redblacktree.Tree[int, int], x, v int) {
+		c, _ := st.Get(x)
+		if c+v == 0 {
+			st.Remove(x)
+		} else {
+			st.Put(x, c+v)
+		}
+	}
+	for _, p := range points {
+		x, y := p[0], p[1]
+		merge(st1, x+y, 1)
+		merge(st2, x-y, 1)
+	}
+	ans := math.MaxInt
+	for _, p := range points {
+		x, y := p[0], p[1]
+		merge(st1, x+y, -1)
+		merge(st2, x-y, -1)
+		ans = min(ans, max(st1.Right().Key-st1.Left().Key, st2.Right().Key-st2.Left().Key))
+		merge(st1, x+y, 1)
+		merge(st2, x-y, 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3102 Minimize Manhattan Distances.rs](./3102%20Minimize%20Manhattan%20Distances.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-manhattan-distances/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn minimum_distance(points: Vec<Vec<i32>>) -> i32 {
+        let mut st1: BTreeMap<i64, i32> = BTreeMap::new();
+        let mut st2: BTreeMap<i64, i32> = BTreeMap::new();
+
+        let update = |st: &mut BTreeMap<i64, i32>, x: i64, delta: i32| {
+            let c = st.get(&x).copied().unwrap_or(0) + delta;
+            if c == 0 {
+                st.remove(&x);
+            } else {
+                st.insert(x, c);
+            }
+        };
+
+        for p in &points {
+            let (x, y) = (p[0] as i64, p[1] as i64);
+            update(&mut st1, x + y, 1);
+            update(&mut st2, x - y, 1);
+        }
+
+        let mut ans = i64::MAX;
+        for p in &points {
+            let (x, y) = (p[0] as i64, p[1] as i64);
+            update(&mut st1, x + y, -1);
+            update(&mut st2, x - y, -1);
+
+            let d1 = st1.last_key_value().unwrap().0 - st1.first_key_value().unwrap().0;
+            let d2 = st2.last_key_value().unwrap().0 - st2.first_key_value().unwrap().0;
+            ans = ans.min(d1.max(d2));
+
+            update(&mut st1, x + y, 1);
+            update(&mut st2, x - y, 1);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3102](https://leetcode.cn/problems/minimize-manhattan-distances/description/) · [LeetCode #3102](https://leetcode.com/problems/minimize-manhattan-distances/description/)。

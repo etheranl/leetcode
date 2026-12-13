@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shuffle-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shuffle-an-array/description/) · [源码文件](./384%20Shuffle%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/shuffle-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shuffle-an-array/description/) | 源码：[JavaScript](./384%20Shuffle%20an%20Array.js) · [Go](./384%20Shuffle%20an%20Array.go) · [Rust](./384%20Shuffle%20an%20Array.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[384 Shuffle an Array.js](./384%20Shuffle%20an%20Array.js)
 
 ```javascript
@@ -113,9 +115,93 @@ Solution.prototype.shuffle = function () {
 };
 ```
 
+### Go
+
+> 源码：[384 Shuffle an Array.go](./384%20Shuffle%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shuffle-an-array/description/
+
+type Solution struct {
+	nums, original []int
+}
+
+func Constructor(nums []int) Solution {
+	return Solution{nums, append([]int(nil), nums...)}
+}
+
+func (this *Solution) Reset() []int {
+	copy(this.nums, this.original)
+	return this.nums
+}
+
+func (this *Solution) Shuffle() []int {
+	n := len(this.nums)
+	for i := range this.nums {
+		j := i + rand.Intn(n-i)
+		this.nums[i], this.nums[j] = this.nums[j], this.nums[i]
+	}
+	return this.nums
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(nums);
+ * param_1 := obj.Reset();
+ * param_2 := obj.Shuffle();
+ */
+```
+
+### Rust
+
+> 源码：[384 Shuffle an Array.rs](./384%20Shuffle%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shuffle-an-array/description/
+
+use std::cell::Cell;
+
+pub struct Solution {
+    original: Vec<i32>,
+    rng: Cell<u64>,
+}
+
+impl Solution {
+    pub fn new(nums: Vec<i32>) -> Self {
+        Self {
+            original: nums,
+            rng: Cell::new(0x9E37_79B9_7F4A_7C15),
+        }
+    }
+
+    fn next_rand(&self) -> u64 {
+        let mut x = self.rng.get();
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng.set(x);
+        x
+    }
+
+    pub fn reset(&self) -> Vec<i32> {
+        self.original.clone()
+    }
+
+    pub fn shuffle(&self) -> Vec<i32> {
+        let mut arr = self.original.clone();
+        let n = arr.len();
+        for i in 0..n {
+            let j = i + (self.next_rand() % ((n - i) as u64)) as usize;
+            arr.swap(i, j);
+        }
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #384](https://leetcode.cn/problems/shuffle-an-array/description/) · [LeetCode #384](https://leetcode.com/problems/shuffle-an-array/description/)。

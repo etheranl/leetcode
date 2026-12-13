@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`、`动态规划`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-palindrome-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-palindrome-divisible-by-k/description/) · [源码文件](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-palindrome-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-palindrome-divisible-by-k/description/) | 源码：[JavaScript](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.js) · [Go](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.go) · [Rust](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3260 Find the Largest Palindrome Divisible by K.js](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.js)
 
 ```javascript
@@ -170,10 +172,210 @@ var largestPalindrome = function(n, k) {
 };
 ```
 
+### Go
+
+> 源码：[3260 Find the Largest Palindrome Divisible by K.go](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-largest-palindrome-divisible-by-k/description/
+
+import (
+	"bytes"
+	"slices"
+	"strings"
+)
+func smallestNumber(num string, t int64) string {
+	tmp := int(t)
+	for i := 9; i > 1; i-- {
+		for tmp%i == 0 {
+			tmp /= i
+		}
+	}
+	if tmp > 1 { // t 包含大于 7 的质因子
+		return "-1"
+	}
+
+	n := len(num)
+	leftT := make([]int, n+1)
+	leftT[0] = int(t)
+	i0 := n - 1
+	for i, c := range num {
+		if c == '0' {
+			i0 = i
+			break
+		}
+		leftT[i+1] = leftT[i] / gcd(leftT[i], int(c-'0'))
+	}
+	if leftT[n] == 1 { // num 的数位之积已经是 t 的倍数
+		return num
+	}
+
+	// 假设答案和 num 一样长
+	s := []byte(num)
+	for i := i0; i >= 0; i-- {
+		for s[i]++; s[i] <= '9'; s[i]++ {
+			tt := leftT[i] / gcd(leftT[i], int(s[i]-'0'))
+			k := 9
+			for j := n - 1; j > i; j-- {
+				for tt%k > 0 {
+					k--
+				}
+				tt /= k
+				s[j] = '0' + byte(k)
+			}
+			if tt == 1 {
+				return string(s)
+			}
+		}
+	}
+
+	// 答案一定比 num 长
+	ans := []byte{}
+	for i := int64(9); i > 1; i-- {
+		for t%i == 0 {
+			ans = append(ans, '0'+byte(i))
+			t /= i
+		}
+	}
+	for len(ans) <= n {
+		ans = append(ans, '1')
+	}
+	slices.Reverse(ans)
+	return string(ans)
+}
+
+func gcd(a, b int) int {
+	for a != 0 {
+		a, b = b%a, a
+	}
+	return b
+}
+
+func smallestNumber2(s string, t int64) string {
+	tmp, cnt := int(t), 0
+	for _, p := range []int{2, 3, 5, 7} {
+		for tmp%p == 0 {
+			tmp /= p
+			cnt++
+		}
+	}
+	if tmp > 1 { // t 包含其他质因子
+		return "-1"
+	}
+
+	// 补前导零（至少一个）
+	cnt = max(cnt-len(s)+1, 1)
+	s = strings.Repeat("0", cnt) + s
+
+	n := len(s)
+	ans := bytes.Repeat([]byte{'0'}, n)
+	type pair struct{ i, t int }
+	vis := map[pair]bool{}
+
+	var dfs func(int, int, bool) bool
+	dfs = func(i, t int, isLimit bool) bool {
+		if i == n {
+			return t == 1
+		}
+		if !isLimit {
+			p := pair{i, t}
+			if vis[p] {
+				return false
+			}
+			vis[p] = true
+		}
+
+		if isLimit && i < cnt && dfs(i+1, t, true) { // 填 0（跳过）
+			return true
+		}
+
+		low := 0
+		if isLimit {
+			low = int(s[i] - '0')
+		}
+		for d := max(low, 1); d <= 9; d++ {
+			if dfs(i+1, t/gcd(t, d), isLimit && d == low) {
+				ans[i] = '0' + byte(d)
+				return true
+			}
+		}
+		return false
+	}
+	dfs(0, int(t), true)
+
+	i := bytes.LastIndexByte(ans, '0')
+	return string(ans[i+1:])
+}
+```
+
+### Rust
+
+> 源码：[3260 Find the Largest Palindrome Divisible by K.rs](./3260%20Find%20the%20Largest%20Palindrome%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-largest-palindrome-divisible-by-k/description/
+
+impl Solution {
+    pub fn largest_palindrome(n: i32, k: i32) -> String {
+        let n = n as usize;
+        let k = k as usize;
+        let m = (n + 1) / 2;
+
+        let mut pow10 = vec![0usize; n];
+        pow10[0] = 1 % k;
+        for i in 1..n {
+            pow10[i] = (pow10[i - 1] * 10) % k;
+        }
+
+        let mut w = vec![0usize; m];
+        for i in 0..m {
+            let j = n - 1 - i;
+            w[i] = if i == j {
+                pow10[n - 1 - i]
+            } else {
+                (pow10[n - 1 - i] + pow10[i]) % k
+            };
+        }
+
+        let mut can = vec![vec![false; k]; m + 1];
+        can[m][0] = true;
+        for i in (0..m).rev() {
+            let lo = if i == 0 { 1 } else { 0 };
+            for r in 0..k {
+                for d in lo..=9 {
+                    if can[i + 1][(r + w[i] * d) % k] {
+                        can[i][r] = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        let mut ans = vec![b'0'; n];
+        let mut r = 0;
+        for i in 0..m {
+            let lo = if i == 0 { 1 } else { 0 };
+            for d in (lo..=9).rev() {
+                let nr = (r + w[i] * d) % k;
+                if can[i + 1][nr] {
+                    let ch = b'0' + d as u8;
+                    ans[i] = ch;
+                    ans[n - 1 - i] = ch;
+                    r = nr;
+                    break;
+                }
+            }
+        }
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3260](https://leetcode.cn/problems/find-the-largest-palindrome-divisible-by-k/description/) · [LeetCode #3260](https://leetcode.com/problems/find-the-largest-palindrome-divisible-by-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`树`、`数组`、`动态规划`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-costs-of-paths-equal-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-costs-of-paths-equal-in-a-binary-tree/description/) · [源码文件](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-costs-of-paths-equal-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-costs-of-paths-equal-in-a-binary-tree/description/) | 源码：[JavaScript](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.js) · [Go](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.go) · [Rust](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2673 Make Costs of Paths Equal in a Binary Tree.js](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -143,9 +145,68 @@ function minIncrements(n, cost) {
 }
 ```
 
+### Go
+
+> 源码：[2673 Make Costs of Paths Equal in a Binary Tree.go](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-costs-of-paths-equal-in-a-binary-tree/description/
+
+func minIncrements(n int, cost []int) (ans int) {
+	for i := n >> 1; i > 0; i-- {
+		l, r := i<<1, i<<1|1
+		ans += abs(cost[l-1] - cost[r-1])
+		cost[i-1] += max(cost[l-1], cost[r-1])
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2673 Make Costs of Paths Equal in a Binary Tree.rs](./2673%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-costs-of-paths-equal-in-a-binary-tree/description/
+
+impl Solution {
+    pub fn min_increments(n: i32, cost: Vec<i32>) -> i32 {
+        _ = n;
+
+        let mut cost = cost;
+
+        (0..cost.len() / 2)
+            .rev()
+            .map(|i| {
+                let left = cost[i * 2 + 1];
+                let right = cost[i * 2 + 2];
+
+                let (min, max) = if right.cast_unsigned() < left.cast_unsigned() {
+                    (right, left)
+                } else {
+                    (left, right)
+                };
+
+                cost[i] += max;
+
+                max - min
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2673](https://leetcode.cn/problems/make-costs-of-paths-equal-in-a-binary-tree/description/) · [LeetCode #2673](https://leetcode.com/problems/make-costs-of-paths-equal-in-a-binary-tree/description/)。

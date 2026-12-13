@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`回溯`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/balanced-k-factor-decomposition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balanced-k-factor-decomposition/description/) · [源码文件](./3669%20Balanced%20K-Factor%20Decomposition.js)
+> [力扣中文题面](https://leetcode.cn/problems/balanced-k-factor-decomposition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balanced-k-factor-decomposition/description/) | 源码：[JavaScript](./3669%20Balanced%20K-Factor%20Decomposition.js) · [Go](./3669%20Balanced%20K-Factor%20Decomposition.go) · [Rust](./3669%20Balanced%20K-Factor%20Decomposition.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3669 Balanced K-Factor Decomposition.js](./3669%20Balanced%20K-Factor%20Decomposition.js)
 
 ```javascript
@@ -141,9 +143,148 @@ function minDifference(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[3669 Balanced K-Factor Decomposition.go](./3669%20Balanced%20K-Factor%20Decomposition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/balanced-k-factor-decomposition/description/
+
+const MX = 100001
+
+var g [][]int
+
+func init() {
+	g = make([][]int, MX)
+	for i := 1; i < MX; i++ {
+		for j := i; j < MX; j += i {
+			g[j] = append(g[j], i)
+		}
+	}
+}
+
+var (
+	cur  int
+	ans  []int
+	path []int
+)
+
+func minDifference(n int, k int) []int {
+	cur = math.MaxInt32
+	ans = nil
+	path = make([]int, k)
+	dfs(k-1, n, math.MaxInt32, 0)
+	return ans
+}
+
+func dfs(i, x, mi, mx int) {
+	if i == 0 {
+		d := max(mx, x) - min(mi, x)
+		if d < cur {
+			cur = d
+			path[i] = x
+			ans = slices.Clone(path)
+		}
+		return
+	}
+	for _, y := range g[x] {
+		path[i] = y
+		dfs(i-1, x/y, min(mi, y), max(mx, y))
+	}
+}
+```
+
+### Rust
+
+> 源码：[3669 Balanced K-Factor Decomposition.rs](./3669%20Balanced%20K-Factor%20Decomposition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/balanced-k-factor-decomposition/description/
+
+impl Solution {
+    pub fn min_difference(n: i32, k: i32) -> Vec<i32> {
+        let mut divs = Vec::new();
+        let mut d = 1;
+        while d * d <= n {
+            if n % d == 0 {
+                divs.push(d);
+                if d * d != n {
+                    divs.push(n / d);
+                }
+            }
+            d += 1;
+        }
+        divs.sort_unstable();
+
+        let ku = k as usize;
+        let mut cur = i32::MAX;
+        let mut ans = Vec::new();
+        let mut path = vec![0i32; ku];
+
+        fn dfs(
+            idx: usize,
+            rem: usize,
+            x: i32,
+            prev_idx: usize,
+            mi: i32,
+            mx: i32,
+            divs: &[i32],
+            cur: &mut i32,
+            path: &mut [i32],
+            ans: &mut Vec<i32>,
+        ) {
+            if rem == 1 {
+                let d = mx.max(x) - mi.min(x);
+                if d < *cur {
+                    *cur = d;
+                    path[idx] = x;
+                    *ans = path.to_vec();
+                }
+                return;
+            }
+            for j in prev_idx..divs.len() {
+                let y = divs[j];
+                let mut pow = 1i64;
+                let mut overflow = false;
+                for _ in 0..rem {
+                    match pow.checked_mul(y as i64) {
+                        Some(v) if v <= x as i64 => pow = v,
+                        _ => {
+                            overflow = true;
+                            break;
+                        }
+                    }
+                }
+                if overflow {
+                    break;
+                }
+                if x % y == 0 {
+                    path[idx] = y;
+                    dfs(
+                        idx + 1,
+                        rem - 1,
+                        x / y,
+                        j,
+                        mi.min(y),
+                        mx.max(y),
+                        divs,
+                        cur,
+                        path,
+                        ans,
+                    );
+                }
+            }
+        }
+
+        dfs(0, ku, n, 0, i32::MAX, 0, &divs, &mut cur, &mut path, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3669](https://leetcode.cn/problems/balanced-k-factor-decomposition/description/) · [LeetCode #3669](https://leetcode.com/problems/balanced-k-factor-decomposition/description/)。

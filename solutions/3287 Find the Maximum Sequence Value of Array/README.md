@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-sequence-value-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-sequence-value-of-array/description/) · [源码文件](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-sequence-value-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-sequence-value-of-array/description/) | 源码：[JavaScript](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.js) · [Go](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.go) · [Rust](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3287 Find the Maximum Sequence Value of Array.js](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.js)
 
 ```javascript
@@ -193,9 +195,136 @@ function maxValue(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3287 Find the Maximum Sequence Value of Array.go](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-sequence-value-of-array/description/
+
+func maxValue(nums []int, k int) int {
+	m := 1 << 7
+	n := len(nums)
+
+	f := make([][][]bool, n+1)
+	for i := range f {
+		f[i] = make([][]bool, k+2)
+		for j := range f[i] {
+			f[i][j] = make([]bool, m)
+		}
+	}
+	f[0][0][0] = true
+
+	for i := 0; i < n; i++ {
+		for j := 0; j <= k; j++ {
+			for x := 0; x < m; x++ {
+				if f[i][j][x] {
+					f[i+1][j][x] = true
+					f[i+1][j+1][x|nums[i]] = true
+				}
+			}
+		}
+	}
+
+	g := make([][][]bool, n+1)
+	for i := range g {
+		g[i] = make([][]bool, k+2)
+		for j := range g[i] {
+			g[i][j] = make([]bool, m)
+		}
+	}
+	g[n][0][0] = true
+
+	for i := n; i > 0; i-- {
+		for j := 0; j <= k; j++ {
+			for y := 0; y < m; y++ {
+				if g[i][j][y] {
+					g[i-1][j][y] = true
+					g[i-1][j+1][y|nums[i-1]] = true
+				}
+			}
+		}
+	}
+
+	ans := 0
+
+	for i := k; i <= n-k; i++ {
+		for x := 0; x < m; x++ {
+			if f[i][k][x] {
+				for y := 0; y < m; y++ {
+					if g[i][k][y] {
+						ans = max(ans, x^y)
+					}
+				}
+			}
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3287 Find the Maximum Sequence Value of Array.rs](./3287%20Find%20the%20Maximum%20Sequence%20Value%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-sequence-value-of-array/description/
+
+impl Solution {
+    pub fn max_value(nums: Vec<i32>, k: i32) -> i32 {
+        let m = 1usize << 7;
+        let n = nums.len();
+        let k = k as usize;
+
+        let mut f = vec![vec![vec![false; m]; k + 2]; n + 1];
+        f[0][0][0] = true;
+        for i in 0..n {
+            let v = nums[i] as usize;
+            for j in 0..=k {
+                for x in 0..m {
+                    if f[i][j][x] {
+                        f[i + 1][j][x] = true;
+                        f[i + 1][j + 1][x | v] = true;
+                    }
+                }
+            }
+        }
+
+        let mut g = vec![vec![vec![false; m]; k + 2]; n + 1];
+        g[n][0][0] = true;
+        for i in (1..=n).rev() {
+            let v = nums[i - 1] as usize;
+            for j in 0..=k {
+                for y in 0..m {
+                    if g[i][j][y] {
+                        g[i - 1][j][y] = true;
+                        g[i - 1][j + 1][y | v] = true;
+                    }
+                }
+            }
+        }
+
+        let mut ans = 0usize;
+        for i in k..=(n - k) {
+            for x in 0..m {
+                if f[i][k][x] {
+                    for y in 0..m {
+                        if g[i][k][y] {
+                            ans = ans.max(x ^ y);
+                        }
+                    }
+                }
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3287](https://leetcode.cn/problems/find-the-maximum-sequence-value-of-array/description/) · [LeetCode #3287](https://leetcode.com/problems/find-the-maximum-sequence-value-of-array/description/)。

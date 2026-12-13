@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-k-to-sort-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-k-to-sort-a-permutation/description/) · [源码文件](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-k-to-sort-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-k-to-sort-a-permutation/description/) | 源码：[JavaScript](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.js) · [Go](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.go) · [Rust](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3644 Maximum K to Sort a Permutation.js](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.js)
 
 ```javascript
@@ -144,9 +146,47 @@ function sortPermutation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3644 Maximum K to Sort a Permutation.go](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-k-to-sort-a-permutation/description/
+
+func sortPermutation(nums []int) int {
+	ans := -1
+	for i, x := range nums {
+		if i != x {
+			ans &= x
+		}
+	}
+	return max(ans, 0)
+}
+```
+
+### Rust
+
+> 源码：[3644 Maximum K to Sort a Permutation.rs](./3644%20Maximum%20K%20to%20Sort%20a%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-k-to-sort-a-permutation/description/
+
+impl Solution {
+    pub fn sort_permutation(nums: Vec<i32>) -> i32 {
+        let mut ans = -1;
+        for (i, &x) in nums.iter().enumerate() {
+            if i as i32 != x {
+                ans &= x;
+            }
+        }
+        ans.max(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3644](https://leetcode.cn/problems/maximum-k-to-sort-a-permutation/description/) · [LeetCode #3644](https://leetcode.com/problems/maximum-k-to-sort-a-permutation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shift-2d-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shift-2d-grid/description/) · [源码文件](./1260%20Shift%202D%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/shift-2d-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shift-2d-grid/description/) | 源码：[JavaScript](./1260%20Shift%202D%20Grid.js) · [Go](./1260%20Shift%202D%20Grid.go) · [Rust](./1260%20Shift%202D%20Grid.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1260 Shift 2D Grid.js](./1260%20Shift%202D%20Grid.js)
 
 ```javascript
@@ -139,9 +141,86 @@ function shiftGrid(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[1260 Shift 2D Grid.go](./1260%20Shift%202D%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shift-2d-grid/description/
+
+func shiftGrid(grid [][]int, k int) [][]int {
+	m, n := len(grid), len(grid[0])
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			idx := (i*n + j + k) % (m * n)
+			x, y := idx/n, idx%n
+			ans[x][y] = grid[i][j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1260 Shift 2D Grid.rs](./1260%20Shift%202D%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shift-2d-grid/description/
+
+use std::mem;
+use std::num::NonZeroUsize;
+
+impl Solution {
+    fn gcd(mut x: usize, mut y: usize) -> usize {
+        while y != 0 {
+            let next_y = x % y;
+
+            x = y;
+            y = next_y;
+        }
+
+        x
+    }
+
+    pub fn shift_grid(grid: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = NonZeroUsize::new(grid.first().map_or(0, Vec::len)).unwrap();
+        let length = columns.get() * rows;
+        let k = (k as usize) % length;
+
+        for i in 0..Self::gcd(length, k) {
+            let mut next = i;
+            let mut value = grid[i / columns][i % columns];
+
+            loop {
+                next += k;
+                next = next.checked_sub(length).unwrap_or(next);
+
+                if next == i {
+                    break;
+                }
+
+                mem::swap(&mut value, &mut grid[next / columns][next % columns]);
+            }
+
+            grid[i / columns][i % columns] = value;
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1260](https://leetcode.cn/problems/shift-2d-grid/description/) · [LeetCode #1260](https://leetcode.com/problems/shift-2d-grid/description/)。

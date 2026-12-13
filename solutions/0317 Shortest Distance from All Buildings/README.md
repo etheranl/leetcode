@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-from-all-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-from-all-buildings/description/) · [源码文件](./317%20Shortest%20Distance%20from%20All%20Buildings.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-from-all-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-from-all-buildings/description/) | 源码：[JavaScript](./317%20Shortest%20Distance%20from%20All%20Buildings.js) · [Go](./317%20Shortest%20Distance%20from%20All%20Buildings.go) · [Rust](./317%20Shortest%20Distance%20from%20All%20Buildings.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[317 Shortest Distance from All Buildings.js](./317%20Shortest%20Distance%20from%20All%20Buildings.js)
 
 ```javascript
@@ -165,9 +167,159 @@ var shortestDistance = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[317 Shortest Distance from All Buildings.go](./317%20Shortest%20Distance%20from%20All%20Buildings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-distance-from-all-buildings/description/
+
+func shortestDistance(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	var q [][]int
+	total := 0
+	cnt := make([][]int, m)
+	dist := make([][]int, m)
+	for i := range cnt {
+		cnt[i] = make([]int, n)
+		dist[i] = make([]int, n)
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				total++
+				q = append(q, []int{i, j})
+				vis := make([]bool, m*n)
+				d := 0
+				for len(q) > 0 {
+					d++
+					for k := len(q); k > 0; k-- {
+						p := q[0]
+						q = q[1:]
+						for l := 0; l < 4; l++ {
+							x, y := p[0]+dirs[l], p[1]+dirs[l+1]
+							if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 0 && !vis[x*n+y] {
+								cnt[x][y]++
+								dist[x][y] += d
+								q = append(q, []int{x, y})
+								vis[x*n+y] = true
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	ans := math.MaxInt32
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 0 && cnt[i][j] == total {
+				if ans > dist[i][j] {
+					ans = dist[i][j]
+				}
+			}
+		}
+	}
+	if ans == math.MaxInt32 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[317 Shortest Distance from All Buildings.rs](./317%20Shortest%20Distance%20from%20All%20Buildings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-distance-from-all-buildings/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_distance(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let m = grid[0].len();
+        let mut dist = vec![vec![0; m]; n];
+        let mut count = vec![vec![0; m]; n];
+        let mut building = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == 1 {
+                    building += 1;
+                }
+            }
+        }
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == 1 {
+                    Self::bfs(i, j, &mut dist, &mut count, &grid, m, n)
+                }
+            }
+        }
+        let mut res = std::usize::MAX;
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == 0 && count[i][j] == building {
+                    res = res.min(dist[i][j]);
+                }
+            }
+        }
+        if res == std::usize::MAX {
+            -1
+        } else {
+            res as i32
+        }
+    }
+
+    fn bfs(
+        i: usize,
+        j: usize,
+        dist: &mut Vec<Vec<usize>>,
+        count: &mut Vec<Vec<usize>>,
+        grid: &[Vec<i32>],
+        m: usize,
+        n: usize,
+    ) {
+        let mut visited = vec![vec![false; m]; n];
+        let mut queue: VecDeque<(usize, usize, usize)> = VecDeque::new();
+        queue.push_back((i, j, 0));
+        while let Some((i, j, d)) = queue.pop_front() {
+            if i > 0 && grid[i - 1][j] == 0 && !visited[i - 1][j] {
+                visited[i - 1][j] = true;
+                dist[i - 1][j] += d + 1;
+                count[i - 1][j] += 1;
+                queue.push_back((i - 1, j, d + 1));
+            }
+            if j > 0 && grid[i][j - 1] == 0 && !visited[i][j - 1] {
+                visited[i][j - 1] = true;
+                dist[i][j - 1] += d + 1;
+                count[i][j - 1] += 1;
+                queue.push_back((i, j - 1, d + 1));
+            }
+            if i + 1 < n && grid[i + 1][j] == 0 && !visited[i + 1][j] {
+                visited[i + 1][j] = true;
+                dist[i + 1][j] += d + 1;
+                count[i + 1][j] += 1;
+                queue.push_back((i + 1, j, d + 1));
+            }
+            if j + 1 < m && grid[i][j + 1] == 0 && !visited[i][j + 1] {
+                visited[i][j + 1] = true;
+                dist[i][j + 1] += d + 1;
+                count[i][j + 1] += 1;
+                queue.push_back((i, j + 1, d + 1));
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #317](https://leetcode.cn/problems/shortest-distance-from-all-buildings/description/) · [LeetCode #317](https://leetcode.com/problems/shortest-distance-from-all-buildings/description/)。

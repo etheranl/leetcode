@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-edges-in-shortest-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-edges-in-shortest-paths/description/) · [源码文件](./3123%20Find%20Edges%20in%20Shortest%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-edges-in-shortest-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-edges-in-shortest-paths/description/) | 源码：[JavaScript](./3123%20Find%20Edges%20in%20Shortest%20Paths.js) · [Go](./3123%20Find%20Edges%20in%20Shortest%20Paths.go) · [Rust](./3123%20Find%20Edges%20in%20Shortest%20Paths.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3123 Find Edges in Shortest Paths.js](./3123%20Find%20Edges%20in%20Shortest%20Paths.js)
 
 ```javascript
@@ -237,9 +239,137 @@ var findAnswer = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[3123 Find Edges in Shortest Paths.go](./3123%20Find%20Edges%20in%20Shortest%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-edges-in-shortest-paths/description/
+
+func findAnswer(n int, edges [][]int) []bool {
+	g := make([][][3]int, n)
+	for i, e := range edges {
+		a, b, w := e[0], e[1], e[2]
+		g[a] = append(g[a], [3]int{b, w, i})
+		g[b] = append(g[b], [3]int{a, w, i})
+	}
+	dist := make([]int, n)
+	const inf int = 1e18
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[0] = 0
+	pq := hp{{0, 0}}
+	for len(pq) > 0 {
+		p := heap.Pop(&pq).(pair)
+		da, a := p.dis, p.u
+		if da > dist[a] {
+			continue
+		}
+		for _, e := range g[a] {
+			b, w := e[0], e[1]
+			if dist[b] > dist[a]+w {
+				dist[b] = dist[a] + w
+				heap.Push(&pq, pair{dist[b], b})
+			}
+		}
+	}
+	ans := make([]bool, len(edges))
+	if dist[n-1] == inf {
+		return ans
+	}
+	q := []int{n - 1}
+	for len(q) > 0 {
+		a := q[0]
+		q = q[1:]
+		for _, e := range g[a] {
+			b, w, i := e[0], e[1], e[2]
+			if dist[a] == dist[b]+w {
+				ans[i] = true
+				q = append(q, b)
+			}
+		}
+	}
+	return ans
+}
+
+type pair struct{ dis, u int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[3123 Find Edges in Shortest Paths.rs](./3123%20Find%20Edges%20in%20Shortest%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-edges-in-shortest-paths/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, VecDeque};
+
+impl Solution {
+    pub fn find_answer(n: i32, edges: Vec<Vec<i32>>) -> Vec<bool> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for (i, e) in edges.iter().enumerate() {
+            let (a, b, w) = (e[0] as usize, e[1] as usize, e[2] as i64);
+            g[a].push((b, w, i));
+            g[b].push((a, w, i));
+        }
+
+        const INF: i64 = 1_000_000_000_000_000_000;
+        let mut dist = vec![INF; n];
+        dist[0] = 0;
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0i64, 0usize)));
+
+        while let Some(Reverse((da, a))) = pq.pop() {
+            if da > dist[a] {
+                continue;
+            }
+            for &(b, w, _) in &g[a] {
+                if dist[b] > da + w {
+                    dist[b] = da + w;
+                    pq.push(Reverse((dist[b], b)));
+                }
+            }
+        }
+
+        let mut ans = vec![false; edges.len()];
+        if dist[n - 1] == INF {
+            return ans;
+        }
+
+        let mut vis = vec![false; n];
+        vis[n - 1] = true;
+        let mut q = VecDeque::new();
+        q.push_back(n - 1);
+
+        while let Some(a) = q.pop_front() {
+            for &(b, w, idx) in &g[a] {
+                if dist[a] == dist[b] + w {
+                    ans[idx] = true;
+                    if !vis[b] {
+                        vis[b] = true;
+                        q.push_back(b);
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3123](https://leetcode.cn/problems/find-edges-in-shortest-paths/description/) · [LeetCode #3123](https://leetcode.com/problems/find-edges-in-shortest-paths/description/)。

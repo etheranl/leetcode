@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-consistent-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-consistent-subarrays-ii/description/) · [源码文件](./4114%20Count%20Consistent%20Subarrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-consistent-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-consistent-subarrays-ii/description/) | 源码：[JavaScript](./4114%20Count%20Consistent%20Subarrays%20II.js) · [Go](./4114%20Count%20Consistent%20Subarrays%20II.go) · [Rust](./4114%20Count%20Consistent%20Subarrays%20II.rs)
 
 ## 题目描述
 
@@ -176,6 +176,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4114 Count Consistent Subarrays II.js](./4114%20Count%20Consistent%20Subarrays%20II.js)
 
 ```javascript
@@ -216,9 +218,98 @@ function countConsistent(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4114 Count Consistent Subarrays II.go](./4114%20Count%20Consistent%20Subarrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-consistent-subarrays-ii/description/
+
+func countConsistent(nums []int) int64 {
+	n := len(nums)
+	left := make([]int, n)
+	for i := range left {
+		left[i] = -1
+	}
+	stk := []int{}
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]]&x == x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+
+	stk = []int{}
+	var ans int64
+	for i := n - 1; i >= 0; i-- {
+		x := nums[i]
+		for len(stk) > 0 && nums[stk[len(stk)-1]] != x && nums[stk[len(stk)-1]]&x == x {
+			stk = stk[:len(stk)-1]
+		}
+		right := n
+		if len(stk) > 0 {
+			right = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+		ans += int64(i-left[i]) * int64(right-i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4114 Count Consistent Subarrays II.rs](./4114%20Count%20Consistent%20Subarrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-consistent-subarrays-ii/description/
+
+impl Solution {
+    pub fn count_consistent(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut left = vec![-1isize; n];
+        let mut stk: Vec<usize> = Vec::new();
+        for (i, &x) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if (nums[top] & x) == x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                left[i] = top as isize;
+            }
+            stk.push(i);
+        }
+
+        stk.clear();
+        let mut ans = 0i64;
+        for i in (0..n).rev() {
+            let x = nums[i];
+            while let Some(&top) = stk.last() {
+                if nums[top] != x && (nums[top] & x) == x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            let right = stk.last().copied().unwrap_or(n) as isize;
+            stk.push(i);
+            ans += (i as isize - left[i]) as i64 * (right - i as isize) as i64;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4114](https://leetcode.cn/problems/count-consistent-subarrays-ii/description/) · [LeetCode #4114](https://leetcode.com/problems/count-consistent-subarrays-ii/description/)。

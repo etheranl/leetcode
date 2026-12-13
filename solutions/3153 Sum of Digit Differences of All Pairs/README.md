@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-digit-differences-of-all-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digit-differences-of-all-pairs/description/) · [源码文件](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-digit-differences-of-all-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digit-differences-of-all-pairs/description/) | 源码：[JavaScript](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.js) · [Go](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.go) · [Rust](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3153 Sum of Digit Differences of All Pairs.js](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.js)
 
 ```javascript
@@ -139,9 +141,75 @@ function sumDigitDifferences(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3153 Sum of Digit Differences of All Pairs.go](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-digit-differences-of-all-pairs/description/
+
+func sumDigitDifferences(nums []int) (ans int64) {
+	n := len(nums)
+	m := int(math.Floor(math.Log10(float64(nums[0])))) + 1
+	for k := 0; k < m; k++ {
+		cnt := [10]int{}
+		for i, x := range nums {
+			cnt[x%10]++
+			nums[i] /= 10
+		}
+		for _, v := range cnt {
+			ans += int64(v) * int64(n-v)
+		}
+	}
+	ans /= 2
+	return
+}
+```
+
+### Rust
+
+> 源码：[3153 Sum of Digit Differences of All Pairs.rs](./3153%20Sum%20of%20Digit%20Differences%20of%20All%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-digit-differences-of-all-pairs/description/
+
+impl Solution {
+    pub fn sum_digit_differences(nums: Vec<i32>) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut cache = [(0_u32, [0_u32; 10]); 10];
+
+        let cache = nums
+            .first()
+            .copied()
+            .and_then(|first| cache.get_mut(..first.checked_ilog10()? as usize + 1))
+            .unwrap_or(&mut []);
+
+        let mut result = 0;
+
+        for mut num in nums {
+            for (total, details) in &mut *cache {
+                let digit = num % 10;
+
+                num /= 10;
+
+                let digit = digit as usize;
+                let digit_count = &mut details[digit];
+
+                result += u64::from(*total - *digit_count);
+                *total += 1;
+                *digit_count += 1;
+            }
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3153](https://leetcode.cn/problems/sum-of-digit-differences-of-all-pairs/description/) · [LeetCode #3153](https://leetcode.com/problems/sum-of-digit-differences-of-all-pairs/description/)。

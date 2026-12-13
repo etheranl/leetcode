@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`递归`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-bst/description/) · [源码文件](./776%20Split%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-bst/description/) | 源码：[JavaScript](./776%20Split%20BST.js) · [Go](./776%20Split%20BST.go) · [Rust](./776%20Split%20BST.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[776 Split BST.js](./776%20Split%20BST.js)
 
 ```javascript
@@ -124,9 +126,79 @@ var splitBST = function (root, target) {
 };
 ```
 
+### Go
+
+> 源码：[776 Split BST.go](./776%20Split%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func splitBST(root *TreeNode, target int) []*TreeNode {
+	if root == nil {
+		return []*TreeNode{nil, nil}
+	}
+	if root.Val <= target {
+		ans := splitBST(root.Right, target)
+		root.Right = ans[0]
+		ans[0] = root
+		return ans
+	} else {
+		ans := splitBST(root.Left, target)
+		root.Left = ans[1]
+		ans[1] = root
+		return ans
+	}
+}
+```
+
+### Rust
+
+> 源码：[776 Split BST.rs](./776%20Split%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-bst/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn split_bst(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        target: i32,
+    ) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        let Some(node) = root else {
+            return vec![None, None];
+        };
+        let val = node.borrow().val;
+        if val <= target {
+            let right = node.borrow_mut().right.take();
+            let mut ans = Self::split_bst(right, target);
+            node.borrow_mut().right = ans[0].take();
+            ans[0] = Some(node);
+            ans
+        } else {
+            let left = node.borrow_mut().left.take();
+            let mut ans = Self::split_bst(left, target);
+            node.borrow_mut().left = ans[1].take();
+            ans[1] = Some(node);
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #776](https://leetcode.cn/problems/split-bst/description/) · [LeetCode #776](https://leetcode.com/problems/split-bst/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/) · [源码文件](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/) | 源码：[JavaScript](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.js) · [Go](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.go) · [Rust](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3405 Count the Number of Arrays with K Matching Adjacent Elements.js](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.js)
 
 ```javascript
@@ -187,9 +189,117 @@ function countGoodArrays(n, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[3405 Count the Number of Arrays with K Matching Adjacent Elements.go](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/
+
+const MX = 1e5 + 10
+const MOD = 1e9 + 7
+
+var f [MX]int64
+var g [MX]int64
+
+func qpow(a int64, k int) int64 {
+	res := int64(1)
+	for k != 0 {
+		if k&1 == 1 {
+			res = res * a % MOD
+		}
+		a = a * a % MOD
+		k >>= 1
+	}
+	return res
+}
+
+func init() {
+	f[0], g[0] = 1, 1
+	for i := 1; i < MX; i++ {
+		f[i] = f[i-1] * int64(i) % MOD
+		g[i] = qpow(f[i], MOD-2)
+	}
+}
+
+func comb(m, n int) int64 {
+	return f[m] * g[n] % MOD * g[m-n] % MOD
+}
+
+func countGoodArrays(n int, m int, k int) int {
+	ans := comb(n-1, k) * int64(m) % MOD * qpow(int64(m-1), n-k-1) % MOD
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3405 Count the Number of Arrays with K Matching Adjacent Elements.rs](./3405%20Count%20the%20Number%20of%20Arrays%20with%20K%20Matching%20Adjacent%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/
+
+impl Solution {
+    pub fn count_good_arrays(n: i32, m: i32, k: i32) -> i32 {
+        const N: usize = 1e5 as usize + 10;
+        const MOD: i64 = 1_000_000_007;
+        use std::sync::OnceLock;
+
+        static F: OnceLock<Vec<i64>> = OnceLock::new();
+        static G: OnceLock<Vec<i64>> = OnceLock::new();
+
+        fn qpow(mut a: i64, mut k: i64, m: i64) -> i64 {
+            let mut res = 1;
+            while k != 0 {
+                if k & 1 == 1 {
+                    res = res * a % m;
+                }
+                a = a * a % m;
+                k >>= 1;
+            }
+            res
+        }
+
+        fn init() -> (&'static Vec<i64>, &'static Vec<i64>) {
+            F.get_or_init(|| {
+                let mut f = vec![1i64; N];
+                for i in 1..N {
+                    f[i] = f[i - 1] * i as i64 % MOD;
+                }
+                f
+            });
+
+            G.get_or_init(|| {
+                let f = F.get().unwrap();
+                let mut g = vec![1i64; N];
+                for i in 1..N {
+                    g[i] = qpow(f[i], MOD - 2, MOD);
+                }
+                g
+            });
+
+            (F.get().unwrap(), G.get().unwrap())
+        }
+
+        fn comb(f: &[i64], g: &[i64], m: usize, n: usize) -> i64 {
+            f[m] * g[n] % MOD * g[m - n] % MOD
+        }
+
+        let (f, g) = init();
+        let n = n as usize;
+        let m = m as i64;
+        let k = k as usize;
+
+        let c = comb(f, g, n - 1, k);
+        let pow = qpow(m - 1, (n - 1 - k) as i64, MOD);
+        (c * m % MOD * pow % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3405](https://leetcode.cn/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/) · [LeetCode #3405](https://leetcode.com/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/description/) · [源码文件](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/description/) | 源码：[JavaScript](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.js) · [Go](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.go) · [Rust](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1038 Binary Search Tree to Greater Sum Tree.js](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.js)
 
 ```javascript
@@ -129,9 +131,88 @@ var bstToGst = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[1038 Binary Search Tree to Greater Sum Tree.go](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func bstToGst(root *TreeNode) *TreeNode {
+	s := 0
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Right)
+		s += root.Val
+		root.Val = s
+		dfs(root.Left)
+	}
+	dfs(root)
+	return root
+}
+```
+
+### Rust
+
+> 源码：[1038 Binary Search Tree to Greater Sum Tree.rs](./1038%20Binary%20Search%20Tree%20to%20Greater%20Sum%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn bst_to_gst(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut s = 0;
+        Self::dfs(&root, &mut s);
+        root
+    }
+
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, s: &mut i32) {
+        if let Some(node) = root {
+            let mut node = node.borrow_mut();
+            Self::dfs(&node.right, s);
+            *s += node.val;
+            node.val = *s;
+            Self::dfs(&node.left, s);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1038](https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/description/) · [LeetCode #1038](https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/description/)。

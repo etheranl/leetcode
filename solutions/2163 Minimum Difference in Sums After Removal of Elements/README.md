@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-in-sums-after-removal-of-elements/description/) · [源码文件](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-in-sums-after-removal-of-elements/description/) | 源码：[JavaScript](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.js) · [Go](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.go) · [Rust](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2163 Minimum Difference in Sums After Removal of Elements.js](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.js)
 
 ```javascript
@@ -203,9 +205,118 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2163 Minimum Difference in Sums After Removal of Elements.go](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-difference-in-sums-after-removal-of-elements/description/
+
+func minimumDifference(nums []int) int64 {
+	m := len(nums)
+	n := m / 3
+	s := 0
+	pre := make([]int, m+1)
+	q1 := hp{}
+	for i := 1; i <= n*2; i++ {
+		x := nums[i-1]
+		s += x
+		heap.Push(&q1, -x)
+		if q1.Len() > n {
+			s -= -heap.Pop(&q1).(int)
+		}
+		pre[i] = s
+	}
+	s = 0
+	suf := make([]int, m+1)
+	q2 := hp{}
+	for i := m; i > n; i-- {
+		x := nums[i-1]
+		s += x
+		heap.Push(&q2, x)
+		if q2.Len() > n {
+			s -= heap.Pop(&q2).(int)
+		}
+		suf[i] = s
+	}
+	ans := int64(1e18)
+	for i := n; i <= n*2; i++ {
+		ans = min(ans, int64(pre[i]-suf[i+1]))
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[2163 Minimum Difference in Sums After Removal of Elements.rs](./2163%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-difference-in-sums-after-removal-of-elements/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn minimum_difference(nums: Vec<i32>) -> i64 {
+        let m = nums.len();
+        let n = m / 3;
+        let mut s = 0i64;
+        let mut pre = vec![0i64; m + 1];
+        let mut pq = BinaryHeap::new(); // max-heap
+
+        for i in 1..=2 * n {
+            let x = nums[i - 1] as i64;
+            s += x;
+            pq.push(x);
+            if pq.len() > n {
+                if let Some(top) = pq.pop() {
+                    s -= top;
+                }
+            }
+            pre[i] = s;
+        }
+
+        s = 0;
+        let mut suf = vec![0i64; m + 1];
+        let mut pq = BinaryHeap::new();
+
+        for i in (n + 1..=m).rev() {
+            let x = nums[i - 1] as i64;
+            s += x;
+            pq.push(Reverse(x));
+            if pq.len() > n {
+                if let Some(Reverse(top)) = pq.pop() {
+                    s -= top;
+                }
+            }
+            suf[i] = s;
+        }
+
+        let mut ans = i64::MAX;
+        for i in n..=2 * n {
+            ans = ans.min(pre[i] - suf[i + 1]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2163](https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/description/) · [LeetCode #2163](https://leetcode.com/problems/minimum-difference-in-sums-after-removal-of-elements/description/)。

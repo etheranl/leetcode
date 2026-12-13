@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-nearest-obstacle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-nearest-obstacle-queries/description/) · [源码文件](./3275%20K-th%20Nearest%20Obstacle%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-nearest-obstacle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-nearest-obstacle-queries/description/) | 源码：[JavaScript](./3275%20K-th%20Nearest%20Obstacle%20Queries.js) · [Go](./3275%20K-th%20Nearest%20Obstacle%20Queries.go) · [Rust](./3275%20K-th%20Nearest%20Obstacle%20Queries.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3275 K-th Nearest Obstacle Queries.js](./3275%20K-th%20Nearest%20Obstacle%20Queries.js)
 
 ```javascript
@@ -196,9 +198,102 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3275 K-th Nearest Obstacle Queries.go](./3275%20K-th%20Nearest%20Obstacle%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-nearest-obstacle-queries/description/
+
+func resultsArray(queries [][]int, k int) (ans []int) {
+	pq := &hp{}
+	for _, q := range queries {
+		x := abs(q[0]) + abs(q[1])
+		pq.push(x)
+		if pq.Len() > k {
+			pq.pop()
+		}
+		if pq.Len() == k {
+			ans = append(ans, pq.IntSlice[0])
+		} else {
+			ans = append(ans, -1)
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[3275 K-th Nearest Obstacle Queries.rs](./3275%20K-th%20Nearest%20Obstacle%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-nearest-obstacle-queries/description/
+
+use std::collections::BinaryHeap;
+use std::iter;
+
+impl Solution {
+    pub fn results_array(queries: Vec<Vec<i32>>, k: i32) -> Vec<i32> {
+        let k = k.cast_unsigned() as usize;
+
+        if k <= queries.len() {
+            let mut queries = queries
+                .into_iter()
+                .map(|query| query.into_iter().map(i32::unsigned_abs).sum::<u32>());
+
+            let mut queue = queries.by_ref().take(k).collect::<BinaryHeap<_>>();
+
+            iter::repeat_n(-1, k - 1)
+                .chain(Some(queue.peek().unwrap().cast_signed()))
+                .chain(queries.map(|distance| {
+                    let mut peek_mut = queue.peek_mut().unwrap();
+                    let target = &mut *peek_mut;
+
+                    if distance < *target {
+                        *target = distance;
+                    }
+
+                    drop(peek_mut);
+
+                    queue.peek().unwrap().cast_signed()
+                }))
+                .collect()
+        } else {
+            let n = queries.len();
+
+            drop(queries);
+
+            vec![-1; n]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3275](https://leetcode.cn/problems/k-th-nearest-obstacle-queries/description/) · [LeetCode #3275](https://leetcode.com/problems/k-th-nearest-obstacle-queries/description/)。

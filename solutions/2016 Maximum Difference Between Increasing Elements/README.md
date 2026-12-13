@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-increasing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-increasing-elements/description/) · [源码文件](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-increasing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-increasing-elements/description/) | 源码：[JavaScript](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.js) · [Go](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.go) · [Rust](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2016 Maximum Difference Between Increasing Elements.js](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.js)
 
 ```javascript
@@ -125,9 +127,55 @@ var maximumDifference = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2016 Maximum Difference Between Increasing Elements.go](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-between-increasing-elements/description/
+
+func maximumDifference(nums []int) int {
+	mi := 1 << 30
+	ans := -1
+	for _, x := range nums {
+		if mi < x {
+			ans = max(ans, x-mi)
+		} else {
+			mi = x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2016 Maximum Difference Between Increasing Elements.rs](./2016%20Maximum%20Difference%20Between%20Increasing%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-between-increasing-elements/description/
+
+impl Solution {
+    pub fn maximum_difference(nums: Vec<i32>) -> i32 {
+        let mut mi = i32::MAX;
+        let mut ans = -1;
+
+        for &x in &nums {
+            if x > mi {
+                ans = ans.max(x - mi);
+            } else {
+                mi = x;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2016](https://leetcode.cn/problems/maximum-difference-between-increasing-elements/description/) · [LeetCode #2016](https://leetcode.com/problems/maximum-difference-between-increasing-elements/description/)。

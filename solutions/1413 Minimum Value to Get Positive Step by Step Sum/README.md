@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-value-to-get-positive-step-by-step-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/) · [源码文件](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-value-to-get-positive-step-by-step-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/) | 源码：[JavaScript](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.js) · [Go](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.go) · [Rust](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1413 Minimum Value to Get Positive Step by Step Sum.js](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.js)
 
 ```javascript
@@ -110,9 +112,51 @@ function minStartValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1413 Minimum Value to Get Positive Step by Step Sum.go](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/
+
+func minStartValue(nums []int) int {
+	s, t := 0, 10000
+	for _, num := range nums {
+		s += num
+		if s < t {
+			t = s
+		}
+	}
+	if t < 0 {
+		return 1 - t
+	}
+	return 1
+}
+```
+
+### Rust
+
+> 源码：[1413 Minimum Value to Get Positive Step by Step Sum.rs](./1413%20Minimum%20Value%20to%20Get%20Positive%20Step%20by%20Step%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/
+
+impl Solution {
+    pub fn min_start_value(nums: Vec<i32>) -> i32 {
+        let mut sum = 0;
+        let mut min = i32::MAX;
+        for num in nums.iter() {
+            sum += num;
+            min = min.min(sum);
+        }
+        (1).max(1 - min)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1413](https://leetcode.cn/problems/minimum-value-to-get-positive-step-by-step-sum/description/) · [LeetCode #1413](https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`链表`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-doubly-linked-list-to-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-doubly-linked-list-to-array-i/description/) · [源码文件](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-doubly-linked-list-to-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-doubly-linked-list-to-array-i/description/) | 源码：[JavaScript](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.js) · [Go](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.go) · [Rust](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3263 Convert Doubly Linked List to Array I.js](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.js)
 
 ```javascript
@@ -106,9 +108,64 @@ function toArray(head) {
 }
 ```
 
+### Go
+
+> 源码：[3263 Convert Doubly Linked List to Array I.go](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-doubly-linked-list-to-array-i/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Next *Node
+ *     Prev *Node
+ * }
+ */
+
+func toArray(head *Node) (ans []int) {
+	for ; head != nil; head = head.Next {
+		ans = append(ans, head.Val)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3263 Convert Doubly Linked List to Array I.rs](./3263%20Convert%20Doubly%20Linked%20List%20to%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-doubly-linked-list-to-array-i/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub next: Option<Rc<RefCell<Node>>>,
+    pub prev: Option<Rc<RefCell<Node>>>,
+}
+
+impl Solution {
+    pub fn to_array(head: Option<Rc<RefCell<Node>>>) -> Vec<i32> {
+        let mut ans = Vec::new();
+        let mut cur = head;
+        while let Some(node) = cur {
+            let borrowed = node.borrow();
+            ans.push(borrowed.val);
+            cur = borrowed.next.clone();
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3263](https://leetcode.cn/problems/convert-doubly-linked-list-to-array-i/description/) · [LeetCode #3263](https://leetcode.com/problems/convert-doubly-linked-list-to-array-i/description/)。

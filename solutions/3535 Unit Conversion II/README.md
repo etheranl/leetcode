@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unit-conversion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unit-conversion-ii/description/) · [源码文件](./3535%20Unit%20Conversion%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/unit-conversion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unit-conversion-ii/description/) | 源码：[JavaScript](./3535%20Unit%20Conversion%20II.js) · [Go](./3535%20Unit%20Conversion%20II.go) · [Rust](./3535%20Unit%20Conversion%20II.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3535 Unit Conversion II.js](./3535%20Unit%20Conversion%20II.js)
 
 ```javascript
@@ -156,9 +158,108 @@ function queryConversions(conversions, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3535 Unit Conversion II.go](./3535%20Unit%20Conversion%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unit-conversion-ii/description/
+
+func queryConversions(conversions [][]int, queries [][]int) []int {
+	const mod = int(1e9 + 7)
+	n := len(conversions) + 1
+
+	g := make([][]struct{ t, w int }, n)
+	for _, e := range conversions {
+		s, t, w := e[0], e[1], e[2]
+		g[s] = append(g[s], struct{ t, w int }{t, w})
+	}
+
+	res := make([]int, n)
+
+	var dfs func(int, int)
+	dfs = func(s, mul int) {
+		res[s] = mul
+		for _, e := range g[s] {
+			dfs(e.t, mul*e.w%mod)
+		}
+	}
+	dfs(0, 1)
+
+	qpow := func(x, n int) int {
+		res := 1
+		for n > 0 {
+			if n&1 > 0 {
+				res = res * x % mod
+			}
+			x = x * x % mod
+			n >>= 1
+		}
+		return res
+	}
+
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		ans[i] = res[q[1]] * qpow(res[q[0]], mod-2) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3535 Unit Conversion II.rs](./3535%20Unit%20Conversion%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unit-conversion-ii/description/
+
+impl Solution {
+    pub fn query_conversions(conversions: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        const MOD: i64 = 1_000_000_007;
+        let n = conversions.len() + 1;
+
+        let mut g = vec![Vec::<(usize, i64)>::new(); n];
+        for e in conversions {
+            g[e[0] as usize].push((e[1] as usize, e[2] as i64));
+        }
+
+        let mut res = vec![0_i64; n];
+
+        fn dfs(s: usize, mul: i64, g: &Vec<Vec<(usize, i64)>>, res: &mut Vec<i64>) {
+            res[s] = mul;
+            for &(t, w) in &g[s] {
+                dfs(t, mul * w % MOD, g, res);
+            }
+        }
+
+        dfs(0, 1, &g, &mut res);
+
+        fn qpow(mut x: i64, mut n: i32) -> i64 {
+            let mut res = 1_i64;
+            while n > 0 {
+                if n & 1 == 1 {
+                    res = res * x % MOD;
+                }
+                x = x * x % MOD;
+                n >>= 1;
+            }
+            res
+        }
+
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let x = q[0] as usize;
+            let y = q[1] as usize;
+            ans.push((res[y] * qpow(res[x], 1_000_000_005) % MOD) as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3535](https://leetcode.cn/problems/unit-conversion-ii/description/) · [LeetCode #3535](https://leetcode.com/problems/unit-conversion-ii/description/)。

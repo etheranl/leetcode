@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`树堆`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-smaller-numbers-after-self/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-smaller-numbers-after-self/description/) · [源码文件](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-smaller-numbers-after-self/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-smaller-numbers-after-self/description/) | 源码：[JavaScript](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.js) · [Go](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.go) · [Rust](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[315 Count of Smaller Numbers After Self.js](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.js)
 
 ```javascript
@@ -116,9 +118,121 @@ var countSmaller = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[315 Count of Smaller Numbers After Self.go](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-smaller-numbers-after-self/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) lowbit(x int) int {
+	return x & -x
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += this.lowbit(x)
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= this.lowbit(x)
+	}
+	return s
+}
+
+func countSmaller(nums []int) []int {
+	s := make(map[int]bool)
+	for _, v := range nums {
+		s[v] = true
+	}
+	var alls []int
+	for v := range s {
+		alls = append(alls, v)
+	}
+	sort.Ints(alls)
+	m := make(map[int]int)
+	for i, v := range alls {
+		m[v] = i + 1
+	}
+	ans := make([]int, len(nums))
+	tree := newBinaryIndexedTree(len(alls))
+	for i := len(nums) - 1; i >= 0; i-- {
+		x := m[nums[i]]
+		tree.update(x, 1)
+		ans[i] = tree.query(x - 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[315 Count of Smaller Numbers After Self.rs](./315%20Count%20of%20Smaller%20Numbers%20After%20Self.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-smaller-numbers-after-self/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn prefix_sum(tree: &[i32], mut length: usize) -> i32 {
+        let mut result = 0;
+
+        while let Some(value) = tree.get(length.wrapping_sub(1)) {
+            result += value;
+            length &= length - 1;
+        }
+
+        result
+    }
+
+    fn update(tree: &mut [i32], mut index: usize) {
+        while let Some(value) = tree.get_mut(index) {
+            *value += 1;
+            index |= index + 1;
+        }
+    }
+
+    pub fn count_smaller(nums: Vec<i32>) -> Vec<i32> {
+        let mut sorted_nums = nums.clone();
+
+        sorted_nums.sort_unstable();
+
+        let ranks = sorted_nums.into_iter().zip(0..).collect::<HashMap<_, _>>();
+        let mut tree = vec![0; nums.len()];
+        let mut result = vec![0; nums.len()];
+
+        for (target, num) in result.iter_mut().zip(nums).rev() {
+            let rank = ranks[&num];
+
+            *target = Self::prefix_sum(&tree, rank);
+            Self::update(&mut tree, rank);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #315](https://leetcode.cn/problems/count-of-smaller-numbers-after-self/description/) · [LeetCode #315](https://leetcode.com/problems/count-of-smaller-numbers-after-self/description/)。

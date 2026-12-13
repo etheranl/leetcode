@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-permutation/description/) · [源码文件](./3109%20Find%20the%20Index%20of%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-permutation/description/) | 源码：[JavaScript](./3109%20Find%20the%20Index%20of%20Permutation.js) · [Go](./3109%20Find%20the%20Index%20of%20Permutation.go) · [Rust](./3109%20Find%20the%20Index%20of%20Permutation.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3109 Find the Index of Permutation.js](./3109%20Find%20the%20Index%20of%20Permutation.js)
 
 ```javascript
@@ -161,9 +163,114 @@ function getPermutationIndex(perm) {
 }
 ```
 
+### Go
+
+> 源码：[3109 Find the Index of Permutation.go](./3109%20Find%20the%20Index%20of%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-index-of-permutation/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) update(x, delta int) {
+	for ; x <= bit.n; x += x & -x {
+		bit.c[x] += delta
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for ; x > 0; x -= x & -x {
+		s += bit.c[x]
+	}
+	return s
+}
+
+func getPermutationIndex(perm []int) (ans int) {
+	const mod int = 1e9 + 7
+	n := len(perm)
+	tree := NewBinaryIndexedTree(n + 1)
+	f := make([]int, n)
+	f[0] = 1
+	for i := 1; i < n; i++ {
+		f[i] = f[i-1] * i % mod
+	}
+	for i, x := range perm {
+		cnt := x - 1 - tree.query(x)
+		ans += cnt * f[n-1-i] % mod
+		tree.update(x, 1)
+	}
+	return ans % mod
+}
+```
+
+### Rust
+
+> 源码：[3109 Find the Index of Permutation.rs](./3109%20Find%20the%20Index%20of%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-index-of-permutation/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, delta: i32) {
+        while x <= self.n {
+            self.c[x] += delta;
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= x & x.wrapping_neg();
+        }
+        s
+    }
+}
+
+impl Solution {
+    pub fn get_permutation_index(perm: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = perm.len();
+        let mut tree = BinaryIndexedTree::new(n + 1);
+        let mut f = vec![1i64; n];
+        for i in 1..n {
+            f[i] = f[i - 1] * (i as i64) % MOD;
+        }
+        let mut ans = 0i64;
+        for (i, &x) in perm.iter().enumerate() {
+            let cnt = (x - 1 - tree.query(x as usize)) as i64;
+            ans = (ans + cnt * f[n - 1 - i]) % MOD;
+            tree.update(x as usize, 1);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3109](https://leetcode.cn/problems/find-the-index-of-permutation/description/) · [LeetCode #3109](https://leetcode.com/problems/find-the-index-of-permutation/description/)。

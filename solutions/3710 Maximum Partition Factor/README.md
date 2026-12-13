@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-partition-factor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-partition-factor/description/) · [源码文件](./3710%20Maximum%20Partition%20Factor.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-partition-factor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-partition-factor/description/) | 源码：[JavaScript](./3710%20Maximum%20Partition%20Factor.js) · [Go](./3710%20Maximum%20Partition%20Factor.go) · [Rust](./3710%20Maximum%20Partition%20Factor.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3710 Maximum Partition Factor.js](./3710%20Maximum%20Partition%20Factor.js)
 
 ```javascript
@@ -175,10 +177,207 @@ var maxPartitionFactor = function(points) {
 };
 ```
 
+### Go
+
+> 源码：[3710 Maximum Partition Factor.go](./3710%20Maximum%20Partition%20Factor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-partition-factor/description/
+
+import (
+	"slices"
+	"sort"
+)
+
+// 原理见 785. 判断二分图
+func isBipartite(points [][]int, low int) bool {
+	colors := make([]int8, len(points))
+
+	var dfs func(int, int8) bool
+	dfs = func(x int, c int8) bool {
+		colors[x] = c
+		p := points[x]
+		for y, q := range points {
+			if y == x || abs(p[0]-q[0])+abs(p[1]-q[1]) >= low { // 符合要求
+				continue
+			}
+			if colors[y] == c || colors[y] == 0 && !dfs(y, -c) {
+				return false // 不是二分图
+			}
+		}
+		return true
+	}
+
+	// 可能有多个连通块
+	for i, c := range colors {
+		if c == 0 && !dfs(i, 1) {
+			return false
+		}
+	}
+	return true
+}
+
+func maxPartitionFactor1(points [][]int) int {
+	n := len(points)
+	if n == 2 {
+		return 0
+	}
+
+	// 不想算的话可以写 maxDis = int(2e8)
+	maxDis := 0
+	for i, p := range points {
+		for _, q := range points[:i] {
+			maxDis = max(maxDis, abs(p[0]-q[0])+abs(p[1]-q[1]))
+		}
+	}
+
+	return sort.Search(maxDis, func(low int) bool {
+		// 二分最小的不满足要求的 low+1，就可以得到最大的满足要求的 low
+		return !isBipartite(points, low+1)
+	})
+}
+
+//
+
+type unionFind struct {
+	fa  []int
+	dis []int8 // dis[x] 表示 x 到其代表元的距离
+}
+
+func newUnionFind(n int) unionFind {
+	fa := make([]int, n)
+	dis := make([]int8, n)
+	for i := range fa {
+		fa[i] = i
+	}
+	return unionFind{fa, dis}
+}
+
+// 返回 x 所在集合的代表元
+// 同时做路径压缩，也就是把 x 所在集合中的所有元素的 fa 都改成代表元
+func (u unionFind) find(x int) int {
+	if u.fa[x] != x {
+		rt := u.find(u.fa[x])
+		u.dis[x] ^= u.dis[u.fa[x]] // 更新 x 到其代表元的距离
+		u.fa[x] = rt
+	}
+	return u.fa[x]
+}
+
+// 合并两个互斥的点
+// 如果已经合并，返回是否与已知条件矛盾
+func (u *unionFind) merge(from, to int) bool {
+	x, y := u.find(from), u.find(to)
+	if x == y { // from 和 to 在同一个集合，不合并
+		return u.dis[from] != u.dis[to] // 是否与已知信息矛盾
+	}
+	//    2 ------ 4
+	//   /        /
+	//  1 ------ 3
+	// 如果知道 1->2 的距离和 3->4 的距离，现在合并 1 和 3，并传入 1->3 的距离（本题等于 1）
+	// 由于 1->3->4 和 1->2->4 的距离相等
+	// 所以 2->4 的距离为 (1->3) + (3->4) - (1->2)
+	u.dis[x] = 1 ^ u.dis[to] ^ u.dis[from]
+	u.fa[x] = y
+	return true
+}
+
+func maxPartitionFactor(points [][]int) int {
+	n := len(points)
+	type tuple struct{ dis, x, y int }
+	manhattanTuples := make([]tuple, 0, n*(n-1)/2) // 预分配空间
+	for i, p := range points {
+		for j, q := range points[:i] {
+			manhattanTuples = append(manhattanTuples, tuple{abs(p[0]-q[0]) + abs(p[1]-q[1]), i, j})
+		}
+	}
+	slices.SortFunc(manhattanTuples, func(a, b tuple) int { return a.dis - b.dis })
+
+	uf := newUnionFind(n)
+	for _, t := range manhattanTuples {
+		if !uf.merge(t.x, t.y) {
+			return t.dis // t.x 和 t.y 必须在同一个集合，t.dis 就是这一划分的最小划分因子
+		}
+	}
+	return 0
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3710 Maximum Partition Factor.rs](./3710%20Maximum%20Partition%20Factor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-partition-factor/description/
+
+impl Solution {
+    pub fn max_partition_factor(points: Vec<Vec<i32>>) -> i32 {
+        let n = points.len();
+        let mut tuples = Vec::with_capacity(n * n.saturating_sub(1) / 2);
+        for i in 0..n {
+            for j in 0..i {
+                let dis = (points[i][0] as i64 - points[j][0] as i64).abs()
+                    + (points[i][1] as i64 - points[j][1] as i64).abs();
+                tuples.push((dis, i, j));
+            }
+        }
+        tuples.sort_unstable_by_key(|&(dis, _, _)| dis);
+
+        struct UnionFind {
+            fa: Vec<usize>,
+            dis: Vec<u8>,
+        }
+        impl UnionFind {
+            fn new(n: usize) -> Self {
+                Self {
+                    fa: (0..n).collect(),
+                    dis: vec![0; n],
+                }
+            }
+            fn find(&mut self, x: usize) -> usize {
+                if self.fa[x] != x {
+                    let p = self.fa[x];
+                    let rt = self.find(p);
+                    self.dis[x] ^= self.dis[p];
+                    self.fa[x] = rt;
+                }
+                self.fa[x]
+            }
+            fn merge(&mut self, from: usize, to: usize) -> bool {
+                let x = self.find(from);
+                let y = self.find(to);
+                if x == y {
+                    return self.dis[from] != self.dis[to];
+                }
+                self.dis[x] = 1 ^ self.dis[to] ^ self.dis[from];
+                self.fa[x] = y;
+                true
+            }
+        }
+
+        let mut uf = UnionFind::new(n);
+        for (dis, x, y) in tuples {
+            if !uf.merge(x, y) {
+                return dis as i32;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3710](https://leetcode.cn/problems/maximum-partition-factor/description/) · [LeetCode #3710](https://leetcode.com/problems/maximum-partition-factor/description/)。

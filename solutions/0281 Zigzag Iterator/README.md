@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zigzag-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-iterator/description/) · [源码文件](./281%20Zigzag%20Iterator.js)
+> [力扣中文题面](https://leetcode.cn/problems/zigzag-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-iterator/description/) | 源码：[JavaScript](./281%20Zigzag%20Iterator.js) · [Go](./281%20Zigzag%20Iterator.go) · [Rust](./281%20Zigzag%20Iterator.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[281 Zigzag Iterator.js](./281%20Zigzag%20Iterator.js)
 
 ```javascript
@@ -126,9 +128,123 @@ ZigzagIterator.prototype.next = function next() {
 };
 ```
 
+### Go
+
+> 源码：[281 Zigzag Iterator.go](./281%20Zigzag%20Iterator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zigzag-iterator/description/
+
+type ZigzagIterator struct {
+	cur     int
+	size    int
+	indexes []int
+	vectors [][]int
+}
+
+func Constructor(v1, v2 []int) *ZigzagIterator {
+	return &ZigzagIterator{
+		cur:     0,
+		size:    2,
+		indexes: []int{0, 0},
+		vectors: [][]int{v1, v2},
+	}
+}
+
+func (this *ZigzagIterator) next() int {
+	vector := this.vectors[this.cur]
+	index := this.indexes[this.cur]
+	res := vector[index]
+	this.indexes[this.cur]++
+	this.cur = (this.cur + 1) % this.size
+	return res
+}
+
+func (this *ZigzagIterator) hasNext() bool {
+	start := this.cur
+	for this.indexes[this.cur] == len(this.vectors[this.cur]) {
+		this.cur = (this.cur + 1) % this.size
+		if start == this.cur {
+			return false
+		}
+	}
+	return true
+}
+
+/**
+ * Your ZigzagIterator object will be instantiated and called as such:
+ * obj := Constructor(param_1, param_2);
+ * for obj.hasNext() {
+ *	 ans = append(ans, obj.next())
+ * }
+ */
+```
+
+### Rust
+
+> 源码：[281 Zigzag Iterator.rs](./281%20Zigzag%20Iterator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zigzag-iterator/description/
+
+struct ZigzagIterator {
+    v1: Vec<i32>,
+    v2: Vec<i32>,
+    /// `false` represents `v1`, `true` represents `v2`
+    flag: bool,
+}
+
+impl ZigzagIterator {
+    fn new(v1: Vec<i32>, v2: Vec<i32>) -> Self {
+        Self {
+            v1,
+            v2,
+            // Initially beginning with `v1`
+            flag: false,
+        }
+    }
+
+    fn next(&mut self) -> i32 {
+        if !self.flag {
+            // v1
+            if self.v1.is_empty() && !self.v2.is_empty() {
+                self.flag = true;
+                let ret = self.v2.remove(0);
+                return ret;
+            }
+            if self.v2.is_empty() {
+                let ret = self.v1.remove(0);
+                return ret;
+            }
+            let ret = self.v1.remove(0);
+            self.flag = true;
+            return ret;
+        } else {
+            // v2
+            if self.v2.is_empty() && !self.v1.is_empty() {
+                self.flag = false;
+                let ret = self.v1.remove(0);
+                return ret;
+            }
+            if self.v1.is_empty() {
+                let ret = self.v2.remove(0);
+                return ret;
+            }
+            let ret = self.v2.remove(0);
+            self.flag = false;
+            return ret;
+        }
+    }
+
+    fn has_next(&self) -> bool {
+        !self.v1.is_empty() || !self.v2.is_empty()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #281](https://leetcode.cn/problems/zigzag-iterator/description/) · [LeetCode #281](https://leetcode.com/problems/zigzag-iterator/description/)。

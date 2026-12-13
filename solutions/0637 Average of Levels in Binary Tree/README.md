@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/average-of-levels-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-of-levels-in-binary-tree/description/) · [源码文件](./637%20Average%20of%20Levels%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/average-of-levels-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-of-levels-in-binary-tree/description/) | 源码：[JavaScript](./637%20Average%20of%20Levels%20in%20Binary%20Tree.js) · [Go](./637%20Average%20of%20Levels%20in%20Binary%20Tree.go) · [Rust](./637%20Average%20of%20Levels%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[637 Average of Levels in Binary Tree.js](./637%20Average%20of%20Levels%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -126,9 +128,105 @@ var averageOfLevels = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[637 Average of Levels in Binary Tree.go](./637%20Average%20of%20Levels%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/average-of-levels-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func averageOfLevels(root *TreeNode) []float64 {
+	q := []*TreeNode{root}
+	ans := []float64{}
+	for len(q) > 0 {
+		n := len(q)
+		s := 0
+		for i := 0; i < n; i++ {
+			root = q[0]
+			q = q[1:]
+			s += root.Val
+			if root.Left != nil {
+				q = append(q, root.Left)
+			}
+			if root.Right != nil {
+				q = append(q, root.Right)
+			}
+		}
+		ans = append(ans, float64(s)/float64(n))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[637 Average of Levels in Binary Tree.rs](./637%20Average%20of%20Levels%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/average-of-levels-in-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn average_of_levels(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<f64> {
+        let mut ans = vec![];
+        let mut q = VecDeque::new();
+        if let Some(root_node) = root {
+            q.push_back(root_node);
+        }
+        while !q.is_empty() {
+            let n = q.len();
+            let mut s: i64 = 0;
+            for _ in 0..n {
+                if let Some(node) = q.pop_front() {
+                    let node_borrow = node.borrow();
+                    s += node_borrow.val as i64;
+                    if let Some(left) = node_borrow.left.clone() {
+                        q.push_back(left);
+                    }
+                    if let Some(right) = node_borrow.right.clone() {
+                        q.push_back(right);
+                    }
+                }
+            }
+            ans.push((s as f64) / (n as f64));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #637](https://leetcode.cn/problems/average-of-levels-in-binary-tree/description/) · [LeetCode #637](https://leetcode.com/problems/average-of-levels-in-binary-tree/description/)。

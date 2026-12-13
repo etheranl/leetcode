@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-for-tickets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-for-tickets/description/) · [源码文件](./983%20Minimum%20Cost%20For%20Tickets.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-for-tickets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-for-tickets/description/) | 源码：[JavaScript](./983%20Minimum%20Cost%20For%20Tickets.js) · [Go](./983%20Minimum%20Cost%20For%20Tickets.go) · [Rust](./983%20Minimum%20Cost%20For%20Tickets.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[983 Minimum Cost For Tickets.js](./983%20Minimum%20Cost%20For%20Tickets.js)
 
 ```javascript
@@ -166,9 +168,91 @@ function mincostTickets(days, costs) {
 }
 ```
 
+### Go
+
+> 源码：[983 Minimum Cost For Tickets.go](./983%20Minimum%20Cost%20For%20Tickets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-for-tickets/description/
+
+func mincostTickets(days []int, costs []int) int {
+	valid := [3]int{1, 7, 30}
+	n := len(days)
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		f[i] = 1 << 30
+		for k := 0; k < 3; k++ {
+			j := sort.SearchInts(days, days[i]+valid[k])
+			f[i] = min(f[i], dfs(j)+costs[k])
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[983 Minimum Cost For Tickets.rs](./983%20Minimum%20Cost%20For%20Tickets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-for-tickets/description/
+
+impl Solution {
+    fn update_min_cost(cache: &[(u32, u32)], min_day: u32, start_index: &mut usize, prev_cost: &mut u32) {
+        while let Some(&(day, cost)) = cache.get(*start_index) {
+            if day >= min_day {
+                *start_index += 1;
+                *prev_cost = cost;
+            } else {
+                break;
+            }
+        }
+    }
+
+    pub fn mincost_tickets(days: Vec<i32>, costs: Vec<i32>) -> i32 {
+        let [price_1, price_7, price_30] = costs.try_into().unwrap();
+
+        let (price_1, price_7, price_30) = (
+            price_1.cast_unsigned(),
+            price_7.cast_unsigned(),
+            price_30.cast_unsigned(),
+        );
+
+        let mut cache = Vec::new();
+        let mut start_30 = 0;
+        let mut cost_30 = 0;
+        let mut start_7 = 0;
+        let mut cost_7 = 0;
+        let mut start_1 = 0;
+        let mut cost_1 = 0;
+
+        for day in days.into_iter().rev() {
+            let day = day.cast_unsigned();
+
+            Self::update_min_cost(&cache, day + 30, &mut start_30, &mut cost_30);
+            Self::update_min_cost(&cache, day + 7, &mut start_7, &mut cost_7);
+            Self::update_min_cost(&cache, day + 1, &mut start_1, &mut cost_1);
+
+            cache.push((day, (cost_30 + price_30).min(cost_7 + price_7).min(cost_1 + price_1)));
+        }
+
+        cache.pop().map_or_default(|(_, result)| result as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #983](https://leetcode.cn/problems/minimum-cost-for-tickets/description/) · [LeetCode #983](https://leetcode.com/problems/minimum-cost-for-tickets/description/)。

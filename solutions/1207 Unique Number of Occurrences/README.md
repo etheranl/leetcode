@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-number-of-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-number-of-occurrences/description/) · [源码文件](./1207%20Unique%20Number%20of%20Occurrences.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-number-of-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-number-of-occurrences/description/) | 源码：[JavaScript](./1207%20Unique%20Number%20of%20Occurrences.js) · [Go](./1207%20Unique%20Number%20of%20Occurrences.go) · [Rust](./1207%20Unique%20Number%20of%20Occurrences.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1207 Unique Number of Occurrences.js](./1207%20Unique%20Number%20of%20Occurrences.js)
 
 ```javascript
@@ -97,9 +99,57 @@ function uniqueOccurrences(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1207 Unique Number of Occurrences.go](./1207%20Unique%20Number%20of%20Occurrences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-number-of-occurrences/description/
+
+func uniqueOccurrences(arr []int) bool {
+	cnt := map[int]int{}
+	for _, x := range arr {
+		cnt[x]++
+	}
+	vis := map[int]bool{}
+	for _, v := range cnt {
+		if vis[v] {
+			return false
+		}
+		vis[v] = true
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1207 Unique Number of Occurrences.rs](./1207%20Unique%20Number%20of%20Occurrences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-number-of-occurrences/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn unique_occurrences(arr: Vec<i32>) -> bool {
+        let mut number_counts = HashMap::<_, u16>::new();
+
+        for value in arr {
+            number_counts.entry(value).and_modify(|count| *count += 1).or_insert(1);
+        }
+
+        let mut occurrences = HashSet::new();
+
+        number_counts.into_values().all(|count| occurrences.insert(count))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1207](https://leetcode.cn/problems/unique-number-of-occurrences/description/) · [LeetCode #1207](https://leetcode.com/problems/unique-number-of-occurrences/description/)。

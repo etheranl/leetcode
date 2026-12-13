@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/logger-rate-limiter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/logger-rate-limiter/description/) · [源码文件](./359%20Logger%20Rate%20Limiter.js)
+> [力扣中文题面](https://leetcode.cn/problems/logger-rate-limiter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/logger-rate-limiter/description/) | 源码：[JavaScript](./359%20Logger%20Rate%20Limiter.js) · [Go](./359%20Logger%20Rate%20Limiter.go) · [Rust](./359%20Logger%20Rate%20Limiter.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[359 Logger Rate Limiter.js](./359%20Logger%20Rate%20Limiter.js)
 
 ```javascript
@@ -128,9 +130,73 @@ Logger.prototype.shouldPrintMessage = function (timestamp, message) {
  */
 ```
 
+### Go
+
+> 源码：[359 Logger Rate Limiter.go](./359%20Logger%20Rate%20Limiter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/logger-rate-limiter/description/
+
+type Logger struct {
+	ts map[string]int
+}
+
+func Constructor() Logger {
+	return Logger{ts: make(map[string]int)}
+}
+
+func (this *Logger) ShouldPrintMessage(timestamp int, message string) bool {
+	if t, ok := this.ts[message]; ok && timestamp < t {
+		return false
+	}
+	this.ts[message] = timestamp + 10
+	return true
+}
+
+/**
+ * Your Logger object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.ShouldPrintMessage(timestamp,message);
+ */
+```
+
+### Rust
+
+> 源码：[359 Logger Rate Limiter.rs](./359%20Logger%20Rate%20Limiter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/logger-rate-limiter/description/
+
+use std::collections::HashMap;
+
+#[derive(Default)]
+struct Logger {
+    messages: HashMap<String, i32>,
+}
+
+impl Logger {
+    fn new() -> Self {
+        Logger {
+            messages: HashMap::new(),
+        }
+    }
+
+    fn should_print_message(&mut self, timestamp: i32, message: String) -> bool {
+        if let Some(&t) = self.messages.get(&message) {
+            if timestamp < t + 10 {
+                return false;
+            }
+        }
+        self.messages.insert(message, timestamp);
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #359](https://leetcode.cn/problems/logger-rate-limiter/description/) · [LeetCode #359](https://leetcode.com/problems/logger-rate-limiter/description/)。

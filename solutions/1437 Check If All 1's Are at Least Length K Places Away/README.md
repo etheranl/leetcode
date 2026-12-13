@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-all-1s-are-at-least-length-k-places-away/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/description/) · [源码文件](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-all-1s-are-at-least-length-k-places-away/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/description/) | 源码：[JavaScript](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.js) · [Go](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.go) · [Rust](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1437 Check If All 1's Are at Least Length K Places Away.js](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.js)
 
 ```javascript
@@ -110,9 +112,53 @@ function kLengthApart(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1437 Check If All 1's Are at Least Length K Places Away.go](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/description/
+
+func kLengthApart(nums []int, k int) bool {
+	j := -(k + 1)
+	for i, x := range nums {
+		if x == 1 {
+			if i-j-1 < k {
+				return false
+			}
+			j = i
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1437 Check If All 1's Are at Least Length K Places Away.rs](./1437%20Check%20If%20All%201's%20Are%20at%20Least%20Length%20K%20Places%20Away.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/description/
+
+impl Solution {
+    pub fn k_length_apart(nums: Vec<i32>, k: i32) -> bool {
+        let mut j = -(k + 1);
+        for (i, &x) in nums.iter().enumerate() {
+            if x == 1 {
+                if (i as i32) - j - 1 < k {
+                    return false;
+                }
+                j = i as i32;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1437](https://leetcode.cn/problems/check-if-all-1s-are-at-least-length-k-places-away/description/) · [LeetCode #1437](https://leetcode.com/problems/check-if-all-1s-are-at-least-length-k-places-away/description/)。

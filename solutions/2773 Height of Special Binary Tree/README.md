@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/height-of-special-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-of-special-binary-tree/description/) · [源码文件](./2773%20Height%20of%20Special%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/height-of-special-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-of-special-binary-tree/description/) | 源码：[JavaScript](./2773%20Height%20of%20Special%20Binary%20Tree.js) · [Go](./2773%20Height%20of%20Special%20Binary%20Tree.go) · [Rust](./2773%20Height%20of%20Special%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2773 Height of Special Binary Tree.js](./2773%20Height%20of%20Special%20Binary%20Tree.js)
 
 ```javascript
@@ -130,9 +132,91 @@ function heightOfTree(root) {
 }
 ```
 
+### Go
+
+> 源码：[2773 Height of Special Binary Tree.go](./2773%20Height%20of%20Special%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/height-of-special-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func heightOfTree(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode, int)
+	dfs = func(root *TreeNode, d int) {
+		if ans < d {
+			ans = d
+		}
+		d++
+		if root.Left != nil && root.Left.Right != root {
+			dfs(root.Left, d)
+		}
+		if root.Right != nil && root.Right.Left != root {
+			dfs(root.Right, d)
+		}
+	}
+	dfs(root, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2773 Height of Special Binary Tree.rs](./2773%20Height%20of%20Special%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/height-of-special-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn height_of_tree(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(node: &Rc<RefCell<TreeNode>>, d: i32, ans: &mut i32) {
+            if *ans < d {
+                *ans = d;
+            }
+            let borrowed = node.borrow();
+            if let Some(ref left) = borrowed.left {
+                let is_leaf_link = left
+                    .borrow()
+                    .right
+                    .as_ref()
+                    .is_some_and(|r| Rc::ptr_eq(r, node));
+                if !is_leaf_link {
+                    dfs(left, d + 1, ans);
+                }
+            }
+            if let Some(ref right) = borrowed.right {
+                let is_leaf_link = right
+                    .borrow()
+                    .left
+                    .as_ref()
+                    .is_some_and(|l| Rc::ptr_eq(l, node));
+                if !is_leaf_link {
+                    dfs(right, d + 1, ans);
+                }
+            }
+        }
+
+        let mut ans = 0;
+        if let Some(ref r) = root {
+            dfs(r, 0, &mut ans);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2773](https://leetcode.cn/problems/height-of-special-binary-tree/description/) · [LeetCode #2773](https://leetcode.com/problems/height-of-special-binary-tree/description/)。

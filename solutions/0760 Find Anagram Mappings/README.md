@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-anagram-mappings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-anagram-mappings/description/) · [源码文件](./760%20Find%20Anagram%20Mappings.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-anagram-mappings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-anagram-mappings/description/) | 源码：[JavaScript](./760%20Find%20Anagram%20Mappings.js) · [Go](./760%20Find%20Anagram%20Mappings.go) · [Rust](./760%20Find%20Anagram%20Mappings.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[760 Find Anagram Mappings.js](./760%20Find%20Anagram%20Mappings.js)
 
 ```javascript
@@ -98,9 +100,57 @@ function anagramMappings(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[760 Find Anagram Mappings.go](./760%20Find%20Anagram%20Mappings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-anagram-mappings/description/
+
+func anagramMappings(nums1 []int, nums2 []int) []int {
+	d := map[int]int{}
+	for i, x := range nums2 {
+		d[x] = i
+	}
+	ans := make([]int, len(nums1))
+	for i, x := range nums1 {
+		ans[i] = d[x]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[760 Find Anagram Mappings.rs](./760%20Find%20Anagram%20Mappings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-anagram-mappings/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn anagram_mappings(a: Vec<i32>, b: Vec<i32>) -> Vec<i32> {
+        let mut hs: HashMap<i32, Vec<i32>> = HashMap::new();
+        let n = a.len();
+        for (i, &x) in b.iter().enumerate() {
+            let indexes = hs.entry(x).or_default();
+            indexes.push(i as i32);
+        }
+        let mut res: Vec<i32> = vec![0; n];
+        for (i, &x) in a.iter().enumerate() {
+            let indexes = hs.entry(x).or_default();
+            res[i] = indexes.pop().unwrap();
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #760](https://leetcode.cn/problems/find-anagram-mappings/description/) · [LeetCode #760](https://leetcode.com/problems/find-anagram-mappings/description/)。

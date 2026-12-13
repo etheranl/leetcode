@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-with-or-at-least-k-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-ii/description/) · [源码文件](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-with-or-at-least-k-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-ii/description/) | 源码：[JavaScript](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.js) · [Go](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.go) · [Rust](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3097 Shortest Subarray With OR at Least K II.js](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.js)
 
 ```javascript
@@ -165,9 +167,93 @@ function minimumSubarrayLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3097 Shortest Subarray With OR at Least K II.go](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-ii/description/
+
+func minimumSubarrayLength(nums []int, k int) int {
+	n := len(nums)
+	cnt := [32]int{}
+	ans := n + 1
+	s, i := 0, 0
+	for j, x := range nums {
+		s |= x
+		for h := 0; h < 32; h++ {
+			if x>>h&1 == 1 {
+				cnt[h]++
+			}
+		}
+		for ; s >= k && i <= j; i++ {
+			ans = min(ans, j-i+1)
+			for h := 0; h < 32; h++ {
+				if nums[i]>>h&1 == 1 {
+					cnt[h]--
+					if cnt[h] == 0 {
+						s ^= 1 << h
+					}
+				}
+			}
+		}
+	}
+	if ans == n+1 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3097 Shortest Subarray With OR at Least K II.rs](./3097%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-ii/description/
+
+impl Solution {
+    pub fn minimum_subarray_length(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let mut cnt = vec![0; 32];
+        let mut ans = n as i32 + 1;
+        let mut s = 0;
+        let mut i = 0;
+
+        for (j, &x) in nums.iter().enumerate() {
+            s |= x;
+            for h in 0..32 {
+                if (x >> h) & 1 == 1 {
+                    cnt[h] += 1;
+                }
+            }
+
+            while s >= k && i <= j {
+                ans = ans.min((j - i + 1) as i32);
+                let y = nums[i];
+                for h in 0..32 {
+                    if (y >> h) & 1 == 1 {
+                        cnt[h] -= 1;
+                        if cnt[h] == 0 {
+                            s ^= 1 << h;
+                        }
+                    }
+                }
+                i += 1;
+            }
+        }
+        if ans > n as i32 {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3097](https://leetcode.cn/problems/shortest-subarray-with-or-at-least-k-ii/description/) · [LeetCode #3097](https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`最大公约数`、`模拟`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fraction-addition-and-subtraction/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fraction-addition-and-subtraction/description/) · [源码文件](./592%20Fraction%20Addition%20and%20Subtraction.js)
+> [力扣中文题面](https://leetcode.cn/problems/fraction-addition-and-subtraction/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fraction-addition-and-subtraction/description/) | 源码：[JavaScript](./592%20Fraction%20Addition%20and%20Subtraction.js) · [Go](./592%20Fraction%20Addition%20and%20Subtraction.go) · [Rust](./592%20Fraction%20Addition%20and%20Subtraction.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[592 Fraction Addition and Subtraction.js](./592%20Fraction%20Addition%20and%20Subtraction.js)
 
 ```javascript
@@ -104,9 +106,143 @@ var fractionAddition = function (expression) {
 };
 ```
 
+### Go
+
+> 源码：[592 Fraction Addition and Subtraction.go](./592%20Fraction%20Addition%20and%20Subtraction.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fraction-addition-and-subtraction/description/
+
+func fractionAddition(expression string) string {
+	x, y := 0, 6*7*8*9*10
+	if unicode.IsDigit(rune(expression[0])) {
+		expression = "+" + expression
+	}
+	i, n := 0, len(expression)
+	for i < n {
+		sign := 1
+		if expression[i] == '-' {
+			sign = -1
+		}
+		i++
+		j := i
+		for j < n && expression[j] != '+' && expression[j] != '-' {
+			j++
+		}
+		s := expression[i:j]
+		t := strings.Split(s, "/")
+		a, _ := strconv.Atoi(t[0])
+		b, _ := strconv.Atoi(t[1])
+		x += sign * a * y / b
+		i = j
+	}
+	z := gcd(abs(x), y)
+	x /= z
+	y /= z
+	return fmt.Sprintf("%d/%d", x, y)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[592 Fraction Addition and Subtraction.rs](./592%20Fraction%20Addition%20and%20Subtraction.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fraction-addition-and-subtraction/description/
+
+impl Solution {
+    fn parse_sign(input: &[u8]) -> (bool, &[u8]) {
+        match input.split_first() {
+            Some((b'+', rest)) => (true, rest),
+            Some((b'-', rest)) => (false, rest),
+            _ => (true, input),
+        }
+    }
+
+    fn parse_number(input: &[u8]) -> Option<(u8, &[u8])> {
+        let (first, rest_1) = input.split_first()?;
+        let first_digit = first - b'0';
+
+        Some(rest_1.split_first().map_or((first_digit, rest_1), |(&second, rest_2)| {
+            if second == b'0' {
+                (first_digit * 10, rest_2)
+            } else {
+                (first_digit, rest_1)
+            }
+        }))
+    }
+
+    fn parse_fraction(input: &[u8]) -> Option<(i16, &[u8])> {
+        let (is_positive, input) = Self::parse_sign(input);
+        let (numerator, input) = Self::parse_number(input)?;
+        let (denominator, input) = Self::parse_number(&input[1..]).unwrap();
+
+        let numerator = if is_positive {
+            i16::from(numerator)
+        } else {
+            -i16::from(numerator)
+        };
+
+        Some((numerator * (2520 / i16::from(denominator)), input))
+    }
+
+    fn gcd(mut x: i32, mut y: i32) -> i32 {
+        while y != 0 {
+            let z = x % y;
+
+            x = y;
+            y = z;
+        }
+
+        x
+    }
+
+    fn parse_expression(mut input: &[u8]) -> (i32, i32) {
+        let mut sum = 0;
+
+        while let Some((num, suffix)) = Self::parse_fraction(input) {
+            sum += i32::from(num);
+            input = suffix;
+        }
+
+        let gcd = Self::gcd(sum.abs(), 2520);
+
+        (sum / gcd, 2520 / gcd)
+    }
+
+    pub fn fraction_addition(expression: String) -> String {
+        use std::fmt::Write;
+
+        let mut expression = expression;
+        let (numerator, denominator) = Self::parse_expression(expression.as_bytes());
+
+        expression.clear();
+
+        write!(expression, "{numerator}/{denominator}").unwrap();
+
+        expression
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #592](https://leetcode.cn/problems/fraction-addition-and-subtraction/description/) · [LeetCode #592](https://leetcode.com/problems/fraction-addition-and-subtraction/description/)。

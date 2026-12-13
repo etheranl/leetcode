@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zigzag-conversion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-conversion/description/) · [源码文件](./6%20Zigzag%20Conversion.js)
+> [力扣中文题面](https://leetcode.cn/problems/zigzag-conversion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-conversion/description/) | 源码：[JavaScript](./6%20Zigzag%20Conversion.js) · [Go](./6%20Zigzag%20Conversion.go) · [Rust](./6%20Zigzag%20Conversion.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[6 Zigzag Conversion.js](./6%20Zigzag%20Conversion.js)
 
 ```javascript
@@ -139,9 +141,64 @@ var convert = function (s, numRows) {
 };
 ```
 
+### Go
+
+> 源码：[6 Zigzag Conversion.go](./6%20Zigzag%20Conversion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zigzag-conversion/description/
+
+func convert(s string, numRows int) string {
+	if numRows == 1 {
+		return s
+	}
+	g := make([][]byte, numRows)
+	i, k := 0, -1
+	for _, c := range s {
+		g[i] = append(g[i], byte(c))
+		if i == 0 || i == numRows-1 {
+			k = -k
+		}
+		i += k
+	}
+	return string(bytes.Join(g, nil))
+}
+```
+
+### Rust
+
+> 源码：[6 Zigzag Conversion.rs](./6%20Zigzag%20Conversion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zigzag-conversion/description/
+
+impl Solution {
+    pub fn convert(s: String, num_rows: i32) -> String {
+        if num_rows == 1 {
+            return s;
+        }
+
+        let num_rows = num_rows as usize;
+        let mut g = vec![String::new(); num_rows];
+        let mut i = 0;
+        let mut k = -1;
+
+        for c in s.chars() {
+            g[i].push(c);
+            if i == 0 || i == num_rows - 1 {
+                k = -k;
+            }
+            i = (i as isize + k) as usize;
+        }
+
+        g.concat()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #6](https://leetcode.cn/problems/zigzag-conversion/description/) · [LeetCode #6](https://leetcode.com/problems/zigzag-conversion/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-enemy-forts-that-can-be-captured/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-enemy-forts-that-can-be-captured/description/) · [源码文件](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-enemy-forts-that-can-be-captured/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-enemy-forts-that-can-be-captured/description/) | 源码：[JavaScript](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.js) · [Go](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.go) · [Rust](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2511 Maximum Enemy Forts That Can Be Captured.js](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.js)
 
 ```javascript
@@ -131,9 +133,64 @@ function captureForts(forts) {
 }
 ```
 
+### Go
+
+> 源码：[2511 Maximum Enemy Forts That Can Be Captured.go](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-enemy-forts-that-can-be-captured/description/
+
+func captureForts(forts []int) (ans int) {
+	n := len(forts)
+	i := 0
+	for i < n {
+		j := i + 1
+		if forts[i] != 0 {
+			for j < n && forts[j] == 0 {
+				j++
+			}
+			if j < n && forts[i]+forts[j] == 0 {
+				ans = max(ans, j-i-1)
+			}
+		}
+		i = j
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2511 Maximum Enemy Forts That Can Be Captured.rs](./2511%20Maximum%20Enemy%20Forts%20That%20Can%20Be%20Captured.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-enemy-forts-that-can-be-captured/description/
+
+impl Solution {
+    pub fn capture_forts(forts: Vec<i32>) -> i32 {
+        let n = forts.len();
+        let mut ans = 0;
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            if forts[i] != 0 {
+                while j < n && forts[j] == 0 {
+                    j += 1;
+                }
+                if j < n && forts[i] + forts[j] == 0 {
+                    ans = ans.max(j - i - 1);
+                }
+            }
+            i = j;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2511](https://leetcode.cn/problems/maximum-enemy-forts-that-can-be-captured/description/) · [LeetCode #2511](https://leetcode.com/problems/maximum-enemy-forts-that-can-be-captured/description/)。

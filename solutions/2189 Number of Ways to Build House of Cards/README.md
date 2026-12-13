@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-build-house-of-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/description/) · [源码文件](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-build-house-of-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/description/) | 源码：[JavaScript](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.js) · [Go](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.go) · [Rust](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2189 Number of Ways to Build House of Cards.js](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.js)
 
 ```javascript
@@ -147,9 +149,73 @@ function houseOfCards(n) {
 }
 ```
 
+### Go
+
+> 源码：[2189 Number of Ways to Build House of Cards.go](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/description/
+
+func houseOfCards(n int) int {
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n/3+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(n, k int) int
+	dfs = func(n, k int) int {
+		x := 3*k + 2
+		if x > n {
+			return 0
+		}
+		if x == n {
+			return 1
+		}
+		if f[n][k] == -1 {
+			f[n][k] = dfs(n-x, k+1) + dfs(n, k+1)
+		}
+		return f[n][k]
+	}
+	return dfs(n, 0)
+}
+```
+
+### Rust
+
+> 源码：[2189 Number of Ways to Build House of Cards.rs](./2189%20Number%20of%20Ways%20to%20Build%20House%20of%20Cards.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/description/
+
+impl Solution {
+    pub fn house_of_cards(n: i32) -> i32 {
+        let n = n as usize;
+        let mut f = vec![vec![-1i32; n / 3 + 1]; n + 1];
+
+        fn dfs(n: usize, k: usize, f: &mut [Vec<i32>]) -> i32 {
+            let x = 3 * k + 2;
+            if x > n {
+                return 0;
+            }
+            if x == n {
+                return 1;
+            }
+            if f[n][k] == -1 {
+                f[n][k] = dfs(n - x, k + 1, f) + dfs(n, k + 1, f);
+            }
+            f[n][k]
+        }
+
+        dfs(n, 0, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2189](https://leetcode.cn/problems/number-of-ways-to-build-house-of-cards/description/) · [LeetCode #2189](https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/description/)。

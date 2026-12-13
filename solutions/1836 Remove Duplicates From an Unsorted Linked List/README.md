@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-an-unsorted-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-an-unsorted-linked-list/description/) · [源码文件](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-an-unsorted-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-an-unsorted-linked-list/description/) | 源码：[JavaScript](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.js) · [Go](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.go) · [Rust](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1836 Remove Duplicates From an Unsorted Linked List.js](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.js)
 
 ```javascript
@@ -111,9 +113,74 @@ function deleteDuplicatesUnsorted(head) {
 }
 ```
 
+### Go
+
+> 源码：[1836 Remove Duplicates From an Unsorted Linked List.go](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-an-unsorted-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func deleteDuplicatesUnsorted(head *ListNode) *ListNode {
+	cnt := map[int]int{}
+	for cur := head; cur != nil; cur = cur.Next {
+		cnt[cur.Val]++
+	}
+	dummy := &ListNode{0, head}
+	for pre, cur := dummy, head; cur != nil; cur = cur.Next {
+		if cnt[cur.Val] > 1 {
+			pre.Next = cur.Next
+		} else {
+			pre = cur
+		}
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[1836 Remove Duplicates From an Unsorted Linked List.rs](./1836%20Remove%20Duplicates%20From%20an%20Unsorted%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-an-unsorted-linked-list/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn delete_duplicates_unsorted(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut cur_ref = head.as_ref();
+        while let Some(node) = cur_ref {
+            *cnt.entry(node.val).or_insert(0) += 1;
+            cur_ref = node.next.as_ref();
+        }
+
+        let mut dummy = Box::new(ListNode::new(0));
+        let mut tail = &mut dummy;
+        let mut cur = head;
+        while let Some(mut node) = cur {
+            cur = node.next.take();
+            if cnt[&node.val] == 1 {
+                tail.next = Some(node);
+                tail = tail.next.as_mut().unwrap();
+            }
+        }
+        dummy.next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1836](https://leetcode.cn/problems/remove-duplicates-from-an-unsorted-linked-list/description/) · [LeetCode #1836](https://leetcode.com/problems/remove-duplicates-from-an-unsorted-linked-list/description/)。

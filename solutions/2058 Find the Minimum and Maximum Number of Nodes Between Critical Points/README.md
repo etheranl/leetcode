@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/) · [源码文件](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/) | 源码：[JavaScript](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.js) · [Go](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.go) · [Rust](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2058 Find the Minimum and Maximum Number of Nodes Between Critical Points.js](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.js)
 
 ```javascript
@@ -173,9 +175,97 @@ function nodesBetweenCriticalPoints(head) {
 }
 ```
 
+### Go
+
+> 源码：[2058 Find the Minimum and Maximum Number of Nodes Between Critical Points.go](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func nodesBetweenCriticalPoints(head *ListNode) []int {
+	ans := []int{1 << 30, 0}
+	first, last := -1, -1
+	for i := 0; head.Next.Next != nil; head, i = head.Next, i+1 {
+		a, b, c := head.Val, head.Next.Val, head.Next.Next.Val
+		if b < min(a, c) || b > max(a, c) {
+			if last == -1 {
+				first, last = i, i
+			} else {
+				ans[0] = min(ans[0], i-last)
+				last = i
+				ans[1] = max(ans[1], last-first)
+			}
+		}
+	}
+	if first == last {
+		return []int{-1, -1}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2058 Find the Minimum and Maximum Number of Nodes Between Critical Points.rs](./2058%20Find%20the%20Minimum%20and%20Maximum%20Number%20of%20Nodes%20Between%20Critical%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/
+
+use std::cmp::Ordering;
+use std::iter;
+
+impl Solution {
+    pub fn nodes_between_critical_points(head: Option<Box<ListNode>>) -> Vec<i32> {
+        let first_node = *head.unwrap();
+        let second_node = *first_node.next.unwrap();
+        let mut prev_1 = first_node.val;
+        let mut prev_2 = second_node.val;
+
+        let mut iter = iter::successors(second_node.next.as_deref(), |node| node.next.as_deref())
+            .enumerate()
+            .filter_map(|(i, node)| {
+                let result = (match prev_1.cmp(&prev_2) {
+                    Ordering::Less => node.val < prev_2,
+                    Ordering::Equal => false,
+                    Ordering::Greater => prev_2 < node.val,
+                })
+                .then_some(i);
+
+                prev_1 = prev_2;
+                prev_2 = node.val;
+
+                result
+            });
+
+        iter.next()
+            .and_then(|first| Some((first, iter.next()?)))
+            .map_or([-1, -1], |(first, second)| {
+                let mut min_distance = second - first;
+                let mut prev = second;
+
+                for i in iter {
+                    min_distance = min_distance.min(i - prev);
+                    prev = i;
+                }
+
+                [min_distance as _, (prev - first) as _]
+            })
+            .into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2058](https://leetcode.cn/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/) · [LeetCode #2058](https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/description/)。

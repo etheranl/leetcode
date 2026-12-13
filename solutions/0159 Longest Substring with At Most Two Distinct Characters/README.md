@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/description/) · [源码文件](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/description/) | 源码：[JavaScript](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.js) · [Go](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.go) · [Rust](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.rs)
 
 ## 题目描述
 
@@ -71,6 +71,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[159 Longest Substring with At Most Two Distinct Characters.js](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.js)
 
 ```javascript
@@ -105,9 +107,74 @@ var lengthOfLongestSubstringTwoDistinct = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[159 Longest Substring with At Most Two Distinct Characters.go](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/description/
+
+func lengthOfLongestSubstringTwoDistinct(s string) (ans int) {
+	cnt := map[byte]int{}
+	j := 0
+	for i := range s {
+		cnt[s[i]]++
+		for len(cnt) > 2 {
+			cnt[s[j]]--
+			if cnt[s[j]] == 0 {
+				delete(cnt, s[j])
+			}
+			j++
+		}
+		ans = max(ans, i-j+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[159 Longest Substring with At Most Two Distinct Characters.rs](./159%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/description/
+
+impl Solution {
+    pub fn length_of_longest_substring_two_distinct(s: String) -> i32 {
+        let s: Vec<char> = s.chars().collect();
+        let mut count: Vec<usize> = vec![0; 256];
+        let mut start = 0;
+        let mut end = 0;
+        let mut res = 0;
+        let n = s.len();
+        let mut sum = 0;
+        while end < n {
+            if sum <= 2 {
+                count[s[end] as usize] += 1;
+                if count[s[end] as usize] == 1 {
+                    sum += 1;
+                }
+                end += 1;
+            } else {
+                count[s[start] as usize] -= 1;
+                if count[s[start] as usize] == 0 {
+                    sum -= 1;
+                }
+                start += 1;
+            }
+            if sum <= 2 {
+                res = res.max(end - start);
+            }
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #159](https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/description/) · [LeetCode #159](https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/description/)。

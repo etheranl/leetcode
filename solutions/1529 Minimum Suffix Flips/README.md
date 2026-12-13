@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-suffix-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-suffix-flips/description/) · [源码文件](./1529%20Minimum%20Suffix%20Flips.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-suffix-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-suffix-flips/description/) | 源码：[JavaScript](./1529%20Minimum%20Suffix%20Flips.js) · [Go](./1529%20Minimum%20Suffix%20Flips.go) · [Rust](./1529%20Minimum%20Suffix%20Flips.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1529 Minimum Suffix Flips.js](./1529%20Minimum%20Suffix%20Flips.js)
 
 ```javascript
@@ -126,9 +128,49 @@ function minFlips(target) {
 }
 ```
 
+### Go
+
+> 源码：[1529 Minimum Suffix Flips.go](./1529%20Minimum%20Suffix%20Flips.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-suffix-flips/description/
+
+func minFlips(target string) int {
+	ans := 0
+	for _, c := range target {
+		v := int(c - '0')
+		if ((ans & 1) ^ v) != 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1529 Minimum Suffix Flips.rs](./1529%20Minimum%20Suffix%20Flips.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-suffix-flips/description/
+
+impl Solution {
+    pub fn min_flips(target: String) -> i32 {
+        let mut ans = 0;
+        for c in target.chars() {
+            let bit = (c as u8 - b'0') as i32;
+            if ans % 2 != bit {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1529](https://leetcode.cn/problems/minimum-suffix-flips/description/) · [LeetCode #1529](https://leetcode.com/problems/minimum-suffix-flips/description/)。

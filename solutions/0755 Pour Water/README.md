@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pour-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pour-water/description/) · [源码文件](./755%20Pour%20Water.js)
+> [力扣中文题面](https://leetcode.cn/problems/pour-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pour-water/description/) | 源码：[JavaScript](./755%20Pour%20Water.js) · [Go](./755%20Pour%20Water.go) · [Rust](./755%20Pour%20Water.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[755 Pour Water.js](./755%20Pour%20Water.js)
 
 ```javascript
@@ -146,9 +148,69 @@ function pourWater(heights, volume, k) {
 }
 ```
 
+### Go
+
+> 源码：[755 Pour Water.go](./755%20Pour%20Water.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pour-water/description/
+
+func pourWater(heights []int, volume int, k int) []int {
+	for ; volume > 0; volume-- {
+		find := false
+		for _, d := range [2]int{-1, 1} {
+			i, j := k, k
+			for i+d >= 0 && i+d < len(heights) && heights[i+d] <= heights[i] {
+				if heights[i+d] < heights[i] {
+					j = i + d
+				}
+				i += d
+			}
+			if j != k {
+				find = true
+				heights[j]++
+				break
+			}
+		}
+		if !find {
+			heights[k]++
+		}
+	}
+	return heights
+}
+```
+
+### Rust
+
+> 源码：[755 Pour Water.rs](./755%20Pour%20Water.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pour-water/description/
+
+impl Solution {
+    pub fn pour_water(mut heights: Vec<i32>, v: i32, k: i32) -> Vec<i32> {
+        for _ in 0..v {
+            let mut cur = k as usize;
+            while cur > 0 && heights[cur] >= heights[cur - 1] {
+                cur -= 1;
+            }
+            while cur < heights.len() - 1 && heights[cur] >= heights[cur + 1] {
+                cur += 1;
+            }
+            while cur > k as usize && heights[cur] >= heights[cur - 1] {
+                cur -= 1;
+            }
+            heights[cur] += 1;
+        }
+        heights
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #755](https://leetcode.cn/problems/pour-water/description/) · [LeetCode #755](https://leetcode.com/problems/pour-water/description/)。

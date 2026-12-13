@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-grid-satisfies-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-grid-satisfies-conditions/description/) · [源码文件](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-grid-satisfies-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-grid-satisfies-conditions/description/) | 源码：[JavaScript](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.js) · [Go](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.go) · [Rust](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3142 Check if Grid Satisfies Conditions.js](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.js)
 
 ```javascript
@@ -146,9 +148,59 @@ function satisfiesConditions(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3142 Check if Grid Satisfies Conditions.go](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-grid-satisfies-conditions/description/
+
+func satisfiesConditions(grid [][]int) bool {
+	m, n := len(grid), len(grid[0])
+	for i, row := range grid {
+		for j, x := range row {
+			if i+1 < m && x != grid[i+1][j] {
+				return false
+			}
+			if j+1 < n && x == grid[i][j+1] {
+				return false
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3142 Check if Grid Satisfies Conditions.rs](./3142%20Check%20if%20Grid%20Satisfies%20Conditions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-grid-satisfies-conditions/description/
+
+impl Solution {
+    pub fn satisfies_conditions(grid: Vec<Vec<i32>>) -> bool {
+        let (first_row, rest_rows) = grid.split_first().unwrap();
+        let mut prev = -1;
+
+        first_row.iter().all(|&value| {
+            let result = value != prev;
+
+            prev = value;
+
+            result
+        }) && first_row
+            .iter()
+            .enumerate()
+            .all(|(column, &value)| rest_rows.iter().all(|row| row[column] == value))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3142](https://leetcode.cn/problems/check-if-grid-satisfies-conditions/description/) · [LeetCode #3142](https://leetcode.com/problems/check-if-grid-satisfies-conditions/description/)。

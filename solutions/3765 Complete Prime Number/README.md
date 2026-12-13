@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/complete-prime-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complete-prime-number/description/) · [源码文件](./3765%20Complete%20Prime%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/complete-prime-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complete-prime-number/description/) | 源码：[JavaScript](./3765%20Complete%20Prime%20Number.js) · [Go](./3765%20Complete%20Prime%20Number.go) · [Rust](./3765%20Complete%20Prime%20Number.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3765 Complete Prime Number.js](./3765%20Complete%20Prime%20Number.js)
 
 ```javascript
@@ -162,9 +164,100 @@ function completePrime(num) {
 }
 ```
 
+### Go
+
+> 源码：[3765 Complete Prime Number.go](./3765%20Complete%20Prime%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/complete-prime-number/description/
+
+func completePrime(num int) bool {
+    isPrime := func(x int) bool {
+        if x < 2 {
+            return false
+        }
+        for i := 2; i*i <= x; i++ {
+            if x%i == 0 {
+                return false
+            }
+        }
+        return true
+    }
+
+    s := strconv.Itoa(num)
+
+    x := 0
+    for i := 0; i < len(s); i++ {
+        x = x*10 + int(s[i]-'0')
+        if !isPrime(x) {
+            return false
+        }
+    }
+
+    x = 0
+    p := 1
+    for i := len(s) - 1; i >= 0; i-- {
+        x = p*int(s[i]-'0') + x
+        p *= 10
+        if !isPrime(x) {
+            return false
+        }
+    }
+
+    return true
+}
+```
+
+### Rust
+
+> 源码：[3765 Complete Prime Number.rs](./3765%20Complete%20Prime%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/complete-prime-number/description/
+
+impl Solution {
+    pub fn complete_prime(num: i32) -> bool {
+        fn is_prime(x: i64) -> bool {
+            if x < 2 {
+                return false;
+            }
+            let mut i = 2i64;
+            while i <= x / i {
+                if x % i == 0 {
+                    return false;
+                }
+                i += 1;
+            }
+            true
+        }
+
+        let s = num.to_string();
+        let bytes = s.as_bytes();
+        let mut x = 0i64;
+        for &b in bytes {
+            x = x * 10 + (b - b'0') as i64;
+            if !is_prime(x) {
+                return false;
+            }
+        }
+
+        x = 0;
+        let mut p = 1i64;
+        for &b in bytes.iter().rev() {
+            x += p * (b - b'0') as i64;
+            p *= 10;
+            if !is_prime(x) {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3765](https://leetcode.cn/problems/complete-prime-number/description/) · [LeetCode #3765](https://leetcode.com/problems/complete-prime-number/description/)。

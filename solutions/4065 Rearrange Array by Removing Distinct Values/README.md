@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`有序集合`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-by-removing-distinct-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-by-removing-distinct-values/description/) · [源码文件](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-by-removing-distinct-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-by-removing-distinct-values/description/) | 源码：[JavaScript](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.js) · [Go](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.go) · [Rust](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.rs)
 
 ## 题目描述
 
@@ -166,6 +166,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4065 Rearrange Array by Removing Distinct Values.js](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.js)
 
 ```javascript
@@ -196,9 +198,71 @@ function rearrangeArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4065 Rearrange Array by Removing Distinct Values.go](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-array-by-removing-distinct-values/description/
+
+func rearrangeArray(nums []int) []int {
+	mx := slices.Max(nums)
+
+	cnt := make([]int, mx+1)
+	for _, x := range nums {
+		cnt[x]++
+	}
+
+	ans := make([]int, 0, len(nums))
+	for len(ans) < len(nums) {
+		for x := 1; x <= mx; x++ {
+			if cnt[x] > 0 {
+				ans = append(ans, x)
+				cnt[x]--
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4065 Rearrange Array by Removing Distinct Values.rs](./4065%20Rearrange%20Array%20by%20Removing%20Distinct%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-array-by-removing-distinct-values/description/
+
+impl Solution {
+    pub fn rearrange_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let n = nums.len() as u8;
+        let mut counts = [0_u8; 100];
+
+        for &num in &nums {
+            counts[num.cast_unsigned() as usize - 1] += 1;
+        }
+
+        nums.clear();
+
+        while (nums.len() as u8) < n {
+            (1..).zip(&mut counts).for_each(|(i, count)| {
+                if *count != 0 {
+                    *count -= 1;
+                    nums.push(i);
+                }
+            });
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4065](https://leetcode.cn/problems/rearrange-array-by-removing-distinct-values/description/) · [LeetCode #4065](https://leetcode.com/problems/rearrange-array-by-removing-distinct-values/description/)。

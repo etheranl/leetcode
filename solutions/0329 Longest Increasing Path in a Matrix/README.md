@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`记忆化`、`数组`、`动态规划`、`有向无环图`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/) · [源码文件](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/) | 源码：[JavaScript](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.js) · [Go](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.go) · [Rust](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[329 Longest Increasing Path in a Matrix.js](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.js)
 
 ```javascript
@@ -135,9 +137,108 @@ var longestIncreasingPath = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[329 Longest Increasing Path in a Matrix.go](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/
+
+func longestIncreasingPath(matrix [][]int) (ans int) {
+	m, n := len(matrix), len(matrix[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if 0 <= x && x < m && 0 <= y && y < n && matrix[x][y] > matrix[i][j] {
+				f[i][j] = max(f[i][j], dfs(x, y))
+			}
+		}
+		f[i][j]++
+		return f[i][j]
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			ans = max(ans, dfs(i, j))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[329 Longest Increasing Path in a Matrix.rs](./329%20Longest%20Increasing%20Path%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/
+
+impl Solution {
+    fn dfs(matrix: &[Vec<i32>], i: usize, j: usize, columns: usize, cache: &mut [i32]) -> i32 {
+        let key = columns * i + j;
+
+        match cache[key] {
+            0 => {
+                let value = matrix[i][j];
+                let mut max_length = 0;
+                let row = matrix[i].as_slice();
+
+                for (next, (next_i, next_j)) in [
+                    matrix
+                        .get(i.wrapping_sub(1))
+                        .map(|row| (row[j], (i.wrapping_sub(1), j))),
+                    row.get(j.wrapping_sub(1)).map(|&next| (next, (i, j.wrapping_sub(1)))),
+                    row.get(j + 1).map(|&next| (next, (i, j + 1))),
+                    matrix.get(i + 1).map(|row| (row[j], (i + 1, j))),
+                ]
+                .iter()
+                .copied()
+                .flatten()
+                {
+                    if value < next {
+                        max_length = max_length.max(Self::dfs(matrix, next_i, next_j, columns, cache));
+                    }
+                }
+
+                max_length += 1;
+
+                cache[key] = max_length;
+
+                max_length
+            }
+            length => length,
+        }
+    }
+
+    pub fn longest_increasing_path(matrix: Vec<Vec<i32>>) -> i32 {
+        let mut result = 0;
+        let rows = matrix.len();
+        let columns = matrix.first().map_or(0, Vec::len);
+        let mut cache = vec![0; columns * matrix.len()];
+
+        for i in 0..rows {
+            for j in 0..columns {
+                result = result.max(Self::dfs(&matrix, i, j, columns, &mut cache));
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #329](https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/description/) · [LeetCode #329](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/)。

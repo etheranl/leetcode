@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string/description/) · [源码文件](./344%20Reverse%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string/description/) | 源码：[JavaScript](./344%20Reverse%20String.js) · [Go](./344%20Reverse%20String.go) · [Rust](./344%20Reverse%20String.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[344 Reverse String.js](./344%20Reverse%20String.js)
 
 ```javascript
@@ -91,9 +93,43 @@ var reverseString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[344 Reverse String.go](./344%20Reverse%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-string/description/
+
+func reverseString(s []byte) {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		s[i], s[j] = s[j], s[i]
+	}
+}
+```
+
+### Rust
+
+> 源码：[344 Reverse String.rs](./344%20Reverse%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-string/description/
+
+impl Solution {
+    pub fn reverse_string(s: &mut Vec<char>) {
+        let mut i = 0;
+        let mut j = s.len() - 1;
+        while i < j {
+            s.swap(i, j);
+            i += 1;
+            j -= 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #344](https://leetcode.cn/problems/reverse-string/description/) · [LeetCode #344](https://leetcode.com/problems/reverse-string/description/)。

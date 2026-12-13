@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flood-fill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flood-fill/description/) · [源码文件](./733%20Flood%20Fill.js)
+> [力扣中文题面](https://leetcode.cn/problems/flood-fill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flood-fill/description/) | 源码：[JavaScript](./733%20Flood%20Fill.js) · [Go](./733%20Flood%20Fill.go) · [Rust](./733%20Flood%20Fill.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[733 Flood Fill.js](./733%20Flood%20Fill.js)
 
 ```javascript
@@ -149,9 +151,90 @@ function floodFill(image, sr, sc, color) {
 }
 ```
 
+### Go
+
+> 源码：[733 Flood Fill.go](./733%20Flood%20Fill.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flood-fill/description/
+
+func floodFill(image [][]int, sr int, sc int, color int) [][]int {
+	m, n := len(image), len(image[0])
+	oc := image[sr][sc]
+	if oc == color {
+		return image
+	}
+
+	dirs := []int{-1, 0, 1, 0, -1}
+
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		image[i][j] = color
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && image[x][y] == oc {
+				dfs(x, y)
+			}
+		}
+	}
+
+	dfs(sr, sc)
+	return image
+}
+```
+
+### Rust
+
+> 源码：[733 Flood Fill.rs](./733%20Flood%20Fill.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flood-fill/description/
+
+impl Solution {
+    pub fn flood_fill(mut image: Vec<Vec<i32>>, sr: i32, sc: i32, color: i32) -> Vec<Vec<i32>> {
+        let m = image.len();
+        let n = image[0].len();
+        let sr = sr as usize;
+        let sc = sc as usize;
+
+        let oc = image[sr][sc];
+        if oc == color {
+            return image;
+        }
+        let dirs = [-1, 0, 1, 0, -1];
+        fn dfs(
+            image: &mut Vec<Vec<i32>>,
+            i: usize,
+            j: usize,
+            oc: i32,
+            color: i32,
+            m: usize,
+            n: usize,
+            dirs: &[i32; 5],
+        ) {
+            image[i][j] = color;
+            for k in 0..4 {
+                let x = i as isize + dirs[k] as isize;
+                let y = j as isize + dirs[k + 1] as isize;
+                if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                    let x = x as usize;
+                    let y = y as usize;
+                    if image[x][y] == oc {
+                        dfs(image, x, y, oc, color, m, n, dirs);
+                    }
+                }
+            }
+        }
+
+        dfs(&mut image, sr, sc, oc, color, m, n, &dirs);
+        image
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #733](https://leetcode.cn/problems/flood-fill/description/) · [LeetCode #733](https://leetcode.com/problems/flood-fill/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/library-late-fee-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/library-late-fee-calculator/description/) · [源码文件](./3687%20Library%20Late%20Fee%20Calculator.js)
+> [力扣中文题面](https://leetcode.cn/problems/library-late-fee-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/library-late-fee-calculator/description/) | 源码：[JavaScript](./3687%20Library%20Late%20Fee%20Calculator.js) · [Go](./3687%20Library%20Late%20Fee%20Calculator.go) · [Rust](./3687%20Library%20Late%20Fee%20Calculator.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3687 Library Late Fee Calculator.js](./3687%20Library%20Late%20Fee%20Calculator.js)
 
 ```javascript
@@ -147,9 +149,53 @@ function lateFee(daysLate) {
 }
 ```
 
+### Go
+
+> 源码：[3687 Library Late Fee Calculator.go](./3687%20Library%20Late%20Fee%20Calculator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/library-late-fee-calculator/description/
+
+func lateFee(daysLate []int) (ans int) {
+	f := func(x int) int {
+		if x == 1 {
+			return 1
+		} else if x > 5 {
+			return 3 * x
+		}
+		return 2 * x
+	}
+	for _, x := range daysLate {
+		ans += f(x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3687 Library Late Fee Calculator.rs](./3687%20Library%20Late%20Fee%20Calculator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/library-late-fee-calculator/description/
+
+impl Solution {
+    pub fn late_fee(days_late: Vec<i32>) -> i32 {
+        days_late
+            .into_iter()
+            .map(|x| match x {
+                1 => 1,
+                2..=5 => 2 * x,
+                _ => 3 * x,
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3687](https://leetcode.cn/problems/library-late-fee-calculator/description/) · [LeetCode #3687](https://leetcode.com/problems/library-late-fee-calculator/description/)。

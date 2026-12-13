@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`分治`、`前缀和`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-even-odd-ratio-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-even-odd-ratio-i/description/) · [源码文件](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-even-odd-ratio-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-even-odd-ratio-i/description/) | 源码：[JavaScript](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.js) · [Go](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.go) · [Rust](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.rs)
 
 ## 题目描述
 
@@ -227,6 +227,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4011 Count Subarrays With Even Odd Ratio I.js](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.js)
 
 ```javascript
@@ -257,9 +259,66 @@ function countRatioSubarrays(nums, a, b) {
 }
 ```
 
+### Go
+
+> 源码：[4011 Count Subarrays With Even Odd Ratio I.go](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-even-odd-ratio-i/description/
+
+func countRatioSubarrays(nums []int, a int, b int) int {
+	n := len(nums)
+	var ans int64 = 0
+
+	for i := 0; i < n; i++ {
+		y := 0
+
+		for j := i; j < n; j++ {
+			y += nums[j] % 2
+			x := j - i + 1 - y
+
+			if y > 0 && int64(x)*int64(b) <= int64(y)*int64(a) {
+				ans++
+			}
+		}
+	}
+
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[4011 Count Subarrays With Even Odd Ratio I.rs](./4011%20Count%20Subarrays%20With%20Even%20Odd%20Ratio%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-even-odd-ratio-i/description/
+
+impl Solution {
+    pub fn count_ratio_subarrays(nums: Vec<i32>, a: i32, b: i32) -> i32 {
+        let n = nums.len();
+        let mut ans = 0i64;
+        let (a, b) = (a as i64, b as i64);
+
+        for i in 0..n {
+            let mut y = 0i64;
+            for j in i..n {
+                y += (nums[j] & 1) as i64;
+                let x = (j - i + 1) as i64 - y;
+                if y > 0 && x * b <= y * a {
+                    ans += 1;
+                }
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4011](https://leetcode.cn/problems/count-subarrays-with-even-odd-ratio-i/description/) · [LeetCode #4011](https://leetcode.com/problems/count-subarrays-with-even-odd-ratio-i/description/)。

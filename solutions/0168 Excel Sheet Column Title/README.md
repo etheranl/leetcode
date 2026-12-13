@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/excel-sheet-column-title/description/) · [LeetCode 英文题面](https://leetcode.com/problems/excel-sheet-column-title/description/) · [源码文件](./168%20Excel%20Sheet%20Column%20Title.js)
+> [力扣中文题面](https://leetcode.cn/problems/excel-sheet-column-title/description/) · [LeetCode 英文题面](https://leetcode.com/problems/excel-sheet-column-title/description/) | 源码：[JavaScript](./168%20Excel%20Sheet%20Column%20Title.js) · [Go](./168%20Excel%20Sheet%20Column%20Title.go) · [Rust](./168%20Excel%20Sheet%20Column%20Title.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[168 Excel Sheet Column Title.js](./168%20Excel%20Sheet%20Column%20Title.js)
 
 ```javascript
@@ -112,9 +114,57 @@ var convertToTitle = function (columnNumber) {
 };
 ```
 
+### Go
+
+> 源码：[168 Excel Sheet Column Title.go](./168%20Excel%20Sheet%20Column%20Title.go)
+
+```go
+// @desc see:https://leetcode.com/problems/excel-sheet-column-title/description/
+
+func convertToTitle(columnNumber int) string {
+	res := []rune{}
+	for columnNumber != 0 {
+		columnNumber -= 1
+		res = append([]rune{rune(columnNumber%26 + int('A'))}, res...)
+		columnNumber /= 26
+	}
+	return string(res)
+}
+```
+
+### Rust
+
+> 源码：[168 Excel Sheet Column Title.rs](./168%20Excel%20Sheet%20Column%20Title.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/excel-sheet-column-title/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn convert_to_title(column_number: i32) -> String {
+        let mut ret = String::from("");
+        let mut column_number = column_number;
+
+        while column_number > 0 {
+            if column_number <= 26 {
+                ret.push((('A' as u8) + (column_number as u8) - 1) as char);
+                break;
+            } else {
+                let mut left = column_number % 26;
+                left = if left == 0 { 26 } else { left };
+                ret.push((('A' as u8) + (left as u8) - 1) as char);
+                column_number = (column_number - 1) / 26;
+            }
+        }
+
+        ret.chars().rev().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #168](https://leetcode.cn/problems/excel-sheet-column-title/description/) · [LeetCode #168](https://leetcode.com/problems/excel-sheet-column-title/description/)。

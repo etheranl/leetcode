@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/as-far-from-land-as-possible/description/) · [LeetCode 英文题面](https://leetcode.com/problems/as-far-from-land-as-possible/description/) · [源码文件](./1162%20As%20Far%20from%20Land%20as%20Possible.js)
+> [力扣中文题面](https://leetcode.cn/problems/as-far-from-land-as-possible/description/) · [LeetCode 英文题面](https://leetcode.com/problems/as-far-from-land-as-possible/description/) | 源码：[JavaScript](./1162%20As%20Far%20from%20Land%20as%20Possible.js) · [Go](./1162%20As%20Far%20from%20Land%20as%20Possible.go) · [Rust](./1162%20As%20Far%20from%20Land%20as%20Possible.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1162 As Far from Land as Possible.js](./1162%20As%20Far%20from%20Land%20as%20Possible.js)
 
 ```javascript
@@ -157,9 +159,104 @@ function maxDistance(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1162 As Far from Land as Possible.go](./1162%20As%20Far%20from%20Land%20as%20Possible.go)
+
+```go
+// @desc see:https://leetcode.com/problems/as-far-from-land-as-possible/description/
+
+func maxDistance(grid [][]int) int {
+	n := len(grid)
+	q := [][2]int{}
+	for i, row := range grid {
+		for j, v := range row {
+			if v == 1 {
+				q = append(q, [2]int{i, j})
+			}
+		}
+	}
+	ans := -1
+	if len(q) == 0 || len(q) == n*n {
+		return ans
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		for i := len(q); i > 0; i-- {
+			p := q[0]
+			q = q[1:]
+			for k := 0; k < 4; k++ {
+				x, y := p[0]+dirs[k], p[1]+dirs[k+1]
+				if x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 0 {
+					grid[x][y] = 1
+					q = append(q, [2]int{x, y})
+				}
+			}
+		}
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1162 As Far from Land as Possible.rs](./1162%20As%20Far%20from%20Land%20as%20Possible.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/as-far-from-land-as-possible/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_distance(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let n = grid.len();
+        let mut queue = VecDeque::new();
+
+        for (y, row) in grid.iter().enumerate() {
+            for (x, &value) in row.iter().enumerate() {
+                if value != 0 {
+                    queue.push_back((y, x));
+                }
+            }
+        }
+
+        if queue.is_empty() || queue.len() == n * n {
+            -1
+        } else {
+            let mut result = 0;
+
+            loop {
+                for _ in 0..queue.len() {
+                    let (y, x) = queue.pop_front().unwrap();
+
+                    for (next_y, next_x) in [(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)] {
+                        if let Some(value @ 0) = grid.get_mut(next_y).and_then(|row| row.get_mut(next_x)) {
+                            *value = 1;
+
+                            queue.push_back((next_y, next_x));
+                        }
+                    }
+                }
+
+                if queue.is_empty() {
+                    break;
+                }
+
+                result += 1;
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1162](https://leetcode.cn/problems/as-far-from-land-as-possible/description/) · [LeetCode #1162](https://leetcode.com/problems/as-far-from-land-as-possible/description/)。

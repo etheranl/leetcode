@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-entering-a-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-entering-a-competition/description/) · [源码文件](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-entering-a-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-entering-a-competition/description/) | 源码：[JavaScript](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.js) · [Go](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.go) · [Rust](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2358 Maximum Number of Groups Entering a Competition.js](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.js)
 
 ```javascript
@@ -128,9 +130,49 @@ function maximumGroups(grades) {
 }
 ```
 
+### Go
+
+> 源码：[2358 Maximum Number of Groups Entering a Competition.go](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-entering-a-competition/description/
+
+func maximumGroups(grades []int) int {
+	n := len(grades)
+	return sort.Search(n, func(k int) bool {
+		k++
+		return k*k+k > n*2
+	})
+}
+```
+
+### Rust
+
+> 源码：[2358 Maximum Number of Groups Entering a Competition.rs](./2358%20Maximum%20Number%20of%20Groups%20Entering%20a%20Competition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-entering-a-competition/description/
+
+impl Solution {
+    pub fn maximum_groups(grades: Vec<i32>) -> i32 {
+        let n = grades.len() as i64;
+        let (mut l, mut r) = (0i64, n);
+        while l < r {
+            let mid = (l + r + 1) / 2;
+            if mid * mid + mid > 2 * n {
+                r = mid - 1;
+            } else {
+                l = mid;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2358](https://leetcode.cn/problems/maximum-number-of-groups-entering-a-competition/description/) · [LeetCode #2358](https://leetcode.com/problems/maximum-number-of-groups-entering-a-competition/description/)。

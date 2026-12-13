@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-palindromic-subsequences/description/) · [源码文件](./1332%20Remove%20Palindromic%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-palindromic-subsequences/description/) | 源码：[JavaScript](./1332%20Remove%20Palindromic%20Subsequences.js) · [Go](./1332%20Remove%20Palindromic%20Subsequences.go) · [Rust](./1332%20Remove%20Palindromic%20Subsequences.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1332 Remove Palindromic Subsequences.js](./1332%20Remove%20Palindromic%20Subsequences.js)
 
 ```javascript
@@ -106,9 +108,50 @@ function removePalindromeSub(s) {
 }
 ```
 
+### Go
+
+> 源码：[1332 Remove Palindromic Subsequences.go](./1332%20Remove%20Palindromic%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-palindromic-subsequences/description/
+
+func removePalindromeSub(s string) int {
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		if s[i] != s[j] {
+			return 2
+		}
+	}
+	return 1
+}
+```
+
+### Rust
+
+> 源码：[1332 Remove Palindromic Subsequences.rs](./1332%20Remove%20Palindromic%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-palindromic-subsequences/description/
+
+impl Solution {
+    pub fn remove_palindrome_sub(s: String) -> i32 {
+        let mut l = 0;
+        let mut r = s.len() - 1;
+        let s: Vec<char> = s.chars().collect();
+        while l < r {
+            if s[l] != s[r] {
+                return 2;
+            }
+            l += 1;
+            r -= 1;
+        }
+        1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1332](https://leetcode.cn/problems/remove-palindromic-subsequences/description/) · [LeetCode #1332](https://leetcode.com/problems/remove-palindromic-subsequences/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`分治`、`动态规划`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-circular-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-circular-subarray/description/) · [源码文件](./918%20Maximum%20Sum%20Circular%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-circular-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-circular-subarray/description/) | 源码：[JavaScript](./918%20Maximum%20Sum%20Circular%20Subarray.js) · [Go](./918%20Maximum%20Sum%20Circular%20Subarray.go) · [Rust](./918%20Maximum%20Sum%20Circular%20Subarray.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[918 Maximum Sum Circular Subarray.js](./918%20Maximum%20Sum%20Circular%20Subarray.js)
 
 ```javascript
@@ -162,9 +164,62 @@ function maxSubarraySumCircular(nums) {
 }
 ```
 
+### Go
+
+> 源码：[918 Maximum Sum Circular Subarray.go](./918%20Maximum%20Sum%20Circular%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-circular-subarray/description/
+
+func maxSubarraySumCircular(nums []int) int {
+	const inf = 1 << 30
+	pmi, pmx := 0, -inf
+	ans, s, smi := -inf, 0, inf
+	for _, x := range nums {
+		s += x
+		ans = max(ans, s-pmi)
+		smi = min(smi, s-pmx)
+		pmi = min(pmi, s)
+		pmx = max(pmx, s)
+	}
+	return max(ans, s-smi)
+}
+```
+
+### Rust
+
+> 源码：[918 Maximum Sum Circular Subarray.rs](./918%20Maximum%20Sum%20Circular%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-circular-subarray/description/
+
+impl Solution {
+    pub fn max_subarray_sum_circular(nums: Vec<i32>) -> i32 {
+        let mut min_result = i32::MAX;
+        let mut max_result = i32::MIN;
+        let mut sum = 0;
+        let mut min_sum = 0;
+        let mut max_sum = 0;
+
+        for num in nums {
+            min_result = min_result.min(sum - max_sum);
+
+            sum += num;
+
+            max_result = max_result.max(sum - min_sum);
+            min_sum = min_sum.min(sum);
+            max_sum = max_sum.max(sum);
+        }
+
+        max_result.max(sum - min_result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #918](https://leetcode.cn/problems/maximum-sum-circular-subarray/description/) · [LeetCode #918](https://leetcode.com/problems/maximum-sum-circular-subarray/description/)。

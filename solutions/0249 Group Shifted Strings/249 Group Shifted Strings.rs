@@ -1,0 +1,15 @@
+// @desc see:https://leetcode.com/problems/group-shifted-strings/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn group_strings(strings: Vec<String>) -> Vec<Vec<String>> {
+        let mut hm: HashMap<Vec<u8>, Vec<String>> = HashMap::new();
+        for s in strings {
+            let mut v: Vec<u8> = s.bytes().collect();
+            v = v.iter().map(|b| (b + 26 - v[0]) % 26).collect();
+            hm.entry(v).or_default().push(s);
+        }
+        hm.into_iter().map(|(_, v)| v).collect()
+    }
+}

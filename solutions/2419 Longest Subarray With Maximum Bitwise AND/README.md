@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-maximum-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-maximum-bitwise-and/description/) · [源码文件](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-maximum-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-maximum-bitwise-and/description/) | 源码：[JavaScript](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.js) · [Go](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.go) · [Rust](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2419 Longest Subarray With Maximum Bitwise AND.js](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.js)
 
 ```javascript
@@ -129,9 +131,58 @@ var longestSubarray = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2419 Longest Subarray With Maximum Bitwise AND.go](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-with-maximum-bitwise-and/description/
+
+func longestSubarray(nums []int) (ans int) {
+	mx := slices.Max(nums)
+	cnt := 0
+	for _, x := range nums {
+		if x == mx {
+			cnt++
+			ans = max(ans, cnt)
+		} else {
+			cnt = 0
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2419 Longest Subarray With Maximum Bitwise AND.rs](./2419%20Longest%20Subarray%20With%20Maximum%20Bitwise%20AND.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-with-maximum-bitwise-and/description/
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>) -> i32 {
+        let mx = *nums.iter().max().unwrap();
+        let mut ans = 0;
+        let mut cnt = 0;
+
+        for &x in nums.iter() {
+            if x == mx {
+                cnt += 1;
+                ans = ans.max(cnt);
+            } else {
+                cnt = 0;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2419](https://leetcode.cn/problems/longest-subarray-with-maximum-bitwise-and/description/) · [LeetCode #2419](https://leetcode.com/problems/longest-subarray-with-maximum-bitwise-and/description/)。

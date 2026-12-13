@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`计数`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-servers-that-communicate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-servers-that-communicate/description/) · [源码文件](./1267%20Count%20Servers%20that%20Communicate.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-servers-that-communicate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-servers-that-communicate/description/) | 源码：[JavaScript](./1267%20Count%20Servers%20that%20Communicate.js) · [Go](./1267%20Count%20Servers%20that%20Communicate.go) · [Rust](./1267%20Count%20Servers%20that%20Communicate.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1267 Count Servers that Communicate.js](./1267%20Count%20Servers%20that%20Communicate.js)
 
 ```javascript
@@ -130,9 +132,68 @@ function countServers(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1267 Count Servers that Communicate.go](./1267%20Count%20Servers%20that%20Communicate.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-servers-that-communicate/description/
+
+func countServers(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	row, col := make([]int, m), make([]int, n)
+	for i := range grid {
+		for j, x := range grid[i] {
+			row[i] += x
+			col[j] += x
+		}
+	}
+	for i := range grid {
+		for j, x := range grid[i] {
+			if x == 1 && (row[i] > 1 || col[j] > 1) {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1267 Count Servers that Communicate.rs](./1267%20Count%20Servers%20that%20Communicate.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-servers-that-communicate/description/
+
+impl Solution {
+    pub fn count_servers(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut row = vec![0; m];
+        let mut col = vec![0; n];
+        for i in 0..m {
+            for j in 0..n {
+                row[i] += grid[i][j];
+                col[j] += grid[i][j];
+            }
+        }
+        let mut ans = 0;
+        for i in 0..m {
+            for j in 0..n {
+                if grid[i][j] == 1 && (row[i] > 1 || col[j] > 1) {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1267](https://leetcode.cn/problems/count-servers-that-communicate/description/) · [LeetCode #1267](https://leetcode.com/problems/count-servers-that-communicate/description/)。

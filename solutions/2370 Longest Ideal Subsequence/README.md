@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-ideal-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-ideal-subsequence/description/) · [源码文件](./2370%20Longest%20Ideal%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-ideal-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-ideal-subsequence/description/) | 源码：[JavaScript](./2370%20Longest%20Ideal%20Subsequence.js) · [Go](./2370%20Longest%20Ideal%20Subsequence.go) · [Rust](./2370%20Longest%20Ideal%20Subsequence.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2370 Longest Ideal Subsequence.js](./2370%20Longest%20Ideal%20Subsequence.js)
 
 ```javascript
@@ -118,9 +120,69 @@ function longestIdealString(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2370 Longest Ideal Subsequence.go](./2370%20Longest%20Ideal%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-ideal-subsequence/description/
+
+func longestIdealString(s string, k int) int {
+	n := len(s)
+	ans := 1
+	dp := make([]int, n)
+	for i := range dp {
+		dp[i] = 1
+	}
+	d := map[byte]int{s[0]: 0}
+	for i := 1; i < n; i++ {
+		a := s[i]
+		for b := byte('a'); b <= byte('z'); b++ {
+			if int(a)-int(b) > k || int(b)-int(a) > k {
+				continue
+			}
+			if v, ok := d[b]; ok {
+				dp[i] = max(dp[i], dp[v]+1)
+			}
+		}
+		d[a] = i
+		ans = max(ans, dp[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2370 Longest Ideal Subsequence.rs](./2370%20Longest%20Ideal%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-ideal-subsequence/description/
+
+impl Solution {
+    fn fold_max(s: &[u32]) -> u32 {
+        s.iter().fold(0, |max, &x| max.max(x))
+    }
+
+    pub fn longest_ideal_string(s: String, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut cache = [0_u32; 26];
+
+        for c in s.into_bytes() {
+            let c = usize::from(c - b'a');
+
+            cache[c] = Self::fold_max(&cache[c.saturating_sub(k)..=(c + k).min(25)]) + 1;
+        }
+
+        Self::fold_max(&cache) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2370](https://leetcode.cn/problems/longest-ideal-subsequence/description/) · [LeetCode #2370](https://leetcode.com/problems/longest-ideal-subsequence/description/)。

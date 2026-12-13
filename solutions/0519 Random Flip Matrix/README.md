@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`水塘抽样`、`哈希表`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/random-flip-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-flip-matrix/description/) · [源码文件](./519%20Random%20Flip%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/random-flip-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-flip-matrix/description/) | 源码：[JavaScript](./519%20Random%20Flip%20Matrix.js) · [Go](./519%20Random%20Flip%20Matrix.go) · [Rust](./519%20Random%20Flip%20Matrix.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[519 Random Flip Matrix.js](./519%20Random%20Flip%20Matrix.js)
 
 ```javascript
@@ -117,9 +119,114 @@ Solution.prototype.reset = function () {
 };
 ```
 
+### Go
+
+> 源码：[519 Random Flip Matrix.go](./519%20Random%20Flip%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/random-flip-matrix/description/
+
+import (
+	"math/rand"
+)
+
+type Solution struct {
+	r     int
+	c     int
+	total int
+	mp    map[int]int
+}
+
+func Constructor(m int, n int) Solution {
+	return Solution{
+		r:     m,
+		c:     n,
+		total: m * n,
+		mp:    map[int]int{},
+	}
+}
+
+func (this *Solution) Flip() []int {
+	k := rand.Intn(this.total)
+	val := k
+	if v, ok := this.mp[k]; ok {
+		val = v
+	}
+	if _, ok := this.mp[this.total-1]; ok {
+		this.mp[k] = this.mp[this.total-1]
+	} else {
+		this.mp[k] = this.total - 1
+	}
+	delete(this.mp, this.total-1)
+	this.total--
+	newR, newC := val/this.c, val%this.c
+	return []int{newR, newC}
+}
+
+func (this *Solution) Reset() {
+	this.total = this.r * this.c
+	this.mp = map[int]int{}
+}
+```
+
+### Rust
+
+> 源码：[519 Random Flip Matrix.rs](./519%20Random%20Flip%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/random-flip-matrix/description/
+
+use std::collections::HashMap;
+
+struct Solution {
+    rows: i32,
+    cols: i32,
+    total: i32,
+    map: HashMap<i32, i32>,
+    seed: u64,
+}
+
+impl Solution {
+    fn new(m: i32, n: i32) -> Self {
+        Self {
+            rows: m,
+            cols: n,
+            total: m * n,
+            map: HashMap::new(),
+            seed: 0x9e3779b97f4a7c15,
+        }
+    }
+
+    fn next_u64(&mut self) -> u64 {
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed = x;
+        x
+    }
+
+    fn flip(&mut self) -> Vec<i32> {
+        let r = (self.next_u64() % (self.total as u64)) as i32;
+        self.total -= 1;
+        let idx = *self.map.get(&r).unwrap_or(&r);
+        let tail = *self.map.get(&self.total).unwrap_or(&self.total);
+        self.map.insert(r, tail);
+        vec![idx / self.cols, idx % self.cols]
+    }
+
+    fn reset(&mut self) {
+        self.total = self.rows * self.cols;
+        self.map.clear();
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #519](https://leetcode.cn/problems/random-flip-matrix/description/) · [LeetCode #519](https://leetcode.com/problems/random-flip-matrix/description/)。

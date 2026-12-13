@@ -1,0 +1,10 @@
+// @desc see:https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/
+
+func cellsInRange(s string) (ans []string) {
+	for i := s[0]; i <= s[3]; i++ {
+		for j := s[1]; j <= s[4]; j++ {
+			ans = append(ans, string(i)+string(j))
+		}
+	}
+	return
+}

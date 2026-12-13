@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/naming-a-company/description/) · [LeetCode 英文题面](https://leetcode.com/problems/naming-a-company/description/) · [源码文件](./2306%20Naming%20a%20Company.js)
+> [力扣中文题面](https://leetcode.cn/problems/naming-a-company/description/) · [LeetCode 英文题面](https://leetcode.com/problems/naming-a-company/description/) | 源码：[JavaScript](./2306%20Naming%20a%20Company.js) · [Go](./2306%20Naming%20a%20Company.go) · [Rust](./2306%20Naming%20a%20Company.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2306 Naming a Company.js](./2306%20Naming%20a%20Company.js)
 
 ```javascript
@@ -140,10 +142,88 @@ var distinctNames = function(ideas) {
 };
 ```
 
+### Go
+
+> 源码：[2306 Naming a Company.go](./2306%20Naming%20a%20Company.go)
+
+```go
+// @desc see:https://leetcode.com/problems/naming-a-company/description/
+
+func distinctNames(ideas []string) (ans int64) {
+	s := map[string]bool{}
+	for _, v := range ideas {
+		s[v] = true
+	}
+	f := [26][26]int{}
+	for _, v := range ideas {
+		i := int(v[0] - 'a')
+		t := []byte(v)
+		for j := 0; j < 26; j++ {
+			t[0] = 'a' + byte(j)
+			if !s[string(t)] {
+				f[i][j]++
+			}
+		}
+	}
+
+	for _, v := range ideas {
+		i := int(v[0] - 'a')
+		t := []byte(v)
+		for j := 0; j < 26; j++ {
+			t[0] = 'a' + byte(j)
+			if !s[string(t)] {
+				ans += int64(f[j][i])
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2306 Naming a Company.rs](./2306%20Naming%20a%20Company.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/naming-a-company/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn distinct_names(ideas: Vec<String>) -> i64 {
+        let mut groups = [(); 26].map(|()| HashSet::<u64>::new());
+
+        for idea in ideas {
+            let mut iter = idea.bytes();
+            let prefix = usize::from(iter.next().unwrap());
+            let suffix = iter.fold(0, |result, c| (result << 7) | u64::from(c));
+
+            groups[prefix - usize::from(b'a')].insert(suffix);
+        }
+
+        let mut result = 0;
+        let mut iter = groups.iter();
+
+        while let Some(left) = iter.next() {
+            if !left.is_empty() {
+                iter.clone().for_each(|right| {
+                    let intersections = left.intersection(right).count();
+
+                    result += (left.len() - intersections) * (right.len() - intersections);
+                });
+            }
+        }
+
+        (result * 2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2306](https://leetcode.cn/problems/naming-a-company/description/) · [LeetCode #2306](https://leetcode.com/problems/naming-a-company/description/)。

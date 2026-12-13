@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-substring-with-given-hash-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-substring-with-given-hash-value/description/) · [源码文件](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-substring-with-given-hash-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-substring-with-given-hash-value/description/) | 源码：[JavaScript](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.js) · [Go](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.go) · [Rust](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2156 Find Substring With Given Hash Value.js](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.js)
 
 ```javascript
@@ -148,9 +150,109 @@ var subStrHash = function (s, power, modulo, k, hashValue) {
 };
 ```
 
+### Go
+
+> 源码：[2156 Find Substring With Given Hash Value.go](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-substring-with-given-hash-value/description/
+
+func subStrHash(s string, power int, modulo int, k int, hashValue int) string {
+	h, p := 0, 1
+	n := len(s)
+	for i := n - 1; i >= n-k; i-- {
+		val := int(s[i] - 'a' + 1)
+		h = (h*power%modulo + val) % modulo
+		if i != n-k {
+			p = p * power % modulo
+		}
+	}
+	j := n - k
+	for i := n - k - 1; i >= 0; i-- {
+		pre := int(s[i+k] - 'a' + 1)
+		cur := int(s[i] - 'a' + 1)
+		h = ((h-pre*p%modulo+modulo)*power%modulo + cur) % modulo
+		if h == hashValue {
+			j = i
+		}
+	}
+	return s[j : j+k]
+}
+```
+
+### Rust
+
+> 源码：[2156 Find Substring With Given Hash Value.rs](./2156%20Find%20Substring%20With%20Given%20Hash%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-substring-with-given-hash-value/description/
+
+use std::num::NonZeroU64;
+
+impl Solution {
+    fn pow_mod(mut base: u64, mut exponent: u32, modulus: NonZeroU64) -> u64 {
+        let mut result = 1;
+
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                result = (result * base) % modulus;
+            }
+
+            base = (base * base) % modulus;
+            exponent >>= 1;
+        }
+
+        result
+    }
+
+    pub fn sub_str_hash(s: String, power: i32, modulo: i32, k: i32, hash_value: i32) -> String {
+        let slice = s.as_bytes();
+        let power = u64::from(power.cast_unsigned());
+        let modulo = NonZeroU64::new(u64::from(modulo.cast_unsigned())).unwrap();
+        let k = k.cast_unsigned() as usize;
+        let hash_value = hash_value.cast_unsigned();
+        let n = slice.len();
+        let mut current_hash = 0;
+
+        for &c in slice[n - k..].iter().rev() {
+            current_hash = (current_hash * power + u64::from(c - (b'a' - 1))) % modulo;
+        }
+
+        let mut iter = slice.iter().zip(&slice[k..]);
+        let mut i = n - k;
+        let mut start = 0;
+        let base = Self::pow_mod(power, k as u32 - 1, modulo);
+
+        loop {
+            if current_hash as u32 == hash_value {
+                start = i;
+            }
+
+            if let Some((&new, &old)) = iter.next_back() {
+                let (new, old) = (new - (b'a' - 1), old - (b'a' - 1));
+                let old_hash = (base * u64::from(old)) % modulo;
+
+                current_hash = ((current_hash + modulo.get() - old_hash) * power + u64::from(new)) % modulo;
+                i -= 1;
+            } else {
+                break;
+            }
+        }
+
+        let mut result = s;
+
+        result.truncate(start + k);
+        result.replace_range(..start, "");
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2156](https://leetcode.cn/problems/find-substring-with-given-hash-value/description/) · [LeetCode #2156](https://leetcode.com/problems/find-substring-with-given-hash-value/description/)。

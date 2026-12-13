@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`素性测试`、`筛法`、`素数筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-prime-numbers-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-prime-numbers-in-range/description/) · [源码文件](./2523%20Closest%20Prime%20Numbers%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-prime-numbers-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-prime-numbers-in-range/description/) | 源码：[JavaScript](./2523%20Closest%20Prime%20Numbers%20in%20Range.js) · [Go](./2523%20Closest%20Prime%20Numbers%20in%20Range.go) · [Rust](./2523%20Closest%20Prime%20Numbers%20in%20Range.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2523 Closest Prime Numbers in Range.js](./2523%20Closest%20Prime%20Numbers%20in%20Range.js)
 
 ```javascript
@@ -125,10 +127,149 @@ var closestPrimes = function(left, right) {
 };
 ```
 
+### Go
+
+> 源码：[2523 Closest Prime Numbers in Range.go](./2523%20Closest%20Prime%20Numbers%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-prime-numbers-in-range/description/
+
+func closestPrimes(left int, right int) []int {
+	cnt := 0
+	st := make([]bool, right+1)
+	prime := make([]int, right+1)
+	for i := 2; i <= right; i++ {
+		if !st[i] {
+			prime[cnt] = i
+			cnt++
+		}
+		for j := 0; prime[j] <= right/i; j++ {
+			st[prime[j]*i] = true
+			if i%prime[j] == 0 {
+				break
+			}
+		}
+	}
+	i, j := -1, -1
+	for k := 0; k < cnt; k++ {
+		if prime[k] >= left && prime[k] <= right {
+			if i == -1 {
+				i = k
+			}
+			j = k
+		}
+	}
+	ans := []int{-1, -1}
+	if i == j || i == -1 {
+		return ans
+	}
+	mi := 1 << 30
+	for k := i; k < j; k++ {
+		d := prime[k+1] - prime[k]
+		if d < mi {
+			mi = d
+			ans[0], ans[1] = prime[k], prime[k+1]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2523 Closest Prime Numbers in Range.rs](./2523%20Closest%20Prime%20Numbers%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-prime-numbers-in-range/description/
+
+use std::cmp::Ordering;
+use std::ops::ControlFlow;
+
+impl Solution {
+    fn helper(left: usize, right: usize) -> [i32; 2] {
+        match left.cmp(&3) {
+            Ordering::Less => return if right < 3 { [-1, -1] } else { [2, 3] },
+            Ordering::Equal => return if right < 5 { [-1, -1] } else { [3, 5] },
+            Ordering::Greater => {}
+        }
+
+        let mut result = [-1, -1];
+
+        if right > 2 {
+            let mut is_composite = vec![false; (right - 1) / 2].into_boxed_slice(); // `(3..).step_by(2)`.
+
+            (3..=right.isqrt()).step_by(2).for_each(|step| {
+                if !is_composite[step / 2 - 1] {
+                    let start = step * step;
+
+                    is_composite[start / 2 - 1..]
+                        .iter_mut()
+                        .step_by(step)
+                        .for_each(|x| *x = true);
+                }
+            });
+
+            let (mut prev, start) = if left < 3 {
+                (2, 0)
+            } else {
+                let from = left / 2 - 1;
+
+                if let Some(i) = is_composite[from..].iter().position(|&is_composite| !is_composite) {
+                    let index = from + i;
+
+                    (index as i32 * 2 + 3, index + 1)
+                } else {
+                    return result;
+                }
+            };
+
+            let mut min_gap = u32::MAX;
+
+            if let ControlFlow::Break(early_return) =
+                (3..)
+                    .step_by(2)
+                    .zip(&is_composite)
+                    .skip(start)
+                    .try_for_each(|(x, &is_composite)| {
+                        if !is_composite {
+                            let gap = (x - prev).cast_unsigned();
+
+                            if gap < min_gap {
+                                if gap == 2 {
+                                    return ControlFlow::Break([prev, x]);
+                                }
+
+                                min_gap = gap;
+                                result = [prev, x];
+                            }
+
+                            prev = x;
+                        }
+
+                        ControlFlow::Continue(())
+                    })
+            {
+                result = early_return;
+            }
+        }
+
+        result
+    }
+
+    pub fn closest_primes(left: i32, right: i32) -> Vec<i32> {
+        Vec::from(Self::helper(
+            left.cast_unsigned() as usize,
+            right.cast_unsigned() as usize,
+        ))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2523](https://leetcode.cn/problems/closest-prime-numbers-in-range/description/) · [LeetCode #2523](https://leetcode.com/problems/closest-prime-numbers-in-range/description/)。

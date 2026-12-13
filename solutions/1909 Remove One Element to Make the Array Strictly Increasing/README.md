@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-one-element-to-make-the-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-one-element-to-make-the-array-strictly-increasing/description/) · [源码文件](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-one-element-to-make-the-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-one-element-to-make-the-array-strictly-increasing/description/) | 源码：[JavaScript](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.js) · [Go](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.go) · [Rust](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1909 Remove One Element to Make the Array Strictly Increasing.js](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.js)
 
 ```javascript
@@ -136,9 +138,70 @@ function canBeIncreasing(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1909 Remove One Element to Make the Array Strictly Increasing.go](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-one-element-to-make-the-array-strictly-increasing/description/
+
+func canBeIncreasing(nums []int) bool {
+	check := func(k int) bool {
+		pre := 0
+		for i, x := range nums {
+			if i == k {
+				continue
+			}
+			if pre >= x {
+				return false
+			}
+			pre = x
+		}
+		return true
+	}
+	i := 0
+	for i+1 < len(nums) && nums[i] < nums[i+1] {
+		i++
+	}
+	return check(i) || check(i+1)
+}
+```
+
+### Rust
+
+> 源码：[1909 Remove One Element to Make the Array Strictly Increasing.rs](./1909%20Remove%20One%20Element%20to%20Make%20the%20Array%20Strictly%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-one-element-to-make-the-array-strictly-increasing/description/
+
+impl Solution {
+    pub fn can_be_increasing(nums: Vec<i32>) -> bool {
+        let check = |k: usize| -> bool {
+            let mut pre = 0;
+            for (i, &x) in nums.iter().enumerate() {
+                if i == k {
+                    continue;
+                }
+                if pre >= x {
+                    return false;
+                }
+                pre = x;
+            }
+            true
+        };
+
+        let mut i = 0;
+        while i + 1 < nums.len() && nums[i] < nums[i + 1] {
+            i += 1;
+        }
+        check(i) || check(i + 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1909](https://leetcode.cn/problems/remove-one-element-to-make-the-array-strictly-increasing/description/) · [LeetCode #1909](https://leetcode.com/problems/remove-one-element-to-make-the-array-strictly-increasing/description/)。

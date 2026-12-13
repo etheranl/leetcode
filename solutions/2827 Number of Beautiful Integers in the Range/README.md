@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-integers-in-the-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/description/) · [源码文件](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-integers-in-the-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/description/) | 源码：[JavaScript](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.js) · [Go](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.go) · [Rust](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2827 Number of Beautiful Integers in the Range.js](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.js)
 
 ```javascript
@@ -185,9 +187,139 @@ function numberOfBeautifulIntegers(low, high, k) {
 }
 ```
 
+### Go
+
+> 源码：[2827 Number of Beautiful Integers in the Range.go](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/description/
+
+func numberOfBeautifulIntegers(low int, high int, k int) int {
+	s := strconv.Itoa(high)
+	f := g(len(s), k, 21)
+
+	var dfs func(pos, mod, diff int, lead, limit bool) int
+	dfs = func(pos, mod, diff int, lead, limit bool) int {
+		if pos >= len(s) {
+			if mod == 0 && diff == 10 {
+				return 1
+			}
+			return 0
+		}
+		if !lead && !limit && f[pos][mod][diff] != -1 {
+			return f[pos][mod][diff]
+		}
+		up := 9
+		if limit {
+			up = int(s[pos] - '0')
+		}
+		ans := 0
+		for i := 0; i <= up; i++ {
+			if i == 0 && lead {
+				ans += dfs(pos+1, mod, diff, true, limit && i == up)
+			} else {
+				nxt := diff + 1
+				if i%2 == 0 {
+					nxt -= 2
+				}
+				ans += dfs(pos+1, (mod*10+i)%k, nxt, false, limit && i == up)
+			}
+		}
+		if !lead && !limit {
+			f[pos][mod][diff] = ans
+		}
+		return ans
+	}
+
+	a := dfs(0, 0, 10, true, true)
+	s = strconv.Itoa(low - 1)
+	f = g(len(s), k, 21)
+	b := dfs(0, 0, 10, true, true)
+	return a - b
+}
+
+func g(m, n, k int) [][][]int {
+	f := make([][][]int, m)
+	for i := 0; i < m; i++ {
+		f[i] = make([][]int, n)
+		for j := 0; j < n; j++ {
+			f[i][j] = make([]int, k)
+			for d := 0; d < k; d++ {
+				f[i][j][d] = -1
+			}
+		}
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[2827 Number of Beautiful Integers in the Range.rs](./2827%20Number%20of%20Beautiful%20Integers%20in%20the%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/description/
+
+impl Solution {
+    pub fn number_of_beautiful_integers(low: i32, high: i32, k: i32) -> i32 {
+        fn dfs(
+            pos: usize,
+            rem: usize,
+            diff: usize,
+            lead: bool,
+            limit: bool,
+            s: &[u8],
+            k: usize,
+            memo: &mut [Vec<Vec<i32>>],
+        ) -> i32 {
+            if pos >= s.len() {
+                return i32::from(rem == 0 && diff == 10);
+            }
+            if !lead && !limit && memo[pos][rem][diff] != -1 {
+                return memo[pos][rem][diff];
+            }
+            let up = if limit { (s[pos] - b'0') as usize } else { 9 };
+            let mut ans = 0;
+            for i in 0..=up {
+                let next_limit = limit && i == up;
+                if i == 0 && lead {
+                    ans += dfs(pos + 1, rem, diff, true, next_limit, s, k, memo);
+                } else {
+                    let nxt = if i % 2 == 0 { diff - 1 } else { diff + 1 };
+                    ans += dfs(
+                        pos + 1,
+                        (rem * 10 + i) % k,
+                        nxt,
+                        false,
+                        next_limit,
+                        s,
+                        k,
+                        memo,
+                    );
+                }
+            }
+            if !lead && !limit {
+                memo[pos][rem][diff] = ans;
+            }
+            ans
+        }
+
+        let ku = k as usize;
+        let s_high = high.to_string().into_bytes();
+        let mut memo = vec![vec![vec![-1; 21]; ku]; s_high.len()];
+        let a = dfs(0, 0, 10, true, true, &s_high, ku, &mut memo);
+
+        let s_low = (low - 1).to_string().into_bytes();
+        let mut memo = vec![vec![vec![-1; 21]; ku]; s_low.len()];
+        let b = dfs(0, 0, 10, true, true, &s_low, ku, &mut memo);
+        a - b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2827](https://leetcode.cn/problems/number-of-beautiful-integers-in-the-range/description/) · [LeetCode #2827](https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/integer-to-english-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-to-english-words/description/) · [源码文件](./273%20Integer%20to%20English%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/integer-to-english-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-to-english-words/description/) | 源码：[JavaScript](./273%20Integer%20to%20English%20Words.js) · [Go](./273%20Integer%20to%20English%20Words.go) · [Rust](./273%20Integer%20to%20English%20Words.rs)
 
 ## 题目描述
 
@@ -73,6 +73,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[273 Integer to English Words.js](./273%20Integer%20to%20English%20Words.js)
 
 ```javascript
@@ -112,9 +114,166 @@ var numberToWords = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[273 Integer to English Words.go](./273%20Integer%20to%20English%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/integer-to-english-words/description/
+
+func numberToWords(num int) string {
+	if num == 0 {
+		return "Zero"
+	}
+
+	lt20 := []string{
+		"", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight",
+		"Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
+		"Sixteen", "Seventeen", "Eighteen", "Nineteen",
+	}
+	tens := []string{
+		"", "Ten", "Twenty", "Thirty", "Forty", "Fifty",
+		"Sixty", "Seventy", "Eighty", "Ninety",
+	}
+	thousands := []string{"Billion", "Million", "Thousand", ""}
+
+	var transfer func(int) string
+	transfer = func(num int) string {
+		if num == 0 {
+			return ""
+		}
+		if num < 20 {
+			return lt20[num]
+		}
+		if num < 100 {
+			if num%10 == 0 {
+				return tens[num/10]
+			}
+			return tens[num/10] + " " + transfer(num%10)
+		}
+		if num%100 == 0 {
+			return lt20[num/100] + " Hundred"
+		}
+		return lt20[num/100] + " Hundred " + transfer(num%100)
+	}
+
+	res := ""
+	for i, j := 1000000000, 0; i > 0; i, j = i/1000, j+1 {
+		cur := num / i
+		if cur == 0 {
+			continue
+		}
+		if res != "" {
+			res += " "
+		}
+		res += transfer(cur)
+		if thousands[j] != "" {
+			res += " " + thousands[j]
+		}
+		num %= i
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[273 Integer to English Words.rs](./273%20Integer%20to%20English%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/integer-to-english-words/description/
+
+impl Solution {
+    fn less_than_thousand(num: i32, result: &mut String) {
+        const SINGLES: [&str; 19] = [
+            "One",
+            "Two",
+            "Three",
+            "Four",
+            "Five",
+            "Six",
+            "Seven",
+            "Eight",
+            "Nine",
+            "Ten",
+            "Eleven",
+            "Twelve",
+            "Thirteen",
+            "Fourteen",
+            "Fifteen",
+            "Sixteen",
+            "Seventeen",
+            "Eighteen",
+            "Nineteen",
+        ];
+
+        const TENS: [&str; 8] = [
+            "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+        ];
+
+        match num {
+            1..=19 => result.push_str(SINGLES[(num - 1) as usize]),
+            20..=99 => {
+                result.push_str(TENS[(num / 10 - 2) as usize]);
+
+                let remainder = num % 10;
+
+                if remainder != 0 {
+                    result.push(' ');
+                    Self::less_than_thousand(remainder, result);
+                }
+            }
+            _ => {
+                Self::less_than_thousand(num / 100, result);
+
+                result.push_str(" Hundred");
+
+                let remainder = num % 100;
+
+                if remainder != 0 {
+                    result.push(' ');
+                    Self::less_than_thousand(remainder, result);
+                }
+            }
+        }
+    }
+
+    pub fn number_to_words(num: i32) -> String {
+        let mut result = String::new();
+
+        if num == 0 {
+            result.push_str("Zero");
+        } else {
+            let mut num = num;
+
+            for (name, base) in [("Billion", 1_000_000_000), ("Million", 1_000_000), ("Thousand", 1_000)] {
+                if num >= base {
+                    Self::less_than_thousand(num / base, &mut result);
+                    result.push(' ');
+                    result.push_str(name);
+
+                    num %= base;
+
+                    if num == 0 {
+                        return result;
+                    }
+
+                    result.push(' ');
+                }
+            }
+
+            Self::less_than_thousand(num, &mut result);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #273](https://leetcode.cn/problems/integer-to-english-words/description/) · [LeetCode #273](https://leetcode.com/problems/integer-to-english-words/description/)。

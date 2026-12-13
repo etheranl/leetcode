@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`记忆化`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/) · [源码文件](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/) | 源码：[JavaScript](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.js) · [Go](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.go) · [Rust](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2311 Longest Binary Subsequence Less Than or Equal to K.js](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.js)
 
 ```javascript
@@ -120,9 +122,54 @@ var longestSubsequence = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[2311 Longest Binary Subsequence Less Than or Equal to K.go](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/
+
+func longestSubsequence(s string, k int) (ans int) {
+	for i, v := len(s)-1, 0; i >= 0; i-- {
+		if s[i] == '0' {
+			ans++
+		} else if ans < 30 && (v|1<<ans) <= k {
+			v |= 1 << ans
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2311 Longest Binary Subsequence Less Than or Equal to K.rs](./2311%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/
+
+impl Solution {
+    pub fn longest_subsequence(s: String, k: i32) -> i32 {
+        let mut ans = 0;
+        let mut v = 0;
+        let s = s.as_bytes();
+        for i in (0..s.len()).rev() {
+            if s[i] == b'0' {
+                ans += 1;
+            } else if ans < 30 && (v | (1 << ans)) <= k {
+                v |= 1 << ans;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2311](https://leetcode.cn/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/) · [LeetCode #2311](https://leetcode.com/problems/longest-binary-subsequence-less-than-or-equal-to-k/description/)。

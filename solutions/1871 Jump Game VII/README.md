@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-vii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-vii/description/) · [源码文件](./1871%20Jump%20Game%20VII.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-vii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-vii/description/) | 源码：[JavaScript](./1871%20Jump%20Game%20VII.js) · [Go](./1871%20Jump%20Game%20VII.go) · [Rust](./1871%20Jump%20Game%20VII.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1871 Jump Game VII.js](./1871%20Jump%20Game%20VII.js)
 
 ```javascript
@@ -127,9 +129,72 @@ var canReach = function (s, minJump, maxJump) {
 };
 ```
 
+### Go
+
+> 源码：[1871 Jump Game VII.go](./1871%20Jump%20Game%20VII.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-vii/description/
+
+func canReach(s string, minJump int, maxJump int) bool {
+	n := len(s)
+	pre := make([]int, n+1)
+	pre[1] = 1
+	f := make([]bool, n)
+	f[0] = true
+	for i := 1; i < n; i++ {
+		if s[i] == '0' {
+			l, r := max(0, i-maxJump), i-minJump
+			f[i] = l <= r && pre[r+1]-pre[l] > 0
+		}
+		pre[i+1] = pre[i]
+		if f[i] {
+			pre[i+1]++
+		}
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[1871 Jump Game VII.rs](./1871%20Jump%20Game%20VII.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-vii/description/
+
+impl Solution {
+    pub fn can_reach(s: String, min_jump: i32, max_jump: i32) -> bool {
+        let s = s.as_bytes();
+        let n = s.len();
+        let min_jump = min_jump as usize;
+        let max_jump = max_jump as usize;
+
+        let mut pre = vec![0; n + 1];
+        pre[1] = 1;
+
+        let mut f = vec![false; n];
+        f[0] = true;
+
+        for i in 1..n {
+            if s[i] == b'0' {
+                let l = i.saturating_sub(max_jump);
+                if i >= min_jump {
+                    let r = i - min_jump;
+                    f[i] = l <= r && pre[r + 1] - pre[l] > 0;
+                }
+            }
+            pre[i + 1] = pre[i] + if f[i] { 1 } else { 0 };
+        }
+
+        f[n - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1871](https://leetcode.cn/problems/jump-game-vii/description/) · [LeetCode #1871](https://leetcode.com/problems/jump-game-vii/description/)。

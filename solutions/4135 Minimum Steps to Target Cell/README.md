@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-steps-to-target-cell/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-steps-to-target-cell/description/) · [源码文件](./4135%20Minimum%20Steps%20to%20Target%20Cell.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-steps-to-target-cell/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-steps-to-target-cell/description/) | 源码：[JavaScript](./4135%20Minimum%20Steps%20to%20Target%20Cell.js) · [Go](./4135%20Minimum%20Steps%20to%20Target%20Cell.go) · [Rust](./4135%20Minimum%20Steps%20to%20Target%20Cell.rs)
 
 ## 题目描述
 
@@ -191,6 +191,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4135 Minimum Steps to Target Cell.js](./4135%20Minimum%20Steps%20to%20Target%20Cell.js)
 
 ```javascript
@@ -259,9 +261,126 @@ function minStepsToTarget(grid, target) {
 }
 ```
 
+### Go
+
+> 源码：[4135 Minimum Steps to Target Cell.go](./4135%20Minimum%20Steps%20to%20Target%20Cell.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-steps-to-target-cell/description/
+
+func minStepsToTarget(grid [][]int, target []int) int {
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	m, n := len(grid), len(grid[0])
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+
+	type pair struct {
+		x, y int
+	}
+	q := []pair{}
+
+	for i, row := range grid {
+		for j, x := range row {
+			a := i == 0 && (x>>0&1) == 1
+			b := i == m-1 && (x>>2&1) == 1
+			c := j == 0 && (x>>3&1) == 1
+			d := j == n-1 && (x>>1&1) == 1
+			if a || b || c || d {
+				vis[i][j] = true
+				q = append(q, pair{i, j})
+			}
+		}
+	}
+
+	ans := 1
+	for len(q) > 0 {
+		nq := []pair{}
+		for _, p := range q {
+			i, j := p.x, p.y
+			if i == target[0] && j == target[1] {
+				return ans
+			}
+			for k := 0; k < 4; k++ {
+				if grid[i][j]>>k&1 == 1 {
+					x, y := i+dirs[k], j+dirs[k+1]
+					if x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] {
+						vis[x][y] = true
+						nq = append(nq, pair{x, y})
+					}
+				}
+			}
+		}
+		q = nq
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[4135 Minimum Steps to Target Cell.rs](./4135%20Minimum%20Steps%20to%20Target%20Cell.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-steps-to-target-cell/description/
+
+impl Solution {
+    pub fn min_steps_to_target(grid: Vec<Vec<i32>>, target: Vec<i32>) -> i32 {
+        let dirs = [-1isize, 0, 1, 0, -1];
+        let m = grid.len();
+        let n = grid[0].len();
+        let tx = target[0] as usize;
+        let ty = target[1] as usize;
+        let mut vis = vec![vec![false; n]; m];
+        let mut q = Vec::new();
+
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &x) in row.iter().enumerate() {
+                let a = i == 0 && ((x >> 0) & 1) == 1;
+                let b = i == m - 1 && ((x >> 2) & 1) == 1;
+                let c = j == 0 && ((x >> 3) & 1) == 1;
+                let d = j == n - 1 && ((x >> 1) & 1) == 1;
+                if a || b || c || d {
+                    vis[i][j] = true;
+                    q.push((i, j));
+                }
+            }
+        }
+
+        let mut ans = 1;
+        while !q.is_empty() {
+            let mut nq = Vec::new();
+            for (i, j) in q {
+                if i == tx && j == ty {
+                    return ans;
+                }
+                for k in 0..4 {
+                    if ((grid[i][j] >> k) & 1) == 1 {
+                        let x = i as isize + dirs[k];
+                        let y = j as isize + dirs[k + 1];
+                        if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                            let (xu, yu) = (x as usize, y as usize);
+                            if !vis[xu][yu] {
+                                vis[xu][yu] = true;
+                                nq.push((xu, yu));
+                            }
+                        }
+                    }
+                }
+            }
+            q = nq;
+            ans += 1;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4135](https://leetcode.cn/problems/minimum-steps-to-target-cell/description/) · [LeetCode #4135](https://leetcode.com/problems/minimum-steps-to-target-cell/description/)。

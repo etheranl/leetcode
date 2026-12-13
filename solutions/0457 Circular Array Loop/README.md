@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`Floyd 判圈算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/circular-array-loop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-array-loop/description/) · [源码文件](./457%20Circular%20Array%20Loop.js)
+> [力扣中文题面](https://leetcode.cn/problems/circular-array-loop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-array-loop/description/) | 源码：[JavaScript](./457%20Circular%20Array%20Loop.js) · [Go](./457%20Circular%20Array%20Loop.go) · [Rust](./457%20Circular%20Array%20Loop.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[457 Circular Array Loop.js](./457%20Circular%20Array%20Loop.js)
 
 ```javascript
@@ -147,9 +149,119 @@ var circularArrayLoop = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[457 Circular Array Loop.go](./457%20Circular%20Array%20Loop.go)
+
+```go
+// @desc see:https://leetcode.com/problems/circular-array-loop/description/
+
+func circularArrayLoop(nums []int) bool {
+	for i, num := range nums {
+		if num == 0 {
+			continue
+		}
+		slow, fast := i, next(nums, i)
+		for nums[slow]*nums[fast] > 0 && nums[slow]*nums[next(nums, fast)] > 0 {
+			if slow == fast {
+				if slow != next(nums, slow) {
+					return true
+				}
+				break
+			}
+			slow, fast = next(nums, slow), next(nums, next(nums, fast))
+		}
+		j := i
+		for nums[j]*nums[next(nums, j)] > 0 {
+			nums[j] = 0
+			j = next(nums, j)
+		}
+	}
+	return false
+}
+
+func next(nums []int, i int) int {
+	n := len(nums)
+	return (i + nums[i]%n + n) % n
+}
+```
+
+### Rust
+
+> 源码：[457 Circular Array Loop.rs](./457%20Circular%20Array%20Loop.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/circular-array-loop/description/
+
+impl Solution {
+    fn find_cycle(
+        nums: &[i32],
+        root: i32,
+        mut node: i32,
+        roots: &mut [i32],
+        mut check: impl FnMut(i32) -> bool,
+    ) -> bool {
+        let n = nums.len() as i32;
+        let mut node_root = &mut roots[node as usize];
+
+        while *node_root == -1 {
+            let next_step = nums[node as usize];
+
+            if check(next_step) {
+                let next = (node + next_step).rem_euclid(n);
+
+                if next == node {
+                    break;
+                }
+
+                *node_root = root;
+                node = next;
+                node_root = &mut roots[node as usize];
+
+                if *node_root == root {
+                    return true;
+                }
+            } else {
+                break;
+            }
+        }
+
+        false
+    }
+
+    pub fn circular_array_loop(nums: Vec<i32>) -> bool {
+        let n = nums.len() as i32;
+        let mut roots = vec![-1; nums.len()];
+
+        for (node, &step) in (0..).zip(&nums) {
+            let root = &mut roots[node as usize];
+
+            if *root == -1 {
+                *root = node;
+
+                let next = (node + step).rem_euclid(n);
+
+                if next != node {
+                    if step < 0 {
+                        if Self::find_cycle(&nums, node, next, &mut roots, i32::is_negative) {
+                            return true;
+                        }
+                    } else if Self::find_cycle(&nums, node, next, &mut roots, i32::is_positive) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #457](https://leetcode.cn/problems/circular-array-loop/description/) · [LeetCode #457](https://leetcode.com/problems/circular-array-loop/description/)。

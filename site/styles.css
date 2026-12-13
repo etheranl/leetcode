@@ -396,13 +396,18 @@ button, select, input { font-family: inherit; }
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.lang-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
 .diff-btn {
-  padding: 7px 8px;
+  padding: 7px 6px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface-pure);
   color: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color .15s, background .15s, color .15s;
@@ -528,7 +533,7 @@ button, select, input { font-family: inherit; }
 .col-star { width: 34px; text-align: center; }
 .col-id { width: 66px; color: var(--ink-soft); }
 .col-diff { width: 86px; }
-.col-lang { width: 58px; text-align: center; }
+.col-lang { width: 118px; text-align: right; }
 
 .chk-btn, .star-btn {
   background: none;
@@ -575,16 +580,24 @@ button, select, input { font-family: inherit; }
   color: var(--ink-muted);
   white-space: nowrap;
 }
+.lang-chips { display: inline-flex; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; }
 .lang-chip {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 2px 6px;
+  padding: 2px 5px;
   border-radius: 5px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
 }
+.lang-chip.js { color: #a16207; background: #fef9c3; border-color: #fde68a; }
+.lang-chip.go { color: #0369a1; background: #e0f2fe; border-color: #bae6fd; }
+.lang-chip.rs { color: #9a3412; background: #ffedd5; border-color: #fed7aa; }
+html[data-theme='dark'] .lang-chip.js { color: #facc15; background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.25); }
+html[data-theme='dark'] .lang-chip.go { color: #38bdf8; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); }
+html[data-theme='dark'] .lang-chip.rs { color: #fb923c; background: rgba(251, 146, 60, 0.12); border-color: rgba(251, 146, 60, 0.25); }
+.code-lang-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 .empty-state { text-align: center; padding: 54px 20px; color: var(--ink-muted); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }

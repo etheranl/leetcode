@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-good-leaf-nodes-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/description/) · [源码文件](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-good-leaf-nodes-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/description/) | 源码：[JavaScript](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.js) · [Go](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.go) · [Rust](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1530 Number of Good Leaf Nodes Pairs.js](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.js)
 
 ```javascript
@@ -161,9 +163,121 @@ var countPairs = function (root, distance) {
 };
 ```
 
+### Go
+
+> 源码：[1530 Number of Good Leaf Nodes Pairs.go](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func countPairs(root *TreeNode, distance int) int {
+	if root == nil {
+		return 0
+	}
+	ans := countPairs(root.Left, distance) + countPairs(root.Right, distance)
+	cnt1 := make([]int, distance)
+	cnt2 := make([]int, distance)
+	dfs(root.Left, cnt1, 1)
+	dfs(root.Right, cnt2, 1)
+	for i, v1 := range cnt1 {
+		for j, v2 := range cnt2 {
+			if i+j <= distance {
+				ans += v1 * v2
+			}
+		}
+	}
+	return ans
+}
+
+func dfs(root *TreeNode, cnt []int, i int) {
+	if root == nil || i >= len(cnt) {
+		return
+	}
+	if root.Left == nil && root.Right == nil {
+		cnt[i]++
+		return
+	}
+	dfs(root.Left, cnt, i+1)
+	dfs(root.Right, cnt, i+1)
+}
+```
+
+### Rust
+
+> 源码：[1530 Number of Good Leaf Nodes Pairs.rs](./1530%20Number%20of%20Good%20Leaf%20Nodes%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &TreeNode, distance_minus_2: usize, result: &mut i32) -> [u16; 9] {
+        assert!(distance_minus_2 < 9);
+
+        let mut distances = match (
+            node.left.as_deref().map(RefCell::borrow),
+            node.right.as_deref().map(RefCell::borrow),
+        ) {
+            (None, None) => return [1, 0, 0, 0, 0, 0, 0, 0, 0],
+            (None, Some(child)) | (Some(child), None) => {
+                let mut distances = Self::helper(&child, distance_minus_2, result);
+
+                for i in (0..distance_minus_2).rev() {
+                    distances[i + 1] = distances[i];
+                }
+
+                distances
+            }
+            (Some(left), Some(right)) => {
+                let mut left_distances = Self::helper(&left, distance_minus_2, result);
+                let right_distances = Self::helper(&right, distance_minus_2, result);
+                let mut total_left_count = 0;
+
+                for i in 0..=distance_minus_2 {
+                    total_left_count += left_distances[i];
+                    *result += i32::from(total_left_count) * i32::from(right_distances[distance_minus_2 - i]);
+                }
+
+                for i in (0..distance_minus_2).rev() {
+                    left_distances[i + 1] = left_distances[i] + right_distances[i];
+                }
+
+                left_distances
+            }
+        };
+
+        distances[0] = 0;
+
+        distances
+    }
+
+    pub fn count_pairs(root: Option<Rc<RefCell<TreeNode>>>, distance: i32) -> i32 {
+        let distance = distance.cast_unsigned();
+        let mut result = 0;
+
+        if distance >= 2 {
+            Self::helper(&root.unwrap().borrow(), distance as usize - 2, &mut result);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1530](https://leetcode.cn/problems/number-of-good-leaf-nodes-pairs/description/) · [LeetCode #1530](https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/description/)。

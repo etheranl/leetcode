@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-with-equal-products/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-with-equal-products/description/) · [源码文件](./3411%20Maximum%20Subarray%20With%20Equal%20Products.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-with-equal-products/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-with-equal-products/description/) | 源码：[JavaScript](./3411%20Maximum%20Subarray%20With%20Equal%20Products.js) · [Go](./3411%20Maximum%20Subarray%20With%20Equal%20Products.go) · [Rust](./3411%20Maximum%20Subarray%20With%20Equal%20Products.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3411 Maximum Subarray With Equal Products.js](./3411%20Maximum%20Subarray%20With%20Equal%20Products.js)
 
 ```javascript
@@ -145,9 +147,111 @@ var maxLength = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3411 Maximum Subarray With Equal Products.go](./3411%20Maximum%20Subarray%20With%20Equal%20Products.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-with-equal-products/description/
+
+func maxLength(nums []int) int {
+	mx, ml := 0, 1
+	for _, x := range nums {
+		mx = max(mx, x)
+		ml = lcm(ml, x)
+	}
+	maxP := ml * mx
+	n := len(nums)
+	ans := 0
+	for i := 0; i < n; i++ {
+		p, g, l := 1, 0, 1
+		for j := i; j < n; j++ {
+			p *= nums[j]
+			g = gcd(g, nums[j])
+			l = lcm(l, nums[j])
+			if p == g*l {
+				ans = max(ans, j-i+1)
+			}
+			if p > maxP {
+				break
+			}
+		}
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+func lcm(a, b int) int {
+	return a / gcd(a, b) * b
+}
+```
+
+### Rust
+
+> 源码：[3411 Maximum Subarray With Equal Products.rs](./3411%20Maximum%20Subarray%20With%20Equal%20Products.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-with-equal-products/description/
+
+#[expect(clippy::struct_field_names, reason = "by design")]
+#[derive(Default)]
+struct Counter {
+    factor_2: u32,
+    factor_3: u32,
+    factor_5: u32,
+    factor_7: u32,
+}
+
+impl Counter {
+    fn offset_count<const N: u32>(&mut self, value: u32) {
+        if value.is_multiple_of(2) {
+            self.factor_2 = self.factor_2.wrapping_add(N);
+        }
+
+        if value.is_multiple_of(3) {
+            self.factor_3 = self.factor_3.wrapping_add(N);
+        }
+
+        if value.is_multiple_of(5) {
+            self.factor_5 = self.factor_5.wrapping_add(N);
+        }
+
+        if value.is_multiple_of(7) {
+            self.factor_7 = self.factor_7.wrapping_add(N);
+        }
+    }
+}
+
+impl Solution {
+    pub fn max_length(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut counter = Counter::default();
+        let mut start = 0;
+
+        for &num in &nums {
+            counter.offset_count::<1>(num);
+
+            if counter.factor_2 > 1 || counter.factor_3 > 1 || counter.factor_5 > 1 || counter.factor_7 > 1 {
+                counter.offset_count::<{ u32::MAX }>(nums[start]);
+                start += 1;
+            }
+        }
+
+        (nums.len() - start).max(2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3411](https://leetcode.cn/problems/maximum-subarray-with-equal-products/description/) · [LeetCode #3411](https://leetcode.com/problems/maximum-subarray-with-equal-products/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/defuse-the-bomb/description/) · [LeetCode 英文题面](https://leetcode.com/problems/defuse-the-bomb/description/) · [源码文件](./1652%20Defuse%20the%20Bomb.js)
+> [力扣中文题面](https://leetcode.cn/problems/defuse-the-bomb/description/) · [LeetCode 英文题面](https://leetcode.com/problems/defuse-the-bomb/description/) | 源码：[JavaScript](./1652%20Defuse%20the%20Bomb.js) · [Go](./1652%20Defuse%20the%20Bomb.go) · [Rust](./1652%20Defuse%20the%20Bomb.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1652 Defuse the Bomb.js](./1652%20Defuse%20the%20Bomb.js)
 
 ```javascript
@@ -165,9 +167,91 @@ function decrypt(code, k) {
 }
 ```
 
+### Go
+
+> 源码：[1652 Defuse the Bomb.go](./1652%20Defuse%20the%20Bomb.go)
+
+```go
+// @desc see:https://leetcode.com/problems/defuse-the-bomb/description/
+
+func decrypt(code []int, k int) []int {
+	n := len(code)
+	ans := make([]int, n)
+	if k == 0 {
+		return ans
+	}
+	for i := 0; i < n; i++ {
+		if k > 0 {
+			for j := i + 1; j < i+k+1; j++ {
+				ans[i] += code[j%n]
+			}
+		} else {
+			for j := i + k; j < i; j++ {
+				ans[i] += code[(j+n)%n]
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1652 Defuse the Bomb.rs](./1652%20Defuse%20the%20Bomb.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/defuse-the-bomb/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn decrypt(code: Vec<i32>, k: i32) -> Vec<i32> {
+        if k == 0 {
+            let mut result = code;
+
+            result.fill(0);
+
+            result
+        } else {
+            let n = code.len();
+
+            if k < 0 {
+                let k = (-k).cast_unsigned() as usize;
+                let mut sum = code[n - k..].iter().sum::<i32>();
+
+                code[n - k..]
+                    .iter()
+                    .chain(&code)
+                    .zip(&code)
+                    .map(|(old, new)| {
+                        let new_sum = sum - old + new;
+
+                        mem::replace(&mut sum, new_sum)
+                    })
+                    .collect()
+            } else {
+                let k = k.cast_unsigned() as usize;
+                let mut sum = code[..k].iter().sum::<i32>();
+
+                code.iter()
+                    .zip(code[k..].iter().chain(&code))
+                    .map(|(old, new)| {
+                        sum -= old;
+                        sum += new;
+
+                        sum
+                    })
+                    .collect()
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1652](https://leetcode.cn/problems/defuse-the-bomb/description/) · [LeetCode #1652](https://leetcode.com/problems/defuse-the-bomb/description/)。

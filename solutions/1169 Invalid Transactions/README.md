@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/invalid-transactions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/invalid-transactions/description/) · [源码文件](./1169%20Invalid%20Transactions.js)
+> [力扣中文题面](https://leetcode.cn/problems/invalid-transactions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/invalid-transactions/description/) | 源码：[JavaScript](./1169%20Invalid%20Transactions.js) · [Go](./1169%20Invalid%20Transactions.go) · [Rust](./1169%20Invalid%20Transactions.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1169 Invalid Transactions.js](./1169%20Invalid%20Transactions.js)
 
 ```javascript
@@ -144,10 +146,137 @@ var invalidTransactions = function(transactions) {
 };
 ```
 
+### Go
+
+> 源码：[1169 Invalid Transactions.go](./1169%20Invalid%20Transactions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/invalid-transactions/description/
+
+func invalidTransactions(transactions []string) (ans []string) {
+	d := map[string][]tuple{}
+	idx := map[int]bool{}
+	for i, x := range transactions {
+		e := strings.Split(x, ",")
+		name := e[0]
+		time, _ := strconv.Atoi(e[1])
+		amount, _ := strconv.Atoi(e[2])
+		city := e[3]
+		d[name] = append(d[name], tuple{time, city, i})
+		if amount > 1000 {
+			idx[i] = true
+		}
+		for _, item := range d[name] {
+			if city != item.city && abs(time-item.t) <= 60 {
+				idx[i], idx[item.i] = true, true
+			}
+		}
+	}
+	for i := range idx {
+		ans = append(ans, transactions[i])
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+type tuple struct {
+	t    int
+	city string
+	i    int
+}
+```
+
+### Rust
+
+> 源码：[1169 Invalid Transactions.rs](./1169%20Invalid%20Transactions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/invalid-transactions/description/
+
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    fn parse_transaction(transaction: &str) -> (&str, u16, u16, &str) {
+        let mut iter = transaction.split(',');
+        let name = iter.next().unwrap();
+        let time = iter.next().unwrap().parse().unwrap();
+        let amount = iter.next().unwrap().parse().unwrap();
+        let city = iter.next().unwrap();
+
+        (name, time, amount, city)
+    }
+
+    pub fn invalid_transactions(transactions: Vec<String>) -> Vec<String> {
+        let mut accounts = HashMap::new();
+
+        for transaction in transactions.iter().map(String::as_str) {
+            let (name, time, amount, city) = Self::parse_transaction(transaction);
+
+            accounts
+                .entry(name)
+                .and_modify(|transactions| Vec::push(transactions, (time, amount, city, transaction)))
+                .or_insert_with(|| vec![(time, amount, city, transaction)]);
+        }
+
+        let mut result = Vec::new();
+        let mut window = VecDeque::<(u16, &str, Option<&str>)>::new();
+
+        for transactions in accounts.values_mut().map(Vec::as_mut_slice) {
+            transactions.sort_unstable_by_key(|&(time, _, _, _)| time);
+
+            for &(time, amount, city, transaction) in &*transactions {
+                while let Some(&(front_time, _, _)) = window.front() {
+                    if front_time + 60 < time {
+                        window.pop_front();
+                    } else {
+                        break;
+                    }
+                }
+
+                let mut different_city = false;
+
+                for (_, prev_city, prev_transaction) in &mut window {
+                    if *prev_city != city {
+                        if let Some(prev_transaction) = prev_transaction.take() {
+                            result.push(prev_transaction.to_string());
+                        }
+
+                        different_city = true;
+                    }
+                }
+
+                window.push_back((
+                    time,
+                    city,
+                    if amount > 1000 || different_city {
+                        result.push(transaction.to_string());
+
+                        None
+                    } else {
+                        Some(transaction)
+                    },
+                ));
+            }
+
+            window.clear();
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1169](https://leetcode.cn/problems/invalid-transactions/description/) · [LeetCode #1169](https://leetcode.com/problems/invalid-transactions/description/)。

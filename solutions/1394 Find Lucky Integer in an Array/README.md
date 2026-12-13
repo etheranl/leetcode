@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-lucky-integer-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-lucky-integer-in-an-array/description/) · [源码文件](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-lucky-integer-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-lucky-integer-in-an-array/description/) | 源码：[JavaScript](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.js) · [Go](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.go) · [Rust](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1394 Find Lucky Integer in an Array.js](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.js)
 
 ```javascript
@@ -122,9 +124,52 @@ function findLucky(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1394 Find Lucky Integer in an Array.go](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-lucky-integer-in-an-array/description/
+
+func findLucky(arr []int) int {
+	cnt := [501]int{}
+	for _, x := range arr {
+		cnt[x]++
+	}
+	for x := len(cnt) - 1; x > 0; x-- {
+		if x == cnt[x] {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1394 Find Lucky Integer in an Array.rs](./1394%20Find%20Lucky%20Integer%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-lucky-integer-in-an-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_lucky(arr: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        arr.iter().for_each(|&x| *cnt.entry(x).or_insert(0) += 1);
+        cnt.iter()
+            .filter(|&(&x, &v)| x == v)
+            .map(|(&x, _)| x)
+            .max()
+            .unwrap_or(-1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1394](https://leetcode.cn/problems/find-lucky-integer-in-an-array/description/) · [LeetCode #1394](https://leetcode.com/problems/find-lucky-integer-in-an-array/description/)。

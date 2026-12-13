@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`记忆化`、`数组`、`动态规划`、`回溯`、`矩阵`、`双向搜索`、`A* 搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sliding-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-puzzle/description/) · [源码文件](./773%20Sliding%20Puzzle.js)
+> [力扣中文题面](https://leetcode.cn/problems/sliding-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-puzzle/description/) | 源码：[JavaScript](./773%20Sliding%20Puzzle.js) · [Go](./773%20Sliding%20Puzzle.go) · [Rust](./773%20Sliding%20Puzzle.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[773 Sliding Puzzle.js](./773%20Sliding%20Puzzle.js)
 
 ```javascript
@@ -149,10 +151,207 @@ var slidingPuzzle = function(board) {
 };
 ```
 
+### Go
+
+> 源码：[773 Sliding Puzzle.go](./773%20Sliding%20Puzzle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sliding-puzzle/description/
+
+import "strings"
+
+func slidingPuzzle(board [][]int) int {
+	const target = "123450"
+	moves := [6][]int{
+		{1, 3}, {0, 2, 4}, {1, 5},
+		{0, 4}, {1, 3, 5}, {2, 4},
+	}
+
+	startBytes := make([]byte, 0, 6)
+	for _, row := range board {
+		for _, v := range row {
+			startBytes = append(startBytes, byte('0'+v))
+		}
+	}
+	start := string(startBytes)
+	if start == target {
+		return 0
+	}
+
+	type item struct {
+		state string
+		steps int
+	}
+	queue := []item{{state: start, steps: 0}}
+	seen := map[string]bool{start: true}
+
+	for head := 0; head < len(queue); head++ {
+		cur := queue[head]
+		zeroIdx := strings.IndexByte(cur.state, '0')
+		for _, nextIdx := range moves[zeroIdx] {
+			buf := []byte(cur.state)
+			buf[zeroIdx], buf[nextIdx] = buf[nextIdx], buf[zeroIdx]
+			nextState := string(buf)
+			if nextState == target {
+				return cur.steps + 1
+			}
+			if !seen[nextState] {
+				seen[nextState] = true
+				queue = append(queue, item{state: nextState, steps: cur.steps + 1})
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[773 Sliding Puzzle.rs](./773%20Sliding%20Puzzle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sliding-puzzle/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, VecDeque};
+use std::mem;
+
+enum Items<T> {
+    Zero,
+    One(T),
+    Two(T, T),
+    Three(T, T, T),
+}
+
+impl<T> Iterator for Items<T> {
+    type Item = T;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match mem::replace(self, Self::Zero) {
+            Self::Zero => None,
+            Self::One(first) => Some(first),
+            Self::Two(second, first) => {
+                *self = Self::One(second);
+
+                Some(first)
+            }
+            Self::Three(third, second, first) => {
+                *self = Self::Two(third, second);
+
+                Some(first)
+            }
+        }
+    }
+}
+
+impl Solution {
+    fn encode([a0, a1, a2, a3, a4]: [u8; 5]) -> u16 {
+        u16::from(a0) | (u16::from(a1) << 3) | (u16::from(a2) << 6) | (u16::from(a3) << 9) | (u16::from(a4) << 12)
+    }
+
+    fn decode(value: u16) -> [u8; 5] {
+        let slot_0 = (value as u8) & 0b_0111;
+        let slot_1 = ((value >> 3) as u8) & 0b_0111;
+        let slot_2 = ((value >> 6) as u8) & 0b_0111;
+        let slot_3 = ((value >> 9) as u8) & 0b_0111;
+        let slot_4 = ((value >> 12) as u8) & 0b_0111;
+
+        [slot_0, slot_1, slot_2, slot_3, slot_4]
+    }
+
+    fn neighbors(board: [u8; 5]) -> Items<[u8; 5]> {
+        match board {
+            [0, a1, a2, a3, a4] => Items::Two([a3, a1, a2, 0, a4], [a1, 0, a2, a3, a4]),
+            [a0, 0, a2, a3, a4] => Items::Three([a0, a4, a2, a3, 0], [a0, a2, 0, a3, a4], [0, a0, a2, a3, a4]),
+            [a0, a1, 0, a3, a4] => Items::Two([a0, a1, 15 - (a0 + a1 + a3 + a4), a3, a4], [a0, 0, a1, a3, a4]),
+            [a0, a1, a2, 0, a4] => Items::Two([a0, a1, a2, a4, 0], [0, a1, a2, a0, a4]),
+            [a0, a1, a2, a3, 0] => Items::Three(
+                [a0, a1, a2, a3, 15 - (a0 + a1 + a2 + a3)],
+                [a0, a1, a2, 0, a3],
+                [a0, 0, a2, a3, a1],
+            ),
+            [a0, a1, a2, a3, a4] => Items::Two([a0, a1, a2, a3, 0], [a0, a1, 0, a3, a4]),
+        }
+    }
+
+    pub fn sliding_puzzle(board: Vec<Vec<i32>>) -> i32 {
+        let start = Self::encode([
+            board[0][0] as _,
+            board[0][1] as _,
+            board[0][2] as _,
+            board[1][0] as _,
+            board[1][1] as _,
+        ]);
+
+        let mut result = 0;
+        let target = Self::encode([1, 2, 3, 4, 5]);
+
+        if start != target {
+            let mut left_queue = VecDeque::from([start]);
+            let mut right_queue = VecDeque::from([target]);
+            let mut states = HashMap::new();
+
+            states.insert(start, false);
+            states.insert(target, true);
+
+            loop {
+                result += 1;
+
+                if left_queue.len() < right_queue.len() {
+                    for _ in 0..left_queue.len() {
+                        for next in Self::neighbors(Self::decode(left_queue.pop_front().unwrap())).map(Self::encode) {
+                            match states.entry(next) {
+                                Entry::Occupied(entry) => {
+                                    if *entry.into_mut() {
+                                        return result;
+                                    }
+                                }
+                                Entry::Vacant(entry) => {
+                                    entry.insert(false);
+                                    left_queue.push_back(next);
+                                }
+                            }
+                        }
+                    }
+
+                    if left_queue.is_empty() {
+                        return -1;
+                    }
+                } else {
+                    for _ in 0..right_queue.len() {
+                        for next in Self::neighbors(Self::decode(right_queue.pop_front().unwrap())).map(Self::encode) {
+                            match states.entry(next) {
+                                Entry::Occupied(entry) => {
+                                    if !*entry.into_mut() {
+                                        return result;
+                                    }
+                                }
+                                Entry::Vacant(entry) => {
+                                    entry.insert(true);
+                                    right_queue.push_back(next);
+                                }
+                            }
+                        }
+                    }
+
+                    if right_queue.is_empty() {
+                        return -1;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #773](https://leetcode.cn/problems/sliding-puzzle/description/) · [LeetCode #773](https://leetcode.com/problems/sliding-puzzle/description/)。

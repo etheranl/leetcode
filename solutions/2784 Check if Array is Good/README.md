@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-array-is-good/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-is-good/description/) · [源码文件](./2784%20Check%20if%20Array%20is%20Good.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-array-is-good/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-is-good/description/) | 源码：[JavaScript](./2784%20Check%20if%20Array%20is%20Good.js) · [Go](./2784%20Check%20if%20Array%20is%20Good.go) · [Rust](./2784%20Check%20if%20Array%20is%20Good.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2784 Check if Array is Good.js](./2784%20Check%20if%20Array%20is%20Good.js)
 
 ```javascript
@@ -135,9 +137,96 @@ function isGood(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2784 Check if Array is Good.go](./2784%20Check%20if%20Array%20is%20Good.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-array-is-good/description/
+
+func isGood(nums []int) bool {
+	n := len(nums) - 1
+	cnt := [201]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	if cnt[n] != 2 {
+		return false
+	}
+	for i := 1; i < n; i++ {
+		if cnt[i] != 1 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2784 Check if Array is Good.rs](./2784%20Check%20if%20Array%20is%20Good.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-array-is-good/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn is_good(nums: Vec<i32>) -> bool {
+        let mut nums = nums;
+        let mut max_offset = -1;
+        let n = nums.len();
+
+        for num in &mut nums {
+            if *num == n as i32 - 1 {
+                if max_offset == 1 {
+                    return false;
+                }
+
+                *num += max_offset;
+                max_offset += 1;
+            } else {
+                *num -= 1;
+            }
+        }
+
+        if max_offset != 1 {
+            return false;
+        }
+
+        for i in 0..nums.len() {
+            let mut value = nums[i];
+
+            if value != i as i32 {
+                let start = i;
+
+                loop {
+                    let Some(next) = nums.get_mut(value.cast_unsigned() as usize) else {
+                        return false;
+                    };
+
+                    if *next == value {
+                        return false;
+                    }
+
+                    value = mem::replace(next, value);
+
+                    if value == start as i32 {
+                        break;
+                    }
+                }
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2784](https://leetcode.cn/problems/check-if-array-is-good/description/) · [LeetCode #2784](https://leetcode.com/problems/check-if-array-is-good/description/)。

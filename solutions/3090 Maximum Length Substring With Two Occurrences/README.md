@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-length-substring-with-two-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/description/) · [源码文件](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-length-substring-with-two-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/description/) | 源码：[JavaScript](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.js) · [Go](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.go) · [Rust](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3090 Maximum Length Substring With Two Occurrences.js](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.js)
 
 ```javascript
@@ -127,9 +129,63 @@ function maximumLengthSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[3090 Maximum Length Substring With Two Occurrences.go](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/description/
+
+func maximumLengthSubstring(s string) (ans int) {
+	l := 0
+	cnt := [26]int{}
+	for r, c := range s {
+		idx := int(c - 'a')
+		cnt[idx]++
+		for cnt[idx] > 2 {
+			cnt[s[l]-'a']--
+			l++
+		}
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3090 Maximum Length Substring With Two Occurrences.rs](./3090%20Maximum%20Length%20Substring%20With%20Two%20Occurrences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/description/
+
+impl Solution {
+    pub fn maximum_length_substring(s: String) -> i32 {
+        let mut cnt = [0; 26];
+        let mut ans = 0;
+        let mut l = 0;
+        let s = s.as_bytes();
+
+        for (r, &c) in s.iter().enumerate() {
+            let i = (c - b'a') as usize;
+            cnt[i] += 1;
+
+            while cnt[i] > 2 {
+                cnt[(s[l] - b'a') as usize] -= 1;
+                l += 1;
+            }
+
+            ans = ans.max((r - l + 1) as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3090](https://leetcode.cn/problems/maximum-length-substring-with-two-occurrences/description/) · [LeetCode #3090](https://leetcode.com/problems/maximum-length-substring-with-two-occurrences/description/)。

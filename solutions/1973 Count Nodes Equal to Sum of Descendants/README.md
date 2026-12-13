@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-equal-to-sum-of-descendants/description/) · [源码文件](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-equal-to-sum-of-descendants/description/) | 源码：[JavaScript](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.js) · [Go](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.go) · [Rust](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1973 Count Nodes Equal to Sum of Descendants.js](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.js)
 
 ```javascript
@@ -135,10 +137,73 @@ var equalToDescendants = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1973 Count Nodes Equal to Sum of Descendants.go](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-nodes-equal-to-sum-of-descendants/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func equalToDescendants(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		if l+r == root.Val {
+			ans++
+		}
+		return root.Val + l + r
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1973 Count Nodes Equal to Sum of Descendants.rs](./1973%20Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-nodes-equal-to-sum-of-descendants/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn equal_to_descendants(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut i32) -> i64 {
+            let Some(rc) = node else {
+                return 0;
+            };
+            let b = rc.borrow();
+            let sum = dfs(&b.left, ans) + dfs(&b.right, ans);
+            if sum == b.val as i64 {
+                *ans += 1;
+            }
+            b.val as i64 + sum
+        }
+
+        let mut ans = 0;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1973](https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/description/) · [LeetCode #1973](https://leetcode.com/problems/count-nodes-equal-to-sum-of-descendants/description/)。

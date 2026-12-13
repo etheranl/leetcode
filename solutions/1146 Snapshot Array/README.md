@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`二分查找`、`可持久化数据结构`
 >
-> [力扣中文题面](https://leetcode.cn/problems/snapshot-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snapshot-array/description/) · [源码文件](./1146%20Snapshot%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/snapshot-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snapshot-array/description/) | 源码：[JavaScript](./1146%20Snapshot%20Array.js) · [Go](./1146%20Snapshot%20Array.go) · [Rust](./1146%20Snapshot%20Array.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1146 Snapshot Array.js](./1146%20Snapshot%20Array.js)
 
 ```javascript
@@ -138,9 +140,104 @@ class SnapshotArray {
 }
 ```
 
+### Go
+
+> 源码：[1146 Snapshot Array.go](./1146%20Snapshot%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/snapshot-array/description/
+
+type SnapshotArray struct {
+	arr [][][2]int
+	i   int
+}
+
+func Constructor(length int) SnapshotArray {
+	return SnapshotArray{make([][][2]int, length), 0}
+}
+
+func (this *SnapshotArray) Set(index int, val int) {
+	this.arr[index] = append(this.arr[index], [2]int{this.i, val})
+}
+
+func (this *SnapshotArray) Snap() int {
+	this.i++
+	return this.i - 1
+}
+
+func (this *SnapshotArray) Get(index int, snap_id int) int {
+	i := sort.Search(len(this.arr[index]), func(i int) bool { return this.arr[index][i][0] > snap_id }) - 1
+	if i < 0 {
+		return 0
+	}
+	return this.arr[index][i][1]
+}
+
+/**
+ * Your SnapshotArray object will be instantiated and called as such:
+ * obj := Constructor(length);
+ * obj.Set(index,val);
+ * param_2 := obj.Snap();
+ * param_3 := obj.Get(index,snap_id);
+ */
+```
+
+### Rust
+
+> 源码：[1146 Snapshot Array.rs](./1146%20Snapshot%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/snapshot-array/description/
+
+pub struct SnapshotArray {
+    data: Box<[Vec<(i32, u32)>]>,
+    version: u32,
+}
+
+impl SnapshotArray {
+    fn new(length: i32) -> Self {
+        Self {
+            data: vec![Vec::new(); length as _].into_boxed_slice(),
+            version: 0,
+        }
+    }
+
+    fn set(&mut self, index: i32, val: i32) {
+        let slot = &mut self.data[index as usize];
+        let current_version = self.version;
+
+        if let Some(last_val) = slot
+            .last_mut()
+            .and_then(|(last_val, last_version)| (*last_version == current_version).then_some(last_val))
+        {
+            *last_val = val;
+        } else {
+            slot.push((val, self.version));
+        }
+    }
+
+    fn snap(&mut self) -> i32 {
+        let result = self.version;
+
+        self.version += 1;
+
+        result as _
+    }
+
+    fn get(&self, index: i32, snap_id: i32) -> i32 {
+        let snap_id = snap_id.cast_unsigned();
+        let slot = self.data[index as usize].as_slice();
+        let i = slot.partition_point(|&(_, version)| version <= snap_id).wrapping_sub(1);
+
+        slot.get(i).map_or(0, |&(val, _)| val)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1146](https://leetcode.cn/problems/snapshot-array/description/) · [LeetCode #1146](https://leetcode.com/problems/snapshot-array/description/)。

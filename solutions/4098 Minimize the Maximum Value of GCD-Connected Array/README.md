@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-value-of-gcd-connected-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-value-of-gcd-connected-array/description/) · [源码文件](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-value-of-gcd-connected-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-value-of-gcd-connected-array/description/) | 源码：[JavaScript](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.js) · [Go](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.go) · [Rust](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4098 Minimize the Maximum Value of GCD-Connected Array.js](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.js)
 
 ```javascript
@@ -173,9 +175,74 @@ function minimumMaxValue(n, index, value) {
 }
 ```
 
+### Go
+
+> 源码：[4098 Minimize the Maximum Value of GCD-Connected Array.go](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-value-of-gcd-connected-array/description/
+
+func minimumMaxValue(n int, index int, value int) int64 {
+	if value == 1 {
+		return -1
+	}
+
+	p := int64(value)
+	for x := int64(2); x*x <= int64(value); x++ {
+		if int64(value)%x == 0 {
+			p = x
+			break
+		}
+	}
+
+	if int64(value)-p-(int64(index)-1)*2 <= 0 {
+		return -1
+	}
+	if index == n-1 {
+		return int64(value)
+	}
+	return int64(value) + p + (int64(n)-2-int64(index))*2
+}
+```
+
+### Rust
+
+> 源码：[4098 Minimize the Maximum Value of GCD-Connected Array.rs](./4098%20Minimize%20the%20Maximum%20Value%20of%20GCD-Connected%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-value-of-gcd-connected-array/description/
+
+impl Solution {
+    pub fn minimum_max_value(n: i32, index: i32, value: i32) -> i64 {
+        if value == 1 {
+            return -1;
+        }
+
+        let v = value as i64;
+        let mut p = v;
+        let mut x = 2i64;
+        while x * x <= v {
+            if v % x == 0 {
+                p = x;
+                break;
+            }
+            x += 1;
+        }
+
+        if v - p - (index as i64 - 1) * 2 <= 0 {
+            return -1;
+        }
+        if index == n - 1 {
+            return v;
+        }
+        v + p + (n as i64 - 2 - index as i64) * 2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4098](https://leetcode.cn/problems/minimize-the-maximum-value-of-gcd-connected-array/description/) · [LeetCode #4098](https://leetcode.com/problems/minimize-the-maximum-value-of-gcd-connected-array/description/)。

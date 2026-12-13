@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-sufficient-team/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-sufficient-team/description/) · [源码文件](./1125%20Smallest%20Sufficient%20Team.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-sufficient-team/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-sufficient-team/description/) | 源码：[JavaScript](./1125%20Smallest%20Sufficient%20Team.js) · [Go](./1125%20Smallest%20Sufficient%20Team.go) · [Rust](./1125%20Smallest%20Sufficient%20Team.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1125 Smallest Sufficient Team.js](./1125%20Smallest%20Sufficient%20Team.js)
 
 ```javascript
@@ -172,9 +174,133 @@ function smallestSufficientTeam(req_skills, people) {
 }
 ```
 
+### Go
+
+> 源码：[1125 Smallest Sufficient Team.go](./1125%20Smallest%20Sufficient%20Team.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-sufficient-team/description/
+
+func smallestSufficientTeam(req_skills []string, people [][]string) (ans []int) {
+	d := map[string]int{}
+	for i, s := range req_skills {
+		d[s] = i
+	}
+	m, n := len(req_skills), len(people)
+	p := make([]int, n)
+	for i, ss := range people {
+		for _, s := range ss {
+			p[i] |= 1 << d[s]
+		}
+	}
+	const inf = 1 << 30
+	f := make([]int, 1<<m)
+	g := make([]int, 1<<m)
+	h := make([]int, 1<<m)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = 0
+	for i := range f {
+		if f[i] == inf {
+			continue
+		}
+		for j := 0; j < n; j++ {
+			if f[i]+1 < f[i|p[j]] {
+				f[i|p[j]] = f[i] + 1
+				g[i|p[j]] = j
+				h[i|p[j]] = i
+			}
+		}
+	}
+	for i := 1<<m - 1; i != 0; i = h[i] {
+		ans = append(ans, g[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1125 Smallest Sufficient Team.rs](./1125%20Smallest%20Sufficient%20Team.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-sufficient-team/description/
+
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    pub fn smallest_sufficient_team(req_skills: Vec<String>, people: Vec<Vec<String>>) -> Vec<i32> {
+        let total_skills = req_skills.len();
+        let mut map = HashMap::new();
+
+        for skill in req_skills {
+            let id = map.len();
+
+            map.insert(skill, id);
+        }
+
+        let people = people
+            .into_iter()
+            .map(|skills| {
+                let mut state = 0_usize;
+
+                for skill in skills {
+                    state |= 1 << map[skill.as_str()];
+                }
+
+                state
+            })
+            .collect::<Vec<_>>();
+
+        drop(map);
+
+        let start = (1 << total_skills) - 1;
+        let mut visited = vec![false; 1 << total_skills];
+        let mut queue = VecDeque::from([(start, 0_u64)]);
+
+        visited[start] = true;
+
+        let mut selection = 'outer: loop {
+            for _ in 0..queue.len() {
+                let (node, selection) = queue.pop_front().unwrap();
+                let mut i = 1;
+
+                for &skills in &people {
+                    let next = node & !skills;
+                    let next_selection = selection | i;
+
+                    if next == 0 {
+                        break 'outer next_selection;
+                    }
+
+                    if let visited_value @ false = &mut visited[next] {
+                        *visited_value = true;
+
+                        queue.push_back((next, next_selection));
+                    }
+
+                    i <<= 1;
+                }
+            }
+        };
+
+        let mut result = Vec::with_capacity(selection.count_ones() as _);
+
+        while selection != 0 {
+            result.push(selection.trailing_zeros() as _);
+            selection &= selection - 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1125](https://leetcode.cn/problems/smallest-sufficient-team/description/) · [LeetCode #1125](https://leetcode.com/problems/smallest-sufficient-team/description/)。

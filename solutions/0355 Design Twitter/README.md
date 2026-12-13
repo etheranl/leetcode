@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`链表`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-twitter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-twitter/description/) · [源码文件](./355%20Design%20Twitter.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-twitter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-twitter/description/) | 源码：[JavaScript](./355%20Design%20Twitter.js) · [Go](./355%20Design%20Twitter.go) · [Rust](./355%20Design%20Twitter.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[355 Design Twitter.js](./355%20Design%20Twitter.js)
 
 ```javascript
@@ -142,9 +144,189 @@ Twitter.prototype.unfollow = function (followerId, followeeId) {
 };
 ```
 
+### Go
+
+> 源码：[355 Design Twitter.go](./355%20Design%20Twitter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-twitter/description/
+
+import "sort"
+
+type tweet struct {
+	time int
+	id   int
+}
+
+type Twitter struct {
+	time      int
+	tweets    map[int][]tweet
+	following map[int]map[int]bool
+}
+
+func Constructor() Twitter {
+	return Twitter{
+		tweets:    make(map[int][]tweet),
+		following: make(map[int]map[int]bool),
+	}
+}
+
+func (this *Twitter) PostTweet(userId int, tweetId int) {
+	this.tweets[userId] = append(this.tweets[userId], tweet{
+		time: this.time,
+		id:   tweetId,
+	})
+	this.time++
+}
+
+func (this *Twitter) GetNewsFeed(userId int) []int {
+	users := map[int]bool{userId: true}
+	for followeeId := range this.following[userId] {
+		users[followeeId] = true
+	}
+
+	var recent []tweet
+	for uid := range users {
+		ts := this.tweets[uid]
+		start := len(ts) - 10
+		if start < 0 {
+			start = 0
+		}
+		recent = append(recent, ts[start:]...)
+	}
+
+	sort.Slice(recent, func(i, j int) bool {
+		return recent[i].time > recent[j].time
+	})
+
+	limit := len(recent)
+	if limit > 10 {
+		limit = 10
+	}
+	res := make([]int, limit)
+	for i := 0; i < limit; i++ {
+		res[i] = recent[i].id
+	}
+	return res
+}
+
+func (this *Twitter) Follow(followerId int, followeeId int) {
+	if this.following[followerId] == nil {
+		this.following[followerId] = make(map[int]bool)
+	}
+	this.following[followerId][followeeId] = true
+}
+
+func (this *Twitter) Unfollow(followerId int, followeeId int) {
+	if this.following[followerId] != nil {
+		delete(this.following[followerId], followeeId)
+	}
+}
+```
+
+### Rust
+
+> 源码：[355 Design Twitter.rs](./355%20Design%20Twitter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-twitter/description/
+
+use std::collections::binary_heap::PeekMut;
+use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::iter;
+
+struct User {
+    followees: HashSet<i32>,
+    tweets: Vec<(u32, i32)>,
+}
+
+pub struct Twitter {
+    time: u32,
+    users: HashMap<i32, User>,
+}
+
+impl Twitter {
+    fn new() -> Self {
+        Self {
+            time: 0,
+            users: HashMap::new(),
+        }
+    }
+
+    fn post_tweet(&mut self, user_id: i32, tweet_id: i32) {
+        let time = self.time;
+
+        self.time += 1;
+
+        self.users
+            .entry(user_id)
+            .and_modify(|user| user.tweets.push((time, tweet_id)))
+            .or_insert_with(|| User {
+                followees: iter::once(user_id).collect(),
+                tweets: vec![(time, tweet_id)],
+            });
+    }
+
+    fn get_news_feed(&self, user_id: i32) -> Vec<i32> {
+        let mut result = Vec::new();
+
+        if let Some(user) = self.users.get(&user_id) {
+            let mut queue = user
+                .followees
+                .iter()
+                .filter_map(|followee_id| {
+                    self.users
+                        .get(followee_id)
+                        .and_then(|followee| followee.tweets.split_last())
+                })
+                .collect::<BinaryHeap<_>>();
+
+            for _ in 0..10 {
+                if let Some(mut top) = queue.peek_mut() {
+                    result.push(top.0.1);
+
+                    if let Some(new_top) = top.1.split_last() {
+                        *top = new_top;
+                    } else {
+                        PeekMut::pop(top);
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+
+    #[expect(clippy::similar_names, reason = "required")]
+    fn follow(&mut self, follower_id: i32, followee_id: i32) {
+        self.users
+            .entry(follower_id)
+            .and_modify(|user| {
+                user.followees.insert(followee_id);
+            })
+            .or_insert_with(|| User {
+                followees: [follower_id, followee_id].iter().copied().collect(),
+                tweets: Vec::new(),
+            });
+    }
+
+    #[expect(clippy::similar_names, reason = "required")]
+    fn unfollow(&mut self, follower_id: i32, followee_id: i32) {
+        if follower_id != followee_id
+            && let Some(user) = self.users.get_mut(&follower_id)
+        {
+            user.followees.remove(&followee_id);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #355](https://leetcode.cn/problems/design-twitter/description/) · [LeetCode #355](https://leetcode.com/problems/design-twitter/description/)。

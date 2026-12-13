@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bulb-switcher/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bulb-switcher/description/) · [源码文件](./319%20Bulb%20Switcher.js)
+> [力扣中文题面](https://leetcode.cn/problems/bulb-switcher/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bulb-switcher/description/) | 源码：[JavaScript](./319%20Bulb%20Switcher.js) · [Go](./319%20Bulb%20Switcher.go) · [Rust](./319%20Bulb%20Switcher.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[319 Bulb Switcher.js](./319%20Bulb%20Switcher.js)
 
 ```javascript
@@ -128,9 +130,36 @@ var bulbSwitch = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[319 Bulb Switcher.go](./319%20Bulb%20Switcher.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bulb-switcher/description/
+
+func bulbSwitch(n int) int {
+	return int(math.Sqrt(float64(n)))
+}
+```
+
+### Rust
+
+> 源码：[319 Bulb Switcher.rs](./319%20Bulb%20Switcher.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bulb-switcher/description/
+
+impl Solution {
+    pub fn bulb_switch(n: i32) -> i32 {
+        n.isqrt()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #319](https://leetcode.cn/problems/bulb-switcher/description/) · [LeetCode #319](https://leetcode.com/problems/bulb-switcher/description/)。

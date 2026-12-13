@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-impossible-sequence-of-rolls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-impossible-sequence-of-rolls/description/) · [源码文件](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-impossible-sequence-of-rolls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-impossible-sequence-of-rolls/description/) | 源码：[JavaScript](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.js) · [Go](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.go) · [Rust](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2350 Shortest Impossible Sequence of Rolls.js](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.js)
 
 ```javascript
@@ -121,10 +123,68 @@ var shortestSequence = function(rolls, k) {
 };
 ```
 
+### Go
+
+> 源码：[2350 Shortest Impossible Sequence of Rolls.go](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-impossible-sequence-of-rolls/description/
+
+func shortestSequence(rolls []int, k int) int {
+	s := map[int]bool{}
+	ans := 1
+	for _, v := range rolls {
+		s[v] = true
+		if len(s) == k {
+			ans++
+			s = map[int]bool{}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2350 Shortest Impossible Sequence of Rolls.rs](./2350%20Shortest%20Impossible%20Sequence%20of%20Rolls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-impossible-sequence-of-rolls/description/
+
+impl Solution {
+    pub fn shortest_sequence(rolls: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut states = vec![false; k as usize].into_boxed_slice();
+        let mut current_count_count = k;
+        let mut current_count_state = false;
+        let mut result = 1;
+
+        for roll in rolls {
+            let state = &mut states[roll.cast_unsigned() as usize - 1];
+
+            if *state == current_count_state {
+                *state = !current_count_state;
+
+                if current_count_count == 1 {
+                    current_count_count = k;
+                    current_count_state = !current_count_state;
+                    result += 1;
+                } else {
+                    current_count_count -= 1;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2350](https://leetcode.cn/problems/shortest-impossible-sequence-of-rolls/description/) · [LeetCode #2350](https://leetcode.com/problems/shortest-impossible-sequence-of-rolls/description/)。

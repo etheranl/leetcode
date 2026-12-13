@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`、`双指针`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-array-using-prefix-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-using-prefix-reversals/description/) · [源码文件](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-array-using-prefix-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-using-prefix-reversals/description/) | 源码：[JavaScript](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.js) · [Go](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.go) · [Rust](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3991 Sort Array Using Prefix Reversals.js](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.js)
 
 ```javascript
@@ -187,9 +189,123 @@ function sortArray(nums, pre) {
 }
 ```
 
+### Go
+
+> 源码：[3991 Sort Array Using Prefix Reversals.go](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-array-using-prefix-reversals/description/
+
+func sortArray(nums []int, pre []int) int {
+	n := len(nums)
+
+	target := 0
+	for i := 0; i < n; i++ {
+		target = target*8 + i
+	}
+
+	start := 0
+	for _, x := range nums {
+		start = start*8 + x
+	}
+
+	if start == target {
+		return 0
+	}
+
+	vis := map[int]bool{start: true}
+
+	type pair struct {
+		state []int
+		dist  int
+	}
+	q := []pair{{append([]int(nil), nums...), 0}}
+
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+
+		state := p.state
+		dist := p.dist
+		nd := dist + 1
+
+		for _, x := range pre {
+			nxt := append([]int(nil), state...)
+
+			for l, r := 0, x-1; l < r; l, r = l+1, r-1 {
+				nxt[l], nxt[r] = nxt[r], nxt[l]
+			}
+
+			key := 0
+			for _, v := range nxt {
+				key = key*8 + v
+			}
+
+			if key == target {
+				return nd
+			}
+
+			if !vis[key] {
+				vis[key] = true
+				q = append(q, pair{nxt, nd})
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3991 Sort Array Using Prefix Reversals.rs](./3991%20Sort%20Array%20Using%20Prefix%20Reversals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-array-using-prefix-reversals/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn sort_array(nums: Vec<i32>, pre: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let encode = |arr: &[i32]| -> u32 {
+            arr.iter().fold(0u32, |acc, &x| acc * 8 + x as u32)
+        };
+
+        let target: u32 = (0..n).fold(0u32, |acc, i| acc * 8 + i as u32);
+        let start = encode(&nums);
+        if start == target {
+            return 0;
+        }
+
+        let mut vis = HashSet::new();
+        vis.insert(start);
+        let mut q = VecDeque::new();
+        q.push_back((nums, 0));
+
+        while let Some((state, dist)) = q.pop_front() {
+            let nd = dist + 1;
+            for &x in &pre {
+                let mut nxt = state.clone();
+                nxt[..x as usize].reverse();
+                let key = encode(&nxt);
+                if key == target {
+                    return nd;
+                }
+                if vis.insert(key) {
+                    q.push_back((nxt, nd));
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3991](https://leetcode.cn/problems/sort-array-using-prefix-reversals/description/) · [LeetCode #3991](https://leetcode.com/problems/sort-array-using-prefix-reversals/description/)。

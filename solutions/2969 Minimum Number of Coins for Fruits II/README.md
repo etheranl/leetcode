@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`动态规划`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-for-fruits-ii/description/) · [源码文件](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-for-fruits-ii/description/) | 源码：[JavaScript](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.js) · [Go](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.go) · [Rust](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2969 Minimum Number of Coins for Fruits II.js](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.js)
 
 ```javascript
@@ -156,9 +158,134 @@ var minimumCoins = function(prices) {
 };
 ```
 
+### Go
+
+> 源码：[2969 Minimum Number of Coins for Fruits II.go](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-for-fruits-ii/description/
+
+func minimumCoins(prices []int) int {
+	n := len(prices)
+	q := Deque{}
+	for i := n; i > 0; i-- {
+		for q.Size() > 0 && q.Front() > i*2+1 {
+			q.PopFront()
+		}
+		if i <= (n-1)/2 {
+			prices[i-1] += prices[q.Front()-1]
+		}
+		for q.Size() > 0 && prices[q.Back()-1] >= prices[i-1] {
+			q.PopBack()
+		}
+		q.PushBack(i)
+	}
+	return prices[0]
+}
+
+// template
+type Deque struct{ l, r []int }
+
+func (q Deque) Empty() bool {
+	return len(q.l) == 0 && len(q.r) == 0
+}
+
+func (q Deque) Size() int {
+	return len(q.l) + len(q.r)
+}
+
+func (q *Deque) PushFront(v int) {
+	q.l = append(q.l, v)
+}
+
+func (q *Deque) PushBack(v int) {
+	q.r = append(q.r, v)
+}
+
+func (q *Deque) PopFront() (v int) {
+	if len(q.l) > 0 {
+		q.l, v = q.l[:len(q.l)-1], q.l[len(q.l)-1]
+	} else {
+		v, q.r = q.r[0], q.r[1:]
+	}
+	return
+}
+
+func (q *Deque) PopBack() (v int) {
+	if len(q.r) > 0 {
+		q.r, v = q.r[:len(q.r)-1], q.r[len(q.r)-1]
+	} else {
+		v, q.l = q.l[0], q.l[1:]
+	}
+	return
+}
+
+func (q Deque) Front() int {
+	if len(q.l) > 0 {
+		return q.l[len(q.l)-1]
+	}
+	return q.r[0]
+}
+
+func (q Deque) Back() int {
+	if len(q.r) > 0 {
+		return q.r[len(q.r)-1]
+	}
+	return q.l[0]
+}
+
+func (q Deque) Get(i int) int {
+	if i < len(q.l) {
+		return q.l[len(q.l)-1-i]
+	}
+	return q.r[i-len(q.l)]
+}
+```
+
+### Rust
+
+> 源码：[2969 Minimum Number of Coins for Fruits II.rs](./2969%20Minimum%20Number%20of%20Coins%20for%20Fruits%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-for-fruits-ii/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn minimum_coins(prices: Vec<i32>) -> i32 {
+        let n = prices.len();
+        let mut dp: Vec<i64> = prices.into_iter().map(|x| x as i64).collect();
+        let mut q: VecDeque<usize> = VecDeque::new();
+        for i in (1..=n).rev() {
+            while let Some(&front) = q.front() {
+                if front > i * 2 + 1 {
+                    q.pop_front();
+                } else {
+                    break;
+                }
+            }
+            if i <= (n - 1) / 2 {
+                if let Some(&front) = q.front() {
+                    dp[i - 1] += dp[front - 1];
+                }
+            }
+            while let Some(&back) = q.back() {
+                if dp[back - 1] >= dp[i - 1] {
+                    q.pop_back();
+                } else {
+                    break;
+                }
+            }
+            q.push_back(i);
+        }
+        dp[0] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2969](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits-ii/description/) · [LeetCode #2969](https://leetcode.com/problems/minimum-number-of-coins-for-fruits-ii/description/)。

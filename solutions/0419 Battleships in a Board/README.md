@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/battleships-in-a-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/battleships-in-a-board/description/) · [源码文件](./419%20Battleships%20in%20a%20Board.js)
+> [力扣中文题面](https://leetcode.cn/problems/battleships-in-a-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/battleships-in-a-board/description/) | 源码：[JavaScript](./419%20Battleships%20in%20a%20Board.js) · [Go](./419%20Battleships%20in%20a%20Board.go) · [Rust](./419%20Battleships%20in%20a%20Board.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[419 Battleships in a Board.js](./419%20Battleships%20in%20a%20Board.js)
 
 ```javascript
@@ -116,9 +118,64 @@ var countBattleships = function (board) {
 };
 ```
 
+### Go
+
+> 源码：[419 Battleships in a Board.go](./419%20Battleships%20in%20a%20Board.go)
+
+```go
+// @desc see:https://leetcode.com/problems/battleships-in-a-board/description/
+
+func countBattleships(board [][]byte) (ans int) {
+	for i, row := range board {
+		for j, c := range row {
+			if c == '.' {
+				continue
+			}
+			if i > 0 && board[i-1][j] == 'X' {
+				continue
+			}
+			if j > 0 && board[i][j-1] == 'X' {
+				continue
+			}
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[419 Battleships in a Board.rs](./419%20Battleships%20in%20a%20Board.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/battleships-in-a-board/description/
+
+impl Solution {
+    pub fn count_battleships(board: Vec<Vec<char>>) -> i32 {
+        let mut result = 0;
+
+        for (i, row) in board.iter().enumerate() {
+            for (j, &cell) in row.iter().enumerate() {
+                result += i32::from(
+                    cell == 'X'
+                        && board.get(i.wrapping_sub(1)).is_none_or(|values| values[j] == '.')
+                        && row.get(j.wrapping_sub(1)).is_none_or(|&c| c == '.')
+                        && (row.get(j + 1).is_none_or(|&c| c == '.')
+                            || board.get(i + 1).is_none_or(|values| values[j] == '.')),
+                );
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #419](https://leetcode.cn/problems/battleships-in-a-board/description/) · [LeetCode #419](https://leetcode.com/problems/battleships-in-a-board/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-senior-citizens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-senior-citizens/description/) · [源码文件](./2678%20Number%20of%20Senior%20Citizens.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-senior-citizens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-senior-citizens/description/) | 源码：[JavaScript](./2678%20Number%20of%20Senior%20Citizens.js) · [Go](./2678%20Number%20of%20Senior%20Citizens.go) · [Rust](./2678%20Number%20of%20Senior%20Citizens.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2678 Number of Senior Citizens.js](./2678%20Number%20of%20Senior%20Citizens.js)
 
 ```javascript
@@ -106,9 +108,45 @@ function countSeniors(details) {
 }
 ```
 
+### Go
+
+> 源码：[2678 Number of Senior Citizens.go](./2678%20Number%20of%20Senior%20Citizens.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-senior-citizens/description/
+
+func countSeniors(details []string) (ans int) {
+	for _, x := range details {
+		age, _ := strconv.Atoi(x[11:13])
+		if age > 60 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2678 Number of Senior Citizens.rs](./2678%20Number%20of%20Senior%20Citizens.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-senior-citizens/description/
+
+impl Solution {
+    pub fn count_seniors(details: Vec<String>) -> i32 {
+        details
+            .iter()
+            .filter_map(|s| s[11..13].parse::<i32>().ok())
+            .filter(|&age| age > 60)
+            .count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2678](https://leetcode.cn/problems/number-of-senior-citizens/description/) · [LeetCode #2678](https://leetcode.com/problems/number-of-senior-citizens/description/)。

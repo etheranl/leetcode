@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`数论`、`筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-subset-selection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subset-selection-ii/description/) · [源码文件](./4081%20Prime%20Subset%20Selection%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-subset-selection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subset-selection-ii/description/) | 源码：[JavaScript](./4081%20Prime%20Subset%20Selection%20II.js) · [Go](./4081%20Prime%20Subset%20Selection%20II.go) · [Rust](./4081%20Prime%20Subset%20Selection%20II.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4081 Prime Subset Selection II.js](./4081%20Prime%20Subset%20Selection%20II.js)
 
 ```javascript
@@ -211,10 +213,147 @@ var maxPrimeSubset = function(n, s) {
 };
 ```
 
+### Go
+
+> 源码：[4081 Prime Subset Selection II.go](./4081%20Prime%20Subset%20Selection%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-subset-selection-ii/description/
+
+import (
+	"math"
+	"sort"
+)
+const mx = 1001
+var np = [mx]bool{}
+var primes []int
+
+func init() {
+	for i := 2; i < mx; i++ {
+		if !np[i] {
+			primes = append(primes, i)
+			for j := i * i; j < mx; j += i {
+				np[j] = true
+			}
+		}
+	}
+}
+
+func maxPrimeSubset(n int, s int) (ans []int) {
+	m := sort.SearchInts(primes, n+1)
+
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, s+1)
+		for j := range f[i] {
+			f[i][j] = math.MaxInt / 2 // 避免加法溢出
+		}
+	}
+	f[m][0] = 0
+
+	// 倒着 DP，这样可以正序输出方案，且保证越靠前的质数越小
+	for i := m - 1; i >= 0; i-- {
+		x := primes[i]
+		for j := range s + 1 {
+			if j < x {
+				f[i][j] = f[i+1][j]
+			} else {
+				f[i][j] = min(f[i+1][j], f[i+1][j-x]+1)
+			}
+		}
+	}
+
+	j := s
+	for j > 0 && f[0][j] == math.MaxInt/2 {
+		j--
+	}
+
+	for i := 0; j > 0; i++ {
+		x := primes[i]
+		// 靠前的质数越小越好，f[i+1][j-x]+1 = f[i+1][j] 的时候要选
+		if f[i+1][j-x]+1 <= f[i+1][j] {
+			ans = append(ans, x)
+			j -= x
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[4081 Prime Subset Selection II.rs](./4081%20Prime%20Subset%20Selection%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-subset-selection-ii/description/
+
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn max_prime_subset(n: i32, s: i32) -> Vec<i32> {
+        static PRIMES: OnceLock<Vec<i32>> = OnceLock::new();
+        let primes = PRIMES.get_or_init(|| {
+            const MX: usize = 1001;
+            let mut np = [false; MX];
+            let mut ps = Vec::new();
+            for i in 2..MX {
+                if !np[i] {
+                    ps.push(i as i32);
+                    let mut j = i * i;
+                    while j < MX {
+                        np[j] = true;
+                        j += i;
+                    }
+                }
+            }
+            ps
+        });
+
+        let m = primes.partition_point(|&p| p <= n);
+        let s = s as usize;
+        const INF: i32 = i32::MAX / 2;
+
+        let mut f = vec![vec![INF; s + 1]; m + 1];
+        f[m][0] = 0;
+
+        for i in (0..m).rev() {
+            let x = primes[i] as usize;
+            for j in 0..=s {
+                if j < x {
+                    f[i][j] = f[i + 1][j];
+                } else {
+                    f[i][j] = f[i + 1][j].min(f[i + 1][j - x] + 1);
+                }
+            }
+        }
+
+        let mut j = s;
+        while j > 0 && f[0][j] == INF {
+            j -= 1;
+        }
+
+        let mut ans = Vec::new();
+        let mut i = 0;
+        while j > 0 {
+            let x = primes[i] as usize;
+            if j >= x && f[i + 1][j - x] + 1 <= f[i + 1][j] {
+                ans.push(primes[i]);
+                j -= x;
+            }
+            i += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4081](https://leetcode.cn/problems/prime-subset-selection-ii/description/) · [LeetCode #4081](https://leetcode.com/problems/prime-subset-selection-ii/description/)。

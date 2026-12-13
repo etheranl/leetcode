@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`数论`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-lines-to-represent-a-line-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-lines-to-represent-a-line-chart/description/) · [源码文件](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-lines-to-represent-a-line-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-lines-to-represent-a-line-chart/description/) | 源码：[JavaScript](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.js) · [Go](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.go) · [Rust](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2280 Minimum Lines to Represent a Line Chart.js](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.js)
 
 ```javascript
@@ -123,9 +125,70 @@ function minimumLines(stockPrices) {
 }
 ```
 
+### Go
+
+> 源码：[2280 Minimum Lines to Represent a Line Chart.go](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-lines-to-represent-a-line-chart/description/
+
+func minimumLines(stockPrices [][]int) int {
+	ans := 0
+	sort.Slice(stockPrices, func(i, j int) bool { return stockPrices[i][0] < stockPrices[j][0] })
+	for i, dx, dy := 1, 0, 1; i < len(stockPrices); i++ {
+		x, y := stockPrices[i-1][0], stockPrices[i-1][1]
+		x1, y1 := stockPrices[i][0], stockPrices[i][1]
+		dx1, dy1 := x1-x, y1-y
+		if dy*dx1 != dx*dy1 {
+			ans++
+		}
+		dx, dy = dx1, dy1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2280 Minimum Lines to Represent a Line Chart.rs](./2280%20Minimum%20Lines%20to%20Represent%20a%20Line%20Chart.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-lines-to-represent-a-line-chart/description/
+
+impl Solution {
+    pub fn minimum_lines(stock_prices: Vec<Vec<i32>>) -> i32 {
+        let mut stock_prices = stock_prices
+            .into_iter()
+            .map(|prices| <[_; 2]>::map(prices.try_into().ok().unwrap(), i32::cast_unsigned))
+            .collect::<Vec<_>>();
+
+        stock_prices.sort_unstable_by_key(|&[day, _]| day);
+
+        let mut prev_day = 0;
+        let mut prev_price = i32::MAX;
+        let mut prev_ratio = (1, 0);
+        let mut result = -1;
+
+        for [day, price] in stock_prices {
+            let ratio = (price.cast_signed() - prev_price, (day - prev_day).cast_signed());
+
+            result +=
+                i32::from(i64::from(prev_ratio.0) * i64::from(ratio.1) != i64::from(prev_ratio.1) * i64::from(ratio.0));
+
+            prev_day = day;
+            prev_price = price.cast_signed();
+            prev_ratio = ratio;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2280](https://leetcode.cn/problems/minimum-lines-to-represent-a-line-chart/description/) · [LeetCode #2280](https://leetcode.com/problems/minimum-lines-to-represent-a-line-chart/description/)。

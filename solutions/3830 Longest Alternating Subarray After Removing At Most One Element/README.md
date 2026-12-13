@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/) · [源码文件](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/) | 源码：[JavaScript](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.js) · [Go](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.go) · [Rust](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3830 Longest Alternating Subarray After Removing At Most One Element.js](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.js)
 
 ```javascript
@@ -189,9 +191,114 @@ function longestAlternating(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3830 Longest Alternating Subarray After Removing At Most One Element.go](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/
+
+func longestAlternating(nums []int) int {
+	n := len(nums)
+	l1 := make([]int, n)
+	l2 := make([]int, n)
+	r1 := make([]int, n)
+	r2 := make([]int, n)
+
+	for i := 0; i < n; i++ {
+		l1[i] = 1
+		l2[i] = 1
+		r1[i] = 1
+		r2[i] = 1
+	}
+
+	ans := 0
+
+	for i := 1; i < n; i++ {
+		if nums[i-1] < nums[i] {
+			l1[i] = l2[i-1] + 1
+		} else if nums[i-1] > nums[i] {
+			l2[i] = l1[i-1] + 1
+		}
+
+		ans = max(ans, l1[i], l2[i])
+	}
+
+	for i := n - 2; i >= 0; i-- {
+		if nums[i+1] > nums[i] {
+			r1[i] = r2[i+1] + 1
+		} else if nums[i+1] < nums[i] {
+			r2[i] = r1[i+1] + 1
+		}
+	}
+
+	for i := 1; i < n-1; i++ {
+		if nums[i-1] < nums[i+1] {
+			if l2[i-1]+r2[i+1] > ans {
+				ans = l2[i-1] + r2[i+1]
+			}
+		} else if nums[i-1] > nums[i+1] {
+			if l1[i-1]+r1[i+1] > ans {
+				ans = l1[i-1] + r1[i+1]
+			}
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3830 Longest Alternating Subarray After Removing At Most One Element.rs](./3830%20Longest%20Alternating%20Subarray%20After%20Removing%20At%20Most%20One%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/
+
+impl Solution {
+    pub fn longest_alternating(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut l1 = vec![1; n];
+        let mut l2 = vec![1; n];
+        let mut r1 = vec![1; n];
+        let mut r2 = vec![1; n];
+
+        let mut ans = 0;
+
+        for i in 1..n {
+            if nums[i - 1] < nums[i] {
+                l1[i] = l2[i - 1] + 1;
+            } else if nums[i - 1] > nums[i] {
+                l2[i] = l1[i - 1] + 1;
+            }
+            ans = ans.max(l1[i]);
+            ans = ans.max(l2[i]);
+        }
+
+        for i in (0..n - 1).rev() {
+            if nums[i + 1] > nums[i] {
+                r1[i] = r2[i + 1] + 1;
+            } else if nums[i + 1] < nums[i] {
+                r2[i] = r1[i + 1] + 1;
+            }
+        }
+
+        for i in 1..n - 1 {
+            if nums[i - 1] < nums[i + 1] {
+                ans = ans.max(l2[i - 1] + r2[i + 1]);
+            } else if nums[i - 1] > nums[i + 1] {
+                ans = ans.max(l1[i - 1] + r1[i + 1]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3830](https://leetcode.cn/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/) · [LeetCode #3830](https://leetcode.com/problems/longest-alternating-subarray-after-removing-at-most-one-element/description/)。

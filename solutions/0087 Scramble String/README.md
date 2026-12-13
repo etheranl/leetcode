@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/scramble-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/scramble-string/description/) · [源码文件](./87%20Scramble%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/scramble-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/scramble-string/description/) | 源码：[JavaScript](./87%20Scramble%20String.js) · [Go](./87%20Scramble%20String.go) · [Rust](./87%20Scramble%20String.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[87 Scramble String.js](./87%20Scramble%20String.js)
 
 ```javascript
@@ -164,9 +166,85 @@ var isScramble = function (s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[87 Scramble String.go](./87%20Scramble%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/scramble-string/description/
+
+func isScramble(s1 string, s2 string) bool {
+	n := len(s1)
+	f := make([][][]int, n)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, n+1)
+		}
+	}
+	var dfs func(i, j, k int) bool
+	dfs = func(i, j, k int) bool {
+		if k == 1 {
+			return s1[i] == s2[j]
+		}
+		if f[i][j][k] != 0 {
+			return f[i][j][k] == 1
+		}
+		f[i][j][k] = 2
+		for h := 1; h < k; h++ {
+			if (dfs(i, j, h) && dfs(i+h, j+h, k-h)) || (dfs(i+h, j, k-h) && dfs(i, j+k-h, h)) {
+				f[i][j][k] = 1
+				return true
+			}
+		}
+		return false
+	}
+	return dfs(0, 0, n)
+}
+```
+
+### Rust
+
+> 源码：[87 Scramble String.rs](./87%20Scramble%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/scramble-string/description/
+
+impl Solution {
+    pub fn is_scramble(s1: String, s2: String) -> bool {
+        let s1 = s1.into_bytes();
+        let s2 = s2.into_bytes();
+        let n = s1.len();
+        let n_squared = n * n;
+        let mut cache = vec![false; n_squared * n];
+        let index = move |length, i, j| n_squared * (length - 1) + n * i + j;
+
+        for i in 0..n {
+            for j in 0..n {
+                cache[n * i + j] = s1[i] == s2[j];
+            }
+        }
+
+        for length in 2..=n {
+            for i in 0..=n - length {
+                for j in 0..=n - length {
+                    cache[index(length, i, j)] = (1..length).any(|k| {
+                        (cache[index(k, i, j)] && cache[index(length - k, i + k, j + k)])
+                            || (cache[index(k, i, j + (length - k))] && cache[index(length - k, i + k, j)])
+                    });
+                }
+            }
+        }
+
+        cache[index(n, 0, 0)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #87](https://leetcode.cn/problems/scramble-string/description/) · [LeetCode #87](https://leetcode.com/problems/scramble-string/description/)。

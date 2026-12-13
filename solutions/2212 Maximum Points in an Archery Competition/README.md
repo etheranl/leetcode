@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-in-an-archery-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-in-an-archery-competition/description/) · [源码文件](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-in-an-archery-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-in-an-archery-competition/description/) | 源码：[JavaScript](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.js) · [Go](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.go) · [Rust](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2212 Maximum Points in an Archery Competition.js](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.js)
 
 ```javascript
@@ -164,9 +166,84 @@ var maximumBobPoints = function (numArrows, aliceArrows) {
 };
 ```
 
+### Go
+
+> 源码：[2212 Maximum Points in an Archery Competition.go](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-in-an-archery-competition/description/
+
+func maximumBobPoints(numArrows int, aliceArrows []int) []int {
+	st, mx := 0, 0
+	m := len(aliceArrows)
+	for mask := 1; mask < 1<<m; mask++ {
+		cnt, s := 0, 0
+		for i, x := range aliceArrows {
+			if mask>>i&1 == 1 {
+				s += i
+				cnt += x + 1
+			}
+		}
+		if cnt <= numArrows && s > mx {
+			mx = s
+			st = mask
+		}
+	}
+	ans := make([]int, m)
+	for i, x := range aliceArrows {
+		if (st>>i)&1 == 1 {
+			ans[i] = x + 1
+			numArrows -= ans[i]
+		}
+	}
+	ans[0] += numArrows
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2212 Maximum Points in an Archery Competition.rs](./2212%20Maximum%20Points%20in%20an%20Archery%20Competition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-in-an-archery-competition/description/
+
+impl Solution {
+    pub fn maximum_bob_points(num_arrows: i32, alice_arrows: Vec<i32>) -> Vec<i32> {
+        let mut st = 0;
+        let mut mx = 0;
+        let m = alice_arrows.len();
+        for mask in 1..(1 << m) {
+            let mut cnt = 0;
+            let mut s = 0;
+            for i in 0..m {
+                if (mask >> i) & 1 == 1 {
+                    s += i as i32;
+                    cnt += alice_arrows[i] + 1;
+                }
+            }
+            if cnt <= num_arrows && s > mx {
+                mx = s;
+                st = mask;
+            }
+        }
+        let mut ans = vec![0; m];
+        let mut num_arrows = num_arrows;
+        for i in 0..m {
+            if (st >> i) & 1 == 1 {
+                ans[i] = alice_arrows[i] + 1;
+                num_arrows -= ans[i];
+            }
+        }
+        ans[0] += num_arrows;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2212](https://leetcode.cn/problems/maximum-points-in-an-archery-competition/description/) · [LeetCode #2212](https://leetcode.com/problems/maximum-points-in-an-archery-competition/description/)。

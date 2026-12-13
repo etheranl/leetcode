@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-cameras/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-cameras/description/) · [源码文件](./968%20Binary%20Tree%20Cameras.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-cameras/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-cameras/description/) | 源码：[JavaScript](./968%20Binary%20Tree%20Cameras.js) · [Go](./968%20Binary%20Tree%20Cameras.go) · [Rust](./968%20Binary%20Tree%20Cameras.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[968 Binary Tree Cameras.js](./968%20Binary%20Tree%20Cameras.js)
 
 ```javascript
@@ -160,9 +162,93 @@ function minCameraCover(root) {
 }
 ```
 
+### Go
+
+> 源码：[968 Binary Tree Cameras.go](./968%20Binary%20Tree%20Cameras.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-cameras/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minCameraCover(root *TreeNode) int {
+	var dfs func(*TreeNode) (int, int, int)
+	dfs = func(root *TreeNode) (int, int, int) {
+		if root == nil {
+			return 1 << 29, 0, 0
+		}
+		la, lb, lc := dfs(root.Left)
+		ra, rb, rc := dfs(root.Right)
+		a := 1 + min(la, min(lb, lc)) + min(ra, min(rb, rc))
+		b := min(la+ra, min(la+rb, lb+ra))
+		c := lb + rb
+		return a, b, c
+	}
+	a, b, _ := dfs(root)
+	return min(a, b)
+}
+```
+
+### Rust
+
+> 源码：[968 Binary Tree Cameras.rs](./968%20Binary%20Tree%20Cameras.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-cameras/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct State {
+    directly: u32,
+    indirectly: u32,
+    children_only: u32,
+}
+
+impl Solution {
+    fn helper(node: Option<&RefCell<TreeNode>>) -> State {
+        node.map_or(
+            State {
+                directly: u32::MAX / 2,
+                indirectly: 0,
+                children_only: 0,
+            },
+            |node| {
+                let node = node.borrow();
+                let left_state = Self::helper(node.left.as_deref());
+                let left_monitored = left_state.directly.min(left_state.indirectly);
+                let right_state = Self::helper(node.right.as_deref());
+                let right_monitored = right_state.directly.min(right_state.indirectly);
+
+                State {
+                    directly: left_monitored.min(left_state.children_only)
+                        + right_monitored.min(right_state.children_only)
+                        + 1,
+                    indirectly: (left_state.directly + right_monitored).min(right_state.directly + left_monitored),
+                    children_only: (left_state.indirectly + right_state.indirectly),
+                }
+            },
+        )
+    }
+
+    pub fn min_camera_cover(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let state = Self::helper(root.as_deref());
+
+        state.directly.min(state.indirectly) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #968](https://leetcode.cn/problems/binary-tree-cameras/description/) · [LeetCode #968](https://leetcode.com/problems/binary-tree-cameras/description/)。

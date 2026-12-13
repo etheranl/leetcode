@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-pivot-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-pivot-integer/description/) · [源码文件](./2485%20Find%20the%20Pivot%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-pivot-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-pivot-integer/description/) | 源码：[JavaScript](./2485%20Find%20the%20Pivot%20Integer.js) · [Go](./2485%20Find%20the%20Pivot%20Integer.go) · [Rust](./2485%20Find%20the%20Pivot%20Integer.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2485 Find the Pivot Integer.js](./2485%20Find%20the%20Pivot%20Integer.js)
 
 ```javascript
@@ -113,9 +115,47 @@ function pivotInteger(n) {
 }
 ```
 
+### Go
+
+> 源码：[2485 Find the Pivot Integer.go](./2485%20Find%20the%20Pivot%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-pivot-integer/description/
+
+func pivotInteger(n int) int {
+	for x := 1; x <= n; x++ {
+		if (1+x)*x == (x+n)*(n-x+1) {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2485 Find the Pivot Integer.rs](./2485%20Find%20the%20Pivot%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-pivot-integer/description/
+
+impl Solution {
+    pub fn pivot_integer(n: i32) -> i32 {
+        let y = (n * (n + 1)) / 2;
+        let x = (y as f64).sqrt() as i32;
+
+        if x * x == y {
+            return x;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2485](https://leetcode.cn/problems/find-the-pivot-integer/description/) · [LeetCode #2485](https://leetcode.com/problems/find-the-pivot-integer/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-matching-of-players-with-trainers/description/) · [源码文件](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-matching-of-players-with-trainers/description/) | 源码：[JavaScript](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.js) · [Go](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.go) · [Rust](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2410 Maximum Matching of Players With Trainers.js](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.js)
 
 ```javascript
@@ -123,9 +125,59 @@ function matchPlayersAndTrainers(players, trainers) {
 }
 ```
 
+### Go
+
+> 源码：[2410 Maximum Matching of Players With Trainers.go](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-matching-of-players-with-trainers/description/
+
+func matchPlayersAndTrainers(players []int, trainers []int) int {
+	sort.Ints(players)
+	sort.Ints(trainers)
+	m, n := len(players), len(trainers)
+	for i, j := 0, 0; i < m; i, j = i+1, j+1 {
+		for j < n && trainers[j] < players[i] {
+			j++
+		}
+		if j == n {
+			return i
+		}
+	}
+	return m
+}
+```
+
+### Rust
+
+> 源码：[2410 Maximum Matching of Players With Trainers.rs](./2410%20Maximum%20Matching%20of%20Players%20With%20Trainers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-matching-of-players-with-trainers/description/
+
+impl Solution {
+    pub fn match_players_and_trainers(mut players: Vec<i32>, mut trainers: Vec<i32>) -> i32 {
+        players.sort();
+        trainers.sort();
+        let mut j = 0;
+        let n = trainers.len();
+        for (i, &p) in players.iter().enumerate() {
+            while j < n && trainers[j] < p {
+                j += 1;
+            }
+            if j == n {
+                return i as i32;
+            }
+            j += 1;
+        }
+        players.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2410](https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/description/) · [LeetCode #2410](https://leetcode.com/problems/maximum-matching-of-players-with-trainers/description/)。

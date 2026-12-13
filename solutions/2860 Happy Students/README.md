@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/happy-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/happy-students/description/) · [源码文件](./2860%20Happy%20Students.js)
+> [力扣中文题面](https://leetcode.cn/problems/happy-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/happy-students/description/) | 源码：[JavaScript](./2860%20Happy%20Students.js) · [Go](./2860%20Happy%20Students.go) · [Rust](./2860%20Happy%20Students.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2860 Happy Students.js](./2860%20Happy%20Students.js)
 
 ```javascript
@@ -136,9 +138,44 @@ function countWays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2860 Happy Students.go](./2860%20Happy%20Students.go)
+
+```go
+// @desc see:https://leetcode.com/problems/happy-students/description/
+
+func countWays(nums []int) (ans int) {
+	sort.Ints(nums)
+	n := len(nums)
+	for i := 0; i <= n; i++ {
+		if (i > 0 && nums[i-1] >= i) || (i < n && nums[i] <= i) {
+			continue
+		}
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2860 Happy Students.rs](./2860%20Happy%20Students.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/happy-students/description/
+
+impl Solution {
+    pub fn count_ways(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2860](https://leetcode.cn/problems/happy-students/description/) · [LeetCode #2860](https://leetcode.com/problems/happy-students/description/)。

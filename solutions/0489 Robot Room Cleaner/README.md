@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`回溯`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/robot-room-cleaner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-room-cleaner/description/) · [源码文件](./489%20Robot%20Room%20Cleaner.js)
+> [力扣中文题面](https://leetcode.cn/problems/robot-room-cleaner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-room-cleaner/description/) | 源码：[JavaScript](./489%20Robot%20Room%20Cleaner.js) · [Go](./489%20Robot%20Room%20Cleaner.go) · [Rust](./489%20Robot%20Room%20Cleaner.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[489 Robot Room Cleaner.js](./489%20Robot%20Room%20Cleaner.js)
 
 ```javascript
@@ -164,9 +166,107 @@ function cleanRoom(robot) {
 }
 ```
 
+### Go
+
+> 源码：[489 Robot Room Cleaner.go](./489%20Robot%20Room%20Cleaner.go)
+
+```go
+// @desc see:https://leetcode.com/problems/robot-room-cleaner/description/
+
+/**
+ * // This is the robot's control interface.
+ * // You should not implement it, or speculate about its implementation
+ * type Robot struct {
+ * }
+ *
+ * // Returns true if the cell in front is open and robot moves into the cell.
+ * // Returns false if the cell in front is blocked and robot stays in the current cell.
+ * func (robot *Robot) Move() bool {}
+ *
+ * // Robot will stay in the same cell after calling TurnLeft/TurnRight.
+ * // Each turn will be 90 degrees.
+ * func (robot *Robot) TurnLeft() {}
+ * func (robot *Robot) TurnRight() {}
+ *
+ * // Clean the current cell.
+ * func (robot *Robot) Clean() {}
+ */
+
+func cleanRoom(robot *Robot) {
+	vis := map[[2]int]bool{}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(int, int, int)
+	dfs = func(i, j, d int) {
+		vis[[2]int{i, j}] = true
+		robot.Clean()
+		for k := 0; k < 4; k++ {
+			nd := (d + k) % 4
+			x, y := i+dirs[nd], j+dirs[nd+1]
+			if !vis[[2]int{x, y}] && robot.Move() {
+				dfs(x, y, nd)
+				robot.TurnRight()
+				robot.TurnRight()
+				robot.Move()
+				robot.TurnRight()
+				robot.TurnRight()
+			}
+			robot.TurnRight()
+		}
+	}
+	dfs(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[489 Robot Room Cleaner.rs](./489%20Robot%20Room%20Cleaner.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/robot-room-cleaner/description/
+
+use std::collections::HashSet;
+
+pub struct Robot;
+impl Robot {
+    pub fn r#move(&self) -> bool {
+        false
+    }
+    pub fn turn_left(&self) {}
+    pub fn turn_right(&self) {}
+    pub fn clean(&self) {}
+}
+
+impl Solution {
+    pub fn clean_room(robot: &Robot) {
+        const DIRS: [i32; 5] = [-1, 0, 1, 0, -1];
+        fn dfs(robot: &Robot, i: i32, j: i32, d: usize, vis: &mut HashSet<(i32, i32)>) {
+            vis.insert((i, j));
+            robot.clean();
+            for k in 0..4 {
+                let nd = (d + k) % 4;
+                let x = i + DIRS[nd];
+                let y = j + DIRS[nd + 1];
+                if !vis.contains(&(x, y)) && robot.r#move() {
+                    dfs(robot, x, y, nd, vis);
+                    robot.turn_right();
+                    robot.turn_right();
+                    robot.r#move();
+                    robot.turn_right();
+                    robot.turn_right();
+                }
+                robot.turn_right();
+            }
+        }
+
+        let mut vis = HashSet::new();
+        dfs(robot, 0, 0, 0, &mut vis);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #489](https://leetcode.cn/problems/robot-room-cleaner/description/) · [LeetCode #489](https://leetcode.com/problems/robot-room-cleaner/description/)。

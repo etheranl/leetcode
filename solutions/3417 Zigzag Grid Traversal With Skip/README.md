@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zigzag-grid-traversal-with-skip/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-grid-traversal-with-skip/description/) · [源码文件](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.js)
+> [力扣中文题面](https://leetcode.cn/problems/zigzag-grid-traversal-with-skip/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-grid-traversal-with-skip/description/) | 源码：[JavaScript](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.js) · [Go](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.go) · [Rust](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3417 Zigzag Grid Traversal With Skip.js](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.js)
 
 ```javascript
@@ -148,9 +150,60 @@ function zigzagTraversal(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3417 Zigzag Grid Traversal With Skip.go](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zigzag-grid-traversal-with-skip/description/
+
+func zigzagTraversal(grid [][]int) (ans []int) {
+	ok := true
+	for i, row := range grid {
+		if i%2 != 0 {
+			slices.Reverse(row)
+		}
+		for _, x := range row {
+			if ok {
+				ans = append(ans, x)
+			}
+			ok = !ok
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3417 Zigzag Grid Traversal With Skip.rs](./3417%20Zigzag%20Grid%20Traversal%20With%20Skip.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zigzag-grid-traversal-with-skip/description/
+
+impl Solution {
+    pub fn zigzag_traversal(grid: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut result = Vec::with_capacity(grid.first().map_or(0, Vec::len) * grid.len());
+        let (chunks, extra) = grid.as_chunks::<2>();
+
+        for [forward, backward] in chunks {
+            result.extend(forward.iter().step_by(2));
+            result.extend(backward.iter().skip(1).step_by(2).rev());
+        }
+
+        for forward in extra {
+            result.extend(forward.iter().step_by(2));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3417](https://leetcode.cn/problems/zigzag-grid-traversal-with-skip/description/) · [LeetCode #3417](https://leetcode.com/problems/zigzag-grid-traversal-with-skip/description/)。

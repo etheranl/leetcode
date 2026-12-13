@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-triplets-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-triplets-in-an-array/description/) · [源码文件](./2179%20Count%20Good%20Triplets%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-triplets-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-triplets-in-an-array/description/) | 源码：[JavaScript](./2179%20Count%20Good%20Triplets%20in%20an%20Array.js) · [Go](./2179%20Count%20Good%20Triplets%20in%20an%20Array.go) · [Rust](./2179%20Count%20Good%20Triplets%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2179 Count Good Triplets in an Array.js](./2179%20Count%20Good%20Triplets%20in%20an%20Array.js)
 
 ```javascript
@@ -177,9 +179,128 @@ function goodTriplets(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2179 Count Good Triplets in an Array.go](./2179%20Count%20Good%20Triplets%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-triplets-in-an-array/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) lowbit(x int) int {
+	return x & -x
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += this.lowbit(x)
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= this.lowbit(x)
+	}
+	return s
+}
+
+func goodTriplets(nums1 []int, nums2 []int) int64 {
+	n := len(nums1)
+	pos := make([]int, n)
+	for i, v := range nums2 {
+		pos[v] = i + 1
+	}
+	tree := newBinaryIndexedTree(n)
+	var ans int64
+	for _, num := range nums1 {
+		p := pos[num]
+		left := tree.query(p)
+		right := n - p - (tree.query(n) - tree.query(p))
+		ans += int64(left) * int64(right)
+		tree.update(p, 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2179 Count Good Triplets in an Array.rs](./2179%20Count%20Good%20Triplets%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-triplets-in-an-array/description/
+
+impl Solution {
+    fn fenwick_tree_sum_less_than(tree: &[u32], mut x: usize) -> u32 {
+        let mut result = 0;
+
+        loop {
+            let x_minus_1 = x.wrapping_sub(1);
+
+            if let Some(&count) = tree.get(x_minus_1) {
+                result += count;
+
+                x &= x_minus_1;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+
+    fn fenwick_tree_add(tree: &mut [u32], mut x: usize) {
+        while let Some(count) = tree.get_mut(x) {
+            *count += 1;
+
+            x |= x + 1;
+        }
+    }
+
+    pub fn good_triplets(nums1: Vec<i32>, nums2: Vec<i32>) -> i64 {
+        let n = nums1.len();
+        let mut indices = vec![0; n].into_boxed_slice();
+
+        for (i, num) in (0_u32..).zip(nums1) {
+            indices[num.cast_unsigned() as usize] = i;
+        }
+
+        let mut fenwick_tree = vec![0; n].into_boxed_slice();
+        let mut result = 0;
+        let mut right_count = n as u32;
+
+        for num in nums2 {
+            right_count -= 1;
+
+            let index = indices[num.cast_unsigned() as usize];
+            let left_less = Self::fenwick_tree_sum_less_than(&fenwick_tree, index as _);
+            let right_greater = right_count - (index - left_less);
+
+            result += u64::from(left_less) * u64::from(right_greater);
+            Self::fenwick_tree_add(&mut fenwick_tree, index as _);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2179](https://leetcode.cn/problems/count-good-triplets-in-an-array/description/) · [LeetCode #2179](https://leetcode.com/problems/count-good-triplets-in-an-array/description/)。

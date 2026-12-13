@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`双向搜索`、`A* 搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-knight-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-knight-moves/description/) · [源码文件](./1197%20Minimum%20Knight%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-knight-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-knight-moves/description/) | 源码：[JavaScript](./1197%20Minimum%20Knight%20Moves.js) · [Go](./1197%20Minimum%20Knight%20Moves.go) · [Rust](./1197%20Minimum%20Knight%20Moves.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1197 Minimum Knight Moves.js](./1197%20Minimum%20Knight%20Moves.js)
 
 ```javascript
@@ -130,10 +132,125 @@ var minKnightMoves = function(x, y) {
 };
 ```
 
+### Go
+
+> 源码：[1197 Minimum Knight Moves.go](./1197%20Minimum%20Knight%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-knight-moves/description/
+
+func minKnightMoves(x int, y int) int {
+	x, y = x+310, y+310
+	ans := 0
+	q := [][]int{{310, 310}}
+	vis := make([][]bool, 700)
+	for i := range vis {
+		vis[i] = make([]bool, 700)
+	}
+	dirs := [][]int{{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}}
+	for len(q) > 0 {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			if p[0] == x && p[1] == y {
+				return ans
+			}
+			for _, dir := range dirs {
+				c, d := p[0]+dir[0], p[1]+dir[1]
+				if !vis[c][d] {
+					vis[c][d] = true
+					q = append(q, []int{c, d})
+				}
+			}
+		}
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1197 Minimum Knight Moves.rs](./1197%20Minimum%20Knight%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-knight-moves/description/
+
+use std::collections::VecDeque;
+
+const DIR: [(i32, i32); 8] = [
+    (-2, 1),
+    (2, 1),
+    (-1, 2),
+    (1, 2),
+    (2, -1),
+    (-2, -1),
+    (1, -2),
+    (-1, -2),
+];
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_knight_moves(x: i32, y: i32) -> i32 {
+        // The original x, y are from [-300, 300]
+        // Let's shift them to [0, 600]
+        let x: i32 = x + 300;
+        let y: i32 = y + 300;
+        let mut ret = -1;
+        let mut vis: Vec<Vec<bool>> = vec![vec![false; 618]; 618];
+        // <X, Y, Current Steps>
+        let mut q: VecDeque<(i32, i32, i32)> = VecDeque::new();
+
+        q.push_back((300, 300, 0));
+
+        while !q.is_empty() {
+            let (i, j, s) = q.front().unwrap().clone();
+            q.pop_front();
+            if i == x && j == y {
+                ret = s;
+                break;
+            }
+            Self::enqueue(&mut vis, &mut q, i, j, s);
+        }
+
+        ret
+    }
+
+    #[allow(dead_code)]
+    fn enqueue(
+        vis: &mut Vec<Vec<bool>>,
+        q: &mut VecDeque<(i32, i32, i32)>,
+        i: i32,
+        j: i32,
+        cur_step: i32,
+    ) {
+        let next_step = cur_step + 1;
+        for (dx, dy) in DIR {
+            let x = i + dx;
+            let y = j + dy;
+            if Self::check_bounds(x, y) || vis[x as usize][y as usize] {
+                // This <X, Y> pair is either out of bound, or has been visited before
+                // Just ignore this pair
+                continue;
+            }
+            // Otherwise, add the pair to the queue
+            // Also remember to update the vis vector
+            vis[x as usize][y as usize] = true;
+            q.push_back((x, y, next_step));
+        }
+    }
+
+    #[allow(dead_code)]
+    fn check_bounds(i: i32, j: i32) -> bool {
+        i < 0 || i > 600 || j < 0 || j > 600
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1197](https://leetcode.cn/problems/minimum-knight-moves/description/) · [LeetCode #1197](https://leetcode.com/problems/minimum-knight-moves/description/)。

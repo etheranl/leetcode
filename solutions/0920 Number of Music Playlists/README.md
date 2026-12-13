@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-music-playlists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-music-playlists/description/) · [源码文件](./920%20Number%20of%20Music%20Playlists.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-music-playlists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-music-playlists/description/) | 源码：[JavaScript](./920%20Number%20of%20Music%20Playlists.js) · [Go](./920%20Number%20of%20Music%20Playlists.go) · [Rust](./920%20Number%20of%20Music%20Playlists.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[920 Number of Music Playlists.js](./920%20Number%20of%20Music%20Playlists.js)
 
 ```javascript
@@ -145,9 +147,74 @@ function numMusicPlaylists(n, goal, k) {
 }
 ```
 
+### Go
+
+> 源码：[920 Number of Music Playlists.go](./920%20Number%20of%20Music%20Playlists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-music-playlists/description/
+
+func numMusicPlaylists(n int, goal int, k int) int {
+	const mod = 1e9 + 7
+	f := make([][]int, goal+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= goal; i++ {
+		for j := 1; j <= n; j++ {
+			f[i][j] = f[i-1][j-1] * (n - j + 1)
+			if j > k {
+				f[i][j] += f[i-1][j] * (j - k)
+			}
+			f[i][j] %= mod
+		}
+	}
+	return f[goal][n]
+}
+```
+
+### Rust
+
+> 源码：[920 Number of Music Playlists.rs](./920%20Number%20of%20Music%20Playlists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-music-playlists/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn num_music_playlists(n: i32, goal: i32, k: i32) -> i32 {
+        let mut dp: Vec<Vec<i64>> = vec![vec![0; n as usize + 1]; goal as usize + 1];
+
+        // Initialize the dp vector
+        dp[0][0] = 1;
+
+        // Begin the dp process
+        for i in 1..=goal as usize {
+            for j in 1..=n as usize {
+                // Choose the song that has not been chosen before
+                // We have n - (j - 1) songs to choose
+                dp[i][j] += dp[i - 1][j - 1] * ((n - ((j as i32) - 1)) as i64);
+
+                // Choose the song that has been chosen before
+                // We have j - k songs to choose if j > k
+                if (j as i32) > k {
+                    dp[i][j] += dp[i - 1][j] * (((j as i32) - k) as i64);
+                }
+
+                // Update dp[i][j]
+                dp[i][j] %= ((1e9 as i32) + 7) as i64;
+            }
+        }
+
+        dp[goal as usize][n as usize] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #920](https://leetcode.cn/problems/number-of-music-playlists/description/) · [LeetCode #920](https://leetcode.com/problems/number-of-music-playlists/description/)。

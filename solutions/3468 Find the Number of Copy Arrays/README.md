@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-copy-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-copy-arrays/description/) · [源码文件](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-copy-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-copy-arrays/description/) | 源码：[JavaScript](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.js) · [Go](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.go) · [Rust](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3468 Find the Number of Copy Arrays.js](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.js)
 
 ```javascript
@@ -146,10 +148,57 @@ var countArrays = function(original, bounds) {
 };
 ```
 
+### Go
+
+> 源码：[3468 Find the Number of Copy Arrays.go](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-copy-arrays/description/
+
+func countArrays(original []int, bounds [][]int) int {
+	left := int64(bounds[0][0])
+	right := int64(bounds[0][1])
+	for i := 1; i < len(original); i++ {
+		diff := int64(original[i]) - int64(original[i-1])
+		left = max(left+diff, int64(bounds[i][0]))
+		right = min(right+diff, int64(bounds[i][1]))
+		if left > right {
+			return 0
+		}
+	}
+	return int(right - left + 1)
+}
+```
+
+### Rust
+
+> 源码：[3468 Find the Number of Copy Arrays.rs](./3468%20Find%20the%20Number%20of%20Copy%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-copy-arrays/description/
+
+impl Solution {
+    pub fn count_arrays(original: Vec<i32>, bounds: Vec<Vec<i32>>) -> i32 {
+        let mut max_low = i32::MIN;
+        let mut min_high = i32::MAX;
+
+        original.iter().zip(bounds).for_each(|(&middle, bounds)| {
+            let [low, high] = bounds.try_into().unwrap_or_default();
+
+            max_low = max_low.max(low - middle);
+            min_high = min_high.min(high - middle);
+        });
+
+        min_high.wrapping_sub(max_low).wrapping_add(1).max(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3468](https://leetcode.cn/problems/find-the-number-of-copy-arrays/description/) · [LeetCode #3468](https://leetcode.com/problems/find-the-number-of-copy-arrays/description/)。

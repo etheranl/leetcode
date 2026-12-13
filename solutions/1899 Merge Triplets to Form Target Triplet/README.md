@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-triplets-to-form-target-triplet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-triplets-to-form-target-triplet/description/) · [源码文件](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-triplets-to-form-target-triplet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-triplets-to-form-target-triplet/description/) | 源码：[JavaScript](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.js) · [Go](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.go) · [Rust](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1899 Merge Triplets to Form Target Triplet.js](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.js)
 
 ```javascript
@@ -166,9 +168,58 @@ function mergeTriplets(triplets, target) {
 }
 ```
 
+### Go
+
+> 源码：[1899 Merge Triplets to Form Target Triplet.go](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-triplets-to-form-target-triplet/description/
+
+func mergeTriplets(triplets [][]int, target []int) bool {
+	x, y, z := target[0], target[1], target[2]
+	d, e, f := 0, 0, 0
+	for _, t := range triplets {
+		a, b, c := t[0], t[1], t[2]
+		if a <= x && b <= y && c <= z {
+			d = max(d, a)
+			e = max(e, b)
+			f = max(f, c)
+		}
+	}
+	return d == x && e == y && f == z
+}
+```
+
+### Rust
+
+> 源码：[1899 Merge Triplets to Form Target Triplet.rs](./1899%20Merge%20Triplets%20to%20Form%20Target%20Triplet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-triplets-to-form-target-triplet/description/
+
+impl Solution {
+    pub fn merge_triplets(triplets: Vec<Vec<i32>>, target: Vec<i32>) -> bool {
+        let [x, y, z]: [i32; 3] = target.try_into().unwrap();
+        let (mut d, mut e, mut f) = (0, 0, 0);
+
+        for triplet in triplets {
+            if let [a, b, c] = triplet[..] {
+                if a <= x && b <= y && c <= z {
+                    d = d.max(a);
+                    e = e.max(b);
+                    f = f.max(c);
+                }
+            }
+        }
+
+        [d, e, f] == [x, y, z]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1899](https://leetcode.cn/problems/merge-triplets-to-form-target-triplet/description/) · [LeetCode #1899](https://leetcode.com/problems/merge-triplets-to-form-target-triplet/description/)。

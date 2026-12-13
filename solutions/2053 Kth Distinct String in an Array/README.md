@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-distinct-string-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-distinct-string-in-an-array/description/) · [源码文件](./2053%20Kth%20Distinct%20String%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-distinct-string-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-distinct-string-in-an-array/description/) | 源码：[JavaScript](./2053%20Kth%20Distinct%20String%20in%20an%20Array.js) · [Go](./2053%20Kth%20Distinct%20String%20in%20an%20Array.go) · [Rust](./2053%20Kth%20Distinct%20String%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2053 Kth Distinct String in an Array.js](./2053%20Kth%20Distinct%20String%20in%20an%20Array.js)
 
 ```javascript
@@ -120,9 +122,64 @@ var kthDistinct = function (arr, k) {
 };
 ```
 
+### Go
+
+> 源码：[2053 Kth Distinct String in an Array.go](./2053%20Kth%20Distinct%20String%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-distinct-string-in-an-array/description/
+
+func kthDistinct(arr []string, k int) string {
+	cnt := map[string]int{}
+	for _, s := range arr {
+		cnt[s]++
+	}
+	for _, s := range arr {
+		if cnt[s] == 1 {
+			k--
+			if k == 0 {
+				return s
+			}
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2053 Kth Distinct String in an Array.rs](./2053%20Kth%20Distinct%20String%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-distinct-string-in-an-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn kth_distinct(arr: Vec<String>, mut k: i32) -> String {
+        let mut cnt = HashMap::new();
+
+        for s in &arr {
+            *cnt.entry(s).or_insert(0) += 1;
+        }
+
+        for s in &arr {
+            if *cnt.get(s).unwrap() == 1 {
+                k -= 1;
+                if k == 0 {
+                    return s.clone();
+                }
+            }
+        }
+
+        "".to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2053](https://leetcode.cn/problems/kth-distinct-string-in-an-array/description/) · [LeetCode #2053](https://leetcode.com/problems/kth-distinct-string-in-an-array/description/)。

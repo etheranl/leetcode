@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-pairs-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-pairs-in-array/description/) · [源码文件](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-pairs-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-pairs-in-array/description/) | 源码：[JavaScript](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.js) · [Go](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.go) · [Rust](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2341 Maximum Number of Pairs in Array.js](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.js)
 
 ```javascript
@@ -125,9 +127,52 @@ var numberOfPairs = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2341 Maximum Number of Pairs in Array.go](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-pairs-in-array/description/
+
+func numberOfPairs(nums []int) []int {
+	cnt := [101]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	s := 0
+	for _, v := range cnt {
+		s += v / 2
+	}
+	return []int{s, len(nums) - s*2}
+}
+```
+
+### Rust
+
+> 源码：[2341 Maximum Number of Pairs in Array.rs](./2341%20Maximum%20Number%20of%20Pairs%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-pairs-in-array/description/
+
+impl Solution {
+    pub fn number_of_pairs(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut count = [0; 101];
+        for &v in nums.iter() {
+            count[v as usize] += 1;
+        }
+        let mut sum = 0;
+        for v in count.iter() {
+            sum += v >> 1;
+        }
+        vec![sum as i32, (n - sum * 2) as i32]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2341](https://leetcode.cn/problems/maximum-number-of-pairs-in-array/description/) · [LeetCode #2341](https://leetcode.com/problems/maximum-number-of-pairs-in-array/description/)。

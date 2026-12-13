@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-fibonacci-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-fibonacci-subarray/description/) · [源码文件](./3708%20Longest%20Fibonacci%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-fibonacci-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-fibonacci-subarray/description/) | 源码：[JavaScript](./3708%20Longest%20Fibonacci%20Subarray.js) · [Go](./3708%20Longest%20Fibonacci%20Subarray.go) · [Rust](./3708%20Longest%20Fibonacci%20Subarray.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3708 Longest Fibonacci Subarray.js](./3708%20Longest%20Fibonacci%20Subarray.js)
 
 ```javascript
@@ -139,9 +141,66 @@ function longestSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3708 Longest Fibonacci Subarray.go](./3708%20Longest%20Fibonacci%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-fibonacci-subarray/description/
+
+func longestSubarray(nums []int) int {
+	f := 2
+	ans := f
+	for i := 2; i < len(nums); i++ {
+		if nums[i] == nums[i-1]+nums[i-2] {
+			f++
+			ans = max(ans, f)
+		} else {
+			f = 2
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3708 Longest Fibonacci Subarray.rs](./3708%20Longest%20Fibonacci%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-fibonacci-subarray/description/
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>) -> i32 {
+        if let Some((head, body)) = nums.split_first_chunk::<2>() {
+            let [mut prev_1, mut prev_2] = *head;
+            let mut length = 2;
+            let mut result = 2;
+
+            for &num in body {
+                if prev_1.checked_add(prev_2) == Some(num) {
+                    length += 1;
+                } else {
+                    result = result.max(length);
+                    length = 2;
+                }
+
+                prev_1 = prev_2;
+                prev_2 = num;
+            }
+
+            result.max(length)
+        } else {
+            nums.len() as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3708](https://leetcode.cn/problems/longest-fibonacci-subarray/description/) · [LeetCode #3708](https://leetcode.com/problems/longest-fibonacci-subarray/description/)。

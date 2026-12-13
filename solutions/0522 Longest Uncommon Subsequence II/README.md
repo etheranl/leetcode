@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-uncommon-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uncommon-subsequence-ii/description/) · [源码文件](./522%20Longest%20Uncommon%20Subsequence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-uncommon-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uncommon-subsequence-ii/description/) | 源码：[JavaScript](./522%20Longest%20Uncommon%20Subsequence%20II.js) · [Go](./522%20Longest%20Uncommon%20Subsequence%20II.go) · [Rust](./522%20Longest%20Uncommon%20Subsequence%20II.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[522 Longest Uncommon Subsequence II.js](./522%20Longest%20Uncommon%20Subsequence%20II.js)
 
 ```javascript
@@ -114,9 +116,116 @@ var findLUSlength = function (strs) {
 };
 ```
 
+### Go
+
+> 源码：[522 Longest Uncommon Subsequence II.go](./522%20Longest%20Uncommon%20Subsequence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-uncommon-subsequence-ii/description/
+
+func findLUSlength(strs []string) int {
+	ans := -1
+	check := func(s, t string) bool {
+		m, n := len(s), len(t)
+		i := 0
+		for j := 0; i < m && j < n; j++ {
+			if s[i] == t[j] {
+				i++
+			}
+		}
+		return i == m
+	}
+	for i, s := range strs {
+		x := len(s)
+		for j, t := range strs {
+			if i != j && check(s, t) {
+				x = -1
+				break
+			}
+		}
+		ans = max(ans, x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[522 Longest Uncommon Subsequence II.rs](./522%20Longest%20Uncommon%20Subsequence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-uncommon-subsequence-ii/description/
+
+use std::cmp::Reverse;
+use std::rc::Rc;
+
+#[derive(Clone, Default)]
+struct Node {
+    children: [Option<Rc<Self>>; 26],
+}
+
+impl Solution {
+    fn build_trie(s: &[u8]) -> Node {
+        let mut root = Node::default();
+
+        for c in s.iter().rev() {
+            root.children[usize::from(c - b'a')] = Some(Rc::new(root.clone()));
+        }
+
+        root
+    }
+
+    fn is_subsequence(mut root: &Node, s: &[u8]) -> bool {
+        for c in s {
+            if let Some(child) = root.children[usize::from(c - b'a')].as_deref() {
+                root = child;
+            } else {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn find_lu_slength(strs: Vec<String>) -> i32 {
+        let mut strs = strs;
+
+        strs.sort_unstable_by(|lhs, rhs| (Reverse(lhs.len()), lhs.as_str()).cmp(&(Reverse(rhs.len()), rhs.as_str())));
+
+        let mut tries = Vec::with_capacity(strs.len() - 1);
+        let mut iter = strs.iter().map(String::as_bytes);
+        let mut prev = iter.next().unwrap();
+        let mut start = 0;
+        let mut i = 1;
+
+        for s in iter {
+            if s != prev {
+                if i - start == 1 && tries.iter().all(|trie| !Self::is_subsequence(trie, prev)) {
+                    return prev.len() as _;
+                }
+
+                tries.push(Self::build_trie(prev));
+
+                start = i;
+                prev = s;
+            }
+
+            i += 1;
+        }
+
+        if i - start == 1 && tries.iter().all(|trie| !Self::is_subsequence(trie, prev)) {
+            prev.len() as _
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #522](https://leetcode.cn/problems/longest-uncommon-subsequence-ii/description/) · [LeetCode #522](https://leetcode.com/problems/longest-uncommon-subsequence-ii/description/)。

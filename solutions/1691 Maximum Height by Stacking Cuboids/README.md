@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-height-by-stacking-cuboids/description/) · [源码文件](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-height-by-stacking-cuboids/description/) | 源码：[JavaScript](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.js) · [Go](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.go) · [Rust](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1691 Maximum Height by Stacking Cuboids.js](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.js)
 
 ```javascript
@@ -171,9 +173,96 @@ var maxHeight = function (cuboids) {
 };
 ```
 
+### Go
+
+> 源码：[1691 Maximum Height by Stacking Cuboids.go](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-height-by-stacking-cuboids/description/
+
+func maxHeight(cuboids [][]int) int {
+	for _, c := range cuboids {
+		sort.Ints(c)
+	}
+	sort.Slice(cuboids, func(i, j int) bool {
+		a, b := cuboids[i], cuboids[j]
+		return a[0] < b[0] || a[0] == b[0] && (a[1] < b[1] || a[1] == b[1] && a[2] < b[2])
+	})
+	n := len(cuboids)
+	f := make([]int, n)
+	for i := range f {
+		for j := 0; j < i; j++ {
+			if cuboids[j][1] <= cuboids[i][1] && cuboids[j][2] <= cuboids[i][2] {
+				f[i] = max(f[i], f[j])
+			}
+		}
+		f[i] += cuboids[i][2]
+	}
+	return slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[1691 Maximum Height by Stacking Cuboids.rs](./1691%20Maximum%20Height%20by%20Stacking%20Cuboids.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-height-by-stacking-cuboids/description/
+
+use std::cmp::Reverse;
+use std::mem;
+
+impl Solution {
+    pub fn max_height(cuboids: Vec<Vec<i32>>) -> i32 {
+        let mut cuboids = cuboids
+            .into_iter()
+            .map(|cuboids| {
+                let [width, length, height] = cuboids.try_into().ok().unwrap();
+                let mut result = (width as u8, length as u8, height as u8, 0_u16);
+
+                if result.1 < result.0 {
+                    mem::swap(&mut result.0, &mut result.1);
+                }
+
+                if result.2 < result.1 {
+                    mem::swap(&mut result.1, &mut result.2);
+                }
+
+                if result.1 < result.0 {
+                    mem::swap(&mut result.0, &mut result.1);
+                }
+
+                result
+            })
+            .collect::<Box<_>>();
+
+        cuboids.sort_unstable_by_key(|&(x, y, z, _)| Reverse((x, y, z)));
+
+        let mut result = 0;
+
+        for i in 0..cuboids.len() {
+            let (current, left_cache) = cuboids[..=i].split_last_mut().unwrap();
+            let mut max_height = 0;
+
+            for left in left_cache {
+                if current.1 <= left.1 && current.2 <= left.2 {
+                    max_height = max_height.max(left.3);
+                }
+            }
+
+            current.3 = max_height + u16::from(current.2);
+            result = result.max(current.3);
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1691](https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/description/) · [LeetCode #1691](https://leetcode.com/problems/maximum-height-by-stacking-cuboids/description/)。

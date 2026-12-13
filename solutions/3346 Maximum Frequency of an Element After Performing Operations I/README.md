@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/) · [源码文件](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/) | 源码：[JavaScript](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.js) · [Go](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.go) · [Rust](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3346 Maximum Frequency of an Element After Performing Operations I.js](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.js)
 
 ```javascript
@@ -185,9 +187,76 @@ function maxFrequency(nums, k, numOperations) {
 }
 ```
 
+### Go
+
+> 源码：[3346 Maximum Frequency of an Element After Performing Operations I.go](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/
+
+func maxFrequency(nums []int, k int, numOperations int) (ans int) {
+	cnt := make(map[int]int)
+	d := make(map[int]int)
+	for _, x := range nums {
+		cnt[x]++
+		d[x] = d[x]
+		d[x-k]++
+		d[x+k+1]--
+	}
+
+	s := 0
+	keys := make([]int, 0, len(d))
+	for key := range d {
+		keys = append(keys, key)
+	}
+	sort.Ints(keys)
+	for _, x := range keys {
+		s += d[x]
+		ans = max(ans, min(s, cnt[x]+numOperations))
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3346 Maximum Frequency of an Element After Performing Operations I.rs](./3346%20Maximum%20Frequency%20of%20an%20Element%20After%20Performing%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/
+
+use std::collections::{BTreeMap, HashMap};
+
+impl Solution {
+    pub fn max_frequency(nums: Vec<i32>, k: i32, num_operations: i32) -> i32 {
+        let mut cnt: HashMap<i64, i32> = HashMap::new();
+        let mut diff: BTreeMap<i64, i32> = BTreeMap::new();
+        let k = k as i64;
+
+        for x in nums {
+            let x = x as i64;
+            *cnt.entry(x).or_insert(0) += 1;
+            diff.entry(x).or_insert(0);
+            *diff.entry(x - k).or_insert(0) += 1;
+            *diff.entry(x + k + 1).or_insert(0) -= 1;
+        }
+
+        let mut ans = 0;
+        let mut s = 0;
+        for (x, d) in diff {
+            s += d;
+            let c = cnt.get(&x).copied().unwrap_or(0);
+            ans = ans.max(s.min(c + num_operations));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3346](https://leetcode.cn/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/) · [LeetCode #3346](https://leetcode.com/problems/maximum-frequency-of-an-element-after-performing-operations-i/description/)。

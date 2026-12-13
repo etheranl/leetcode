@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stepping-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stepping-numbers/description/) · [源码文件](./1215%20Stepping%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/stepping-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stepping-numbers/description/) | 源码：[JavaScript](./1215%20Stepping%20Numbers.js) · [Go](./1215%20Stepping%20Numbers.go) · [Rust](./1215%20Stepping%20Numbers.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1215 Stepping Numbers.js](./1215%20Stepping%20Numbers.js)
 
 ```javascript
@@ -119,9 +121,78 @@ function countSteppingNumbers(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[1215 Stepping Numbers.go](./1215%20Stepping%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stepping-numbers/description/
+
+func countSteppingNumbers(low int, high int) []int {
+	ans := []int{}
+	if low == 0 {
+		ans = append(ans, 0)
+	}
+	q := []int{1, 2, 3, 4, 5, 6, 7, 8, 9}
+	for len(q) > 0 {
+		v := q[0]
+		q = q[1:]
+		if v > high {
+			break
+		}
+		if v >= low {
+			ans = append(ans, v)
+		}
+		x := v % 10
+		if x > 0 {
+			q = append(q, v*10+x-1)
+		}
+		if x < 9 {
+			q = append(q, v*10+x+1)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1215 Stepping Numbers.rs](./1215%20Stepping%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stepping-numbers/description/
+
+impl Solution {
+    pub fn count_stepping_numbers(low: i32, high: i32) -> Vec<i32> {
+        let mut res = vec![];
+        for i in 0..10 {
+            Self::dfs(i, i, &mut res, low as i64, high as i64);
+        }
+        res.sort_unstable();
+        res
+    }
+
+    fn dfs(last_digit: i64, cur: i64, all: &mut Vec<i32>, low: i64, high: i64) {
+        if cur >= low && cur <= high {
+            all.push(cur as i32);
+        }
+        if cur == 0 || cur > high {
+            return;
+        }
+        if last_digit > 0 {
+            Self::dfs(last_digit - 1, cur * 10 + last_digit - 1, all, low, high);
+        }
+        if last_digit < 9 {
+            Self::dfs(last_digit + 1, cur * 10 + last_digit + 1, all, low, high);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1215](https://leetcode.cn/problems/stepping-numbers/description/) · [LeetCode #1215](https://leetcode.com/problems/stepping-numbers/description/)。

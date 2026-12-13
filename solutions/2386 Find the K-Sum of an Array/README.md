@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-sum-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-sum-of-an-array/description/) · [源码文件](./2386%20Find%20the%20K-Sum%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-sum-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-sum-of-an-array/description/) | 源码：[JavaScript](./2386%20Find%20the%20K-Sum%20of%20an%20Array.js) · [Go](./2386%20Find%20the%20K-Sum%20of%20an%20Array.go) · [Rust](./2386%20Find%20the%20K-Sum%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2386 Find the K-Sum of an Array.js](./2386%20Find%20the%20K-Sum%20of%20an%20Array.js)
 
 ```javascript
@@ -184,10 +186,150 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2386 Find the K-Sum of an Array.go](./2386%20Find%20the%20K-Sum%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-sum-of-an-array/description/
+
+func kSum(nums []int, k int) int64 {
+	mx := 0
+	for i, x := range nums {
+		if x > 0 {
+			mx += x
+		} else {
+			nums[i] *= -1
+		}
+	}
+	sort.Ints(nums)
+	h := &hp{{0, 0}}
+	for k > 1 {
+		k--
+		p := heap.Pop(h).(pair)
+		if p.i < len(nums) {
+			heap.Push(h, pair{p.sum + nums[p.i], p.i + 1})
+			if p.i > 0 {
+				heap.Push(h, pair{p.sum + nums[p.i] - nums[p.i-1], p.i + 1})
+			}
+		}
+	}
+	return int64(mx) - int64((*h)[0].sum)
+}
+
+type pair struct{ sum, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].sum < h[j].sum }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2386 Find the K-Sum of an Array.rs](./2386%20Find%20the%20K-Sum%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-sum-of-an-array/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    sum: u64,
+    index: usize,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.sum.cmp(&self.sum)
+    }
+}
+
+impl Solution {
+    pub fn k_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let mut nums = nums;
+        let k = k.cast_unsigned() as usize;
+        let mut max_sum = 0;
+
+        for num in &mut nums {
+            if *num > 0 {
+                max_sum += i64::from(num.cast_unsigned());
+            } else {
+                *num = -*num;
+            }
+        }
+
+        if k < 2 {
+            max_sum
+        } else {
+            let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+            let nums = if k < nums.len() {
+                nums.select_nth_unstable(k - 1);
+
+                &mut nums[..k]
+            } else {
+                nums.as_mut_slice()
+            };
+
+            nums.sort_unstable();
+
+            let mut queue = BinaryHeap::new();
+
+            let mut item = Item {
+                sum: u64::from(nums[0]),
+                index: 0,
+            };
+
+            for _ in 2..k {
+                let next_index = item.index + 1;
+
+                if let Some(&next) = nums.get(next_index) {
+                    let next_sum = item.sum + u64::from(next);
+
+                    queue.extend([
+                        Item {
+                            sum: next_sum - u64::from(nums[item.index]),
+                            index: next_index,
+                        },
+                        Item {
+                            sum: next_sum,
+                            index: next_index,
+                        },
+                    ]);
+                }
+
+                item = queue.pop().unwrap();
+            }
+
+            max_sum - item.sum as i64
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2386](https://leetcode.cn/problems/find-the-k-sum-of-an-array/description/) · [LeetCode #2386](https://leetcode.com/problems/find-the-k-sum-of-an-array/description/)。

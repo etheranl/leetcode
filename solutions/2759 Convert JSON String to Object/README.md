@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-json-string-to-object/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-json-string-to-object/description/) · [源码文件](./2759%20Convert%20JSON%20String%20to%20Object.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-json-string-to-object/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-json-string-to-object/description/) | 源码：[JavaScript](./2759%20Convert%20JSON%20String%20to%20Object.js)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2759 Convert JSON String to Object.js](./2759%20Convert%20JSON%20String%20to%20Object.js)
 
@@ -204,5 +206,5 @@ function jsonParse(str) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2759](https://leetcode.cn/problems/convert-json-string-to-object/description/) · [LeetCode #2759](https://leetcode.com/problems/convert-json-string-to-object/description/)。

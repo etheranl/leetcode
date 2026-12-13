@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/) · [源码文件](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/) | 源码：[JavaScript](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.js) · [Go](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.go) · [Rust](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[188 Best Time to Buy and Sell Stock IV.js](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.js)
 
 ```javascript
@@ -125,9 +127,94 @@ var maxProfit = function (k, prices) {
 };
 ```
 
+### Go
+
+> 源码：[188 Best Time to Buy and Sell Stock IV.go](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/
+
+func maxProfit(k int, prices []int) int {
+	n := len(prices)
+	f := make([][][2]int, n)
+	for i := range f {
+		f[i] = make([][2]int, k+1)
+		for j := range f[i] {
+			f[i][j] = [2]int{-1, -1}
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		ans := dfs(i+1, j, k)
+		if k > 0 {
+			ans = max(ans, prices[i]+dfs(i+1, j, 0))
+		} else if j > 0 {
+			ans = max(ans, -prices[i]+dfs(i+1, j-1, 1))
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, k, 0)
+}
+```
+
+### Rust
+
+> 源码：[188 Best Time to Buy and Sell Stock IV.rs](./188%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/
+
+impl Solution {
+    pub fn max_profit(k: i32, prices: Vec<i32>) -> i32 {
+        let k = k as usize;
+
+        if k == 0 {
+            0
+        } else if k < prices.len() / 2 {
+            let mut cache = vec![(i32::MIN, 0); k];
+
+            for price in prices {
+                let (first_buy, first_sell) = &mut cache[0];
+
+                *first_buy = (*first_buy).max(-price);
+                *first_sell = (*first_sell).max(*first_buy + price);
+
+                for i in 1..k {
+                    let prev_sell = cache[i - 1].1;
+                    let (buy, sell) = &mut cache[i];
+
+                    *buy = (*buy).max(prev_sell - price);
+                    *sell = (*sell).max(*buy + price);
+                }
+            }
+
+            cache[k - 1].1
+        } else {
+            let mut buy = i32::MIN;
+            let mut sell = 0;
+
+            for price in prices {
+                buy = buy.max(sell - price);
+                sell = sell.max(buy + price);
+            }
+
+            sell
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #188](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/description/) · [LeetCode #188](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/description/)。

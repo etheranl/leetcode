@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-right-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-right-interval/description/) · [源码文件](./436%20Find%20Right%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-right-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-right-interval/description/) | 源码：[JavaScript](./436%20Find%20Right%20Interval.js) · [Go](./436%20Find%20Right%20Interval.go) · [Rust](./436%20Find%20Right%20Interval.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[436 Find Right Interval.js](./436%20Find%20Right%20Interval.js)
 
 ```javascript
@@ -124,9 +126,95 @@ var findRightInterval = function (intervals) {
 };
 ```
 
+### Go
+
+> 源码：[436 Find Right Interval.go](./436%20Find%20Right%20Interval.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-right-interval/description/
+
+func findRightInterval(intervals [][]int) (ans []int) {
+	arr := make([][2]int, len(intervals))
+	for i, v := range intervals {
+		arr[i] = [2]int{v[0], i}
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i][0] < arr[j][0] })
+	for _, e := range intervals {
+		j := sort.Search(len(arr), func(i int) bool { return arr[i][0] >= e[1] })
+		if j < len(arr) {
+			ans = append(ans, arr[j][1])
+		} else {
+			ans = append(ans, -1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[436 Find Right Interval.rs](./436%20Find%20Right%20Interval.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-right-interval/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn find_right_interval(intervals: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = intervals.len();
+
+        let (mut lefts, mut rights): (Vec<_>, Vec<_>) = (0..)
+            .zip(intervals)
+            .map(|(i, interval)| {
+                let [start, end] = interval.as_slice().try_into().unwrap();
+
+                ((start, i), (end, i))
+            })
+            .unzip();
+
+        lefts.sort_unstable_by_key(|&(position, _)| Reverse(position));
+        rights.sort_unstable_by_key(|&(position, _)| Reverse(position));
+
+        let mut result = vec![0; n];
+        let mut prev = -1;
+        let mut left_iter = lefts.into_iter();
+        let mut right_iter = rights.into_iter();
+
+        let (mut left, mut i) = left_iter.next().unwrap();
+        let (mut right, mut j) = right_iter.next().unwrap();
+
+        loop {
+            if left < right {
+                result[j as usize] = prev;
+
+                if let Some((next_right, next_j)) = right_iter.next() {
+                    right = next_right;
+                    j = next_j;
+                } else {
+                    break;
+                }
+            } else {
+                prev = i;
+
+                if let Some((next_left, next_i)) = left_iter.next() {
+                    left = next_left;
+                    i = next_i;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #436](https://leetcode.cn/problems/find-right-interval/description/) · [LeetCode #436](https://leetcode.com/problems/find-right-interval/description/)。

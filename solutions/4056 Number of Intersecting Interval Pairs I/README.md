@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-intersecting-interval-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-intersecting-interval-pairs-i/description/) · [源码文件](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-intersecting-interval-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-intersecting-interval-pairs-i/description/) | 源码：[JavaScript](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.js) · [Go](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.go) · [Rust](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4056 Number of Intersecting Interval Pairs I.js](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.js)
 
 ```javascript
@@ -158,9 +160,76 @@ function countIntersectingIntervals(intervals) {
 }
 ```
 
+### Go
+
+> 源码：[4056 Number of Intersecting Interval Pairs I.go](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-intersecting-interval-pairs-i/description/
+
+func countIntersectingIntervals(intervals [][]int) int {
+	n := len(intervals)
+	starts := make([]int, n)
+	ends := make([]int, n)
+	for i, p := range intervals {
+		starts[i] = p[0]
+		ends[i] = p[1]
+	}
+	slices.Sort(starts)
+	slices.Sort(ends)
+	ans := n * (n - 1) / 2
+	i := 0
+	for _, start := range starts {
+		for i < n && ends[i] < start {
+			i++
+		}
+		ans -= i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4056 Number of Intersecting Interval Pairs I.rs](./4056%20Number%20of%20Intersecting%20Interval%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-intersecting-interval-pairs-i/description/
+
+impl Solution {
+    pub fn count_intersecting_intervals(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut intervals = intervals
+            .into_iter()
+            .flat_map(|interval| {
+                let [start, end] = interval.try_into().ok().unwrap();
+
+                [start * 2, end * 2 + 1]
+            })
+            .collect::<Box<_>>();
+
+        intervals.sort_unstable();
+
+        let mut count = 0;
+        let mut result = 0;
+
+        for state in intervals {
+            if state & 1 == 0 {
+                result += count;
+                count += 1;
+            } else {
+                count -= 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4056](https://leetcode.cn/problems/number-of-intersecting-interval-pairs-i/description/) · [LeetCode #4056](https://leetcode.com/problems/number-of-intersecting-interval-pairs-i/description/)。

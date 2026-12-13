@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`哈希表`、`数学`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-score-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-score-of-a-subarray/description/) · [源码文件](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-score-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-score-of-a-subarray/description/) | 源码：[JavaScript](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.js) · [Go](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.go) · [Rust](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2524 Maximum Frequency Score of a Subarray.js](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.js)
 
 ```javascript
@@ -141,10 +143,124 @@ var maxFrequencyScore = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2524 Maximum Frequency Score of a Subarray.go](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-frequency-score-of-a-subarray/description/
+
+func maxFrequencyScore(nums []int, k int) int {
+	cnt := map[int]int{}
+	for _, v := range nums[:k] {
+		cnt[v]++
+	}
+	cur := 0
+	const mod int = 1e9 + 7
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	for k, v := range cnt {
+		cur = (cur + qpow(k, v)) % mod
+	}
+	ans := cur
+	for i := k; i < len(nums); i++ {
+		a, b := nums[i-k], nums[i]
+		if a != b {
+			if cnt[b] > 0 {
+				cur += (b - 1) * qpow(b, cnt[b]) % mod
+			} else {
+				cur += b
+			}
+			if cnt[a] > 1 {
+				cur -= (a - 1) * qpow(a, cnt[a]-1) % mod
+			} else {
+				cur -= a
+			}
+			cur = (cur + mod) % mod
+			ans = max(ans, cur)
+			cnt[b]++
+			cnt[a]--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2524 Maximum Frequency Score of a Subarray.rs](./2524%20Maximum%20Frequency%20Score%20of%20a%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-frequency-score-of-a-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_frequency_score(nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn qpow(mut a: i64, mut n: i32) -> i64 {
+            let mut ans = 1i64;
+            a %= MOD;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        }
+
+        let k = k as usize;
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for &v in &nums[..k] {
+            *cnt.entry(v).or_insert(0) += 1;
+        }
+        let mut cur = 0i64;
+        for (&key, &val) in &cnt {
+            cur = (cur + qpow(key as i64, val)) % MOD;
+        }
+        let mut ans = cur;
+        for i in k..nums.len() {
+            let a = nums[i - k];
+            let b = nums[i];
+            if a != b {
+                let cb = *cnt.get(&b).unwrap_or(&0);
+                if cb > 0 {
+                    cur += (b as i64 - 1) * qpow(b as i64, cb) % MOD;
+                } else {
+                    cur += b as i64;
+                }
+                let ca = *cnt.get(&a).unwrap_or(&0);
+                if ca > 1 {
+                    cur -= (a as i64 - 1) * qpow(a as i64, ca - 1) % MOD;
+                } else {
+                    cur -= a as i64;
+                }
+                cur = (cur % MOD + MOD) % MOD;
+                ans = ans.max(cur);
+                *cnt.entry(b).or_insert(0) += 1;
+                *cnt.entry(a).or_insert(0) -= 1;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2524](https://leetcode.cn/problems/maximum-frequency-score-of-a-subarray/description/) · [LeetCode #2524](https://leetcode.com/problems/maximum-frequency-score-of-a-subarray/description/)。

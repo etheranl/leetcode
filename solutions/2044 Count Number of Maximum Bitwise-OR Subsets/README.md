@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-maximum-bitwise-or-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-maximum-bitwise-or-subsets/description/) · [源码文件](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-maximum-bitwise-or-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-maximum-bitwise-or-subsets/description/) | 源码：[JavaScript](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.js) · [Go](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.go) · [Rust](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2044 Count Number of Maximum Bitwise-OR Subsets.js](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.js)
 
 ```javascript
@@ -140,9 +142,68 @@ function countMaxOrSubsets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2044 Count Number of Maximum Bitwise-OR Subsets.go](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-maximum-bitwise-or-subsets/description/
+
+func countMaxOrSubsets(nums []int) (ans int) {
+	mx := 0
+	for _, x := range nums {
+		mx |= x
+	}
+
+	var dfs func(i, t int)
+	dfs = func(i, t int) {
+		if i == len(nums) {
+			if t == mx {
+				ans++
+			}
+			return
+		}
+		dfs(i+1, t)
+		dfs(i+1, t|nums[i])
+	}
+
+	dfs(0, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2044 Count Number of Maximum Bitwise-OR Subsets.rs](./2044%20Count%20Number%20of%20Maximum%20Bitwise-OR%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-maximum-bitwise-or-subsets/description/
+
+impl Solution {
+    pub fn count_max_or_subsets(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mx = nums.iter().fold(0, |x, &y| x | y);
+
+        fn dfs(i: usize, t: i32, nums: &Vec<i32>, mx: i32, ans: &mut i32) {
+            if i == nums.len() {
+                if t == mx {
+                    *ans += 1;
+                }
+                return;
+            }
+            dfs(i + 1, t, nums, mx, ans);
+            dfs(i + 1, t | nums[i], nums, mx, ans);
+        }
+
+        dfs(0, 0, &nums, mx, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2044](https://leetcode.cn/problems/count-number-of-maximum-bitwise-or-subsets/description/) · [LeetCode #2044](https://leetcode.com/problems/count-number-of-maximum-bitwise-or-subsets/description/)。

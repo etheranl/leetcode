@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-sets-of-k-non-overlapping-line-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sets-of-k-non-overlapping-line-segments/description/) · [源码文件](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-sets-of-k-non-overlapping-line-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sets-of-k-non-overlapping-line-segments/description/) | 源码：[JavaScript](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.js) · [Go](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.go) · [Rust](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1621 Number of Sets of K Non-Overlapping Line Segments.js](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.js)
 
 ```javascript
@@ -170,9 +172,69 @@ function numberOfSets(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[1621 Number of Sets of K Non-Overlapping Line Segments.go](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-sets-of-k-non-overlapping-line-segments/description/
+
+func numberOfSets(n int, k int) int {
+	const mod int = 1e9 + 7
+	f := make([][]int, n+1)
+	g := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+		g[i] = make([]int, k+1)
+	}
+	f[1][0] = 1
+	for i := 2; i <= n; i++ {
+		for j := 0; j <= k; j++ {
+			f[i][j] = (f[i-1][j] + g[i-1][j]) % mod
+			g[i][j] = g[i-1][j]
+			if j > 0 {
+				g[i][j] = (g[i][j] + f[i-1][j-1]) % mod
+				g[i][j] = (g[i][j] + g[i-1][j-1]) % mod
+			}
+		}
+	}
+	return (f[n][k] + g[n][k]) % mod
+}
+```
+
+### Rust
+
+> 源码：[1621 Number of Sets of K Non-Overlapping Line Segments.rs](./1621%20Number%20of%20Sets%20of%20K%20Non-Overlapping%20Line%20Segments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-sets-of-k-non-overlapping-line-segments/description/
+
+impl Solution {
+    pub fn number_of_sets(n: i32, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let k = k as usize;
+        let mut f = vec![vec![0i64; k + 1]; n + 1];
+        let mut g = vec![vec![0i64; k + 1]; n + 1];
+        f[1][0] = 1;
+        for i in 2..=n {
+            for j in 0..=k {
+                f[i][j] = (f[i - 1][j] + g[i - 1][j]) % MOD;
+                g[i][j] = g[i - 1][j];
+                if j > 0 {
+                    g[i][j] = (g[i][j] + f[i - 1][j - 1]) % MOD;
+                    g[i][j] = (g[i][j] + g[i - 1][j - 1]) % MOD;
+                }
+            }
+        }
+        ((f[n][k] + g[n][k]) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1621](https://leetcode.cn/problems/number-of-sets-of-k-non-overlapping-line-segments/description/) · [LeetCode #1621](https://leetcode.com/problems/number-of-sets-of-k-non-overlapping-line-segments/description/)。

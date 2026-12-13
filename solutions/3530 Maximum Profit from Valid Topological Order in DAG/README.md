@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`图`、`拓扑排序`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-valid-topological-order-in-dag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/description/) · [源码文件](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-valid-topological-order-in-dag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/description/) | 源码：[JavaScript](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.js) · [Go](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.go) · [Rust](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.rs)
 
 ## 题目描述
 
@@ -162,6 +162,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3530 Maximum Profit from Valid Topological Order in DAG.js](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.js)
 
 ```javascript
@@ -205,10 +207,92 @@ var maxProfit = function(n, edges, score) {
 };
 ```
 
+### Go
+
+> 源码：[3530 Maximum Profit from Valid Topological Order in DAG.go](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/description/
+
+import "math/bits"
+
+func maxProfit(n int, edges [][]int, score []int) int {
+	prereq := make([]int, n)
+	for _, e := range edges {
+		prereq[e[1]] |= 1 << e[0]
+	}
+
+	total := 1 << n
+	dp := make([]int, total)
+	for i := range dp {
+		dp[i] = -1
+	}
+	dp[0] = 0
+
+	for mask := 0; mask < total; mask++ {
+		cur := dp[mask]
+		if cur == -1 {
+			continue
+		}
+		pos := bits.OnesCount(uint(mask)) + 1
+		for i := 0; i < n; i++ {
+			bit := 1 << i
+			if (mask&bit) == 0 && (mask&prereq[i]) == prereq[i] {
+				next := mask | bit
+				val := cur + pos*score[i]
+				if val > dp[next] {
+					dp[next] = val
+				}
+			}
+		}
+	}
+	return dp[total-1]
+}
+```
+
+### Rust
+
+> 源码：[3530 Maximum Profit from Valid Topological Order in DAG.rs](./3530%20Maximum%20Profit%20from%20Valid%20Topological%20Order%20in%20DAG.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/description/
+
+impl Solution {
+    pub fn max_profit(n: i32, edges: Vec<Vec<i32>>, score: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let mut prereq = vec![0usize; n];
+        for e in edges {
+            prereq[e[1] as usize] |= 1usize << (e[0] as usize);
+        }
+
+        let total = 1usize << n;
+        let mut dp = vec![-1i32; total];
+        dp[0] = 0;
+
+        for mask in 0..total {
+            let cur = dp[mask];
+            if cur == -1 {
+                continue;
+            }
+            let pos = (mask.count_ones() + 1) as i32;
+            for i in 0..n {
+                let bit = 1usize << i;
+                if (mask & bit) == 0 && (mask & prereq[i]) == prereq[i] {
+                    let next = mask | bit;
+                    dp[next] = dp[next].max(cur + pos * score[i]);
+                }
+            }
+        }
+
+        dp[total - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3530](https://leetcode.cn/problems/maximum-profit-from-valid-topological-order-in-dag/description/) · [LeetCode #3530](https://leetcode.com/problems/maximum-profit-from-valid-topological-order-in-dag/description/)。

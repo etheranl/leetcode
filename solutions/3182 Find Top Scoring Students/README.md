@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-top-scoring-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-top-scoring-students/description/) · [源码文件](./3182%20Find%20Top%20Scoring%20Students.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-top-scoring-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-top-scoring-students/description/) | 源码：[SQL](./3182%20Find%20Top%20Scoring%20Students.sql)
 
 ## 题目描述
 
@@ -170,6 +170,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3182 Find Top Scoring Students.sql](./3182%20Find%20Top%20Scoring%20Students.sql)
 
 ```sql
@@ -189,5 +191,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3182](https://leetcode.cn/problems/find-top-scoring-students/description/) · [LeetCode #3182](https://leetcode.com/problems/find-top-scoring-students/description/)。

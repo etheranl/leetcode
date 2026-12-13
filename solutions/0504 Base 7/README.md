@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/base-7/description/) · [LeetCode 英文题面](https://leetcode.com/problems/base-7/description/) · [源码文件](./504%20Base%207.js)
+> [力扣中文题面](https://leetcode.cn/problems/base-7/description/) · [LeetCode 英文题面](https://leetcode.com/problems/base-7/description/) | 源码：[JavaScript](./504%20Base%207.js) · [Go](./504%20Base%207.go) · [Rust](./504%20Base%207.rs)
 
 ## 题目描述
 
@@ -71,6 +71,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[504 Base 7.js](./504%20Base%207.js)
 
 ```javascript
@@ -87,9 +89,61 @@ var convertToBase7 = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[504 Base 7.go](./504%20Base%207.go)
+
+```go
+// @desc see:https://leetcode.com/problems/base-7/description/
+
+func convertToBase7(num int) string {
+	if num == 0 {
+		return "0"
+	}
+	if num < 0 {
+		return "-" + convertToBase7(-num)
+	}
+	ans := []byte{}
+	for num != 0 {
+		ans = append([]byte{'0' + byte(num%7)}, ans...)
+		num /= 7
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[504 Base 7.rs](./504%20Base%207.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/base-7/description/
+
+impl Solution {
+    pub fn convert_to_base7(mut num: i32) -> String {
+        if num == 0 {
+            return String::from("0");
+        }
+        let mut res = String::new();
+        let is_minus = num < 0;
+        if is_minus {
+            num = -num;
+        }
+        while num != 0 {
+            res.push_str((num % 7).to_string().as_str());
+            num /= 7;
+        }
+        if is_minus {
+            res.push('-');
+        }
+        res.chars().rev().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #504](https://leetcode.cn/problems/base-7/description/) · [LeetCode #504](https://leetcode.com/problems/base-7/description/)。

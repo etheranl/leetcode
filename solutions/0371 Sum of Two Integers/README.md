@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-two-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-two-integers/description/) · [源码文件](./371%20Sum%20of%20Two%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-two-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-two-integers/description/) | 源码：[JavaScript](./371%20Sum%20of%20Two%20Integers.js) · [Go](./371%20Sum%20of%20Two%20Integers.go) · [Rust](./371%20Sum%20of%20Two%20Integers.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[371 Sum of Two Integers.js](./371%20Sum%20of%20Two%20Integers.js)
 
 ```javascript
@@ -106,9 +108,51 @@ var getSum = function (a, b) {
 };
 ```
 
+### Go
+
+> 源码：[371 Sum of Two Integers.go](./371%20Sum%20of%20Two%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-two-integers/description/
+
+func getSum(a int, b int) int {
+	for b != 0 {
+		s := a ^ b
+		b = (a & b) << 1
+		a = s
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[371 Sum of Two Integers.rs](./371%20Sum%20of%20Two%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-two-integers/description/
+
+impl Solution {
+    pub fn get_sum(a: i32, b: i32) -> i32 {
+        let (mut a, mut b) = (a, b);
+
+        while b != 0 {
+            let sum = a ^ b;
+            let carry = (a & b) << 1;
+
+            a = sum;
+            b = carry;
+        }
+
+        a
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #371](https://leetcode.cn/problems/sum-of-two-integers/description/) · [LeetCode #371](https://leetcode.com/problems/sum-of-two-integers/description/)。

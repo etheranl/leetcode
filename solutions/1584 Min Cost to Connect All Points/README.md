@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`数组`、`Kruskal 算法`、`最小生成树`、`Prim 算法`、`Boruvka 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/min-cost-to-connect-all-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-cost-to-connect-all-points/description/) · [源码文件](./1584%20Min%20Cost%20to%20Connect%20All%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/min-cost-to-connect-all-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-cost-to-connect-all-points/description/) | 源码：[JavaScript](./1584%20Min%20Cost%20to%20Connect%20All%20Points.js) · [Go](./1584%20Min%20Cost%20to%20Connect%20All%20Points.go) · [Rust](./1584%20Min%20Cost%20to%20Connect%20All%20Points.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1584 Min Cost to Connect All Points.js](./1584%20Min%20Cost%20to%20Connect%20All%20Points.js)
 
 ```javascript
@@ -152,9 +154,178 @@ function minCostConnectPoints(points) {
 }
 ```
 
+### Go
+
+> 源码：[1584 Min Cost to Connect All Points.go](./1584%20Min%20Cost%20to%20Connect%20All%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/min-cost-to-connect-all-points/description/
+
+func minCostConnectPoints(points [][]int) (ans int) {
+	n := len(points)
+	g := make([][]int, n)
+	vis := make([]bool, n)
+	dist := make([]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+		dist[i] = 1 << 30
+	}
+	for i := range g {
+		x1, y1 := points[i][0], points[i][1]
+		for j := i + 1; j < n; j++ {
+			x2, y2 := points[j][0], points[j][1]
+			t := abs(x1-x2) + abs(y1-y2)
+			g[i][j] = t
+			g[j][i] = t
+		}
+	}
+	dist[0] = 0
+	for i := 0; i < n; i++ {
+		j := -1
+		for k := 0; k < n; k++ {
+			if !vis[k] && (j == -1 || dist[k] < dist[j]) {
+				j = k
+			}
+		}
+		vis[j] = true
+		ans += dist[j]
+		for k := 0; k < n; k++ {
+			if !vis[k] {
+				dist[k] = min(dist[k], g[j][k])
+			}
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1584 Min Cost to Connect All Points.rs](./1584%20Min%20Cost%20to%20Connect%20All%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/min-cost-to-connect-all-points/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Edge {
+    distance: u32,
+    from: u16,
+    to: u16,
+}
+
+impl PartialEq for Edge {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Edge {}
+
+impl PartialOrd for Edge {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Edge {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    fn find_root(union_find: &mut [(u16, u16)], node: u16) -> u16 {
+        let parent = union_find[usize::from(node)].0;
+
+        if parent == u16::MAX {
+            node
+        } else {
+            let root = Self::find_root(union_find, parent);
+
+            union_find[usize::from(node)].0 = root;
+
+            root
+        }
+    }
+
+    fn union(union_find: &mut [(u16, u16)], left: u16, right: u16) -> bool {
+        let left_root = Self::find_root(union_find, left);
+        let right_root = Self::find_root(union_find, right);
+
+        if left_root == right_root {
+            false
+        } else {
+            match union_find[usize::from(left_root)]
+                .1
+                .cmp(&union_find[usize::from(right_root)].1)
+            {
+                Ordering::Less => union_find[usize::from(left_root)].0 = right_root,
+                Ordering::Equal => {
+                    union_find[usize::from(left_root)].1 += 1;
+                    union_find[usize::from(right_root)].0 = left_root;
+                }
+                Ordering::Greater => union_find[usize::from(right_root)].0 = left_root,
+            }
+
+            true
+        }
+    }
+
+    pub fn min_cost_connect_points(points: Vec<Vec<i32>>) -> i32 {
+        let n = points.len();
+
+        let mut iter = (0..).zip(
+            points
+                .iter()
+                .map(|point| <[_; 2]>::try_from(point.as_slice()).ok().unwrap()),
+        );
+
+        let mut edges = Vec::with_capacity(n * (n - 1) / 2);
+
+        while let Some((from, [x_i, y_i])) = iter.next() {
+            for (to, [x_j, y_j]) in iter.clone() {
+                edges.push(Edge {
+                    distance: ((x_j - x_i).abs() + (y_j - y_i).abs()).cast_unsigned(),
+                    from,
+                    to,
+                });
+            }
+        }
+
+        let mut queue = BinaryHeap::from(edges);
+        let mut union_find = vec![(u16::MAX, 0); n].into_boxed_slice();
+        let mut cost = 0;
+
+        for _ in 1..n {
+            loop {
+                let edge = queue.pop().unwrap();
+
+                if Self::union(&mut union_find, edge.from, edge.to) {
+                    cost += edge.distance;
+
+                    break;
+                }
+            }
+        }
+
+        cost as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1584](https://leetcode.cn/problems/min-cost-to-connect-all-points/description/) · [LeetCode #1584](https://leetcode.com/problems/min-cost-to-connect-all-points/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-level-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-level-order-traversal/description/) · [源码文件](./429%20N-ary%20Tree%20Level%20Order%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-level-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-level-order-traversal/description/) | 源码：[JavaScript](./429%20N-ary%20Tree%20Level%20Order%20Traversal.js) · [Go](./429%20N-ary%20Tree%20Level%20Order%20Traversal.go)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[429 N-ary Tree Level Order Traversal.js](./429%20N-ary%20Tree%20Level%20Order%20Traversal.js)
 
 ```javascript
@@ -139,9 +141,45 @@ var levelOrder = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[429 N-ary Tree Level Order Traversal.go](./429%20N-ary%20Tree%20Level%20Order%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/n-ary-tree-level-order-traversal/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func levelOrder(root *Node) (ans [][]int) {
+	if root == nil {
+		return
+	}
+	q := []*Node{root}
+	for len(q) > 0 {
+		var t []int
+		for n := len(q); n > 0; n-- {
+			root = q[0]
+			q = q[1:]
+			t = append(t, root.Val)
+			for _, child := range root.Children {
+				q = append(q, child)
+			}
+		}
+		ans = append(ans, t)
+	}
+	return
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #429](https://leetcode.cn/problems/n-ary-tree-level-order-traversal/description/) · [LeetCode #429](https://leetcode.com/problems/n-ary-tree-level-order-traversal/description/)。

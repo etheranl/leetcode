@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/balanced-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balanced-binary-tree/description/) · [源码文件](./110%20Balanced%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/balanced-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balanced-binary-tree/description/) | 源码：[JavaScript](./110%20Balanced%20Binary%20Tree.js) · [Go](./110%20Balanced%20Binary%20Tree.go) · [Rust](./110%20Balanced%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[110 Balanced Binary Tree.js](./110%20Balanced%20Binary%20Tree.js)
 
 ```javascript
@@ -125,9 +127,97 @@ var isBalanced = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[110 Balanced Binary Tree.go](./110%20Balanced%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/balanced-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isBalanced(root *TreeNode) bool {
+	var height func(*TreeNode) int
+	height = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := height(root.Left), height(root.Right)
+		if l == -1 || r == -1 || abs(l-r) > 1 {
+			return -1
+		}
+		if l > r {
+			return 1 + l
+		}
+		return 1 + r
+	}
+	return height(root) >= 0
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[110 Balanced Binary Tree.rs](./110%20Balanced%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/balanced-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn is_balanced(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        Self::dfs(&root) > -1
+    }
+
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        let left = Self::dfs(&node.left);
+        let right = Self::dfs(&node.right);
+        if left == -1 || right == -1 || (left - right).abs() > 1 {
+            return -1;
+        }
+        1 + left.max(right)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #110](https://leetcode.cn/problems/balanced-binary-tree/description/) · [LeetCode #110](https://leetcode.com/problems/balanced-binary-tree/description/)。

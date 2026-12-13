@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-sequences/description/) · [源码文件](./4002%20Count%20Valid%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-sequences/description/) | 源码：[JavaScript](./4002%20Count%20Valid%20Sequences.js) · [Go](./4002%20Count%20Valid%20Sequences.go) · [Rust](./4002%20Count%20Valid%20Sequences.rs)
 
 ## 题目描述
 
@@ -209,6 +209,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4002 Count Valid Sequences.js](./4002%20Count%20Valid%20Sequences.js)
 
 ```javascript
@@ -252,9 +254,119 @@ function countValidSequences(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[4002 Count Valid Sequences.go](./4002%20Count%20Valid%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-sequences/description/
+
+const MX = 500001
+const MOD int64 = 1000000007
+
+var f [MX]int64
+var g [MX]int64
+
+func init() {
+	f[0] = 1
+	g[0] = 1
+
+	for i := 1; i < MX; i++ {
+		f[i] = f[i-1] * int64(i) % MOD
+		g[i] = pow(f[i], MOD-2)
+	}
+}
+
+func pow(a, b int64) int64 {
+	res := int64(1)
+	for b > 0 {
+		if b&1 == 1 {
+			res = res * a % MOD
+		}
+		a = a * a % MOD
+		b >>= 1
+	}
+	return res
+}
+
+func comb(n, k int) int64 {
+	return f[n] * g[k] % MOD * g[n-k] % MOD
+}
+
+func countValidSequences(n int, k int) int {
+	ans := comb(n-1, k-1)
+
+	if (n+k)%2 == 0 {
+		ans = (ans - comb((n+k)/2-1, k-1) + MOD) % MOD
+	}
+
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[4002 Count Valid Sequences.rs](./4002%20Count%20Valid%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-sequences/description/
+
+use std::sync::OnceLock;
+
+const MOD_4002: i64 = 1_000_000_007;
+static FACT_INV: OnceLock<(Vec<i64>, Vec<i64>)> = OnceLock::new();
+
+fn mod_pow_4002(mut a: i64, mut b: i64) -> i64 {
+    let mut res = 1i64;
+    while b > 0 {
+        if b & 1 == 1 {
+            res = res * a % MOD_4002;
+        }
+        a = a * a % MOD_4002;
+        b >>= 1;
+    }
+    res
+}
+
+fn get_fact_inv() -> &'static (Vec<i64>, Vec<i64>) {
+    FACT_INV.get_or_init(|| {
+        const MX: usize = 500_001;
+        let mut f = vec![1i64; MX];
+        for i in 1..MX {
+            f[i] = f[i - 1] * i as i64 % MOD_4002;
+        }
+        let mut g = vec![1i64; MX];
+        g[MX - 1] = mod_pow_4002(f[MX - 1], MOD_4002 - 2);
+        for i in (1..MX).rev() {
+            g[i - 1] = g[i] * i as i64 % MOD_4002;
+        }
+        (f, g)
+    })
+}
+
+impl Solution {
+    pub fn count_valid_sequences(n: i32, k: i32) -> i32 {
+        let (f, g) = get_fact_inv();
+        let comb = |n: i32, k: i32| -> i64 {
+            if k < 0 || k > n {
+                return 0;
+            }
+            let (nu, ku) = (n as usize, k as usize);
+            f[nu] * g[ku] % MOD_4002 * g[nu - ku] % MOD_4002
+        };
+
+        let mut ans = comb(n - 1, k - 1);
+        if (n + k) % 2 == 0 {
+            ans = (ans - comb((n + k) / 2 - 1, k - 1) + MOD_4002) % MOD_4002;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4002](https://leetcode.cn/problems/count-valid-sequences/description/) · [LeetCode #4002](https://leetcode.com/problems/count-valid-sequences/description/)。

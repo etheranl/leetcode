@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`树状数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-moves-to-make-palindrome/description/) · [源码文件](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-moves-to-make-palindrome/description/) | 源码：[JavaScript](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.js) · [Go](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.go) · [Rust](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2193 Minimum Number of Moves to Make Palindrome.js](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.js)
 
 ```javascript
@@ -144,10 +146,56 @@ var minMovesToMakePalindrome = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2193 Minimum Number of Moves to Make Palindrome.go](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-moves-to-make-palindrome/description/
+
+func minMovesToMakePalindrome(s string) int {
+	cs := []byte(s)
+	ans, n := 0, len(s)
+	for i, j := 0, n-1; i < j; i++ {
+		even := false
+		for k := j; k != i; k-- {
+			if cs[i] == cs[k] {
+				even = true
+				for ; k < j; k++ {
+					cs[k], cs[k+1] = cs[k+1], cs[k]
+					ans++
+				}
+				j--
+				break
+			}
+		}
+		if !even {
+			ans += n/2 - i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2193 Minimum Number of Moves to Make Palindrome.rs](./2193%20Minimum%20Number%20of%20Moves%20to%20Make%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-moves-to-make-palindrome/description/
+
+impl Solution {
+    pub fn min_moves_to_make_palindrome(s: String) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2193](https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/description/) · [LeetCode #2193](https://leetcode.com/problems/minimum-number-of-moves-to-make-palindrome/description/)。

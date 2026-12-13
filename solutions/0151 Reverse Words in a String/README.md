@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string/description/) · [源码文件](./151%20Reverse%20Words%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string/description/) | 源码：[JavaScript](./151%20Reverse%20Words%20in%20a%20String.js) · [Go](./151%20Reverse%20Words%20in%20a%20String.go) · [Rust](./151%20Reverse%20Words%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[151 Reverse Words in a String.js](./151%20Reverse%20Words%20in%20a%20String.js)
 
 ```javascript
@@ -111,9 +113,75 @@ var reverseWords = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[151 Reverse Words in a String.go](./151%20Reverse%20Words%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string/description/
+
+func reverseWords(s string) string {
+	words := []string{}
+	i, n := 0, len(s)
+	for i < n {
+		for i < n && s[i] == ' ' {
+			i++
+		}
+		if i < n {
+			j := i
+			t := []byte{}
+			for j < n && s[j] != ' ' {
+				t = append(t, s[j])
+				j++
+			}
+			words = append(words, string(t))
+			i = j
+		}
+	}
+	for i, j := 0, len(words)-1; i < j; i, j = i+1, j-1 {
+		words[i], words[j] = words[j], words[i]
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[151 Reverse Words in a String.rs](./151%20Reverse%20Words%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string/description/
+
+impl Solution {
+    pub fn reverse_words(s: String) -> String {
+        let mut words = Vec::new();
+        let s: Vec<char> = s.chars().collect();
+        let mut i = 0;
+        let n = s.len();
+
+        while i < n {
+            while i < n && s[i] == ' ' {
+                i += 1;
+            }
+            if i < n {
+                let mut j = i;
+                while j < n && s[j] != ' ' {
+                    j += 1;
+                }
+                words.push(s[i..j].iter().collect::<String>());
+                i = j;
+            }
+        }
+
+        words.reverse();
+        words.join(" ")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #151](https://leetcode.cn/problems/reverse-words-in-a-string/description/) · [LeetCode #151](https://leetcode.com/problems/reverse-words-in-a-string/description/)。

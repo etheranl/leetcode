@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-position-for-a-service-centre/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-position-for-a-service-centre/description/) · [源码文件](./1515%20Best%20Position%20for%20a%20Service%20Centre.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-position-for-a-service-centre/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-position-for-a-service-centre/description/) | 源码：[JavaScript](./1515%20Best%20Position%20for%20a%20Service%20Centre.js) · [Go](./1515%20Best%20Position%20for%20a%20Service%20Centre.go) · [Rust](./1515%20Best%20Position%20for%20a%20Service%20Centre.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1515 Best Position for a Service Centre.js](./1515%20Best%20Position%20for%20a%20Service%20Centre.js)
 
 ```javascript
@@ -136,9 +138,116 @@ function getMinDistSum(positions) {
 }
 ```
 
+### Go
+
+> 源码：[1515 Best Position for a Service Centre.go](./1515%20Best%20Position%20for%20a%20Service%20Centre.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-position-for-a-service-centre/description/
+
+func getMinDistSum(positions [][]int) float64 {
+	n := len(positions)
+	var x, y float64
+	for _, p := range positions {
+		x += float64(p[0])
+		y += float64(p[1])
+	}
+	x /= float64(n)
+	y /= float64(n)
+	const decay float64 = 0.999
+	const eps float64 = 1e-6
+	var alpha float64 = 0.5
+	for {
+		var gradX, gradY float64
+		var dist float64
+		for _, p := range positions {
+			a := x - float64(p[0])
+			b := y - float64(p[1])
+			c := math.Sqrt(a*a + b*b)
+			gradX += a / (c + 1e-8)
+			gradY += b / (c + 1e-8)
+			dist += c
+		}
+		dx := gradX * alpha
+		dy := gradY * alpha
+		if math.Abs(dx) <= eps && math.Abs(dy) <= eps {
+			return dist
+		}
+		x -= dx
+		y -= dy
+		alpha *= decay
+	}
+}
+```
+
+### Rust
+
+> 源码：[1515 Best Position for a Service Centre.rs](./1515%20Best%20Position%20for%20a%20Service%20Centre.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-position-for-a-service-centre/description/
+
+// See <https://en.wikipedia.org/wiki/Geometric_median>.
+
+use std::f64::consts;
+
+impl Solution {
+    fn iterate(positions: &[(f64, f64)], guess: (f64, f64)) -> Option<(f64, f64)> {
+        let mut result = (0.0, 0.0);
+        let mut denominator = 0.0;
+
+        for &(x, y) in positions {
+            let distance = (guess.0 - x).hypot(guess.1 - y);
+
+            if distance < f64::EPSILON {
+                return None;
+            }
+
+            result.0 += x / distance;
+            result.1 += y / distance;
+            denominator += 1.0 / distance;
+        }
+
+        result.0 /= denominator;
+        result.1 /= denominator;
+
+        Some(result)
+    }
+
+    pub fn get_min_dist_sum(positions: Vec<Vec<i32>>) -> f64 {
+        const INITIAL_GUESS: (f64, f64) = (consts::E + consts::PI, consts::E / consts::PI);
+
+        let positions = positions
+            .into_iter()
+            .map(|position| {
+                let [x, y] = position.try_into().ok().unwrap();
+
+                (f64::from(x), f64::from(y))
+            })
+            .collect::<Box<_>>();
+
+        let mut guess = INITIAL_GUESS;
+
+        while let Some(better_guess) = Self::iterate(&positions, guess) {
+            let dx = better_guess.0 - guess.0;
+            let dy = better_guess.1 - guess.1;
+
+            guess = better_guess;
+
+            if dx.mul_add(dx, dy * dy) < f64::EPSILON {
+                break;
+            }
+        }
+
+        positions.iter().map(|&(x, y)| (guess.0 - x).hypot(guess.1 - y)).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1515](https://leetcode.cn/problems/best-position-for-a-service-centre/description/) · [LeetCode #1515](https://leetcode.com/problems/best-position-for-a-service-centre/description/)。

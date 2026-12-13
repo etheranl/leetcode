@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-difference/description/) · [源码文件](./389%20Find%20the%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-difference/description/) | 源码：[JavaScript](./389%20Find%20the%20Difference.js) · [Go](./389%20Find%20the%20Difference.go) · [Rust](./389%20Find%20the%20Difference.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[389 Find the Difference.js](./389%20Find%20the%20Difference.js)
 
 ```javascript
@@ -100,9 +102,54 @@ var findTheDifference = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[389 Find the Difference.go](./389%20Find%20the%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-difference/description/
+
+func findTheDifference(s, t string) byte {
+	cnt := [26]int{}
+	for _, ch := range s {
+		cnt[ch-'a']++
+	}
+	for i := 0; ; i++ {
+		ch := t[i]
+		cnt[ch-'a']--
+		if cnt[ch-'a'] < 0 {
+			return ch
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[389 Find the Difference.rs](./389%20Find%20the%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-difference/description/
+
+impl Solution {
+    pub fn find_the_difference(s: String, t: String) -> char {
+        let s = s.as_bytes();
+        let t = t.as_bytes();
+        let n = s.len();
+        let mut count = [0; 26];
+        for i in 0..n {
+            count[(s[i] - b'a') as usize] += 1;
+            count[(t[i] - b'a') as usize] -= 1;
+        }
+        count[(t[n] - b'a') as usize] -= 1;
+        char::from(b'a' + (count.iter().position(|&v| v != 0).unwrap() as u8))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #389](https://leetcode.cn/problems/find-the-difference/description/) · [LeetCode #389](https://leetcode.com/problems/find-the-difference/description/)。

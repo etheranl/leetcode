@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reduction-operations-to-make-the-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reduction-operations-to-make-the-array-elements-equal/description/) · [源码文件](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/reduction-operations-to-make-the-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reduction-operations-to-make-the-array-elements-equal/description/) | 源码：[JavaScript](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.js) · [Go](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.go) · [Rust](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1887 Reduction Operations to Make the Array Elements Equal.js](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.js)
 
 ```javascript
@@ -126,9 +128,60 @@ var reductionOperations = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1887 Reduction Operations to Make the Array Elements Equal.go](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reduction-operations-to-make-the-array-elements-equal/description/
+
+func reductionOperations(nums []int) (ans int) {
+	sort.Ints(nums)
+	cnt := 0
+	for i, x := range nums[1:] {
+		if x != nums[i] {
+			cnt++
+		}
+		ans += cnt
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1887 Reduction Operations to Make the Array Elements Equal.rs](./1887%20Reduction%20Operations%20to%20Make%20the%20Array%20Elements%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reduction-operations-to-make-the-array-elements-equal/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn reduction_operations(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable_by_key(|&num| Reverse(num.cast_unsigned()));
+
+        let mut result = 0;
+        let mut prev = 0;
+
+        for (count, num) in (0..).zip(nums) {
+            if num != prev {
+                result += count;
+                prev = num;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1887](https://leetcode.cn/problems/reduction-operations-to-make-the-array-elements-equal/description/) · [LeetCode #1887](https://leetcode.com/problems/reduction-operations-to-make-the-array-elements-equal/description/)。

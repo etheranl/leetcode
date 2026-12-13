@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`字符串`、`博弈`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-the-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-word/description/) · [源码文件](./843%20Guess%20the%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-the-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-word/description/) | 源码：[JavaScript](./843%20Guess%20the%20Word.js) · [Go](./843%20Guess%20the%20Word.go) · [Rust](./843%20Guess%20the%20Word.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[843 Guess the Word.js](./843%20Guess%20the%20Word.js)
 
 ```javascript
@@ -134,10 +136,101 @@ var findSecretWord = function(words, master) {
 };
 ```
 
+### Go
+
+> 源码：[843 Guess the Word.go](./843%20Guess%20the%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-the-word/description/
+
+import "math/rand"
+
+/**
+ * // This is the Master's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type Master struct {
+ * }
+ *
+ * func (this *Master) Guess(word string) int {}
+ */
+func findSecretWord(words []string, master *Master) {
+	countMatches := func(w1, w2 string) int {
+		matches := 0
+		for i := 0; i < len(w1); i++ {
+			if w1[i] == w2[i] {
+				matches++
+			}
+		}
+		return matches
+	}
+
+	for attempt := 0; attempt < 30 && len(words) > 0; attempt++ {
+		randomWord := words[rand.Intn(len(words))]
+		matchCount := master.Guess(randomWord)
+		if matchCount == 6 {
+			return
+		}
+		target := matchCount
+		if target == -1 {
+			target = 0
+		}
+		filtered := words[:0]
+		for _, w := range words {
+			if countMatches(w, randomWord) == target {
+				filtered = append(filtered, w)
+			}
+		}
+		words = filtered
+	}
+}
+```
+
+### Rust
+
+> 源码：[843 Guess the Word.rs](./843%20Guess%20the%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-the-word/description/
+
+impl Solution {
+    pub fn find_secret_word(mut words: Vec<String>, master: &Master) {
+        let mut rng: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next_rand = || -> usize {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            rng as usize
+        };
+
+        for _ in 0..30 {
+            if words.is_empty() {
+                break;
+            }
+            let idx = next_rand() % words.len();
+            let candidate = words[idx].clone();
+            let matches = master.guess(candidate.clone());
+            if matches == 6 {
+                return;
+            }
+            let target = if matches == -1 { 0 } else { matches };
+            words.retain(|w| Self::count_matches(w, &candidate) == target);
+        }
+    }
+
+    fn count_matches(a: &str, b: &str) -> i32 {
+        a.bytes()
+            .zip(b.bytes())
+            .filter(|(x, y)| x == y)
+            .count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #843](https://leetcode.cn/problems/guess-the-word/description/) · [LeetCode #843](https://leetcode.com/problems/guess-the-word/description/)。

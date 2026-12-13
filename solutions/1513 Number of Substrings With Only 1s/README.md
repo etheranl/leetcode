@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-with-only-1s/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-with-only-1s/description/) · [源码文件](./1513%20Number%20of%20Substrings%20With%20Only%201s.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-with-only-1s/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-with-only-1s/description/) | 源码：[JavaScript](./1513%20Number%20of%20Substrings%20With%20Only%201s.js) · [Go](./1513%20Number%20of%20Substrings%20With%20Only%201s.go) · [Rust](./1513%20Number%20of%20Substrings%20With%20Only%201s.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1513 Number of Substrings With Only 1s.js](./1513%20Number%20of%20Substrings%20With%20Only%201s.js)
 
 ```javascript
@@ -139,9 +141,56 @@ function numSub(s) {
 }
 ```
 
+### Go
+
+> 源码：[1513 Number of Substrings With Only 1s.go](./1513%20Number%20of%20Substrings%20With%20Only%201s.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-substrings-with-only-1s/description/
+
+func numSub(s string) (ans int) {
+	const mod int = 1e9 + 7
+	cur := 0
+	for _, c := range s {
+		if c == '0' {
+			cur = 0
+		} else {
+			cur++
+			ans = (ans + cur) % mod
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1513 Number of Substrings With Only 1s.rs](./1513%20Number%20of%20Substrings%20With%20Only%201s.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-substrings-with-only-1s/description/
+
+impl Solution {
+    pub fn num_sub(s: String) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let mut ans: i32 = 0;
+        let mut cur: i32 = 0;
+        for c in s.chars() {
+            if c == '0' {
+                cur = 0;
+            } else {
+                cur += 1;
+                ans = (ans + cur) % MOD;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1513](https://leetcode.cn/problems/number-of-substrings-with-only-1s/description/) · [LeetCode #1513](https://leetcode.com/problems/number-of-substrings-with-only-1s/description/)。

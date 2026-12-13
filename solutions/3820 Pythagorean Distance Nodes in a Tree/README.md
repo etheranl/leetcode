@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pythagorean-distance-nodes-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/description/) · [源码文件](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/pythagorean-distance-nodes-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/description/) | 源码：[JavaScript](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.js) · [Go](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.go) · [Rust](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -168,6 +168,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3820 Pythagorean Distance Nodes in a Tree.js](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.js)
 
 ```javascript
@@ -231,9 +233,120 @@ function specialNodes(n, edges, x, y, z) {
 }
 ```
 
+### Go
+
+> 源码：[3820 Pythagorean Distance Nodes in a Tree.go](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/description/
+
+func specialNodes(n int, edges [][]int, x int, y int, z int) int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+
+	const inf = int(1e9)
+
+	bfs := func(i int) []int {
+		dist := make([]int, n)
+		for k := 0; k < n; k++ {
+			dist[k] = inf
+		}
+		q := make([]int, 0)
+		dist[i] = 0
+		q = append(q, i)
+		for len(q) > 0 {
+			sz := len(q)
+			for ; sz > 0; sz-- {
+				u := q[0]
+				q = q[1:]
+				for _, v := range g[u] {
+					if dist[v] > dist[u]+1 {
+						dist[v] = dist[u] + 1
+						q = append(q, v)
+					}
+				}
+			}
+		}
+		return dist
+	}
+
+	d1 := bfs(x)
+	d2 := bfs(y)
+	d3 := bfs(z)
+
+	ans := 0
+	for i := 0; i < n; i++ {
+		a := []int{d1[i], d2[i], d3[i]}
+		sort.Ints(a)
+		x0, x1, x2 := int64(a[0]), int64(a[1]), int64(a[2])
+		if x0*x0+x1*x1 == x2*x2 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3820 Pythagorean Distance Nodes in a Tree.rs](./3820%20Pythagorean%20Distance%20Nodes%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn special_nodes(n: i32, edges: Vec<Vec<i32>>, x: i32, y: i32, z: i32) -> i32 {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        let bfs = |start: usize| -> Vec<i32> {
+            let mut dist = vec![i32::MAX; n];
+            dist[start] = 0;
+            let mut q = VecDeque::new();
+            q.push_back(start);
+            while let Some(u) = q.pop_front() {
+                let d = dist[u] + 1;
+                for &v in &g[u] {
+                    if dist[v] > d {
+                        dist[v] = d;
+                        q.push_back(v);
+                    }
+                }
+            }
+            dist
+        };
+
+        let d1 = bfs(x as usize);
+        let d2 = bfs(y as usize);
+        let d3 = bfs(z as usize);
+
+        let mut ans = 0;
+        for i in 0..n {
+            let mut a = [d1[i] as i64, d2[i] as i64, d3[i] as i64];
+            a.sort_unstable();
+            if a[0] * a[0] + a[1] * a[1] == a[2] * a[2] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3820](https://leetcode.cn/problems/pythagorean-distance-nodes-in-a-tree/description/) · [LeetCode #3820](https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/description/)。

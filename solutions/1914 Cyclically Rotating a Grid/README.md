@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cyclically-rotating-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cyclically-rotating-a-grid/description/) · [源码文件](./1914%20Cyclically%20Rotating%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/cyclically-rotating-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cyclically-rotating-a-grid/description/) | 源码：[JavaScript](./1914%20Cyclically%20Rotating%20a%20Grid.js) · [Go](./1914%20Cyclically%20Rotating%20a%20Grid.go) · [Rust](./1914%20Cyclically%20Rotating%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1914 Cyclically Rotating a Grid.js](./1914%20Cyclically%20Rotating%20a%20Grid.js)
 
 ```javascript
@@ -146,9 +148,125 @@ function rotateGrid(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[1914 Cyclically Rotating a Grid.go](./1914%20Cyclically%20Rotating%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cyclically-rotating-a-grid/description/
+
+func rotateGrid(grid [][]int, k int) [][]int {
+	m, n := len(grid), len(grid[0])
+
+	rotate := func(p, k int) {
+		nums := []int{}
+		for j := p; j < n-p-1; j++ {
+			nums = append(nums, grid[p][j])
+		}
+		for i := p; i < m-p-1; i++ {
+			nums = append(nums, grid[i][n-p-1])
+		}
+		for j := n - p - 1; j > p; j-- {
+			nums = append(nums, grid[m-p-1][j])
+		}
+		for i := m - p - 1; i > p; i-- {
+			nums = append(nums, grid[i][p])
+		}
+		l := len(nums)
+		k %= l
+		if k == 0 {
+			return
+		}
+		for j := p; j < n-p-1; j++ {
+			grid[p][j] = nums[k]
+			k = (k + 1) % l
+		}
+		for i := p; i < m-p-1; i++ {
+			grid[i][n-p-1] = nums[k]
+			k = (k + 1) % l
+		}
+		for j := n - p - 1; j > p; j-- {
+			grid[m-p-1][j] = nums[k]
+			k = (k + 1) % l
+		}
+		for i := m - p - 1; i > p; i-- {
+			grid[i][p] = nums[k]
+			k = (k + 1) % l
+		}
+	}
+
+	for i := 0; i < m/2 && i < n/2; i++ {
+		rotate(i, k)
+	}
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[1914 Cyclically Rotating a Grid.rs](./1914%20Cyclically%20Rotating%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cyclically-rotating-a-grid/description/
+
+impl Solution {
+    pub fn rotate_grid(grid: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let m = grid.len();
+        let n = grid[0].len();
+
+        let mut rotate = |p: usize, mut k: usize| {
+            let mut nums = Vec::new();
+            for j in p..n - p - 1 {
+                nums.push(grid[p][j]);
+            }
+            for i in p..m - p - 1 {
+                nums.push(grid[i][n - p - 1]);
+            }
+            for j in (p + 1..n - p).rev() {
+                nums.push(grid[m - p - 1][j]);
+            }
+            for i in (p + 1..m - p).rev() {
+                nums.push(grid[i][p]);
+            }
+            let l = nums.len();
+            if l == 0 {
+                return;
+            }
+            k %= l;
+            if k == 0 {
+                return;
+            }
+            for j in p..n - p - 1 {
+                grid[p][j] = nums[k];
+                k = (k + 1) % l;
+            }
+            for i in p..m - p - 1 {
+                grid[i][n - p - 1] = nums[k];
+                k = (k + 1) % l;
+            }
+            for j in (p + 1..n - p).rev() {
+                grid[m - p - 1][j] = nums[k];
+                k = (k + 1) % l;
+            }
+            for i in (p + 1..m - p).rev() {
+                grid[i][p] = nums[k];
+                k = (k + 1) % l;
+            }
+        };
+
+        let layers = std::cmp::min(m / 2, n / 2);
+        for i in 0..layers {
+            rotate(i, k as usize);
+        }
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1914](https://leetcode.cn/problems/cyclically-rotating-a-grid/description/) · [LeetCode #1914](https://leetcode.com/problems/cyclically-rotating-a-grid/description/)。

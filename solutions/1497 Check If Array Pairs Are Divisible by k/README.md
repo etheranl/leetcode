@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-array-pairs-are-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/description/) · [源码文件](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-array-pairs-are-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/description/) | 源码：[JavaScript](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.js) · [Go](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.go) · [Rust](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1497 Check If Array Pairs Are Divisible by k.js](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.js)
 
 ```javascript
@@ -119,9 +121,54 @@ var canArrange = function (arr, k) {
 };
 ```
 
+### Go
+
+> 源码：[1497 Check If Array Pairs Are Divisible by k.go](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/description/
+
+func canArrange(arr []int, k int) bool {
+	cnt := make([]int, k)
+	for _, x := range arr {
+		cnt[(x%k+k)%k]++
+	}
+	for i := 1; i < k; i++ {
+		if cnt[i] != cnt[k-i] {
+			return false
+		}
+	}
+	return cnt[0]%2 == 0
+}
+```
+
+### Rust
+
+> 源码：[1497 Check If Array Pairs Are Divisible by k.rs](./1497%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/description/
+
+impl Solution {
+    pub fn can_arrange(arr: Vec<i32>, k: i32) -> bool {
+        let k = k as usize;
+        let mut cnt = vec![0; k];
+        for &x in &arr {
+            cnt[((x % k as i32 + k as i32) % k as i32) as usize] += 1;
+        }
+        for i in 1..k {
+            if cnt[i] != cnt[k - i] {
+                return false;
+            }
+        }
+        cnt[0] % 2 == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1497](https://leetcode.cn/problems/check-if-array-pairs-are-divisible-by-k/description/) · [LeetCode #1497](https://leetcode.com/problems/check-if-array-pairs-are-divisible-by-k/description/)。

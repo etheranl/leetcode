@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/choose-numbers-from-two-arrays-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-numbers-from-two-arrays-in-range/description/) · [源码文件](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/choose-numbers-from-two-arrays-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-numbers-from-two-arrays-in-range/description/) | 源码：[JavaScript](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.js) · [Go](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.go) · [Rust](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2143 Choose Numbers From Two Arrays in Range.js](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.js)
 
 ```javascript
@@ -151,9 +153,88 @@ function countSubranges(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2143 Choose Numbers From Two Arrays in Range.go](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/choose-numbers-from-two-arrays-in-range/description/
+
+func countSubranges(nums1 []int, nums2 []int) (ans int) {
+	n := len(nums1)
+	s1, s2 := sum(nums1), sum(nums2)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, s1+s2+1)
+	}
+	const mod int = 1e9 + 7
+	for i, a := range nums1 {
+		b := nums2[i]
+		f[i][a+s2]++
+		f[i][-b+s2]++
+		if i > 0 {
+			for j := 0; j <= s1+s2; j++ {
+				if j >= a {
+					f[i][j] = (f[i][j] + f[i-1][j-a]) % mod
+				}
+				if j+b <= s1+s2 {
+					f[i][j] = (f[i][j] + f[i-1][j+b]) % mod
+				}
+			}
+		}
+		ans = (ans + f[i][s2]) % mod
+	}
+	return
+}
+
+func sum(nums []int) (ans int) {
+	for _, x := range nums {
+		ans += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2143 Choose Numbers From Two Arrays in Range.rs](./2143%20Choose%20Numbers%20From%20Two%20Arrays%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/choose-numbers-from-two-arrays-in-range/description/
+
+impl Solution {
+    pub fn count_subranges(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let s1: usize = nums1.iter().map(|&x| x as usize).sum();
+        let s2: usize = nums2.iter().map(|&x| x as usize).sum();
+        let total = s1 + s2;
+        let mut prev = vec![0i64; total + 1];
+        let mut ans = 0i64;
+        for (&a, &b) in nums1.iter().zip(&nums2) {
+            let a = a as usize;
+            let b = b as usize;
+            let mut curr = vec![0i64; total + 1];
+            curr[a + s2] += 1;
+            curr[s2 - b] += 1;
+            for j in 0..=total {
+                if j >= a {
+                    curr[j] = (curr[j] + prev[j - a]) % MOD;
+                }
+                if j + b <= total {
+                    curr[j] = (curr[j] + prev[j + b]) % MOD;
+                }
+            }
+            ans = (ans + curr[s2]) % MOD;
+            prev = curr;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2143](https://leetcode.cn/problems/choose-numbers-from-two-arrays-in-range/description/) · [LeetCode #2143](https://leetcode.com/problems/choose-numbers-from-two-arrays-in-range/description/)。

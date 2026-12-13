@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-pair-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-pair-deletions/description/) · [源码文件](./3496%20Maximize%20Score%20After%20Pair%20Deletions.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-pair-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-pair-deletions/description/) | 源码：[JavaScript](./3496%20Maximize%20Score%20After%20Pair%20Deletions.js) · [Go](./3496%20Maximize%20Score%20After%20Pair%20Deletions.go) · [Rust](./3496%20Maximize%20Score%20After%20Pair%20Deletions.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3496 Maximize Score After Pair Deletions.js](./3496%20Maximize%20Score%20After%20Pair%20Deletions.js)
 
 ```javascript
@@ -147,9 +149,64 @@ function maxScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3496 Maximize Score After Pair Deletions.go](./3496%20Maximize%20Score%20After%20Pair%20Deletions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-score-after-pair-deletions/description/
+
+func maxScore(nums []int) int {
+	const inf = 1 << 30
+	n := len(nums)
+	s, mi, t := 0, inf, inf
+	for i, x := range nums {
+		s += x
+		mi = min(mi, x)
+		if i+1 < n {
+			t = min(t, x+nums[i+1])
+		}
+	}
+	if n%2 == 1 {
+		return s - mi
+	}
+	return s - t
+}
+```
+
+### Rust
+
+> 源码：[3496 Maximize Score After Pair Deletions.rs](./3496%20Maximize%20Score%20After%20Pair%20Deletions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-score-after-pair-deletions/description/
+
+impl Solution {
+    pub fn max_score(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut s = 0i64;
+        let mut mi = i64::MAX;
+        let mut t = i64::MAX;
+        for i in 0..n {
+            let x = nums[i] as i64;
+            s += x;
+            mi = mi.min(x);
+            if i + 1 < n {
+                t = t.min(x + nums[i + 1] as i64);
+            }
+        }
+        if n % 2 == 1 {
+            (s - mi) as i32
+        } else {
+            (s - t) as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3496](https://leetcode.cn/problems/maximize-score-after-pair-deletions/description/) · [LeetCode #3496](https://leetcode.com/problems/maximize-score-after-pair-deletions/description/)。

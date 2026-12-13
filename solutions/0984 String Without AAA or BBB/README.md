@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-without-aaa-or-bbb/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-without-aaa-or-bbb/description/) · [源码文件](./984%20String%20Without%20AAA%20or%20BBB.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-without-aaa-or-bbb/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-without-aaa-or-bbb/description/) | 源码：[JavaScript](./984%20String%20Without%20AAA%20or%20BBB.js) · [Go](./984%20String%20Without%20AAA%20or%20BBB.go) · [Rust](./984%20String%20Without%20AAA%20or%20BBB.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[984 String Without AAA or BBB.js](./984%20String%20Without%20AAA%20or%20BBB.js)
 
 ```javascript
@@ -119,10 +121,86 @@ var strWithout3a3b = function(a, b) {
 };
 ```
 
+### Go
+
+> 源码：[984 String Without AAA or BBB.go](./984%20String%20Without%20AAA%20or%20BBB.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-without-aaa-or-bbb/description/
+
+func strWithout3a3b(a int, b int) string {
+	var ans strings.Builder
+	for a > 0 && b > 0 {
+		if a > b {
+			ans.WriteString("aab")
+			a -= 2
+			b -= 1
+		} else if a < b {
+			ans.WriteString("bba")
+			a -= 1
+			b -= 2
+		} else {
+			ans.WriteString("ab")
+			a--
+			b--
+		}
+	}
+	if a > 0 {
+		ans.WriteString(strings.Repeat("a", a))
+	}
+	if b > 0 {
+		ans.WriteString(strings.Repeat("b", b))
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[984 String Without AAA or BBB.rs](./984%20String%20Without%20AAA%20or%20BBB.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-without-aaa-or-bbb/description/
+
+impl Solution {
+    pub fn str_without3a3b(a: i32, b: i32) -> String {
+        let a = a.cast_unsigned();
+        let b = b.cast_unsigned();
+
+        let (a, b, s1, s2, c) = if b < a {
+            (b, a, "aab", "ab", 'a')
+        } else {
+            (a, b, "bba", "ba", 'b')
+        };
+
+        let mut result = String::with_capacity((a + b) as _);
+
+        let extra = b - a;
+
+        let (extra, extra_2) = extra.checked_sub(a).map_or((extra, 0), |extra_2| (a, extra_2));
+
+        for _ in 0..extra {
+            result.push_str(s1);
+        }
+
+        for _ in 0..(a - extra) {
+            result.push_str(s2);
+        }
+
+        for _ in 0..extra_2 {
+            result.push(c);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #984](https://leetcode.cn/problems/string-without-aaa-or-bbb/description/) · [LeetCode #984](https://leetcode.com/problems/string-without-aaa-or-bbb/description/)。

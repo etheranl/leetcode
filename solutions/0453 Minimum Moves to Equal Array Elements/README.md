@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements/description/) · [源码文件](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements/description/) | 源码：[JavaScript](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.js) · [Go](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.go) · [Rust](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[453 Minimum Moves to Equal Array Elements.js](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.js)
 
 ```javascript
@@ -153,9 +155,46 @@ var minMoves = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[453 Minimum Moves to Equal Array Elements.go](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements/description/
+
+func minMoves(nums []int) int {
+	mi := 1 << 30
+	s := 0
+	for _, x := range nums {
+		s += x
+		if x < mi {
+			mi = x
+		}
+	}
+	return s - mi*len(nums)
+}
+```
+
+### Rust
+
+> 源码：[453 Minimum Moves to Equal Array Elements.rs](./453%20Minimum%20Moves%20to%20Equal%20Array%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements/description/
+
+impl Solution {
+    pub fn min_moves(nums: Vec<i32>) -> i32 {
+        let (s, mi) = nums
+            .iter()
+            .fold((0i64, i32::MAX), |(s, mi), &x| (s + x as i64, mi.min(x)));
+        (s - mi as i64 * nums.len() as i64) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #453](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements/description/) · [LeetCode #453](https://leetcode.com/problems/minimum-moves-to-equal-array-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/) · [源码文件](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/) | 源码：[JavaScript](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.js) · [Go](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.go) · [Rust](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1526 Minimum Number of Increments on Subarrays to Form a Target Array.js](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.js)
 
 ```javascript
@@ -148,9 +150,47 @@ function minNumberOperations(target) {
 }
 ```
 
+### Go
+
+> 源码：[1526 Minimum Number of Increments on Subarrays to Form a Target Array.go](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/
+
+func minNumberOperations(target []int) int {
+	f := target[0]
+	for i, x := range target[1:] {
+		if x > target[i] {
+			f += x - target[i]
+		}
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[1526 Minimum Number of Increments on Subarrays to Form a Target Array.rs](./1526%20Minimum%20Number%20of%20Increments%20on%20Subarrays%20to%20Form%20a%20Target%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/
+
+impl Solution {
+    pub fn min_number_operations(target: Vec<i32>) -> i32 {
+        let mut f = target[0];
+        for i in 1..target.len() {
+            if target[i] > target[i - 1] {
+                f += target[i] - target[i - 1];
+            }
+        }
+        f
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1526](https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/) · [LeetCode #1526](https://leetcode.com/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/description/)。

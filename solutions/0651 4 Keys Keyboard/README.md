@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/4-keys-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4-keys-keyboard/description/) · [源码文件](./651%204%20Keys%20Keyboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/4-keys-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4-keys-keyboard/description/) | 源码：[JavaScript](./651%204%20Keys%20Keyboard.js) · [Go](./651%204%20Keys%20Keyboard.go) · [Rust](./651%204%20Keys%20Keyboard.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[651 4 Keys Keyboard.js](./651%204%20Keys%20Keyboard.js)
 
 ```javascript
@@ -116,10 +118,56 @@ var maxA = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[651 4 Keys Keyboard.go](./651%204%20Keys%20Keyboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/4-keys-keyboard/description/
+
+func maxA(n int) int {
+	dp := make([]int, n+1)
+	for i := range dp {
+		dp[i] = i
+	}
+	for i := 3; i < n+1; i++ {
+		for j := 2; j < i-1; j++ {
+			dp[i] = max(dp[i], dp[j-1]*(i-j))
+		}
+	}
+	return dp[n]
+}
+```
+
+### Rust
+
+> 源码：[651 4 Keys Keyboard.rs](./651%204%20Keys%20Keyboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/4-keys-keyboard/description/
+
+impl Solution {
+    pub fn max_a(n: i32) -> i32 {
+        let n = n as usize;
+        let mut dp = vec![0; n + 1];
+        for i in 0..=n {
+            dp[i] = i as i32;
+            if i > 2 {
+                for j in 1..i - 2 {
+                    dp[i] = dp[i].max(dp[j] * (i - j - 1) as i32);
+                }
+            }
+        }
+        dp[n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #651](https://leetcode.cn/problems/4-keys-keyboard/description/) · [LeetCode #651](https://leetcode.com/problems/4-keys-keyboard/description/)。

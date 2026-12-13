@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-even-numbers-after-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-even-numbers-after-queries/description/) · [源码文件](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-even-numbers-after-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-even-numbers-after-queries/description/) | 源码：[JavaScript](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.js) · [Go](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.go) · [Rust](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[985 Sum of Even Numbers After Queries.js](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.js)
 
 ```javascript
@@ -115,9 +117,67 @@ var sumEvenAfterQueries = function (nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[985 Sum of Even Numbers After Queries.go](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-even-numbers-after-queries/description/
+
+func sumEvenAfterQueries(nums []int, queries [][]int) (ans []int) {
+	s := 0
+	for _, x := range nums {
+		if x%2 == 0 {
+			s += x
+		}
+	}
+	for _, q := range queries {
+		v, i := q[0], q[1]
+		if nums[i]%2 == 0 {
+			s -= nums[i]
+		}
+		nums[i] += v
+		if nums[i]%2 == 0 {
+			s += nums[i]
+		}
+		ans = append(ans, s)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[985 Sum of Even Numbers After Queries.rs](./985%20Sum%20of%20Even%20Numbers%20After%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-even-numbers-after-queries/description/
+
+impl Solution {
+    pub fn sum_even_after_queries(mut nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut s: i32 = nums.iter().filter(|&x| x % 2 == 0).sum();
+        let mut ans = Vec::with_capacity(queries.len());
+
+        for query in queries {
+            let (v, i) = (query[0], query[1] as usize);
+            if nums[i] % 2 == 0 {
+                s -= nums[i];
+            }
+            nums[i] += v;
+            if nums[i] % 2 == 0 {
+                s += nums[i];
+            }
+            ans.push(s);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #985](https://leetcode.cn/problems/sum-of-even-numbers-after-queries/description/) · [LeetCode #985](https://leetcode.com/problems/sum-of-even-numbers-after-queries/description/)。

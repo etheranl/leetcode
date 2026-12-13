@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/destroying-asteroids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destroying-asteroids/description/) · [源码文件](./2126%20Destroying%20Asteroids.js)
+> [力扣中文题面](https://leetcode.cn/problems/destroying-asteroids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destroying-asteroids/description/) | 源码：[JavaScript](./2126%20Destroying%20Asteroids.js) · [Go](./2126%20Destroying%20Asteroids.go) · [Rust](./2126%20Destroying%20Asteroids.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2126 Destroying Asteroids.js](./2126%20Destroying%20Asteroids.js)
 
 ```javascript
@@ -122,9 +124,50 @@ var asteroidsDestroyed = function (mass, asteroids) {
 };
 ```
 
+### Go
+
+> 源码：[2126 Destroying Asteroids.go](./2126%20Destroying%20Asteroids.go)
+
+```go
+// @desc see:https://leetcode.com/problems/destroying-asteroids/description/
+
+func asteroidsDestroyed(mass int, asteroids []int) bool {
+	sort.Ints(asteroids)
+	for _, x := range asteroids {
+		if mass < x {
+			return false
+		}
+		mass += x
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2126 Destroying Asteroids.rs](./2126%20Destroying%20Asteroids.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/destroying-asteroids/description/
+
+impl Solution {
+    pub fn asteroids_destroyed(mass: i32, mut asteroids: Vec<i32>) -> bool {
+        let mut mass = mass as i64;
+        asteroids.sort_unstable();
+        for &x in &asteroids {
+            if mass < x as i64 {
+                return false;
+            }
+            mass += x as i64;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2126](https://leetcode.cn/problems/destroying-asteroids/description/) · [LeetCode #2126](https://leetcode.com/problems/destroying-asteroids/description/)。

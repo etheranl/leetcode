@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`贪心`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-mountain-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-mountain-array-ii/description/) · [源码文件](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-mountain-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-mountain-array-ii/description/) | 源码：[JavaScript](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.js) · [Go](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.go) · [Rust](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.rs)
 
 ## 题目描述
 
@@ -195,6 +195,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4124 Minimum Operations to Make Mountain Array II.js](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.js)
 
 ```javascript
@@ -279,10 +281,151 @@ var minOperations = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4124 Minimum Operations to Make Mountain Array II.go](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-mountain-array-ii/description/
+
+import "math"
+
+type maxHeap []int
+
+func (h *maxHeap) push(val int) {
+	*h = append(*h, val)
+	i := len(*h) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if (*h)[i] <= (*h)[p] {
+			break
+		}
+		(*h)[i], (*h)[p] = (*h)[p], (*h)[i]
+		i = p
+	}
+}
+
+func (h *maxHeap) pop() int {
+	s := *h
+	top := s[0]
+	last := s[len(s)-1]
+	s = s[:len(s)-1]
+	if len(s) > 0 {
+		s[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < len(s) && s[l] > s[best] {
+				best = l
+			}
+			if r < len(s) && s[r] > s[best] {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			s[i], s[best] = s[best], s[i]
+			i = best
+		}
+	}
+	*h = s
+	return top
+}
+
+func minOperations(nums []int) int64 {
+	n := len(nums)
+	if n < 3 {
+		return -1
+	}
+
+	slopeTrick := func(forward bool) ([]int64, []int) {
+		costs := make([]int64, n)
+		peaks := make([]int, n)
+		var h maxHeap
+		var cost int64
+		for i := 0; i < n; i++ {
+			x := nums[i]
+			if !forward {
+				x = nums[n-1-i]
+			}
+			y := x - i
+			h.push(y)
+			h.push(y)
+			mx := h.pop()
+			cost += int64(mx - y)
+			costs[i] = cost
+			peaks[i] = mx + i
+		}
+		return costs, peaks
+	}
+
+	leftCost, leftPeak := slopeTrick(true)
+	rightCost, rightPeak := slopeTrick(false)
+	result := int64(math.MaxInt64)
+	for i := 1; i < n-1; i++ {
+		j := n - 1 - i
+		if cur := leftCost[i] + rightCost[j] - int64(min(leftPeak[i], rightPeak[j])-nums[i]); cur < result {
+			result = cur
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4124 Minimum Operations to Make Mountain Array II.rs](./4124%20Minimum%20Operations%20to%20Make%20Mountain%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-mountain-array-ii/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        if n < 3 {
+            return -1;
+        }
+
+        let slope_trick = |forward: bool| -> (Vec<i64>, Vec<i64>) {
+            let mut costs = vec![0i64; n];
+            let mut peaks = vec![0i64; n];
+            let mut max_heap = BinaryHeap::new();
+            let mut cost = 0i64;
+            for i in 0..n {
+                let x = if forward { nums[i] } else { nums[n - 1 - i] } as i64;
+                let y = x - i as i64;
+                max_heap.push(y);
+                max_heap.push(y);
+                let mx = max_heap.pop().unwrap();
+                cost += mx - y;
+                costs[i] = cost;
+                peaks[i] = mx + i as i64;
+            }
+            (costs, peaks)
+        };
+
+        let (left_cost, left_peak) = slope_trick(true);
+        let (right_cost, right_peak) = slope_trick(false);
+        let mut result = i64::MAX;
+        for i in 1..n - 1 {
+            let j = n - 1 - i;
+            let cur = left_cost[i] + right_cost[j]
+                - (left_peak[i].min(right_peak[j]) - nums[i] as i64);
+            result = result.min(cur);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4124](https://leetcode.cn/problems/minimum-operations-to-make-mountain-array-ii/description/) · [LeetCode #4124](https://leetcode.com/problems/minimum-operations-to-make-mountain-array-ii/description/)。

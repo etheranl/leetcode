@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数学`、`动态规划`、`位掩码`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-i-win/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-i-win/description/) · [源码文件](./464%20Can%20I%20Win.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-i-win/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-i-win/description/) | 源码：[JavaScript](./464%20Can%20I%20Win.js) · [Go](./464%20Can%20I%20Win.go) · [Rust](./464%20Can%20I%20Win.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[464 Can I Win.js](./464%20Can%20I%20Win.js)
 
 ```javascript
@@ -152,9 +154,115 @@ var canIWin = function (maxChoosableInteger, desiredTotal) {
 };
 ```
 
+### Go
+
+> 源码：[464 Can I Win.go](./464%20Can%20I%20Win.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-i-win/description/
+
+func canIWin(maxChoosableInteger int, desiredTotal int) bool {
+	if (1+maxChoosableInteger)*maxChoosableInteger/2 < desiredTotal {
+		return false
+	}
+	f := map[int]bool{}
+	var dfs func(int, int) bool
+	dfs = func(mask, s int) bool {
+		if v, ok := f[mask]; ok {
+			return v
+		}
+		for i := 1; i <= maxChoosableInteger; i++ {
+			if mask>>i&1 == 0 {
+				if s+i >= desiredTotal || !dfs(mask|1<<i, s+i) {
+					f[mask] = true
+					return true
+				}
+			}
+		}
+		f[mask] = false
+		return false
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[464 Can I Win.rs](./464%20Can%20I%20Win.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-i-win/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::iter;
+
+impl Solution {
+    fn get_choosable_integers(state: u32) -> impl Iterator<Item = u32> {
+        let mut choosable_integers = state & ((1 << 20) - 1);
+
+        iter::from_fn(move || {
+            if choosable_integers == 0 {
+                None
+            } else {
+                let zeros = choosable_integers.trailing_zeros();
+
+                choosable_integers &= choosable_integers - 1;
+
+                Some(zeros + 1)
+            }
+        })
+    }
+
+    fn can_i_win_this_round(state: u32) -> bool {
+        let max_choosable_integer = 32 - (state & ((1 << 20) - 1)).leading_zeros();
+        let desired_total = state >> 20;
+
+        max_choosable_integer >= desired_total
+    }
+
+    fn remove_integer(state: u32, integer: u32) -> u32 {
+        (state & !(1 << (integer - 1))) - (integer << 20)
+    }
+
+    fn helper(state: u32, cache: &mut HashMap<u32, bool>) -> bool {
+        if let Some(&result) = cache.get(&state) {
+            result
+        } else if Self::can_i_win_this_round(state) {
+            true
+        } else {
+            let result = Self::get_choosable_integers(state)
+                .any(|choose| !Self::helper(Self::remove_integer(state, choose), cache));
+
+            cache.insert(state, result);
+
+            result
+        }
+    }
+
+    pub fn can_i_win(max_choosable_integer: i32, desired_total: i32) -> bool {
+        let total = (1 + max_choosable_integer) * max_choosable_integer / 2;
+
+        match total.cmp(&desired_total) {
+            Ordering::Less => false,
+            Ordering::Equal => max_choosable_integer % 2 != 0,
+            Ordering::Greater => {
+                let choosable_integers = (1_u32 << max_choosable_integer) - 1;
+
+                Self::helper(
+                    choosable_integers | (desired_total.cast_unsigned() << 20),
+                    &mut HashMap::new(),
+                )
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #464](https://leetcode.cn/problems/can-i-win/description/) · [LeetCode #464](https://leetcode.com/problems/can-i-win/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-without-repeating-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-without-repeating-character/description/) · [源码文件](./2743%20Count%20Substrings%20Without%20Repeating%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-without-repeating-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-without-repeating-character/description/) | 源码：[JavaScript](./2743%20Count%20Substrings%20Without%20Repeating%20Character.js) · [Go](./2743%20Count%20Substrings%20Without%20Repeating%20Character.go) · [Rust](./2743%20Count%20Substrings%20Without%20Repeating%20Character.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2743 Count Substrings Without Repeating Character.js](./2743%20Count%20Substrings%20Without%20Repeating%20Character.js)
 
 ```javascript
@@ -118,9 +120,59 @@ function numberOfSpecialSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[2743 Count Substrings Without Repeating Character.go](./2743%20Count%20Substrings%20Without%20Repeating%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-without-repeating-character/description/
+
+func numberOfSpecialSubstrings(s string) (ans int) {
+	j := 0
+	cnt := [26]int{}
+	for i, c := range s {
+		k := c - 'a'
+		cnt[k]++
+		for cnt[k] > 1 {
+			cnt[s[j]-'a']--
+			j++
+		}
+		ans += i - j + 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2743 Count Substrings Without Repeating Character.rs](./2743%20Count%20Substrings%20Without%20Repeating%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-without-repeating-character/description/
+
+impl Solution {
+    pub fn number_of_special_substrings(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let mut cnt = [0i32; 26];
+        let mut j = 0usize;
+        let mut ans = 0i32;
+        for (i, &b) in bytes.iter().enumerate() {
+            let k = (b - b'a') as usize;
+            cnt[k] += 1;
+            while cnt[k] > 1 {
+                cnt[(bytes[j] - b'a') as usize] -= 1;
+                j += 1;
+            }
+            ans += (i - j + 1) as i32;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2743](https://leetcode.cn/problems/count-substrings-without-repeating-character/description/) · [LeetCode #2743](https://leetcode.com/problems/count-substrings-without-repeating-character/description/)。

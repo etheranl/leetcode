@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`数组`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cycle-length-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cycle-length-queries-in-a-tree/description/) · [源码文件](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/cycle-length-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cycle-length-queries-in-a-tree/description/) | 源码：[JavaScript](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.js) · [Go](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.go) · [Rust](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2509 Cycle Length Queries in a Tree.js](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.js)
 
 ```javascript
@@ -154,10 +156,71 @@ var cycleLengthQueries = function(n, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2509 Cycle Length Queries in a Tree.go](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cycle-length-queries-in-a-tree/description/
+
+func cycleLengthQueries(n int, queries [][]int) []int {
+	ans := []int{}
+	for _, q := range queries {
+		a, b := q[0], q[1]
+		t := 1
+		for a != b {
+			if a > b {
+				a >>= 1
+			} else {
+				b >>= 1
+			}
+			t++
+		}
+		ans = append(ans, t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2509 Cycle Length Queries in a Tree.rs](./2509%20Cycle%20Length%20Queries%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cycle-length-queries-in-a-tree/description/
+
+impl Solution {
+    pub fn cycle_length_queries(n: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        _ = n;
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [a, b] = <[_; 2]>::map(query.try_into().ok().unwrap(), i32::cast_unsigned);
+                let (a, b) = if b < a { (b, a) } else { (a, b) };
+                let a_depth = a.ilog2();
+                let b_depth = b.ilog2();
+
+                let common = a
+                    >> ((a ^ (b >> (b_depth - a_depth)))
+                        .checked_ilog2()
+                        .unwrap_or(u32::MAX)
+                        .wrapping_add(1));
+
+                let common_depth = common.ilog2();
+
+                (a_depth + b_depth - common_depth * 2 + 1).cast_signed()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2509](https://leetcode.cn/problems/cycle-length-queries-in-a-tree/description/) · [LeetCode #2509](https://leetcode.com/problems/cycle-length-queries-in-a-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-tourist-can-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-tourist-can-earn/description/) · [源码文件](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-tourist-can-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-tourist-can-earn/description/) | 源码：[JavaScript](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.js) · [Go](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.go) · [Rust](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3332 Maximum Points Tourist Can Earn.js](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.js)
 
 ```javascript
@@ -128,9 +130,88 @@ function maxScore(n, k, stayScore, travelScore) {
 }
 ```
 
+### Go
+
+> 源码：[3332 Maximum Points Tourist Can Earn.go](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-tourist-can-earn/description/
+
+func maxScore(n int, k int, stayScore [][]int, travelScore [][]int) (ans int) {
+	f := make([][]int, k+1)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = math.MinInt32
+		}
+	}
+	for j := 0; j < n; j++ {
+		f[0][j] = 0
+	}
+	for i := 1; i <= k; i++ {
+		for j := 0; j < n; j++ {
+			f[i][j] = f[i-1][j] + stayScore[i-1][j]
+			for h := 0; h < n; h++ {
+				if h != j {
+					f[i][j] = max(f[i][j], f[i-1][h]+travelScore[h][j])
+				}
+			}
+		}
+	}
+	for j := 0; j < n; j++ {
+		ans = max(ans, f[k][j])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3332 Maximum Points Tourist Can Earn.rs](./3332%20Maximum%20Points%20Tourist%20Can%20Earn.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-tourist-can-earn/description/
+
+use std::mem;
+
+impl Solution {
+    fn cast_unsigned(x: Vec<Vec<i32>>) -> Vec<Vec<u32>> {
+        x.into_iter()
+            .map(|x| x.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>())
+            .collect()
+    }
+
+    pub fn max_score(n: i32, k: i32, stay_score: Vec<Vec<i32>>, travel_score: Vec<Vec<i32>>) -> i32 {
+        _ = k;
+
+        let n = n.cast_unsigned() as usize;
+        let stay_score = Self::cast_unsigned(stay_score);
+        let travel_score = Self::cast_unsigned(travel_score);
+        let mut buffer = vec![0; n * 2];
+        let (mut cache, mut temp) = buffer.split_at_mut(n);
+
+        for stay_scores in stay_score {
+            for (i, target) in temp.iter_mut().enumerate() {
+                *target = cache
+                    .iter()
+                    .zip(&travel_score)
+                    .enumerate()
+                    .map(|(j, (prev, travel_scores))| prev + (if j == i { &stay_scores } else { travel_scores })[i])
+                    .fold(0, u32::max);
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache.iter().copied().fold(0, u32::max).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3332](https://leetcode.cn/problems/maximum-points-tourist-can-earn/description/) · [LeetCode #3332](https://leetcode.com/problems/maximum-points-tourist-can-earn/description/)。

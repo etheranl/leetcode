@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-missing-and-repeated-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-and-repeated-values/description/) · [源码文件](./2965%20Find%20Missing%20and%20Repeated%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-missing-and-repeated-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-and-repeated-values/description/) | 源码：[JavaScript](./2965%20Find%20Missing%20and%20Repeated%20Values.js) · [Go](./2965%20Find%20Missing%20and%20Repeated%20Values.go) · [Rust](./2965%20Find%20Missing%20and%20Repeated%20Values.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2965 Find Missing and Repeated Values.js](./2965%20Find%20Missing%20and%20Repeated%20Values.js)
 
 ```javascript
@@ -117,9 +119,75 @@ function findMissingAndRepeatedValues(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2965 Find Missing and Repeated Values.go](./2965%20Find%20Missing%20and%20Repeated%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-missing-and-repeated-values/description/
+
+func findMissingAndRepeatedValues(grid [][]int) []int {
+	n := len(grid)
+	ans := make([]int, 2)
+	cnt := make([]int, n*n+1)
+	for _, row := range grid {
+		for _, x := range row {
+			cnt[x]++
+			if cnt[x] == 2 {
+				ans[0] = x
+			}
+		}
+	}
+	for x := 1; ; x++ {
+		if cnt[x] == 0 {
+			ans[1] = x
+			return ans
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2965 Find Missing and Repeated Values.rs](./2965%20Find%20Missing%20and%20Repeated%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-missing-and-repeated-values/description/
+
+impl Solution {
+    pub fn find_missing_and_repeated_values(grid: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = (grid.len() as u32).pow(2);
+        let mut sum = 0;
+        let mut square_sum = 0;
+
+        grid.into_iter().flatten().for_each(|value| {
+            sum += value;
+            square_sum += i64::from(value.cast_unsigned().pow(2));
+        });
+
+        let expected_sum = n * (1 + n) / 2;
+
+        let expected_square_sum = {
+            let n = u64::from(n);
+
+            n * (1 + n) * (2 * n + 1) / 6
+        };
+
+        let a_minus_b = sum - expected_sum.cast_signed();
+        let a_squared_minus_b_squared = (square_sum - expected_square_sum.cast_signed()) as i32;
+        let a_plus_b = a_squared_minus_b_squared / a_minus_b;
+        let a = (a_minus_b + a_plus_b) >> 1;
+        let b = a_plus_b - a;
+
+        vec![a, b]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2965](https://leetcode.cn/problems/find-missing-and-repeated-values/description/) · [LeetCode #2965](https://leetcode.com/problems/find-missing-and-repeated-values/description/)。

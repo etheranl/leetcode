@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-rotation-with-highest-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-rotation-with-highest-score/description/) · [源码文件](./798%20Smallest%20Rotation%20with%20Highest%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-rotation-with-highest-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-rotation-with-highest-score/description/) | 源码：[JavaScript](./798%20Smallest%20Rotation%20with%20Highest%20Score.js) · [Go](./798%20Smallest%20Rotation%20with%20Highest%20Score.go) · [Rust](./798%20Smallest%20Rotation%20with%20Highest%20Score.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[798 Smallest Rotation with Highest Score.js](./798%20Smallest%20Rotation%20with%20Highest%20Score.js)
 
 ```javascript
@@ -134,10 +136,81 @@ var bestRotation = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[798 Smallest Rotation with Highest Score.go](./798%20Smallest%20Rotation%20with%20Highest%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-rotation-with-highest-score/description/
+
+func bestRotation(nums []int) int {
+	n := len(nums)
+	d := make([]int, n)
+	for i, v := range nums {
+		l, r := (i+1)%n, (n+i+1-v)%n
+		d[l]++
+		d[r]--
+	}
+	mx, ans, s := -1, n, 0
+	for k, t := range d {
+		s += t
+		if s > mx {
+			mx = s
+			ans = k
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[798 Smallest Rotation with Highest Score.rs](./798%20Smallest%20Rotation%20with%20Highest%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-rotation-with-highest-score/description/
+
+impl Solution {
+    pub fn best_rotation(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut end_points = vec![0; n + 1];
+
+        for (i, &num) in nums.iter().enumerate() {
+            let num = num as usize;
+
+            if num <= i {
+                end_points[0] += 1;
+                end_points[i - num + 1] -= 1;
+                end_points[i + 1] += 1;
+            } else {
+                end_points[i + 1] += 1;
+                end_points[n - (num - i) + 1] -= 1;
+            }
+        }
+
+        let mut score = 0;
+        let mut max_score = 0;
+        let mut max_score_index = 0;
+
+        for (i, diff) in (0..).zip(end_points) {
+            score += diff;
+
+            if score > max_score {
+                max_score = score;
+                max_score_index = i;
+            }
+        }
+
+        max_score_index
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #798](https://leetcode.cn/problems/smallest-rotation-with-highest-score/description/) · [LeetCode #798](https://leetcode.com/problems/smallest-rotation-with-highest-score/description/)。

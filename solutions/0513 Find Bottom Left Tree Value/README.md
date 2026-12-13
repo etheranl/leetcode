@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-bottom-left-tree-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-bottom-left-tree-value/description/) · [源码文件](./513%20Find%20Bottom%20Left%20Tree%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-bottom-left-tree-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-bottom-left-tree-value/description/) | 源码：[JavaScript](./513%20Find%20Bottom%20Left%20Tree%20Value.js) · [Go](./513%20Find%20Bottom%20Left%20Tree%20Value.go) · [Rust](./513%20Find%20Bottom%20Left%20Tree%20Value.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[513 Find Bottom Left Tree Value.js](./513%20Find%20Bottom%20Left%20Tree%20Value.js)
 
 ```javascript
@@ -110,9 +112,95 @@ var findBottomLeftValue = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[513 Find Bottom Left Tree Value.go](./513%20Find%20Bottom%20Left%20Tree%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-bottom-left-tree-value/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findBottomLeftValue(root *TreeNode) int {
+	q := []*TreeNode{root}
+	ans := 0
+	for len(q) > 0 {
+		ans = q[0].Val
+		for i := len(q); i > 0; i-- {
+			node := q[0]
+			q = q[1:]
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[513 Find Bottom Left Tree Value.rs](./513%20Find%20Bottom%20Left%20Tree%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-bottom-left-tree-value/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn find_bottom_left_value(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut queue = VecDeque::new();
+        queue.push_back(root);
+        let mut res = 0;
+        while !queue.is_empty() {
+            res = queue.front().unwrap().as_ref().unwrap().borrow_mut().val;
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+                let mut node = node.as_ref().unwrap().borrow_mut();
+                if node.left.is_some() {
+                    queue.push_back(node.left.take());
+                }
+                if node.right.is_some() {
+                    queue.push_back(node.right.take());
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #513](https://leetcode.cn/problems/find-bottom-left-tree-value/description/) · [LeetCode #513](https://leetcode.com/problems/find-bottom-left-tree-value/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-integers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-integers-in-a-range/description/) · [源码文件](./3966%20Count%20Good%20Integers%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-integers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-integers-in-a-range/description/) | 源码：[JavaScript](./3966%20Count%20Good%20Integers%20in%20a%20Range.js) · [Go](./3966%20Count%20Good%20Integers%20in%20a%20Range.go) · [Rust](./3966%20Count%20Good%20Integers%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3966 Count Good Integers in a Range.js](./3966%20Count%20Good%20Integers%20in%20a%20Range.js)
 
 ```javascript
@@ -159,10 +161,161 @@ var goodIntegers = function(l, r, k) {
 };
 ```
 
+### Go
+
+> 源码：[3966 Count Good Integers in a Range.go](./3966%20Count%20Good%20Integers%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-integers-in-a-range/description/
+
+import "strconv"
+func goodIntegers(l, r int64, k int) int64 {
+	lowS := strconv.FormatInt(l, 10)
+	highS := strconv.FormatInt(r, 10)
+	n := len(highS)
+	diffLH := n - len(lowS)
+	memo := make([][10]int64, n)
+	for i := range memo {
+		for j := range memo[i] {
+			memo[i][j] = -1
+		}
+	}
+
+	var dfs func(int, int, bool, bool) int64
+	dfs = func(i, pre int, limitLow, limitHigh bool) (res int64) {
+		if i == n {
+			return 1 // 找到一个好数
+		}
+		if !limitLow && !limitHigh {
+			p := &memo[i][pre]
+			if *p >= 0 {
+				return *p
+			}
+			defer func() { *p = res }()
+		}
+
+		lo := 0
+		if limitLow && i >= diffLH {
+			lo = int(lowS[i-diffLH] - '0')
+		}
+		hi := 9
+		if limitHigh {
+			hi = int(highS[i] - '0')
+		}
+
+		d := lo
+		if limitLow && i < diffLH {
+			// 不填数字，上界不受约束
+			res = dfs(i+1, 0, true, false)
+			d = 1 // 下面填数字，从 1 开始填
+		}
+
+		// 如果在 diffLH 之前填过数字，那么 limitLow 一定是 false
+		isFirst := limitLow && i <= diffLH
+		for ; d <= hi; d++ {
+			if isFirst || abs(d-pre) <= k {
+				res += dfs(i+1, d, limitLow && d == lo, limitHigh && d == hi)
+			}
+		}
+		return
+	}
+
+	// pre 的初始值随意
+	return dfs(0, 0, true, true)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3966 Count Good Integers in a Range.rs](./3966%20Count%20Good%20Integers%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-integers-in-a-range/description/
+
+impl Solution {
+    pub fn good_integers(l: i64, r: i64, k: i32) -> i64 {
+        let low_s = l.to_string().into_bytes();
+        let high_s = r.to_string().into_bytes();
+        let n = high_s.len();
+        let diff_lh = n - low_s.len();
+        let mut memo = vec![[-1i64; 10]; n];
+
+        fn dfs(
+            i: usize,
+            pre: usize,
+            limit_low: bool,
+            limit_high: bool,
+            low_s: &[u8],
+            high_s: &[u8],
+            diff_lh: usize,
+            k: i32,
+            memo: &mut Vec<[i64; 10]>,
+        ) -> i64 {
+            if i == high_s.len() {
+                return 1;
+            }
+            if !limit_low && !limit_high && memo[i][pre] >= 0 {
+                return memo[i][pre];
+            }
+
+            let lo = if limit_low && i >= diff_lh {
+                (low_s[i - diff_lh] - b'0') as i32
+            } else {
+                0
+            };
+            let hi = if limit_high {
+                (high_s[i] - b'0') as i32
+            } else {
+                9
+            };
+
+            let mut res = 0i64;
+            let mut d = lo;
+            if limit_low && i < diff_lh {
+                res = dfs(i + 1, 0, true, false, low_s, high_s, diff_lh, k, memo);
+                d = 1;
+            }
+
+            let is_first = limit_low && i <= diff_lh;
+            for digit in d..=hi {
+                if is_first || (digit - pre as i32).abs() <= k {
+                    res += dfs(
+                        i + 1,
+                        digit as usize,
+                        limit_low && digit == lo,
+                        limit_high && digit == hi,
+                        low_s,
+                        high_s,
+                        diff_lh,
+                        k,
+                        memo,
+                    );
+                }
+            }
+
+            if !limit_low && !limit_high {
+                memo[i][pre] = res;
+            }
+            res
+        }
+
+        dfs(0, 0, true, true, &low_s, &high_s, diff_lh, k, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3966](https://leetcode.cn/problems/count-good-integers-in-a-range/description/) · [LeetCode #3966](https://leetcode.com/problems/count-good-integers-in-a-range/description/)。

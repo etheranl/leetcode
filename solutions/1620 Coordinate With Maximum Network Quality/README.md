@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coordinate-with-maximum-network-quality/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coordinate-with-maximum-network-quality/description/) · [源码文件](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.js)
+> [力扣中文题面](https://leetcode.cn/problems/coordinate-with-maximum-network-quality/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coordinate-with-maximum-network-quality/description/) | 源码：[JavaScript](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.js) · [Go](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.go) · [Rust](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1620 Coordinate With Maximum Network Quality.js](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.js)
 
 ```javascript
@@ -158,10 +160,130 @@ var bestCoordinate = function(towers, radius) {
 };
 ```
 
+### Go
+
+> 源码：[1620 Coordinate With Maximum Network Quality.go](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coordinate-with-maximum-network-quality/description/
+
+func bestCoordinate(towers [][]int, radius int) []int {
+	ans := []int{0, 0}
+	mx := 0
+	for i := 0; i < 51; i++ {
+		for j := 0; j < 51; j++ {
+			t := 0
+			for _, e := range towers {
+				d := math.Sqrt(float64((i-e[0])*(i-e[0]) + (j-e[1])*(j-e[1])))
+				if d <= float64(radius) {
+					t += int(float64(e[2]) / (1 + d))
+				}
+			}
+			if mx < t {
+				mx = t
+				ans = []int{i, j}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1620 Coordinate With Maximum Network Quality.rs](./1620%20Coordinate%20With%20Maximum%20Network%20Quality.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coordinate-with-maximum-network-quality/description/
+
+impl Solution {
+    pub fn best_coordinate(towers: Vec<Vec<i32>>, radius: i32) -> Vec<i32> {
+        const N: usize = 51;
+
+        let radius = radius as u16;
+        let radius_squared = radius * radius;
+
+        #[expect(clippy::large_stack_arrays, reason = "by-design")]
+        let mut multipliers = [0_f64; N * N];
+
+        let radius_plus_1 = radius + 1;
+
+        for x in 0..radius_plus_1 {
+            let x_squared = x * x;
+
+            for y in x..radius_plus_1 {
+                if x_squared + y * y <= radius_squared {
+                    multipliers[usize::from(radius_plus_1) * usize::from(x) + usize::from(y)] =
+                        1.0 / (1.0 + f64::from(x).hypot(f64::from(y)));
+                }
+            }
+        }
+
+        let mut quality_map = [0_u8; N * N];
+        let mut min_x = u16::MAX;
+        let mut max_x = 0;
+        let mut min_y = u16::MAX;
+        let mut max_y = 0;
+
+        for tower in towers {
+            let [x, y, q] = tower.try_into().ok().unwrap();
+            let x = x as u16;
+            let y = y as u16;
+            let q = f64::from(q);
+
+            min_x = min_x.min(x);
+            max_x = max_x.max(x);
+            min_y = min_y.min(y);
+            max_y = max_y.max(y);
+
+            for x_2 in x.saturating_sub(radius)..(x + radius_plus_1).min(N as _) {
+                let dx = x_2.abs_diff(x);
+
+                for y_2 in y.saturating_sub(radius)..(y + radius_plus_1).min(N as _) {
+                    let dy = y_2.abs_diff(y);
+                    let (dx, dy) = if dy < dx { (dy, dx) } else { (dx, dy) };
+
+                    quality_map[N * usize::from(x_2) + usize::from(y_2)] +=
+                        (q * multipliers[usize::from(radius_plus_1) * usize::from(dx) + usize::from(dy)]) as u8;
+                }
+            }
+        }
+
+        let mut max_quality = 0;
+        let mut result = [0, 0];
+
+        for (x, row) in quality_map
+            .as_chunks::<N>()
+            .0
+            .iter()
+            .enumerate()
+            .take(usize::from(max_x) + 1)
+            .skip(usize::from(min_x))
+        {
+            for (y, &quality) in row
+                .iter()
+                .enumerate()
+                .take(usize::from(max_y) + 1)
+                .skip(usize::from(min_y))
+            {
+                if quality > max_quality {
+                    max_quality = quality;
+
+                    result = [x as _, y as _];
+                }
+            }
+        }
+
+        Vec::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1620](https://leetcode.cn/problems/coordinate-with-maximum-network-quality/description/) · [LeetCode #1620](https://leetcode.com/problems/coordinate-with-maximum-network-quality/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`组合数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-with-co-prime-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-with-co-prime-element/description/) · [源码文件](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-with-co-prime-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-with-co-prime-element/description/) | 源码：[JavaScript](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.js) · [Go](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.go) · [Rust](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3953 Maximum Score with Co-Prime Element.js](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.js)
 
 ```javascript
@@ -204,10 +206,184 @@ var maxScore = function(nums, maxVal) {
 };
 ```
 
+### Go
+
+> 源码：[3953 Maximum Score with Co-Prime Element.go](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-with-co-prime-element/description/
+
+func maxScore(nums []int, maxVal int) int {
+	mx := maxVal
+	for _, x := range nums {
+		if x > mx {
+			mx = x
+		}
+	}
+
+	spf := make([]int, mx+1)
+	primes := make([]int, 0)
+	for i := 2; i <= mx; i++ {
+		if spf[i] == 0 {
+			spf[i] = i
+			primes = append(primes, i)
+		}
+		for _, p := range primes {
+			if i*p > mx || p > spf[i] {
+				break
+			}
+			spf[i*p] = p
+		}
+	}
+
+	mu := make([]int, mx+1)
+	mu[1] = 1
+	for i := 2; i <= mx; i++ {
+		p := spf[i]
+		prev := i / p
+		if spf[prev] == p {
+			mu[i] = 0
+		} else {
+			mu[i] = -mu[prev]
+		}
+	}
+
+	cnt := make([]int, mx+1)
+	for _, x := range nums {
+		cnt[x]++
+	}
+
+	multipleCnt := make([]int, mx+1)
+	for i := 1; i <= mx; i++ {
+		sum := 0
+		for j := i; j <= mx; j += i {
+			sum += cnt[j]
+		}
+		multipleCnt[i] = sum
+	}
+
+	coprimeCnt := make([]int, mx+1)
+	for i := 1; i <= mx; i++ {
+		w := mu[i] * multipleCnt[i]
+		if w == 0 {
+			continue
+		}
+		for j := i; j <= mx; j += i {
+			coprimeCnt[j] += w
+		}
+	}
+
+	n := len(nums)
+	result := 0
+	for i := 1; i <= mx; i++ {
+		c := n - coprimeCnt[i]
+		if cnt[i] > 0 {
+			sub := 0
+			if i != 1 {
+				sub = c - 1
+			}
+			score := i - sub
+			if score > result {
+				result = score
+			}
+		} else if i <= maxVal {
+			sub := c
+			if sub < 1 {
+				sub = 1
+			}
+			score := i - sub
+			if score > result {
+				result = score
+			}
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3953 Maximum Score with Co-Prime Element.rs](./3953%20Maximum%20Score%20with%20Co-Prime%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-with-co-prime-element/description/
+
+impl Solution {
+    pub fn max_score(nums: Vec<i32>, max_val: i32) -> i32 {
+        let mut mx = max_val as usize;
+        for &x in &nums {
+            mx = mx.max(x as usize);
+        }
+
+        let mut spf = vec![0usize; mx + 1];
+        let mut primes = Vec::new();
+        for i in 2..=mx {
+            if spf[i] == 0 {
+                spf[i] = i;
+                primes.push(i);
+            }
+            for &p in &primes {
+                if i * p > mx || p > spf[i] {
+                    break;
+                }
+                spf[i * p] = p;
+            }
+        }
+
+        let mut mu = vec![0i32; mx + 1];
+        mu[1] = 1;
+        for i in 2..=mx {
+            let p = spf[i];
+            let prev = i / p;
+            mu[i] = if spf[prev] == p { 0 } else { -mu[prev] };
+        }
+
+        let mut cnt = vec![0i32; mx + 1];
+        for &x in &nums {
+            cnt[x as usize] += 1;
+        }
+
+        let mut multiple_cnt = vec![0i32; mx + 1];
+        for i in 1..=mx {
+            let mut sum = 0;
+            for j in (i..=mx).step_by(i) {
+                sum += cnt[j];
+            }
+            multiple_cnt[i] = sum;
+        }
+
+        let mut coprime_cnt = vec![0i32; mx + 1];
+        for i in 1..=mx {
+            let w = mu[i] * multiple_cnt[i];
+            if w == 0 {
+                continue;
+            }
+            for j in (i..=mx).step_by(i) {
+                coprime_cnt[j] += w;
+            }
+        }
+
+        let n = nums.len() as i32;
+        let mut result = 0;
+        for i in 1..=mx {
+            let c = n - coprime_cnt[i];
+            if cnt[i] > 0 {
+                let score = i as i32 - if i != 1 { c - 1 } else { 0 };
+                result = result.max(score);
+            } else if i <= max_val as usize {
+                let score = i as i32 - c.max(1);
+                result = result.max(score);
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3953](https://leetcode.cn/problems/maximum-score-with-co-prime-element/description/) · [LeetCode #3953](https://leetcode.com/problems/maximum-score-with-co-prime-element/description/)。

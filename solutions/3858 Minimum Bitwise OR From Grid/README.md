@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-bitwise-or-from-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bitwise-or-from-grid/description/) · [源码文件](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-bitwise-or-from-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bitwise-or-from-grid/description/) | 源码：[JavaScript](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.js) · [Go](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.go) · [Rust](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3858 Minimum Bitwise OR From Grid.js](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.js)
 
 ```javascript
@@ -152,9 +154,78 @@ function minimumOR(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3858 Minimum Bitwise OR From Grid.go](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-bitwise-or-from-grid/description/
+
+func minimumOR(grid [][]int) int {
+	mx := 0
+	for _, row := range grid {
+		mx = max(mx, slices.Max(row))
+	}
+
+	m := bits.Len(uint(mx))
+	ans := 0
+
+	for i := m - 1; i >= 0; i-- {
+		mask := ans | ((1 << i) - 1)
+		for _, row := range grid {
+			found := false
+			for _, x := range row {
+				if (x | mask) == mask {
+					found = true
+					break
+				}
+			}
+			if !found {
+				ans |= 1 << i
+				break
+			}
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3858 Minimum Bitwise OR From Grid.rs](./3858%20Minimum%20Bitwise%20OR%20From%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-bitwise-or-from-grid/description/
+
+impl Solution {
+    pub fn minimum_or(grid: Vec<Vec<i32>>) -> i32 {
+        let mx = grid
+            .iter()
+            .flat_map(|r| r.iter())
+            .copied()
+            .max()
+            .unwrap_or(0) as u32;
+        let m = (32 - mx.leading_zeros()) as usize;
+        let mut ans = 0i32;
+
+        for i in (0..m).rev() {
+            let mask = ans | ((1 << i) - 1);
+            let ok = grid
+                .iter()
+                .all(|row| row.iter().any(|&x| (x | mask) == mask));
+            if !ok {
+                ans |= 1 << i;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3858](https://leetcode.cn/problems/minimum-bitwise-or-from-grid/description/) · [LeetCode #3858](https://leetcode.com/problems/minimum-bitwise-or-from-grid/description/)。

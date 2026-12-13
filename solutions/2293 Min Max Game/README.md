@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/min-max-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-max-game/description/) · [源码文件](./2293%20Min%20Max%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/min-max-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-max-game/description/) | 源码：[JavaScript](./2293%20Min%20Max%20Game.js) · [Go](./2293%20Min%20Max%20Game.go) · [Rust](./2293%20Min%20Max%20Game.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2293 Min Max Game.js](./2293%20Min%20Max%20Game.js)
 
 ```javascript
@@ -122,9 +124,56 @@ function minMaxGame(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2293 Min Max Game.go](./2293%20Min%20Max%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/min-max-game/description/
+
+func minMaxGame(nums []int) int {
+	for n := len(nums); n > 1; {
+		n >>= 1
+		for i := 0; i < n; i++ {
+			a, b := nums[i<<1], nums[i<<1|1]
+			if i%2 == 0 {
+				nums[i] = min(a, b)
+			} else {
+				nums[i] = max(a, b)
+			}
+		}
+	}
+	return nums[0]
+}
+```
+
+### Rust
+
+> 源码：[2293 Min Max Game.rs](./2293%20Min%20Max%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/min-max-game/description/
+
+impl Solution {
+    pub fn min_max_game(mut nums: Vec<i32>) -> i32 {
+        let mut n = nums.len();
+        while n != 1 {
+            n >>= 1;
+            for i in 0..n {
+                nums[i] = (if (i & 1) == 1 { i32::max } else { i32::min })(
+                    nums[i << 1],
+                    nums[(i << 1) | 1],
+                );
+            }
+        }
+        nums[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2293](https://leetcode.cn/problems/min-max-game/description/) · [LeetCode #2293](https://leetcode.com/problems/min-max-game/description/)。

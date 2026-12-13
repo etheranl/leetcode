@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-visible-people-in-a-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-visible-people-in-a-queue/description/) · [源码文件](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-visible-people-in-a-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-visible-people-in-a-queue/description/) | 源码：[JavaScript](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.js) · [Go](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.go) · [Rust](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1944 Number of Visible People in a Queue.js](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.js)
 
 ```javascript
@@ -146,9 +148,61 @@ function canSeePersonsCount(heights) {
 }
 ```
 
+### Go
+
+> 源码：[1944 Number of Visible People in a Queue.go](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-visible-people-in-a-queue/description/
+
+func canSeePersonsCount(heights []int) []int {
+	n := len(heights)
+	ans := make([]int, n)
+	stk := []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && stk[len(stk)-1] < heights[i] {
+			ans[i]++
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			ans[i]++
+		}
+		stk = append(stk, heights[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1944 Number of Visible People in a Queue.rs](./1944%20Number%20of%20Visible%20People%20in%20a%20Queue.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-visible-people-in-a-queue/description/
+
+impl Solution {
+    pub fn can_see_persons_count(heights: Vec<i32>) -> Vec<i32> {
+        let n = heights.len();
+        let mut ans = vec![0; n];
+        let mut stack = Vec::new();
+        for i in (0..n).rev() {
+            while !stack.is_empty() {
+                ans[i] += 1;
+                if heights[i] <= heights[*stack.last().unwrap()] {
+                    break;
+                }
+                stack.pop();
+            }
+            stack.push(i);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1944](https://leetcode.cn/problems/number-of-visible-people-in-a-queue/description/) · [LeetCode #1944](https://leetcode.com/problems/number-of-visible-people-in-a-queue/description/)。

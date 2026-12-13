@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`记忆化`、`数组`、`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-break/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-break/description/) · [源码文件](./139%20Word%20Break.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-break/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-break/description/) | 源码：[JavaScript](./139%20Word%20Break.js) · [Go](./139%20Word%20Break.go) · [Rust](./139%20Word%20Break.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[139 Word Break.js](./139%20Word%20Break.js)
 
 ```javascript
@@ -115,9 +117,58 @@ var wordBreak = function (s, wordDict) {
 };
 ```
 
+### Go
+
+> 源码：[139 Word Break.go](./139%20Word%20Break.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-break/description/
+
+func wordBreak(s string, wordDict []string) bool {
+	words := map[string]bool{}
+	for _, w := range wordDict {
+		words[w] = true
+	}
+	n := len(s)
+	f := make([]bool, n+1)
+	f[0] = true
+	for i := 1; i <= n; i++ {
+		for j := 0; j < i; j++ {
+			if f[j] && words[s[j:i]] {
+				f[i] = true
+				break
+			}
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[139 Word Break.rs](./139%20Word%20Break.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-break/description/
+
+impl Solution {
+    pub fn word_break(s: String, word_dict: Vec<String>) -> bool {
+        let words: std::collections::HashSet<String> = word_dict.into_iter().collect();
+        let mut f = vec![false; s.len() + 1];
+        f[0] = true;
+        for i in 1..=s.len() {
+            for j in 0..i {
+                f[i] |= f[j] && words.contains(&s[j..i]);
+            }
+        }
+        f[s.len()]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #139](https://leetcode.cn/problems/word-break/description/) · [LeetCode #139](https://leetcode.com/problems/word-break/description/)。

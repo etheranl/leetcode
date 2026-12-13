@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-binary-strings-with-cost-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-binary-strings-with-cost-limit/description/) · [源码文件](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-binary-strings-with-cost-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-binary-strings-with-cost-limit/description/) | 源码：[JavaScript](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.js) · [Go](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.go) · [Rust](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.rs)
 
 ## 题目描述
 
@@ -178,6 +178,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3955 Valid Binary Strings With Cost Limit.js](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.js)
 
 ```javascript
@@ -212,9 +214,107 @@ function generateValidStrings(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[3955 Valid Binary Strings With Cost Limit.go](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-binary-strings-with-cost-limit/description/
+
+func generateValidStrings(n int, k int) []string {
+	ans := []string{}
+	path := make([]byte, 0, n)
+
+	var dfs func(int, int)
+	dfs = func(i, tot int) {
+		if i >= n {
+			ans = append(ans, string(path))
+			return
+		}
+
+		path = append(path, '0')
+		dfs(i+1, tot)
+		path = path[:len(path)-1]
+
+		if (len(path) == 0 || path[len(path)-1] == '0') && tot+i <= k {
+			path = append(path, '1')
+			dfs(i+1, tot+i)
+			path = path[:len(path)-1]
+		}
+	}
+
+	dfs(0, 0)
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3955 Valid Binary Strings With Cost Limit.rs](./3955%20Valid%20Binary%20Strings%20With%20Cost%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-binary-strings-with-cost-limit/description/
+
+use std::str;
+
+struct Context {
+    base: Vec<u8>,
+    result: Vec<String>,
+}
+
+impl Context {
+    fn add_result(&mut self) {
+        self.result.push(str::from_utf8(&self.base).unwrap().to_string());
+    }
+}
+
+impl Solution {
+    fn helper(context: &mut Context, n: u32, k: u32) {
+        if n == 0 {
+            context.add_result();
+        } else {
+            context.base.push(b'0');
+            Self::helper(context, n - 1, k);
+            context.base.pop();
+
+            let cost = context.base.len() as u32;
+
+            if cost <= k {
+                context.base.push(b'1');
+
+                if n == 1 {
+                    context.add_result();
+                } else {
+                    context.base.push(b'0');
+                    Self::helper(context, n - 2, k - cost);
+                    context.base.pop();
+                }
+
+                context.base.pop();
+            }
+        }
+    }
+
+    pub fn generate_valid_strings(n: i32, k: i32) -> Vec<String> {
+        let n = n.cast_unsigned();
+
+        let mut context = Context {
+            base: Vec::with_capacity(n as _),
+            result: Vec::new(),
+        };
+
+        Self::helper(&mut context, n, k.cast_unsigned());
+
+        context.result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3955](https://leetcode.cn/problems/valid-binary-strings-with-cost-limit/description/) · [LeetCode #3955](https://leetcode.com/problems/valid-binary-strings-with-cost-limit/description/)。

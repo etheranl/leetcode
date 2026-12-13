@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/snake-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snake-in-matrix/description/) · [源码文件](./3248%20Snake%20in%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/snake-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snake-in-matrix/description/) | 源码：[JavaScript](./3248%20Snake%20in%20Matrix.js) · [Go](./3248%20Snake%20in%20Matrix.go) · [Rust](./3248%20Snake%20in%20Matrix.rs)
 
 ## 题目描述
 
@@ -212,6 +212,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3248 Snake in Matrix.js](./3248%20Snake%20in%20Matrix.js)
 
 ```javascript
@@ -239,9 +241,60 @@ function finalPositionOfSnake(n, commands) {
 }
 ```
 
+### Go
+
+> 源码：[3248 Snake in Matrix.go](./3248%20Snake%20in%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/snake-in-matrix/description/
+
+func finalPositionOfSnake(n int, commands []string) int {
+	x, y := 0, 0
+	for _, c := range commands {
+		switch c[0] {
+		case 'U':
+			x--
+		case 'D':
+			x++
+		case 'L':
+			y--
+		case 'R':
+			y++
+		}
+	}
+	return x*n + y
+}
+```
+
+### Rust
+
+> 源码：[3248 Snake in Matrix.rs](./3248%20Snake%20in%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/snake-in-matrix/description/
+
+impl Solution {
+    pub fn final_position_of_snake(n: i32, commands: Vec<String>) -> i32 {
+        let mut position = 0;
+
+        for command in commands {
+            match command.bytes().next() {
+                Some(b'D') => position += n,
+                Some(b'L') => position -= 1,
+                Some(b'R') => position += 1,
+                _ => position -= n,
+            }
+        }
+
+        position
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3248](https://leetcode.cn/problems/snake-in-matrix/description/) · [LeetCode #3248](https://leetcode.com/problems/snake-in-matrix/description/)。

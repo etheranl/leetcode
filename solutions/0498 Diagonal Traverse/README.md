@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/diagonal-traverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diagonal-traverse/description/) · [源码文件](./498%20Diagonal%20Traverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/diagonal-traverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diagonal-traverse/description/) | 源码：[JavaScript](./498%20Diagonal%20Traverse.js) · [Go](./498%20Diagonal%20Traverse.go) · [Rust](./498%20Diagonal%20Traverse.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[498 Diagonal Traverse.js](./498%20Diagonal%20Traverse.js)
 
 ```javascript
@@ -109,9 +111,77 @@ var findDiagonalOrder = function (mat) {
 };
 ```
 
+### Go
+
+> 源码：[498 Diagonal Traverse.go](./498%20Diagonal%20Traverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/diagonal-traverse/description/
+
+func findDiagonalOrder(mat [][]int) []int {
+	m := len(mat)
+	n := len(mat[0])
+	ans := make([]int, 0, m*n)
+	for k := 0; k < m+n-1; k++ {
+		t := make([]int, 0)
+		var i, j int
+		if k < n {
+			i = 0
+			j = k
+		} else {
+			i = k - n + 1
+			j = n - 1
+		}
+		for i < m && j >= 0 {
+			t = append(t, mat[i][j])
+			i++
+			j--
+		}
+		if k%2 == 0 {
+			slices.Reverse(t)
+		}
+		ans = append(ans, t...)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[498 Diagonal Traverse.rs](./498%20Diagonal%20Traverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/diagonal-traverse/description/
+
+impl Solution {
+    pub fn find_diagonal_order(mat: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut ans = Vec::with_capacity(m * n);
+        for k in 0..(m + n - 1) {
+            let mut t = Vec::new();
+            let (mut i, mut j) = if k < n { (0, k) } else { (k - n + 1, n - 1) };
+            while i < m && j < n {
+                t.push(mat[i][j]);
+                i += 1;
+                if j == 0 {
+                    break;
+                }
+                j -= 1;
+            }
+            if k % 2 == 0 {
+                t.reverse();
+            }
+            ans.extend(t);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #498](https://leetcode.cn/problems/diagonal-traverse/description/) · [LeetCode #498](https://leetcode.com/problems/diagonal-traverse/description/)。

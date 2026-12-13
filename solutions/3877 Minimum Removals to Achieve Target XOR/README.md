@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-removals-to-achieve-target-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-removals-to-achieve-target-xor/description/) · [源码文件](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-removals-to-achieve-target-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-removals-to-achieve-target-xor/description/) | 源码：[JavaScript](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.js) · [Go](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.go) · [Rust](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3877 Minimum Removals to Achieve Target XOR.js](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.js)
 
 ```javascript
@@ -175,9 +177,83 @@ function minRemovals(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3877 Minimum Removals to Achieve Target XOR.go](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-removals-to-achieve-target-xor/description/
+
+func minRemovals(nums []int, target int) int {
+	m := bits.Len(uint(slices.Max(nums)))
+	if (1 << m) <= target {
+		return -1
+	}
+
+	n := len(nums)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, 1<<m)
+		for j := range f[i] {
+			f[i][j] = math.MinInt
+		}
+	}
+	f[0][0] = 0
+
+	for i := 1; i <= n; i++ {
+		x := nums[i-1]
+		for j := 0; j < (1 << m); j++ {
+			f[i][j] = max(f[i-1][j], f[i-1][j^x]+1)
+		}
+	}
+
+	if f[n][target] < 0 {
+		return -1
+	}
+	return n - f[n][target]
+}
+```
+
+### Rust
+
+> 源码：[3877 Minimum Removals to Achieve Target XOR.rs](./3877%20Minimum%20Removals%20to%20Achieve%20Target%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-removals-to-achieve-target-xor/description/
+
+impl Solution {
+    pub fn min_removals(nums: Vec<i32>, target: i32) -> i32 {
+        let mx = *nums.iter().max().unwrap_or(&0) as u32;
+        let m = 32 - mx.leading_zeros();
+        if target < 0 || (target as i64) >= (1i64 << m) {
+            return -1;
+        }
+
+        let lim = 1usize << m;
+        let mut dp = vec![i32::MIN / 2; lim];
+        dp[0] = 0;
+        for &x in &nums {
+            let x = x as usize;
+            let mut nxt = dp.clone();
+            for j in 0..lim {
+                nxt[j] = nxt[j].max(dp[j ^ x] + 1);
+            }
+            dp = nxt;
+        }
+
+        let keep = dp[target as usize];
+        if keep < 0 {
+            -1
+        } else {
+            nums.len() as i32 - keep
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3877](https://leetcode.cn/problems/minimum-removals-to-achieve-target-xor/description/) · [LeetCode #3877](https://leetcode.com/problems/minimum-removals-to-achieve-target-xor/description/)。

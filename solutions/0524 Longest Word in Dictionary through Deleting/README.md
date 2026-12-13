@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-word-in-dictionary-through-deleting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-in-dictionary-through-deleting/description/) · [源码文件](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-word-in-dictionary-through-deleting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-in-dictionary-through-deleting/description/) | 源码：[JavaScript](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.js) · [Go](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.go) · [Rust](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[524 Longest Word in Dictionary through Deleting.js](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.js)
 
 ```javascript
@@ -110,9 +112,76 @@ var findLongestWord = function (s, dictionary) {
 };
 ```
 
+### Go
+
+> 源码：[524 Longest Word in Dictionary through Deleting.go](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-word-in-dictionary-through-deleting/description/
+
+func findLongestWord(s string, dictionary []string) string {
+	ans := ""
+	check := func(s, t string) bool {
+		m, n := len(s), len(t)
+		i := 0
+		for j := 0; i < m && j < n; j++ {
+			if s[i] == t[j] {
+				i++
+			}
+		}
+		return i == m
+	}
+	for _, t := range dictionary {
+		a, b := len(ans), len(t)
+		if check(t, s) && (a < b || (a == b && ans > t)) {
+			ans = t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[524 Longest Word in Dictionary through Deleting.rs](./524%20Longest%20Word%20in%20Dictionary%20through%20Deleting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-word-in-dictionary-through-deleting/description/
+
+impl Solution {
+    pub fn find_longest_word(s: String, dictionary: Vec<String>) -> String {
+        let mut ans = String::new();
+        for t in dictionary {
+            let a = ans.len();
+            let b = t.len();
+            if Self::check(&t, &s) && (a < b || (a == b && t < ans)) {
+                ans = t;
+            }
+        }
+        ans
+    }
+
+    fn check(s: &str, t: &str) -> bool {
+        let (m, n) = (s.len(), t.len());
+        let mut i = 0;
+        let mut j = 0;
+        let s: Vec<char> = s.chars().collect();
+        let t: Vec<char> = t.chars().collect();
+
+        while i < m && j < n {
+            if s[i] == t[j] {
+                i += 1;
+            }
+            j += 1;
+        }
+        i == m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #524](https://leetcode.cn/problems/longest-word-in-dictionary-through-deleting/description/) · [LeetCode #524](https://leetcode.com/problems/longest-word-in-dictionary-through-deleting/description/)。

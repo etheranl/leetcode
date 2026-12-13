@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-smaller-elements-with-opposite-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-smaller-elements-with-opposite-parity/description/) · [源码文件](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-smaller-elements-with-opposite-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-smaller-elements-with-opposite-parity/description/) | 源码：[JavaScript](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.js) · [Go](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.go) · [Rust](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3907 Count Smaller Elements With Opposite Parity.js](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.js)
 
 ```javascript
@@ -163,9 +165,114 @@ function _sortBy(a, fn) { return a.slice().sort((x, y) => { const vx = fn ? fn(x
 function _sortedUniq(a) { return a.filter((v, i) => i === 0 || v !== a[i - 1]); }
 ```
 
+### Go
+
+> 源码：[3907 Count Smaller Elements With Opposite Parity.go](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-smaller-elements-with-opposite-parity/description/
+
+type BIT struct {
+	n int
+	c []int
+}
+
+func newBIT(n int) *BIT {
+	return &BIT{n: n, c: make([]int, n+1)}
+}
+
+func (b *BIT) update(x, delta int) {
+	for ; x <= b.n; x += x & -x {
+		b.c[x] += delta
+	}
+}
+
+func (b *BIT) query(x int) int {
+	s := 0
+	for ; x > 0; x -= x & -x {
+		s += b.c[x]
+	}
+	return s
+}
+
+func countSmallerOppositeParity(nums []int) []int {
+	n := len(nums)
+	sorted := make([]int, n)
+	copy(sorted, nums)
+	sort.Ints(sorted)
+
+	m := 0
+	if n > 0 {
+		m = 1
+		for i := 1; i < n; i++ {
+			if sorted[i] != sorted[i-1] {
+				sorted[m] = sorted[i]
+				m++
+			}
+		}
+		sorted = sorted[:m]
+	}
+
+	bits := []*BIT{newBIT(m), newBIT(m)}
+	ans := make([]int, n)
+
+	for i := n - 1; i >= 0; i-- {
+		x := sort.SearchInts(sorted, nums[i]) + 1
+		ans[i] = bits[nums[i]&1^1].query(x - 1)
+		bits[nums[i]&1].update(x, 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3907 Count Smaller Elements With Opposite Parity.rs](./3907%20Count%20Smaller%20Elements%20With%20Opposite%20Parity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-smaller-elements-with-opposite-parity/description/
+
+impl Solution {
+    pub fn count_smaller_opposite_parity(nums: Vec<i32>) -> Vec<i32> {
+        fn update(bit: &mut [i32], mut x: usize, delta: i32) {
+            while x < bit.len() {
+                bit[x] += delta;
+                x += x & x.wrapping_neg();
+            }
+        }
+
+        fn query(bit: &[i32], mut x: usize) -> i32 {
+            let mut s = 0;
+            while x > 0 {
+                s += bit[x];
+                x -= x & x.wrapping_neg();
+            }
+            s
+        }
+
+        let n = nums.len();
+        let mut sorted = nums.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+
+        let m = sorted.len();
+        let mut bits = [vec![0; m + 1], vec![0; m + 1]];
+        let mut ans = vec![0; n];
+
+        for i in (0..n).rev() {
+            let x = sorted.binary_search(&nums[i]).unwrap() + 1;
+            let parity = (nums[i] & 1) as usize;
+            ans[i] = query(&bits[parity ^ 1], x - 1);
+            update(&mut bits[parity], x, 1);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3907](https://leetcode.cn/problems/count-smaller-elements-with-opposite-parity/description/) · [LeetCode #3907](https://leetcode.com/problems/count-smaller-elements-with-opposite-parity/description/)。

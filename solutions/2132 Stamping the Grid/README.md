@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stamping-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stamping-the-grid/description/) · [源码文件](./2132%20Stamping%20the%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/stamping-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stamping-the-grid/description/) | 源码：[JavaScript](./2132%20Stamping%20the%20Grid.js) · [Go](./2132%20Stamping%20the%20Grid.go) · [Rust](./2132%20Stamping%20the%20Grid.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2132 Stamping the Grid.js](./2132%20Stamping%20the%20Grid.js)
 
 ```javascript
@@ -178,9 +180,131 @@ var possibleToStamp = function (grid, stampHeight, stampWidth) {
 };
 ```
 
+### Go
+
+> 源码：[2132 Stamping the Grid.go](./2132%20Stamping%20the%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stamping-the-grid/description/
+
+func possibleToStamp(grid [][]int, stampHeight int, stampWidth int) bool {
+	m, n := len(grid), len(grid[0])
+	s := make([][]int, m+1)
+	for i := range s {
+		s[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			s[i][j] = s[i-1][j] + s[i][j-1] - s[i-1][j-1] + grid[i-1][j-1]
+		}
+	}
+
+	d := make([][]int, m+2)
+	for i := range d {
+		d[i] = make([]int, n+2)
+	}
+
+	for i := 1; i+stampHeight-1 <= m; i++ {
+		for j := 1; j+stampWidth-1 <= n; j++ {
+			x, y := i+stampHeight-1, j+stampWidth-1
+			if s[x][y]-s[x][j-1]-s[i-1][y]+s[i-1][j-1] == 0 {
+				d[i][j]++
+				d[i][y+1]--
+				d[x+1][j]--
+				d[x+1][y+1]++
+			}
+		}
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			d[i][j] += d[i-1][j] + d[i][j-1] - d[i-1][j-1]
+			if grid[i-1][j-1] == 0 && d[i][j] == 0 {
+				return false
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2132 Stamping the Grid.rs](./2132%20Stamping%20the%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stamping-the-grid/description/
+
+impl Solution {
+    pub fn possible_to_stamp(grid: Vec<Vec<i32>>, stamp_height: i32, stamp_width: i32) -> bool {
+        let n: usize = grid.len();
+        let m: usize = grid[0].len();
+
+        let mut prefix_vec: Vec<Vec<i32>> = vec![vec![0; m + 1]; n + 1];
+
+        // Initialize the prefix vector
+        for i in 0..n {
+            for j in 0..m {
+                prefix_vec[i + 1][j + 1] =
+                    prefix_vec[i][j + 1] + prefix_vec[i + 1][j] - prefix_vec[i][j] + grid[i][j];
+            }
+        }
+
+        let mut diff_vec: Vec<Vec<i32>> = vec![vec![0; m + 1]; n + 1];
+
+        // Construct the difference vector based on prefix sum vector
+        for i in 0..n {
+            for j in 0..m {
+                // If the value of the cell is one, just bypass this
+                if grid[i][j] == 1 {
+                    continue;
+                }
+                // Otherwise, try stick the stamp
+                let x: usize = i + (stamp_height as usize);
+                let y: usize = j + (stamp_width as usize);
+                // Check the bound
+                if x <= n && y <= m {
+                    // If the region can be sticked (All cells are empty, which means the sum will be zero)
+                    if prefix_vec[x][y] - prefix_vec[x][j] - prefix_vec[i][y] + prefix_vec[i][j]
+                        == 0
+                    {
+                        // Update the difference vector
+                        diff_vec[i][j] += 1;
+                        diff_vec[x][y] += 1;
+
+                        diff_vec[x][j] -= 1;
+                        diff_vec[i][y] -= 1;
+                    }
+                }
+            }
+        }
+
+        let mut check_vec: Vec<Vec<i32>> = vec![vec![0; m + 1]; n + 1];
+
+        // Check the prefix sum of difference vector, to determine if there is any empty cell left
+        for i in 0..n {
+            for j in 0..m {
+                // If the value of the cell is one, just bypass this
+                if grid[i][j] == 1 {
+                    continue;
+                }
+                // Otherwise, check if the region is empty, by calculating the prefix sum of difference vector
+                check_vec[i + 1][j + 1] =
+                    check_vec[i][j + 1] + check_vec[i + 1][j] - check_vec[i][j] + diff_vec[i][j];
+                if check_vec[i + 1][j + 1] == 0 {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2132](https://leetcode.cn/problems/stamping-the-grid/description/) · [LeetCode #2132](https://leetcode.com/problems/stamping-the-grid/description/)。

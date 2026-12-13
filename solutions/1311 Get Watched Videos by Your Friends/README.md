@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/get-watched-videos-by-your-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-watched-videos-by-your-friends/description/) · [源码文件](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.js)
+> [力扣中文题面](https://leetcode.cn/problems/get-watched-videos-by-your-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-watched-videos-by-your-friends/description/) | 源码：[JavaScript](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.js) · [Go](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.go) · [Rust](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1311 Get Watched Videos by Your Friends.js](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.js)
 
 ```javascript
@@ -157,9 +159,137 @@ function watchedVideosByFriends(watchedVideos, friends, id, level) {
 }
 ```
 
+### Go
+
+> 源码：[1311 Get Watched Videos by Your Friends.go](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.go)
+
+```go
+// @desc see:https://leetcode.com/problems/get-watched-videos-by-your-friends/description/
+
+func watchedVideosByFriends(watchedVideos [][]string, friends [][]int, id int, level int) []string {
+	q := []int{id}
+	n := len(friends)
+	vis := make([]bool, n)
+	vis[id] = true
+	for level > 0 {
+		level--
+		nextQ := []int{}
+		for _, i := range q {
+			for _, j := range friends[i] {
+				if !vis[j] {
+					vis[j] = true
+					nextQ = append(nextQ, j)
+				}
+			}
+		}
+		q = nextQ
+	}
+	cnt := make(map[string]int)
+	for _, i := range q {
+		for _, v := range watchedVideos[i] {
+			cnt[v]++
+		}
+	}
+	ans := []string{}
+	for key := range cnt {
+		ans = append(ans, key)
+	}
+	sort.Slice(ans, func(i, j int) bool {
+		if cnt[ans[i]] == cnt[ans[j]] {
+			return ans[i] < ans[j]
+		}
+		return cnt[ans[i]] < cnt[ans[j]]
+	})
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1311 Get Watched Videos by Your Friends.rs](./1311%20Get%20Watched%20Videos%20by%20Your%20Friends.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/get-watched-videos-by-your-friends/description/
+
+use std::collections::{HashMap, VecDeque};
+use std::mem;
+
+impl Solution {
+    fn get_key(s: &str) -> u64 {
+        let mut bytes = [0; 8];
+
+        for (target, c) in bytes.iter_mut().zip(s.bytes()) {
+            *target = c;
+        }
+
+        u64::from_be_bytes(bytes)
+    }
+
+    pub fn watched_videos_by_friends(
+        watched_videos: Vec<Vec<String>>,
+        friends: Vec<Vec<i32>>,
+        id: i32,
+        level: i32,
+    ) -> Vec<String> {
+        let mut watched_videos = watched_videos;
+        let n = watched_videos.len();
+        let id = id as usize;
+        let mut queue = VecDeque::from([id]);
+        let mut visited = vec![false; n];
+
+        visited[id] = true;
+
+        for _ in 0..level {
+            for _ in 0..queue.len() {
+                let current = queue.pop_front().unwrap();
+
+                for &next in &friends[current] {
+                    let next = next as usize;
+
+                    if let visited_value @ false = &mut visited[next] {
+                        *visited_value = true;
+
+                        queue.push_back(next);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+        }
+
+        let mut frequencies = HashMap::<_, u16>::new();
+        let mut result = Vec::new();
+
+        for friend in queue {
+            for video in mem::take(&mut watched_videos[friend]) {
+                frequencies
+                    .entry(Self::get_key(&video))
+                    .and_modify(|count| *count += 1)
+                    .or_insert_with(|| {
+                        result.push(video);
+
+                        1
+                    });
+            }
+        }
+
+        result.sort_unstable_by_key(|video| {
+            let key = Self::get_key(video);
+
+            (frequencies[&key], key)
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1311](https://leetcode.cn/problems/get-watched-videos-by-your-friends/description/) · [LeetCode #1311](https://leetcode.com/problems/get-watched-videos-by-your-friends/description/)。

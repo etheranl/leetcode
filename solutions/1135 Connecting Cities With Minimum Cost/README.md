@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`最小生成树`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/connecting-cities-with-minimum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/connecting-cities-with-minimum-cost/description/) · [源码文件](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/connecting-cities-with-minimum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/connecting-cities-with-minimum-cost/description/) | 源码：[JavaScript](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.js) · [Go](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.go) · [Rust](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1135 Connecting Cities With Minimum Cost.js](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.js)
 
 ```javascript
@@ -131,9 +133,116 @@ function minimumCost(n, connections) {
 }
 ```
 
+### Go
+
+> 源码：[1135 Connecting Cities With Minimum Cost.go](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/connecting-cities-with-minimum-cost/description/
+
+func minimumCost(n int, connections [][]int) (ans int) {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	sort.Slice(connections, func(i, j int) bool { return connections[i][2] < connections[j][2] })
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, e := range connections {
+		x, y, cost := e[0]-1, e[1]-1, e[2]
+		if find(x) == find(y) {
+			continue
+		}
+		p[find(x)] = find(y)
+		ans += cost
+		n--
+		if n == 1 {
+			return
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1135 Connecting Cities With Minimum Cost.rs](./1135%20Connecting%20Cities%20With%20Minimum%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/connecting-cities-with-minimum-cost/description/
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if j == i {
+            i
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, i: usize, j: usize) {
+        let i = self.find(i);
+        let j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+        }
+        self.n -= 1;
+    }
+}
+
+type Connection = (i32, usize, usize);
+
+impl Solution {
+    pub fn minimum_cost(n: i32, connections: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut uf = UnionFind::new(n);
+        let mut connections: Vec<Connection> = connections
+            .into_iter()
+            .map(|v| (v[2], v[0] as usize - 1, v[1] as usize - 1))
+            .collect();
+        connections.sort_unstable();
+        let mut res = 0;
+        for connection in connections {
+            let u = connection.1;
+            let v = connection.2;
+            let i = uf.find(u);
+            let j = uf.find(v);
+            if i != j {
+                uf.union(i, j);
+                res += connection.0;
+            }
+        }
+        if uf.n == 1 {
+            res
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1135](https://leetcode.cn/problems/connecting-cities-with-minimum-cost/description/) · [LeetCode #1135](https://leetcode.com/problems/connecting-cities-with-minimum-cost/description/)。

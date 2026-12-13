@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-subsequence-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-subsequence-powers/description/) · [源码文件](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-subsequence-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-subsequence-powers/description/) | 源码：[JavaScript](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.js) · [Go](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.go) · [Rust](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3098 Find the Sum of Subsequence Powers.js](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.js)
 
 ```javascript
@@ -180,9 +182,99 @@ function sumOfPowers(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3098 Find the Sum of Subsequence Powers.go](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-sum-of-subsequence-powers/description/
+
+func sumOfPowers(nums []int, k int) int {
+	const mod int = 1e9 + 7
+	sort.Ints(nums)
+	n := len(nums)
+	f := map[int]int{}
+	var dfs func(i, j, k, mi int) int
+	dfs = func(i, j, k, mi int) int {
+		if i >= n {
+			if k == 0 {
+				return mi
+			}
+			return 0
+		}
+		if n-i < k {
+			return 0
+		}
+		key := mi<<18 | (i << 12) | (j << 6) | k
+		if v, ok := f[key]; ok {
+			return v
+		}
+		ans := dfs(i+1, j, k, mi)
+		if j == n {
+			ans += dfs(i+1, i, k-1, mi)
+		} else {
+			ans += dfs(i+1, i, k-1, min(mi, nums[i]-nums[j]))
+		}
+		ans %= mod
+		f[key] = ans
+		return ans
+	}
+	return dfs(0, n, k, math.MaxInt)
+}
+```
+
+### Rust
+
+> 源码：[3098 Find the Sum of Subsequence Powers.rs](./3098%20Find%20the%20Sum%20of%20Subsequence%20Powers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-sum-of-subsequence-powers/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn sum_of_powers(mut nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        nums.sort_unstable();
+        let n = nums.len();
+        let mut memo: HashMap<(usize, usize, usize, i32), i64> = HashMap::new();
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            mi: i32,
+            nums: &[i32],
+            memo: &mut HashMap<(usize, usize, usize, i32), i64>,
+        ) -> i64 {
+            let n = nums.len();
+            if i >= n {
+                return if k == 0 { (mi as i64) % MOD } else { 0 };
+            }
+            if n - i < k {
+                return 0;
+            }
+            let key = (i, j, k, mi);
+            if let Some(&v) = memo.get(&key) {
+                return v;
+            }
+            let mut ans = dfs(i + 1, j, k, mi, nums, memo);
+            if k > 0 {
+                let next_mi = if j == n { mi } else { mi.min(nums[i] - nums[j]) };
+                ans = (ans + dfs(i + 1, i, k - 1, next_mi, nums, memo)) % MOD;
+            }
+            memo.insert(key, ans);
+            ans
+        }
+
+        dfs(0, n, k as usize, i32::MAX, &nums, &mut memo) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3098](https://leetcode.cn/problems/find-the-sum-of-subsequence-powers/description/) · [LeetCode #3098](https://leetcode.com/problems/find-the-sum-of-subsequence-powers/description/)。

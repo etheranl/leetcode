@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-delete-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-delete-array/description/) · [源码文件](./4123%20Minimum%20Cost%20to%20Delete%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-delete-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-delete-array/description/) | 源码：[JavaScript](./4123%20Minimum%20Cost%20to%20Delete%20Array.js) · [Go](./4123%20Minimum%20Cost%20to%20Delete%20Array.go) · [Rust](./4123%20Minimum%20Cost%20to%20Delete%20Array.rs)
 
 ## 题目描述
 
@@ -166,6 +166,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4123 Minimum Cost to Delete Array.js](./4123%20Minimum%20Cost%20to%20Delete%20Array.js)
 
 ```javascript
@@ -190,10 +192,56 @@ var minCost = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4123 Minimum Cost to Delete Array.go](./4123%20Minimum%20Cost%20to%20Delete%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-delete-array/description/
+
+import "math"
+
+func minCost(nums []int) int64 {
+	var dp0 int64
+	dp1 := int64(math.MaxInt64 / 4)
+	for i := 1; i < len(nums)-1; i++ {
+		x := int64(nums[i])
+		ndp0 := min(dp0, dp1+x)
+		ndp1 := min(dp1, dp0+x)
+		dp0, dp1 = ndp0, ndp1
+	}
+	return dp0 + int64(nums[0]) + int64(nums[len(nums)-1])
+}
+```
+
+### Rust
+
+> 源码：[4123 Minimum Cost to Delete Array.rs](./4123%20Minimum%20Cost%20to%20Delete%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-delete-array/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut dp0 = 0i64;
+        let mut dp1 = i64::MAX / 4;
+        for &val in &nums[1..n - 1] {
+            let x = val as i64;
+            let ndp0 = dp0.min(dp1 + x);
+            let ndp1 = dp1.min(dp0 + x);
+            dp0 = ndp0;
+            dp1 = ndp1;
+        }
+        dp0 + nums[0] as i64 + nums[n - 1] as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4123](https://leetcode.cn/problems/minimum-cost-to-delete-array/description/) · [LeetCode #4123](https://leetcode.com/problems/minimum-cost-to-delete-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subsequence-with-the-minimum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-with-the-minimum-score/description/) · [源码文件](./2565%20Subsequence%20With%20the%20Minimum%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/subsequence-with-the-minimum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-with-the-minimum-score/description/) | 源码：[JavaScript](./2565%20Subsequence%20With%20the%20Minimum%20Score.js) · [Go](./2565%20Subsequence%20With%20the%20Minimum%20Score.go) · [Rust](./2565%20Subsequence%20With%20the%20Minimum%20Score.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2565 Subsequence With the Minimum Score.js](./2565%20Subsequence%20With%20the%20Minimum%20Score.js)
 
 ```javascript
@@ -147,9 +149,70 @@ var minimumScore = function(s, t) {
 };
 ```
 
+### Go
+
+> 源码：[2565 Subsequence With the Minimum Score.go](./2565%20Subsequence%20With%20the%20Minimum%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subsequence-with-the-minimum-score/description/
+
+func minimumScore(s string, t string) int {
+	m, n := len(s), len(t)
+	f := make([]int, n)
+	g := make([]int, n)
+	for i := range f {
+		f[i] = 1 << 30
+		g[i] = -1
+	}
+	for i, j := 0, 0; i < m && j < n; i++ {
+		if s[i] == t[j] {
+			f[j] = i
+			j++
+		}
+	}
+	for i, j := m-1, n-1; i >= 0 && j >= 0; i-- {
+		if s[i] == t[j] {
+			g[j] = i
+			j--
+		}
+	}
+	return sort.Search(n+1, func(x int) bool {
+		for k := 0; k < n; k++ {
+			i, j := k-1, k+x
+			l, r := -1, m+1
+			if i >= 0 {
+				l = f[i]
+			}
+			if j < n {
+				r = g[j]
+			}
+			if l < r {
+				return true
+			}
+		}
+		return false
+	})
+}
+```
+
+### Rust
+
+> 源码：[2565 Subsequence With the Minimum Score.rs](./2565%20Subsequence%20With%20the%20Minimum%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subsequence-with-the-minimum-score/description/
+
+impl Solution {
+    pub fn minimum_score(s: String, t: String) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2565](https://leetcode.cn/problems/subsequence-with-the-minimum-score/description/) · [LeetCode #2565](https://leetcode.com/problems/subsequence-with-the-minimum-score/description/)。

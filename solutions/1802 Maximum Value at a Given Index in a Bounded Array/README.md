@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/) · [源码文件](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/) | 源码：[JavaScript](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.js) · [Go](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.go) · [Rust](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1802 Maximum Value at a Given Index in a Bounded Array.js](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.js)
 
 ```javascript
@@ -154,10 +156,69 @@ var maxValue = function(n, index, maxSum) {
 };
 ```
 
+### Go
+
+> 源码：[1802 Maximum Value at a Given Index in a Bounded Array.go](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/
+
+func maxValue(n int, index int, maxSum int) int {
+	sum := func(x, cnt int) int {
+		if x >= cnt {
+			return (x + x - cnt + 1) * cnt / 2
+		}
+		return (x+1)*x/2 + cnt - x
+	}
+	return sort.Search(maxSum, func(x int) bool {
+		x++
+		return sum(x-1, index)+sum(x, n-index) > maxSum
+	})
+}
+```
+
+### Rust
+
+> 源码：[1802 Maximum Value at a Given Index in a Bounded Array.rs](./1802%20Maximum%20Value%20at%20a%20Given%20Index%20in%20a%20Bounded%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/
+
+impl Solution {
+    fn get_area(start: u64, end: u64) -> u64 {
+        (start + end) * (end + 1 - start) / 2
+    }
+
+    pub fn max_value(n: i32, index: i32, max_sum: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let index = index.cast_unsigned();
+        let index = index.min(n - 1 - index);
+        let max_sum = max_sum.cast_unsigned() - n;
+        let n_u64 = u64::from(n);
+        let index_u64 = u64::from(index);
+        let max_sum_u64 = u64::from(max_sum);
+
+        (if max_sum_u64 <= (index_u64 + 1).pow(2) {
+            max_sum.isqrt()
+        } else {
+            let threshold =
+                Self::get_area(1, n_u64 - index_u64) + Self::get_area(n_u64 - index_u64 * 2, n_u64 - index_u64 - 1);
+
+            if max_sum_u64 <= threshold {
+                ((8 * (max_sum_u64 + index_u64 * (index_u64 + 1)) + 1).isqrt() as u32 - index * 2 - 1) / 2
+            } else {
+                n - index + (max_sum - threshold as u32) / n
+            }
+        } + 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1802](https://leetcode.cn/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/) · [LeetCode #1802](https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/description/)。

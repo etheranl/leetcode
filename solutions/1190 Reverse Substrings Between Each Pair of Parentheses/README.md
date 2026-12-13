@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-substrings-between-each-pair-of-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/description/) · [源码文件](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-substrings-between-each-pair-of-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/description/) | 源码：[JavaScript](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.js) · [Go](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.go) · [Rust](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1190 Reverse Substrings Between Each Pair of Parentheses.js](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.js)
 
 ```javascript
@@ -115,9 +117,62 @@ var reverseParentheses = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1190 Reverse Substrings Between Each Pair of Parentheses.go](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/description/
+
+func reverseParentheses(s string) string {
+	stk := []byte{}
+	for i := range s {
+		if s[i] == ')' {
+			t := []byte{}
+			for stk[len(stk)-1] != '(' {
+				t = append(t, stk[len(stk)-1])
+				stk = stk[:len(stk)-1]
+			}
+			stk = stk[:len(stk)-1]
+			stk = append(stk, t...)
+		} else {
+			stk = append(stk, s[i])
+		}
+	}
+	return string(stk)
+}
+```
+
+### Rust
+
+> 源码：[1190 Reverse Substrings Between Each Pair of Parentheses.rs](./1190%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/description/
+
+impl Solution {
+    pub fn reverse_parentheses(s: String) -> String {
+        let mut stk = Vec::new();
+        for c in s.chars() {
+            if c == ')' {
+                let mut t = Vec::new();
+                while *stk.last().unwrap() != '(' {
+                    t.push(stk.pop().unwrap());
+                }
+                stk.pop();
+                stk.extend(t);
+            } else {
+                stk.push(c);
+            }
+        }
+        stk.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1190](https://leetcode.cn/problems/reverse-substrings-between-each-pair-of-parentheses/description/) · [LeetCode #1190](https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/description/)。

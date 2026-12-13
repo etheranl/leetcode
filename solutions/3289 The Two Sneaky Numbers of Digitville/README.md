@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-two-sneaky-numbers-of-digitville/description/) · [源码文件](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-two-sneaky-numbers-of-digitville/description/) | 源码：[JavaScript](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.js) · [Go](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.go) · [Rust](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3289 The Two Sneaky Numbers of Digitville.js](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.js)
 
 ```javascript
@@ -136,9 +138,54 @@ function getSneakyNumbers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3289 The Two Sneaky Numbers of Digitville.go](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-two-sneaky-numbers-of-digitville/description/
+
+func getSneakyNumbers(nums []int) (ans []int) {
+	cnt := [100]int{}
+	for _, x := range nums {
+		cnt[x]++
+		if cnt[x] == 2 {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3289 The Two Sneaky Numbers of Digitville.rs](./3289%20The%20Two%20Sneaky%20Numbers%20of%20Digitville.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-two-sneaky-numbers-of-digitville/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn get_sneaky_numbers(nums: Vec<i32>) -> Vec<i32> {
+        let mut cnt = HashMap::new();
+        for x in nums {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        let mut ans = Vec::new();
+        for (x, v) in cnt {
+            if v == 2 {
+                ans.push(x);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3289](https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/description/) · [LeetCode #3289](https://leetcode.com/problems/the-two-sneaky-numbers-of-digitville/description/)。

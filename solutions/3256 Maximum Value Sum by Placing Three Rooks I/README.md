@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-sum-by-placing-three-rooks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-sum-by-placing-three-rooks-i/description/) · [源码文件](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-sum-by-placing-three-rooks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-sum-by-placing-three-rooks-i/description/) | 源码：[JavaScript](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.js) · [Go](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.go) · [Rust](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3256 Maximum Value Sum by Placing Three Rooks I.js](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.js)
 
 ```javascript
@@ -169,10 +171,169 @@ var maximumValueSum = function(board) {
 };
 ```
 
+### Go
+
+> 源码：[3256 Maximum Value Sum by Placing Three Rooks I.go](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-sum-by-placing-three-rooks-i/description/
+
+import (
+	"math"
+	"sort"
+)
+
+func maximumValueSum(board [][]int) int64 {
+	m := len(board)
+	n := len(board[0])
+
+	type cell struct {
+		val  int64
+		r, c int
+	}
+
+	colTop := make([][]cell, n)
+	for i := 0; i < m; i++ {
+		row := board[i]
+		v1, v2, v3 := int64(math.MinInt64), int64(math.MinInt64), int64(math.MinInt64)
+		c1, c2, c3 := -1, -1, -1
+		for j := 0; j < n; j++ {
+			v := int64(row[j])
+			if v >= v1 {
+				v3, c3 = v2, c2
+				v2, c2 = v1, c1
+				v1, c1 = v, j
+			} else if v >= v2 {
+				v3, c3 = v2, c2
+				v2, c2 = v, j
+			} else if v > v3 {
+				v3, c3 = v, j
+			}
+		}
+		top3 := [3]cell{{v1, i, c1}, {v2, i, c2}, {v3, i, c3}}
+		for _, entry := range top3 {
+			arr := colTop[entry.c]
+			arr = append(arr, entry)
+			for p := len(arr) - 1; p > 0 && arr[p].val > arr[p-1].val; p-- {
+				arr[p], arr[p-1] = arr[p-1], arr[p]
+			}
+			if len(arr) > 3 {
+				arr = arr[:3]
+			}
+			colTop[entry.c] = arr
+		}
+	}
+
+	all := make([]cell, 0, n*3)
+	for j := 0; j < n; j++ {
+		all = append(all, colTop[j]...)
+	}
+	sort.Slice(all, func(i, j int) bool {
+		return all[i].val > all[j].val
+	})
+	lim := len(all)
+	if lim > 11 {
+		lim = 11
+	}
+
+	ans := int64(math.MinInt64)
+	for a := 0; a < lim; a++ {
+		ca := all[a]
+		for b := a + 1; b < lim; b++ {
+			cb := all[b]
+			if ca.r == cb.r || ca.c == cb.c {
+				continue
+			}
+			for c := b + 1; c < lim; c++ {
+				cc := all[c]
+				if cc.r == ca.r || cc.r == cb.r || cc.c == ca.c || cc.c == cb.c {
+					continue
+				}
+				if s := ca.val + cb.val + cc.val; s > ans {
+					ans = s
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3256 Maximum Value Sum by Placing Three Rooks I.rs](./3256%20Maximum%20Value%20Sum%20by%20Placing%20Three%20Rooks%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-sum-by-placing-three-rooks-i/description/
+
+impl Solution {
+    pub fn maximum_value_sum(board: Vec<Vec<i32>>) -> i64 {
+        let m = board.len();
+        let n = board[0].len();
+        let mut col_top: Vec<Vec<(i64, usize, usize)>> = vec![Vec::with_capacity(4); n];
+
+        for (i, row) in board.iter().enumerate() {
+            let mut top3 = [(i64::MIN, usize::MAX); 3];
+            for (j, &val) in row.iter().enumerate() {
+                let v = val as i64;
+                if v >= top3[0].0 {
+                    top3[2] = top3[1];
+                    top3[1] = top3[0];
+                    top3[0] = (v, j);
+                } else if v >= top3[1].0 {
+                    top3[2] = top3[1];
+                    top3[1] = (v, j);
+                } else if v > top3[2].0 {
+                    top3[2] = (v, j);
+                }
+            }
+            for &(v, c) in &top3 {
+                let arr = &mut col_top[c];
+                arr.push((v, i, c));
+                let mut p = arr.len() - 1;
+                while p > 0 && arr[p].0 > arr[p - 1].0 {
+                    arr.swap(p, p - 1);
+                    p -= 1;
+                }
+                if arr.len() > 3 {
+                    arr.pop();
+                }
+            }
+        }
+
+        let mut all: Vec<(i64, usize, usize)> = Vec::with_capacity(3 * m.min(n));
+        for arr in col_top {
+            all.extend(arr);
+        }
+        all.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+        let lim = all.len().min(11);
+
+        let mut ans = i64::MIN;
+        for a in 0..lim {
+            let (va, ra, ca) = all[a];
+            for b in (a + 1)..lim {
+                let (vb, rb, cb) = all[b];
+                if ra == rb || ca == cb {
+                    continue;
+                }
+                for c in (b + 1)..lim {
+                    let (vc, rc, cc) = all[c];
+                    if rc == ra || rc == rb || cc == ca || cc == cb {
+                        continue;
+                    }
+                    ans = ans.max(va + vb + vc);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3256](https://leetcode.cn/problems/maximum-value-sum-by-placing-three-rooks-i/description/) · [LeetCode #3256](https://leetcode.com/problems/maximum-value-sum-by-placing-three-rooks-i/description/)。

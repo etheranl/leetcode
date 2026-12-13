@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-subarrays-with-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-subarrays-with-sum/description/) · [源码文件](./930%20Binary%20Subarrays%20With%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-subarrays-with-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-subarrays-with-sum/description/) | 源码：[JavaScript](./930%20Binary%20Subarrays%20With%20Sum.js) · [Go](./930%20Binary%20Subarrays%20With%20Sum.go) · [Rust](./930%20Binary%20Subarrays%20With%20Sum.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[930 Binary Subarrays With Sum.js](./930%20Binary%20Subarrays%20With%20Sum.js)
 
 ```javascript
@@ -106,9 +108,93 @@ var numSubarraysWithSum = function (nums, goal) {
 };
 ```
 
+### Go
+
+> 源码：[930 Binary Subarrays With Sum.go](./930%20Binary%20Subarrays%20With%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-subarrays-with-sum/description/
+
+func numSubarraysWithSum(nums []int, goal int) (ans int) {
+	cnt := map[int]int{0: 1}
+	s := 0
+	for _, v := range nums {
+		s += v
+		ans += cnt[s-goal]
+		cnt[s]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[930 Binary Subarrays With Sum.rs](./930%20Binary%20Subarrays%20With%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-subarrays-with-sum/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn num_subarrays_with_sum(nums: Vec<i32>, goal: i32) -> i32 {
+        let goal = goal.cast_unsigned() as usize;
+        let mut queue = VecDeque::with_capacity(goal);
+        let mut iter = (0_u32..).zip(nums);
+
+        while queue.len() < goal {
+            loop {
+                if let Some((i, num)) = iter.next() {
+                    if num != 0 {
+                        queue.push_back(i);
+
+                        break;
+                    }
+                } else {
+                    return 0;
+                }
+            }
+        }
+
+        if let Some(&leading_zeros) = queue.front() {
+            let mut factor = leading_zeros + 1;
+            let mut result = factor;
+
+            for (i, num) in iter {
+                if num != 0 {
+                    let removed = queue.pop_front().unwrap();
+
+                    queue.push_back(i);
+
+                    factor = *queue.front().unwrap() - removed;
+                }
+
+                result += factor;
+            }
+
+            result as _
+        } else {
+            let mut result = 0;
+            let mut prev_1 = u32::MAX;
+
+            for (i, num) in iter {
+                if num == 0 {
+                    result += i.wrapping_sub(prev_1);
+                } else {
+                    prev_1 = i;
+                }
+            }
+
+            result as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #930](https://leetcode.cn/problems/binary-subarrays-with-sum/description/) · [LeetCode #930](https://leetcode.com/problems/binary-subarrays-with-sum/description/)。

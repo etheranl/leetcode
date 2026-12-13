@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-underground-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-underground-system/description/) · [源码文件](./1396%20Design%20Underground%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-underground-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-underground-system/description/) | 源码：[JavaScript](./1396%20Design%20Underground%20System.js) · [Go](./1396%20Design%20Underground%20System.go) · [Rust](./1396%20Design%20Underground%20System.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1396 Design Underground System.js](./1396%20Design%20Underground%20System.js)
 
 ```javascript
@@ -206,10 +208,142 @@ UndergroundSystem.prototype.getAverageTime = function(startStation, endStation) 
 };
 ```
 
+### Go
+
+> 源码：[1396 Design Underground System.go](./1396%20Design%20Underground%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-underground-system/description/
+
+type UndergroundSystem struct {
+	ts map[int]pair
+	d  map[station][2]int
+}
+
+func Constructor() UndergroundSystem {
+	return UndergroundSystem{
+		ts: make(map[int]pair),
+		d:  make(map[station][2]int),
+	}
+}
+
+func (this *UndergroundSystem) CheckIn(id int, stationName string, t int) {
+	this.ts[id] = pair{t, stationName}
+}
+
+func (this *UndergroundSystem) CheckOut(id int, stationName string, t int) {
+	p := this.ts[id]
+	s := station{p.a, stationName}
+	if _, ok := this.d[s]; !ok {
+		this.d[s] = [2]int{t - p.t, 1}
+	} else {
+		this.d[s] = [2]int{this.d[s][0] + t - p.t, this.d[s][1] + 1}
+	}
+
+}
+
+func (this *UndergroundSystem) GetAverageTime(startStation string, endStation string) float64 {
+	s := station{startStation, endStation}
+	return float64(this.d[s][0]) / float64(this.d[s][1])
+}
+
+type station struct {
+	a string
+	b string
+}
+
+type pair struct {
+	t int
+	a string
+}
+
+/**
+ * Your UndergroundSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.CheckIn(id,stationName,t);
+ * obj.CheckOut(id,stationName,t);
+ * param_3 := obj.GetAverageTime(startStation,endStation);
+ */
+```
+
+### Rust
+
+> 源码：[1396 Design Underground System.rs](./1396%20Design%20Underground%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-underground-system/description/
+
+use std::collections::HashMap;
+
+struct State {
+    total_time: u64,
+    total_count: u32,
+}
+
+pub struct UndergroundSystem {
+    records: HashMap<([u8; 10], [u8; 10]), State>,
+    ongoing: HashMap<i32, ([u8; 10], u32)>,
+}
+
+impl UndergroundSystem {
+    fn new() -> Self {
+        Self {
+            records: HashMap::new(),
+            ongoing: HashMap::new(),
+        }
+    }
+
+    fn get_station_name(s: String) -> [u8; 10] {
+        let mut result = [0; 10];
+
+        for (target, c) in result.iter_mut().zip(s.into_bytes()) {
+            *target = c;
+        }
+
+        result
+    }
+
+    fn check_in(&mut self, id: i32, station_name: String, t: i32) {
+        let station_name = Self::get_station_name(station_name);
+        let t = t.cast_unsigned();
+
+        self.ongoing.insert(id, (station_name, t));
+    }
+
+    fn check_out(&mut self, id: i32, station_name: String, t: i32) {
+        let end_station = Self::get_station_name(station_name);
+        let t = t.cast_unsigned();
+        let (start_station, start_time) = self.ongoing.remove(&id).unwrap();
+        let duration = u64::from(t - start_time);
+
+        self.records
+            .entry((start_station, end_station))
+            .and_modify(|state| {
+                state.total_time += duration;
+                state.total_count += 1;
+            })
+            .or_insert_with(|| State {
+                total_time: duration,
+                total_count: 1,
+            });
+    }
+
+    #[expect(clippy::cast_precision_loss, reason = "optimal")]
+    fn get_average_time(&self, start_station: String, end_station: String) -> f64 {
+        let start_station = Self::get_station_name(start_station);
+        let end_station = Self::get_station_name(end_station);
+        let state = &self.records[&(start_station, end_station)];
+
+        (state.total_time as f64) / f64::from(state.total_count)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1396](https://leetcode.cn/problems/design-underground-system/description/) · [LeetCode #1396](https://leetcode.com/problems/design-underground-system/description/)。

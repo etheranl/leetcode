@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-boxes/description/) · [源码文件](./546%20Remove%20Boxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-boxes/description/) | 源码：[JavaScript](./546%20Remove%20Boxes.js) · [Go](./546%20Remove%20Boxes.go) · [Rust](./546%20Remove%20Boxes.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[546 Remove Boxes.js](./546%20Remove%20Boxes.js)
 
 ```javascript
@@ -125,9 +127,115 @@ var removeBoxes = function (boxes) {
 };
 ```
 
+### Go
+
+> 源码：[546 Remove Boxes.go](./546%20Remove%20Boxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-boxes/description/
+
+func removeBoxes(boxes []int) int {
+	n := len(boxes)
+	f := make([][][]int, n)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, n)
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i > j {
+			return 0
+		}
+		for i < j && boxes[j] == boxes[j-1] {
+			j, k = j-1, k+1
+		}
+		if f[i][j][k] > 0 {
+			return f[i][j][k]
+		}
+		ans := dfs(i, j-1, 0) + (k+1)*(k+1)
+		for h := i; h < j; h++ {
+			if boxes[h] == boxes[j] {
+				ans = max(ans, dfs(h+1, j-1, 0)+dfs(i, h, k+1))
+			}
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, n-1, 0)
+}
+```
+
+### Rust
+
+> 源码：[546 Remove Boxes.rs](./546%20Remove%20Boxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-boxes/description/
+
+// https://leetcode.com/problems/remove-boxes/discuss/101310/Java-top-down-and-bottom-up-DP-solutions.
+
+struct Cache {
+    buffer: Box<[i32]>,
+    n: usize,
+    n_squared: usize,
+}
+
+impl Cache {
+    fn new(n: usize) -> Self {
+        Self {
+            buffer: vec![0; n * n * (n - 1)].into_boxed_slice(),
+            n,
+            n_squared: n * n,
+        }
+    }
+
+    fn get(&self, length: usize, start: usize, k: usize) -> i32 {
+        match length {
+            0 => 0,
+            1 => ((k + 1) * (k + 1)) as _,
+            _ => self.buffer[self.n_squared * (length - 2) + self.n * start + k],
+        }
+    }
+
+    fn set(&mut self, length: usize, start: usize, k: usize, value: i32) {
+        self.buffer[self.n_squared * (length - 2) + self.n * start + k] = value;
+    }
+}
+
+impl Solution {
+    pub fn remove_boxes(boxes: Vec<i32>) -> i32 {
+        let n = boxes.len();
+        let mut cache = Cache::new(n);
+
+        for length in 2..=n {
+            for start in 0..=(n - length) {
+                for k in 0..=start {
+                    let mut max_points = (k as i32 + 1) * (k as i32 + 1) + cache.get(length - 1, start + 1, 0);
+                    let (left_color, rest) = boxes[start..start + length].split_first().unwrap();
+
+                    for (i, color) in rest.iter().enumerate() {
+                        if color == left_color {
+                            max_points = max_points
+                                .max(cache.get(i, start + 1, 0) + cache.get(length - 1 - i, start + 1 + i, k + 1));
+                        }
+                    }
+
+                    cache.set(length, start, k, max_points);
+                }
+            }
+        }
+
+        cache.get(n, 0, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #546](https://leetcode.cn/problems/remove-boxes/description/) · [LeetCode #546](https://leetcode.com/problems/remove-boxes/description/)。

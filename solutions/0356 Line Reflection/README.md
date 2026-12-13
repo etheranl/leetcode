@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/line-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/line-reflection/description/) · [源码文件](./356%20Line%20Reflection.js)
+> [力扣中文题面](https://leetcode.cn/problems/line-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/line-reflection/description/) | 源码：[JavaScript](./356%20Line%20Reflection.js) · [Go](./356%20Line%20Reflection.go) · [Rust](./356%20Line%20Reflection.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[356 Line Reflection.js](./356%20Line%20Reflection.js)
 
 ```javascript
@@ -115,9 +117,64 @@ var isReflected = function(points) {
 };
 ```
 
+### Go
+
+> 源码：[356 Line Reflection.go](./356%20Line%20Reflection.go)
+
+```go
+// @desc see:https://leetcode.com/problems/line-reflection/description/
+
+func isReflected(points [][]int) bool {
+	const inf = 1 << 30
+	minX, maxX := inf, -inf
+	pointSet := map[[2]int]bool{}
+	for _, p := range points {
+		minX = min(minX, p[0])
+		maxX = max(maxX, p[0])
+		pointSet[[2]int{p[0], p[1]}] = true
+	}
+	s := minX + maxX
+	for _, p := range points {
+		if !pointSet[[2]int{s - p[0], p[1]}] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[356 Line Reflection.rs](./356%20Line%20Reflection.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/line-reflection/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn is_reflected(points: Vec<Vec<i32>>) -> bool {
+        let min = points.iter().map(|v| v[0]).min().unwrap();
+        let max = points.iter().map(|v| v[0]).max().unwrap();
+        let x = max + min;
+        let mut hs: HashSet<(i32, i32)> = HashSet::new();
+        for v in &points {
+            hs.insert((v[0], v[1]));
+        }
+        for v in &points {
+            if !hs.contains(&(x - v[0], v[1])) {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #356](https://leetcode.cn/problems/line-reflection/description/) · [LeetCode #356](https://leetcode.com/problems/line-reflection/description/)。

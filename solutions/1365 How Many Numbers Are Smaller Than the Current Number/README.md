@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/how-many-numbers-are-smaller-than-the-current-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/description/) · [源码文件](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/how-many-numbers-are-smaller-than-the-current-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/description/) | 源码：[JavaScript](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.js) · [Go](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.go) · [Rust](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1365 How Many Numbers Are Smaller Than the Current Number.js](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.js)
 
 ```javascript
@@ -120,9 +122,64 @@ function smallerNumbersThanCurrent(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1365 How Many Numbers Are Smaller Than the Current Number.go](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/description/
+
+func smallerNumbersThanCurrent(nums []int) (ans []int) {
+	arr := make([]int, len(nums))
+	copy(arr, nums)
+	sort.Ints(arr)
+	for i, x := range nums {
+		nums[i] = sort.SearchInts(arr, x)
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[1365 How Many Numbers Are Smaller Than the Current Number.rs](./1365%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn smaller_numbers_than_current(nums: Vec<i32>) -> Vec<i32> {
+        let mut sorted_nums = nums.clone();
+
+        sorted_nums.sort_unstable();
+
+        let mut map = HashMap::new();
+        let mut prev = -1;
+
+        for (i, num) in (0..).zip(sorted_nums) {
+            if num != prev {
+                map.insert(num, i);
+                prev = num;
+            }
+        }
+
+        let mut result = nums;
+
+        for num in &mut result {
+            *num = map.get(num).copied().unwrap_or(0);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1365](https://leetcode.cn/problems/how-many-numbers-are-smaller-than-the-current-number/description/) · [LeetCode #1365](https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/description/)。

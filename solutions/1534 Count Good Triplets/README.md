@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-triplets/description/) · [源码文件](./1534%20Count%20Good%20Triplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-triplets/description/) | 源码：[JavaScript](./1534%20Count%20Good%20Triplets.js) · [Go](./1534%20Count%20Good%20Triplets.go) · [Rust](./1534%20Count%20Good%20Triplets.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1534 Count Good Triplets.js](./1534%20Count%20Good%20Triplets.js)
 
 ```javascript
@@ -123,9 +125,68 @@ function countGoodTriplets(arr, a, b, c) {
 }
 ```
 
+### Go
+
+> 源码：[1534 Count Good Triplets.go](./1534%20Count%20Good%20Triplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-triplets/description/
+
+func countGoodTriplets(arr []int, a int, b int, c int) (ans int) {
+	n := len(arr)
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			for k := j + 1; k < n; k++ {
+				if abs(arr[i]-arr[j]) <= a && abs(arr[j]-arr[k]) <= b && abs(arr[i]-arr[k]) <= c {
+					ans++
+				}
+			}
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1534 Count Good Triplets.rs](./1534%20Count%20Good%20Triplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-triplets/description/
+
+impl Solution {
+    pub fn count_good_triplets(arr: Vec<i32>, a: i32, b: i32, c: i32) -> i32 {
+        let n = arr.len();
+        let mut ans = 0;
+
+        for i in 0..n {
+            for j in i + 1..n {
+                for k in j + 1..n {
+                    if (arr[i] - arr[j]).abs() <= a
+                        && (arr[j] - arr[k]).abs() <= b
+                        && (arr[i] - arr[k]).abs() <= c
+                    {
+                        ans += 1;
+                    }
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1534](https://leetcode.cn/problems/count-good-triplets/description/) · [LeetCode #1534](https://leetcode.com/problems/count-good-triplets/description/)。

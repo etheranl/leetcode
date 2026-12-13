@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`概率与统计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/soup-servings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/soup-servings/description/) · [源码文件](./808%20Soup%20Servings.js)
+> [力扣中文题面](https://leetcode.cn/problems/soup-servings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/soup-servings/description/) | 源码：[JavaScript](./808%20Soup%20Servings.js) · [Go](./808%20Soup%20Servings.go) · [Rust](./808%20Soup%20Servings.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[808 Soup Servings.js](./808%20Soup%20Servings.js)
 
 ```javascript
@@ -183,9 +185,87 @@ function soupServings(n) {
 }
 ```
 
+### Go
+
+> 源码：[808 Soup Servings.go](./808%20Soup%20Servings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/soup-servings/description/
+
+func soupServings(n int) float64 {
+	if n > 4800 {
+		return 1
+	}
+	f := [200][200]float64{}
+	var dfs func(i, j int) float64
+	dfs = func(i, j int) float64 {
+		if i <= 0 && j <= 0 {
+			return 0.5
+		}
+		if i <= 0 {
+			return 1.0
+		}
+		if j <= 0 {
+			return 0
+		}
+		if f[i][j] > 0 {
+			return f[i][j]
+		}
+		ans := 0.25 * (dfs(i-4, j) + dfs(i-3, j-1) + dfs(i-2, j-2) + dfs(i-1, j-3))
+		f[i][j] = ans
+		return ans
+	}
+	return dfs((n+24)/25, (n+24)/25)
+}
+```
+
+### Rust
+
+> 源码：[808 Soup Servings.rs](./808%20Soup%20Servings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/soup-servings/description/
+
+impl Solution {
+    pub fn soup_servings(n: i32) -> f64 {
+        if n > 4800 {
+            return 1.0;
+        }
+        Self::dfs((n + 24) / 25, (n + 24) / 25)
+    }
+
+    fn dfs(i: i32, j: i32) -> f64 {
+        static mut F: [[f64; 200]; 200] = [[0.0; 200]; 200];
+
+        unsafe {
+            if i <= 0 && j <= 0 {
+                return 0.5;
+            }
+            if i <= 0 {
+                return 1.0;
+            }
+            if j <= 0 {
+                return 0.0;
+            }
+            if F[i as usize][j as usize] > 0.0 {
+                return F[i as usize][j as usize];
+            }
+
+            let ans = 0.25
+                * (Self::dfs(i - 4, j)
+                    + Self::dfs(i - 3, j - 1)
+                    + Self::dfs(i - 2, j - 2)
+                    + Self::dfs(i - 1, j - 3));
+            F[i as usize][j as usize] = ans;
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #808](https://leetcode.cn/problems/soup-servings/description/) · [LeetCode #808](https://leetcode.com/problems/soup-servings/description/)。

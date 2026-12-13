@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-file-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-file-system/description/) · [源码文件](./1166%20Design%20File%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-file-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-file-system/description/) | 源码：[JavaScript](./1166%20Design%20File%20System.js) · [Go](./1166%20Design%20File%20System.go) · [Rust](./1166%20Design%20File%20System.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1166 Design File System.js](./1166%20Design%20File%20System.js)
 
 ```javascript
@@ -178,9 +180,117 @@ class FileSystem {
 }
 ```
 
+### Go
+
+> 源码：[1166 Design File System.go](./1166%20Design%20File%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-file-system/description/
+
+type trie struct {
+	children map[string]*trie
+	v        int
+}
+
+func newTrie(v int) *trie {
+	return &trie{map[string]*trie{}, v}
+}
+
+func (t *trie) insert(w string, v int) bool {
+	node := t
+	ps := strings.Split(w, "/")
+	for _, p := range ps[1 : len(ps)-1] {
+		if _, ok := node.children[p]; !ok {
+			return false
+		}
+		node = node.children[p]
+	}
+	if _, ok := node.children[ps[len(ps)-1]]; ok {
+		return false
+	}
+	node.children[ps[len(ps)-1]] = newTrie(v)
+	return true
+}
+
+func (t *trie) search(w string) int {
+	node := t
+	ps := strings.Split(w, "/")
+	for _, p := range ps[1:] {
+		if _, ok := node.children[p]; !ok {
+			return -1
+		}
+		node = node.children[p]
+	}
+	return node.v
+}
+
+type FileSystem struct {
+	trie *trie
+}
+
+func Constructor() FileSystem {
+	return FileSystem{trie: newTrie(-1)}
+}
+
+func (this *FileSystem) CreatePath(path string, value int) bool {
+	return this.trie.insert(path, value)
+}
+
+func (this *FileSystem) Get(path string) int {
+	return this.trie.search(path)
+}
+
+/**
+ * Your FileSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.CreatePath(path,value);
+ * param_2 := obj.Get(path);
+ */
+```
+
+### Rust
+
+> 源码：[1166 Design File System.rs](./1166%20Design%20File%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-file-system/description/
+
+use std::collections::HashMap;
+
+#[derive(Default)]
+struct FileSystem {
+    paths: HashMap<String, i32>,
+}
+
+impl FileSystem {
+    fn new() -> Self {
+        FileSystem {
+            paths: HashMap::new(),
+        }
+    }
+
+    fn create_path(&mut self, path: String, value: i32) -> bool {
+        let index = path.rfind('/').unwrap();
+        let parent = &path[0..index];
+        if !self.paths.contains_key(&path) && (parent.is_empty() || self.paths.contains_key(parent))
+        {
+            self.paths.insert(path, value);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn get(&self, path: String) -> i32 {
+        *self.paths.get(&path).unwrap_or(&-1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1166](https://leetcode.cn/problems/design-file-system/description/) · [LeetCode #1166](https://leetcode.com/problems/design-file-system/description/)。

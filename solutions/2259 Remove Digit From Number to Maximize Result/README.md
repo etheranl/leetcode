@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-digit-from-number-to-maximize-result/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/description/) · [源码文件](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-digit-from-number-to-maximize-result/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/description/) | 源码：[JavaScript](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.js) · [Go](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.go) · [Rust](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2259 Remove Digit From Number to Maximize Result.js](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.js)
 
 ```javascript
@@ -120,9 +122,70 @@ function removeDigit(number, digit) {
 }
 ```
 
+### Go
+
+> 源码：[2259 Remove Digit From Number to Maximize Result.go](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/description/
+
+func removeDigit(number string, digit byte) string {
+	ans := "0"
+	for i, d := range number {
+		if d == rune(digit) {
+			t := number[:i] + number[i+1:]
+			if strings.Compare(ans, t) < 0 {
+				ans = t
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2259 Remove Digit From Number to Maximize Result.rs](./2259%20Remove%20Digit%20From%20Number%20to%20Maximize%20Result.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/description/
+
+impl Solution {
+    pub fn remove_digit(number: String, digit: char) -> String {
+        let digit = digit as u8;
+        let mut iter = number.bytes().enumerate();
+        let mut remove = 0;
+
+        'outer: while let Some((mut i, mut left)) = iter.next() {
+            while left == digit {
+                remove = i;
+
+                if let Some((j, right)) = iter.next() {
+                    if left < right {
+                        break 'outer;
+                    }
+
+                    i = j;
+                    left = right;
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+
+        let mut number = number;
+
+        number.remove(remove);
+
+        number
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2259](https://leetcode.cn/problems/remove-digit-from-number-to-maximize-result/description/) · [LeetCode #2259](https://leetcode.com/problems/remove-digit-from-number-to-maximize-result/description/)。

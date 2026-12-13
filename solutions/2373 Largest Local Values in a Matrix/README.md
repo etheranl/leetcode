@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-local-values-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-local-values-in-a-matrix/description/) · [源码文件](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-local-values-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-local-values-in-a-matrix/description/) | 源码：[JavaScript](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.js) · [Go](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.go) · [Rust](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2373 Largest Local Values in a Matrix.js](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.js)
 
 ```javascript
@@ -119,9 +121,75 @@ function largestLocal(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2373 Largest Local Values in a Matrix.go](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-local-values-in-a-matrix/description/
+
+func largestLocal(grid [][]int) [][]int {
+	n := len(grid)
+	ans := make([][]int, n-2)
+	for i := range ans {
+		ans[i] = make([]int, n-2)
+		for j := 0; j < n-2; j++ {
+			for x := i; x <= i+2; x++ {
+				for y := j; y <= j+2; y++ {
+					ans[i][j] = max(ans[i][j], grid[x][y])
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2373 Largest Local Values in a Matrix.rs](./2373%20Largest%20Local%20Values%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-local-values-in-a-matrix/description/
+
+impl Solution {
+    fn conv_1d<'a>(mut iter: impl Iterator<Item = &'a mut i32>) {
+        let mut prev_1 = iter.next().unwrap();
+        let mut prev_2 = iter.next().unwrap();
+
+        for value in iter {
+            *prev_1 = (*prev_1).max(*prev_2).max(*value);
+            prev_1 = prev_2;
+            prev_2 = value;
+        }
+    }
+
+    pub fn largest_local(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let result_rows = grid.len() - 2;
+        let result_columns = grid.first().map_or(0, Vec::len) - 2;
+
+        for row in &mut grid {
+            Self::conv_1d(row.iter_mut());
+
+            row.truncate(result_columns);
+        }
+
+        for column in 0..result_columns {
+            Self::conv_1d(grid.iter_mut().map(|row| &mut row[column]));
+        }
+
+        grid.truncate(result_rows);
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2373](https://leetcode.cn/problems/largest-local-values-in-a-matrix/description/) · [LeetCode #2373](https://leetcode.com/problems/largest-local-values-in-a-matrix/description/)。

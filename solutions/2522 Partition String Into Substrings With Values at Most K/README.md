@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-string-into-substrings-with-values-at-most-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string-into-substrings-with-values-at-most-k/description/) · [源码文件](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-string-into-substrings-with-values-at-most-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string-into-substrings-with-values-at-most-k/description/) | 源码：[JavaScript](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.js) · [Go](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.go) · [Rust](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2522 Partition String Into Substrings With Values at Most K.js](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.js)
 
 ```javascript
@@ -148,10 +150,92 @@ var minimumPartition = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[2522 Partition String Into Substrings With Values at Most K.go](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-string-into-substrings-with-values-at-most-k/description/
+
+func minimumPartition(s string, k int) int {
+	n := len(s)
+	f := make([]int, n)
+	const inf int = 1 << 30
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		res, v := inf, 0
+		for j := i; j < n; j++ {
+			v = v*10 + int(s[j]-'0')
+			if v > k {
+				break
+			}
+			res = min(res, dfs(j+1))
+		}
+		f[i] = res + 1
+		return f[i]
+	}
+	ans := dfs(0)
+	if ans < inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2522 Partition String Into Substrings With Values at Most K.rs](./2522%20Partition%20String%20Into%20Substrings%20With%20Values%20at%20Most%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-string-into-substrings-with-values-at-most-k/description/
+
+impl Solution {
+    pub fn minimum_partition(s: String, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+
+        if k < 10 {
+            let target = b'0' + k as u8;
+
+            if s.bytes().any(|c| target < c) {
+                -1
+            } else {
+                s.len() as _
+            }
+        } else {
+            let mut num = 0_u32;
+            let mut result = 1;
+
+            for c in s.bytes() {
+                let c = u32::from(c - b'0');
+
+                num = num
+                    .checked_mul(10)
+                    .and_then(|value| value.checked_add(c))
+                    .unwrap_or(u32::MAX);
+
+                if k < num {
+                    num = c;
+                    result += 1;
+                }
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2522](https://leetcode.cn/problems/partition-string-into-substrings-with-values-at-most-k/description/) · [LeetCode #2522](https://leetcode.com/problems/partition-string-into-substrings-with-values-at-most-k/description/)。

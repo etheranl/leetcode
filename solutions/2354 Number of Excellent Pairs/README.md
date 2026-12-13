@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-excellent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-excellent-pairs/description/) · [源码文件](./2354%20Number%20of%20Excellent%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-excellent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-excellent-pairs/description/) | 源码：[JavaScript](./2354%20Number%20of%20Excellent%20Pairs.js) · [Go](./2354%20Number%20of%20Excellent%20Pairs.go) · [Rust](./2354%20Number%20of%20Excellent%20Pairs.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2354 Number of Excellent Pairs.js](./2354%20Number%20of%20Excellent%20Pairs.js)
 
 ```javascript
@@ -122,10 +124,72 @@ var countExcellentPairs = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2354 Number of Excellent Pairs.go](./2354%20Number%20of%20Excellent%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-excellent-pairs/description/
+
+func countExcellentPairs(nums []int, k int) int64 {
+	s := map[int]bool{}
+	for _, v := range nums {
+		s[v] = true
+	}
+	cnt := make([]int, 32)
+	for v := range s {
+		t := bits.OnesCount(uint(v))
+		cnt[t]++
+	}
+	ans := 0
+	for v := range s {
+		t := bits.OnesCount(uint(v))
+		for i, x := range cnt {
+			if t+i >= k {
+				ans += x
+			}
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2354 Number of Excellent Pairs.rs](./2354%20Number%20of%20Excellent%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-excellent-pairs/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn count_excellent_pairs(nums: Vec<i32>, k: i32) -> i64 {
+        let k = k.cast_unsigned() as usize;
+        let mut counts = [0_u32; 33];
+
+        for &num in &HashSet::<_>::from_iter(nums) {
+            counts[num.count_ones() as usize] += 1;
+        }
+
+        let mut result = 0;
+
+        for lhs_count in 0..31 {
+            for rhs_count in k.saturating_sub(lhs_count)..31 {
+                result += u64::from(counts[lhs_count]) * u64::from(counts[rhs_count]);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2354](https://leetcode.cn/problems/number-of-excellent-pairs/description/) · [LeetCode #2354](https://leetcode.com/problems/number-of-excellent-pairs/description/)。

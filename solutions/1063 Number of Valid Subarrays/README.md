@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-subarrays/description/) · [源码文件](./1063%20Number%20of%20Valid%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-subarrays/description/) | 源码：[JavaScript](./1063%20Number%20of%20Valid%20Subarrays.js) · [Go](./1063%20Number%20of%20Valid%20Subarrays.go) · [Rust](./1063%20Number%20of%20Valid%20Subarrays.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1063 Number of Valid Subarrays.js](./1063%20Number%20of%20Valid%20Subarrays.js)
 
 ```javascript
@@ -124,9 +126,67 @@ function validSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1063 Number of Valid Subarrays.go](./1063%20Number%20of%20Valid%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-valid-subarrays/description/
+
+func validSubarrays(nums []int) (ans int) {
+	n := len(nums)
+	right := make([]int, n)
+	for i := range right {
+		right[i] = n
+	}
+	stk := []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	for i, j := range right {
+		ans += j - i
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1063 Number of Valid Subarrays.rs](./1063%20Number%20of%20Valid%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-valid-subarrays/description/
+
+impl Solution {
+    pub fn valid_subarrays(nums: Vec<i32>) -> i32 {
+        let mut stack = vec![];
+        let mut res = 0;
+        for x in nums {
+            while let Some(&top) = stack.last() {
+                if top > x {
+                    stack.pop();
+                } else {
+                    break;
+                }
+            }
+            stack.push(x);
+            res += stack.len();
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1063](https://leetcode.cn/problems/number-of-valid-subarrays/description/) · [LeetCode #1063](https://leetcode.com/problems/number-of-valid-subarrays/description/)。

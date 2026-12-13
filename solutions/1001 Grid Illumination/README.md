@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/grid-illumination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-illumination/description/) · [源码文件](./1001%20Grid%20Illumination.js)
+> [力扣中文题面](https://leetcode.cn/problems/grid-illumination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-illumination/description/) | 源码：[JavaScript](./1001%20Grid%20Illumination.js) · [Go](./1001%20Grid%20Illumination.go) · [Rust](./1001%20Grid%20Illumination.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1001 Grid Illumination.js](./1001%20Grid%20Illumination.js)
 
 ```javascript
@@ -176,9 +178,160 @@ function gridIllumination(n, lamps, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1001 Grid Illumination.go](./1001%20Grid%20Illumination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/grid-illumination/description/
+
+func gridIllumination(n int, lamps [][]int, queries [][]int) []int {
+	row, col, diag1, diag2 := map[int]int{}, map[int]int{}, map[int]int{}, map[int]int{}
+	type pair struct{ x, y int }
+	s := map[pair]bool{}
+	for _, lamp := range lamps {
+		i, j := lamp[0], lamp[1]
+		p := pair{i, j}
+		if !s[p] {
+			s[p] = true
+			row[i]++
+			col[j]++
+			diag1[i-j]++
+			diag2[i+j]++
+		}
+	}
+	m := len(queries)
+	ans := make([]int, m)
+	for k, q := range queries {
+		i, j := q[0], q[1]
+		if row[i] > 0 || col[j] > 0 || diag1[i-j] > 0 || diag2[i+j] > 0 {
+			ans[k] = 1
+		}
+		for x := i - 1; x <= i+1; x++ {
+			for y := j - 1; y <= j+1; y++ {
+				p := pair{x, y}
+				if s[p] {
+					s[p] = false
+					row[x]--
+					col[y]--
+					diag1[x-y]--
+					diag2[x+y]--
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1001 Grid Illumination.rs](./1001%20Grid%20Illumination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/grid-illumination/description/
+
+use std::collections::hash_map::{Entry, OccupiedEntry};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Default)]
+struct Counter(HashMap<u32, u16>);
+
+impl Counter {
+    fn add(&mut self, key: u32) {
+        self.0.entry(key).and_modify(|count| *count += 1).or_insert(1);
+    }
+
+    fn unwrap_occupied<K, V>(entry: Entry<K, V>) -> OccupiedEntry<K, V> {
+        match entry {
+            Entry::Occupied(entry) => entry,
+            Entry::Vacant(_) => unreachable!(),
+        }
+    }
+
+    fn remove(&mut self, key: u32) {
+        let entry = Self::unwrap_occupied(self.0.entry(key));
+
+        if *entry.get() == 1 {
+            entry.remove();
+        } else {
+            *entry.into_mut() -= 1;
+        }
+    }
+
+    fn query(&self, key: u32) -> u16 {
+        self.0.get(&key).copied().unwrap_or(0)
+    }
+}
+
+impl Solution {
+    pub fn grid_illumination(n: i32, lamps: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n_minus_1 = n.cast_unsigned() - 1;
+
+        let mut lamps = lamps
+            .iter()
+            .map(|lamp| {
+                let [y, x] = lamp.as_slice().try_into().unwrap();
+
+                (y.cast_unsigned(), x.cast_unsigned())
+            })
+            .collect::<HashSet<_>>();
+
+        let mut row_cache = Counter::default();
+        let mut column_cache = Counter::default();
+        let mut diagonal_cache_1 = Counter::default();
+        let mut diagonal_cache_2 = Counter::default();
+        let indices = |y, x| (y, x, y + x, y + (n_minus_1 - x));
+
+        for &(y, x) in &lamps {
+            let (row_index, column_index, diagonal_index_1, diagonal_index_2) = indices(y, x);
+
+            row_cache.add(row_index);
+            column_cache.add(column_index);
+            diagonal_cache_1.add(diagonal_index_1);
+            diagonal_cache_2.add(diagonal_index_2);
+        }
+
+        queries
+            .iter()
+            .map(|query| {
+                let [y, x] = query.as_slice().try_into().unwrap();
+                let y = y.cast_unsigned();
+                let x = x.cast_unsigned();
+                let (row_index, column_index, diagonal_index_1, diagonal_index_2) = indices(y, x);
+
+                let result = i32::from(
+                    row_cache.query(row_index)
+                        | column_cache.query(column_index)
+                        | diagonal_cache_1.query(diagonal_index_1)
+                        | diagonal_cache_2.query(diagonal_index_2)
+                        != 0,
+                );
+
+                for y in [y.wrapping_sub(1), y, y + 1] {
+                    for x in [x.wrapping_sub(1), x, x + 1] {
+                        if lamps.remove(&(y, x)) {
+                            let (row_index, column_index, diagonal_index_1, diagonal_index_2) = indices(y, x);
+
+                            row_cache.remove(row_index);
+                            column_cache.remove(column_index);
+                            diagonal_cache_1.remove(diagonal_index_1);
+                            diagonal_cache_2.remove(diagonal_index_2);
+                        }
+                    }
+                }
+
+                result
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1001](https://leetcode.cn/problems/grid-illumination/description/) · [LeetCode #1001](https://leetcode.com/problems/grid-illumination/description/)。

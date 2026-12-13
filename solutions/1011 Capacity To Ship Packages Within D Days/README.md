@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/description/) · [源码文件](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.js)
+> [力扣中文题面](https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/description/) | 源码：[JavaScript](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.js) · [Go](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.go) · [Rust](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1011 Capacity To Ship Packages Within D Days.js](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.js)
 
 ```javascript
@@ -155,9 +157,103 @@ function shipWithinDays(weights, days) {
 }
 ```
 
+### Go
+
+> 源码：[1011 Capacity To Ship Packages Within D Days.go](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.go)
+
+```go
+// @desc see:https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/description/
+
+func shipWithinDays(weights []int, days int) int {
+	var left, right int
+	for _, w := range weights {
+		if left < w {
+			left = w
+		}
+		right += w
+	}
+	return left + sort.Search(right, func(mx int) bool {
+		mx += left
+		ws, cnt := 0, 1
+		for _, w := range weights {
+			ws += w
+			if ws > mx {
+				ws = w
+				cnt++
+			}
+		}
+		return cnt <= days
+	})
+}
+```
+
+### Rust
+
+> 源码：[1011 Capacity To Ship Packages Within D Days.rs](./1011%20Capacity%20To%20Ship%20Packages%20Within%20D%20Days.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/description/
+
+impl Solution {
+    fn check(weights: &[i32], mut days: u32, capacity: u32) -> bool {
+        let mut sum = 0;
+
+        days -= 1;
+
+        for &weight in weights {
+            let weight = weight.cast_unsigned();
+            let candidate = sum + weight;
+
+            if candidate <= capacity {
+                sum = candidate;
+            } else {
+                if days == 0 {
+                    return false;
+                }
+
+                days -= 1;
+                sum = weight;
+            }
+        }
+
+        true
+    }
+
+    pub fn ship_within_days(weights: Vec<i32>, days: i32) -> i32 {
+        let weights = weights.as_slice();
+        let days = days.cast_unsigned();
+        let mut max = 0;
+        let mut total = 0;
+
+        for &weight in weights {
+            let weight = weight.cast_unsigned();
+
+            max = max.max(weight);
+            total += weight;
+        }
+
+        let mut left = max;
+        let mut right = total;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::check(weights, days, middle) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1011](https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/description/) · [LeetCode #1011](https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/description/)。

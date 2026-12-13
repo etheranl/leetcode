@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cut-off-trees-for-golf-event/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cut-off-trees-for-golf-event/description/) · [源码文件](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.js)
+> [力扣中文题面](https://leetcode.cn/problems/cut-off-trees-for-golf-event/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cut-off-trees-for-golf-event/description/) | 源码：[JavaScript](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.js) · [Go](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.go) · [Rust](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[675 Cut Off Trees for Golf Event.js](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.js)
 
 ```javascript
@@ -166,10 +168,170 @@ const cutOffTree = (forest) => {
 };
 ```
 
+### Go
+
+> 源码：[675 Cut Off Trees for Golf Event.go](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cut-off-trees-for-golf-event/description/
+
+var dirs = [][]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
+
+type tree struct {
+	height int
+	pos    int
+}
+
+func cutOffTree(forest [][]int) int {
+	row, col := len(forest), len(forest[0])
+	f := func(a, b int) int {
+		return abs(a/col-b/col) + abs(a%col-b%col)
+	}
+	bfs := func(start, end int) int {
+		q := hp{{f(start, end), start}}
+		heap.Init(&q)
+		dist := map[int]int{start: 0}
+		for q.Len() > 0 {
+			state := heap.Pop(&q).(pair).pos
+			if state == end {
+				return dist[state]
+			}
+			step := dist[state]
+			for k := 0; k < 4; k++ {
+				x, y := state/col+dirs[k][0], state%col+dirs[k][1]
+				if x >= 0 && x < row && y >= 0 && y < col && forest[x][y] != 0 {
+					nxt := x*col + y
+					if d, ok := dist[nxt]; !ok || d > step+1 {
+						dist[nxt] = step + 1
+						heap.Push(&q, pair{dist[nxt] + f(nxt, end), nxt})
+					}
+				}
+			}
+		}
+		return -1
+	}
+
+	var trees []tree
+	for i := 0; i < row; i++ {
+		for j := 0; j < col; j++ {
+			if forest[i][j] > 1 {
+				trees = append(trees, tree{forest[i][j], i*col + j})
+			}
+		}
+	}
+	sort.Slice(trees, func(i, j int) bool {
+		return trees[i].height < trees[j].height
+	})
+
+	ans, start := 0, 0
+	for _, t := range trees {
+		step := bfs(start, t.pos)
+		if step == -1 {
+			return -1
+		}
+		ans += step
+		start = t.pos
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+type pair struct{ prio, pos int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].prio < h[j].prio }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[675 Cut Off Trees for Golf Event.rs](./675%20Cut%20Off%20Trees%20for%20Golf%20Event.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cut-off-trees-for-golf-event/description/
+
+use std::collections::HashSet;
+use std::collections::VecDeque;
+
+const DIRS: [[i32; 2]; 4] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+impl Solution {
+    pub fn cut_off_tree(forest: Vec<Vec<i32>>) -> i32 {
+        let (row, col) = (forest.len() as i32, forest[0].len() as i32);
+
+        let bfs = |start: i32, end: i32| -> i32 {
+            let mut queue = VecDeque::new();
+            let mut vis = HashSet::new();
+            queue.push_back(start);
+            vis.insert(start);
+            let mut step = 0;
+            while !queue.is_empty() {
+                let n = queue.len();
+                for _ in 0..n {
+                    let state = queue.pop_front().unwrap();
+                    if state == end {
+                        return step;
+                    }
+                    for k in 0..4 {
+                        let x = state / col + DIRS[k][0];
+                        let y = (state % col) + DIRS[k][1];
+                        let nxt = x * col + y;
+                        if x >= 0
+                            && x < row
+                            && y >= 0
+                            && y < col
+                            && forest[x as usize][y as usize] != 0
+                            && !vis.contains(&nxt)
+                        {
+                            queue.push_back(nxt);
+                            vis.insert(nxt);
+                        }
+                    }
+                }
+                step += 1;
+            }
+            -1
+        };
+
+        let mut trees = Vec::new();
+        for i in 0..row {
+            for j in 0..col {
+                let height = forest[i as usize][j as usize];
+                if height > 1 {
+                    trees.push((height, i * col + j));
+                }
+            }
+        }
+        trees.sort();
+
+        let (mut ans, mut start) = (0, 0);
+        for t in &trees {
+            let end = t.1;
+            let step = bfs(start, end);
+            if step == -1 {
+                return -1;
+            }
+            ans += step;
+            start = end;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #675](https://leetcode.cn/problems/cut-off-trees-for-golf-event/description/) · [LeetCode #675](https://leetcode.com/problems/cut-off-trees-for-golf-event/description/)。

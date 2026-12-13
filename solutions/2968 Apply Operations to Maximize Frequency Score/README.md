@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-maximize-frequency-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/description/) · [源码文件](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-maximize-frequency-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/description/) | 源码：[JavaScript](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.js) · [Go](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.go) · [Rust](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2968 Apply Operations to Maximize Frequency Score.js](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.js)
 
 ```javascript
@@ -191,9 +193,94 @@ function maxFrequencyScore(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2968 Apply Operations to Maximize Frequency Score.go](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/description/
+
+func maxFrequencyScore(nums []int, k int64) int {
+	sort.Ints(nums)
+	n := len(nums)
+	s := make([]int64, n+1)
+	for i := 1; i <= n; i++ {
+		s[i] = s[i-1] + int64(nums[i-1])
+	}
+
+	l, r := 0, n
+	for l < r {
+		mid := (l + r + 1) >> 1
+		ok := false
+
+		for i := 0; i <= n-mid; i++ {
+			j := i + mid
+			x := int64(nums[(i+j)/2])
+			left := (int64((i+j)/2-i) * x) - (s[(i+j)/2] - s[i])
+			right := (s[j] - s[(i+j)/2]) - (int64(j-(i+j)/2) * x)
+
+			if left+right <= k {
+				ok = true
+				break
+			}
+		}
+
+		if ok {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2968 Apply Operations to Maximize Frequency Score.rs](./2968%20Apply%20Operations%20to%20Maximize%20Frequency%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/description/
+
+impl Solution {
+    pub fn max_frequency_score(mut nums: Vec<i32>, k: i64) -> i32 {
+        nums.sort_unstable();
+        let n = nums.len();
+        let mut s = vec![0i64; n + 1];
+        for i in 1..=n {
+            s[i] = s[i - 1] + nums[i - 1] as i64;
+        }
+        let mut l = 0usize;
+        let mut r = n;
+        while l < r {
+            let mid = (l + r + 1) >> 1;
+            let mut ok = false;
+            for i in 0..=(n - mid) {
+                let j = i + mid;
+                let m = (i + j) / 2;
+                let x = nums[m] as i64;
+                let left = (m - i) as i64 * x - (s[m] - s[i]);
+                let right = (s[j] - s[m]) - (j - m) as i64 * x;
+                if left + right <= k {
+                    ok = true;
+                    break;
+                }
+            }
+            if ok {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2968](https://leetcode.cn/problems/apply-operations-to-maximize-frequency-score/description/) · [LeetCode #2968](https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/description/)。

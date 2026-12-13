@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-substitutions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-substitutions/description/) · [源码文件](./3481%20Apply%20Substitutions.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-substitutions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-substitutions/description/) | 源码：[JavaScript](./3481%20Apply%20Substitutions.js) · [Go](./3481%20Apply%20Substitutions.go) · [Rust](./3481%20Apply%20Substitutions.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3481 Apply Substitutions.js](./3481%20Apply%20Substitutions.js)
 
 ```javascript
@@ -158,9 +160,78 @@ function applySubstitutions(replacements, text) {
 }
 ```
 
+### Go
+
+> 源码：[3481 Apply Substitutions.go](./3481%20Apply%20Substitutions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-substitutions/description/
+
+func applySubstitutions(replacements [][]string, text string) string {
+	d := make(map[string]string)
+	for _, e := range replacements {
+		d[e[0]] = e[1]
+	}
+	var dfs func(string) string
+	dfs = func(s string) string {
+		i := strings.Index(s, "%")
+		if i == -1 {
+			return s
+		}
+		j := strings.Index(s[i+1:], "%")
+		if j == -1 {
+			return s
+		}
+		j += i + 1
+		key := s[i+1 : j]
+		replacement := dfs(d[key])
+		return s[:i] + replacement + dfs(s[j+1:])
+	}
+
+	return dfs(text)
+}
+```
+
+### Rust
+
+> 源码：[3481 Apply Substitutions.rs](./3481%20Apply%20Substitutions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-substitutions/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn apply_substitutions(replacements: Vec<Vec<String>>, text: String) -> String {
+        let d: HashMap<&str, &str> = replacements
+            .iter()
+            .map(|e| (e[0].as_str(), e[1].as_str()))
+            .collect();
+
+        fn dfs(s: &str, d: &HashMap<&str, &str>) -> String {
+            if let Some(i) = s.find('%')
+                && let Some(j_rel) = s[i + 1..].find('%')
+            {
+                let j = i + 1 + j_rel;
+                let key = &s[i + 1..j];
+                let replacement = d.get(key).map(|&v| dfs(v, d)).unwrap_or_default();
+                let mut res = String::with_capacity(s.len());
+                res.push_str(&s[..i]);
+                res.push_str(&replacement);
+                res.push_str(&dfs(&s[j + 1..], d));
+                return res;
+            }
+            s.to_string()
+        }
+
+        dfs(&text, &d)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3481](https://leetcode.cn/problems/apply-substitutions/description/) · [LeetCode #3481](https://leetcode.com/problems/apply-substitutions/description/)。

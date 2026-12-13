@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-subtraction-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subtraction-operation/description/) · [源码文件](./2601%20Prime%20Subtraction%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-subtraction-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subtraction-operation/description/) | 源码：[JavaScript](./2601%20Prime%20Subtraction%20Operation.js) · [Go](./2601%20Prime%20Subtraction%20Operation.go) · [Rust](./2601%20Prime%20Subtraction%20Operation.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2601 Prime Subtraction Operation.js](./2601%20Prime%20Subtraction%20Operation.js)
 
 ```javascript
@@ -156,9 +158,85 @@ function primeSubOperation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2601 Prime Subtraction Operation.go](./2601%20Prime%20Subtraction%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-subtraction-operation/description/
+
+func primeSubOperation(nums []int) bool {
+	p := []int{}
+	for i := 2; i <= 1000; i++ {
+		ok := true
+		for _, j := range p {
+			if i%j == 0 {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			p = append(p, i)
+		}
+	}
+	for i := len(nums) - 2; i >= 0; i-- {
+		if nums[i] < nums[i+1] {
+			continue
+		}
+		j := sort.SearchInts(p, nums[i]-nums[i+1]+1)
+		if j == len(p) || p[j] >= nums[i] {
+			return false
+		}
+		nums[i] -= p[j]
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2601 Prime Subtraction Operation.rs](./2601%20Prime%20Subtraction%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-subtraction-operation/description/
+
+impl Solution {
+    pub fn prime_sub_operation(nums: Vec<i32>) -> bool {
+        const PRIMES: [u16; 168] = [
+            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103,
+            107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223,
+            227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347,
+            349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463,
+            467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607,
+            613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743,
+            751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883,
+            887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997,
+        ];
+
+        let mut prev = 0;
+
+        nums.iter().all(|&num| {
+            let num = num as u16;
+
+            if num <= prev {
+                return false;
+            }
+
+            let upper_bound = num - prev;
+            let index = PRIMES.partition_point(|&x| x < upper_bound);
+
+            prev = num - PRIMES.get(index.wrapping_sub(1)).copied().unwrap_or(0);
+
+            true
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2601](https://leetcode.cn/problems/prime-subtraction-operation/description/) · [LeetCode #2601](https://leetcode.com/problems/prime-subtraction-operation/description/)。

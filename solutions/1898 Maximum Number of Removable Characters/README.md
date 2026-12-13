@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-removable-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-removable-characters/description/) · [源码文件](./1898%20Maximum%20Number%20of%20Removable%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-removable-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-removable-characters/description/) | 源码：[JavaScript](./1898%20Maximum%20Number%20of%20Removable%20Characters.js) · [Go](./1898%20Maximum%20Number%20of%20Removable%20Characters.go) · [Rust](./1898%20Maximum%20Number%20of%20Removable%20Characters.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1898 Maximum Number of Removable Characters.js](./1898%20Maximum%20Number%20of%20Removable%20Characters.js)
 
 ```javascript
@@ -158,9 +160,91 @@ var maximumRemovals = function (s, p, removable) {
 };
 ```
 
+### Go
+
+> 源码：[1898 Maximum Number of Removable Characters.go](./1898%20Maximum%20Number%20of%20Removable%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-removable-characters/description/
+
+func maximumRemovals(s string, p string, removable []int) int {
+	m, n := len(s), len(p)
+	l, r := 0, len(removable)
+	check := func(k int) bool {
+		rem := make([]bool, m)
+		for i := 0; i < k; i++ {
+			rem[removable[i]] = true
+		}
+		i, j := 0, 0
+		for i < m && j < n {
+			if !rem[i] && s[i] == p[j] {
+				j++
+			}
+			i++
+		}
+		return j == n
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[1898 Maximum Number of Removable Characters.rs](./1898%20Maximum%20Number%20of%20Removable%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-removable-characters/description/
+
+impl Solution {
+    pub fn maximum_removals(s: String, p: String, removable: Vec<i32>) -> i32 {
+        let m = s.len();
+        let n = p.len();
+        let s: Vec<char> = s.chars().collect();
+        let p: Vec<char> = p.chars().collect();
+        let mut l = 0;
+        let mut r = removable.len();
+
+        let check = |k: usize| -> bool {
+            let mut rem = vec![false; m];
+            for i in 0..k {
+                rem[removable[i] as usize] = true;
+            }
+            let mut i = 0;
+            let mut j = 0;
+            while i < m && j < n {
+                if !rem[i] && s[i] == p[j] {
+                    j += 1;
+                }
+                i += 1;
+            }
+            j == n
+        };
+
+        while l < r {
+            let mid = (l + r + 1) / 2;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1898](https://leetcode.cn/problems/maximum-number-of-removable-characters/description/) · [LeetCode #1898](https://leetcode.com/problems/maximum-number-of-removable-characters/description/)。

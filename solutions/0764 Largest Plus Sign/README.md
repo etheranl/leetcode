@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-plus-sign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-plus-sign/description/) · [源码文件](./764%20Largest%20Plus%20Sign.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-plus-sign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-plus-sign/description/) | 源码：[JavaScript](./764%20Largest%20Plus%20Sign.js) · [Go](./764%20Largest%20Plus%20Sign.go) · [Rust](./764%20Largest%20Plus%20Sign.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[764 Largest Plus Sign.js](./764%20Largest%20Plus%20Sign.js)
 
 ```javascript
@@ -137,10 +139,108 @@ function orderOfLargestPlusSign(n, mines) {
 }
 ```
 
+### Go
+
+> 源码：[764 Largest Plus Sign.go](./764%20Largest%20Plus%20Sign.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-plus-sign/description/
+
+func orderOfLargestPlusSign(n int, mines [][]int) (ans int) {
+	dp := make([][]int, n)
+	for i := range dp {
+		dp[i] = make([]int, n)
+		for j := range dp[i] {
+			dp[i][j] = n
+		}
+	}
+	for _, e := range mines {
+		dp[e[0]][e[1]] = 0
+	}
+	for i := 0; i < n; i++ {
+		var left, right, up, down int
+		for j, k := 0, n-1; j < n; j, k = j+1, k-1 {
+			left, right, up, down = left+1, right+1, up+1, down+1
+			if dp[i][j] == 0 {
+				left = 0
+			}
+			if dp[i][k] == 0 {
+				right = 0
+			}
+			if dp[j][i] == 0 {
+				up = 0
+			}
+			if dp[k][i] == 0 {
+				down = 0
+			}
+			dp[i][j] = min(dp[i][j], left)
+			dp[i][k] = min(dp[i][k], right)
+			dp[j][i] = min(dp[j][i], up)
+			dp[k][i] = min(dp[k][i], down)
+		}
+	}
+	for _, e := range dp {
+		ans = max(ans, slices.Max(e))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[764 Largest Plus Sign.rs](./764%20Largest%20Plus%20Sign.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-plus-sign/description/
+
+use std::borrow::BorrowMut;
+
+impl Solution {
+    fn update_line(line: impl Iterator<Item = impl BorrowMut<u8>>) {
+        let mut length = 0_u8;
+
+        for mut value in line {
+            let value = value.borrow_mut();
+
+            if *value == 0 {
+                length = 0;
+            } else {
+                length = length.saturating_add(1);
+                *value = (*value).min(length);
+            }
+        }
+    }
+
+    pub fn order_of_largest_plus_sign(n: i32, mines: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut arm_lengths = vec![u8::MAX; n * n];
+
+        for mine in mines {
+            let [y, x] = mine.as_slice().try_into().unwrap();
+
+            arm_lengths[n * y as usize + x as usize] = 0;
+        }
+
+        for row in arm_lengths.chunks_exact_mut(n) {
+            Self::update_line(row.iter_mut());
+            Self::update_line(row.iter_mut().rev());
+        }
+
+        for x in 0..n {
+            Self::update_line(arm_lengths.iter_mut().skip(x).step_by(n));
+            Self::update_line(arm_lengths.iter_mut().skip(x).step_by(n).rev());
+        }
+
+        arm_lengths.iter().copied().max().unwrap().into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #764](https://leetcode.cn/problems/largest-plus-sign/description/) · [LeetCode #764](https://leetcode.com/problems/largest-plus-sign/description/)。

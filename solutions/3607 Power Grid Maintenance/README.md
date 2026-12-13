@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/power-grid-maintenance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-grid-maintenance/description/) · [源码文件](./3607%20Power%20Grid%20Maintenance.js)
+> [力扣中文题面](https://leetcode.cn/problems/power-grid-maintenance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-grid-maintenance/description/) | 源码：[JavaScript](./3607%20Power%20Grid%20Maintenance.js) · [Go](./3607%20Power%20Grid%20Maintenance.go) · [Rust](./3607%20Power%20Grid%20Maintenance.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3607 Power Grid Maintenance.js](./3607%20Power%20Grid%20Maintenance.js)
 
 ```javascript
@@ -225,9 +227,149 @@ var processQueries = function(c, connections, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3607 Power Grid Maintenance.go](./3607%20Power%20Grid%20Maintenance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/power-grid-maintenance/description/
+
+func processQueries(c int, connections [][]int, queries [][]int) []int {
+	parent := make([]int, c+1)
+	size := make([]int, c+1)
+	for i := 1; i <= c; i++ {
+		parent[i] = i
+		size[i] = 1
+	}
+
+	find := func(x int) int {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		}
+		return x
+	}
+
+	for _, conn := range connections {
+		pu, pv := find(conn[0]), find(conn[1])
+		if pu == pv {
+			continue
+		}
+		if size[pu] < size[pv] {
+			pu, pv = pv, pu
+		}
+		parent[pv] = pu
+		size[pu] += size[pv]
+	}
+
+	comp := make([][]int, c+1)
+	for i := 1; i <= c; i++ {
+		root := find(i)
+		comp[root] = append(comp[root], i)
+	}
+
+	ptr := make([]int, c+1)
+	offline := make([]bool, c+1)
+	var ans []int
+
+	for _, q := range queries {
+		typ, x := q[0], q[1]
+		if typ == 2 {
+			offline[x] = true
+		} else {
+			if !offline[x] {
+				ans = append(ans, x)
+			} else {
+				root := find(x)
+				list := comp[root]
+				p := ptr[root]
+				for p < len(list) && offline[list[p]] {
+					p++
+				}
+				ptr[root] = p
+				if p < len(list) {
+					ans = append(ans, list[p])
+				} else {
+					ans = append(ans, -1)
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3607 Power Grid Maintenance.rs](./3607%20Power%20Grid%20Maintenance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/power-grid-maintenance/description/
+
+impl Solution {
+    pub fn process_queries(c: i32, connections: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let c = c as usize;
+        let mut parent: Vec<usize> = (0..=c).collect();
+        let mut size = vec![1usize; c + 1];
+
+        fn find(parent: &mut [usize], mut x: usize) -> usize {
+            while parent[x] != x {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            x
+        }
+
+        for conn in &connections {
+            let mut pu = find(&mut parent, conn[0] as usize);
+            let mut pv = find(&mut parent, conn[1] as usize);
+            if pu == pv {
+                continue;
+            }
+            if size[pu] < size[pv] {
+                std::mem::swap(&mut pu, &mut pv);
+            }
+            parent[pv] = pu;
+            size[pu] += size[pv];
+        }
+
+        let mut comp = vec![Vec::new(); c + 1];
+        for i in 1..=c {
+            let root = find(&mut parent, i);
+            comp[root].push(i);
+        }
+
+        let mut ptr = vec![0usize; c + 1];
+        let mut offline = vec![false; c + 1];
+        let mut ans = Vec::new();
+
+        for q in queries {
+            let t = q[0];
+            let x = q[1] as usize;
+            if t == 2 {
+                offline[x] = true;
+            } else if !offline[x] {
+                ans.push(x as i32);
+            } else {
+                let root = find(&mut parent, x);
+                let list = &comp[root];
+                let mut p = ptr[root];
+                while p < list.len() && offline[list[p]] {
+                    p += 1;
+                }
+                ptr[root] = p;
+                ans.push(if p < list.len() { list[p] as i32 } else { -1 });
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3607](https://leetcode.cn/problems/power-grid-maintenance/description/) · [LeetCode #3607](https://leetcode.com/problems/power-grid-maintenance/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/) · [源码文件](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/) | 源码：[JavaScript](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.js) · [Go](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.go) · [Rust](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3774 Absolute Difference Between Maximum and Minimum K Elements.js](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.js)
 
 ```javascript
@@ -119,9 +121,57 @@ function absDifference(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3774 Absolute Difference Between Maximum and Minimum K Elements.go](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/
+
+func absDifference(nums []int, k int) (ans int) {
+	slices.Sort(nums)
+	for i := 0; i < k; i++ {
+		ans += nums[len(nums)-i-1] - nums[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3774 Absolute Difference Between Maximum and Minimum K Elements.rs](./3774%20Absolute%20Difference%20Between%20Maximum%20and%20Minimum%20K%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/
+
+impl Solution {
+    pub fn abs_difference(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut k = k.cast_unsigned() as usize;
+        let n = nums.len();
+        let half = n / 2;
+
+        if k > half {
+            k = n - k;
+        }
+
+        if k > 0 && k < n {
+            nums.select_nth_unstable(k);
+
+            if k < half {
+                nums[k + 1..].select_nth_unstable(n - k * 2 - 1);
+            }
+        }
+
+        (nums[n - k..].iter().sum::<u32>() - nums[..k].iter().sum::<u32>()).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3774](https://leetcode.cn/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/) · [LeetCode #3774](https://leetcode.com/problems/absolute-difference-between-maximum-and-minimum-k-elements/description/)。

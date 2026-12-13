@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`前缀和`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms-ii/description/) · [源码文件](./253%20Meeting%20Rooms%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms-ii/description/) | 源码：[JavaScript](./253%20Meeting%20Rooms%20II.js) · [Go](./253%20Meeting%20Rooms%20II.go) · [Rust](./253%20Meeting%20Rooms%20II.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[253 Meeting Rooms II.js](./253%20Meeting%20Rooms%20II.js)
 
 ```javascript
@@ -108,9 +110,69 @@ function minMeetingRooms(intervals) {
 }
 ```
 
+### Go
+
+> 源码：[253 Meeting Rooms II.go](./253%20Meeting%20Rooms%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/meeting-rooms-ii/description/
+
+func minMeetingRooms(intervals [][]int) (ans int) {
+	m := 0
+	for _, e := range intervals {
+		m = max(m, e[1])
+	}
+
+	d := make([]int, m+1)
+	for _, e := range intervals {
+		d[e[0]]++
+		d[e[1]]--
+	}
+
+	s := 0
+	for _, v := range d {
+		s += v
+		ans = max(ans, s)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[253 Meeting Rooms II.rs](./253%20Meeting%20Rooms%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/meeting-rooms-ii/description/
+
+impl Solution {
+    pub fn min_meeting_rooms(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut m = 0;
+        for e in &intervals {
+            m = m.max(e[1]);
+        }
+
+        let mut d = vec![0; (m + 1) as usize];
+        for e in intervals {
+            d[e[0] as usize] += 1;
+            d[e[1] as usize] -= 1;
+        }
+
+        let mut ans = 0;
+        let mut s = 0;
+        for v in d {
+            s += v;
+            ans = ans.max(s);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #253](https://leetcode.cn/problems/meeting-rooms-ii/description/) · [LeetCode #253](https://leetcode.com/problems/meeting-rooms-ii/description/)。

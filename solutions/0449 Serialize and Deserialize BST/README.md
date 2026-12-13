@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`二叉搜索树`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-bst/description/) · [源码文件](./449%20Serialize%20and%20Deserialize%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-bst/description/) | 源码：[JavaScript](./449%20Serialize%20and%20Deserialize%20BST.js) · [Go](./449%20Serialize%20and%20Deserialize%20BST.go) · [Rust](./449%20Serialize%20and%20Deserialize%20BST.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[449 Serialize and Deserialize BST.js](./449%20Serialize%20and%20Deserialize%20BST.js)
 
 ```javascript
@@ -139,9 +141,160 @@ var deserialize = function (data) {
 };
 ```
 
+### Go
+
+> 源码：[449 Serialize and Deserialize BST.go](./449%20Serialize%20and%20Deserialize%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+type Codec struct {
+}
+
+func Constructor() Codec {
+	return Codec{}
+}
+
+// Serializes a tree to a single string.
+func (this *Codec) serialize(root *TreeNode) string {
+	if root == nil {
+		return ""
+	}
+	data := &strings.Builder{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		data.WriteString(strconv.Itoa(root.Val))
+		data.WriteByte(' ')
+		dfs(root.Left)
+		dfs(root.Right)
+	}
+	dfs(root)
+	return data.String()[0 : data.Len()-1]
+}
+
+// Deserializes your encoded data to tree.
+func (this *Codec) deserialize(data string) *TreeNode {
+	if data == "" {
+		return nil
+	}
+	vals := strings.Split(data, " ")
+	i := 0
+	var dfs func(int, int) *TreeNode
+	dfs = func(mi, mx int) *TreeNode {
+		if i == len(vals) {
+			return nil
+		}
+		x, _ := strconv.Atoi(vals[i])
+		if x < mi || x > mx {
+			return nil
+		}
+		i++
+		root := &TreeNode{Val: x}
+		root.Left = dfs(mi, x)
+		root.Right = dfs(x, mx)
+		return root
+	}
+	return dfs(math.MinInt64, math.MaxInt64)
+}
+
+/**
+ * Your Codec object will be instantiated and called as such:
+ * ser := Constructor()
+ * deser := Constructor()
+ * tree := ser.serialize(root)
+ * ans := deser.deserialize(tree)
+ * return ans
+ */
+```
+
+### Rust
+
+> 源码：[449 Serialize and Deserialize BST.rs](./449%20Serialize%20and%20Deserialize%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-bst/description/
+
+use std::cell::RefCell;
+use std::iter::Peekable;
+use std::rc::Rc;
+
+pub struct Codec;
+
+impl Codec {
+    fn new() -> Self {
+        Self
+    }
+
+    fn serialize_helper(root: Option<&RefCell<TreeNode>>, result: &mut Vec<u8>) {
+        if let Some(node) = root {
+            let node_ref = node.borrow();
+
+            result.push((node_ref.val / 128) as _);
+            result.push((node_ref.val % 128) as _);
+
+            Self::serialize_helper(node_ref.left.as_deref(), result);
+            Self::serialize_helper(node_ref.right.as_deref(), result);
+        }
+    }
+
+    #[expect(clippy::unused_self, reason = "required")]
+    fn serialize(&self, root: Option<Rc<RefCell<TreeNode>>>) -> String {
+        let mut result = Vec::new();
+
+        Self::serialize_helper(root.as_deref(), &mut result);
+
+        String::from_utf8(result).unwrap()
+    }
+
+    fn deserialize_helper(
+        data: &mut Peekable<impl Iterator<Item = i32>>,
+        lower: i32,
+        upper: i32,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        data.peek()
+            .filter(|&&val| val >= lower && val <= upper)
+            .copied()
+            .map(|val| {
+                data.next();
+
+                Rc::new(RefCell::new(TreeNode {
+                    val,
+                    left: Self::deserialize_helper(data, lower, val),
+                    right: Self::deserialize_helper(data, val, upper),
+                }))
+            })
+    }
+
+    #[expect(clippy::unused_self, reason = "required")]
+    fn deserialize(&self, data: String) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut iter = data
+            .bytes()
+            .zip(data.bytes().skip(1))
+            .step_by(2)
+            .map(|(high, low)| 128 * i32::from(high) + i32::from(low))
+            .peekable();
+
+        Self::deserialize_helper(&mut iter, i32::MIN, i32::MAX)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #449](https://leetcode.cn/problems/serialize-and-deserialize-bst/description/) · [LeetCode #449](https://leetcode.com/problems/serialize-and-deserialize-bst/description/)。

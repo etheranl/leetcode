@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/node-with-highest-edge-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/node-with-highest-edge-score/description/) · [源码文件](./2374%20Node%20With%20Highest%20Edge%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/node-with-highest-edge-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/node-with-highest-edge-score/description/) | 源码：[JavaScript](./2374%20Node%20With%20Highest%20Edge%20Score.js) · [Go](./2374%20Node%20With%20Highest%20Edge%20Score.go) · [Rust](./2374%20Node%20With%20Highest%20Edge%20Score.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2374 Node With Highest Edge Score.js](./2374%20Node%20With%20Highest%20Edge%20Score.js)
 
 ```javascript
@@ -127,9 +129,54 @@ function edgeScore(edges) {
 }
 ```
 
+### Go
+
+> 源码：[2374 Node With Highest Edge Score.go](./2374%20Node%20With%20Highest%20Edge%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/node-with-highest-edge-score/description/
+
+func edgeScore(edges []int) (ans int) {
+	cnt := make([]int, len(edges))
+	for i, j := range edges {
+		cnt[j] += i
+		if cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans) {
+			ans = j
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2374 Node With Highest Edge Score.rs](./2374%20Node%20With%20Highest%20Edge%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/node-with-highest-edge-score/description/
+
+impl Solution {
+    pub fn edge_score(edges: Vec<i32>) -> i32 {
+        let n = edges.len();
+        let mut cnt = vec![0_i64; n];
+        let mut ans = 0;
+
+        for (i, &j) in edges.iter().enumerate() {
+            let j = j as usize;
+            cnt[j] += i as i64;
+            if cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans) {
+                ans = j;
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2374](https://leetcode.cn/problems/node-with-highest-edge-score/description/) · [LeetCode #2374](https://leetcode.com/problems/node-with-highest-edge-score/description/)。

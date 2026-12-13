@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-operations-to-turn-array-into-a-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/description/) · [源码文件](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-operations-to-turn-array-into-a-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/description/) | 源码：[JavaScript](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.js) · [Go](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.go) · [Rust](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2422 Merge Operations to Turn Array Into a Palindrome.js](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.js)
 
 ```javascript
@@ -154,10 +156,74 @@ var minimumOperations = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2422 Merge Operations to Turn Array Into a Palindrome.go](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/description/
+
+func minimumOperations(nums []int) int {
+	i, j := 0, len(nums)-1
+	a, b := nums[i], nums[j]
+	ans := 0
+	for i < j {
+		if a < b {
+			i++
+			a += nums[i]
+			ans++
+		} else if b < a {
+			j--
+			b += nums[j]
+			ans++
+		} else {
+			i, j = i+1, j-1
+			a, b = nums[i], nums[j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2422 Merge Operations to Turn Array Into a Palindrome.rs](./2422%20Merge%20Operations%20to%20Turn%20Array%20Into%20a%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/description/
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>) -> i32 {
+        let mut i = 0usize;
+        let mut j = nums.len() - 1;
+        let mut a = nums[i] as i64;
+        let mut b = nums[j] as i64;
+        let mut ans = 0;
+        while i < j {
+            if a < b {
+                i += 1;
+                a += nums[i] as i64;
+                ans += 1;
+            } else if b < a {
+                j -= 1;
+                b += nums[j] as i64;
+                ans += 1;
+            } else {
+                i += 1;
+                j -= 1;
+                a = nums[i] as i64;
+                b = nums[j] as i64;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2422](https://leetcode.cn/problems/merge-operations-to-turn-array-into-a-palindrome/description/) · [LeetCode #2422](https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/description/)。

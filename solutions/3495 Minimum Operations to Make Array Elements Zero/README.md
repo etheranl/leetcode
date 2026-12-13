@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-elements-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-elements-zero/description/) · [源码文件](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-elements-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-elements-zero/description/) | 源码：[JavaScript](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.js) · [Go](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.go) · [Rust](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3495 Minimum Operations to Make Array Elements Zero.js](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.js)
 
 ```javascript
@@ -170,9 +172,73 @@ function minOperations(queries) {
 }
 ```
 
+### Go
+
+> 源码：[3495 Minimum Operations to Make Array Elements Zero.go](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-elements-zero/description/
+
+func minOperations(queries [][]int) (ans int64) {
+	f := func(x int64) (res int64) {
+		var p int64 = 1
+		i := int64(1)
+		for p <= x {
+			cnt := min(p*4-1, x) - p + 1
+			res += cnt * i
+			i++
+			p *= 4
+		}
+		return
+	}
+	for _, q := range queries {
+		l, r := int64(q[0]), int64(q[1])
+		s := f(r) - f(l-1)
+		mx := f(r) - f(r-1)
+		ans += max((s+1)/2, mx)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3495 Minimum Operations to Make Array Elements Zero.rs](./3495%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-elements-zero/description/
+
+impl Solution {
+    pub fn min_operations(queries: Vec<Vec<i32>>) -> i64 {
+        let f = |x: i64| -> i64 {
+            let mut res: i64 = 0;
+            let mut p: i64 = 1;
+            let mut i: i64 = 1;
+            while p <= x {
+                let cnt = std::cmp::min(p * 4 - 1, x) - p + 1;
+                res += cnt * i;
+                i += 1;
+                p *= 4;
+            }
+            res
+        };
+
+        let mut ans: i64 = 0;
+        for q in queries {
+            let l = q[0] as i64;
+            let r = q[1] as i64;
+            let s = f(r) - f(l - 1);
+            let mx = f(r) - f(r - 1);
+            ans += std::cmp::max((s + 1) / 2, mx);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3495](https://leetcode.cn/problems/minimum-operations-to-make-array-elements-zero/description/) · [LeetCode #3495](https://leetcode.com/problems/minimum-operations-to-make-array-elements-zero/description/)。

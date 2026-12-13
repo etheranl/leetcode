@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ways-to-make-a-fair-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-make-a-fair-array/description/) · [源码文件](./1664%20Ways%20to%20Make%20a%20Fair%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/ways-to-make-a-fair-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-make-a-fair-array/description/) | 源码：[JavaScript](./1664%20Ways%20to%20Make%20a%20Fair%20Array.js) · [Go](./1664%20Ways%20to%20Make%20a%20Fair%20Array.go) · [Rust](./1664%20Ways%20to%20Make%20a%20Fair%20Array.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1664 Ways to Make a Fair Array.js](./1664%20Ways%20to%20Make%20a%20Fair%20Array.js)
 
 ```javascript
@@ -145,9 +147,64 @@ var waysToMakeFair = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1664 Ways to Make a Fair Array.go](./1664%20Ways%20to%20Make%20a%20Fair%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ways-to-make-a-fair-array/description/
+
+func waysToMakeFair(nums []int) int {
+	s, r0 := 0, 0
+	for i, x := range nums {
+		s += x
+		if i%2 == 0 {
+			r0 += x
+		}
+	}
+	r := [2]int{r0, s - r0}
+	l := [2]int{}
+	ans := 0
+	for i, x := range nums {
+		r[i%2] -= x
+		if l[0]+r[1] == l[1]+r[0] {
+			ans++
+		}
+		l[i%2] += x
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1664 Ways to Make a Fair Array.rs](./1664%20Ways%20to%20Make%20a%20Fair%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ways-to-make-a-fair-array/description/
+
+impl Solution {
+    pub fn ways_to_make_fair(nums: Vec<i32>) -> i32 {
+        let s: i32 = nums.iter().sum();
+        let r0: i32 = nums.iter().step_by(2).sum();
+        let mut r = [r0, s - r0];
+        let mut l = [0, 0];
+        let mut ans = 0;
+        for (i, &x) in nums.iter().enumerate() {
+            r[i % 2] -= x;
+            if l[0] + r[1] == l[1] + r[0] {
+                ans += 1;
+            }
+            l[i % 2] += x;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1664](https://leetcode.cn/problems/ways-to-make-a-fair-array/description/) · [LeetCode #1664](https://leetcode.com/problems/ways-to-make-a-fair-array/description/)。

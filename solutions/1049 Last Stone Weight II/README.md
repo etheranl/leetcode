@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-stone-weight-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-stone-weight-ii/description/) · [源码文件](./1049%20Last%20Stone%20Weight%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-stone-weight-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-stone-weight-ii/description/) | 源码：[JavaScript](./1049%20Last%20Stone%20Weight%20II.js) · [Go](./1049%20Last%20Stone%20Weight%20II.go) · [Rust](./1049%20Last%20Stone%20Weight%20II.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1049 Last Stone Weight II.js](./1049%20Last%20Stone%20Weight%20II.js)
 
 ```javascript
@@ -121,9 +123,77 @@ var lastStoneWeightII = function (stones) {
 };
 ```
 
+### Go
+
+> 源码：[1049 Last Stone Weight II.go](./1049%20Last%20Stone%20Weight%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-stone-weight-ii/description/
+
+func lastStoneWeightII(stones []int) int {
+	s := 0
+	for _, v := range stones {
+		s += v
+	}
+	m, n := len(stones), s>>1
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			dp[i][j] = dp[i-1][j]
+			if stones[i-1] <= j {
+				dp[i][j] = max(dp[i][j], dp[i-1][j-stones[i-1]]+stones[i-1])
+			}
+		}
+	}
+	return s - dp[m][n]*2
+}
+```
+
+### Rust
+
+> 源码：[1049 Last Stone Weight II.rs](./1049%20Last%20Stone%20Weight%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-stone-weight-ii/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn last_stone_weight_ii(stones: Vec<i32>) -> i32 {
+        let n = stones.len();
+        let mut sum = 0;
+
+        for e in &stones {
+            sum += *e;
+        }
+
+        let m = (sum / 2) as usize;
+        let mut dp: Vec<Vec<i32>> = vec![vec![0; m + 1]; n + 1];
+
+        // Begin the actual dp process
+        for i in 1..=n {
+            for j in 1..=m {
+                dp[i][j] = if stones[i - 1] > (j as i32) {
+                    dp[i - 1][j]
+                } else {
+                    std::cmp::max(
+                        dp[i - 1][j],
+                        dp[i - 1][j - (stones[i - 1] as usize)] + stones[i - 1],
+                    )
+                };
+            }
+        }
+
+        sum - 2 * dp[n][m]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1049](https://leetcode.cn/problems/last-stone-weight-ii/description/) · [LeetCode #1049](https://leetcode.com/problems/last-stone-weight-ii/description/)。

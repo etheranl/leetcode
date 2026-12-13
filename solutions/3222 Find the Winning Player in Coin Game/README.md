@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`博弈`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-winning-player-in-coin-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-winning-player-in-coin-game/description/) · [源码文件](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-winning-player-in-coin-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-winning-player-in-coin-game/description/) | 源码：[JavaScript](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.js) · [Go](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.go) · [Rust](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3222 Find the Winning Player in Coin Game.js](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.js)
 
 ```javascript
@@ -120,9 +122,45 @@ function winningPlayer(x, y) {
 }
 ```
 
+### Go
+
+> 源码：[3222 Find the Winning Player in Coin Game.go](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-winning-player-in-coin-game/description/
+
+func losingPlayer(x int, y int) string {
+	k := min(x/2, y/8)
+	x -= 2 * k
+	y -= 8 * k
+	if x > 0 && y >= 4 {
+		return "Alice"
+	}
+	return "Bob"
+}
+```
+
+### Rust
+
+> 源码：[3222 Find the Winning Player in Coin Game.rs](./3222%20Find%20the%20Winning%20Player%20in%20Coin%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-winning-player-in-coin-game/description/
+
+impl Solution {
+    pub fn winning_player(x: i32, y: i32) -> String {
+        let x = x.cast_unsigned();
+        let y = y.cast_unsigned();
+
+        String::from(if x.min(y / 4).is_multiple_of(2) { "Bob" } else { "Alice" })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3222](https://leetcode.cn/problems/find-the-winning-player-in-coin-game/description/) · [LeetCode #3222](https://leetcode.com/problems/find-the-winning-player-in-coin-game/description/)。

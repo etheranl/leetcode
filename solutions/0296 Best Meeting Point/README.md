@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-meeting-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-meeting-point/description/) · [源码文件](./296%20Best%20Meeting%20Point.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-meeting-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-meeting-point/description/) | 源码：[JavaScript](./296%20Best%20Meeting%20Point.js) · [Go](./296%20Best%20Meeting%20Point.go) · [Rust](./296%20Best%20Meeting%20Point.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[296 Best Meeting Point.js](./296%20Best%20Meeting%20Point.js)
 
 ```javascript
@@ -123,9 +125,93 @@ var minTotalDistance = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[296 Best Meeting Point.go](./296%20Best%20Meeting%20Point.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-meeting-point/description/
+
+func minTotalDistance(grid [][]int) int {
+	rows, cols := []int{}, []int{}
+	for i, row := range grid {
+		for j, v := range row {
+			if v == 1 {
+				rows = append(rows, i)
+				cols = append(cols, j)
+			}
+		}
+	}
+	sort.Ints(cols)
+	i := rows[len(rows)>>1]
+	j := cols[len(cols)>>1]
+	f := func(arr []int, x int) int {
+		s := 0
+		for _, v := range arr {
+			s += abs(v - x)
+		}
+		return s
+	}
+	return f(rows, i) + f(cols, j)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[296 Best Meeting Point.rs](./296%20Best%20Meeting%20Point.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-meeting-point/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_total_distance(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let m = grid[0].len();
+
+        let mut row_vec = Vec::new();
+        let mut col_vec = Vec::new();
+
+        // Initialize the two vector
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == 1 {
+                    row_vec.push(i as i32);
+                    col_vec.push(j as i32);
+                }
+            }
+        }
+
+        // Since the row vector is originally sorted, we only need to sort the col vector here
+        col_vec.sort();
+
+        Self::compute_manhattan_dis(&row_vec, row_vec[row_vec.len() / 2])
+            + Self::compute_manhattan_dis(&col_vec, col_vec[col_vec.len() / 2])
+    }
+
+    #[allow(dead_code)]
+    fn compute_manhattan_dis(v: &Vec<i32>, e: i32) -> i32 {
+        let mut ret = 0;
+
+        for num in v {
+            ret += (num - e).abs();
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #296](https://leetcode.cn/problems/best-meeting-point/description/) · [LeetCode #296](https://leetcode.com/problems/best-meeting-point/description/)。

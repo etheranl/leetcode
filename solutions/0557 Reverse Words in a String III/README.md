@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string-iii/description/) · [源码文件](./557%20Reverse%20Words%20in%20a%20String%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string-iii/description/) | 源码：[JavaScript](./557%20Reverse%20Words%20in%20a%20String%20III.js) · [Go](./557%20Reverse%20Words%20in%20a%20String%20III.go) · [Rust](./557%20Reverse%20Words%20in%20a%20String%20III.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[557 Reverse Words in a String III.js](./557%20Reverse%20Words%20in%20a%20String%20III.js)
 
 ```javascript
@@ -92,9 +94,44 @@ var reverseWords = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[557 Reverse Words in a String III.go](./557%20Reverse%20Words%20in%20a%20String%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string-iii/description/
+
+func reverseWords(s string) string {
+	words := strings.Fields(s)
+	for i, w := range words {
+		t := []byte(w)
+		slices.Reverse(t)
+		words[i] = string(t)
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[557 Reverse Words in a String III.rs](./557%20Reverse%20Words%20in%20a%20String%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string-iii/description/
+
+impl Solution {
+    pub fn reverse_words(s: String) -> String {
+        s.split(' ')
+            .map(|s| s.chars().rev().collect::<String>())
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #557](https://leetcode.cn/problems/reverse-words-in-a-string-iii/description/) · [LeetCode #557](https://leetcode.com/problems/reverse-words-in-a-string-iii/description/)。

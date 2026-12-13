@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-permutation/description/) · [源码文件](./31%20Next%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-permutation/description/) | 源码：[JavaScript](./31%20Next%20Permutation.js) · [Go](./31%20Next%20Permutation.go) · [Rust](./31%20Next%20Permutation.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[31 Next Permutation.js](./31%20Next%20Permutation.js)
 
 ```javascript
@@ -129,9 +131,63 @@ var nextPermutation = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[31 Next Permutation.go](./31%20Next%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-permutation/description/
+
+func nextPermutation(nums []int) {
+	n := len(nums)
+	i := n - 2
+	for ; i >= 0 && nums[i] >= nums[i+1]; i-- {
+	}
+	if i >= 0 {
+		for j := n - 1; j > i; j-- {
+			if nums[j] > nums[i] {
+				nums[i], nums[j] = nums[j], nums[i]
+				break
+			}
+		}
+	}
+	for j, k := i+1, n-1; j < k; j, k = j+1, k-1 {
+		nums[j], nums[k] = nums[k], nums[j]
+	}
+}
+```
+
+### Rust
+
+> 源码：[31 Next Permutation.rs](./31%20Next%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-permutation/description/
+
+impl Solution {
+    pub fn next_permutation(nums: &mut Vec<i32>) {
+        let n = nums.len();
+        let mut i = n;
+        while i > 1 && nums[i - 2] >= nums[i - 1] {
+            i -= 1;
+        }
+        // nums[i-1..] is the longest non-increasing suffix; pivot is nums[i-1]
+        if i > 1 {
+            let pivot = i - 2;
+            let mut j = n - 1;
+            while nums[j] <= nums[pivot] {
+                j -= 1;
+            }
+            nums.swap(pivot, j);
+        }
+        nums[i - 1..].reverse();
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #31](https://leetcode.cn/problems/next-permutation/description/) · [LeetCode #31](https://leetcode.com/problems/next-permutation/description/)。

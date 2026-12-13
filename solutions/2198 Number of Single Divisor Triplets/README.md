@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-single-divisor-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-single-divisor-triplets/description/) · [源码文件](./2198%20Number%20of%20Single%20Divisor%20Triplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-single-divisor-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-single-divisor-triplets/description/) | 源码：[JavaScript](./2198%20Number%20of%20Single%20Divisor%20Triplets.js) · [Go](./2198%20Number%20of%20Single%20Divisor%20Triplets.go) · [Rust](./2198%20Number%20of%20Single%20Divisor%20Triplets.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2198 Number of Single Divisor Triplets.js](./2198%20Number%20of%20Single%20Divisor%20Triplets.js)
 
 ```javascript
@@ -153,9 +155,97 @@ function singleDivisorTriplet(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2198 Number of Single Divisor Triplets.go](./2198%20Number%20of%20Single%20Divisor%20Triplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-single-divisor-triplets/description/
+
+func singleDivisorTriplet(nums []int) (ans int64) {
+	cnt := [101]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	f := func(a, b int) int {
+		if a%b == 0 {
+			return 1
+		}
+		return 0
+	}
+	for a := 1; a <= 100; a++ {
+		for b := 1; b <= 100; b++ {
+			for c := 1; c <= 100; c++ {
+				s := a + b + c
+				t := f(s, a) + f(s, b) + f(s, c)
+				if t == 1 {
+					if a == b {
+						ans += int64(cnt[a] * (cnt[a] - 1) * cnt[c])
+					} else if a == c {
+						ans += int64(cnt[a] * (cnt[a] - 1) * cnt[b])
+					} else if b == c {
+						ans += int64(cnt[b] * (cnt[b] - 1) * cnt[a])
+					} else {
+						ans += int64(cnt[a] * cnt[b] * cnt[c])
+					}
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2198 Number of Single Divisor Triplets.rs](./2198%20Number%20of%20Single%20Divisor%20Triplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-single-divisor-triplets/description/
+
+impl Solution {
+    pub fn single_divisor_triplet(nums: Vec<i32>) -> i64 {
+        let mut cnt = [0i64; 101];
+        for x in nums {
+            cnt[x as usize] += 1;
+        }
+        let f = |a: usize, b: usize| -> i32 { i32::from(a % b == 0) };
+        let mut ans = 0i64;
+        for a in 1..=100 {
+            if cnt[a] == 0 {
+                continue;
+            }
+            for b in 1..=100 {
+                if cnt[b] == 0 {
+                    continue;
+                }
+                for c in 1..=100 {
+                    if cnt[c] == 0 {
+                        continue;
+                    }
+                    let s = a + b + c;
+                    if f(s, a) + f(s, b) + f(s, c) == 1 {
+                        if a == b {
+                            ans += cnt[a] * (cnt[a] - 1) * cnt[c];
+                        } else if a == c {
+                            ans += cnt[a] * (cnt[a] - 1) * cnt[b];
+                        } else if b == c {
+                            ans += cnt[b] * (cnt[b] - 1) * cnt[a];
+                        } else {
+                            ans += cnt[a] * cnt[b] * cnt[c];
+                        }
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2198](https://leetcode.cn/problems/number-of-single-divisor-triplets/description/) · [LeetCode #2198](https://leetcode.com/problems/number-of-single-divisor-triplets/description/)。

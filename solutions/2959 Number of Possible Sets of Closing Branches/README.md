@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`图`、`枚举`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-possible-sets-of-closing-branches/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/description/) · [源码文件](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-possible-sets-of-closing-branches/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/description/) | 源码：[JavaScript](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.js) · [Go](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.go) · [Rust](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2959 Number of Possible Sets of Closing Branches.js](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.js)
 
 ```javascript
@@ -180,9 +182,112 @@ function numberOfSets(n, maxDistance, roads) {
 }
 ```
 
+### Go
+
+> 源码：[2959 Number of Possible Sets of Closing Branches.go](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/description/
+
+func numberOfSets(n int, maxDistance int, roads [][]int) (ans int) {
+	for mask := 0; mask < 1<<n; mask++ {
+		g := make([][]int, n)
+		for i := range g {
+			g[i] = make([]int, n)
+			for j := range g[i] {
+				g[i][j] = 1 << 29
+			}
+		}
+		for _, e := range roads {
+			u, v, w := e[0], e[1], e[2]
+			if mask>>u&1 == 1 && mask>>v&1 == 1 {
+				g[u][v] = min(g[u][v], w)
+				g[v][u] = min(g[v][u], w)
+			}
+		}
+		for k := 0; k < n; k++ {
+			if mask>>k&1 == 1 {
+				g[k][k] = 0
+				for i := 0; i < n; i++ {
+					for j := 0; j < n; j++ {
+						g[i][j] = min(g[i][j], g[i][k]+g[k][j])
+					}
+				}
+			}
+		}
+		ok := 1
+		for i := 0; i < n && ok == 1; i++ {
+			for j := 0; j < n && ok == 1; j++ {
+				if mask>>i&1 == 1 && mask>>j&1 == 1 && g[i][j] > maxDistance {
+					ok = 0
+				}
+			}
+		}
+		ans += ok
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2959 Number of Possible Sets of Closing Branches.rs](./2959%20Number%20of%20Possible%20Sets%20of%20Closing%20Branches.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/description/
+
+impl Solution {
+    pub fn number_of_sets(n: i32, max_distance: i32, roads: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut ans = 0;
+        for mask in 0..(1usize << n) {
+            let mut g = vec![vec![1 << 29; n]; n];
+            for i in 0..n {
+                g[i][i] = 0;
+            }
+            for e in &roads {
+                let (u, v, w) = (e[0] as usize, e[1] as usize, e[2]);
+                if (mask >> u) & 1 == 1 && (mask >> v) & 1 == 1 {
+                    g[u][v] = g[u][v].min(w);
+                    g[v][u] = g[v][u].min(w);
+                }
+            }
+            for k in 0..n {
+                if (mask >> k) & 1 == 1 {
+                    for i in 0..n {
+                        for j in 0..n {
+                            g[i][j] = g[i][j].min(g[i][k] + g[k][j]);
+                        }
+                    }
+                }
+            }
+            let mut ok = true;
+            for i in 0..n {
+                if (mask >> i) & 1 == 0 {
+                    continue;
+                }
+                for j in 0..n {
+                    if (mask >> j) & 1 == 1 && g[i][j] > max_distance {
+                        ok = false;
+                        break;
+                    }
+                }
+                if !ok {
+                    break;
+                }
+            }
+            if ok {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2959](https://leetcode.cn/problems/number-of-possible-sets-of-closing-branches/description/) · [LeetCode #2959](https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/description/)。

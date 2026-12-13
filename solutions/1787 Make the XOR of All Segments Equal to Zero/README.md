@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`动态规划`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-the-xor-of-all-segments-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/description/) · [源码文件](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-the-xor-of-all-segments-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/description/) | 源码：[JavaScript](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.js) · [Go](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.go) · [Rust](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1787 Make the XOR of All Segments Equal to Zero.js](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.js)
 
 ```javascript
@@ -177,10 +179,105 @@ var minChanges = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1787 Make the XOR of All Segments Equal to Zero.go](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/description/
+
+func minChanges(nums []int, k int) int {
+	n := 1 << 10
+	cnt := make([]map[int]int, k)
+	for i := range cnt {
+		cnt[i] = map[int]int{}
+	}
+	size := make([]int, k)
+	for i, v := range nums {
+		cnt[i%k][v]++
+		size[i%k]++
+	}
+	f := make([]int, n)
+	for i := 1; i < n; i++ {
+		f[i] = 0x3f3f3f3f
+	}
+	for i, sz := range size {
+		g := make([]int, n)
+		x := slices.Min(f) + sz
+		for i := range g {
+			g[i] = x
+		}
+		for j := 0; j < n; j++ {
+			for v, c := range cnt[i] {
+				g[j] = min(g[j], f[j^v]+sz-c)
+			}
+		}
+		f = g
+	}
+	return f[0]
+}
+```
+
+### Rust
+
+> 源码：[1787 Make the XOR of All Segments Equal to Zero.rs](./1787%20Make%20the%20XOR%20of%20All%20Segments%20Equal%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/description/
+
+use std::array;
+
+impl Solution {
+    pub fn min_changes(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+
+        assert!(k >= 1 && k <= nums.len());
+
+        let mut cache = [u16::MAX; 1024];
+        let mut column_nums = Vec::new();
+
+        cache[0] = 0;
+
+        for i in 0..k {
+            let mut counts = [0_u16; 1024];
+            let iter = nums[i..].iter().step_by(k).map(|&x| x.cast_unsigned() as usize);
+            let rows = iter.len() as u16;
+
+            for num in iter {
+                let count = &mut counts[num];
+
+                if *count == 0 {
+                    column_nums.push(num);
+                }
+
+                *count += 1;
+            }
+
+            let base_min_changes = cache.iter().copied().min().unwrap() + rows;
+
+            cache = array::from_fn(|target| {
+                let mut min_changes = base_min_changes;
+
+                for &last in &column_nums {
+                    min_changes = min_changes.min((rows - counts[last]).saturating_add(cache[target ^ last]));
+                }
+
+                min_changes
+            });
+
+            column_nums.clear();
+        }
+
+        i32::from(cache[0])
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1787](https://leetcode.cn/problems/make-the-xor-of-all-segments-equal-to-zero/description/) · [LeetCode #1787](https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/description/)。

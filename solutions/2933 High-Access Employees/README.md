@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/high-access-employees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/high-access-employees/description/) · [源码文件](./2933%20High-Access%20Employees.js)
+> [力扣中文题面](https://leetcode.cn/problems/high-access-employees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/high-access-employees/description/) | 源码：[JavaScript](./2933%20High-Access%20Employees.js) · [Go](./2933%20High-Access%20Employees.go) · [Rust](./2933%20High-Access%20Employees.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2933 High-Access Employees.js](./2933%20High-Access%20Employees.js)
 
 ```javascript
@@ -149,9 +151,67 @@ function findHighAccessEmployees(access_times) {
 }
 ```
 
+### Go
+
+> 源码：[2933 High-Access Employees.go](./2933%20High-Access%20Employees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/high-access-employees/description/
+
+func findHighAccessEmployees(access_times [][]string) (ans []string) {
+	d := map[string][]int{}
+	for _, e := range access_times {
+		name, s := e[0], e[1]
+		h, _ := strconv.Atoi(s[:2])
+		m, _ := strconv.Atoi(s[2:])
+		t := h*60 + m
+		d[name] = append(d[name], t)
+	}
+	for name, ts := range d {
+		sort.Ints(ts)
+		for i := 2; i < len(ts); i++ {
+			if ts[i]-ts[i-2] < 60 {
+				ans = append(ans, name)
+				break
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2933 High-Access Employees.rs](./2933%20High-Access%20Employees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/high-access-employees/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_high_access_employees(access_times: Vec<Vec<String>>) -> Vec<String> {
+        let mut d: HashMap<String, Vec<i32>> = HashMap::new();
+        for e in access_times {
+            let h: i32 = e[1][..2].parse().unwrap();
+            let m: i32 = e[1][2..].parse().unwrap();
+            d.entry(e[0].clone()).or_default().push(h * 60 + m);
+        }
+        let mut ans = Vec::new();
+        for (name, mut ts) in d {
+            ts.sort_unstable();
+            if ts.windows(3).any(|w| w[2] - w[0] < 60) {
+                ans.push(name);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2933](https://leetcode.cn/problems/high-access-employees/description/) · [LeetCode #2933](https://leetcode.com/problems/high-access-employees/description/)。

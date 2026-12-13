@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-parentheses-string-can-be-valid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/description/) · [源码文件](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-parentheses-string-can-be-valid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/description/) | 源码：[JavaScript](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.js) · [Go](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.go) · [Rust](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2116 Check if a Parentheses String Can Be Valid.js](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.js)
 
 ```javascript
@@ -186,9 +188,112 @@ function canBeValid(s, locked) {
 }
 ```
 
+### Go
+
+> 源码：[2116 Check if a Parentheses String Can Be Valid.go](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/description/
+
+func canBeValid(s string, locked string) bool {
+	n := len(s)
+	if n%2 == 1 {
+		return false
+	}
+	x := 0
+	for i := range s {
+		if s[i] == '(' || locked[i] == '0' {
+			x++
+		} else if x > 0 {
+			x--
+		} else {
+			return false
+		}
+	}
+	x = 0
+	for i := n - 1; i >= 0; i-- {
+		if s[i] == ')' || locked[i] == '0' {
+			x++
+		} else if x > 0 {
+			x--
+		} else {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2116 Check if a Parentheses String Can Be Valid.rs](./2116%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/description/
+
+impl Solution {
+    pub fn can_be_valid(s: String, locked: String) -> bool {
+        s.len().is_multiple_of(2) && {
+            let iter = s.bytes().zip(locked.bytes());
+
+            // Forward.
+
+            let mut budget = 0;
+            let mut stack = 0;
+
+            for (c, locked) in iter.clone() {
+                if locked == b'0' {
+                    budget += 1;
+                } else if c == b'(' {
+                    stack += 1;
+                } else if stack == 0 {
+                    if budget == 0 {
+                        return false;
+                    }
+
+                    budget -= 1;
+                } else {
+                    stack -= 1;
+                }
+            }
+
+            if budget < stack {
+                return false;
+            }
+
+            // Backward.
+
+            budget = 0;
+            stack = 0;
+
+            for (c, locked) in iter.rev() {
+                if locked == b'0' {
+                    budget += 1;
+                } else if c == b'(' {
+                    if stack == 0 {
+                        if budget == 0 {
+                            return false;
+                        }
+
+                        budget -= 1;
+                    } else {
+                        stack -= 1;
+                    }
+                } else {
+                    stack += 1;
+                }
+            }
+
+            stack <= budget
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2116](https://leetcode.cn/problems/check-if-a-parentheses-string-can-be-valid/description/) · [LeetCode #2116](https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/description/)。

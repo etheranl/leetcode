@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`设计`、`二叉搜索树`、`二叉树`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-search-tree-iterator-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search-tree-iterator-ii/description/) · [源码文件](./1586%20Binary%20Search%20Tree%20Iterator%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-search-tree-iterator-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search-tree-iterator-ii/description/) | 源码：[JavaScript](./1586%20Binary%20Search%20Tree%20Iterator%20II.js) · [Go](./1586%20Binary%20Search%20Tree%20Iterator%20II.go) · [Rust](./1586%20Binary%20Search%20Tree%20Iterator%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1586 Binary Search Tree Iterator II.js](./1586%20Binary%20Search%20Tree%20Iterator%20II.js)
 
 ```javascript
@@ -144,9 +146,123 @@ class BSTIterator {
 }
 ```
 
+### Go
+
+> 源码：[1586 Binary Search Tree Iterator II.go](./1586%20Binary%20Search%20Tree%20Iterator%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-search-tree-iterator-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+type BSTIterator struct {
+	nums []int
+	i, n int
+}
+
+func Constructor(root *TreeNode) BSTIterator {
+	nums := []int{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		nums = append(nums, root.Val)
+		dfs(root.Right)
+	}
+	dfs(root)
+	return BSTIterator{nums, -1, len(nums)}
+}
+
+func (this *BSTIterator) HasNext() bool {
+	return this.i < this.n-1
+}
+
+func (this *BSTIterator) Next() int {
+	this.i++
+	return this.nums[this.i]
+}
+
+func (this *BSTIterator) HasPrev() bool {
+	return this.i > 0
+}
+
+func (this *BSTIterator) Prev() int {
+	this.i--
+	return this.nums[this.i]
+}
+
+/**
+ * Your BSTIterator object will be instantiated and called as such:
+ * obj := Constructor(root);
+ * param_1 := obj.HasNext();
+ * param_2 := obj.Next();
+ * param_3 := obj.HasPrev();
+ * param_4 := obj.Prev();
+ */
+```
+
+### Rust
+
+> 源码：[1586 Binary Search Tree Iterator II.rs](./1586%20Binary%20Search%20Tree%20Iterator%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-search-tree-iterator-ii/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+pub struct BSTIterator {
+    nums: Vec<i32>,
+    idx: isize,
+}
+
+impl BSTIterator {
+    pub fn new(root: Option<Rc<RefCell<TreeNode>>>) -> Self {
+        fn inorder(node: &Option<Rc<RefCell<TreeNode>>>, nums: &mut Vec<i32>) {
+            let Some(rc) = node else { return; };
+            let n = rc.borrow();
+            inorder(&n.left, nums);
+            nums.push(n.val);
+            inorder(&n.right, nums);
+        }
+
+        let mut nums = Vec::new();
+        inorder(&root, &mut nums);
+        BSTIterator { nums, idx: -1 }
+    }
+
+    pub fn has_next(&self) -> bool {
+        self.idx + 1 < self.nums.len() as isize
+    }
+
+    pub fn next(&mut self) -> i32 {
+        self.idx += 1;
+        self.nums[self.idx as usize]
+    }
+
+    pub fn has_prev(&self) -> bool {
+        self.idx > 0
+    }
+
+    pub fn prev(&mut self) -> i32 {
+        self.idx -= 1;
+        self.nums[self.idx as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1586](https://leetcode.cn/problems/binary-search-tree-iterator-ii/description/) · [LeetCode #1586](https://leetcode.com/problems/binary-search-tree-iterator-ii/description/)。

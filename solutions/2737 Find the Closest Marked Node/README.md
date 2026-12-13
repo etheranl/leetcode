@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-closest-marked-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-closest-marked-node/description/) · [源码文件](./2737%20Find%20the%20Closest%20Marked%20Node.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-closest-marked-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-closest-marked-node/description/) | 源码：[JavaScript](./2737%20Find%20the%20Closest%20Marked%20Node.js) · [Go](./2737%20Find%20the%20Closest%20Marked%20Node.go) · [Rust](./2737%20Find%20the%20Closest%20Marked%20Node.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2737 Find the Closest Marked Node.js](./2737%20Find%20the%20Closest%20Marked%20Node.js)
 
 ```javascript
@@ -153,9 +155,108 @@ function minimumDistance(n, edges, s, marked) {
 }
 ```
 
+### Go
+
+> 源码：[2737 Find the Closest Marked Node.go](./2737%20Find%20the%20Closest%20Marked%20Node.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-closest-marked-node/description/
+
+func minimumDistance(n int, edges [][]int, s int, marked []int) int {
+	const inf = 1 << 29
+	g := make([][]int, n)
+	dist := make([]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+		dist[i] = inf
+	}
+	dist[s] = 0
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u][v] = min(g[u][v], w)
+	}
+	vis := make([]bool, n)
+	for _ = range g {
+		t := -1
+		for j := 0; j < n; j++ {
+			if !vis[j] && (t == -1 || dist[j] < dist[t]) {
+				t = j
+			}
+		}
+		vis[t] = true
+		for j := 0; j < n; j++ {
+			dist[j] = min(dist[j], dist[t]+g[t][j])
+		}
+	}
+	ans := inf
+	for _, i := range marked {
+		ans = min(ans, dist[i])
+	}
+	if ans >= inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2737 Find the Closest Marked Node.rs](./2737%20Find%20the%20Closest%20Marked%20Node.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-closest-marked-node/description/
+
+impl Solution {
+    pub fn minimum_distance(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        s: i32,
+        marked: Vec<i32>,
+    ) -> i32 {
+        const INF: i64 = 1i64 << 50;
+        let n = n as usize;
+        let mut g = vec![vec![INF; n]; n];
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2] as i64);
+            g[u][v] = g[u][v].min(w);
+        }
+
+        let mut dist = vec![INF; n];
+        dist[s as usize] = 0;
+        let mut vis = vec![false; n];
+
+        for _ in 0..n {
+            let mut t = usize::MAX;
+            for j in 0..n {
+                if !vis[j] && (t == usize::MAX || dist[j] < dist[t]) {
+                    t = j;
+                }
+            }
+            if t == usize::MAX || dist[t] >= INF {
+                break;
+            }
+            vis[t] = true;
+            for j in 0..n {
+                dist[j] = dist[j].min(dist[t] + g[t][j]);
+            }
+        }
+
+        let ans = marked
+            .into_iter()
+            .map(|i| dist[i as usize])
+            .min()
+            .unwrap_or(INF);
+        if ans >= INF { -1 } else { ans as i32 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2737](https://leetcode.cn/problems/find-the-closest-marked-node/description/) · [LeetCode #2737](https://leetcode.com/problems/find-the-closest-marked-node/description/)。

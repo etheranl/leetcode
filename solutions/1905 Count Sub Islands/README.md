@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-sub-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sub-islands/description/) · [源码文件](./1905%20Count%20Sub%20Islands.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-sub-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sub-islands/description/) | 源码：[JavaScript](./1905%20Count%20Sub%20Islands.js) · [Go](./1905%20Count%20Sub%20Islands.go) · [Rust](./1905%20Count%20Sub%20Islands.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1905 Count Sub Islands.js](./1905%20Count%20Sub%20Islands.js)
 
 ```javascript
@@ -127,9 +129,98 @@ function countSubIslands(grid1, grid2) {
 }
 ```
 
+### Go
+
+> 源码：[1905 Count Sub Islands.go](./1905%20Count%20Sub%20Islands.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-sub-islands/description/
+
+func countSubIslands(grid1 [][]int, grid2 [][]int) (ans int) {
+	m, n := len(grid1), len(grid1[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		ok := grid1[i][j]
+		grid2[i][j] = 0
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid2[x][y] == 1 && dfs(x, y) == 0 {
+				ok = 0
+			}
+		}
+		return ok
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid2[i][j] == 1 {
+				ans += dfs(i, j)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1905 Count Sub Islands.rs](./1905%20Count%20Sub%20Islands.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-sub-islands/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn count_sub_islands(grid1: Vec<Vec<i32>>, grid2: Vec<Vec<i32>>) -> i32 {
+        let mut grid2 = grid2;
+        let rows = grid1.len();
+        let columns = grid1.first().map_or(0, Vec::len);
+        let mut result = 0;
+        let mut queue = VecDeque::new();
+
+        for y in 0..rows {
+            for x in 0..columns {
+                if let state @ 1 = &mut grid2[y][x] {
+                    *state = 0;
+
+                    let mut is_sub_island = grid1[y][x] != 0;
+                    let mut y = y;
+                    let mut x = x;
+
+                    loop {
+                        for next in [(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)] {
+                            if let Some(state @ 1) = grid2.get_mut(next.0).and_then(|row| row.get_mut(next.1)) {
+                                *state = 0;
+
+                                is_sub_island &= grid1[next.0][next.1] != 0;
+
+                                queue.push_back((next.0 as u16, next.1 as u16));
+                            }
+                        }
+
+                        if let Some(next) = queue.pop_front() {
+                            y = usize::from(next.0);
+                            x = usize::from(next.1);
+                        } else {
+                            break;
+                        }
+                    }
+
+                    result += i32::from(is_sub_island);
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1905](https://leetcode.cn/problems/count-sub-islands/description/) · [LeetCode #1905](https://leetcode.com/problems/count-sub-islands/description/)。

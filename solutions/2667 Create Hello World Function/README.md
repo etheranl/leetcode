@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-hello-world-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-hello-world-function/description/) · [源码文件](./2667%20Create%20Hello%20World%20Function.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-hello-world-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-hello-world-function/description/) | 源码：[JavaScript](./2667%20Create%20Hello%20World%20Function.js)
 
 ## 题目描述
 
@@ -69,6 +69,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2667 Create Hello World Function.js](./2667%20Create%20Hello%20World%20Function.js)
 
 ```javascript
@@ -90,5 +92,5 @@ function createHelloWorld() {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2667](https://leetcode.cn/problems/create-hello-world-function/description/) · [LeetCode #2667](https://leetcode.com/problems/create-hello-world-function/description/)。

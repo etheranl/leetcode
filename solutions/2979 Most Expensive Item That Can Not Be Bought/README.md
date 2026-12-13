@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-expensive-item-that-can-not-be-bought/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-expensive-item-that-can-not-be-bought/description/) · [源码文件](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-expensive-item-that-can-not-be-bought/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-expensive-item-that-can-not-be-bought/description/) | 源码：[JavaScript](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.js) · [Go](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.go) · [Rust](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2979 Most Expensive Item That Can Not Be Bought.js](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.js)
 
 ```javascript
@@ -92,9 +94,35 @@ function mostExpensiveItem(primeOne, primeTwo) {
 }
 ```
 
+### Go
+
+> 源码：[2979 Most Expensive Item That Can Not Be Bought.go](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-expensive-item-that-can-not-be-bought/description/
+
+func mostExpensiveItem(primeOne int, primeTwo int) int {
+	return primeOne*primeTwo - primeOne - primeTwo
+}
+```
+
+### Rust
+
+> 源码：[2979 Most Expensive Item That Can Not Be Bought.rs](./2979%20Most%20Expensive%20Item%20That%20Can%20Not%20Be%20Bought.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-expensive-item-that-can-not-be-bought/description/
+
+impl Solution {
+    pub fn most_expensive_item(prime_one: i32, prime_two: i32) -> i32 {
+        prime_one * prime_two - prime_one - prime_two
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2979](https://leetcode.cn/problems/most-expensive-item-that-can-not-be-bought/description/) · [LeetCode #2979](https://leetcode.com/problems/most-expensive-item-that-can-not-be-bought/description/)。

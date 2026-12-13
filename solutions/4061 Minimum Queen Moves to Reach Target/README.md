@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-queen-moves-to-reach-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-queen-moves-to-reach-target/description/) · [源码文件](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-queen-moves-to-reach-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-queen-moves-to-reach-target/description/) | 源码：[JavaScript](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.js) · [Go](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.go) · [Rust](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4061 Minimum Queen Moves to Reach Target.js](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.js)
 
 ```javascript
@@ -144,9 +146,63 @@ function minQueenMoves(source, target) {
 }
 ```
 
+### Go
+
+> 源码：[4061 Minimum Queen Moves to Reach Target.go](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-queen-moves-to-reach-target/description/
+
+func minQueenMoves(source []int, target []int) int {
+	sr, sc := source[0], source[1]
+	tr, tc := target[0], target[1]
+	if sr == tr && sc == tc {
+		return 0
+	}
+	if sr == tr || sc == tc || abs(sr-tr) == abs(sc-tc) {
+		return 1
+	}
+	return 2
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4061 Minimum Queen Moves to Reach Target.rs](./4061%20Minimum%20Queen%20Moves%20to%20Reach%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-queen-moves-to-reach-target/description/
+
+impl Solution {
+    pub fn min_queen_moves(source: Vec<i32>, target: Vec<i32>) -> i32 {
+        let [x_1, y_1] = <[_; 2]>::try_from(source).ok().unwrap();
+        let [x_2, y_2] = <[_; 2]>::try_from(target).ok().unwrap();
+
+        #[expect(clippy::suspicious_operation_groupings, reason = "by design")]
+        if x_1 == x_2 {
+            if y_1 == y_2 {
+                return 0;
+            }
+        } else if y_1 != y_2 && x_1.abs_diff(x_2) != y_1.abs_diff(y_2) {
+            return 2;
+        }
+
+        1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4061](https://leetcode.cn/problems/minimum-queen-moves-to-reach-target/description/) · [LeetCode #4061](https://leetcode.com/problems/minimum-queen-moves-to-reach-target/description/)。

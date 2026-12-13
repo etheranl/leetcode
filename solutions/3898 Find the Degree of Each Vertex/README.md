@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-degree-of-each-vertex/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-degree-of-each-vertex/description/) · [源码文件](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-degree-of-each-vertex/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-degree-of-each-vertex/description/) | 源码：[JavaScript](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.js) · [Go](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.go) · [Rust](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3898 Find the Degree of Each Vertex.js](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.js)
 
 ```javascript
@@ -158,9 +160,42 @@ function findDegrees(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[3898 Find the Degree of Each Vertex.go](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-degree-of-each-vertex/description/
+
+func findDegrees(matrix [][]int) []int {
+	ans := make([]int, len(matrix))
+	for i, row := range matrix {
+		for _, x := range row {
+			ans[i] += x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3898 Find the Degree of Each Vertex.rs](./3898%20Find%20the%20Degree%20of%20Each%20Vertex.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-degree-of-each-vertex/description/
+
+impl Solution {
+    pub fn find_degrees(matrix: Vec<Vec<i32>>) -> Vec<i32> {
+        matrix.iter().map(|row| row.iter().sum()).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3898](https://leetcode.cn/problems/find-the-degree-of-each-vertex/description/) · [LeetCode #3898](https://leetcode.com/problems/find-the-degree-of-each-vertex/description/)。

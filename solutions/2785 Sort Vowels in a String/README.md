@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-vowels-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-vowels-in-a-string/description/) · [源码文件](./2785%20Sort%20Vowels%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-vowels-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-vowels-in-a-string/description/) | 源码：[JavaScript](./2785%20Sort%20Vowels%20in%20a%20String.js) · [Go](./2785%20Sort%20Vowels%20in%20a%20String.go) · [Rust](./2785%20Sort%20Vowels%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2785 Sort Vowels in a String.js](./2785%20Sort%20Vowels%20in%20a%20String.js)
 
 ```javascript
@@ -126,9 +128,69 @@ function sortVowels(s) {
 }
 ```
 
+### Go
+
+> 源码：[2785 Sort Vowels in a String.go](./2785%20Sort%20Vowels%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-vowels-in-a-string/description/
+
+func sortVowels(s string) string {
+	cs := []byte(s)
+	vs := []byte{}
+	for _, c := range cs {
+		d := c | 32
+		if d == 'a' || d == 'e' || d == 'i' || d == 'o' || d == 'u' {
+			vs = append(vs, c)
+		}
+	}
+	sort.Slice(vs, func(i, j int) bool { return vs[i] < vs[j] })
+	j := 0
+	for i, c := range cs {
+		d := c | 32
+		if d == 'a' || d == 'e' || d == 'i' || d == 'o' || d == 'u' {
+			cs[i] = vs[j]
+			j++
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[2785 Sort Vowels in a String.rs](./2785%20Sort%20Vowels%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-vowels-in-a-string/description/
+
+impl Solution {
+    pub fn sort_vowels(s: String) -> String {
+        fn is_vowel(c: char) -> bool {
+            matches!(c.to_ascii_lowercase(), 'a' | 'e' | 'i' | 'o' | 'u')
+        }
+
+        let mut vs: Vec<char> = s.chars().filter(|&c| is_vowel(c)).collect();
+        vs.sort_unstable();
+
+        let mut cs: Vec<char> = s.chars().collect();
+        let mut j = 0;
+
+        for (i, c) in cs.clone().into_iter().enumerate() {
+            if is_vowel(c) {
+                cs[i] = vs[j];
+                j += 1;
+            }
+        }
+
+        cs.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2785](https://leetcode.cn/problems/sort-vowels-in-a-string/description/) · [LeetCode #2785](https://leetcode.com/problems/sort-vowels-in-a-string/description/)。

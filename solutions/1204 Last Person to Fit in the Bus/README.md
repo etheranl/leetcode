@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-person-to-fit-in-the-bus/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-person-to-fit-in-the-bus/description/) · [源码文件](./1204%20Last%20Person%20to%20Fit%20in%20the%20Bus.sql)
+> [力扣中文题面](https://leetcode.cn/problems/last-person-to-fit-in-the-bus/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-person-to-fit-in-the-bus/description/) | 源码：[SQL](./1204%20Last%20Person%20to%20Fit%20in%20the%20Bus.sql)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1204 Last Person to Fit in the Bus.sql](./1204%20Last%20Person%20to%20Fit%20in%20the%20Bus.sql)
 
 ```sql
@@ -118,5 +120,5 @@ LIMIT 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1204](https://leetcode.cn/problems/last-person-to-fit-in-the-bus/description/) · [LeetCode #1204](https://leetcode.com/problems/last-person-to-fit-in-the-bus/description/)。

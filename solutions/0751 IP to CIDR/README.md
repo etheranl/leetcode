@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ip-to-cidr/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ip-to-cidr/description/) · [源码文件](./751%20IP%20to%20CIDR.js)
+> [力扣中文题面](https://leetcode.cn/problems/ip-to-cidr/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ip-to-cidr/description/) | 源码：[JavaScript](./751%20IP%20to%20CIDR.js) · [Go](./751%20IP%20to%20CIDR.go) · [Rust](./751%20IP%20to%20CIDR.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[751 IP to CIDR.js](./751%20IP%20to%20CIDR.js)
 
 ```javascript
@@ -162,10 +164,117 @@ var ipToCIDR = function(ip, n) {
 };
 ```
 
+### Go
+
+> 源码：[751 IP to CIDR.go](./751%20IP%20to%20CIDR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ip-to-cidr/description/
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+func ipToCIDR(ip string, n int) []string {
+	parts := strings.Split(ip, ".")
+	var start uint64
+	for _, p := range parts {
+		v, _ := strconv.ParseUint(p, 10, 64)
+		start = (start << 8) | v
+	}
+
+	var result []string
+	for n > 0 {
+		rightmostOneBit := start & -start
+		if start == 0 {
+			rightmostOneBit = uint64(1) << 32
+		}
+
+		blockSize := rightmostOneBit
+		if uint64(n) < blockSize {
+			blockSize = uint64(n)
+		}
+		for blockSize&(blockSize-1) != 0 {
+			blockSize &= blockSize - 1
+		}
+
+		prefixLength := 32
+		for mask := blockSize; mask > 1; mask >>= 1 {
+			prefixLength--
+		}
+
+		cidr := fmt.Sprintf("%d.%d.%d.%d/%d",
+			(start>>24)&255,
+			(start>>16)&255,
+			(start>>8)&255,
+			start&255,
+			prefixLength,
+		)
+		result = append(result, cidr)
+
+		start += blockSize
+		n -= int(blockSize)
+	}
+
+	return result
+}
+```
+
+### Rust
+
+> 源码：[751 IP to CIDR.rs](./751%20IP%20to%20CIDR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ip-to-cidr/description/
+
+use std::net::Ipv4Addr;
+
+impl Solution {
+    pub fn ip_to_cidr(ip: String, n: i32) -> Vec<String> {
+        let mut range = n as i64;
+        let mut res: Vec<String> = vec![];
+        let addr: Ipv4Addr = ip.parse().unwrap();
+        let mut ip: i64 = 0;
+        for &byte in addr.octets().iter() {
+            ip <<= 8;
+            ip |= byte as i64;
+        }
+        while range > 0 {
+            let mut step = ip & -ip;
+            while step > range as i64 {
+                step >>= 1;
+            }
+            res.push(Self::cidr(ip, step));
+            ip += step;
+            range -= step;
+        }
+        res
+    }
+
+    fn cidr(ip: i64, mut step: i64) -> String {
+        let addr = Ipv4Addr::new(
+            (ip >> 24) as u8,
+            (ip >> 16) as u8,
+            (ip >> 8) as u8,
+            ip as u8,
+        );
+        let mut len = 0;
+        while step > 0 {
+            len += 1;
+            step >>= 1;
+        }
+        format!("{}/{}", addr, 33 - len)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #751](https://leetcode.cn/problems/ip-to-cidr/description/) · [LeetCode #751](https://leetcode.com/problems/ip-to-cidr/description/)。

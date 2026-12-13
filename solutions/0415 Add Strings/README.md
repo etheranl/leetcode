@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-strings/description/) · [源码文件](./415%20Add%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-strings/description/) | 源码：[JavaScript](./415%20Add%20Strings.js) · [Go](./415%20Add%20Strings.go) · [Rust](./415%20Add%20Strings.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[415 Add Strings.js](./415%20Add%20Strings.js)
 
 ```javascript
@@ -124,9 +126,100 @@ var addStrings = function (num1, num2) {
 };
 ```
 
+### Go
+
+> 源码：[415 Add Strings.go](./415%20Add%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-strings/description/
+
+func addStrings(num1 string, num2 string) string {
+	i, j := len(num1)-1, len(num2)-1
+	ans := []byte{}
+	for c := 0; i >= 0 || j >= 0 || c > 0; i, j = i-1, j-1 {
+		if i >= 0 {
+			c += int(num1[i] - '0')
+		}
+		if j >= 0 {
+			c += int(num2[j] - '0')
+		}
+		ans = append(ans, byte(c%10+'0'))
+		c /= 10
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+
+func subStrings(num1 string, num2 string) string {
+	m, n := len(num1), len(num2)
+	neg := m < n || (m == n && num1 < num2)
+	if neg {
+		num1, num2 = num2, num1
+	}
+	i, j := len(num1)-1, len(num2)-1
+	ans := []byte{}
+	for c := 0; i >= 0; i, j = i-1, j-1 {
+		c = int(num1[i]-'0') - c
+		if j >= 0 {
+			c -= int(num2[j] - '0')
+		}
+		ans = append(ans, byte((c+10)%10+'0'))
+		if c < 0 {
+			c = 1
+		} else {
+			c = 0
+		}
+	}
+	for len(ans) > 1 && ans[len(ans)-1] == '0' {
+		ans = ans[:len(ans)-1]
+	}
+	if neg {
+		ans = append(ans, '-')
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[415 Add Strings.rs](./415%20Add%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-strings/description/
+
+impl Solution {
+    pub fn add_strings(num1: String, num2: String) -> String {
+        let mut res = vec![];
+        let s1 = num1.as_bytes();
+        let s2 = num2.as_bytes();
+        let (mut i, mut j) = (s1.len(), s2.len());
+        let mut is_over = false;
+        while i != 0 || j != 0 || is_over {
+            let mut sum = if is_over { 1 } else { 0 };
+            if i != 0 {
+                sum += (s1[i - 1] - b'0') as i32;
+                i -= 1;
+            }
+            if j != 0 {
+                sum += (s2[j - 1] - b'0') as i32;
+                j -= 1;
+            }
+            is_over = sum >= 10;
+            res.push((sum % 10).to_string());
+        }
+        res.into_iter().rev().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #415](https://leetcode.cn/problems/add-strings/description/) · [LeetCode #415](https://leetcode.com/problems/add-strings/description/)。

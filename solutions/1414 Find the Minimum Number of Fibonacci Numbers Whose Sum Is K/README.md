@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/) · [源码文件](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/) | 源码：[JavaScript](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.js) · [Go](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.go) · [Rust](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1414 Find the Minimum Number of Fibonacci Numbers Whose Sum Is K.js](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.js)
 
 ```javascript
@@ -133,9 +135,69 @@ function findMinFibonacciNumbers(k) {
 }
 ```
 
+### Go
+
+> 源码：[1414 Find the Minimum Number of Fibonacci Numbers Whose Sum Is K.go](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/
+
+func findMinFibonacciNumbers(k int) (ans int) {
+	a, b := 1, 1
+	for b <= k {
+		c := a + b
+		a = b
+		b = c
+	}
+
+	for k > 0 {
+		if k >= b {
+			k -= b
+			ans++
+		}
+		c := b - a
+		b = a
+		a = c
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1414 Find the Minimum Number of Fibonacci Numbers Whose Sum Is K.rs](./1414%20Find%20the%20Minimum%20Number%20of%20Fibonacci%20Numbers%20Whose%20Sum%20Is%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/
+
+impl Solution {
+    pub fn find_min_fibonacci_numbers(mut k: i32) -> i32 {
+        let mut a = 1;
+        let mut b = 1;
+        while b <= k {
+            let c = a + b;
+            a = b;
+            b = c;
+        }
+
+        let mut ans = 0;
+        while k > 0 {
+            if k >= b {
+                k -= b;
+                ans += 1;
+            }
+            let c = b - a;
+            b = a;
+            a = c;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1414](https://leetcode.cn/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/) · [LeetCode #1414](https://leetcode.com/problems/find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k/description/)。

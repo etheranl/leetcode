@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-full-rounds-you-have-played/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-full-rounds-you-have-played/description/) · [源码文件](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-full-rounds-you-have-played/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-full-rounds-you-have-played/description/) | 源码：[JavaScript](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.js) · [Go](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.go) · [Rust](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1904 The Number of Full Rounds You Have Played.js](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.js)
 
 ```javascript
@@ -137,9 +139,59 @@ function numberOfRounds(startTime, finishTime) {
 }
 ```
 
+### Go
+
+> 源码：[1904 The Number of Full Rounds You Have Played.go](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-full-rounds-you-have-played/description/
+
+func numberOfRounds(loginTime string, logoutTime string) int {
+	f := func(s string) int {
+		var h, m int
+		fmt.Sscanf(s, "%d:%d", &h, &m)
+		return h*60 + m
+	}
+	a, b := f(loginTime), f(logoutTime)
+	if a > b {
+		b += 1440
+	}
+	return max(0, b/15-(a+14)/15)
+}
+```
+
+### Rust
+
+> 源码：[1904 The Number of Full Rounds You Have Played.rs](./1904%20The%20Number%20of%20Full%20Rounds%20You%20Have%20Played.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-full-rounds-you-have-played/description/
+
+impl Solution {
+    fn parse_time(time: &str) -> u16 {
+        let [h0, h1, _, m0, m1] = time.as_bytes().try_into().ok().unwrap();
+
+        u16::from(h0) * 600 + u16::from(h1) * 60 + u16::from(m0) * 10 + u16::from(m1)
+            - u16::from(b'0') * (600 + 60 + 10 + 1)
+    }
+
+    pub fn number_of_rounds(login_time: String, logout_time: String) -> i32 {
+        let login_time = Self::parse_time(&login_time);
+        let mut logout_time = Self::parse_time(&logout_time);
+
+        if logout_time < login_time {
+            logout_time += 1440;
+        }
+
+        i32::from((logout_time / 15).saturating_sub(login_time.div_ceil(15)))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1904](https://leetcode.cn/problems/the-number-of-full-rounds-you-have-played/description/) · [LeetCode #1904](https://leetcode.com/problems/the-number-of-full-rounds-you-have-played/description/)。

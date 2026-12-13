@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-of-minimum-values-in-all-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-of-minimum-values-in-all-subarrays/description/) · [源码文件](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-of-minimum-values-in-all-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-of-minimum-values-in-all-subarrays/description/) | 源码：[JavaScript](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.js) · [Go](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.go) · [Rust](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1950 Maximum of Minimum Values in All Subarrays.js](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.js)
 
 ```javascript
@@ -164,10 +166,110 @@ var findMaximums = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1950 Maximum of Minimum Values in All Subarrays.go](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-of-minimum-values-in-all-subarrays/description/
+
+func findMaximums(nums []int) []int {
+	n := len(nums)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i], right[i] = -1, n
+	}
+	stk := []int{}
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		x := nums[i]
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	ans := make([]int, n)
+	for i := range ans {
+		m := right[i] - left[i] - 1
+		ans[m-1] = max(ans[m-1], nums[i])
+	}
+	for i := n - 2; i >= 0; i-- {
+		ans[i] = max(ans[i], ans[i+1])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1950 Maximum of Minimum Values in All Subarrays.rs](./1950%20Maximum%20of%20Minimum%20Values%20in%20All%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-of-minimum-values-in-all-subarrays/description/
+
+impl Solution {
+    pub fn find_maximums(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut left = vec![-1isize; n];
+        let mut right = vec![n as isize; n];
+        let mut stk: Vec<usize> = Vec::with_capacity(n);
+
+        for (i, &x) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last()
+                && nums[top] >= x
+            {
+                stk.pop();
+            }
+            if let Some(&top) = stk.last() {
+                left[i] = top as isize;
+            }
+            stk.push(i);
+        }
+
+        stk.clear();
+        for i in (0..n).rev() {
+            let x = nums[i];
+            while let Some(&top) = stk.last()
+                && nums[top] >= x
+            {
+                stk.pop();
+            }
+            if let Some(&top) = stk.last() {
+                right[i] = top as isize;
+            }
+            stk.push(i);
+        }
+
+        let mut ans = vec![i32::MIN; n];
+        for i in 0..n {
+            let m = (right[i] - left[i] - 1) as usize;
+            ans[m - 1] = ans[m - 1].max(nums[i]);
+        }
+        for i in (0..n.saturating_sub(1)).rev() {
+            ans[i] = ans[i].max(ans[i + 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1950](https://leetcode.cn/problems/maximum-of-minimum-values-in-all-subarrays/description/) · [LeetCode #1950](https://leetcode.com/problems/maximum-of-minimum-values-in-all-subarrays/description/)。

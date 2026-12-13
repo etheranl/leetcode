@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encode-and-decode-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-and-decode-strings/description/) · [源码文件](./271%20Encode%20and%20Decode%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/encode-and-decode-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-and-decode-strings/description/) | 源码：[JavaScript](./271%20Encode%20and%20Decode%20Strings.js) · [Go](./271%20Encode%20and%20Decode%20Strings.go) · [Rust](./271%20Encode%20and%20Decode%20Strings.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[271 Encode and Decode Strings.js](./271%20Encode%20and%20Decode%20Strings.js)
 
 ```javascript
@@ -167,9 +169,110 @@ var decode = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[271 Encode and Decode Strings.go](./271%20Encode%20and%20Decode%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encode-and-decode-strings/description/
+
+type Codec struct {
+}
+
+// Encodes a list of strings to a single string.
+func (codec *Codec) Encode(strs []string) string {
+	ans := &bytes.Buffer{}
+	for _, s := range strs {
+		t := fmt.Sprintf("%04d", len(s))
+		ans.WriteString(t)
+		ans.WriteString(s)
+	}
+	return ans.String()
+}
+
+// Decodes a single string to a list of strings.
+func (codec *Codec) Decode(strs string) []string {
+	ans := []string{}
+	i, n := 0, len(strs)
+	for i < n {
+		t := strs[i : i+4]
+		i += 4
+		size, _ := strconv.Atoi(t)
+		ans = append(ans, strs[i:i+size])
+		i += size
+	}
+	return ans
+}
+
+// Your Codec object will be instantiated and called as such:
+// var codec Codec
+// codec.Decode(codec.Encode(strs));
+```
+
+### Rust
+
+> 源码：[271 Encode and Decode Strings.rs](./271%20Encode%20and%20Decode%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encode-and-decode-strings/description/
+
+struct Codec;
+
+impl Codec {
+    fn new() -> Self {
+        Codec {}
+    }
+    fn encode(&self, strs: Vec<String>) -> String {
+        let n = strs.len();
+        let mut res: String = "".to_string();
+        let v = Self::encode_usize(n);
+        res.push_str(&v);
+        for s in strs {
+            let n = s.len();
+            let v = Self::encode_usize(n);
+            res.push_str(&v);
+            res.push_str(&s);
+        }
+        res
+    }
+
+    fn decode(&self, s: String) -> Vec<String> {
+        let mut res = vec![];
+        let v: Vec<char> = s.chars().collect();
+        let n = Self::decode_usize(&v[0..4]);
+        let mut index = 4;
+        for _ in 0..n {
+            let m = Self::decode_usize(&v[index..index + 4]);
+            index += 4;
+            let ss: String = v[index..index + m].iter().collect();
+            index += m;
+            res.push(ss);
+        }
+        res
+    }
+
+    fn encode_usize(x: usize) -> String {
+        let x = x as u32;
+        vec![
+            (x >> 24 & 0xff) as u8 as char,
+            (x >> 16 & 0xff) as u8 as char,
+            (x >> 8 & 0xff) as u8 as char,
+            (x & 0xff) as u8 as char,
+        ]
+        .into_iter()
+        .collect()
+    }
+
+    fn decode_usize(v: &[char]) -> usize {
+        ((v[0] as u32) << 24 | (v[1] as u32) << 16 | (v[2] as u32) << 8 | (v[3] as u32)) as usize
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #271](https://leetcode.cn/problems/encode-and-decode-strings/description/) · [LeetCode #271](https://leetcode.com/problems/encode-and-decode-strings/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-latest-group-of-size-m/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-latest-group-of-size-m/description/) · [源码文件](./1562%20Find%20Latest%20Group%20of%20Size%20M.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-latest-group-of-size-m/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-latest-group-of-size-m/description/) | 源码：[JavaScript](./1562%20Find%20Latest%20Group%20of%20Size%20M.js) · [Go](./1562%20Find%20Latest%20Group%20of%20Size%20M.go) · [Rust](./1562%20Find%20Latest%20Group%20of%20Size%20M.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1562 Find Latest Group of Size M.js](./1562%20Find%20Latest%20Group%20of%20Size%20M.js)
 
 ```javascript
@@ -167,9 +169,106 @@ const findLatestStep = function (arr, m) {
 };
 ```
 
+### Go
+
+> 源码：[1562 Find Latest Group of Size M.go](./1562%20Find%20Latest%20Group%20of%20Size%20M.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-latest-group-of-size-m/description/
+
+func findLatestStep(arr []int, m int) int {
+	n := len(arr)
+	if m == n {
+		return n
+	}
+	p := make([]int, n)
+	size := make([]int, n)
+	vis := make([]bool, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	union := func(a, b int) {
+		pa, pb := find(a), find(b)
+		if pa == pb {
+			return
+		}
+		p[pa] = pb
+		size[pb] += size[pa]
+	}
+
+	ans := -1
+	for i, v := range arr {
+		v--
+		if v > 0 && vis[v-1] {
+			if size[find(v-1)] == m {
+				ans = i
+			}
+			union(v, v-1)
+		}
+		if v < n-1 && vis[v+1] {
+			if size[find(v+1)] == m {
+				ans = i
+			}
+			union(v, v+1)
+		}
+		vis[v] = true
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1562 Find Latest Group of Size M.rs](./1562%20Find%20Latest%20Group%20of%20Size%20M.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-latest-group-of-size-m/description/
+
+impl Solution {
+    pub fn find_latest_step(arr: Vec<i32>, m: i32) -> i32 {
+        let n = arr.len();
+        let m = m.cast_unsigned();
+
+        if n == m as usize {
+            m as _
+        } else {
+            let mut lengths = vec![0; n].into_boxed_slice();
+            let lengths = lengths.as_mut();
+            let mut result = -1;
+
+            for (step, i) in (0..).zip(arr) {
+                let i = i.cast_unsigned() as usize - 1;
+                let left_length = lengths.get(i.wrapping_sub(1)).copied().unwrap_or(0);
+                let right_length = lengths.get(i + 1).copied().unwrap_or(0);
+
+                if left_length == m || right_length == m {
+                    result = step;
+                }
+
+                let new_length = left_length + right_length + 1;
+
+                lengths[i - left_length as usize] = new_length;
+                lengths[i + right_length as usize] = new_length;
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1562](https://leetcode.cn/problems/find-latest-group-of-size-m/description/) · [LeetCode #1562](https://leetcode.com/problems/find-latest-group-of-size-m/description/)。

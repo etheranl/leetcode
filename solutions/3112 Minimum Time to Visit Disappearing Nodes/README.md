@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-disappearing-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/description/) · [源码文件](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-disappearing-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/description/) | 源码：[JavaScript](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.js) · [Go](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.go) · [Rust](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.rs)
 
 ## 题目描述
 
@@ -149,6 +149,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3112 Minimum Time to Visit Disappearing Nodes.js](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.js)
 
 ```javascript
@@ -251,9 +253,116 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3112 Minimum Time to Visit Disappearing Nodes.go](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/description/
+
+func minimumTime(n int, edges [][]int, disappear []int) []int {
+	g := make([][]pair, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], pair{v, w})
+		g[v] = append(g[v], pair{u, w})
+	}
+
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = 1 << 30
+	}
+	dist[0] = 0
+
+	pq := hp{{0, 0}}
+
+	for len(pq) > 0 {
+		du, u := pq[0].dis, pq[0].u
+		heap.Pop(&pq)
+
+		if du > dist[u] {
+			continue
+		}
+
+		for _, nxt := range g[u] {
+			v, w := nxt.dis, nxt.u
+			if dist[v] > dist[u]+w && dist[u]+w < disappear[v] {
+				dist[v] = dist[u] + w
+				heap.Push(&pq, pair{dist[v], v})
+			}
+		}
+	}
+
+	ans := make([]int, n)
+	for i := 0; i < n; i++ {
+		if dist[i] < disappear[i] {
+			ans[i] = dist[i]
+		} else {
+			ans[i] = -1
+		}
+	}
+
+	return ans
+}
+
+type pair struct{ dis, u int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[3112 Minimum Time to Visit Disappearing Nodes.rs](./3112%20Minimum%20Time%20to%20Visit%20Disappearing%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn minimum_time(n: i32, edges: Vec<Vec<i32>>, disappear: Vec<i32>) -> Vec<i32> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in &edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2]);
+            g[u].push((v, w));
+            g[v].push((u, w));
+        }
+
+        let mut dist = vec![i32::MAX; n];
+        dist[0] = 0;
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0, 0usize)));
+
+        while let Some(Reverse((du, u))) = pq.pop() {
+            if du > dist[u] {
+                continue;
+            }
+            for &(v, w) in &g[u] {
+                let nd = du + w;
+                if nd < dist[v] && nd < disappear[v] {
+                    dist[v] = nd;
+                    pq.push(Reverse((nd, v)));
+                }
+            }
+        }
+
+        (0..n)
+            .map(|i| if dist[i] < disappear[i] { dist[i] } else { -1 })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3112](https://leetcode.cn/problems/minimum-time-to-visit-disappearing-nodes/description/) · [LeetCode #3112](https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/description/)。

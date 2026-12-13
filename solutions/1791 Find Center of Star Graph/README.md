@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-center-of-star-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-center-of-star-graph/description/) · [源码文件](./1791%20Find%20Center%20of%20Star%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-center-of-star-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-center-of-star-graph/description/) | 源码：[JavaScript](./1791%20Find%20Center%20of%20Star%20Graph.js) · [Go](./1791%20Find%20Center%20of%20Star%20Graph.go) · [Rust](./1791%20Find%20Center%20of%20Star%20Graph.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1791 Find Center of Star Graph.js](./1791%20Find%20Center%20of%20Star%20Graph.js)
 
 ```javascript
@@ -98,9 +100,43 @@ var findCenter = function (edges) {
 };
 ```
 
+### Go
+
+> 源码：[1791 Find Center of Star Graph.go](./1791%20Find%20Center%20of%20Star%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-center-of-star-graph/description/
+
+func findCenter(edges [][]int) int {
+	a, b := edges[0][0], edges[0][1]
+	c, d := edges[1][0], edges[1][1]
+	if a == c || a == d {
+		return a
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[1791 Find Center of Star Graph.rs](./1791%20Find%20Center%20of%20Star%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-center-of-star-graph/description/
+
+impl Solution {
+    pub fn find_center(edges: Vec<Vec<i32>>) -> i32 {
+        if edges[0][0] == edges[1][0] || edges[0][0] == edges[1][1] {
+            return edges[0][0];
+        }
+        edges[0][1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1791](https://leetcode.cn/problems/find-center-of-star-graph/description/) · [LeetCode #1791](https://leetcode.com/problems/find-center-of-star-graph/description/)。

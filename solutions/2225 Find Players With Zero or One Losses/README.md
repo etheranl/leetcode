@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-players-with-zero-or-one-losses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/) · [源码文件](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-players-with-zero-or-one-losses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/) | 源码：[JavaScript](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.js) · [Go](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.go) · [Rust](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2225 Find Players With Zero or One Losses.js](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.js)
 
 ```javascript
@@ -141,9 +143,86 @@ var findWinners = function (matches) {
 };
 ```
 
+### Go
+
+> 源码：[2225 Find Players With Zero or One Losses.go](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/
+
+func findWinners(matches [][]int) [][]int {
+	cnt := map[int]int{}
+	for _, e := range matches {
+		if _, ok := cnt[e[0]]; !ok {
+			cnt[e[0]] = 0
+		}
+		cnt[e[1]]++
+	}
+	ans := make([][]int, 2)
+	for x, v := range cnt {
+		if v < 2 {
+			ans[v] = append(ans[v], x)
+		}
+	}
+	sort.Ints(ans[0])
+	sort.Ints(ans[1])
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2225 Find Players With Zero or One Losses.rs](./2225%20Find%20Players%20With%20Zero%20or%20One%20Losses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn find_winners(matches: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut states = HashMap::new();
+        let mut all_players = HashSet::new();
+
+        for match_ in matches {
+            let [winner, loser] = match_.try_into().ok().unwrap();
+            let (winner, loser) = (winner.cast_unsigned(), loser.cast_unsigned());
+
+            all_players.extend([winner, loser]);
+
+            match states.entry(loser) {
+                Entry::Occupied(entry) => *entry.into_mut() = true,
+                Entry::Vacant(entry) => {
+                    entry.insert(false);
+                }
+            }
+        }
+
+        let mut all_players = all_players.into_iter().collect::<Box<_>>();
+
+        all_players.sort_unstable();
+
+        let mut no_loses = Vec::new();
+        let mut one_loses = Vec::new();
+
+        for &player in &*all_players {
+            match states.get(&player) {
+                None => no_loses.push(player as i32),
+                Some(false) => one_loses.push(player as i32),
+                Some(true) => {}
+            }
+        }
+
+        vec![no_loses, one_loses]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2225](https://leetcode.cn/problems/find-players-with-zero-or-one-losses/description/) · [LeetCode #2225](https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/)。

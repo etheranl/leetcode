@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`并查集`、`图`、`哈希表`、`二分图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/) · [源码文件](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/) | 源码：[JavaScript](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.js) · [Go](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.go) · [Rust](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[947 Most Stones Removed with Same Row or Column.js](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.js)
 
 ```javascript
@@ -147,9 +149,134 @@ function removeStones(stones) {
 }
 ```
 
+### Go
+
+> 源码：[947 Most Stones Removed with Same Row or Column.go](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func removeStones(stones [][]int) (ans int) {
+	n := len(stones)
+	uf := newUnionFind(n)
+	for i, s1 := range stones {
+		for j, s2 := range stones[:i] {
+			if s1[0] == s2[0] || s1[1] == s2[1] {
+				if uf.union(i, j) {
+					ans++
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[947 Most Stones Removed with Same Row or Column.rs](./947%20Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/
+
+use std::collections::{HashMap, VecDeque};
+use std::mem;
+
+impl Solution {
+    pub fn remove_stones(stones: Vec<Vec<i32>>) -> i32 {
+        let n = stones.len();
+        let mut graph = vec![Vec::new(); n];
+        let mut connections = HashMap::with_capacity(n * 2);
+
+        for (i, stone) in stones.iter().enumerate() {
+            let [x, y] = stone.as_slice().try_into().unwrap();
+
+            for key in [x, !y] {
+                connections
+                    .entry(key)
+                    .and_modify(|prev| {
+                        let prev = mem::replace(prev, i);
+
+                        graph[prev].push(i);
+                        graph[i].push(prev);
+                    })
+                    .or_insert(i);
+            }
+        }
+
+        let mut components = 0;
+        let mut queue = VecDeque::new();
+        let mut visited = vec![false; n];
+
+        for i in 0..n {
+            if let value @ false = &mut visited[i] {
+                *value = true;
+                components += 1;
+
+                let mut node = i;
+
+                loop {
+                    for &next in &graph[node] {
+                        if let next_value @ false = &mut visited[next] {
+                            *next_value = true;
+                            queue.push_back(next);
+                        }
+                    }
+
+                    if let Some(next) = queue.pop_front() {
+                        node = next;
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        (n - components) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #947](https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/description/) · [LeetCode #947](https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/)。

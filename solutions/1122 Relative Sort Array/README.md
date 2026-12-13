@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`冒泡排序`、`计数排序`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/relative-sort-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/relative-sort-array/description/) · [源码文件](./1122%20Relative%20Sort%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/relative-sort-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/relative-sort-array/description/) | 源码：[JavaScript](./1122%20Relative%20Sort%20Array.js) · [Go](./1122%20Relative%20Sort%20Array.go) · [Rust](./1122%20Relative%20Sort%20Array.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1122 Relative Sort Array.js](./1122%20Relative%20Sort%20Array.js)
 
 ```javascript
@@ -107,9 +109,67 @@ function relativeSortArray(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[1122 Relative Sort Array.go](./1122%20Relative%20Sort%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/relative-sort-array/description/
+
+func relativeSortArray(arr1 []int, arr2 []int) []int {
+	pos := map[int]int{}
+	for i, x := range arr2 {
+		pos[x] = i
+	}
+	arr := make([][2]int, len(arr1))
+	for i, x := range arr1 {
+		if p, ok := pos[x]; ok {
+			arr[i] = [2]int{p, x}
+		} else {
+			arr[i] = [2]int{len(arr2), x}
+		}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		return arr[i][0] < arr[j][0] || arr[i][0] == arr[j][0] && arr[i][1] < arr[j][1]
+	})
+	for i, x := range arr {
+		arr1[i] = x[1]
+	}
+	return arr1
+}
+```
+
+### Rust
+
+> 源码：[1122 Relative Sort Array.rs](./1122%20Relative%20Sort%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/relative-sort-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn relative_sort_array(arr1: Vec<i32>, arr2: Vec<i32>) -> Vec<i32> {
+        let mut arr1 = arr1;
+        let ranks = arr2.into_iter().zip(1..).collect::<HashMap<_, u16>>();
+
+        arr1.sort_unstable_by_key(|value| {
+            if let Some(&rank) = ranks.get(value) {
+                Ok(rank)
+            } else {
+                Err(*value)
+            }
+        });
+
+        arr1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1122](https://leetcode.cn/problems/relative-sort-array/description/) · [LeetCode #1122](https://leetcode.com/problems/relative-sort-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence/description/) · [源码文件](./516%20Longest%20Palindromic%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence/description/) | 源码：[JavaScript](./516%20Longest%20Palindromic%20Subsequence.js) · [Go](./516%20Longest%20Palindromic%20Subsequence.go) · [Rust](./516%20Longest%20Palindromic%20Subsequence.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[516 Longest Palindromic Subsequence.js](./516%20Longest%20Palindromic%20Subsequence.js)
 
 ```javascript
@@ -116,9 +118,73 @@ var longestPalindromeSubseq = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[516 Longest Palindromic Subsequence.go](./516%20Longest%20Palindromic%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence/description/
+
+func longestPalindromeSubseq(s string) int {
+	n := len(s)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		f[i][i] = 1
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			if s[i] == s[j] {
+				f[i][j] = f[i+1][j-1] + 2
+			} else {
+				f[i][j] = max(f[i+1][j], f[i][j-1])
+			}
+		}
+	}
+	return f[0][n-1]
+}
+```
+
+### Rust
+
+> 源码：[516 Longest Palindromic Subsequence.rs](./516%20Longest%20Palindromic%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence/description/
+
+use std::{iter, mem};
+
+impl Solution {
+    pub fn longest_palindrome_subseq(s: String) -> i32 {
+        let s = s.as_bytes();
+
+        let mut cache = iter::repeat_n(0, s.len())
+            .chain(iter::repeat_n(1, s.len()))
+            .collect::<Box<_>>();
+
+        let (mut cache_1, mut cache_2) = cache.split_at_mut(s.len());
+
+        for length in 2..=s.len() {
+            for i in 0..=s.len() - length {
+                cache_1[i] = if s[i] == s[i + (length - 1)] {
+                    cache_1[i + 1] + 2
+                } else {
+                    cache_2[i].max(cache_2[i + 1])
+                };
+            }
+
+            mem::swap(&mut cache_1, &mut cache_2);
+        }
+
+        cache_2.first().copied().unwrap_or(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #516](https://leetcode.cn/problems/longest-palindromic-subsequence/description/) · [LeetCode #516](https://leetcode.com/problems/longest-palindromic-subsequence/description/)。

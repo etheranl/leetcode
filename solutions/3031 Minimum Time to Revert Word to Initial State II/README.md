@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-ii/description/) · [源码文件](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-ii/description/) | 源码：[JavaScript](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.js) · [Go](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.go) · [Rust](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3031 Minimum Time to Revert Word to Initial State II.js](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.js)
 
 ```javascript
@@ -151,9 +153,96 @@ var minimumTimeToInitialState = function(word, k) {
 };
 ```
 
+### Go
+
+> 源码：[3031 Minimum Time to Revert Word to Initial State II.go](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-ii/description/
+
+type Hashing struct {
+	p   []int64
+	h   []int64
+	mod int64
+}
+
+func NewHashing(word string, base int64, mod int64) *Hashing {
+	n := len(word)
+	p := make([]int64, n+1)
+	h := make([]int64, n+1)
+	p[0] = 1
+	for i := 1; i <= n; i++ {
+		p[i] = (p[i-1] * base) % mod
+		h[i] = (h[i-1]*base + int64(word[i-1]-'a')) % mod
+	}
+	return &Hashing{p, h, mod}
+}
+
+func (hashing *Hashing) Query(l, r int) int64 {
+	return (hashing.h[r] - hashing.h[l-1]*hashing.p[r-l+1]%hashing.mod + hashing.mod) % hashing.mod
+}
+
+func minimumTimeToInitialState(word string, k int) int {
+	hashing := NewHashing(word, 13331, 998244353)
+	n := len(word)
+	for i := k; i < n; i += k {
+		if hashing.Query(1, n-i) == hashing.Query(i+1, n) {
+			return i / k
+		}
+	}
+	return (n + k - 1) / k
+}
+```
+
+### Rust
+
+> 源码：[3031 Minimum Time to Revert Word to Initial State II.rs](./3031%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-ii/description/
+
+struct Hashing {
+    p: Vec<i64>,
+    h: Vec<i64>,
+    md: i64,
+}
+
+impl Hashing {
+    fn new(word: &[u8], base: i64, md: i64) -> Self {
+        let n = word.len();
+        let mut p = vec![0i64; n + 1];
+        let mut h = vec![0i64; n + 1];
+        p[0] = 1;
+        for i in 1..=n {
+            p[i] = (p[i - 1] * base) % md;
+            h[i] = (h[i - 1] * base + (word[i - 1] - b'a') as i64) % md;
+        }
+        Self { p, h, md }
+    }
+
+    fn query(&self, l: usize, r: usize) -> i64 {
+        (self.h[r] - self.h[l - 1] * self.p[r - l + 1] % self.md + self.md) % self.md
+    }
+}
+
+impl Solution {
+    pub fn minimum_time_to_initial_state(word: String, k: i32) -> i32 {
+        let n = word.len();
+        let k = k as usize;
+        let hashing = Hashing::new(word.as_bytes(), 13331, 998_244_353);
+        for i in (k..n).step_by(k) {
+            if hashing.query(1, n - i) == hashing.query(i + 1, n) {
+                return (i / k) as i32;
+            }
+        }
+        ((n + k - 1) / k) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3031](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-ii/description/) · [LeetCode #3031](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-ii/description/)。

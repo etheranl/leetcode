@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/break-a-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/break-a-palindrome/description/) · [源码文件](./1328%20Break%20a%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/break-a-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/break-a-palindrome/description/) | 源码：[JavaScript](./1328%20Break%20a%20Palindrome.js) · [Go](./1328%20Break%20a%20Palindrome.go) · [Rust](./1328%20Break%20a%20Palindrome.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1328 Break a Palindrome.js](./1328%20Break%20a%20Palindrome.js)
 
 ```javascript
@@ -111,9 +113,66 @@ function breakPalindrome(palindrome) {
 }
 ```
 
+### Go
+
+> 源码：[1328 Break a Palindrome.go](./1328%20Break%20a%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/break-a-palindrome/description/
+
+func breakPalindrome(palindrome string) string {
+	n := len(palindrome)
+	if n == 1 {
+		return ""
+	}
+	i := 0
+	s := []byte(palindrome)
+	for i < n/2 && s[i] == 'a' {
+		i++
+	}
+	if i == n/2 {
+		s[n-1] = 'b'
+	} else {
+		s[i] = 'a'
+	}
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[1328 Break a Palindrome.rs](./1328%20Break%20a%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/break-a-palindrome/description/
+
+impl Solution {
+    pub fn break_palindrome(palindrome: String) -> String {
+        let n = palindrome.len();
+        if n == 1 {
+            return "".to_string();
+        }
+        let mut s: Vec<char> = palindrome.chars().collect();
+        let mut i = 0;
+
+        while i < n / 2 && s[i] == 'a' {
+            i += 1;
+        }
+
+        if i == n / 2 {
+            s[n - 1] = 'b';
+        } else {
+            s[i] = 'a';
+        }
+
+        s.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1328](https://leetcode.cn/problems/break-a-palindrome/description/) · [LeetCode #1328](https://leetcode.com/problems/break-a-palindrome/description/)。

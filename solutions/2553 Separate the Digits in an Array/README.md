@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/separate-the-digits-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-the-digits-in-an-array/description/) · [源码文件](./2553%20Separate%20the%20Digits%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/separate-the-digits-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-the-digits-in-an-array/description/) | 源码：[JavaScript](./2553%20Separate%20the%20Digits%20in%20an%20Array.js) · [Go](./2553%20Separate%20the%20Digits%20in%20an%20Array.go) · [Rust](./2553%20Separate%20the%20Digits%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2553 Separate the Digits in an Array.js](./2553%20Separate%20the%20Digits%20in%20an%20Array.js)
 
 ```javascript
@@ -108,9 +110,55 @@ function separateDigits(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2553 Separate the Digits in an Array.go](./2553%20Separate%20the%20Digits%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/separate-the-digits-in-an-array/description/
+
+func separateDigits(nums []int) (ans []int) {
+	for _, x := range nums {
+		t := []int{}
+		for ; x > 0; x /= 10 {
+			t = append(t, x%10)
+		}
+		for i, j := 0, len(t)-1; i < j; i, j = i+1, j-1 {
+			t[i], t[j] = t[j], t[i]
+		}
+		ans = append(ans, t...)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2553 Separate the Digits in an Array.rs](./2553%20Separate%20the%20Digits%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/separate-the-digits-in-an-array/description/
+
+impl Solution {
+    pub fn separate_digits(nums: Vec<i32>) -> Vec<i32> {
+        let mut ans = Vec::new();
+        for &num in nums.iter() {
+            let mut num = num;
+            let mut t = Vec::new();
+            while num != 0 {
+                t.push(num % 10);
+                num /= 10;
+            }
+            t.into_iter().rev().for_each(|v| ans.push(v));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2553](https://leetcode.cn/problems/separate-the-digits-in-an-array/description/) · [LeetCode #2553](https://leetcode.com/problems/separate-the-digits-in-an-array/description/)。

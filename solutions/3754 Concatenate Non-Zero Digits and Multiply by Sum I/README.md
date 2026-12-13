@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/) · [源码文件](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/) | 源码：[JavaScript](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.js) · [Go](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.go) · [Rust](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3754 Concatenate Non-Zero Digits and Multiply by Sum I.js](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.js)
 
 ```javascript
@@ -125,9 +127,61 @@ var sumAndMultiply = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[3754 Concatenate Non-Zero Digits and Multiply by Sum I.go](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/
+
+func sumAndMultiply(n int) int64 {
+	p := 1
+	x := 0
+	s := 0
+	for n > 0 {
+		v := n % 10
+		if v != 0 {
+			s += v
+			x += p * v
+			p *= 10
+		}
+		n /= 10
+	}
+	return int64(x) * int64(s)
+}
+```
+
+### Rust
+
+> 源码：[3754 Concatenate Non-Zero Digits and Multiply by Sum I.rs](./3754%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/
+
+impl Solution {
+    pub fn sum_and_multiply(mut n: i32) -> i64 {
+        let mut p = 1;
+        let mut x = 0;
+        let mut s = 0;
+
+        while n > 0 {
+            let v = n % 10;
+            if v != 0 {
+                s += v;
+                x += p * v;
+                p *= 10;
+            }
+            n /= 10;
+        }
+
+        x as i64 * s as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3754](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/) · [LeetCode #3754](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/description/)。

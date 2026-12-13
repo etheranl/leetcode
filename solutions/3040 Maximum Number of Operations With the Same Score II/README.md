@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/description/) · [源码文件](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/description/) | 源码：[JavaScript](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.js) · [Go](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.go) · [Rust](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3040 Maximum Number of Operations With the Same Score II.js](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.js)
 
 ```javascript
@@ -168,9 +170,105 @@ function maxOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3040 Maximum Number of Operations With the Same Score II.go](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/description/
+
+func maxOperations(nums []int) int {
+	n := len(nums)
+	var g func(i, j, s int) int
+	g = func(i, j, s int) int {
+		f := make([][]int, n)
+		for i := range f {
+			f[i] = make([]int, n)
+			for j := range f {
+				f[i][j] = -1
+			}
+		}
+		var dfs func(i, j int) int
+		dfs = func(i, j int) int {
+			if j-i < 1 {
+				return 0
+			}
+			if f[i][j] != -1 {
+				return f[i][j]
+			}
+			ans := 0
+			if nums[i]+nums[i+1] == s {
+				ans = max(ans, 1+dfs(i+2, j))
+			}
+
+			if nums[i]+nums[j] == s {
+				ans = max(ans, 1+dfs(i+1, j-1))
+			}
+
+			if nums[j-1]+nums[j] == s {
+				ans = max(ans, 1+dfs(i, j-2))
+			}
+			f[i][j] = ans
+			return ans
+		}
+		return dfs(i, j)
+	}
+	a := g(2, n-1, nums[0]+nums[1])
+	b := g(0, n-3, nums[n-1]+nums[n-2])
+	c := g(1, n-2, nums[0]+nums[n-1])
+	return 1 + max(a, b, c)
+}
+```
+
+### Rust
+
+> 源码：[3040 Maximum Number of Operations With the Same Score II.rs](./3040%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/description/
+
+impl Solution {
+    pub fn max_operations(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        fn solve(l: isize, r: isize, s: i32, nums: &[i32]) -> i32 {
+            let n = nums.len();
+            let mut f = vec![vec![-1; n]; n];
+            fn dfs(i: isize, j: isize, s: i32, nums: &[i32], f: &mut Vec<Vec<i32>>) -> i32 {
+                if j - i < 1 {
+                    return 0;
+                }
+                let iu = i as usize;
+                let ju = j as usize;
+                if f[iu][ju] != -1 {
+                    return f[iu][ju];
+                }
+                let mut ans = 0;
+                if nums[iu] + nums[iu + 1] == s {
+                    ans = ans.max(1 + dfs(i + 2, j, s, nums, f));
+                }
+                if nums[iu] + nums[ju] == s {
+                    ans = ans.max(1 + dfs(i + 1, j - 1, s, nums, f));
+                }
+                if nums[ju - 1] + nums[ju] == s {
+                    ans = ans.max(1 + dfs(i, j - 2, s, nums, f));
+                }
+                f[iu][ju] = ans;
+                ans
+            }
+            dfs(l, r, s, nums, &mut f)
+        }
+        let ni = n as isize;
+        let a = solve(2, ni - 1, nums[0] + nums[1], &nums);
+        let b = solve(0, ni - 3, nums[n - 1] + nums[n - 2], &nums);
+        let c = solve(1, ni - 2, nums[0] + nums[n - 1], &nums);
+        1 + a.max(b).max(c)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3040](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-ii/description/) · [LeetCode #3040](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/description/)。

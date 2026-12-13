@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-substring-of-all-vowels-in-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-of-all-vowels-in-order/description/) · [源码文件](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-substring-of-all-vowels-in-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-of-all-vowels-in-order/description/) | 源码：[JavaScript](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.js) · [Go](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.go) · [Rust](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1839 Longest Substring Of All Vowels in Order.js](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.js)
 
 ```javascript
@@ -137,10 +139,151 @@ var longestBeautifulSubstring = function(word) {
 };
 ```
 
+### Go
+
+> 源码：[1839 Longest Substring Of All Vowels in Order.go](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-substring-of-all-vowels-in-order/description/
+
+func longestBeautifulSubstring(word string) (ans int) {
+	arr := []pair{}
+	n := len(word)
+	for i := 0; i < n; {
+		j := i
+		for j < n && word[j] == word[i] {
+			j++
+		}
+		arr = append(arr, pair{word[i], j - i})
+		i = j
+	}
+	for i := 0; i < len(arr)-4; i++ {
+		a, b, c, d, e := arr[i], arr[i+1], arr[i+2], arr[i+3], arr[i+4]
+		if a.c == 'a' && b.c == 'e' && c.c == 'i' && d.c == 'o' && e.c == 'u' {
+			ans = max(ans, a.v+b.v+c.v+d.v+e.v)
+		}
+	}
+	return
+}
+
+type pair struct {
+	c byte
+	v int
+}
+```
+
+### Rust
+
+> 源码：[1839 Longest Substring Of All Vowels in Order.rs](./1839%20Longest%20Substring%20Of%20All%20Vowels%20in%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-substring-of-all-vowels-in-order/description/
+
+impl Solution {
+    pub fn longest_beautiful_substring(word: String) -> i32 {
+        let mut result = 0;
+        let mut iter = word.bytes();
+
+        'outer: while let Some(c) = iter.next() {
+            if c != b'a' {
+                continue;
+            }
+
+            // Start.
+
+            'start: loop {
+                let mut length = 1;
+
+                // a.
+
+                loop {
+                    match iter.next() {
+                        None => break 'outer,
+                        Some(b'a') => length += 1,
+                        Some(b'e') => break,
+                        Some(_) => continue 'outer,
+                    }
+                }
+
+                length += 1;
+
+                // e.
+
+                loop {
+                    match iter.next() {
+                        None => break 'outer,
+                        Some(b'a') => continue 'start,
+                        Some(b'e') => length += 1,
+                        Some(b'i') => break,
+                        Some(_) => continue 'outer,
+                    }
+                }
+
+                length += 1;
+
+                // i.
+
+                loop {
+                    match iter.next() {
+                        None => break 'outer,
+                        Some(b'a') => continue 'start,
+                        Some(b'i') => length += 1,
+                        Some(b'o') => break,
+                        Some(_) => continue 'outer,
+                    }
+                }
+
+                length += 1;
+
+                // o.
+
+                loop {
+                    match iter.next() {
+                        None => break 'outer,
+                        Some(b'a') => continue 'start,
+                        Some(b'o') => length += 1,
+                        Some(b'u') => break,
+                        Some(_) => continue 'outer,
+                    }
+                }
+
+                length += 1;
+
+                // u.
+
+                loop {
+                    match iter.next() {
+                        None => {
+                            result = result.max(length);
+
+                            break 'outer;
+                        }
+                        Some(b'a') => {
+                            result = result.max(length);
+
+                            continue 'start;
+                        }
+                        Some(b'u') => length += 1,
+                        Some(_) => {
+                            result = result.max(length);
+
+                            continue 'outer;
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1839](https://leetcode.cn/problems/longest-substring-of-all-vowels-in-order/description/) · [LeetCode #1839](https://leetcode.com/problems/longest-substring-of-all-vowels-in-order/description/)。

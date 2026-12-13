@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/excel-sheet-column-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/excel-sheet-column-number/description/) · [源码文件](./171%20Excel%20Sheet%20Column%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/excel-sheet-column-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/excel-sheet-column-number/description/) | 源码：[JavaScript](./171%20Excel%20Sheet%20Column%20Number.js) · [Go](./171%20Excel%20Sheet%20Column%20Number.go) · [Rust](./171%20Excel%20Sheet%20Column%20Number.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[171 Excel Sheet Column Number.js](./171%20Excel%20Sheet%20Column%20Number.js)
 
 ```javascript
@@ -113,9 +115,46 @@ var titleToNumber = function (columnTitle) {
 };
 ```
 
+### Go
+
+> 源码：[171 Excel Sheet Column Number.go](./171%20Excel%20Sheet%20Column%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/excel-sheet-column-number/description/
+
+func titleToNumber(columnTitle string) (ans int) {
+	for _, c := range columnTitle {
+		ans = ans*26 + int(c-'A'+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[171 Excel Sheet Column Number.rs](./171%20Excel%20Sheet%20Column%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/excel-sheet-column-number/description/
+
+impl Solution {
+    pub fn title_to_number(s: String) -> i32 {
+        let mut result = 0;
+
+        for c in s.bytes() {
+            result *= 26;
+            result += i32::from(c - (b'A' - 1));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #171](https://leetcode.cn/problems/excel-sheet-column-number/description/) · [LeetCode #171](https://leetcode.com/problems/excel-sheet-column-number/description/)。

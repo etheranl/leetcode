@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-using-exactly-k-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-using-exactly-k-pairs/description/) · [源码文件](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-using-exactly-k-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-using-exactly-k-pairs/description/) | 源码：[JavaScript](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.js) · [Go](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.go) · [Rust](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.rs)
 
 ## 题目描述
 
@@ -173,6 +173,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3836 Maximum Score Using Exactly K Pairs.js](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.js)
 
 ```javascript
@@ -214,9 +216,94 @@ function maxScore(nums1, nums2, K) {
 }
 ```
 
+### Go
+
+> 源码：[3836 Maximum Score Using Exactly K Pairs.go](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-using-exactly-k-pairs/description/
+
+func maxScore(nums1 []int, nums2 []int, K int) int64 {
+	n, m := len(nums1), len(nums2)
+	NEG := int64(math.MinInt64 / 4)
+	f := make([][][]int64, n+1)
+	for i := 0; i <= n; i++ {
+		f[i] = make([][]int64, m+1)
+		for j := 0; j <= m; j++ {
+			f[i][j] = make([]int64, K+1)
+			for k := 0; k <= K; k++ {
+				f[i][j][k] = NEG
+			}
+		}
+	}
+	f[0][0][0] = 0
+	for i := 0; i <= n; i++ {
+		for j := 0; j <= m; j++ {
+			for k := 0; k <= K; k++ {
+				if i > 0 {
+					f[i][j][k] = max(f[i][j][k], f[i-1][j][k])
+				}
+				if j > 0 {
+					f[i][j][k] = max(f[i][j][k], f[i][j-1][k])
+				}
+				if i > 0 && j > 0 && k > 0 {
+					f[i][j][k] = max(
+						f[i][j][k],
+						f[i-1][j-1][k-1]+int64(nums1[i-1])*int64(nums2[j-1]),
+					)
+				}
+			}
+		}
+	}
+	return f[n][m][K]
+}
+```
+
+### Rust
+
+> 源码：[3836 Maximum Score Using Exactly K Pairs.rs](./3836%20Maximum%20Score%20Using%20Exactly%20K%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-using-exactly-k-pairs/description/
+
+impl Solution {
+    pub fn max_score(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> i64 {
+        let n = nums1.len();
+        let m = nums2.len();
+        let k = k as usize;
+        let neg = i64::MIN / 4;
+        let mut prev = vec![vec![neg; k + 1]; m + 1];
+
+        for i in 0..=n {
+            let mut curr = vec![vec![neg; k + 1]; m + 1];
+            if i == 0 {
+                curr[0][0] = 0;
+            }
+            for j in 0..=m {
+                for t in 0..=k {
+                    if i > 0 {
+                        curr[j][t] = curr[j][t].max(prev[j][t]);
+                    }
+                    if j > 0 {
+                        curr[j][t] = curr[j][t].max(curr[j - 1][t]);
+                    }
+                    if i > 0 && j > 0 && t > 0 {
+                        let prod = nums1[i - 1] as i64 * nums2[j - 1] as i64;
+                        curr[j][t] = curr[j][t].max(prev[j - 1][t - 1] + prod);
+                    }
+                }
+            }
+            prev = curr;
+        }
+
+        prev[m][k]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3836](https://leetcode.cn/problems/maximum-score-using-exactly-k-pairs/description/) · [LeetCode #3836](https://leetcode.com/problems/maximum-score-using-exactly-k-pairs/description/)。

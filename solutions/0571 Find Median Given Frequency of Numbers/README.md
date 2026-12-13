@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-median-given-frequency-of-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-median-given-frequency-of-numbers/description/) · [源码文件](./571%20Find%20Median%20Given%20Frequency%20of%20Numbers.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-median-given-frequency-of-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-median-given-frequency-of-numbers/description/) | 源码：[SQL](./571%20Find%20Median%20Given%20Frequency%20of%20Numbers.sql)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[571 Find Median Given Frequency of Numbers.sql](./571%20Find%20Median%20Given%20Frequency%20of%20Numbers.sql)
 
 ```sql
@@ -112,5 +114,5 @@ WHERE rk1 >= s / 2 AND rk2 >= s / 2;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #571](https://leetcode.cn/problems/find-median-given-frequency-of-numbers/description/) · [LeetCode #571](https://leetcode.com/problems/find-median-given-frequency-of-numbers/description/)。

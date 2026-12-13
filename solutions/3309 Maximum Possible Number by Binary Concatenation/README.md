@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-possible-number-by-binary-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-possible-number-by-binary-concatenation/description/) · [源码文件](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-possible-number-by-binary-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-possible-number-by-binary-concatenation/description/) | 源码：[JavaScript](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.js) · [Go](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.go) · [Rust](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3309 Maximum Possible Number by Binary Concatenation.js](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.js)
 
 ```javascript
@@ -123,9 +125,57 @@ function maxGoodNumber(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3309 Maximum Possible Number by Binary Concatenation.go](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-possible-number-by-binary-concatenation/description/
+
+func maxGoodNumber(nums []int) int {
+	f := func(i, j, k int) int {
+		a := strconv.FormatInt(int64(nums[i]), 2)
+		b := strconv.FormatInt(int64(nums[j]), 2)
+		c := strconv.FormatInt(int64(nums[k]), 2)
+		res, _ := strconv.ParseInt(a+b+c, 2, 64)
+		return int(res)
+	}
+	ans := f(0, 1, 2)
+	ans = max(ans, f(0, 2, 1))
+	ans = max(ans, f(1, 0, 2))
+	ans = max(ans, f(1, 2, 0))
+	ans = max(ans, f(2, 0, 1))
+	ans = max(ans, f(2, 1, 0))
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3309 Maximum Possible Number by Binary Concatenation.rs](./3309%20Maximum%20Possible%20Number%20by%20Binary%20Concatenation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-possible-number-by-binary-concatenation/description/
+
+impl Solution {
+    fn concat(x: u32, y: u32) -> u32 {
+        (x << (32 - y.leading_zeros())) | y
+    }
+
+    pub fn max_good_number(nums: Vec<i32>) -> i32 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        nums.sort_unstable_by(|&lhs, &rhs| Self::concat(rhs, lhs).cmp(&Self::concat(lhs, rhs)));
+
+        nums.iter().copied().fold(0, Self::concat).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3309](https://leetcode.cn/problems/maximum-possible-number-by-binary-concatenation/description/) · [LeetCode #3309](https://leetcode.com/problems/maximum-possible-number-by-binary-concatenation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-an-ordered-triplet-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/description/) · [源码文件](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-an-ordered-triplet-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/description/) | 源码：[JavaScript](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.js) · [Go](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.go) · [Rust](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2873 Maximum Value of an Ordered Triplet I.js](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.js)
 
 ```javascript
@@ -123,9 +125,51 @@ function maximumTripletValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2873 Maximum Value of an Ordered Triplet I.go](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/description/
+
+func maximumTripletValue(nums []int) int64 {
+	ans, mx, mxDiff := 0, 0, 0
+	for _, x := range nums {
+		ans = max(ans, mxDiff*x)
+		mxDiff = max(mxDiff, mx-x)
+		mx = max(mx, x)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2873 Maximum Value of an Ordered Triplet I.rs](./2873%20Maximum%20Value%20of%20an%20Ordered%20Triplet%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/description/
+
+impl Solution {
+    pub fn maximum_triplet_value(nums: Vec<i32>) -> i64 {
+        let mut ans: i64 = 0;
+        let mut mx: i32 = 0;
+        let mut mx_diff: i32 = 0;
+
+        for &x in &nums {
+            ans = ans.max(mx_diff as i64 * x as i64);
+            mx_diff = mx_diff.max(mx - x);
+            mx = mx.max(x);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2873](https://leetcode.cn/problems/maximum-value-of-an-ordered-triplet-i/description/) · [LeetCode #2873](https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-i/description/)。

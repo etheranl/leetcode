@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-deviation-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-deviation-in-array/description/) · [源码文件](./1675%20Minimize%20Deviation%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-deviation-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-deviation-in-array/description/) | 源码：[JavaScript](./1675%20Minimize%20Deviation%20in%20Array.js) · [Go](./1675%20Minimize%20Deviation%20in%20Array.go) · [Rust](./1675%20Minimize%20Deviation%20in%20Array.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1675 Minimize Deviation in Array.js](./1675%20Minimize%20Deviation%20in%20Array.js)
 
 ```javascript
@@ -171,10 +173,93 @@ var minimumDeviation = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1675 Minimize Deviation in Array.go](./1675%20Minimize%20Deviation%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-deviation-in-array/description/
+
+func minimumDeviation(nums []int) int {
+	q := hp{}
+	mi := math.MaxInt32
+	for _, v := range nums {
+		if v%2 == 1 {
+			v <<= 1
+		}
+		heap.Push(&q, v)
+		mi = min(mi, v)
+	}
+	ans := q.IntSlice[0] - mi
+	for q.IntSlice[0]%2 == 0 {
+		x := heap.Pop(&q).(int) >> 1
+		heap.Push(&q, x)
+		mi = min(mi, x)
+		ans = min(ans, q.IntSlice[0]-mi)
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+```
+
+### Rust
+
+> 源码：[1675 Minimize Deviation in Array.rs](./1675%20Minimize%20Deviation%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-deviation-in-array/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn minimum_deviation(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+        let mut min = i32::MAX;
+
+        for num in &mut nums {
+            *num <<= *num & 1;
+            min = min.min(*num);
+        }
+
+        let mut queue = BinaryHeap::from(nums);
+        let mut result = i32::MAX;
+
+        while let Some(mut top) = queue.peek_mut() {
+            let top_value = *top;
+
+            result = result.min(top_value - min);
+
+            if top_value & 1 == 0 {
+                let top_ref = &mut *top;
+
+                *top_ref /= 2;
+
+                min = min.min(*top_ref);
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1675](https://leetcode.cn/problems/minimize-deviation-in-array/description/) · [LeetCode #1675](https://leetcode.com/problems/minimize-deviation-in-array/description/)。

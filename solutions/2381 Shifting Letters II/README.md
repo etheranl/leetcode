@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shifting-letters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shifting-letters-ii/description/) · [源码文件](./2381%20Shifting%20Letters%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/shifting-letters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shifting-letters-ii/description/) | 源码：[JavaScript](./2381%20Shifting%20Letters%20II.js) · [Go](./2381%20Shifting%20Letters%20II.go) · [Rust](./2381%20Shifting%20Letters%20II.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2381 Shifting Letters II.js](./2381%20Shifting%20Letters%20II.js)
 
 ```javascript
@@ -115,9 +117,108 @@ function shiftingLetters(s, shifts) {
 }
 ```
 
+### Go
+
+> 源码：[2381 Shifting Letters II.go](./2381%20Shifting%20Letters%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shifting-letters-ii/description/
+
+func shiftingLetters(s string, shifts [][]int) string {
+	n := len(s)
+	d := make([]int, n+1)
+	for _, e := range shifts {
+		if e[2] == 0 {
+			e[2]--
+		}
+		d[e[0]] += e[2]
+		d[e[1]+1] -= e[2]
+	}
+	for i := 1; i <= n; i++ {
+		d[i] += d[i-1]
+	}
+	ans := []byte{}
+	for i, c := range s {
+		j := (int(c-'a') + d[i]%26 + 26) % 26
+		ans = append(ans, byte('a'+j))
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2381 Shifting Letters II.rs](./2381%20Shifting%20Letters%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shifting-letters-ii/description/
+
+impl Solution {
+    fn assign_add(target: &mut u8, value: u8) {
+        *target += value;
+
+        if *target >= 26 {
+            *target -= 26;
+        }
+    }
+
+    fn assign_sub(target: &mut u8, value: u8) {
+        if *target < value {
+            *target += 26;
+        }
+
+        *target -= value;
+    }
+
+    fn helper(slice: &mut [u8], shifts: &[Vec<i32>]) {
+        let mut prev = b'a';
+
+        for offset in &mut *slice {
+            let current = *offset;
+
+            Self::assign_sub(offset, prev);
+
+            prev = current;
+        }
+
+        for shift in shifts {
+            let [start, end, direction] = shift.as_slice().try_into().ok().unwrap();
+            let diff = if direction == 0 { 25 } else { 1 };
+
+            Self::assign_add(&mut slice[start.cast_unsigned() as usize], diff);
+
+            if let Some(end) = slice.get_mut(end.cast_unsigned() as usize + 1) {
+                Self::assign_sub(end, diff);
+            }
+        }
+
+        let mut prev = b'a';
+
+        for target in slice {
+            prev += *target;
+
+            if prev > b'z' {
+                prev -= 26;
+            }
+
+            *target = prev;
+        }
+    }
+
+    pub fn shifting_letters(s: String, shifts: Vec<Vec<i32>>) -> String {
+        let mut buffer = s.into_bytes();
+
+        Self::helper(&mut buffer, &shifts);
+
+        String::from_utf8(buffer).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2381](https://leetcode.cn/problems/shifting-letters-ii/description/) · [LeetCode #2381](https://leetcode.com/problems/shifting-letters-ii/description/)。

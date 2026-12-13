@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-inversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-inversions/description/) · [源码文件](./3193%20Count%20the%20Number%20of%20Inversions.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-inversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-inversions/description/) | 源码：[JavaScript](./3193%20Count%20the%20Number%20of%20Inversions.js) · [Go](./3193%20Count%20the%20Number%20of%20Inversions.go) · [Rust](./3193%20Count%20the%20Number%20of%20Inversions.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3193 Count the Number of Inversions.js](./3193%20Count%20the%20Number%20of%20Inversions.js)
 
 ```javascript
@@ -205,9 +207,90 @@ function numberOfPermutations(n, requirements) {
 }
 ```
 
+### Go
+
+> 源码：[3193 Count the Number of Inversions.go](./3193%20Count%20the%20Number%20of%20Inversions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-inversions/description/
+
+func numberOfPermutations(n int, requirements [][]int) int {
+	req := make([]int, n)
+	for i := range req {
+		req[i] = -1
+	}
+	for _, r := range requirements {
+		req[r[0]] = r[1]
+	}
+	if req[0] > 0 {
+		return 0
+	}
+	req[0] = 0
+	m := slices.Max(req)
+	const mod = int(1e9 + 7)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, m+1)
+	}
+	f[0][0] = 1
+	for i := 1; i < n; i++ {
+		l, r := 0, m
+		if req[i] >= 0 {
+			l, r = req[i], req[i]
+		}
+		for j := l; j <= r; j++ {
+			for k := 0; k <= min(i, j); k++ {
+				f[i][j] = (f[i][j] + f[i-1][j-k]) % mod
+			}
+		}
+	}
+	return f[n-1][req[n-1]]
+}
+```
+
+### Rust
+
+> 源码：[3193 Count the Number of Inversions.rs](./3193%20Count%20the%20Number%20of%20Inversions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-inversions/description/
+
+impl Solution {
+    pub fn number_of_permutations(n: i32, requirements: Vec<Vec<i32>>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let mut req = vec![-1i32; n];
+        for r in requirements {
+            req[r[0] as usize] = r[1];
+        }
+        if req[0] > 0 {
+            return 0;
+        }
+        req[0] = 0;
+        let m = *req.iter().max().unwrap() as usize;
+        let mut f = vec![vec![0i64; m + 1]; n];
+        f[0][0] = 1;
+        for i in 1..n {
+            let (l, r) = if req[i] >= 0 {
+                let v = req[i] as usize;
+                (v, v)
+            } else {
+                (0, m)
+            };
+            for j in l..=r {
+                for k in 0..=i.min(j) {
+                    f[i][j] = (f[i][j] + f[i - 1][j - k]) % MOD;
+                }
+            }
+        }
+        f[n - 1][req[n - 1] as usize] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3193](https://leetcode.cn/problems/count-the-number-of-inversions/description/) · [LeetCode #3193](https://leetcode.com/problems/count-the-number-of-inversions/description/)。

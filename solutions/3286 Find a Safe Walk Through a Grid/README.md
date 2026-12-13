@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`、`矩阵`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-a-safe-walk-through-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-safe-walk-through-a-grid/description/) · [源码文件](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-a-safe-walk-through-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-safe-walk-through-a-grid/description/) | 源码：[JavaScript](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.js) · [Go](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.go) · [Rust](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3286 Find a Safe Walk Through a Grid.js](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.js)
 
 ```javascript
@@ -175,9 +177,88 @@ function findSafeWalk(grid, health) {
 }
 ```
 
+### Go
+
+> 源码：[3286 Find a Safe Walk Through a Grid.go](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-a-safe-walk-through-a-grid/description/
+
+func findSafeWalk(grid [][]int, health int) bool {
+	m, n := len(grid), len(grid[0])
+	dist := make([][]int, m)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			dist[i][j] = math.MaxInt32
+		}
+	}
+	dist[0][0] = grid[0][0]
+	q := [][2]int{{0, 0}}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		curr := q[0]
+		q = q[1:]
+		x, y := curr[0], curr[1]
+		for i := 0; i < 4; i++ {
+			nx, ny := x+dirs[i], y+dirs[i+1]
+			if nx >= 0 && nx < m && ny >= 0 && ny < n && dist[nx][ny] > dist[x][y]+grid[nx][ny] {
+				dist[nx][ny] = dist[x][y] + grid[nx][ny]
+				q = append(q, [2]int{nx, ny})
+			}
+		}
+	}
+	return dist[m-1][n-1] < health
+}
+```
+
+### Rust
+
+> 源码：[3286 Find a Safe Walk Through a Grid.rs](./3286%20Find%20a%20Safe%20Walk%20Through%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-a-safe-walk-through-a-grid/description/
+
+impl Solution {
+    pub fn find_safe_walk(grid: Vec<Vec<i32>>, health: i32) -> bool {
+        let m = grid.len();
+        let n = grid[0].len();
+        let inf: i32 = i32::MAX / 2;
+
+        let mut dist = vec![vec![inf; n]; m];
+        dist[0][0] = grid[0][0];
+
+        let mut q = std::collections::VecDeque::new();
+        q.push_back((0usize, 0usize));
+
+        let dirs = [(-1i32, 0i32), (1, 0), (0, -1), (0, 1)];
+
+        while let Some((x, y)) = q.pop_front() {
+            for (dx, dy) in dirs {
+                let nx = x as i32 + dx;
+                let ny = y as i32 + dy;
+
+                if nx >= 0 && nx < m as i32 && ny >= 0 && ny < n as i32 {
+                    let nx = nx as usize;
+                    let ny = ny as usize;
+
+                    let new_cost = dist[x][y] + grid[nx][ny];
+                    if new_cost < dist[nx][ny] {
+                        dist[nx][ny] = new_cost;
+                        q.push_back((nx, ny));
+                    }
+                }
+            }
+        }
+
+        dist[m - 1][n - 1] < health
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3286](https://leetcode.cn/problems/find-a-safe-walk-through-a-grid/description/) · [LeetCode #3286](https://leetcode.com/problems/find-a-safe-walk-through-a-grid/description/)。

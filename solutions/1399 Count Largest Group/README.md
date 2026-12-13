@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-largest-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-largest-group/description/) · [源码文件](./1399%20Count%20Largest%20Group.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-largest-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-largest-group/description/) | 源码：[JavaScript](./1399%20Count%20Largest%20Group.js) · [Go](./1399%20Count%20Largest%20Group.go) · [Rust](./1399%20Count%20Largest%20Group.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1399 Count Largest Group.js](./1399%20Count%20Largest%20Group.js)
 
 ```javascript
@@ -119,9 +121,70 @@ function countLargestGroup(n) {
 }
 ```
 
+### Go
+
+> 源码：[1399 Count Largest Group.go](./1399%20Count%20Largest%20Group.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-largest-group/description/
+
+func countLargestGroup(n int) (ans int) {
+	cnt := [40]int{}
+	mx := 0
+	for i := 1; i <= n; i++ {
+		s := 0
+		for x := i; x > 0; x /= 10 {
+			s += x % 10
+		}
+		cnt[s]++
+		if mx < cnt[s] {
+			mx = cnt[s]
+			ans = 1
+		} else if mx == cnt[s] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1399 Count Largest Group.rs](./1399%20Count%20Largest%20Group.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-largest-group/description/
+
+impl Solution {
+    pub fn count_largest_group(n: i32) -> i32 {
+        let mut cnt = vec![0; 40];
+        let mut ans = 0;
+        let mut mx = 0;
+
+        for i in 1..=n {
+            let mut s = 0;
+            let mut x = i;
+            while x > 0 {
+                s += x % 10;
+                x /= 10;
+            }
+            cnt[s as usize] += 1;
+            if mx < cnt[s as usize] {
+                mx = cnt[s as usize];
+                ans = 1;
+            } else if mx == cnt[s as usize] {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1399](https://leetcode.cn/problems/count-largest-group/description/) · [LeetCode #1399](https://leetcode.com/problems/count-largest-group/description/)。

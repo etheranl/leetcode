@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`数学`、`单调栈`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/car-fleet-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-fleet-ii/description/) · [源码文件](./1776%20Car%20Fleet%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/car-fleet-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-fleet-ii/description/) | 源码：[JavaScript](./1776%20Car%20Fleet%20II.js) · [Go](./1776%20Car%20Fleet%20II.go) · [Rust](./1776%20Car%20Fleet%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1776 Car Fleet II.js](./1776%20Car%20Fleet%20II.js)
 
 ```javascript
@@ -140,10 +142,88 @@ var getCollisionTimes = function(cars) {
 };
 ```
 
+### Go
+
+> 源码：[1776 Car Fleet II.go](./1776%20Car%20Fleet%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/car-fleet-ii/description/
+
+func getCollisionTimes(cars [][]int) []float64 {
+	n := len(cars)
+	ans := make([]float64, n)
+	for i := range ans {
+		ans[i] = -1.0
+	}
+	stk := []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 {
+			j := stk[len(stk)-1]
+			if cars[i][1] > cars[j][1] {
+				t := float64(cars[j][0]-cars[i][0]) / float64(cars[i][1]-cars[j][1])
+				if ans[j] < 0 || t <= ans[j] {
+					ans[i] = t
+					break
+				}
+			}
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1776 Car Fleet II.rs](./1776%20Car%20Fleet%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/car-fleet-ii/description/
+
+// See <https://leetcode.com/problems/car-fleet-ii/discuss/1085987/JavaC%2B%2BPython-O(n)-Stack-Solution>.
+
+impl Solution {
+    pub fn get_collision_times(cars: Vec<Vec<i32>>) -> Vec<f64> {
+        let mut result = vec![-1.0; cars.len()];
+        let mut stack = Vec::<(u32, u32, u32, u32)>::new();
+
+        for (target, car) in result.iter_mut().zip(cars).rev() {
+            let [position, speed] = car.try_into().ok().unwrap();
+            let (position, speed) = (position.cast_unsigned(), speed.cast_unsigned());
+
+            let (distance, speed_diff) = loop {
+                if let Some(&(right_position, right_speed, numerator, denominator)) = stack.last() {
+                    if speed > right_speed {
+                        let distance = right_position - position;
+                        let speed_diff = speed - right_speed;
+
+                        if u64::from(distance) * u64::from(denominator) < u64::from(numerator) * u64::from(speed_diff) {
+                            *target = f64::from(distance) / f64::from(speed_diff);
+
+                            break (distance, speed_diff);
+                        }
+                    }
+
+                    stack.pop();
+                } else {
+                    break (u32::MAX, 0);
+                }
+            };
+
+            stack.push((position, speed, distance, speed_diff));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1776](https://leetcode.cn/problems/car-fleet-ii/description/) · [LeetCode #1776](https://leetcode.com/problems/car-fleet-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prefix-and-suffix-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prefix-and-suffix-search/description/) · [源码文件](./745%20Prefix%20and%20Suffix%20Search.js)
+> [力扣中文题面](https://leetcode.cn/problems/prefix-and-suffix-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prefix-and-suffix-search/description/) | 源码：[JavaScript](./745%20Prefix%20and%20Suffix%20Search.js) · [Go](./745%20Prefix%20and%20Suffix%20Search.go) · [Rust](./745%20Prefix%20and%20Suffix%20Search.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[745 Prefix and Suffix Search.js](./745%20Prefix%20and%20Suffix%20Search.js)
 
 ```javascript
@@ -121,10 +123,126 @@ WordFilter.prototype.f = function(pref, suff) {
 };
 ```
 
+### Go
+
+> 源码：[745 Prefix and Suffix Search.go](./745%20Prefix%20and%20Suffix%20Search.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prefix-and-suffix-search/description/
+
+type WordFilter struct {
+	d map[string]int
+}
+
+func Constructor(words []string) WordFilter {
+	d := map[string]int{}
+	for k, w := range words {
+		n := len(w)
+		for i := 0; i <= n; i++ {
+			a := w[:i]
+			for j := 0; j <= n; j++ {
+				b := w[j:]
+				d[a+"."+b] = k
+			}
+		}
+	}
+	return WordFilter{d}
+}
+
+func (this *WordFilter) F(pref string, suff string) int {
+	if v, ok := this.d[pref+"."+suff]; ok {
+		return v
+	}
+	return -1
+}
+
+/**
+ * Your WordFilter object will be instantiated and called as such:
+ * obj := Constructor(words);
+ * param_1 := obj.F(pref,suff);
+ */
+```
+
+### Rust
+
+> 源码：[745 Prefix and Suffix Search.rs](./745%20Prefix%20and%20Suffix%20Search.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prefix-and-suffix-search/description/
+
+#[derive(Default)]
+struct Node {
+    index: u16,
+    children: [Option<Box<Self>>; 27],
+}
+
+pub struct WordFilter {
+    trie: Node,
+}
+
+impl WordFilter {
+    fn trie_insert(mut node: &mut Node, s: impl IntoIterator<Item = u8>) -> &mut Node {
+        for c in s {
+            node = node.children[usize::from(c - b'a')].get_or_insert_with(Box::default);
+        }
+
+        node
+    }
+
+    fn trie_insert_with_index(mut node: &mut Node, s: impl IntoIterator<Item = u8>, index: u16) -> &mut Node {
+        node.index = node.index.max(index);
+
+        for c in s {
+            node = node.children[usize::from(c - b'a')].get_or_insert_with(Box::default);
+            node.index = node.index.max(index);
+        }
+
+        node
+    }
+
+    fn new(words: Vec<String>) -> Self {
+        let mut result = Self { trie: Node::default() };
+
+        for (i, word) in (0..).zip(words) {
+            let word = word.into_bytes();
+
+            for suffix_length in 0..=word.len() {
+                let suffix = &word[word.len() - suffix_length..];
+                let node = Self::trie_insert(&mut result.trie, suffix.iter().copied());
+                let node = Self::trie_insert(node, Some(b'z' + 1));
+                Self::trie_insert_with_index(node, word.iter().copied(), i);
+            }
+        }
+
+        result
+    }
+
+    fn trie_search(mut node: &Node, s: impl IntoIterator<Item = u8>) -> Option<&Node> {
+        for c in s {
+            node = node.children[usize::from(c - b'a')].as_deref()?;
+        }
+
+        Some(node)
+    }
+
+    fn helper(&self, prefix: &str, suffix: &str) -> Option<u16> {
+        let node = Self::trie_search(&self.trie, suffix.bytes())?;
+        let node = Self::trie_search(node, Some(b'z' + 1))?;
+
+        Self::trie_search(node, prefix.bytes()).map(|node| node.index)
+    }
+
+    fn f(&self, prefix: String, suffix: String) -> i32 {
+        self.helper(&prefix, &suffix).map_or(-1, Into::into)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #745](https://leetcode.cn/problems/prefix-and-suffix-search/description/) · [LeetCode #745](https://leetcode.com/problems/prefix-and-suffix-search/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-coins-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-coins-in-binary-tree/description/) · [源码文件](./979%20Distribute%20Coins%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-coins-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-coins-in-binary-tree/description/) | 源码：[JavaScript](./979%20Distribute%20Coins%20in%20Binary%20Tree.js) · [Go](./979%20Distribute%20Coins%20in%20Binary%20Tree.go) · [Rust](./979%20Distribute%20Coins%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[979 Distribute Coins in Binary Tree.js](./979%20Distribute%20Coins%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -123,9 +125,81 @@ function distributeCoins(root) {
 }
 ```
 
+### Go
+
+> 源码：[979 Distribute Coins in Binary Tree.go](./979%20Distribute%20Coins%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-coins-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func distributeCoins(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		left, right := dfs(root.Left), dfs(root.Right)
+		ans += abs(left) + abs(right)
+		return left + right + root.Val - 1
+	}
+	dfs(root)
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[979 Distribute Coins in Binary Tree.rs](./979%20Distribute%20Coins%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-coins-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: Option<&RefCell<TreeNode>>, result: &mut i32) -> i32 {
+        node.map_or(0, |node| {
+            let node = node.borrow();
+            let left_diff = Self::helper(node.left.as_deref(), result);
+            let right_diff = Self::helper(node.right.as_deref(), result);
+            let diff = left_diff + right_diff + node.val - 1;
+
+            *result += diff.abs();
+
+            diff
+        })
+    }
+
+    pub fn distribute_coins(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(root.as_deref(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #979](https://leetcode.cn/problems/distribute-coins-in-binary-tree/description/) · [LeetCode #979](https://leetcode.com/problems/distribute-coins-in-binary-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-numbers-with-even-number-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-numbers-with-even-number-of-digits/description/) · [源码文件](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-numbers-with-even-number-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-numbers-with-even-number-of-digits/description/) | 源码：[JavaScript](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.js) · [Go](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.go) · [Rust](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1295 Find Numbers with Even Number of Digits.js](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.js)
 
 ```javascript
@@ -102,9 +104,42 @@ var findNumbers = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1295 Find Numbers with Even Number of Digits.go](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-numbers-with-even-number-of-digits/description/
+
+func findNumbers(nums []int) (ans int) {
+	for _, x := range nums {
+		if len(strconv.Itoa(x))%2 == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1295 Find Numbers with Even Number of Digits.rs](./1295%20Find%20Numbers%20with%20Even%20Number%20of%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-numbers-with-even-number-of-digits/description/
+
+impl Solution {
+    pub fn find_numbers(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .filter(|&x| x.to_string().len() % 2 == 0)
+            .count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1295](https://leetcode.cn/problems/find-numbers-with-even-number-of-digits/description/) · [LeetCode #1295](https://leetcode.com/problems/find-numbers-with-even-number-of-digits/description/)。

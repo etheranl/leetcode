@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-equivalent-binary-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-equivalent-binary-trees/description/) · [源码文件](./951%20Flip%20Equivalent%20Binary%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-equivalent-binary-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-equivalent-binary-trees/description/) | 源码：[JavaScript](./951%20Flip%20Equivalent%20Binary%20Trees.js) · [Go](./951%20Flip%20Equivalent%20Binary%20Trees.go) · [Rust](./951%20Flip%20Equivalent%20Binary%20Trees.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[951 Flip Equivalent Binary Trees.js](./951%20Flip%20Equivalent%20Binary%20Trees.js)
 
 ```javascript
@@ -107,9 +109,87 @@ function flipEquiv(root1, root2) {
 }
 ```
 
+### Go
+
+> 源码：[951 Flip Equivalent Binary Trees.go](./951%20Flip%20Equivalent%20Binary%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-equivalent-binary-trees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func flipEquiv(root1 *TreeNode, root2 *TreeNode) bool {
+	var dfs func(root1, root2 *TreeNode) bool
+	dfs = func(root1, root2 *TreeNode) bool {
+		if root1 == root2 || (root1 == nil && root2 == nil) {
+			return true
+		}
+		if root1 == nil || root2 == nil || root1.Val != root2.Val {
+			return false
+		}
+		return (dfs(root1.Left, root2.Left) && dfs(root1.Right, root2.Right)) || (dfs(root1.Left, root2.Right) && dfs(root1.Right, root2.Left))
+	}
+	return dfs(root1, root2)
+}
+```
+
+### Rust
+
+> 源码：[951 Flip Equivalent Binary Trees.rs](./951%20Flip%20Equivalent%20Binary%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-equivalent-binary-trees/description/
+
+use std::cell::{Ref, RefCell};
+use std::rc::Rc;
+
+impl Solution {
+    fn sort_children(node: &'_ TreeNode) -> (Option<Ref<'_, TreeNode>>, Option<Ref<'_, TreeNode>>) {
+        let left = node.left.as_deref().map(RefCell::borrow);
+        let right = node.right.as_deref().map(RefCell::borrow);
+
+        if right.as_deref().map(|right| right.val) < left.as_deref().map(|left| left.val) {
+            (right, left)
+        } else {
+            (left, right)
+        }
+    }
+
+    fn is_equivalent(lhs: Option<&TreeNode>, rhs: Option<&TreeNode>) -> bool {
+        match (lhs, rhs) {
+            (None, None) => true,
+            (None, Some(_)) | (Some(_), None) => false,
+            (Some(lhs), Some(rhs)) => {
+                lhs.val == rhs.val && {
+                    let (lhs_left, lhs_right) = Self::sort_children(lhs);
+                    let (rhs_left, rhs_right) = Self::sort_children(rhs);
+
+                    Self::is_equivalent(lhs_left.as_deref(), rhs_left.as_deref())
+                        && Self::is_equivalent(lhs_right.as_deref(), rhs_right.as_deref())
+                }
+            }
+        }
+    }
+
+    pub fn flip_equiv(root1: Option<Rc<RefCell<TreeNode>>>, root2: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        Self::is_equivalent(
+            root1.as_deref().map(RefCell::borrow).as_deref(),
+            root2.as_deref().map(RefCell::borrow).as_deref(),
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #951](https://leetcode.cn/problems/flip-equivalent-binary-trees/description/) · [LeetCode #951](https://leetcode.com/problems/flip-equivalent-binary-trees/description/)。

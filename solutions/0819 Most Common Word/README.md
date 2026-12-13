@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-common-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-common-word/description/) · [源码文件](./819%20Most%20Common%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-common-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-common-word/description/) | 源码：[JavaScript](./819%20Most%20Common%20Word.js) · [Go](./819%20Most%20Common%20Word.go) · [Rust](./819%20Most%20Common%20Word.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[819 Most Common Word.js](./819%20Most%20Common%20Word.js)
 
 ```javascript
@@ -116,9 +118,78 @@ function mostCommonWord(paragraph, banned) {
 }
 ```
 
+### Go
+
+> 源码：[819 Most Common Word.go](./819%20Most%20Common%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-common-word/description/
+
+func mostCommonWord(paragraph string, banned []string) string {
+	s := make(map[string]bool)
+	for _, w := range banned {
+		s[w] = true
+	}
+	counter := make(map[string]int)
+	var ans string
+	for i, mx, n := 0, 0, len(paragraph); i < n; {
+		if !unicode.IsLetter(rune(paragraph[i])) {
+			i++
+			continue
+		}
+		j := i
+		var word []byte
+		for j < n && unicode.IsLetter(rune(paragraph[j])) {
+			word = append(word, byte(unicode.ToLower(rune(paragraph[j]))))
+			j++
+		}
+		i = j + 1
+		t := string(word)
+		if s[t] {
+			continue
+		}
+		counter[t]++
+		if counter[t] > mx {
+			ans = t
+			mx = counter[t]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[819 Most Common Word.rs](./819%20Most%20Common%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-common-word/description/
+
+use std::collections::{HashMap, HashSet};
+impl Solution {
+    pub fn most_common_word(mut paragraph: String, banned: Vec<String>) -> String {
+        paragraph.make_ascii_lowercase();
+        let banned: HashSet<&str> = banned.iter().map(String::as_str).collect();
+        let mut map = HashMap::new();
+        for word in paragraph.split(|c| !matches!(c, 'a'..='z')) {
+            if word.is_empty() || banned.contains(word) {
+                continue;
+            }
+            let val = map.get(&word).unwrap_or(&0) + 1;
+            map.insert(word, val);
+        }
+        map.into_iter()
+            .max_by_key(|&(_, v)| v)
+            .unwrap()
+            .0
+            .to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #819](https://leetcode.cn/problems/most-common-word/description/) · [LeetCode #819](https://leetcode.com/problems/most-common-word/description/)。

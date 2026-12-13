@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/description/) · [源码文件](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/description/) | 源码：[JavaScript](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.js) · [Go](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.go) · [Rust](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1444 Number of Ways of Cutting a Pizza.js](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.js)
 
 ```javascript
@@ -177,9 +179,171 @@ function ways(pizza, k) {
 }
 ```
 
+### Go
+
+> 源码：[1444 Number of Ways of Cutting a Pizza.go](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/description/
+
+func ways(pizza []string, k int) int {
+	const mod = 1e9 + 7
+	m, n := len(pizza), len(pizza[0])
+	f := make([][][]int, m)
+	s := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, k)
+			for h := range f[i][j] {
+				f[i][j][h] = -1
+			}
+		}
+	}
+	for i := range s {
+		s[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			s[i][j] = s[i-1][j] + s[i][j-1] - s[i-1][j-1]
+			if pizza[i-1][j-1] == 'A' {
+				s[i][j]++
+			}
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		if k == 0 {
+			if s[m][n]-s[m][j]-s[i][n]+s[i][j] > 0 {
+				return 1
+			}
+			return 0
+		}
+		ans := 0
+		for x := i + 1; x < m; x++ {
+			if s[x][n]-s[x][j]-s[i][n]+s[i][j] > 0 {
+				ans = (ans + dfs(x, j, k-1)) % mod
+			}
+		}
+		for y := j + 1; y < n; y++ {
+			if s[m][y]-s[m][j]-s[i][y]+s[i][j] > 0 {
+				ans = (ans + dfs(i, y, k-1)) % mod
+			}
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, 0, k-1)
+}
+```
+
+### Rust
+
+> 源码：[1444 Number of Ways of Cutting a Pizza.rs](./1444%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/description/
+
+use std::mem;
+
+impl Solution {
+    fn count_apples(pizza: &[String], rows: usize, columns: usize) -> Box<[u32]> {
+        let mut result = vec![0; columns * rows].into_boxed_slice();
+        let mut iter = result.chunks_exact_mut(columns).zip(pizza);
+        let (mut prev_targets, row) = iter.next_back().unwrap();
+
+        let mut sum = 0;
+
+        for (target, cell) in prev_targets.iter_mut().zip(row.bytes()).rev() {
+            sum += u32::from(cell == b'A');
+            *target = sum;
+        }
+
+        for (targets, row) in iter.rev() {
+            sum = 0;
+
+            for (target, (bottom, cell)) in targets.iter_mut().zip(prev_targets.iter_mut().zip(row.bytes())).rev() {
+                sum += u32::from(cell == b'A');
+                *target = sum + *bottom;
+            }
+
+            prev_targets = targets;
+        }
+
+        result
+    }
+
+    pub fn ways(pizza: Vec<String>, k: i32) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let k = k.cast_unsigned();
+        let rows = pizza.len();
+        let columns = pizza.first().map_or(0, String::len);
+        let apples = Self::count_apples(&pizza, rows, columns);
+        let mut cache = apples.iter().map(|&count| u32::from(count != 0)).collect::<Box<_>>();
+        let mut temp = vec![0; columns * rows].into_boxed_slice();
+
+        for _ in 1..k {
+            for (y, (targets, counts)) in temp
+                .chunks_exact_mut(columns)
+                .zip(apples.chunks_exact(columns))
+                .enumerate()
+            {
+                for (x, (target, &total_apples)) in targets.iter_mut().zip(counts).enumerate() {
+                    let mut ways = 0;
+
+                    // Horizontal cuts.
+
+                    for (&bottom_apples, bottom_ways) in
+                        apples.iter().zip(&*cache).skip(columns * (y + 1) + x).step_by(columns)
+                    {
+                        if total_apples != bottom_apples {
+                            ways += bottom_ways;
+
+                            if ways >= MODULUS {
+                                ways -= MODULUS;
+                            }
+                        }
+                    }
+
+                    // Vertical cuts.
+
+                    for (&right_apples, right_ways) in apples
+                        .iter()
+                        .zip(&*cache)
+                        .skip(columns * y + x + 1)
+                        .take(columns - (x + 1))
+                    {
+                        if total_apples != right_apples {
+                            ways += right_ways;
+
+                            if ways >= MODULUS {
+                                ways -= MODULUS;
+                            }
+                        }
+                    }
+
+                    // Save result.
+
+                    *target = ways;
+                }
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache[0] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1444](https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/description/) · [LeetCode #1444](https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/description/)。

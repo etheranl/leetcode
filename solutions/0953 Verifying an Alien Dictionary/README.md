@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/verifying-an-alien-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verifying-an-alien-dictionary/description/) · [源码文件](./953%20Verifying%20an%20Alien%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/verifying-an-alien-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verifying-an-alien-dictionary/description/) | 源码：[JavaScript](./953%20Verifying%20an%20Alien%20Dictionary.js) · [Go](./953%20Verifying%20an%20Alien%20Dictionary.go) · [Rust](./953%20Verifying%20an%20Alien%20Dictionary.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[953 Verifying an Alien Dictionary.js](./953%20Verifying%20an%20Alien%20Dictionary.js)
 
 ```javascript
@@ -117,9 +119,82 @@ function isAlienSorted(words, order) {
 }
 ```
 
+### Go
+
+> 源码：[953 Verifying an Alien Dictionary.go](./953%20Verifying%20an%20Alien%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/verifying-an-alien-dictionary/description/
+
+func isAlienSorted(words []string, order string) bool {
+	m := make([]int, 26)
+	for i, c := range order {
+		m[c-'a'] = i
+	}
+	for i := 0; i < 20; i++ {
+		prev := -1
+		valid := true
+		for _, x := range words {
+			curr := -1
+			if i < len(x) {
+				curr = m[x[i]-'a']
+			}
+			if prev > curr {
+				return false
+			}
+			if prev == curr {
+				valid = false
+			}
+			prev = curr
+		}
+		if valid {
+			break
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[953 Verifying an Alien Dictionary.rs](./953%20Verifying%20an%20Alien%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/verifying-an-alien-dictionary/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn is_alien_sorted(words: Vec<String>, order: String) -> bool {
+        let n = words.len();
+        let mut map = HashMap::new();
+        order.as_bytes().iter().enumerate().for_each(|(i, &v)| {
+            map.insert(v, i);
+        });
+        for i in 1..n {
+            let s1 = words[i - 1].as_bytes();
+            let s2 = words[i].as_bytes();
+            let mut is_equal = true;
+            for i in 0..s1.len().min(s2.len()) {
+                if map.get(&s1[i]) > map.get(&s2[i]) {
+                    return false;
+                }
+                if map.get(&s1[i]) < map.get(&s2[i]) {
+                    is_equal = false;
+                    break;
+                }
+            }
+            if is_equal && s1.len() > s2.len() {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #953](https://leetcode.cn/problems/verifying-an-alien-dictionary/description/) · [LeetCode #953](https://leetcode.com/problems/verifying-an-alien-dictionary/description/)。

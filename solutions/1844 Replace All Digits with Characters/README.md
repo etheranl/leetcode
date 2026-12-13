@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-all-digits-with-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-all-digits-with-characters/description/) · [源码文件](./1844%20Replace%20All%20Digits%20with%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-all-digits-with-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-all-digits-with-characters/description/) | 源码：[JavaScript](./1844%20Replace%20All%20Digits%20with%20Characters.js) · [Go](./1844%20Replace%20All%20Digits%20with%20Characters.go) · [Rust](./1844%20Replace%20All%20Digits%20with%20Characters.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1844 Replace All Digits with Characters.js](./1844%20Replace%20All%20Digits%20with%20Characters.js)
 
 ```javascript
@@ -117,9 +119,46 @@ function replaceDigits(s) {
 }
 ```
 
+### Go
+
+> 源码：[1844 Replace All Digits with Characters.go](./1844%20Replace%20All%20Digits%20with%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-all-digits-with-characters/description/
+
+func replaceDigits(s string) string {
+	cs := []byte(s)
+	for i := 1; i < len(s); i += 2 {
+		cs[i] = cs[i-1] + cs[i] - '0'
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[1844 Replace All Digits with Characters.rs](./1844%20Replace%20All%20Digits%20with%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-all-digits-with-characters/description/
+
+impl Solution {
+    pub fn replace_digits(s: String) -> String {
+        let n = s.len();
+        let mut ans = s.into_bytes();
+        let mut i = 1;
+        while i < n {
+            ans[i] = ans[i - 1] + (ans[i] - b'0');
+            i += 2;
+        }
+        ans.into_iter().map(char::from).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1844](https://leetcode.cn/problems/replace-all-digits-with-characters/description/) · [LeetCode #1844](https://leetcode.com/problems/replace-all-digits-with-characters/description/)。

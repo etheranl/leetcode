@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hand-of-straights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hand-of-straights/description/) · [源码文件](./846%20Hand%20of%20Straights.js)
+> [力扣中文题面](https://leetcode.cn/problems/hand-of-straights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hand-of-straights/description/) | 源码：[JavaScript](./846%20Hand%20of%20Straights.js) · [Go](./846%20Hand%20of%20Straights.go) · [Rust](./846%20Hand%20of%20Straights.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[846 Hand of Straights.js](./846%20Hand%20of%20Straights.js)
 
 ```javascript
@@ -135,9 +137,93 @@ function isNStraightHand(hand, groupSize) {
 }
 ```
 
+### Go
+
+> 源码：[846 Hand of Straights.go](./846%20Hand%20of%20Straights.go)
+
+```go
+// @desc see:https://leetcode.com/problems/hand-of-straights/description/
+
+func isNStraightHand(hand []int, groupSize int) bool {
+	if len(hand)%groupSize != 0 {
+		return false
+	}
+	sort.Ints(hand)
+	cnt := map[int]int{}
+	for _, x := range hand {
+		cnt[x]++
+	}
+	for _, x := range hand {
+		if cnt[x] > 0 {
+			for y := x; y < x+groupSize; y++ {
+				if cnt[y] == 0 {
+					return false
+				}
+				cnt[y]--
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[846 Hand of Straights.rs](./846%20Hand%20of%20Straights.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/hand-of-straights/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn is_n_straight_hand(hand: Vec<i32>, group_size: i32) -> bool {
+        let group_size = group_size as usize;
+
+        if hand.len().is_multiple_of(group_size) {
+            let mut cards = HashMap::new();
+
+            for card in hand {
+                cards.entry(card).and_modify(|count| *count += 1).or_insert(1);
+            }
+
+            let mut cards = cards.into_iter().collect::<Vec<_>>();
+
+            cards.sort_unstable_by_key(|&(card, _)| card);
+
+            if let Some(max_i) = cards.len().checked_sub(group_size) {
+                for i in 0..=max_i {
+                    let (&mut (first_card, first_count), rest) = cards[i..i + group_size].split_first_mut().unwrap();
+
+                    if first_count != 0 {
+                        let mut prev_card = first_card;
+
+                        for (card, count) in rest {
+                            if *card == prev_card + 1 && *count >= first_count {
+                                *count -= first_count;
+                                prev_card = *card;
+                            } else {
+                                return false;
+                            }
+                        }
+                    }
+                }
+
+                return cards[cards.len() - group_size + 1..]
+                    .iter()
+                    .all(|&(_, count)| count == 0);
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #846](https://leetcode.cn/problems/hand-of-straights/description/) · [LeetCode #846](https://leetcode.com/problems/hand-of-straights/description/)。

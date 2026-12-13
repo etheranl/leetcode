@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-total-distance-traveled/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-distance-traveled/description/) · [源码文件](./2463%20Minimum%20Total%20Distance%20Traveled.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-total-distance-traveled/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-distance-traveled/description/) | 源码：[JavaScript](./2463%20Minimum%20Total%20Distance%20Traveled.js) · [Go](./2463%20Minimum%20Total%20Distance%20Traveled.go) · [Rust](./2463%20Minimum%20Total%20Distance%20Traveled.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2463 Minimum Total Distance Traveled.js](./2463%20Minimum%20Total%20Distance%20Traveled.js)
 
 ```javascript
@@ -157,9 +159,75 @@ function minimumTotalDistance(robot, factory) {
 }
 ```
 
+### Go
+
+> 源码：[2463 Minimum Total Distance Traveled.go](./2463%20Minimum%20Total%20Distance%20Traveled.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-total-distance-traveled/description/
+
+func minimumTotalDistance(robot []int, factory [][]int) int64 {
+	sort.Ints(robot)
+	sort.Slice(factory, func(i, j int) bool { return factory[i][0] < factory[j][0] })
+	f := make([][]int, len(robot))
+	for i := range f {
+		f[i] = make([]int, len(factory))
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i == len(robot) {
+			return 0
+		}
+		if j == len(factory) {
+			return 1e15
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := dfs(i, j+1)
+		t := 0
+		for k := 0; k < factory[j][1]; k++ {
+			if i+k >= len(robot) {
+				break
+			}
+			t += abs(robot[i+k] - factory[j][0])
+			ans = min(ans, t+dfs(i+k+1, j+1))
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return int64(dfs(0, 0))
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2463 Minimum Total Distance Traveled.rs](./2463%20Minimum%20Total%20Distance%20Traveled.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-total-distance-traveled/description/
+
+impl Solution {
+    pub fn minimum_total_distance(robot: Vec<i32>, factory: Vec<Vec<i32>>) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2463](https://leetcode.cn/problems/minimum-total-distance-traveled/description/) · [LeetCode #2463](https://leetcode.com/problems/minimum-total-distance-traveled/description/)。

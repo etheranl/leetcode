@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/queries-on-number-of-points-inside-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/description/) · [源码文件](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.js)
+> [力扣中文题面](https://leetcode.cn/problems/queries-on-number-of-points-inside-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/description/) | 源码：[JavaScript](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.js) · [Go](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.go) · [Rust](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1828 Queries on Number of Points Inside a Circle.js](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.js)
 
 ```javascript
@@ -117,9 +119,61 @@ function countPoints(points, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1828 Queries on Number of Points Inside a Circle.go](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/description/
+
+func countPoints(points [][]int, queries [][]int) (ans []int) {
+	for _, q := range queries {
+		x, y, r := q[0], q[1], q[2]
+		cnt := 0
+		for _, p := range points {
+			i, j := p[0], p[1]
+			dx, dy := i-x, j-y
+			if dx*dx+dy*dy <= r*r {
+				cnt++
+			}
+		}
+		ans = append(ans, cnt)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1828 Queries on Number of Points Inside a Circle.rs](./1828%20Queries%20on%20Number%20of%20Points%20Inside%20a%20Circle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/description/
+
+impl Solution {
+    pub fn count_points(points: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        queries
+            .iter()
+            .map(|v| {
+                let cx = v[0];
+                let cy = v[1];
+                let r = v[2].pow(2);
+                let mut count = 0;
+                for p in points.iter() {
+                    if (p[0] - cx).pow(2) + (p[1] - cy).pow(2) <= r {
+                        count += 1;
+                    }
+                }
+                count
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1828](https://leetcode.cn/problems/queries-on-number-of-points-inside-a-circle/description/) · [LeetCode #1828](https://leetcode.com/problems/queries-on-number-of-points-inside-a-circle/description/)。

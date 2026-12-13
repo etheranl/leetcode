@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-bits/description/) · [源码文件](./190%20Reverse%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-bits/description/) | 源码：[JavaScript](./190%20Reverse%20Bits.js) · [Go](./190%20Reverse%20Bits.go) · [Rust](./190%20Reverse%20Bits.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[190 Reverse Bits.js](./190%20Reverse%20Bits.js)
 
 ```javascript
@@ -140,9 +142,44 @@ var reverseBits = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[190 Reverse Bits.go](./190%20Reverse%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-bits/description/
+
+func reverseBits(n uint32) (ans uint32) {
+	for i := 0; i < 32; i++ {
+		ans |= (n & 1) << (31 - i)
+		n >>= 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[190 Reverse Bits.rs](./190%20Reverse%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-bits/description/
+
+impl Solution {
+    pub fn reverse_bits(mut n: u32) -> u32 {
+        let mut ans = 0;
+        for i in 0..32 {
+            ans |= (n & 1) << (31 - i);
+            n >>= 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #190](https://leetcode.cn/problems/reverse-bits/description/) · [LeetCode #190](https://leetcode.com/problems/reverse-bits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/combination-sum-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-iv/description/) · [源码文件](./377%20Combination%20Sum%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/combination-sum-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-iv/description/) | 源码：[JavaScript](./377%20Combination%20Sum%20IV.js) · [Go](./377%20Combination%20Sum%20IV.go) · [Rust](./377%20Combination%20Sum%20IV.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[377 Combination Sum IV.js](./377%20Combination%20Sum%20IV.js)
 
 ```javascript
@@ -125,9 +127,65 @@ var combinationSum4 = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[377 Combination Sum IV.go](./377%20Combination%20Sum%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/combination-sum-iv/description/
+
+func combinationSum4(nums []int, target int) int {
+	f := make([]int, target+1)
+	f[0] = 1
+	for i := 1; i <= target; i++ {
+		for _, x := range nums {
+			if i >= x {
+				f[i] += f[i-x]
+			}
+		}
+	}
+	return f[target]
+}
+```
+
+### Rust
+
+> 源码：[377 Combination Sum IV.rs](./377%20Combination%20Sum%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/combination-sum-iv/description/
+
+impl Solution {
+    pub fn combination_sum4(nums: Vec<i32>, target: i32) -> i32 {
+        let mut nums = nums;
+        let mut cache = Vec::with_capacity((target + 1) as _);
+
+        nums.sort_unstable();
+        cache.push(1);
+
+        for i in 1..=target {
+            let mut result = 0;
+
+            for num in &nums {
+                if let Some(value) = cache.get((i - num) as usize) {
+                    result += value;
+                } else {
+                    break;
+                }
+            }
+
+            cache.push(result);
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #377](https://leetcode.cn/problems/combination-sum-iv/description/) · [LeetCode #377](https://leetcode.com/problems/combination-sum-iv/description/)。

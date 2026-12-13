@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trapping-rain-water-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trapping-rain-water-ii/description/) · [源码文件](./407%20Trapping%20Rain%20Water%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/trapping-rain-water-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trapping-rain-water-ii/description/) | 源码：[JavaScript](./407%20Trapping%20Rain%20Water%20II.js) · [Go](./407%20Trapping%20Rain%20Water%20II.go) · [Rust](./407%20Trapping%20Rain%20Water%20II.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[407 Trapping Rain Water II.js](./407%20Trapping%20Rain%20Water%20II.js)
 
 ```javascript
@@ -172,9 +174,193 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[407 Trapping Rain Water II.go](./407%20Trapping%20Rain%20Water%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trapping-rain-water-ii/description/
+
+func trapRainWater(heightMap [][]int) (ans int) {
+	m, n := len(heightMap), len(heightMap[0])
+	pq := hp{}
+	vis := make([][]bool, m)
+	for i, row := range heightMap {
+		vis[i] = make([]bool, n)
+		for j, v := range row {
+			if i == 0 || i == m-1 || j == 0 || j == n-1 {
+				heap.Push(&pq, tuple{v, i, j})
+				vis[i][j] = true
+			}
+		}
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for len(pq) > 0 {
+		p := heap.Pop(&pq).(tuple)
+		for k := 0; k < 4; k++ {
+			x, y := p.i+dirs[k], p.j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] {
+				ans += max(0, p.v-heightMap[x][y])
+				vis[x][y] = true
+				heap.Push(&pq, tuple{max(p.v, heightMap[x][y]), x, y})
+			}
+		}
+	}
+	return
+}
+
+type tuple struct{ v, i, j int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[407 Trapping Rain Water II.rs](./407%20Trapping%20Rain%20Water%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trapping-rain-water-ii/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct QueueItem {
+    max_height: i32,
+    row: usize,
+    column: usize,
+}
+
+impl PartialEq for QueueItem {
+    fn eq(&self, other: &Self) -> bool {
+        self.max_height.eq(&other.max_height)
+    }
+}
+
+impl Eq for QueueItem {}
+
+impl PartialOrd for QueueItem {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for QueueItem {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.max_height.cmp(&self.max_height)
+    }
+}
+
+impl Solution {
+    pub fn trap_rain_water(height_map: Vec<Vec<i32>>) -> i32 {
+        let mut result = 0;
+        let rows = height_map.len();
+        let columns = height_map.first().map_or(0, Vec::len);
+
+        if rows > 2 && columns > 2 {
+            let mut queue = Vec::with_capacity((columns - 2) * (rows - 2));
+
+            queue.extend(
+                (1..)
+                    .zip(&height_map[0][1..columns - 1])
+                    .map(|(column, &max_height)| QueueItem {
+                        max_height,
+                        row: 0,
+                        column,
+                    }),
+            );
+
+            for (i, xs) in height_map.iter().enumerate().take(rows - 1).skip(1) {
+                queue.push(QueueItem {
+                    max_height: xs[0],
+                    row: i,
+                    column: 0,
+                });
+
+                queue.push(QueueItem {
+                    max_height: xs[columns - 1],
+                    row: i,
+                    column: columns - 1,
+                });
+            }
+
+            queue.extend(
+                (1..)
+                    .zip(&height_map[rows - 1][1..columns - 1])
+                    .map(|(column, &max_height)| QueueItem {
+                        max_height,
+                        row: rows - 1,
+                        column,
+                    }),
+            );
+
+            let mut queue = BinaryHeap::from(queue);
+            let mut visited = vec![false; columns * rows];
+
+            visited[..columns].fill(true);
+
+            visited[columns..columns * (rows - 1)]
+                .iter_mut()
+                .step_by(columns)
+                .for_each(|x| *x = true);
+
+            visited[columns * 2 - 1..columns * (rows - 1)]
+                .iter_mut()
+                .step_by(columns)
+                .for_each(|x| *x = true);
+
+            visited[columns * (rows - 1)..].fill(true);
+
+            while let Some(QueueItem {
+                max_height,
+                row,
+                column,
+            }) = queue.pop()
+            {
+                for (next_row, next_column) in [
+                    (row.wrapping_sub(1), column),
+                    (row, column.wrapping_sub(1)),
+                    (row, column + 1),
+                    (row + 1, column),
+                ] {
+                    if let Some(&next_height) = height_map.get(next_row).and_then(|x| x.get(next_column))
+                        && let state @ false = &mut visited[columns * next_row + next_column]
+                    {
+                        *state = true;
+
+                        if next_height < max_height {
+                            result += max_height - next_height;
+
+                            queue.push(QueueItem {
+                                max_height,
+                                row: next_row,
+                                column: next_column,
+                            });
+                        } else {
+                            queue.push(QueueItem {
+                                max_height: next_height,
+                                row: next_row,
+                                column: next_column,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #407](https://leetcode.cn/problems/trapping-rain-water-ii/description/) · [LeetCode #407](https://leetcode.com/problems/trapping-rain-water-ii/description/)。

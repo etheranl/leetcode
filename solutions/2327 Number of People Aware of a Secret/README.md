@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`动态规划`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/) · [源码文件](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/) | 源码：[JavaScript](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.js) · [Go](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.go) · [Rust](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2327 Number of People Aware of a Secret.js](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.js)
 
 ```javascript
@@ -137,9 +139,82 @@ function peopleAwareOfSecret(n, delay, forget) {
 }
 ```
 
+### Go
+
+> 源码：[2327 Number of People Aware of a Secret.go](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/
+
+func peopleAwareOfSecret(n int, delay int, forget int) int {
+	m := (n << 1) + 10
+	d := make([]int, m)
+	cnt := make([]int, m)
+	mod := int(1e9) + 7
+	cnt[1] = 1
+	for i := 1; i <= n; i++ {
+		if cnt[i] == 0 {
+			continue
+		}
+		d[i] = (d[i] + cnt[i]) % mod
+		d[i+forget] = (d[i+forget] - cnt[i] + mod) % mod
+		nxt := i + delay
+		for nxt < i+forget {
+			cnt[nxt] = (cnt[nxt] + cnt[i]) % mod
+			nxt++
+		}
+	}
+	ans := 0
+	for i := 1; i <= n; i++ {
+		ans = (ans + d[i]) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2327 Number of People Aware of a Secret.rs](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/
+
+impl Solution {
+    pub fn people_aware_of_secret(n: i32, delay: i32, forget: i32) -> i32 {
+        let n = n as usize;
+        let delay = delay as usize;
+        let forget = forget as usize;
+        let m = (n << 1) + 10;
+        let modulo: i64 = 1_000_000_007;
+
+        let mut d = vec![0i64; m];
+        let mut cnt = vec![0i64; m];
+
+        cnt[1] = 1;
+        for i in 1..=n {
+            if cnt[i] > 0 {
+                d[i] = (d[i] + cnt[i]) % modulo;
+                d[i + forget] = (d[i + forget] - cnt[i] + modulo) % modulo;
+                let mut nxt = i + delay;
+                while nxt < i + forget {
+                    cnt[nxt] = (cnt[nxt] + cnt[i]) % modulo;
+                    nxt += 1;
+                }
+            }
+        }
+
+        let mut ans: i64 = 0;
+        for i in 1..=n {
+            ans = (ans + d[i]) % modulo;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2327](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/) · [LeetCode #2327](https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/)。

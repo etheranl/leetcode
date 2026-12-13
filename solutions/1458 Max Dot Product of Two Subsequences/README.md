@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-dot-product-of-two-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-dot-product-of-two-subsequences/description/) · [源码文件](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-dot-product-of-two-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-dot-product-of-two-subsequences/description/) | 源码：[JavaScript](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.js) · [Go](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.go) · [Rust](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1458 Max Dot Product of Two Subsequences.js](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.js)
 
 ```javascript
@@ -148,9 +150,62 @@ function maxDotProduct(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[1458 Max Dot Product of Two Subsequences.go](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-dot-product-of-two-subsequences/description/
+
+func maxDotProduct(nums1 []int, nums2 []int) int {
+	m, n := len(nums1), len(nums2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+		for j := range f[i] {
+			f[i][j] = math.MinInt32
+		}
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			v := nums1[i-1] * nums2[j-1]
+			f[i][j] = max(f[i-1][j], f[i][j-1])
+			f[i][j] = max(f[i][j], max(0, f[i-1][j-1])+v)
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[1458 Max Dot Product of Two Subsequences.rs](./1458%20Max%20Dot%20Product%20of%20Two%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-dot-product-of-two-subsequences/description/
+
+impl Solution {
+    pub fn max_dot_product(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let m = nums1.len();
+        let n = nums2.len();
+        let mut f = vec![vec![i32::MIN; n + 1]; m + 1];
+
+        for i in 1..=m {
+            for j in 1..=n {
+                let v = nums1[i - 1] * nums2[j - 1];
+                f[i][j] = f[i][j].max(f[i - 1][j]).max(f[i][j - 1]);
+                f[i][j] = f[i][j].max(f[i - 1][j - 1].max(0) + v);
+            }
+        }
+
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1458](https://leetcode.cn/problems/max-dot-product-of-two-subsequences/description/) · [LeetCode #1458](https://leetcode.com/problems/max-dot-product-of-two-subsequences/description/)。

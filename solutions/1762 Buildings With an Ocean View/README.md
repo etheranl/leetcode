@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/buildings-with-an-ocean-view/description/) · [LeetCode 英文题面](https://leetcode.com/problems/buildings-with-an-ocean-view/description/) · [源码文件](./1762%20Buildings%20With%20an%20Ocean%20View.js)
+> [力扣中文题面](https://leetcode.cn/problems/buildings-with-an-ocean-view/description/) · [LeetCode 英文题面](https://leetcode.com/problems/buildings-with-an-ocean-view/description/) | 源码：[JavaScript](./1762%20Buildings%20With%20an%20Ocean%20View.js) · [Go](./1762%20Buildings%20With%20an%20Ocean%20View.go) · [Rust](./1762%20Buildings%20With%20an%20Ocean%20View.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1762 Buildings With an Ocean View.js](./1762%20Buildings%20With%20an%20Ocean%20View.js)
 
 ```javascript
@@ -125,9 +127,58 @@ var findBuildings = function (heights) {
 };
 ```
 
+### Go
+
+> 源码：[1762 Buildings With an Ocean View.go](./1762%20Buildings%20With%20an%20Ocean%20View.go)
+
+```go
+// @desc see:https://leetcode.com/problems/buildings-with-an-ocean-view/description/
+
+func findBuildings(heights []int) (ans []int) {
+	mx := 0
+	for i := len(heights) - 1; i >= 0; i-- {
+		if v := heights[i]; v > mx {
+			ans = append(ans, i)
+			mx = v
+		}
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1762 Buildings With an Ocean View.rs](./1762%20Buildings%20With%20an%20Ocean%20View.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/buildings-with-an-ocean-view/description/
+
+impl Solution {
+    pub fn find_buildings(heights: Vec<i32>) -> Vec<i32> {
+        let mut stack = vec![];
+        let n = heights.len();
+        for i in 0..n {
+            while let Some(&j) = stack.last() {
+                if heights[j] <= heights[i] {
+                    stack.pop();
+                } else {
+                    break;
+                }
+            }
+            stack.push(i);
+        }
+        stack.into_iter().map(|i| i as i32).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1762](https://leetcode.cn/problems/buildings-with-an-ocean-view/description/) · [LeetCode #1762](https://leetcode.com/problems/buildings-with-an-ocean-view/description/)。

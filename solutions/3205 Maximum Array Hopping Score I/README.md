@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-array-hopping-score-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-array-hopping-score-i/description/) · [源码文件](./3205%20Maximum%20Array%20Hopping%20Score%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-array-hopping-score-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-array-hopping-score-i/description/) | 源码：[JavaScript](./3205%20Maximum%20Array%20Hopping%20Score%20I.js) · [Go](./3205%20Maximum%20Array%20Hopping%20Score%20I.go) · [Rust](./3205%20Maximum%20Array%20Hopping%20Score%20I.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3205 Maximum Array Hopping Score I.js](./3205%20Maximum%20Array%20Hopping%20Score%20I.js)
 
 ```javascript
@@ -129,9 +131,54 @@ function maxScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3205 Maximum Array Hopping Score I.go](./3205%20Maximum%20Array%20Hopping%20Score%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-array-hopping-score-i/description/
+
+func maxScore(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if f[i] > 0 {
+			return f[i]
+		}
+		for j := i + 1; j < n; j++ {
+			f[i] = max(f[i], (j-i)*nums[j]+dfs(j))
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3205 Maximum Array Hopping Score I.rs](./3205%20Maximum%20Array%20Hopping%20Score%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-array-hopping-score-i/description/
+
+impl Solution {
+    pub fn max_score(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut f = vec![0; n];
+        for i in (0..n - 1).rev() {
+            for j in (i + 1)..n {
+                f[i] = f[i].max((j - i) as i32 * nums[j] + f[j]);
+            }
+        }
+        f[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3205](https://leetcode.cn/problems/maximum-array-hopping-score-i/description/) · [LeetCode #3205](https://leetcode.com/problems/maximum-array-hopping-score-i/description/)。

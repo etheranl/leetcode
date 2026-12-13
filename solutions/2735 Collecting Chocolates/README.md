@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/collecting-chocolates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/collecting-chocolates/description/) · [源码文件](./2735%20Collecting%20Chocolates.js)
+> [力扣中文题面](https://leetcode.cn/problems/collecting-chocolates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/collecting-chocolates/description/) | 源码：[JavaScript](./2735%20Collecting%20Chocolates.js) · [Go](./2735%20Collecting%20Chocolates.go) · [Rust](./2735%20Collecting%20Chocolates.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2735 Collecting Chocolates.js](./2735%20Collecting%20Chocolates.js)
 
 ```javascript
@@ -161,9 +163,68 @@ function minCost(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[2735 Collecting Chocolates.go](./2735%20Collecting%20Chocolates.go)
+
+```go
+// @desc see:https://leetcode.com/problems/collecting-chocolates/description/
+
+func minCost(nums []int, x int) int64 {
+	n := len(nums)
+	f := make([][]int, n)
+	for i, v := range nums {
+		f[i] = make([]int, n)
+		f[i][0] = v
+		for j := 1; j < n; j++ {
+			f[i][j] = min(f[i][j-1], nums[(i-j+n)%n])
+		}
+	}
+	ans := 1 << 60
+	for j := 0; j < n; j++ {
+		cost := x * j
+		for i := 0; i < n; i++ {
+			cost += f[i][j]
+		}
+		ans = min(ans, cost)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2735 Collecting Chocolates.rs](./2735%20Collecting%20Chocolates.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/collecting-chocolates/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>, x: i32) -> i64 {
+        let n = nums.len();
+        let mut f = vec![vec![0; n]; n];
+        for i in 0..n {
+            f[i][0] = nums[i];
+            for j in 1..n {
+                f[i][j] = f[i][j - 1].min(nums[(i + n - j) % n]);
+            }
+        }
+        let mut ans = i64::MAX;
+        for j in 0..n {
+            let mut cost = (x as i64) * (j as i64);
+            for i in 0..n {
+                cost += f[i][j] as i64;
+            }
+            ans = ans.min(cost);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2735](https://leetcode.cn/problems/collecting-chocolates/description/) · [LeetCode #2735](https://leetcode.com/problems/collecting-chocolates/description/)。

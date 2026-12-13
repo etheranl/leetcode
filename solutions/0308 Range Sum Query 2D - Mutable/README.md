@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`树状数组`、`线段树`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-2d-mutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-2d-mutable/description/) · [源码文件](./308%20Range%20Sum%20Query%202D%20-%20Mutable.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-2d-mutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-2d-mutable/description/) | 源码：[JavaScript](./308%20Range%20Sum%20Query%202D%20-%20Mutable.js) · [Go](./308%20Range%20Sum%20Query%202D%20-%20Mutable.go) · [Rust](./308%20Range%20Sum%20Query%202D%20-%20Mutable.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[308 Range Sum Query 2D - Mutable.js](./308%20Range%20Sum%20Query%202D%20-%20Mutable.js)
 
 ```javascript
@@ -184,9 +186,165 @@ NumMatrix.prototype.sumRegion = function(row1, col1, row2, col2) {
 };
 ```
 
+### Go
+
+> 源码：[308 Range Sum Query 2D - Mutable.go](./308%20Range%20Sum%20Query%202D%20-%20Mutable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-query-2d-mutable/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) lowbit(x int) int {
+	return x & -x
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += this.lowbit(x)
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= this.lowbit(x)
+	}
+	return s
+}
+
+type NumMatrix struct {
+	trees []*BinaryIndexedTree
+}
+
+func Constructor(matrix [][]int) NumMatrix {
+	n := len(matrix[0])
+	var trees []*BinaryIndexedTree
+	for _, row := range matrix {
+		tree := newBinaryIndexedTree(n)
+		for j, v := range row {
+			tree.update(j+1, v)
+		}
+		trees = append(trees, tree)
+	}
+	return NumMatrix{trees}
+}
+
+func (this *NumMatrix) Update(row int, col int, val int) {
+	tree := this.trees[row]
+	prev := tree.query(col+1) - tree.query(col)
+	tree.update(col+1, val-prev)
+}
+
+func (this *NumMatrix) SumRegion(row1 int, col1 int, row2 int, col2 int) int {
+	s := 0
+	for i := row1; i <= row2; i++ {
+		tree := this.trees[i]
+		s += tree.query(col2+1) - tree.query(col1)
+	}
+	return s
+}
+
+/**
+ * Your NumMatrix object will be instantiated and called as such:
+ * obj := Constructor(matrix);
+ * obj.Update(row,col,val);
+ * param_2 := obj.SumRegion(row1,col1,row2,col2);
+ */
+```
+
+### Rust
+
+> 源码：[308 Range Sum Query 2D - Mutable.rs](./308%20Range%20Sum%20Query%202D%20-%20Mutable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-query-2d-mutable/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn lowbit(x: usize) -> usize {
+        x & x.wrapping_neg()
+    }
+
+    fn update(&mut self, mut x: usize, delta: i32) {
+        while x <= self.n {
+            self.c[x] += delta;
+            x += Self::lowbit(x);
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= Self::lowbit(x);
+        }
+        s
+    }
+}
+
+pub struct NumMatrix {
+    trees: Vec<BinaryIndexedTree>,
+}
+
+impl NumMatrix {
+    pub fn new(matrix: Vec<Vec<i32>>) -> Self {
+        let n = matrix.first().map_or(0, Vec::len);
+        let mut trees = Vec::with_capacity(matrix.len());
+        for row in matrix {
+            let mut tree = BinaryIndexedTree::new(n);
+            for (j, v) in row.into_iter().enumerate() {
+                tree.update(j + 1, v);
+            }
+            trees.push(tree);
+        }
+        Self { trees }
+    }
+
+    pub fn update(&mut self, row: i32, col: i32, val: i32) {
+        let tree = &mut self.trees[row as usize];
+        let c = col as usize;
+        let prev = tree.query(c + 1) - tree.query(c);
+        tree.update(c + 1, val - prev);
+    }
+
+    pub fn sum_region(&self, row1: i32, col1: i32, row2: i32, col2: i32) -> i32 {
+        let mut s = 0;
+        let c1 = col1 as usize;
+        let c2 = col2 as usize;
+        for i in (row1 as usize)..=(row2 as usize) {
+            let tree = &self.trees[i];
+            s += tree.query(c2 + 1) - tree.query(c1);
+        }
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #308](https://leetcode.cn/problems/range-sum-query-2d-mutable/description/) · [LeetCode #308](https://leetcode.com/problems/range-sum-query-2d-mutable/description/)。

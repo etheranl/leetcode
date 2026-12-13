@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`设计`、`拓扑排序`、`数组`、`哈希表`、`字符串`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-excel-sum-formula/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-excel-sum-formula/description/) · [源码文件](./631%20Design%20Excel%20Sum%20Formula.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-excel-sum-formula/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-excel-sum-formula/description/) | 源码：[JavaScript](./631%20Design%20Excel%20Sum%20Formula.js) · [Go](./631%20Design%20Excel%20Sum%20Formula.go) · [Rust](./631%20Design%20Excel%20Sum%20Formula.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[631 Design Excel Sum Formula.js](./631%20Design%20Excel%20Sum%20Formula.js)
 
 ```javascript
@@ -246,10 +248,235 @@ Excel.prototype.updateDependents = function(row, column) {
 };
 ```
 
+### Go
+
+> 源码：[631 Design Excel Sum Formula.go](./631%20Design%20Excel%20Sum%20Formula.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-excel-sum-formula/description/
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type Excel struct {
+	height       int
+	width        int
+	matrix       [][]int
+	formulas     map[string][][2]int
+	dependencies map[string]map[string]struct{}
+}
+
+func Constructor(height int, width byte) Excel {
+	w := int(width-'A') + 1
+	matrix := make([][]int, height)
+	for i := range matrix {
+		matrix[i] = make([]int, w)
+	}
+	return Excel{
+		height:       height,
+		width:        w,
+		matrix:       matrix,
+		formulas:     make(map[string][][2]int),
+		dependencies: make(map[string]map[string]struct{}),
+	}
+}
+
+func (this *Excel) clearFormula(cellKey string) {
+	oldCells, ok := this.formulas[cellKey]
+	if !ok {
+		return
+	}
+	for _, rc := range oldCells {
+		depKey := fmt.Sprintf("%d:%c", rc[0]+1, byte('A'+rc[1]))
+		if deps := this.dependencies[depKey]; deps != nil {
+			delete(deps, cellKey)
+		}
+	}
+	delete(this.formulas, cellKey)
+}
+
+func (this *Excel) Set(row int, column byte, val int) {
+	col := int(column - 'A')
+	key := fmt.Sprintf("%d:%c", row, column)
+	this.matrix[row-1][col] = val
+	this.clearFormula(key)
+	this.updateDependents(row, column)
+}
+
+func (this *Excel) Get(row int, column byte) int {
+	col := int(column - 'A')
+	return this.matrix[row-1][col]
+}
+
+func (this *Excel) Sum(row int, column byte, numbers []string) int {
+	col := int(column - 'A')
+	cellKey := fmt.Sprintf("%d:%c", row, column)
+	var cells [][2]int
+
+	for _, num := range numbers {
+		if idx := strings.IndexByte(num, ':'); idx != -1 {
+			start := num[:idx]
+			end := num[idx+1:]
+			startCol := int(start[0] - 'A')
+			startRow, _ := strconv.Atoi(start[1:])
+			startRow--
+			endCol := int(end[0] - 'A')
+			endRow, _ := strconv.Atoi(end[1:])
+			endRow--
+			for r := startRow; r <= endRow; r++ {
+				for c := startCol; c <= endCol; c++ {
+					cells = append(cells, [2]int{r, c})
+				}
+			}
+		} else {
+			c := int(num[0] - 'A')
+			r, _ := strconv.Atoi(num[1:])
+			r--
+			cells = append(cells, [2]int{r, c})
+		}
+	}
+
+	this.clearFormula(cellKey)
+	this.formulas[cellKey] = cells
+	for _, rc := range cells {
+		depKey := fmt.Sprintf("%d:%c", rc[0]+1, byte('A'+rc[1]))
+		if this.dependencies[depKey] == nil {
+			this.dependencies[depKey] = make(map[string]struct{})
+		}
+		this.dependencies[depKey][cellKey] = struct{}{}
+	}
+
+	total := this.calculateSum(cells)
+	this.matrix[row-1][col] = total
+	this.updateDependents(row, column)
+	return total
+}
+
+func (this *Excel) calculateSum(cells [][2]int) int {
+	sum := 0
+	for _, rc := range cells {
+		sum += this.matrix[rc[0]][rc[1]]
+	}
+	return sum
+}
+
+func (this *Excel) updateDependents(row int, column byte) {
+	key := fmt.Sprintf("%d:%c", row, column)
+	deps := this.dependencies[key]
+	if len(deps) == 0 {
+		return
+	}
+	for depKey := range deps {
+		colon := strings.IndexByte(depKey, ':')
+		depRow, _ := strconv.Atoi(depKey[:colon])
+		depCol := depKey[colon+1]
+		col := int(depCol - 'A')
+		if cells, ok := this.formulas[depKey]; ok {
+			this.matrix[depRow-1][col] = this.calculateSum(cells)
+			this.updateDependents(depRow, depCol)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[631 Design Excel Sum Formula.rs](./631%20Design%20Excel%20Sum%20Formula.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-excel-sum-formula/description/
+
+#[derive(Debug, Clone)]
+enum Cell {
+    Value(i32),
+    Sum(Vec<(usize, usize)>),
+}
+struct Excel {
+    mat: Vec<Vec<Cell>>,
+}
+
+impl Excel {
+    fn new(h: i32, w: char) -> Self {
+        let n = h as usize;
+        let m = (w as u8 - b'A' + 1) as usize;
+        let mat = vec![vec![Cell::Value(0); m]; n];
+        Excel { mat }
+    }
+
+    fn set(&mut self, r: i32, c: char, v: i32) {
+        let i = Self::row(r);
+        let j = Self::col(c);
+        self.mat[i][j] = Cell::Value(v);
+    }
+
+    fn get(&self, r: i32, c: char) -> i32 {
+        let i = Self::row(r);
+        let j = Self::col(c);
+        self.get_by_index(i, j)
+    }
+
+    fn get_by_index(&self, i: usize, j: usize) -> i32 {
+        match &self.mat[i][j] {
+            Cell::Value(v) => *v,
+            Cell::Sum(nums) => nums.iter().map(|&(i, j)| self.get_by_index(i, j)).sum(),
+        }
+    }
+
+    fn sum(&mut self, r: i32, c: char, strs: Vec<String>) -> i32 {
+        let i = Self::row(r);
+        let j = Self::col(c);
+        let mut nums = vec![];
+        for s in strs {
+            let parts: Vec<&str> = s.split(':').collect();
+            if parts.len() == 1 {
+                nums.push(Self::cell(parts[0]));
+            } else {
+                let top_left = Self::cell(parts[0]);
+                let bottom_right = Self::cell(parts[1]);
+                for i in top_left.0..=bottom_right.0 {
+                    for j in top_left.1..=bottom_right.1 {
+                        nums.push((i, j));
+                    }
+                }
+            }
+        }
+        self.mat[i][j] = Cell::Sum(nums);
+        self.get_by_index(i, j)
+    }
+
+    fn row(r: i32) -> usize {
+        (r - 1) as usize
+    }
+
+    fn col(c: char) -> usize {
+        (c as u8 - b'A') as usize
+    }
+
+    fn cell(s: &str) -> (usize, usize) {
+        let mut col = 0;
+        let mut row = 0;
+        for (i, c) in s.char_indices() {
+            if i == 0 {
+                col = (c as u8 - b'A') as usize;
+            } else {
+                row *= 10;
+                row += (c as u8 - b'0') as usize;
+            }
+        }
+        row -= 1;
+        (row, col)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #631](https://leetcode.cn/problems/design-excel-sum-formula/description/) · [LeetCode #631](https://leetcode.com/problems/design-excel-sum-formula/description/)。

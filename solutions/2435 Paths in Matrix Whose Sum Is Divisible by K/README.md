@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/) · [源码文件](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/) | 源码：[JavaScript](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.js) · [Go](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.go) · [Rust](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2435 Paths in Matrix Whose Sum Is Divisible by K.js](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.js)
 
 ```javascript
@@ -157,9 +159,77 @@ function numberOfPaths(grid, K) {
 }
 ```
 
+### Go
+
+> 源码：[2435 Paths in Matrix Whose Sum Is Divisible by K.go](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/
+
+func numberOfPaths(grid [][]int, K int) int {
+	const mod = 1e9 + 7
+	m, n := len(grid), len(grid[0])
+	f := make([][][]int, m)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, K)
+		}
+	}
+	f[0][0][grid[0][0]%K] = 1
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for k := 0; k < K; k++ {
+				k0 := ((k - grid[i][j]%K) + K) % K
+				if i > 0 {
+					f[i][j][k] = (f[i][j][k] + f[i-1][j][k0]) % mod
+				}
+				if j > 0 {
+					f[i][j][k] = (f[i][j][k] + f[i][j-1][k0]) % mod
+				}
+			}
+		}
+	}
+	return f[m-1][n-1][0]
+}
+```
+
+### Rust
+
+> 源码：[2435 Paths in Matrix Whose Sum Is Divisible by K.rs](./2435%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/
+
+impl Solution {
+    pub fn number_of_paths(grid: Vec<Vec<i32>>, K: i32) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let m = grid.len();
+        let n = grid[0].len();
+        let K = K as usize;
+        let mut f = vec![vec![vec![0; K]; n]; m];
+        f[0][0][grid[0][0] as usize % K] = 1;
+        for i in 0..m {
+            for j in 0..n {
+                for k in 0..K {
+                    let k0 = ((k + K - grid[i][j] as usize % K) % K) as usize;
+                    if i > 0 {
+                        f[i][j][k] = (f[i][j][k] + f[i - 1][j][k0]) % MOD;
+                    }
+                    if j > 0 {
+                        f[i][j][k] = (f[i][j][k] + f[i][j - 1][k0]) % MOD;
+                    }
+                }
+            }
+        }
+        f[m - 1][n - 1][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2435](https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/) · [LeetCode #2435](https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-string-with-a-given-numeric-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-string-with-a-given-numeric-value/description/) · [源码文件](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-string-with-a-given-numeric-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-string-with-a-given-numeric-value/description/) | 源码：[JavaScript](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.js) · [Go](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.go) · [Rust](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1663 Smallest String With A Given Numeric Value.js](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.js)
 
 ```javascript
@@ -117,10 +119,63 @@ var getSmallestString = function(n, k) {
 };
 ```
 
+### Go
+
+> 源码：[1663 Smallest String With A Given Numeric Value.go](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-string-with-a-given-numeric-value/description/
+
+func getSmallestString(n int, k int) string {
+	ans := make([]byte, n)
+	for i := range ans {
+		ans[i] = 'a'
+	}
+	i, d := n-1, k-n
+	for ; d > 25; i, d = i-1, d-25 {
+		ans[i] = 'z'
+	}
+	ans[i] += byte(d)
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1663 Smallest String With A Given Numeric Value.rs](./1663%20Smallest%20String%20With%20A%20Given%20Numeric%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-string-with-a-given-numeric-value/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn get_smallest_string(n: i32, k: i32) -> String {
+        let n = n.cast_unsigned();
+        let k = k.cast_unsigned();
+        let a_count = (26 * n - k) / 25;
+        let mut result = Vec::with_capacity(n as _);
+
+        result.extend(iter::repeat_n(b'a', a_count as _));
+
+        if a_count < n {
+            let z_count = n - a_count - 1;
+            let x = k - a_count - 26 * z_count;
+
+            result.push(b'a' - 1 + (x as u8));
+            result.extend(iter::repeat_n(b'z', z_count as _));
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1663](https://leetcode.cn/problems/smallest-string-with-a-given-numeric-value/description/) · [LeetCode #1663](https://leetcode.com/problems/smallest-string-with-a-given-numeric-value/description/)。

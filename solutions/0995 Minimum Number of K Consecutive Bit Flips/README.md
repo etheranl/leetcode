@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`队列`、`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-k-consecutive-bit-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/description/) · [源码文件](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-k-consecutive-bit-flips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/description/) | 源码：[JavaScript](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.js) · [Go](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.go) · [Rust](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[995 Minimum Number of K Consecutive Bit Flips.js](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.js)
 
 ```javascript
@@ -140,9 +142,66 @@ function minKBitFlips(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[995 Minimum Number of K Consecutive Bit Flips.go](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/description/
+
+func minKBitFlips(nums []int, k int) (ans int) {
+	n := len(nums)
+	d := make([]int, n+1)
+	s := 0
+	for i, x := range nums {
+		s += d[i]
+		if s%2 == x {
+			if i+k > n {
+				return -1
+			}
+			d[i]++
+			d[i+k]--
+			s++
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[995 Minimum Number of K Consecutive Bit Flips.rs](./995%20Minimum%20Number%20of%20K%20Consecutive%20Bit%20Flips.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/description/
+
+impl Solution {
+    pub fn min_k_bit_flips(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let mut d = vec![0; n + 1];
+        let mut ans = 0;
+        let mut s = 0;
+        for i in 0..n {
+            s += d[i];
+            if s % 2 == nums[i] {
+                if i + (k as usize) > n {
+                    return -1;
+                }
+                d[i] += 1;
+                d[i + (k as usize)] -= 1;
+                s += 1;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #995](https://leetcode.cn/problems/minimum-number-of-k-consecutive-bit-flips/description/) · [LeetCode #995](https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/description/)。

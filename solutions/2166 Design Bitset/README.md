@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-bitset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-bitset/description/) · [源码文件](./2166%20Design%20Bitset.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-bitset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-bitset/description/) | 源码：[JavaScript](./2166%20Design%20Bitset.js) · [Go](./2166%20Design%20Bitset.go) · [Rust](./2166%20Design%20Bitset.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2166 Design Bitset.js](./2166%20Design%20Bitset.js)
 
@@ -188,10 +190,170 @@ Bitset.prototype.toString = function() {
 };
 ```
 
+### Go
+
+> 源码：[2166 Design Bitset.go](./2166%20Design%20Bitset.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-bitset/description/
+
+type Bitset struct {
+	a   []byte
+	b   []byte
+	cnt int
+}
+
+func Constructor(size int) Bitset {
+	a := bytes.Repeat([]byte{'0'}, size)
+	b := bytes.Repeat([]byte{'1'}, size)
+	return Bitset{a, b, 0}
+}
+
+func (this *Bitset) Fix(idx int) {
+	if this.a[idx] == '0' {
+		this.a[idx] = '1'
+		this.cnt++
+	}
+	this.b[idx] = '0'
+}
+
+func (this *Bitset) Unfix(idx int) {
+	if this.a[idx] == '1' {
+		this.a[idx] = '0'
+		this.cnt--
+	}
+	this.b[idx] = '1'
+}
+
+func (this *Bitset) Flip() {
+	this.a, this.b = this.b, this.a
+	this.cnt = len(this.a) - this.cnt
+}
+
+func (this *Bitset) All() bool {
+	return this.cnt == len(this.a)
+}
+
+func (this *Bitset) One() bool {
+	return this.cnt > 0
+}
+
+func (this *Bitset) Count() int {
+	return this.cnt
+}
+
+func (this *Bitset) ToString() string {
+	return string(this.a)
+}
+
+/**
+ * Your Bitset object will be instantiated and called as such:
+ * obj := Constructor(size);
+ * obj.Fix(idx);
+ * obj.Unfix(idx);
+ * obj.Flip();
+ * param_4 := obj.All();
+ * param_5 := obj.One();
+ * param_6 := obj.Count();
+ * param_7 := obj.ToString();
+ */
+```
+
+### Rust
+
+> 源码：[2166 Design Bitset.rs](./2166%20Design%20Bitset.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-bitset/description/
+
+pub struct Bitset {
+    data: Box<[u64]>,
+    length: usize,
+}
+
+impl Bitset {
+    fn new(size: i32) -> Self {
+        let length = size.cast_unsigned() as usize;
+
+        Self {
+            data: vec![0; length.div_ceil(64)].into_boxed_slice(),
+            length,
+        }
+    }
+
+    fn fix(&mut self, idx: i32) {
+        let idx = idx.cast_unsigned() as usize;
+
+        self.data[idx / 64] |= 1 << (idx % 64);
+    }
+
+    fn unfix(&mut self, idx: i32) {
+        let idx = idx.cast_unsigned() as usize;
+
+        self.data[idx / 64] &= !(1 << (idx % 64));
+    }
+
+    fn flip(&mut self) {
+        for x in &mut self.data[..self.length / 64] {
+            *x = !*x;
+        }
+
+        let remainder = self.length % 64;
+
+        if remainder != 0 {
+            let mask = (1 << remainder) - 1;
+            let last = self.data.last_mut().unwrap();
+
+            *last = !*last & mask;
+        }
+    }
+
+    fn all(&self) -> bool {
+        self.data[..self.length / 64].iter().all(|&x| x == u64::MAX) && {
+            let remainder = self.length % 64;
+
+            remainder == 0 || {
+                let mask = (1 << remainder) - 1;
+
+                *self.data.last().unwrap() == mask
+            }
+        }
+    }
+
+    fn one(&self) -> bool {
+        self.data.iter().any(|&x| x != 0)
+    }
+
+    fn count(&self) -> i32 {
+        self.data.iter().map(|x| x.count_ones()).sum::<u32>() as _
+    }
+
+    #[expect(clippy::inherent_to_string, reason = "required")]
+    fn to_string(&self) -> String {
+        let mut result = String::with_capacity(self.length);
+
+        for &x in &self.data[..self.length / 64] {
+            result.extend((0..64).map(|i| char::from(b'0' + u8::from(x & (1 << i) != 0))));
+        }
+
+        let remainder = self.length % 64;
+
+        if remainder != 0 {
+            let x = *self.data.last().unwrap();
+
+            result.extend((0..remainder).map(|i| char::from(b'0' + u8::from(x & (1 << i) != 0))));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2166](https://leetcode.cn/problems/design-bitset/description/) · [LeetCode #2166](https://leetcode.com/problems/design-bitset/description/)。

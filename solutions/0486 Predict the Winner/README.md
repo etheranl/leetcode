@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/predict-the-winner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/predict-the-winner/description/) · [源码文件](./486%20Predict%20the%20Winner.js)
+> [力扣中文题面](https://leetcode.cn/problems/predict-the-winner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/predict-the-winner/description/) | 源码：[JavaScript](./486%20Predict%20the%20Winner.js) · [Go](./486%20Predict%20the%20Winner.go) · [Rust](./486%20Predict%20the%20Winner.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[486 Predict the Winner.js](./486%20Predict%20the%20Winner.js)
 
 ```javascript
@@ -147,9 +149,66 @@ var predictTheWinner = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[486 Predict the Winner.go](./486%20Predict%20the%20Winner.go)
+
+```go
+// @desc see:https://leetcode.com/problems/predict-the-winner/description/
+
+func predictTheWinner(nums []int) bool {
+	n := len(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i > j {
+			return 0
+		}
+		if f[i][j] == 0 {
+			f[i][j] = max(nums[i]-dfs(i+1, j), nums[j]-dfs(i, j-1))
+		}
+		return f[i][j]
+	}
+	return dfs(0, n-1) >= 0
+}
+```
+
+### Rust
+
+> 源码：[486 Predict the Winner.rs](./486%20Predict%20the%20Winner.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/predict-the-winner/description/
+
+impl Solution {
+    pub fn predict_the_winner(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut f = vec![vec![0; n]; n];
+        Self::dfs(&nums, &mut f, 0, n - 1) >= 0
+    }
+
+    fn dfs(nums: &Vec<i32>, f: &mut Vec<Vec<i32>>, i: usize, j: usize) -> i32 {
+        if i == j {
+            return nums[i] as i32;
+        }
+        if f[i][j] != 0 {
+            return f[i][j];
+        }
+        f[i][j] = std::cmp::max(
+            nums[i] - Self::dfs(nums, f, i + 1, j),
+            nums[j] - Self::dfs(nums, f, i, j - 1),
+        );
+        f[i][j]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #486](https://leetcode.cn/problems/predict-the-winner/description/) · [LeetCode #486](https://leetcode.com/problems/predict-the-winner/description/)。

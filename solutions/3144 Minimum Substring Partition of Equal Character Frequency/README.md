@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-substring-partition-of-equal-character-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-substring-partition-of-equal-character-frequency/description/) · [源码文件](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-substring-partition-of-equal-character-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-substring-partition-of-equal-character-frequency/description/) | 源码：[JavaScript](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.js) · [Go](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.go) · [Rust](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3144 Minimum Substring Partition of Equal Character Frequency.js](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.js)
 
 ```javascript
@@ -158,9 +160,88 @@ function minimumSubstringsInPartition(s) {
 }
 ```
 
+### Go
+
+> 源码：[3144 Minimum Substring Partition of Equal Character Frequency.go](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-substring-partition-of-equal-character-frequency/description/
+
+func minimumSubstringsInPartition(s string) int {
+	n := len(s)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		cnt := [26]int{}
+		freq := map[int]int{}
+		f[i] = n - i
+		for j := i; j < n; j++ {
+			k := int(s[j] - 'a')
+			if cnt[k] > 0 {
+				freq[cnt[k]]--
+				if freq[cnt[k]] == 0 {
+					delete(freq, cnt[k])
+				}
+			}
+			cnt[k]++
+			freq[cnt[k]]++
+			if len(freq) == 1 {
+				f[i] = min(f[i], 1+dfs(j+1))
+			}
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3144 Minimum Substring Partition of Equal Character Frequency.rs](./3144%20Minimum%20Substring%20Partition%20of%20Equal%20Character%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-substring-partition-of-equal-character-frequency/description/
+
+impl Solution {
+    pub fn minimum_substrings_in_partition(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut dp = vec![i32::MAX; n + 1];
+        dp[n] = 0;
+
+        for i in (0..n).rev() {
+            let mut cnt = [0usize; 26];
+            let mut distinct = 0usize;
+            let mut max_freq = 0usize;
+            for j in i..n {
+                let c = (bytes[j] - b'a') as usize;
+                if cnt[c] == 0 {
+                    distinct += 1;
+                }
+                cnt[c] += 1;
+                max_freq = max_freq.max(cnt[c]);
+                if distinct * max_freq == j - i + 1 {
+                    dp[i] = dp[i].min(1 + dp[j + 1]);
+                }
+            }
+        }
+        dp[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3144](https://leetcode.cn/problems/minimum-substring-partition-of-equal-character-frequency/description/) · [LeetCode #3144](https://leetcode.com/problems/minimum-substring-partition-of-equal-character-frequency/description/)。

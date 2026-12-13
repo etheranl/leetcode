@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/robot-bounded-in-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-bounded-in-circle/description/) · [源码文件](./1041%20Robot%20Bounded%20In%20Circle.js)
+> [力扣中文题面](https://leetcode.cn/problems/robot-bounded-in-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-bounded-in-circle/description/) | 源码：[JavaScript](./1041%20Robot%20Bounded%20In%20Circle.js) · [Go](./1041%20Robot%20Bounded%20In%20Circle.go) · [Rust](./1041%20Robot%20Bounded%20In%20Circle.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1041 Robot Bounded In Circle.js](./1041%20Robot%20Bounded%20In%20Circle.js)
 
 ```javascript
@@ -183,9 +185,61 @@ function isRobotBounded(instructions) {
 }
 ```
 
+### Go
+
+> 源码：[1041 Robot Bounded In Circle.go](./1041%20Robot%20Bounded%20In%20Circle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/robot-bounded-in-circle/description/
+
+func isRobotBounded(instructions string) bool {
+	dist := [4]int{}
+	k := 0
+	for _, c := range instructions {
+		if c == 'L' {
+			k = (k + 1) % 4
+		} else if c == 'R' {
+			k = (k + 3) % 4
+		} else {
+			dist[k]++
+		}
+	}
+	return (dist[0] == dist[2] && dist[1] == dist[3]) || k != 0
+}
+```
+
+### Rust
+
+> 源码：[1041 Robot Bounded In Circle.rs](./1041%20Robot%20Bounded%20In%20Circle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/robot-bounded-in-circle/description/
+
+impl Solution {
+    pub fn is_robot_bounded(instructions: String) -> bool {
+        let mut location = (0, 0);
+        let mut direction = (0_i8, 1_i8);
+
+        for instruction in instructions.into_bytes() {
+            match instruction {
+                b'G' => {
+                    location.0 += direction.0;
+                    location.1 += direction.1;
+                }
+                b'L' => direction = (-direction.1, direction.0),
+                _ => direction = (direction.1, -direction.0),
+            }
+        }
+
+        location == (0, 0) || direction != (0, 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1041](https://leetcode.cn/problems/robot-bounded-in-circle/description/) · [LeetCode #1041](https://leetcode.com/problems/robot-bounded-in-circle/description/)。

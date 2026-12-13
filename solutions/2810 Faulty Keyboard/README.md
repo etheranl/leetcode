@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/faulty-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/faulty-keyboard/description/) · [源码文件](./2810%20Faulty%20Keyboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/faulty-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/faulty-keyboard/description/) | 源码：[JavaScript](./2810%20Faulty%20Keyboard.js) · [Go](./2810%20Faulty%20Keyboard.go) · [Rust](./2810%20Faulty%20Keyboard.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2810 Faulty Keyboard.js](./2810%20Faulty%20Keyboard.js)
 
 ```javascript
@@ -125,9 +127,53 @@ function finalString(s) {
 }
 ```
 
+### Go
+
+> 源码：[2810 Faulty Keyboard.go](./2810%20Faulty%20Keyboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/faulty-keyboard/description/
+
+func finalString(s string) string {
+	t := []rune{}
+	for _, c := range s {
+		if c == 'i' {
+			for i, j := 0, len(t)-1; i < j; i, j = i+1, j-1 {
+				t[i], t[j] = t[j], t[i]
+			}
+		} else {
+			t = append(t, c)
+		}
+	}
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[2810 Faulty Keyboard.rs](./2810%20Faulty%20Keyboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/faulty-keyboard/description/
+
+impl Solution {
+    pub fn final_string(s: String) -> String {
+        let mut t = Vec::new();
+        for c in s.chars() {
+            if c == 'i' {
+                t.reverse();
+            } else {
+                t.push(c);
+            }
+        }
+        t.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2810](https://leetcode.cn/problems/faulty-keyboard/description/) · [LeetCode #2810](https://leetcode.com/problems/faulty-keyboard/description/)。

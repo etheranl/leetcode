@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-nth-node-from-end-of-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/) · [源码文件](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-nth-node-from-end-of-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/) | 源码：[JavaScript](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.js) · [Go](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.go) · [Rust](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[19 Remove Nth Node From End of List.js](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.js)
 
 ```javascript
@@ -127,9 +129,78 @@ var removeNthFromEnd = function (head, n) {
 };
 ```
 
+### Go
+
+> 源码：[19 Remove Nth Node From End of List.go](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func removeNthFromEnd(head *ListNode, n int) *ListNode {
+	dummy := &ListNode{0, head}
+	fast, slow := dummy, dummy
+	for ; n > 0; n-- {
+		fast = fast.Next
+	}
+	for fast.Next != nil {
+		slow, fast = slow.Next, fast.Next
+	}
+	slow.Next = slow.Next.Next
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[19 Remove Nth Node From End of List.rs](./19%20Remove%20Nth%20Node%20From%20End%20of%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn remove_nth_from_end(head: Option<Box<ListNode>>, n: i32) -> Option<Box<ListNode>> {
+        let mut dummy = Some(Box::new(ListNode { val: 0, next: head }));
+        let mut slow = &mut dummy;
+        let mut fast = &slow.clone();
+        for _ in 0..=n {
+            fast = &fast.as_ref().unwrap().next;
+        }
+        while fast.is_some() {
+            fast = &fast.as_ref().unwrap().next;
+            slow = &mut slow.as_mut().unwrap().next;
+        }
+        slow.as_mut().unwrap().next = slow.as_mut().unwrap().next.as_mut().unwrap().next.take();
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #19](https://leetcode.cn/problems/remove-nth-node-from-end-of-list/description/) · [LeetCode #19](https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/) · [源码文件](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.js)
+> [力扣中文题面](https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/) | 源码：[JavaScript](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.js) · [Go](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.go) · [Rust](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1737 Change Minimum Characters to Satisfy One of Three Conditions.js](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.js)
 
 ```javascript
@@ -140,9 +142,93 @@ function minCharacters(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1737 Change Minimum Characters to Satisfy One of Three Conditions.go](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/
+
+func minCharacters(a string, b string) int {
+	cnt1 := [26]int{}
+	cnt2 := [26]int{}
+	for _, c := range a {
+		cnt1[c-'a']++
+	}
+	for _, c := range b {
+		cnt2[c-'a']++
+	}
+	m, n := len(a), len(b)
+	ans := m + n
+	for i := 0; i < 26; i++ {
+		ans = min(ans, m+n-cnt1[i]-cnt2[i])
+	}
+	f := func(cnt1, cnt2 [26]int) {
+		for i := 1; i < 26; i++ {
+			t := 0
+			for j := i; j < 26; j++ {
+				t += cnt1[j]
+			}
+			for j := 0; j < i; j++ {
+				t += cnt2[j]
+			}
+			ans = min(ans, t)
+		}
+	}
+	f(cnt1, cnt2)
+	f(cnt2, cnt1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1737 Change Minimum Characters to Satisfy One of Three Conditions.rs](./1737%20Change%20Minimum%20Characters%20to%20Satisfy%20One%20of%20Three%20Conditions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/
+
+impl Solution {
+    fn count_letters(s: String) -> [u32; 26] {
+        let mut result = [0; 26];
+
+        for c in s.into_bytes() {
+            result[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        result
+    }
+
+    pub fn min_characters(a: String, b: String) -> i32 {
+        let length_1 = a.len() as u32;
+        let length_2 = b.len() as u32;
+        let total_length = length_1 + length_2;
+        let counts_1 = Self::count_letters(a);
+        let counts_2 = Self::count_letters(b);
+        let mut result = u32::MAX;
+        let mut sum_1 = 0;
+        let mut sum_2 = 0;
+
+        for (&count_1, &count_2) in counts_1.iter().zip(&counts_2).take(25) {
+            sum_1 += count_1;
+            sum_2 += count_2;
+
+            result = result.min(length_1 - sum_1 + sum_2);
+            result = result.min(sum_1 + (length_2 - sum_2));
+            result = result.min(total_length - (count_1 + count_2));
+        }
+
+        result = result.min(total_length - (counts_1.last().unwrap() + counts_2.last().unwrap()));
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1737](https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/) · [LeetCode #1737](https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/description/)。

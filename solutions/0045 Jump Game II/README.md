@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-ii/description/) · [源码文件](./45%20Jump%20Game%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-ii/description/) | 源码：[JavaScript](./45%20Jump%20Game%20II.js) · [Go](./45%20Jump%20Game%20II.go) · [Rust](./45%20Jump%20Game%20II.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[45 Jump Game II.js](./45%20Jump%20Game%20II.js)
 
 ```javascript
@@ -137,9 +139,53 @@ var jump = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[45 Jump Game II.go](./45%20Jump%20Game%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-ii/description/
+
+func jump(nums []int) (ans int) {
+	mx, last := 0, 0
+	for i, x := range nums[:len(nums)-1] {
+		mx = max(mx, i+x)
+		if last == i {
+			ans++
+			last = mx
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[45 Jump Game II.rs](./45%20Jump%20Game%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-ii/description/
+
+impl Solution {
+    pub fn jump(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut mx = 0;
+        let mut last = 0;
+        for i in 0..(nums.len() - 1) {
+            mx = mx.max(i as i32 + nums[i]);
+            if last == i as i32 {
+                ans += 1;
+                last = mx;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #45](https://leetcode.cn/problems/jump-game-ii/description/) · [LeetCode #45](https://leetcode.com/problems/jump-game-ii/description/)。

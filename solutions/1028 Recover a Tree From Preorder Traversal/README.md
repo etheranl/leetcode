@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/description/) · [源码文件](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/description/) | 源码：[JavaScript](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.js) · [Go](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.go) · [Rust](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1028 Recover a Tree From Preorder Traversal.js](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.js)
 
 ```javascript
@@ -149,9 +151,111 @@ function recoverFromPreorder(traversal) {
 }
 ```
 
+### Go
+
+> 源码：[1028 Recover a Tree From Preorder Traversal.go](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func recoverFromPreorder(traversal string) *TreeNode {
+	var stack []*TreeNode
+	i := 0
+	for i < len(traversal) {
+		depth := 0
+		for i < len(traversal) && traversal[i] == '-' {
+			depth++
+			i++
+		}
+		num := 0
+		for i < len(traversal) && traversal[i] >= '0' && traversal[i] <= '9' {
+			num = num*10 + int(traversal[i]-'0')
+			i++
+		}
+		newNode := &TreeNode{Val: num}
+		for len(stack) > depth {
+			stack = stack[:len(stack)-1]
+		}
+		if len(stack) > 0 {
+			parent := stack[len(stack)-1]
+			if parent.Left == nil {
+				parent.Left = newNode
+			} else {
+				parent.Right = newNode
+			}
+		}
+		stack = append(stack, newNode)
+	}
+	if len(stack) == 0 {
+		return nil
+	}
+	return stack[0]
+}
+```
+
+### Rust
+
+> 源码：[1028 Recover a Tree From Preorder Traversal.rs](./1028%20Recover%20a%20Tree%20From%20Preorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+type Item = (u32, i32);
+
+impl Solution {
+    fn helper(input: &[Item], depth: u32) -> (Option<Rc<RefCell<TreeNode>>>, &[Item]) {
+        if let Some((&(first_depth, val), rest)) = input.split_first()
+            && first_depth == depth
+        {
+            let (left, rest) = Self::helper(rest, depth + 1);
+            let (right, rest) = Self::helper(rest, depth + 1);
+
+            return (Some(Rc::new(RefCell::new(TreeNode { val, left, right }))), rest);
+        }
+
+        (None, input)
+    }
+
+    pub fn recover_from_preorder(traversal: String) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut items = Vec::new();
+        let mut traversal = traversal.as_bytes();
+
+        while let Some(depth) = traversal.iter().position(|&c| c != b'-') {
+            traversal = &traversal[depth..];
+
+            let value_str_length = traversal.iter().position(|&c| c == b'-').unwrap_or(traversal.len());
+            let (left, right) = traversal.split_at(value_str_length);
+            let mut value = 0;
+
+            for &c in left {
+                value = value * 10 + i32::from(c - b'0');
+            }
+
+            items.push((depth as _, value));
+
+            traversal = right;
+        }
+
+        Self::helper(&items, 0).0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1028](https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/description/) · [LeetCode #1028](https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-non-negative-integer-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/description/) · [源码文件](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-non-negative-integer-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/description/) | 源码：[JavaScript](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.js) · [Go](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.go) · [Rust](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2598 Smallest Missing Non-negative Integer After Operations.js](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.js)
 
 ```javascript
@@ -125,9 +127,58 @@ var findSmallestInteger = function (nums, value) {
 };
 ```
 
+### Go
+
+> 源码：[2598 Smallest Missing Non-negative Integer After Operations.go](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/description/
+
+func findSmallestInteger(nums []int, value int) int {
+	cnt := make([]int, value)
+	for _, x := range nums {
+		cnt[(x%value+value)%value]++
+	}
+	for i := 0; ; i++ {
+		if cnt[i%value] == 0 {
+			return i
+		}
+		cnt[i%value]--
+	}
+}
+```
+
+### Rust
+
+> 源码：[2598 Smallest Missing Non-negative Integer After Operations.rs](./2598%20Smallest%20Missing%20Non-negative%20Integer%20After%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/description/
+
+impl Solution {
+    pub fn find_smallest_integer(nums: Vec<i32>, value: i32) -> i32 {
+        let mut cnt = vec![0; value as usize];
+        for &x in &nums {
+            let idx = ((x % value + value) % value) as usize;
+            cnt[idx] += 1;
+        }
+
+        let mut i = 0;
+        loop {
+            let idx = (i % value) as usize;
+            if cnt[idx] == 0 {
+                return i;
+            }
+            cnt[idx] -= 1;
+            i += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2598](https://leetcode.cn/problems/smallest-missing-non-negative-integer-after-operations/description/) · [LeetCode #2598](https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/description/)。

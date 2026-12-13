@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bulls-and-cows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bulls-and-cows/description/) · [源码文件](./299%20Bulls%20and%20Cows.js)
+> [力扣中文题面](https://leetcode.cn/problems/bulls-and-cows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bulls-and-cows/description/) | 源码：[JavaScript](./299%20Bulls%20and%20Cows.js) · [Go](./299%20Bulls%20and%20Cows.go) · [Rust](./299%20Bulls%20and%20Cows.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[299 Bulls and Cows.js](./299%20Bulls%20and%20Cows.js)
 
 ```javascript
@@ -138,9 +140,76 @@ var getHint = function (secret, guess) {
 };
 ```
 
+### Go
+
+> 源码：[299 Bulls and Cows.go](./299%20Bulls%20and%20Cows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bulls-and-cows/description/
+
+func getHint(secret string, guess string) string {
+	x, y := 0, 0
+	cnt1 := [10]int{}
+	cnt2 := [10]int{}
+	for i, c := range secret {
+		a, b := int(c-'0'), int(guess[i]-'0')
+		if a == b {
+			x++
+		} else {
+			cnt1[a]++
+			cnt2[b]++
+		}
+	}
+	for i, c := range cnt1 {
+		y += min(c, cnt2[i])
+
+	}
+	return fmt.Sprintf("%dA%dB", x, y)
+}
+```
+
+### Rust
+
+> 源码：[299 Bulls and Cows.rs](./299%20Bulls%20and%20Cows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bulls-and-cows/description/
+
+impl Solution {
+    pub fn get_hint(secret: String, guess: String) -> String {
+        let mut secret_digits = [0; 10];
+        let mut bulls = 0;
+        let mut cows = 0;
+
+        for (s, g) in secret.bytes().zip(guess.bytes()) {
+            if s == g {
+                bulls += 1;
+            } else {
+                secret_digits[usize::from(s - b'0')] += 1;
+            }
+        }
+
+        for (s, g) in secret.bytes().zip(guess.bytes()) {
+            if s != g {
+                let count = &mut secret_digits[usize::from(g - b'0')];
+
+                if *count != 0 {
+                    *count -= 1;
+
+                    cows += 1;
+                }
+            }
+        }
+
+        format!("{bulls}A{cows}B")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #299](https://leetcode.cn/problems/bulls-and-cows/description/) · [LeetCode #299](https://leetcode.com/problems/bulls-and-cows/description/)。

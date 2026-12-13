@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-pruning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-pruning/description/) · [源码文件](./814%20Binary%20Tree%20Pruning.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-pruning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-pruning/description/) | 源码：[JavaScript](./814%20Binary%20Tree%20Pruning.js) · [Go](./814%20Binary%20Tree%20Pruning.go) · [Rust](./814%20Binary%20Tree%20Pruning.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[814 Binary Tree Pruning.js](./814%20Binary%20Tree%20Pruning.js)
 
 ```javascript
@@ -124,9 +126,84 @@ var pruneTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[814 Binary Tree Pruning.go](./814%20Binary%20Tree%20Pruning.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-pruning/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func pruneTree(root *TreeNode) *TreeNode {
+	if root == nil {
+		return nil
+	}
+	root.Left = pruneTree(root.Left)
+	root.Right = pruneTree(root.Right)
+	if root.Val == 0 && root.Left == nil && root.Right == nil {
+		return nil
+	}
+	return root
+}
+```
+
+### Rust
+
+> 源码：[814 Binary Tree Pruning.rs](./814%20Binary%20Tree%20Pruning.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-pruning/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn prune_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        if root.is_none() {
+            return None;
+        }
+
+        let root = root.unwrap();
+        let left = Self::prune_tree(root.borrow_mut().left.take());
+        let right = Self::prune_tree(root.borrow_mut().right.take());
+        if root.borrow().val == 0 && left.is_none() && right.is_none() {
+            return None;
+        }
+
+        root.borrow_mut().left = left;
+        root.borrow_mut().right = right;
+        Some(root)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #814](https://leetcode.cn/problems/binary-tree-pruning/description/) · [LeetCode #814](https://leetcode.com/problems/binary-tree-pruning/description/)。

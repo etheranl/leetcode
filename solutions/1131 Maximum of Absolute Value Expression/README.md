@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-of-absolute-value-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-of-absolute-value-expression/description/) · [源码文件](./1131%20Maximum%20of%20Absolute%20Value%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-of-absolute-value-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-of-absolute-value-expression/description/) | 源码：[JavaScript](./1131%20Maximum%20of%20Absolute%20Value%20Expression.js) · [Go](./1131%20Maximum%20of%20Absolute%20Value%20Expression.go) · [Rust](./1131%20Maximum%20of%20Absolute%20Value%20Expression.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1131 Maximum of Absolute Value Expression.js](./1131%20Maximum%20of%20Absolute%20Value%20Expression.js)
 
 ```javascript
@@ -143,9 +145,72 @@ function maxAbsValExpr(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[1131 Maximum of Absolute Value Expression.go](./1131%20Maximum%20of%20Absolute%20Value%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-of-absolute-value-expression/description/
+
+func maxAbsValExpr(arr1 []int, arr2 []int) int {
+	dirs := [5]int{1, -1, -1, 1, 1}
+	const inf = 1 << 30
+	ans := -inf
+	for k := 0; k < 4; k++ {
+		a, b := dirs[k], dirs[k+1]
+		mx, mi := -inf, inf
+		for i, x := range arr1 {
+			y := arr2[i]
+			mx = max(mx, a*x+b*y+i)
+			mi = min(mi, a*x+b*y+i)
+			ans = max(ans, mx-mi)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1131 Maximum of Absolute Value Expression.rs](./1131%20Maximum%20of%20Absolute%20Value%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-of-absolute-value-expression/description/
+
+impl Solution {
+    pub fn max_abs_val_expr(arr1: Vec<i32>, arr2: Vec<i32>) -> i32 {
+        let mut result = i32::MIN;
+        let mut min_sub_sub = i32::MAX / 2;
+        let mut min_sub_plus = i32::MAX / 2;
+        let mut min_plus_sub = i32::MAX / 2;
+        let mut min_plus_plus = i32::MAX / 2;
+
+        for (i, (x, y)) in (0..).zip(arr1.into_iter().zip(arr2)) {
+            let sub_sub = -x - y + i;
+            let sub_plus = -x + y + i;
+            let plus_sub = x - y + i;
+            let plus_plus = x + y + i;
+
+            result = result.max(sub_sub - min_sub_sub);
+            result = result.max(sub_plus - min_sub_plus);
+            result = result.max(plus_sub - min_plus_sub);
+            result = result.max(plus_plus - min_plus_plus);
+
+            min_sub_sub = min_sub_sub.min(sub_sub);
+            min_sub_plus = min_sub_plus.min(sub_plus);
+            min_plus_sub = min_plus_sub.min(plus_sub);
+            min_plus_plus = min_plus_plus.min(plus_plus);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1131](https://leetcode.cn/problems/maximum-of-absolute-value-expression/description/) · [LeetCode #1131](https://leetcode.com/problems/maximum-of-absolute-value-expression/description/)。

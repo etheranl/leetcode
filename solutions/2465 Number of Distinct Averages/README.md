@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-averages/description/) · [源码文件](./2465%20Number%20of%20Distinct%20Averages.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-averages/description/) | 源码：[JavaScript](./2465%20Number%20of%20Distinct%20Averages.js) · [Go](./2465%20Number%20of%20Distinct%20Averages.go) · [Rust](./2465%20Number%20of%20Distinct%20Averages.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2465 Number of Distinct Averages.js](./2465%20Number%20of%20Distinct%20Averages.js)
 
 ```javascript
@@ -117,9 +119,56 @@ function distinctAverages(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2465 Number of Distinct Averages.go](./2465%20Number%20of%20Distinct%20Averages.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-distinct-averages/description/
+
+func distinctAverages(nums []int) (ans int) {
+	sort.Ints(nums)
+	n := len(nums)
+	s := map[int]struct{}{}
+	for i := 0; i < n>>1; i++ {
+		s[nums[i]+nums[n-i-1]] = struct{}{}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[2465 Number of Distinct Averages.rs](./2465%20Number%20of%20Distinct%20Averages.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-distinct-averages/description/
+
+impl Solution {
+    pub fn distinct_averages(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+        nums.sort();
+        let n = nums.len();
+        let mut cnt = vec![0; 201];
+        let mut ans = 0;
+
+        for i in 0..n >> 1 {
+            let x = (nums[i] + nums[n - i - 1]) as usize;
+            cnt[x] += 1;
+
+            if cnt[x] == 1 {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2465](https://leetcode.cn/problems/number-of-distinct-averages/description/) · [LeetCode #2465](https://leetcode.com/problems/number-of-distinct-averages/description/)。

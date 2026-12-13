@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-hidden-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-hidden-sequences/description/) · [源码文件](./2145%20Count%20the%20Hidden%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-hidden-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-hidden-sequences/description/) | 源码：[JavaScript](./2145%20Count%20the%20Hidden%20Sequences.js) · [Go](./2145%20Count%20the%20Hidden%20Sequences.go) · [Rust](./2145%20Count%20the%20Hidden%20Sequences.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2145 Count the Hidden Sequences.js](./2145%20Count%20the%20Hidden%20Sequences.js)
 
 ```javascript
@@ -141,9 +143,81 @@ function numberOfArrays(differences, lower, upper) {
 }
 ```
 
+### Go
+
+> 源码：[2145 Count the Hidden Sequences.go](./2145%20Count%20the%20Hidden%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-hidden-sequences/description/
+
+func numberOfArrays(differences []int, lower int, upper int) int {
+	x, mi, mx := 0, 0, 0
+	for _, d := range differences {
+		x += d
+		mi = min(mi, x)
+		mx = max(mx, x)
+	}
+	return max(0, upper-lower-(mx-mi)+1)
+}
+```
+
+### Rust
+
+> 源码：[2145 Count the Hidden Sequences.rs](./2145%20Count%20the%20Hidden%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-hidden-sequences/description/
+
+impl Solution {
+    pub fn number_of_arrays(differences: Vec<i32>, lower: i32, upper: i32) -> i32 {
+        let iter = differences.iter();
+        let mut iter_2 = iter.clone();
+
+        iter_2.next();
+
+        let mut current = 0;
+        let mut min = 0;
+        let mut max = 0;
+        let (chunks, remainder) = differences.as_chunks::<2>();
+
+        for &[diff_1, diff_2] in chunks {
+            current += diff_1;
+
+            let left = current;
+
+            current += diff_2;
+
+            if current < left {
+                min = min.min(current);
+                max = max.max(left);
+            } else {
+                min = min.min(left);
+                max = max.max(current);
+            }
+        }
+
+        if let &[diff] = remainder {
+            current += diff;
+
+            if current < min {
+                min = current;
+            } else if current > max {
+                max = current;
+            }
+        }
+
+        let actual_range = max - min;
+        let available_range = upper - lower;
+
+        (available_range.cast_unsigned() + 1).saturating_sub(actual_range.cast_unsigned()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2145](https://leetcode.cn/problems/count-the-hidden-sequences/description/) · [LeetCode #2145](https://leetcode.com/problems/count-the-hidden-sequences/description/)。

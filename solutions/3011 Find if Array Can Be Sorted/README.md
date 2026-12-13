@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-if-array-can-be-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-array-can-be-sorted/description/) · [源码文件](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-if-array-can-be-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-array-can-be-sorted/description/) | 源码：[JavaScript](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.js) · [Go](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.go) · [Rust](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3011 Find if Array Can Be Sorted.js](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.js)
 
 ```javascript
@@ -146,9 +148,80 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3011 Find if Array Can Be Sorted.go](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-if-array-can-be-sorted/description/
+
+func canSortArray(nums []int) bool {
+	preMx := 0
+	i, n := 0, len(nums)
+	for i < n {
+		cnt := bits.OnesCount(uint(nums[i]))
+		j := i + 1
+		mi, mx := nums[i], nums[i]
+		for j < n && bits.OnesCount(uint(nums[j])) == cnt {
+			mi = min(mi, nums[j])
+			mx = max(mx, nums[j])
+			j++
+		}
+		if preMx > mi {
+			return false
+		}
+		preMx = mx
+		i = j
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3011 Find if Array Can Be Sorted.rs](./3011%20Find%20if%20Array%20Can%20Be%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-if-array-can-be-sorted/description/
+
+impl Solution {
+    pub fn can_sort_array(nums: Vec<i32>) -> bool {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut prev_max = 0;
+        let mut current_min = 0;
+        let mut current_max = 0;
+        let mut current_bits = 0;
+
+        for num in nums {
+            let bits = num.count_ones();
+
+            if bits == current_bits {
+                if num < current_min {
+                    current_min = num;
+                } else if num > current_max {
+                    current_max = num;
+                }
+            } else {
+                if current_min < prev_max {
+                    return false;
+                }
+
+                prev_max = current_max;
+                current_min = num;
+                current_max = num;
+                current_bits = bits;
+            }
+        }
+
+        current_min >= prev_max
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3011](https://leetcode.cn/problems/find-if-array-can-be-sorted/description/) · [LeetCode #3011](https://leetcode.com/problems/find-if-array-can-be-sorted/description/)。

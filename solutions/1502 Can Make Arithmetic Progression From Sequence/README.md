@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-make-arithmetic-progression-from-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/description/) · [源码文件](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-make-arithmetic-progression-from-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/description/) | 源码：[JavaScript](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.js) · [Go](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.go) · [Rust](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1502 Can Make Arithmetic Progression From Sequence.js](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.js)
 
 ```javascript
@@ -103,9 +105,50 @@ var canMakeArithmeticProgression = function (arr) {
 };
 ```
 
+### Go
+
+> 源码：[1502 Can Make Arithmetic Progression From Sequence.go](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/description/
+
+func canMakeArithmeticProgression(arr []int) bool {
+	sort.Ints(arr)
+	d := arr[1] - arr[0]
+	for i := 2; i < len(arr); i++ {
+		if arr[i]-arr[i-1] != d {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1502 Can Make Arithmetic Progression From Sequence.rs](./1502%20Can%20Make%20Arithmetic%20Progression%20From%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/description/
+
+impl Solution {
+    pub fn can_make_arithmetic_progression(mut arr: Vec<i32>) -> bool {
+        arr.sort();
+        let n = arr.len();
+        let d = arr[1] - arr[0];
+        for i in 2..n {
+            if arr[i] - arr[i - 1] != d {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1502](https://leetcode.cn/problems/can-make-arithmetic-progression-from-sequence/description/) · [LeetCode #1502](https://leetcode.com/problems/can-make-arithmetic-progression-from-sequence/description/)。

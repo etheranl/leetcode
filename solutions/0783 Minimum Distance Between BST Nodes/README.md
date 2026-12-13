@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-between-bst-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-between-bst-nodes/description/) · [源码文件](./783%20Minimum%20Distance%20Between%20BST%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-between-bst-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-between-bst-nodes/description/) | 源码：[JavaScript](./783%20Minimum%20Distance%20Between%20BST%20Nodes.js) · [Go](./783%20Minimum%20Distance%20Between%20BST%20Nodes.go) · [Rust](./783%20Minimum%20Distance%20Between%20BST%20Nodes.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[783 Minimum Distance Between BST Nodes.js](./783%20Minimum%20Distance%20Between%20BST%20Nodes.js)
 
 ```javascript
@@ -126,9 +128,91 @@ var minDiffInBST = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[783 Minimum Distance Between BST Nodes.go](./783%20Minimum%20Distance%20Between%20BST%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-distance-between-bst-nodes/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minDiffInBST(root *TreeNode) int {
+	const inf int = 1 << 30
+	ans, pre := inf, -inf
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		ans = min(ans, root.Val-pre)
+		pre = root.Val
+		dfs(root.Right)
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[783 Minimum Distance Between BST Nodes.rs](./783%20Minimum%20Distance%20Between%20BST%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-distance-between-bst-nodes/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn min_diff_in_bst(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        const inf: i32 = 1 << 30;
+        let mut ans = inf;
+        let mut pre = -inf;
+
+        fn dfs(node: Option<Rc<RefCell<TreeNode>>>, ans: &mut i32, pre: &mut i32) {
+            if let Some(n) = node {
+                let n = n.borrow();
+                dfs(n.left.clone(), ans, pre);
+                *ans = (*ans).min(n.val - *pre);
+                *pre = n.val;
+                dfs(n.right.clone(), ans, pre);
+            }
+        }
+
+        dfs(root, &mut ans, &mut pre);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #783](https://leetcode.cn/problems/minimum-distance-between-bst-nodes/description/) · [LeetCode #783](https://leetcode.com/problems/minimum-distance-between-bst-nodes/description/)。

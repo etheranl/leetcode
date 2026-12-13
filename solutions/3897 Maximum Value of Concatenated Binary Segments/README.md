@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-concatenated-binary-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-concatenated-binary-segments/description/) · [源码文件](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-concatenated-binary-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-concatenated-binary-segments/description/) | 源码：[JavaScript](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.js) · [Go](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.go) · [Rust](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3897 Maximum Value of Concatenated Binary Segments.js](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.js)
 
 ```javascript
@@ -227,9 +229,132 @@ function maxValue(nums1, nums0) {
 }
 ```
 
+### Go
+
+> 源码：[3897 Maximum Value of Concatenated Binary Segments.go](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-of-concatenated-binary-segments/description/
+
+const MOD int = 1_000_000_007
+
+func maxValue(nums1 []int, nums0 []int) int {
+	type pair struct{ x, y int }
+
+	pairs := make([]pair, len(nums1))
+	b := 0
+	for i := range nums1 {
+		pairs[i] = pair{nums1[i], nums0[i]}
+		b += nums1[i] + nums0[i]
+	}
+
+	group := func(p pair) int {
+		if p.y == 0 {
+			return 0
+		}
+		if p.x > 0 {
+			return 1
+		}
+		return 2
+	}
+
+	sort.Slice(pairs, func(i, j int) bool {
+		a, b := pairs[i], pairs[j]
+		g1, g2 := group(a), group(b)
+		if g1 != g2 {
+			return g1 < g2
+		}
+		if g1 == 0 {
+			return a.x > b.x
+		}
+		if g1 == 1 {
+			if a.x != b.x {
+				return a.x > b.x
+			}
+			return a.y < b.y
+		}
+		return a.y < b.y
+	})
+
+	p := make([]int, b)
+	p[0] = 1
+	for i := 1; i < b; i++ {
+		p[i] = p[i-1] * 2 % MOD
+	}
+
+	ans := 0
+	b--
+	for _, pr := range pairs {
+		cnt1, cnt0 := pr.x, pr.y
+		for cnt1 > 0 {
+			ans = (ans + p[b]) % MOD
+			b--
+			cnt1--
+		}
+		b -= cnt0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3897 Maximum Value of Concatenated Binary Segments.rs](./3897%20Maximum%20Value%20of%20Concatenated%20Binary%20Segments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-of-concatenated-binary-segments/description/
+
+impl Solution {
+    pub fn max_value(nums1: Vec<i32>, nums0: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut pairs: Vec<(i32, i32)> = nums1.into_iter().zip(nums0).collect();
+        let b: usize = pairs.iter().map(|&(x, y)| (x + y) as usize).sum();
+        if b == 0 {
+            return 0;
+        }
+
+        let group = |p: (i32, i32)| -> u8 {
+            if p.1 == 0 {
+                0
+            } else if p.0 > 0 {
+                1
+            } else {
+                2
+            }
+        };
+
+        pairs.sort_unstable_by(|&a, &b| {
+            let g1 = group(a);
+            let g2 = group(b);
+            g1.cmp(&g2).then_with(|| match g1 {
+                0 => b.0.cmp(&a.0),
+                1 => b.0.cmp(&a.0).then(a.1.cmp(&b.1)),
+                _ => a.1.cmp(&b.1),
+            })
+        });
+
+        let mut pow2 = vec![1_i64; b];
+        for i in 1..b {
+            pow2[i] = (pow2[i - 1] * 2) % MOD;
+        }
+
+        let mut ans = 0_i64;
+        let mut idx = b;
+        for (cnt1, cnt0) in pairs {
+            for _ in 0..cnt1 {
+                idx -= 1;
+                ans = (ans + pow2[idx]) % MOD;
+            }
+            idx -= cnt0 as usize;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3897](https://leetcode.cn/problems/maximum-value-of-concatenated-binary-segments/description/) · [LeetCode #3897](https://leetcode.com/problems/maximum-value-of-concatenated-binary-segments/description/)。

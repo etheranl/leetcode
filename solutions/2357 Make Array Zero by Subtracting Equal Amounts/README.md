@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-zero-by-subtracting-equal-amounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-zero-by-subtracting-equal-amounts/description/) · [源码文件](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-zero-by-subtracting-equal-amounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-zero-by-subtracting-equal-amounts/description/) | 源码：[JavaScript](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.js) · [Go](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.go) · [Rust](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2357 Make Array Zero by Subtracting Equal Amounts.js](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.js)
 
 ```javascript
@@ -102,9 +104,45 @@ function minimumOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2357 Make Array Zero by Subtracting Equal Amounts.go](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-zero-by-subtracting-equal-amounts/description/
+
+func minimumOperations(nums []int) (ans int) {
+	s := [101]bool{true}
+	for _, x := range nums {
+		if !s[x] {
+			s[x] = true
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2357 Make Array Zero by Subtracting Equal Amounts.rs](./2357%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-zero-by-subtracting-equal-amounts/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>) -> i32 {
+        let mut s = nums.iter().collect::<HashSet<&i32>>();
+        s.remove(&0);
+        s.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2357](https://leetcode.cn/problems/make-array-zero-by-subtracting-equal-amounts/description/) · [LeetCode #2357](https://leetcode.com/problems/make-array-zero-by-subtracting-equal-amounts/description/)。

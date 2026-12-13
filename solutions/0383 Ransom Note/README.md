@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ransom-note/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ransom-note/description/) · [源码文件](./383%20Ransom%20Note.js)
+> [力扣中文题面](https://leetcode.cn/problems/ransom-note/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ransom-note/description/) | 源码：[JavaScript](./383%20Ransom%20Note.js) · [Go](./383%20Ransom%20Note.go) · [Rust](./383%20Ransom%20Note.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[383 Ransom Note.js](./383%20Ransom%20Note.js)
 
 ```javascript
@@ -112,9 +114,62 @@ var canConstruct = function (ransomNote, magazine) {
 };
 ```
 
+### Go
+
+> 源码：[383 Ransom Note.go](./383%20Ransom%20Note.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ransom-note/description/
+
+func canConstruct(ransomNote string, magazine string) bool {
+	cnt := [26]int{}
+	for _, c := range magazine {
+		cnt[c-'a']++
+	}
+	for _, c := range ransomNote {
+		cnt[c-'a']--
+		if cnt[c-'a'] < 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[383 Ransom Note.rs](./383%20Ransom%20Note.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ransom-note/description/
+
+impl Solution {
+    pub fn can_construct(ransom_note: String, magazine: String) -> bool {
+        let mut available = [0_usize; 26];
+
+        for letter in magazine.bytes() {
+            available[usize::from(letter - b'a')] += 1;
+        }
+
+        for letter in ransom_note.bytes() {
+            let count = &mut available[usize::from(letter - b'a')];
+
+            if *count == 0 {
+                return false;
+            }
+
+            *count -= 1;
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #383](https://leetcode.cn/problems/ransom-note/description/) · [LeetCode #383](https://leetcode.com/problems/ransom-note/description/)。

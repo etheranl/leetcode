@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-v/description/) · [源码文件](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-v/description/) | 源码：[JavaScript](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.js) · [Go](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.go) · [Rust](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.rs)
 
 ## 题目描述
 
@@ -174,6 +174,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3573 Best Time to Buy and Sell Stock V.js](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.js)
 
 ```javascript
@@ -208,9 +210,70 @@ function maximumProfit(prices, k) {
 }
 ```
 
+### Go
+
+> 源码：[3573 Best Time to Buy and Sell Stock V.go](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-v/description/
+
+func maximumProfit(prices []int, k int) int64 {
+	n := len(prices)
+	f := make([][][3]int, n)
+	for i := range f {
+		f[i] = make([][3]int, k+1)
+	}
+
+	for j := 1; j <= k; j++ {
+		f[0][j][1] = -prices[0]
+		f[0][j][2] = prices[0]
+	}
+
+	for i := 1; i < n; i++ {
+		for j := 1; j <= k; j++ {
+			f[i][j][0] = max(f[i-1][j][0], f[i-1][j][1]+prices[i], f[i-1][j][2]-prices[i])
+			f[i][j][1] = max(f[i-1][j][1], f[i-1][j-1][0]-prices[i])
+			f[i][j][2] = max(f[i-1][j][2], f[i-1][j-1][0]+prices[i])
+		}
+	}
+
+	return int64(f[n-1][k][0])
+}
+```
+
+### Rust
+
+> 源码：[3573 Best Time to Buy and Sell Stock V.rs](./3573%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20V.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-v/description/
+
+impl Solution {
+    pub fn maximum_profit(prices: Vec<i32>, k: i32) -> i64 {
+        let n = prices.len();
+        let k = k as usize;
+        let mut f = vec![vec![vec![0i64; 3]; k + 1]; n];
+        for j in 1..=k {
+            f[0][j][1] = -(prices[0] as i64);
+            f[0][j][2] = prices[0] as i64;
+        }
+        for i in 1..n {
+            for j in 1..=k {
+                f[i][j][0] = f[i - 1][j][0]
+                    .max(f[i - 1][j][1] + prices[i] as i64)
+                    .max(f[i - 1][j][2] - prices[i] as i64);
+                f[i][j][1] = f[i - 1][j][1].max(f[i - 1][j - 1][0] - prices[i] as i64);
+                f[i][j][2] = f[i - 1][j][2].max(f[i - 1][j - 1][0] + prices[i] as i64);
+            }
+        }
+        f[n - 1][k][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3573](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-v/description/) · [LeetCode #3573](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-v/description/)。

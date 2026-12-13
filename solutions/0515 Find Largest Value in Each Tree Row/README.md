@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-largest-value-in-each-tree-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-largest-value-in-each-tree-row/description/) · [源码文件](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-largest-value-in-each-tree-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-largest-value-in-each-tree-row/description/) | 源码：[JavaScript](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.js) · [Go](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.go) · [Rust](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[515 Find Largest Value in Each Tree Row.js](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.js)
 
 ```javascript
@@ -116,9 +118,103 @@ var largestValues = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[515 Find Largest Value in Each Tree Row.go](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-largest-value-in-each-tree-row/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func largestValues(root *TreeNode) (ans []int) {
+	if root == nil {
+		return
+	}
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		x := q[0].Val
+		for i := len(q); i > 0; i-- {
+			node := q[0]
+			q = q[1:]
+			x = max(x, node.Val)
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+		ans = append(ans, x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[515 Find Largest Value in Each Tree Row.rs](./515%20Find%20Largest%20Value%20in%20Each%20Tree%20Row.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-largest-value-in-each-tree-row/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn largest_values(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        let mut ans = Vec::new();
+        let mut q = VecDeque::new();
+        if root.is_some() {
+            q.push_back(root.clone());
+        }
+        while !q.is_empty() {
+            let mut x = i32::MIN;
+            for _ in 0..q.len() {
+                let node = q.pop_front().unwrap();
+                let node = node.as_ref().unwrap().borrow();
+                x = x.max(node.val);
+                if node.left.is_some() {
+                    q.push_back(node.left.clone());
+                }
+                if node.right.is_some() {
+                    q.push_back(node.right.clone());
+                }
+            }
+            ans.push(x);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #515](https://leetcode.cn/problems/find-largest-value-in-each-tree-row/description/) · [LeetCode #515](https://leetcode.com/problems/find-largest-value-in-each-tree-row/description/)。

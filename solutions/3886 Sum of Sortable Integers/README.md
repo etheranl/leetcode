@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-sortable-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-sortable-integers/description/) · [源码文件](./3886%20Sum%20of%20Sortable%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-sortable-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-sortable-integers/description/) | 源码：[JavaScript](./3886%20Sum%20of%20Sortable%20Integers.js) · [Go](./3886%20Sum%20of%20Sortable%20Integers.go) · [Rust](./3886%20Sum%20of%20Sortable%20Integers.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3886 Sum of Sortable Integers.js](./3886%20Sum%20of%20Sortable%20Integers.js)
 
 ```javascript
@@ -190,9 +192,115 @@ function sortableIntegers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3886 Sum of Sortable Integers.go](./3886%20Sum%20of%20Sortable%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-sortable-integers/description/
+
+func sortableIntegers(nums []int) int {
+	n := len(nums)
+	prefMax := make([]int, n+1)
+	for i, x := range nums {
+		prefMax[i+1] = max(prefMax[i], x)
+	}
+	suffMin := make([]int, n+1)
+	suffMin[n] = 1000000000
+	for i := n - 1; i >= 0; i-- {
+		suffMin[i] = min(nums[i], suffMin[i+1])
+	}
+	prefDrop := make([]int, n)
+	for i := 1; i < n; i++ {
+		prefDrop[i] = prefDrop[i-1]
+		if nums[i-1] > nums[i] {
+			prefDrop[i]++
+		}
+	}
+	check := func(k int) bool {
+		for start := 0; start < n; start += k {
+			end := start + k - 1
+			drops := prefDrop[end] - prefDrop[start]
+			if nums[end] > nums[start] {
+				drops++
+			}
+			if drops > 1 || prefMax[start] > suffMin[start] {
+				return false
+			}
+		}
+		return true
+	}
+	ans := 0
+	for i := 1; i <= n/i; i++ {
+		if n%i == 0 {
+			if check(i) {
+				ans += i
+			}
+			if i != n/i && check(n/i) {
+				ans += n / i
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3886 Sum of Sortable Integers.rs](./3886%20Sum%20of%20Sortable%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-sortable-integers/description/
+
+impl Solution {
+    pub fn sortable_integers(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut pref_max = vec![i32::MIN; n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            pref_max[i + 1] = pref_max[i].max(x);
+        }
+        let mut suff_min = vec![i32::MAX; n + 1];
+        for i in (0..n).rev() {
+            suff_min[i] = nums[i].min(suff_min[i + 1]);
+        }
+        let mut pref_drop = vec![0usize; n];
+        for i in 1..n {
+            pref_drop[i] = pref_drop[i - 1] + usize::from(nums[i - 1] > nums[i]);
+        }
+
+        let check = |k: usize| -> bool {
+            for start in (0..n).step_by(k) {
+                let end = start + k - 1;
+                let drops = pref_drop[end] - pref_drop[start]
+                    + usize::from(nums[end] > nums[start]);
+                if drops > 1 || pref_max[start] > suff_min[start] {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let mut ans = 0i32;
+        let mut i = 1usize;
+        while i * i <= n {
+            if n % i == 0 {
+                if check(i) {
+                    ans += i as i32;
+                }
+                if i != n / i && check(n / i) {
+                    ans += (n / i) as i32;
+                }
+            }
+            i += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3886](https://leetcode.cn/problems/sum-of-sortable-integers/description/) · [LeetCode #3886](https://leetcode.com/problems/sum-of-sortable-integers/description/)。

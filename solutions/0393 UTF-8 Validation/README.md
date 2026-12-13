@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/utf-8-validation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/utf-8-validation/description/) · [源码文件](./393%20UTF-8%20Validation.js)
+> [力扣中文题面](https://leetcode.cn/problems/utf-8-validation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/utf-8-validation/description/) | 源码：[JavaScript](./393%20UTF-8%20Validation.js) · [Go](./393%20UTF-8%20Validation.go) · [Rust](./393%20UTF-8%20Validation.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[393 UTF-8 Validation.js](./393%20UTF-8%20Validation.js)
 
 ```javascript
@@ -156,9 +158,85 @@ var validUtf8 = function (data) {
 };
 ```
 
+### Go
+
+> 源码：[393 UTF-8 Validation.go](./393%20UTF-8%20Validation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/utf-8-validation/description/
+
+func validUtf8(data []int) bool {
+	cnt := 0
+	for _, v := range data {
+		if cnt > 0 {
+			if v>>6 != 0b10 {
+				return false
+			}
+			cnt--
+		} else if v>>7 == 0 {
+			cnt = 0
+		} else if v>>5 == 0b110 {
+			cnt = 1
+		} else if v>>4 == 0b1110 {
+			cnt = 2
+		} else if v>>3 == 0b11110 {
+			cnt = 3
+		} else {
+			return false
+		}
+	}
+	return cnt == 0
+}
+```
+
+### Rust
+
+> 源码：[393 UTF-8 Validation.rs](./393%20UTF-8%20Validation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/utf-8-validation/description/
+
+impl Solution {
+    pub fn valid_utf8(data: Vec<i32>) -> bool {
+        let mut i = 0;
+
+        while let Some(first) = data.get(i) {
+            match first {
+                0..=127 => i += 1,
+                192..=223 => {
+                    if let Some([128..=191]) = data.get(i + 1..i + 2) {
+                        i += 2;
+                    } else {
+                        return false;
+                    }
+                }
+                224..=239 => {
+                    if let Some([128..=191, 128..=191]) = data.get(i + 1..i + 3) {
+                        i += 3;
+                    } else {
+                        return false;
+                    }
+                }
+                240..=247 => {
+                    if let Some([128..=191, 128..=191, 128..=191]) = data.get(i + 1..i + 4) {
+                        i += 4;
+                    } else {
+                        return false;
+                    }
+                }
+                _ => return false,
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #393](https://leetcode.cn/problems/utf-8-validation/description/) · [LeetCode #393](https://leetcode.com/problems/utf-8-validation/description/)。

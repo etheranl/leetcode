@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sales-by-day-of-the-week/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sales-by-day-of-the-week/description/) · [源码文件](./1479%20Sales%20by%20Day%20of%20the%20Week.sql)
+> [力扣中文题面](https://leetcode.cn/problems/sales-by-day-of-the-week/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sales-by-day-of-the-week/description/) | 源码：[SQL](./1479%20Sales%20by%20Day%20of%20the%20Week.sql)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1479 Sales by Day of the Week.sql](./1479%20Sales%20by%20Day%20of%20the%20Week.sql)
 
 ```sql
@@ -151,5 +153,5 @@ ORDER BY category;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1479](https://leetcode.cn/problems/sales-by-day-of-the-week/description/) · [LeetCode #1479](https://leetcode.com/problems/sales-by-day-of-the-week/description/)。

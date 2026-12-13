@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/) · [源码文件](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/) | 源码：[JavaScript](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.js) · [Go](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.go) · [Rust](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[309 Best Time to Buy and Sell Stock with Cooldown.js](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.js)
 
 ```javascript
@@ -127,9 +129,72 @@ var maxProfit = function (prices) {
 };
 ```
 
+### Go
+
+> 源码：[309 Best Time to Buy and Sell Stock with Cooldown.go](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/
+
+func maxProfit(prices []int) int {
+	n := len(prices)
+	f := make([][2]int, n)
+	for i := range f {
+		f[i] = [2]int{-1, -1}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := dfs(i+1, j)
+		if j > 0 {
+			ans = max(ans, prices[i]+dfs(i+2, 0))
+		} else {
+			ans = max(ans, -prices[i]+dfs(i+1, 1))
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[309 Best Time to Buy and Sell Stock with Cooldown.rs](./309%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Cooldown.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>) -> i32 {
+        let mut buy = i32::MIN;
+        let mut sell = 0;
+        let mut cooldown = 0;
+
+        for price in prices {
+            let new_buy = buy.max(cooldown - price);
+            let new_sell = buy + price;
+            let new_cooldown = cooldown.max(sell);
+
+            buy = new_buy;
+            sell = new_sell;
+            cooldown = new_cooldown;
+        }
+
+        sell.max(cooldown)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #309](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/) · [LeetCode #309](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/description/)。

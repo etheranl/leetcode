@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-integers-with-maximum-digit-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-integers-with-maximum-digit-range/description/) · [源码文件](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-integers-with-maximum-digit-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-integers-with-maximum-digit-range/description/) | 源码：[JavaScript](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.js) · [Go](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.go) · [Rust](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3982 Sum of Integers with Maximum Digit Range.js](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.js)
 
 ```javascript
@@ -192,9 +194,92 @@ function maxDigitRange(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3982 Sum of Integers with Maximum Digit Range.go](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-integers-with-maximum-digit-range/description/
+
+func maxDigitRange(nums []int) (ans int) {
+	mx := 0
+	for _, x := range nums {
+		a, b := 10, 0
+		for y := x; y > 0; y /= 10 {
+			v := y % 10
+			a = min(a, v)
+			b = max(b, v)
+		}
+		r := b - a
+		if mx < r {
+			mx = r
+			ans = x
+		} else if mx == r {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3982 Sum of Integers with Maximum Digit Range.rs](./3982%20Sum%20of%20Integers%20with%20Maximum%20Digit%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-integers-with-maximum-digit-range/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn digit_range(x: i32) -> u32 {
+        let mut x = x.cast_unsigned();
+        let mut min = x % 10;
+        let mut max = min;
+
+        loop {
+            x /= 10;
+
+            if x == 0 {
+                return max - min;
+            }
+
+            let digit = x % 10;
+
+            if digit < min {
+                min = digit;
+            } else if digit > max {
+                max = digit;
+            }
+        }
+    }
+
+    pub fn max_digit_range(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let mut max_digit_range = 0;
+
+        for num in nums {
+            let digit_range = Self::digit_range(num);
+
+            match digit_range.cmp(&max_digit_range) {
+                Ordering::Less => {}
+                Ordering::Equal => result += num,
+                Ordering::Greater => {
+                    max_digit_range = digit_range;
+                    result = num;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3982](https://leetcode.cn/problems/sum-of-integers-with-maximum-digit-range/description/) · [LeetCode #3982](https://leetcode.com/problems/sum-of-integers-with-maximum-digit-range/description/)。

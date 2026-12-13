@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-distance-to-type-a-string-using-one-finger/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-distance-to-type-a-string-using-one-finger/description/) · [源码文件](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-distance-to-type-a-string-using-one-finger/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-distance-to-type-a-string-using-one-finger/description/) | 源码：[JavaScript](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.js) · [Go](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.go) · [Rust](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3846 Total Distance to Type a String Using One Finger.js](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.js)
 
 ```javascript
@@ -186,9 +188,78 @@ function totalDistance(s) {
 }
 ```
 
+### Go
+
+> 源码：[3846 Total Distance to Type a String Using One Finger.go](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-distance-to-type-a-string-using-one-finger/description/
+
+var pos map[byte][2]int
+
+func init() {
+	pos = make(map[byte][2]int)
+	keys := []string{"qwertyuiop", "asdfghjkl", "zxcvbnm"}
+	for i, row := range keys {
+		for j := 0; j < len(row); j++ {
+			pos[row[j]] = [2]int{i, j}
+		}
+	}
+}
+
+func totalDistance(s string) int {
+	pre := byte('a')
+	ans := 0
+
+	for i := 0; i < len(s); i++ {
+		cur := s[i]
+		p1 := pos[pre]
+		p2 := pos[cur]
+		ans += abs(p1[0]-p2[0]) + abs(p1[1]-p2[1])
+		pre = cur
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3846 Total Distance to Type a String Using One Finger.rs](./3846%20Total%20Distance%20to%20Type%20a%20String%20Using%20One%20Finger.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-distance-to-type-a-string-using-one-finger/description/
+
+impl Solution {
+    pub fn total_distance(s: String) -> i32 {
+        let mut pos = [(0i32, 0i32); 26];
+        for (r, row) in ["qwertyuiop", "asdfghjkl", "zxcvbnm"].iter().enumerate() {
+            for (c, b) in row.bytes().enumerate() {
+                pos[(b - b'a') as usize] = (r as i32, c as i32);
+            }
+        }
+        let mut pre = pos[0];
+        let mut ans = 0;
+        for b in s.bytes() {
+            let cur = pos[(b - b'a') as usize];
+            ans += (pre.0 - cur.0).abs() + (pre.1 - cur.1).abs();
+            pre = cur;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3846](https://leetcode.cn/problems/total-distance-to-type-a-string-using-one-finger/description/) · [LeetCode #3846](https://leetcode.com/problems/total-distance-to-type-a-string-using-one-finger/description/)。

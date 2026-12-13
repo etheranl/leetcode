@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups/description/) · [源码文件](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups/description/) | 源码：[JavaScript](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.js) · [Go](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.go) · [Rust](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3786 Total Sum of Interaction Cost in Tree Groups.js](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.js)
 
 ```javascript
@@ -192,10 +194,288 @@ var interactionCosts = function(n, edges, group) {
 };
 ```
 
+### Go
+
+> 源码：[3786 Total Sum of Interaction Cost in Tree Groups.go](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+func interactionCosts1(n int, edges [][]int, group []int) (ans int64) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	mx := slices.Max(group)
+	total := make([]int, mx+1)
+	for _, x := range group {
+		total[x]++
+	}
+
+	var dfs func(int, int) []int
+	dfs = func(x, fa int) []int {
+		cntX := make([]int, mx+1)
+		cntX[group[x]] = 1
+		for _, y := range g[x] {
+			if y == fa {
+				continue
+			}
+			cntY := dfs(y, x)
+			for i, c := range cntY {
+				ans += int64(c) * int64(total[i]-c)
+				cntX[i] += c
+			}
+		}
+		return cntX
+	}
+	dfs(0, -1)
+	return
+}
+
+func interactionCosts(n int, edges [][]int, group []int) (ans int64) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	mx := slices.Max(group)
+	total := make([]int, mx+1)
+	for _, x := range group {
+		total[x]++
+	}
+
+	for target, tot := range total {
+		if tot == 0 {
+			continue
+		}
+		var dfs func(int, int) int
+		dfs = func(x, fa int) (cntX int) {
+			if group[x] == target {
+				cntX = 1
+			}
+			for _, y := range g[x] {
+				if y == fa {
+					continue
+				}
+				cntY := dfs(y, x)
+				ans += int64(cntY) * int64(tot-cntY)
+				cntX += cntY
+			}
+			return
+		}
+		dfs(0, -1)
+	}
+	return
+}
+
+func interactionCosts3(n int, edges [][]int, group []int) (ans int64) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		v, w := e[0], e[1]
+		g[v] = append(g[v], w)
+		g[w] = append(g[w], v)
+	}
+
+	dfn := make([]int, n)
+	ts := 0
+	pa := make([][17]int, n)
+	dep := make([]int, n)
+	var build func(int, int)
+	build = func(v, p int) {
+		dfn[v] = ts
+		ts++
+		pa[v][0] = p
+		for _, w := range g[v] {
+			if w != p {
+				dep[w] = dep[v] + 1
+				build(w, v)
+			}
+		}
+	}
+	build(0, -1)
+	mx := bits.Len(uint(n))
+	for i := range mx - 1 {
+		for v := range pa {
+			p := pa[v][i]
+			if p != -1 {
+				pa[v][i+1] = pa[p][i]
+			} else {
+				pa[v][i+1] = -1
+			}
+		}
+	}
+	uptoDep := func(v, d int) int {
+		for k := uint32(dep[v] - d); k > 0; k &= k - 1 {
+			v = pa[v][bits.TrailingZeros32(k)]
+		}
+		return v
+	}
+	getLCA := func(v, w int) int {
+		if dep[v] > dep[w] {
+			v, w = w, v
+		}
+		w = uptoDep(w, dep[v])
+		if w == v {
+			return v
+		}
+		for i := mx - 1; i >= 0; i-- {
+			pv, pw := pa[v][i], pa[w][i]
+			if pv != pw {
+				v, w = pv, pw
+			}
+		}
+		return pa[v][0]
+	}
+
+	nodesMap := map[int][]int{}
+	for i, x := range group {
+		nodesMap[x] = append(nodesMap[x], i)
+	}
+
+	vt := make([][]int, n)   // 虚树
+	isNode := make([]int, n) // 用来区分是关键节点还是 LCA
+	for i := range isNode {
+		isNode[i] = -1
+	}
+	addVtEdge := func(v, w int) {
+		vt[v] = append(vt[v], w) // 往虚树上添加一条有向边
+	}
+	const root = 0
+	st := []int{root} // 用根节点作为栈底哨兵
+
+	for val, nodes := range nodesMap {
+		// 对于相同点权的这一组关键节点 nodes，构建虚树
+		slices.SortFunc(nodes, func(a, b int) int { return dfn[a] - dfn[b] })
+		vt[root] = vt[root][:0] // 重置虚树
+		st = st[:1]
+		for _, v := range nodes {
+			isNode[v] = val
+			if v == root {
+				continue
+			}
+			vt[v] = vt[v][:0]
+			lca := getLCA(st[len(st)-1], v) // 路径的拐点（LCA）也加到虚树中
+			// 回溯，加边
+			for len(st) > 1 && dfn[lca] <= dfn[st[len(st)-2]] {
+				addVtEdge(st[len(st)-2], st[len(st)-1])
+				st = st[:len(st)-1]
+			}
+			if lca != st[len(st)-1] { // lca 不在栈中（首次遇到）
+				vt[lca] = vt[lca][:0]
+				addVtEdge(lca, st[len(st)-1])
+				st[len(st)-1] = lca // 加到栈中
+			}
+			st = append(st, v)
+		}
+		// 最后的回溯，加边
+		for i := 1; i < len(st); i++ {
+			addVtEdge(st[i-1], st[i])
+		}
+
+		var dfs func(int) int
+		dfs = func(v int) (size int) {
+			// 如果 isNode[v] != t，那么 v 只是关键节点之间路径上的「拐点」
+			if isNode[v] == val {
+				size = 1
+			}
+			for _, w := range vt[v] {
+				sz := dfs(w)
+				wt := dep[w] - dep[v] // 虚树边权
+				// 贡献法
+				ans += int64(wt) * int64(sz) * int64(len(nodes)-sz)
+				size += sz
+			}
+			return
+		}
+
+		rt := root
+		if isNode[rt] != val && len(vt[rt]) == 1 {
+			// 注意 root 只是一个哨兵，不一定在虚树上，得从真正的根节点开始
+			rt = vt[rt][0]
+		}
+		dfs(rt)
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3786 Total Sum of Interaction Cost in Tree Groups.rs](./3786%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups/description/
+
+impl Solution {
+    pub fn interaction_costs(n: i32, edges: Vec<Vec<i32>>, group: Vec<i32>) -> i64 {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (x, y) = (e[0] as usize, e[1] as usize);
+            g[x].push(y);
+            g[y].push(x);
+        }
+
+        let mut parent = vec![usize::MAX; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stack = vec![0usize];
+        while let Some(x) = stack.pop() {
+            order.push(x);
+            for &y in &g[x] {
+                if y != parent[x] {
+                    parent[y] = x;
+                    stack.push(y);
+                }
+            }
+        }
+
+        let mx = *group.iter().max().unwrap() as usize;
+        let mut total = vec![0i32; mx + 1];
+        for &x in &group {
+            total[x as usize] += 1;
+        }
+
+        let mut ans = 0i64;
+        let mut cnt = vec![0i32; n];
+        for (target, &tot) in total.iter().enumerate() {
+            if tot <= 1 {
+                continue;
+            }
+            cnt.fill(0);
+            for x in 0..n {
+                if group[x] as usize == target {
+                    cnt[x] = 1;
+                }
+            }
+            for &x in order.iter().rev() {
+                let p = parent[x];
+                if p != usize::MAX {
+                    let cy = cnt[x] as i64;
+                    ans += cy * (tot as i64 - cy);
+                    cnt[p] += cnt[x];
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3786](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups/description/) · [LeetCode #3786](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups/description/)。

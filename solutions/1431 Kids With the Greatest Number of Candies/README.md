@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kids-with-the-greatest-number-of-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/description/) · [源码文件](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.js)
+> [力扣中文题面](https://leetcode.cn/problems/kids-with-the-greatest-number-of-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/description/) | 源码：[JavaScript](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.js) · [Go](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.go) · [Rust](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1431 Kids With the Greatest Number of Candies.js](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.js)
 
 ```javascript
@@ -103,9 +105,40 @@ function kidsWithCandies(candies, extraCandies) {
 }
 ```
 
+### Go
+
+> 源码：[1431 Kids With the Greatest Number of Candies.go](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/description/
+
+func kidsWithCandies(candies []int, extraCandies int) (ans []bool) {
+	mx := slices.Max(candies)
+	for _, candy := range candies {
+		ans = append(ans, candy+extraCandies >= mx)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1431 Kids With the Greatest Number of Candies.rs](./1431%20Kids%20With%20the%20Greatest%20Number%20of%20Candies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/description/
+
+impl Solution {
+    pub fn kids_with_candies(candies: Vec<i32>, extra_candies: i32) -> Vec<bool> {
+        let max = *candies.iter().max().unwrap();
+        candies.iter().map(|v| v + extra_candies >= max).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1431](https://leetcode.cn/problems/kids-with-the-greatest-number-of-candies/description/) · [LeetCode #1431](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/description/)。

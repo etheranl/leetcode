@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-length-substrings-with-no-repeated-characters/description/) · [源码文件](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-length-substrings-with-no-repeated-characters/description/) | 源码：[JavaScript](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.js) · [Go](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.go) · [Rust](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1100 Find K-Length Substrings With No Repeated Characters.js](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.js)
 
 ```javascript
@@ -124,9 +126,79 @@ function numKLenSubstrNoRepeats(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1100 Find K-Length Substrings With No Repeated Characters.go](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-k-length-substrings-with-no-repeated-characters/description/
+
+func numKLenSubstrNoRepeats(s string, k int) (ans int) {
+	n := len(s)
+	if n < k {
+		return
+	}
+	cnt := map[byte]int{}
+	for i := 0; i < k; i++ {
+		cnt[s[i]]++
+	}
+	if len(cnt) == k {
+		ans++
+	}
+	for i := k; i < n; i++ {
+		cnt[s[i]]++
+		cnt[s[i-k]]--
+		if cnt[s[i-k]] == 0 {
+			delete(cnt, s[i-k])
+		}
+		if len(cnt) == k {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1100 Find K-Length Substrings With No Repeated Characters.rs](./1100%20Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-k-length-substrings-with-no-repeated-characters/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn num_k_len_substr_no_repeats(s: String, k: i32) -> i32 {
+        let k = k as usize;
+        if s.len() < k {
+            return 0;
+        }
+        let mut hm: HashMap<char, usize> = HashMap::new();
+        let mut res = 0;
+        let s: Vec<char> = s.chars().collect();
+        let n = s.len();
+        for i in 0..n {
+            let ci = s[i];
+            *hm.entry(ci).or_default() += 1;
+            if i >= k {
+                let j = i - k;
+                let cj = s[j];
+                *hm.entry(cj).or_default() -= 1;
+            }
+            if hm.values().filter(|&v| *v == 1).sum::<usize>() == k {
+                res += 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1100](https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/description/) · [LeetCode #1100](https://leetcode.com/problems/find-k-length-substrings-with-no-repeated-characters/description/)。

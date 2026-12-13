@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`哈希表`、`计数`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-consecutive-integers-from-a-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-consecutive-integers-from-a-data-stream/description/) · [源码文件](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-consecutive-integers-from-a-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-consecutive-integers-from-a-data-stream/description/) | 源码：[JavaScript](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.js) · [Go](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.go) · [Rust](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2526 Find Consecutive Integers from a Data Stream.js](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.js)
 
 ```javascript
@@ -121,9 +123,75 @@ class DataStream {
 }
 ```
 
+### Go
+
+> 源码：[2526 Find Consecutive Integers from a Data Stream.go](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-consecutive-integers-from-a-data-stream/description/
+
+type DataStream struct {
+	val, k, cnt int
+}
+
+func Constructor(value int, k int) DataStream {
+	return DataStream{value, k, 0}
+}
+
+func (this *DataStream) Consec(num int) bool {
+	if num == this.val {
+		this.cnt++
+	} else {
+		this.cnt = 0
+	}
+	return this.cnt >= this.k
+}
+
+/**
+ * Your DataStream object will be instantiated and called as such:
+ * obj := Constructor(value, k);
+ * param_1 := obj.Consec(num);
+ */
+```
+
+### Rust
+
+> 源码：[2526 Find Consecutive Integers from a Data Stream.rs](./2526%20Find%20Consecutive%20Integers%20from%20a%20Data%20Stream.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-consecutive-integers-from-a-data-stream/description/
+
+pub struct DataStream {
+    value: i32,
+    k: u32,
+    count: u32,
+}
+
+impl DataStream {
+    fn new(value: i32, k: i32) -> Self {
+        Self {
+            value,
+            k: k.cast_unsigned(),
+            count: 0,
+        }
+    }
+
+    fn consec(&mut self, num: i32) -> bool {
+        if num == self.value {
+            self.count += 1;
+        } else {
+            self.count = 0;
+        }
+
+        self.count >= self.k
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2526](https://leetcode.cn/problems/find-consecutive-integers-from-a-data-stream/description/) · [LeetCode #2526](https://leetcode.com/problems/find-consecutive-integers-from-a-data-stream/description/)。

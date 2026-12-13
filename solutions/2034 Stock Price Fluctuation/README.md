@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`数据流`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stock-price-fluctuation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stock-price-fluctuation/description/) · [源码文件](./2034%20Stock%20Price%20Fluctuation.js)
+> [力扣中文题面](https://leetcode.cn/problems/stock-price-fluctuation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stock-price-fluctuation/description/) | 源码：[JavaScript](./2034%20Stock%20Price%20Fluctuation.js) · [Go](./2034%20Stock%20Price%20Fluctuation.go) · [Rust](./2034%20Stock%20Price%20Fluctuation.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2034 Stock Price Fluctuation.js](./2034%20Stock%20Price%20Fluctuation.js)
 
 ```javascript
@@ -238,10 +240,184 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2034 Stock Price Fluctuation.go](./2034%20Stock%20Price%20Fluctuation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stock-price-fluctuation/description/
+
+type StockPrice struct {
+	d    map[int]int
+	ls   *redblacktree.Tree
+	last int
+}
+
+func Constructor() StockPrice {
+	return StockPrice{
+		d:    make(map[int]int),
+		ls:   redblacktree.NewWithIntComparator(),
+		last: 0,
+	}
+}
+
+func (this *StockPrice) Update(timestamp int, price int) {
+	merge := func(rbt *redblacktree.Tree, key, value int) {
+		if v, ok := rbt.Get(key); ok {
+			nxt := v.(int) + value
+			if nxt == 0 {
+				rbt.Remove(key)
+			} else {
+				rbt.Put(key, nxt)
+			}
+		} else {
+			rbt.Put(key, value)
+		}
+	}
+	if v, ok := this.d[timestamp]; ok {
+		merge(this.ls, v, -1)
+	}
+	this.d[timestamp] = price
+	merge(this.ls, price, 1)
+	this.last = max(this.last, timestamp)
+}
+
+func (this *StockPrice) Current() int {
+	return this.d[this.last]
+}
+
+func (this *StockPrice) Maximum() int {
+	return this.ls.Right().Key.(int)
+}
+
+func (this *StockPrice) Minimum() int {
+	return this.ls.Left().Key.(int)
+}
+
+/**
+ * Your StockPrice object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Update(timestamp,price);
+ * param_2 := obj.Current();
+ * param_3 := obj.Maximum();
+ * param_4 := obj.Minimum();
+ */
+```
+
+### Rust
+
+> 源码：[2034 Stock Price Fluctuation.rs](./2034%20Stock%20Price%20Fluctuation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stock-price-fluctuation/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::{BinaryHeap, HashMap};
+
+struct Item<K> {
+    price: K,
+    timestamp: i32,
+}
+
+impl<K> PartialEq for Item<K>
+where
+    K: Ord,
+{
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl<K> Eq for Item<K> where K: Ord {}
+
+impl<K> PartialOrd for Item<K>
+where
+    K: Ord,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl<K> Ord for Item<K>
+where
+    K: Ord,
+{
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.price.cmp(&other.price)
+    }
+}
+
+pub struct StockPrice {
+    prices: HashMap<i32, i32>,
+    max_prices: BinaryHeap<Item<i32>>,
+    min_prices: BinaryHeap<Item<Reverse<i32>>>,
+    current_time: i32,
+    current_price: i32,
+}
+
+impl StockPrice {
+    fn new() -> Self {
+        Self {
+            prices: HashMap::new(),
+            max_prices: BinaryHeap::new(),
+            min_prices: BinaryHeap::new(),
+            current_time: 0,
+            current_price: 0,
+        }
+    }
+
+    fn update(&mut self, timestamp: i32, price: i32) {
+        self.prices.insert(timestamp, price);
+
+        self.max_prices.push(Item { price, timestamp });
+
+        self.min_prices.push(Item {
+            price: Reverse(price),
+            timestamp,
+        });
+
+        if timestamp >= self.current_time {
+            self.current_time = timestamp;
+            self.current_price = price;
+        }
+    }
+
+    fn current(&self) -> i32 {
+        self.current_price
+    }
+
+    fn maximum(&mut self) -> i32 {
+        loop {
+            let top = self.max_prices.peek().unwrap();
+
+            if top.price == self.prices[&top.timestamp] {
+                return top.price;
+            }
+
+            self.max_prices.pop();
+        }
+    }
+
+    fn minimum(&mut self) -> i32 {
+        loop {
+            let top = self.min_prices.peek().unwrap();
+
+            if top.price.0 == self.prices[&top.timestamp] {
+                return top.price.0;
+            }
+
+            self.min_prices.pop();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2034](https://leetcode.cn/problems/stock-price-fluctuation/description/) · [LeetCode #2034](https://leetcode.com/problems/stock-price-fluctuation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-string-into-minimum-beautiful-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/description/) · [源码文件](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-string-into-minimum-beautiful-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/description/) | 源码：[JavaScript](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.js) · [Go](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.go) · [Rust](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2767 Partition String Into Minimum Beautiful Substrings.js](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.js)
 
 ```javascript
@@ -168,9 +170,111 @@ function minimumBeautifulSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[2767 Partition String Into Minimum Beautiful Substrings.go](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/description/
+
+func minimumBeautifulSubstrings(s string) int {
+	ss := map[int]bool{}
+	n := len(s)
+	x := 1
+	f := make([]int, n+1)
+	for i := 0; i <= n; i++ {
+		ss[x] = true
+		x *= 5
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if s[i] == '0' {
+			return n + 1
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		f[i] = n + 1
+		x := 0
+		for j := i; j < n; j++ {
+			x = x<<1 | int(s[j]-'0')
+			if ss[x] {
+				f[i] = min(f[i], 1+dfs(j+1))
+			}
+		}
+		return f[i]
+	}
+	ans := dfs(0)
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2767 Partition String Into Minimum Beautiful Substrings.rs](./2767%20Partition%20String%20Into%20Minimum%20Beautiful%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn minimum_beautiful_substrings(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut pow5 = HashSet::new();
+        let mut x = 1i64;
+        while x < (1i64 << n) {
+            pow5.insert(x);
+            x *= 5;
+        }
+
+        let mut f = vec![-1i32; n + 1];
+
+        fn dfs(
+            i: usize,
+            bytes: &[u8],
+            pow5: &HashSet<i64>,
+            f: &mut [i32],
+        ) -> i32 {
+            let n = bytes.len();
+            if i >= n {
+                return 0;
+            }
+            if bytes[i] == b'0' {
+                return (n + 1) as i32;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            let mut res = (n + 1) as i32;
+            let mut val = 0i64;
+            for j in i..n {
+                val = (val << 1) | ((bytes[j] - b'0') as i64);
+                if pow5.contains(&val) {
+                    res = res.min(1 + dfs(j + 1, bytes, pow5, f));
+                }
+            }
+            f[i] = res;
+            res
+        }
+
+        let ans = dfs(0, bytes, &pow5, &mut f);
+        if ans > n as i32 { -1 } else { ans }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2767](https://leetcode.cn/problems/partition-string-into-minimum-beautiful-substrings/description/) · [LeetCode #2767](https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/description/)。

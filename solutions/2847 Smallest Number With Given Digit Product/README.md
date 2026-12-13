@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-number-with-given-digit-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-with-given-digit-product/description/) · [源码文件](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-number-with-given-digit-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-with-given-digit-product/description/) | 源码：[JavaScript](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.js) · [Go](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.go) · [Rust](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2847 Smallest Number With Given Digit Product.js](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.js)
 
 ```javascript
@@ -117,10 +119,76 @@ var smallestNumber = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[2847 Smallest Number With Given Digit Product.go](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-number-with-given-digit-product/description/
+
+func smallestNumber(n int64) string {
+	cnt := [10]int{}
+	for i := 9; i > 1; i-- {
+		for n%int64(i) == 0 {
+			cnt[i]++
+			n /= int64(i)
+		}
+	}
+	if n != 1 {
+		return "-1"
+	}
+	sb := &strings.Builder{}
+	for i := 2; i < 10; i++ {
+		for j := 0; j < cnt[i]; j++ {
+			sb.WriteByte(byte(i) + '0')
+		}
+	}
+	ans := sb.String()
+	if len(ans) > 0 {
+		return ans
+	}
+	return "1"
+}
+```
+
+### Rust
+
+> 源码：[2847 Smallest Number With Given Digit Product.rs](./2847%20Smallest%20Number%20With%20Given%20Digit%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-number-with-given-digit-product/description/
+
+impl Solution {
+    pub fn smallest_number(mut n: i64) -> String {
+        let mut cnt = [0usize; 10];
+        for i in (2..=9).rev() {
+            while n % i == 0 {
+                cnt[i as usize] += 1;
+                n /= i;
+            }
+        }
+        if n != 1 {
+            return "-1".to_string();
+        }
+        let mut ans = String::new();
+        for i in 2..10 {
+            for _ in 0..cnt[i] {
+                ans.push((b'0' + i as u8) as char);
+            }
+        }
+        if ans.is_empty() {
+            "1".to_string()
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2847](https://leetcode.cn/problems/smallest-number-with-given-digit-product/description/) · [LeetCode #2847](https://leetcode.com/problems/smallest-number-with-given-digit-product/description/)。

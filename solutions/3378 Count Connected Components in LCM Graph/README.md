@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`哈希表`、`数学`、`最大公约数`、`数论`、`欧几里得算法`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-connected-components-in-lcm-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-connected-components-in-lcm-graph/description/) · [源码文件](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-connected-components-in-lcm-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-connected-components-in-lcm-graph/description/) | 源码：[JavaScript](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.js) · [Go](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.go) · [Rust](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3378 Count Connected Components in LCM Graph.js](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.js)
 
 ```javascript
@@ -164,9 +166,134 @@ var countComponents = function(nums, threshold) {
 };
 ```
 
+### Go
+
+> 源码：[3378 Count Connected Components in LCM Graph.go](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-connected-components-in-lcm-graph/description/
+
+type DSU struct {
+	parent map[int]int
+	rank   map[int]int
+}
+
+func NewDSU(n int) *DSU {
+	dsu := &DSU{
+		parent: make(map[int]int),
+		rank:   make(map[int]int),
+	}
+	for i := 0; i <= n; i++ {
+		dsu.parent[i] = i
+		dsu.rank[i] = 0
+	}
+	return dsu
+}
+
+func (dsu *DSU) Find(x int) int {
+	if dsu.parent[x] != x {
+		dsu.parent[x] = dsu.Find(dsu.parent[x])
+	}
+	return dsu.parent[x]
+}
+
+func (dsu *DSU) Union(u, v int) {
+	uRoot := dsu.Find(u)
+	vRoot := dsu.Find(v)
+	if uRoot != vRoot {
+		if dsu.rank[uRoot] < dsu.rank[vRoot] {
+			uRoot, vRoot = vRoot, uRoot
+		}
+		dsu.parent[vRoot] = uRoot
+		if dsu.rank[uRoot] == dsu.rank[vRoot] {
+			dsu.rank[uRoot]++
+		}
+	}
+}
+
+func countComponents(nums []int, threshold int) int {
+	dsu := NewDSU(threshold)
+
+	for _, num := range nums {
+		for j := num; j <= threshold; j += num {
+			dsu.Union(num, j)
+		}
+	}
+
+	uniqueParents := make(map[int]struct{})
+	for _, num := range nums {
+		if num > threshold {
+			uniqueParents[num] = struct{}{}
+		} else {
+			uniqueParents[dsu.Find(num)] = struct{}{}
+		}
+	}
+
+	return len(uniqueParents)
+}
+```
+
+### Rust
+
+> 源码：[3378 Count Connected Components in LCM Graph.rs](./3378%20Count%20Connected%20Components%20in%20LCM%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-connected-components-in-lcm-graph/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn count_components(nums: Vec<i32>, threshold: i32) -> i32 {
+        let t = threshold as usize;
+        let mut parent: Vec<usize> = (0..=t).collect();
+        let mut rank = vec![0usize; t + 1];
+
+        fn find(parent: &mut [usize], mut x: usize) -> usize {
+            while parent[x] != x {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            x
+        }
+
+        for &num in &nums {
+            if num > threshold {
+                continue;
+            }
+            let u = num as usize;
+            let mut j = u;
+            while j <= t {
+                let mut rx = find(&mut parent, u);
+                let mut ry = find(&mut parent, j);
+                if rx != ry {
+                    if rank[rx] < rank[ry] {
+                        std::mem::swap(&mut rx, &mut ry);
+                    }
+                    parent[ry] = rx;
+                    if rank[rx] == rank[ry] {
+                        rank[rx] += 1;
+                    }
+                }
+                j += u;
+            }
+        }
+
+        let mut roots = HashSet::new();
+        for num in nums {
+            if num > threshold {
+                roots.insert(num);
+            } else {
+                roots.insert(find(&mut parent, num as usize) as i32);
+            }
+        }
+        roots.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3378](https://leetcode.cn/problems/count-connected-components-in-lcm-graph/description/) · [LeetCode #3378](https://leetcode.com/problems/count-connected-components-in-lcm-graph/description/)。

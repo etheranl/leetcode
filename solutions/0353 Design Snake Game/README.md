@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-snake-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-snake-game/description/) · [源码文件](./353%20Design%20Snake%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-snake-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-snake-game/description/) | 源码：[JavaScript](./353%20Design%20Snake%20Game.js) · [Go](./353%20Design%20Snake%20Game.go) · [Rust](./353%20Design%20Snake%20Game.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[353 Design Snake Game.js](./353%20Design%20Snake%20Game.js)
 
 ```javascript
@@ -176,9 +178,168 @@ class SnakeGame {
 }
 ```
 
+### Go
+
+> 源码：[353 Design Snake Game.go](./353%20Design%20Snake%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-snake-game/description/
+
+type SnakeGame struct {
+	m     int
+	n     int
+	food  [][]int
+	score int
+	idx   int
+	q     []int
+	vis   map[int]bool
+}
+
+func Constructor(width int, height int, food [][]int) SnakeGame {
+	return SnakeGame{height, width, food, 0, 0, []int{0}, map[int]bool{}}
+}
+
+func (this *SnakeGame) Move(direction string) int {
+	f := func(i, j int) int {
+		return i*this.n + j
+	}
+	p := this.q[0]
+	i, j := p/this.n, p%this.n
+	x, y := i, j
+	if direction == "U" {
+		x--
+	} else if direction == "D" {
+		x++
+	} else if direction == "L" {
+		y--
+	} else {
+		y++
+	}
+	if x < 0 || x >= this.m || y < 0 || y >= this.n {
+		return -1
+	}
+	if this.idx < len(this.food) && x == this.food[this.idx][0] && y == this.food[this.idx][1] {
+		this.score++
+		this.idx++
+	} else {
+		t := this.q[len(this.q)-1]
+		this.q = this.q[:len(this.q)-1]
+		this.vis[t] = false
+	}
+	cur := f(x, y)
+	if this.vis[cur] {
+		return -1
+	}
+	this.q = append([]int{cur}, this.q...)
+	this.vis[cur] = true
+	return this.score
+}
+
+/**
+ * Your SnakeGame object will be instantiated and called as such:
+ * obj := Constructor(width, height, food);
+ * param_1 := obj.Move(direction);
+ */
+```
+
+### Rust
+
+> 源码：[353 Design Snake Game.rs](./353%20Design%20Snake%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-snake-game/description/
+
+use std::collections::HashSet;
+use std::collections::VecDeque;
+
+#[derive(PartialEq, Eq, Clone, Copy, Hash)]
+struct Point(i32, i32);
+
+impl Point {
+    fn from_direction(direction: String) -> Point {
+        if direction == "U" {
+            Point(-1, 0)
+        } else if direction == "L" {
+            Point(0, -1)
+        } else if direction == "R" {
+            Point(0, 1)
+        } else if direction == "D" {
+            Point(1, 0)
+        } else {
+            Point(0, 0)
+        }
+    }
+}
+
+struct SnakeGame {
+    body: VecDeque<Point>,
+    food: Vec<Point>,
+    screen: HashSet<Point>,
+    n: i32,
+    m: i32,
+    score: i32,
+}
+
+impl SnakeGame {
+    fn new(width: i32, height: i32, food: Vec<Vec<i32>>) -> Self {
+        let score = 0;
+        let n = height as i32;
+        let m = width as i32;
+        let mut body: VecDeque<Point> = VecDeque::new();
+        let head = Point(0, 0);
+        body.push_back(head);
+        let mut screen: HashSet<Point> = HashSet::new();
+        screen.insert(Point(0, 0));
+        let food = food.iter().rev().map(|v| Point(v[0], v[1])).collect();
+        SnakeGame {
+            body,
+            food,
+            screen,
+            n,
+            m,
+            score,
+        }
+    }
+
+    fn make_a_move(&mut self, direction: String) -> i32 {
+        if self.score == -1 {
+            return -1;
+        }
+        let head = self.body.front().unwrap();
+        let offset = Point::from_direction(direction);
+        let next = Point(head.0 + offset.0, head.1 + offset.1);
+
+        let tail = self.body.pop_back().unwrap();
+        self.screen.remove(&tail);
+
+        if next.0 < 0
+            || next.0 >= self.n
+            || next.1 < 0
+            || next.1 >= self.m
+            || self.screen.contains(&next)
+        {
+            return -1;
+        }
+        self.body.push_front(next);
+        self.screen.insert(next);
+
+        if let Some(food) = self.food.last() {
+            if *food == next {
+                self.food.pop();
+                self.score += 1;
+                self.screen.insert(tail);
+                self.body.push_back(tail);
+            }
+        }
+        self.score
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #353](https://leetcode.cn/problems/design-snake-game/description/) · [LeetCode #353](https://leetcode.com/problems/design-snake-game/description/)。

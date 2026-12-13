@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/display-table-of-food-orders-in-a-restaurant/description/) · [LeetCode 英文题面](https://leetcode.com/problems/display-table-of-food-orders-in-a-restaurant/description/) · [源码文件](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.js)
+> [力扣中文题面](https://leetcode.cn/problems/display-table-of-food-orders-in-a-restaurant/description/) · [LeetCode 英文题面](https://leetcode.com/problems/display-table-of-food-orders-in-a-restaurant/description/) | 源码：[JavaScript](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.js) · [Go](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.go) · [Rust](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1418 Display Table of Food Orders in a Restaurant.js](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.js)
 
 ```javascript
@@ -161,9 +163,114 @@ function displayTable(orders) {
 }
 ```
 
+### Go
+
+> 源码：[1418 Display Table of Food Orders in a Restaurant.go](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.go)
+
+```go
+// @desc see:https://leetcode.com/problems/display-table-of-food-orders-in-a-restaurant/description/
+
+func displayTable(orders [][]string) [][]string {
+	tables := make(map[int]map[string]int)
+	items := make(map[string]bool)
+	for _, order := range orders {
+		table, _ := strconv.Atoi(order[1])
+		foodItem := order[2]
+		if tables[table] == nil {
+			tables[table] = make(map[string]int)
+		}
+		tables[table][foodItem]++
+		items[foodItem] = true
+	}
+	sortedItems := make([]string, 0, len(items))
+	for item := range items {
+		sortedItems = append(sortedItems, item)
+	}
+	sort.Strings(sortedItems)
+	ans := [][]string{}
+	header := append([]string{"Table"}, sortedItems...)
+	ans = append(ans, header)
+	tableNums := make([]int, 0, len(tables))
+	for table := range tables {
+		tableNums = append(tableNums, table)
+	}
+	sort.Ints(tableNums)
+	for _, table := range tableNums {
+		row := []string{strconv.Itoa(table)}
+		for _, item := range sortedItems {
+			count := tables[table][item]
+			row = append(row, strconv.Itoa(count))
+		}
+		ans = append(ans, row)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1418 Display Table of Food Orders in a Restaurant.rs](./1418%20Display%20Table%20of%20Food%20Orders%20in%20a%20Restaurant.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/display-table-of-food-orders-in-a-restaurant/description/
+
+use std::collections::{HashMap, HashSet};
+use std::iter;
+
+impl Solution {
+    pub fn display_table(orders: Vec<Vec<String>>) -> Vec<Vec<String>> {
+        let mut tables = Vec::new();
+        let mut foods = HashSet::new();
+
+        for order in &orders {
+            let [_, table, food]: &[_; 3] = order.as_slice().try_into().unwrap();
+            let food = food.as_str();
+
+            foods.insert(food);
+
+            let table = table.parse::<usize>().unwrap() - 1;
+            let extra = (table + 1).saturating_sub(tables.len());
+
+            tables.extend(iter::repeat_with(HashMap::new).take(extra));
+
+            let slot = &mut tables[table];
+
+            slot.entry(food).and_modify(|count| *count += 1).or_insert(1_u16);
+        }
+
+        let mut foods = foods.into_iter().collect::<Vec<_>>();
+
+        foods.sort_unstable();
+
+        let mut result = Vec::new();
+
+        result.push(
+            iter::once("Table")
+                .chain(foods.iter().copied())
+                .map(str::to_string)
+                .collect(),
+        );
+
+        for (i, table) in (1_u16..).zip(tables) {
+            if !table.is_empty() {
+                result.push(
+                    iter::once(i)
+                        .chain(foods.iter().map(|&food| table.get(food).copied().unwrap_or(0)))
+                        .map(|x| x.to_string())
+                        .collect(),
+                );
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1418](https://leetcode.cn/problems/display-table-of-food-orders-in-a-restaurant/description/) · [LeetCode #1418](https://leetcode.com/problems/display-table-of-food-orders-in-a-restaurant/description/)。

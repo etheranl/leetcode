@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mark-elements-on-array-by-performing-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/description/) · [源码文件](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/mark-elements-on-array-by-performing-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/description/) | 源码：[JavaScript](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.js) · [Go](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.go) · [Rust](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3080 Mark Elements on Array by Performing Queries.js](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.js)
 
 ```javascript
@@ -165,9 +167,93 @@ function unmarkedSumArray(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3080 Mark Elements on Array by Performing Queries.go](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/description/
+
+func unmarkedSumArray(nums []int, queries [][]int) []int64 {
+	n := len(nums)
+	var s int64
+	for _, x := range nums {
+		s += int64(x)
+	}
+	mark := make([]bool, n)
+	arr := make([][2]int, 0, n)
+	for i, x := range nums {
+		arr = append(arr, [2]int{x, i})
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i][0] == arr[j][0] {
+			return arr[i][1] < arr[j][1]
+		}
+		return arr[i][0] < arr[j][0]
+	})
+	ans := make([]int64, len(queries))
+	j := 0
+	for i, q := range queries {
+		index, k := q[0], q[1]
+		if !mark[index] {
+			mark[index] = true
+			s -= int64(nums[index])
+		}
+		for ; k > 0 && j < n; j++ {
+			if !mark[arr[j][1]] {
+				mark[arr[j][1]] = true
+				s -= int64(arr[j][0])
+				k--
+			}
+		}
+		ans[i] = s
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3080 Mark Elements on Array by Performing Queries.rs](./3080%20Mark%20Elements%20on%20Array%20by%20Performing%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/description/
+
+impl Solution {
+    pub fn unmarked_sum_array(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i64> {
+        let n = nums.len();
+        let mut s: i64 = nums.iter().map(|&x| x as i64).sum();
+        let mut mark = vec![false; n];
+        let mut arr: Vec<(i32, usize)> = nums.iter().enumerate().map(|(i, &x)| (x, i)).collect();
+        arr.sort_unstable();
+        let mut ans = Vec::with_capacity(queries.len());
+        let mut j = 0usize;
+        for q in queries {
+            let index = q[0] as usize;
+            let mut k = q[1];
+            if !mark[index] {
+                mark[index] = true;
+                s -= nums[index] as i64;
+            }
+            while k > 0 && j < n {
+                let (val, idx) = arr[j];
+                j += 1;
+                if !mark[idx] {
+                    mark[idx] = true;
+                    s -= val as i64;
+                    k -= 1;
+                }
+            }
+            ans.push(s);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3080](https://leetcode.cn/problems/mark-elements-on-array-by-performing-queries/description/) · [LeetCode #3080](https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-product-sum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-product-sum-of-two-arrays/description/) · [源码文件](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-product-sum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-product-sum-of-two-arrays/description/) | 源码：[JavaScript](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.js) · [Go](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.go) · [Rust](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1874 Minimize Product Sum of Two Arrays.js](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.js)
 
 ```javascript
@@ -100,9 +102,46 @@ function minProductSum(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[1874 Minimize Product Sum of Two Arrays.go](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-product-sum-of-two-arrays/description/
+
+func minProductSum(nums1 []int, nums2 []int) (ans int) {
+	sort.Ints(nums1)
+	sort.Ints(nums2)
+	for i, x := range nums1 {
+		ans += x * nums2[len(nums2)-1-i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1874 Minimize Product Sum of Two Arrays.rs](./1874%20Minimize%20Product%20Sum%20of%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-product-sum-of-two-arrays/description/
+
+impl Solution {
+    pub fn min_product_sum(mut nums1: Vec<i32>, mut nums2: Vec<i32>) -> i32 {
+        nums1.sort_unstable();
+        nums2.sort_unstable();
+        nums1
+            .iter()
+            .zip(nums2.iter().rev())
+            .map(|(&a, &b)| a * b)
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1874](https://leetcode.cn/problems/minimize-product-sum-of-two-arrays/description/) · [LeetCode #1874](https://leetcode.com/problems/minimize-product-sum-of-two-arrays/description/)。

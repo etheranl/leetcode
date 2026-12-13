@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/) · [源码文件](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/) | 源码：[JavaScript](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.js) · [Go](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.go) · [Rust](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3423 Maximum Difference Between Adjacent Elements in a Circular Array.js](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.js)
 
 ```javascript
@@ -112,9 +114,51 @@ function maxAdjacentDistance(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3423 Maximum Difference Between Adjacent Elements in a Circular Array.go](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/
+
+func maxAdjacentDistance(nums []int) int {
+	ans := abs(nums[0] - nums[len(nums)-1])
+	for i := 1; i < len(nums); i++ {
+		ans = max(ans, abs(nums[i]-nums[i-1]))
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3423 Maximum Difference Between Adjacent Elements in a Circular Array.rs](./3423%20Maximum%20Difference%20Between%20Adjacent%20Elements%20in%20a%20Circular%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/
+
+impl Solution {
+    pub fn max_adjacent_distance(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .zip(nums.iter().cycle().skip(1))
+            .take(nums.len())
+            .map(|(a, b)| (*a - *b).abs())
+            .max()
+            .unwrap_or(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3423](https://leetcode.cn/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/) · [LeetCode #3423](https://leetcode.com/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/description/)。

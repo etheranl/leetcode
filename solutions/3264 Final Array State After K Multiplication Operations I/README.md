@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/description/) · [源码文件](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/description/) | 源码：[JavaScript](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.js) · [Go](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.go) · [Rust](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3264 Final Array State After K Multiplication Operations I.js](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.js)
 
 ```javascript
@@ -218,9 +220,111 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3264 Final Array State After K Multiplication Operations I.go](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/description/
+
+func getFinalState(nums []int, k int, multiplier int) []int {
+	h := &hp{nums: nums}
+	for i := range nums {
+		heap.Push(h, i)
+	}
+
+	for k > 0 {
+		i := heap.Pop(h).(int)
+		nums[i] *= multiplier
+		heap.Push(h, i)
+		k--
+	}
+
+	return nums
+}
+
+type hp struct {
+	sort.IntSlice
+	nums []int
+}
+
+func (h *hp) Less(i, j int) bool {
+	if h.nums[h.IntSlice[i]] == h.nums[h.IntSlice[j]] {
+		return h.IntSlice[i] < h.IntSlice[j]
+	}
+	return h.nums[h.IntSlice[i]] < h.nums[h.IntSlice[j]]
+}
+
+func (h *hp) Pop() any {
+	old := h.IntSlice
+	n := len(old)
+	x := old[n-1]
+	h.IntSlice = old[:n-1]
+	return x
+}
+
+func (h *hp) Push(x any) {
+	h.IntSlice = append(h.IntSlice, x.(int))
+}
+```
+
+### Rust
+
+> 源码：[3264 Final Array State After K Multiplication Operations I.rs](./3264%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item<'a>(&'a mut i32);
+
+impl PartialEq for Item<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item<'_> {}
+
+impl PartialOrd for Item<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        fn ptr_cmp<T>(lhs: *const T, rhs: *const T) -> Ordering {
+            lhs.cmp(&rhs)
+        }
+
+        i32::cmp(other.0, self.0).then_with(|| ptr_cmp(other.0, self.0))
+    }
+}
+
+impl Solution {
+    pub fn get_final_state(nums: Vec<i32>, k: i32, multiplier: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let k = k.cast_unsigned();
+        let mut queue = nums.iter_mut().map(Item).collect::<BinaryHeap<_>>();
+
+        assert!(!queue.is_empty());
+
+        for _ in 0..k {
+            *queue.peek_mut().unwrap().0 *= multiplier;
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3264](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-i/description/) · [LeetCode #3264](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/description/)。

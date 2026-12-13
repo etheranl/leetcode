@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/n-th-tribonacci-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-th-tribonacci-number/description/) · [源码文件](./1137%20N-th%20Tribonacci%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/n-th-tribonacci-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-th-tribonacci-number/description/) | 源码：[JavaScript](./1137%20N-th%20Tribonacci%20Number.js) · [Go](./1137%20N-th%20Tribonacci%20Number.go) · [Rust](./1137%20N-th%20Tribonacci%20Number.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1137 N-th Tribonacci Number.js](./1137%20N-th%20Tribonacci%20Number.js)
 
 ```javascript
@@ -109,9 +111,93 @@ var tribonacci = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1137 N-th Tribonacci Number.go](./1137%20N-th%20Tribonacci%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/n-th-tribonacci-number/description/
+
+func tribonacci(n int) int {
+	a, b, c := 0, 1, 1
+	for i := 0; i < n; i++ {
+		a, b, c = b, c, a+b+c
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[1137 N-th Tribonacci Number.rs](./1137%20N-th%20Tribonacci%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/n-th-tribonacci-number/description/
+
+type Matrix = ((u32, u32, u32), (u32, u32, u32), (u32, u32, u32));
+
+impl Solution {
+    fn matrix_multiply(lhs: Matrix, rhs: Matrix) -> Matrix {
+        (
+            (
+                (lhs.0.0 * rhs.0.0 + lhs.0.1 * rhs.1.0 + lhs.0.2 * rhs.2.0),
+                (lhs.0.0 * rhs.0.1 + lhs.0.1 * rhs.1.1 + lhs.0.2 * rhs.2.1),
+                (lhs.0.0 * rhs.0.2 + lhs.0.1 * rhs.1.2 + lhs.0.2 * rhs.2.2),
+            ),
+            (
+                (lhs.1.0 * rhs.0.0 + lhs.1.1 * rhs.1.0 + lhs.1.2 * rhs.2.0),
+                (lhs.1.0 * rhs.0.1 + lhs.1.1 * rhs.1.1 + lhs.1.2 * rhs.2.1),
+                (lhs.1.0 * rhs.0.2 + lhs.1.1 * rhs.1.2 + lhs.1.2 * rhs.2.2),
+            ),
+            (
+                (lhs.2.0 * rhs.0.0 + lhs.2.1 * rhs.1.0 + lhs.2.2 * rhs.2.0),
+                (lhs.2.0 * rhs.0.1 + lhs.2.1 * rhs.1.1 + lhs.2.2 * rhs.2.1),
+                (lhs.2.0 * rhs.0.2 + lhs.2.1 * rhs.1.2 + lhs.2.2 * rhs.2.2),
+            ),
+        )
+    }
+
+    fn get_matrix(n: u32) -> Matrix {
+        let matrix = ((0, 1, 0), (0, 0, 1), (1, 1, 1));
+
+        match n {
+            0 => ((1, 0, 0), (0, 1, 0), (0, 1, 0)),
+            1 => matrix,
+            n => {
+                let mut result = matrix;
+                let mut probe = 1 << (30 - n.leading_zeros());
+
+                loop {
+                    result = Self::matrix_multiply(result, result);
+
+                    if n & probe != 0 {
+                        result = Self::matrix_multiply(result, matrix);
+                    }
+
+                    probe >>= 1;
+
+                    if probe == 0 {
+                        break;
+                    }
+                }
+
+                result
+            }
+        }
+    }
+
+    pub fn tribonacci(n: i32) -> i32 {
+        let matrix = Self::get_matrix(n.cast_unsigned());
+
+        (matrix.0.1 + matrix.0.2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1137](https://leetcode.cn/problems/n-th-tribonacci-number/description/) · [LeetCode #1137](https://leetcode.com/problems/n-th-tribonacci-number/description/)。

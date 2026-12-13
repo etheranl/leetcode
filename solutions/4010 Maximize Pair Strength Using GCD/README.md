@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-pair-strength-using-gcd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-pair-strength-using-gcd/description/) · [源码文件](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-pair-strength-using-gcd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-pair-strength-using-gcd/description/) | 源码：[JavaScript](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.js) · [Go](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.go) · [Rust](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4010 Maximize Pair Strength Using GCD.js](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.js)
 
 ```javascript
@@ -154,9 +156,87 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[4010 Maximize Pair Strength Using GCD.go](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-pair-strength-using-gcd/description/
+
+func maxPairStrength(nums []int) int64 {
+	n := len(nums)
+	var ans int64 = 0
+
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			g := gcd(int64(nums[i]), int64(nums[j]))
+			x := int64(nums[i]) * int64(nums[j]) / (g * g)
+			ans = max(ans, x)
+		}
+	}
+
+	return ans
+}
+
+func gcd(a, b int64) int64 {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[4010 Maximize Pair Strength Using GCD.rs](./4010%20Maximize%20Pair%20Strength%20Using%20GCD.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-pair-strength-using-gcd/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    fn gcd(mut x: NonZero<u32>, mut y: u32) -> NonZero<u32> {
+        while let Some(z) = NonZero::new(y % x) {
+            (y, x) = (x.get(), z);
+        }
+
+        x
+    }
+
+    pub fn max_pair_strength(nums: Vec<i32>) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        nums.sort_unstable();
+        nums.dedup();
+
+        let max = u64::from(*nums.last().unwrap());
+        let mut result = 1;
+
+        for i in (0..nums.len()).rev() {
+            let mut iter = nums[i..].iter().copied();
+            let left = iter.next().and_then(NonZero::new).unwrap();
+
+            if u64::from(left.get()) * max > result {
+                for right in iter {
+                    let gcd = Self::gcd(left, right);
+
+                    result = result.max(u64::from(left.get() / gcd) * u64::from(right / gcd));
+                }
+            } else {
+                break;
+            }
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4010](https://leetcode.cn/problems/maximize-pair-strength-using-gcd/description/) · [LeetCode #4010](https://leetcode.com/problems/maximize-pair-strength-using-gcd/description/)。

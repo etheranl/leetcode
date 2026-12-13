@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/making-a-large-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/making-a-large-island/description/) · [源码文件](./827%20Making%20A%20Large%20Island.js)
+> [力扣中文题面](https://leetcode.cn/problems/making-a-large-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/making-a-large-island/description/) | 源码：[JavaScript](./827%20Making%20A%20Large%20Island.js) · [Go](./827%20Making%20A%20Large%20Island.go) · [Rust](./827%20Making%20A%20Large%20Island.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[827 Making A Large Island.js](./827%20Making%20A%20Large%20Island.js)
 
 ```javascript
@@ -168,9 +170,151 @@ function largestIsland(grid) {
 }
 ```
 
+### Go
+
+> 源码：[827 Making A Large Island.go](./827%20Making%20A%20Large%20Island.go)
+
+```go
+// @desc see:https://leetcode.com/problems/making-a-large-island/description/
+
+func largestIsland(grid [][]int) int {
+	n := len(grid)
+	p := make([][]int, n)
+	for i := range p {
+		p[i] = make([]int, n)
+	}
+	cnt := make([]int, n*n+1)
+	dirs := []int{-1, 0, 1, 0, -1}
+	root := 0
+	ans := 0
+
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		p[i][j] = root
+		cnt[root]++
+		for k := 0; k < 4; k++ {
+			x := i + dirs[k]
+			y := j + dirs[k+1]
+			if x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 1 && p[x][y] == 0 {
+				dfs(x, y)
+			}
+		}
+		return cnt[root]
+	}
+
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 && p[i][j] == 0 {
+				root++
+				ans = max(ans, dfs(i, j))
+			}
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 0 {
+				s := make(map[int]struct{})
+				for k := 0; k < 4; k++ {
+					x := i + dirs[k]
+					y := j + dirs[k+1]
+					if x >= 0 && x < n && y >= 0 && y < n {
+						s[p[x][y]] = struct{}{}
+					}
+				}
+				t := 1
+				for x := range s {
+					t += cnt[x]
+				}
+				ans = max(ans, t)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[827 Making A Large Island.rs](./827%20Making%20A%20Large%20Island.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/making-a-large-island/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn largest_island(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let mut p = vec![vec![0; n]; n];
+        let mut cnt = vec![0; n * n + 1];
+        let dirs = [-1, 0, 1, 0, -1];
+        let mut root = 0;
+        let mut ans = 0;
+
+        fn dfs(
+            grid: &Vec<Vec<i32>>,
+            p: &mut Vec<Vec<i32>>,
+            cnt: &mut Vec<i32>,
+            root: i32,
+            i: usize,
+            j: usize,
+            dirs: &[i32; 5],
+        ) -> i32 {
+            p[i][j] = root;
+            cnt[root as usize] += 1;
+            for k in 0..4 {
+                let x = (i as i32) + dirs[k];
+                let y = (j as i32) + dirs[k + 1];
+                if x >= 0
+                    && (x as usize) < grid.len()
+                    && y >= 0
+                    && (y as usize) < grid.len()
+                    && grid[x as usize][y as usize] == 1
+                    && p[x as usize][y as usize] == 0
+                {
+                    dfs(grid, p, cnt, root, x as usize, y as usize, dirs);
+                }
+            }
+            cnt[root as usize]
+        }
+
+        for i in 0..n {
+            for j in 0..n {
+                if grid[i][j] == 1 && p[i][j] == 0 {
+                    root += 1;
+                    ans = ans.max(dfs(&grid, &mut p, &mut cnt, root, i, j, &dirs));
+                }
+            }
+        }
+
+        for i in 0..n {
+            for j in 0..n {
+                if grid[i][j] == 0 {
+                    let mut s = HashSet::new();
+                    for k in 0..4 {
+                        let x = (i as i32) + dirs[k];
+                        let y = (j as i32) + dirs[k + 1];
+                        if x >= 0 && (x as usize) < n && y >= 0 && (y as usize) < n {
+                            s.insert(p[x as usize][y as usize]);
+                        }
+                    }
+                    let mut t = 1;
+                    for &x in &s {
+                        t += cnt[x as usize];
+                    }
+                    ans = ans.max(t);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #827](https://leetcode.cn/problems/making-a-large-island/description/) · [LeetCode #827](https://leetcode.com/problems/making-a-large-island/description/)。

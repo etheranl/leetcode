@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-diameter-after-merging-two-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/description/) · [源码文件](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-diameter-after-merging-two-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/description/) | 源码：[JavaScript](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.js) · [Go](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.go) · [Rust](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3203 Find Minimum Diameter After Merging Two Trees.js](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.js)
 
 ```javascript
@@ -158,9 +160,92 @@ function treeDiameter(edges) {
 }
 ```
 
+### Go
+
+> 源码：[3203 Find Minimum Diameter After Merging Two Trees.go](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/description/
+
+func minimumDiameterAfterMerge(edges1 [][]int, edges2 [][]int) int {
+	d1 := treeDiameter(edges1)
+	d2 := treeDiameter(edges2)
+	return max(d1, d2, (d1+1)/2+(d2+1)/2+1)
+}
+
+func treeDiameter(edges [][]int) (ans int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	a := 0
+	var dfs func(i, fa, t int)
+	dfs = func(i, fa, t int) {
+		for _, j := range g[i] {
+			if j != fa {
+				dfs(j, i, t+1)
+			}
+		}
+		if ans < t {
+			ans = t
+			a = i
+		}
+	}
+	dfs(0, -1, 0)
+	dfs(a, -1, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3203 Find Minimum Diameter After Merging Two Trees.rs](./3203%20Find%20Minimum%20Diameter%20After%20Merging%20Two%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/description/
+
+impl Solution {
+    pub fn minimum_diameter_after_merge(edges1: Vec<Vec<i32>>, edges2: Vec<Vec<i32>>) -> i32 {
+        let d1 = Self::tree_diameter(&edges1);
+        let d2 = Self::tree_diameter(&edges2);
+        d1.max(d2).max((d1 + 1) / 2 + (d2 + 1) / 2 + 1)
+    }
+
+    fn tree_diameter(edges: &Vec<Vec<i32>>) -> i32 {
+        let n = edges.len() + 1;
+        let mut g = vec![vec![]; n];
+        for e in edges {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut ans = 0;
+        let mut a = 0;
+        fn dfs(g: &Vec<Vec<usize>>, i: usize, fa: isize, t: i32, ans: &mut i32, a: &mut usize) {
+            for &j in &g[i] {
+                if j as isize != fa {
+                    dfs(g, j, i as isize, t + 1, ans, a);
+                }
+            }
+            if *ans < t {
+                *ans = t;
+                *a = i;
+            }
+        }
+        dfs(&g, 0, -1, 0, &mut ans, &mut a);
+        dfs(&g, a, -1, 0, &mut ans, &mut a);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3203](https://leetcode.cn/problems/find-minimum-diameter-after-merging-two-trees/description/) · [LeetCode #3203](https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/description/)。

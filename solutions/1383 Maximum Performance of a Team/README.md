@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-performance-of-a-team/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-performance-of-a-team/description/) · [源码文件](./1383%20Maximum%20Performance%20of%20a%20Team.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-performance-of-a-team/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-performance-of-a-team/description/) | 源码：[JavaScript](./1383%20Maximum%20Performance%20of%20a%20Team.js) · [Go](./1383%20Maximum%20Performance%20of%20a%20Team.go) · [Rust](./1383%20Maximum%20Performance%20of%20a%20Team.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1383 Maximum Performance of a Team.js](./1383%20Maximum%20Performance%20of%20a%20Team.js)
 
 ```javascript
@@ -162,10 +164,105 @@ var maxPerformance = function(n, speed, efficiency, k) {
 };
 ```
 
+### Go
+
+> 源码：[1383 Maximum Performance of a Team.go](./1383%20Maximum%20Performance%20of%20a%20Team.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-performance-of-a-team/description/
+
+func maxPerformance(n int, speed []int, efficiency []int, k int) int {
+	t := make([][]int, n)
+	for i, s := range speed {
+		t[i] = []int{s, efficiency[i]}
+	}
+	sort.Slice(t, func(i, j int) bool { return t[i][1] > t[j][1] })
+	var mod int = 1e9 + 7
+	ans, tot := 0, 0
+	pq := hp{}
+	for _, x := range t {
+		s, e := x[0], x[1]
+		tot += s
+		ans = max(ans, tot*e)
+		heap.Push(&pq, s)
+		if pq.Len() == k {
+			tot -= heap.Pop(&pq).(int)
+		}
+	}
+	return ans % mod
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+```
+
+### Rust
+
+> 源码：[1383 Maximum Performance of a Team.rs](./1383%20Maximum%20Performance%20of%20a%20Team.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-performance-of-a-team/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_performance(n: i32, speed: Vec<i32>, efficiency: Vec<i32>, k: i32) -> i32 {
+        let _ = n;
+        let k = k.cast_unsigned() as usize;
+
+        let mut items = speed
+            .into_iter()
+            .zip(efficiency)
+            .map(|(s, e)| (s.cast_unsigned(), e.cast_unsigned()))
+            .collect::<Vec<_>>();
+
+        items.sort_unstable_by_key(|&(_, e)| Reverse(e));
+
+        let (left, right) = items.split_at(k);
+        let mut result = 0;
+        let mut heap = Vec::new();
+        let mut speed_sum = 0;
+
+        for &(speed, efficiency) in left {
+            heap.push(Reverse(speed));
+            speed_sum += u64::from(speed);
+            result = result.max(speed_sum * u64::from(efficiency));
+        }
+
+        let mut heap = BinaryHeap::from(heap);
+
+        for &(speed, efficiency) in right {
+            let mut top = heap.peek_mut().unwrap();
+
+            if speed > top.0 {
+                speed_sum += u64::from(speed - top.0);
+                top.0 = speed;
+
+                drop(top);
+
+                result = result.max(speed_sum * u64::from(efficiency));
+            }
+        }
+
+        (result % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1383](https://leetcode.cn/problems/maximum-performance-of-a-team/description/) · [LeetCode #1383](https://leetcode.com/problems/maximum-performance-of-a-team/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-eat-n-oranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/) · [源码文件](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-eat-n-oranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/) | 源码：[JavaScript](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.js) · [Go](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.go) · [Rust](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1553 Minimum Number of Days to Eat N Oranges.js](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.js)
 
 ```javascript
@@ -159,9 +161,62 @@ function minDays(n) {
 }
 ```
 
+### Go
+
+> 源码：[1553 Minimum Number of Days to Eat N Oranges.go](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/
+
+func minDays(n int) int {
+	f := map[int]int{0: 0, 1: 1}
+	var dfs func(int) int
+	dfs = func(n int) int {
+		if v, ok := f[n]; ok {
+			return v
+		}
+		res := 1 + min(n%2+dfs(n/2), n%3+dfs(n/3))
+		f[n] = res
+		return res
+	}
+	return dfs(n)
+}
+```
+
+### Rust
+
+> 源码：[1553 Minimum Number of Days to Eat N Oranges.rs](./1553%20Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn helper(cache: &mut HashMap<u32, u32>, n: u32) -> u32 {
+        if n < 3 {
+            n
+        } else if let Some(&result) = cache.get(&n) {
+            result
+        } else {
+            let result = (Self::helper(cache, n / 2) + n % 2).min(Self::helper(cache, n / 3) + n % 3) + 1;
+
+            cache.insert(n, result);
+
+            result
+        }
+    }
+
+    pub fn min_days(n: i32) -> i32 {
+        Self::helper(&mut HashMap::new(), n.cast_unsigned()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1553](https://leetcode.cn/problems/minimum-number-of-days-to-eat-n-oranges/description/) · [LeetCode #1553](https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/)。

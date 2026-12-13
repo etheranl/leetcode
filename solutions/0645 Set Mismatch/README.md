@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/set-mismatch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-mismatch/description/) · [源码文件](./645%20Set%20Mismatch.js)
+> [力扣中文题面](https://leetcode.cn/problems/set-mismatch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-mismatch/description/) | 源码：[JavaScript](./645%20Set%20Mismatch.js) · [Go](./645%20Set%20Mismatch.go) · [Rust](./645%20Set%20Mismatch.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[645 Set Mismatch.js](./645%20Set%20Mismatch.js)
 
 ```javascript
@@ -107,9 +109,56 @@ function findErrorNums(nums) {
 }
 ```
 
+### Go
+
+> 源码：[645 Set Mismatch.go](./645%20Set%20Mismatch.go)
+
+```go
+// @desc see:https://leetcode.com/problems/set-mismatch/description/
+
+func findErrorNums(nums []int) []int {
+	n := len(nums)
+	s1 := (1 + n) * n / 2
+	s2, s := 0, 0
+	set := map[int]bool{}
+	for _, x := range nums {
+		if !set[x] {
+			set[x] = true
+			s2 += x
+		}
+		s += x
+	}
+	return []int{s - s2, s1 - s2}
+}
+```
+
+### Rust
+
+> 源码：[645 Set Mismatch.rs](./645%20Set%20Mismatch.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/set-mismatch/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn find_error_nums(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len() as i32;
+        let s1 = ((1 + n) * n) / 2;
+        let s2 = nums
+            .iter()
+            .cloned()
+            .collect::<HashSet<i32>>()
+            .iter()
+            .sum::<i32>();
+        let s: i32 = nums.iter().sum();
+        vec![s - s2, s1 - s2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #645](https://leetcode.cn/problems/set-mismatch/description/) · [LeetCode #645](https://leetcode.com/problems/set-mismatch/description/)。

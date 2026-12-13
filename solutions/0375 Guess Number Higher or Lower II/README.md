@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数学`、`动态规划`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-number-higher-or-lower-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-number-higher-or-lower-ii/description/) · [源码文件](./375%20Guess%20Number%20Higher%20or%20Lower%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-number-higher-or-lower-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-number-higher-or-lower-ii/description/) | 源码：[JavaScript](./375%20Guess%20Number%20Higher%20or%20Lower%20II.js) · [Go](./375%20Guess%20Number%20Higher%20or%20Lower%20II.go) · [Rust](./375%20Guess%20Number%20Higher%20or%20Lower%20II.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[375 Guess Number Higher or Lower II.js](./375%20Guess%20Number%20Higher%20or%20Lower%20II.js)
 
 ```javascript
@@ -141,9 +143,67 @@ var getMoneyAmount = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[375 Guess Number Higher or Lower II.go](./375%20Guess%20Number%20Higher%20or%20Lower%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-number-higher-or-lower-ii/description/
+
+func getMoneyAmount(n int) int {
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := n - 1; i > 0; i-- {
+		for j := i + 1; j <= n; j++ {
+			f[i][j] = j + f[i][j-1]
+			for k := i; k < j; k++ {
+				f[i][j] = min(f[i][j], k+max(f[i][k-1], f[k+1][j]))
+			}
+		}
+	}
+	return f[1][n]
+}
+```
+
+### Rust
+
+> 源码：[375 Guess Number Higher or Lower II.rs](./375%20Guess%20Number%20Higher%20or%20Lower%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-number-higher-or-lower-ii/description/
+
+impl Solution {
+    pub fn get_money_amount(n: i32) -> i32 {
+        let n = n as usize;
+        let mut cache = vec![0; n * n];
+
+        for row in 1..n {
+            for column in 0..n - row {
+                let end = column + row;
+                let mut money = column + cache[n * (row - 1) + (column + 1)];
+
+                for i in column + 1..end {
+                    money =
+                        money.min(i + cache[n * (i - (column + 1)) + column].max(cache[n * (end - 1 - i) + (i + 1)]));
+                }
+
+                money = money.min(end + cache[n * (row - 1) + column]);
+
+                cache[n * row + column] = money + 1;
+            }
+        }
+
+        cache[n * (n - 1)] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #375](https://leetcode.cn/problems/guess-number-higher-or-lower-ii/description/) · [LeetCode #375](https://leetcode.com/problems/guess-number-higher-or-lower-ii/description/)。

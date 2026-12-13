@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-root-to-leaf-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-root-to-leaf-numbers/description/) · [源码文件](./129%20Sum%20Root%20to%20Leaf%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-root-to-leaf-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-root-to-leaf-numbers/description/) | 源码：[JavaScript](./129%20Sum%20Root%20to%20Leaf%20Numbers.js) · [Go](./129%20Sum%20Root%20to%20Leaf%20Numbers.go) · [Rust](./129%20Sum%20Root%20to%20Leaf%20Numbers.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[129 Sum Root to Leaf Numbers.js](./129%20Sum%20Root%20to%20Leaf%20Numbers.js)
 
 ```javascript
@@ -138,9 +140,86 @@ var sumNumbers = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[129 Sum Root to Leaf Numbers.go](./129%20Sum%20Root%20to%20Leaf%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-root-to-leaf-numbers/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sumNumbers(root *TreeNode) int {
+	var dfs func(*TreeNode, int) int
+	dfs = func(root *TreeNode, s int) int {
+		if root == nil {
+			return 0
+		}
+		s = s*10 + root.Val
+		if root.Left == nil && root.Right == nil {
+			return s
+		}
+		return dfs(root.Left, s) + dfs(root.Right, s)
+	}
+	return dfs(root, 0)
+}
+```
+
+### Rust
+
+> 源码：[129 Sum Root to Leaf Numbers.rs](./129%20Sum%20Root%20to%20Leaf%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-root-to-leaf-numbers/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, mut num: i32) -> i32 {
+        if node.is_none() {
+            return 0;
+        }
+        let node = node.as_ref().unwrap().borrow();
+        num = num * 10 + node.val;
+        if node.left.is_none() && node.right.is_none() {
+            return num;
+        }
+        Self::dfs(&node.left, num) + Self::dfs(&node.right, num)
+    }
+
+    pub fn sum_numbers(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        Self::dfs(&root, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #129](https://leetcode.cn/problems/sum-root-to-leaf-numbers/description/) · [LeetCode #129](https://leetcode.com/problems/sum-root-to-leaf-numbers/description/)。

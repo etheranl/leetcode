@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-the-string-great/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-string-great/description/) · [源码文件](./1544%20Make%20The%20String%20Great.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-the-string-great/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-string-great/description/) | 源码：[JavaScript](./1544%20Make%20The%20String%20Great.js) · [Go](./1544%20Make%20The%20String%20Great.go) · [Rust](./1544%20Make%20The%20String%20Great.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1544 Make The String Great.js](./1544%20Make%20The%20String%20Great.js)
 
 ```javascript
@@ -122,10 +124,71 @@ var makeGood = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1544 Make The String Great.go](./1544%20Make%20The%20String%20Great.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-the-string-great/description/
+
+func makeGood(s string) string {
+	stk := []rune{}
+	for _, c := range s {
+		if len(stk) == 0 || abs(int(stk[len(stk)-1]-c)) != 32 {
+			stk = append(stk, c)
+		} else {
+			stk = stk[:len(stk)-1]
+		}
+	}
+	return string(stk)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1544 Make The String Great.rs](./1544%20Make%20The%20String%20Great.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-the-string-great/description/
+
+impl Solution {
+    pub fn make_good(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut stack_length = 0_usize;
+        let mut i = 0;
+
+        while let Some(&c) = s.get(i) {
+            if s.get(stack_length.wrapping_sub(1))
+                .is_some_and(|&top| matches!(c.wrapping_sub(top), 32 | 224))
+            {
+                stack_length -= 1;
+            } else {
+                s[stack_length] = c;
+                stack_length += 1;
+            }
+
+            i += 1;
+        }
+
+        s.truncate(stack_length);
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1544](https://leetcode.cn/problems/make-the-string-great/description/) · [LeetCode #1544](https://leetcode.com/problems/make-the-string-great/description/)。

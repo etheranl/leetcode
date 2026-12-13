@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reach-destination-in-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-grid/description/) · [源码文件](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reach-destination-in-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-grid/description/) | 源码：[JavaScript](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.js) · [Go](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.go) · [Rust](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2912 Number of Ways to Reach Destination in the Grid.js](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.js)
 
 ```javascript
@@ -187,10 +189,80 @@ var numberOfWays = function(n, m, k, source, dest) {
 };
 ```
 
+### Go
+
+> 源码：[2912 Number of Ways to Reach Destination in the Grid.go](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-grid/description/
+
+func numberOfWays(n int, m int, k int, source []int, dest []int) int {
+	const mod int = 1e9 + 7
+	f := []int{1, 0, 0, 0}
+	for i := 0; i < k; i++ {
+		g := make([]int, 4)
+		g[0] = ((n-1)*f[1] + (m-1)*f[2]) % mod
+		g[1] = (f[0] + (n-2)*f[1] + (m-1)*f[3]) % mod
+		g[2] = (f[0] + (m-2)*f[2] + (n-1)*f[3]) % mod
+		g[3] = (f[1] + f[2] + (n-2)*f[3] + (m-2)*f[3]) % mod
+		f = g
+	}
+
+	if source[0] == dest[0] {
+		if source[1] == dest[1] {
+			return f[0]
+		}
+		return f[2]
+	}
+
+	if source[1] == dest[1] {
+		return f[1]
+	}
+	return f[3]
+}
+```
+
+### Rust
+
+> 源码：[2912 Number of Ways to Reach Destination in the Grid.rs](./2912%20Number%20of%20Ways%20to%20Reach%20Destination%20in%20the%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-grid/description/
+
+impl Solution {
+    pub fn number_of_ways(n: i32, m: i32, k: i32, source: Vec<i32>, dest: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as i64;
+        let m = m as i64;
+        let mut f = [1i64, 0, 0, 0];
+        for _ in 0..k {
+            let mut g = [0i64; 4];
+            g[0] = ((n - 1) * f[1] + (m - 1) * f[2]) % MOD;
+            g[1] = (f[0] + (n - 2) * f[1] + (m - 1) * f[3]) % MOD;
+            g[2] = (f[0] + (m - 2) * f[2] + (n - 1) * f[3]) % MOD;
+            g[3] = (f[1] + f[2] + (n - 2) * f[3] + (m - 2) * f[3]) % MOD;
+            f = g;
+        }
+        let ans = if source[0] == dest[0] {
+            if source[1] == dest[1] {
+                f[0]
+            } else {
+                f[2]
+            }
+        } else if source[1] == dest[1] {
+            f[1]
+        } else {
+            f[3]
+        };
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2912](https://leetcode.cn/problems/number-of-ways-to-reach-destination-in-the-grid/description/) · [LeetCode #2912](https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-grid/description/)。

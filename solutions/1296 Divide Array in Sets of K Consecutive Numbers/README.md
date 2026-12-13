@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-array-in-sets-of-k-consecutive-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/description/) · [源码文件](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-array-in-sets-of-k-consecutive-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/description/) | 源码：[JavaScript](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.js) · [Go](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.go) · [Rust](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1296 Divide Array in Sets of K Consecutive Numbers.js](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.js)
 
 ```javascript
@@ -139,9 +141,97 @@ function isPossibleDivide(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1296 Divide Array in Sets of K Consecutive Numbers.go](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/description/
+
+func isPossibleDivide(nums []int, k int) bool {
+	if len(nums)%k != 0 {
+		return false
+	}
+	sort.Ints(nums)
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for _, x := range nums {
+		if cnt[x] > 0 {
+			for y := x; y < x+k; y++ {
+				if cnt[y] == 0 {
+					return false
+				}
+				cnt[y]--
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1296 Divide Array in Sets of K Consecutive Numbers.rs](./1296%20Divide%20Array%20in%20Sets%20of%20K%20Consecutive%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::BuildHasherDefault;
+
+impl Solution {
+    pub fn is_possible_divide(nums: Vec<i32>, k: i32) -> bool {
+        if nums.len().is_multiple_of(k as usize) {
+            let mut counts = HashMap::with_hasher(BuildHasherDefault::<DefaultHasher>::default());
+
+            for num in nums {
+                counts.entry(num).and_modify(|count| *count += 1).or_insert(1);
+            }
+
+            let mut chains = HashMap::new();
+            let mut opened = 0;
+
+            while let Some(mut num) = counts.keys().next().copied() {
+                while counts.contains_key(&(num - 1)) {
+                    num -= 1;
+                }
+
+                while let Some(count) = counts.remove(&num) {
+                    if count < opened {
+                        return false;
+                    }
+
+                    let extra = count - opened;
+
+                    if extra != 0 {
+                        chains.insert(num, extra);
+                    }
+
+                    opened = chains.remove(&(num - k + 1)).map_or(count, |closed| count - closed);
+
+                    num += 1;
+                }
+
+                if opened != 0 {
+                    return false;
+                }
+            }
+
+            true
+        } else {
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1296](https://leetcode.cn/problems/divide-array-in-sets-of-k-consecutive-numbers/description/) · [LeetCode #1296](https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/description/)。

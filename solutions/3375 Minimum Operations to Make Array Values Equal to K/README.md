@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-values-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-values-equal-to-k/description/) · [源码文件](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-values-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-values-equal-to-k/description/) | 源码：[JavaScript](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.js) · [Go](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.go) · [Rust](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3375 Minimum Operations to Make Array Values Equal to K.js](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.js)
 
 ```javascript
@@ -142,9 +144,60 @@ function minOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3375 Minimum Operations to Make Array Values Equal to K.go](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-values-equal-to-k/description/
+
+func minOperations(nums []int, k int) int {
+	mi := 1 << 30
+	s := map[int]bool{}
+	for _, x := range nums {
+		if x < k {
+			return -1
+		}
+		s[x] = true
+		mi = min(mi, x)
+	}
+	if mi == k {
+		return len(s) - 1
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[3375 Minimum Operations to Make Array Values Equal to K.rs](./3375%20Minimum%20Operations%20to%20Make%20Array%20Values%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-values-equal-to-k/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        use std::collections::HashSet;
+
+        let mut s = HashSet::new();
+        let mut mi = i32::MAX;
+
+        for &x in &nums {
+            if x < k {
+                return -1;
+            }
+            s.insert(x);
+            mi = mi.min(x);
+        }
+
+        (s.len() as i32) - if mi == k { 1 } else { 0 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3375](https://leetcode.cn/problems/minimum-operations-to-make-array-values-equal-to-k/description/) · [LeetCode #3375](https://leetcode.com/problems/minimum-operations-to-make-array-values-equal-to-k/description/)。

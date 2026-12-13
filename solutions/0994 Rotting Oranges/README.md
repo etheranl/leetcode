@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotting-oranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotting-oranges/description/) · [源码文件](./994%20Rotting%20Oranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotting-oranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotting-oranges/description/) | 源码：[JavaScript](./994%20Rotting%20Oranges.js) · [Go](./994%20Rotting%20Oranges.go) · [Rust](./994%20Rotting%20Oranges.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[994 Rotting Oranges.js](./994%20Rotting%20Oranges.js)
 
 ```javascript
@@ -153,9 +155,113 @@ var orangesRotting = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[994 Rotting Oranges.go](./994%20Rotting%20Oranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotting-oranges/description/
+
+func orangesRotting(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	q := [][2]int{}
+	cnt := 0
+	for i, row := range grid {
+		for j, x := range row {
+			if x == 1 {
+				cnt++
+			} else if x == 2 {
+				q = append(q, [2]int{i, j})
+			}
+		}
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for ans := 1; len(q) > 0 && cnt > 0; ans++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			for d := 0; d < 4; d++ {
+				x, y := p[0]+dirs[d], p[1]+dirs[d+1]
+				if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 {
+					grid[x][y] = 2
+					q = append(q, [2]int{x, y})
+					if cnt--; cnt == 0 {
+						return ans
+					}
+				}
+			}
+		}
+	}
+	if cnt > 0 {
+		return -1
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[994 Rotting Oranges.rs](./994%20Rotting%20Oranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotting-oranges/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn oranges_rotting(mut grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut q = VecDeque::new();
+        let mut cnt = 0;
+        for i in 0..m {
+            for j in 0..n {
+                if grid[i][j] == 1 {
+                    cnt += 1;
+                } else if grid[i][j] == 2 {
+                    q.push_back((i, j));
+                }
+            }
+        }
+
+        let dirs = [-1, 0, 1, 0, -1];
+        for ans in 1.. {
+            if q.is_empty() || cnt == 0 {
+                break;
+            }
+            let mut size = q.len();
+            for _ in 0..size {
+                let (x, y) = q.pop_front().unwrap();
+                for d in 0..4 {
+                    let nx = x as isize + dirs[d] as isize;
+                    let ny = y as isize + dirs[d + 1] as isize;
+                    if nx >= 0 && nx < m as isize && ny >= 0 && ny < n as isize {
+                        let nx = nx as usize;
+                        let ny = ny as usize;
+                        if grid[nx][ny] == 1 {
+                            grid[nx][ny] = 2;
+                            q.push_back((nx, ny));
+                            cnt -= 1;
+                            if cnt == 0 {
+                                return ans;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if cnt > 0 {
+            -1
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #994](https://leetcode.cn/problems/rotting-oranges/description/) · [LeetCode #994](https://leetcode.com/problems/rotting-oranges/description/)。

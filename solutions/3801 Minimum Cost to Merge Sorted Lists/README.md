@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-merge-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-merge-sorted-lists/description/) · [源码文件](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-merge-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-merge-sorted-lists/description/) | 源码：[JavaScript](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.js) · [Go](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.go) · [Rust](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.rs)
 
 ## 题目描述
 
@@ -194,6 +194,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3801 Minimum Cost to Merge Sorted Lists.js](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.js)
 
 ```javascript
@@ -277,9 +279,152 @@ var minMergeCost = function(lists) {
 };
 ```
 
+### Go
+
+> 源码：[3801 Minimum Cost to Merge Sorted Lists.go](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-merge-sorted-lists/description/
+
+func minMergeCost(lists [][]int) int64 {
+	n := len(lists)
+	set := map[int]struct{}{}
+	for _, v := range lists {
+		for _, x := range v {
+			set[x] = struct{}{}
+		}
+	}
+	vals := make([]int, 0, len(set))
+	for x := range set {
+		vals = append(vals, x)
+	}
+	sort.Ints(vals)
+
+	cnt := make([]int, 1<<n)
+	med := make([]int, 1<<n)
+	for i := 1; i < 1<<n; i++ {
+		for j, v := range lists {
+			if i>>j&1 == 1 {
+				cnt[i] += len(v)
+			}
+		}
+		need := (cnt[i] + 1) / 2
+		l, r := 0, len(vals)-1
+		for l < r {
+			mid := (l + r) >> 1
+			le := 0
+			for b := i; b > 0; b &= b - 1 {
+				id := bits.TrailingZeros(uint(b))
+				le += sort.Search(len(lists[id]), func(p int) bool { return lists[id][p] > vals[mid] })
+				if le >= need {
+					break
+				}
+			}
+			if le >= need {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		med[i] = vals[l]
+	}
+
+	f := make([]int64, 1<<n)
+	for i := range f {
+		f[i] = 1e18
+	}
+	for i := 1; i < 1<<n; i++ {
+		if bits.OnesCount(uint(i)) == 1 {
+			f[i] = 0
+			continue
+		}
+		for j := (i - 1) & i; j > 0; j = (j - 1) & i {
+			k := i ^ j
+			if j <= k {
+				d := med[j] - med[k]
+				if d < 0 {
+					d = -d
+				}
+				f[i] = min(f[i], f[j]+f[k]+int64(d))
+			}
+		}
+		f[i] += int64(cnt[i])
+	}
+	return f[1<<n-1]
+}
+```
+
+### Rust
+
+> 源码：[3801 Minimum Cost to Merge Sorted Lists.rs](./3801%20Minimum%20Cost%20to%20Merge%20Sorted%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-merge-sorted-lists/description/
+
+impl Solution {
+    pub fn min_merge_cost(lists: Vec<Vec<i32>>) -> i64 {
+        let n = lists.len();
+        let mut vals: Vec<i32> = lists.iter().flatten().copied().collect();
+        vals.sort_unstable();
+        vals.dedup();
+
+        let total = 1usize << n;
+        let mut cnt = vec![0usize; total];
+        let mut med = vec![0i32; total];
+        for i in 1..total {
+            for (j, v) in lists.iter().enumerate() {
+                if (i >> j) & 1 == 1 {
+                    cnt[i] += v.len();
+                }
+            }
+            let need = (cnt[i] + 1) / 2;
+            let (mut l, mut r) = (0, vals.len() - 1);
+            while l < r {
+                let mid = (l + r) >> 1;
+                let mut le = 0;
+                let mut b = i;
+                while b > 0 {
+                    let id = b.trailing_zeros() as usize;
+                    le += lists[id].partition_point(|&x| x <= vals[mid]);
+                    if le >= need {
+                        break;
+                    }
+                    b &= b - 1;
+                }
+                if le >= need {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            med[i] = vals[l];
+        }
+
+        let mut f = vec![1_000_000_000_000_000_000i64; total];
+        for i in 1..total {
+            if i.count_ones() == 1 {
+                f[i] = 0;
+                continue;
+            }
+            let mut j = (i - 1) & i;
+            while j > 0 {
+                let k = i ^ j;
+                if j <= k {
+                    let d = (med[j] as i64 - med[k] as i64).abs();
+                    f[i] = f[i].min(f[j] + f[k] + d);
+                }
+                j = (j - 1) & i;
+            }
+            f[i] += cnt[i] as i64;
+        }
+        f[total - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3801](https://leetcode.cn/problems/minimum-cost-to-merge-sorted-lists/description/) · [LeetCode #3801](https://leetcode.com/problems/minimum-cost-to-merge-sorted-lists/description/)。

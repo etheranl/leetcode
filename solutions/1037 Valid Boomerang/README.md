@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-boomerang/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-boomerang/description/) · [源码文件](./1037%20Valid%20Boomerang.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-boomerang/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-boomerang/description/) | 源码：[JavaScript](./1037%20Valid%20Boomerang.js) · [Go](./1037%20Valid%20Boomerang.go) · [Rust](./1037%20Valid%20Boomerang.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1037 Valid Boomerang.js](./1037%20Valid%20Boomerang.js)
 
 ```javascript
@@ -114,9 +116,41 @@ function isBoomerang(points) {
 }
 ```
 
+### Go
+
+> 源码：[1037 Valid Boomerang.go](./1037%20Valid%20Boomerang.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-boomerang/description/
+
+func isBoomerang(points [][]int) bool {
+	x1, y1 := points[0][0], points[0][1]
+	x2, y2 := points[1][0], points[1][1]
+	x3, y3 := points[2][0], points[2][1]
+	return (y2-y1)*(x3-x2) != (y3-y2)*(x2-x1)
+}
+```
+
+### Rust
+
+> 源码：[1037 Valid Boomerang.rs](./1037%20Valid%20Boomerang.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-boomerang/description/
+
+impl Solution {
+    pub fn is_boomerang(points: Vec<Vec<i32>>) -> bool {
+        let (x1, y1) = (points[0][0], points[0][1]);
+        let (x2, y2) = (points[1][0], points[1][1]);
+        let (x3, y3) = (points[2][0], points[2][1]);
+        (x1 - x2) * (y2 - y3) != (x2 - x3) * (y1 - y2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1037](https://leetcode.cn/problems/valid-boomerang/description/) · [LeetCode #1037](https://leetcode.com/problems/valid-boomerang/description/)。

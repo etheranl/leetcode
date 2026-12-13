@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-whose-sum-is-less-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/description/) · [源码文件](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-whose-sum-is-less-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/description/) | 源码：[JavaScript](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.js) · [Go](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.go) · [Rust](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2824 Count Pairs Whose Sum is Less than Target.js](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.js)
 
 ```javascript
@@ -125,9 +127,66 @@ function countPairs(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2824 Count Pairs Whose Sum is Less than Target.go](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/description/
+
+func countPairs(nums []int, target int) (ans int) {
+	sort.Ints(nums)
+	for j, x := range nums {
+		i := sort.SearchInts(nums[:j], target-x)
+		ans += i
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2824 Count Pairs Whose Sum is Less than Target.rs](./2824%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/description/
+
+impl Solution {
+    pub fn count_pairs(nums: Vec<i32>, target: i32) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut result = 0_u32;
+        let mut start = 0;
+        let mut iter = nums.iter().copied();
+        let mut left = iter.next().unwrap();
+
+        'outer: while let Some(right) = iter.next_back() {
+            while left + right < target {
+                start += 1;
+
+                if let Some(next_left) = iter.next() {
+                    left = next_left;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            result += start;
+        }
+
+        result += start * (start + 1) / 2;
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2824](https://leetcode.cn/problems/count-pairs-whose-sum-is-less-than-target/description/) · [LeetCode #2824](https://leetcode.com/problems/count-pairs-whose-sum-is-less-than-target/description/)。

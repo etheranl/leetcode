@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-closest-node-to-given-two-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-node-to-given-two-nodes/description/) · [源码文件](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-closest-node-to-given-two-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-node-to-given-two-nodes/description/) | 源码：[JavaScript](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.js) · [Go](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.go) · [Rust](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2359 Find Closest Node to Given Two Nodes.js](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.js)
 
 ```javascript
@@ -158,9 +160,110 @@ function closestMeetingNode(edges, node1, node2) {
 }
 ```
 
+### Go
+
+> 源码：[2359 Find Closest Node to Given Two Nodes.go](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-closest-node-to-given-two-nodes/description/
+
+func closestMeetingNode(edges []int, node1 int, node2 int) int {
+	n := len(edges)
+	g := make([][]int, n)
+	for i, j := range edges {
+		if j != -1 {
+			g[i] = append(g[i], j)
+		}
+	}
+	const inf int = 1 << 30
+	f := func(i int) []int {
+		dist := make([]int, n)
+		for j := range dist {
+			dist[j] = inf
+		}
+		dist[i] = 0
+		q := []int{i}
+		for len(q) > 0 {
+			i = q[0]
+			q = q[1:]
+			for _, j := range g[i] {
+				if dist[j] == inf {
+					dist[j] = dist[i] + 1
+					q = append(q, j)
+				}
+			}
+		}
+		return dist
+	}
+	d1 := f(node1)
+	d2 := f(node2)
+	ans, d := -1, inf
+	for i, a := range d1 {
+		b := d2[i]
+		t := max(a, b)
+		if t < d {
+			d = t
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2359 Find Closest Node to Given Two Nodes.rs](./2359%20Find%20Closest%20Node%20to%20Given%20Two%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-closest-node-to-given-two-nodes/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn closest_meeting_node(edges: Vec<i32>, node1: i32, node2: i32) -> i32 {
+        let n = edges.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 0..n {
+            if edges[i] != -1 {
+                g[i].push(edges[i] as usize);
+            }
+        }
+        let inf = 1 << 30;
+        let f = |mut i: usize| -> Vec<i32> {
+            let mut dist = vec![inf; n];
+            dist[i] = 0;
+            let mut q = VecDeque::new();
+            q.push_back(i);
+            while !q.is_empty() {
+                i = q.pop_front().unwrap();
+                for &j in &g[i] {
+                    if dist[j] == inf {
+                        dist[j] = dist[i] + 1;
+                        q.push_back(j);
+                    }
+                }
+            }
+            dist
+        };
+        let d1 = f(node1 as usize);
+        let d2 = f(node2 as usize);
+        let mut ans = -1;
+        let mut d = inf;
+        for i in 0..n {
+            let t = std::cmp::max(d1[i], d2[i]);
+            if t < d {
+                d = t;
+                ans = i as i32;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2359](https://leetcode.cn/problems/find-closest-node-to-given-two-nodes/description/) · [LeetCode #2359](https://leetcode.com/problems/find-closest-node-to-given-two-nodes/description/)。

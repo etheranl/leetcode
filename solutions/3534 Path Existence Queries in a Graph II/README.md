@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`图`、`数组`、`双指针`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-existence-queries-in-a-graph-ii/description/) · [源码文件](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-existence-queries-in-a-graph-ii/description/) | 源码：[JavaScript](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.js) · [Go](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.go) · [Rust](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.rs)
 
 ## 题目描述
 
@@ -204,6 +204,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3534 Path Existence Queries in a Graph II.js](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.js)
 
 ```javascript
@@ -276,9 +278,142 @@ function pathExistenceQueries(n, nums, maxDiff, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3534 Path Existence Queries in a Graph II.go](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-existence-queries-in-a-graph-ii/description/
+
+func pathExistenceQueries(n int, nums []int, maxDiff int, queries [][]int) []int {
+	pairs := make([][2]int, n)
+	for i, x := range nums {
+		pairs[i] = [2]int{x, i}
+	}
+	sort.Slice(pairs, func(i, j int) bool {
+		return pairs[i][0] < pairs[j][0]
+	})
+
+	m := 20
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, m)
+	}
+
+	r := n - 1
+	for l := n - 1; l >= 0; l-- {
+		for pairs[r][0]-pairs[l][0] > maxDiff {
+			r--
+		}
+		i, j := pairs[l][1], pairs[r][1]
+		f[i][0] = j
+		for k := 1; k < m; k++ {
+			f[i][k] = f[f[i][k-1]][k-1]
+		}
+	}
+
+	ans := make([]int, 0, len(queries))
+	for _, q := range queries {
+		i, j := q[0], q[1]
+		if nums[i] > nums[j] {
+			i, j = j, i
+		}
+		if i == j {
+			ans = append(ans, 0)
+			continue
+		}
+		if nums[i] == nums[j] {
+			ans = append(ans, 1)
+			continue
+		}
+		d := 0
+		for k := m - 1; k >= 0; k-- {
+			if nums[f[i][k]] < nums[j] {
+				d |= 1 << k
+				i = f[i][k]
+			}
+		}
+		if nums[f[i][0]] < nums[j] {
+			ans = append(ans, -1)
+		} else {
+			ans = append(ans, d+1)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3534 Path Existence Queries in a Graph II.rs](./3534%20Path%20Existence%20Queries%20in%20a%20Graph%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-existence-queries-in-a-graph-ii/description/
+
+impl Solution {
+    pub fn path_existence_queries(
+        n: i32,
+        nums: Vec<i32>,
+        max_diff: i32,
+        queries: Vec<Vec<i32>>,
+    ) -> Vec<i32> {
+        let n = n as usize;
+        let mut pairs = Vec::with_capacity(n);
+        for (i, &x) in nums.iter().enumerate() {
+            pairs.push((x, i));
+        }
+        pairs.sort_unstable();
+
+        let m = 20;
+        let mut f = vec![vec![0; m]; n];
+
+        let mut r = n - 1;
+        for l in (0..n).rev() {
+            while pairs[r].0 - pairs[l].0 > max_diff {
+                r -= 1;
+            }
+            let (i, j) = (pairs[l].1, pairs[r].1);
+            f[i][0] = j;
+            for k in 1..m {
+                f[i][k] = f[f[i][k - 1]][k - 1];
+            }
+        }
+
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let (mut i, mut j) = (q[0] as usize, q[1] as usize);
+            if nums[i] > nums[j] {
+                std::mem::swap(&mut i, &mut j);
+            }
+            if i == j {
+                ans.push(0);
+                continue;
+            }
+            if nums[i] == nums[j] {
+                ans.push(1);
+                continue;
+            }
+            let mut d = 0;
+            for k in (0..m).rev() {
+                if nums[f[i][k]] < nums[j] {
+                    d |= 1 << k;
+                    i = f[i][k];
+                }
+            }
+            if nums[f[i][0]] < nums[j] {
+                ans.push(-1);
+            } else {
+                ans.push(d + 1);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3534](https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/description/) · [LeetCode #3534](https://leetcode.com/problems/path-existence-queries-in-a-graph-ii/description/)。

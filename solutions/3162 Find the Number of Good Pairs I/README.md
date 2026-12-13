@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-good-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-good-pairs-i/description/) · [源码文件](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-good-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-good-pairs-i/description/) | 源码：[JavaScript](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.js) · [Go](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.go) · [Rust](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3162 Find the Number of Good Pairs I.js](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.js)
 
 ```javascript
@@ -126,9 +128,77 @@ function numberOfPairs(nums1, nums2, k) {
 }
 ```
 
+### Go
+
+> 源码：[3162 Find the Number of Good Pairs I.go](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-good-pairs-i/description/
+
+func numberOfPairs(nums1 []int, nums2 []int, k int) (ans int) {
+	for _, x := range nums1 {
+		for _, y := range nums2 {
+			if x%(y*k) == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3162 Find the Number of Good Pairs I.rs](./3162%20Find%20the%20Number%20of%20Good%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-good-pairs-i/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn number_of_pairs(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> i64 {
+        let nums1 = nums1.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let nums2 = nums2.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+        let max = nums1.iter().copied().max().unwrap_or(0);
+        let mut counts_1 = vec![0_u32; max as usize + 1].into_boxed_slice();
+
+        for num in nums1 {
+            counts_1[num as usize] += 1;
+        }
+
+        let mut counts_2 = HashMap::new();
+
+        for num in nums2 {
+            match counts_2.entry(num * k) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(1_u32);
+                }
+            }
+        }
+
+        counts_2
+            .into_iter()
+            .filter_map(|(factor, count)| {
+                let factor = factor as usize;
+
+                counts_1
+                    .get(factor..)
+                    .map(|range| range.iter().step_by(factor).copied().map(u64::from).sum::<u64>() * u64::from(count))
+            })
+            .sum::<u64>()
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3162](https://leetcode.cn/problems/find-the-number-of-good-pairs-i/description/) · [LeetCode #3162](https://leetcode.com/problems/find-the-number-of-good-pairs-i/description/)。

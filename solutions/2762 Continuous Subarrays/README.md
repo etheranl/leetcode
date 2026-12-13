@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`有序集合`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/continuous-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/continuous-subarrays/description/) · [源码文件](./2762%20Continuous%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/continuous-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/continuous-subarrays/description/) | 源码：[JavaScript](./2762%20Continuous%20Subarrays.js) · [Go](./2762%20Continuous%20Subarrays.go) · [Rust](./2762%20Continuous%20Subarrays.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2762 Continuous Subarrays.js](./2762%20Continuous%20Subarrays.js)
 
 ```javascript
@@ -146,9 +148,83 @@ function continuousSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2762 Continuous Subarrays.go](./2762%20Continuous%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/continuous-subarrays/description/
+
+func continuousSubarrays(nums []int) (ans int64) {
+	i := 0
+	tm := treemap.NewWithIntComparator()
+	for j, x := range nums {
+		if v, ok := tm.Get(x); ok {
+			tm.Put(x, v.(int)+1)
+		} else {
+			tm.Put(x, 1)
+		}
+		for {
+			a, _ := tm.Min()
+			b, _ := tm.Max()
+			if b.(int)-a.(int) > 2 {
+				if v, _ := tm.Get(nums[i]); v.(int) == 1 {
+					tm.Remove(nums[i])
+				} else {
+					tm.Put(nums[i], v.(int)-1)
+				}
+				i++
+			} else {
+				break
+			}
+		}
+		ans += int64(j - i + 1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2762 Continuous Subarrays.rs](./2762%20Continuous%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/continuous-subarrays/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn continuous_subarrays(nums: Vec<i32>) -> i64 {
+        let mut top_length = 0_u64;
+        let mut middle_length = 0_u64;
+        let mut bottom_length = 0_u64;
+        let mut prev = 0;
+        let mut result = 0;
+
+        for num in nums {
+            let diff = num - mem::replace(&mut prev, num);
+
+            (top_length, middle_length, bottom_length) = match diff {
+                -2 => (1, 1, top_length + 1),
+                -1 => (1, top_length + 1, middle_length + 1),
+                0 => (top_length + 1, middle_length + 1, bottom_length + 1),
+                1 => (middle_length + 1, bottom_length + 1, 1),
+                2 => (bottom_length + 1, 1, 1),
+                _ => (1, 1, 1),
+            };
+
+            result += top_length.max(middle_length).max(bottom_length);
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2762](https://leetcode.cn/problems/continuous-subarrays/description/) · [LeetCode #2762](https://leetcode.com/problems/continuous-subarrays/description/)。

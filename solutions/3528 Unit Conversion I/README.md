@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unit-conversion-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unit-conversion-i/description/) · [源码文件](./3528%20Unit%20Conversion%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/unit-conversion-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unit-conversion-i/description/) | 源码：[JavaScript](./3528%20Unit%20Conversion%20I.js) · [Go](./3528%20Unit%20Conversion%20I.go) · [Rust](./3528%20Unit%20Conversion%20I.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3528 Unit Conversion I.js](./3528%20Unit%20Conversion%20I.js)
 
 ```javascript
@@ -147,9 +149,87 @@ function baseUnitConversions(conversions) {
 }
 ```
 
+### Go
+
+> 源码：[3528 Unit Conversion I.go](./3528%20Unit%20Conversion%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unit-conversion-i/description/
+
+func baseUnitConversions(conversions [][]int) []int {
+	const mod = int(1e9 + 7)
+	n := len(conversions) + 1
+
+	g := make([][]struct{ t, w int }, n)
+	for _, e := range conversions {
+		s, t, w := e[0], e[1], e[2]
+		g[s] = append(g[s], struct{ t, w int }{t, w})
+	}
+
+	ans := make([]int, n)
+
+	var dfs func(s int, mul int)
+	dfs = func(s int, mul int) {
+		ans[s] = mul
+		for _, e := range g[s] {
+			dfs(e.t, mul*e.w%mod)
+		}
+	}
+
+	dfs(0, 1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3528 Unit Conversion I.rs](./3528%20Unit%20Conversion%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unit-conversion-i/description/
+
+impl Solution {
+    pub fn base_unit_conversions(conversions: Vec<Vec<i32>>) -> Vec<i32> {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let n = conversions.len() + 1;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for conversion in conversions {
+            let [source, target, factor] = conversion.try_into().ok().unwrap();
+
+            graph[source.cast_unsigned() as usize].push((target.cast_unsigned(), factor.cast_unsigned()));
+        }
+
+        let mut stack = Vec::new();
+        let mut node = 0;
+        let mut value = 1;
+        let mut result = vec![0; n];
+
+        loop {
+            result[node] = value as _;
+
+            for &(child, factor) in &graph[node] {
+                stack.push((child, ((value * u64::from(factor)) % MODULUS) as u32));
+            }
+
+            if let Some(next) = stack.pop() {
+                node = next.0 as usize;
+                value = u64::from(next.1);
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3528](https://leetcode.cn/problems/unit-conversion-i/description/) · [LeetCode #3528](https://leetcode.com/problems/unit-conversion-i/description/)。

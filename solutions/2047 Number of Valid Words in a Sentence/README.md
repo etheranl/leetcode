@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-words-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-words-in-a-sentence/description/) · [源码文件](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-words-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-words-in-a-sentence/description/) | 源码：[JavaScript](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.js) · [Go](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.go) · [Rust](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2047 Number of Valid Words in a Sentence.js](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.js)
 
 ```javascript
@@ -178,9 +180,99 @@ function countValidWords(sentence) {
 }
 ```
 
+### Go
+
+> 源码：[2047 Number of Valid Words in a Sentence.go](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-valid-words-in-a-sentence/description/
+
+func countValidWords(sentence string) (ans int) {
+	check := func(s string) int {
+		if len(s) == 0 {
+			return 0
+		}
+		st := false
+		for i, r := range s {
+			if unicode.IsDigit(r) {
+				return 0
+			}
+			if (r == '!' || r == '.' || r == ',') && i < len(s)-1 {
+				return 0
+			}
+			if r == '-' {
+				if st || i == 0 || i == len(s)-1 {
+					return 0
+				}
+				if !unicode.IsLetter(rune(s[i-1])) || !unicode.IsLetter(rune(s[i+1])) {
+					return 0
+				}
+				st = true
+			}
+		}
+		return 1
+	}
+	for _, s := range strings.Fields(sentence) {
+		ans += check(s)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2047 Number of Valid Words in a Sentence.rs](./2047%20Number%20of%20Valid%20Words%20in%20a%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-valid-words-in-a-sentence/description/
+
+impl Solution {
+    fn check(word: &str) -> bool {
+        let mut iter = word.bytes();
+
+        match iter.next() {
+            Some(b'a'..=b'z') => {}
+            Some(b'0'..=b'9' | b'-') => return false,
+            _ => return iter.len() == 0,
+        }
+
+        while let Some(c) = iter.next() {
+            match c {
+                b'a'..=b'z' => {}
+                b'0'..=b'9' => return false,
+                b'-' => {
+                    if let Some(b'a'..=b'z') = iter.next() {
+                    } else {
+                        return false;
+                    }
+
+                    while let Some(c) = iter.next() {
+                        match c {
+                            b'a'..=b'z' => {}
+                            b'0'..=b'9' | b'-' => return false,
+                            _ => return iter.len() == 0,
+                        }
+                    }
+
+                    break;
+                }
+                _ => return iter.len() == 0,
+            }
+        }
+
+        true
+    }
+
+    pub fn count_valid_words(sentence: String) -> i32 {
+        sentence.split_whitespace().filter(|&word| Self::check(word)).count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2047](https://leetcode.cn/problems/number-of-valid-words-in-a-sentence/description/) · [LeetCode #2047](https://leetcode.com/problems/number-of-valid-words-in-a-sentence/description/)。

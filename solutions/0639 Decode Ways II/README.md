@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-ways-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-ways-ii/description/) · [源码文件](./639%20Decode%20Ways%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-ways-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-ways-ii/description/) | 源码：[JavaScript](./639%20Decode%20Ways%20II.js) · [Go](./639%20Decode%20Ways%20II.go) · [Rust](./639%20Decode%20Ways%20II.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[639 Decode Ways II.js](./639%20Decode%20Ways%20II.js)
 
 ```javascript
@@ -140,10 +142,105 @@ var numDecodings = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[639 Decode Ways II.go](./639%20Decode%20Ways%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-ways-ii/description/
+
+const mod int = 1e9 + 7
+
+func numDecodings(s string) int {
+	n := len(s)
+
+	// dp[i - 2], dp[i - 1], dp[i]
+	a, b, c := 0, 1, 0
+	for i := 1; i <= n; i++ {
+		// 1 digit
+		if s[i-1] == '*' {
+			c = 9 * b % mod
+		} else if s[i-1] != '0' {
+			c = b
+		} else {
+			c = 0
+		}
+
+		// 2 digits
+		if i > 1 {
+			if s[i-2] == '*' && s[i-1] == '*' {
+				c = (c + 15*a) % mod
+			} else if s[i-2] == '*' {
+				if s[i-1] > '6' {
+					c = (c + a) % mod
+				} else {
+					c = (c + 2*a) % mod
+				}
+			} else if s[i-1] == '*' {
+				if s[i-2] == '1' {
+					c = (c + 9*a) % mod
+				} else if s[i-2] == '2' {
+					c = (c + 6*a) % mod
+				}
+			} else if s[i-2] != '0' && (s[i-2]-'0')*10+s[i-1]-'0' <= 26 {
+				c = (c + a) % mod
+			}
+		}
+
+		a, b = b, c
+	}
+	return c
+}
+```
+
+### Rust
+
+> 源码：[639 Decode Ways II.rs](./639%20Decode%20Ways%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-ways-ii/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn num_decodings(s: String) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let s = s.into_bytes();
+
+        let mut cache_2 = 1;
+
+        let mut cache_1 = match s.last().unwrap() {
+            b'0' => 0,
+            b'*' => 9,
+            _ => 1,
+        };
+
+        for window in s.iter().zip(&s[1..]).rev() {
+            let count = match window {
+                (b'0', _) => 0,
+                (b'1', b'0'..=b'9') | (b'2', b'0'..=b'6') => cache_1 + cache_2,
+                (b'1', b'*') => cache_1 + cache_2 * 9,
+                (b'2', b'7'..=b'9') | (b'3'..=b'9', _) => cache_1,
+                (b'2', b'*') => cache_1 + cache_2 * 6,
+                (b'*', b'0'..=b'6') => cache_1 * 9 + cache_2 * 2,
+                (b'*', b'7'..=b'9') => cache_1 * 9 + cache_2,
+                _ => cache_1 * 9 + cache_2 * 15,
+            };
+
+            cache_2 = mem::replace(&mut cache_1, count % MODULUS);
+        }
+
+        cache_1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #639](https://leetcode.cn/problems/decode-ways-ii/description/) · [LeetCode #639](https://leetcode.com/problems/decode-ways-ii/description/)。

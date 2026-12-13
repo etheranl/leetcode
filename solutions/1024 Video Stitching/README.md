@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/video-stitching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/video-stitching/description/) · [源码文件](./1024%20Video%20Stitching.js)
+> [力扣中文题面](https://leetcode.cn/problems/video-stitching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/video-stitching/description/) | 源码：[JavaScript](./1024%20Video%20Stitching.js) · [Go](./1024%20Video%20Stitching.go) · [Rust](./1024%20Video%20Stitching.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1024 Video Stitching.js](./1024%20Video%20Stitching.js)
 
 ```javascript
@@ -174,10 +176,87 @@ var videoStitching = function(clips, time) {
 };
 ```
 
+### Go
+
+> 源码：[1024 Video Stitching.go](./1024%20Video%20Stitching.go)
+
+```go
+// @desc see:https://leetcode.com/problems/video-stitching/description/
+
+func videoStitching(clips [][]int, time int) int {
+	last := make([]int, time)
+	for _, v := range clips {
+		a, b := v[0], v[1]
+		if a < time {
+			last[a] = max(last[a], b)
+		}
+	}
+	ans, mx, pre := 0, 0, 0
+	for i, v := range last {
+		mx = max(mx, v)
+		if mx <= i {
+			return -1
+		}
+		if pre == i {
+			ans++
+			pre = mx
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1024 Video Stitching.rs](./1024%20Video%20Stitching.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/video-stitching/description/
+
+impl Solution {
+    pub fn video_stitching(clips: Vec<Vec<i32>>, time: i32) -> i32 {
+        let mut clips = clips
+            .into_iter()
+            .map(|clip| {
+                let [start, end] = <[_; 2]>::try_from(clip).ok().unwrap();
+
+                (start.cast_unsigned(), end.cast_unsigned())
+            })
+            .collect::<Vec<_>>();
+
+        let time = time.cast_unsigned();
+
+        clips.sort_unstable_by_key(|&(start, _)| start);
+
+        let mut max_end_1 = 0;
+        let mut max_end_2 = 0;
+        let mut result = 0;
+
+        for (start, end) in clips {
+            if start > max_end_2 {
+                return -1;
+            } else if end >= time {
+                return result + if start <= max_end_1 { 1 } else { 2 };
+            }
+
+            if start > max_end_1 {
+                max_end_1 = max_end_2;
+                result += 1;
+            }
+
+            max_end_2 = max_end_2.max(end);
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1024](https://leetcode.cn/problems/video-stitching/description/) · [LeetCode #1024](https://leetcode.com/problems/video-stitching/description/)。

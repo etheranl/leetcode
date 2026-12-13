@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-having-even-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-having-even-product/description/) · [源码文件](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-having-even-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-having-even-product/description/) | 源码：[JavaScript](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.js) · [Go](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.go) · [Rust](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2495 Number of Subarrays Having Even Product.js](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.js)
 
 ```javascript
@@ -118,10 +120,51 @@ var evenProduct = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2495 Number of Subarrays Having Even Product.go](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subarrays-having-even-product/description/
+
+func evenProduct(nums []int) int64 {
+	ans, last := 0, -1
+	for i, v := range nums {
+		if v%2 == 0 {
+			last = i
+		}
+		ans += last + 1
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2495 Number of Subarrays Having Even Product.rs](./2495%20Number%20of%20Subarrays%20Having%20Even%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subarrays-having-even-product/description/
+
+impl Solution {
+    pub fn even_product(nums: Vec<i32>) -> i64 {
+        let mut ans = 0i64;
+        let mut last = -1i64;
+        for (i, &v) in nums.iter().enumerate() {
+            if v % 2 == 0 {
+                last = i as i64;
+            }
+            ans += last + 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2495](https://leetcode.cn/problems/number-of-subarrays-having-even-product/description/) · [LeetCode #2495](https://leetcode.com/problems/number-of-subarrays-having-even-product/description/)。

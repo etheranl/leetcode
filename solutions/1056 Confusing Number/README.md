@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/confusing-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/confusing-number/description/) · [源码文件](./1056%20Confusing%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/confusing-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/confusing-number/description/) | 源码：[JavaScript](./1056%20Confusing%20Number.js) · [Go](./1056%20Confusing%20Number.go) · [Rust](./1056%20Confusing%20Number.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1056 Confusing Number.js](./1056%20Confusing%20Number.js)
 
 ```javascript
@@ -137,10 +139,70 @@ var confusingNumber = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1056 Confusing Number.go](./1056%20Confusing%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/confusing-number/description/
+
+func confusingNumber(n int) bool {
+	d := []int{0, 1, -1, -1, -1, -1, 9, -1, 8, 6}
+	x, y := n, 0
+	for x > 0 {
+		v := x % 10
+		if d[v] < 0 {
+			return false
+		}
+		y = y*10 + d[v]
+		x /= 10
+	}
+	return y != n
+}
+```
+
+### Rust
+
+> 源码：[1056 Confusing Number.rs](./1056%20Confusing%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/confusing-number/description/
+
+impl Solution {
+    pub fn rotate(d: i32) -> Option<i32> {
+        match d {
+            0 => Some(0),
+            1 => Some(1),
+            6 => Some(9),
+            8 => Some(8),
+            9 => Some(6),
+            _ => None,
+        }
+    }
+
+    fn confusing_number(mut n: i32) -> bool {
+        let num = n;
+        let mut rev = 0;
+        while n > 0 {
+            let d = n % 10;
+            if let Some(t) = Self::rotate(d) {
+                rev *= 10;
+                rev += t;
+                n /= 10;
+            } else {
+                return false;
+            }
+        }
+        rev != num
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1056](https://leetcode.cn/problems/confusing-number/description/) · [LeetCode #1056](https://leetcode.com/problems/confusing-number/description/)。

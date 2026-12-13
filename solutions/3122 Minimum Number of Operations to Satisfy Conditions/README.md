@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-satisfy-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-satisfy-conditions/description/) · [源码文件](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-satisfy-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-satisfy-conditions/description/) | 源码：[JavaScript](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.js) · [Go](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.go) · [Rust](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3122 Minimum Number of Operations to Satisfy Conditions.js](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.js)
 
 ```javascript
@@ -182,9 +184,88 @@ function minimumOperations(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3122 Minimum Number of Operations to Satisfy Conditions.go](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-satisfy-conditions/description/
+
+func minimumOperations(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, 10)
+		for j := range f[i] {
+			f[i][j] = 1 << 29
+		}
+	}
+	for i := 0; i < n; i++ {
+		cnt := [10]int{}
+		for j := 0; j < m; j++ {
+			cnt[grid[j][i]]++
+		}
+		if i == 0 {
+			for j := 0; j < 10; j++ {
+				f[i][j] = m - cnt[j]
+			}
+		} else {
+			for j := 0; j < 10; j++ {
+				for k := 0; k < 10; k++ {
+					if j != k {
+						f[i][j] = min(f[i][j], f[i-1][k]+m-cnt[j])
+					}
+				}
+			}
+		}
+	}
+	return slices.Min(f[n-1])
+}
+```
+
+### Rust
+
+> 源码：[3122 Minimum Number of Operations to Satisfy Conditions.rs](./3122%20Minimum%20Number%20of%20Operations%20to%20Satisfy%20Conditions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-satisfy-conditions/description/
+
+impl Solution {
+    pub fn minimum_operations(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut f = [0i32; 10];
+
+        for i in 0..n {
+            let mut cnt = [0i32; 10];
+            for row in &grid {
+                cnt[row[i] as usize] += 1;
+            }
+            let mut nf = [1 << 29; 10];
+            if i == 0 {
+                for j in 0..10 {
+                    nf[j] = m as i32 - cnt[j];
+                }
+            } else {
+                for j in 0..10 {
+                    let cost = m as i32 - cnt[j];
+                    for k in 0..10 {
+                        if j != k {
+                            nf[j] = nf[j].min(f[k] + cost);
+                        }
+                    }
+                }
+            }
+            f = nf;
+        }
+        *f.iter().min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3122](https://leetcode.cn/problems/minimum-number-of-operations-to-satisfy-conditions/description/) · [LeetCode #3122](https://leetcode.com/problems/minimum-number-of-operations-to-satisfy-conditions/description/)。

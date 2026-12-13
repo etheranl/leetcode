@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/amount-of-new-area-painted-each-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/amount-of-new-area-painted-each-day/description/) · [源码文件](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.js)
+> [力扣中文题面](https://leetcode.cn/problems/amount-of-new-area-painted-each-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/amount-of-new-area-painted-each-day/description/) | 源码：[JavaScript](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.js) · [Go](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.go) · [Rust](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2158 Amount of New Area Painted Each Day.js](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.js)
 
 ```javascript
@@ -175,10 +177,126 @@ var amountPainted = function(paint) {
 };
 ```
 
+### Go
+
+> 源码：[2158 Amount of New Area Painted Each Day.go](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.go)
+
+```go
+// @desc see:https://leetcode.com/problems/amount-of-new-area-painted-each-day/description/
+
+import "sort"
+
+func amountPainted(paint [][]int) []int {
+	var intervals [][2]int
+	res := make([]int, 0, len(paint))
+
+	for _, p := range paint {
+		start, end := p[0], p[1]
+		lo := sort.Search(len(intervals), func(i int) bool {
+			return intervals[i][1] >= start
+		})
+		hi := lo
+		newLeft, newRight := start, end
+		paintAmount := end - start
+
+		for hi < len(intervals) && intervals[hi][0] <= end {
+			l, r := intervals[hi][0], intervals[hi][1]
+			ovStart := start
+			if l > ovStart {
+				ovStart = l
+			}
+			ovEnd := end
+			if r < ovEnd {
+				ovEnd = r
+			}
+			if ovEnd > ovStart {
+				paintAmount -= ovEnd - ovStart
+			}
+			if l < newLeft {
+				newLeft = l
+			}
+			if r > newRight {
+				newRight = r
+			}
+			hi++
+		}
+
+		if lo == hi {
+			intervals = append(intervals, [2]int{})
+			copy(intervals[lo+1:], intervals[lo:])
+			intervals[lo] = [2]int{newLeft, newRight}
+		} else {
+			intervals[lo] = [2]int{newLeft, newRight}
+			if hi > lo+1 {
+				intervals = append(intervals[:lo+1], intervals[hi:]...)
+			}
+		}
+
+		res = append(res, paintAmount)
+	}
+
+	return res
+}
+```
+
+### Rust
+
+> 源码：[2158 Amount of New Area Painted Each Day.rs](./2158%20Amount%20of%20New%20Area%20Painted%20Each%20Day.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/amount-of-new-area-painted-each-day/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn amount_painted(paint: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut intervals: BTreeMap<i32, i32> = BTreeMap::new();
+        let mut ans = Vec::with_capacity(paint.len());
+        for p in paint {
+            let start = p[0];
+            let end = p[1];
+            let mut left = start;
+            let mut right = end;
+            let mut pos = start;
+            let mut painted = 0;
+
+            if let Some((&l, &r)) = intervals.range(..=start).next_back() {
+                if r >= start {
+                    left = l;
+                    right = right.max(r);
+                    pos = r;
+                    intervals.remove(&l);
+                }
+            }
+
+            if pos < end {
+                let overlapping: Vec<(i32, i32)> =
+                    intervals.range(pos..end).map(|(&l, &r)| (l, r)).collect();
+                for (l, r) in overlapping {
+                    if l > pos {
+                        painted += l - pos;
+                    }
+                    pos = pos.max(r);
+                    right = right.max(r);
+                    intervals.remove(&l);
+                }
+                if end > pos {
+                    painted += end - pos;
+                }
+            }
+
+            intervals.insert(left, right);
+            ans.push(painted);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2158](https://leetcode.cn/problems/amount-of-new-area-painted-each-day/description/) · [LeetCode #2158](https://leetcode.com/problems/amount-of-new-area-painted-each-day/description/)。

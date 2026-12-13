@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-last-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-last-word/description/) · [源码文件](./58%20Length%20of%20Last%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-last-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-last-word/description/) | 源码：[JavaScript](./58%20Length%20of%20Last%20Word.js) · [Go](./58%20Length%20of%20Last%20Word.go) · [Rust](./58%20Length%20of%20Last%20Word.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[58 Length of Last Word.js](./58%20Length%20of%20Last%20Word.js)
 
 ```javascript
@@ -112,9 +114,50 @@ var lengthOfLastWord = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[58 Length of Last Word.go](./58%20Length%20of%20Last%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-last-word/description/
+
+func lengthOfLastWord(s string) int {
+	i := len(s) - 1
+	for i >= 0 && s[i] == ' ' {
+		i--
+	}
+	j := i
+	for j >= 0 && s[j] != ' ' {
+		j--
+	}
+	return i - j
+}
+```
+
+### Rust
+
+> 源码：[58 Length of Last Word.rs](./58%20Length%20of%20Last%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-last-word/description/
+
+impl Solution {
+    pub fn length_of_last_word(s: String) -> i32 {
+        let s = s.trim_end();
+        let n = s.len();
+        for (i, c) in s.char_indices().rev() {
+            if c == ' ' {
+                return (n - i - 1) as i32;
+            }
+        }
+        n as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #58](https://leetcode.cn/problems/length-of-last-word/description/) · [LeetCode #58](https://leetcode.com/problems/length-of-last-word/description/)。

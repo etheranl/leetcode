@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alternating-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-digit-sum/description/) · [源码文件](./2544%20Alternating%20Digit%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/alternating-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-digit-sum/description/) | 源码：[JavaScript](./2544%20Alternating%20Digit%20Sum.js) · [Go](./2544%20Alternating%20Digit%20Sum.go) · [Rust](./2544%20Alternating%20Digit%20Sum.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2544 Alternating Digit Sum.js](./2544%20Alternating%20Digit%20Sum.js)
 
 ```javascript
@@ -116,9 +118,48 @@ function alternateDigitSum(n) {
 }
 ```
 
+### Go
+
+> 源码：[2544 Alternating Digit Sum.go](./2544%20Alternating%20Digit%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alternating-digit-sum/description/
+
+func alternateDigitSum(n int) (ans int) {
+	sign := 1
+	for _, c := range strconv.Itoa(n) {
+		x := int(c - '0')
+		ans += sign * x
+		sign *= -1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2544 Alternating Digit Sum.rs](./2544%20Alternating%20Digit%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alternating-digit-sum/description/
+
+impl Solution {
+    pub fn alternate_digit_sum(mut n: i32) -> i32 {
+        let mut ans = 0;
+        let mut sign = 1;
+        while n != 0 {
+            ans += (n % 10) * sign;
+            sign = -sign;
+            n /= 10;
+        }
+        ans * -sign
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2544](https://leetcode.cn/problems/alternating-digit-sum/description/) · [LeetCode #2544](https://leetcode.com/problems/alternating-digit-sum/description/)。

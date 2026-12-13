@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-between-three-equal-elements-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-between-three-equal-elements-ii/description/) · [源码文件](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-between-three-equal-elements-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-between-three-equal-elements-ii/description/) | 源码：[JavaScript](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.js) · [Go](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.go) · [Rust](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3741 Minimum Distance Between Three Equal Elements II.js](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.js)
 
 ```javascript
@@ -147,9 +149,83 @@ function minimumDistance(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3741 Minimum Distance Between Three Equal Elements II.go](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-distance-between-three-equal-elements-ii/description/
+
+func minimumDistance(nums []int) int {
+	g := make(map[int][]int)
+	for i, x := range nums {
+		g[x] = append(g[x], i)
+	}
+
+	inf := 1 << 30
+	ans := inf
+
+	for _, ls := range g {
+		m := len(ls)
+		for h := 0; h < m-2; h++ {
+			i := ls[h]
+			k := ls[h+2]
+			t := (k - i) * 2
+			ans = min(ans, t)
+		}
+	}
+
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3741 Minimum Distance Between Three Equal Elements II.rs](./3741%20Minimum%20Distance%20Between%20Three%20Equal%20Elements%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-distance-between-three-equal-elements-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_distance(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut g: HashMap<i32, Vec<usize>> = HashMap::new();
+        for (i, &num) in nums.iter().enumerate() {
+            g.entry(num).or_insert_with(Vec::new).push(i);
+        }
+
+        let inf = 1 << 30;
+        let mut ans = inf;
+        for ls in g.values() {
+            let m = ls.len();
+            if m < 3 {
+                continue;
+            }
+            for h in 0..m - 2 {
+                let i = ls[h];
+                let k = ls[h + 2];
+                let t = (k - i) as i32 * 2;
+                ans = ans.min(t);
+            }
+        }
+
+        if ans == inf {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3741](https://leetcode.cn/problems/minimum-distance-between-three-equal-elements-ii/description/) · [LeetCode #3741](https://leetcode.com/problems/minimum-distance-between-three-equal-elements-ii/description/)。

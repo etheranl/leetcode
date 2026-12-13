@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`二分查找`、`最短路`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-edge-weight-of-graph/description/) · [源码文件](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-edge-weight-of-graph/description/) | 源码：[JavaScript](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.js) · [Go](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.go) · [Rust](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3419 Minimize the Maximum Edge Weight of Graph.js](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.js)
 
 ```javascript
@@ -206,10 +208,162 @@ var minMaxWeight = function(n, edges, threshold) {
 };
 ```
 
+### Go
+
+> 源码：[3419 Minimize the Maximum Edge Weight of Graph.go](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-edge-weight-of-graph/description/
+
+import (
+	"container/heap"
+	"math"
+	"slices"
+	"sort"
+)
+func minMaxWeight(n int, edges [][]int, _ int) int {
+	if len(edges) < n-1 {
+		return -1
+	}
+
+	type edge struct{ to, w int }
+	g := make([][]edge, n)
+	for _, e := range edges {
+		x, y, w := e[0], e[1], e[2]
+		g[y] = append(g[y], edge{x, w})
+	}
+
+	dis := make([]int, n)
+	for i := range dis {
+		dis[i] = math.MaxInt
+	}
+	dis[0] = 0
+	h := hp{{}}
+	for len(h) > 0 {
+		p := heap.Pop(&h).(pair)
+		x := p.x
+		d := p.dis
+		if d > dis[x] {
+			continue
+		}
+		for _, e := range g[x] {
+			y := e.to
+			newD := max(d, e.w)
+			if newD < dis[y] {
+				dis[y] = newD
+				heap.Push(&h, pair{newD, y})
+			}
+		}
+	}
+	ans := slices.Max(dis)
+	if ans == math.MaxInt {
+		return -1
+	}
+	return ans
+}
+
+type pair struct{ dis, x int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() (v any)      { a := *h; *h, v = a[:len(a)-1], a[len(a)-1]; return }
+
+func minMaxWeight2(n int, edges [][]int, _ int) int {
+	if len(edges) < n-1 {
+		return -1
+	}
+
+	type edge struct{ to, w int }
+	g := make([][]edge, n)
+	maxW := 0
+	for _, e := range edges {
+		x, y, w := e[0], e[1], e[2]
+		g[y] = append(g[y], edge{x, w})
+		maxW = max(maxW, w)
+	}
+
+	vis := make([]int, n)
+	ans := 1 + sort.Search(maxW, func(upper int) bool {
+		upper++
+		left := n
+		var dfs func(int)
+		dfs = func(x int) {
+			vis[x] = upper
+			left--
+			for _, e := range g[x] {
+				if e.w <= upper && vis[e.to] != upper {
+					dfs(e.to)
+				}
+			}
+		}
+		dfs(0)
+		return left == 0
+	})
+	if ans > maxW {
+		ans = -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3419 Minimize the Maximum Edge Weight of Graph.rs](./3419%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-edge-weight-of-graph/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_max_weight(n: i32, edges: Vec<Vec<i32>>, _threshold: i32) -> i32 {
+        let n = n as usize;
+        if edges.len() + 1 < n {
+            return -1;
+        }
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (x, y, w) = (e[0] as usize, e[1] as usize, e[2]);
+            g[y].push((x, w));
+        }
+
+        let mut dis = vec![i32::MAX; n];
+        dis[0] = 0;
+        let mut pq = BinaryHeap::new();
+        pq.push((Reverse(0i32), 0usize));
+
+        while let Some((Reverse(d), x)) = pq.pop() {
+            if d > dis[x] {
+                continue;
+            }
+            for &(y, w) in &g[x] {
+                let nd = d.max(w);
+                if nd < dis[y] {
+                    dis[y] = nd;
+                    pq.push((Reverse(nd), y));
+                }
+            }
+        }
+
+        let ans = *dis.iter().max().unwrap();
+        if ans == i32::MAX {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3419](https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/description/) · [LeetCode #3419](https://leetcode.com/problems/minimize-the-maximum-edge-weight-of-graph/description/)。

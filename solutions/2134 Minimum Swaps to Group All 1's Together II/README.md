@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/description/) · [源码文件](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/description/) | 源码：[JavaScript](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.js) · [Go](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.go) · [Rust](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2134 Minimum Swaps to Group All 1's Together II.js](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.js)
 
 ```javascript
@@ -130,9 +132,61 @@ function minSwaps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2134 Minimum Swaps to Group All 1's Together II.go](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/description/
+
+func minSwaps(nums []int) int {
+	k := 0
+	for _, x := range nums {
+		k += x
+	}
+	cnt := 0
+	for i := 0; i < k; i++ {
+		cnt += nums[i]
+	}
+	mx := cnt
+	n := len(nums)
+	for i := k; i < n+k; i++ {
+		cnt += nums[i%n] - nums[(i-k+n)%n]
+		mx = max(mx, cnt)
+	}
+	return k - mx
+}
+```
+
+### Rust
+
+> 源码：[2134 Minimum Swaps to Group All 1's Together II.rs](./2134%20Minimum%20Swaps%20to%20Group%20All%201's%20Together%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/description/
+
+impl Solution {
+    pub fn min_swaps(nums: Vec<i32>) -> i32 {
+        let k: i32 = nums.iter().sum();
+        let n: usize = nums.len();
+        let mut cnt: i32 = 0;
+        for i in 0..k {
+            cnt += nums[i as usize];
+        }
+        let mut mx: i32 = cnt;
+        for i in k..(n as i32) + k {
+            cnt += nums[(i % (n as i32)) as usize]
+                - nums[((i - k + (n as i32)) % (n as i32)) as usize];
+            mx = mx.max(cnt);
+        }
+        return k - mx;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2134](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/description/) · [LeetCode #2134](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/description/)。

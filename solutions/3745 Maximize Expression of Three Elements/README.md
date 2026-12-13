@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-expression-of-three-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-expression-of-three-elements/description/) · [源码文件](./3745%20Maximize%20Expression%20of%20Three%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-expression-of-three-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-expression-of-three-elements/description/) | 源码：[JavaScript](./3745%20Maximize%20Expression%20of%20Three%20Elements.js) · [Go](./3745%20Maximize%20Expression%20of%20Three%20Elements.go) · [Rust](./3745%20Maximize%20Expression%20of%20Three%20Elements.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3745 Maximize Expression of Three Elements.js](./3745%20Maximize%20Expression%20of%20Three%20Elements.js)
 
 ```javascript
@@ -122,9 +124,74 @@ function maximizeExpressionOfThree(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3745 Maximize Expression of Three Elements.go](./3745%20Maximize%20Expression%20of%20Three%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-expression-of-three-elements/description/
+
+func maximizeExpressionOfThree(nums []int) int {
+    const inf = 1 << 30
+    a, b, c := -inf, -inf, inf
+    for _, x := range nums {
+        if x < c {
+            c = x
+        }
+        if x >= a {
+            b = a
+            a = x
+        } else if x > b {
+            b = x
+        }
+    }
+    return a + b - c
+}
+```
+
+### Rust
+
+> 源码：[3745 Maximize Expression of Three Elements.rs](./3745%20Maximize%20Expression%20of%20Three%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-expression-of-three-elements/description/
+
+impl Solution {
+    pub fn maximize_expression_of_three(nums: Vec<i32>) -> i32 {
+        let (first, rest) = nums.split_first_chunk::<3>().unwrap();
+        let [mut x, mut y, mut z] = *first;
+
+        (x, y, z) = if y < x {
+            if z < x {
+                if z < y { (z, y, x) } else { (y, z, x) }
+            } else {
+                (y, x, z)
+            }
+        } else {
+            if z < y {
+                if z < x { (z, x, y) } else { (x, z, y) }
+            } else {
+                (x, y, z)
+            }
+        };
+
+        for &num in rest {
+            if num < x {
+                x = num;
+            } else if num > y {
+                (y, z) = if num > z { (z, num) } else { (num, z) };
+            }
+        }
+
+        y + z - x
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3745](https://leetcode.cn/problems/maximize-expression-of-three-elements/description/) · [LeetCode #3745](https://leetcode.com/problems/maximize-expression-of-three-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted/description/) · [源码文件](./944%20Delete%20Columns%20to%20Make%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted/description/) | 源码：[JavaScript](./944%20Delete%20Columns%20to%20Make%20Sorted.js) · [Go](./944%20Delete%20Columns%20to%20Make%20Sorted.go) · [Rust](./944%20Delete%20Columns%20to%20Make%20Sorted.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[944 Delete Columns to Make Sorted.js](./944%20Delete%20Columns%20to%20Make%20Sorted.js)
 
 ```javascript
@@ -142,9 +144,55 @@ function minDeletionSize(strs) {
 }
 ```
 
+### Go
+
+> 源码：[944 Delete Columns to Make Sorted.go](./944%20Delete%20Columns%20to%20Make%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted/description/
+
+func minDeletionSize(strs []string) (ans int) {
+	m, n := len(strs[0]), len(strs)
+	for j := 0; j < m; j++ {
+		for i := 1; i < n; i++ {
+			if strs[i][j] < strs[i-1][j] {
+				ans++
+				break
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[944 Delete Columns to Make Sorted.rs](./944%20Delete%20Columns%20to%20Make%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted/description/
+
+impl Solution {
+    pub fn min_deletion_size(strs: Vec<String>) -> i32 {
+        let n = strs.len();
+        let m = strs[0].len();
+        let mut ans = 0;
+        for j in 0..m {
+            for i in 1..n {
+                if strs[i].as_bytes()[j] < strs[i - 1].as_bytes()[j] {
+                    ans += 1;
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #944](https://leetcode.cn/problems/delete-columns-to-make-sorted/description/) · [LeetCode #944](https://leetcode.com/problems/delete-columns-to-make-sorted/description/)。

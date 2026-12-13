@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reorder-data-in-log-files/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-data-in-log-files/description/) · [源码文件](./937%20Reorder%20Data%20in%20Log%20Files.js)
+> [力扣中文题面](https://leetcode.cn/problems/reorder-data-in-log-files/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-data-in-log-files/description/) | 源码：[JavaScript](./937%20Reorder%20Data%20in%20Log%20Files.js) · [Go](./937%20Reorder%20Data%20in%20Log%20Files.go) · [Rust](./937%20Reorder%20Data%20in%20Log%20Files.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[937 Reorder Data in Log Files.js](./937%20Reorder%20Data%20in%20Log%20Files.js)
 
 ```javascript
@@ -132,9 +134,83 @@ function reorderLogFiles(logs) {
 }
 ```
 
+### Go
+
+> 源码：[937 Reorder Data in Log Files.go](./937%20Reorder%20Data%20in%20Log%20Files.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reorder-data-in-log-files/description/
+
+func reorderLogFiles(logs []string) []string {
+	sort.SliceStable(logs, func(i, j int) bool {
+		log1, log2 := logs[i], logs[j]
+		idx1 := strings.IndexByte(log1, ' ')
+		idx2 := strings.IndexByte(log2, ' ')
+		id1, content1 := log1[:idx1], log1[idx1+1:]
+		id2, content2 := log2[:idx2], log2[idx2+1:]
+
+		isLetter1 := 'a' <= content1[0] && content1[0] <= 'z'
+		isLetter2 := 'a' <= content2[0] && content2[0] <= 'z'
+
+		if isLetter1 && isLetter2 {
+			if content1 != content2 {
+				return content1 < content2
+			}
+			return id1 < id2
+		}
+
+		return isLetter1 && !isLetter2
+	})
+
+	return logs
+}
+```
+
+### Rust
+
+> 源码：[937 Reorder Data in Log Files.rs](./937%20Reorder%20Data%20in%20Log%20Files.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reorder-data-in-log-files/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn reorder_log_files(logs: Vec<String>) -> Vec<String> {
+        let mut logs = logs;
+
+        logs.sort_by(|log1, log2| {
+            let split1: Vec<&str> = log1.splitn(2, ' ').collect();
+            let split2: Vec<&str> = log2.splitn(2, ' ').collect();
+
+            let is_letter1 = split1[1].chars().next().unwrap().is_alphabetic();
+            let is_letter2 = split2[1].chars().next().unwrap().is_alphabetic();
+
+            if is_letter1 && is_letter2 {
+                let cmp = split1[1].cmp(split2[1]);
+                if cmp != Ordering::Equal {
+                    return cmp;
+                }
+                return split1[0].cmp(split2[0]);
+            }
+
+            if is_letter1 {
+                Ordering::Less
+            } else if is_letter2 {
+                Ordering::Greater
+            } else {
+                Ordering::Equal
+            }
+        });
+
+        logs
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #937](https://leetcode.cn/problems/reorder-data-in-log-files/description/) · [LeetCode #937](https://leetcode.com/problems/reorder-data-in-log-files/description/)。

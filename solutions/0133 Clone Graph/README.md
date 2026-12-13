@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/clone-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clone-graph/description/) · [源码文件](./133%20Clone%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/clone-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clone-graph/description/) | 源码：[JavaScript](./133%20Clone%20Graph.js) · [Go](./133%20Clone%20Graph.go)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[133 Clone Graph.js](./133%20Clone%20Graph.js)
 
 ```javascript
@@ -169,9 +171,45 @@ var cloneGraph = function (node) {
 };
 ```
 
+### Go
+
+> 源码：[133 Clone Graph.go](./133%20Clone%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/clone-graph/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Neighbors []*Node
+ * }
+ */
+
+func cloneGraph(node *Node) *Node {
+	g := map[*Node]*Node{}
+	var dfs func(node *Node) *Node
+	dfs = func(node *Node) *Node {
+		if node == nil {
+			return nil
+		}
+		if n, ok := g[node]; ok {
+			return n
+		}
+		cloned := &Node{node.Val, []*Node{}}
+		g[node] = cloned
+		for _, nxt := range node.Neighbors {
+			cloned.Neighbors = append(cloned.Neighbors, dfs(nxt))
+		}
+		return cloned
+	}
+	return dfs(node)
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #133](https://leetcode.cn/problems/clone-graph/description/) · [LeetCode #133](https://leetcode.com/problems/clone-graph/description/)。

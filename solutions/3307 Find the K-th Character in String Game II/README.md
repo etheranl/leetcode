@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-character-in-string-game-ii/description/) · [源码文件](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-character-in-string-game-ii/description/) | 源码：[JavaScript](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.js) · [Go](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.go) · [Rust](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3307 Find the K-th Character in String Game II.js](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.js)
 
 ```javascript
@@ -172,9 +174,65 @@ function kthCharacter(k, operations) {
 }
 ```
 
+### Go
+
+> 源码：[3307 Find the K-th Character in String Game II.go](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-th-character-in-string-game-ii/description/
+
+func kthCharacter(k int64, operations []int) byte {
+	n := int64(1)
+	i := 0
+	for n < k {
+		n *= 2
+		i++
+	}
+	d := 0
+	for n > 1 {
+		if k > n/2 {
+			k -= n / 2
+			d += operations[i-1]
+		}
+		n /= 2
+		i--
+	}
+	return byte('a' + (d % 26))
+}
+```
+
+### Rust
+
+> 源码：[3307 Find the K-th Character in String Game II.rs](./3307%20Find%20the%20K-th%20Character%20in%20String%20Game%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-th-character-in-string-game-ii/description/
+
+impl Solution {
+    pub fn kth_character(mut k: i64, operations: Vec<i32>) -> char {
+        let mut n = 1i64;
+        let mut i = 0;
+        while n < k {
+            n *= 2;
+            i += 1;
+        }
+        let mut d = 0;
+        while n > 1 {
+            if k > n / 2 {
+                k -= n / 2;
+                d += operations[i - 1] as i64;
+            }
+            n /= 2;
+            i -= 1;
+        }
+        ((b'a' + (d % 26) as u8) as char)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3307](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-ii/description/) · [LeetCode #3307](https://leetcode.com/problems/find-the-k-th-character-in-string-game-ii/description/)。

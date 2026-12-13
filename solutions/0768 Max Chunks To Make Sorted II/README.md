@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-chunks-to-make-sorted-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-chunks-to-make-sorted-ii/description/) · [源码文件](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-chunks-to-make-sorted-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-chunks-to-make-sorted-ii/description/) | 源码：[JavaScript](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.js) · [Go](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.go) · [Rust](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[768 Max Chunks To Make Sorted II.js](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.js)
 
 ```javascript
@@ -118,9 +120,64 @@ function maxChunksToSorted(arr) {
 }
 ```
 
+### Go
+
+> 源码：[768 Max Chunks To Make Sorted II.go](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-chunks-to-make-sorted-ii/description/
+
+func maxChunksToSorted(arr []int) int {
+	var stk []int
+	for _, v := range arr {
+		if len(stk) == 0 || stk[len(stk)-1] <= v {
+			stk = append(stk, v)
+		} else {
+			mx := stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			for len(stk) > 0 && stk[len(stk)-1] > v {
+				stk = stk[:len(stk)-1]
+			}
+			stk = append(stk, mx)
+		}
+	}
+	return len(stk)
+}
+```
+
+### Rust
+
+> 源码：[768 Max Chunks To Make Sorted II.rs](./768%20Max%20Chunks%20To%20Make%20Sorted%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-chunks-to-make-sorted-ii/description/
+
+impl Solution {
+    pub fn max_chunks_to_sorted(arr: Vec<i32>) -> i32 {
+        let mut stk = Vec::new();
+        for &v in arr.iter() {
+            if stk.is_empty() || v >= *stk.last().unwrap() {
+                stk.push(v);
+            } else {
+                let mut mx = stk.pop().unwrap();
+                while let Some(&top) = stk.last() {
+                    if top > v {
+                        stk.pop();
+                    } else {
+                        break;
+                    }
+                }
+                stk.push(mx);
+            }
+        }
+        stk.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #768](https://leetcode.cn/problems/max-chunks-to-make-sorted-ii/description/) · [LeetCode #768](https://leetcode.com/problems/max-chunks-to-make-sorted-ii/description/)。

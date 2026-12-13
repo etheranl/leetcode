@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-three-parts-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-three-parts-with-equal-sum/description/) · [源码文件](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-three-parts-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-three-parts-with-equal-sum/description/) | 源码：[JavaScript](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.js) · [Go](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.go) · [Rust](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1013 Partition Array Into Three Parts With Equal Sum.js](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.js)
 
 ```javascript
@@ -137,9 +139,68 @@ function canThreePartsEqualSum(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1013 Partition Array Into Three Parts With Equal Sum.go](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-into-three-parts-with-equal-sum/description/
+
+func canThreePartsEqualSum(arr []int) bool {
+	s := 0
+	for _, x := range arr {
+		s += x
+	}
+	if s%3 != 0 {
+		return false
+	}
+	s /= 3
+	cnt, t := 0, 0
+	for _, x := range arr {
+		t += x
+		if t == s {
+			cnt++
+			t = 0
+		}
+	}
+	return cnt >= 3
+}
+```
+
+### Rust
+
+> 源码：[1013 Partition Array Into Three Parts With Equal Sum.rs](./1013%20Partition%20Array%20Into%20Three%20Parts%20With%20Equal%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-into-three-parts-with-equal-sum/description/
+
+impl Solution {
+    pub fn can_three_parts_equal_sum(arr: Vec<i32>) -> bool {
+        let sum: i32 = arr.iter().sum();
+        let s = sum / 3;
+        let mod_val = sum % 3;
+        if mod_val != 0 {
+            return false;
+        }
+
+        let mut cnt = 0;
+        let mut t = 0;
+        for &x in &arr {
+            t += x;
+            if t == s {
+                cnt += 1;
+                t = 0;
+            }
+        }
+
+        cnt >= 3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1013](https://leetcode.cn/problems/partition-array-into-three-parts-with-equal-sum/description/) · [LeetCode #1013](https://leetcode.com/problems/partition-array-into-three-parts-with-equal-sum/description/)。

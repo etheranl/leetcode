@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-buy-apples-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-buy-apples-ii/description/) · [源码文件](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-buy-apples-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-buy-apples-ii/description/) | 源码：[JavaScript](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.js) · [Go](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.go) · [Rust](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.rs)
 
 ## 题目描述
 
@@ -278,6 +278,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3928 Minimum Cost to Buy Apples II.js](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.js)
 
 ```javascript
@@ -378,10 +380,160 @@ var minCost = function(n, prices, roads) {
 };
 ```
 
+### Go
+
+> 源码：[3928 Minimum Cost to Buy Apples II.go](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-buy-apples-ii/description/
+
+import (
+	"container/heap"
+	"math"
+)
+
+type appleEdge struct {
+	to int
+	w  int64
+}
+
+type appleState struct {
+	dist int64
+	node int
+}
+
+type appleHeap []appleState
+
+func (h appleHeap) Len() int           { return len(h) }
+func (h appleHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h appleHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *appleHeap) Push(x any)        { *h = append(*h, x.(appleState)) }
+func (h *appleHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func minCost(n int, prices []int, roads [][]int) []int {
+	adj := make([][]appleEdge, 2*n)
+	for _, r := range roads {
+		u, v, c, t := r[0], r[1], int64(r[2]), int64(r[3])
+		ret := c * t
+		adj[u] = append(adj[u], appleEdge{to: v, w: c})
+		adj[v] = append(adj[v], appleEdge{to: u, w: c})
+		adj[u+n] = append(adj[u+n], appleEdge{to: v + n, w: ret})
+		adj[v+n] = append(adj[v+n], appleEdge{to: u + n, w: ret})
+	}
+	for i := 0; i < n; i++ {
+		adj[i] = append(adj[i], appleEdge{to: i + n, w: int64(prices[i])})
+	}
+
+	best := make([]int64, 2*n)
+	result := make([]int, n)
+	var h appleHeap
+
+	for start := 0; start < n; start++ {
+		target := start + n
+		for i := range best {
+			best[i] = math.MaxInt64
+		}
+		best[start] = 0
+		best[target] = int64(prices[start])
+		h = h[:0]
+		heap.Push(&h, appleState{dist: 0, node: start})
+		for h.Len() > 0 {
+			top := heap.Pop(&h).(appleState)
+			curr, u := top.dist, top.node
+			if curr >= best[target] {
+				break
+			}
+			if curr != best[u] {
+				continue
+			}
+			for _, e := range adj[u] {
+				nd := curr + e.w
+				if nd < best[e.to] && nd < best[target] {
+					best[e.to] = nd
+					if e.to != target {
+						heap.Push(&h, appleState{dist: nd, node: e.to})
+					}
+				}
+			}
+		}
+		result[start] = int(best[target])
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3928 Minimum Cost to Buy Apples II.rs](./3928%20Minimum%20Cost%20to%20Buy%20Apples%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-buy-apples-ii/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_cost(n: i32, prices: Vec<i32>, roads: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut adj = vec![Vec::new(); 2 * n];
+        for r in roads {
+            let (u, v, c, t) = (r[0] as usize, r[1] as usize, r[2] as i64, r[3] as i64);
+            let ret = c * t;
+            adj[u].push((v, c));
+            adj[v].push((u, c));
+            adj[u + n].push((v + n, ret));
+            adj[v + n].push((u + n, ret));
+        }
+        for i in 0..n {
+            adj[i].push((i + n, prices[i] as i64));
+        }
+
+        let mut best = vec![i64::MAX; 2 * n];
+        let mut result = vec![0i32; n];
+        let mut heap = BinaryHeap::new();
+
+        for start in 0..n {
+            let target = start + n;
+            best.fill(i64::MAX);
+            best[start] = 0;
+            best[target] = prices[start] as i64;
+            heap.clear();
+            heap.push(Reverse((0_i64, start)));
+
+            while let Some(Reverse((curr, u))) = heap.pop() {
+                if curr >= best[target] {
+                    break;
+                }
+                if curr != best[u] {
+                    continue;
+                }
+                for &(v, w) in &adj[u] {
+                    let nd = curr + w;
+                    if nd < best[v] && nd < best[target] {
+                        best[v] = nd;
+                        if v != target {
+                            heap.push(Reverse((nd, v)));
+                        }
+                    }
+                }
+            }
+            result[start] = best[target] as i32;
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3928](https://leetcode.cn/problems/minimum-cost-to-buy-apples-ii/description/) · [LeetCode #3928](https://leetcode.com/problems/minimum-cost-to-buy-apples-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/positions-of-large-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/positions-of-large-groups/description/) · [源码文件](./830%20Positions%20of%20Large%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/positions-of-large-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/positions-of-large-groups/description/) | 源码：[JavaScript](./830%20Positions%20of%20Large%20Groups.js) · [Go](./830%20Positions%20of%20Large%20Groups.go) · [Rust](./830%20Positions%20of%20Large%20Groups.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[830 Positions of Large Groups.js](./830%20Positions%20of%20Large%20Groups.js)
 
 ```javascript
@@ -132,9 +134,75 @@ function largeGroupPositions(s) {
 }
 ```
 
+### Go
+
+> 源码：[830 Positions of Large Groups.go](./830%20Positions%20of%20Large%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/positions-of-large-groups/description/
+
+func largeGroupPositions(s string) [][]int {
+	i, n := 0, len(s)
+	ans := [][]int{}
+	for i < n {
+		j := i
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		if j-i >= 3 {
+			ans = append(ans, []int{i, j - 1})
+		}
+		i = j
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[830 Positions of Large Groups.rs](./830%20Positions%20of%20Large%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/positions-of-large-groups/description/
+
+impl Solution {
+    fn iter_chunks(values: &[u8], mut f: impl FnMut(usize, usize)) {
+        let mut prev = values[0];
+        let mut start = 0;
+        let mut i = 1;
+
+        while let Some(&value) = values.get(i) {
+            if value != prev {
+                f(start, i);
+
+                prev = value;
+                start = i;
+            }
+
+            i += 1;
+        }
+
+        f(start, i);
+    }
+
+    pub fn large_group_positions(s: String) -> Vec<Vec<i32>> {
+        let mut result = Vec::new();
+
+        Self::iter_chunks(s.as_bytes(), |start, end| {
+            if end - start > 2 {
+                result.push(vec![start as _, end as i32 - 1]);
+            }
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #830](https://leetcode.cn/problems/positions-of-large-groups/description/) · [LeetCode #830](https://leetcode.com/problems/positions-of-large-groups/description/)。

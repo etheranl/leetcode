@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/) · [源码文件](./2314%20The%20First%20Day%20of%20the%20Maximum%20Recorded%20Degree%20in%20Each%20City.sql)
+> [力扣中文题面](https://leetcode.cn/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/) | 源码：[SQL](./2314%20The%20First%20Day%20of%20the%20Maximum%20Recorded%20Degree%20in%20Each%20City.sql)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2314 The First Day of the Maximum Recorded Degree in Each City.sql](./2314%20The%20First%20Day%20of%20the%20Maximum%20Recorded%20Degree%20in%20Each%20City.sql)
 
 ```sql
@@ -121,5 +123,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2314](https://leetcode.cn/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/) · [LeetCode #2314](https://leetcode.com/problems/the-first-day-of-the-maximum-recorded-degree-in-each-city/description/)。

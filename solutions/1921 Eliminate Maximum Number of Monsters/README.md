@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/eliminate-maximum-number-of-monsters/description/) · [源码文件](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.js)
+> [力扣中文题面](https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/eliminate-maximum-number-of-monsters/description/) | 源码：[JavaScript](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.js) · [Go](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.go) · [Rust](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1921 Eliminate Maximum Number of Monsters.js](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.js)
 
 ```javascript
@@ -153,9 +155,65 @@ var eliminateMaximum = function (dist, speed) {
 };
 ```
 
+### Go
+
+> 源码：[1921 Eliminate Maximum Number of Monsters.go](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/eliminate-maximum-number-of-monsters/description/
+
+func eliminateMaximum(dist []int, speed []int) int {
+	n := len(dist)
+	times := make([]int, n)
+	for i, d := range dist {
+		times[i] = (d - 1) / speed[i]
+	}
+	sort.Ints(times)
+	for i, t := range times {
+		if t < i {
+			return i
+		}
+	}
+	return n
+}
+```
+
+### Rust
+
+> 源码：[1921 Eliminate Maximum Number of Monsters.rs](./1921%20Eliminate%20Maximum%20Number%20of%20Monsters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/eliminate-maximum-number-of-monsters/description/
+
+impl Solution {
+    pub fn eliminate_maximum(dist: Vec<i32>, speed: Vec<i32>) -> i32 {
+        let mut buckets = vec![0_u32; dist.len()].into_boxed_slice();
+
+        for (distance, speed) in dist.into_iter().zip(speed) {
+            if let Some(count) = buckets.get_mut(((distance.cast_unsigned() - 1) / speed.cast_unsigned()) as usize) {
+                *count += 1;
+            }
+        }
+
+        let mut need_to_kill = 0;
+
+        for (can_kill, &count) in (1..).zip(&*buckets) {
+            need_to_kill += count;
+
+            if need_to_kill > can_kill {
+                return can_kill as _;
+            }
+        }
+
+        buckets.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1921](https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/description/) · [LeetCode #1921](https://leetcode.com/problems/eliminate-maximum-number-of-monsters/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delayed-count-of-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delayed-count-of-equal-elements/description/) · [源码文件](./3837%20Delayed%20Count%20of%20Equal%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/delayed-count-of-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delayed-count-of-equal-elements/description/) | 源码：[JavaScript](./3837%20Delayed%20Count%20of%20Equal%20Elements.js) · [Go](./3837%20Delayed%20Count%20of%20Equal%20Elements.go) · [Rust](./3837%20Delayed%20Count%20of%20Equal%20Elements.rs)
 
 ## 题目描述
 
@@ -199,6 +199,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3837 Delayed Count of Equal Elements.js](./3837%20Delayed%20Count%20of%20Equal%20Elements.js)
 
 ```javascript
@@ -218,9 +220,55 @@ function delayedCount(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3837 Delayed Count of Equal Elements.go](./3837%20Delayed%20Count%20of%20Equal%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delayed-count-of-equal-elements/description/
+
+func delayedCount(nums []int, k int) []int {
+	n := len(nums)
+	cnt := map[int]int{}
+	ans := make([]int, n)
+	for i := n - k - 2; i >= 0; i-- {
+		cnt[nums[i+k+1]]++
+		ans[i] = cnt[nums[i]]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3837 Delayed Count of Equal Elements.rs](./3837%20Delayed%20Count%20of%20Equal%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delayed-count-of-equal-elements/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn delayed_count(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let n = nums.len();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut ans = vec![0; n];
+        let k = k as usize;
+        let mut i = n as i32 - k as i32 - 2;
+        while i >= 0 {
+            let idx = i as usize;
+            *cnt.entry(nums[idx + k + 1]).or_insert(0) += 1;
+            ans[idx] = *cnt.get(&nums[idx]).unwrap_or(&0);
+            i -= 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3837](https://leetcode.cn/problems/delayed-count-of-equal-elements/description/) · [LeetCode #3837](https://leetcode.com/problems/delayed-count-of-equal-elements/description/)。

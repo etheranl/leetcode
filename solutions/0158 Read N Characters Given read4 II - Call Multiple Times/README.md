@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`交互`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/read-n-characters-given-read4-ii-call-multiple-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/description/) · [源码文件](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/read-n-characters-given-read4-ii-call-multiple-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/description/) | 源码：[JavaScript](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.js) · [Go](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.go) · [Rust](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[158 Read N Characters Given read4 II - Call Multiple Times.js](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.js)
 
 ```javascript
@@ -176,9 +178,113 @@ var solution = function(read4) {
 };
 ```
 
+### Go
+
+> 源码：[158 Read N Characters Given read4 II - Call Multiple Times.go](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/description/
+
+/**
+ * The read4 API is already defined for you.
+ *
+ *     read4 := func(buf4 []byte) int
+ *
+ * // Below is an example of how the read4 API can be called.
+ * file := File("abcdefghijk") // File is "abcdefghijk", initially file pointer (fp) points to 'a'
+ * buf4 := make([]byte, 4) // Create buffer with enough space to store characters
+ * read4(buf4) // read4 returns 4. Now buf4 = ['a','b','c','d'], fp points to 'e'
+ */
+var solution = func (read4 func([]byte) int) func([]byte, int) int {
+	cache := make([]byte, 4)
+	cacheIndex := 0
+	cacheSize := 0
+	return func(buf []byte, n int) int {
+		charsRead := 0
+		for charsRead < n {
+			if cacheIndex >= cacheSize {
+				cacheSize = read4(cache)
+				cacheIndex = 0
+				if cacheSize == 0 {
+					break
+				}
+			}
+			buf[charsRead] = cache[cacheIndex]
+			charsRead++
+			cacheIndex++
+		}
+		return charsRead
+	}
+}
+```
+
+### Rust
+
+> 源码：[158 Read N Characters Given read4 II - Call Multiple Times.rs](./158%20Read%20N%20Characters%20Given%20read4%20II%20-%20Call%20Multiple%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/description/
+
+use std::cell::RefCell;
+
+pub struct Solution {
+    file: Vec<char>,
+    file_idx: RefCell<usize>,
+    cache: RefCell<[char; 4]>,
+    cache_idx: RefCell<usize>,
+    cache_size: RefCell<usize>,
+}
+
+impl Solution {
+    pub fn new(file: String) -> Self {
+        Self {
+            file: file.chars().collect(),
+            file_idx: RefCell::new(0),
+            cache: RefCell::new(['\0'; 4]),
+            cache_idx: RefCell::new(0),
+            cache_size: RefCell::new(0),
+        }
+    }
+
+    fn read4(&self, buf4: &mut [char]) -> i32 {
+        let mut idx = self.file_idx.borrow_mut();
+        let mut count = 0;
+        while count < 4 && *idx < self.file.len() {
+            buf4[count] = self.file[*idx];
+            *idx += 1;
+            count += 1;
+        }
+        count as i32
+    }
+
+    pub fn read(&self, buf: &mut [char], n: i32) -> i32 {
+        let target = n.max(0) as usize;
+        let mut chars_read = 0;
+        let mut cache = self.cache.borrow_mut();
+        let mut cache_idx = self.cache_idx.borrow_mut();
+        let mut cache_size = self.cache_size.borrow_mut();
+
+        while chars_read < target {
+            if *cache_idx >= *cache_size {
+                *cache_size = self.read4(&mut *cache) as usize;
+                *cache_idx = 0;
+                if *cache_size == 0 {
+                    break;
+                }
+            }
+            buf[chars_read] = cache[*cache_idx];
+            chars_read += 1;
+            *cache_idx += 1;
+        }
+
+        chars_read as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #158](https://leetcode.cn/problems/read-n-characters-given-read4-ii-call-multiple-times/description/) · [LeetCode #158](https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/description/)。

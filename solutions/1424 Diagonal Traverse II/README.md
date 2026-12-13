@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/diagonal-traverse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diagonal-traverse-ii/description/) · [源码文件](./1424%20Diagonal%20Traverse%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/diagonal-traverse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diagonal-traverse-ii/description/) | 源码：[JavaScript](./1424%20Diagonal%20Traverse%20II.js) · [Go](./1424%20Diagonal%20Traverse%20II.go) · [Rust](./1424%20Diagonal%20Traverse%20II.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1424 Diagonal Traverse II.js](./1424%20Diagonal%20Traverse%20II.js)
 
 ```javascript
@@ -130,9 +132,77 @@ function findDiagonalOrder(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1424 Diagonal Traverse II.go](./1424%20Diagonal%20Traverse%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/diagonal-traverse-ii/description/
+
+func findDiagonalOrder(nums [][]int) []int {
+	arr := [][]int{}
+	for i, row := range nums {
+		for j, v := range row {
+			arr = append(arr, []int{i + j, j, v})
+		}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i][0] == arr[j][0] {
+			return arr[i][1] < arr[j][1]
+		}
+		return arr[i][0] < arr[j][0]
+	})
+	ans := []int{}
+	for _, v := range arr {
+		ans = append(ans, v[2])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1424 Diagonal Traverse II.rs](./1424%20Diagonal%20Traverse%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/diagonal-traverse-ii/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn find_diagonal_order(nums: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut result = Vec::new();
+        let mut queue = VecDeque::new();
+
+        for row in &nums {
+            queue.push_front(row.iter().copied());
+
+            for _ in 0..queue.len() {
+                let mut iter = queue.pop_front().unwrap();
+
+                if let Some(num) = iter.next() {
+                    result.push(num);
+                    queue.push_back(iter);
+                }
+            }
+        }
+
+        while let Some(mut iter) = queue.pop_front() {
+            if let Some(num) = iter.next() {
+                result.push(num);
+                queue.push_back(iter);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1424](https://leetcode.cn/problems/diagonal-traverse-ii/description/) · [LeetCode #1424](https://leetcode.com/problems/diagonal-traverse-ii/description/)。

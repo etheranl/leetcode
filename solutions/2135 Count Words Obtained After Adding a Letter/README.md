@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-words-obtained-after-adding-a-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/description/) · [源码文件](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-words-obtained-after-adding-a-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/description/) | 源码：[JavaScript](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.js) · [Go](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.go) · [Rust](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2135 Count Words Obtained After Adding a Letter.js](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.js)
 
 ```javascript
@@ -155,9 +157,88 @@ function wordCount(startWords, targetWords) {
 }
 ```
 
+### Go
+
+> 源码：[2135 Count Words Obtained After Adding a Letter.go](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/description/
+
+func wordCount(startWords []string, targetWords []string) (ans int) {
+	s := map[int]bool{}
+	for _, w := range startWords {
+		x := 0
+		for _, c := range w {
+			x |= 1 << (c - 'a')
+		}
+		s[x] = true
+	}
+	for _, w := range targetWords {
+		x := 0
+		for _, c := range w {
+			x |= 1 << (c - 'a')
+		}
+		for _, c := range w {
+			if s[x^(1<<(c-'a'))] {
+				ans++
+				break
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2135 Count Words Obtained After Adding a Letter.rs](./2135%20Count%20Words%20Obtained%20After%20Adding%20a%20Letter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    fn parse_word(word: String) -> u32 {
+        let mut result = 0;
+
+        for c in word.into_bytes() {
+            result |= 1 << (c - b'a');
+        }
+
+        result
+    }
+
+    pub fn word_count(start_words: Vec<String>, target_words: Vec<String>) -> i32 {
+        let start_words = start_words.into_iter().map(Self::parse_word).collect::<HashSet<_>>();
+        let mut result = 0;
+
+        for word in target_words {
+            let word = Self::parse_word(word);
+            let mut bits = word;
+
+            while bits != 0 {
+                let bit = bits.isolate_lowest_one();
+
+                if start_words.contains(&(word ^ bit)) {
+                    result += 1;
+
+                    break;
+                }
+
+                bits ^= bit;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2135](https://leetcode.cn/problems/count-words-obtained-after-adding-a-letter/description/) · [LeetCode #2135](https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/description/)。

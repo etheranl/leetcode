@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-zigzag-arrays-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zigzag-arrays-iii/description/) · [源码文件](./3916%20Number%20of%20ZigZag%20Arrays%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-zigzag-arrays-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zigzag-arrays-iii/description/) | 源码：[JavaScript](./3916%20Number%20of%20ZigZag%20Arrays%20III.js) · [Go](./3916%20Number%20of%20ZigZag%20Arrays%20III.go) · [Rust](./3916%20Number%20of%20ZigZag%20Arrays%20III.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3916 Number of ZigZag Arrays III.js](./3916%20Number%20of%20ZigZag%20Arrays%20III.js)
 
 ```javascript
@@ -182,10 +184,171 @@ var zigZagArrays = function(n, l, r) {
 };
 ```
 
+### Go
+
+> 源码：[3916 Number of ZigZag Arrays III.go](./3916%20Number%20of%20ZigZag%20Arrays%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-zigzag-arrays-iii/description/
+
+func zigZagArrays(n int, l int, r int) int {
+	const mod = 1000000007
+	const mod64 = int64(mod)
+
+	evalF := func(x int) int {
+		dp := make([]int, x)
+		next := make([]int, x)
+		for i := 0; i < x; i++ {
+			dp[i] = i
+		}
+		for step := 0; step < n-2; step++ {
+			next[0] = 0
+			for i := 0; i < x-1; i++ {
+				v := next[i] + dp[x-1-i]
+				if v >= mod {
+					v -= mod
+				}
+				next[i+1] = v
+			}
+			dp, next = next, dp
+		}
+		total := 0
+		for i := 0; i < x; i++ {
+			total += dp[i]
+			if total >= mod {
+				total -= mod
+			}
+		}
+		return (total * 2) % mod
+	}
+
+	m := r - l + 1
+	if m <= n+1 {
+		return evalF(m)
+	}
+
+	inv := make([]int64, n+1)
+	invFact := make([]int64, n+1)
+	inv[0], inv[1] = 1, 1
+	invFact[0], invFact[1] = 1, 1
+	for i := 2; i <= n; i++ {
+		inv[i] = ((mod64 - mod64/int64(i)) * inv[int(mod64%int64(i))]) % mod64
+		invFact[i] = (invFact[i-1] * inv[i]) % mod64
+	}
+
+	prefix := make([]int64, n+2)
+	prefix[0] = 1
+	for i := 0; i <= n; i++ {
+		prefix[i+1] = (prefix[i] * (int64(m-1-i) % mod64)) % mod64
+	}
+	suffix := make([]int64, n+2)
+	suffix[n+1] = 1
+	for i := n; i >= 0; i-- {
+		suffix[i] = (suffix[i+1] * (int64(m-1-i) % mod64)) % mod64
+	}
+
+	var ans int64
+	for i := 0; i <= n; i++ {
+		y := int64(evalF(i + 1))
+		if y == 0 {
+			continue
+		}
+		term := (((y * prefix[i]) % mod64) * suffix[i+1]) % mod64
+		term = (term * invFact[i]) % mod64
+		term = (term * invFact[n-i]) % mod64
+		if (n-i)&1 != 0 {
+			ans = (ans + mod64 - term) % mod64
+		} else {
+			ans = (ans + term) % mod64
+		}
+	}
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3916 Number of ZigZag Arrays III.rs](./3916%20Number%20of%20ZigZag%20Arrays%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-zigzag-arrays-iii/description/
+
+impl Solution {
+    pub fn zig_zag_arrays(n: i32, l: i32, r: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        let eval_f = |x: usize, n: usize| -> i64 {
+            let mut dp = vec![0_i64; x];
+            let mut next = vec![0_i64; x];
+            for i in 0..x {
+                dp[i] = i as i64;
+            }
+            for _ in 0..n.saturating_sub(2) {
+                next[0] = 0;
+                for i in 0..x.saturating_sub(1) {
+                    let mut v = next[i] + dp[x - 1 - i];
+                    if v >= MOD {
+                        v -= MOD;
+                    }
+                    next[i + 1] = v;
+                }
+                std::mem::swap(&mut dp, &mut next);
+            }
+            let mut total = 0_i64;
+            for &val in &dp {
+                total += val;
+                if total >= MOD {
+                    total -= MOD;
+                }
+            }
+            (total * 2) % MOD
+        };
+
+        let n_usize = n as usize;
+        let m = r as i64 - l as i64 + 1;
+        if m <= (n_usize + 1) as i64 {
+            return eval_f(m as usize, n_usize) as i32;
+        }
+
+        let mut inv = vec![1_i64; n_usize + 1];
+        let mut inv_fact = vec![1_i64; n_usize + 1];
+        for i in 2..=n_usize {
+            inv[i] = (MOD - MOD / i as i64) * inv[(MOD % i as i64) as usize] % MOD;
+            inv_fact[i] = inv_fact[i - 1] * inv[i] % MOD;
+        }
+
+        let mut prefix = vec![1_i64; n_usize + 2];
+        for i in 0..=n_usize {
+            prefix[i + 1] = prefix[i] * ((m - 1 - i as i64) % MOD) % MOD;
+        }
+        let mut suffix = vec![1_i64; n_usize + 2];
+        for i in (0..=n_usize).rev() {
+            suffix[i] = suffix[i + 1] * ((m - 1 - i as i64) % MOD) % MOD;
+        }
+
+        let mut ans = 0_i64;
+        for i in 0..=n_usize {
+            let y = eval_f(i + 1, n_usize);
+            if y == 0 {
+                continue;
+            }
+            let mut term = y * prefix[i] % MOD * suffix[i + 1] % MOD;
+            term = term * inv_fact[i] % MOD * inv_fact[n_usize - i] % MOD;
+            if (n_usize - i) & 1 == 1 {
+                ans = (ans + MOD - term) % MOD;
+            } else {
+                ans = (ans + term) % MOD;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3916](https://leetcode.cn/problems/number-of-zigzag-arrays-iii/description/) · [LeetCode #3916](https://leetcode.com/problems/number-of-zigzag-arrays-iii/description/)。

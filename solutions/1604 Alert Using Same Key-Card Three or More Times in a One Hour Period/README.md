@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/) · [源码文件](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.js)
+> [力扣中文题面](https://leetcode.cn/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/) | 源码：[JavaScript](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.js) · [Go](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.go) · [Rust](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1604 Alert Using Same Key-Card Three or More Times in a One Hour Period.js](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.js)
 
 ```javascript
@@ -147,9 +149,102 @@ function alertNames(keyName, keyTime) {
 }
 ```
 
+### Go
+
+> 源码：[1604 Alert Using Same Key-Card Three or More Times in a One Hour Period.go](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/
+
+func alertNames(keyName []string, keyTime []string) (ans []string) {
+	d := map[string][]int{}
+	for i, name := range keyName {
+		var a, b int
+		fmt.Sscanf(keyTime[i], "%d:%d", &a, &b)
+		t := a*60 + b
+		d[name] = append(d[name], t)
+	}
+	for name, ts := range d {
+		n := len(ts)
+		if n > 2 {
+			sort.Ints(ts)
+			for i := 0; i < n-2; i++ {
+				if ts[i+2]-ts[i] <= 60 {
+					ans = append(ans, name)
+					break
+				}
+			}
+		}
+	}
+	sort.Strings(ans)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1604 Alert Using Same Key-Card Three or More Times in a One Hour Period.rs](./1604%20Alert%20Using%20Same%20Key-Card%20Three%20or%20More%20Times%20in%20a%20One%20Hour%20Period.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn alert_names(key_name: Vec<String>, key_time: Vec<String>) -> Vec<String> {
+        let mut workers = HashMap::<_, Vec<_>>::new();
+
+        for (name, time) in key_name.into_iter().zip(key_time) {
+            let [h0, h1, _, m0, m1] = time.as_bytes().try_into().ok().unwrap();
+            let time = u16::from(h0) * 600 + u16::from(h1) * 60 + u16::from(m0) * 10 + u16::from(m1);
+
+            workers
+                .entry(name)
+                .and_modify(|times| times.push(time))
+                .or_insert_with(|| vec![time]);
+        }
+
+        let mut result = workers
+            .into_iter()
+            .filter_map(|(worker, mut times)| {
+                times.sort_unstable();
+
+                let mut start = 0;
+                let mut count = 0;
+                let mut i = 0;
+
+                while let Some(&time) = times.get(i) {
+                    count += 1;
+
+                    let min_left_time = time - 60;
+
+                    while times[start] < min_left_time {
+                        start += 1;
+                        count -= 1;
+                    }
+
+                    if count > 2 {
+                        return Some(worker);
+                    }
+
+                    i += 1;
+                }
+
+                None
+            })
+            .collect::<Vec<_>>();
+
+        result.sort_unstable();
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1604](https://leetcode.cn/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/) · [LeetCode #1604](https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/description/)。

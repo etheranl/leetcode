@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`数组`、`哈希表`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-frequency-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-frequency-queries/description/) · [源码文件](./2080%20Range%20Frequency%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-frequency-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-frequency-queries/description/) | 源码：[JavaScript](./2080%20Range%20Frequency%20Queries.js) · [Go](./2080%20Range%20Frequency%20Queries.go) · [Rust](./2080%20Range%20Frequency%20Queries.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2080 Range Frequency Queries.js](./2080%20Range%20Frequency%20Queries.js)
 
 ```javascript
@@ -153,9 +155,77 @@ RangeFreqQuery.prototype.query = function(left, right, value) {
 };
 ```
 
+### Go
+
+> 源码：[2080 Range Frequency Queries.go](./2080%20Range%20Frequency%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-frequency-queries/description/
+
+type RangeFreqQuery struct {
+	g map[int][]int
+}
+
+func Constructor(arr []int) RangeFreqQuery {
+	g := make(map[int][]int)
+	for i, v := range arr {
+		g[v] = append(g[v], i)
+	}
+	return RangeFreqQuery{g}
+}
+
+func (this *RangeFreqQuery) Query(left int, right int, value int) int {
+	if idx, ok := this.g[value]; ok {
+		l := sort.SearchInts(idx, left)
+		r := sort.SearchInts(idx, right+1)
+		return r - l
+	}
+	return 0
+}
+
+/**
+ * Your RangeFreqQuery object will be instantiated and called as such:
+ * obj := Constructor(arr);
+ * param_1 := obj.Query(left,right,value);
+ */
+```
+
+### Rust
+
+> 源码：[2080 Range Frequency Queries.rs](./2080%20Range%20Frequency%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-frequency-queries/description/
+
+use std::collections::HashMap;
+
+struct RangeFreqQuery {
+    g: HashMap<i32, Vec<usize>>,
+}
+
+impl RangeFreqQuery {
+    fn new(arr: Vec<i32>) -> Self {
+        let mut g = HashMap::new();
+        for (i, &value) in arr.iter().enumerate() {
+            g.entry(value).or_insert_with(Vec::new).push(i);
+        }
+        RangeFreqQuery { g }
+    }
+
+    fn query(&self, left: i32, right: i32, value: i32) -> i32 {
+        if let Some(idx) = self.g.get(&value) {
+            let l = idx.partition_point(|&x| x < left as usize);
+            let r = idx.partition_point(|&x| x <= right as usize);
+            return (r - l) as i32;
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2080](https://leetcode.cn/problems/range-frequency-queries/description/) · [LeetCode #2080](https://leetcode.com/problems/range-frequency-queries/description/)。

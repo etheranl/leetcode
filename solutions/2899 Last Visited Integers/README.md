@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-visited-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-visited-integers/description/) · [源码文件](./2899%20Last%20Visited%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-visited-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-visited-integers/description/) | 源码：[JavaScript](./2899%20Last%20Visited%20Integers.js) · [Go](./2899%20Last%20Visited%20Integers.go) · [Rust](./2899%20Last%20Visited%20Integers.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2899 Last Visited Integers.js](./2899%20Last%20Visited%20Integers.js)
 
 ```javascript
@@ -149,9 +151,71 @@ function lastVisitedIntegers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2899 Last Visited Integers.go](./2899%20Last%20Visited%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-visited-integers/description/
+
+func lastVisitedIntegers(nums []int) []int {
+	seen := []int{}
+	ans := []int{}
+	k := 0
+
+	for _, x := range nums {
+		if x == -1 {
+			k++
+			if k > len(seen) {
+				ans = append(ans, -1)
+			} else {
+				ans = append(ans, seen[len(seen)-k])
+			}
+		} else {
+			k = 0
+			seen = append(seen, x)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2899 Last Visited Integers.rs](./2899%20Last%20Visited%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-visited-integers/description/
+
+impl Solution {
+    pub fn last_visited_integers(nums: Vec<i32>) -> Vec<i32> {
+        let mut seen: Vec<i32> = Vec::new();
+        let mut ans: Vec<i32> = Vec::new();
+        let mut k: i32 = 0;
+
+        for x in nums {
+            if x == -1 {
+                k += 1;
+                if k as usize > seen.len() {
+                    ans.push(-1);
+                } else {
+                    ans.push(seen[seen.len() - k as usize]);
+                }
+            } else {
+                k = 0;
+                seen.push(x);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2899](https://leetcode.cn/problems/last-visited-integers/description/) · [LeetCode #2899](https://leetcode.com/problems/last-visited-integers/description/)。

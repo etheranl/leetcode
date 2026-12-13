@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/) · [源码文件](./659%20Split%20Array%20into%20Consecutive%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/) | 源码：[JavaScript](./659%20Split%20Array%20into%20Consecutive%20Subsequences.js) · [Go](./659%20Split%20Array%20into%20Consecutive%20Subsequences.go) · [Rust](./659%20Split%20Array%20into%20Consecutive%20Subsequences.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[659 Split Array into Consecutive Subsequences.js](./659%20Split%20Array%20into%20Consecutive%20Subsequences.js)
 
 ```javascript
@@ -149,10 +151,110 @@ var isPossible = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[659 Split Array into Consecutive Subsequences.go](./659%20Split%20Array%20into%20Consecutive%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/
+
+func isPossible(nums []int) bool {
+	d := map[int]*hp{}
+	for _, v := range nums {
+		if d[v] == nil {
+			d[v] = new(hp)
+		}
+		if h := d[v-1]; h != nil {
+			heap.Push(d[v], heap.Pop(h).(int)+1)
+			if h.Len() == 0 {
+				delete(d, v-1)
+			}
+		} else {
+			heap.Push(d[v], 1)
+		}
+	}
+	for _, q := range d {
+		if q.IntSlice[0] < 3 {
+			return false
+		}
+	}
+	return true
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[659 Split Array into Consecutive Subsequences.rs](./659%20Split%20Array%20into%20Consecutive%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/
+
+impl Solution {
+    pub fn is_possible(nums: Vec<i32>) -> bool {
+        let mut one = 0;
+        let mut two = 0;
+        let mut three = 0;
+        let mut prev_chunk = i32::MIN;
+        let mut chunk = i32::MIN;
+        let mut length = 0;
+
+        for num in nums {
+            if num == chunk {
+                length += 1;
+            } else {
+                if chunk == prev_chunk + 1 {
+                    let one_plus_two = one + two;
+
+                    if length < one_plus_two {
+                        return false;
+                    }
+
+                    let one_plus_two_plus_three = one_plus_two + three;
+
+                    if length < one_plus_two_plus_three {
+                        three = two + (length - one_plus_two);
+                        two = one;
+                        one = 0;
+                    } else {
+                        three += two;
+                        two = one;
+                        one = length - one_plus_two_plus_three;
+                    }
+                } else {
+                    if one != 0 || two != 0 {
+                        return false;
+                    }
+
+                    three = 0;
+                    one = length;
+                }
+
+                prev_chunk = chunk;
+                chunk = num;
+                length = 1;
+            }
+        }
+
+        one == 0 && length <= two + three
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #659](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/) · [LeetCode #659](https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/) · [源码文件](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.js)
+> [力扣中文题面](https://leetcode.cn/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/) | 源码：[JavaScript](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.js) · [Go](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.go) · [Rust](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1010 Pairs of Songs With Total Durations Divisible by 60.js](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.js)
 
 ```javascript
@@ -119,9 +121,50 @@ function numPairsDivisibleBy60(time) {
 }
 ```
 
+### Go
+
+> 源码：[1010 Pairs of Songs With Total Durations Divisible by 60.go](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/
+
+func numPairsDivisibleBy60(time []int) (ans int) {
+	cnt := [60]int{}
+	for _, x := range time {
+		x %= 60
+		y := (60 - x) % 60
+		ans += cnt[y]
+		cnt[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1010 Pairs of Songs With Total Durations Divisible by 60.rs](./1010%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/
+
+impl Solution {
+    pub fn num_pairs_divisible_by60(time: Vec<i32>) -> i32 {
+        let mut cnt = [0i32; 60];
+        let mut ans: i32 = 0;
+        for mut x in time {
+            x %= 60;
+            let y = (60 - x) % 60;
+            ans += cnt[y as usize];
+            cnt[x as usize] += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1010](https://leetcode.cn/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/) · [LeetCode #1010](https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/description/)。

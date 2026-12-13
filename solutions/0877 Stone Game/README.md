@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game/description/) · [源码文件](./877%20Stone%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game/description/) | 源码：[JavaScript](./877%20Stone%20Game.js) · [Go](./877%20Stone%20Game.go) · [Rust](./877%20Stone%20Game.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[877 Stone Game.js](./877%20Stone%20Game.js)
 
 ```javascript
@@ -134,9 +136,67 @@ function stoneGame(piles) {
 }
 ```
 
+### Go
+
+> 源码：[877 Stone Game.go](./877%20Stone%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game/description/
+
+func stoneGame(piles []int) bool {
+	n := len(piles)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i > j {
+			return 0
+		}
+		if f[i][j] == 0 {
+			f[i][j] = max(piles[i]-dfs(i+1, j), piles[j]-dfs(i, j-1))
+		}
+		return f[i][j]
+	}
+	return dfs(0, n-1) > 0
+}
+```
+
+### Rust
+
+> 源码：[877 Stone Game.rs](./877%20Stone%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game/description/
+
+impl Solution {
+    pub fn stone_game(piles: Vec<i32>) -> bool {
+        let n = piles.len();
+        let mut f = vec![vec![0; n]; n];
+
+        fn dfs(i: usize, j: usize, piles: &Vec<i32>, f: &mut Vec<Vec<i32>>) -> i32 {
+            if i == j {
+                return piles[i];
+            }
+            if f[i][j] != 0 {
+                return f[i][j];
+            }
+
+            let res = (piles[i] - dfs(i + 1, j, piles, f)).max(piles[j] - dfs(i, j - 1, piles, f));
+
+            f[i][j] = res;
+            res
+        }
+
+        dfs(0, n - 1, &piles, &mut f) > 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #877](https://leetcode.cn/problems/stone-game/description/) · [LeetCode #877](https://leetcode.com/problems/stone-game/description/)。

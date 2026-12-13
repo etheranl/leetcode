@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-for-cutting-cake-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-for-cutting-cake-ii/description/) · [源码文件](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-for-cutting-cake-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-for-cutting-cake-ii/description/) | 源码：[JavaScript](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.js) · [Go](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.go) · [Rust](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3219 Minimum Cost for Cutting Cake II.js](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.js)
 
 ```javascript
@@ -179,9 +181,73 @@ function minimumCost(m, n, horizontalCut, verticalCut) {
 }
 ```
 
+### Go
+
+> 源码：[3219 Minimum Cost for Cutting Cake II.go](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-for-cutting-cake-ii/description/
+
+func minimumCost(m int, n int, horizontalCut []int, verticalCut []int) (ans int64) {
+	sort.Sort(sort.Reverse(sort.IntSlice(horizontalCut)))
+	sort.Sort(sort.Reverse(sort.IntSlice(verticalCut)))
+	i, j := 0, 0
+	h, v := 1, 1
+	for i < m-1 || j < n-1 {
+		if j == n-1 || (i < m-1 && horizontalCut[i] > verticalCut[j]) {
+			ans += int64(horizontalCut[i] * v)
+			h++
+			i++
+		} else {
+			ans += int64(verticalCut[j] * h)
+			v++
+			j++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3219 Minimum Cost for Cutting Cake II.rs](./3219%20Minimum%20Cost%20for%20Cutting%20Cake%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-for-cutting-cake-ii/description/
+
+impl Solution {
+    pub fn minimum_cost(
+        m: i32,
+        n: i32,
+        mut horizontal_cut: Vec<i32>,
+        mut vertical_cut: Vec<i32>,
+    ) -> i64 {
+        horizontal_cut.sort();
+        vertical_cut.sort();
+        let (mut i, mut j) = ((m - 2) as isize, (n - 2) as isize);
+        let (mut h, mut v) = (1_i64, 1_i64);
+        let mut ans: i64 = 0;
+
+        while i >= 0 || j >= 0 {
+            if j < 0 || (i >= 0 && horizontal_cut[i as usize] > vertical_cut[j as usize]) {
+                ans += horizontal_cut[i as usize] as i64 * v;
+                i -= 1;
+                h += 1;
+            } else {
+                ans += vertical_cut[j as usize] as i64 * h;
+                j -= 1;
+                v += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3219](https://leetcode.cn/problems/minimum-cost-for-cutting-cake-ii/description/) · [LeetCode #3219](https://leetcode.com/problems/minimum-cost-for-cutting-cake-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subsequence-of-size-k-with-the-largest-even-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/description/) · [源码文件](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/subsequence-of-size-k-with-the-largest-even-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/description/) | 源码：[JavaScript](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.js) · [Go](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.go) · [Rust](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2098 Subsequence of Size K With the Largest Even Sum.js](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.js)
 
 ```javascript
@@ -150,9 +152,97 @@ function largestEvenSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2098 Subsequence of Size K With the Largest Even Sum.go](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/description/
+
+func largestEvenSum(nums []int, k int) int64 {
+	sort.Ints(nums)
+	ans := 0
+	n := len(nums)
+	for i := 0; i < k; i++ {
+		ans += nums[n-1-i]
+	}
+	if ans%2 == 0 {
+		return int64(ans)
+	}
+	const inf = 1 << 29
+	mx1, mx2 := -inf, -inf
+	for _, x := range nums[:n-k] {
+		if x%2 == 1 {
+			mx1 = x
+		} else {
+			mx2 = x
+		}
+	}
+	mi1, mi2 := inf, inf
+	for i := n - 1; i >= n-k; i-- {
+		if nums[i]%2 == 1 {
+			mi2 = nums[i]
+		} else {
+			mi1 = nums[i]
+		}
+	}
+	ans = max(-1, max(ans-mi1+mx1, ans-mi2+mx2))
+	if ans%2 < 0 {
+		return -1
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2098 Subsequence of Size K With the Largest Even Sum.rs](./2098%20Subsequence%20of%20Size%20K%20With%20the%20Largest%20Even%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/description/
+
+impl Solution {
+    pub fn largest_even_sum(mut nums: Vec<i32>, k: i32) -> i64 {
+        nums.sort_unstable();
+        let n = nums.len();
+        let k = k as usize;
+        let sum: i64 = nums[n - k..].iter().map(|&x| x as i64).sum();
+        if sum % 2 == 0 {
+            return sum;
+        }
+        let mut mx_odd: Option<i64> = None;
+        let mut mx_even: Option<i64> = None;
+        for &x in &nums[..n - k] {
+            if x % 2 == 1 {
+                mx_odd = Some(x as i64);
+            } else {
+                mx_even = Some(x as i64);
+            }
+        }
+        let mut mi_odd: Option<i64> = None;
+        let mut mi_even: Option<i64> = None;
+        for &x in nums[n - k..].iter().rev() {
+            if x % 2 == 1 {
+                mi_odd = Some(x as i64);
+            } else {
+                mi_even = Some(x as i64);
+            }
+        }
+        let mut ans = -1i64;
+        if let (Some(mi_e), Some(mx_o)) = (mi_even, mx_odd) {
+            ans = ans.max(sum - mi_e + mx_o);
+        }
+        if let (Some(mi_o), Some(mx_e)) = (mi_odd, mx_even) {
+            ans = ans.max(sum - mi_o + mx_e);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2098](https://leetcode.cn/problems/subsequence-of-size-k-with-the-largest-even-sum/description/) · [LeetCode #2098](https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/description/)。

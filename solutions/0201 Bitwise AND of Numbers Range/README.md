@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-and-of-numbers-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-and-of-numbers-range/description/) · [源码文件](./201%20Bitwise%20AND%20of%20Numbers%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-and-of-numbers-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-and-of-numbers-range/description/) | 源码：[JavaScript](./201%20Bitwise%20AND%20of%20Numbers%20Range.js) · [Go](./201%20Bitwise%20AND%20of%20Numbers%20Range.go) · [Rust](./201%20Bitwise%20AND%20of%20Numbers%20Range.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[201 Bitwise AND of Numbers Range.js](./201%20Bitwise%20AND%20of%20Numbers%20Range.js)
 
 ```javascript
@@ -103,9 +105,48 @@ var rangeBitwiseAnd = function (left, right) {
 };
 ```
 
+### Go
+
+> 源码：[201 Bitwise AND of Numbers Range.go](./201%20Bitwise%20AND%20of%20Numbers%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-and-of-numbers-range/description/
+
+func rangeBitwiseAnd(left int, right int) int {
+	for left < right {
+		right &= (right - 1)
+	}
+	return right
+}
+```
+
+### Rust
+
+> 源码：[201 Bitwise AND of Numbers Range.rs](./201%20Bitwise%20AND%20of%20Numbers%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-and-of-numbers-range/description/
+
+impl Solution {
+    pub fn range_bitwise_and(m: i32, n: i32) -> i32 {
+        let (mut m, mut n) = (m, n);
+        let mut i = 0;
+
+        while m != n {
+            m >>= 1;
+            n >>= 1;
+            i += 1;
+        }
+
+        m << i
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #201](https://leetcode.cn/problems/bitwise-and-of-numbers-range/description/) · [LeetCode #201](https://leetcode.com/problems/bitwise-and-of-numbers-range/description/)。

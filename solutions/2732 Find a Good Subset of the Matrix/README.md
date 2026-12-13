@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-a-good-subset-of-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-good-subset-of-the-matrix/description/) · [源码文件](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-a-good-subset-of-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-good-subset-of-the-matrix/description/) | 源码：[JavaScript](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.js) · [Go](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.go) · [Rust](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2732 Find a Good Subset of the Matrix.js](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.js)
 
 ```javascript
@@ -164,9 +166,75 @@ function goodSubsetofBinaryMatrix(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2732 Find a Good Subset of the Matrix.go](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-a-good-subset-of-the-matrix/description/
+
+func goodSubsetofBinaryMatrix(grid [][]int) []int {
+	g := map[int]int{}
+	for i, row := range grid {
+		mask := 0
+		for j, x := range row {
+			mask |= x << j
+		}
+		if mask == 0 {
+			return []int{i}
+		}
+		g[mask] = i
+	}
+	for a, i := range g {
+		for b, j := range g {
+			if a&b == 0 {
+				return []int{min(i, j), max(i, j)}
+			}
+		}
+	}
+	return []int{}
+}
+```
+
+### Rust
+
+> 源码：[2732 Find a Good Subset of the Matrix.rs](./2732%20Find%20a%20Good%20Subset%20of%20the%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-a-good-subset-of-the-matrix/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn good_subsetof_binary_matrix(grid: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut g: HashMap<i32, i32> = HashMap::new();
+        for (i, row) in grid.iter().enumerate() {
+            let mut mask = 0;
+            for (j, &x) in row.iter().enumerate() {
+                mask |= x << j;
+            }
+            if mask == 0 {
+                return vec![i as i32];
+            }
+            g.insert(mask, i as i32);
+        }
+
+        for (&a, &i) in g.iter() {
+            for (&b, &j) in g.iter() {
+                if (a & b) == 0 {
+                    return vec![i.min(j), i.max(j)];
+                }
+            }
+        }
+
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2732](https://leetcode.cn/problems/find-a-good-subset-of-the-matrix/description/) · [LeetCode #2732](https://leetcode.com/problems/find-a-good-subset-of-the-matrix/description/)。

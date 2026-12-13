@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-non-decreasing/description/) · [源码文件](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-non-decreasing/description/) | 源码：[JavaScript](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.js) · [Go](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.go) · [Rust](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3914 Minimum Operations to Make Array Non Decreasing.js](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.js)
 
 ```javascript
@@ -132,9 +134,42 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3914 Minimum Operations to Make Array Non Decreasing.go](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-non-decreasing/description/
+
+func minOperations(nums []int) (ans int64) {
+	for i := 1; i < len(nums); i++ {
+		ans += max(int64(nums[i-1]-nums[i]), 0)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3914 Minimum Operations to Make Array Non Decreasing.rs](./3914%20Minimum%20Operations%20to%20Make%20Array%20Non%20Decreasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-non-decreasing/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i64 {
+        let mut ans = 0_i64;
+        for w in nums.windows(2) {
+            ans += (w[0] as i64 - w[1] as i64).max(0);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3914](https://leetcode.cn/problems/minimum-operations-to-make-array-non-decreasing/description/) · [LeetCode #3914](https://leetcode.com/problems/minimum-operations-to-make-array-non-decreasing/description/)。

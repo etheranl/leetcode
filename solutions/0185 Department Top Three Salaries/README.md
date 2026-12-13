@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/department-top-three-salaries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/department-top-three-salaries/description/) · [源码文件](./185%20Department%20Top%20Three%20Salaries.sql)
+> [力扣中文题面](https://leetcode.cn/problems/department-top-three-salaries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/department-top-three-salaries/description/) | 源码：[SQL](./185%20Department%20Top%20Three%20Salaries.sql)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[185 Department Top Three Salaries.sql](./185%20Department%20Top%20Three%20Salaries.sql)
 
 ```sql
@@ -157,5 +159,5 @@ WHERE
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #185](https://leetcode.cn/problems/department-top-three-salaries/description/) · [LeetCode #185](https://leetcode.com/problems/department-top-three-salaries/description/)。

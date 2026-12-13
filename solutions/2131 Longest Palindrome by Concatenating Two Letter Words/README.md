@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome-by-concatenating-two-letter-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome-by-concatenating-two-letter-words/description/) · [源码文件](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome-by-concatenating-two-letter-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome-by-concatenating-two-letter-words/description/) | 源码：[JavaScript](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.js) · [Go](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.go) · [Rust](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2131 Longest Palindrome by Concatenating Two Letter Words.js](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.js)
 
 ```javascript
@@ -145,9 +147,90 @@ function longestPalindrome(words) {
 }
 ```
 
+### Go
+
+> 源码：[2131 Longest Palindrome by Concatenating Two Letter Words.go](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindrome-by-concatenating-two-letter-words/description/
+
+func longestPalindrome(words []string) int {
+	cnt := map[string]int{}
+	for _, w := range words {
+		cnt[w]++
+	}
+	ans, x := 0, 0
+	for k, v := range cnt {
+		if k[0] == k[1] {
+			x += v & 1
+			ans += v / 2 * 2 * 2
+		} else {
+			rk := string([]byte{k[1], k[0]})
+			if y, ok := cnt[rk]; ok {
+				ans += min(v, y) * 2
+			}
+		}
+	}
+	if x > 0 {
+		ans += 2
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2131 Longest Palindrome by Concatenating Two Letter Words.rs](./2131%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindrome-by-concatenating-two-letter-words/description/
+
+impl Solution {
+    pub fn longest_palindrome(words: Vec<String>) -> i32 {
+        let mut counts = [0_u32; 676];
+        let mut result = 0_u32;
+        let mut unpaired = 0_u32;
+
+        for word in words {
+            let [c0, c1] = word.into_bytes().try_into().ok().unwrap();
+            let (c0, c1) = (u16::from(c0 - b'a'), u16::from(c1 - b'a'));
+
+            if c0 == c1 {
+                let count = &mut counts[usize::from(26 * c0 + c1)];
+
+                if *count == 0 {
+                    unpaired += 1;
+                    *count += 1;
+                } else {
+                    unpaired -= 1;
+                    *count -= 1;
+                    result += 4;
+                }
+            } else {
+                let other_count = &mut counts[usize::from(26 * c1 + c0)];
+
+                if *other_count == 0 {
+                    counts[usize::from(26 * c0 + c1)] += 1;
+                } else {
+                    *other_count -= 1;
+                    result += 4;
+                }
+            }
+        }
+
+        if unpaired != 0 {
+            result += 2;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2131](https://leetcode.cn/problems/longest-palindrome-by-concatenating-two-letter-words/description/) · [LeetCode #2131](https://leetcode.com/problems/longest-palindrome-by-concatenating-two-letter-words/description/)。

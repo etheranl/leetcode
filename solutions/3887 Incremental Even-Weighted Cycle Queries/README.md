@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/incremental-even-weighted-cycle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/incremental-even-weighted-cycle-queries/description/) · [源码文件](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/incremental-even-weighted-cycle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/incremental-even-weighted-cycle-queries/description/) | 源码：[JavaScript](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.js) · [Go](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.go) · [Rust](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3887 Incremental Even-Weighted Cycle Queries.js](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.js)
 
 ```javascript
@@ -173,10 +175,114 @@ var numberOfEdgesAdded = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[3887 Incremental Even-Weighted Cycle Queries.go](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/incremental-even-weighted-cycle-queries/description/
+
+// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
+type unionFind struct {
+	fa  []int // fa[x] 是 x 的代表元
+	dis []int // dis[x] = 从 x 到 fa[x] 的路径异或和
+}
+
+func newUnionFind(n int) unionFind {
+	fa := make([]int, n)
+	dis := make([]int, n)
+	for i := range fa {
+		fa[i] = i
+	}
+	return unionFind{fa, dis}
+}
+
+func (u unionFind) find(x int) int {
+	if u.fa[x] != x {
+		root := u.find(u.fa[x])
+		u.dis[x] ^= u.dis[u.fa[x]]
+		u.fa[x] = root
+	}
+	return u.fa[x]
+}
+
+func (u unionFind) merge(from, to, value int) bool {
+	x, y := u.find(from), u.find(to)
+	if x == y {
+		return u.dis[from]^u.dis[to] == value
+	}
+	u.dis[x] = value ^ u.dis[to] ^ u.dis[from]
+	u.fa[x] = y
+	return true
+}
+
+func numberOfEdgesAdded(n int, edges [][]int) (ans int) {
+	uf := newUnionFind(n)
+	for _, e := range edges {
+		if uf.merge(e[0], e[1], e[2]) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3887 Incremental Even-Weighted Cycle Queries.rs](./3887%20Incremental%20Even-Weighted%20Cycle%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/incremental-even-weighted-cycle-queries/description/
+
+impl Solution {
+    pub fn number_of_edges_added(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut fa: Vec<usize> = (0..n).collect();
+        let mut dis = vec![0i32; n];
+
+        fn find(fa: &mut [usize], dis: &mut [i32], mut x: usize) -> usize {
+            let mut root = x;
+            let mut xor_sum = 0;
+            while fa[root] != root {
+                xor_sum ^= dis[root];
+                root = fa[root];
+            }
+            while fa[x] != root {
+                let next = fa[x];
+                let old_dis = dis[x];
+                dis[x] = xor_sum;
+                xor_sum ^= old_dis;
+                fa[x] = root;
+                x = next;
+            }
+            root
+        }
+
+        let mut ans = 0;
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2]);
+            let ru = find(&mut fa, &mut dis, u);
+            let rv = find(&mut fa, &mut dis, v);
+            if ru == rv {
+                if (dis[u] ^ dis[v]) == w {
+                    ans += 1;
+                }
+            } else {
+                dis[ru] = w ^ dis[v] ^ dis[u];
+                fa[ru] = rv;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3887](https://leetcode.cn/problems/incremental-even-weighted-cycle-queries/description/) · [LeetCode #3887](https://leetcode.com/problems/incremental-even-weighted-cycle-queries/description/)。

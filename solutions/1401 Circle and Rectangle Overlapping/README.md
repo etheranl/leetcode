@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/circle-and-rectangle-overlapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circle-and-rectangle-overlapping/description/) · [源码文件](./1401%20Circle%20and%20Rectangle%20Overlapping.js)
+> [力扣中文题面](https://leetcode.cn/problems/circle-and-rectangle-overlapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circle-and-rectangle-overlapping/description/) | 源码：[JavaScript](./1401%20Circle%20and%20Rectangle%20Overlapping.js) · [Go](./1401%20Circle%20and%20Rectangle%20Overlapping.go) · [Rust](./1401%20Circle%20and%20Rectangle%20Overlapping.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1401 Circle and Rectangle Overlapping.js](./1401%20Circle%20and%20Rectangle%20Overlapping.js)
 
 ```javascript
@@ -146,9 +148,93 @@ function checkOverlap(radius, xCenter, yCenter, x1, y1, x2, y2) {
 }
 ```
 
+### Go
+
+> 源码：[1401 Circle and Rectangle Overlapping.go](./1401%20Circle%20and%20Rectangle%20Overlapping.go)
+
+```go
+// @desc see:https://leetcode.com/problems/circle-and-rectangle-overlapping/description/
+
+func checkOverlap(radius int, xCenter int, yCenter int, x1 int, y1 int, x2 int, y2 int) bool {
+	f := func(i, j, k int) int {
+		if i <= k && k <= j {
+			return 0
+		}
+		if k < i {
+			return i - k
+		}
+		return k - j
+	}
+	a := f(x1, x2, xCenter)
+	b := f(y1, y2, yCenter)
+	return a*a+b*b <= radius*radius
+}
+```
+
+### Rust
+
+> 源码：[1401 Circle and Rectangle Overlapping.rs](./1401%20Circle%20and%20Rectangle%20Overlapping.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/circle-and-rectangle-overlapping/description/
+
+impl Solution {
+    pub fn check_overlap(radius: i32, x_center: i32, y_center: i32, x1: i32, y1: i32, x2: i32, y2: i32) -> bool {
+        let (x, y) = 'block: {
+            let distance = if y_center < y1 {
+                if x_center < x1 {
+                    // Bottom left.
+
+                    break 'block (x1, y1);
+                } else if x_center < x2 {
+                    // Bottom.
+
+                    y1 - y_center
+                } else {
+                    // Bottom right.
+
+                    break 'block (x2, y1);
+                }
+            } else if y_center < y2 {
+                if x_center < x1 {
+                    // Left.
+
+                    x1 - x_center
+                } else if x_center < x2 {
+                    // Center.
+
+                    return true;
+                } else {
+                    // Right.
+
+                    x_center - x2
+                }
+            } else if x_center < x1 {
+                // Top left.
+
+                break 'block (x1, y2);
+            } else if x_center < x2 {
+                // Top.
+
+                y_center - y2
+            } else {
+                // Top right.
+
+                break 'block (x2, y2);
+            };
+
+            return distance <= radius;
+        };
+
+        (x_center - x).pow(2) + (y_center - y).pow(2) <= radius.pow(2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1401](https://leetcode.cn/problems/circle-and-rectangle-overlapping/description/) · [LeetCode #1401](https://leetcode.com/problems/circle-and-rectangle-overlapping/description/)。

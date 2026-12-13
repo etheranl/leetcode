@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`图`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-star-sum-of-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-star-sum-of-a-graph/description/) · [源码文件](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-star-sum-of-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-star-sum-of-a-graph/description/) | 源码：[JavaScript](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.js) · [Go](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.go) · [Rust](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2497 Maximum Star Sum of a Graph.js](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.js)
 
 ```javascript
@@ -130,9 +132,87 @@ var maxStarSum = function(vals, edges, k) {
 };
 ```
 
+### Go
+
+> 源码：[2497 Maximum Star Sum of a Graph.go](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-star-sum-of-a-graph/description/
+
+func maxStarSum(vals []int, edges [][]int, k int) (ans int) {
+	n := len(vals)
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		if vals[b] > 0 {
+			g[a] = append(g[a], vals[b])
+		}
+		if vals[a] > 0 {
+			g[b] = append(g[b], vals[a])
+		}
+	}
+	for _, e := range g {
+		sort.Sort(sort.Reverse(sort.IntSlice(e)))
+	}
+	ans = math.MinInt32
+	for i, v := range vals {
+		for j := 0; j < min(len(g[i]), k); j++ {
+			v += g[i][j]
+		}
+		ans = max(ans, v)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2497 Maximum Star Sum of a Graph.rs](./2497%20Maximum%20Star%20Sum%20of%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-star-sum-of-a-graph/description/
+
+use std::cmp::Reverse;
+use std::ops::Add;
+
+impl Solution {
+    pub fn max_star_sum(vals: Vec<i32>, edges: Vec<Vec<i32>>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut nodes = vec![Vec::new(); vals.len()];
+
+        for edge in edges {
+            let (from, to) = <(_, _)>::from(<[_; 2]>::map(edge.try_into().ok().unwrap(), |x| {
+                x.cast_unsigned() as usize
+            }));
+
+            for (left, right) in [(from, to), (to, from)] {
+                let node = &mut nodes[left];
+                let right_val = vals[right];
+
+                if right_val > 0 {
+                    node.push(right_val);
+                }
+            }
+        }
+
+        vals.into_iter()
+            .zip(nodes)
+            .fold(i32::MIN, |result, (val, mut neighbors)| {
+                if neighbors.len() > k {
+                    neighbors.select_nth_unstable_by_key(k, |&x| Reverse(x.cast_unsigned()));
+                    neighbors.truncate(k);
+                }
+
+                result.max(neighbors.into_iter().fold(val, i32::add))
+            })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2497](https://leetcode.cn/problems/maximum-star-sum-of-a-graph/description/) · [LeetCode #2497](https://leetcode.com/problems/maximum-star-sum-of-a-graph/description/)。

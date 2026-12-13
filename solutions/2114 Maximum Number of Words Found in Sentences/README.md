@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-words-found-in-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/description/) · [源码文件](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-words-found-in-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/description/) | 源码：[JavaScript](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.js) · [Go](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.go) · [Rust](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2114 Maximum Number of Words Found in Sentences.js](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.js)
 
 ```javascript
@@ -109,9 +111,51 @@ function mostWordsFound(sentences) {
 }
 ```
 
+### Go
+
+> 源码：[2114 Maximum Number of Words Found in Sentences.go](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/description/
+
+func mostWordsFound(sentences []string) (ans int) {
+	for _, s := range sentences {
+		cnt := 1 + strings.Count(s, " ")
+		if ans < cnt {
+			ans = cnt
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2114 Maximum Number of Words Found in Sentences.rs](./2114%20Maximum%20Number%20of%20Words%20Found%20in%20Sentences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/description/
+
+impl Solution {
+    pub fn most_words_found(sentences: Vec<String>) -> i32 {
+        let mut ans = 0;
+        for s in sentences.iter() {
+            let mut count = 1;
+            for c in s.as_bytes() {
+                if *c == b' ' {
+                    count += 1;
+                }
+            }
+            ans = ans.max(count);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2114](https://leetcode.cn/problems/maximum-number-of-words-found-in-sentences/description/) · [LeetCode #2114](https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/description/)。

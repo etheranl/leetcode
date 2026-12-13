@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`分治`、`计数`、`排序`、`摩尔投票算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/majority-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/majority-element/description/) · [源码文件](./169%20Majority%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/majority-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/majority-element/description/) | 源码：[JavaScript](./169%20Majority%20Element.js) · [Go](./169%20Majority%20Element.go) · [Rust](./169%20Majority%20Element.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[169 Majority Element.js](./169%20Majority%20Element.js)
 
 ```javascript
@@ -143,9 +145,57 @@ var majorityElement = function (nums) {
 majorityElement([1, 2, 3, 4, 2, 3, 3])
 ```
 
+### Go
+
+> 源码：[169 Majority Element.go](./169%20Majority%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/majority-element/description/
+
+func majorityElement(nums []int) int {
+	var cnt, m int
+	for _, x := range nums {
+		if cnt == 0 {
+			m, cnt = x, 1
+		} else {
+			if m == x {
+				cnt++
+			} else {
+				cnt--
+			}
+		}
+	}
+	return m
+}
+```
+
+### Rust
+
+> 源码：[169 Majority Element.rs](./169%20Majority%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/majority-element/description/
+
+impl Solution {
+    pub fn majority_element(nums: Vec<i32>) -> i32 {
+        let mut m = 0;
+        let mut cnt = 0;
+        for &x in nums.iter() {
+            if cnt == 0 {
+                m = x;
+                cnt = 1;
+            } else {
+                cnt += if m == x { 1 } else { -1 };
+            }
+        }
+        m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #169](https://leetcode.cn/problems/majority-element/description/) · [LeetCode #169](https://leetcode.com/problems/majority-element/description/)。

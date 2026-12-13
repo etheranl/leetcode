@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-equal-sum/description/) · [源码文件](./548%20Split%20Array%20with%20Equal%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-equal-sum/description/) | 源码：[JavaScript](./548%20Split%20Array%20with%20Equal%20Sum.js) · [Go](./548%20Split%20Array%20with%20Equal%20Sum.go) · [Rust](./548%20Split%20Array%20with%20Equal%20Sum.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[548 Split Array with Equal Sum.js](./548%20Split%20Array%20with%20Equal%20Sum.js)
 
 ```javascript
@@ -136,9 +138,85 @@ var splitArray = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[548 Split Array with Equal Sum.go](./548%20Split%20Array%20with%20Equal%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-with-equal-sum/description/
+
+func splitArray(nums []int) bool {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, v := range nums {
+		s[i+1] = s[i] + v
+	}
+	for j := 3; j < n-3; j++ {
+		seen := map[int]bool{}
+		for i := 1; i < j-1; i++ {
+			if s[i] == s[j]-s[i+1] {
+				seen[s[i]] = true
+			}
+		}
+		for k := j + 2; k < n-1; k++ {
+			if s[n]-s[k+1] == s[k]-s[j+1] && seen[s[n]-s[k+1]] {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[548 Split Array with Equal Sum.rs](./548%20Split%20Array%20with%20Equal%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-with-equal-sum/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn split_array(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut prefix = vec![0; n];
+        let mut prev = 0;
+        if n < 7 {
+            return false;
+        }
+        for i in 0..n {
+            prev += nums[i];
+            prefix[i] = prev;
+        }
+        for j in 3..n - 3 {
+            let mut hs: HashSet<i32> = HashSet::new();
+            for i in 1..j - 1 {
+                let a = prefix[i - 1];
+                let b = prefix[j - 1] - prefix[i];
+                if a == b {
+                    hs.insert(a);
+                }
+            }
+            for k in j + 1..n - 1 {
+                let c = prefix[k - 1] - prefix[j];
+                let d = prefix[n - 1] - prefix[k];
+                if c == d {
+                    if hs.contains(&c) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #548](https://leetcode.cn/problems/split-array-with-equal-sum/description/) · [LeetCode #548](https://leetcode.com/problems/split-array-with-equal-sum/description/)。

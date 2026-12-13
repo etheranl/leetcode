@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`分治`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-nice-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-nice-substring/description/) · [源码文件](./1763%20Longest%20Nice%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-nice-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-nice-substring/description/) | 源码：[JavaScript](./1763%20Longest%20Nice%20Substring.js) · [Go](./1763%20Longest%20Nice%20Substring.go) · [Rust](./1763%20Longest%20Nice%20Substring.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1763 Longest Nice Substring.js](./1763%20Longest%20Nice%20Substring.js)
 
 ```javascript
@@ -126,9 +128,134 @@ function longestNiceSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[1763 Longest Nice Substring.go](./1763%20Longest%20Nice%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-nice-substring/description/
+
+func longestNiceSubstring(s string) string {
+	n := len(s)
+	k, mx := -1, 0
+	for i := 0; i < n; i++ {
+		ss := map[byte]bool{}
+		for j := i; j < n; j++ {
+			ss[s[j]] = true
+			ok := true
+			for a := range ss {
+				b := a ^ 32
+				if !(ss[a] && ss[b]) {
+					ok = false
+					break
+				}
+			}
+			if ok && mx < j-i+1 {
+				mx = j - i + 1
+				k = i
+			}
+		}
+	}
+	if k < 0 {
+		return ""
+	}
+	return s[k : k+mx]
+}
+```
+
+### Rust
+
+> 源码：[1763 Longest Nice Substring.rs](./1763%20Longest%20Nice%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-nice-substring/description/
+
+struct Context {
+    s: Vec<u8>,
+    counts: Box<[[(u8, u8); 26]]>,
+    result: (u8, u8),
+}
+
+impl Solution {
+    fn helper(context: &mut Context, start: u8, end: u8) {
+        let mut count = context.counts[usize::from(end) - 1];
+
+        if let Some(left_count) = context.counts.get(usize::from(start).wrapping_sub(1)) {
+            for (target, left_value) in count.iter_mut().zip(left_count) {
+                target.0 -= left_value.0;
+                target.1 -= left_value.1;
+            }
+        }
+
+        if count
+            .iter()
+            .any(|&(upper_count, lower_count)| (upper_count == 0) != (lower_count == 0))
+        {
+            let mut prev = start;
+
+            for i in start..end {
+                let c = context.s[usize::from(i)];
+
+                if if c.is_ascii_uppercase() {
+                    count[usize::from(c) - usize::from(b'A')].1
+                } else {
+                    count[usize::from(c) - usize::from(b'a')].0
+                } == 0
+                {
+                    if i - prev > context.result.1 - context.result.0 {
+                        Self::helper(context, prev, i);
+                    }
+
+                    prev = i + 1;
+                }
+            }
+
+            if end - prev > context.result.1 - context.result.0 {
+                Self::helper(context, prev, end);
+            }
+        } else {
+            context.result = (start, end);
+        }
+    }
+
+    pub fn longest_nice_substring(s: String) -> String {
+        let n = s.len();
+
+        let mut context = Context {
+            s: s.into_bytes(),
+            counts: vec![[(0_u8, 0_u8); 26]; n].into_boxed_slice(),
+            result: (0, 0),
+        };
+
+        let mut count = [(0_u8, 0_u8); 26];
+
+        for (target, &c) in context.counts.iter_mut().zip(&context.s) {
+            if c.is_ascii_uppercase() {
+                count[usize::from(c) - usize::from(b'A')].0 += 1;
+            } else {
+                count[usize::from(c) - usize::from(b'a')].1 += 1;
+            }
+
+            *target = count;
+        }
+
+        Self::helper(&mut context, 0, n as _);
+
+        context
+            .s
+            .copy_within(usize::from(context.result.0)..usize::from(context.result.1), 0);
+
+        context.s.truncate(usize::from(context.result.1 - context.result.0));
+
+        String::from_utf8(context.s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1763](https://leetcode.cn/problems/longest-nice-substring/description/) · [LeetCode #1763](https://leetcode.com/problems/longest-nice-substring/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/leftmost-column-with-at-least-a-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leftmost-column-with-at-least-a-one/description/) · [源码文件](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/leftmost-column-with-at-least-a-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leftmost-column-with-at-least-a-one/description/) | 源码：[JavaScript](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.js) · [Go](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.go) · [Rust](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1428 Leftmost Column with at Least a One.js](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.js)
 
 ```javascript
@@ -136,9 +138,90 @@ function leftMostColumnWithOne(binaryMatrix) {
 }
 ```
 
+### Go
+
+> 源码：[1428 Leftmost Column with at Least a One.go](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/leftmost-column-with-at-least-a-one/description/
+
+/**
+ * // This is the BinaryMatrix's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type BinaryMatrix struct {
+ *     Get func(int, int) int
+ *     Dimensions func() []int
+ * }
+ */
+
+func leftMostColumnWithOne(binaryMatrix BinaryMatrix) int {
+	e := binaryMatrix.Dimensions()
+	m, n := e[0], e[1]
+	ans := n
+	for i := 0; i < m; i++ {
+		l, r := 0, n
+		for l < r {
+			mid := (l + r) >> 1
+			if binaryMatrix.Get(i, mid) == 1 {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		ans = min(ans, l)
+	}
+	if ans >= n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1428 Leftmost Column with at Least a One.rs](./1428%20Leftmost%20Column%20with%20at%20Least%20a%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/leftmost-column-with-at-least-a-one/description/
+
+pub struct BinaryMatrix;
+impl BinaryMatrix {
+    pub fn get(&self, _row: i32, _col: i32) -> i32 {
+        0
+    }
+    pub fn dimensions(&self) -> Vec<i32> {
+        vec![0, 0]
+    }
+}
+
+impl Solution {
+    pub fn left_most_column_with_one(binary_matrix: &BinaryMatrix) -> i32 {
+        let dims = binary_matrix.dimensions();
+        let m = dims[0] as usize;
+        let n = dims[1] as usize;
+        let mut ans = n;
+
+        for i in 0..m {
+            let (mut l, mut r) = (0, n);
+            while l < r {
+                let mid = (l + r) / 2;
+                if binary_matrix.get(i as i32, mid as i32) == 1 {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            ans = ans.min(l);
+        }
+
+        if ans >= n { -1 } else { ans as i32 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1428](https://leetcode.cn/problems/leftmost-column-with-at-least-a-one/description/) · [LeetCode #1428](https://leetcode.com/problems/leftmost-column-with-at-least-a-one/description/)。

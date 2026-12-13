@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-number/description/) · [源码文件](./9%20Palindrome%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-number/description/) | 源码：[JavaScript](./9%20Palindrome%20Number.js) · [Go](./9%20Palindrome%20Number.go) · [Rust](./9%20Palindrome%20Number.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[9 Palindrome Number.js](./9%20Palindrome%20Number.js)
 
 ```javascript
@@ -156,9 +158,50 @@ var isPalindrome = function (x) {
 };
 ```
 
+### Go
+
+> 源码：[9 Palindrome Number.go](./9%20Palindrome%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-number/description/
+
+func isPalindrome(x int) bool {
+	if x < 0 || (x > 0 && x%10 == 0) {
+		return false
+	}
+	y := 0
+	for ; y < x; x /= 10 {
+		y = y*10 + x%10
+	}
+	return x == y || x == y/10
+}
+```
+
+### Rust
+
+> 源码：[9 Palindrome Number.rs](./9%20Palindrome%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-number/description/
+
+impl Solution {
+    pub fn is_palindrome(mut x: i32) -> bool {
+        if x < 0 || (x != 0 && x % 10 == 0) {
+            return false;
+        }
+        let mut y = 0;
+        while x > y {
+            y = y * 10 + x % 10;
+            x /= 10;
+        }
+        x == y || x == y / 10
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #9](https://leetcode.cn/problems/palindrome-number/description/) · [LeetCode #9](https://leetcode.com/problems/palindrome-number/description/)。

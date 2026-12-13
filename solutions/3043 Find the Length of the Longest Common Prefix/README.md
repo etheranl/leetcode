@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-length-of-the-longest-common-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/description/) · [源码文件](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-length-of-the-longest-common-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/description/) | 源码：[JavaScript](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.js) · [Go](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.go) · [Rust](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3043 Find the Length of the Longest Common Prefix.js](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.js)
 
 ```javascript
@@ -130,9 +132,76 @@ var longestCommonPrefix = function (arr1, arr2) {
 };
 ```
 
+### Go
+
+> 源码：[3043 Find the Length of the Longest Common Prefix.go](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/description/
+
+func longestCommonPrefix(arr1 []int, arr2 []int) int {
+	s := map[int]bool{}
+	for _, x := range arr1 {
+		for ; x > 0; x /= 10 {
+			s[x] = true
+		}
+	}
+	mx := 0
+	for _, x := range arr2 {
+		for ; x > 0; x /= 10 {
+			if s[x] {
+				mx = max(mx, x)
+				break
+			}
+		}
+	}
+	if mx > 0 {
+		return len(strconv.Itoa(mx))
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3043 Find the Length of the Longest Common Prefix.rs](./3043%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/description/
+
+impl Solution {
+    pub fn longest_common_prefix(arr1: Vec<i32>, arr2: Vec<i32>) -> i32 {
+        let mut s = std::collections::HashSet::new();
+        for x in arr1 {
+            let mut y = x;
+            while y > 0 {
+                s.insert(y);
+                y /= 10;
+            }
+        }
+        let mut mx = 0;
+        for x in arr2 {
+            let mut y = x;
+            while y > 0 {
+                if s.contains(&y) {
+                    mx = mx.max(y);
+                    break;
+                }
+                y /= 10;
+            }
+        }
+        if mx > 0 {
+            (mx as f64).log10().floor() as i32 + 1
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3043](https://leetcode.cn/problems/find-the-length-of-the-longest-common-prefix/description/) · [LeetCode #3043](https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/description/)。

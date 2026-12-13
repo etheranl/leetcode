@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-good-ways-to-split-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-ways-to-split-a-string/description/) · [源码文件](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-good-ways-to-split-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-ways-to-split-a-string/description/) | 源码：[JavaScript](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.js) · [Go](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.go) · [Rust](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1525 Number of Good Ways to Split a String.js](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.js)
 
 ```javascript
@@ -135,10 +137,86 @@ var numSplits = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1525 Number of Good Ways to Split a String.go](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-good-ways-to-split-a-string/description/
+
+func numSplits(s string) (ans int) {
+	cnt := map[rune]int{}
+	for _, c := range s {
+		cnt[c]++
+	}
+	vis := map[rune]bool{}
+	for _, c := range s {
+		vis[c] = true
+		cnt[c]--
+		if cnt[c] == 0 {
+			delete(cnt, c)
+		}
+		if len(vis) == len(cnt) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1525 Number of Good Ways to Split a String.rs](./1525%20Number%20of%20Good%20Ways%20to%20Split%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-good-ways-to-split-a-string/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn num_splits(s: String) -> i32 {
+        let mut right_counts = [0_u32; 26];
+        let mut right = 0;
+
+        for c in s.bytes() {
+            let right_count = &mut right_counts[usize::from(c) - usize::from(b'a')];
+
+            right += u32::from(*right_count == 0);
+            *right_count += 1;
+        }
+
+        let mut left_counts = [0_u32; 26];
+        let mut left = 0;
+        let mut result = 0;
+
+        for c in s.bytes() {
+            let left_count = &mut left_counts[usize::from(c) - usize::from(b'a')];
+
+            left += u32::from(*left_count == 0);
+            *left_count += 1;
+
+            let right_count = &mut right_counts[usize::from(c) - usize::from(b'a')];
+
+            *right_count -= 1;
+            right -= u32::from(*right_count == 0);
+
+            match left.cmp(&right) {
+                Ordering::Less => {}
+                Ordering::Equal => result += 1,
+                Ordering::Greater => break,
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1525](https://leetcode.cn/problems/number-of-good-ways-to-split-a-string/description/) · [LeetCode #1525](https://leetcode.com/problems/number-of-good-ways-to-split-a-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/) · [源码文件](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/) | 源码：[JavaScript](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.js) · [Go](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.go) · [Rust](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2654 Minimum Number of Operations to Make All Array Elements Equal to 1.js](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.js)
 
 ```javascript
@@ -139,9 +141,94 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2654 Minimum Number of Operations to Make All Array Elements Equal to 1.go](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/
+
+func minOperations(nums []int) int {
+	n := len(nums)
+	cnt := 0
+	for _, x := range nums {
+		if x == 1 {
+			cnt++
+		}
+	}
+	if cnt > 0 {
+		return n - cnt
+	}
+	mi := n + 1
+	for i := 0; i < n; i++ {
+		g := 0
+		for j := i; j < n; j++ {
+			g = gcd(g, nums[j])
+			if g == 1 {
+				mi = min(mi, j-i+1)
+			}
+		}
+	}
+	if mi > n {
+		return -1
+	}
+	return n - 1 + mi - 1
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2654 Minimum Number of Operations to Make All Array Elements Equal to 1.rs](./2654%20Minimum%20Number%20of%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%201.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i32;
+        let cnt = nums.iter().filter(|&&x| x == 1).count() as i32;
+        if cnt > 0 {
+            return n - cnt;
+        }
+        let mut mi = n + 1;
+        for i in 0..nums.len() {
+            let mut g = 0;
+            for j in i..nums.len() {
+                g = gcd(g, nums[j]);
+                if g == 1 {
+                    mi = mi.min((j - i + 1) as i32);
+                    break;
+                }
+            }
+        }
+        if mi > n {
+            -1
+        } else {
+            n - 1 + mi - 1
+        }
+    }
+}
+
+fn gcd(mut a: i32, mut b: i32) -> i32 {
+    while b != 0 {
+        let tmp = a % b;
+        a = b;
+        b = tmp;
+    }
+    a.abs()
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2654](https://leetcode.cn/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/) · [LeetCode #2654](https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/description/)。

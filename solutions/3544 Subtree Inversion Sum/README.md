@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subtree-inversion-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-inversion-sum/description/) · [源码文件](./3544%20Subtree%20Inversion%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/subtree-inversion-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-inversion-sum/description/) | 源码：[JavaScript](./3544%20Subtree%20Inversion%20Sum.js) · [Go](./3544%20Subtree%20Inversion%20Sum.go) · [Rust](./3544%20Subtree%20Inversion%20Sum.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3544 Subtree Inversion Sum.js](./3544%20Subtree%20Inversion%20Sum.js)
 
 ```javascript
@@ -206,10 +208,223 @@ var subtreeInversionSum = function(edges, nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3544 Subtree Inversion Sum.go](./3544%20Subtree%20Inversion%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subtree-inversion-sum/description/
+
+import "math"
+func subtreeInversionSum1(edges [][]int, nums []int, k int) int64 {
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	memo := make([][][2]int, n)
+	for i := range memo {
+		memo[i] = make([][2]int, k)
+		for j := range memo[i] {
+			for p := range memo[i][j] {
+				memo[i][j][p] = math.MinInt
+			}
+		}
+	}
+	var dfs func(int, int, int, int) int
+	dfs = func(x, fa, cd, parity int) int {
+		p := &memo[x][cd][parity]
+		if *p != math.MinInt {
+			return *p
+		}
+
+		// 不反转
+		res := nums[x] * (1 - parity*2)
+		for _, y := range g[x] {
+			if y != fa {
+				res += dfs(y, x, max(cd-1, 0), parity)
+			}
+		}
+
+		// 反转
+		if cd == 0 {
+			s := nums[x] * (parity*2 - 1)
+			for _, y := range g[x] {
+				if y != fa {
+					s += dfs(y, x, k-1, parity^1) // 重置 CD
+				}
+			}
+			res = max(res, s)
+		}
+
+		*p = res
+		return res
+	}
+	return int64(dfs(0, -1, 0, 0))
+}
+
+func subtreeInversionSum2(edges [][]int, nums []int, k int) int64 {
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	var dfs func(int, int) [][2]int
+	dfs = func(x, fa int) [][2]int {
+		v := nums[x]
+		res := make([][2]int, k)
+		for cd := range res {
+			res[cd] = [2]int{v, -v}
+		}
+
+		s0, s1 := -v, v
+		for _, y := range g[x] {
+			if y == fa {
+				continue
+			}
+			fy := dfs(y, x)
+			// 不反转
+			for cd := range res {
+				res[cd][0] += fy[max(cd-1, 0)][0]
+				res[cd][1] += fy[max(cd-1, 0)][1]
+			}
+			// 反转
+			s0 += fy[k-1][1]
+			s1 += fy[k-1][0]
+		}
+		// 反转
+		res[0][0] = max(res[0][0], s0)
+		res[0][1] = max(res[0][1], s1)
+
+		return res
+	}
+
+	return int64(dfs(0, -1)[0][0])
+}
+
+func subtreeInversionSum(edges [][]int, nums []int, k int) int64 {
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	f := [][2]int{}
+	var dfs func(int, int) (int, int, int)
+	dfs = func(x, fa int) (int, int, int) {
+		f = append(f, [2]int{}) // 用于刷表
+
+		s := nums[x]             // 子树和
+		notInv0, notInv1 := 0, 0 // 不反转 x 时的额外增量（0 表示上面反转了偶数次，1 表示上面反转了奇数次）
+		for _, y := range g[x] {
+			if y == fa {
+				continue
+			}
+			sy, y0, y1 := dfs(y, x)
+			s += sy
+			// 不反转 x，反转次数的奇偶性不变
+			notInv0 += y0
+			notInv1 += y1
+		}
+
+		subRes := f[len(f)-1] // 被刷表后的结果
+		f = f[:len(f)-1]
+
+		// 反转 x
+		// x 上面反转了偶数次，反转 x 会带来 -2 倍子树和的增量，且对于 x 的 k 级后代来说，上面反转了奇数次（所以是 subRes1）
+		inv0 := subRes[1] - s*2
+		// x 上面反转了奇数次，反转 x 会带来 2 倍子树和的增量，且对于 x 的 k 级后代来说，上面反转了偶数次（所以是 subRes0）
+		inv1 := subRes[0] + s*2
+
+		res0 := max(notInv0, inv0)
+		res1 := max(notInv1, inv1)
+
+		// 刷表法：更新 x 的 k 级祖先的状态
+		if len(f) >= k {
+			f[len(f)-k][0] += res0
+			f[len(f)-k][1] += res1
+		}
+
+		return s, res0, res1
+	}
+
+	s, res0, _ := dfs(0, -1)
+	return int64(s + res0) // 对于根节点来说，上面一定反转了偶数次（0 次）
+}
+```
+
+### Rust
+
+> 源码：[3544 Subtree Inversion Sum.rs](./3544%20Subtree%20Inversion%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subtree-inversion-sum/description/
+
+impl Solution {
+    pub fn subtree_inversion_sum(edges: Vec<Vec<i32>>, nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let k = k as usize;
+        let mut adj = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+
+        let mut parent = vec![usize::MAX; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stk = vec![0usize];
+        while let Some(u) = stk.pop() {
+            order.push(u);
+            for &v in &adj[u] {
+                if v != parent[u] {
+                    parent[v] = u;
+                    stk.push(v);
+                }
+            }
+        }
+
+        let mut dp = vec![Vec::<[i64; 2]>::new(); n];
+        for u in order.into_iter().rev() {
+            let v = nums[u] as i64;
+            let mut res = vec![[v, -v]; k];
+            let (mut s0, mut s1) = (-v, v);
+            for &y in &adj[u] {
+                if y == parent[u] {
+                    continue;
+                }
+                let fy = std::mem::take(&mut dp[y]);
+                for cd in 0..k {
+                    let prev_cd = cd.saturating_sub(1);
+                    res[cd][0] += fy[prev_cd][0];
+                    res[cd][1] += fy[prev_cd][1];
+                }
+                s0 += fy[k - 1][1];
+                s1 += fy[k - 1][0];
+            }
+            res[0][0] = res[0][0].max(s0);
+            res[0][1] = res[0][1].max(s1);
+            dp[u] = res;
+        }
+
+        dp[0][0][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3544](https://leetcode.cn/problems/subtree-inversion-sum/description/) · [LeetCode #3544](https://leetcode.com/problems/subtree-inversion-sum/description/)。

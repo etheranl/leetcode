@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-operation-for-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-operation-for-two-strings/description/) · [源码文件](./583%20Delete%20Operation%20for%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-operation-for-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-operation-for-two-strings/description/) | 源码：[JavaScript](./583%20Delete%20Operation%20for%20Two%20Strings.js) · [Go](./583%20Delete%20Operation%20for%20Two%20Strings.go) · [Rust](./583%20Delete%20Operation%20for%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[583 Delete Operation for Two Strings.js](./583%20Delete%20Operation%20for%20Two%20Strings.js)
 
 ```javascript
@@ -117,9 +119,78 @@ var minDistance = function (word1, word2) {
 };
 ```
 
+### Go
+
+> 源码：[583 Delete Operation for Two Strings.go](./583%20Delete%20Operation%20for%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-operation-for-two-strings/description/
+
+func minDistance(word1 string, word2 string) int {
+	m, n := len(word1), len(word2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+        f[i][0] = i
+	}
+	for j := 1; j <= n; j++ {
+		f[0][j] = j
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			a, b := word1[i-1], word2[j-1]
+			if a == b {
+				f[i][j] = f[i-1][j-1]
+			} else {
+				f[i][j] = 1 + min(f[i-1][j], f[i][j-1])
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[583 Delete Operation for Two Strings.rs](./583%20Delete%20Operation%20for%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-operation-for-two-strings/description/
+
+impl Solution {
+    pub fn min_distance(word1: String, word2: String) -> i32 {
+        let m = word1.len();
+        let n = word2.len();
+        let s: Vec<char> = word1.chars().collect();
+        let t: Vec<char> = word2.chars().collect();
+        let mut f = vec![vec![0; n + 1]; m + 1];
+
+        for i in 0..=m {
+            f[i][0] = i as i32;
+        }
+        for j in 0..=n {
+            f[0][j] = j as i32;
+        }
+
+        for i in 1..=m {
+            for j in 1..=n {
+                let a = s[i - 1];
+                let b = t[j - 1];
+                if a == b {
+                    f[i][j] = f[i - 1][j - 1];
+                } else {
+                    f[i][j] = std::cmp::min(f[i - 1][j], f[i][j - 1]) + 1;
+                }
+            }
+        }
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #583](https://leetcode.cn/problems/delete-operation-for-two-strings/description/) · [LeetCode #583](https://leetcode.com/problems/delete-operation-for-two-strings/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-character-frequencies-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-character-frequencies-equal/description/) · [源码文件](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-character-frequencies-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-character-frequencies-equal/description/) | 源码：[JavaScript](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.js) · [Go](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.go) · [Rust](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3389 Minimum Operations to Make Character Frequencies Equal.js](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.js)
 
 ```javascript
@@ -171,10 +173,202 @@ var makeStringGood = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3389 Minimum Operations to Make Character Frequencies Equal.go](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-character-frequencies-equal/description/
+
+import "slices"
+func makeStringGood(s string) int {
+	cnt := [26]int{}
+	for _, b := range s {
+		cnt[b-'a']++
+	}
+
+	targets := map[int]struct{}{}
+	targets[cnt[0]] = struct{}{}
+	for i := 1; i < len(cnt); i++ {
+		x, y := cnt[i-1], cnt[i]
+		targets[y] = struct{}{}
+		targets[x+y] = struct{}{}
+		targets[(x+y)/2] = struct{}{}
+		targets[(x+y+1)/2] = struct{}{}
+	}
+
+	ans := len(s) // target = 0 时的答案
+	f := [27]int{}
+	for target := range targets {
+		f[25] = min(cnt[25], abs(cnt[25]-target))
+		for i := 24; i >= 0; i-- {
+			x := cnt[i]
+			if x == 0 {
+				f[i] = f[i+1]
+				continue
+			}
+			// 单独操作 x（变成 target 或 0）
+			f[i] = f[i+1] + min(x, abs(x-target))
+			// x 变成 target 或 0，y 变成 target
+			y := cnt[i+1]
+			if 0 < y && y < target { // 只有当 y 需要变大时，才去执行第三种操作
+				if x > target { // x 变成 target
+					f[i] = min(f[i], f[i+2]+max(x-target, target-y))
+				} else { // x 变成 0
+					f[i] = min(f[i], f[i+2]+max(x, target-y))
+				}
+			}
+		}
+		ans = min(ans, f[0])
+	}
+	return ans
+}
+
+func abs(x int) int { if x < 0 { return -x }; return x }
+
+func makeStringGoodAC(s string) int {
+	cnt := [26]int{}
+	for _, b := range s {
+		cnt[b-'a']++
+	}
+	m := slices.Max(cnt[:])
+
+	ans := len(s) // target = 0 时的答案
+	f := [27]int{}
+	for target := 1; target <= m; target++ {
+		f[25] = min(cnt[25], abs(cnt[25]-target))
+		for i := 24; i >= 0; i-- {
+			x := cnt[i]
+			if x == 0 {
+				f[i] = f[i+1]
+				continue
+			}
+			// 单独操作 x（变成 target 或 0）
+			f[i] = f[i+1] + min(x, abs(x-target))
+			// x 变成 target 或 0，y 变成 target
+			y := cnt[i+1]
+			if 0 < y && y < target { // 只有当 y 需要变大时，才去执行第三种操作
+				if x > target { // x 变成 target
+					f[i] = min(f[i], f[i+2]+max(x-target, target-y))
+				} else { // x 变成 0
+					f[i] = min(f[i], f[i+2]+max(x, target-y))
+				}
+			}
+		}
+		ans = min(ans, f[0])
+	}
+	return ans
+}
+
+func makeStringGood2(s string) int {
+	n := len(s)
+	cnt := [26]int{}
+	for _, b := range s {
+		cnt[b-'a']++
+	}
+	mx := slices.Max(cnt[:])
+
+	ans := n
+	for target := 0; target <= mx; target++ {
+		calcOp := func(v int) int { return min(v, abs(target-v)) }
+		memo := [26]int{}
+		for i := range memo {
+			memo[i] = -1
+		}
+		var dfs func(int) int
+		dfs = func(i int) (res int) {
+			if i >= 26 {
+				return
+			}
+			p := &memo[i]
+			if *p != -1 {
+				return *p
+			}
+			defer func() { *p = res }()
+			x := cnt[i]
+			if x == 0 {
+				return dfs(i + 1)
+			}
+			if i == 25 {
+				return dfs(i+1) + calcOp(x)
+			}
+			y := cnt[i+1]
+			mn := calcOp(x) + calcOp(y)
+			// 只有当 y 需要变大时，才去执行第三种操作
+			if y < target {
+				if x > target { // x 夹带着第三种操作，变成 target
+					mn = min(mn, max(x-target, target-y))
+				} else { // x 夹带着第三种操作，变成 0
+					mn = min(mn, max(x, target-y))
+				}
+			}
+			return min(dfs(i+1)+calcOp(x), dfs(i+2)+mn)
+		}
+		ans = min(ans, dfs(0))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3389 Minimum Operations to Make Character Frequencies Equal.rs](./3389%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-character-frequencies-equal/description/
+
+impl Solution {
+    pub fn make_string_good(s: String) -> i32 {
+        let mut cnt = [0i32; 26];
+        for b in s.bytes() {
+            cnt[(b - b'a') as usize] += 1;
+        }
+
+        let mut targets = Vec::with_capacity(105);
+        targets.push(cnt[0]);
+        for i in 1..26 {
+            let (x, y) = (cnt[i - 1], cnt[i]);
+            targets.push(y);
+            targets.push(x + y);
+            targets.push((x + y) / 2);
+            targets.push((x + y + 1) / 2);
+        }
+        targets.sort_unstable();
+        targets.dedup();
+
+        let mut ans = s.len() as i32;
+        let mut f = [0i32; 27];
+        for target in targets {
+            f[25] = cnt[25].min((cnt[25] - target).abs());
+            for i in (0..25).rev() {
+                let x = cnt[i];
+                if x == 0 {
+                    f[i] = f[i + 1];
+                    continue;
+                }
+                let mut best = f[i + 1] + x.min((x - target).abs());
+                let y = cnt[i + 1];
+                if y > 0 && y < target {
+                    if x > target {
+                        best = best.min(f[i + 2] + (x - target).max(target - y));
+                    } else {
+                        best = best.min(f[i + 2] + x.max(target - y));
+                    }
+                }
+                f[i] = best;
+            }
+            ans = ans.min(f[0]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3389](https://leetcode.cn/problems/minimum-operations-to-make-character-frequencies-equal/description/) · [LeetCode #3389](https://leetcode.com/problems/minimum-operations-to-make-character-frequencies-equal/description/)。

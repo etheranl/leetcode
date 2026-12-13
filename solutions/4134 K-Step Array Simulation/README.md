@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-step-array-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-step-array-simulation/description/) · [源码文件](./4134%20K-Step%20Array%20Simulation.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-step-array-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-step-array-simulation/description/) | 源码：[JavaScript](./4134%20K-Step%20Array%20Simulation.js) · [Go](./4134%20K-Step%20Array%20Simulation.go) · [Rust](./4134%20K-Step%20Array%20Simulation.rs)
 
 ## 题目描述
 
@@ -263,6 +263,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4134 K-Step Array Simulation.js](./4134%20K-Step%20Array%20Simulation.js)
 
 ```javascript
@@ -297,9 +299,86 @@ function simulateArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4134 K-Step Array Simulation.go](./4134%20K-Step%20Array%20Simulation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-step-array-simulation/description/
+
+func simulateArray(nums []int, k int) []int {
+	updated := slices.Clone(nums)
+	n := len(nums)
+	for t := 0; t < k; t++ {
+		for i, x := range nums {
+			if i > 0 && x > nums[i-1] {
+				updated[i]++
+			}
+			if i < n-1 && x <= nums[i+1] {
+				updated[i]--
+			}
+		}
+		nums = slices.Clone(updated)
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[4134 K-Step Array Simulation.rs](./4134%20K-Step%20Array%20Simulation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-step-array-simulation/description/
+
+impl Solution {
+    pub fn simulate_array(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut nums = nums;
+
+        for k in [1, k - 1] {
+            let mut iter = nums.iter_mut();
+            let mut x = iter.next().unwrap();
+
+            'outer: while let Some(mut y) = iter.next() {
+                if x.cast_unsigned() <= y.cast_unsigned() {
+                    let less_than = x.cast_unsigned() < y.cast_unsigned();
+
+                    *x -= k;
+
+                    if less_than {
+                        for z in iter.by_ref() {
+                            x = z;
+
+                            if y.cast_unsigned() < x.cast_unsigned() {
+                                y = x;
+                            } else {
+                                if y.cast_unsigned() > x.cast_unsigned() {
+                                    *y += k;
+                                }
+
+                                continue 'outer;
+                            }
+                        }
+
+                        *y += k;
+
+                        break;
+                    }
+                }
+
+                x = y;
+            }
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4134](https://leetcode.cn/problems/k-step-array-simulation/description/) · [LeetCode #4134](https://leetcode.com/problems/k-step-array-simulation/description/)。

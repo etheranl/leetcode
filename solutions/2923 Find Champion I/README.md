@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-champion-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-champion-i/description/) · [源码文件](./2923%20Find%20Champion%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-champion-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-champion-i/description/) | 源码：[JavaScript](./2923%20Find%20Champion%20I.js) · [Go](./2923%20Find%20Champion%20I.go) · [Rust](./2923%20Find%20Champion%20I.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2923 Find Champion I.js](./2923%20Find%20Champion%20I.js)
 
 ```javascript
@@ -117,9 +119,49 @@ function findChampion(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2923 Find Champion I.go](./2923%20Find%20Champion%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-champion-i/description/
+
+func findChampion(grid [][]int) int {
+	n := len(grid)
+	for i := 0; ; i++ {
+		cnt := 0
+		for j, x := range grid[i] {
+			if i != j && x == 1 {
+				cnt++
+			}
+		}
+		if cnt == n-1 {
+			return i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2923 Find Champion I.rs](./2923%20Find%20Champion%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-champion-i/description/
+
+impl Solution {
+    pub fn find_champion(grid: Vec<Vec<i32>>) -> i32 {
+        grid.iter()
+            .position(|row| row.iter().filter(|&&cell| cell == 0).count() == 1)
+            .unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2923](https://leetcode.cn/problems/find-champion-i/description/) · [LeetCode #2923](https://leetcode.com/problems/find-champion-i/description/)。

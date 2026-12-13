@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-items-by-groups-respecting-dependencies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/description/) · [源码文件](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-items-by-groups-respecting-dependencies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/description/) | 源码：[JavaScript](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.js) · [Go](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.go) · [Rust](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1203 Sort Items by Groups Respecting Dependencies.js](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.js)
 
 ```javascript
@@ -182,9 +184,213 @@ function sortItems(n, m, group, beforeItems) {
 }
 ```
 
+### Go
+
+> 源码：[1203 Sort Items by Groups Respecting Dependencies.go](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/description/
+
+func sortItems(n int, m int, group []int, beforeItems [][]int) []int {
+	idx := m
+	groupItems := make([][]int, n+m)
+	itemDegree := make([]int, n)
+	groupDegree := make([]int, n+m)
+	itemGraph := make([][]int, n)
+	groupGraph := make([][]int, n+m)
+	for i, g := range group {
+		if g == -1 {
+			group[i] = idx
+			idx++
+		}
+		groupItems[group[i]] = append(groupItems[group[i]], i)
+	}
+	for i, gi := range group {
+		for _, j := range beforeItems[i] {
+			gj := group[j]
+			if gi == gj {
+				itemDegree[i]++
+				itemGraph[j] = append(itemGraph[j], i)
+			} else {
+				groupDegree[gi]++
+				groupGraph[gj] = append(groupGraph[gj], gi)
+			}
+		}
+	}
+	items := make([]int, n+m)
+	for i := range items {
+		items[i] = i
+	}
+	topoSort := func(degree []int, graph [][]int, items []int) []int {
+		q := []int{}
+		for _, i := range items {
+			if degree[i] == 0 {
+				q = append(q, i)
+			}
+		}
+		ans := []int{}
+		for len(q) > 0 {
+			i := q[0]
+			q = q[1:]
+			ans = append(ans, i)
+			for _, j := range graph[i] {
+				degree[j]--
+				if degree[j] == 0 {
+					q = append(q, j)
+				}
+			}
+		}
+		return ans
+	}
+	groupOrder := topoSort(groupDegree, groupGraph, items)
+	if len(groupOrder) != len(items) {
+		return nil
+	}
+	ans := []int{}
+	for _, gi := range groupOrder {
+		items = groupItems[gi]
+		itemOrder := topoSort(itemDegree, itemGraph, items)
+		if len(items) != len(itemOrder) {
+			return nil
+		}
+		ans = append(ans, itemOrder...)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1203 Sort Items by Groups Respecting Dependencies.rs](./1203%20Sort%20Items%20by%20Groups%20Respecting%20Dependencies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/description/
+
+use std::{iter, mem};
+
+#[derive(Default)]
+enum State {
+    #[default]
+    NotVisited,
+    Visiting,
+    Visited,
+}
+
+impl Solution {
+    fn dfs(graph: &[Vec<i32>], node: usize, states: &mut [State], result: &mut Vec<i32>) -> bool {
+        for &dependency in &graph[node] {
+            let state = &mut states[dependency as usize];
+
+            match state {
+                State::NotVisited => {
+                    *state = State::Visiting;
+
+                    if !Self::dfs(graph, dependency as usize, states, result) {
+                        return false;
+                    }
+                }
+                State::Visiting => return false,
+                State::Visited => {}
+            }
+        }
+
+        states[node] = State::Visited;
+        result.push(node as _);
+
+        true
+    }
+
+    fn topological_sort(
+        graph: &[Vec<i32>],
+        nodes: impl IntoIterator<Item = usize>,
+        states: &mut [State],
+        result: &mut Vec<i32>,
+    ) -> bool {
+        for node in nodes {
+            let state = &mut states[node];
+
+            if matches!(state, State::NotVisited) {
+                *state = State::Visiting;
+
+                if !Self::dfs(graph, node, states, result) {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+
+    pub fn sort_items(n: i32, m: i32, group: Vec<i32>, before_items: Vec<Vec<i32>>) -> Vec<i32> {
+        // Topologically sort items.
+
+        let n = n as usize;
+        let mut sorted_items = Vec::with_capacity(n);
+        let mut states = iter::repeat_with(State::default).take(n).collect::<Vec<_>>();
+
+        if !Self::topological_sort(&before_items, 0..n, &mut states, &mut sorted_items) {
+            return Vec::new();
+        }
+
+        // Assign group to all items.
+
+        let mut m = m;
+        let mut group = group;
+
+        for group in &mut group {
+            if *group == -1 {
+                *group = m;
+                m += 1;
+            }
+        }
+
+        // Build group graph.
+
+        let m = m as usize;
+        let mut group_graph = vec![Vec::new(); m];
+
+        for (item, dependencies) in before_items.iter().enumerate() {
+            let current_group = group[item];
+            let current_group_dependencies = &mut group_graph[current_group as usize];
+
+            for &dependency in dependencies {
+                let dependency_group = group[dependency as usize];
+
+                if dependency_group != current_group {
+                    current_group_dependencies.push(dependency_group);
+                }
+            }
+        }
+
+        // Topologically sort groups.
+
+        let mut sorted_groups = Vec::with_capacity(m);
+
+        states.clear();
+        states.extend(iter::repeat_with(State::default).take(m));
+
+        if !Self::topological_sort(&group_graph, 0..m, &mut states, &mut sorted_groups) {
+            return Vec::new();
+        }
+
+        let mut groups = vec![Vec::new(); m];
+
+        for item in sorted_items {
+            groups[group[item as usize] as usize].push(item);
+        }
+
+        sorted_groups
+            .into_iter()
+            .flat_map(|group| mem::take(&mut groups[group as usize]))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1203](https://leetcode.cn/problems/sort-items-by-groups-respecting-dependencies/description/) · [LeetCode #1203](https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/description/)。

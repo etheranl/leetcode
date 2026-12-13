@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-shortest-superstring-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-shortest-superstring-ii/description/) · [源码文件](./3571%20Find%20the%20Shortest%20Superstring%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-shortest-superstring-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-shortest-superstring-ii/description/) | 源码：[JavaScript](./3571%20Find%20the%20Shortest%20Superstring%20II.js) · [Go](./3571%20Find%20the%20Shortest%20Superstring%20II.go) · [Rust](./3571%20Find%20the%20Shortest%20Superstring%20II.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3571 Find the Shortest Superstring II.js](./3571%20Find%20the%20Shortest%20Superstring%20II.js)
 
 ```javascript
@@ -138,9 +140,69 @@ function shortestSuperstring(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[3571 Find the Shortest Superstring II.go](./3571%20Find%20the%20Shortest%20Superstring%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-shortest-superstring-ii/description/
+
+func shortestSuperstring(s1 string, s2 string) string {
+	m, n := len(s1), len(s2)
+
+	if m > n {
+		return shortestSuperstring(s2, s1)
+	}
+
+	if strings.Contains(s2, s1) {
+		return s2
+	}
+
+	for i := 0; i < m; i++ {
+		if strings.HasPrefix(s2, s1[i:]) {
+			return s1[:i] + s2
+		}
+		if strings.HasSuffix(s2, s1[:m-i]) {
+			return s2 + s1[m-i:]
+		}
+	}
+
+	return s1 + s2
+}
+```
+
+### Rust
+
+> 源码：[3571 Find the Shortest Superstring II.rs](./3571%20Find%20the%20Shortest%20Superstring%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-shortest-superstring-ii/description/
+
+impl Solution {
+    pub fn shortest_superstring(s1: String, s2: String) -> String {
+        if s1.len() > s2.len() {
+            return Self::shortest_superstring(s2, s1);
+        }
+        if s2.contains(&s1) {
+            return s2;
+        }
+        let m = s1.len();
+        for i in 0..m {
+            if s2.starts_with(&s1[i..]) {
+                return format!("{}{}", &s1[..i], s2);
+            }
+            if s2.ends_with(&s1[..m - i]) {
+                return format!("{}{}", s2, &s1[m - i..]);
+            }
+        }
+        format!("{}{}", s1, s2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3571](https://leetcode.cn/problems/find-the-shortest-superstring-ii/description/) · [LeetCode #3571](https://leetcode.com/problems/find-the-shortest-superstring-ii/description/)。

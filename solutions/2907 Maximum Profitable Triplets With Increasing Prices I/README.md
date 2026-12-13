@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-i/description/) · [源码文件](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-i/description/) | 源码：[JavaScript](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.js) · [Go](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.go) · [Rust](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2907 Maximum Profitable Triplets With Increasing Prices I.js](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.js)
 
 ```javascript
@@ -134,9 +136,77 @@ function maxProfit(prices, profits) {
 }
 ```
 
+### Go
+
+> 源码：[2907 Maximum Profitable Triplets With Increasing Prices I.go](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-i/description/
+
+func maxProfit(prices []int, profits []int) int {
+	n := len(prices)
+	ans := -1
+	for j, x := range profits {
+		left, right := 0, 0
+		for i := 0; i < j; i++ {
+			if prices[i] < prices[j] {
+				left = max(left, profits[i])
+			}
+		}
+		for k := j + 1; k < n; k++ {
+			if prices[j] < prices[k] {
+				right = max(right, profits[k])
+			}
+		}
+		if left > 0 && right > 0 {
+			ans = max(ans, left+x+right)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2907 Maximum Profitable Triplets With Increasing Prices I.rs](./2907%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-i/description/
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>, profits: Vec<i32>) -> i32 {
+        let n = prices.len();
+        let mut ans = -1;
+
+        for j in 0..n {
+            let mut left = 0;
+            let mut right = 0;
+
+            for i in 0..j {
+                if prices[i] < prices[j] {
+                    left = left.max(profits[i]);
+                }
+            }
+
+            for k in j + 1..n {
+                if prices[j] < prices[k] {
+                    right = right.max(profits[k]);
+                }
+            }
+
+            if left > 0 && right > 0 {
+                ans = ans.max(left + profits[j] + right);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2907](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-i/description/) · [LeetCode #2907](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-i/description/)。

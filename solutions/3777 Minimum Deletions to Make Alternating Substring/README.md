@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-alternating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-alternating-substring/description/) · [源码文件](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-alternating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-alternating-substring/description/) | 源码：[JavaScript](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.js) · [Go](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.go) · [Rust](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.rs)
 
 ## 题目描述
 
@@ -272,6 +272,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3777 Minimum Deletions to Make Alternating Substring.js](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.js)
 
 ```javascript
@@ -337,9 +339,139 @@ function minDeletions(s, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3777 Minimum Deletions to Make Alternating Substring.go](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-alternating-substring/description/
+
+type binaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *binaryIndexedTree {
+	return &binaryIndexedTree{
+		n: n,
+		c: make([]int, n+1),
+	}
+}
+
+func (bit *binaryIndexedTree) update(x, delta int) {
+	for x <= bit.n {
+		bit.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (bit *binaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += bit.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func minDeletions(s string, queries [][]int) []int {
+	n := len(s)
+	nums := make([]int, n)
+	bit := newBinaryIndexedTree(n)
+
+	for i := 1; i < n; i++ {
+		if s[i] == s[i-1] {
+			nums[i] = 1
+			bit.update(i+1, 1)
+		}
+	}
+
+	ans := make([]int, 0)
+
+	for _, q := range queries {
+		if q[0] == 1 {
+			j := q[1]
+
+			delta := (nums[j] ^ 1 - nums[j])
+			nums[j] ^= 1
+			bit.update(j+1, delta)
+
+			if j+1 < n {
+				delta = (nums[j+1] ^ 1 - nums[j+1])
+				nums[j+1] ^= 1
+				bit.update(j+2, delta)
+			}
+		} else {
+			l, r := q[1], q[2]
+			ans = append(ans, bit.query(r+1)-bit.query(l+1))
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3777 Minimum Deletions to Make Alternating Substring.rs](./3777%20Minimum%20Deletions%20to%20Make%20Alternating%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-alternating-substring/description/
+
+impl Solution {
+    pub fn min_deletions(s: String, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut nums = vec![0i32; n];
+        let mut bit = vec![0i32; n + 1];
+
+        let update = |bit: &mut [i32], mut x: usize, delta: i32| {
+            while x < bit.len() {
+                bit[x] += delta;
+                x += x & x.wrapping_neg();
+            }
+        };
+        let query = |bit: &[i32], mut x: usize| -> i32 {
+            let mut res = 0;
+            while x > 0 {
+                res += bit[x];
+                x -= x & x.wrapping_neg();
+            }
+            res
+        };
+
+        for i in 1..n {
+            if bytes[i] == bytes[i - 1] {
+                nums[i] = 1;
+                update(&mut bit, i + 1, 1);
+            }
+        }
+
+        let mut ans = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let j = q[1] as usize;
+                let nv = nums[j] ^ 1;
+                update(&mut bit, j + 1, nv - nums[j]);
+                nums[j] = nv;
+                if j + 1 < n {
+                    let nv2 = nums[j + 1] ^ 1;
+                    update(&mut bit, j + 2, nv2 - nums[j + 1]);
+                    nums[j + 1] = nv2;
+                }
+            } else {
+                let (l, r) = (q[1] as usize, q[2] as usize);
+                ans.push(query(&bit, r + 1) - query(&bit, l + 1));
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3777](https://leetcode.cn/problems/minimum-deletions-to-make-alternating-substring/description/) · [LeetCode #3777](https://leetcode.com/problems/minimum-deletions-to-make-alternating-substring/description/)。

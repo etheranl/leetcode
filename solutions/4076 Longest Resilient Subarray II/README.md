@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-resilient-subarray-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-resilient-subarray-ii/description/) · [源码文件](./4076%20Longest%20Resilient%20Subarray%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-resilient-subarray-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-resilient-subarray-ii/description/) | 源码：[JavaScript](./4076%20Longest%20Resilient%20Subarray%20II.js) · [Go](./4076%20Longest%20Resilient%20Subarray%20II.go) · [Rust](./4076%20Longest%20Resilient%20Subarray%20II.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4076 Longest Resilient Subarray II.js](./4076%20Longest%20Resilient%20Subarray%20II.js)
 
 ```javascript
@@ -158,9 +160,96 @@ function resilientSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4076 Longest Resilient Subarray II.go](./4076%20Longest%20Resilient%20Subarray%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-resilient-subarray-ii/description/
+
+func resilientSubarray(nums []int, k int) int {
+	ans, cnt := 0, 0
+	for i, v := range nums {
+		x := v % k
+		if i > 0 && nums[i-1]%k == x {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		if int64(x)*int64(cnt-1)%int64(k) == 0 {
+			ans = max(ans, cnt)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4076 Longest Resilient Subarray II.rs](./4076%20Longest%20Resilient%20Subarray%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-resilient-subarray-ii/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    fn shrink(k: NonZero<u32>, mut length: u32, remainder: u32, mut sum_remainder: u32) -> u32 {
+        while remainder != sum_remainder {
+            if sum_remainder < remainder {
+                sum_remainder += k.get();
+            }
+
+            sum_remainder -= remainder;
+            length -= 1;
+        }
+
+        length
+    }
+
+    pub fn resilient_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = NonZero::<u32>::new(k.cast_unsigned()).unwrap();
+        let mut iter = nums.iter().copied();
+        let mut length = 1;
+        let mut remainder = iter.next().unwrap() % k;
+        let mut sum_remainder = remainder;
+        let mut result = 1_u32;
+
+        for num in iter {
+            let r = num % k;
+
+            if r == remainder {
+                length += 1;
+                sum_remainder += r;
+
+                if sum_remainder >= k.get() {
+                    sum_remainder -= k.get();
+                }
+            } else {
+                if length > result {
+                    result = result.max(Self::shrink(k, length, remainder, sum_remainder));
+                }
+
+                length = 1;
+                remainder = r;
+                sum_remainder = r;
+            }
+        }
+
+        if length > result {
+            result = result.max(Self::shrink(k, length, remainder, sum_remainder));
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4076](https://leetcode.cn/problems/longest-resilient-subarray-ii/description/) · [LeetCode #4076](https://leetcode.com/problems/longest-resilient-subarray-ii/description/)。

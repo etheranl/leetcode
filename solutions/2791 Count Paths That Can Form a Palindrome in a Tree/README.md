@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/) · [源码文件](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/) | 源码：[JavaScript](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.js) · [Go](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.go) · [Rust](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2791 Count Paths That Can Form a Palindrome in a Tree.js](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.js)
 
 ```javascript
@@ -126,9 +128,80 @@ function countPalindromePaths(parent, s) {
 }
 ```
 
+### Go
+
+> 源码：[2791 Count Paths That Can Form a Palindrome in a Tree.go](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/
+
+func countPalindromePaths(parent []int, s string) (ans int64) {
+	type pair struct{ i, v int }
+	n := len(parent)
+	g := make([][]pair, n)
+	for i := 1; i < n; i++ {
+		p := parent[i]
+		g[p] = append(g[p], pair{i, 1 << (s[i] - 'a')})
+	}
+	cnt := map[int]int{0: 1}
+	var dfs func(i, xor int)
+	dfs = func(i, xor int) {
+		for _, e := range g[i] {
+			x := xor ^ e.v
+			ans += int64(cnt[x])
+			for k := 0; k < 26; k++ {
+				ans += int64(cnt[x^(1<<k)])
+			}
+			cnt[x]++
+			dfs(e.i, x)
+		}
+	}
+	dfs(0, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2791 Count Paths That Can Form a Palindrome in a Tree.rs](./2791%20Count%20Paths%20That%20Can%20Form%20a%20Palindrome%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_palindrome_paths(parent: Vec<i32>, s: String) -> i64 {
+        let n = parent.len();
+        let bytes = s.as_bytes();
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            let p = parent[i] as usize;
+            g[p].push((i, 1u32 << (bytes[i] - b'a')));
+        }
+        let mut cnt: HashMap<u32, i64> = HashMap::with_capacity(n);
+        cnt.insert(0, 1);
+        let mut ans = 0i64;
+        let mut stack = vec![(0usize, 0u32)];
+        while let Some((u, xor)) = stack.pop() {
+            for &(v, mask) in &g[u] {
+                let x = xor ^ mask;
+                ans += *cnt.get(&x).unwrap_or(&0);
+                for k in 0..26 {
+                    ans += *cnt.get(&(x ^ (1u32 << k))).unwrap_or(&0);
+                }
+                *cnt.entry(x).or_insert(0) += 1;
+                stack.push((v, x));
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2791](https://leetcode.cn/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/) · [LeetCode #2791](https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/description/)。

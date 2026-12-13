@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`有序集合`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/brightest-position-on-street/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brightest-position-on-street/description/) · [源码文件](./2021%20Brightest%20Position%20on%20Street.js)
+> [力扣中文题面](https://leetcode.cn/problems/brightest-position-on-street/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brightest-position-on-street/description/) | 源码：[JavaScript](./2021%20Brightest%20Position%20on%20Street.js) · [Go](./2021%20Brightest%20Position%20on%20Street.go) · [Rust](./2021%20Brightest%20Position%20on%20Street.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2021 Brightest Position on Street.js](./2021%20Brightest%20Position%20on%20Street.js)
 
 ```javascript
@@ -144,9 +146,73 @@ var brightestPosition = function (lights) {
 };
 ```
 
+### Go
+
+> 源码：[2021 Brightest Position on Street.go](./2021%20Brightest%20Position%20on%20Street.go)
+
+```go
+// @desc see:https://leetcode.com/problems/brightest-position-on-street/description/
+
+func brightestPosition(lights [][]int) (ans int) {
+	d := map[int]int{}
+	for _, x := range lights {
+		l, r := x[0]-x[1], x[0]+x[1]
+		d[l]++
+		d[r+1]--
+	}
+	keys := make([]int, 0, len(d))
+	for i := range d {
+		keys = append(keys, i)
+	}
+	sort.Ints(keys)
+	mx, s := 0, 0
+	for _, i := range keys {
+		s += d[i]
+		if mx < s {
+			mx = s
+			ans = i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2021 Brightest Position on Street.rs](./2021%20Brightest%20Position%20on%20Street.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/brightest-position-on-street/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn brightest_position(lights: Vec<Vec<i32>>) -> i32 {
+        let mut diff: BTreeMap<i64, i32> = BTreeMap::new();
+        for light in lights {
+            let pos = light[0] as i64;
+            let r = light[1] as i64;
+            *diff.entry(pos - r).or_insert(0) += 1;
+            *diff.entry(pos + r + 1).or_insert(0) -= 1;
+        }
+        let mut mx = 0;
+        let mut cur = 0;
+        let mut ans = 0i32;
+        for (pos, delta) in diff {
+            cur += delta;
+            if cur > mx {
+                mx = cur;
+                ans = pos as i32;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2021](https://leetcode.cn/problems/brightest-position-on-street/description/) · [LeetCode #2021](https://leetcode.com/problems/brightest-position-on-street/description/)。

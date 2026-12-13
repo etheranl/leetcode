@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/chunk-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/chunk-array/description/) · [源码文件](./2677%20Chunk%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/chunk-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/chunk-array/description/) | 源码：[JavaScript](./2677%20Chunk%20Array.js)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2677 Chunk Array.js](./2677%20Chunk%20Array.js)
 
 ```javascript
@@ -112,5 +114,5 @@ var chunk = function (arr, size) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2677](https://leetcode.cn/problems/chunk-array/description/) · [LeetCode #2677](https://leetcode.com/problems/chunk-array/description/)。

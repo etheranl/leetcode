@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-subsequences/description/) · [源码文件](./115%20Distinct%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-subsequences/description/) | 源码：[JavaScript](./115%20Distinct%20Subsequences.js) · [Go](./115%20Distinct%20Subsequences.go) · [Rust](./115%20Distinct%20Subsequences.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[115 Distinct Subsequences.js](./115%20Distinct%20Subsequences.js)
 
 ```javascript
@@ -149,9 +151,72 @@ var numDistinct = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[115 Distinct Subsequences.go](./115%20Distinct%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-subsequences/description/
+
+func numDistinct(s string, t string) int {
+	m, n := len(s), len(t)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := 0; i <= m; i++ {
+		f[i][0] = 1
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if s[i-1] == t[j-1] {
+				f[i][j] += f[i-1][j-1]
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[115 Distinct Subsequences.rs](./115%20Distinct%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-subsequences/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn num_distinct(s: String, t: String) -> i32 {
+        let n = s.len();
+        let m = t.len();
+        let mut dp: Vec<Vec<u64>> = vec![vec![0; m + 1]; n + 1];
+
+        // Initialize the dp vector
+        for i in 0..=n {
+            dp[i][0] = 1;
+        }
+
+        // Begin the actual dp process
+        for i in 1..=n {
+            for j in 1..=m {
+                dp[i][j] = if s.as_bytes()[i - 1] == t.as_bytes()[j - 1] {
+                    dp[i - 1][j] + dp[i - 1][j - 1]
+                } else {
+                    dp[i - 1][j]
+                };
+            }
+        }
+
+        dp[n][m] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #115](https://leetcode.cn/problems/distinct-subsequences/description/) · [LeetCode #115](https://leetcode.com/problems/distinct-subsequences/description/)。

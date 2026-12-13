@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/twisted-mirror-path-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/twisted-mirror-path-count/description/) · [源码文件](./3665%20Twisted%20Mirror%20Path%20Count.js)
+> [力扣中文题面](https://leetcode.cn/problems/twisted-mirror-path-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/twisted-mirror-path-count/description/) | 源码：[JavaScript](./3665%20Twisted%20Mirror%20Path%20Count.js) · [Go](./3665%20Twisted%20Mirror%20Path%20Count.go) · [Rust](./3665%20Twisted%20Mirror%20Path%20Count.rs)
 
 ## 题目描述
 
@@ -231,6 +231,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3665 Twisted Mirror Path Count.js](./3665%20Twisted%20Mirror%20Path%20Count.js)
 
 ```javascript
@@ -279,9 +281,80 @@ function uniquePaths(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3665 Twisted Mirror Path Count.go](./3665%20Twisted%20Mirror%20Path%20Count.go)
+
+```go
+// @desc see:https://leetcode.com/problems/twisted-mirror-path-count/description/
+
+func uniquePaths(grid [][]int) int {
+	const mod = int(1e9 + 7)
+	m, n := len(grid), len(grid[0])
+	f := make([][][2]int, m)
+	for i := range f {
+		f[i] = make([][2]int, n)
+	}
+	for i, row := range grid {
+		for j, x := range row {
+			r, d := 0, 0
+			if j > 0 {
+				r = f[i][j-1][0]
+			}
+			if i > 0 {
+				d = f[i-1][j][1]
+			}
+			if i == 0 && j == 0 {
+				d = 1
+			}
+			if x == 1 {
+				f[i][j] = [2]int{d, r}
+			} else {
+				s := (r + d) % mod
+				f[i][j] = [2]int{s, s}
+			}
+		}
+	}
+	return f[m-1][n-1][0]
+}
+```
+
+### Rust
+
+> 源码：[3665 Twisted Mirror Path Count.rs](./3665%20Twisted%20Mirror%20Path%20Count.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/twisted-mirror-path-count/description/
+
+impl Solution {
+    pub fn unique_paths(grid: Vec<Vec<i32>>) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut f = vec![vec![(0i32, 0i32); n]; m];
+        for i in 0..m {
+            for j in 0..n {
+                let r = if j > 0 { f[i][j - 1].0 } else { 0 };
+                let mut d = if i > 0 { f[i - 1][j].1 } else { 0 };
+                if i == 0 && j == 0 {
+                    d = 1;
+                }
+                f[i][j] = if grid[i][j] == 1 {
+                    (d, r)
+                } else {
+                    let s = (r + d) % MOD;
+                    (s, s)
+                };
+            }
+        }
+        f[m - 1][n - 1].0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3665](https://leetcode.cn/problems/twisted-mirror-path-count/description/) · [LeetCode #3665](https://leetcode.com/problems/twisted-mirror-path-count/description/)。

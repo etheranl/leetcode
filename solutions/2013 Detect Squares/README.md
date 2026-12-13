@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`计数`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/detect-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-squares/description/) · [源码文件](./2013%20Detect%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/detect-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-squares/description/) | 源码：[JavaScript](./2013%20Detect%20Squares.js) · [Go](./2013%20Detect%20Squares.go) · [Rust](./2013%20Detect%20Squares.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2013 Detect Squares.js](./2013%20Detect%20Squares.js)
 
 ```javascript
@@ -156,10 +158,123 @@ DetectSquares.prototype.count = function(point) {
 };
 ```
 
+### Go
+
+> 源码：[2013 Detect Squares.go](./2013%20Detect%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/detect-squares/description/
+
+type DetectSquares struct {
+	cnt map[int]map[int]int
+}
+
+func Constructor() DetectSquares {
+	return DetectSquares{map[int]map[int]int{}}
+}
+
+func (this *DetectSquares) Add(point []int) {
+	x, y := point[0], point[1]
+	if _, ok := this.cnt[x]; !ok {
+		this.cnt[x] = map[int]int{}
+	}
+	this.cnt[x][y]++
+}
+
+func (this *DetectSquares) Count(point []int) (ans int) {
+	x1, y1 := point[0], point[1]
+	if cnt1, ok := this.cnt[x1]; ok {
+		for x2, cnt2 := range this.cnt {
+			if x2 != x1 {
+				d := x2 - x1
+				ans += cnt2[y1] * cnt1[y1+d] * cnt2[y1+d]
+				ans += cnt2[y1] * cnt1[y1-d] * cnt2[y1-d]
+			}
+		}
+	}
+	return
+}
+
+/**
+ * Your DetectSquares object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Add(point);
+ * param_2 := obj.Count(point);
+ */
+```
+
+### Rust
+
+> 源码：[2013 Detect Squares.rs](./2013%20Detect%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/detect-squares/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+pub struct DetectSquares {
+    points: HashMap<u16, HashMap<u16, u16>>,
+}
+
+impl DetectSquares {
+    fn new() -> Self {
+        Self { points: HashMap::new() }
+    }
+
+    fn add(&mut self, point: Vec<i32>) {
+        let [x, y] = point.try_into().ok().unwrap();
+        let x = x as u16;
+        let y = y as u16;
+
+        match self.points.entry(x) {
+            Entry::Occupied(entry) => match entry.into_mut().entry(y) {
+                Entry::Occupied(entry) => *entry.into_mut() += 1,
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            },
+            Entry::Vacant(entry) => {
+                entry.insert(HashMap::from([(y, 1)]));
+            }
+        }
+    }
+
+    fn count(&self, point: Vec<i32>) -> i32 {
+        let [x_0, y_0] = point.try_into().ok().unwrap();
+        let x_0 = x_0 as u16;
+        let y_0 = y_0 as u16;
+        let mut result = 0;
+
+        if let Some(column_0) = self.points.get(&x_0) {
+            for (&y_1, &count_0) in column_0 {
+                if y_0 == y_1 {
+                    continue;
+                }
+
+                let d = y_1.wrapping_sub(y_0);
+
+                for x_1 in [x_0.wrapping_sub(d), x_0.wrapping_add(d)] {
+                    if let Some(column_1) = self.points.get(&x_1)
+                        && let Some(&count_1) = column_1.get(&y_0)
+                        && let Some(&count_2) = column_1.get(&y_1)
+                    {
+                        result += u32::from(count_0) * u32::from(count_1) * u32::from(count_2);
+                    }
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2013](https://leetcode.cn/problems/detect-squares/description/) · [LeetCode #2013](https://leetcode.com/problems/detect-squares/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-letter-card-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-letter-card-game/description/) · [源码文件](./3664%20Two-Letter%20Card%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-letter-card-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-letter-card-game/description/) | 源码：[JavaScript](./3664%20Two-Letter%20Card%20Game.js) · [Go](./3664%20Two-Letter%20Card%20Game.go) · [Rust](./3664%20Two-Letter%20Card%20Game.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3664 Two-Letter Card Game.js](./3664%20Two-Letter%20Card%20Game.js)
 
 ```javascript
@@ -165,10 +167,118 @@ var score = function(cards, x) {
 };
 ```
 
+### Go
+
+> 源码：[3664 Two-Letter Card Game.go](./3664%20Two-Letter%20Card%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-letter-card-game/description/
+
+// 计算这一组的得分（配对个数），以及剩余元素个数
+func calc(cnt []int, x byte) (int, int) {
+	sum, mx := 0, 0
+	for i, c := range cnt {
+		if i != int(x-'a') {
+			sum += c
+			mx = max(mx, c)
+		}
+	}
+	pairs := min(sum/2, sum-mx)
+	return pairs, sum - pairs*2
+}
+
+func score(cards []string, x byte) int {
+	var cnt1, cnt2 [10]int
+	for _, s := range cards {
+		if s[0] == x {
+			cnt1[s[1]-'a']++
+		} else if s[1] == x {
+			cnt2[s[0]-'a']++
+		}
+	}
+
+	pairs1, left1 := calc(cnt1[:], x)
+	pairs2, left2 := calc(cnt2[:], x)
+	ans := pairs1 + pairs2 // 不考虑 xx 时的得分
+
+	cntXX := cnt1[x-'a']
+	// 把 xx 和剩下的 x? 和 ?x 配对
+	// 每有 1 个 xx，得分就能增加一，但这不能超过剩下的 x? 和 ?x 的个数 left1+left2
+	if cntXX > 0 {
+		mn := min(cntXX, left1+left2)
+		ans += mn
+		cntXX -= mn
+	}
+
+	// 如果还有 xx，就撤销之前的配对，比如 (ax,bx) 改成 (ax,xx) 和 (bx,xx)
+	// 每有 2 个 xx，得分就能增加一，但这不能超过之前的配对个数 pairs1+pairs2
+	// 由于这种方案平均每个 xx 只能增加 0.5 分，不如上面的，所以先考虑把 xx 和剩下的 x? 和 ?x 配对，再考虑撤销之前的配对
+	if cntXX > 0 {
+		ans += min(cntXX/2, pairs1+pairs2)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3664 Two-Letter Card Game.rs](./3664%20Two-Letter%20Card%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-letter-card-game/description/
+
+impl Solution {
+    pub fn score(cards: Vec<String>, x: char) -> i32 {
+        let xb = x as u8;
+        let xi = (xb - b'a') as usize;
+        let mut cnt1 = [0i32; 26];
+        let mut cnt2 = [0i32; 26];
+        for s in &cards {
+            let b = s.as_bytes();
+            if b[0] == xb {
+                cnt1[(b[1] - b'a') as usize] += 1;
+            } else if b[1] == xb {
+                cnt2[(b[0] - b'a') as usize] += 1;
+            }
+        }
+
+        let calc = |cnt: &[i32; 26]| -> (i32, i32) {
+            let mut sum = 0;
+            let mut mx = 0;
+            for (i, &c) in cnt.iter().enumerate() {
+                if i != xi {
+                    sum += c;
+                    mx = mx.max(c);
+                }
+            }
+            let pairs = (sum / 2).min(sum - mx);
+            (pairs, sum - pairs * 2)
+        };
+
+        let (pairs1, left1) = calc(&cnt1);
+        let (pairs2, left2) = calc(&cnt2);
+        let mut ans = pairs1 + pairs2;
+
+        let mut cnt_xx = cnt1[xi];
+        if cnt_xx > 0 {
+            let mn = cnt_xx.min(left1 + left2);
+            ans += mn;
+            cnt_xx -= mn;
+        }
+        if cnt_xx > 0 {
+            ans += (cnt_xx / 2).min(pairs1 + pairs2);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3664](https://leetcode.cn/problems/two-letter-card-game/description/) · [LeetCode #3664](https://leetcode.com/problems/two-letter-card-game/description/)。

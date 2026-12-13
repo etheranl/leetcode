@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-shadow-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-shadow-pairs-i/description/) · [源码文件](./4054%20Count%20Shadow%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-shadow-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-shadow-pairs-i/description/) | 源码：[JavaScript](./4054%20Count%20Shadow%20Pairs%20I.js) · [Go](./4054%20Count%20Shadow%20Pairs%20I.go) · [Rust](./4054%20Count%20Shadow%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -249,6 +249,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4054 Count Shadow Pairs I.js](./4054%20Count%20Shadow%20Pairs%20I.js)
 
 ```javascript
@@ -285,10 +287,81 @@ var shadowPairs = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4054 Count Shadow Pairs I.go](./4054%20Count%20Shadow%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-shadow-pairs-i/description/
+
+func shadowPairs(nums []int) int64 {
+	var result int64
+	var stkVal, stkCnt []int
+	total := 0
+	for _, x := range nums {
+		for len(stkVal) > 0 && stkVal[len(stkVal)-1] > x {
+			stkVal = stkVal[:len(stkVal)-1]
+			total -= stkCnt[len(stkCnt)-1]
+			stkCnt = stkCnt[:len(stkCnt)-1]
+		}
+		if len(stkVal) > 0 && stkVal[len(stkVal)-1] == x {
+			result += int64(total - stkCnt[len(stkCnt)-1])
+			stkCnt[len(stkCnt)-1]++
+		} else {
+			result += int64(total)
+			stkVal = append(stkVal, x)
+			stkCnt = append(stkCnt, 1)
+		}
+		total++
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4054 Count Shadow Pairs I.rs](./4054%20Count%20Shadow%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-shadow-pairs-i/description/
+
+impl Solution {
+    pub fn shadow_pairs(nums: Vec<i32>) -> i64 {
+        let mut result = 0_i64;
+        let mut stk_val: Vec<i32> = Vec::new();
+        let mut stk_cnt: Vec<i64> = Vec::new();
+        let mut total = 0_i64;
+
+        for x in nums {
+            while let Some(&top) = stk_val.last() {
+                if top > x {
+                    stk_val.pop();
+                    total -= stk_cnt.pop().unwrap();
+                } else {
+                    break;
+                }
+            }
+            if stk_val.last() == Some(&x) {
+                let last_cnt = *stk_cnt.last().unwrap();
+                result += total - last_cnt;
+                *stk_cnt.last_mut().unwrap() += 1;
+            } else {
+                result += total;
+                stk_val.push(x);
+                stk_cnt.push(1);
+            }
+            total += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4054](https://leetcode.cn/problems/count-shadow-pairs-i/description/) · [LeetCode #4054](https://leetcode.com/problems/count-shadow-pairs-i/description/)。

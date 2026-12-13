@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/self-dividing-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/self-dividing-numbers/description/) · [源码文件](./728%20Self%20Dividing%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/self-dividing-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/self-dividing-numbers/description/) | 源码：[JavaScript](./728%20Self%20Dividing%20Numbers.js) · [Go](./728%20Self%20Dividing%20Numbers.go) · [Rust](./728%20Self%20Dividing%20Numbers.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[728 Self Dividing Numbers.js](./728%20Self%20Dividing%20Numbers.js)
 
 ```javascript
@@ -123,9 +125,59 @@ function selfDividingNumbers(left, right) {
 }
 ```
 
+### Go
+
+> 源码：[728 Self Dividing Numbers.go](./728%20Self%20Dividing%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/self-dividing-numbers/description/
+
+func selfDividingNumbers(left int, right int) (ans []int) {
+	check := func(x int) bool {
+		for y := x; y > 0; y /= 10 {
+			if y%10 == 0 || x%(y%10) != 0 {
+				return false
+			}
+		}
+		return true
+	}
+	for x := left; x <= right; x++ {
+		if check(x) {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[728 Self Dividing Numbers.rs](./728%20Self%20Dividing%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/self-dividing-numbers/description/
+
+impl Solution {
+    pub fn self_dividing_numbers(left: i32, right: i32) -> Vec<i32> {
+        fn check(x: i32) -> bool {
+            let mut y = x;
+            while y > 0 {
+                if y % 10 == 0 || x % (y % 10) != 0 {
+                    return false;
+                }
+                y /= 10;
+            }
+            true
+        }
+
+        (left..=right).filter(|&x| check(x)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #728](https://leetcode.cn/problems/self-dividing-numbers/description/) · [LeetCode #728](https://leetcode.com/problems/self-dividing-numbers/description/)。

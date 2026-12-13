@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/detonate-the-maximum-bombs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detonate-the-maximum-bombs/description/) · [源码文件](./2101%20Detonate%20the%20Maximum%20Bombs.js)
+> [力扣中文题面](https://leetcode.cn/problems/detonate-the-maximum-bombs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detonate-the-maximum-bombs/description/) | 源码：[JavaScript](./2101%20Detonate%20the%20Maximum%20Bombs.js) · [Go](./2101%20Detonate%20the%20Maximum%20Bombs.go) · [Rust](./2101%20Detonate%20the%20Maximum%20Bombs.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2101 Detonate the Maximum Bombs.js](./2101%20Detonate%20the%20Maximum%20Bombs.js)
 
 ```javascript
@@ -172,9 +174,148 @@ function maximumDetonation(bombs) {
 }
 ```
 
+### Go
+
+> 源码：[2101 Detonate the Maximum Bombs.go](./2101%20Detonate%20the%20Maximum%20Bombs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/detonate-the-maximum-bombs/description/
+
+func maximumDetonation(bombs [][]int) (ans int) {
+	n := len(bombs)
+	g := make([][]int, n)
+	for i, p1 := range bombs[:n-1] {
+		for j := i + 1; j < n; j++ {
+			p2 := bombs[j]
+			dist := math.Hypot(float64(p1[0]-p2[0]), float64(p1[1]-p2[1]))
+			if dist <= float64(p1[2]) {
+				g[i] = append(g[i], j)
+			}
+			if dist <= float64(p2[2]) {
+				g[j] = append(g[j], i)
+			}
+		}
+	}
+	for k := 0; k < n; k++ {
+		q := []int{k}
+		vis := make([]bool, n)
+		vis[k] = true
+		cnt := 0
+		for len(q) > 0 {
+			i := q[0]
+			q = q[1:]
+			cnt++
+			for _, j := range g[i] {
+				if !vis[j] {
+					vis[j] = true
+					q = append(q, j)
+				}
+			}
+		}
+		if cnt == n {
+			return n
+		}
+		ans = max(ans, cnt)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2101 Detonate the Maximum Bombs.rs](./2101%20Detonate%20the%20Maximum%20Bombs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/detonate-the-maximum-bombs/description/
+
+use std::cell::Cell;
+use std::iter;
+
+struct Node {
+    visited: Cell<bool>,
+    children: Vec<u8>,
+}
+
+struct Context {
+    graph: Box<[Node]>,
+    count: Cell<u8>,
+}
+
+impl Solution {
+    fn dfs(context: &Context, node: &Node) {
+        node.visited.set(true);
+        context.count.set(context.count.get() + 1);
+
+        for &child in &node.children {
+            let child = &context.graph[usize::from(child)];
+
+            if !child.visited.get() {
+                Self::dfs(context, child);
+            }
+        }
+    }
+
+    pub fn maximum_detonation(bombs: Vec<Vec<i32>>) -> i32 {
+        let mut graph = iter::repeat_with(|| Node {
+            visited: Cell::new(false),
+            children: Vec::new(),
+        })
+        .take(bombs.len())
+        .collect::<Box<_>>();
+
+        let mut iter = (0_u8..)
+            .zip(&bombs)
+            .map(|(i, bomb)| (i, <&[_; 3]>::try_from(bomb.as_slice()).ok().unwrap()));
+
+        while let Some((i, &[left_x, left_y, left_r])) = iter.next() {
+            let left_r_squared = i64::from(left_r).pow(2);
+
+            for (j, &[right_x, right_y, right_r]) in iter.clone() {
+                let d_squared = i64::from(right_x - left_x).pow(2) + i64::from(right_y - left_y).pow(2);
+                let right_r_squared = i64::from(right_r).pow(2);
+
+                if d_squared <= left_r_squared {
+                    graph[usize::from(i)].children.push(j);
+                }
+
+                if d_squared <= right_r_squared {
+                    graph[usize::from(j)].children.push(i);
+                }
+            }
+        }
+
+        let context = Context {
+            graph,
+            count: Cell::new(0),
+        };
+
+        let mut result = 0;
+
+        for node in 0..context.graph.len() as u8 {
+            let node = &context.graph[usize::from(node)];
+
+            if !node.visited.get() {
+                for node in &*context.graph {
+                    node.visited.set(false);
+                }
+
+                context.count.set(0);
+
+                Self::dfs(&context, node);
+
+                result = result.max(context.count.get());
+            }
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2101](https://leetcode.cn/problems/detonate-the-maximum-bombs/description/) · [LeetCode #2101](https://leetcode.com/problems/detonate-the-maximum-bombs/description/)。

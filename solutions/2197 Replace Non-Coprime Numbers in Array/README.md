@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`数学`、`最大公约数`、`数论`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-non-coprime-numbers-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-non-coprime-numbers-in-array/description/) · [源码文件](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-non-coprime-numbers-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-non-coprime-numbers-in-array/description/) | 源码：[JavaScript](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.js) · [Go](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.go) · [Rust](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2197 Replace Non-Coprime Numbers in Array.js](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.js)
 
 ```javascript
@@ -160,9 +162,81 @@ function replaceNonCoprimes(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2197 Replace Non-Coprime Numbers in Array.go](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-non-coprime-numbers-in-array/description/
+
+func replaceNonCoprimes(nums []int) []int {
+	stk := []int{}
+	for _, x := range nums {
+		stk = append(stk, x)
+		for len(stk) > 1 {
+			x = stk[len(stk)-1]
+			y := stk[len(stk)-2]
+			g := gcd(x, y)
+			if g == 1 {
+				break
+			}
+			stk = stk[:len(stk)-1]
+			stk[len(stk)-1] = x * y / g
+		}
+	}
+	return stk
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2197 Replace Non-Coprime Numbers in Array.rs](./2197%20Replace%20Non-Coprime%20Numbers%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-non-coprime-numbers-in-array/description/
+
+impl Solution {
+    pub fn replace_non_coprimes(nums: Vec<i32>) -> Vec<i32> {
+        fn gcd(mut a: i64, mut b: i64) -> i64 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        let mut stk: Vec<i64> = Vec::new();
+        for x in nums {
+            stk.push(x as i64);
+            while stk.len() > 1 {
+                let x = *stk.last().unwrap();
+                let y = stk[stk.len() - 2];
+                let g = gcd(x, y);
+                if g == 1 {
+                    break;
+                }
+                stk.pop();
+                let last = stk.last_mut().unwrap();
+                *last = x / g * y;
+            }
+        }
+
+        stk.into_iter().map(|v| v as i32).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2197](https://leetcode.cn/problems/replace-non-coprime-numbers-in-array/description/) · [LeetCode #2197](https://leetcode.com/problems/replace-non-coprime-numbers-in-array/description/)。

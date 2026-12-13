@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-string-k-distance-apart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-string-k-distance-apart/description/) · [源码文件](./358%20Rearrange%20String%20k%20Distance%20Apart.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-string-k-distance-apart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-string-k-distance-apart/description/) | 源码：[JavaScript](./358%20Rearrange%20String%20k%20Distance%20Apart.js) · [Go](./358%20Rearrange%20String%20k%20Distance%20Apart.go) · [Rust](./358%20Rearrange%20String%20k%20Distance%20Apart.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[358 Rearrange String k Distance Apart.js](./358%20Rearrange%20String%20k%20Distance%20Apart.js)
 
 ```javascript
@@ -169,9 +171,116 @@ var rearrangeString = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[358 Rearrange String k Distance Apart.go](./358%20Rearrange%20String%20k%20Distance%20Apart.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-string-k-distance-apart/description/
+
+func rearrangeString(s string, k int) string {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	pq := priorityqueue.NewWith(func(a, b any) int {
+		x := a.([2]int)
+		y := b.([2]int)
+		return y[0] - x[0]
+	})
+
+	for i := 0; i < 26; i++ {
+		if cnt[i] > 0 {
+			pq.Enqueue([2]int{cnt[i], i})
+		}
+	}
+
+	var q [][2]int
+	var ans strings.Builder
+
+	for pq.Size() > 0 {
+		p, _ := pq.Dequeue()
+		pair := p.([2]int)
+		pair[0]--
+		ans.WriteByte(byte('a' + pair[1]))
+		q = append(q, pair)
+
+		if len(q) >= k {
+			front := q[0]
+			q = q[1:]
+			if front[0] > 0 {
+				pq.Enqueue(front)
+			}
+		}
+	}
+
+	if ans.Len() < len(s) {
+		return ""
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[358 Rearrange String k Distance Apart.rs](./358%20Rearrange%20String%20k%20Distance%20Apart.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-string-k-distance-apart/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn rearrange_string(s: String, k: i32) -> String {
+        let mut count = vec![0; 26];
+        let k = k as usize;
+        let mut queue: BinaryHeap<(usize, Reverse<char>)> = BinaryHeap::new();
+        let mut waiting: VecDeque<(usize, char)> = VecDeque::new();
+        let mut index = vec![0; 26];
+        for b in s.bytes() {
+            count[(b - b'a') as usize] += 1;
+        }
+
+        for i in 0..26 {
+            if count[i] > 0 {
+                queue.push((count[i], Reverse((b'a' + i as u8) as char)));
+            }
+        }
+
+        let mut res = "".to_string();
+        while !queue.is_empty() {
+            let mut found = false;
+            while let Some((count, Reverse(c))) = queue.pop() {
+                if index[(c as u8 - b'a') as usize] > res.len() {
+                    waiting.push_back((count, c));
+                } else {
+                    found = true;
+                    index[(c as u8 - b'a') as usize] = res.len() + k;
+                    res.push((c) as char);
+                    if count - 1 > 0 {
+                        waiting.push_back((count - 1, c));
+                    }
+                    break;
+                }
+            }
+            if !found {
+                return "".to_string();
+            }
+            while let Some((count, c)) = waiting.pop_front() {
+                queue.push((count, Reverse(c)));
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #358](https://leetcode.cn/problems/rearrange-string-k-distance-apart/description/) · [LeetCode #358](https://leetcode.com/problems/rearrange-string-k-distance-apart/description/)。

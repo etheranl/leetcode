@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/) · [源码文件](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/) | 源码：[JavaScript](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.js) · [Go](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.go) · [Rust](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1779 Find Nearest Point That Has the Same X or Y Coordinate.js](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.js)
 
 ```javascript
@@ -117,9 +119,66 @@ function nearestValidPoint(x, y, points) {
 }
 ```
 
+### Go
+
+> 源码：[1779 Find Nearest Point That Has the Same X or Y Coordinate.go](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/
+
+func nearestValidPoint(x int, y int, points [][]int) int {
+	ans, mi := -1, 1000000
+	for i, p := range points {
+		a, b := p[0], p[1]
+		if a == x || b == y {
+			d := abs(a-x) + abs(b-y)
+			if d < mi {
+				ans, mi = i, d
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1779 Find Nearest Point That Has the Same X or Y Coordinate.rs](./1779%20Find%20Nearest%20Point%20That%20Has%20the%20Same%20X%20or%20Y%20Coordinate.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/
+
+impl Solution {
+    pub fn nearest_valid_point(x: i32, y: i32, points: Vec<Vec<i32>>) -> i32 {
+        let n = points.len();
+        let mut min_dif = i32::MAX;
+        let mut res = -1;
+        for i in 0..n {
+            let (p_x, p_y) = (points[i][0], points[i][1]);
+            if p_x != x && p_y != y {
+                continue;
+            }
+            let dif = (p_x - x).abs() + (p_y - y).abs();
+            if dif < min_dif {
+                min_dif = dif;
+                res = i as i32;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1779](https://leetcode.cn/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/) · [LeetCode #1779](https://leetcode.com/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/description/)。

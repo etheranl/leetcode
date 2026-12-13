@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-with-one-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/description/) · [源码文件](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-with-one-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/description/) | 源码：[JavaScript](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.js) · [Go](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.go) · [Rust](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1186 Maximum Subarray Sum with One Deletion.js](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.js)
 
 ```javascript
@@ -119,9 +121,67 @@ function maximumSum(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1186 Maximum Subarray Sum with One Deletion.go](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/description/
+
+func maximumSum(arr []int) int {
+	n := len(arr)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i, s := 0, 0; i < n; i++ {
+		s = max(s, 0) + arr[i]
+		left[i] = s
+	}
+	for i, s := n-1, 0; i >= 0; i-- {
+		s = max(s, 0) + arr[i]
+		right[i] = s
+	}
+	ans := slices.Max(left)
+	for i := 1; i < n-1; i++ {
+		ans = max(ans, left[i-1]+right[i+1])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1186 Maximum Subarray Sum with One Deletion.rs](./1186%20Maximum%20Subarray%20Sum%20with%20One%20Deletion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/description/
+
+impl Solution {
+    pub fn maximum_sum(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut left = vec![0; n];
+        let mut right = vec![0; n];
+        let mut s = 0;
+        for i in 0..n {
+            s = (s.max(0)) + arr[i];
+            left[i] = s;
+        }
+        s = 0;
+        for i in (0..n).rev() {
+            s = (s.max(0)) + arr[i];
+            right[i] = s;
+        }
+        let mut ans = *left.iter().max().unwrap();
+        for i in 1..n - 1 {
+            ans = ans.max(left[i - 1] + right[i + 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1186](https://leetcode.cn/problems/maximum-subarray-sum-with-one-deletion/description/) · [LeetCode #1186](https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/description/)。

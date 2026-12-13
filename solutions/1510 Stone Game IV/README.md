@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数学`、`动态规划`、`博弈`、`Nim 游戏`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-iv/description/) · [源码文件](./1510%20Stone%20Game%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-iv/description/) | 源码：[JavaScript](./1510%20Stone%20Game%20IV.js) · [Go](./1510%20Stone%20Game%20IV.go) · [Rust](./1510%20Stone%20Game%20IV.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1510 Stone Game IV.js](./1510%20Stone%20Game%20IV.js)
 
 ```javascript
@@ -154,9 +156,80 @@ function winnerSquareGame(n) {
 }
 ```
 
+### Go
+
+> 源码：[1510 Stone Game IV.go](./1510%20Stone%20Game%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-iv/description/
+
+func winnerSquareGame(n int) bool {
+	f := make([]int8, n+1)
+
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i <= 0 {
+			return false
+		}
+		if f[i] != 0 {
+			return f[i] == 1
+		}
+		k := int(math.Sqrt(float64(i)))
+		for j := 1; j <= k; j++ {
+			if !dfs(i - j*j) {
+				f[i] = 1
+				return true
+			}
+		}
+		f[i] = -1
+		return false
+	}
+
+	return dfs(n)
+}
+```
+
+### Rust
+
+> 源码：[1510 Stone Game IV.rs](./1510%20Stone%20Game%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-iv/description/
+
+impl Solution {
+    pub fn winner_square_game(n: i32) -> bool {
+        let mut f = vec![-1; (n + 1) as usize];
+
+        fn dfs(i: i32, f: &mut Vec<i8>) -> bool {
+            if i <= 0 {
+                return false;
+            }
+
+            let idx = i as usize;
+            if f[idx] != -1 {
+                return f[idx] == 1;
+            }
+
+            let k = (i as f64).sqrt() as i32;
+            for j in 1..=k {
+                if !dfs(i - j * j, f) {
+                    f[idx] = 1;
+                    return true;
+                }
+            }
+
+            f[idx] = 0;
+            false
+        }
+
+        dfs(n, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1510](https://leetcode.cn/problems/stone-game-iv/description/) · [LeetCode #1510](https://leetcode.com/problems/stone-game-iv/description/)。

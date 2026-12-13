@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-target-array-with-multiple-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-target-array-with-multiple-sums/description/) · [源码文件](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-target-array-with-multiple-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-target-array-with-multiple-sums/description/) | 源码：[JavaScript](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.js) · [Go](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.go) · [Rust](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1354 Construct Target Array With Multiple Sums.js](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.js)
 
 ```javascript
@@ -147,9 +149,79 @@ function isPossible(target) {
 }
 ```
 
+### Go
+
+> 源码：[1354 Construct Target Array With Multiple Sums.go](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-target-array-with-multiple-sums/description/
+
+func isPossible(target []int) bool {
+	pq := &hp{target}
+	s := 0
+	for _, x := range target {
+		s += x
+	}
+	heap.Init(pq)
+	for target[0] > 1 {
+		mx := target[0]
+		t := s - mx
+		if t < 1 || mx-t < 1 {
+			return false
+		}
+		x := mx % t
+		if x == 0 {
+			x = t
+		}
+		target[0] = x
+		heap.Fix(pq, 0)
+		s = s - mx + x
+	}
+	return true
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (hp) Pop() (_ any)         { return }
+func (hp) Push(any)             {}
+```
+
+### Rust
+
+> 源码：[1354 Construct Target Array With Multiple Sums.rs](./1354%20Construct%20Target%20Array%20With%20Multiple%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-target-array-with-multiple-sums/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn is_possible(target: Vec<i32>) -> bool {
+        let mut pq = BinaryHeap::from(target.clone());
+        let mut s: i64 = target.iter().map(|&x| x as i64).sum();
+
+        while let Some(&mx) = pq.peek() {
+            if mx == 1 {
+                break;
+            }
+            let mx = pq.pop().unwrap() as i64;
+            let t = s - mx;
+            if t < 1 || mx - t < 1 {
+                return false;
+            }
+            let x = if mx % t == 0 { t } else { mx % t };
+            pq.push(x as i32);
+            s = s - mx + x;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1354](https://leetcode.cn/problems/construct-target-array-with-multiple-sums/description/) · [LeetCode #1354](https://leetcode.com/problems/construct-target-array-with-multiple-sums/description/)。

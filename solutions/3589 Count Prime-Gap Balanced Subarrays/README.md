@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`数学`、`数论`、`滑动窗口`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-prime-gap-balanced-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prime-gap-balanced-subarrays/description/) · [源码文件](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-prime-gap-balanced-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prime-gap-balanced-subarrays/description/) | 源码：[JavaScript](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.js) · [Go](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.go) · [Rust](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3589 Count Prime-Gap Balanced Subarrays.js](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.js)
 
 ```javascript
@@ -174,10 +176,149 @@ var primeSubarray = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3589 Count Prime-Gap Balanced Subarrays.go](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-prime-gap-balanced-subarrays/description/
+
+const mx = 50_001
+
+var np = [mx]bool{1: true}
+
+func init() {
+	for i := 2; i*i < mx; i++ {
+		if !np[i] {
+			for j := i * i; j < mx; j += i {
+				np[j] = true
+			}
+		}
+	}
+}
+
+func primeSubarray(nums []int, k int) (ans int) {
+	var minQ, maxQ []int
+	last, last2 := -1, -1
+	left := 0
+
+	for i, x := range nums {
+		// 1. 入
+		if !np[x] {
+			last2 = last
+			last = i
+
+			for len(minQ) > 0 && x <= nums[minQ[len(minQ)-1]] {
+				minQ = minQ[:len(minQ)-1]
+			}
+			minQ = append(minQ, i)
+
+			for len(maxQ) > 0 && x >= nums[maxQ[len(maxQ)-1]] {
+				maxQ = maxQ[:len(maxQ)-1]
+			}
+			maxQ = append(maxQ, i)
+
+			// 2. 出
+			for nums[maxQ[0]]-nums[minQ[0]] > k {
+				left++
+				if minQ[0] < left {
+					minQ = minQ[1:]
+				}
+				if maxQ[0] < left {
+					maxQ = maxQ[1:]
+				}
+			}
+		}
+
+		// 3. 更新答案
+		ans += last2 - left + 1
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3589 Count Prime-Gap Balanced Subarrays.rs](./3589%20Count%20Prime-Gap%20Balanced%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-prime-gap-balanced-subarrays/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn prime_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let max_val = nums.iter().copied().max().unwrap_or(2).max(2) as usize;
+        let mut is_prime = vec![true; max_val + 1];
+        is_prime[0] = false;
+        is_prime[1] = false;
+        let mut p = 2usize;
+        while p * p <= max_val {
+            if is_prime[p] {
+                let mut j = p * p;
+                while j <= max_val {
+                    is_prime[j] = false;
+                    j += p;
+                }
+            }
+            p += 1;
+        }
+
+        let mut min_q: VecDeque<usize> = VecDeque::new();
+        let mut max_q: VecDeque<usize> = VecDeque::new();
+        let mut last: isize = -1;
+        let mut last2: isize = -1;
+        let mut left = 0usize;
+        let mut ans = 0i64;
+
+        for (i, &x) in nums.iter().enumerate() {
+            if is_prime[x as usize] {
+                last2 = last;
+                last = i as isize;
+
+                while let Some(&back) = min_q.back() {
+                    if x <= nums[back] {
+                        min_q.pop_back();
+                    } else {
+                        break;
+                    }
+                }
+                min_q.push_back(i);
+
+                while let Some(&back) = max_q.back() {
+                    if x >= nums[back] {
+                        max_q.pop_back();
+                    } else {
+                        break;
+                    }
+                }
+                max_q.push_back(i);
+
+                while nums[*max_q.front().unwrap()] - nums[*min_q.front().unwrap()] > k {
+                    left += 1;
+                    if *min_q.front().unwrap() < left {
+                        min_q.pop_front();
+                    }
+                    if *max_q.front().unwrap() < left {
+                        max_q.pop_front();
+                    }
+                }
+            }
+
+            ans += (last2 - left as isize + 1) as i64;
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3589](https://leetcode.cn/problems/count-prime-gap-balanced-subarrays/description/) · [LeetCode #3589](https://leetcode.com/problems/count-prime-gap-balanced-subarrays/description/)。

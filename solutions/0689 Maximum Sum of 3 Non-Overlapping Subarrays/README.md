@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-3-non-overlapping-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/description/) · [源码文件](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-3-non-overlapping-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/description/) | 源码：[JavaScript](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.js) · [Go](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.go) · [Rust](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[689 Maximum Sum of 3 Non-Overlapping Subarrays.js](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.js)
 
 ```javascript
@@ -150,9 +152,103 @@ function maxSumOfThreeSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[689 Maximum Sum of 3 Non-Overlapping Subarrays.go](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/description/
+
+func maxSumOfThreeSubarrays(nums []int, k int) []int {
+	ans := make([]int, 3)
+	s, s1, s2, s3 := 0, 0, 0, 0
+	mx1, mx12 := 0, 0
+	idx1, idx121, idx122 := 0, 0, 0
+	for i := k * 2; i < len(nums); i++ {
+		s1 += nums[i-k*2]
+		s2 += nums[i-k]
+		s3 += nums[i]
+		if i >= k*3-1 {
+			if s1 > mx1 {
+				mx1 = s1
+				idx1 = i - k*3 + 1
+			}
+			if mx1+s2 > mx12 {
+				mx12 = mx1 + s2
+				idx121 = idx1
+				idx122 = i - k*2 + 1
+			}
+			if mx12+s3 > s {
+				s = mx12 + s3
+				ans = []int{idx121, idx122, i - k + 1}
+			}
+			s1 -= nums[i-k*3+1]
+			s2 -= nums[i-k*2+1]
+			s3 -= nums[i-k+1]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[689 Maximum Sum of 3 Non-Overlapping Subarrays.rs](./689%20Maximum%20Sum%20of%203%20Non-Overlapping%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/description/
+
+impl Solution {
+    pub fn max_sum_of_three_subarrays(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let n = k as usize;
+        let mut sum_1 = nums[..n].iter().sum::<i32>();
+        let mut sum_2 = nums[n..n * 2].iter().sum::<i32>();
+        let mut sum_3 = nums[n * 2..n * 3].iter().sum::<i32>();
+        let mut max_sum_1 = sum_1;
+        let mut max_sum_1_start = 0;
+        let mut max_sum_2 = max_sum_1 + sum_2;
+        let mut max_sum_2_start = (0, 0);
+        let mut max_sum_3 = max_sum_2 + sum_3;
+        let mut max_sum_3_start = (0, 0, 0);
+
+        for (i, (((a, b), c), d)) in (1..).zip(nums.iter().zip(&nums[n..]).zip(&nums[n * 2..]).zip(&nums[n * 3..])) {
+            sum_1 += b - a;
+
+            let new_max_sum_1 = sum_1;
+
+            if new_max_sum_1 > max_sum_1 {
+                max_sum_1 = new_max_sum_1;
+                max_sum_1_start = i;
+            }
+
+            sum_2 += c - b;
+
+            let new_max_sum_2 = max_sum_1 + sum_2;
+
+            if new_max_sum_2 > max_sum_2 {
+                max_sum_2 = new_max_sum_2;
+                max_sum_2_start = (max_sum_1_start, i);
+            }
+
+            sum_3 += d - c;
+
+            let new_max_sum_3 = max_sum_2 + sum_3;
+
+            if new_max_sum_3 > max_sum_3 {
+                max_sum_3 = new_max_sum_3;
+                max_sum_3_start = (max_sum_2_start.0, max_sum_2_start.1, i);
+            }
+        }
+
+        vec![max_sum_3_start.0, k + max_sum_3_start.1, k * 2 + max_sum_3_start.2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #689](https://leetcode.cn/problems/maximum-sum-of-3-non-overlapping-subarrays/description/) · [LeetCode #689](https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/description/)。

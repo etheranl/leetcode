@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finding-the-topic-of-each-post/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-topic-of-each-post/description/) · [源码文件](./2199%20Finding%20the%20Topic%20of%20Each%20Post.sql)
+> [力扣中文题面](https://leetcode.cn/problems/finding-the-topic-of-each-post/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-topic-of-each-post/description/) | 源码：[SQL](./2199%20Finding%20the%20Topic%20of%20Each%20Post.sql)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2199 Finding the Topic of Each Post.sql](./2199%20Finding%20the%20Topic%20of%20Each%20Post.sql)
 
 ```sql
@@ -156,5 +158,5 @@ GROUP BY post_id;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2199](https://leetcode.cn/problems/finding-the-topic-of-each-post/description/) · [LeetCode #2199](https://leetcode.com/problems/finding-the-topic-of-each-post/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-number-with-alternating-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-number-with-alternating-bits/description/) · [源码文件](./693%20Binary%20Number%20with%20Alternating%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-number-with-alternating-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-number-with-alternating-bits/description/) | 源码：[JavaScript](./693%20Binary%20Number%20with%20Alternating%20Bits.js) · [Go](./693%20Binary%20Number%20with%20Alternating%20Bits.go) · [Rust](./693%20Binary%20Number%20with%20Alternating%20Bits.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[693 Binary Number with Alternating Bits.js](./693%20Binary%20Number%20with%20Alternating%20Bits.js)
 
 ```javascript
@@ -109,9 +111,55 @@ function hasAlternatingBits(n) {
 }
 ```
 
+### Go
+
+> 源码：[693 Binary Number with Alternating Bits.go](./693%20Binary%20Number%20with%20Alternating%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-number-with-alternating-bits/description/
+
+func hasAlternatingBits(n int) bool {
+	prev := -1
+	for n != 0 {
+		curr := n & 1
+		if prev == curr {
+			return false
+		}
+		prev = curr
+		n >>= 1
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[693 Binary Number with Alternating Bits.rs](./693%20Binary%20Number%20with%20Alternating%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-number-with-alternating-bits/description/
+
+impl Solution {
+    pub fn has_alternating_bits(mut n: i32) -> bool {
+        let mut prev: i32 = -1;
+
+        while n != 0 {
+            let curr = n & 1;
+            if prev == curr {
+                return false;
+            }
+            prev = curr;
+            n >>= 1;
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #693](https://leetcode.cn/problems/binary-number-with-alternating-bits/description/) · [LeetCode #693](https://leetcode.com/problems/binary-number-with-alternating-bits/description/)。

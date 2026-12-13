@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-subarray-minimums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subarray-minimums/description/) · [源码文件](./907%20Sum%20of%20Subarray%20Minimums.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-subarray-minimums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subarray-minimums/description/) | 源码：[JavaScript](./907%20Sum%20of%20Subarray%20Minimums.js) · [Go](./907%20Sum%20of%20Subarray%20Minimums.go) · [Rust](./907%20Sum%20of%20Subarray%20Minimums.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[907 Sum of Subarray Minimums.js](./907%20Sum%20of%20Subarray%20Minimums.js)
 
 ```javascript
@@ -177,9 +179,102 @@ function sumSubarrayMins(arr) {
 }
 ```
 
+### Go
+
+> 源码：[907 Sum of Subarray Minimums.go](./907%20Sum%20of%20Subarray%20Minimums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-subarray-minimums/description/
+
+func sumSubarrayMins(arr []int) (ans int) {
+	n := len(arr)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = -1
+		right[i] = n
+	}
+	stk := []int{}
+	for i, v := range arr {
+		for len(stk) > 0 && arr[stk[len(stk)-1]] >= v {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && arr[stk[len(stk)-1]] > arr[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	const mod int = 1e9 + 7
+	for i, v := range arr {
+		ans += (i - left[i]) * (right[i] - i) * v % mod
+		ans %= mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[907 Sum of Subarray Minimums.rs](./907%20Sum%20of%20Subarray%20Minimums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-subarray-minimums/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn sum_subarray_mins(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut left = vec![-1; n];
+        let mut right = vec![n as i32; n];
+        let mut stk: VecDeque<usize> = VecDeque::new();
+
+        for i in 0..n {
+            while !stk.is_empty() && arr[*stk.back().unwrap()] >= arr[i] {
+                stk.pop_back();
+            }
+            if let Some(&top) = stk.back() {
+                left[i] = top as i32;
+            }
+            stk.push_back(i);
+        }
+
+        stk.clear();
+        for i in (0..n).rev() {
+            while !stk.is_empty() && arr[*stk.back().unwrap()] > arr[i] {
+                stk.pop_back();
+            }
+            if let Some(&top) = stk.back() {
+                right[i] = top as i32;
+            }
+            stk.push_back(i);
+        }
+
+        let MOD = 1_000_000_007;
+        let mut ans: i64 = 0;
+        for i in 0..n {
+            ans += ((((right[i] - (i as i32)) * ((i as i32) - left[i])) as i64) * (arr[i] as i64))
+                % MOD;
+            ans %= MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #907](https://leetcode.cn/problems/sum-of-subarray-minimums/description/) · [LeetCode #907](https://leetcode.com/problems/sum-of-subarray-minimums/description/)。

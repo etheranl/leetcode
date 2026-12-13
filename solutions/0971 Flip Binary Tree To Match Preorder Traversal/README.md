@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-binary-tree-to-match-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/description/) · [源码文件](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-binary-tree-to-match-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/description/) | 源码：[JavaScript](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.js) · [Go](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.go) · [Rust](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[971 Flip Binary Tree To Match Preorder Traversal.js](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.js)
 
 ```javascript
@@ -146,9 +148,119 @@ function flipMatchVoyage(root, voyage) {
 }
 ```
 
+### Go
+
+> 源码：[971 Flip Binary Tree To Match Preorder Traversal.go](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func flipMatchVoyage(root *TreeNode, voyage []int) []int {
+	i := 0
+	ok := true
+	ans := []int{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil || !ok {
+			return
+		}
+		if root.Val != voyage[i] {
+			ok = false
+			return
+		}
+		i++
+		if root.Left == nil || root.Left.Val == voyage[i] {
+			dfs(root.Left)
+			dfs(root.Right)
+		} else {
+			ans = append(ans, root.Val)
+			dfs(root.Right)
+			dfs(root.Left)
+		}
+	}
+	dfs(root)
+	if !ok {
+		return []int{-1}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[971 Flip Binary Tree To Match Preorder Traversal.rs](./971%20Flip%20Binary%20Tree%20To%20Match%20Preorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+enum State<'a> {
+    Ok(&'a [i32]),
+    Error,
+    Fatal,
+}
+
+impl Solution {
+    fn helper<'a>(node: Option<&RefCell<TreeNode>>, voyage: &'a [i32], result: &mut Vec<i32>) -> State<'a> {
+        node.map_or(State::Ok(voyage), |node| {
+            let node = node.borrow();
+            let (&first, voyage) = voyage.split_first().unwrap();
+
+            if node.val == first {
+                match Self::helper(node.left.as_deref(), voyage, result) {
+                    State::Ok(voyage) => match Self::helper(node.right.as_deref(), voyage, result) {
+                        State::Ok(voyage) => State::Ok(voyage),
+                        State::Error | State::Fatal => State::Fatal,
+                    },
+                    State::Error => match Self::helper(node.right.as_deref(), voyage, result) {
+                        State::Ok(voyage) => match Self::helper(node.left.as_deref(), voyage, result) {
+                            State::Ok(voyage) => {
+                                result.push(first);
+
+                                State::Ok(voyage)
+                            }
+                            State::Error | State::Fatal => State::Fatal,
+                        },
+                        State::Error | State::Fatal => State::Fatal,
+                    },
+                    State::Fatal => State::Fatal,
+                }
+            } else {
+                State::Error
+            }
+        })
+    }
+
+    pub fn flip_match_voyage(root: Option<Rc<RefCell<TreeNode>>>, voyage: Vec<i32>) -> Vec<i32> {
+        let mut result = Vec::new();
+
+        match Self::helper(root.as_deref(), &voyage, &mut result) {
+            State::Ok(_) => {}
+            State::Error | State::Fatal => {
+                result.clear();
+                result.push(-1);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #971](https://leetcode.cn/problems/flip-binary-tree-to-match-preorder-traversal/description/) · [LeetCode #971](https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/description/)。

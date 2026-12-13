@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encode-string-with-shortest-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-string-with-shortest-length/description/) · [源码文件](./471%20Encode%20String%20with%20Shortest%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/encode-string-with-shortest-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-string-with-shortest-length/description/) | 源码：[JavaScript](./471%20Encode%20String%20with%20Shortest%20Length.js) · [Go](./471%20Encode%20String%20with%20Shortest%20Length.go) · [Rust](./471%20Encode%20String%20with%20Shortest%20Length.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[471 Encode String with Shortest Length.js](./471%20Encode%20String%20with%20Shortest%20Length.js)
 
 ```javascript
@@ -159,9 +161,100 @@ function encode(s) {
 }
 ```
 
+### Go
+
+> 源码：[471 Encode String with Shortest Length.go](./471%20Encode%20String%20with%20Shortest%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encode-string-with-shortest-length/description/
+
+func encode(s string) string {
+	n := len(s)
+	f := make([][]string, n)
+	for i := range f {
+		f[i] = make([]string, n)
+	}
+	g := func(i, j int) string {
+		t := s[i : j+1]
+		if len(t) < 5 {
+			return t
+		}
+		k := strings.Index((t + t)[1:], t) + 1
+		if k < len(t) {
+			cnt := len(t) / k
+			return strconv.Itoa(cnt) + "[" + f[i][i+k-1] + "]"
+		}
+		return t
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i; j < n; j++ {
+			f[i][j] = g(i, j)
+			if j-i+1 > 4 {
+				for k := i; k < j; k++ {
+					t := f[i][k] + f[k+1][j]
+					if len(t) < len(f[i][j]) {
+						f[i][j] = t
+					}
+				}
+			}
+		}
+	}
+	return f[0][n-1]
+}
+```
+
+### Rust
+
+> 源码：[471 Encode String with Shortest Length.rs](./471%20Encode%20String%20with%20Shortest%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encode-string-with-shortest-length/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn encode(s: String) -> String {
+        let mut memo: HashMap<String, String> = HashMap::new();
+        Self::dp(s, &mut memo)
+    }
+
+    fn dp(s: String, memo: &mut HashMap<String, String>) -> String {
+        if let Some(res) = memo.get(&s) {
+            return res.to_string();
+        }
+        let n = s.len();
+        let mut res = s.to_string();
+        for i in 1..n {
+            if n % i == 0 {
+                let k = n / i;
+                if (0..k).all(|j| s[0..i] == s[j * i..(j + 1) * i]) {
+                    let t = format!("{}[{}]", k, Self::dp(s[0..i].to_string(), memo));
+                    if t.len() < res.len() {
+                        res = t;
+                    }
+                }
+            }
+        }
+        for i in 1..n {
+            let t = format!(
+                "{}{}",
+                Self::dp(s[0..i].to_string(), memo),
+                Self::dp(s[i..].to_string(), memo)
+            );
+            if t.len() < res.len() {
+                res = t;
+            }
+        }
+        memo.insert(s, res.to_string());
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #471](https://leetcode.cn/problems/encode-string-with-shortest-length/description/) · [LeetCode #471](https://leetcode.com/problems/encode-string-with-shortest-length/description/)。

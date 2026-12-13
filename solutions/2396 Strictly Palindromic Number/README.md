@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strictly-palindromic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strictly-palindromic-number/description/) · [源码文件](./2396%20Strictly%20Palindromic%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/strictly-palindromic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strictly-palindromic-number/description/) | 源码：[JavaScript](./2396%20Strictly%20Palindromic%20Number.js) · [Go](./2396%20Strictly%20Palindromic%20Number.go) · [Rust](./2396%20Strictly%20Palindromic%20Number.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2396 Strictly Palindromic Number.js](./2396%20Strictly%20Palindromic%20Number.js)
 
 ```javascript
@@ -106,9 +108,35 @@ function isStrictlyPalindromic(n) {
 }
 ```
 
+### Go
+
+> 源码：[2396 Strictly Palindromic Number.go](./2396%20Strictly%20Palindromic%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strictly-palindromic-number/description/
+
+func isStrictlyPalindromic(n int) bool {
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2396 Strictly Palindromic Number.rs](./2396%20Strictly%20Palindromic%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strictly-palindromic-number/description/
+
+impl Solution {
+    pub fn is_strictly_palindromic(n: i32) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2396](https://leetcode.cn/problems/strictly-palindromic-number/description/) · [LeetCode #2396](https://leetcode.com/problems/strictly-palindromic-number/description/)。

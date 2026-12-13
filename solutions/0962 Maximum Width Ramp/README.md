@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`双指针`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-width-ramp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-width-ramp/description/) · [源码文件](./962%20Maximum%20Width%20Ramp.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-width-ramp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-width-ramp/description/) | 源码：[JavaScript](./962%20Maximum%20Width%20Ramp.js) · [Go](./962%20Maximum%20Width%20Ramp.go) · [Rust](./962%20Maximum%20Width%20Ramp.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[962 Maximum Width Ramp.js](./962%20Maximum%20Width%20Ramp.js)
 
 ```javascript
@@ -118,9 +120,81 @@ function maxWidthRamp(nums) {
 }
 ```
 
+### Go
+
+> 源码：[962 Maximum Width Ramp.go](./962%20Maximum%20Width%20Ramp.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-width-ramp/description/
+
+func maxWidthRamp(nums []int) int {
+	n := len(nums)
+	stk := []int{}
+	for i, v := range nums {
+		if len(stk) == 0 || nums[stk[len(stk)-1]] > v {
+			stk = append(stk, i)
+		}
+	}
+	ans := 0
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] <= nums[i] {
+			ans = max(ans, i-stk[len(stk)-1])
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) == 0 {
+			break
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[962 Maximum Width Ramp.rs](./962%20Maximum%20Width%20Ramp.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-width-ramp/description/
+
+impl Solution {
+    pub fn max_width_ramp(nums: Vec<i32>) -> i32 {
+        let mut stack = Vec::new();
+        for (i, &num) in (0_u32..).zip(&nums) {
+            if stack.last().is_none_or(|&(_, top)| num < top) {
+                stack.push((i, num));
+            }
+        }
+
+        let mut result = 0;
+        let mut j = nums.len() as u32;
+        let mut max = i32::MIN;
+
+        for &num in nums.iter().rev() {
+            j -= 1;
+
+            if num > max {
+                max = num;
+
+                while let Some(&(i, top)) = stack.last() {
+                    if top <= num {
+                        stack.pop();
+                        result = result.max(j - i);
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #962](https://leetcode.cn/problems/maximum-width-ramp/description/) · [LeetCode #962](https://leetcode.com/problems/maximum-width-ramp/description/)。

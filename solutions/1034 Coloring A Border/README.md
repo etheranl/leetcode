@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coloring-a-border/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coloring-a-border/description/) · [源码文件](./1034%20Coloring%20A%20Border.js)
+> [力扣中文题面](https://leetcode.cn/problems/coloring-a-border/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coloring-a-border/description/) | 源码：[JavaScript](./1034%20Coloring%20A%20Border.js) · [Go](./1034%20Coloring%20A%20Border.go) · [Rust](./1034%20Coloring%20A%20Border.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1034 Coloring A Border.js](./1034%20Coloring%20A%20Border.js)
 
 ```javascript
@@ -149,9 +151,116 @@ function colorBorder(grid, row, col, color) {
 }
 ```
 
+### Go
+
+> 源码：[1034 Coloring A Border.go](./1034%20Coloring%20A%20Border.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coloring-a-border/description/
+
+func colorBorder(grid [][]int, row int, col int, color int) [][]int {
+	m, n := len(grid), len(grid[0])
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(int, int, int)
+	dfs = func(i, j, c int) {
+		vis[i][j] = true
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n {
+				if !vis[x][y] {
+					if grid[x][y] == c {
+						dfs(x, y, c)
+					} else {
+						grid[i][j] = color
+					}
+				}
+			} else {
+				grid[i][j] = color
+			}
+		}
+	}
+	dfs(row, col, grid[row][col])
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[1034 Coloring A Border.rs](./1034%20Coloring%20A%20Border.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coloring-a-border/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn color_border(grid: Vec<Vec<i32>>, row: i32, col: i32, color: i32) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let mut queue = VecDeque::new();
+        let mut node = (row as usize, col as usize);
+        let old_color = mem::replace(&mut grid[node.0][node.1], -1);
+
+        loop {
+            let mut is_border = false;
+
+            for (next_y, next_x) in [
+                (node.0.wrapping_sub(1), node.1),
+                (node.0, node.1.wrapping_sub(1)),
+                (node.0, node.1 + 1),
+                (node.0 + 1, node.1),
+            ] {
+                if let Some(next_color) = grid.get_mut(next_y).and_then(|row| row.get_mut(next_x)) {
+                    match next_color {
+                        -2 | -1 => {}
+                        color => {
+                            if *color == old_color {
+                                *color = -1;
+                                queue.push_back((next_y, next_x));
+                            } else {
+                                is_border = true;
+                            }
+                        }
+                    }
+                } else {
+                    is_border = true;
+                }
+            }
+
+            if is_border {
+                grid[node.0][node.1] = -2;
+            }
+
+            if let Some(next_node) = queue.pop_front() {
+                node = next_node;
+            } else {
+                break;
+            }
+        }
+
+        for row in &mut grid {
+            for value in row {
+                match value {
+                    -2 => *value = color,
+                    -1 => *value = old_color,
+                    _ => {}
+                }
+            }
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1034](https://leetcode.cn/problems/coloring-a-border/description/) · [LeetCode #1034](https://leetcode.com/problems/coloring-a-border/description/)。

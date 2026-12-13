@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`二叉树`、`深度优先搜索`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-stabilize-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-stabilize-a-binary-tree/description/) · [源码文件](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-stabilize-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-stabilize-a-binary-tree/description/) | 源码：[JavaScript](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.js) · [Go](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.go) · [Rust](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -162,6 +162,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4082 Minimum Operations to Stabilize a Binary Tree.js](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -281,10 +283,291 @@ var stabilizeBinaryTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[4082 Minimum Operations to Stabilize a Binary Tree.go](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-stabilize-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+type heap64 struct {
+	items []int64
+	isMax bool
+}
+
+func (h *heap64) better(a, b int64) bool {
+	if h.isMax {
+		return a > b
+	}
+	return a < b
+}
+
+func (h *heap64) peek() int64 {
+	return h.items[0]
+}
+
+func (h *heap64) push(val int64) {
+	h.items = append(h.items, val)
+	i := len(h.items) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if !h.better(h.items[i], h.items[p]) {
+			break
+		}
+		h.items[i], h.items[p] = h.items[p], h.items[i]
+		i = p
+	}
+}
+
+func (h *heap64) pop() int64 {
+	items := h.items
+	top := items[0]
+	last := items[len(items)-1]
+	items = items[:len(items)-1]
+	if len(items) > 0 {
+		items[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < len(items) && h.better(items[l], items[best]) {
+				best = l
+			}
+			if r < len(items) && h.better(items[r], items[best]) {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			items[i], items[best] = items[best], items[i]
+			i = best
+		}
+	}
+	h.items = items
+	return top
+}
+
+type treeState struct {
+	left        heap64
+	right       heap64
+	leftOffset  int64
+	rightOffset int64
+	cost        int64
+}
+
+func stabilizeBinaryTree(root *TreeNode) int64 {
+	if root == nil {
+		return 0
+	}
+
+	addLeft := func(s *treeState, x int64) {
+		if s.right.peek()+s.rightOffset < x {
+			y := s.right.pop() + s.rightOffset
+			s.cost += x - y
+			s.right.push(x - s.rightOffset)
+			x = y
+		}
+		s.left.push(x - s.leftOffset)
+	}
+
+	addRight := func(s *treeState, x int64) {
+		if s.left.peek()+s.leftOffset > x {
+			y := s.left.pop() + s.leftOffset
+			s.cost += y - x
+			s.left.push(x - s.leftOffset)
+			x = y
+		}
+		s.right.push(x - s.rightOffset)
+	}
+
+	merge := func(u, v *treeState) *treeState {
+		if len(u.left.items) < len(v.left.items) {
+			u, v = v, u
+		}
+		u.cost += v.cost
+		for _, val := range v.left.items {
+			addLeft(u, val+v.leftOffset)
+		}
+		for _, val := range v.right.items {
+			addRight(u, val+v.rightOffset)
+		}
+		return u
+	}
+
+	type stackItem struct {
+		node    *TreeNode
+		visited bool
+	}
+	stk := []stackItem{{node: root, visited: false}}
+	var dp []*treeState
+	for len(stk) > 0 {
+		item := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		node := item.node
+		if !item.visited {
+			stk = append(stk, stackItem{node: node, visited: true})
+			if node.Right != nil {
+				stk = append(stk, stackItem{node: node.Right, visited: false})
+			}
+			if node.Left != nil {
+				stk = append(stk, stackItem{node: node.Left, visited: false})
+			}
+			continue
+		}
+		v := int64(node.Val)
+		state := &treeState{
+			left:  heap64{items: []int64{v}, isMax: true},
+			right: heap64{items: []int64{v}, isMax: false},
+		}
+		childCount := 0
+		if node.Left != nil {
+			childCount++
+		}
+		if node.Right != nil {
+			childCount++
+		}
+		for i := 0; i < childCount; i++ {
+			child := dp[len(dp)-1]
+			dp = dp[:len(dp)-1]
+			child.leftOffset--
+			child.rightOffset++
+			state = merge(state, child)
+		}
+		dp = append(dp, state)
+	}
+	return dp[0].cost
+}
+```
+
+### Rust
+
+> 源码：[4082 Minimum Operations to Stabilize a Binary Tree.rs](./4082%20Minimum%20Operations%20to%20Stabilize%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-stabilize-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn stabilize_binary_tree(root: Option<Rc<RefCell<TreeNode>>>) -> i64 {
+        struct State {
+            left: BinaryHeap<i64>,
+            right: BinaryHeap<Reverse<i64>>,
+            left_offset: i64,
+            right_offset: i64,
+            cost: i64,
+        }
+
+        fn add_left(state: &mut State, mut x: i64) {
+            if let Some(&Reverse(top)) = state.right.peek() {
+                let y = top + state.right_offset;
+                if y < x {
+                    state.right.pop();
+                    state.cost += x - y;
+                    state.right.push(Reverse(x - state.right_offset));
+                    x = y;
+                }
+            }
+            state.left.push(x - state.left_offset);
+        }
+
+        fn add_right(state: &mut State, mut x: i64) {
+            if let Some(&top) = state.left.peek() {
+                let y = top + state.left_offset;
+                if y > x {
+                    state.left.pop();
+                    state.cost += y - x;
+                    state.left.push(x - state.left_offset);
+                    x = y;
+                }
+            }
+            state.right.push(Reverse(x - state.right_offset));
+        }
+
+        fn merge(mut u: State, mut v: State) -> State {
+            if u.left.len() < v.left.len() {
+                std::mem::swap(&mut u, &mut v);
+            }
+            u.cost += v.cost;
+            for x in v.left.into_vec() {
+                add_left(&mut u, x + v.left_offset);
+            }
+            for Reverse(x) in v.right.into_vec() {
+                add_right(&mut u, x + v.right_offset);
+            }
+            u
+        }
+
+        let Some(root) = root else {
+            return 0;
+        };
+
+        let mut stk = vec![(root, false)];
+        let mut dp: Vec<State> = Vec::new();
+
+        while let Some((node, visited)) = stk.pop() {
+            if !visited {
+                let (left_child, right_child) = {
+                    let b = node.borrow();
+                    (b.left.clone(), b.right.clone())
+                };
+                stk.push((node, true));
+                if let Some(r) = right_child {
+                    stk.push((r, false));
+                }
+                if let Some(l) = left_child {
+                    stk.push((l, false));
+                }
+                continue;
+            }
+
+            let (val, child_count) = {
+                let b = node.borrow();
+                (
+                    b.val as i64,
+                    usize::from(b.left.is_some()) + usize::from(b.right.is_some()),
+                )
+            };
+
+            let mut state = State {
+                left: BinaryHeap::from([val]),
+                right: BinaryHeap::from([Reverse(val)]),
+                left_offset: 0,
+                right_offset: 0,
+                cost: 0,
+            };
+
+            for _ in 0..child_count {
+                let mut child = dp.pop().unwrap();
+                child.left_offset -= 1;
+                child.right_offset += 1;
+                state = merge(state, child);
+            }
+            dp.push(state);
+        }
+
+        dp[0].cost
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4082](https://leetcode.cn/problems/minimum-operations-to-stabilize-a-binary-tree/description/) · [LeetCode #4082](https://leetcode.com/problems/minimum-operations-to-stabilize-a-binary-tree/description/)。

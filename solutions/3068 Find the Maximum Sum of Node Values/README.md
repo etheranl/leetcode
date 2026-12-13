@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`树`、`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/) · [源码文件](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/) | 源码：[JavaScript](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.js) · [Go](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.go) · [Rust](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3068 Find the Maximum Sum of Node Values.js](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.js)
 
 ```javascript
@@ -182,9 +184,48 @@ function maximumValueSum(nums, k, edges) {
 }
 ```
 
+### Go
+
+> 源码：[3068 Find the Maximum Sum of Node Values.go](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/
+
+func maximumValueSum(nums []int, k int, edges [][]int) int64 {
+	f0, f1 := 0, -0x3f3f3f3f
+	for _, x := range nums {
+		f0, f1 = max(f0+x, f1+(x^k)), max(f1+x, f0+(x^k))
+	}
+	return int64(f0)
+}
+```
+
+### Rust
+
+> 源码：[3068 Find the Maximum Sum of Node Values.rs](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/
+
+impl Solution {
+    pub fn maximum_value_sum(nums: Vec<i32>, k: i32, edges: Vec<Vec<i32>>) -> i64 {
+        let mut f0: i64 = 0;
+        let mut f1: i64 = i64::MIN;
+
+        for &x in &nums {
+            let tmp = f0;
+            f0 = std::cmp::max(f0 + x as i64, f1 + (x ^ k) as i64);
+            f1 = std::cmp::max(f1 + x as i64, tmp + (x ^ k) as i64);
+        }
+
+        f0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3068](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/) · [LeetCode #3068](https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/)。

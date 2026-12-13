@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/description/) · [源码文件](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/description/) | 源码：[JavaScript](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.js) · [Go](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.go) · [Rust](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3197 Find the Minimum Area to Cover All Ones II.js](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.js)
 
 ```javascript
@@ -197,9 +199,133 @@ var minimumSum = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[3197 Find the Minimum Area to Cover All Ones II.go](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/description/
+
+func minimumSum(grid [][]int) int {
+	m := len(grid)
+	n := len(grid[0])
+	ans := m * n
+	inf := math.MaxInt32
+
+	f := func(i1, j1, i2, j2 int) int {
+		x1, y1 := inf, inf
+		x2, y2 := -inf, -inf
+		for i := i1; i <= i2; i++ {
+			for j := j1; j <= j2; j++ {
+				if grid[i][j] == 1 {
+					x1 = min(x1, i)
+					y1 = min(y1, j)
+					x2 = max(x2, i)
+					y2 = max(y2, j)
+				}
+			}
+		}
+		if x1 == inf {
+			return 0
+		}
+		return (x2 - x1 + 1) * (y2 - y1 + 1)
+	}
+
+	for i1 := 0; i1 < m-1; i1++ {
+		for i2 := i1 + 1; i2 < m-1; i2++ {
+			ans = min(ans, f(0, 0, i1, n-1)+f(i1+1, 0, i2, n-1)+f(i2+1, 0, m-1, n-1))
+		}
+	}
+
+	for j1 := 0; j1 < n-1; j1++ {
+		for j2 := j1 + 1; j2 < n-1; j2++ {
+			ans = min(ans, f(0, 0, m-1, j1)+f(0, j1+1, m-1, j2)+f(0, j2+1, m-1, n-1))
+		}
+	}
+
+	for i := 0; i < m-1; i++ {
+		for j := 0; j < n-1; j++ {
+			ans = min(ans, f(0, 0, i, j)+f(0, j+1, i, n-1)+f(i+1, 0, m-1, n-1))
+			ans = min(ans, f(0, 0, i, n-1)+f(i+1, 0, m-1, j)+f(i+1, j+1, m-1, n-1))
+			ans = min(ans, f(0, 0, i, j)+f(i+1, 0, m-1, j)+f(0, j+1, m-1, n-1))
+			ans = min(ans, f(0, 0, m-1, j)+f(0, j+1, i, n-1)+f(i+1, j+1, m-1, n-1))
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3197 Find the Minimum Area to Cover All Ones II.rs](./3197%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/description/
+
+impl Solution {
+    pub fn minimum_sum(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut ans = (m * n) as i32;
+        let inf = i32::MAX / 4;
+
+        let f = |i1: usize, j1: usize, i2: usize, j2: usize| -> i32 {
+            let mut x1 = inf;
+            let mut y1 = inf;
+            let mut x2 = -inf;
+            let mut y2 = -inf;
+
+            for i in i1..=i2 {
+                for j in j1..=j2 {
+                    if grid[i][j] == 1 {
+                        x1 = x1.min(i as i32);
+                        y1 = y1.min(j as i32);
+                        x2 = x2.max(i as i32);
+                        y2 = y2.max(j as i32);
+                    }
+                }
+            }
+            if x1 > x2 || y1 > y2 {
+                inf
+            } else {
+                (x2 - x1 + 1) * (y2 - y1 + 1)
+            }
+        };
+
+        for i1 in 0..m - 1 {
+            for i2 in i1 + 1..m - 1 {
+                ans = ans
+                    .min(f(0, 0, i1, n - 1) + f(i1 + 1, 0, i2, n - 1) + f(i2 + 1, 0, m - 1, n - 1));
+            }
+        }
+
+        for j1 in 0..n - 1 {
+            for j2 in j1 + 1..n - 1 {
+                ans = ans
+                    .min(f(0, 0, m - 1, j1) + f(0, j1 + 1, m - 1, j2) + f(0, j2 + 1, m - 1, n - 1));
+            }
+        }
+
+        for i in 0..m - 1 {
+            for j in 0..n - 1 {
+                ans = ans.min(f(0, 0, i, j) + f(0, j + 1, i, n - 1) + f(i + 1, 0, m - 1, n - 1));
+                ans = ans
+                    .min(f(0, 0, i, n - 1) + f(i + 1, 0, m - 1, j) + f(i + 1, j + 1, m - 1, n - 1));
+                ans = ans.min(f(0, 0, i, j) + f(i + 1, 0, m - 1, j) + f(0, j + 1, m - 1, n - 1));
+                ans = ans
+                    .min(f(0, 0, m - 1, j) + f(0, j + 1, i, n - 1) + f(i + 1, j + 1, m - 1, n - 1));
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3197](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-ii/description/) · [LeetCode #3197](https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/description/)。

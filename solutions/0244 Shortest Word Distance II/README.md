@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance-ii/description/) · [源码文件](./244%20Shortest%20Word%20Distance%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance-ii/description/) | 源码：[JavaScript](./244%20Shortest%20Word%20Distance%20II.js) · [Go](./244%20Shortest%20Word%20Distance%20II.go) · [Rust](./244%20Shortest%20Word%20Distance%20II.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[244 Shortest Word Distance II.js](./244%20Shortest%20Word%20Distance%20II.js)
 
 ```javascript
@@ -127,9 +129,104 @@ WordDistance.prototype.shortest = function(word1, word2) {
 };
 ```
 
+### Go
+
+> 源码：[244 Shortest Word Distance II.go](./244%20Shortest%20Word%20Distance%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-word-distance-ii/description/
+
+type WordDistance struct {
+	d map[string][]int
+}
+
+func Constructor(wordsDict []string) WordDistance {
+	d := map[string][]int{}
+	for i, w := range wordsDict {
+		d[w] = append(d[w], i)
+	}
+	return WordDistance{d}
+}
+
+func (this *WordDistance) Shortest(word1 string, word2 string) int {
+	a, b := this.d[word1], this.d[word2]
+	ans := 0x3f3f3f3f
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		ans = min(ans, abs(a[i]-b[j]))
+		if a[i] <= b[j] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+/**
+ * Your WordDistance object will be instantiated and called as such:
+ * obj := Constructor(wordsDict);
+ * param_1 := obj.Shortest(word1,word2);
+ */
+```
+
+### Rust
+
+> 源码：[244 Shortest Word Distance II.rs](./244%20Shortest%20Word%20Distance%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-word-distance-ii/description/
+
+use std::collections::HashMap;
+use std::usize;
+
+struct WordDistance {
+    indexes: HashMap<String, Vec<usize>>,
+}
+
+impl WordDistance {
+    fn new(words: Vec<String>) -> Self {
+        let mut indexes: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, word) in words.into_iter().enumerate() {
+            indexes.entry(word).or_default().push(i);
+        }
+        WordDistance { indexes }
+    }
+    fn shortest(&self, word1: String, word2: String) -> i32 {
+        let indexes1 = &self.indexes[&word1];
+        let indexes2 = &self.indexes[&word2];
+        let n1 = indexes1.len();
+        let n2 = indexes2.len();
+        let mut i1 = 0;
+        let mut i2 = 0;
+        let mut min = usize::MAX;
+        while i1 < n1 && i2 < n2 {
+            let v1 = indexes1[i1];
+            let v2 = indexes2[i2];
+            if v1 < v2 {
+                min = usize::min(v2 - v1, min);
+                i1 += 1;
+            } else {
+                min = usize::min(v1 - v2, min);
+                i2 += 1;
+            }
+        }
+        min as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #244](https://leetcode.cn/problems/shortest-word-distance-ii/description/) · [LeetCode #244](https://leetcode.com/problems/shortest-word-distance-ii/description/)。

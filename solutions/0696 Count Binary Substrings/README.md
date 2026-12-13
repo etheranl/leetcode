@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-binary-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-binary-substrings/description/) · [源码文件](./696%20Count%20Binary%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-binary-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-binary-substrings/description/) | 源码：[JavaScript](./696%20Count%20Binary%20Substrings.js) · [Go](./696%20Count%20Binary%20Substrings.go) · [Rust](./696%20Count%20Binary%20Substrings.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[696 Count Binary Substrings.js](./696%20Count%20Binary%20Substrings.js)
 
 ```javascript
@@ -110,9 +112,66 @@ function countBinarySubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[696 Count Binary Substrings.go](./696%20Count%20Binary%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-binary-substrings/description/
+
+func countBinarySubstrings(s string) (ans int) {
+	n := len(s)
+	i := 0
+	pre := 0
+	for i < n {
+		j := i + 1
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		cur := j - i
+		ans += min(pre, cur)
+		pre = cur
+		i = j
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[696 Count Binary Substrings.rs](./696%20Count%20Binary%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-binary-substrings/description/
+
+impl Solution {
+    pub fn count_binary_substrings(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n: usize = bytes.len();
+
+        let mut ans: i32 = 0;
+        let mut i: usize = 0;
+        let mut pre: i32 = 0;
+
+        while i < n {
+            let mut j: usize = i + 1;
+            while j < n && bytes[j] == bytes[i] {
+                j += 1;
+            }
+            let cur: i32 = (j - i) as i32;
+            ans += pre.min(cur);
+            pre = cur;
+            i = j;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #696](https://leetcode.cn/problems/count-binary-substrings/description/) · [LeetCode #696](https://leetcode.com/problems/count-binary-substrings/description/)。

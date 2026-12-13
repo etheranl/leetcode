@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-depth-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-depth-of-n-ary-tree/description/) · [源码文件](./559%20Maximum%20Depth%20of%20N-ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-depth-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-depth-of-n-ary-tree/description/) | 源码：[JavaScript](./559%20Maximum%20Depth%20of%20N-ary%20Tree.js) · [Go](./559%20Maximum%20Depth%20of%20N-ary%20Tree.go)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[559 Maximum Depth of N-ary Tree.js](./559%20Maximum%20Depth%20of%20N-ary%20Tree.js)
 
 ```javascript
@@ -113,9 +115,36 @@ var maxDepth = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[559 Maximum Depth of N-ary Tree.go](./559%20Maximum%20Depth%20of%20N-ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-depth-of-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func maxDepth(root *Node) int {
+	if root == nil {
+		return 0
+	}
+	mx := 0
+	for _, child := range root.Children {
+		mx = max(mx, maxDepth(child))
+	}
+	return 1 + mx
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #559](https://leetcode.cn/problems/maximum-depth-of-n-ary-tree/description/) · [LeetCode #559](https://leetcode.com/problems/maximum-depth-of-n-ary-tree/description/)。

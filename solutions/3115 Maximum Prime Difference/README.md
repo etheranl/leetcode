@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`、`素性测试`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-prime-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-prime-difference/description/) · [源码文件](./3115%20Maximum%20Prime%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-prime-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-prime-difference/description/) | 源码：[JavaScript](./3115%20Maximum%20Prime%20Difference.js) · [Go](./3115%20Maximum%20Prime%20Difference.go) · [Rust](./3115%20Maximum%20Prime%20Difference.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3115 Maximum Prime Difference.js](./3115%20Maximum%20Prime%20Difference.js)
 
 ```javascript
@@ -126,9 +128,70 @@ function maximumPrimeDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3115 Maximum Prime Difference.go](./3115%20Maximum%20Prime%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-prime-difference/description/
+
+func maximumPrimeDifference(nums []int) int {
+	for i := 0; ; i++ {
+		if isPrime(nums[i]) {
+			for j := len(nums) - 1; ; j-- {
+				if isPrime(nums[j]) {
+					return j - i
+				}
+			}
+		}
+	}
+}
+
+func isPrime(n int) bool {
+	if n < 2 {
+		return false
+	}
+	for i := 2; i <= n/i; i++ {
+		if n%i == 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3115 Maximum Prime Difference.rs](./3115%20Maximum%20Prime%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-prime-difference/description/
+
+impl Solution {
+    pub fn maximum_prime_difference(nums: Vec<i32>) -> i32 {
+        const PRIMES: [u64; 2] = [0x_2820_8A20_A08A_28AC, 0x_8002_28A2_0208_8288];
+
+        let mut iter = nums.iter().enumerate().filter_map(|(i, &num)| {
+            let num = num as u8;
+
+            PRIMES
+                .get(usize::from(num / 64))
+                .is_some_and(|&bits| bits & (1 << (num % 64)) != 0)
+                .then_some(i)
+        });
+
+        let first = iter.next().unwrap();
+        let last = iter.next_back().unwrap_or(first);
+
+        (last - first) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3115](https://leetcode.cn/problems/maximum-prime-difference/description/) · [LeetCode #3115](https://leetcode.com/problems/maximum-prime-difference/description/)。

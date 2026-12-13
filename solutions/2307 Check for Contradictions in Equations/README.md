@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`并查集`、`图`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-for-contradictions-in-equations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-for-contradictions-in-equations/description/) · [源码文件](./2307%20Check%20for%20Contradictions%20in%20Equations.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-for-contradictions-in-equations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-for-contradictions-in-equations/description/) | 源码：[JavaScript](./2307%20Check%20for%20Contradictions%20in%20Equations.js) · [Go](./2307%20Check%20for%20Contradictions%20in%20Equations.go) · [Rust](./2307%20Check%20for%20Contradictions%20in%20Equations.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2307 Check for Contradictions in Equations.js](./2307%20Check%20for%20Contradictions%20in%20Equations.js)
 
 ```javascript
@@ -157,9 +159,118 @@ function checkContradictions(equations, values) {
 }
 ```
 
+### Go
+
+> 源码：[2307 Check for Contradictions in Equations.go](./2307%20Check%20for%20Contradictions%20in%20Equations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-for-contradictions-in-equations/description/
+
+func checkContradictions(equations [][]string, values []float64) bool {
+	d := make(map[string]int)
+	n := 0
+
+	for _, e := range equations {
+		for _, s := range e {
+			if _, ok := d[s]; !ok {
+				d[s] = n
+				n++
+			}
+		}
+	}
+
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+
+	w := make([]float64, n)
+	for i := range w {
+		w[i] = 1.0
+	}
+
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			root := find(p[x])
+			w[x] *= w[p[x]]
+			p[x] = root
+		}
+		return p[x]
+	}
+	for i, e := range equations {
+		a, b := d[e[0]], d[e[1]]
+		v := values[i]
+
+		pa, pb := find(a), find(b)
+		if pa != pb {
+			p[pb] = pa
+			w[pb] = v * w[a] / w[b]
+		} else if v*w[a]-w[b] >= 1e-5 || w[b]-v*w[a] >= 1e-5 {
+			return true
+		}
+	}
+
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2307 Check for Contradictions in Equations.rs](./2307%20Check%20for%20Contradictions%20in%20Equations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-for-contradictions-in-equations/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn check_contradictions(equations: Vec<Vec<String>>, values: Vec<f64>) -> bool {
+        fn find(x: usize, p: &mut [usize], w: &mut [f64]) -> usize {
+            if p[x] != x {
+                let root = find(p[x], p, w);
+                w[x] *= w[p[x]];
+                p[x] = root;
+            }
+            p[x]
+        }
+
+        let mut d: HashMap<String, usize> = HashMap::new();
+        let mut n = 0usize;
+        for e in &equations {
+            for s in e {
+                if !d.contains_key(s) {
+                    d.insert(s.clone(), n);
+                    n += 1;
+                }
+            }
+        }
+
+        let mut p: Vec<usize> = (0..n).collect();
+        let mut w = vec![1.0f64; n];
+
+        for (i, e) in equations.iter().enumerate() {
+            let a = d[&e[0]];
+            let b = d[&e[1]];
+            let v = values[i];
+            let pa = find(a, &mut p, &mut w);
+            let pb = find(b, &mut p, &mut w);
+            if pa != pb {
+                p[pb] = pa;
+                w[pb] = v * w[a] / w[b];
+            } else if (v * w[a] - w[b]).abs() >= 1e-5 {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2307](https://leetcode.cn/problems/check-for-contradictions-in-equations/description/) · [LeetCode #2307](https://leetcode.com/problems/check-for-contradictions-in-equations/description/)。

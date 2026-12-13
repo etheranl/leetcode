@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-units-on-a-truck/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-units-on-a-truck/description/) · [源码文件](./1710%20Maximum%20Units%20on%20a%20Truck.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-units-on-a-truck/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-units-on-a-truck/description/) | 源码：[JavaScript](./1710%20Maximum%20Units%20on%20a%20Truck.js) · [Go](./1710%20Maximum%20Units%20on%20a%20Truck.go) · [Rust](./1710%20Maximum%20Units%20on%20a%20Truck.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1710 Maximum Units on a Truck.js](./1710%20Maximum%20Units%20on%20a%20Truck.js)
 
 ```javascript
@@ -121,9 +123,56 @@ function maximumUnits(boxTypes, truckSize) {
 }
 ```
 
+### Go
+
+> 源码：[1710 Maximum Units on a Truck.go](./1710%20Maximum%20Units%20on%20a%20Truck.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-units-on-a-truck/description/
+
+func maximumUnits(boxTypes [][]int, truckSize int) (ans int) {
+	sort.Slice(boxTypes, func(i, j int) bool { return boxTypes[i][1] > boxTypes[j][1] })
+	for _, e := range boxTypes {
+		a, b := e[0], e[1]
+		ans += b * min(truckSize, a)
+		truckSize -= a
+		if truckSize <= 0 {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1710 Maximum Units on a Truck.rs](./1710%20Maximum%20Units%20on%20a%20Truck.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-units-on-a-truck/description/
+
+impl Solution {
+    pub fn maximum_units(mut box_types: Vec<Vec<i32>>, truck_size: i32) -> i32 {
+        box_types.sort_by(|a, b| b[1].cmp(&a[1]));
+        let mut sum = 0;
+        let mut ans = 0;
+        for box_type in box_types.iter() {
+            if sum + box_type[0] < truck_size {
+                sum += box_type[0];
+                ans += box_type[0] * box_type[1];
+            } else {
+                ans += (truck_size - sum) * box_type[1];
+                break;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1710](https://leetcode.cn/problems/maximum-units-on-a-truck/description/) · [LeetCode #1710](https://leetcode.com/problems/maximum-units-on-a-truck/description/)。

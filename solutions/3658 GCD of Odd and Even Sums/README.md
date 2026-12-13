@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/gcd-of-odd-and-even-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gcd-of-odd-and-even-sums/description/) · [源码文件](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/gcd-of-odd-and-even-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gcd-of-odd-and-even-sums/description/) | 源码：[JavaScript](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.js) · [Go](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.go) · [Rust](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3658 GCD of Odd and Even Sums.js](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.js)
 
 ```javascript
@@ -123,9 +125,35 @@ function gcdOfOddEvenSums(n) {
 }
 ```
 
+### Go
+
+> 源码：[3658 GCD of Odd and Even Sums.go](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/gcd-of-odd-and-even-sums/description/
+
+func gcdOfOddEvenSums(n int) int {
+	return n
+}
+```
+
+### Rust
+
+> 源码：[3658 GCD of Odd and Even Sums.rs](./3658%20GCD%20of%20Odd%20and%20Even%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/gcd-of-odd-and-even-sums/description/
+
+impl Solution {
+    pub fn gcd_of_odd_even_sums(n: i32) -> i32 {
+        n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3658](https://leetcode.cn/problems/gcd-of-odd-and-even-sums/description/) · [LeetCode #3658](https://leetcode.com/problems/gcd-of-odd-and-even-sums/description/)。

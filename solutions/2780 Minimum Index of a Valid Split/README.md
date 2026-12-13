@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-index-of-a-valid-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-of-a-valid-split/description/) · [源码文件](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-index-of-a-valid-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-index-of-a-valid-split/description/) | 源码：[JavaScript](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.js) · [Go](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.go) · [Rust](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2780 Minimum Index of a Valid Split.js](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.js)
 
 ```javascript
@@ -143,9 +145,90 @@ function minimumIndex(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2780 Minimum Index of a Valid Split.go](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-index-of-a-valid-split/description/
+
+func minimumIndex(nums []int) int {
+	x, cnt := 0, 0
+	freq := map[int]int{}
+	for _, v := range nums {
+		freq[v]++
+		if freq[v] > cnt {
+			x, cnt = v, freq[v]
+		}
+	}
+	cur := 0
+	for i, v := range nums {
+		i++
+		if v == x {
+			cur++
+			if cur*2 > i && (cnt-cur)*2 > len(nums)-i {
+				return i - 1
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2780 Minimum Index of a Valid Split.rs](./2780%20Minimum%20Index%20of%20a%20Valid%20Split.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-index-of-a-valid-split/description/
+
+impl Solution {
+    pub fn minimum_index(nums: Vec<i32>) -> i32 {
+        let mut candidate = 0;
+        let mut count = 0;
+
+        for &num in &nums {
+            if count == 0 {
+                candidate = num;
+                count = 1;
+            } else if num == candidate {
+                count += 1;
+            } else {
+                count -= 1;
+            }
+        }
+
+        let total_count = nums.iter().filter(|&&num| num == candidate).count();
+
+        if total_count * 2 < nums.len() + 2 {
+            -1
+        } else {
+            let mut result = 0;
+
+            count = 0;
+
+            for num in nums {
+                if num == candidate {
+                    count += 1;
+
+                    if count * 2 > result + 1 {
+                        break;
+                    }
+                }
+
+                result += 1;
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2780](https://leetcode.cn/problems/minimum-index-of-a-valid-split/description/) · [LeetCode #2780](https://leetcode.com/problems/minimum-index-of-a-valid-split/description/)。

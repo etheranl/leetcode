@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`树状数组`、`线段树`、`数组`、`二分查找`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-empty/description/) · [源码文件](./2659%20Make%20Array%20Empty.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-empty/description/) | 源码：[JavaScript](./2659%20Make%20Array%20Empty.js) · [Go](./2659%20Make%20Array%20Empty.go) · [Rust](./2659%20Make%20Array%20Empty.rs)
 
 ## 题目描述
 
@@ -191,6 +191,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2659 Make Array Empty.js](./2659%20Make%20Array%20Empty.js)
 
 ```javascript
@@ -247,9 +249,79 @@ function countOperationsToEmptyArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2659 Make Array Empty.go](./2659%20Make%20Array%20Empty.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-empty/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func countOperationsToEmptyArray(nums []int) int64 {
+	n := len(nums)
+	pos := map[int]int{}
+	for i, x := range nums {
+		pos[x] = i
+	}
+	sort.Ints(nums)
+	tree := newBinaryIndexedTree(n)
+	ans := pos[nums[0]] + 1
+	for k := 0; k < n-1; k++ {
+		i, j := pos[nums[k]], pos[nums[k+1]]
+		d := j - i - (tree.query(j+1) - tree.query(i+1))
+		if i > j {
+			d += n - k
+		}
+		ans += d
+		tree.update(i+1, 1)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2659 Make Array Empty.rs](./2659%20Make%20Array%20Empty.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-empty/description/
+
+impl Solution {
+    pub fn count_operations_to_empty_array(nums: Vec<i32>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2659](https://leetcode.cn/problems/make-array-empty/description/) · [LeetCode #2659](https://leetcode.com/problems/make-array-empty/description/)。

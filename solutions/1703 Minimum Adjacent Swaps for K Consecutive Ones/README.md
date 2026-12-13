@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/) · [源码文件](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/) | 源码：[JavaScript](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.js) · [Go](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.go) · [Rust](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1703 Minimum Adjacent Swaps for K Consecutive Ones.js](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.js)
 
 ```javascript
@@ -139,10 +141,134 @@ var minMoves = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1703 Minimum Adjacent Swaps for K Consecutive Ones.go](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/
+
+func minMoves(nums []int, k int) int {
+	arr := []int{}
+	for i, x := range nums {
+		if x != 0 {
+			arr = append(arr, i)
+		}
+	}
+	s := make([]int, len(arr)+1)
+	for i, x := range arr {
+		s[i+1] = s[i] + x
+	}
+	ans := 1 << 60
+	x := (k + 1) / 2
+	y := k - x
+	for i := x - 1; i < len(arr)-y; i++ {
+		j := arr[i]
+		ls := s[i+1] - s[i+1-x]
+		rs := s[i+1+y] - s[i+1]
+		a := (j+j-x+1)*x/2 - ls
+		b := rs - (j+1+j+y)*y/2
+		ans = min(ans, a+b)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1703 Minimum Adjacent Swaps for K Consecutive Ones.rs](./1703%20Minimum%20Adjacent%20Swaps%20for%20K%20Consecutive%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/
+
+impl Solution {
+    fn find_ones(nums: &mut Vec<i32>) {
+        let mut ones = 0;
+        let mut i = 0;
+
+        while let Some(&num) = nums.get(i) {
+            if num != 0 {
+                nums[ones] = i as _;
+                ones += 1;
+            }
+
+            i += 1;
+        }
+
+        nums.truncate(ones);
+    }
+
+    fn get_cost(window: &[i32]) -> u32 {
+        let mut result = 0;
+        let middle = window.len() / 2;
+
+        // Left cost.
+
+        let mut iter = window[..=middle].iter().copied().map(i32::cast_unsigned);
+        let mut prev = iter.next().unwrap();
+
+        for (cost, position) in (1..).zip(iter) {
+            result += cost * (position - prev - 1);
+            prev = position;
+        }
+
+        // Right cost.
+
+        let mut iter = window[middle..].iter().rev().copied().map(i32::cast_unsigned);
+        let mut prev = iter.next().unwrap();
+
+        for (cost, position) in (1..).zip(iter) {
+            result += cost * (prev - position - 1);
+            prev = position;
+        }
+
+        result
+    }
+
+    pub fn min_moves(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+        let k = k.cast_unsigned() as usize;
+
+        Self::find_ones(&mut nums);
+
+        let mut iter = nums
+            .iter()
+            .zip(&nums[k / 2..])
+            .zip(&nums[k - 1..])
+            .map(|((&left, &middle), &right)| ((left.cast_unsigned(), middle.cast_unsigned()), right.cast_unsigned()));
+
+        let mut window = iter.next().unwrap().0;
+        let mut cost = Self::get_cost(&nums[..k]);
+        let mut min_cost = cost;
+
+        if k & 1 == 0 {
+            for new_window in iter {
+                cost += new_window.1;
+                cost -= window.1 * 2 - window.0;
+
+                window = new_window.0;
+                min_cost = min_cost.min(cost);
+            }
+        } else {
+            for new_window in iter {
+                cost += new_window.1 - new_window.0.1;
+                cost -= window.1 - window.0;
+
+                window = new_window.0;
+                min_cost = min_cost.min(cost);
+            }
+        }
+
+        min_cost as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1703](https://leetcode.cn/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/) · [LeetCode #1703](https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/description/)。

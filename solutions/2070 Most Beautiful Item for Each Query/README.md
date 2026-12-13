@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-beautiful-item-for-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-beautiful-item-for-each-query/description/) · [源码文件](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-beautiful-item-for-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-beautiful-item-for-each-query/description/) | 源码：[JavaScript](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.js) · [Go](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.go) · [Rust](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2070 Most Beautiful Item for Each Query.js](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.js)
 
 ```javascript
@@ -139,9 +141,79 @@ function maximumBeauty(items, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2070 Most Beautiful Item for Each Query.go](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-beautiful-item-for-each-query/description/
+
+func maximumBeauty(items [][]int, queries []int) []int {
+	sort.Slice(items, func(i, j int) bool {
+		return items[i][0] < items[j][0]
+	})
+	n, m := len(items), len(queries)
+	idx := make([]int, m)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return queries[idx[i]] < queries[idx[j]] })
+	ans := make([]int, m)
+	i, mx := 0, 0
+	for _, j := range idx {
+		for i < n && items[i][0] <= queries[j] {
+			mx = max(mx, items[i][1])
+			i++
+		}
+		ans[j] = mx
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2070 Most Beautiful Item for Each Query.rs](./2070%20Most%20Beautiful%20Item%20for%20Each%20Query.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-beautiful-item-for-each-query/description/
+
+impl Solution {
+    pub fn maximum_beauty(items: Vec<Vec<i32>>, queries: Vec<i32>) -> Vec<i32> {
+        let mut items = items
+            .into_iter()
+            .map(|item| {
+                let [price, beauty] = item.try_into().ok().unwrap();
+
+                (price.cast_unsigned(), beauty.cast_unsigned())
+            })
+            .collect::<Box<_>>();
+
+        items.sort_unstable_by_key(|&(price, _)| price);
+
+        let mut max_beauty = 0;
+
+        for (_, target) in &mut *items {
+            max_beauty = max_beauty.max(*target);
+            *target = max_beauty;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let i = items.partition_point(|&(price, _)| price <= query.cast_unsigned());
+
+                items.get(i.wrapping_sub(1)).map_or(0, |&(_, beauty)| beauty as _)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2070](https://leetcode.cn/problems/most-beautiful-item-for-each-query/description/) · [LeetCode #2070](https://leetcode.com/problems/most-beautiful-item-for-each-query/description/)。

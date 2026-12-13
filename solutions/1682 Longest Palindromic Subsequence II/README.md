@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence-ii/description/) · [源码文件](./1682%20Longest%20Palindromic%20Subsequence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence-ii/description/) | 源码：[JavaScript](./1682%20Longest%20Palindromic%20Subsequence%20II.js) · [Go](./1682%20Longest%20Palindromic%20Subsequence%20II.go) · [Rust](./1682%20Longest%20Palindromic%20Subsequence%20II.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1682 Longest Palindromic Subsequence II.js](./1682%20Longest%20Palindromic%20Subsequence%20II.js)
 
 ```javascript
@@ -158,10 +160,111 @@ var longestPalindromeSubseq = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1682 Longest Palindromic Subsequence II.go](./1682%20Longest%20Palindromic%20Subsequence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence-ii/description/
+
+func longestPalindromeSubseq(s string) int {
+	n := len(s)
+	f := make([][][]int, n)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, 27)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	var dfs func(i, j, x int) int
+	dfs = func(i, j, x int) int {
+		if i >= j {
+			return 0
+		}
+		if f[i][j][x] != -1 {
+			return f[i][j][x]
+		}
+		ans := 0
+		if s[i] == s[j] && int(s[i]-'a') != x {
+			ans = dfs(i+1, j-1, int(s[i]-'a')) + 2
+		} else {
+			ans = max(dfs(i+1, j, x), dfs(i, j-1, x))
+		}
+		f[i][j][x] = ans
+		return ans
+	}
+	return dfs(0, n-1, 26)
+}
+```
+
+### Rust
+
+> 源码：[1682 Longest Palindromic Subsequence II.rs](./1682%20Longest%20Palindromic%20Subsequence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_palindrome_subseq(s: String) -> i32 {
+        let n = s.len();
+        let s: Vec<u8> = s.bytes().collect();
+        let mut res = 0;
+        let mut memo: HashMap<(usize, usize, u8), i32> = HashMap::new();
+        for i in 0..26 {
+            res = res.max(Self::dp(0, n - 1, i as u8 + b'a', &mut memo, &s));
+        }
+        res
+    }
+    fn dp(
+        left: usize,
+        right: usize,
+        c: u8,
+        memo: &mut HashMap<(usize, usize, u8), i32>,
+        s: &[u8],
+    ) -> i32 {
+        if left >= right {
+            return 0;
+        }
+        if let Some(&res) = memo.get(&(left, right, c)) {
+            res
+        } else {
+            let mut l = left;
+            while l < right && s[l] != c {
+                l += 1;
+            }
+            let mut r = right;
+            while r > l && s[r] != c {
+                r -= 1;
+            }
+            let res = if l == r {
+                0
+            } else {
+                let mut res = 0;
+                for i in 0..26 {
+                    let d = b'a' + i as u8;
+                    if d != c {
+                        res = res.max(2 + Self::dp(l + 1, r - 1, d, memo, s));
+                    }
+                }
+                res
+            };
+            memo.insert((left, right, c), res);
+            res
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1682](https://leetcode.cn/problems/longest-palindromic-subsequence-ii/description/) · [LeetCode #1682](https://leetcode.com/problems/longest-palindromic-subsequence-ii/description/)。

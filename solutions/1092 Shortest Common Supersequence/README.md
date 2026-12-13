@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-common-supersequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-common-supersequence/description/) · [源码文件](./1092%20Shortest%20Common%20Supersequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-common-supersequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-common-supersequence/description/) | 源码：[JavaScript](./1092%20Shortest%20Common%20Supersequence.js) · [Go](./1092%20Shortest%20Common%20Supersequence.go) · [Rust](./1092%20Shortest%20Common%20Supersequence.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1092 Shortest Common Supersequence.js](./1092%20Shortest%20Common%20Supersequence.js)
 
 ```javascript
@@ -167,9 +169,141 @@ function shortestCommonSupersequence(str1, str2) {
 }
 ```
 
+### Go
+
+> 源码：[1092 Shortest Common Supersequence.go](./1092%20Shortest%20Common%20Supersequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-common-supersequence/description/
+
+func shortestCommonSupersequence(str1 string, str2 string) string {
+	m, n := len(str1), len(str2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if str1[i-1] == str2[j-1] {
+				f[i][j] = f[i-1][j-1] + 1
+			} else {
+				f[i][j] = max(f[i-1][j], f[i][j-1])
+			}
+		}
+	}
+	ans := []byte{}
+	i, j := m, n
+	for i > 0 || j > 0 {
+		if i == 0 {
+			j--
+			ans = append(ans, str2[j])
+		} else if j == 0 {
+			i--
+			ans = append(ans, str1[i])
+		} else {
+			if f[i][j] == f[i-1][j] {
+				i--
+				ans = append(ans, str1[i])
+			} else if f[i][j] == f[i][j-1] {
+				j--
+				ans = append(ans, str2[j])
+			} else {
+				i, j = i-1, j-1
+				ans = append(ans, str1[i])
+			}
+		}
+	}
+	for i, j = 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1092 Shortest Common Supersequence.rs](./1092%20Shortest%20Common%20Supersequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-common-supersequence/description/
+
+impl Solution {
+    pub fn shortest_common_supersequence(str1: String, str2: String) -> String {
+        let rows = str1.len();
+        let columns = str2.len();
+        let mut cache = vec![0_u16; columns * (rows + 1)];
+        let mut iter = cache.chunks_exact_mut(columns);
+        let bottom_row = iter.next_back().unwrap();
+
+        for (value, target) in (1..).zip(bottom_row.iter_mut().rev()) {
+            *target = value;
+        }
+
+        let mut bottom_row = &*bottom_row;
+
+        for (i, (targets, lhs)) in (0..).zip(iter.zip(str1.bytes()).rev()) {
+            let mut bottom_right = i;
+            let mut right = i + 1;
+
+            for ((target, &bottom), rhs) in targets.iter_mut().zip(bottom_row).zip(str2.bytes()).rev() {
+                *target = if lhs == rhs { bottom_right } else { right.min(bottom) } + 1;
+                bottom_right = bottom;
+                right = *target;
+            }
+
+            bottom_row = targets;
+        }
+
+        let str1 = str1.into_bytes();
+        let str2 = str2.into_bytes();
+        let length = cache[0];
+        let mut result = String::with_capacity(usize::from(length));
+        let mut i = 0;
+        let mut j = 0;
+
+        loop {
+            let choice = match (str1.get(i), str2.get(j)) {
+                (None, None) => break,
+                (None, Some(&rhs)) => {
+                    j += 1;
+
+                    rhs
+                }
+                (Some(&lhs), None) => {
+                    i += 1;
+
+                    lhs
+                }
+                (Some(&lhs), Some(&rhs)) => {
+                    if lhs == rhs {
+                        i += 1;
+                        j += 1;
+
+                        lhs
+                    } else if cache[columns * i + j + 1] < cache[columns * (i + 1) + j] {
+                        j += 1;
+
+                        rhs
+                    } else {
+                        i += 1;
+
+                        lhs
+                    }
+                }
+            };
+
+            result.push(char::from(choice));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1092](https://leetcode.cn/problems/shortest-common-supersequence/description/) · [LeetCode #1092](https://leetcode.com/problems/shortest-common-supersequence/description/)。

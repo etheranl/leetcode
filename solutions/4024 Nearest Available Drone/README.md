@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nearest-available-drone/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nearest-available-drone/description/) · [源码文件](./4024%20Nearest%20Available%20Drone.js)
+> [力扣中文题面](https://leetcode.cn/problems/nearest-available-drone/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nearest-available-drone/description/) | 源码：[JavaScript](./4024%20Nearest%20Available%20Drone.js) · [Go](./4024%20Nearest%20Available%20Drone.go) · [Rust](./4024%20Nearest%20Available%20Drone.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4024 Nearest Available Drone.js](./4024%20Nearest%20Available%20Drone.js)
 
 ```javascript
@@ -155,9 +157,72 @@ function nearestDrone(drones, target) {
 }
 ```
 
+### Go
+
+> 源码：[4024 Nearest Available Drone.go](./4024%20Nearest%20Available%20Drone.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nearest-available-drone/description/
+
+func nearestDrone(drones [][]int, target []int) int {
+	ans := -1
+	mn := math.MaxInt32
+	tx, ty := target[0], target[1]
+
+	for i, drone := range drones {
+		x, y, r := drone[0], drone[1], drone[2]
+
+		d := abs(x-tx) + abs(y-ty)
+
+		if d <= r && mn > d {
+			ans = i
+			mn = d
+		}
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4024 Nearest Available Drone.rs](./4024%20Nearest%20Available%20Drone.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nearest-available-drone/description/
+
+impl Solution {
+    pub fn nearest_drone(drones: Vec<Vec<i32>>, target: Vec<i32>) -> i32 {
+        let [target_x, target_y] = target.try_into().ok().unwrap();
+        let mut result = -1;
+        let mut min_distance = u32::MAX;
+
+        (0..).zip(drones).for_each(|(i, drone)| {
+            let [drone_x, drone_y, range] = drone.try_into().ok().unwrap();
+            let distance = drone_x.abs_diff(target_x) + drone_y.abs_diff(target_y);
+
+            if distance < min_distance && distance <= range.cast_unsigned() {
+                result = i;
+                min_distance = distance;
+            }
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4024](https://leetcode.cn/problems/nearest-available-drone/description/) · [LeetCode #4024](https://leetcode.com/problems/nearest-available-drone/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-tic-tac-toe-state/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-tic-tac-toe-state/description/) · [源码文件](./794%20Valid%20Tic-Tac-Toe%20State.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-tic-tac-toe-state/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-tic-tac-toe-state/description/) | 源码：[JavaScript](./794%20Valid%20Tic-Tac-Toe%20State.js) · [Go](./794%20Valid%20Tic-Tac-Toe%20State.go) · [Rust](./794%20Valid%20Tic-Tac-Toe%20State.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[794 Valid Tic-Tac-Toe State.js](./794%20Valid%20Tic-Tac-Toe%20State.js)
 
 ```javascript
@@ -147,9 +149,119 @@ var validTicTacToe = function (board) {
 };
 ```
 
+### Go
+
+> 源码：[794 Valid Tic-Tac-Toe State.go](./794%20Valid%20Tic-Tac-Toe%20State.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-tic-tac-toe-state/description/
+
+func validTicTacToe(board []string) bool {
+	var x, o int
+	for _, row := range board {
+		for _, c := range row {
+			if c == 'X' {
+				x++
+			} else if c == 'O' {
+				o++
+			}
+		}
+	}
+	win := func(x byte) bool {
+		for i := 0; i < 3; i++ {
+			if board[i][0] == x && board[i][1] == x && board[i][2] == x {
+				return true
+			}
+			if board[0][i] == x && board[1][i] == x && board[2][i] == x {
+				return true
+			}
+		}
+		if board[0][0] == x && board[1][1] == x && board[2][2] == x {
+			return true
+		}
+		return board[0][2] == x && board[1][1] == x && board[2][0] == x
+	}
+	if x != o && x-1 != o {
+		return false
+	}
+	if win('X') && x-1 != o {
+		return false
+	}
+	return !(win('O') && x != o)
+}
+```
+
+### Rust
+
+> 源码：[794 Valid Tic-Tac-Toe State.rs](./794%20Valid%20Tic-Tac-Toe%20State.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-tic-tac-toe-state/description/
+
+impl Solution {
+    pub fn valid_tic_tac_toe(board: Vec<String>) -> bool {
+        let [row_0, row_1, row_2]: &[String; 3] = board.as_slice().try_into().unwrap();
+        let [cell_00, cell_01, cell_02] = row_0.as_bytes().try_into().unwrap();
+        let [cell_10, cell_11, cell_12] = row_1.as_bytes().try_into().unwrap();
+        let [cell_20, cell_21, cell_22] = row_2.as_bytes().try_into().unwrap();
+
+        let mut wins = 0_u8;
+
+        for line in [
+            [cell_00, cell_01, cell_02],
+            [cell_00, cell_10, cell_20],
+            [cell_00, cell_11, cell_22],
+            [cell_01, cell_11, cell_21],
+            [cell_02, cell_11, cell_20],
+            [cell_02, cell_12, cell_22],
+            [cell_10, cell_11, cell_12],
+            [cell_20, cell_21, cell_22],
+        ] {
+            match line {
+                [b'O', b'O', b'O'] => {
+                    if wins == 2 {
+                        return false;
+                    }
+
+                    wins = 1;
+                }
+                [b'X', b'X', b'X'] => {
+                    if wins == 1 {
+                        return false;
+                    }
+
+                    wins = 2;
+                }
+                _ => {}
+            }
+        }
+
+        let mut o_nums = 0;
+        let mut x_nums = 0;
+
+        for cell in [
+            cell_00, cell_01, cell_02, cell_10, cell_11, cell_12, cell_20, cell_21, cell_22,
+        ] {
+            match cell {
+                b'O' => o_nums += 1,
+                b'X' => x_nums += 1,
+                _ => {}
+            }
+        }
+
+        match wins {
+            0 => x_nums == o_nums || x_nums == o_nums + 1,
+            1 => x_nums == o_nums,
+            _ => x_nums == o_nums + 1,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #794](https://leetcode.cn/problems/valid-tic-tac-toe-state/description/) · [LeetCode #794](https://leetcode.com/problems/valid-tic-tac-toe-state/description/)。

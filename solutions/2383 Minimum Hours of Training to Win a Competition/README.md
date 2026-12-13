@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-hours-of-training-to-win-a-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-hours-of-training-to-win-a-competition/description/) · [源码文件](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-hours-of-training-to-win-a-competition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-hours-of-training-to-win-a-competition/description/) | 源码：[JavaScript](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.js) · [Go](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.go) · [Rust](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2383 Minimum Hours of Training to Win a Competition.js](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.js)
 
 ```javascript
@@ -153,9 +155,68 @@ function minNumberOfHours(x, y, energy, experience) {
 }
 ```
 
+### Go
+
+> 源码：[2383 Minimum Hours of Training to Win a Competition.go](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-hours-of-training-to-win-a-competition/description/
+
+func minNumberOfHours(x int, y int, energy []int, experience []int) (ans int) {
+	for i, dx := range energy {
+		dy := experience[i]
+		if x <= dx {
+			ans += dx + 1 - x
+			x = dx + 1
+		}
+		if y <= dy {
+			ans += dy + 1 - y
+			y = dy + 1
+		}
+		x -= dx
+		y += dy
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2383 Minimum Hours of Training to Win a Competition.rs](./2383%20Minimum%20Hours%20of%20Training%20to%20Win%20a%20Competition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-hours-of-training-to-win-a-competition/description/
+
+impl Solution {
+    pub fn min_number_of_hours(
+        mut x: i32,
+        mut y: i32,
+        energy: Vec<i32>,
+        experience: Vec<i32>,
+    ) -> i32 {
+        let mut ans = 0;
+
+        for (&dx, &dy) in energy.iter().zip(experience.iter()) {
+            if x <= dx {
+                ans += dx + 1 - x;
+                x = dx + 1;
+            }
+            if y <= dy {
+                ans += dy + 1 - y;
+                y = dy + 1;
+            }
+            x -= dx;
+            y += dy;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2383](https://leetcode.cn/problems/minimum-hours-of-training-to-win-a-competition/description/) · [LeetCode #2383](https://leetcode.com/problems/minimum-hours-of-training-to-win-a-competition/description/)。

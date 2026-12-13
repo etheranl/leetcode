@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-even-and-odd-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-even-and-odd-bits/description/) · [源码文件](./2595%20Number%20of%20Even%20and%20Odd%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-even-and-odd-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-even-and-odd-bits/description/) | 源码：[JavaScript](./2595%20Number%20of%20Even%20and%20Odd%20Bits.js) · [Go](./2595%20Number%20of%20Even%20and%20Odd%20Bits.go) · [Rust](./2595%20Number%20of%20Even%20and%20Odd%20Bits.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2595 Number of Even and Odd Bits.js](./2595%20Number%20of%20Even%20and%20Odd%20Bits.js)
 
 ```javascript
@@ -112,9 +114,49 @@ function evenOddBit(n) {
 }
 ```
 
+### Go
+
+> 源码：[2595 Number of Even and Odd Bits.go](./2595%20Number%20of%20Even%20and%20Odd%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-even-and-odd-bits/description/
+
+func evenOddBit(n int) []int {
+	ans := make([]int, 2)
+	for i := 0; n != 0; n, i = n>>1, i^1 {
+		ans[i] += n & 1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2595 Number of Even and Odd Bits.rs](./2595%20Number%20of%20Even%20and%20Odd%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-even-and-odd-bits/description/
+
+impl Solution {
+    pub fn even_odd_bit(mut n: i32) -> Vec<i32> {
+        let mut ans = vec![0; 2];
+
+        let mut i = 0;
+        while n != 0 {
+            ans[i] += n & 1;
+
+            n >>= 1;
+            i ^= 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2595](https://leetcode.cn/problems/number-of-even-and-odd-bits/description/) · [LeetCode #2595](https://leetcode.com/problems/number-of-even-and-odd-bits/description/)。

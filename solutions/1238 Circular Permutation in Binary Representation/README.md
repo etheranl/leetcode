@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/circular-permutation-in-binary-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-permutation-in-binary-representation/description/) · [源码文件](./1238%20Circular%20Permutation%20in%20Binary%20Representation.js)
+> [力扣中文题面](https://leetcode.cn/problems/circular-permutation-in-binary-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-permutation-in-binary-representation/description/) | 源码：[JavaScript](./1238%20Circular%20Permutation%20in%20Binary%20Representation.js) · [Go](./1238%20Circular%20Permutation%20in%20Binary%20Representation.go) · [Rust](./1238%20Circular%20Permutation%20in%20Binary%20Representation.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1238 Circular Permutation in Binary Representation.js](./1238%20Circular%20Permutation%20in%20Binary%20Representation.js)
 
 ```javascript
@@ -132,9 +134,44 @@ function circularPermutation(n, start) {
 }
 ```
 
+### Go
+
+> 源码：[1238 Circular Permutation in Binary Representation.go](./1238%20Circular%20Permutation%20in%20Binary%20Representation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/circular-permutation-in-binary-representation/description/
+
+func circularPermutation(n int, start int) []int {
+	g := make([]int, 1<<n)
+	j := 0
+	for i := range g {
+		g[i] = i ^ (i >> 1)
+		if g[i] == start {
+			j = i
+		}
+	}
+	return append(g[j:], g[:j]...)
+}
+```
+
+### Rust
+
+> 源码：[1238 Circular Permutation in Binary Representation.rs](./1238%20Circular%20Permutation%20in%20Binary%20Representation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/circular-permutation-in-binary-representation/description/
+
+impl Solution {
+    pub fn circular_permutation(n: i32, start: i32) -> Vec<i32> {
+        (0..(1 << n)).map(|i| start ^ i ^ (i >> 1)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1238](https://leetcode.cn/problems/circular-permutation-in-binary-representation/description/) · [LeetCode #1238](https://leetcode.com/problems/circular-permutation-in-binary-representation/description/)。

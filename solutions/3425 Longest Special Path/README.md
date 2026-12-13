@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-special-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-special-path/description/) · [源码文件](./3425%20Longest%20Special%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-special-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-special-path/description/) | 源码：[JavaScript](./3425%20Longest%20Special%20Path.js) · [Go](./3425%20Longest%20Special%20Path.go) · [Rust](./3425%20Longest%20Special%20Path.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3425 Longest Special Path.js](./3425%20Longest%20Special%20Path.js)
 
 ```javascript
@@ -176,10 +178,129 @@ var longestSpecialPath = function(edges, nums) {
 };
 ```
 
+### Go
+
+> 源码：[3425 Longest Special Path.go](./3425%20Longest%20Special%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-special-path/description/
+
+func longestSpecialPath(edges [][]int, nums []int) []int {
+	type edge struct{ to, weight int }
+	g := make([][]edge, len(nums))
+	for _, e := range edges {
+		x, y, w := e[0], e[1], e[2]
+		g[x] = append(g[x], edge{y, w})
+		g[y] = append(g[y], edge{x, w})
+	}
+
+	maxLen := -1
+	minNodes := 0
+	dis := []int{0}
+	// 颜色 -> 该颜色最近一次出现的深度 +1，注意这里已经 +1 了，下面不需要再 +1
+	lastDepth := map[int]int{}
+
+	var dfs func(int, int, int, int)
+	dfs = func(x, fa, topDepth, last1 int) {
+		color := nums[x]
+		last2 := lastDepth[color]
+		topDepth = max(topDepth, min(last1, last2)) // 维护窗口左端点
+
+		length := dis[len(dis)-1] - dis[topDepth]
+		nodes := len(dis) - topDepth
+		if length > maxLen || length == maxLen && nodes < minNodes {
+			maxLen = length
+			minNodes = nodes
+		}
+
+		lastDepth[color] = len(dis)
+		for _, e := range g[x] {
+			y := e.to
+			if y != fa {
+				dis = append(dis, dis[len(dis)-1]+e.weight)
+				dfs(y, x, topDepth, max(last1, last2)) // 维护 last1
+				dis = dis[:len(dis)-1] // 恢复现场
+			}
+		}
+		lastDepth[color] = last2 // 恢复现场
+	}
+
+	dfs(0, -1, 0, 0)
+	return []int{maxLen, minNodes}
+}
+```
+
+### Rust
+
+> 源码：[3425 Longest Special Path.rs](./3425%20Longest%20Special%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-special-path/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_special_path(edges: Vec<Vec<i32>>, nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut g = vec![Vec::new(); n];
+        for e in &edges {
+            let (x, y, w) = (e[0] as usize, e[1] as usize, e[2]);
+            g[x].push((y, w));
+            g[y].push((x, w));
+        }
+
+        struct State<'a> {
+            g: &'a [Vec<(usize, i32)>],
+            nums: &'a [i32],
+            dis: Vec<i32>,
+            last_depth: HashMap<i32, usize>,
+            max_len: i32,
+            min_nodes: i32,
+        }
+
+        fn dfs(st: &mut State<'_>, x: usize, fa: usize, mut top_depth: usize, last1: usize) {
+            let color = st.nums[x];
+            let last2 = *st.last_depth.get(&color).unwrap_or(&0);
+            top_depth = top_depth.max(last1.min(last2));
+
+            let length = *st.dis.last().unwrap() - st.dis[top_depth];
+            let nodes = (st.dis.len() - top_depth) as i32;
+            if length > st.max_len || (length == st.max_len && nodes < st.min_nodes) {
+                st.max_len = length;
+                st.min_nodes = nodes;
+            }
+
+            st.last_depth.insert(color, st.dis.len());
+            for &(y, w) in &st.g[x] {
+                if y != fa {
+                    let next_dis = *st.dis.last().unwrap() + w;
+                    st.dis.push(next_dis);
+                    dfs(st, y, x, top_depth, last1.max(last2));
+                    st.dis.pop();
+                }
+            }
+            st.last_depth.insert(color, last2);
+        }
+
+        let mut st = State {
+            g: &g,
+            nums: &nums,
+            dis: vec![0],
+            last_depth: HashMap::new(),
+            max_len: -1,
+            min_nodes: 0,
+        };
+        dfs(&mut st, 0, usize::MAX, 0, 0);
+        vec![st.max_len, st.min_nodes]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3425](https://leetcode.cn/problems/longest-special-path/description/) · [LeetCode #3425](https://leetcode.com/problems/longest-special-path/description/)。

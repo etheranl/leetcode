@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`分治`、`欧拉函数`、`欧拉定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/super-pow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-pow/description/) · [源码文件](./372%20Super%20Pow.js)
+> [力扣中文题面](https://leetcode.cn/problems/super-pow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-pow/description/) | 源码：[JavaScript](./372%20Super%20Pow.js) · [Go](./372%20Super%20Pow.go) · [Rust](./372%20Super%20Pow.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[372 Super Pow.js](./372%20Super%20Pow.js)
 
 ```javascript
@@ -126,9 +128,75 @@ var superPow = function (a, b) {
 };
 ```
 
+### Go
+
+> 源码：[372 Super Pow.go](./372%20Super%20Pow.go)
+
+```go
+// @desc see:https://leetcode.com/problems/super-pow/description/
+
+func superPow(a int, b []int) int {
+	const mod int = 1337
+	ans := 1
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	for i := len(b) - 1; i >= 0; i-- {
+		ans = ans * qpow(a, b[i]) % mod
+		a = qpow(a, 10)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[372 Super Pow.rs](./372%20Super%20Pow.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/super-pow/description/
+
+impl Solution {
+    fn pow_mod(base: u32, exponent: u32, modulus: u32) -> u32 {
+        let mut result = 1;
+
+        for i in (0..32 - exponent.leading_zeros()).rev() {
+            if exponent & (1 << i) == 0 {
+                result = (result * result) % modulus;
+            } else {
+                result = (result * result * base) % modulus;
+            }
+        }
+
+        result
+    }
+
+    pub fn super_pow(a: i32, b: Vec<i32>) -> i32 {
+        const M: u32 = 1337;
+
+        let a = a.cast_unsigned() % M;
+        let mut result = 1;
+
+        for digit in b {
+            result = (Self::pow_mod(result, 10, M) * Self::pow_mod(a, digit.cast_unsigned(), M)) % M;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #372](https://leetcode.cn/problems/super-pow/description/) · [LeetCode #372](https://leetcode.com/problems/super-pow/description/)。

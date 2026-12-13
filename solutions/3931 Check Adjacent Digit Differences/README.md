@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-adjacent-digit-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-adjacent-digit-differences/description/) · [源码文件](./3931%20Check%20Adjacent%20Digit%20Differences.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-adjacent-digit-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-adjacent-digit-differences/description/) | 源码：[JavaScript](./3931%20Check%20Adjacent%20Digit%20Differences.js) · [Go](./3931%20Check%20Adjacent%20Digit%20Differences.go) · [Rust](./3931%20Check%20Adjacent%20Digit%20Differences.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3931 Check Adjacent Digit Differences.js](./3931%20Check%20Adjacent%20Digit%20Differences.js)
 
 ```javascript
@@ -118,9 +120,48 @@ function isAdjacentDiffAtMostTwo(s) {
 }
 ```
 
+### Go
+
+> 源码：[3931 Check Adjacent Digit Differences.go](./3931%20Check%20Adjacent%20Digit%20Differences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-adjacent-digit-differences/description/
+
+func isAdjacentDiffAtMostTwo(s string) bool {
+	for i := 1; i < len(s); i++ {
+		if abs(int(s[i-1])-int(s[i])) > 2 {
+			return false
+		}
+	}
+	return true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3931 Check Adjacent Digit Differences.rs](./3931%20Check%20Adjacent%20Digit%20Differences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-adjacent-digit-differences/description/
+
+impl Solution {
+    pub fn is_adjacent_diff_at_most_two(s: String) -> bool {
+        s.as_bytes().windows(2).all(|window| window[0].abs_diff(window[1]) < 3)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3931](https://leetcode.cn/problems/check-adjacent-digit-differences/description/) · [LeetCode #3931](https://leetcode.com/problems/check-adjacent-digit-differences/description/)。

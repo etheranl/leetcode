@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-amount-of-time-to-brew-potions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-amount-of-time-to-brew-potions/description/) · [源码文件](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-amount-of-time-to-brew-potions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-amount-of-time-to-brew-potions/description/) | 源码：[JavaScript](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.js) · [Go](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.go) · [Rust](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.rs)
 
 ## 题目描述
 
@@ -170,6 +170,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3494 Find the Minimum Amount of Time to Brew Potions.js](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.js)
 
 ```javascript
@@ -199,9 +201,86 @@ function minTime(skill, mana) {
 }
 ```
 
+### Go
+
+> 源码：[3494 Find the Minimum Amount of Time to Brew Potions.go](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-amount-of-time-to-brew-potions/description/
+
+func minTime(skill []int, mana []int) int64 {
+	n := len(skill)
+	f := make([]int64, n)
+	for _, x := range mana {
+		var tot int64
+		for i := 0; i < n; i++ {
+			tot = max(tot, f[i]) + int64(skill[i])*int64(x)
+		}
+		f[n-1] = tot
+		for i := n - 2; i >= 0; i-- {
+			f[i] = f[i+1] - int64(skill[i+1])*int64(x)
+		}
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[3494 Find the Minimum Amount of Time to Brew Potions.rs](./3494%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-amount-of-time-to-brew-potions/description/
+
+impl Solution {
+    fn prefix_sums(values: Vec<i32>) -> (Box<[u64]>, u64) {
+        let mut sum = 0;
+
+        (
+            values
+                .into_iter()
+                .map(|skill| {
+                    sum += u64::from(skill.cast_unsigned());
+                    sum
+                })
+                .collect::<Box<_>>(),
+            sum,
+        )
+    }
+
+    pub fn min_time(skill: Vec<i32>, mana: Vec<i32>) -> i64 {
+        let (skill, total_skill) = Self::prefix_sums(skill);
+        let mut prev_mana = 0;
+        let mut start = 0_u64;
+
+        for mana in mana.into_iter().map(i32::cast_unsigned).map(u64::from) {
+            let mut offset = 0;
+            let mut prev = 0;
+
+            for &skill in &skill {
+                let min_start = prev * mana;
+                let prev_end = skill * prev_mana;
+
+                if min_start < prev_end {
+                    offset = u64::max(offset, prev_end - min_start);
+                }
+
+                prev = skill;
+            }
+
+            prev_mana = mana;
+            start += offset;
+        }
+
+        (start + total_skill * prev_mana).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3494](https://leetcode.cn/problems/find-the-minimum-amount-of-time-to-brew-potions/description/) · [LeetCode #3494](https://leetcode.com/problems/find-the-minimum-amount-of-time-to-brew-potions/description/)。

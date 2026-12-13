@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-1-bordered-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-1-bordered-square/description/) · [源码文件](./1139%20Largest%201-Bordered%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-1-bordered-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-1-bordered-square/description/) | 源码：[JavaScript](./1139%20Largest%201-Bordered%20Square.js) · [Go](./1139%20Largest%201-Bordered%20Square.go) · [Rust](./1139%20Largest%201-Bordered%20Square.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1139 Largest 1-Bordered Square.js](./1139%20Largest%201-Bordered%20Square.js)
 
 ```javascript
@@ -119,10 +121,96 @@ var largest1BorderedSquare = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[1139 Largest 1-Bordered Square.go](./1139%20Largest%201-Bordered%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-1-bordered-square/description/
+
+func largest1BorderedSquare(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	down := make([][]int, m)
+	right := make([][]int, m)
+	for i := range down {
+		down[i] = make([]int, n)
+		right[i] = make([]int, n)
+	}
+	for i := m - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			if grid[i][j] == 1 {
+				down[i][j], right[i][j] = 1, 1
+				if i+1 < m {
+					down[i][j] += down[i+1][j]
+				}
+				if j+1 < n {
+					right[i][j] += right[i][j+1]
+				}
+			}
+		}
+	}
+	for k := min(m, n); k > 0; k-- {
+		for i := 0; i <= m-k; i++ {
+			for j := 0; j <= n-k; j++ {
+				if down[i][j] >= k && right[i][j] >= k && right[i+k-1][j] >= k && down[i][j+k-1] >= k {
+					return k * k
+				}
+			}
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1139 Largest 1-Bordered Square.rs](./1139%20Largest%201-Bordered%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-1-bordered-square/description/
+
+impl Solution {
+    pub fn largest1_bordered_square(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut top_lengths = vec![0; columns];
+        let mut max_length = 0;
+
+        for y in 0..rows {
+            let mut left_length = 0;
+
+            for x in 0..columns {
+                if grid[y][x] == 0 {
+                    left_length = 0;
+                    top_lengths[x] = 0;
+                } else {
+                    left_length += 1;
+                    top_lengths[x] += 1;
+                }
+
+                grid[y][x] = left_length as _;
+
+                for offset in (max_length..left_length.min(top_lengths[x])).rev() {
+                    if top_lengths[x - offset] > offset && grid[y - offset][x] as usize > offset {
+                        max_length = offset + 1;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        (max_length * max_length) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1139](https://leetcode.cn/problems/largest-1-bordered-square/description/) · [LeetCode #1139](https://leetcode.com/problems/largest-1-bordered-square/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/) · [源码文件](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/) | 源码：[JavaScript](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.js) · [Go](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.go) · [Rust](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3807 Minimum Cost to Repair Edges to Traverse a Graph.js](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.js)
 
 ```javascript
@@ -194,9 +196,133 @@ function minCost(n, edges, k) {
 }
 ```
 
+### Go
+
+> 源码：[3807 Minimum Cost to Repair Edges to Traverse a Graph.go](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/
+
+func minCost(n int, edges [][]int, k int) int {
+	sort.Slice(edges, func(i, j int) bool {
+		return edges[i][2] < edges[j][2]
+	})
+
+	check := func(idx int) bool {
+		g := make([][]int, n)
+		for i := 0; i <= idx; i++ {
+			u, v := edges[i][0], edges[i][1]
+			g[u] = append(g[u], v)
+			g[v] = append(g[v], u)
+		}
+
+		q := make([]int, 0, n)
+		q = append(q, 0)
+		vis := make([]bool, n)
+		vis[0] = true
+
+		dist := 0
+		for len(q) > 0 {
+			nq := make([]int, 0)
+			for _, u := range q {
+				if u == n-1 {
+					return dist <= k
+				}
+				for _, v := range g[u] {
+					if !vis[v] {
+						vis[v] = true
+						nq = append(nq, v)
+					}
+				}
+			}
+			q = nq
+			dist++
+		}
+		return false
+	}
+
+	m := len(edges)
+	l, r := 0, m-1
+	for l < r {
+		mid := (l + r) >> 1
+		if check(mid) {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	if check(l) {
+		return edges[l][2]
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3807 Minimum Cost to Repair Edges to Traverse a Graph.rs](./3807%20Minimum%20Cost%20to%20Repair%20Edges%20to%20Traverse%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_cost(n: i32, mut edges: Vec<Vec<i32>>, k: i32) -> i32 {
+        let n = n as usize;
+        if n <= 1 {
+            return 0;
+        }
+        if edges.is_empty() {
+            return -1;
+        }
+        edges.sort_unstable_by_key(|e| e[2]);
+
+        let check = |idx: usize| -> bool {
+            let mut g = vec![Vec::new(); n];
+            for e in &edges[..=idx] {
+                let (u, v) = (e[0] as usize, e[1] as usize);
+                g[u].push(v);
+                g[v].push(u);
+            }
+            let mut vis = vec![false; n];
+            vis[0] = true;
+            let mut q = VecDeque::new();
+            q.push_back((0usize, 0i32));
+            while let Some((u, dist)) = q.pop_front() {
+                if u == n - 1 {
+                    return dist <= k;
+                }
+                if dist == k {
+                    continue;
+                }
+                for &v in &g[u] {
+                    if !vis[v] {
+                        vis[v] = true;
+                        q.push_back((v, dist + 1));
+                    }
+                }
+            }
+            false
+        };
+
+        let (mut l, mut r) = (0usize, edges.len() - 1);
+        while l < r {
+            let mid = (l + r) >> 1;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if check(l) { edges[l][2] } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3807](https://leetcode.cn/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/) · [LeetCode #3807](https://leetcode.com/problems/minimum-cost-to-repair-edges-to-traverse-a-graph/description/)。

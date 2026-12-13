@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-strings-that-appear-as-substrings-in-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/description/) · [源码文件](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-strings-that-appear-as-substrings-in-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/description/) | 源码：[JavaScript](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.js) · [Go](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.go) · [Rust](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1967 Number of Strings That Appear as Substrings in Word.js](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.js)
 
 ```javascript
@@ -116,9 +118,40 @@ function numOfStrings(patterns, word) {
 }
 ```
 
+### Go
+
+> 源码：[1967 Number of Strings That Appear as Substrings in Word.go](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/description/
+
+func numOfStrings(patterns []string, word string) (ans int) {
+	for _, p := range patterns {
+		if strings.Contains(word, p) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1967 Number of Strings That Appear as Substrings in Word.rs](./1967%20Number%20of%20Strings%20That%20Appear%20as%20Substrings%20in%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/description/
+
+impl Solution {
+    pub fn num_of_strings(patterns: Vec<String>, word: String) -> i32 {
+        patterns.iter().filter(|p| word.contains(&**p)).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1967](https://leetcode.cn/problems/number-of-strings-that-appear-as-substrings-in-word/description/) · [LeetCode #1967](https://leetcode.com/problems/number-of-strings-that-appear-as-substrings-in-word/description/)。

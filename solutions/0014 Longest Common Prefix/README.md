@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix/description/) · [源码文件](./14%20Longest%20Common%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix/description/) | 源码：[JavaScript](./14%20Longest%20Common%20Prefix.js) · [Go](./14%20Longest%20Common%20Prefix.go) · [Rust](./14%20Longest%20Common%20Prefix.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[14 Longest Common Prefix.js](./14%20Longest%20Common%20Prefix.js)
 
 ```javascript
@@ -107,9 +109,51 @@ var longestCommonPrefix = function (strs) {
 };
 ```
 
+### Go
+
+> 源码：[14 Longest Common Prefix.go](./14%20Longest%20Common%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-prefix/description/
+
+func longestCommonPrefix(strs []string) string {
+	n := len(strs)
+	for i := range strs[0] {
+		for j := 1; j < n; j++ {
+			if len(strs[j]) <= i || strs[j][i] != strs[0][i] {
+				return strs[0][:i]
+			}
+		}
+	}
+	return strs[0]
+}
+```
+
+### Rust
+
+> 源码：[14 Longest Common Prefix.rs](./14%20Longest%20Common%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-prefix/description/
+
+impl Solution {
+    pub fn longest_common_prefix(strs: Vec<String>) -> String {
+        let mut len = strs.iter().map(|s| s.len()).min().unwrap();
+        for i in (1..=len).rev() {
+            let mut is_equal = true;
+            let target = strs[0][0..i].to_string();
+            if strs.iter().all(|s| target == s[0..i]) {
+                return target;
+            }
+        }
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #14](https://leetcode.cn/problems/longest-common-prefix/description/) · [LeetCode #14](https://leetcode.com/problems/longest-common-prefix/description/)。

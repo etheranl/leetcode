@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-linked-list/description/) · [源码文件](./707%20Design%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-linked-list/description/) | 源码：[JavaScript](./707%20Design%20Linked%20List.js) · [Go](./707%20Design%20Linked%20List.go) · [Rust](./707%20Design%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[707 Design Linked List.js](./707%20Design%20Linked%20List.js)
 
 ```javascript
@@ -193,9 +195,179 @@ class MyLinkedList {
 }
 ```
 
+### Go
+
+> 源码：[707 Design Linked List.go](./707%20Design%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-linked-list/description/
+
+type MyLinkedList struct {
+	dummy *ListNode
+	cnt   int
+}
+
+func Constructor() MyLinkedList {
+	return MyLinkedList{&ListNode{}, 0}
+}
+
+func (this *MyLinkedList) Get(index int) int {
+	if index < 0 || index >= this.cnt {
+		return -1
+	}
+	cur := this.dummy.Next
+	for ; index > 0; index-- {
+		cur = cur.Next
+	}
+	return cur.Val
+}
+
+func (this *MyLinkedList) AddAtHead(val int) {
+	this.AddAtIndex(0, val)
+}
+
+func (this *MyLinkedList) AddAtTail(val int) {
+	this.AddAtIndex(this.cnt, val)
+}
+
+func (this *MyLinkedList) AddAtIndex(index int, val int) {
+	if index > this.cnt {
+		return
+	}
+	pre := this.dummy
+	for ; index > 0; index-- {
+		pre = pre.Next
+	}
+	pre.Next = &ListNode{val, pre.Next}
+	this.cnt++
+}
+
+func (this *MyLinkedList) DeleteAtIndex(index int) {
+	if index < 0 || index >= this.cnt {
+		return
+	}
+	pre := this.dummy
+	for ; index > 0; index-- {
+		pre = pre.Next
+	}
+	t := pre.Next
+	pre.Next = t.Next
+	t.Next = nil
+	this.cnt--
+}
+
+/**
+ * Your MyLinkedList object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Get(index);
+ * obj.AddAtHead(val);
+ * obj.AddAtTail(val);
+ * obj.AddAtIndex(index,val);
+ * obj.DeleteAtIndex(index);
+ */
+```
+
+### Rust
+
+> 源码：[707 Design Linked List.rs](./707%20Design%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-linked-list/description/
+
+#[derive(Default)]
+struct MyLinkedList {
+    head: Option<Box<ListNode>>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl MyLinkedList {
+    fn new() -> Self {
+        Default::default()
+    }
+
+    fn get(&self, mut index: i32) -> i32 {
+        if self.head.is_none() {
+            return -1;
+        }
+        let mut cur = self.head.as_ref().unwrap();
+        while index > 0 {
+            match cur.next {
+                None => {
+                    return -1;
+                }
+                Some(ref next) => {
+                    cur = next;
+                    index -= 1;
+                }
+            }
+        }
+        cur.val
+    }
+
+    fn add_at_head(&mut self, val: i32) {
+        self.head = Some(Box::new(ListNode {
+            val,
+            next: self.head.take(),
+        }));
+    }
+
+    fn add_at_tail(&mut self, val: i32) {
+        let new_node = Some(Box::new(ListNode { val, next: None }));
+        if self.head.is_none() {
+            self.head = new_node;
+            return;
+        }
+        let mut cur = self.head.as_mut().unwrap();
+        while let Some(ref mut next) = cur.next {
+            cur = next;
+        }
+        cur.next = new_node;
+    }
+
+    fn add_at_index(&mut self, mut index: i32, val: i32) {
+        let mut dummy = Box::new(ListNode {
+            val: 0,
+            next: self.head.take(),
+        });
+        let mut cur = &mut dummy;
+        while index > 0 {
+            if cur.next.is_none() {
+                return;
+            }
+            cur = cur.next.as_mut().unwrap();
+            index -= 1;
+        }
+        cur.next = Some(Box::new(ListNode {
+            val,
+            next: cur.next.take(),
+        }));
+        self.head = dummy.next;
+    }
+
+    fn delete_at_index(&mut self, mut index: i32) {
+        let mut dummy = Box::new(ListNode {
+            val: 0,
+            next: self.head.take(),
+        });
+        let mut cur = &mut dummy;
+        while index > 0 {
+            if let Some(ref mut next) = cur.next {
+                cur = next;
+            }
+            index -= 1;
+        }
+        cur.next = cur.next.take().and_then(|n| n.next);
+        self.head = dummy.next;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #707](https://leetcode.cn/problems/design-linked-list/description/) · [LeetCode #707](https://leetcode.com/problems/design-linked-list/description/)。

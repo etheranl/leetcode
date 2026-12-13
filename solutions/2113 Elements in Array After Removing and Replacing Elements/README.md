@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/elements-in-array-after-removing-and-replacing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elements-in-array-after-removing-and-replacing-elements/description/) · [源码文件](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/elements-in-array-after-removing-and-replacing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elements-in-array-after-removing-and-replacing-elements/description/) | 源码：[JavaScript](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.js) · [Go](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.go) · [Rust](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2113 Elements in Array After Removing and Replacing Elements.js](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.js)
 
 ```javascript
@@ -159,9 +161,60 @@ function elementInNums(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2113 Elements in Array After Removing and Replacing Elements.go](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/elements-in-array-after-removing-and-replacing-elements/description/
+
+func elementInNums(nums []int, queries [][]int) []int {
+	n, m := len(nums), len(queries)
+	ans := make([]int, m)
+	for j, q := range queries {
+		t, i := q[0], q[1]
+		t %= (n * 2)
+		ans[j] = -1
+		if t < n && i < n-t {
+			ans[j] = nums[i+t]
+		} else if t > n && i < t-n {
+			ans[j] = nums[i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2113 Elements in Array After Removing and Replacing Elements.rs](./2113%20Elements%20in%20Array%20After%20Removing%20and%20Replacing%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/elements-in-array-after-removing-and-replacing-elements/description/
+
+impl Solution {
+    pub fn element_in_nums(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in &queries {
+            let t = (q[0] as usize) % (n * 2);
+            let i = q[1] as usize;
+            if t < n && i < n - t {
+                ans.push(nums[i + t]);
+            } else if t > n && i < t - n {
+                ans.push(nums[i]);
+            } else {
+                ans.push(-1);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2113](https://leetcode.cn/problems/elements-in-array-after-removing-and-replacing-elements/description/) · [LeetCode #2113](https://leetcode.com/problems/elements-in-array-after-removing-and-replacing-elements/description/)。

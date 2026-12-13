@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/self-crossing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/self-crossing/description/) · [源码文件](./335%20Self%20Crossing.js)
+> [力扣中文题面](https://leetcode.cn/problems/self-crossing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/self-crossing/description/) | 源码：[JavaScript](./335%20Self%20Crossing.js) · [Go](./335%20Self%20Crossing.go) · [Rust](./335%20Self%20Crossing.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[335 Self Crossing.js](./335%20Self%20Crossing.js)
 
 ```javascript
@@ -101,9 +103,77 @@ var isSelfCrossing = function (distance) {
 };
 ```
 
+### Go
+
+> 源码：[335 Self Crossing.go](./335%20Self%20Crossing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/self-crossing/description/
+
+func isSelfCrossing(distance []int) bool {
+	d := distance
+	for i := 3; i < len(d); i++ {
+		if d[i] >= d[i-2] && d[i-1] <= d[i-3] {
+			return true
+		}
+		if i >= 4 && d[i-1] == d[i-3] && d[i]+d[i-4] >= d[i-2] {
+			return true
+		}
+		if i >= 5 && d[i-2] >= d[i-4] && d[i-1] <= d[i-3] && d[i] >= d[i-2]-d[i-4] && d[i-1]+d[i-5] >= d[i-3] {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[335 Self Crossing.rs](./335%20Self%20Crossing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/self-crossing/description/
+
+impl Solution {
+    pub fn is_self_crossing(x: Vec<i32>) -> bool {
+        let mut iter = x.into_iter();
+        let mut l1 = 0;
+        let mut l2 = 0;
+        let mut l3 = 0;
+        let mut l4 = 0;
+
+        while let Some(length) = iter.next() {
+            if length <= l3 {
+                let mut spiral_width = length;
+                let mut spiral_height = if length < (l3 - l1) { l4 } else { l4 - l2 };
+
+                for length in iter {
+                    if length < spiral_height {
+                        spiral_height = spiral_width;
+                        spiral_width = length;
+                    } else {
+                        return true;
+                    }
+                }
+
+                break;
+            }
+
+            l1 = l2;
+            l2 = l3;
+            l3 = l4;
+            l4 = length;
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #335](https://leetcode.cn/problems/self-crossing/description/) · [LeetCode #335](https://leetcode.com/problems/self-crossing/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-string-to-monotone-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-string-to-monotone-increasing/description/) · [源码文件](./926%20Flip%20String%20to%20Monotone%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-string-to-monotone-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-string-to-monotone-increasing/description/) | 源码：[JavaScript](./926%20Flip%20String%20to%20Monotone%20Increasing.js) · [Go](./926%20Flip%20String%20to%20Monotone%20Increasing.go) · [Rust](./926%20Flip%20String%20to%20Monotone%20Increasing.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[926 Flip String to Monotone Increasing.js](./926%20Flip%20String%20to%20Monotone%20Increasing.js)
 
 ```javascript
@@ -117,9 +119,56 @@ var minFlipsMonoIncr = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[926 Flip String to Monotone Increasing.go](./926%20Flip%20String%20to%20Monotone%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-string-to-monotone-increasing/description/
+
+func minFlipsMonoIncr(s string) int {
+	tot := strings.Count(s, "0")
+	ans, cur := tot, 0
+	for i, c := range s {
+		if c == '0' {
+			cur++
+		}
+		ans = min(ans, i+1-cur+tot-cur)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[926 Flip String to Monotone Increasing.rs](./926%20Flip%20String%20to%20Monotone%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-string-to-monotone-increasing/description/
+
+impl Solution {
+    pub fn min_flips_mono_incr(s: String) -> i32 {
+        let mut min_flips_ends_with_1 = 0;
+        let mut min_flips_ends_with_0 = 0;
+
+        for c in s.bytes() {
+            if c == b'0' {
+                min_flips_ends_with_1 = min_flips_ends_with_0.min(min_flips_ends_with_1) + 1;
+            } else {
+                min_flips_ends_with_1 = min_flips_ends_with_0.min(min_flips_ends_with_1);
+                min_flips_ends_with_0 += 1;
+            }
+        }
+
+        min_flips_ends_with_0.min(min_flips_ends_with_1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #926](https://leetcode.cn/problems/flip-string-to-monotone-increasing/description/) · [LeetCode #926](https://leetcode.com/problems/flip-string-to-monotone-increasing/description/)。

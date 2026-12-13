@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-binary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-binary/description/) · [源码文件](./67%20Add%20Binary.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-binary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-binary/description/) | 源码：[JavaScript](./67%20Add%20Binary.js) · [Go](./67%20Add%20Binary.go) · [Rust](./67%20Add%20Binary.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[67 Add Binary.js](./67%20Add%20Binary.js)
 
 ```javascript
@@ -101,9 +103,68 @@ var addBinary = function (a, b) {
 };
 ```
 
+### Go
+
+> 源码：[67 Add Binary.go](./67%20Add%20Binary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-binary/description/
+
+func addBinary(a string, b string) string {
+	i, j := len(a)-1, len(b)-1
+	ans := []byte{}
+	for carry := 0; i >= 0 || j >= 0 || carry > 0; i, j = i-1, j-1 {
+		if i >= 0 {
+			carry += int(a[i] - '0')
+		}
+		if j >= 0 {
+			carry += int(b[j] - '0')
+		}
+		ans = append(ans, byte(carry%2+'0'))
+		carry /= 2
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[67 Add Binary.rs](./67%20Add%20Binary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-binary/description/
+
+impl Solution {
+    pub fn add_binary(a: String, b: String) -> String {
+        let mut i = (a.len() as i32) - 1;
+        let mut j = (b.len() as i32) - 1;
+        let mut carry = 0;
+        let mut ans = String::new();
+        let a = a.as_bytes();
+        let b = b.as_bytes();
+        while i >= 0 || j >= 0 || carry > 0 {
+            if i >= 0 {
+                carry += a[i as usize] - b'0';
+                i -= 1;
+            }
+            if j >= 0 {
+                carry += b[j as usize] - b'0';
+                j -= 1;
+            }
+            ans.push_str(&(carry % 2).to_string());
+            carry /= 2;
+        }
+        ans.chars().rev().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #67](https://leetcode.cn/problems/add-binary/description/) · [LeetCode #67](https://leetcode.com/problems/add-binary/description/)。

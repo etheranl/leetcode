@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-array-with-x-elements-greater-than-or-equal-x/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/description/) · [源码文件](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-array-with-x-elements-greater-than-or-equal-x/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/description/) | 源码：[JavaScript](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.js) · [Go](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.go) · [Rust](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1608 Special Array With X Elements Greater Than or Equal X.js](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.js)
 
 ```javascript
@@ -121,9 +123,58 @@ function specialArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1608 Special Array With X Elements Greater Than or Equal X.go](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/description/
+
+func specialArray(nums []int) int {
+	for x := 1; x <= len(nums); x++ {
+		cnt := 0
+		for _, v := range nums {
+			if v >= x {
+				cnt++
+			}
+		}
+		if cnt == x {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1608 Special Array With X Elements Greater Than or Equal X.rs](./1608%20Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/description/
+
+impl Solution {
+    pub fn special_array(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i32;
+        for i in 0..=n {
+            let mut count = 0;
+            for &num in nums.iter() {
+                if num >= i {
+                    count += 1;
+                }
+            }
+            if count == i {
+                return i;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1608](https://leetcode.cn/problems/special-array-with-x-elements-greater-than-or-equal-x/description/) · [LeetCode #1608](https://leetcode.com/problems/special-array-with-x-elements-greater-than-or-equal-x/description/)。

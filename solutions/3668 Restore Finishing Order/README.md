@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/restore-finishing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-finishing-order/description/) · [源码文件](./3668%20Restore%20Finishing%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/restore-finishing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-finishing-order/description/) | 源码：[JavaScript](./3668%20Restore%20Finishing%20Order.js) · [Go](./3668%20Restore%20Finishing%20Order.go) · [Rust](./3668%20Restore%20Finishing%20Order.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3668 Restore Finishing Order.js](./3668%20Restore%20Finishing%20Order.js)
 
 ```javascript
@@ -119,9 +121,53 @@ function recoverOrder(order, friends) {
 }
 ```
 
+### Go
+
+> 源码：[3668 Restore Finishing Order.go](./3668%20Restore%20Finishing%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/restore-finishing-order/description/
+
+func recoverOrder(order []int, friends []int) []int {
+	n := len(order)
+	d := make([]int, n+1)
+	for i, x := range order {
+		d[x] = i
+	}
+	sort.Slice(friends, func(i, j int) bool {
+		return d[friends[i]] < d[friends[j]]
+	})
+	return friends
+}
+```
+
+### Rust
+
+> 源码：[3668 Restore Finishing Order.rs](./3668%20Restore%20Finishing%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/restore-finishing-order/description/
+
+impl Solution {
+    pub fn recover_order(order: Vec<i32>, friends: Vec<i32>) -> Vec<i32> {
+        let mut order = order;
+        let mut is_friend = vec![false; order.len()].into_boxed_slice();
+
+        for friend in friends {
+            is_friend[friend.cast_unsigned() as usize - 1] = true;
+        }
+
+        order.retain(|id| is_friend[id.cast_unsigned() as usize - 1]);
+
+        order
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3668](https://leetcode.cn/problems/restore-finishing-order/description/) · [LeetCode #3668](https://leetcode.com/problems/restore-finishing-order/description/)。

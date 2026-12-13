@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`链表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/double-a-number-represented-as-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/description/) · [源码文件](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/double-a-number-represented-as-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/description/) | 源码：[JavaScript](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.js) · [Go](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.go) · [Rust](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2816 Double a Number Represented as a Linked List.js](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.js)
 
 ```javascript
@@ -125,9 +127,100 @@ function reverse(head) {
 }
 ```
 
+### Go
+
+> 源码：[2816 Double a Number Represented as a Linked List.go](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func doubleIt(head *ListNode) *ListNode {
+	head = reverse(head)
+	dummy := &ListNode{}
+	cur := dummy
+	mul, carry := 2, 0
+	for head != nil {
+		x := head.Val*mul + carry
+		carry = x / 10
+		cur.Next = &ListNode{Val: x % 10}
+		cur = cur.Next
+		head = head.Next
+	}
+	if carry > 0 {
+		cur.Next = &ListNode{Val: carry}
+	}
+	return reverse(dummy.Next)
+}
+
+func reverse(head *ListNode) *ListNode {
+	dummy := &ListNode{}
+	cur := head
+	for cur != nil {
+		next := cur.Next
+		cur.Next = dummy.Next
+		dummy.Next = cur
+		cur = next
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[2816 Double a Number Represented as a Linked List.rs](./2816%20Double%20a%20Number%20Represented%20as%20a%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/description/
+
+impl Solution {
+    #[expect(clippy::unnecessary_box_returns, reason = "false positive")]
+    fn helper(mut head: Box<ListNode>) -> Box<ListNode> {
+        let mut node = head.as_mut();
+
+        node.val *= 2;
+
+        if node.val >= 10 {
+            node.val -= 10;
+
+            head = Box::new(ListNode {
+                val: 1,
+                next: Some(head),
+            });
+
+            node = head.next.as_deref_mut().unwrap();
+        }
+
+        while let Some(next) = node.next.as_deref_mut() {
+            next.val *= 2;
+
+            if next.val >= 10 {
+                next.val -= 10;
+                node.val += 1;
+            }
+
+            node = next;
+        }
+
+        head
+    }
+
+    pub fn double_it(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        head.map(Self::helper)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2816](https://leetcode.cn/problems/double-a-number-represented-as-a-linked-list/description/) · [LeetCode #2816](https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/description/)。

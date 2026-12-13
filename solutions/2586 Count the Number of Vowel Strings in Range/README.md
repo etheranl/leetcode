@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-vowel-strings-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-vowel-strings-in-range/description/) · [源码文件](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-vowel-strings-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-vowel-strings-in-range/description/) | 源码：[JavaScript](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.js) · [Go](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.go) · [Rust](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2586 Count the Number of Vowel Strings in Range.js](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.js)
 
 ```javascript
@@ -126,9 +128,54 @@ function vowelStrings(words, left, right) {
 }
 ```
 
+### Go
+
+> 源码：[2586 Count the Number of Vowel Strings in Range.go](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-vowel-strings-in-range/description/
+
+func vowelStrings(words []string, left int, right int) (ans int) {
+	check := func(c byte) bool {
+		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'
+	}
+	for _, w := range words[left : right+1] {
+		if check(w[0]) && check(w[len(w)-1]) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2586 Count the Number of Vowel Strings in Range.rs](./2586%20Count%20the%20Number%20of%20Vowel%20Strings%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-vowel-strings-in-range/description/
+
+impl Solution {
+    pub fn vowel_strings(words: Vec<String>, left: i32, right: i32) -> i32 {
+        let check =
+            |c: u8| -> bool { c == b'a' || c == b'e' || c == b'i' || c == b'o' || c == b'u' };
+
+        let mut ans = 0;
+        for i in left..=right {
+            let w = words[i as usize].as_bytes();
+            if check(w[0]) && check(w[w.len() - 1]) {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2586](https://leetcode.cn/problems/count-the-number-of-vowel-strings-in-range/description/) · [LeetCode #2586](https://leetcode.com/problems/count-the-number-of-vowel-strings-in-range/description/)。

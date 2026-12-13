@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-array-after-k-negations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/) · [源码文件](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-array-after-k-negations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/) | 源码：[JavaScript](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.js) · [Go](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.go) · [Rust](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1005 Maximize Sum Of Array After K Negations.js](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.js)
 
 ```javascript
@@ -150,9 +152,90 @@ function largestSumAfterKNegations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1005 Maximize Sum Of Array After K Negations.go](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/
+
+func largestSumAfterKNegations(nums []int, k int) (ans int) {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x := -100; x < 0 && k > 0; x++ {
+		if cnt[x] > 0 {
+			m := min(k, cnt[x])
+			cnt[x] -= m
+			cnt[-x] += m
+			k -= m
+		}
+	}
+	if k&1 == 1 && cnt[0] == 0 {
+		for x := 1; x <= 100; x++ {
+			if cnt[x] > 0 {
+				cnt[x]--
+				cnt[-x]++
+				break
+			}
+		}
+	}
+	for x, v := range cnt {
+		ans += x * v
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1005 Maximize Sum Of Array After K Negations.rs](./1005%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/
+
+impl Solution {
+    pub fn largest_sum_after_k_negations(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+        let k = k as usize;
+        let mut result = 0;
+
+        nums.sort_unstable();
+
+        let i = nums.partition_point(|&x| x < 0);
+
+        let (left, right) = nums.split_at(k.min(i));
+
+        for &x in left {
+            result -= x;
+        }
+
+        for &x in right {
+            result += x;
+        }
+
+        if k.checked_sub(i).is_some_and(|extra| extra % 2 != 0) {
+            if let Some(&left_min) = left.last() {
+                if let Some(&right_min) = right.first() {
+                    result -= (-left_min).min(right_min) * 2;
+                } else {
+                    result += left_min * 2;
+                }
+            } else {
+                result -= right.first().unwrap() * 2;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1005](https://leetcode.cn/problems/maximize-sum-of-array-after-k-negations/description/) · [LeetCode #1005](https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/)。

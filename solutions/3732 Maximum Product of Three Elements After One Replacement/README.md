@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-three-elements-after-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/description/) · [源码文件](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-three-elements-after-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/description/) | 源码：[JavaScript](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.js) · [Go](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.go) · [Rust](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3732 Maximum Product of Three Elements After One Replacement.js](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.js)
 
 ```javascript
@@ -146,9 +148,47 @@ function maxProduct(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3732 Maximum Product of Three Elements After One Replacement.go](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/description/
+
+func maxProduct(nums []int) int64 {
+	sort.Ints(nums)
+	n := len(nums)
+	a, b := int64(nums[0]), int64(nums[1])
+	c, d := int64(nums[n-2]), int64(nums[n-1])
+	const x int64 = 100000
+	return max(a*b*x, c*d*x, -a*d*x)
+}
+```
+
+### Rust
+
+> 源码：[3732 Maximum Product of Three Elements After One Replacement.rs](./3732%20Maximum%20Product%20of%20Three%20Elements%20After%20One%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/description/
+
+impl Solution {
+    pub fn max_product(mut nums: Vec<i32>) -> i64 {
+        nums.sort_unstable();
+        let n = nums.len();
+        let a = nums[0] as i64;
+        let b = nums[1] as i64;
+        let c = nums[n - 2] as i64;
+        let d = nums[n - 1] as i64;
+        const X: i64 = 100_000;
+        (a * b * X).max(c * d * X).max(-a * d * X)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3732](https://leetcode.cn/problems/maximum-product-of-three-elements-after-one-replacement/description/) · [LeetCode #3732](https://leetcode.com/problems/maximum-product-of-three-elements-after-one-replacement/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`数据流`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/online-stock-span/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-stock-span/description/) · [源码文件](./901%20Online%20Stock%20Span.js)
+> [力扣中文题面](https://leetcode.cn/problems/online-stock-span/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-stock-span/description/) | 源码：[JavaScript](./901%20Online%20Stock%20Span.js) · [Go](./901%20Online%20Stock%20Span.go) · [Rust](./901%20Online%20Stock%20Span.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[901 Online Stock Span.js](./901%20Online%20Stock%20Span.js)
 
 ```javascript
@@ -137,9 +139,77 @@ class StockSpanner {
 }
 ```
 
+### Go
+
+> 源码：[901 Online Stock Span.go](./901%20Online%20Stock%20Span.go)
+
+```go
+// @desc see:https://leetcode.com/problems/online-stock-span/description/
+
+type StockSpanner struct {
+	stk []pair
+}
+
+func Constructor() StockSpanner {
+	return StockSpanner{[]pair{}}
+}
+
+func (this *StockSpanner) Next(price int) int {
+	cnt := 1
+	for len(this.stk) > 0 && this.stk[len(this.stk)-1].price <= price {
+		cnt += this.stk[len(this.stk)-1].cnt
+		this.stk = this.stk[:len(this.stk)-1]
+	}
+	this.stk = append(this.stk, pair{price, cnt})
+	return cnt
+}
+
+type pair struct{ price, cnt int }
+
+/**
+ * Your StockSpanner object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Next(price);
+ */
+```
+
+### Rust
+
+> 源码：[901 Online Stock Span.rs](./901%20Online%20Stock%20Span.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/online-stock-span/description/
+
+use std::collections::VecDeque;
+struct StockSpanner {
+    stk: VecDeque<(i32, i32)>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl StockSpanner {
+    fn new() -> Self {
+        Self {
+            stk: vec![(i32::MAX, -1)].into_iter().collect(),
+        }
+    }
+
+    fn next(&mut self, price: i32) -> i32 {
+        let mut cnt = 1;
+        while self.stk.back().unwrap().0 <= price {
+            cnt += self.stk.pop_back().unwrap().1;
+        }
+        self.stk.push_back((price, cnt));
+        cnt
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #901](https://leetcode.cn/problems/online-stock-span/description/) · [LeetCode #901](https://leetcode.com/problems/online-stock-span/description/)。

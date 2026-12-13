@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-employee-that-worked-on-the-longest-task/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-employee-that-worked-on-the-longest-task/description/) · [源码文件](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-employee-that-worked-on-the-longest-task/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-employee-that-worked-on-the-longest-task/description/) | 源码：[JavaScript](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.js) · [Go](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.go) · [Rust](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2432 The Employee That Worked on the Longest Task.js](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.js)
 
 ```javascript
@@ -150,9 +152,56 @@ function hardestWorker(n, logs) {
 }
 ```
 
+### Go
+
+> 源码：[2432 The Employee That Worked on the Longest Task.go](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-employee-that-worked-on-the-longest-task/description/
+
+func hardestWorker(n int, logs [][]int) (ans int) {
+	var mx, last int
+	for _, log := range logs {
+		uid, t := log[0], log[1]
+		t -= last
+		if mx < t || (mx == t && uid < ans) {
+			mx = t
+			ans = uid
+		}
+		last += t
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2432 The Employee That Worked on the Longest Task.rs](./2432%20The%20Employee%20That%20Worked%20on%20the%20Longest%20Task.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-employee-that-worked-on-the-longest-task/description/
+
+impl Solution {
+    pub fn hardest_worker(n: i32, logs: Vec<Vec<i32>>) -> i32 {
+        let mut res = 0;
+        let mut max = 0;
+        let mut pre = 0;
+        for log in logs.iter() {
+            let t = log[1] - pre;
+            if t > max || (t == max && res > log[0]) {
+                res = log[0];
+                max = t;
+            }
+            pre = log[1];
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2432](https://leetcode.cn/problems/the-employee-that-worked-on-the-longest-task/description/) · [LeetCode #2432](https://leetcode.com/problems/the-employee-that-worked-on-the-longest-task/description/)。

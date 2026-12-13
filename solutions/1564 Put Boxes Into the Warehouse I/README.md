@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/put-boxes-into-the-warehouse-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-boxes-into-the-warehouse-i/description/) · [源码文件](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/put-boxes-into-the-warehouse-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-boxes-into-the-warehouse-i/description/) | 源码：[JavaScript](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.js) · [Go](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.go) · [Rust](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1564 Put Boxes Into the Warehouse I.js](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.js)
 
 ```javascript
@@ -141,9 +143,65 @@ function maxBoxesInWarehouse(boxes, warehouse) {
 }
 ```
 
+### Go
+
+> 源码：[1564 Put Boxes Into the Warehouse I.go](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/put-boxes-into-the-warehouse-i/description/
+
+func maxBoxesInWarehouse(boxes []int, warehouse []int) int {
+	n := len(warehouse)
+	left := make([]int, n)
+	left[0] = warehouse[0]
+	for i := 1; i < n; i++ {
+		left[i] = min(left[i-1], warehouse[i])
+	}
+	sort.Ints(boxes)
+	i, j := 0, n-1
+	for i < len(boxes) {
+		for j >= 0 && left[j] < boxes[i] {
+			j--
+		}
+		if j < 0 {
+			break
+		}
+		i, j = i+1, j-1
+	}
+	return i
+}
+```
+
+### Rust
+
+> 源码：[1564 Put Boxes Into the Warehouse I.rs](./1564%20Put%20Boxes%20Into%20the%20Warehouse%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/put-boxes-into-the-warehouse-i/description/
+
+impl Solution {
+    pub fn max_boxes_in_warehouse(mut boxes: Vec<i32>, warehouse: Vec<i32>) -> i32 {
+        boxes.sort_unstable();
+        boxes.reverse();
+        let n = warehouse.len();
+        let m = boxes.len();
+        let mut i = 0;
+        let mut j = 0;
+        while i < m && j < n {
+            if boxes[i] <= warehouse[j] {
+                j += 1;
+            }
+            i += 1;
+        }
+        j as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1564](https://leetcode.cn/problems/put-boxes-into-the-warehouse-i/description/) · [LeetCode #1564](https://leetcode.com/problems/put-boxes-into-the-warehouse-i/description/)。

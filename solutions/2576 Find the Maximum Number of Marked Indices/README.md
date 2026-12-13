@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-marked-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-marked-indices/description/) · [源码文件](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-marked-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-marked-indices/description/) | 源码：[JavaScript](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.js) · [Go](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.go) · [Rust](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2576 Find the Maximum Number of Marked Indices.js](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.js)
 
 ```javascript
@@ -127,9 +129,50 @@ function maxNumOfMarkedIndices(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2576 Find the Maximum Number of Marked Indices.go](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-marked-indices/description/
+
+func maxNumOfMarkedIndices(nums []int) (ans int) {
+	sort.Ints(nums)
+	i, n := 0, len(nums)
+	for _, x := range nums[(n+1)/2:] {
+		if nums[i]*2 <= x {
+			i++
+		}
+	}
+	return i * 2
+}
+```
+
+### Rust
+
+> 源码：[2576 Find the Maximum Number of Marked Indices.rs](./2576%20Find%20the%20Maximum%20Number%20of%20Marked%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-marked-indices/description/
+
+impl Solution {
+    pub fn max_num_of_marked_indices(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        let mut i = 0;
+        let n = nums.len();
+        for j in (n + 1) / 2..n {
+            if nums[i] * 2 <= nums[j] {
+                i += 1;
+            }
+        }
+        (i * 2) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2576](https://leetcode.cn/problems/find-the-maximum-number-of-marked-indices/description/) · [LeetCode #2576](https://leetcode.com/problems/find-the-maximum-number-of-marked-indices/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-minimum-number-of-rungs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-minimum-number-of-rungs/description/) · [源码文件](./1936%20Add%20Minimum%20Number%20of%20Rungs.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-minimum-number-of-rungs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-minimum-number-of-rungs/description/) | 源码：[JavaScript](./1936%20Add%20Minimum%20Number%20of%20Rungs.js) · [Go](./1936%20Add%20Minimum%20Number%20of%20Rungs.go) · [Rust](./1936%20Add%20Minimum%20Number%20of%20Rungs.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1936 Add Minimum Number of Rungs.js](./1936%20Add%20Minimum%20Number%20of%20Rungs.js)
 
 ```javascript
@@ -134,9 +136,48 @@ function addRungs(rungs, dist) {
 }
 ```
 
+### Go
+
+> 源码：[1936 Add Minimum Number of Rungs.go](./1936%20Add%20Minimum%20Number%20of%20Rungs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-minimum-number-of-rungs/description/
+
+func addRungs(rungs []int, dist int) (ans int) {
+	prev := 0
+	for _, x := range rungs {
+		ans += (x - prev - 1) / dist
+		prev = x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1936 Add Minimum Number of Rungs.rs](./1936%20Add%20Minimum%20Number%20of%20Rungs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-minimum-number-of-rungs/description/
+
+impl Solution {
+    pub fn add_rungs(rungs: Vec<i32>, dist: i32) -> i32 {
+        let mut ans = 0;
+        let mut prev = 0;
+
+        for &x in rungs.iter() {
+            ans += (x - prev - 1) / dist;
+            prev = x;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1936](https://leetcode.cn/problems/add-minimum-number-of-rungs/description/) · [LeetCode #1936](https://leetcode.com/problems/add-minimum-number-of-rungs/description/)。

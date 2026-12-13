@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-divisible-digit-product-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-divisible-digit-product-i/description/) · [源码文件](./3345%20Smallest%20Divisible%20Digit%20Product%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-divisible-digit-product-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-divisible-digit-product-i/description/) | 源码：[JavaScript](./3345%20Smallest%20Divisible%20Digit%20Product%20I.js) · [Go](./3345%20Smallest%20Divisible%20Digit%20Product%20I.go) · [Rust](./3345%20Smallest%20Divisible%20Digit%20Product%20I.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3345 Smallest Divisible Digit Product I.js](./3345%20Smallest%20Divisible%20Digit%20Product%20I.js)
 
 ```javascript
@@ -114,9 +116,63 @@ function smallestNumber(n, t) {
 }
 ```
 
+### Go
+
+> 源码：[3345 Smallest Divisible Digit Product I.go](./3345%20Smallest%20Divisible%20Digit%20Product%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-divisible-digit-product-i/description/
+
+func smallestNumber(n int, t int) int {
+	for i := n; ; i++ {
+		p := 1
+		for x := i; x > 0; x /= 10 {
+			p *= x % 10
+		}
+		if p%t == 0 {
+			return i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3345 Smallest Divisible Digit Product I.rs](./3345%20Smallest%20Divisible%20Digit%20Product%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-divisible-digit-product-i/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn smallest_number(n: i32, t: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+        let t = NonZero::new(t.cast_unsigned()).unwrap();
+
+        while {
+            let mut product = 1;
+            let mut x = n;
+
+            while x != 0 {
+                product *= x % 10;
+                x /= 10;
+            }
+
+            product % t != 0
+        } {
+            n += 1;
+        }
+
+        n.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3345](https://leetcode.cn/problems/smallest-divisible-digit-product-i/description/) · [LeetCode #3345](https://leetcode.com/problems/smallest-divisible-digit-product-i/description/)。

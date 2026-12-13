@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-subsequence/description/) · [源码文件](./300%20Longest%20Increasing%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-subsequence/description/) | 源码：[JavaScript](./300%20Longest%20Increasing%20Subsequence.js) · [Go](./300%20Longest%20Increasing%20Subsequence.go) · [Rust](./300%20Longest%20Increasing%20Subsequence.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[300 Longest Increasing Subsequence.js](./300%20Longest%20Increasing%20Subsequence.js)
 
 ```javascript
@@ -118,9 +120,58 @@ var lengthOfLIS = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[300 Longest Increasing Subsequence.go](./300%20Longest%20Increasing%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-increasing-subsequence/description/
+
+func lengthOfLIS(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = 1
+	}
+	ans := 1
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if nums[j] < nums[i] {
+				f[i] = max(f[i], f[j]+1)
+				ans = max(ans, f[i])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[300 Longest Increasing Subsequence.rs](./300%20Longest%20Increasing%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-increasing-subsequence/description/
+
+impl Solution {
+    pub fn length_of_lis(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut f = vec![1; n];
+        for i in 1..n {
+            for j in 0..i {
+                if nums[j] < nums[i] {
+                    f[i] = f[i].max(f[j] + 1);
+                }
+            }
+        }
+        *f.iter().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #300](https://leetcode.cn/problems/longest-increasing-subsequence/description/) · [LeetCode #300](https://leetcode.com/problems/longest-increasing-subsequence/description/)。

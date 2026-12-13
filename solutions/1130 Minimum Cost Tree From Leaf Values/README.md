@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-tree-from-leaf-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/description/) · [源码文件](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-tree-from-leaf-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/description/) | 源码：[JavaScript](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.js) · [Go](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.go) · [Rust](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1130 Minimum Cost Tree From Leaf Values.js](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.js)
 
 ```javascript
@@ -179,9 +181,95 @@ function mctFromLeafValues(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1130 Minimum Cost Tree From Leaf Values.go](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/description/
+
+func mctFromLeafValues(arr []int) int {
+	n := len(arr)
+	f := make([][]int, n)
+	g := make([][]int, n)
+	for i := range g {
+		f[i] = make([]int, n)
+		g[i] = make([]int, n)
+		g[i][i] = arr[i]
+		for j := i + 1; j < n; j++ {
+			g[i][j] = max(g[i][j-1], arr[j])
+		}
+	}
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if i == j {
+			return 0
+		}
+		if f[i][j] > 0 {
+			return f[i][j]
+		}
+		f[i][j] = 1 << 30
+		for k := i; k < j; k++ {
+			f[i][j] = min(f[i][j], dfs(i, k)+dfs(k+1, j)+g[i][k]*g[k+1][j])
+		}
+		return f[i][j]
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[1130 Minimum Cost Tree From Leaf Values.rs](./1130%20Minimum%20Cost%20Tree%20From%20Leaf%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/description/
+
+// See <https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/discuss/339959/One-Pass-O(N)-Time-and-Space>.
+
+impl Solution {
+    pub fn mct_from_leaf_values(arr: Vec<i32>) -> i32 {
+        let mut stack = Vec::new();
+        let mut middle = i32::MAX;
+        let mut result = 0;
+
+        for right in arr {
+            if middle <= right {
+                loop {
+                    let left = stack.pop().unwrap();
+
+                    if left <= right {
+                        result += middle * left;
+                        middle = left;
+                    } else {
+                        result += middle * right;
+                        middle = left;
+
+                        break;
+                    }
+                }
+            }
+
+            stack.push(middle);
+            middle = right;
+        }
+
+        while stack.len() > 1 {
+            let left = stack.pop().unwrap();
+
+            result += middle * left;
+            middle = left;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1130](https://leetcode.cn/problems/minimum-cost-tree-from-leaf-values/description/) · [LeetCode #1130](https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/description/)。

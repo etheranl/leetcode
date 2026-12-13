@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones/description/) · [源码文件](./485%20Max%20Consecutive%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones/description/) | 源码：[JavaScript](./485%20Max%20Consecutive%20Ones.js) · [Go](./485%20Max%20Consecutive%20Ones.go) · [Rust](./485%20Max%20Consecutive%20Ones.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[485 Max Consecutive Ones.js](./485%20Max%20Consecutive%20Ones.js)
 
 ```javascript
@@ -111,9 +113,56 @@ var findMaxConsecutiveOnes = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[485 Max Consecutive Ones.go](./485%20Max%20Consecutive%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-consecutive-ones/description/
+
+func findMaxConsecutiveOnes(nums []int) (ans int) {
+	cnt := 0
+	for _, x := range nums {
+		if x == 1 {
+			cnt++
+			ans = max(ans, cnt)
+		} else {
+			cnt = 0
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[485 Max Consecutive Ones.rs](./485%20Max%20Consecutive%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-consecutive-ones/description/
+
+impl Solution {
+    pub fn find_max_consecutive_ones(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut cnt = 0;
+
+        for &x in nums.iter() {
+            if x == 1 {
+                cnt += 1;
+                ans = ans.max(cnt);
+            } else {
+                cnt = 0;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #485](https://leetcode.cn/problems/max-consecutive-ones/description/) · [LeetCode #485](https://leetcode.com/problems/max-consecutive-ones/description/)。

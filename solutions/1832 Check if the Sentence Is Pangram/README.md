@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-the-sentence-is-pangram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-sentence-is-pangram/description/) · [源码文件](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-the-sentence-is-pangram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-sentence-is-pangram/description/) | 源码：[JavaScript](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.js) · [Go](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.go) · [Rust](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1832 Check if the Sentence Is Pangram.js](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.js)
 
 ```javascript
@@ -100,9 +102,48 @@ function checkIfPangram(sentence) {
 }
 ```
 
+### Go
+
+> 源码：[1832 Check if the Sentence Is Pangram.go](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-the-sentence-is-pangram/description/
+
+func checkIfPangram(sentence string) bool {
+	vis := [26]bool{}
+	for _, c := range sentence {
+		vis[c-'a'] = true
+	}
+	for _, v := range vis {
+		if !v {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1832 Check if the Sentence Is Pangram.rs](./1832%20Check%20if%20the%20Sentence%20Is%20Pangram.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-the-sentence-is-pangram/description/
+
+impl Solution {
+    pub fn check_if_pangram(sentence: String) -> bool {
+        let mut vis = [false; 26];
+        for c in sentence.as_bytes() {
+            vis[(*c - b'a') as usize] = true;
+        }
+        vis.iter().all(|v| *v)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1832](https://leetcode.cn/problems/check-if-the-sentence-is-pangram/description/) · [LeetCode #1832](https://leetcode.com/problems/check-if-the-sentence-is-pangram/description/)。

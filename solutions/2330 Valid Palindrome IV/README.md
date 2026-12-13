@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome-iv/description/) · [源码文件](./2330%20Valid%20Palindrome%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome-iv/description/) | 源码：[JavaScript](./2330%20Valid%20Palindrome%20IV.js) · [Go](./2330%20Valid%20Palindrome%20IV.go) · [Rust](./2330%20Valid%20Palindrome%20IV.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2330 Valid Palindrome IV.js](./2330%20Valid%20Palindrome%20IV.js)
 
 ```javascript
@@ -114,9 +116,53 @@ function makePalindrome(s) {
 }
 ```
 
+### Go
+
+> 源码：[2330 Valid Palindrome IV.go](./2330%20Valid%20Palindrome%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-palindrome-iv/description/
+
+func makePalindrome(s string) bool {
+	cnt := 0
+	i, j := 0, len(s)-1
+	for ; i < j; i, j = i+1, j-1 {
+		if s[i] != s[j] {
+			cnt++
+		}
+	}
+	return cnt <= 2
+}
+```
+
+### Rust
+
+> 源码：[2330 Valid Palindrome IV.rs](./2330%20Valid%20Palindrome%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-palindrome-iv/description/
+
+impl Solution {
+    pub fn make_palindrome(s: String) -> bool {
+        let b = s.as_bytes();
+        let mut cnt = 0;
+        let mut i = 0;
+        let mut j = b.len().saturating_sub(1);
+        while i < j {
+            if b[i] != b[j] {
+                cnt += 1;
+            }
+            i += 1;
+            j -= 1;
+        }
+        cnt <= 2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2330](https://leetcode.cn/problems/valid-palindrome-iv/description/) · [LeetCode #2330](https://leetcode.com/problems/valid-palindrome-iv/description/)。

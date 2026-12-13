@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`数组`、`二分查找`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/my-calendar-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-i/description/) · [源码文件](./729%20My%20Calendar%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/my-calendar-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-i/description/) | 源码：[JavaScript](./729%20My%20Calendar%20I.js) · [Go](./729%20My%20Calendar%20I.go) · [Rust](./729%20My%20Calendar%20I.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[729 My Calendar I.js](./729%20My%20Calendar%20I.js)
 
@@ -488,9 +490,73 @@ var TreeMap = class {
  */
 ```
 
+### Go
+
+> 源码：[729 My Calendar I.go](./729%20My%20Calendar%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/my-calendar-i/description/
+
+type MyCalendar struct {
+	rbt *redblacktree.Tree
+}
+
+func Constructor() MyCalendar {
+	return MyCalendar{
+		rbt: redblacktree.NewWithIntComparator(),
+	}
+}
+
+func (this *MyCalendar) Book(startTime int, endTime int) bool {
+	if p, ok := this.rbt.Ceiling(startTime + 1); ok && p.Value.(int) < endTime {
+		return false
+	}
+	this.rbt.Put(endTime, startTime)
+	return true
+}
+
+/**
+ * Your MyCalendar object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Book(startTime,endTime);
+ */
+```
+
+### Rust
+
+> 源码：[729 My Calendar I.rs](./729%20My%20Calendar%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/my-calendar-i/description/
+
+use std::collections::BTreeMap;
+
+struct MyCalendar {
+    tm: BTreeMap<i32, i32>,
+}
+
+impl MyCalendar {
+    fn new() -> Self {
+        MyCalendar {
+            tm: BTreeMap::new(),
+        }
+    }
+
+    fn book(&mut self, start_time: i32, end_time: i32) -> bool {
+        if let Some((&key, &value)) = self.tm.range(start_time + 1..).next() {
+            if value < end_time {
+                return false;
+            }
+        }
+        self.tm.insert(end_time, start_time);
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #729](https://leetcode.cn/problems/my-calendar-i/description/) · [LeetCode #729](https://leetcode.com/problems/my-calendar-i/description/)。

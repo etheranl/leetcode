@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-string-a-subsequence-using-cyclic-increments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-string-a-subsequence-using-cyclic-increments/description/) · [源码文件](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-string-a-subsequence-using-cyclic-increments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-string-a-subsequence-using-cyclic-increments/description/) | 源码：[JavaScript](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.js) · [Go](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.go) · [Rust](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2825 Make String a Subsequence Using Cyclic Increments.js](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.js)
 
 ```javascript
@@ -118,9 +120,49 @@ function canMakeSubsequence(str1, str2) {
 }
 ```
 
+### Go
+
+> 源码：[2825 Make String a Subsequence Using Cyclic Increments.go](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-string-a-subsequence-using-cyclic-increments/description/
+
+func canMakeSubsequence(str1 string, str2 string) bool {
+	i, n := 0, len(str2)
+	for _, c := range str1 {
+		d := byte('a')
+		if c != 'z' {
+			d = byte(c + 1)
+		}
+		if i < n && (str2[i] == byte(c) || str2[i] == d) {
+			i++
+		}
+	}
+	return i == n
+}
+```
+
+### Rust
+
+> 源码：[2825 Make String a Subsequence Using Cyclic Increments.rs](./2825%20Make%20String%20a%20Subsequence%20Using%20Cyclic%20Increments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-string-a-subsequence-using-cyclic-increments/description/
+
+impl Solution {
+    pub fn can_make_subsequence(str1: String, str2: String) -> bool {
+        let mut iter = str1.bytes();
+
+        str2.bytes()
+            .all(|x| iter.any(|y| matches!(x.wrapping_sub(y), 0 | 1 | 231)))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2825](https://leetcode.cn/problems/make-string-a-subsequence-using-cyclic-increments/description/) · [LeetCode #2825](https://leetcode.com/problems/make-string-a-subsequence-using-cyclic-increments/description/)。

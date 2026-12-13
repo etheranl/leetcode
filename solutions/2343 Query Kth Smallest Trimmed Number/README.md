@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`分治`、`快速选择`、`基数排序`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/query-kth-smallest-trimmed-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/query-kth-smallest-trimmed-number/description/) · [源码文件](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/query-kth-smallest-trimmed-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/query-kth-smallest-trimmed-number/description/) | 源码：[JavaScript](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.js) · [Go](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.go) · [Rust](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2343 Query Kth Smallest Trimmed Number.js](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.js)
 
 ```javascript
@@ -203,10 +205,115 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2343 Query Kth Smallest Trimmed Number.go](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/query-kth-smallest-trimmed-number/description/
+
+func smallestTrimmedNumbers(nums []string, queries [][]int) []int {
+	type pair struct {
+		s string
+		i int
+	}
+	ans := make([]int, len(queries))
+	t := make([]pair, len(nums))
+	for i, q := range queries {
+		for j, s := range nums {
+			t[j] = pair{s[len(s)-q[1]:], j}
+		}
+		sort.Slice(t, func(i, j int) bool { a, b := t[i], t[j]; return a.s < b.s || a.s == b.s && a.i < b.i })
+		ans[i] = t[q[0]-1].i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2343 Query Kth Smallest Trimmed Number.rs](./2343%20Query%20Kth%20Smallest%20Trimmed%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/query-kth-smallest-trimmed-number/description/
+
+use std::mem;
+
+impl Solution {
+    fn sort_by_index(memory: &[u8], num_length: usize, index: usize, nums: &[u8], buffer: &mut [u8]) {
+        let mut counts = [0_u8; 10];
+
+        memory.iter().skip(index).step_by(num_length).for_each(|&c| {
+            if let Some(target) = counts.get_mut(usize::from(c) - usize::from(b'0') + 1) {
+                *target += 1;
+            }
+        });
+
+        let mut sum = 0;
+
+        for count in &mut counts[1..] {
+            sum += *count;
+            *count = sum;
+        }
+
+        for &num_index in nums {
+            let target_index =
+                &mut counts[usize::from(memory[num_length * usize::from(num_index) + index]) - usize::from(b'0')];
+
+            buffer[usize::from(*target_index)] = num_index;
+
+            *target_index += 1;
+        }
+    }
+
+    pub fn smallest_trimmed_numbers(nums: Vec<String>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let num_length = nums.first().map_or(0, String::len);
+        let memory = nums.into_iter().flat_map(String::into_bytes).collect::<Vec<_>>();
+        let mut result = vec![0; queries.len()];
+
+        let mut queries = result
+            .iter_mut()
+            .zip(queries)
+            .map(|(target, query)| {
+                let [k, trim] = <[_; 2]>::map(query.try_into().ok().unwrap(), |x| x as u8);
+
+                (trim, k, target)
+            })
+            .collect::<Vec<_>>();
+
+        queries.sort_unstable_by_key(|&(trim, _, _)| trim);
+
+        let mut nums = &mut [0; 100][..n];
+        let mut buffer = &mut [0; 100][..n];
+        let mut sorted_from = num_length;
+
+        nums.iter_mut().zip(0..).for_each(|(target, i)| *target = i);
+
+        for (trim, k, target) in queries {
+            let required_sorted_from = num_length - usize::from(trim);
+
+            (required_sorted_from..sorted_from).rev().for_each(|i| {
+                Self::sort_by_index(&memory, num_length, i, nums, buffer);
+
+                mem::swap(&mut nums, &mut buffer);
+            });
+
+            sorted_from = required_sorted_from;
+
+            *target = i32::from(nums[usize::from(k) - 1]);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2343](https://leetcode.cn/problems/query-kth-smallest-trimmed-number/description/) · [LeetCode #2343](https://leetcode.com/problems/query-kth-smallest-trimmed-number/description/)。

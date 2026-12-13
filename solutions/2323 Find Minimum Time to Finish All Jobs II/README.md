@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs-ii/description/) · [源码文件](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs-ii/description/) | 源码：[JavaScript](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.js) · [Go](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.go) · [Rust](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2323 Find Minimum Time to Finish All Jobs II.js](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.js)
 
 ```javascript
@@ -120,9 +122,47 @@ var minimumTime = function (jobs, workers) {
 };
 ```
 
+### Go
+
+> 源码：[2323 Find Minimum Time to Finish All Jobs II.go](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs-ii/description/
+
+func minimumTime(jobs []int, workers []int) (ans int) {
+	sort.Ints(jobs)
+	sort.Ints(workers)
+	for i, a := range jobs {
+		b := workers[i]
+		ans = max(ans, (a+b-1)/b)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2323 Find Minimum Time to Finish All Jobs II.rs](./2323%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs-ii/description/
+
+impl Solution {
+    pub fn minimum_time(mut jobs: Vec<i32>, mut workers: Vec<i32>) -> i32 {
+        jobs.sort();
+        workers.sort();
+        jobs.iter()
+            .zip(workers.iter())
+            .map(|(a, b)| (a + b - 1) / b)
+            .max()
+            .unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2323](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs-ii/description/) · [LeetCode #2323](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs-ii/description/)。

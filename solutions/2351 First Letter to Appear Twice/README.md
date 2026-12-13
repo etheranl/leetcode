@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-letter-to-appear-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-letter-to-appear-twice/description/) · [源码文件](./2351%20First%20Letter%20to%20Appear%20Twice.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-letter-to-appear-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-letter-to-appear-twice/description/) | 源码：[JavaScript](./2351%20First%20Letter%20to%20Appear%20Twice.js) · [Go](./2351%20First%20Letter%20to%20Appear%20Twice.go) · [Rust](./2351%20First%20Letter%20to%20Appear%20Twice.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2351 First Letter to Appear Twice.js](./2351%20First%20Letter%20to%20Appear%20Twice.js)
 
 ```javascript
@@ -113,9 +115,48 @@ function repeatedCharacter(s) {
 }
 ```
 
+### Go
+
+> 源码：[2351 First Letter to Appear Twice.go](./2351%20First%20Letter%20to%20Appear%20Twice.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-letter-to-appear-twice/description/
+
+func repeatedCharacter(s string) byte {
+	cnt := [26]int{}
+	for i := 0; ; i++ {
+		cnt[s[i]-'a']++
+		if cnt[s[i]-'a'] == 2 {
+			return s[i]
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2351 First Letter to Appear Twice.rs](./2351%20First%20Letter%20to%20Appear%20Twice.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-letter-to-appear-twice/description/
+
+impl Solution {
+    pub fn repeated_character(s: String) -> char {
+        let mut vis = [false; 26];
+        for &c in s.as_bytes() {
+            if vis[(c - b'a') as usize] {
+                return c as char;
+            }
+            vis[(c - b'a') as usize] = true;
+        }
+        ' '
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2351](https://leetcode.cn/problems/first-letter-to-appear-twice/description/) · [LeetCode #2351](https://leetcode.com/problems/first-letter-to-appear-twice/description/)。

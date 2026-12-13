@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/intersection-of-two-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-two-linked-lists/description/) · [源码文件](./160%20Intersection%20of%20Two%20Linked%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/intersection-of-two-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-two-linked-lists/description/) | 源码：[JavaScript](./160%20Intersection%20of%20Two%20Linked%20Lists.js) · [Go](./160%20Intersection%20of%20Two%20Linked%20Lists.go)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[160 Intersection of Two Linked Lists.js](./160%20Intersection%20of%20Two%20Linked%20Lists.js)
 
 ```javascript
@@ -169,9 +171,41 @@ var getIntersectionNode = function (headA, headB) {
 };
 ```
 
+### Go
+
+> 源码：[160 Intersection of Two Linked Lists.go](./160%20Intersection%20of%20Two%20Linked%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/intersection-of-two-linked-lists/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func getIntersectionNode(headA, headB *ListNode) *ListNode {
+	a, b := headA, headB
+	for a != b {
+		if a == nil {
+			a = headB
+		} else {
+			a = a.Next
+		}
+		if b == nil {
+			b = headA
+		} else {
+			b = b.Next
+		}
+	}
+	return a
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #160](https://leetcode.cn/problems/intersection-of-two-linked-lists/description/) · [LeetCode #160](https://leetcode.com/problems/intersection-of-two-linked-lists/description/)。

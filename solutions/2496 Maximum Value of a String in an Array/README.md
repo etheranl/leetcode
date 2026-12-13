@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-a-string-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-a-string-in-an-array/description/) · [源码文件](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-a-string-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-a-string-in-an-array/description/) | 源码：[JavaScript](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.js) · [Go](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.go) · [Rust](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2496 Maximum Value of a String in an Array.js](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.js)
 
 ```javascript
@@ -104,9 +106,54 @@ function maximumValue(strs) {
 }
 ```
 
+### Go
+
+> 源码：[2496 Maximum Value of a String in an Array.go](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-of-a-string-in-an-array/description/
+
+func maximumValue(strs []string) (ans int) {
+	f := func(s string) (x int) {
+		for _, c := range s {
+			if c >= 'a' && c <= 'z' {
+				return len(s)
+			}
+			x = x*10 + int(c-'0')
+		}
+		return
+	}
+	for _, s := range strs {
+		if x := f(s); ans < x {
+			ans = x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2496 Maximum Value of a String in an Array.rs](./2496%20Maximum%20Value%20of%20a%20String%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-of-a-string-in-an-array/description/
+
+impl Solution {
+    pub fn maximum_value(strs: Vec<String>) -> i32 {
+        let mut ans = 0;
+        for s in strs.iter() {
+            let num = s.parse().unwrap_or(s.len());
+            ans = ans.max(num);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2496](https://leetcode.cn/problems/maximum-value-of-a-string-in-an-array/description/) · [LeetCode #2496](https://leetcode.com/problems/maximum-value-of-a-string-in-an-array/description/)。

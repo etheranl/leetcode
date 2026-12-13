@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-additions-to-make-valid-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-additions-to-make-valid-string/description/) · [源码文件](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-additions-to-make-valid-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-additions-to-make-valid-string/description/) | 源码：[JavaScript](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.js) · [Go](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.go) · [Rust](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2645 Minimum Additions to Make Valid String.js](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.js)
 
 ```javascript
@@ -131,9 +133,66 @@ function addMinimum(word) {
 }
 ```
 
+### Go
+
+> 源码：[2645 Minimum Additions to Make Valid String.go](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-additions-to-make-valid-string/description/
+
+func addMinimum(word string) (ans int) {
+	s := "abc"
+	n := len(word)
+	for i, j := 0, 0; j < n; i = (i + 1) % 3 {
+		if word[j] != s[i] {
+			ans++
+		} else {
+			j++
+		}
+	}
+	if word[n-1] == 'b' {
+		ans++
+	} else if word[n-1] == 'a' {
+		ans += 2
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2645 Minimum Additions to Make Valid String.rs](./2645%20Minimum%20Additions%20to%20Make%20Valid%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-additions-to-make-valid-string/description/
+
+impl Solution {
+    pub fn add_minimum(word: String) -> i32 {
+        let mut prev = b'c';
+        let mut result = 0;
+
+        for c in word.bytes() {
+            let mut expected = prev + 1;
+
+            if expected == b'd' {
+                expected = b'a';
+            }
+
+            result += i32::from(c.checked_sub(expected).unwrap_or(c + 3 - expected));
+            prev = c;
+        }
+
+        result += i32::from(b'c' - prev);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2645](https://leetcode.cn/problems/minimum-additions-to-make-valid-string/description/) · [LeetCode #2645](https://leetcode.com/problems/minimum-additions-to-make-valid-string/description/)。

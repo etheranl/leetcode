@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/categorize-box-according-to-criteria/description/) · [LeetCode 英文题面](https://leetcode.com/problems/categorize-box-according-to-criteria/description/) · [源码文件](./2525%20Categorize%20Box%20According%20to%20Criteria.js)
+> [力扣中文题面](https://leetcode.cn/problems/categorize-box-according-to-criteria/description/) · [LeetCode 英文题面](https://leetcode.com/problems/categorize-box-according-to-criteria/description/) | 源码：[JavaScript](./2525%20Categorize%20Box%20According%20to%20Criteria.js) · [Go](./2525%20Categorize%20Box%20According%20to%20Criteria.go) · [Rust](./2525%20Categorize%20Box%20According%20to%20Criteria.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2525 Categorize Box According to Criteria.js](./2525%20Categorize%20Box%20According%20to%20Criteria.js)
 
 ```javascript
@@ -136,9 +138,56 @@ function categorizeBox(length, width, height, mass) {
 }
 ```
 
+### Go
+
+> 源码：[2525 Categorize Box According to Criteria.go](./2525%20Categorize%20Box%20According%20to%20Criteria.go)
+
+```go
+// @desc see:https://leetcode.com/problems/categorize-box-according-to-criteria/description/
+
+func categorizeBox(length int, width int, height int, mass int) string {
+	v := length * width * height
+	i := 0
+	if length >= 10000 || width >= 10000 || height >= 10000 || v >= 1000000000 {
+		i |= 1
+	}
+	if mass >= 100 {
+		i |= 2
+	}
+	d := [4]string{"Neither", "Bulky", "Heavy", "Both"}
+	return d[i]
+}
+```
+
+### Rust
+
+> 源码：[2525 Categorize Box According to Criteria.rs](./2525%20Categorize%20Box%20According%20to%20Criteria.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/categorize-box-according-to-criteria/description/
+
+impl Solution {
+    pub fn categorize_box(length: i32, width: i32, height: i32, mass: i32) -> String {
+        let v = (length as i64) * (width as i64) * (height as i64);
+        let mut i = 0;
+
+        if length >= 10000 || width >= 10000 || height >= 10000 || v >= 1000000000 {
+            i |= 1;
+        }
+
+        if mass >= 100 {
+            i |= 2;
+        }
+
+        let d = vec!["Neither", "Bulky", "Heavy", "Both"];
+        d[i].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2525](https://leetcode.cn/problems/categorize-box-according-to-criteria/description/) · [LeetCode #2525](https://leetcode.com/problems/categorize-box-according-to-criteria/description/)。

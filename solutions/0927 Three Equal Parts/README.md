@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/three-equal-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-equal-parts/description/) · [源码文件](./927%20Three%20Equal%20Parts.js)
+> [力扣中文题面](https://leetcode.cn/problems/three-equal-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-equal-parts/description/) | 源码：[JavaScript](./927%20Three%20Equal%20Parts.js) · [Go](./927%20Three%20Equal%20Parts.go) · [Rust](./927%20Three%20Equal%20Parts.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[927 Three Equal Parts.js](./927%20Three%20Equal%20Parts.js)
 
 ```javascript
@@ -185,9 +187,119 @@ var threeEqualParts = function (arr) {
 };
 ```
 
+### Go
+
+> 源码：[927 Three Equal Parts.go](./927%20Three%20Equal%20Parts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/three-equal-parts/description/
+
+func threeEqualParts(arr []int) []int {
+	find := func(x int) int {
+		s := 0
+		for i, v := range arr {
+			s += v
+			if s == x {
+				return i
+			}
+		}
+		return 0
+	}
+	n := len(arr)
+	cnt := 0
+	for _, v := range arr {
+		cnt += v
+	}
+	if cnt%3 != 0 {
+		return []int{-1, -1}
+	}
+	if cnt == 0 {
+		return []int{0, n - 1}
+	}
+	cnt /= 3
+	i, j, k := find(1), find(cnt+1), find(cnt*2+1)
+	for ; k < n && arr[i] == arr[j] && arr[j] == arr[k]; i, j, k = i+1, j+1, k+1 {
+	}
+	if k == n {
+		return []int{i - 1, j}
+	}
+	return []int{-1, -1}
+}
+```
+
+### Rust
+
+> 源码：[927 Three Equal Parts.rs](./927%20Three%20Equal%20Parts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/three-equal-parts/description/
+
+impl Solution {
+    fn helper(total_length: u32, ones: &[u32]) -> [i32; 2] {
+        if ones.len().is_multiple_of(3) {
+            if let Some(&last_one) = ones.last() {
+                let trailing_zeros = total_length - 1 - last_one;
+                let expected_ones = ones.len() / 3;
+
+                if ones[expected_ones] - ones[expected_ones - 1] > trailing_zeros
+                    && ones[expected_ones * 2] - ones[expected_ones * 2 - 1] > trailing_zeros
+                {
+                    let mut iter = ones[..expected_ones]
+                        .iter()
+                        .copied()
+                        .zip(ones[expected_ones..expected_ones * 2].iter().copied())
+                        .zip(ones[expected_ones * 2..].iter().copied());
+
+                    let ((mut prev_1, mut prev_2), mut prev_3) = iter.next().unwrap();
+
+                    for ((i, j), k) in iter {
+                        let diff = i - prev_1;
+
+                        if (j - prev_2) != diff || (k - prev_3) != diff {
+                            return [-1, -1];
+                        }
+
+                        prev_1 = i;
+                        prev_2 = j;
+                        prev_3 = k;
+                    }
+
+                    [
+                        (ones[expected_ones - 1] + trailing_zeros) as _,
+                        (ones[expected_ones * 2 - 1] + trailing_zeros + 1) as _,
+                    ]
+                } else {
+                    [-1, -1]
+                }
+            } else {
+                [0, 2]
+            }
+        } else {
+            [-1, -1]
+        }
+    }
+
+    pub fn three_equal_parts(arr: Vec<i32>) -> Vec<i32> {
+        let mut arr = arr;
+
+        let ones = (0..)
+            .zip(&arr)
+            .filter_map(|(i, &num)| if num == 0 { None } else { Some(i) })
+            .collect::<Vec<_>>();
+
+        let result = Self::helper(arr.len() as _, &ones);
+
+        arr.splice(.., result.iter().copied());
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #927](https://leetcode.cn/problems/three-equal-parts/description/) · [LeetCode #927](https://leetcode.com/problems/three-equal-parts/description/)。

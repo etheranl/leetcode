@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/) · [源码文件](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/) | 源码：[JavaScript](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.js) · [Go](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.go) · [Rust](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1111 Maximum Nesting Depth of Two Valid Parentheses Strings.js](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.js)
 
 ```javascript
@@ -173,9 +175,58 @@ function maxDepthAfterSplit(seq) {
 }
 ```
 
+### Go
+
+> 源码：[1111 Maximum Nesting Depth of Two Valid Parentheses Strings.go](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/
+
+func maxDepthAfterSplit(seq string) []int {
+	n := len(seq)
+	ans := make([]int, n)
+	for i, x := 0, 0; i < n; i++ {
+		if seq[i] == '(' {
+			ans[i] = x & 1
+			x++
+		} else {
+			x--
+			ans[i] = x & 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1111 Maximum Nesting Depth of Two Valid Parentheses Strings.rs](./1111%20Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/
+
+impl Solution {
+    pub fn max_depth_after_split(seq: String) -> Vec<i32> {
+        let n = seq.len();
+        let mut ans = vec![0; n];
+        let mut x = 0;
+        for (i, c) in seq.bytes().enumerate() {
+            if c == b'(' {
+                ans[i] = x & 1;
+                x += 1;
+            } else {
+                x -= 1;
+                ans[i] = x & 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1111](https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/) · [LeetCode #1111](https://leetcode.com/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/description/)。

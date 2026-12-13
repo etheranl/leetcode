@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-build-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-build-blocks/description/) · [源码文件](./1199%20Minimum%20Time%20to%20Build%20Blocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-build-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-build-blocks/description/) | 源码：[JavaScript](./1199%20Minimum%20Time%20to%20Build%20Blocks.js) · [Go](./1199%20Minimum%20Time%20to%20Build%20Blocks.go) · [Rust](./1199%20Minimum%20Time%20to%20Build%20Blocks.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1199 Minimum Time to Build Blocks.js](./1199%20Minimum%20Time%20to%20Build%20Blocks.js)
 
 ```javascript
@@ -173,9 +175,68 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1199 Minimum Time to Build Blocks.go](./1199%20Minimum%20Time%20to%20Build%20Blocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-build-blocks/description/
+
+func minBuildTime(blocks []int, split int) int {
+	q := hp{}
+	for _, v := range blocks {
+		heap.Push(&q, v)
+	}
+	for q.Len() > 1 {
+		heap.Pop(&q)
+		heap.Push(&q, heap.Pop(&q).(int)+split)
+	}
+	return q.IntSlice[0]
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[1199 Minimum Time to Build Blocks.rs](./1199%20Minimum%20Time%20to%20Build%20Blocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-build-blocks/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_build_time(blocks: Vec<i32>, split: i32) -> i32 {
+        let mut pq = BinaryHeap::new();
+
+        for x in blocks {
+            pq.push(Reverse(x));
+        }
+
+        while pq.len() > 1 {
+            pq.pop();
+            let new_element = pq.pop().unwrap().0 + split;
+            pq.push(Reverse(new_element));
+        }
+
+        pq.pop().unwrap().0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1199](https://leetcode.cn/problems/minimum-time-to-build-blocks/description/) · [LeetCode #1199](https://leetcode.com/problems/minimum-time-to-build-blocks/description/)。

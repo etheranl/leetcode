@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-equal-length-runs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-equal-length-runs/description/) · [源码文件](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-equal-length-runs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-equal-length-runs/description/) | 源码：[JavaScript](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.js) · [Go](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.go) · [Rust](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3773 Maximum Number of Equal Length Runs.js](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.js)
 
 ```javascript
@@ -112,9 +114,64 @@ function maxSameLengthRuns(s) {
 }
 ```
 
+### Go
+
+> 源码：[3773 Maximum Number of Equal Length Runs.go](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-equal-length-runs/description/
+
+func maxSameLengthRuns(s string) (ans int) {
+	cnt := map[int]int{}
+	n := len(s)
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		m := j - i
+		cnt[m]++
+		ans = max(ans, cnt[m])
+		i = j
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3773 Maximum Number of Equal Length Runs.rs](./3773%20Maximum%20Number%20of%20Equal%20Length%20Runs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-equal-length-runs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_same_length_runs(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut cnt: HashMap<usize, i32> = HashMap::new();
+        let mut ans = 0;
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n && bytes[j] == bytes[i] {
+                j += 1;
+            }
+            let e = cnt.entry(j - i).or_insert(0);
+            *e += 1;
+            ans = ans.max(*e);
+            i = j;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3773](https://leetcode.cn/problems/maximum-number-of-equal-length-runs/description/) · [LeetCode #3773](https://leetcode.com/problems/maximum-number-of-equal-length-runs/description/)。

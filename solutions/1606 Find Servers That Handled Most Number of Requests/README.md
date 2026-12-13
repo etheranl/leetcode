@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`有序集合`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-servers-that-handled-most-number-of-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/description/) · [源码文件](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-servers-that-handled-most-number-of-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/description/) | 源码：[JavaScript](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.js) · [Go](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.go) · [Rust](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1606 Find Servers That Handled Most Number of Requests.js](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.js)
 
 ```javascript
@@ -228,9 +230,104 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1606 Find Servers That Handled Most Number of Requests.go](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/description/
+
+func busiestServers(k int, arrival, load []int) (ans []int) {
+	free := redblacktree.NewWithIntComparator()
+	for i := 0; i < k; i++ {
+		free.Put(i, nil)
+	}
+	busy := hp{}
+	cnt := make([]int, k)
+	for i, t := range arrival {
+		for len(busy) > 0 && busy[0].end <= t {
+			free.Put(busy[0].server, nil)
+			heap.Pop(&busy)
+		}
+		if free.Size() == 0 {
+			continue
+		}
+		p, _ := free.Ceiling(i % k)
+		if p == nil {
+			p = free.Left()
+		}
+		server := p.Key.(int)
+		cnt[server]++
+		heap.Push(&busy, pair{t + load[i], server})
+		free.Remove(server)
+	}
+	mx := slices.Max(cnt)
+	for i, v := range cnt {
+		if v == mx {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+
+type pair struct{ end, server int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].end < h[j].end }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1606 Find Servers That Handled Most Number of Requests.rs](./1606%20Find%20Servers%20That%20Handled%20Most%20Number%20of%20Requests.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/description/
+
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, BinaryHeap};
+
+impl Solution {
+    pub fn busiest_servers(k: i32, arrival: Vec<i32>, load: Vec<i32>) -> Vec<i32> {
+        let mut free: BTreeSet<i32> = (0..k).collect();
+        let mut busy = BinaryHeap::new();
+        let mut cnt = vec![0; k as usize];
+        for i in 0..arrival.len() {
+            let start = arrival[i];
+            let end = start + load[i];
+            loop {
+                match busy.peek() {
+                    Some(&Reverse((t, server))) if t <= start => {
+                        busy.pop();
+                        free.insert(server);
+                    }
+                    _ => break,
+                }
+            }
+            if free.is_empty() {
+                continue;
+            }
+            let j = i as i32 % k;
+            let server = match free.range(j..).next() {
+                Some(&server) => server,
+                None => *free.iter().next().unwrap(),
+            };
+            cnt[server as usize] += 1;
+            busy.push(Reverse((end, server)));
+            free.remove(&server);
+        }
+        let mx = *cnt.iter().max().unwrap();
+        (0..k).filter(|&i| cnt[i as usize] == mx).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1606](https://leetcode.cn/problems/find-servers-that-handled-most-number-of-requests/description/) · [LeetCode #1606](https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`、`分治`、`排序`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-list/description/) · [源码文件](./148%20Sort%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-list/description/) | 源码：[JavaScript](./148%20Sort%20List.js) · [Go](./148%20Sort%20List.go) · [Rust](./148%20Sort%20List.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[148 Sort List.js](./148%20Sort%20List.js)
 
 ```javascript
@@ -138,9 +140,122 @@ var sortList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[148 Sort List.go](./148%20Sort%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func sortList(head *ListNode) *ListNode {
+	if head == nil || head.Next == nil {
+		return head
+	}
+	slow, fast := head, head.Next
+	for fast != nil && fast.Next != nil {
+		slow, fast = slow.Next, fast.Next.Next
+	}
+	l1 := head
+	l2 := slow.Next
+	slow.Next = nil
+	l1 = sortList(l1)
+	l2 = sortList(l2)
+	dummy := &ListNode{}
+	tail := dummy
+	for l1 != nil && l2 != nil {
+		if l1.Val <= l2.Val {
+			tail.Next = l1
+			l1 = l1.Next
+		} else {
+			tail.Next = l2
+			l2 = l2.Next
+		}
+		tail = tail.Next
+	}
+	if l1 != nil {
+		tail.Next = l1
+	} else {
+		tail.Next = l2
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[148 Sort List.rs](./148%20Sort%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn sort_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        fn merge(l1: Option<Box<ListNode>>, l2: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+            match (l1, l2) {
+                (None, Some(node)) | (Some(node), None) => Some(node),
+                (Some(mut node1), Some(mut node2)) => {
+                    if node1.val < node2.val {
+                        node1.next = merge(node1.next.take(), Some(node2));
+                        Some(node1)
+                    } else {
+                        node2.next = merge(Some(node1), node2.next.take());
+                        Some(node2)
+                    }
+                }
+                _ => None,
+            }
+        }
+
+        fn sort(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+            if head.is_none() || head.as_ref().unwrap().next.is_none() {
+                return head;
+            }
+            let mut head = head;
+            let mut length = 0;
+            let mut cur = &head;
+            while cur.is_some() {
+                length += 1;
+                cur = &cur.as_ref().unwrap().next;
+            }
+            let mut cur = &mut head;
+            for _ in 0..length / 2 - 1 {
+                cur = &mut cur.as_mut().unwrap().next;
+            }
+            let right = cur.as_mut().unwrap().next.take();
+
+            merge(sort(head), sort(right))
+        }
+        sort(head)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #148](https://leetcode.cn/problems/sort-list/description/) · [LeetCode #148](https://leetcode.com/problems/sort-list/description/)。

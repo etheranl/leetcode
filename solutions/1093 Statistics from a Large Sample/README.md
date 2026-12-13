@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`概率与统计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/statistics-from-a-large-sample/description/) · [LeetCode 英文题面](https://leetcode.com/problems/statistics-from-a-large-sample/description/) · [源码文件](./1093%20Statistics%20from%20a%20Large%20Sample.js)
+> [力扣中文题面](https://leetcode.cn/problems/statistics-from-a-large-sample/description/) · [LeetCode 英文题面](https://leetcode.com/problems/statistics-from-a-large-sample/description/) | 源码：[JavaScript](./1093%20Statistics%20from%20a%20Large%20Sample.js) · [Go](./1093%20Statistics%20from%20a%20Large%20Sample.go) · [Rust](./1093%20Statistics%20from%20a%20Large%20Sample.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1093 Statistics from a Large Sample.js](./1093%20Statistics%20from%20a%20Large%20Sample.js)
 
 ```javascript
@@ -173,9 +175,132 @@ function sampleStats(count) {
 }
 ```
 
+### Go
+
+> 源码：[1093 Statistics from a Large Sample.go](./1093%20Statistics%20from%20a%20Large%20Sample.go)
+
+```go
+// @desc see:https://leetcode.com/problems/statistics-from-a-large-sample/description/
+
+func sampleStats(count []int) []float64 {
+	find := func(i int) int {
+		for k, t := 0, 0; ; k++ {
+			t += count[k]
+			if t >= i {
+				return k
+			}
+		}
+	}
+	mi, mx := 1<<30, -1
+	s, cnt, mode := 0, 0, 0
+	for k, x := range count {
+		if x > 0 {
+			mi = min(mi, k)
+			mx = max(mx, k)
+			s += k * x
+			cnt += x
+			if x > count[mode] {
+				mode = k
+			}
+		}
+	}
+	var median float64
+	if cnt&1 == 1 {
+		median = float64(find(cnt/2 + 1))
+	} else {
+		median = float64(find(cnt/2)+find(cnt/2+1)) / 2
+	}
+	return []float64{float64(mi), float64(mx), float64(s) / float64(cnt), median, float64(mode)}
+}
+```
+
+### Rust
+
+> 源码：[1093 Statistics from a Large Sample.rs](./1093%20Statistics%20from%20a%20Large%20Sample.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/statistics-from-a-large-sample/description/
+
+impl Solution {
+    pub fn sample_stats(count: Vec<i32>) -> Vec<f64> {
+        let count: &[_; 256] = count.as_slice().try_into().unwrap();
+
+        let make_iter = || {
+            count
+                .iter()
+                .zip(0_u32..)
+                .map(|(&count, value)| (value, count.cast_unsigned()))
+        };
+
+        // Minimum.
+
+        let min = count.iter().position(|&value| value != 0).unwrap() as u32;
+
+        // Maximum.
+
+        let max = count.iter().rposition(|&value| value != 0).unwrap() as u32;
+
+        // Mean and mode.
+
+        let mut sum = 0_u64;
+        let mut total_count = 0_u32;
+        let mut mode = 0;
+        let mut max_count = 0_u32;
+
+        for (value, count) in make_iter() {
+            sum += u64::from(value) * u64::from(count);
+            total_count += count;
+
+            if count > max_count {
+                mode = value;
+                max_count = count;
+            }
+        }
+
+        #[expect(clippy::cast_precision_loss, reason = "optimal")]
+        let mean = (sum as f64) / f64::from(total_count);
+
+        // Median.
+
+        let mut current = (0, 0);
+        let mut iter = make_iter();
+
+        let mut next = |mut n: u32| {
+            while n != 0 {
+                while current.1 == 0 {
+                    current = iter.next().unwrap();
+                }
+
+                if let Some(next_n) = n.checked_sub(current.1) {
+                    n = next_n;
+                    current.1 = 0;
+                } else {
+                    current.1 -= n;
+
+                    break;
+                }
+            }
+
+            current.0
+        };
+
+        let left = next(total_count.div_ceil(2));
+
+        let median = if total_count.is_multiple_of(2) {
+            f64::from(left + next(1)) / 2.0
+        } else {
+            f64::from(left)
+        };
+
+        vec![f64::from(min), f64::from(max), mean, median, f64::from(mode)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1093](https://leetcode.cn/problems/statistics-from-a-large-sample/description/) · [LeetCode #1093](https://leetcode.com/problems/statistics-from-a-large-sample/description/)。

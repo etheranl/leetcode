@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`计数`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/integers-with-multiple-sum-of-two-cubes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integers-with-multiple-sum-of-two-cubes/description/) · [源码文件](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.js)
+> [力扣中文题面](https://leetcode.cn/problems/integers-with-multiple-sum-of-two-cubes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integers-with-multiple-sum-of-two-cubes/description/) | 源码：[JavaScript](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.js) · [Go](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.go) · [Rust](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3890 Integers With Multiple Sum of Two Cubes.js](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.js)
 
 ```javascript
@@ -150,9 +152,94 @@ function findGoodIntegers(n) {
 function _sortedLastIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] <= x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3890 Integers With Multiple Sum of Two Cubes.go](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/integers-with-multiple-sum-of-two-cubes/description/
+
+var GOOD []int
+
+func init() {
+	const LIMIT = 1e9
+
+	cnt := make(map[int]int)
+	cubes := make([]int, 1001)
+
+	for i := 0; i <= 1000; i++ {
+		cubes[i] = i * i * i
+	}
+
+	for a := 1; a <= 1000; a++ {
+		for b := a; b <= 1000; b++ {
+			x := cubes[a] + cubes[b]
+			if x > LIMIT {
+				break
+			}
+			cnt[x]++
+		}
+	}
+
+	for x, v := range cnt {
+		if v > 1 {
+			GOOD = append(GOOD, x)
+		}
+	}
+
+	sort.Ints(GOOD)
+}
+
+func findGoodIntegers(n int) []int {
+	idx := sort.Search(len(GOOD), func(i int) bool {
+		return GOOD[i] > n
+	})
+	return GOOD[:idx]
+}
+```
+
+### Rust
+
+> 源码：[3890 Integers With Multiple Sum of Two Cubes.rs](./3890%20Integers%20With%20Multiple%20Sum%20of%20Two%20Cubes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/integers-with-multiple-sum-of-two-cubes/description/
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn find_good_integers(n: i32) -> Vec<i32> {
+        static GOOD: OnceLock<Vec<i32>> = OnceLock::new();
+        let good = GOOD.get_or_init(|| {
+            const LIMIT: i64 = 1_000_000_000;
+            let cubes: Vec<i64> = (0..=1000_i64).map(|i| i * i * i).collect();
+            let mut cnt: HashMap<i32, i32> = HashMap::new();
+            for a in 1..=1000 {
+                for b in a..=1000 {
+                    let x = cubes[a] + cubes[b];
+                    if x > LIMIT {
+                        break;
+                    }
+                    *cnt.entry(x as i32).or_insert(0) += 1;
+                }
+            }
+            let mut res: Vec<i32> = cnt
+                .into_iter()
+                .filter_map(|(x, v)| if v > 1 { Some(x) } else { None })
+                .collect();
+            res.sort_unstable();
+            res
+        });
+        let idx = good.partition_point(|&x| x <= n);
+        good[..idx].to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3890](https://leetcode.cn/problems/integers-with-multiple-sum-of-two-cubes/description/) · [LeetCode #3890](https://leetcode.com/problems/integers-with-multiple-sum-of-two-cubes/description/)。

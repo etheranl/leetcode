@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/beautiful-arrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-arrangement/description/) · [源码文件](./526%20Beautiful%20Arrangement.js)
+> [力扣中文题面](https://leetcode.cn/problems/beautiful-arrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-arrangement/description/) | 源码：[JavaScript](./526%20Beautiful%20Arrangement.js) · [Go](./526%20Beautiful%20Arrangement.go) · [Rust](./526%20Beautiful%20Arrangement.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[526 Beautiful Arrangement.js](./526%20Beautiful%20Arrangement.js)
 
 ```javascript
@@ -114,9 +116,89 @@ var countArrangement = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[526 Beautiful Arrangement.go](./526%20Beautiful%20Arrangement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/beautiful-arrangement/description/
+
+func countArrangement(n int) int {
+	ans := 0
+	match := make(map[int][]int)
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= n; j++ {
+			if i%j == 0 || j%i == 0 {
+				match[i] = append(match[i], j)
+			}
+		}
+	}
+	vis := make([]bool, n+1)
+
+	var dfs func(i int)
+	dfs = func(i int) {
+		if i == n+1 {
+			ans++
+			return
+		}
+		for _, j := range match[i] {
+			if !vis[j] {
+				vis[j] = true
+				dfs(i + 1)
+				vis[j] = false
+			}
+		}
+	}
+
+	dfs(1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[526 Beautiful Arrangement.rs](./526%20Beautiful%20Arrangement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/beautiful-arrangement/description/
+
+impl Solution {
+    fn dfs(i: usize, n: usize, mat: &Vec<Vec<usize>>, vis: &mut Vec<bool>, res: &mut i32) {
+        if i == n + 1 {
+            *res += 1;
+            return;
+        }
+        for &j in mat[i].iter() {
+            if !vis[j] {
+                vis[j] = true;
+                Self::dfs(i + 1, n, mat, vis, res);
+                vis[j] = false;
+            }
+        }
+    }
+
+    pub fn count_arrangement(n: i32) -> i32 {
+        let n = n as usize;
+        let mut vis = vec![false; n + 1];
+        let mut mat = vec![Vec::new(); n + 1];
+        for i in 1..=n {
+            for j in 1..=n {
+                if i % j == 0 || j % i == 0 {
+                    mat[i].push(j);
+                }
+            }
+        }
+
+        let mut res = 0;
+        Self::dfs(1, n, &mat, &mut vis, &mut res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #526](https://leetcode.cn/problems/beautiful-arrangement/description/) · [LeetCode #526](https://leetcode.com/problems/beautiful-arrangement/description/)。

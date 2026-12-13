@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-the-rectangle-corner-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-rectangle-corner-is-reachable/description/) · [源码文件](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-the-rectangle-corner-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-rectangle-corner-is-reachable/description/) | 源码：[JavaScript](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.js) · [Go](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.go) · [Rust](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.rs)
 
 ## 题目描述
 
@@ -186,6 +186,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3235 Check if the Rectangle Corner Is Reachable.js](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.js)
 
 ```javascript
@@ -248,9 +250,173 @@ function canReachCorner(xCorner, yCorner, circles) {
 }
 ```
 
+### Go
+
+> 源码：[3235 Check if the Rectangle Corner Is Reachable.go](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-the-rectangle-corner-is-reachable/description/
+
+func canReachCorner(xCorner int, yCorner int, circles [][]int) bool {
+	inCircle := func(x, y, cx, cy, r int) bool {
+		dx, dy := x-cx, y-cy
+		return dx*dx+dy*dy <= r*r
+	}
+
+	crossLeftTop := func(cx, cy, r int) bool {
+		a := abs(cx) <= r && cy >= 0 && cy <= yCorner
+		b := abs(cy-yCorner) <= r && cx >= 0 && cx <= xCorner
+		return a || b
+	}
+
+	crossRightBottom := func(cx, cy, r int) bool {
+		a := abs(cx-xCorner) <= r && cy >= 0 && cy <= yCorner
+		b := abs(cy) <= r && cx >= 0 && cx <= xCorner
+		return a || b
+	}
+
+	vis := make([]bool, len(circles))
+
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		c := circles[i]
+		x1, y1, r1 := c[0], c[1], c[2]
+		if crossRightBottom(x1, y1, r1) {
+			return true
+		}
+		vis[i] = true
+		for j, c2 := range circles {
+			if vis[j] {
+				continue
+			}
+			x2, y2, r2 := c2[0], c2[1], c2[2]
+			if (x1-x2)*(x1-x2)+(y1-y2)*(y1-y2) > (r1+r2)*(r1+r2) {
+				continue
+			}
+			if x1*r2+x2*r1 < (r1+r2)*xCorner && y1*r2+y2*r1 < (r1+r2)*yCorner && dfs(j) {
+				return true
+			}
+		}
+		return false
+	}
+
+	for i, c := range circles {
+		x, y, r := c[0], c[1], c[2]
+		if inCircle(0, 0, x, y, r) || inCircle(xCorner, yCorner, x, y, r) {
+			return false
+		}
+		if !vis[i] && crossLeftTop(x, y, r) && dfs(i) {
+			return false
+		}
+	}
+	return true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3235 Check if the Rectangle Corner Is Reachable.rs](./3235%20Check%20if%20the%20Rectangle%20Corner%20Is%20Reachable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-the-rectangle-corner-is-reachable/description/
+
+impl Solution {
+    pub fn can_reach_corner(x_corner: i32, y_corner: i32, circles: Vec<Vec<i32>>) -> bool {
+        let n = circles.len();
+        let mut vis = vec![false; n];
+
+        let in_circle = |x: i64, y: i64, cx: i64, cy: i64, r: i64| -> bool {
+            (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r
+        };
+
+        let cross_left_top = |cx: i64, cy: i64, r: i64| -> bool {
+            let a = cx.abs() <= r && (cy >= 0 && cy <= y_corner as i64);
+            let b = (cy - y_corner as i64).abs() <= r && (cx >= 0 && cx <= x_corner as i64);
+            a || b
+        };
+
+        let cross_right_bottom = |cx: i64, cy: i64, r: i64| -> bool {
+            let a = (cx - x_corner as i64).abs() <= r && (cy >= 0 && cy <= y_corner as i64);
+            let b = cy.abs() <= r && (cx >= 0 && cx <= x_corner as i64);
+            a || b
+        };
+        fn dfs(
+            circles: &Vec<Vec<i32>>,
+            vis: &mut Vec<bool>,
+            i: usize,
+            x_corner: i32,
+            y_corner: i32,
+            cross_right_bottom: &dyn Fn(i64, i64, i64) -> bool,
+        ) -> bool {
+            let c = &circles[i];
+            let (x1, y1, r1) = (c[0] as i64, c[1] as i64, c[2] as i64);
+
+            if cross_right_bottom(x1, y1, r1) {
+                return true;
+            }
+
+            vis[i] = true;
+
+            for j in 0..circles.len() {
+                if vis[j] {
+                    continue;
+                }
+
+                let c2 = &circles[j];
+                let (x2, y2, r2) = (c2[0] as i64, c2[1] as i64, c2[2] as i64);
+
+                if (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) > (r1 + r2) * (r1 + r2) {
+                    continue;
+                }
+
+                if x1 * r2 + x2 * r1 < (r1 + r2) * x_corner as i64
+                    && y1 * r2 + y2 * r1 < (r1 + r2) * y_corner as i64
+                    && dfs(circles, vis, j, x_corner, y_corner, cross_right_bottom)
+                {
+                    return true;
+                }
+            }
+            false
+        }
+
+        for i in 0..n {
+            let c = &circles[i];
+            let (x, y, r) = (c[0] as i64, c[1] as i64, c[2] as i64);
+
+            if in_circle(0, 0, x, y, r) || in_circle(x_corner as i64, y_corner as i64, x, y, r) {
+                return false;
+            }
+
+            if !vis[i]
+                && cross_left_top(x, y, r)
+                && dfs(
+                    &circles,
+                    &mut vis,
+                    i,
+                    x_corner,
+                    y_corner,
+                    &cross_right_bottom,
+                )
+            {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3235](https://leetcode.cn/problems/check-if-the-rectangle-corner-is-reachable/description/) · [LeetCode #3235](https://leetcode.com/problems/check-if-the-rectangle-corner-is-reachable/description/)。

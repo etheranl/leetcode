@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-k-products-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-products-in-range/description/) · [源码文件](./4129%20Count%20K-Products%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-k-products-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-products-in-range/description/) | 源码：[JavaScript](./4129%20Count%20K-Products%20in%20Range.js) · [Go](./4129%20Count%20K-Products%20in%20Range.go) · [Rust](./4129%20Count%20K-Products%20in%20Range.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4129 Count K-Products in Range.js](./4129%20Count%20K-Products%20in%20Range.js)
 
 ```javascript
@@ -171,10 +173,135 @@ var countKProducts = function(k, l, r) {
 };
 ```
 
+### Go
+
+> 源码：[4129 Count K-Products in Range.go](./4129%20Count%20K-Products%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-k-products-in-range/description/
+
+func countKProducts(k int, l int, r int) int {
+	minProd := 1
+	for i := 2; i <= k; i++ {
+		minProd *= i
+		if minProd > r {
+			return 0
+		}
+	}
+	if l < minProd {
+		l = minProd
+	}
+
+	lookup := make([]bool, r-l+1)
+	result := 0
+
+	var backtrack func(total, curr, cnt int)
+	backtrack = func(total, curr, cnt int) {
+		if cnt == 1 {
+			start := max(curr, (l+total-1)/total)
+			for prod := total * start; prod <= r; prod += total {
+				idx := prod - l
+				if !lookup[idx] {
+					lookup[idx] = true
+					result++
+				}
+			}
+			return
+		}
+		mn := int64(total)
+		for i := 0; i < cnt; i++ {
+			mn *= int64(curr + i)
+		}
+		for mn <= int64(r) {
+			backtrack(total*curr, curr+1, cnt-1)
+			mn = (mn / int64(curr)) * int64(curr+cnt)
+			curr++
+		}
+	}
+
+	backtrack(1, 2, k-1)
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4129 Count K-Products in Range.rs](./4129%20Count%20K-Products%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-k-products-in-range/description/
+
+impl Solution {
+    pub fn count_k_products(k: i32, l: i32, r: i32) -> i32 {
+        let mut l = l as i64;
+        let r = r as i64;
+        if k <= 1 {
+            l = l.max(2);
+            return if l > r { 0 } else { (r - l + 1) as i32 };
+        }
+
+        let mut min_prod = 1i64;
+        for i in 2..=k as i64 {
+            match min_prod.checked_mul(i) {
+                Some(p) if p <= r => min_prod = p,
+                _ => return 0,
+            }
+        }
+        if l < min_prod {
+            l = min_prod;
+        }
+        if l > r {
+            return 0;
+        }
+
+        let mut lookup = vec![0u8; (r - l + 1) as usize];
+        let mut result = 0i32;
+
+        fn backtrack(
+            total: i64,
+            mut curr: i64,
+            cnt: i32,
+            l: i64,
+            r: i64,
+            lookup: &mut [u8],
+            result: &mut i32,
+        ) {
+            if cnt == 1 {
+                let start = curr.max((l + total - 1) / total);
+                let mut prod = total * start;
+                while prod <= r {
+                    let idx = (prod - l) as usize;
+                    if lookup[idx] == 0 {
+                        lookup[idx] = 1;
+                        *result += 1;
+                    }
+                    prod += total;
+                }
+                return;
+            }
+
+            let mut mn = total as i128;
+            for i in 0..cnt as i128 {
+                mn *= curr as i128 + i;
+            }
+            let r128 = r as i128;
+            while mn <= r128 {
+                backtrack(total * curr, curr + 1, cnt - 1, l, r, lookup, result);
+                mn = (mn / curr as i128) * (curr as i128 + cnt as i128);
+                curr += 1;
+            }
+        }
+
+        backtrack(1, 2, k - 1, l, r, &mut lookup, &mut result);
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4129](https://leetcode.cn/problems/count-k-products-in-range/description/) · [LeetCode #4129](https://leetcode.com/problems/count-k-products-in-range/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`树状数组`、`线段树`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/) · [源码文件](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/) | 源码：[JavaScript](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.js) · [Go](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.go) · [Rust](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1505 Minimum Possible Integer After at Most K Adjacent Swaps On Digits.js](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.js)
 
 ```javascript
@@ -166,10 +168,197 @@ var minInteger = function(num, k) {
 };
 ```
 
+### Go
+
+> 源码：[1505 Minimum Possible Integer After at Most K Adjacent Swaps On Digits.go](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) lowbit(x int) int {
+	return x & -x
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += this.lowbit(x)
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= this.lowbit(x)
+	}
+	return s
+}
+
+func minInteger(num string, k int) string {
+	pos := make([][]int, 10)
+	for i, c := range num {
+		pos[c-'0'] = append(pos[c-'0'], i+1)
+	}
+	n := len(num)
+	tree := newBinaryIndexedTree(n)
+	var ans strings.Builder
+	for i := 1; i <= n; i++ {
+		for v := 0; v < 10; v++ {
+			if len(pos[v]) > 0 {
+				j := pos[v][0]
+				dist := tree.query(n) - tree.query(j) + j - i
+				if dist <= k {
+					k -= dist
+					pos[v] = pos[v][1:]
+					ans.WriteByte(byte(v + '0'))
+					tree.update(j, 1)
+					break
+				}
+			}
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[1505 Minimum Possible Integer After at Most K Adjacent Swaps On Digits.rs](./1505%20Minimum%20Possible%20Integer%20After%20at%20Most%20K%20Adjacent%20Swaps%20On%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn fenwick_tree_add(tree: &mut [u16], mut index: usize, diff: u16) {
+        while let Some(value) = tree.get_mut(index) {
+            *value = value.wrapping_add(diff);
+            index |= index + 1;
+        }
+    }
+
+    fn fenwick_tree_sum_less_than(tree: &[u16], mut x: usize) -> u16 {
+        let mut result = 0;
+
+        while let Some(&value) = tree.get(x.wrapping_sub(1)) {
+            result += value;
+            x &= x - 1;
+        }
+
+        result
+    }
+
+    fn helper(num: &mut [u8], mut k: usize) -> Vec<u8> {
+        let n = num.len();
+        let mut digit_indices = [(); 10].map(|()| VecDeque::<u16>::new());
+        let mut non_empty_digits = 0_u16;
+        let mut fenwick_tree = vec![0; n].into_boxed_slice();
+        let mut end = 0;
+        let mut result = Vec::with_capacity(n);
+
+        while k != 0 {
+            // Extend `end` to at least `result.len() + k + 1`.
+
+            let new_end = (result.len() + k + 1).min(n);
+
+            if end < new_end {
+                for (index, &digit) in (end..).zip(&num[end..new_end]) {
+                    let digit = usize::from(digit) - usize::from(b'0');
+
+                    digit_indices[digit].push_back(index as _);
+                    non_empty_digits |= 1 << digit;
+                    Self::fenwick_tree_add(&mut fenwick_tree, index, 1);
+                }
+
+                end = new_end;
+            }
+
+            // Find the smallest digit in window.
+
+            let mut digits_iter = non_empty_digits;
+
+            loop {
+                let digit = digits_iter.trailing_zeros() as u8;
+                let indices = &mut digit_indices[usize::from(digit)];
+                let front_index = usize::from(*indices.front().unwrap());
+
+                let position_in_window =
+                    usize::from(Self::fenwick_tree_sum_less_than(&fenwick_tree, front_index + 1) - 1);
+
+                // If we have enough moves left to use this digit.
+
+                if position_in_window <= k {
+                    // Swap the digit at `front_index` at cost of `position_in_window`;
+
+                    k -= position_in_window;
+
+                    indices.pop_front();
+
+                    if indices.is_empty() {
+                        non_empty_digits ^= 1 << digit;
+                    }
+
+                    // Remove the digit used from the Fenwick tree.
+
+                    Self::fenwick_tree_add(&mut fenwick_tree, front_index + 1, u16::MAX);
+
+                    // Mark the selected digit as used.
+
+                    num[front_index] = 0;
+
+                    // Append the selected digit to `result`.
+
+                    result.push(b'0' + digit);
+
+                    break;
+                }
+
+                digits_iter &= digits_iter - 1;
+            }
+
+            if result.len() == n {
+                return result;
+            }
+        }
+
+        // Add remaining digits to result.
+
+        let (left, right) = num.split_at(end);
+
+        for &c in left {
+            if c != 0 {
+                result.push(c);
+            }
+        }
+
+        result.extend(right);
+
+        result
+    }
+
+    pub fn min_integer(num: String, k: i32) -> String {
+        String::from_utf8(Self::helper(&mut num.into_bytes(), k.cast_unsigned() as usize)).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1505](https://leetcode.cn/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/) · [LeetCode #1505](https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/description/)。

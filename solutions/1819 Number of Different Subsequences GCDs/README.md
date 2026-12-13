@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`计数`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-different-subsequences-gcds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-different-subsequences-gcds/description/) · [源码文件](./1819%20Number%20of%20Different%20Subsequences%20GCDs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-different-subsequences-gcds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-different-subsequences-gcds/description/) | 源码：[JavaScript](./1819%20Number%20of%20Different%20Subsequences%20GCDs.js) · [Go](./1819%20Number%20of%20Different%20Subsequences%20GCDs.go) · [Rust](./1819%20Number%20of%20Different%20Subsequences%20GCDs.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1819 Number of Different Subsequences GCDs.js](./1819%20Number%20of%20Different%20Subsequences%20GCDs.js)
 
 ```javascript
@@ -143,10 +145,90 @@ var countDifferentSubsequenceGCDs = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1819 Number of Different Subsequences GCDs.go](./1819%20Number%20of%20Different%20Subsequences%20GCDs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-different-subsequences-gcds/description/
+
+func countDifferentSubsequenceGCDs(nums []int) (ans int) {
+	mx := slices.Max(nums)
+	vis := make([]bool, mx+1)
+	for _, x := range nums {
+		vis[x] = true
+	}
+	for x := 1; x <= mx; x++ {
+		g := 0
+		for y := x; y <= mx; y += x {
+			if vis[y] {
+				g = gcd(g, y)
+				if g == x {
+					ans++
+					break
+				}
+			}
+		}
+	}
+	return
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1819 Number of Different Subsequences GCDs.rs](./1819%20Number%20of%20Different%20Subsequences%20GCDs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-different-subsequences-gcds/description/
+
+impl Solution {
+    pub fn count_different_subsequence_gc_ds(nums: Vec<i32>) -> i32 {
+        let mut nums_set =
+            vec![false; nums.iter().fold(0_usize, |max, &x| max.max(x.cast_unsigned() as usize))].into_boxed_slice();
+
+        for num in nums {
+            nums_set[num.cast_unsigned() as usize - 1] = true;
+        }
+
+        let n = nums_set.len();
+
+        let multiples = (0..n)
+            .map(|i| {
+                nums_set[i..]
+                    .iter()
+                    .step_by(i + 1)
+                    .fold(0, |sum, &x| sum + u32::from(x))
+            })
+            .collect::<Box<_>>();
+
+        drop(nums_set);
+
+        let mut result = 0;
+
+        for i in 0..n {
+            let mut iter = multiples[i..].iter().step_by(i + 1).copied();
+            let first_count = iter.next().unwrap();
+
+            result += i32::from(first_count != 0 && iter.all(|count| count != first_count));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1819](https://leetcode.cn/problems/number-of-different-subsequences-gcds/description/) · [LeetCode #1819](https://leetcode.com/problems/number-of-different-subsequences-gcds/description/)。

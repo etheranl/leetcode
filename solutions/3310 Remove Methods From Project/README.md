@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-methods-from-project/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-methods-from-project/description/) · [源码文件](./3310%20Remove%20Methods%20From%20Project.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-methods-from-project/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-methods-from-project/description/) | 源码：[JavaScript](./3310%20Remove%20Methods%20From%20Project.js) · [Go](./3310%20Remove%20Methods%20From%20Project.go) · [Rust](./3310%20Remove%20Methods%20From%20Project.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3310 Remove Methods From Project.js](./3310%20Remove%20Methods%20From%20Project.js)
 
 ```javascript
@@ -176,9 +178,128 @@ function remainingMethods(n, k, invocations) {
 }
 ```
 
+### Go
+
+> 源码：[3310 Remove Methods From Project.go](./3310%20Remove%20Methods%20From%20Project.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-methods-from-project/description/
+
+func remainingMethods(n int, k int, invocations [][]int) []int {
+	suspicious := make([]bool, n)
+	vis := make([]bool, n)
+	f := make([][]int, n)
+	g := make([][]int, n)
+
+	for _, e := range invocations {
+		a, b := e[0], e[1]
+		f[a] = append(f[a], b)
+		f[b] = append(f[b], a)
+		g[a] = append(g[a], b)
+	}
+
+	var dfs func(int)
+	dfs = func(i int) {
+		suspicious[i] = true
+		for _, j := range g[i] {
+			if !suspicious[j] {
+				dfs(j)
+			}
+		}
+	}
+
+	dfs(k)
+
+	var dfs2 func(int)
+	dfs2 = func(i int) {
+		vis[i] = true
+		for _, j := range f[i] {
+			if !vis[j] {
+				suspicious[j] = false
+				dfs2(j)
+			}
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		if !suspicious[i] && !vis[i] {
+			dfs2(i)
+		}
+	}
+
+	var ans []int
+	for i := 0; i < n; i++ {
+		if !suspicious[i] {
+			ans = append(ans, i)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3310 Remove Methods From Project.rs](./3310%20Remove%20Methods%20From%20Project.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-methods-from-project/description/
+
+impl Solution {
+    pub fn remaining_methods(n: i32, k: i32, invocations: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let k = k as usize;
+        let mut f = vec![Vec::new(); n];
+        let mut g = vec![Vec::new(); n];
+
+        for e in invocations {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            f[a].push(b);
+            f[b].push(a);
+            g[a].push(b);
+        }
+
+        let mut suspicious = vec![false; n];
+        let mut stack = vec![k];
+        suspicious[k] = true;
+        while let Some(u) = stack.pop() {
+            for &v in &g[u] {
+                if !suspicious[v] {
+                    suspicious[v] = true;
+                    stack.push(v);
+                }
+            }
+        }
+
+        let mut vis = vec![false; n];
+        for i in 0..n {
+            if !suspicious[i] && !vis[i] {
+                vis[i] = true;
+                stack.push(i);
+                while let Some(u) = stack.pop() {
+                    for &v in &f[u] {
+                        if !vis[v] {
+                            vis[v] = true;
+                            suspicious[v] = false;
+                            stack.push(v);
+                        }
+                    }
+                }
+            }
+        }
+
+        (0..n)
+            .filter(|&i| !suspicious[i])
+            .map(|i| i as i32)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3310](https://leetcode.cn/problems/remove-methods-from-project/description/) · [LeetCode #3310](https://leetcode.com/problems/remove-methods-from-project/description/)。

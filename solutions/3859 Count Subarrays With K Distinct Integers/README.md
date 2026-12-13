@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-k-distinct-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-k-distinct-integers/description/) · [源码文件](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-k-distinct-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-k-distinct-integers/description/) | 源码：[JavaScript](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.js) · [Go](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.go) · [Rust](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3859 Count Subarrays With K Distinct Integers.js](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.js)
 
 ```javascript
@@ -192,9 +194,98 @@ function countSubarrays(nums, k, m) {
 }
 ```
 
+### Go
+
+> 源码：[3859 Count Subarrays With K Distinct Integers.go](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-k-distinct-integers/description/
+
+func countSubarrays(nums []int, k int, m int) int64 {
+	f := func(lim int) int64 {
+		cnt := make(map[int]int)
+		var ans int64
+		l := 0
+		t := 0
+
+		for _, x := range nums {
+			cnt[x]++
+			if cnt[x] == m {
+				t++
+			}
+
+			for len(cnt) >= lim && t >= k {
+				y := nums[l]
+				l++
+				cnt[y]--
+				if cnt[y] == m-1 {
+					t--
+				}
+				if cnt[y] == 0 {
+					delete(cnt, y)
+				}
+			}
+
+			ans += int64(l)
+		}
+
+		return ans
+	}
+
+	return f(k) - f(k+1)
+}
+```
+
+### Rust
+
+> 源码：[3859 Count Subarrays With K Distinct Integers.rs](./3859%20Count%20Subarrays%20With%20K%20Distinct%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-k-distinct-integers/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, k: i32, m: i32) -> i64 {
+        let solve = |lim: usize| -> i64 {
+            let mut cnt: HashMap<i32, i32> = HashMap::new();
+            let mut ans = 0i64;
+            let mut l = 0usize;
+            let mut t = 0i32;
+
+            for &x in &nums {
+                let c = cnt.entry(x).or_insert(0);
+                *c += 1;
+                if *c == m {
+                    t += 1;
+                }
+
+                while cnt.len() >= lim && t >= k {
+                    let y = nums[l];
+                    l += 1;
+                    let cy = cnt.get_mut(&y).unwrap();
+                    *cy -= 1;
+                    if *cy == m - 1 {
+                        t -= 1;
+                    }
+                    if *cy == 0 {
+                        cnt.remove(&y);
+                    }
+                }
+                ans += l as i64;
+            }
+            ans
+        };
+
+        let k_u = k as usize;
+        solve(k_u) - solve(k_u + 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3859](https://leetcode.cn/problems/count-subarrays-with-k-distinct-integers/description/) · [LeetCode #3859](https://leetcode.com/problems/count-subarrays-with-k-distinct-integers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/inverse-coin-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inverse-coin-change/description/) · [源码文件](./3592%20Inverse%20Coin%20Change.js)
+> [力扣中文题面](https://leetcode.cn/problems/inverse-coin-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inverse-coin-change/description/) | 源码：[JavaScript](./3592%20Inverse%20Coin%20Change.js) · [Go](./3592%20Inverse%20Coin%20Change.go) · [Rust](./3592%20Inverse%20Coin%20Change.rs)
 
 ## 题目描述
 
@@ -189,6 +189,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3592 Inverse Coin Change.js](./3592%20Inverse%20Coin%20Change.js)
 
 ```javascript
@@ -220,10 +222,73 @@ var findCoins = function(numWays) {
 };
 ```
 
+### Go
+
+> 源码：[3592 Inverse Coin Change.go](./3592%20Inverse%20Coin%20Change.go)
+
+```go
+// @desc see:https://leetcode.com/problems/inverse-coin-change/description/
+
+func findCoins(numWays []int) (ans []int) {
+	n := len(numWays)
+	f := make([]int, n+1)
+	f[0] = 1
+	for i := 1; i <= n; i++ {
+		ways := numWays[i-1]
+		if ways == f[i] {
+			continue
+		}
+		if ways-1 != f[i] {
+			return nil
+		}
+		ans = append(ans, i)
+		// 现在得到了一个大小为 i 的物品，用 i 计算完全背包
+		for j := i; j <= n; j++ {
+			f[j] += f[j-i]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3592 Inverse Coin Change.rs](./3592%20Inverse%20Coin%20Change.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/inverse-coin-change/description/
+
+impl Solution {
+    pub fn find_coins(num_ways: Vec<i32>) -> Vec<i32> {
+        let n = num_ways.len();
+        let mut f = vec![0i64; n + 1];
+        f[0] = 1;
+        let mut ans = Vec::new();
+
+        for i in 1..=n {
+            let ways = num_ways[i - 1] as i64;
+            if ways == f[i] {
+                continue;
+            }
+            if ways - 1 != f[i] {
+                return Vec::new();
+            }
+            ans.push(i as i32);
+            for j in i..=n {
+                f[j] = f[j].saturating_add(f[j - i]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3592](https://leetcode.cn/problems/inverse-coin-change/description/) · [LeetCode #3592](https://leetcode.com/problems/inverse-coin-change/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-weighted-k-edge-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-weighted-k-edge-path/description/) · [源码文件](./3543%20Maximum%20Weighted%20K-Edge%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-weighted-k-edge-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-weighted-k-edge-path/description/) | 源码：[JavaScript](./3543%20Maximum%20Weighted%20K-Edge%20Path.js) · [Go](./3543%20Maximum%20Weighted%20K-Edge%20Path.go) · [Rust](./3543%20Maximum%20Weighted%20K-Edge%20Path.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3543 Maximum Weighted K-Edge Path.js](./3543%20Maximum%20Weighted%20K-Edge%20Path.js)
 
 ```javascript
@@ -178,10 +180,162 @@ var maxWeight = function(n, edges, k, t) {
 };
 ```
 
+### Go
+
+> 源码：[3543 Maximum Weighted K-Edge Path.go](./3543%20Maximum%20Weighted%20K-Edge%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-weighted-k-edge-path/description/
+
+import "math/bits"
+
+func maxWeight(n int, edges [][]int, k int, t int) int {
+	if k >= n || t <= 0 {
+		return -1
+	}
+
+	words := (t + 63) / 64
+	remBits := t % 64
+	topMask := ^uint64(0)
+	if remBits != 0 {
+		topMask = (uint64(1) << remBits) - 1
+	}
+
+	dp := make([]uint64, n*words)
+	next := make([]uint64, n*words)
+	for i := 0; i < n; i++ {
+		dp[i*words] = 1
+	}
+
+	for step := 0; step < k; step++ {
+		clear(next)
+		any := false
+		for _, e := range edges {
+			u, v, w := e[0], e[1], e[2]
+			if w >= t {
+				continue
+			}
+			src := dp[u*words : (u+1)*words]
+			dst := next[v*words : (v+1)*words]
+			wordShift := w / 64
+			bitShift := w % 64
+			for j := wordShift; j < words; j++ {
+				val := src[j-wordShift] << bitShift
+				if bitShift != 0 && j-wordShift > 0 {
+					val |= src[j-wordShift-1] >> (64 - bitShift)
+				}
+				if j == words-1 {
+					val &= topMask
+				}
+				if val != 0 {
+					dst[j] |= val
+					any = true
+				}
+			}
+		}
+		if !any {
+			return -1
+		}
+		dp, next = next, dp
+	}
+
+	all := make([]uint64, words)
+	for i := 0; i < n; i++ {
+		off := i * words
+		for j := 0; j < words; j++ {
+			all[j] |= dp[off+j]
+		}
+	}
+	for j := words - 1; j >= 0; j-- {
+		if all[j] != 0 {
+			return j*64 + bits.Len64(all[j]) - 1
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3543 Maximum Weighted K-Edge Path.rs](./3543%20Maximum%20Weighted%20K-Edge%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-weighted-k-edge-path/description/
+
+impl Solution {
+    pub fn max_weight(n: i32, edges: Vec<Vec<i32>>, k: i32, t: i32) -> i32 {
+        let n = n as usize;
+        let k = k as usize;
+        if k >= n || t <= 0 {
+            return -1;
+        }
+        let tu = t as usize;
+        let words = (tu + 63) / 64;
+        let last_bits = tu % 64;
+        let top_mask = if last_bits == 0 {
+            u64::MAX
+        } else {
+            (1u64 << last_bits) - 1
+        };
+
+        let mut dp = vec![vec![0u64; words]; n];
+        for row in &mut dp {
+            row[0] = 1;
+        }
+
+        for _ in 0..k {
+            let mut next = vec![vec![0u64; words]; n];
+            let mut any = false;
+            for e in &edges {
+                let u = e[0] as usize;
+                let v = e[1] as usize;
+                let w = e[2] as usize;
+                if w >= tu {
+                    continue;
+                }
+                let sw = w / 64;
+                let sb = w % 64;
+                for idx in sw..words {
+                    let mut val = dp[u][idx - sw] << sb;
+                    if sb > 0 && idx > sw {
+                        val |= dp[u][idx - sw - 1] >> (64 - sb);
+                    }
+                    if idx == words - 1 {
+                        val &= top_mask;
+                    }
+                    if val != 0 {
+                        next[v][idx] |= val;
+                        any = true;
+                    }
+                }
+            }
+            if !any {
+                return -1;
+            }
+            dp = next;
+        }
+
+        let mut all = vec![0u64; words];
+        for row in &dp {
+            for idx in 0..words {
+                all[idx] |= row[idx];
+            }
+        }
+
+        for wi in (0..words).rev() {
+            if all[wi] != 0 {
+                return (wi * 64 + (63 - all[wi].leading_zeros() as usize)) as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3543](https://leetcode.cn/problems/maximum-weighted-k-edge-path/description/) · [LeetCode #3543](https://leetcode.com/problems/maximum-weighted-k-edge-path/description/)。

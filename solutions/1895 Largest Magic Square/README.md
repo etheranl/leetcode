@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-magic-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-magic-square/description/) · [源码文件](./1895%20Largest%20Magic%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-magic-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-magic-square/description/) | 源码：[JavaScript](./1895%20Largest%20Magic%20Square.js) · [Go](./1895%20Largest%20Magic%20Square.go) · [Rust](./1895%20Largest%20Magic%20Square.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1895 Largest Magic Square.js](./1895%20Largest%20Magic%20Square.js)
 
 ```javascript
@@ -158,9 +160,153 @@ function largestMagicSquare(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1895 Largest Magic Square.go](./1895%20Largest%20Magic%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-magic-square/description/
+
+func largestMagicSquare(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	rowsum := make([][]int, m+1)
+	colsum := make([][]int, m+1)
+	for i := 0; i <= m; i++ {
+		rowsum[i] = make([]int, n+1)
+		colsum[i] = make([]int, n+1)
+	}
+	for i := 1; i < m+1; i++ {
+		for j := 1; j < n+1; j++ {
+			rowsum[i][j] = rowsum[i][j-1] + grid[i-1][j-1]
+			colsum[i][j] = colsum[i-1][j] + grid[i-1][j-1]
+		}
+	}
+	for k := min(m, n); k > 1; k-- {
+		for i := 0; i+k-1 < m; i++ {
+			for j := 0; j+k-1 < n; j++ {
+				i2, j2 := i+k-1, j+k-1
+				if check(grid, rowsum, colsum, i, j, i2, j2) {
+					return k
+				}
+			}
+		}
+	}
+	return 1
+}
+
+func check(grid, rowsum, colsum [][]int, x1, y1, x2, y2 int) bool {
+	val := rowsum[x1+1][y2+1] - rowsum[x1+1][y1]
+	for i := x1 + 1; i < x2+1; i++ {
+		if rowsum[i+1][y2+1]-rowsum[i+1][y1] != val {
+			return false
+		}
+	}
+	for j := y1; j < y2+1; j++ {
+		if colsum[x2+1][j+1]-colsum[x1][j+1] != val {
+			return false
+		}
+	}
+	s := 0
+	for i, j := x1, y1; i <= x2; i, j = i+1, j+1 {
+		s += grid[i][j]
+	}
+	if s != val {
+		return false
+	}
+	s = 0
+	for i, j := x1, y2; i <= x2; i, j = i+1, j-1 {
+		s += grid[i][j]
+	}
+	if s != val {
+		return false
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1895 Largest Magic Square.rs](./1895%20Largest%20Magic%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-magic-square/description/
+
+impl Solution {
+    pub fn largest_magic_square(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut sums = vec![(0, 0, 0, 0); columns * rows].into_boxed_slice();
+        let mut index = 0;
+
+        for (y, row) in grid.iter().enumerate() {
+            for (x, &value) in row.iter().enumerate() {
+                sums[columns * y + x] = (
+                    if x == 0 { value } else { value + sums[index - 1].0 },
+                    if y == 0 { value } else { value + sums[index - columns].1 },
+                    if x == 0 || y == 0 {
+                        value
+                    } else {
+                        value + sums[index - (columns + 1)].2
+                    },
+                    if x == columns - 1 || y == 0 {
+                        value
+                    } else {
+                        value + sums[index - (columns - 1)].3
+                    },
+                );
+
+                index += 1;
+            }
+        }
+
+        for size in (2..=rows.min(columns)).rev() {
+            let mut index_start = 0;
+
+            for y in 0..=rows - size {
+                for x in 0..=columns - size {
+                    let index = index_start + x;
+                    let expected = sums[index + size - 1].0 - if x == 0 { 0 } else { sums[index - 1].0 };
+
+                    if (index + columns..index + columns * size)
+                        .step_by(columns)
+                        .all(|i| sums[i + size - 1].0 - if x == 0 { 0 } else { sums[i - 1].0 } == expected)
+                        && (index..index + size).all(|i| {
+                            sums[i + columns * (size - 1)].1
+                                - sums.get(i.wrapping_sub(columns)).map_or(0, |sums| sums.1)
+                                == expected
+                        })
+                        && sums[index + (columns + 1) * (size - 1)].2
+                            - if x == 0 || y == 0 {
+                                0
+                            } else {
+                                sums[index - (columns + 1)].2
+                            }
+                            == expected
+                        && sums[index + columns * (size - 1)].3
+                            - if x == columns - size || y == 0 {
+                                0
+                            } else {
+                                sums[index - columns + size].3
+                            }
+                            == expected
+                    {
+                        return size as _;
+                    }
+                }
+
+                index_start += columns;
+            }
+        }
+
+        1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1895](https://leetcode.cn/problems/largest-magic-square/description/) · [LeetCode #1895](https://leetcode.com/problems/largest-magic-square/description/)。

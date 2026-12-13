@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/group-shifted-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-shifted-strings/description/) · [源码文件](./249%20Group%20Shifted%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/group-shifted-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-shifted-strings/description/) | 源码：[JavaScript](./249%20Group%20Shifted%20Strings.js) · [Go](./249%20Group%20Shifted%20Strings.go) · [Rust](./249%20Group%20Shifted%20Strings.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[249 Group Shifted Strings.js](./249%20Group%20Shifted%20Strings.js)
 
 ```javascript
@@ -139,9 +141,60 @@ var groupStrings = function(strings) {
 };
 ```
 
+### Go
+
+> 源码：[249 Group Shifted Strings.go](./249%20Group%20Shifted%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/group-shifted-strings/description/
+
+func groupStrings(strings []string) [][]string {
+	g := make(map[string][]string)
+	for _, s := range strings {
+		t := []byte(s)
+		diff := t[0] - 'a'
+		for i := range t {
+			t[i] -= diff
+			if t[i] < 'a' {
+				t[i] += 26
+			}
+		}
+		g[string(t)] = append(g[string(t)], s)
+	}
+	ans := make([][]string, 0, len(g))
+	for _, v := range g {
+		ans = append(ans, v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[249 Group Shifted Strings.rs](./249%20Group%20Shifted%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/group-shifted-strings/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn group_strings(strings: Vec<String>) -> Vec<Vec<String>> {
+        let mut hm: HashMap<Vec<u8>, Vec<String>> = HashMap::new();
+        for s in strings {
+            let mut v: Vec<u8> = s.bytes().collect();
+            v = v.iter().map(|b| (b + 26 - v[0]) % 26).collect();
+            hm.entry(v).or_default().push(s);
+        }
+        hm.into_iter().map(|(_, v)| v).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #249](https://leetcode.cn/problems/group-shifted-strings/description/) · [LeetCode #249](https://leetcode.com/problems/group-shifted-strings/description/)。

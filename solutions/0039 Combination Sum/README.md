@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/combination-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum/description/) · [源码文件](./39%20Combination%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/combination-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum/description/) | 源码：[JavaScript](./39%20Combination%20Sum.js) · [Go](./39%20Combination%20Sum.go) · [Rust](./39%20Combination%20Sum.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[39 Combination Sum.js](./39%20Combination%20Sum.js)
 
 ```javascript
@@ -149,9 +151,71 @@ var combinationSum = function (candidates, target) {
 };
 ```
 
+### Go
+
+> 源码：[39 Combination Sum.go](./39%20Combination%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/combination-sum/description/
+
+func combinationSum(candidates []int, target int) (ans [][]int) {
+	sort.Ints(candidates)
+	t := []int{}
+	var dfs func(i, s int)
+	dfs = func(i, s int) {
+		if s == 0 {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		if s < candidates[i] {
+			return
+		}
+		for j := i; j < len(candidates); j++ {
+			t = append(t, candidates[j])
+			dfs(j, s-candidates[j])
+			t = t[:len(t)-1]
+		}
+	}
+	dfs(0, target)
+	return
+}
+```
+
+### Rust
+
+> 源码：[39 Combination Sum.rs](./39%20Combination%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/combination-sum/description/
+
+impl Solution {
+    fn dfs(i: usize, s: i32, candidates: &Vec<i32>, t: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
+        if s == 0 {
+            ans.push(t.clone());
+            return;
+        }
+        if s < candidates[i] {
+            return;
+        }
+        for j in i..candidates.len() {
+            t.push(candidates[j]);
+            Self::dfs(j, s - candidates[j], candidates, t, ans);
+            t.pop();
+        }
+    }
+
+    pub fn combination_sum(mut candidates: Vec<i32>, target: i32) -> Vec<Vec<i32>> {
+        candidates.sort();
+        let mut ans = Vec::new();
+        Self::dfs(0, target, &candidates, &mut vec![], &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #39](https://leetcode.cn/problems/combination-sum/description/) · [LeetCode #39](https://leetcode.com/problems/combination-sum/description/)。

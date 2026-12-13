@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-area-of-square-inside-two-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/description/) · [源码文件](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-area-of-square-inside-two-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/description/) | 源码：[JavaScript](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.js) · [Go](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.go) · [Rust](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3047 Find the Largest Area of Square Inside Two Rectangles.js](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.js)
 
 ```javascript
@@ -156,9 +158,75 @@ function largestSquareArea(bottomLeft, topRight) {
 }
 ```
 
+### Go
+
+> 源码：[3047 Find the Largest Area of Square Inside Two Rectangles.go](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/description/
+
+func largestSquareArea(bottomLeft [][]int, topRight [][]int) (ans int64) {
+	for i, b1 := range bottomLeft {
+		t1 := topRight[i]
+		x1, y1 := b1[0], b1[1]
+		x2, y2 := t1[0], t1[1]
+		for j := i + 1; j < len(bottomLeft); j++ {
+			x3, y3 := bottomLeft[j][0], bottomLeft[j][1]
+			x4, y4 := topRight[j][0], topRight[j][1]
+			w := min(x2, x4) - max(x1, x3)
+			h := min(y2, y4) - max(y1, y3)
+			e := min(w, h)
+			if e > 0 {
+				ans = max(ans, int64(e)*int64(e))
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3047 Find the Largest Area of Square Inside Two Rectangles.rs](./3047%20Find%20the%20Largest%20Area%20of%20Square%20Inside%20Two%20Rectangles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/description/
+
+impl Solution {
+    pub fn largest_square_area(bottom_left: Vec<Vec<i32>>, top_right: Vec<Vec<i32>>) -> i64 {
+        let mut ans: i64 = 0;
+        let n = bottom_left.len();
+
+        for i in 0..n {
+            let x1 = bottom_left[i][0];
+            let y1 = bottom_left[i][1];
+            let x2 = top_right[i][0];
+            let y2 = top_right[i][1];
+
+            for j in (i + 1)..n {
+                let x3 = bottom_left[j][0];
+                let y3 = bottom_left[j][1];
+                let x4 = top_right[j][0];
+                let y4 = top_right[j][1];
+
+                let w = (x2.min(x4) - x1.max(x3)) as i64;
+                let h = (y2.min(y4) - y1.max(y3)) as i64;
+                let e = w.min(h);
+
+                if e > 0 {
+                    ans = ans.max(e * e);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3047](https://leetcode.cn/problems/find-the-largest-area-of-square-inside-two-rectangles/description/) · [LeetCode #3047](https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/description/)。

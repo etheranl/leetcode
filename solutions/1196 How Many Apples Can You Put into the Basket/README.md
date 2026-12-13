@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/how-many-apples-can-you-put-into-the-basket/description/) · [LeetCode 英文题面](https://leetcode.com/problems/how-many-apples-can-you-put-into-the-basket/description/) · [源码文件](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.js)
+> [力扣中文题面](https://leetcode.cn/problems/how-many-apples-can-you-put-into-the-basket/description/) · [LeetCode 英文题面](https://leetcode.com/problems/how-many-apples-can-you-put-into-the-basket/description/) | 源码：[JavaScript](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.js) · [Go](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.go) · [Rust](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1196 How Many Apples Can You Put into the Basket.js](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.js)
 
 ```javascript
@@ -100,9 +102,53 @@ function maxNumberOfApples(weight) {
 }
 ```
 
+### Go
+
+> 源码：[1196 How Many Apples Can You Put into the Basket.go](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.go)
+
+```go
+// @desc see:https://leetcode.com/problems/how-many-apples-can-you-put-into-the-basket/description/
+
+func maxNumberOfApples(weight []int) int {
+	sort.Ints(weight)
+	s := 0
+	for i, x := range weight {
+		s += x
+		if s > 5000 {
+			return i
+		}
+	}
+	return len(weight)
+}
+```
+
+### Rust
+
+> 源码：[1196 How Many Apples Can You Put into the Basket.rs](./1196%20How%20Many%20Apples%20Can%20You%20Put%20into%20the%20Basket.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/how-many-apples-can-you-put-into-the-basket/description/
+
+impl Solution {
+    pub fn max_number_of_apples(mut arr: Vec<i32>) -> i32 {
+        arr.sort_unstable();
+        let n = arr.len();
+        let mut sum = 0;
+        for i in 0..n {
+            sum += arr[i];
+            if sum > 5000 {
+                return i as i32;
+            }
+        }
+        n as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1196](https://leetcode.cn/problems/how-many-apples-can-you-put-into-the-basket/description/) · [LeetCode #1196](https://leetcode.com/problems/how-many-apples-can-you-put-into-the-basket/description/)。

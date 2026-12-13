@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-profit-assigning-work/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-profit-assigning-work/description/) · [源码文件](./826%20Most%20Profit%20Assigning%20Work.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-profit-assigning-work/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-profit-assigning-work/description/) | 源码：[JavaScript](./826%20Most%20Profit%20Assigning%20Work.js) · [Go](./826%20Most%20Profit%20Assigning%20Work.go) · [Rust](./826%20Most%20Profit%20Assigning%20Work.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[826 Most Profit Assigning Work.js](./826%20Most%20Profit%20Assigning%20Work.js)
 
 ```javascript
@@ -136,9 +138,80 @@ function maxProfitAssignment(difficulty, profit, worker) {
 }
 ```
 
+### Go
+
+> 源码：[826 Most Profit Assigning Work.go](./826%20Most%20Profit%20Assigning%20Work.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-profit-assigning-work/description/
+
+func maxProfitAssignment(difficulty []int, profit []int, worker []int) (ans int) {
+	sort.Ints(worker)
+	n := len(profit)
+	jobs := make([][2]int, n)
+	for i, p := range profit {
+		jobs[i] = [2]int{difficulty[i], p}
+	}
+	sort.Slice(jobs, func(i, j int) bool { return jobs[i][0] < jobs[j][0] })
+	mx, i := 0, 0
+	for _, w := range worker {
+		for ; i < n && jobs[i][0] <= w; i++ {
+			mx = max(mx, jobs[i][1])
+		}
+		ans += mx
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[826 Most Profit Assigning Work.rs](./826%20Most%20Profit%20Assigning%20Work.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-profit-assigning-work/description/
+
+impl Solution {
+    pub fn max_profit_assignment(difficulty: Vec<i32>, profit: Vec<i32>, worker: Vec<i32>) -> i32 {
+        let mut jobs = difficulty.into_iter().zip(profit).collect::<Vec<_>>();
+
+        jobs.sort_unstable_by_key(|&(d, _)| d);
+
+        let mut worker = worker;
+
+        worker.sort_unstable();
+
+        let mut result = 0;
+        let mut jobs_iter = jobs.iter().copied();
+        let (mut current_difficulty, mut current_profit) = jobs_iter.next().unwrap();
+        let mut max_profit = 0;
+        let mut remaining_length = worker.len() as i32;
+
+        for ability in worker {
+            while current_difficulty <= ability {
+                max_profit = max_profit.max(current_profit);
+
+                if let Some((next_difficulty, next_profit)) = jobs_iter.next() {
+                    current_difficulty = next_difficulty;
+                    current_profit = next_profit;
+                } else {
+                    return result + max_profit * remaining_length;
+                }
+            }
+
+            result += max_profit;
+            remaining_length -= 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #826](https://leetcode.cn/problems/most-profit-assigning-work/description/) · [LeetCode #826](https://leetcode.com/problems/most-profit-assigning-work/description/)。

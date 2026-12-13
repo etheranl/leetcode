@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-distance-value-between-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-distance-value-between-two-arrays/description/) · [源码文件](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-distance-value-between-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-distance-value-between-two-arrays/description/) | 源码：[JavaScript](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.js) · [Go](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.go) · [Rust](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1385 Find the Distance Value Between Two Arrays.js](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.js)
 
 ```javascript
@@ -148,9 +150,53 @@ var findTheDistanceValue = function(arr1, arr2, d) {
 };
 ```
 
+### Go
+
+> 源码：[1385 Find the Distance Value Between Two Arrays.go](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-distance-value-between-two-arrays/description/
+
+func findTheDistanceValue(arr1 []int, arr2 []int, d int) (ans int) {
+	sort.Ints(arr2)
+	for _, x := range arr1 {
+		i := sort.SearchInts(arr2, x-d)
+		if i == len(arr2) || arr2[i] > x+d {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1385 Find the Distance Value Between Two Arrays.rs](./1385%20Find%20the%20Distance%20Value%20Between%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-distance-value-between-two-arrays/description/
+
+impl Solution {
+    pub fn find_the_distance_value(arr1: Vec<i32>, mut arr2: Vec<i32>, d: i32) -> i32 {
+        arr2.sort();
+        let mut ans = 0;
+        for &x in &arr1 {
+            let i = match arr2.binary_search(&(x - d)) {
+                Ok(j) => j,
+                Err(j) => j,
+            };
+            if i == arr2.len() || arr2[i] > x + d {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1385](https://leetcode.cn/problems/find-the-distance-value-between-two-arrays/description/) · [LeetCode #1385](https://leetcode.com/problems/find-the-distance-value-between-two-arrays/description/)。

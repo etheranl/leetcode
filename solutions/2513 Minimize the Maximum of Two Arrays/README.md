@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`、`数论`、`容斥原理`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/description/) · [源码文件](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/description/) | 源码：[JavaScript](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.js) · [Go](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.go) · [Rust](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2513 Minimize the Maximum of Two Arrays.js](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.js)
 
 ```javascript
@@ -138,9 +140,83 @@ var minimizeSet = function(divisor1, divisor2, uniqueCnt1, uniqueCnt2) {
 };
 ```
 
+### Go
+
+> 源码：[2513 Minimize the Maximum of Two Arrays.go](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/description/
+
+func minimizeSet(divisor1 int, divisor2 int, uniqueCnt1 int, uniqueCnt2 int) int {
+	divisor := lcm(divisor1, divisor2)
+	left, right := 1, 10000000000
+	for left < right {
+		mid := (left + right) >> 1
+		cnt1 := mid/divisor1*(divisor1-1) + mid%divisor1
+		cnt2 := mid/divisor2*(divisor2-1) + mid%divisor2
+		cnt := mid/divisor*(divisor-1) + mid%divisor
+		if cnt1 >= uniqueCnt1 && cnt2 >= uniqueCnt2 && cnt >= uniqueCnt1+uniqueCnt2 {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+
+func lcm(a, b int) int {
+	return a * b / gcd(a, b)
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2513 Minimize the Maximum of Two Arrays.rs](./2513%20Minimize%20the%20Maximum%20of%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/description/
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    /// Returns smallest `x` such that `x - x / divisor >= count`.
+    fn needed(count: u32, divisor: u32) -> u32 {
+        count + (count - 1) / (divisor - 1)
+    }
+
+    pub fn minimize_set(divisor1: i32, divisor2: i32, unique_cnt1: i32, unique_cnt2: i32) -> i32 {
+        let divisor1 = divisor1.cast_unsigned();
+        let divisor2 = divisor2.cast_unsigned();
+        let unique_cnt1 = unique_cnt1.cast_unsigned();
+        let unique_cnt2 = unique_cnt2.cast_unsigned();
+        let total_count = unique_cnt1 + unique_cnt2;
+        let lcm = (divisor1 / Self::gcd(divisor1, divisor2)).checked_mul(divisor2);
+
+        Self::needed(unique_cnt1, divisor1)
+            .max(Self::needed(unique_cnt2, divisor2))
+            .max(lcm.map_or(total_count, |lcm| Self::needed(total_count, lcm)))
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2513](https://leetcode.cn/problems/minimize-the-maximum-of-two-arrays/description/) · [LeetCode #2513](https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/description/)。

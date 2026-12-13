@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/greatest-english-letter-in-upper-and-lower-case/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-english-letter-in-upper-and-lower-case/description/) · [源码文件](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.js)
+> [力扣中文题面](https://leetcode.cn/problems/greatest-english-letter-in-upper-and-lower-case/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-english-letter-in-upper-and-lower-case/description/) | 源码：[JavaScript](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.js) · [Go](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.go) · [Rust](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2309 Greatest English Letter in Upper and Lower Case.js](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.js)
 
 ```javascript
@@ -121,9 +123,57 @@ var greatestLetter = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[2309 Greatest English Letter in Upper and Lower Case.go](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.go)
+
+```go
+// @desc see:https://leetcode.com/problems/greatest-english-letter-in-upper-and-lower-case/description/
+
+func greatestLetter(s string) string {
+	ss := map[rune]bool{}
+	for _, c := range s {
+		ss[c] = true
+	}
+	for c := 'Z'; c >= 'A'; c-- {
+		if ss[c] && ss[rune(c+32)] {
+			return string(c)
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2309 Greatest English Letter in Upper and Lower Case.rs](./2309%20Greatest%20English%20Letter%20in%20Upper%20and%20Lower%20Case.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/greatest-english-letter-in-upper-and-lower-case/description/
+
+impl Solution {
+    pub fn greatest_letter(s: String) -> String {
+        let mut arr = [0; 26];
+        for &c in s.as_bytes().iter() {
+            if c >= b'a' {
+                arr[(c - b'a') as usize] |= 1;
+            } else {
+                arr[(c - b'A') as usize] |= 2;
+            }
+        }
+        for i in (0..26).rev() {
+            if arr[i] == 3 {
+                return char::from(b'A' + (i as u8)).to_string();
+            }
+        }
+        "".to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2309](https://leetcode.cn/problems/greatest-english-letter-in-upper-and-lower-case/description/) · [LeetCode #2309](https://leetcode.com/problems/greatest-english-letter-in-upper-and-lower-case/description/)。

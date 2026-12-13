@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-duplicates-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-duplicates-in-an-array/description/) · [源码文件](./442%20Find%20All%20Duplicates%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-duplicates-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-duplicates-in-an-array/description/) | 源码：[JavaScript](./442%20Find%20All%20Duplicates%20in%20an%20Array.js) · [Go](./442%20Find%20All%20Duplicates%20in%20an%20Array.go) · [Rust](./442%20Find%20All%20Duplicates%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[442 Find All Duplicates in an Array.js](./442%20Find%20All%20Duplicates%20in%20an%20Array.js)
 
 ```javascript
@@ -105,9 +107,63 @@ var findDuplicates = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[442 Find All Duplicates in an Array.go](./442%20Find%20All%20Duplicates%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-duplicates-in-an-array/description/
+
+func findDuplicates(nums []int) []int {
+	for i := range nums {
+		for nums[i] != nums[nums[i]-1] {
+			nums[i], nums[nums[i]-1] = nums[nums[i]-1], nums[i]
+		}
+	}
+	var ans []int
+	for i, v := range nums {
+		if v != i+1 {
+			ans = append(ans, v)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[442 Find All Duplicates in an Array.rs](./442%20Find%20All%20Duplicates%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-duplicates-in-an-array/description/
+
+impl Solution {
+    pub fn find_duplicates(nums: Vec<i32>) -> Vec<i32> {
+        const MARKER: i32 = 1 << 31;
+
+        let mut result = Vec::new();
+        let mut nums = nums;
+
+        for i in 0..nums.len() {
+            let num = nums[i] & !MARKER;
+            let target = &mut nums[(num - 1) as usize];
+
+            if *target & MARKER == 0 {
+                *target |= MARKER;
+            } else {
+                result.push(num);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #442](https://leetcode.cn/problems/find-all-duplicates-in-an-array/description/) · [LeetCode #442](https://leetcode.com/problems/find-all-duplicates-in-an-array/description/)。

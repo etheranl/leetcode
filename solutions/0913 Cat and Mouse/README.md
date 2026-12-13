@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`记忆化`、`极小化极大`、`数学`、`动态规划`、`博弈`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cat-and-mouse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cat-and-mouse/description/) · [源码文件](./913%20Cat%20and%20Mouse.js)
+> [力扣中文题面](https://leetcode.cn/problems/cat-and-mouse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cat-and-mouse/description/) | 源码：[JavaScript](./913%20Cat%20and%20Mouse.js) · [Go](./913%20Cat%20and%20Mouse.go) · [Rust](./913%20Cat%20and%20Mouse.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[913 Cat and Mouse.js](./913%20Cat%20and%20Mouse.js)
 
 ```javascript
@@ -271,9 +273,207 @@ function catMouseGame(graph) {
 }
 ```
 
+### Go
+
+> 源码：[913 Cat and Mouse.go](./913%20Cat%20and%20Mouse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cat-and-mouse/description/
+
+const (
+	hole       = 0
+	mouseStart = 1
+	catStart   = 2
+	mouseTurn  = 0
+	catTurn    = 1
+	mouseWin   = 1
+	catWin     = 2
+	tie        = 0
+)
+
+func catMouseGame(graph [][]int) int {
+	ans := [50][50][2]int{}
+	degree := [50][50][2]int{}
+	n := len(graph)
+	for i := 0; i < n; i++ {
+		for j := 1; j < n; j++ {
+			degree[i][j][mouseTurn] = len(graph[i])
+			degree[i][j][catTurn] = len(graph[j])
+		}
+		for _, j := range graph[hole] {
+			degree[i][j][catTurn]--
+		}
+	}
+	type tuple struct{ m, c, t int }
+	q := []tuple{}
+	for j := 1; j < n; j++ {
+		ans[0][j][mouseTurn], ans[0][j][catTurn] = mouseWin, mouseWin
+		q = append(q, tuple{0, j, mouseTurn})
+		q = append(q, tuple{0, j, catTurn})
+	}
+	for i := 1; i < n; i++ {
+		ans[i][i][mouseTurn], ans[i][i][catTurn] = catWin, catWin
+		q = append(q, tuple{i, i, mouseTurn})
+		q = append(q, tuple{i, i, catTurn})
+	}
+	getPrevStates := func(m, c, t int) []tuple {
+		pre := []tuple{}
+		pt := t ^ 1
+		if pt == catTurn {
+			for _, pc := range graph[c] {
+				if pc != hole {
+					pre = append(pre, tuple{m, pc, pt})
+				}
+			}
+		} else {
+			for _, pm := range graph[m] {
+				pre = append(pre, tuple{pm, c, pt})
+			}
+		}
+		return pre
+	}
+	for len(q) > 0 {
+		state := q[0]
+		m, c, t := state.m, state.c, state.t
+		q = q[1:]
+		x := ans[m][c][t]
+		for _, prevState := range getPrevStates(m, c, t) {
+			pm, pc, pt := prevState.m, prevState.c, prevState.t
+			if ans[pm][pc][pt] == tie {
+				win := (x == mouseWin && pt == mouseTurn) || (x == catWin && pt == catTurn)
+				if win {
+					ans[pm][pc][pt] = x
+					q = append(q, tuple{pm, pc, pt})
+				} else {
+					degree[pm][pc][pt]--
+					if degree[pm][pc][pt] == 0 {
+						ans[pm][pc][pt] = x
+						q = append(q, tuple{pm, pc, pt})
+					}
+				}
+			}
+		}
+	}
+	return ans[mouseStart][catStart][mouseTurn]
+}
+```
+
+### Rust
+
+> 源码：[913 Cat and Mouse.rs](./913%20Cat%20and%20Mouse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cat-and-mouse/description/
+
+use std::collections::VecDeque;
+use std::num::NonZeroU8;
+
+impl Solution {
+    pub fn cat_mouse_game(graph: Vec<Vec<i32>>) -> i32 {
+        const DRAW: u8 = 0;
+        const MOUSE_WINS: u8 = 1;
+        const CAT_WINS: u8 = 2;
+
+        let n = graph.len();
+        let mut states = vec![(0_u8, DRAW); (n - 1) * n * 2];
+
+        let index =
+            |cat, mouse, cat_first| 2 * n * (usize::from(cat) - 1) + 2 * usize::from(mouse) + usize::from(cat_first);
+
+        // Fill node degrees.
+
+        for (cat, cat_neighbors) in (1..).zip(&graph[1..]) {
+            let cat_moves = cat_neighbors.iter().filter(|&&neighbor| neighbor != 0).count() as _;
+
+            for (mouse, neighbors) in (0..).zip(&graph) {
+                states[index(cat, mouse, false)].0 = neighbors.len() as _;
+                states[index(cat, mouse, true)].0 = cat_moves;
+            }
+        }
+
+        // Build queue.
+
+        let mut queue = VecDeque::with_capacity(4 * (n - 1));
+
+        for cat in 1..n as _ {
+            // Mouse wins.
+
+            states[index(cat, 0, false)].1 = MOUSE_WINS;
+            states[index(cat, 0, true)].1 = MOUSE_WINS;
+
+            // Cat wins.
+
+            states[index(cat, cat, false)].1 = CAT_WINS;
+            states[index(cat, cat, true)].1 = CAT_WINS;
+
+            // Fill queue.
+
+            queue.extend([(cat, 0, false), (cat, 0, true), (cat, cat, false), (cat, cat, true)]);
+        }
+
+        // Minimax.
+
+        while let Some((cat, mouse, cat_move)) = queue.pop_front() {
+            let outcome = states[index(cat, mouse, cat_move)].1;
+
+            if cat_move {
+                let prev_mouses = graph[usize::from(mouse)].iter().map(|&mouse| mouse as _);
+
+                if outcome == MOUSE_WINS {
+                    for prev_mouse in prev_mouses {
+                        if let prev_outcome @ &mut DRAW = &mut states[index(cat, prev_mouse, false)].1 {
+                            *prev_outcome = MOUSE_WINS;
+                            queue.push_back((cat, prev_mouse, false));
+                        }
+                    }
+                } else {
+                    for prev_mouse in prev_mouses {
+                        if let (prev_degree, prev_outcome @ DRAW) = &mut states[index(cat, prev_mouse, false)] {
+                            *prev_degree -= 1;
+
+                            if *prev_degree == 0 {
+                                *prev_outcome = CAT_WINS;
+                                queue.push_back((cat, prev_mouse, false));
+                            }
+                        }
+                    }
+                }
+            } else {
+                let prev_cats = graph[usize::from(cat)]
+                    .iter()
+                    .filter_map(|&cat| NonZeroU8::new(cat as _).map(NonZeroU8::get));
+
+                if outcome == CAT_WINS {
+                    for prev_cat in prev_cats {
+                        if let prev_outcome @ &mut DRAW = &mut states[index(prev_cat, mouse, true)].1 {
+                            *prev_outcome = CAT_WINS;
+                            queue.push_back((prev_cat, mouse, true));
+                        }
+                    }
+                } else {
+                    for prev_cat in prev_cats {
+                        if let (prev_degree, prev_outcome @ DRAW) = &mut states[index(prev_cat, mouse, true)] {
+                            *prev_degree -= 1;
+
+                            if *prev_degree == 0 {
+                                *prev_outcome = MOUSE_WINS;
+                                queue.push_back((prev_cat, mouse, true));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        i32::from(states[index(2, 1, false)].1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #913](https://leetcode.cn/problems/cat-and-mouse/description/) · [LeetCode #913](https://leetcode.com/problems/cat-and-mouse/description/)。

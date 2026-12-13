@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/json-deep-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/json-deep-equal/description/) · [源码文件](./2628%20JSON%20Deep%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/json-deep-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/json-deep-equal/description/) | 源码：[JavaScript](./2628%20JSON%20Deep%20Equal.js)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2628 JSON Deep Equal.js](./2628%20JSON%20Deep%20Equal.js)
 
 ```javascript
@@ -159,5 +161,5 @@ function areDeeplyEqual(o1, o2) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2628](https://leetcode.cn/problems/json-deep-equal/description/) · [LeetCode #2628](https://leetcode.com/problems/json-deep-equal/description/)。

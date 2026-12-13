@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`并查集`、`图`、`二分查找`、`最小生成树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-spanning-tree-stability-with-upgrades/description/) · [源码文件](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-spanning-tree-stability-with-upgrades/description/) | 源码：[JavaScript](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.js) · [Go](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.go) · [Rust](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3600 Maximize Spanning Tree Stability with Upgrades.js](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.js)
 
 ```javascript
@@ -245,9 +247,230 @@ function maxStability(n, edges, k) {
 }
 ```
 
+### Go
+
+> 源码：[3600 Maximize Spanning Tree Stability with Upgrades.go](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-spanning-tree-stability-with-upgrades/description/
+
+type UnionFind struct {
+	p    []int
+	size []int
+	cnt  int
+}
+
+func NewUnionFind(n int) *UnionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &UnionFind{p, size, n}
+}
+
+func (uf *UnionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *UnionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	uf.cnt--
+	return true
+}
+
+var (
+	N int
+	E [][]int
+	K int
+)
+
+func check(lim int) bool {
+	uf := NewUnionFind(N)
+
+	for _, e := range E {
+		u, v, s := e[0], e[1], e[2]
+		if s >= lim {
+			uf.union(u, v)
+		}
+	}
+
+	rem := K
+	for _, e := range E {
+		u, v, s := e[0], e[1], e[2]
+		if s*2 >= lim && rem > 0 {
+			if uf.union(u, v) {
+				rem--
+			}
+		}
+	}
+
+	return uf.cnt == 1
+}
+
+func maxStability(n int, edges [][]int, k int) int {
+	N = n
+	E = edges
+	K = k
+
+	uf := NewUnionFind(n)
+	mn := int(1e6)
+
+	for _, e := range edges {
+		u, v, s, must := e[0], e[1], e[2], e[3]
+		if must == 1 {
+			if s < mn {
+				mn = s
+			}
+			if !uf.union(u, v) {
+				return -1
+			}
+		}
+	}
+
+	for _, e := range edges {
+		uf.union(e[0], e[1])
+	}
+
+	if uf.cnt > 1 {
+		return -1
+	}
+
+	l, r := 1, mn
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3600 Maximize Spanning Tree Stability with Upgrades.rs](./3600%20Maximize%20Spanning%20Tree%20Stability%20with%20Upgrades.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-spanning-tree-stability-with-upgrades/description/
+
+struct UnionFind {
+    p: Vec<i32>,
+    sz: Vec<i32>,
+    cnt: i32,
+}
+
+impl UnionFind {
+    fn new(n: i32) -> Self {
+        Self {
+            p: (0..n).collect(),
+            sz: vec![1; n as usize],
+            cnt: n,
+        }
+    }
+
+    fn find(&mut self, x: i32) -> i32 {
+        let i = x as usize;
+        if self.p[i] != x {
+            self.p[i] = self.find(self.p[i]);
+        }
+        self.p[i]
+    }
+
+    fn union(&mut self, a: i32, b: i32) -> bool {
+        let (pa, pb) = (self.find(a), self.find(b));
+        if pa == pb {
+            return false;
+        }
+        let (a, b) = (pa as usize, pb as usize);
+        if self.sz[a] < self.sz[b] {
+            self.p[a] = pb;
+            self.sz[b] += self.sz[a];
+        } else {
+            self.p[b] = pa;
+            self.sz[a] += self.sz[b];
+        }
+        self.cnt -= 1;
+        true
+    }
+}
+
+impl Solution {
+    pub fn max_stability(n: i32, edges: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut uf = UnionFind::new(n);
+        let mut mn = 1_000_000;
+
+        for e in &edges {
+            if e[3] == 1 {
+                mn = mn.min(e[2]);
+                if !uf.union(e[0], e[1]) {
+                    return -1;
+                }
+            }
+        }
+
+        for e in &edges {
+            uf.union(e[0], e[1]);
+        }
+
+        if uf.cnt > 1 {
+            return -1;
+        }
+
+        let check = |lim: i32| {
+            let mut uf = UnionFind::new(n);
+
+            for e in &edges {
+                if e[2] >= lim {
+                    uf.union(e[0], e[1]);
+                }
+            }
+
+            let mut rem = k;
+            for e in &edges {
+                if rem > 0 && e[2] * 2 >= lim && uf.union(e[0], e[1]) {
+                    rem -= 1;
+                }
+            }
+
+            uf.cnt == 1
+        };
+
+        let (mut l, mut r) = (1, mn);
+        while l < r {
+            let mid = (l + r + 1) >> 1;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3600](https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/description/) · [LeetCode #3600](https://leetcode.com/problems/maximize-spanning-tree-stability-with-upgrades/description/)。

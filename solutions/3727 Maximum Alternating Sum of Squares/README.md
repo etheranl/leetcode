@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-sum-of-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-sum-of-squares/description/) · [源码文件](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-sum-of-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-sum-of-squares/description/) | 源码：[JavaScript](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.js) · [Go](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.go) · [Rust](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3727 Maximum Alternating Sum of Squares.js](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.js)
 
 ```javascript
@@ -123,9 +125,57 @@ function maxAlternatingSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3727 Maximum Alternating Sum of Squares.go](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-alternating-sum-of-squares/description/
+
+func maxAlternatingSum(nums []int) (ans int64) {
+	for i, x := range nums {
+		nums[i] *= x
+	}
+	slices.Sort(nums)
+	m := len(nums) >> 1
+	for i, x := range nums {
+		if i < m {
+			ans -= int64(x)
+		} else {
+			ans += int64(x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3727 Maximum Alternating Sum of Squares.rs](./3727%20Maximum%20Alternating%20Sum%20of%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-alternating-sum-of-squares/description/
+
+impl Solution {
+    pub fn max_alternating_sum(nums: Vec<i32>) -> i64 {
+        let mut nums: Vec<i64> = nums
+            .into_iter()
+            .map(|x| i64::from(x) * i64::from(x))
+            .collect();
+        nums.sort();
+        let m = nums.len() >> 1;
+        let mut ans = 0i64;
+        for (i, &x) in nums.iter().enumerate() {
+            ans += if i < m { -x } else { x };
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3727](https://leetcode.cn/problems/maximum-alternating-sum-of-squares/description/) · [LeetCode #3727](https://leetcode.com/problems/maximum-alternating-sum-of-squares/description/)。

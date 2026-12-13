@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`扫描线`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/employee-free-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employee-free-time/description/) · [源码文件](./759%20Employee%20Free%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/employee-free-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employee-free-time/description/) | 源码：[JavaScript](./759%20Employee%20Free%20Time.js) · [Go](./759%20Employee%20Free%20Time.go) · [Rust](./759%20Employee%20Free%20Time.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[759 Employee Free Time.js](./759%20Employee%20Free%20Time.js)
 
 ```javascript
@@ -128,9 +130,104 @@ function employeeFreeTime(schedule) {
 }
 ```
 
+### Go
+
+> 源码：[759 Employee Free Time.go](./759%20Employee%20Free%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/employee-free-time/description/
+
+/**
+ * Definition for an Interval.
+ * type Interval struct {
+ *     Start int
+ *     End   int
+ * }
+ */
+
+func employeeFreeTime(schedule [][]*Interval) []*Interval {
+	var intervals []*Interval
+	for _, e := range schedule {
+		intervals = append(intervals, e...)
+	}
+
+	sort.Slice(intervals, func(i, j int) bool {
+		if intervals[i].Start == intervals[j].Start {
+			return intervals[i].End < intervals[j].End
+		}
+		return intervals[i].Start < intervals[j].Start
+	})
+
+	merged := []*Interval{intervals[0]}
+	for _, cur := range intervals[1:] {
+		last := merged[len(merged)-1]
+		if last.End < cur.Start {
+			merged = append(merged, cur)
+		} else if cur.End > last.End {
+			last.End = cur.End
+		}
+	}
+
+	var ans []*Interval
+	for i := 1; i < len(merged); i++ {
+		a, b := merged[i-1], merged[i]
+		ans = append(ans, &Interval{Start: a.End, End: b.Start})
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[759 Employee Free Time.rs](./759%20Employee%20Free%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/employee-free-time/description/
+
+#[derive(PartialEq, Eq, Clone, Debug)]
+pub struct Interval {
+    pub start: i32,
+    pub end: i32,
+}
+
+impl Interval {
+    #[inline]
+    pub fn new(start: i32, end: i32) -> Self {
+        Interval { start, end }
+    }
+}
+
+impl Solution {
+    pub fn employee_free_time(schedule: Vec<Vec<Interval>>) -> Vec<Interval> {
+        let mut intervals: Vec<Interval> = schedule.into_iter().flatten().collect();
+        if intervals.is_empty() {
+            return Vec::new();
+        }
+        intervals.sort_unstable_by_key(|iv| (iv.start, iv.end));
+
+        let mut merged = Vec::with_capacity(intervals.len());
+        merged.push(intervals[0].clone());
+        for cur in intervals.into_iter().skip(1) {
+            let last = merged.last_mut().unwrap();
+            if last.end < cur.start {
+                merged.push(cur);
+            } else if cur.end > last.end {
+                last.end = cur.end;
+            }
+        }
+
+        merged
+            .windows(2)
+            .map(|w| Interval::new(w[0].end, w[1].start))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #759](https://leetcode.cn/problems/employee-free-time/description/) · [LeetCode #759](https://leetcode.com/problems/employee-free-time/description/)。

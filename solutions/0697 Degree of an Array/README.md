@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/degree-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/degree-of-an-array/description/) · [源码文件](./697%20Degree%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/degree-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/degree-of-an-array/description/) | 源码：[JavaScript](./697%20Degree%20of%20an%20Array.js) · [Go](./697%20Degree%20of%20an%20Array.go) · [Rust](./697%20Degree%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[697 Degree of an Array.js](./697%20Degree%20of%20an%20Array.js)
 
 ```javascript
@@ -118,10 +120,86 @@ var findShortestSubArray = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[697 Degree of an Array.go](./697%20Degree%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/degree-of-an-array/description/
+
+func findShortestSubArray(nums []int) int {
+	cnt := map[int]int{}
+	left := map[int]int{}
+	right := map[int]int{}
+	var degree int
+	for i, v := range nums {
+		cnt[v]++
+		if degree < cnt[v] {
+			degree = cnt[v]
+		}
+		if _, ok := left[v]; !ok {
+			left[v] = i
+		}
+		right[v] = i
+	}
+	ans := 100000
+	for v, c := range cnt {
+		if c == degree {
+			t := right[v] - left[v] + 1
+			if ans > t {
+				ans = t
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[697 Degree of an Array.rs](./697%20Degree%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/degree-of-an-array/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_shortest_sub_array(nums: Vec<i32>) -> i32 {
+        let mut range = HashMap::with_capacity(nums.len());
+        let mut max_frequency = 0;
+        let mut min_range = 0;
+
+        for (i, num) in (0..).zip(nums) {
+            let (first, last, count) = *range
+                .entry(num)
+                .and_modify(|(_, last, count)| {
+                    *last = i;
+                    *count += 1;
+                })
+                .or_insert((i, i, 1));
+
+            match count.cmp(&max_frequency) {
+                Ordering::Less => {}
+                Ordering::Equal => min_range = min_range.min(last - first + 1),
+                Ordering::Greater => {
+                    max_frequency = count;
+                    min_range = last - first + 1;
+                }
+            }
+        }
+
+        min_range
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #697](https://leetcode.cn/problems/degree-of-an-array/description/) · [LeetCode #697](https://leetcode.com/problems/degree-of-an-array/description/)。

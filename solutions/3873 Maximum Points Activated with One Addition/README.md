@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-activated-with-one-addition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-activated-with-one-addition/description/) · [源码文件](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-activated-with-one-addition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-activated-with-one-addition/description/) | 源码：[JavaScript](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.js) · [Go](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.go) · [Rust](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3873 Maximum Points Activated with One Addition.js](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.js)
 
 ```javascript
@@ -214,9 +216,151 @@ function maxActivated(points) {
 }
 ```
 
+### Go
+
+> 源码：[3873 Maximum Points Activated with One Addition.go](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-activated-with-one-addition/description/
+
+type UnionFind struct {
+	p    map[int64]int64
+	size map[int64]int
+}
+
+func NewUnionFind() *UnionFind {
+	return &UnionFind{
+		p:    map[int64]int64{},
+		size: map[int64]int{},
+	}
+}
+
+func (uf *UnionFind) find(x int64) int64 {
+	if _, ok := uf.p[x]; !ok {
+		uf.p[x] = x
+		uf.size[x] = 1
+	}
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *UnionFind) union(a, b int64) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func maxActivated(points [][]int) int {
+	uf := NewUnionFind()
+	m := int64(3e9)
+
+	for _, p := range points {
+		uf.union(int64(p[0]), int64(p[1])+m)
+	}
+
+	cnt := map[int64]int{}
+	for _, p := range points {
+		root := uf.find(int64(p[0]))
+		cnt[root]++
+	}
+
+	mx1, mx2 := 0, 0
+	for _, x := range cnt {
+		if mx1 < x {
+			mx2 = mx1
+			mx1 = x
+		} else if mx2 < x {
+			mx2 = x
+		}
+	}
+
+	return mx1 + mx2 + 1
+}
+```
+
+### Rust
+
+> 源码：[3873 Maximum Points Activated with One Addition.rs](./3873%20Maximum%20Points%20Activated%20with%20One%20Addition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-activated-with-one-addition/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_activated(points: Vec<Vec<i32>>) -> i32 {
+        let n = points.len();
+        let mut parent: Vec<usize> = (0..n).collect();
+        let mut size = vec![1i32; n];
+
+        fn find(parent: &mut [usize], mut x: usize) -> usize {
+            while parent[x] != x {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            x
+        }
+
+        fn union(parent: &mut [usize], size: &mut [i32], a: usize, b: usize) {
+            let mut pa = find(parent, a);
+            let mut pb = find(parent, b);
+            if pa == pb {
+                return;
+            }
+            if size[pa] < size[pb] {
+                std::mem::swap(&mut pa, &mut pb);
+            }
+            parent[pb] = pa;
+            size[pa] += size[pb];
+        }
+
+        let mut fx = HashMap::with_capacity(n);
+        let mut fy = HashMap::with_capacity(n);
+        for (i, p) in points.iter().enumerate() {
+            if let Some(&j) = fx.get(&p[0]) {
+                union(&mut parent, &mut size, i, j);
+            } else {
+                fx.insert(p[0], i);
+            }
+            if let Some(&j) = fy.get(&p[1]) {
+                union(&mut parent, &mut size, i, j);
+            } else {
+                fy.insert(p[1], i);
+            }
+        }
+
+        let mut mx1 = 0;
+        let mut mx2 = 0;
+        for i in 0..n {
+            if parent[i] == i {
+                let sz = size[i];
+                if sz > mx1 {
+                    mx2 = mx1;
+                    mx1 = sz;
+                } else if sz > mx2 {
+                    mx2 = sz;
+                }
+            }
+        }
+        mx1 + mx2 + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3873](https://leetcode.cn/problems/maximum-points-activated-with-one-addition/description/) · [LeetCode #3873](https://leetcode.com/problems/maximum-points-activated-with-one-addition/description/)。

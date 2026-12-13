@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-ways-to-place-houses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-ways-to-place-houses/description/) · [源码文件](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-ways-to-place-houses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-ways-to-place-houses/description/) | 源码：[JavaScript](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.js) · [Go](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.go) · [Rust](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2320 Count Number of Ways to Place Houses.js](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.js)
 
 ```javascript
@@ -126,9 +128,79 @@ function countHousePlacements(n) {
 }
 ```
 
+### Go
+
+> 源码：[2320 Count Number of Ways to Place Houses.go](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-ways-to-place-houses/description/
+
+func countHousePlacements(n int) int {
+	const mod = 1e9 + 7
+	f := make([]int, n)
+	g := make([]int, n)
+	f[0], g[0] = 1, 1
+	for i := 1; i < n; i++ {
+		f[i] = g[i-1]
+		g[i] = (f[i-1] + g[i-1]) % mod
+	}
+	v := f[n-1] + g[n-1]
+	return v * v % mod
+}
+```
+
+### Rust
+
+> 源码：[2320 Count Number of Ways to Place Houses.rs](./2320%20Count%20Number%20of%20Ways%20to%20Place%20Houses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-ways-to-place-houses/description/
+
+type Matrix = (u64, u64);
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn matrix_multiply(lhs: Matrix, rhs: Matrix) -> Matrix {
+        (
+            (lhs.0 * (rhs.0 + rhs.1) + lhs.1 * rhs.0) % Self::MODULUS,
+            (lhs.0 * rhs.0 + lhs.1 * rhs.1) % Self::MODULUS,
+        )
+    }
+
+    fn exp_mod(mut exponent: u32) -> Matrix {
+        let mut base = (1, 0);
+        let mut result = (0, 1);
+
+        loop {
+            if exponent & 1 != 0 {
+                result = Self::matrix_multiply(result, base);
+            }
+
+            exponent >>= 1;
+
+            if exponent == 0 {
+                break;
+            }
+
+            base = Self::matrix_multiply(base, base);
+        }
+
+        result
+    }
+
+    pub fn count_house_placements(n: i32) -> i32 {
+        let matrix = Self::exp_mod(n.cast_unsigned());
+
+        ((matrix.0 * 2 + matrix.1).pow(2) % Self::MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2320](https://leetcode.cn/problems/count-number-of-ways-to-place-houses/description/) · [LeetCode #2320](https://leetcode.com/problems/count-number-of-ways-to-place-houses/description/)。

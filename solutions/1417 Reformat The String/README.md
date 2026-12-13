@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reformat-the-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-the-string/description/) · [源码文件](./1417%20Reformat%20The%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reformat-the-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-the-string/description/) | 源码：[JavaScript](./1417%20Reformat%20The%20String.js) · [Go](./1417%20Reformat%20The%20String.go) · [Rust](./1417%20Reformat%20The%20String.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1417 Reformat The String.js](./1417%20Reformat%20The%20String.js)
 
 ```javascript
@@ -145,9 +147,88 @@ function reformat(s) {
 }
 ```
 
+### Go
+
+> 源码：[1417 Reformat The String.go](./1417%20Reformat%20The%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reformat-the-string/description/
+
+func reformat(s string) string {
+	a := []byte{}
+	b := []byte{}
+	for _, c := range s {
+		if unicode.IsLetter(c) {
+			a = append(a, byte(c))
+		} else {
+			b = append(b, byte(c))
+		}
+	}
+	if len(a) < len(b) {
+		a, b = b, a
+	}
+	if len(a)-len(b) > 1 {
+		return ""
+	}
+	var ans strings.Builder
+	for i := range b {
+		ans.WriteByte(a[i])
+		ans.WriteByte(b[i])
+	}
+	if len(a) > len(b) {
+		ans.WriteByte(a[len(a)-1])
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[1417 Reformat The String.rs](./1417%20Reformat%20The%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reformat-the-string/description/
+
+impl Solution {
+    pub fn reformat(s: String) -> String {
+        let mut a: Vec<char> = Vec::new();
+        let mut b: Vec<char> = Vec::new();
+
+        for c in s.chars() {
+            if c.is_ascii_lowercase() {
+                a.push(c);
+            } else if c.is_ascii_digit() {
+                b.push(c);
+            }
+        }
+
+        if (a.len() as i32 - b.len() as i32).abs() > 1 {
+            return String::new();
+        }
+
+        if a.len() < b.len() {
+            std::mem::swap(&mut a, &mut b);
+        }
+
+        let mut ans = String::new();
+
+        for i in 0..b.len() {
+            ans.push(a[i]);
+            ans.push(b[i]);
+        }
+
+        if a.len() > b.len() {
+            ans.push(a[a.len() - 1]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1417](https://leetcode.cn/problems/reformat-the-string/description/) · [LeetCode #1417](https://leetcode.com/problems/reformat-the-string/description/)。

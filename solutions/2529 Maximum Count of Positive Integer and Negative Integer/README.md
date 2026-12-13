@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-count-of-positive-integer-and-negative-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-count-of-positive-integer-and-negative-integer/description/) · [源码文件](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-count-of-positive-integer-and-negative-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-count-of-positive-integer-and-negative-integer/description/) | 源码：[JavaScript](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.js) · [Go](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.go) · [Rust](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2529 Maximum Count of Positive Integer and Negative Integer.js](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.js)
 
 ```javascript
@@ -122,9 +124,54 @@ function maximumCount(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2529 Maximum Count of Positive Integer and Negative Integer.go](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-count-of-positive-integer-and-negative-integer/description/
+
+func maximumCount(nums []int) int {
+	var a, b int
+	for _, x := range nums {
+		if x > 0 {
+			a++
+		} else if x < 0 {
+			b++
+		}
+	}
+	return max(a, b)
+}
+```
+
+### Rust
+
+> 源码：[2529 Maximum Count of Positive Integer and Negative Integer.rs](./2529%20Maximum%20Count%20of%20Positive%20Integer%20and%20Negative%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-count-of-positive-integer-and-negative-integer/description/
+
+impl Solution {
+    pub fn maximum_count(nums: Vec<i32>) -> i32 {
+        let mut a = 0;
+        let mut b = 0;
+
+        for x in nums {
+            if x > 0 {
+                a += 1;
+            } else if x < 0 {
+                b += 1;
+            }
+        }
+
+        std::cmp::max(a, b)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2529](https://leetcode.cn/problems/maximum-count-of-positive-integer-and-negative-integer/description/) · [LeetCode #2529](https://leetcode.com/problems/maximum-count-of-positive-integer-and-negative-integer/description/)。

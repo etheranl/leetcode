@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/abbreviating-the-product-of-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/abbreviating-the-product-of-a-range/description/) · [源码文件](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/abbreviating-the-product-of-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/abbreviating-the-product-of-a-range/description/) | 源码：[JavaScript](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.js) · [Go](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.go) · [Rust](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2117 Abbreviating the Product of a Range.js](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.js)
 
 ```javascript
@@ -186,10 +188,75 @@ var abbreviateProduct = function(left, right) {
 };
 ```
 
+### Go
+
+> 源码：[2117 Abbreviating the Product of a Range.go](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/abbreviating-the-product-of-a-range/description/
+
+func abbreviateProduct(left int, right int) string {
+	cnt2, cnt5 := 0, 0
+	for i := left; i <= right; i++ {
+		x := i
+		for x%2 == 0 {
+			cnt2++
+			x /= 2
+		}
+		for x%5 == 0 {
+			cnt5++
+			x /= 5
+		}
+	}
+	c := int(math.Min(float64(cnt2), float64(cnt5)))
+	cnt2 = c
+	cnt5 = c
+	suf := int64(1)
+	pre := float64(1)
+	gt := false
+	for i := left; i <= right; i++ {
+		for suf *= int64(i); cnt2 > 0 && suf%2 == 0; {
+			cnt2--
+			suf /= int64(2)
+		}
+		for cnt5 > 0 && suf%5 == 0 {
+			cnt5--
+			suf /= int64(5)
+		}
+		if float64(suf) >= 1e10 {
+			gt = true
+			suf %= int64(1e10)
+		}
+		for pre *= float64(i); pre > 1e5; {
+			pre /= 10
+		}
+	}
+	if gt {
+		return fmt.Sprintf("%05d...%05de%d", int(pre), int(suf)%int(1e5), c)
+	}
+	return fmt.Sprintf("%de%d", suf, c)
+}
+```
+
+### Rust
+
+> 源码：[2117 Abbreviating the Product of a Range.rs](./2117%20Abbreviating%20the%20Product%20of%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/abbreviating-the-product-of-a-range/description/
+
+impl Solution {
+    pub fn abbreviate_product(left: i32, right: i32) -> String {
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2117](https://leetcode.cn/problems/abbreviating-the-product-of-a-range/description/) · [LeetCode #2117](https://leetcode.com/problems/abbreviating-the-product-of-a-range/description/)。

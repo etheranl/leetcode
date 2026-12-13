@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-most-similar-path-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-most-similar-path-in-a-graph/description/) · [源码文件](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-most-similar-path-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-most-similar-path-in-a-graph/description/) | 源码：[JavaScript](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.js) · [Go](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.go) · [Rust](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1548 The Most Similar Path in a Graph.js](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.js)
 
 ```javascript
@@ -197,9 +199,128 @@ function mostSimilar(n, roads, names, targetPath) {
 }
 ```
 
+### Go
+
+> 源码：[1548 The Most Similar Path in a Graph.go](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-most-similar-path-in-a-graph/description/
+
+func mostSimilar(n int, roads [][]int, names []string, targetPath []string) []int {
+	g := make([][]int, n)
+	for _, r := range roads {
+		a, b := r[0], r[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	m := len(targetPath)
+	const inf = 1 << 30
+	f := make([][]int, m)
+	pre := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+		pre[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = inf
+			pre[i][j] = -1
+		}
+	}
+	for j, s := range names {
+		if targetPath[0] != s {
+			f[0][j] = 1
+		} else {
+			f[0][j] = 0
+		}
+	}
+	for i := 1; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for _, k := range g[j] {
+				t := f[i-1][k]
+				if targetPath[i] != names[j] {
+					t++
+				}
+				if t < f[i][j] {
+					f[i][j] = t
+					pre[i][j] = k
+				}
+			}
+		}
+	}
+	mi, k := inf, 0
+	for j := 0; j < n; j++ {
+		if f[m-1][j] < mi {
+			mi = f[m-1][j]
+			k = j
+		}
+	}
+	ans := make([]int, m)
+	for i := m - 1; i >= 0; i-- {
+		ans[i] = k
+		k = pre[i][k]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1548 The Most Similar Path in a Graph.rs](./1548%20The%20Most%20Similar%20Path%20in%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-most-similar-path-in-a-graph/description/
+
+impl Solution {
+    pub fn most_similar(
+        n: i32,
+        roads: Vec<Vec<i32>>,
+        names: Vec<String>,
+        target_path: Vec<String>,
+    ) -> Vec<i32> {
+        let n = n as usize;
+        let mut adj = vec![vec![]; n];
+        for road in roads {
+            let u = road[0] as usize;
+            let v = road[1] as usize;
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+        let m = target_path.len();
+        let mut dp = vec![vec![std::usize::MAX; n]; m];
+        let mut prev = vec![vec![std::usize::MAX; n]; m];
+        for u in 0..n {
+            dp[0][u] = if target_path[0] == names[u] { 0 } else { 1 };
+        }
+        for i in 1..m {
+            for u in 0..n {
+                for &v in &adj[u] {
+                    let dist = dp[i - 1][v] + if target_path[i] == names[u] { 0 } else { 1 };
+                    if dist < dp[i][u] {
+                        dp[i][u] = dist;
+                        prev[i][u] = v;
+                    }
+                }
+            }
+        }
+        let mut res = vec![std::usize::MAX; m];
+        let mut min = std::usize::MAX;
+        for i in 0..n {
+            if dp[m - 1][i] < min {
+                res[m - 1] = i;
+                min = dp[m - 1][i];
+            }
+        }
+        for i in (1..m).rev() {
+            res[i - 1] = prev[i][res[i]];
+        }
+        res.into_iter().map(|x| x as i32).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1548](https://leetcode.cn/problems/the-most-similar-path-in-a-graph/description/) · [LeetCode #1548](https://leetcode.com/problems/the-most-similar-path-in-a-graph/description/)。

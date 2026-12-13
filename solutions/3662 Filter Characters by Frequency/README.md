@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/filter-characters-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-characters-by-frequency/description/) · [源码文件](./3662%20Filter%20Characters%20by%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/filter-characters-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-characters-by-frequency/description/) | 源码：[JavaScript](./3662%20Filter%20Characters%20by%20Frequency.js) · [Go](./3662%20Filter%20Characters%20by%20Frequency.go) · [Rust](./3662%20Filter%20Characters%20by%20Frequency.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3662 Filter Characters by Frequency.js](./3662%20Filter%20Characters%20by%20Frequency.js)
 
 ```javascript
@@ -134,9 +136,52 @@ function filterCharacters(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3662 Filter Characters by Frequency.go](./3662%20Filter%20Characters%20by%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/filter-characters-by-frequency/description/
+
+func filterCharacters(s string, k int) string {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	ans := []rune{}
+	for _, c := range s {
+		if cnt[c-'a'] < k {
+			ans = append(ans, c)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3662 Filter Characters by Frequency.rs](./3662%20Filter%20Characters%20by%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/filter-characters-by-frequency/description/
+
+impl Solution {
+    pub fn filter_characters(s: String, k: i32) -> String {
+        let mut cnt = [0i32; 26];
+        for b in s.bytes() {
+            cnt[(b - b'a') as usize] += 1;
+        }
+        s.bytes()
+            .filter(|&b| cnt[(b - b'a') as usize] < k)
+            .map(|b| b as char)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3662](https://leetcode.cn/problems/filter-characters-by-frequency/description/) · [LeetCode #3662](https://leetcode.com/problems/filter-characters-by-frequency/description/)。

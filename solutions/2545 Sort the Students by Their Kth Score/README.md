@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-the-students-by-their-kth-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-students-by-their-kth-score/description/) · [源码文件](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-the-students-by-their-kth-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-students-by-their-kth-score/description/) | 源码：[JavaScript](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.js) · [Go](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.go) · [Rust](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2545 Sort the Students by Their Kth Score.js](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.js)
 
 ```javascript
@@ -105,9 +107,38 @@ function sortTheStudents(score, k) {
 }
 ```
 
+### Go
+
+> 源码：[2545 Sort the Students by Their Kth Score.go](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-the-students-by-their-kth-score/description/
+
+func sortTheStudents(score [][]int, k int) [][]int {
+	sort.Slice(score, func(i, j int) bool { return score[i][k] > score[j][k] })
+	return score
+}
+```
+
+### Rust
+
+> 源码：[2545 Sort the Students by Their Kth Score.rs](./2545%20Sort%20the%20Students%20by%20Their%20Kth%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-the-students-by-their-kth-score/description/
+
+impl Solution {
+    pub fn sort_the_students(mut score: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        let k = k as usize;
+        score.sort_by(|a, b| b[k].cmp(&a[k]));
+        score
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2545](https://leetcode.cn/problems/sort-the-students-by-their-kth-score/description/) · [LeetCode #2545](https://leetcode.com/problems/sort-the-students-by-their-kth-score/description/)。

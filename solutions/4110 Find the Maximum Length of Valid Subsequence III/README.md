@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-iii/description/) · [源码文件](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-iii/description/) | 源码：[JavaScript](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.js) · [Go](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.go) · [Rust](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4110 Find the Maximum Length of Valid Subsequence III.js](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.js)
 
 ```javascript
@@ -160,9 +162,68 @@ function maximumLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4110 Find the Maximum Length of Valid Subsequence III.go](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-iii/description/
+
+func maximumLength(nums []int, k int) int {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = 1
+	}
+	last := map[int]int{}
+	ans := 1
+	for i, v := range nums {
+		x := v % k
+		y := (k - x) % k
+		if j, ok := last[y]; ok {
+			f[i] = max(f[i], f[j]+1)
+			ans = max(ans, f[i])
+		}
+		last[x] = i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4110 Find the Maximum Length of Valid Subsequence III.rs](./4110%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-iii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn maximum_length(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let mut f = vec![1i32; n];
+        let mut last: HashMap<i32, usize> = HashMap::new();
+        let mut ans = 1i32;
+
+        for (i, &v) in nums.iter().enumerate() {
+            let x = v % k;
+            let y = (k - x) % k;
+            if let Some(&j) = last.get(&y) {
+                f[i] = f[i].max(f[j] + 1);
+                ans = ans.max(f[i]);
+            }
+            last.insert(x, i);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4110](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-iii/description/) · [LeetCode #4110](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-iii/description/)。

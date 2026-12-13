@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/) · [源码文件](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/) | 源码：[JavaScript](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.js) · [Go](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.go) · [Rust](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -172,6 +172,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3869 Count Fancy Numbers in a Range.js](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.js)
 
 ```javascript
@@ -245,9 +247,190 @@ function countFancy(l, r) {
 }
 ```
 
+### Go
+
+> 源码：[3869 Count Fancy Numbers in a Range.go](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/
+
+func countFancy(l int64, r int64) int64 {
+	check := func(s int) bool {
+		if s < 100 {
+			return s%11 != 0
+		}
+		mid := (s / 10) % 10
+		last := s % 10
+		return mid > 1 && mid < last
+	}
+
+	var num string
+	var n int
+	var f [][][][]int64
+
+	var dfs func(pos, s, prev, st int, lim bool) int64
+	dfs = func(pos, s, prev, st int, lim bool) int64 {
+		if pos >= n {
+			if st != 3 {
+				return 1
+			}
+			if check(s) {
+				return 1
+			}
+			return 0
+		}
+
+		if !lim && f[pos][s][prev][st] != -1 {
+			return f[pos][s][prev][st]
+		}
+
+		up := 9
+		if lim {
+			up = int(num[pos] - '0')
+		}
+
+		var res int64 = 0
+
+		for i := 0; i <= up; i++ {
+			nxtSt := st
+
+			if st == 0 {
+				if prev == 0 {
+					nxtSt = 0
+				} else if i > prev {
+					nxtSt = 1
+				} else if i < prev {
+					nxtSt = 2
+				} else {
+					nxtSt = 3
+				}
+			} else if st == 1 {
+				if i > prev {
+					nxtSt = 1
+				} else {
+					nxtSt = 3
+				}
+			} else if st == 2 {
+				if i < prev {
+					nxtSt = 2
+				} else {
+					nxtSt = 3
+				}
+			} else {
+				nxtSt = 3
+			}
+
+			res += dfs(pos+1, s+i, i, nxtSt, lim && i == up)
+		}
+
+		if !lim {
+			f[pos][s][prev][st] = res
+		}
+
+		return res
+	}
+
+	calc := func(x int64) int64 {
+		num = strconv.FormatInt(x, 10)
+		n = len(num)
+
+		f = make([][][][]int64, n)
+		for i := 0; i < n; i++ {
+			f[i] = make([][][]int64, 9*n+1)
+			for j := 0; j <= 9*n; j++ {
+				f[i][j] = make([][]int64, 10)
+				for k := 0; k < 10; k++ {
+					f[i][j][k] = make([]int64, 4)
+					for t := 0; t < 4; t++ {
+						f[i][j][k][t] = -1
+					}
+				}
+			}
+		}
+
+		return dfs(0, 0, 0, 0, true)
+	}
+
+	return calc(r) - calc(l-1)
+}
+```
+
+### Rust
+
+> 源码：[3869 Count Fancy Numbers in a Range.rs](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/
+
+impl Solution {
+    pub fn count_fancy(l: i64, r: i64) -> i64 {
+        fn check(s: usize) -> bool {
+            if s < 100 {
+                return s % 11 != 0;
+            }
+            let mid = (s / 10) % 10;
+            let last = s % 10;
+            mid > 1 && mid < last
+        }
+
+        fn dfs(
+            pos: usize,
+            s: usize,
+            prev: usize,
+            st: usize,
+            lim: bool,
+            digits: &[u8],
+            memo: &mut Vec<Vec<[[i64; 4]; 10]>>,
+        ) -> i64 {
+            if pos >= digits.len() {
+                return i64::from(st != 3 || check(s));
+            }
+            if !lim && memo[pos][s][prev][st] != -1 {
+                return memo[pos][s][prev][st];
+            }
+            let up = if lim { (digits[pos] - b'0') as usize } else { 9 };
+            let mut res = 0i64;
+            for d in 0..=up {
+                let nxt_st = match st {
+                    0 => {
+                        if prev == 0 {
+                            0
+                        } else if d > prev {
+                            1
+                        } else if d < prev {
+                            2
+                        } else {
+                            3
+                        }
+                    }
+                    1 => if d > prev { 1 } else { 3 },
+                    2 => if d < prev { 2 } else { 3 },
+                    _ => 3,
+                };
+                res += dfs(pos + 1, s + d, d, nxt_st, lim && d == up, digits, memo);
+            }
+            if !lim {
+                memo[pos][s][prev][st] = res;
+            }
+            res
+        }
+
+        fn calc(x: i64) -> i64 {
+            let s = x.to_string();
+            let digits = s.as_bytes();
+            let n = digits.len();
+            let mut memo = vec![vec![[[-1i64; 4]; 10]; 9 * n + 1]; n];
+            dfs(0, 0, 0, 0, true, digits, &mut memo)
+        }
+
+        calc(r) - calc(l - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3869](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/) · [LeetCode #3869](https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-k-palindrome-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-k-palindrome-strings/description/) · [源码文件](./1400%20Construct%20K%20Palindrome%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-k-palindrome-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-k-palindrome-strings/description/) | 源码：[JavaScript](./1400%20Construct%20K%20Palindrome%20Strings.js) · [Go](./1400%20Construct%20K%20Palindrome%20Strings.go) · [Rust](./1400%20Construct%20K%20Palindrome%20Strings.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1400 Construct K Palindrome Strings.js](./1400%20Construct%20K%20Palindrome%20Strings.js)
 
 ```javascript
@@ -126,9 +128,57 @@ function canConstruct(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1400 Construct K Palindrome Strings.go](./1400%20Construct%20K%20Palindrome%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-k-palindrome-strings/description/
+
+func canConstruct(s string, k int) bool {
+	if len(s) < k {
+		return false
+	}
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	x := 0
+	for _, v := range cnt {
+		x += v & 1
+	}
+	return x <= k
+}
+```
+
+### Rust
+
+> 源码：[1400 Construct K Palindrome Strings.rs](./1400%20Construct%20K%20Palindrome%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-k-palindrome-strings/description/
+
+impl Solution {
+    pub fn can_construct(s: String, k: i32) -> bool {
+        let n = s.len();
+        let k = k as usize;
+        let mut counts = [0_u32; 26];
+
+        for c in s.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let odd = counts.iter().filter(|&&count| count % 2 != 0).count();
+
+        odd <= k && k <= n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1400](https://leetcode.cn/problems/construct-k-palindrome-strings/description/) · [LeetCode #1400](https://leetcode.com/problems/construct-k-palindrome-strings/description/)。

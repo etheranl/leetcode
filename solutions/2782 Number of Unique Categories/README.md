@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`计数`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-categories/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-categories/description/) · [源码文件](./2782%20Number%20of%20Unique%20Categories.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-categories/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-categories/description/) | 源码：[JavaScript](./2782%20Number%20of%20Unique%20Categories.js) · [Go](./2782%20Number%20of%20Unique%20Categories.go) · [Rust](./2782%20Number%20of%20Unique%20Categories.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2782 Number of Unique Categories.js](./2782%20Number%20of%20Unique%20Categories.js)
 
 ```javascript
@@ -124,9 +126,94 @@ function numberOfCategories(n, categoryHandler) {
 }
 ```
 
+### Go
+
+> 源码：[2782 Number of Unique Categories.go](./2782%20Number%20of%20Unique%20Categories.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unique-categories/description/
+
+/**
+ * Definition for a category handler.
+ * type CategoryHandler interface {
+ *  HaveSameCategory(int, int) bool
+ * }
+ */
+func numberOfCategories(n int, categoryHandler CategoryHandler) (ans int) {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for a := 0; a < n; a++ {
+		for b := a + 1; b < n; b++ {
+			if categoryHandler.HaveSameCategory(a, b) {
+				p[find(a)] = find(b)
+			}
+		}
+	}
+	for i, x := range p {
+		if i == x {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2782 Number of Unique Categories.rs](./2782%20Number%20of%20Unique%20Categories.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unique-categories/description/
+
+pub struct CategoryHandler;
+
+impl CategoryHandler {
+    pub fn have_same_category(&self, _a: i32, _b: i32) -> bool {
+        false
+    }
+}
+
+impl Solution {
+    pub fn number_of_categories(n: i32, category_handler: &CategoryHandler) -> i32 {
+        let n = n as usize;
+        let mut p: Vec<usize> = (0..n).collect();
+
+        fn find(p: &mut [usize], mut x: usize) -> usize {
+            while p[x] != x {
+                p[x] = p[p[x]];
+                x = p[x];
+            }
+            x
+        }
+
+        for a in 0..n {
+            for b in (a + 1)..n {
+                if find(&mut p, a) != find(&mut p, b)
+                    && category_handler.have_same_category(a as i32, b as i32)
+                {
+                    let ra = find(&mut p, a);
+                    let rb = find(&mut p, b);
+                    p[ra] = rb;
+                }
+            }
+        }
+        p.iter().enumerate().filter(|&(i, &x)| i == x).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2782](https://leetcode.cn/problems/number-of-unique-categories/description/) · [LeetCode #2782](https://leetcode.com/problems/number-of-unique-categories/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`数组`、`分治`、`二叉树`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-tree/description/) · [源码文件](./654%20Maximum%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-tree/description/) | 源码：[JavaScript](./654%20Maximum%20Binary%20Tree.js) · [Go](./654%20Maximum%20Binary%20Tree.go) · [Rust](./654%20Maximum%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[654 Maximum Binary Tree.js](./654%20Maximum%20Binary%20Tree.js)
 
 ```javascript
@@ -126,9 +128,98 @@ function constructMaximumBinaryTree(nums) {
 }
 ```
 
+### Go
+
+> 源码：[654 Maximum Binary Tree.go](./654%20Maximum%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func constructMaximumBinaryTree(nums []int) *TreeNode {
+	var dfs func(l, r int) *TreeNode
+	dfs = func(l, r int) *TreeNode {
+		if l > r {
+			return nil
+		}
+		i := l
+		for j := l; j <= r; j++ {
+			if nums[i] < nums[j] {
+				i = j
+			}
+		}
+		root := &TreeNode{Val: nums[i]}
+		root.Left = dfs(l, i-1)
+		root.Right = dfs(i+1, r)
+		return root
+	}
+	return dfs(0, len(nums)-1)
+}
+```
+
+### Rust
+
+> 源码：[654 Maximum Binary Tree.rs](./654%20Maximum%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn construct(nums: &Vec<i32>, start: usize, end: usize) -> Option<Rc<RefCell<TreeNode>>> {
+        if start >= end {
+            return None;
+        }
+        let mut idx = 0;
+        let mut max_val = -1;
+        for i in start..end {
+            if nums[i] > max_val {
+                idx = i;
+                max_val = nums[i];
+            }
+        }
+        Some(Rc::new(RefCell::new(TreeNode {
+            val: max_val,
+            left: Self::construct(nums, start, idx),
+            right: Self::construct(nums, idx + 1, end),
+        })))
+    }
+
+    pub fn construct_maximum_binary_tree(nums: Vec<i32>) -> Option<Rc<RefCell<TreeNode>>> {
+        Self::construct(&nums, 0, nums.len())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #654](https://leetcode.cn/problems/maximum-binary-tree/description/) · [LeetCode #654](https://leetcode.com/problems/maximum-binary-tree/description/)。

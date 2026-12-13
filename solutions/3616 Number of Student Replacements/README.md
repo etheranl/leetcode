@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-student-replacements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-student-replacements/description/) · [源码文件](./3616%20Number%20of%20Student%20Replacements.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-student-replacements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-student-replacements/description/) | 源码：[JavaScript](./3616%20Number%20of%20Student%20Replacements.js) · [Go](./3616%20Number%20of%20Student%20Replacements.go) · [Rust](./3616%20Number%20of%20Student%20Replacements.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3616 Number of Student Replacements.js](./3616%20Number%20of%20Student%20Replacements.js)
 
 ```javascript
@@ -128,9 +130,50 @@ function totalReplacements(ranks) {
 }
 ```
 
+### Go
+
+> 源码：[3616 Number of Student Replacements.go](./3616%20Number%20of%20Student%20Replacements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-student-replacements/description/
+
+func totalReplacements(ranks []int) (ans int) {
+	cur := ranks[0]
+	for _, x := range ranks {
+		if x < cur {
+			cur = x
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3616 Number of Student Replacements.rs](./3616%20Number%20of%20Student%20Replacements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-student-replacements/description/
+
+impl Solution {
+    pub fn total_replacements(ranks: Vec<i32>) -> i32 {
+        let mut cur = ranks[0];
+        let mut ans = 0;
+        for x in ranks {
+            if x < cur {
+                cur = x;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3616](https://leetcode.cn/problems/number-of-student-replacements/description/) · [LeetCode #3616](https://leetcode.com/problems/number-of-student-replacements/description/)。

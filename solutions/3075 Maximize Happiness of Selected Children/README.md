@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-happiness-of-selected-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-happiness-of-selected-children/description/) · [源码文件](./3075%20Maximize%20Happiness%20of%20Selected%20Children.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-happiness-of-selected-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-happiness-of-selected-children/description/) | 源码：[JavaScript](./3075%20Maximize%20Happiness%20of%20Selected%20Children.js) · [Go](./3075%20Maximize%20Happiness%20of%20Selected%20Children.go) · [Rust](./3075%20Maximize%20Happiness%20of%20Selected%20Children.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3075 Maximize Happiness of Selected Children.js](./3075%20Maximize%20Happiness%20of%20Selected%20Children.js)
 
 ```javascript
@@ -127,9 +129,49 @@ function maximumHappinessSum(happiness, k) {
 }
 ```
 
+### Go
+
+> 源码：[3075 Maximize Happiness of Selected Children.go](./3075%20Maximize%20Happiness%20of%20Selected%20Children.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-happiness-of-selected-children/description/
+
+func maximumHappinessSum(happiness []int, k int) (ans int64) {
+	sort.Ints(happiness)
+	for i := 0; i < k; i++ {
+		x := happiness[len(happiness)-i-1] - i
+		ans += int64(max(x, 0))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3075 Maximize Happiness of Selected Children.rs](./3075%20Maximize%20Happiness%20of%20Selected%20Children.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-happiness-of-selected-children/description/
+
+impl Solution {
+    pub fn maximum_happiness_sum(mut happiness: Vec<i32>, k: i32) -> i64 {
+        happiness.sort_unstable_by(|a, b| b.cmp(a));
+
+        let mut ans: i64 = 0;
+        for i in 0..(k as usize) {
+            let x = happiness[i] as i64 - i as i64;
+            if x > 0 {
+                ans += x;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3075](https://leetcode.cn/problems/maximize-happiness-of-selected-children/description/) · [LeetCode #3075](https://leetcode.com/problems/maximize-happiness-of-selected-children/description/)。

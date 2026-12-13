@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-burgers-with-no-waste-of-ingredients/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-burgers-with-no-waste-of-ingredients/description/) · [源码文件](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-burgers-with-no-waste-of-ingredients/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-burgers-with-no-waste-of-ingredients/description/) | 源码：[JavaScript](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.js) · [Go](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.go) · [Rust](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1276 Number of Burgers with No Waste of Ingredients.js](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.js)
 
 ```javascript
@@ -158,9 +160,48 @@ function numOfBurgers(tomatoSlices, cheeseSlices) {
 }
 ```
 
+### Go
+
+> 源码：[1276 Number of Burgers with No Waste of Ingredients.go](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-burgers-with-no-waste-of-ingredients/description/
+
+func numOfBurgers(tomatoSlices int, cheeseSlices int) []int {
+	k := 4*cheeseSlices - tomatoSlices
+	y := k / 2
+	x := cheeseSlices - y
+	if k%2 != 0 || x < 0 || y < 0 {
+		return []int{}
+	}
+	return []int{x, y}
+}
+```
+
+### Rust
+
+> 源码：[1276 Number of Burgers with No Waste of Ingredients.rs](./1276%20Number%20of%20Burgers%20with%20No%20Waste%20of%20Ingredients.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-burgers-with-no-waste-of-ingredients/description/
+
+impl Solution {
+    pub fn num_of_burgers(tomato_slices: i32, cheese_slices: i32) -> Vec<i32> {
+        let k = 4 * cheese_slices - tomato_slices;
+        let y = k / 2;
+        let x = cheese_slices - y;
+        if k % 2 != 0 || y < 0 || x < 0 {
+            Vec::new()
+        } else {
+            vec![x, y]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1276](https://leetcode.cn/problems/number-of-burgers-with-no-waste-of-ingredients/description/) · [LeetCode #1276](https://leetcode.com/problems/number-of-burgers-with-no-waste-of-ingredients/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-divisibility-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-divisibility-score/description/) · [源码文件](./2644%20Find%20the%20Maximum%20Divisibility%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-divisibility-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-divisibility-score/description/) | 源码：[JavaScript](./2644%20Find%20the%20Maximum%20Divisibility%20Score.js) · [Go](./2644%20Find%20the%20Maximum%20Divisibility%20Score.go) · [Rust](./2644%20Find%20the%20Maximum%20Divisibility%20Score.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2644 Find the Maximum Divisibility Score.js](./2644%20Find%20the%20Maximum%20Divisibility%20Score.js)
 
 ```javascript
@@ -160,9 +162,67 @@ function maxDivScore(nums, divisors) {
 }
 ```
 
+### Go
+
+> 源码：[2644 Find the Maximum Divisibility Score.go](./2644%20Find%20the%20Maximum%20Divisibility%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-divisibility-score/description/
+
+func maxDivScore(nums []int, divisors []int) int {
+	ans, mx := divisors[0], 0
+	for _, div := range divisors {
+		cnt := 0
+		for _, x := range nums {
+			if x%div == 0 {
+				cnt++
+			}
+		}
+		if mx < cnt {
+			ans, mx = div, cnt
+		} else if mx == cnt && ans > div {
+			ans = div
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2644 Find the Maximum Divisibility Score.rs](./2644%20Find%20the%20Maximum%20Divisibility%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-divisibility-score/description/
+
+impl Solution {
+    pub fn max_div_score(nums: Vec<i32>, divisors: Vec<i32>) -> i32 {
+        let mut ans = divisors[0];
+        let mut mx = 0;
+
+        for &div in &divisors {
+            let mut cnt = 0;
+
+            for &n in &nums {
+                if n % div == 0 {
+                    cnt += 1;
+                }
+            }
+
+            if cnt > mx || (cnt >= mx && div < ans) {
+                mx = cnt;
+                ans = div;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2644](https://leetcode.cn/problems/find-the-maximum-divisibility-score/description/) · [LeetCode #2644](https://leetcode.com/problems/find-the-maximum-divisibility-score/description/)。

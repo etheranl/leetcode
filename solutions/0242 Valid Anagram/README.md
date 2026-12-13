@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-anagram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-anagram/description/) · [源码文件](./242%20Valid%20Anagram.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-anagram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-anagram/description/) | 源码：[JavaScript](./242%20Valid%20Anagram.js) · [Go](./242%20Valid%20Anagram.go) · [Rust](./242%20Valid%20Anagram.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[242 Valid Anagram.js](./242%20Valid%20Anagram.js)
 
 ```javascript
@@ -123,9 +125,62 @@ var isAnagram = function (s, t) {
 console.log(isAnagram('sbf', 'bsa'));
 ```
 
+### Go
+
+> 源码：[242 Valid Anagram.go](./242%20Valid%20Anagram.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-anagram/description/
+
+func isAnagram(s string, t string) bool {
+	if len(s) != len(t) {
+		return false
+	}
+	cnt := [26]int{}
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+		cnt[t[i]-'a']--
+	}
+	for _, v := range cnt {
+		if v != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[242 Valid Anagram.rs](./242%20Valid%20Anagram.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-anagram/description/
+
+impl Solution {
+    pub fn is_anagram(s: String, t: String) -> bool {
+        let n = s.len();
+        let m = t.len();
+        if n != m {
+            return false;
+        }
+        let mut s = s.chars().collect::<Vec<char>>();
+        let mut t = t.chars().collect::<Vec<char>>();
+        s.sort();
+        t.sort();
+        for i in 0..n {
+            if s[i] != t[i] {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #242](https://leetcode.cn/problems/valid-anagram/description/) · [LeetCode #242](https://leetcode.com/problems/valid-anagram/description/)。

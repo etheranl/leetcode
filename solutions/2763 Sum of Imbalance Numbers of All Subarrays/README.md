@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-imbalance-numbers-of-all-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/description/) · [源码文件](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-imbalance-numbers-of-all-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/description/) | 源码：[JavaScript](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.js) · [Go](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.go) · [Rust](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2763 Sum of Imbalance Numbers of All Subarrays.js](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.js)
 
 ```javascript
@@ -160,10 +162,76 @@ var sumImbalanceNumbers = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2763 Sum of Imbalance Numbers of All Subarrays.go](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/description/
+
+func sumImbalanceNumbers(nums []int) (ans int) {
+	n := len(nums)
+	for i, x := range nums {
+		vis := make([]int, n+2)
+		vis[x] = 1
+		cnt := 0
+		for j := i + 1; j < n; j++ {
+			if x := nums[j]; vis[x] == 0 {
+				cnt--
+				cnt += 1 ^ vis[x-1] // 巧妙的是，如果 x 左边没有任何数字，这也算也是对的
+				cnt += 1 ^ vis[x+1]
+				vis[x] = 1
+			}
+			ans += cnt
+		}
+	}
+	return
+}
+
+func min(a, b int) int {
+	if b < a {
+		return b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[2763 Sum of Imbalance Numbers of All Subarrays.rs](./2763%20Sum%20of%20Imbalance%20Numbers%20of%20All%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/description/
+
+impl Solution {
+    pub fn sum_imbalance_numbers(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0i32;
+        for i in 0..n {
+            let mut vis = vec![0i32; n + 2];
+            vis[nums[i] as usize] = 1;
+            let mut cnt = 0i32;
+            for j in (i + 1)..n {
+                let x = nums[j] as usize;
+                if vis[x] == 0 {
+                    cnt -= 1;
+                    cnt += 1 ^ vis[x - 1];
+                    cnt += 1 ^ vis[x + 1];
+                    vis[x] = 1;
+                }
+                ans += cnt;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #2763](https://leetcode.cn/problems/sum-of-imbalance-numbers-of-all-subarrays/description/) · [LeetCode #2763](https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/description/)。

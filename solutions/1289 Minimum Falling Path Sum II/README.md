@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-falling-path-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-falling-path-sum-ii/description/) · [源码文件](./1289%20Minimum%20Falling%20Path%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-falling-path-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-falling-path-sum-ii/description/) | 源码：[JavaScript](./1289%20Minimum%20Falling%20Path%20Sum%20II.js) · [Go](./1289%20Minimum%20Falling%20Path%20Sum%20II.go) · [Rust](./1289%20Minimum%20Falling%20Path%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1289 Minimum Falling Path Sum II.js](./1289%20Minimum%20Falling%20Path%20Sum%20II.js)
 
 ```javascript
@@ -135,9 +137,70 @@ function minFallingPathSum(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1289 Minimum Falling Path Sum II.go](./1289%20Minimum%20Falling%20Path%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-falling-path-sum-ii/description/
+
+func minFallingPathSum(grid [][]int) int {
+	f := make([]int, len(grid))
+	const inf = math.MaxInt32
+	for _, row := range grid {
+		g := slices.Clone(row)
+		for i := range f {
+			t := inf
+			for j := range row {
+				if j != i {
+					t = min(t, f[j])
+				}
+			}
+			if t != inf {
+				g[i] += t
+			}
+		}
+		f = g
+	}
+	return slices.Min(f)
+}
+```
+
+### Rust
+
+> 源码：[1289 Minimum Falling Path Sum II.rs](./1289%20Minimum%20Falling%20Path%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-falling-path-sum-ii/description/
+
+impl Solution {
+    pub fn min_falling_path_sum(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let mut f = vec![0; n];
+        let inf = i32::MAX;
+
+        for row in grid {
+            let mut g = row.clone();
+            for i in 0..n {
+                let mut t = inf;
+                for j in 0..n {
+                    if j != i {
+                        t = t.min(f[j]);
+                    }
+                }
+                g[i] += if t == inf { 0 } else { t };
+            }
+            f = g;
+        }
+
+        *f.iter().min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1289](https://leetcode.cn/problems/minimum-falling-path-sum-ii/description/) · [LeetCode #1289](https://leetcode.com/problems/minimum-falling-path-sum-ii/description/)。

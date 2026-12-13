@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-string-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-string-length/description/) · [源码文件](./2716%20Minimize%20String%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-string-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-string-length/description/) | 源码：[JavaScript](./2716%20Minimize%20String%20Length.js) · [Go](./2716%20Minimize%20String%20Length.go) · [Rust](./2716%20Minimize%20String%20Length.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2716 Minimize String Length.js](./2716%20Minimize%20String%20Length.js)
 
 ```javascript
@@ -105,9 +107,42 @@ function minimizedStringLength(s) {
 }
 ```
 
+### Go
+
+> 源码：[2716 Minimize String Length.go](./2716%20Minimize%20String%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-string-length/description/
+
+func minimizedStringLength(s string) int {
+	ss := map[rune]struct{}{}
+	for _, c := range s {
+		ss[c] = struct{}{}
+	}
+	return len(ss)
+}
+```
+
+### Rust
+
+> 源码：[2716 Minimize String Length.rs](./2716%20Minimize%20String%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-string-length/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn minimized_string_length(s: String) -> i32 {
+        let ss: HashSet<char> = s.chars().collect();
+        ss.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2716](https://leetcode.cn/problems/minimize-string-length/description/) · [LeetCode #2716](https://leetcode.com/problems/minimize-string-length/description/)。

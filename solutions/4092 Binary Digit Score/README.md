@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-digit-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-digit-score/description/) · [源码文件](./4092%20Binary%20Digit%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-digit-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-digit-score/description/) | 源码：[JavaScript](./4092%20Binary%20Digit%20Score.js) · [Go](./4092%20Binary%20Digit%20Score.go) · [Rust](./4092%20Binary%20Digit%20Score.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4092 Binary Digit Score.js](./4092%20Binary%20Digit%20Score.js)
 
 ```javascript
@@ -143,9 +145,44 @@ function calculateScore(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[4092 Binary Digit Score.go](./4092%20Binary%20Digit%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-digit-score/description/
+
+func calculateScore(a int, b int) int {
+	s1 := bits.OnesCount(uint(a))
+	s2 := bits.OnesCount(uint(b))
+	if s1 >= s2 {
+		return s1 * s2
+	}
+	return s2 / s1
+}
+```
+
+### Rust
+
+> 源码：[4092 Binary Digit Score.rs](./4092%20Binary%20Digit%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-digit-score/description/
+
+impl Solution {
+    pub fn calculate_score(a: i32, b: i32) -> i32 {
+        let s1 = a.count_ones();
+        let s2 = b.count_ones();
+
+        (if s1 < s2 { s2 / s1 } else { s2 * s1 }).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4092](https://leetcode.cn/problems/binary-digit-score/description/) · [LeetCode #4092](https://leetcode.com/problems/binary-digit-score/description/)。

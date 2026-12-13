@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-common-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-common-value/description/) · [源码文件](./2540%20Minimum%20Common%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-common-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-common-value/description/) | 源码：[JavaScript](./2540%20Minimum%20Common%20Value.js) · [Go](./2540%20Minimum%20Common%20Value.go) · [Rust](./2540%20Minimum%20Common%20Value.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2540 Minimum Common Value.js](./2540%20Minimum%20Common%20Value.js)
 
 ```javascript
@@ -113,9 +115,60 @@ function getCommon(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2540 Minimum Common Value.go](./2540%20Minimum%20Common%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-common-value/description/
+
+func getCommon(nums1 []int, nums2 []int) int {
+	m, n := len(nums1), len(nums2)
+	for i, j := 0, 0; i < m && j < n; {
+		if nums1[i] == nums2[j] {
+			return nums1[i]
+		}
+		if nums1[i] < nums2[j] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2540 Minimum Common Value.rs](./2540%20Minimum%20Common%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-common-value/description/
+
+impl Solution {
+    pub fn get_common(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let m = nums1.len();
+        let n = nums2.len();
+        let mut i = 0;
+        let mut j = 0;
+        while i < m && j < n {
+            if nums1[i] == nums2[j] {
+                return nums1[i];
+            }
+            if nums1[i] < nums2[j] {
+                i += 1;
+            } else {
+                j += 1;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2540](https://leetcode.cn/problems/minimum-common-value/description/) · [LeetCode #2540](https://leetcode.com/problems/minimum-common-value/description/)。

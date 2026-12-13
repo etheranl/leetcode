@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-sharp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-sharp/description/) · [源码文件](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-sharp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-sharp/description/) | 源码：[JavaScript](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.js) · [Go](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.go) · [Rust](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4083 Minimum Deletions to Make Array Sharp.js](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.js)
 
 ```javascript
@@ -131,9 +133,49 @@ function minDeletions(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4083 Minimum Deletions to Make Array Sharp.go](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-sharp/description/
+
+func minDeletions(nums []int) (ans int) {
+	for i := 1; i < len(nums); i++ {
+		if nums[i] == nums[i-1] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[4083 Minimum Deletions to Make Array Sharp.rs](./4083%20Minimum%20Deletions%20to%20Make%20Array%20Sharp.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-sharp/description/
+
+impl Solution {
+    pub fn min_deletions(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let mut prev = 0;
+
+        for &x in &nums {
+            result += i32::from(x == prev);
+            prev = x;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4083](https://leetcode.cn/problems/minimum-deletions-to-make-array-sharp/description/) · [LeetCode #4083](https://leetcode.com/problems/minimum-deletions-to-make-array-sharp/description/)。

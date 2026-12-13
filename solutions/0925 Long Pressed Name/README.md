@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/long-pressed-name/description/) · [LeetCode 英文题面](https://leetcode.com/problems/long-pressed-name/description/) · [源码文件](./925%20Long%20Pressed%20Name.js)
+> [力扣中文题面](https://leetcode.cn/problems/long-pressed-name/description/) · [LeetCode 英文题面](https://leetcode.com/problems/long-pressed-name/description/) | 源码：[JavaScript](./925%20Long%20Pressed%20Name.js) · [Go](./925%20Long%20Pressed%20Name.go) · [Rust](./925%20Long%20Pressed%20Name.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[925 Long Pressed Name.js](./925%20Long%20Pressed%20Name.js)
 
 ```javascript
@@ -123,9 +125,83 @@ function isLongPressedName(name, typed) {
 }
 ```
 
+### Go
+
+> 源码：[925 Long Pressed Name.go](./925%20Long%20Pressed%20Name.go)
+
+```go
+// @desc see:https://leetcode.com/problems/long-pressed-name/description/
+
+func isLongPressedName(name string, typed string) bool {
+	m, n := len(name), len(typed)
+	i, j := 0, 0
+
+	for i < m && j < n {
+		if name[i] != typed[j] {
+			return false
+		}
+		x, y := i+1, j+1
+
+		for x < m && name[x] == name[i] {
+			x++
+		}
+
+		for y < n && typed[y] == typed[j] {
+			y++
+		}
+
+		if x-i > y-j {
+			return false
+		}
+
+		i, j = x, y
+	}
+
+	return i == m && j == n
+}
+```
+
+### Rust
+
+> 源码：[925 Long Pressed Name.rs](./925%20Long%20Pressed%20Name.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/long-pressed-name/description/
+
+impl Solution {
+    pub fn is_long_pressed_name(name: String, typed: String) -> bool {
+        let (m, n) = (name.len(), typed.len());
+        let (mut i, mut j) = (0, 0);
+        let s: Vec<char> = name.chars().collect();
+        let t: Vec<char> = typed.chars().collect();
+
+        while i < m && j < n {
+            if s[i] != t[j] {
+                return false;
+            }
+            let mut x = i + 1;
+            while x < m && s[x] == s[i] {
+                x += 1;
+            }
+            let mut y = j + 1;
+            while y < n && t[y] == t[j] {
+                y += 1;
+            }
+            if x - i > y - j {
+                return false;
+            }
+            i = x;
+            j = y;
+        }
+
+        i == m && j == n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #925](https://leetcode.cn/problems/long-pressed-name/description/) · [LeetCode #925](https://leetcode.com/problems/long-pressed-name/description/)。

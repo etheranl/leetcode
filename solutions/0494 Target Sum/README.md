@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`回溯`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/target-sum/description/) · [源码文件](./494%20Target%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/target-sum/description/) | 源码：[JavaScript](./494%20Target%20Sum.js) · [Go](./494%20Target%20Sum.go) · [Rust](./494%20Target%20Sum.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[494 Target Sum.js](./494%20Target%20Sum.js)
 
 ```javascript
@@ -158,9 +160,72 @@ var findTargetSumWays = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[494 Target Sum.go](./494%20Target%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/target-sum/description/
+
+func findTargetSumWays(nums []int, target int) int {
+	s := 0
+	for _, x := range nums {
+		s += x
+	}
+	if s < target || (s-target)%2 != 0 {
+		return 0
+	}
+	m, n := len(nums), (s-target)/2
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= nums[i-1] {
+				f[i][j] += f[i-1][j-nums[i-1]]
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[494 Target Sum.rs](./494%20Target%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/target-sum/description/
+
+impl Solution {
+    pub fn find_target_sum_ways(nums: Vec<i32>, target: i32) -> i32 {
+        let s: i32 = nums.iter().sum();
+        if s < target || (s - target) % 2 != 0 {
+            return 0;
+        }
+        let m = nums.len();
+        let n = ((s - target) / 2) as usize;
+        let mut f = vec![vec![0; n + 1]; m + 1];
+        f[0][0] = 1;
+        for i in 1..=m {
+            for j in 0..=n {
+                f[i][j] = f[i - 1][j];
+                if j as i32 >= nums[i - 1] {
+                    f[i][j] += f[i - 1][j - nums[i - 1] as usize];
+                }
+            }
+        }
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #494](https://leetcode.cn/problems/target-sum/description/) · [LeetCode #494](https://leetcode.com/problems/target-sum/description/)。

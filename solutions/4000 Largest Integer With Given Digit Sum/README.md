@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-integer-with-given-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-integer-with-given-digit-sum/description/) · [源码文件](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-integer-with-given-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-integer-with-given-digit-sum/description/) | 源码：[JavaScript](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.js) · [Go](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.go) · [Rust](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4000 Largest Integer With Given Digit Sum.js](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.js)
 
 ```javascript
@@ -141,9 +143,62 @@ function largestInteger(n, s) {
 }
 ```
 
+### Go
+
+> 源码：[4000 Largest Integer With Given Digit Sum.go](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-integer-with-given-digit-sum/description/
+
+func largestInteger(n int, s int) (ans int) {
+	if n*9 < s {
+		return -1
+	}
+	for i := 0; i < n; i++ {
+		x := min(s, 9)
+		ans = ans*10 + x
+		s -= x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[4000 Largest Integer With Given Digit Sum.rs](./4000%20Largest%20Integer%20With%20Given%20Digit%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-integer-with-given-digit-sum/description/
+
+impl Solution {
+    pub fn largest_integer(n: i32, s: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+        let mut s = s.cast_unsigned();
+
+        if 9 * n < s {
+            -1
+        } else {
+            let nines = s / 9;
+            let mut result = u32::pow(10, nines) - 1;
+
+            s %= 9;
+            n -= nines;
+
+            if s != 0 {
+                result = result * 10 + s;
+                n -= 1;
+            }
+
+            (result * u32::pow(10, n)).cast_signed()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4000](https://leetcode.cn/problems/largest-integer-with-given-digit-sum/description/) · [LeetCode #4000](https://leetcode.com/problems/largest-integer-with-given-digit-sum/description/)。

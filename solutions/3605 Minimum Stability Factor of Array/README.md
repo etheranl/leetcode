@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`线段树`、`数组`、`数学`、`二分查找`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-stability-factor-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-stability-factor-of-array/description/) · [源码文件](./3605%20Minimum%20Stability%20Factor%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-stability-factor-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-stability-factor-of-array/description/) | 源码：[JavaScript](./3605%20Minimum%20Stability%20Factor%20of%20Array.js) · [Go](./3605%20Minimum%20Stability%20Factor%20of%20Array.go) · [Rust](./3605%20Minimum%20Stability%20Factor%20of%20Array.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3605 Minimum Stability Factor of Array.js](./3605%20Minimum%20Stability%20Factor%20of%20Array.js)
 
 ```javascript
@@ -200,10 +202,184 @@ var minStable = function(nums, maxC) {
 };
 ```
 
+### Go
+
+> 源码：[3605 Minimum Stability Factor of Array.go](./3605%20Minimum%20Stability%20Factor%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-stability-factor-of-array/description/
+
+import (
+	"sort"
+)
+func minStable1(nums []int, maxC int) int {
+	n := len(nums)
+	leftMin := make([]int, n)
+	type interval struct{ gcd, l int } // 子数组 GCD，最小左端点
+	intervals := []interval{{1, 0}}    // 哨兵
+	for i, x := range nums {
+		// 计算以 i 为右端点的子数组 GCD
+		for j, p := range intervals {
+			intervals[j].gcd = gcd(p.gcd, x)
+		}
+		// nums[i] 单独一个数作为子数组
+		intervals = append(intervals, interval{x, i})
+
+		// 去重（合并 GCD 相同的区间）
+		idx := 1
+		for j := 1; j < len(intervals); j++ {
+			if intervals[j].gcd != intervals[j-1].gcd {
+				intervals[idx] = intervals[j]
+				idx++
+			}
+		}
+		intervals = intervals[:idx]
+
+		// 由于我们添加了哨兵，intervals[1] 的 GCD >= 2 且最长，取其区间左端点作为子数组的最小左端点
+		if len(intervals) > 1 {
+			leftMin[i] = intervals[1].l
+		} else {
+			leftMin[i] = n
+		}
+	}
+
+	ans := sort.Search(n/(maxC+1), func(upper int) bool {
+		c := maxC
+		i := upper
+		for i < n {
+			if i-leftMin[i]+1 > upper {
+				if c == 0 {
+					return false
+				}
+				c--
+				i += upper + 1
+			} else {
+				i++
+			}
+		}
+		return true
+	})
+	return ans
+}
+
+func minStable(nums []int, maxC int) int {
+	n := len(nums)
+	leftMin := make([]int, n)
+	var left, bottom, rightGcd int
+	for i, x := range nums {
+		rightGcd = gcd(rightGcd, x)
+		for left <= i && gcd(nums[left], rightGcd) == 1 {
+			if bottom <= left {
+				// 重新构建一个栈
+				// 由于 left 即将移出窗口，只需计算到 left+1
+				for j := i - 1; j > left; j-- {
+					nums[j] = gcd(nums[j], nums[j+1])
+				}
+				bottom = i
+				rightGcd = 0
+			}
+			left++
+		}
+		leftMin[i] = left
+	}
+
+	ans := sort.Search(n/(maxC+1), func(upper int) bool {
+		c := maxC
+		i := upper
+		for i < n {
+			if i-leftMin[i]+1 > upper {
+				if c == 0 {
+					return false
+				}
+				c--
+				i += upper + 1
+			} else {
+				i++
+			}
+		}
+		return true
+	})
+	return ans
+}
+
+func gcd(a, b int) int { for a != 0 { a, b = b%a, a }; return b }
+```
+
+### Rust
+
+> 源码：[3605 Minimum Stability Factor of Array.rs](./3605%20Minimum%20Stability%20Factor%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-stability-factor-of-array/description/
+
+impl Solution {
+    pub fn min_stable(mut nums: Vec<i32>, max_c: i32) -> i32 {
+        fn gcd(mut a: i32, mut b: i32) -> i32 {
+            while a != 0 {
+                let t = b % a;
+                b = a;
+                a = t;
+            }
+            b
+        }
+
+        let n = nums.len();
+        let mut left_min = vec![0usize; n];
+        let mut left = 0usize;
+        let mut bottom = 0usize;
+        let mut right_gcd = 0i32;
+
+        for i in 0..n {
+            right_gcd = gcd(right_gcd, nums[i]);
+            while left <= i && gcd(nums[left], right_gcd) == 1 {
+                if bottom <= left {
+                    for j in (left + 1..i).rev() {
+                        nums[j] = gcd(nums[j], nums[j + 1]);
+                    }
+                    bottom = i;
+                    right_gcd = 0;
+                }
+                left += 1;
+            }
+            left_min[i] = left;
+        }
+
+        let mut lo = 0usize;
+        let mut hi = n / (max_c as usize + 1);
+        while lo < hi {
+            let upper = lo + (hi - lo) / 2;
+            let mut c = max_c;
+            let mut i = upper;
+            let mut ok = true;
+            while i < n {
+                if i + 1 - left_min[i] > upper {
+                    if c == 0 {
+                        ok = false;
+                        break;
+                    }
+                    c -= 1;
+                    i += upper + 1;
+                } else {
+                    i += 1;
+                }
+            }
+            if ok {
+                hi = upper;
+            } else {
+                lo = upper + 1;
+            }
+        }
+
+        lo as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3605](https://leetcode.cn/problems/minimum-stability-factor-of-array/description/) · [LeetCode #3605](https://leetcode.com/problems/minimum-stability-factor-of-array/description/)。

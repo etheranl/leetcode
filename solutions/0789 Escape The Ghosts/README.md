@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/escape-the-ghosts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/escape-the-ghosts/description/) · [源码文件](./789%20Escape%20The%20Ghosts.js)
+> [力扣中文题面](https://leetcode.cn/problems/escape-the-ghosts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/escape-the-ghosts/description/) | 源码：[JavaScript](./789%20Escape%20The%20Ghosts.js) · [Go](./789%20Escape%20The%20Ghosts.go) · [Rust](./789%20Escape%20The%20Ghosts.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[789 Escape The Ghosts.js](./789%20Escape%20The%20Ghosts.js)
 
 ```javascript
@@ -114,9 +116,58 @@ function escapeGhosts(ghosts, target) {
 }
 ```
 
+### Go
+
+> 源码：[789 Escape The Ghosts.go](./789%20Escape%20The%20Ghosts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/escape-the-ghosts/description/
+
+func escapeGhosts(ghosts [][]int, target []int) bool {
+	tx, ty := target[0], target[1]
+	for _, g := range ghosts {
+		x, y := g[0], g[1]
+		if abs(tx-x)+abs(ty-y) <= abs(tx)+abs(ty) {
+			return false
+		}
+	}
+	return true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[789 Escape The Ghosts.rs](./789%20Escape%20The%20Ghosts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/escape-the-ghosts/description/
+
+impl Solution {
+    pub fn escape_ghosts(ghosts: Vec<Vec<i32>>, target: Vec<i32>) -> bool {
+        let [target_x, target_y] = target.as_slice().try_into().unwrap();
+        let my_distance = target_x.abs() + target_y.abs();
+
+        ghosts.iter().all(|ghost| {
+            let [ghost_x, ghost_y] = ghost.as_slice().try_into().unwrap();
+            let ghost_distance = (target_x - ghost_x).abs() + (target_y - ghost_y).abs();
+
+            ghost_distance > my_distance
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #789](https://leetcode.cn/problems/escape-the-ghosts/description/) · [LeetCode #789](https://leetcode.com/problems/escape-the-ghosts/description/)。

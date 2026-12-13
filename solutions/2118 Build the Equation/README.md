@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/build-the-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-the-equation/description/) · [源码文件](./2118%20Build%20the%20Equation.sql)
+> [力扣中文题面](https://leetcode.cn/problems/build-the-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-the-equation/description/) | 源码：[SQL](./2118%20Build%20the%20Equation.sql)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2118 Build the Equation.sql](./2118%20Build%20the%20Equation.sql)
 
 ```sql
@@ -168,5 +170,5 @@ FROM T;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2118](https://leetcode.cn/problems/build-the-equation/description/) · [LeetCode #2118](https://leetcode.com/problems/build-the-equation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-consecutive-values-you-can-make/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/description/) · [源码文件](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-consecutive-values-you-can-make/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/description/) | 源码：[JavaScript](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.js) · [Go](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.go) · [Rust](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1798 Maximum Number of Consecutive Values You Can Make.js](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.js)
 
 ```javascript
@@ -131,9 +133,60 @@ function getMaximumConsecutive(coins) {
 }
 ```
 
+### Go
+
+> 源码：[1798 Maximum Number of Consecutive Values You Can Make.go](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/description/
+
+func getMaximumConsecutive(coins []int) int {
+	sort.Ints(coins)
+	ans := 1
+	for _, v := range coins {
+		if v > ans {
+			break
+		}
+		ans += v
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1798 Maximum Number of Consecutive Values You Can Make.rs](./1798%20Maximum%20Number%20of%20Consecutive%20Values%20You%20Can%20Make.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/description/
+
+// See <https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/discuss/1118770/JavaC%2B%2BPython-Accumulate-the-Coins>.
+
+impl Solution {
+    pub fn get_maximum_consecutive(coins: Vec<i32>) -> i32 {
+        let mut coins = coins;
+
+        coins.sort_unstable();
+
+        let mut result = 1;
+
+        for coin in coins {
+            if coin > result {
+                break;
+            }
+
+            result += coin;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1798](https://leetcode.cn/problems/maximum-number-of-consecutive-values-you-can-make/description/) · [LeetCode #1798](https://leetcode.com/problems/maximum-number-of-consecutive-values-you-can-make/description/)。

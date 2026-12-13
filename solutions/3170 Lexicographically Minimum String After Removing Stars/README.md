@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`哈希表`、`字符串`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-minimum-string-after-removing-stars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-minimum-string-after-removing-stars/description/) · [源码文件](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-minimum-string-after-removing-stars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-minimum-string-after-removing-stars/description/) | 源码：[JavaScript](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.js) · [Go](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.go) · [Rust](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3170 Lexicographically Minimum String After Removing Stars.js](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.js)
 
 ```javascript
@@ -150,9 +152,82 @@ function clearStars(s) {
 }
 ```
 
+### Go
+
+> 源码：[3170 Lexicographically Minimum String After Removing Stars.go](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-minimum-string-after-removing-stars/description/
+
+func clearStars(s string) string {
+	g := make([][]int, 26)
+	n := len(s)
+	rem := make([]bool, n)
+	for i, c := range s {
+		if c == '*' {
+			rem[i] = true
+			for j := 0; j < 26; j++ {
+				if len(g[j]) > 0 {
+					rem[g[j][len(g[j])-1]] = true
+					g[j] = g[j][:len(g[j])-1]
+					break
+				}
+			}
+		} else {
+			g[c-'a'] = append(g[c-'a'], i)
+		}
+	}
+	ans := []byte{}
+	for i := range s {
+		if !rem[i] {
+			ans = append(ans, s[i])
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3170 Lexicographically Minimum String After Removing Stars.rs](./3170%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-minimum-string-after-removing-stars/description/
+
+impl Solution {
+    pub fn clear_stars(s: String) -> String {
+        let n = s.len();
+        let s_bytes = s.as_bytes();
+        let mut g: Vec<Vec<usize>> = vec![vec![]; 26];
+        let mut rem = vec![false; n];
+        let chars: Vec<char> = s.chars().collect();
+
+        for (i, &ch) in chars.iter().enumerate() {
+            if ch == '*' {
+                rem[i] = true;
+                for j in 0..26 {
+                    if let Some(idx) = g[j].pop() {
+                        rem[idx] = true;
+                        break;
+                    }
+                }
+            } else {
+                g[(ch as u8 - b'a') as usize].push(i);
+            }
+        }
+
+        chars
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, ch)| if !rem[i] { Some(ch) } else { None })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3170](https://leetcode.cn/problems/lexicographically-minimum-string-after-removing-stars/description/) · [LeetCode #3170](https://leetcode.com/problems/lexicographically-minimum-string-after-removing-stars/description/)。

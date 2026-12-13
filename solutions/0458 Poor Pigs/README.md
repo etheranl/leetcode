@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/poor-pigs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/poor-pigs/description/) · [源码文件](./458%20Poor%20Pigs.js)
+> [力扣中文题面](https://leetcode.cn/problems/poor-pigs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/poor-pigs/description/) | 源码：[JavaScript](./458%20Poor%20Pigs.js) · [Go](./458%20Poor%20Pigs.go) · [Rust](./458%20Poor%20Pigs.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[458 Poor Pigs.js](./458%20Poor%20Pigs.js)
 
 ```javascript
@@ -111,9 +113,46 @@ var poorPigs = function (buckets, minutesToDie, minutesToTest) {
 };
 ```
 
+### Go
+
+> 源码：[458 Poor Pigs.go](./458%20Poor%20Pigs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/poor-pigs/description/
+
+func poorPigs(buckets int, minutesToDie int, minutesToTest int) int {
+	base := minutesToTest/minutesToDie + 1
+	res := 0
+	for p := 1; p < buckets; p *= base {
+		res++
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[458 Poor Pigs.rs](./458%20Poor%20Pigs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/poor-pigs/description/
+
+impl Solution {
+    pub fn poor_pigs(buckets: i32, minutes_to_die: i32, minutes_to_test: i32) -> i32 {
+        let buckets = buckets.cast_unsigned();
+        let minutes_to_die = minutes_to_die.cast_unsigned();
+        let minutes_to_test = minutes_to_test.cast_unsigned();
+        let base = minutes_to_test / minutes_to_die + 1;
+
+        f64::from(buckets).log(f64::from(base)).ceil() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #458](https://leetcode.cn/problems/poor-pigs/description/) · [LeetCode #458](https://leetcode.com/problems/poor-pigs/description/)。

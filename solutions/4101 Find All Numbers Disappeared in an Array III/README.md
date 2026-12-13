@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-iii/description/) · [源码文件](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-iii/description/) | 源码：[JavaScript](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.js) · [Go](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.go) · [Rust](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4101 Find All Numbers Disappeared in an Array III.js](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.js)
 
 ```javascript
@@ -172,9 +174,69 @@ function findDisappearedNumbers(nums, lower, upper) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[4101 Find All Numbers Disappeared in an Array III.go](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-iii/description/
+
+func findDisappearedNumbers(nums []int, lower int, upper int) [][]int {
+	sort.Ints(nums)
+	l := sort.SearchInts(nums, lower)
+	r := sort.Search(len(nums), func(i int) bool {
+		return nums[i] > upper
+	})
+	ans := [][]int{}
+	pre := lower
+	for i := l; i < r; i++ {
+		cur := nums[i]
+		if pre < cur {
+			ans = append(ans, []int{pre, cur - 1})
+		}
+		pre = cur + 1
+	}
+	if pre <= upper {
+		ans = append(ans, []int{pre, upper})
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4101 Find All Numbers Disappeared in an Array III.rs](./4101%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-iii/description/
+
+impl Solution {
+    pub fn find_disappeared_numbers(mut nums: Vec<i32>, lower: i32, upper: i32) -> Vec<Vec<i32>> {
+        nums.sort_unstable();
+        let l = nums.partition_point(|&x| x < lower);
+        let r = nums.partition_point(|&x| x <= upper);
+        let mut ans = Vec::new();
+        let mut pre = lower as i64;
+
+        for &cur in &nums[l..r] {
+            let cur = cur as i64;
+            if pre < cur {
+                ans.push(vec![pre as i32, (cur - 1) as i32]);
+            }
+            pre = cur + 1;
+        }
+        if pre <= upper as i64 {
+            ans.push(vec![pre as i32, upper]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4101](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-iii/description/) · [LeetCode #4101](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-iii/description/)。

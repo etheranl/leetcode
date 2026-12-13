@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-subsequence-of-length-k-with-the-largest-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/description/) · [源码文件](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-subsequence-of-length-k-with-the-largest-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/description/) | 源码：[JavaScript](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.js) · [Go](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.go) · [Rust](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2099 Find Subsequence of Length K With the Largest Sum.js](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.js)
 
 ```javascript
@@ -115,9 +117,57 @@ function maxSubsequence(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2099 Find Subsequence of Length K With the Largest Sum.go](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/description/
+
+func maxSubsequence(nums []int, k int) []int {
+	idx := slices.Clone(make([]int, len(nums)))
+	for i := range idx {
+		idx[i] = i
+	}
+	slices.SortFunc(idx, func(i, j int) int { return nums[i] - nums[j] })
+	slices.Sort(idx[len(idx)-k:])
+	ans := make([]int, k)
+	for i := range ans {
+		ans[i] = nums[idx[len(idx)-k+i]]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2099 Find Subsequence of Length K With the Largest Sum.rs](./2099%20Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/description/
+
+impl Solution {
+    pub fn max_subsequence(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let n = nums.len();
+        let k = k as usize;
+        let mut idx: Vec<usize> = (0..n).collect();
+
+        idx.sort_by_key(|&i| nums[i]);
+        idx[n - k..].sort();
+
+        let mut ans = Vec::with_capacity(k);
+        for i in n - k..n {
+            ans.push(nums[idx[i]]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2099](https://leetcode.cn/problems/find-subsequence-of-length-k-with-the-largest-sum/description/) · [LeetCode #2099](https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/description/)。

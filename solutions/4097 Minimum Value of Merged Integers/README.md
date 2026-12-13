@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-value-of-merged-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-value-of-merged-integers/description/) · [源码文件](./4097%20Minimum%20Value%20of%20Merged%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-value-of-merged-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-value-of-merged-integers/description/) | 源码：[JavaScript](./4097%20Minimum%20Value%20of%20Merged%20Integers.js) · [Go](./4097%20Minimum%20Value%20of%20Merged%20Integers.go) · [Rust](./4097%20Minimum%20Value%20of%20Merged%20Integers.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4097 Minimum Value of Merged Integers.js](./4097%20Minimum%20Value%20of%20Merged%20Integers.js)
 
 ```javascript
@@ -132,9 +134,50 @@ function minMergedInteger(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4097 Minimum Value of Merged Integers.go](./4097%20Minimum%20Value%20of%20Merged%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-value-of-merged-integers/description/
+
+func minMergedInteger(nums []int) int {
+	ans := math.MaxInt32
+	for i := 0; i < len(nums); i += 2 {
+		v, _ := strconv.Atoi(strconv.Itoa(nums[i]) + strconv.Itoa(nums[i+1]))
+		ans = min(ans, v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4097 Minimum Value of Merged Integers.rs](./4097%20Minimum%20Value%20of%20Merged%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-value-of-merged-integers/description/
+
+impl Solution {
+    pub fn min_merged_integer(nums: Vec<i32>) -> i32 {
+        nums.as_chunks::<2>()
+            .0
+            .iter()
+            .fold(u32::MAX, |min, &[x, y]| {
+                let x = x.cast_unsigned();
+                let y = y.cast_unsigned();
+
+                min.min(x * u32::pow(10, y.ilog10() + 1) + y)
+            })
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4097](https://leetcode.cn/problems/minimum-value-of-merged-integers/description/) · [LeetCode #4097](https://leetcode.com/problems/minimum-value-of-merged-integers/description/)。

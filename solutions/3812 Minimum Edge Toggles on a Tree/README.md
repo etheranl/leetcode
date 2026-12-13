@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`拓扑排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-toggles-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-toggles-on-a-tree/description/) · [源码文件](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-toggles-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-toggles-on-a-tree/description/) | 源码：[JavaScript](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.js) · [Go](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.go) · [Rust](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3812 Minimum Edge Toggles on a Tree.js](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.js)
 
 ```javascript
@@ -204,9 +206,94 @@ function minimumFlips(n, edges, start, target) {
 }
 ```
 
+### Go
+
+> 源码：[3812 Minimum Edge Toggles on a Tree.go](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-edge-toggles-on-a-tree/description/
+
+func minimumFlips(n int, edges [][]int, start string, target string) []int {
+	g := make([][]struct{ to, idx int }, n)
+	for i := 0; i < n-1; i++ {
+		a, b := edges[i][0], edges[i][1]
+		g[a] = append(g[a], struct{ to, idx int }{b, i})
+		g[b] = append(g[b], struct{ to, idx int }{a, i})
+	}
+	ans := []int{}
+	var dfs func(a, fa int) bool
+	dfs = func(a, fa int) bool {
+		rev := start[a] != target[a]
+		for _, p := range g[a] {
+			b, i := p.to, p.idx
+			if b != fa && dfs(b, a) {
+				ans = append(ans, i)
+				rev = !rev
+			}
+		}
+		return rev
+	}
+	if dfs(0, -1) {
+		return []int{-1}
+	}
+	sort.Ints(ans)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3812 Minimum Edge Toggles on a Tree.rs](./3812%20Minimum%20Edge%20Toggles%20on%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-edge-toggles-on-a-tree/description/
+
+impl Solution {
+    pub fn minimum_flips(n: i32, edges: Vec<Vec<i32>>, start: String, target: String) -> Vec<i32> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for (i, e) in edges.iter().enumerate() {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push((b, i));
+            g[b].push((a, i));
+        }
+
+        let mut parent = vec![usize::MAX; n];
+        let mut parent_edge = vec![0usize; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stack = vec![0usize];
+        parent[0] = 0;
+        while let Some(u) = stack.pop() {
+            order.push(u);
+            for &(v, idx) in &g[u] {
+                if v != parent[u] {
+                    parent[v] = u;
+                    parent_edge[v] = idx;
+                    stack.push(v);
+                }
+            }
+        }
+
+        let mut diff: Vec<bool> = start.bytes().zip(target.bytes()).map(|(a, b)| a != b).collect();
+        let mut ans = Vec::new();
+        for u in order.into_iter().rev() {
+            if u != 0 && diff[u] {
+                ans.push(parent_edge[u] as i32);
+                diff[parent[u]] = !diff[parent[u]];
+            }
+        }
+        if diff[0] {
+            return vec![-1];
+        }
+        ans.sort_unstable();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3812](https://leetcode.cn/problems/minimum-edge-toggles-on-a-tree/description/) · [LeetCode #3812](https://leetcode.com/problems/minimum-edge-toggles-on-a-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/return-length-of-arguments-passed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/return-length-of-arguments-passed/description/) · [源码文件](./2703%20Return%20Length%20of%20Arguments%20Passed.js)
+> [力扣中文题面](https://leetcode.cn/problems/return-length-of-arguments-passed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/return-length-of-arguments-passed/description/) | 源码：[JavaScript](./2703%20Return%20Length%20of%20Arguments%20Passed.js)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2703 Return Length of Arguments Passed.js](./2703%20Return%20Length%20of%20Arguments%20Passed.js)
 
 ```javascript
@@ -92,5 +94,5 @@ function argumentsLength(...args) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2703](https://leetcode.cn/problems/return-length-of-arguments-passed/description/) · [LeetCode #2703](https://leetcode.com/problems/return-length-of-arguments-passed/description/)。

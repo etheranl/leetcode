@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/dungeon-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dungeon-game/description/) · [源码文件](./174%20Dungeon%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/dungeon-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dungeon-game/description/) | 源码：[JavaScript](./174%20Dungeon%20Game.js) · [Go](./174%20Dungeon%20Game.go) · [Rust](./174%20Dungeon%20Game.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[174 Dungeon Game.js](./174%20Dungeon%20Game.js)
 
 ```javascript
@@ -128,9 +130,71 @@ var calculateMinimumHP = function (dungeon) {
 };
 ```
 
+### Go
+
+> 源码：[174 Dungeon Game.go](./174%20Dungeon%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/dungeon-game/description/
+
+func calculateMinimumHP(dungeon [][]int) int {
+	m, n := len(dungeon), len(dungeon[0])
+	dp := make([][]int, m+1)
+	for i := range dp {
+		dp[i] = make([]int, n+1)
+		for j := range dp[i] {
+			dp[i][j] = 1 << 30
+		}
+	}
+	dp[m][n-1], dp[m-1][n] = 1, 1
+	for i := m - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			dp[i][j] = max(1, min(dp[i+1][j], dp[i][j+1])-dungeon[i][j])
+		}
+	}
+	return dp[0][0]
+}
+```
+
+### Rust
+
+> 源码：[174 Dungeon Game.rs](./174%20Dungeon%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/dungeon-game/description/
+
+impl Solution {
+    pub fn calculate_minimum_hp(dungeon: Vec<Vec<i32>>) -> i32 {
+        let columns = dungeon.first().map_or(0, Vec::len);
+        let mut cache = vec![i32::MAX; columns];
+        let (last_row, rest_rows) = dungeon.split_last().unwrap();
+        let (last_cell, rest_cells) = last_row.split_last().unwrap();
+        let mut prev = (1 - last_cell).max(1);
+
+        *cache.last_mut().unwrap() = prev;
+
+        for (cell, target) in rest_cells.iter().zip(&mut cache).rev() {
+            prev = (prev - *cell).max(1);
+            *target = prev;
+        }
+
+        for row in rest_rows.iter().rev() {
+            for (i, cell) in row.iter().enumerate().rev() {
+                let cost = cache.get(i + 1).map_or_else(|| cache[i], |&right| right.min(cache[i]));
+
+                cache[i] = (cost - *cell).max(1);
+            }
+        }
+
+        cache[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #174](https://leetcode.cn/problems/dungeon-game/description/) · [LeetCode #174](https://leetcode.com/problems/dungeon-game/description/)。

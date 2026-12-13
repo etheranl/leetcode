@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-subarray-to-maximize-array-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/description/) · [源码文件](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-subarray-to-maximize-array-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/description/) | 源码：[JavaScript](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.js) · [Go](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.go) · [Rust](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1330 Reverse Subarray To Maximize Array Value.js](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.js)
 
 ```javascript
@@ -209,9 +211,89 @@ function maxValueAfterReverse(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1330 Reverse Subarray To Maximize Array Value.go](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/description/
+
+func maxValueAfterReverse(nums []int) int {
+	s, n := 0, len(nums)
+	for i, x := range nums[:n-1] {
+		y := nums[i+1]
+		s += abs(x - y)
+	}
+	ans := s
+	for i, x := range nums[:n-1] {
+		y := nums[i+1]
+		ans = max(ans, s+abs(nums[0]-y)-abs(x-y))
+		ans = max(ans, s+abs(nums[n-1]-x)-abs(x-y))
+	}
+	dirs := [5]int{1, -1, -1, 1, 1}
+	const inf = 1 << 30
+	for k := 0; k < 4; k++ {
+		k1, k2 := dirs[k], dirs[k+1]
+		mx, mi := -inf, inf
+		for i, x := range nums[:n-1] {
+			y := nums[i+1]
+			a := k1*x + k2*y
+			b := abs(x - y)
+			mx = max(mx, a-b)
+			mi = min(mi, a+b)
+		}
+		ans = max(ans, s+max(mx-mi, 0))
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1330 Reverse Subarray To Maximize Array Value.rs](./1330%20Reverse%20Subarray%20To%20Maximize%20Array%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/description/
+
+// See <https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/discuss/490652/concise-C%2B%2B-O(N)-40ms-beats-100-(-maxmin-minmax-)>.
+
+impl Solution {
+    pub fn max_value_after_reverse(nums: Vec<i32>) -> i32 {
+        let mut min_top = i32::MAX / 2;
+        let mut max_bottom = -i32::MAX / 2;
+        let mut base = 0;
+        let mut extra = 0;
+        let (&first, rest) = nums.split_first().unwrap();
+        let last = *nums.last().unwrap();
+        let mut prev = first;
+
+        for &num in rest {
+            let (bottom, top) = if num < prev { (num, prev) } else { (prev, num) };
+            let diff = top - bottom;
+
+            base += diff;
+            extra = extra.max((num - first).abs().max((last - prev).abs()) - diff);
+            min_top = min_top.min(top);
+            max_bottom = max_bottom.max(bottom);
+            prev = num;
+        }
+
+        base + extra.max((max_bottom - min_top) * 2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1330](https://leetcode.cn/problems/reverse-subarray-to-maximize-array-value/description/) · [LeetCode #1330](https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-k-even-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-k-even-arrays/description/) · [源码文件](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-k-even-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-k-even-arrays/description/) | 源码：[JavaScript](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.js) · [Go](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.go) · [Rust](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3339 Find the Number of K-Even Arrays.js](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.js)
 
 ```javascript
@@ -170,9 +172,98 @@ function countOfArrays(n, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[3339 Find the Number of K-Even Arrays.go](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-k-even-arrays/description/
+
+func countOfArrays(n int, m int, k int) int {
+	f := make([][][2]int, n)
+	for i := range f {
+		f[i] = make([][2]int, k+1)
+		for j := range f[i] {
+			f[i][j] = [2]int{-1, -1}
+		}
+	}
+	const mod int = 1e9 + 7
+	cnt0 := m / 2
+	cnt1 := m - cnt0
+	var dfs func(int, int, int) int
+	dfs = func(i, j, k int) int {
+		if j < 0 {
+			return 0
+		}
+		if i >= n {
+			if j == 0 {
+				return 1
+			}
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		a := cnt1 * dfs(i+1, j, 1) % mod
+		b := cnt0 * dfs(i+1, j-(k&1^1), 0) % mod
+		f[i][j][k] = (a + b) % mod
+		return f[i][j][k]
+	}
+	return dfs(0, k, 1)
+}
+```
+
+### Rust
+
+> 源码：[3339 Find the Number of K-Even Arrays.rs](./3339%20Find%20the%20Number%20of%20K-Even%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-k-even-arrays/description/
+
+impl Solution {
+    pub fn count_of_arrays(n: i32, m: i32, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let k = k as usize;
+        let cnt0 = (m / 2) as i64;
+        let cnt1 = (m - m / 2) as i64;
+
+        fn dfs(
+            i: usize,
+            j: isize,
+            prev_parity: usize,
+            n: usize,
+            cnt0: i64,
+            cnt1: i64,
+            memo: &mut [Vec<[i64; 2]>],
+        ) -> i64 {
+            if j < 0 {
+                return 0;
+            }
+            if i >= n {
+                return if j == 0 { 1 } else { 0 };
+            }
+            let ju = j as usize;
+            if memo[i][ju][prev_parity] != -1 {
+                return memo[i][ju][prev_parity];
+            }
+            let a = cnt1 * dfs(i + 1, j, 1, n, cnt0, cnt1, memo) % MOD;
+            let dec = ((prev_parity & 1) ^ 1) as isize;
+            let b = cnt0 * dfs(i + 1, j - dec, 0, n, cnt0, cnt1, memo) % MOD;
+            let res = (a + b) % MOD;
+            memo[i][ju][prev_parity] = res;
+            res
+        }
+
+        let mut memo = vec![vec![[-1i64; 2]; k + 1]; n];
+        dfs(0, k as isize, 1, n, cnt0, cnt1, &mut memo) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3339](https://leetcode.cn/problems/find-the-number-of-k-even-arrays/description/) · [LeetCode #3339](https://leetcode.com/problems/find-the-number-of-k-even-arrays/description/)。

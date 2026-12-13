@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-to-be-added/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-to-be-added/description/) · [源码文件](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-to-be-added/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-to-be-added/description/) | 源码：[JavaScript](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.js) · [Go](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.go) · [Rust](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2952 Minimum Number of Coins to be Added.js](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.js)
 
 ```javascript
@@ -137,9 +139,80 @@ function minimumAddedCoins(coins, target) {
 }
 ```
 
+### Go
+
+> 源码：[2952 Minimum Number of Coins to be Added.go](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-to-be-added/description/
+
+func minimumAddedCoins(coins []int, target int) (ans int) {
+	slices.Sort(coins)
+	for i, s := 0, 1; s <= target; {
+		if i < len(coins) && coins[i] <= s {
+			s += coins[i]
+			i++
+		} else {
+			s <<= 1
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2952 Minimum Number of Coins to be Added.rs](./2952%20Minimum%20Number%20of%20Coins%20to%20be%20Added.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-to-be-added/description/
+
+impl Solution {
+    pub fn minimum_added_coins(coins: Vec<i32>, target: i32) -> i32 {
+        let mut coins = coins.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let target = target.cast_unsigned();
+
+        coins.sort_unstable();
+
+        let mut reachable = 0;
+        let mut result = 0;
+
+        for coin in coins {
+            while reachable + 1 < coin {
+                result += 1;
+                reachable = reachable * 2 + 1;
+
+                if reachable >= target {
+                    return result;
+                }
+            }
+
+            reachable += coin;
+
+            if reachable >= target {
+                return result;
+            }
+        }
+
+        loop {
+            result += 1;
+            reachable = reachable * 2 + 1;
+
+            if reachable >= target {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2952](https://leetcode.cn/problems/minimum-number-of-coins-to-be-added/description/) · [LeetCode #2952](https://leetcode.com/problems/minimum-number-of-coins-to-be-added/description/)。

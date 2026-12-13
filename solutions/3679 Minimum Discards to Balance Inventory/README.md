@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`滑动窗口`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-discards-to-balance-inventory/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-discards-to-balance-inventory/description/) · [源码文件](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-discards-to-balance-inventory/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-discards-to-balance-inventory/description/) | 源码：[JavaScript](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.js) · [Go](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.go) · [Rust](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3679 Minimum Discards to Balance Inventory.js](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.js)
 
 ```javascript
@@ -176,9 +178,69 @@ function minArrivalsToDiscard(arrivals, w, m) {
 }
 ```
 
+### Go
+
+> 源码：[3679 Minimum Discards to Balance Inventory.go](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-discards-to-balance-inventory/description/
+
+func minArrivalsToDiscard(arrivals []int, w int, m int) (ans int) {
+	cnt := make(map[int]int)
+	n := len(arrivals)
+	marked := make([]int, n)
+	for i, x := range arrivals {
+		if i >= w {
+			cnt[arrivals[i-w]] -= marked[i-w]
+		}
+		if cnt[x] >= m {
+			ans++
+		} else {
+			marked[i] = 1
+			cnt[x]++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3679 Minimum Discards to Balance Inventory.rs](./3679%20Minimum%20Discards%20to%20Balance%20Inventory.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-discards-to-balance-inventory/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_arrivals_to_discard(arrivals: Vec<i32>, w: i32, m: i32) -> i32 {
+        let w = w as usize;
+        let n = arrivals.len();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut marked = vec![0i32; n];
+        let mut ans = 0;
+
+        for (i, &x) in arrivals.iter().enumerate() {
+            if i >= w {
+                *cnt.entry(arrivals[i - w]).or_insert(0) -= marked[i - w];
+            }
+            let c = cnt.entry(x).or_insert(0);
+            if *c >= m {
+                ans += 1;
+            } else {
+                marked[i] = 1;
+                *c += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3679](https://leetcode.cn/problems/minimum-discards-to-balance-inventory/description/) · [LeetCode #3679](https://leetcode.com/problems/minimum-discards-to-balance-inventory/description/)。

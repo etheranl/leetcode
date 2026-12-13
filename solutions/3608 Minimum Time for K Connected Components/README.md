@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-for-k-connected-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-for-k-connected-components/description/) · [源码文件](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-for-k-connected-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-for-k-connected-components/description/) | 源码：[JavaScript](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.js) · [Go](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.go) · [Rust](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3608 Minimum Time for K Connected Components.js](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.js)
 
 ```javascript
@@ -192,9 +194,145 @@ function minTime(n, edges, k) {
 }
 ```
 
+### Go
+
+> 源码：[3608 Minimum Time for K Connected Components.go](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-for-k-connected-components/description/
+
+type UnionFind struct {
+    p    []int
+    size []int
+}
+
+func NewUnionFind(n int) *UnionFind {
+    uf := &UnionFind{
+        p:    make([]int, n),
+        size: make([]int, n),
+    }
+    for i := 0; i < n; i++ {
+        uf.p[i] = i
+        uf.size[i] = 1
+    }
+    return uf
+}
+
+func (uf *UnionFind) find(x int) int {
+    if uf.p[x] != x {
+        uf.p[x] = uf.find(uf.p[x])
+    }
+    return uf.p[x]
+}
+
+func (uf *UnionFind) union(a, b int) bool {
+    pa := uf.find(a)
+    pb := uf.find(b)
+    if pa == pb {
+        return false
+    }
+
+    if uf.size[pa] > uf.size[pb] {
+        uf.p[pb] = pa
+        uf.size[pa] += uf.size[pb]
+    } else {
+        uf.p[pa] = pb
+        uf.size[pb] += uf.size[pa]
+    }
+    return true
+}
+
+func minTime(n int, edges [][]int, k int) int {
+    sort.Slice(edges, func(i, j int) bool {
+        return edges[i][2] < edges[j][2]
+    })
+
+    uf := NewUnionFind(n)
+    cnt := n
+
+    for i := len(edges) - 1; i >= 0; i-- {
+        u := edges[i][0]
+        v := edges[i][1]
+        t := edges[i][2]
+
+        if uf.union(u, v) {
+            cnt--
+            if cnt < k {
+                return t
+            }
+        }
+    }
+    return 0
+}
+```
+
+### Rust
+
+> 源码：[3608 Minimum Time for K Connected Components.rs](./3608%20Minimum%20Time%20for%20K%20Connected%20Components.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-for-k-connected-components/description/
+
+impl Solution {
+    pub fn min_time(n: i32, mut edges: Vec<Vec<i32>>, k: i32) -> i32 {
+        struct UnionFind {
+            p: Vec<usize>,
+            size: Vec<usize>,
+        }
+
+        impl UnionFind {
+            fn new(n: usize) -> Self {
+                Self {
+                    p: (0..n).collect(),
+                    size: vec![1; n],
+                }
+            }
+
+            fn find(&mut self, x: usize) -> usize {
+                if self.p[x] != x {
+                    self.p[x] = self.find(self.p[x]);
+                }
+                self.p[x]
+            }
+
+            fn union(&mut self, a: usize, b: usize) -> bool {
+                let pa = self.find(a);
+                let pb = self.find(b);
+                if pa == pb {
+                    return false;
+                }
+                if self.size[pa] > self.size[pb] {
+                    self.p[pb] = pa;
+                    self.size[pa] += self.size[pb];
+                } else {
+                    self.p[pa] = pb;
+                    self.size[pb] += self.size[pa];
+                }
+                true
+            }
+        }
+
+        edges.sort_unstable_by_key(|e| e[2]);
+        let mut uf = UnionFind::new(n as usize);
+        let mut cnt = n;
+
+        for e in edges.iter().rev() {
+            if uf.union(e[0] as usize, e[1] as usize) {
+                cnt -= 1;
+                if cnt < k {
+                    return e[2];
+                }
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3608](https://leetcode.cn/problems/minimum-time-for-k-connected-components/description/) · [LeetCode #3608](https://leetcode.com/problems/minimum-time-for-k-connected-components/description/)。

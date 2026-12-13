@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-a-peak-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-peak-element-ii/description/) · [源码文件](./1901%20Find%20a%20Peak%20Element%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-a-peak-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-peak-element-ii/description/) | 源码：[JavaScript](./1901%20Find%20a%20Peak%20Element%20II.js) · [Go](./1901%20Find%20a%20Peak%20Element%20II.go) · [Rust](./1901%20Find%20a%20Peak%20Element%20II.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1901 Find a Peak Element II.js](./1901%20Find%20a%20Peak%20Element%20II.js)
 
 ```javascript
@@ -163,9 +165,72 @@ function findPeakGrid(mat) {
 }
 ```
 
+### Go
+
+> 源码：[1901 Find a Peak Element II.go](./1901%20Find%20a%20Peak%20Element%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-a-peak-element-ii/description/
+
+func findPeakGrid(mat [][]int) []int {
+	maxPos := func(arr []int) int {
+		j := 0
+		for i := 1; i < len(arr); i++ {
+			if arr[i] > arr[j] {
+				j = i
+			}
+		}
+		return j
+	}
+	l, r := 0, len(mat)-1
+	for l < r {
+		mid := (l + r) >> 1
+		j := maxPos(mat[mid])
+		if mat[mid][j] > mat[mid+1][j] {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return []int{l, maxPos(mat[l])}
+}
+```
+
+### Rust
+
+> 源码：[1901 Find a Peak Element II.rs](./1901%20Find%20a%20Peak%20Element%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-a-peak-element-ii/description/
+
+impl Solution {
+    pub fn find_peak_grid(mat: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut l: usize = 0;
+        let mut r: usize = mat.len() - 1;
+        while l < r {
+            let mid: usize = (l + r) >> 1;
+            let j: usize = mat[mid]
+                .iter()
+                .position(|&x| x == *mat[mid].iter().max().unwrap())
+                .unwrap();
+            if mat[mid][j] > mat[mid + 1][j] {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        let j: usize = mat[l]
+            .iter()
+            .position(|&x| x == *mat[l].iter().max().unwrap())
+            .unwrap();
+        vec![l as i32, j as i32]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1901](https://leetcode.cn/problems/find-a-peak-element-ii/description/) · [LeetCode #1901](https://leetcode.com/problems/find-a-peak-element-ii/description/)。

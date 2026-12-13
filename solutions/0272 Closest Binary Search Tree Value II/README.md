@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉搜索树`、`双指针`、`二叉树`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-binary-search-tree-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-binary-search-tree-value-ii/description/) · [源码文件](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-binary-search-tree-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-binary-search-tree-value-ii/description/) | 源码：[JavaScript](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.js) · [Go](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.go) · [Rust](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[272 Closest Binary Search Tree Value II.js](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.js)
 
 ```javascript
@@ -117,9 +119,96 @@ var closestKValues = function(root, target, k) {
 };
 ```
 
+### Go
+
+> 源码：[272 Closest Binary Search Tree Value II.go](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-binary-search-tree-value-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func closestKValues(root *TreeNode, target float64, k int) []int {
+	var ans []int
+	var dfs func(root *TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		if len(ans) < k {
+			ans = append(ans, root.Val)
+		} else {
+			if math.Abs(float64(root.Val)-target) >= math.Abs(float64(ans[0])-target) {
+				return
+			}
+			ans = ans[1:]
+			ans = append(ans, root.Val)
+		}
+		dfs(root.Right)
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[272 Closest Binary Search Tree Value II.rs](./272%20Closest%20Binary%20Search%20Tree%20Value%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-binary-search-tree-value-ii/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn closest_k_values(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        target: f64,
+        k: i32,
+    ) -> Vec<i32> {
+        fn dfs(
+            node: &Option<Rc<RefCell<TreeNode>>>,
+            target: f64,
+            k: usize,
+            ans: &mut VecDeque<i32>,
+        ) {
+            let Some(rc) = node else {
+                return;
+            };
+            let n = rc.borrow();
+            dfs(&n.left, target, k, ans);
+            if ans.len() < k {
+                ans.push_back(n.val);
+            } else {
+                if (n.val as f64 - target).abs() >= (ans[0] as f64 - target).abs() {
+                    return;
+                }
+                ans.pop_front();
+                ans.push_back(n.val);
+            }
+            dfs(&n.right, target, k, ans);
+        }
+
+        let mut ans = VecDeque::new();
+        dfs(&root, target, k.max(0) as usize, &mut ans);
+        ans.into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #272](https://leetcode.cn/problems/closest-binary-search-tree-value-ii/description/) · [LeetCode #272](https://leetcode.com/problems/closest-binary-search-tree-value-ii/description/)。

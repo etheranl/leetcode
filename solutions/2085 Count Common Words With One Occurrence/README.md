@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-common-words-with-one-occurrence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-common-words-with-one-occurrence/description/) · [源码文件](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-common-words-with-one-occurrence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-common-words-with-one-occurrence/description/) | 源码：[JavaScript](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.js) · [Go](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.go) · [Rust](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2085 Count Common Words With One Occurrence.js](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.js)
 
 ```javascript
@@ -123,9 +125,77 @@ function countWords(words1, words2) {
 }
 ```
 
+### Go
+
+> 源码：[2085 Count Common Words With One Occurrence.go](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-common-words-with-one-occurrence/description/
+
+func countWords(words1 []string, words2 []string) (ans int) {
+	cnt1 := map[string]int{}
+	cnt2 := map[string]int{}
+	for _, w := range words1 {
+		cnt1[w]++
+	}
+	for _, w := range words2 {
+		cnt2[w]++
+	}
+	for w, v := range cnt1 {
+		if v == 1 && cnt2[w] == 1 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2085 Count Common Words With One Occurrence.rs](./2085%20Count%20Common%20Words%20With%20One%20Occurrence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-common-words-with-one-occurrence/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn count_words(words1: Vec<String>, words2: Vec<String>) -> i32 {
+        let mut states = HashMap::<_, u8>::new();
+
+        for word in words1 {
+            states.entry(word).and_modify(|c| *c = 1).or_insert(0);
+        }
+
+        let mut result = 0;
+
+        for word in words2 {
+            if let Entry::Occupied(mut entry) = states.entry(word) {
+                let state = entry.get_mut();
+
+                if *state == 0 {
+                    result += 1;
+                    *state = 2;
+                } else {
+                    if *state == 2 {
+                        result -= 1;
+                    }
+
+                    entry.remove();
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2085](https://leetcode.cn/problems/count-common-words-with-one-occurrence/description/) · [LeetCode #2085](https://leetcode.com/problems/count-common-words-with-one-occurrence/description/)。

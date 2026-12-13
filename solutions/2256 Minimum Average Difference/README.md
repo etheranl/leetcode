@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-average-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-average-difference/description/) · [源码文件](./2256%20Minimum%20Average%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-average-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-average-difference/description/) | 源码：[JavaScript](./2256%20Minimum%20Average%20Difference.js) · [Go](./2256%20Minimum%20Average%20Difference.go) · [Rust](./2256%20Minimum%20Average%20Difference.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2256 Minimum Average Difference.js](./2256%20Minimum%20Average%20Difference.js)
 
 ```javascript
@@ -133,9 +135,92 @@ function minimumAverageDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2256 Minimum Average Difference.go](./2256%20Minimum%20Average%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-average-difference/description/
+
+func minimumAverageDifference(nums []int) (ans int) {
+	n := len(nums)
+	pre, suf := 0, 0
+	for _, x := range nums {
+		suf += x
+	}
+	mi := suf
+	for i, x := range nums {
+		pre += x
+		suf -= x
+		a := pre / (i + 1)
+		b := 0
+		if n-i-1 != 0 {
+			b = suf / (n - i - 1)
+		}
+		if t := abs(a - b); t < mi {
+			ans = i
+			mi = t
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2256 Minimum Average Difference.rs](./2256%20Minimum%20Average%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-average-difference/description/
+
+impl Solution {
+    pub fn minimum_average_difference(nums: Vec<i32>) -> i32 {
+        let mut left_sum = 0;
+        let mut left_count = 0;
+        let mut right_sum = nums.iter().fold(0_u64, |sum, &x| sum + u64::from(x.cast_unsigned()));
+        let mut right_count = nums.len() as u64;
+        let mut min_diff = u64::MAX;
+        let mut min_diff_index = 0;
+
+        for num in nums {
+            let num = u64::from(num.cast_unsigned());
+
+            left_count += 1;
+            right_count -= 1;
+            left_sum += num;
+            right_sum -= num;
+
+            let left_average = left_sum / left_count;
+            let right_average = right_sum.checked_div(right_count).unwrap_or(0);
+
+            let diff = left_average.abs_diff(right_average);
+
+            if diff < min_diff {
+                min_diff = diff;
+                min_diff_index = left_count;
+
+                if diff == 0 {
+                    break;
+                }
+            }
+        }
+
+        (min_diff_index - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2256](https://leetcode.cn/problems/minimum-average-difference/description/) · [LeetCode #2256](https://leetcode.com/problems/minimum-average-difference/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-maximum-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-maximum-frequency/description/) · [源码文件](./3005%20Count%20Elements%20With%20Maximum%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-maximum-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-maximum-frequency/description/) | 源码：[JavaScript](./3005%20Count%20Elements%20With%20Maximum%20Frequency.js) · [Go](./3005%20Count%20Elements%20With%20Maximum%20Frequency.go) · [Rust](./3005%20Count%20Elements%20With%20Maximum%20Frequency.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3005 Count Elements With Maximum Frequency.js](./3005%20Count%20Elements%20With%20Maximum%20Frequency.js)
 
 ```javascript
@@ -125,9 +127,61 @@ var maxFrequencyElements = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3005 Count Elements With Maximum Frequency.go](./3005%20Count%20Elements%20With%20Maximum%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-elements-with-maximum-frequency/description/
+
+func maxFrequencyElements(nums []int) (ans int) {
+	cnt := [101]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	mx := -1
+	for _, x := range cnt {
+		if mx < x {
+			mx, ans = x, x
+		} else if mx == x {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3005 Count Elements With Maximum Frequency.rs](./3005%20Count%20Elements%20With%20Maximum%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-elements-with-maximum-frequency/description/
+
+impl Solution {
+    pub fn max_frequency_elements(nums: Vec<i32>) -> i32 {
+        let mut cnt = [0; 101];
+        for &x in &nums {
+            cnt[x as usize] += 1;
+        }
+        let mut ans = 0;
+        let mut mx = -1;
+        for &x in &cnt {
+            if mx < x {
+                mx = x;
+                ans = x;
+            } else if mx == x {
+                ans += x;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3005](https://leetcode.cn/problems/count-elements-with-maximum-frequency/description/) · [LeetCode #3005](https://leetcode.com/problems/count-elements-with-maximum-frequency/description/)。

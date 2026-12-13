@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`并查集`、`二叉搜索树`、`记忆化`、`数组`、`数学`、`分治`、`动态规划`、`二叉树`、`组合数学`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/) · [源码文件](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/) | 源码：[JavaScript](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.js) · [Go](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.go) · [Rust](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1569 Number of Ways to Reorder Array to Get Same BST.js](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.js)
 
 ```javascript
@@ -173,9 +175,158 @@ function numOfWays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1569 Number of Ways to Reorder Array to Get Same BST.go](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/
+
+func numOfWays(nums []int) int {
+	n := len(nums)
+	const mod = 1e9 + 7
+	c := make([][]int, n)
+	for i := range c {
+		c[i] = make([]int, n)
+	}
+	c[0][0] = 1
+	for i := 1; i < n; i++ {
+		c[i][0] = 1
+		for j := 1; j <= i; j++ {
+			c[i][j] = (c[i-1][j] + c[i-1][j-1]) % mod
+		}
+	}
+	var dfs func(nums []int) int
+	dfs = func(nums []int) int {
+		if len(nums) < 2 {
+			return 1
+		}
+		var left, right []int
+		for _, x := range nums[1:] {
+			if x < nums[0] {
+				left = append(left, x)
+			} else {
+				right = append(right, x)
+			}
+		}
+		m, n := len(left), len(right)
+		a, b := dfs(left), dfs(right)
+		return c[m+n][m] * a % mod * b % mod
+	}
+	return (dfs(nums) - 1 + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[1569 Number of Ways to Reorder Array to Get Same BST.rs](./1569%20Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/
+
+const MODULUS: u32 = 1_000_000_007;
+
+struct Context<'a> {
+    combinations: &'a mut [u32],
+    n: usize,
+    buffer: &'a mut [i32],
+}
+
+impl Context<'_> {
+    fn get_combination(&self, n: usize, k: usize) -> u32 {
+        self.combinations[self.n * n + k]
+    }
+}
+
+impl Solution {
+    fn combinations(n: usize) -> Box<[u32]> {
+        let mut buffer = vec![0_u32; n * n].into_boxed_slice();
+        let mut iter = buffer.chunks_exact_mut(n);
+        let mut top_row = iter.next().unwrap();
+
+        top_row[0] = 1;
+
+        for (count, row) in (2..).zip(iter) {
+            let mut top_left = 0;
+
+            for (target, &mut top) in row.iter_mut().zip(top_row).take(count) {
+                *target = top_left + top;
+                *target = (*target).checked_sub(MODULUS).unwrap_or(*target);
+
+                top_left = top;
+            }
+
+            top_row = row;
+        }
+
+        buffer
+    }
+
+    fn partition<'a>(nums: &'a mut [i32], key: i32, buffer: &mut [i32]) -> (&'a mut [i32], &'a mut [i32]) {
+        assert!(nums.len() <= buffer.len());
+
+        let mut left_count = 0;
+        let mut i = 0;
+
+        while let Some(&num) = nums.get(i) {
+            if num < key {
+                nums[left_count] = num;
+                left_count += 1;
+            } else {
+                buffer[i - left_count] = num;
+            }
+
+            i += 1;
+        }
+
+        let result = nums.split_at_mut(left_count);
+
+        result.1.copy_from_slice(&buffer[..i - left_count]);
+
+        result
+    }
+
+    fn multiply(lhs: u32, rhs: u32) -> u32 {
+        ((u64::from(lhs) * u64::from(rhs)) % u64::from(MODULUS)) as _
+    }
+
+    fn helper(context: &mut Context, nums: &mut [i32]) -> u32 {
+        if let Some((&mut first, rest)) = nums.split_first_mut() {
+            let (left, right) = Self::partition(rest, first, context.buffer);
+            let left_count = Self::helper(context, left);
+            let right_count = Self::helper(context, right);
+            let combinations = context.get_combination(left.len() + right.len(), left.len());
+
+            Self::multiply(Self::multiply(left_count, right_count), combinations)
+        } else {
+            1
+        }
+    }
+
+    pub fn num_of_ways(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+        let n = nums.len();
+
+        let total_count = Self::helper(
+            &mut Context {
+                combinations: &mut Self::combinations(n),
+                n,
+                buffer: &mut vec![0; n - 1].into_boxed_slice(),
+            },
+            &mut nums,
+        );
+
+        let result = total_count + MODULUS - 1;
+
+        result.checked_sub(MODULUS).unwrap_or(result) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1569](https://leetcode.cn/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/) · [LeetCode #1569](https://leetcode.com/problems/number-of-ways-to-reorder-array-to-get-same-bst/description/)。

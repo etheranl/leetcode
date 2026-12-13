@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-cyclic-rotations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-cyclic-rotations/description/) · [源码文件](./4044%20Count%20Good%20Cyclic%20Rotations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-cyclic-rotations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-cyclic-rotations/description/) | 源码：[JavaScript](./4044%20Count%20Good%20Cyclic%20Rotations.js) · [Go](./4044%20Count%20Good%20Cyclic%20Rotations.go) · [Rust](./4044%20Count%20Good%20Cyclic%20Rotations.rs)
 
 ## 题目描述
 
@@ -184,6 +184,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4044 Count Good Cyclic Rotations.js](./4044%20Count%20Good%20Cyclic%20Rotations.js)
 
 ```javascript
@@ -217,9 +219,78 @@ function countGoodRotations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4044 Count Good Cyclic Rotations.go](./4044%20Count%20Good%20Cyclic%20Rotations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-cyclic-rotations/description/
+
+func countGoodRotations(nums []int) int {
+	n := len(nums)
+	m := n / 2
+
+	var l, r int64
+	for i := 0; i < m; i++ {
+		l += int64(nums[i])
+	}
+	for i := m; i < n; i++ {
+		r += int64(nums[i])
+	}
+
+	ans := 0
+	if l > r {
+		ans++
+	}
+
+	for i := 0; i < n-1; i++ {
+		l -= int64(nums[i])
+		r += int64(nums[i])
+		l += int64(nums[(i+m)%n])
+		r -= int64(nums[(i+m)%n])
+		if l > r {
+			ans++
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4044 Count Good Cyclic Rotations.rs](./4044%20Count%20Good%20Cyclic%20Rotations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-cyclic-rotations/description/
+
+impl Solution {
+    pub fn count_good_rotations(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let m = n / 2;
+        let mut l: i64 = nums[..m].iter().map(|&x| x as i64).sum();
+        let mut r: i64 = nums[m..].iter().map(|&x| x as i64).sum();
+
+        let mut ans = if l > r { 1 } else { 0 };
+        for i in 0..n - 1 {
+            let out_left = nums[i] as i64;
+            let into_left = nums[(i + m) % n] as i64;
+            l -= out_left;
+            r += out_left;
+            l += into_left;
+            r -= into_left;
+            if l > r {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4044](https://leetcode.cn/problems/count-good-cyclic-rotations/description/) · [LeetCode #4044](https://leetcode.com/problems/count-good-cyclic-rotations/description/)。

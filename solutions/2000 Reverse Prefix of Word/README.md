@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-prefix-of-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-prefix-of-word/description/) · [源码文件](./2000%20Reverse%20Prefix%20of%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-prefix-of-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-prefix-of-word/description/) | 源码：[JavaScript](./2000%20Reverse%20Prefix%20of%20Word.js) · [Go](./2000%20Reverse%20Prefix%20of%20Word.go) · [Rust](./2000%20Reverse%20Prefix%20of%20Word.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2000 Reverse Prefix of Word.js](./2000%20Reverse%20Prefix%20of%20Word.js)
 
 ```javascript
@@ -122,9 +124,47 @@ function reversePrefix(word, ch) {
 }
 ```
 
+### Go
+
+> 源码：[2000 Reverse Prefix of Word.go](./2000%20Reverse%20Prefix%20of%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-prefix-of-word/description/
+
+func reversePrefix(word string, ch byte) string {
+	j := strings.IndexByte(word, ch)
+	if j < 0 {
+		return word
+	}
+	s := []byte(word)
+	for i := 0; i < j; i++ {
+		s[i], s[j] = s[j], s[i]
+		j--
+	}
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[2000 Reverse Prefix of Word.rs](./2000%20Reverse%20Prefix%20of%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-prefix-of-word/description/
+
+impl Solution {
+    pub fn reverse_prefix(word: String, ch: char) -> String {
+        match word.find(ch) {
+            Some(i) => word[..=i].chars().rev().collect::<String>() + &word[i + 1..],
+            None => word,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2000](https://leetcode.cn/problems/reverse-prefix-of-word/description/) · [LeetCode #2000](https://leetcode.com/problems/reverse-prefix-of-word/description/)。

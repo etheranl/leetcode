@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-upper-bound/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-upper-bound/description/) · [源码文件](./2774%20Array%20Upper%20Bound.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-upper-bound/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-upper-bound/description/) | 源码：[JavaScript](./2774%20Array%20Upper%20Bound.js)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2774 Array Upper Bound.js](./2774%20Array%20Upper%20Bound.js)
 
 ```javascript
@@ -118,5 +120,5 @@ Array.prototype.upperBound = function(target) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2774](https://leetcode.cn/problems/array-upper-bound/description/) · [LeetCode #2774](https://leetcode.com/problems/array-upper-bound/description/)。

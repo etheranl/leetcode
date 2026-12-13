@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-iii/description/) · [源码文件](./1306%20Jump%20Game%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-iii/description/) | 源码：[JavaScript](./1306%20Jump%20Game%20III.js) · [Go](./1306%20Jump%20Game%20III.go) · [Rust](./1306%20Jump%20Game%20III.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1306 Jump Game III.js](./1306%20Jump%20Game%20III.js)
 
 ```javascript
@@ -139,9 +141,78 @@ function canReach(arr, start) {
 }
 ```
 
+### Go
+
+> 源码：[1306 Jump Game III.go](./1306%20Jump%20Game%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-iii/description/
+
+func canReach(arr []int, start int) bool {
+	q := []int{start}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		if arr[i] == 0 {
+			return true
+		}
+		x := arr[i]
+		arr[i] = -1
+		for _, j := range []int{i + x, i - x} {
+			if j >= 0 && j < len(arr) && arr[j] >= 0 {
+				q = append(q, j)
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1306 Jump Game III.rs](./1306%20Jump%20Game%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-iii/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn can_reach(arr: Vec<i32>, start: i32) -> bool {
+        let mut arr = arr;
+        let mut state = (start, mem::replace(&mut arr[start as usize], -1));
+        let mut queue = VecDeque::new();
+
+        if state.1 == 0 {
+            true
+        } else {
+            loop {
+                for next in [state.0 - state.1, state.0 + state.1] {
+                    match arr.get_mut(next as usize) {
+                        None | Some(-1) => {}
+                        Some(0) => return true,
+                        Some(next_jump) => queue.push_back((next, mem::replace(next_jump, -1))),
+                    }
+                }
+
+                if let Some(next_state) = queue.pop_front() {
+                    state = next_state;
+                } else {
+                    break;
+                }
+            }
+
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1306](https://leetcode.cn/problems/jump-game-iii/description/) · [LeetCode #1306](https://leetcode.com/problems/jump-game-iii/description/)。

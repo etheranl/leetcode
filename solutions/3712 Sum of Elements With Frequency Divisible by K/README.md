@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-elements-with-frequency-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-elements-with-frequency-divisible-by-k/description/) · [源码文件](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-elements-with-frequency-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-elements-with-frequency-divisible-by-k/description/) | 源码：[JavaScript](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.js) · [Go](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.go) · [Rust](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3712 Sum of Elements With Frequency Divisible by K.js](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.js)
 
 ```javascript
@@ -147,9 +149,62 @@ function sumDivisibleByK(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3712 Sum of Elements With Frequency Divisible by K.go](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-elements-with-frequency-divisible-by-k/description/
+
+func sumDivisibleByK(nums []int, k int) (ans int) {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x, v := range cnt {
+		if v%k == 0 {
+			ans += x * v
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3712 Sum of Elements With Frequency Divisible by K.rs](./3712%20Sum%20of%20Elements%20With%20Frequency%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-elements-with-frequency-divisible-by-k/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn sum_divisible_by_k(nums: Vec<i32>, k: i32) -> i32 {
+        let k = NonZero::new(k.cast_unsigned()).unwrap();
+        let mut counts = [0_u32; 100];
+
+        for num in nums {
+            counts[num.cast_unsigned() as usize - 1] += 1;
+        }
+
+        let mut result = 0;
+
+        (1..).zip(&counts).for_each(|(i, &count)| {
+            if count % k == 0 {
+                result += i * count;
+            }
+        });
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3712](https://leetcode.cn/problems/sum-of-elements-with-frequency-divisible-by-k/description/) · [LeetCode #3712](https://leetcode.com/problems/sum-of-elements-with-frequency-divisible-by-k/description/)。

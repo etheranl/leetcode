@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-of-a-path-between-two-cities/description/) · [源码文件](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-of-a-path-between-two-cities/description/) | 源码：[JavaScript](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.js) · [Go](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.go) · [Rust](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2492 Minimum Score of a Path Between Two Cities.js](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.js)
 
 ```javascript
@@ -142,9 +144,84 @@ var minScore = function (n, roads) {
 };
 ```
 
+### Go
+
+> 源码：[2492 Minimum Score of a Path Between Two Cities.go](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-score-of-a-path-between-two-cities/description/
+
+func minScore(n int, roads [][]int) int {
+	g := make([][][2]int, n+1)
+	for _, e := range roads {
+		a, b, w := e[0], e[1], e[2]
+		g[a] = append(g[a], [2]int{b, w})
+		g[b] = append(g[b], [2]int{a, w})
+	}
+
+	vis := make([]bool, n+1)
+	ans := int(1e9)
+
+	var dfs func(int)
+	dfs = func(a int) {
+		vis[a] = true
+		for _, nb := range g[a] {
+			b, w := nb[0], nb[1]
+			ans = min(ans, w)
+			if !vis[b] {
+				dfs(b)
+			}
+		}
+	}
+
+	dfs(1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2492 Minimum Score of a Path Between Two Cities.rs](./2492%20Minimum%20Score%20of%20a%20Path%20Between%20Two%20Cities.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-score-of-a-path-between-two-cities/description/
+
+impl Solution {
+    pub fn min_score(n: i32, roads: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut g: Vec<Vec<(usize, i32)>> = vec![vec![]; n + 1];
+
+        for e in roads {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            let w = e[2];
+            g[a].push((b, w));
+            g[b].push((a, w));
+        }
+
+        let mut vis = vec![false; n + 1];
+        let mut ans = i32::MAX;
+
+        fn dfs(a: usize, g: &Vec<Vec<(usize, i32)>>, vis: &mut Vec<bool>, ans: &mut i32) {
+            vis[a] = true;
+
+            for &(b, w) in &g[a] {
+                *ans = (*ans).min(w);
+                if !vis[b] {
+                    dfs(b, g, vis, ans);
+                }
+            }
+        }
+
+        dfs(1, &g, &mut vis, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2492](https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/description/) · [LeetCode #2492](https://leetcode.com/problems/minimum-score-of-a-path-between-two-cities/description/)。

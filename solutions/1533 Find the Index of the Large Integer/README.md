@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-the-large-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-the-large-integer/description/) · [源码文件](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-the-large-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-the-large-integer/description/) | 源码：[JavaScript](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.js) · [Go](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.go) · [Rust](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1533 Find the Index of the Large Integer.js](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.js)
 
 ```javascript
@@ -149,10 +151,136 @@ var getIndex = function(reader) {
 };
 ```
 
+### Go
+
+> 源码：[1533 Find the Index of the Large Integer.go](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-index-of-the-large-integer/description/
+
+/**
+ * // This is the ArrayReader's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type ArrayReader struct {
+ * }
+ * // Compares the sum of arr[l..r] with the sum of arr[x..y]
+ * // return 1 if sum(arr[l..r]) > sum(arr[x..y])
+ * // return 0 if sum(arr[l..r]) == sum(arr[x..y])
+ * // return -1 if sum(arr[l..r]) < sum(arr[x..y])
+ * func (this *ArrayReader) compareSub(l, r, x, y int) int {}
+ *
+ * // Returns the length of the array
+ * func (this *ArrayReader) length() int {}
+ */
+
+func getIndex(reader *ArrayReader) int {
+	left, right := 0, reader.length()-1
+	for left < right {
+		t1, t2, t3 := left, left+(right-left)/3, left+(right-left)/3*2+1
+		cmp := reader.compareSub(t1, t2, t2+1, t3)
+		if cmp == 0 {
+			left = t3 + 1
+		} else if cmp == 1 {
+			right = t2
+		} else {
+			left, right = t2+1, t3
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[1533 Find the Index of the Large Integer.rs](./1533%20Find%20the%20Index%20of%20the%20Large%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-index-of-the-large-integer/description/
+
+use std::cmp::Ordering::*;
+
+struct ArrayReader {
+    n: usize,
+    small: i32,
+    diff: i32,
+    index: usize,
+}
+
+impl ArrayReader {
+    fn new(arr: Vec<i32>) -> Self {
+        let n = arr.len();
+        let small = arr[0].min(arr[1]);
+        let mut diff = 0;
+        let mut index = 0;
+        for i in 0..n {
+            if arr[i] > small {
+                diff = arr[i] - small;
+                index = i;
+                break;
+            }
+        }
+        ArrayReader {
+            n,
+            small,
+            diff,
+            index,
+        }
+    }
+
+    #[allow(non_snake_case)]
+    fn compareSub(&self, l: i32, r: i32, x: i32, y: i32) -> i32 {
+        let i = self.index as i32;
+        let s1 = (r - l + 1) * self.small + if l <= i && i <= r { self.diff } else { 0 };
+        let s2 = (y - x + 1) * self.small + if x <= i && i <= y { self.diff } else { 0 };
+        match s1.cmp(&s2) {
+            Equal => 0,
+            Greater => 1,
+            Less => -1,
+        }
+    }
+
+    fn length(&self) -> i32 {
+        self.n as i32
+    }
+}
+
+impl Solution {
+    pub fn get_index(reader: &ArrayReader) -> i32 {
+        let n = reader.length();
+        let mut l = 0;
+        let mut r = n - 1;
+        while l < r {
+            let w = r - l + 1;
+            let m = l + w / 2;
+            if w % 2 == 0 {
+                let cmp = reader.compareSub(l, m - 1, m, r);
+                if cmp == 1 {
+                    r = m - 1;
+                } else {
+                    l = m;
+                }
+            } else {
+                let cmp = reader.compareSub(l, m - 1, m + 1, r);
+                if cmp == 0 {
+                    return m;
+                }
+                if cmp == 1 {
+                    r = m - 1;
+                } else {
+                    l = m + 1;
+                }
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1533](https://leetcode.cn/problems/find-the-index-of-the-large-integer/description/) · [LeetCode #1533](https://leetcode.com/problems/find-the-index-of-the-large-integer/description/)。

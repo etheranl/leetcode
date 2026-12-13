@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-and-merge-array-transformation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-and-merge-array-transformation/description/) · [源码文件](./3690%20Split%20and%20Merge%20Array%20Transformation.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-and-merge-array-transformation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-and-merge-array-transformation/description/) | 源码：[JavaScript](./3690%20Split%20and%20Merge%20Array%20Transformation.js) · [Go](./3690%20Split%20and%20Merge%20Array%20Transformation.go) · [Rust](./3690%20Split%20and%20Merge%20Array%20Transformation.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3690 Split and Merge Array Transformation.js](./3690%20Split%20and%20Merge%20Array%20Transformation.js)
 
 ```javascript
@@ -194,9 +196,141 @@ var minSplitMerge = function(nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[3690 Split and Merge Array Transformation.go](./3690%20Split%20and%20Merge%20Array%20Transformation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-and-merge-array-transformation/description/
+
+func minSplitMerge(nums1 []int, nums2 []int) int {
+	n := len(nums1)
+
+	toArr := func(nums []int) [6]int {
+		var t [6]int
+		for i, x := range nums {
+			t[i] = x
+		}
+		return t
+	}
+
+	start := toArr(nums1)
+	target := toArr(nums2)
+
+	vis := map[[6]int]bool{start: true}
+	q := [][6]int{start}
+
+	for ans := 0; ; ans++ {
+		nq := [][6]int{}
+		for _, cur := range q {
+			if cur == target {
+				return ans
+			}
+			for l := 0; l < n; l++ {
+				for r := l; r < n; r++ {
+					remain := []int{}
+					for i := 0; i < l; i++ {
+						remain = append(remain, cur[i])
+					}
+					for i := r + 1; i < n; i++ {
+						remain = append(remain, cur[i])
+					}
+
+					sub := []int{}
+					for i := l; i <= r; i++ {
+						sub = append(sub, cur[i])
+					}
+
+					for pos := 0; pos <= len(remain); pos++ {
+						nxtSlice := []int{}
+						nxtSlice = append(nxtSlice, remain[:pos]...)
+						nxtSlice = append(nxtSlice, sub...)
+						nxtSlice = append(nxtSlice, remain[pos:]...)
+
+						nxt := toArr(nxtSlice)
+						if !vis[nxt] {
+							vis[nxt] = true
+							nq = append(nq, nxt)
+						}
+					}
+				}
+			}
+		}
+		q = nq
+	}
+}
+```
+
+### Rust
+
+> 源码：[3690 Split and Merge Array Transformation.rs](./3690%20Split%20and%20Merge%20Array%20Transformation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-and-merge-array-transformation/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_split_merge(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let n = nums1.len();
+        let to_arr = |nums: &[i32]| -> [i32; 6] {
+            let mut t = [0; 6];
+            t[..nums.len()].copy_from_slice(nums);
+            t
+        };
+
+        let start = to_arr(&nums1);
+        let target = to_arr(&nums2);
+        let mut vis = HashSet::new();
+        vis.insert(start);
+        let mut q = vec![start];
+
+        let mut ans = 0;
+        loop {
+            let mut nq = Vec::new();
+            for cur in q {
+                if cur == target {
+                    return ans;
+                }
+                for l in 0..n {
+                    for r in l..n {
+                        let mut remain = Vec::with_capacity(n - (r - l + 1));
+                        remain.extend_from_slice(&cur[..l]);
+                        remain.extend_from_slice(&cur[r + 1..n]);
+                        let sub = &cur[l..=r];
+
+                        for pos in 0..=remain.len() {
+                            let mut nxt = [0; 6];
+                            let mut idx = 0;
+                            for &v in &remain[..pos] {
+                                nxt[idx] = v;
+                                idx += 1;
+                            }
+                            for &v in sub {
+                                nxt[idx] = v;
+                                idx += 1;
+                            }
+                            for &v in &remain[pos..] {
+                                nxt[idx] = v;
+                                idx += 1;
+                            }
+                            if vis.insert(nxt) {
+                                nq.push(nxt);
+                            }
+                        }
+                    }
+                }
+            }
+            q = nq;
+            ans += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3690](https://leetcode.cn/problems/split-and-merge-array-transformation/description/) · [LeetCode #3690](https://leetcode.com/problems/split-and-merge-array-transformation/description/)。

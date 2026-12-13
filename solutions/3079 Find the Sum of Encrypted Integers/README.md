@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-encrypted-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-encrypted-integers/description/) · [源码文件](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-encrypted-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-encrypted-integers/description/) | 源码：[JavaScript](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.js) · [Go](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.go) · [Rust](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3079 Find the Sum of Encrypted Integers.js](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.js)
 
 ```javascript
@@ -120,9 +122,64 @@ function sumOfEncryptedInt(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3079 Find the Sum of Encrypted Integers.go](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-sum-of-encrypted-integers/description/
+
+func sumOfEncryptedInt(nums []int) (ans int) {
+	encrypt := func(x int) int {
+		mx, p := 0, 0
+		for ; x > 0; x /= 10 {
+			mx = max(mx, x%10)
+			p = p*10 + 1
+		}
+		return mx * p
+	}
+	for _, x := range nums {
+		ans += encrypt(x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3079 Find the Sum of Encrypted Integers.rs](./3079%20Find%20the%20Sum%20of%20Encrypted%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-sum-of-encrypted-integers/description/
+
+impl Solution {
+    pub fn sum_of_encrypted_int(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .map(|&num| {
+                let mut num = num.cast_unsigned();
+                let mut max_digit = 0;
+                let mut digit_count = 0;
+
+                while num != 0 {
+                    let digit = num % 10;
+
+                    num /= 10;
+
+                    max_digit = max_digit.max(digit);
+                    digit_count += 1;
+                }
+
+                ((u32::pow(10, digit_count) - 1) / 9 * max_digit).cast_signed()
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3079](https://leetcode.cn/problems/find-the-sum-of-encrypted-integers/description/) · [LeetCode #3079](https://leetcode.com/problems/find-the-sum-of-encrypted-integers/description/)。

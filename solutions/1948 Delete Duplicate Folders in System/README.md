@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`字典树`、`数组`、`哈希表`、`字符串`、`排序`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-duplicate-folders-in-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-duplicate-folders-in-system/description/) · [源码文件](./1948%20Delete%20Duplicate%20Folders%20in%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-duplicate-folders-in-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-duplicate-folders-in-system/description/) | 源码：[JavaScript](./1948%20Delete%20Duplicate%20Folders%20in%20System.js) · [Go](./1948%20Delete%20Duplicate%20Folders%20in%20System.go) · [Rust](./1948%20Delete%20Duplicate%20Folders%20in%20System.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1948 Delete Duplicate Folders in System.js](./1948%20Delete%20Duplicate%20Folders%20in%20System.js)
 
 ```javascript
@@ -214,9 +216,217 @@ function deleteDuplicateFolder(paths) {
 }
 ```
 
+### Go
+
+> 源码：[1948 Delete Duplicate Folders in System.go](./1948%20Delete%20Duplicate%20Folders%20in%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-duplicate-folders-in-system/description/
+
+type Trie struct {
+	children map[string]*Trie
+	deleted  bool
+}
+
+func NewTrie() *Trie {
+	return &Trie{
+		children: make(map[string]*Trie),
+	}
+}
+
+func deleteDuplicateFolder(paths [][]string) (ans [][]string) {
+	root := NewTrie()
+	for _, path := range paths {
+		cur := root
+		for _, name := range path {
+			if _, exists := cur.children[name]; !exists {
+				cur.children[name] = NewTrie()
+			}
+			cur = cur.children[name]
+		}
+	}
+
+	g := make(map[string]*Trie)
+
+	var dfs func(*Trie) string
+	dfs = func(node *Trie) string {
+		if len(node.children) == 0 {
+			return ""
+		}
+		var subs []string
+		for name, child := range node.children {
+			subs = append(subs, name+"("+dfs(child)+")")
+		}
+		sort.Strings(subs)
+		s := strings.Join(subs, "")
+		if existingNode, exists := g[s]; exists {
+			node.deleted = true
+			existingNode.deleted = true
+		} else {
+			g[s] = node
+		}
+		return s
+	}
+
+	var dfs2 func(*Trie, []string)
+	dfs2 = func(node *Trie, path []string) {
+		if node.deleted {
+			return
+		}
+		if len(path) > 0 {
+			ans = append(ans, append([]string{}, path...))
+		}
+		for name, child := range node.children {
+			dfs2(child, append(path, name))
+		}
+	}
+
+	dfs(root)
+	dfs2(root, []string{})
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1948 Delete Duplicate Folders in System.rs](./1948%20Delete%20Duplicate%20Folders%20in%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-duplicate-folders-in-system/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::{convert, str};
+
+type Name = [u8; 10];
+
+#[derive(Default)]
+struct Node {
+    children: HashMap<Name, Self>,
+    signature_id: u32,
+}
+
+struct Context1 {
+    signature_to_id: HashMap<Box<[(Name, u32)]>, u32>,
+    id_to_duplication: Vec<bool>,
+}
+
+struct Context2<'a> {
+    is_duplicated: Vec<bool>,
+    path: Vec<&'a str>,
+    result: Vec<Vec<String>>,
+}
+
+impl<'a> Context2<'a> {
+    fn enter_path(&mut self, name: &'a Name, f: impl FnOnce(&mut Self)) {
+        let length = name.iter().position(|&c| c == 0).unwrap_or(name.len());
+        let name = str::from_utf8(&name[..length]).unwrap();
+
+        self.path.push(name);
+
+        f(self);
+
+        self.path.pop();
+    }
+
+    fn add_path_to_result(&mut self) {
+        self.result
+            .push(self.path.iter().copied().map(str::to_string).collect());
+    }
+}
+
+impl Solution {
+    fn find_duplicates(context: &mut Context1, node: &mut Node) -> u32 {
+        let signature_id = if node.children.is_empty() {
+            u32::MAX
+        } else {
+            let mut signature = node
+                .children
+                .iter_mut()
+                .map(|(&name, node)| (name, Self::find_duplicates(context, node)))
+                .collect::<Box<_>>();
+
+            signature.sort_unstable_by_key(|&(name, _)| name);
+
+            match context.signature_to_id.entry(signature) {
+                Entry::Occupied(entry) => {
+                    let id = *entry.get();
+
+                    context.id_to_duplication[id as usize] = true;
+
+                    id
+                }
+                Entry::Vacant(entry) => {
+                    let id = context.id_to_duplication.len() as _;
+
+                    entry.insert(id);
+                    context.id_to_duplication.push(false);
+
+                    id
+                }
+            }
+        };
+
+        node.signature_id = signature_id;
+
+        signature_id
+    }
+
+    fn collect_results<'a>(context: &mut Context2<'a>, nodes: &'a HashMap<Name, Node>) {
+        for (name, child) in nodes {
+            if let Some(&is_duplicated) = context.is_duplicated.get(child.signature_id as usize) {
+                if !is_duplicated {
+                    context.enter_path(name, |context| {
+                        context.add_path_to_result();
+
+                        Self::collect_results(context, &child.children);
+                    });
+                }
+            } else {
+                context.enter_path(name, Context2::add_path_to_result);
+            }
+        }
+    }
+
+    pub fn delete_duplicate_folder(paths: Vec<Vec<String>>) -> Vec<Vec<String>> {
+        let mut root = Node::default();
+
+        for path in &paths {
+            let mut node = &mut root;
+
+            for component in path {
+                let mut new_component = [0_u8; 10];
+
+                new_component[..component.len()].copy_from_slice(component.as_bytes());
+
+                node = node.children.entry(new_component).or_insert_with(Node::default);
+            }
+        }
+
+        let mut cx1 = Context1 {
+            signature_to_id: HashMap::new(),
+            id_to_duplication: Vec::new(),
+        };
+
+        Self::find_duplicates(&mut cx1, &mut root);
+
+        let mut cx2 = Context2 {
+            is_duplicated: convert::identity(cx1).id_to_duplication,
+            path: Vec::new(),
+            result: Vec::new(),
+        };
+
+        Self::collect_results(&mut cx2, &root.children);
+
+        cx2.result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1948](https://leetcode.cn/problems/delete-duplicate-folders-in-system/description/) · [LeetCode #1948](https://leetcode.com/problems/delete-duplicate-folders-in-system/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/interleaving-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/interleaving-string/description/) · [源码文件](./97%20Interleaving%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/interleaving-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/interleaving-string/description/) | 源码：[JavaScript](./97%20Interleaving%20String.js) · [Go](./97%20Interleaving%20String.go) · [Rust](./97%20Interleaving%20String.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[97 Interleaving String.js](./97%20Interleaving%20String.js)
 
 ```javascript
@@ -157,9 +159,112 @@ var isInterleave = function (s1, s2, s3) {
 };
 ```
 
+### Go
+
+> 源码：[97 Interleaving String.go](./97%20Interleaving%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/interleaving-string/description/
+
+func isInterleave(s1 string, s2 string, s3 string) bool {
+	m, n := len(s1), len(s2)
+	if m+n != len(s3) {
+		return false
+	}
+
+	f := map[int]bool{}
+	var dfs func(int, int) bool
+	dfs = func(i, j int) bool {
+		if i >= m && j >= n {
+			return true
+		}
+		if v, ok := f[i*200+j]; ok {
+			return v
+		}
+		k := i + j
+		f[i*200+j] = (i < m && s1[i] == s3[k] && dfs(i+1, j)) || (j < n && s2[j] == s3[k] && dfs(i, j+1))
+		return f[i*200+j]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[97 Interleaving String.rs](./97%20Interleaving%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/interleaving-string/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn is_interleave(s1: String, s2: String, s3: String) -> bool {
+        let n = s1.len();
+        let m = s2.len();
+
+        if s1.len() + s2.len() != s3.len() {
+            return false;
+        }
+
+        let mut record = vec![vec![-1; m + 1]; n + 1];
+
+        Self::dfs(
+            &mut record,
+            n,
+            m,
+            0,
+            0,
+            &s1.chars().collect(),
+            &s2.chars().collect(),
+            &s3.chars().collect(),
+        )
+    }
+
+    #[allow(dead_code)]
+    fn dfs(
+        record: &mut Vec<Vec<i32>>,
+        n: usize,
+        m: usize,
+        i: usize,
+        j: usize,
+        s1: &Vec<char>,
+        s2: &Vec<char>,
+        s3: &Vec<char>,
+    ) -> bool {
+        if i >= n && j >= m {
+            return true;
+        }
+
+        if record[i][j] != -1 {
+            return record[i][j] == 1;
+        }
+
+        // Set the initial value
+        record[i][j] = 0;
+        let k = i + j;
+
+        // Let's try `s1` first
+        if i < n && s1[i] == s3[k] && Self::dfs(record, n, m, i + 1, j, s1, s2, s3) {
+            record[i][j] = 1;
+        }
+
+        // If the first approach does not succeed, let's then try `s2`
+        if record[i][j] == 0
+            && j < m
+            && s2[j] == s3[k]
+            && Self::dfs(record, n, m, i, j + 1, s1, s2, s3)
+        {
+            record[i][j] = 1;
+        }
+
+        record[i][j] == 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #97](https://leetcode.cn/problems/interleaving-string/description/) · [LeetCode #97](https://leetcode.com/problems/interleaving-string/description/)。

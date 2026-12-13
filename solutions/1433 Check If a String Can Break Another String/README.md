@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-can-break-another-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-can-break-another-string/description/) · [源码文件](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-can-break-another-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-can-break-another-string/description/) | 源码：[JavaScript](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.js) · [Go](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.go) · [Rust](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1433 Check If a String Can Break Another String.js](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.js)
 
 ```javascript
@@ -110,9 +112,74 @@ function checkIfCanBreak(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[1433 Check If a String Can Break Another String.go](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-string-can-break-another-string/description/
+
+func checkIfCanBreak(s1 string, s2 string) bool {
+	cs1 := []byte(s1)
+	cs2 := []byte(s2)
+	sort.Slice(cs1, func(i, j int) bool { return cs1[i] < cs1[j] })
+	sort.Slice(cs2, func(i, j int) bool { return cs2[i] < cs2[j] })
+	check := func(cs1, cs2 []byte) bool {
+		for i := range cs1 {
+			if cs1[i] < cs2[i] {
+				return false
+			}
+		}
+		return true
+	}
+	return check(cs1, cs2) || check(cs2, cs1)
+}
+```
+
+### Rust
+
+> 源码：[1433 Check If a String Can Break Another String.rs](./1433%20Check%20If%20a%20String%20Can%20Break%20Another%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-string-can-break-another-string/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn check_if_can_break(s1: String, s2: String) -> bool {
+        let mut counts = [0; 26];
+
+        for c in s1.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        for c in s2.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] -= 1;
+        }
+
+        let mut iter = counts.iter().scan(0, |sum, &x| {
+            *sum += x;
+
+            Some(*sum)
+        });
+
+        while let Some(sum) = iter.next() {
+            match sum.cmp(&0) {
+                Ordering::Less => return iter.all(|sum| sum <= 0),
+                Ordering::Equal => {}
+                Ordering::Greater => return iter.all(|sum| sum >= 0),
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1433](https://leetcode.cn/problems/check-if-a-string-can-break-another-string/description/) · [LeetCode #1433](https://leetcode.com/problems/check-if-a-string-can-break-another-string/description/)。

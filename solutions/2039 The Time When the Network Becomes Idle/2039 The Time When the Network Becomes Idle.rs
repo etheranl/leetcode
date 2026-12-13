@@ -1,0 +1,49 @@
+// @desc see:https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/
+
+use std::collections::VecDeque;
+use std::mem;
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn network_becomes_idle(edges: Vec<Vec<i32>>, patience: Vec<i32>) -> i32 {
+        let mut graph = vec![Vec::new(); patience.len()].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned();
+            let to = to.cast_unsigned();
+
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+        }
+
+        let mut states = patience;
+        let mut queue = VecDeque::from([0_u32]);
+        let mut double_distance = 0_u32;
+        let mut distance_minus_1 = u32::MAX;
+        let mut result = 0_u32;
+
+        loop {
+            double_distance += 4;
+            distance_minus_1 = distance_minus_1.wrapping_add(2);
+
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for &neighbor in &graph[node as usize] {
+                    if let Some(patience) = NonZeroU32::new(mem::take(&mut states[neighbor as usize]).cast_unsigned()) {
+                        result = result.max(double_distance - distance_minus_1 % patience);
+
+                        queue.push_back(neighbor);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+        }
+
+        result as _
+    }
+}

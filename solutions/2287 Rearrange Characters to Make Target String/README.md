@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-characters-to-make-target-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-characters-to-make-target-string/description/) · [源码文件](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-characters-to-make-target-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-characters-to-make-target-string/description/) | 源码：[JavaScript](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.js) · [Go](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.go) · [Rust](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2287 Rearrange Characters to Make Target String.js](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.js)
 
 ```javascript
@@ -132,9 +134,62 @@ function rearrangeCharacters(s, target) {
 }
 ```
 
+### Go
+
+> 源码：[2287 Rearrange Characters to Make Target String.go](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-characters-to-make-target-string/description/
+
+func rearrangeCharacters(s string, target string) int {
+	var cnt1, cnt2 [26]int
+	for _, c := range s {
+		cnt1[c-'a']++
+	}
+	for _, c := range target {
+		cnt2[c-'a']++
+	}
+	ans := 100
+	for i, v := range cnt2 {
+		if v > 0 {
+			ans = min(ans, cnt1[i]/v)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2287 Rearrange Characters to Make Target String.rs](./2287%20Rearrange%20Characters%20to%20Make%20Target%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-characters-to-make-target-string/description/
+
+impl Solution {
+    pub fn rearrange_characters(s: String, target: String) -> i32 {
+        let mut count1 = [0; 26];
+        let mut count2 = [0; 26];
+        for c in s.as_bytes() {
+            count1[(c - b'a') as usize] += 1;
+        }
+        for c in target.as_bytes() {
+            count2[(c - b'a') as usize] += 1;
+        }
+        let mut ans = i32::MAX;
+        for i in 0..26 {
+            if count2[i] != 0 {
+                ans = ans.min(count1[i] / count2[i]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2287](https://leetcode.cn/problems/rearrange-characters-to-make-target-string/description/) · [LeetCode #2287](https://leetcode.com/problems/rearrange-characters-to-make-target-string/description/)。

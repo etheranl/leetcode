@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`二分查找`、`动态规划`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/network-recovery-pathways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/network-recovery-pathways/description/) · [源码文件](./3620%20Network%20Recovery%20Pathways.js)
+> [力扣中文题面](https://leetcode.cn/problems/network-recovery-pathways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/network-recovery-pathways/description/) | 源码：[JavaScript](./3620%20Network%20Recovery%20Pathways.js) · [Go](./3620%20Network%20Recovery%20Pathways.go) · [Rust](./3620%20Network%20Recovery%20Pathways.rs)
 
 ## 题目描述
 
@@ -192,6 +192,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3620 Network Recovery Pathways.js](./3620%20Network%20Recovery%20Pathways.js)
 
 ```javascript
@@ -303,9 +305,182 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3620 Network Recovery Pathways.go](./3620%20Network%20Recovery%20Pathways.go)
+
+```go
+// @desc see:https://leetcode.com/problems/network-recovery-pathways/description/
+
+type Item struct {
+	d int
+	u int
+}
+
+type H []Item
+
+func (h H) Len() int            { return len(h) }
+func (h H) Less(i, j int) bool  { return h[i].d < h[j].d }
+func (h H) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *H) Push(x any)         { *h = append(*h, x.(Item)) }
+func (h *H) Pop() any           { x := (*h)[len(*h)-1]; *h = (*h)[:len(*h)-1]; return x }
+
+func findMaxPathScore(edges [][]int, online []bool, k int64) int {
+	n := len(online)
+	g := make([][][]int, n)
+
+	l, r := int(^uint(0)>>1), 0
+
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		if !online[u] || !online[v] {
+			continue
+		}
+		g[u] = append(g[u], []int{v, w})
+		if w < l {
+			l = w
+		}
+		if w > r {
+			r = w
+		}
+	}
+
+	check := func(mid int) bool {
+		const INF = int(^uint(0) >> 1)
+
+		dist := make([]int, n)
+		for i := range dist {
+			dist[i] = INF
+		}
+		dist[0] = 0
+
+		h := &H{}
+		heap.Push(h, Item{0, 0})
+
+		for h.Len() > 0 {
+			cur := heap.Pop(h).(Item)
+			d, u := cur.d, cur.u
+
+			if int64(d) > k {
+				return false
+			}
+			if u == n-1 {
+				return true
+			}
+			if dist[u] < d {
+				continue
+			}
+
+			for _, e := range g[u] {
+				v, w := e[0], e[1]
+				if w < mid {
+					continue
+				}
+				nd := d + w
+				if nd < dist[v] {
+					dist[v] = nd
+					heap.Push(h, Item{nd, v})
+				}
+			}
+		}
+
+		return false
+	}
+
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+
+	if check(l) {
+		return l
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3620 Network Recovery Pathways.rs](./3620%20Network%20Recovery%20Pathways.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/network-recovery-pathways/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn find_max_path_score(edges: Vec<Vec<i32>>, online: Vec<bool>, k: i64) -> i32 {
+        let n = online.len();
+        let mut g = vec![Vec::new(); n];
+        let mut l = i32::MAX;
+        let mut r = i32::MIN;
+
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2]);
+            if !online[u] || !online[v] {
+                continue;
+            }
+            g[u].push((v, w));
+            l = l.min(w);
+            r = r.max(w);
+        }
+
+        if l > r {
+            return if n <= 1 { 0 } else { -1 };
+        }
+
+        let check = |mid: i32| -> bool {
+            let mut dist = vec![i64::MAX; n];
+            dist[0] = 0;
+            let mut pq = BinaryHeap::new();
+            pq.push(Reverse((0i64, 0usize)));
+
+            while let Some(Reverse((d, u))) = pq.pop() {
+                if d > k {
+                    return false;
+                }
+                if u == n - 1 {
+                    return true;
+                }
+                if dist[u] < d {
+                    continue;
+                }
+                for &(v, w) in &g[u] {
+                    if w < mid {
+                        continue;
+                    }
+                    let nd = d + w as i64;
+                    if nd < dist[v] {
+                        dist[v] = nd;
+                        pq.push(Reverse((nd, v)));
+                    }
+                }
+            }
+            false
+        };
+
+        while l < r {
+            let mid = l + (r - l + 1) / 2;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+
+        if check(l) { l } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3620](https://leetcode.cn/problems/network-recovery-pathways/description/) · [LeetCode #3620](https://leetcode.com/problems/network-recovery-pathways/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`二分查找`、`Floyd 判圈算法`、`抽屉原理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-duplicate-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-duplicate-number/description/) · [源码文件](./287%20Find%20the%20Duplicate%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-duplicate-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-duplicate-number/description/) | 源码：[JavaScript](./287%20Find%20the%20Duplicate%20Number.js) · [Go](./287%20Find%20the%20Duplicate%20Number.go) · [Rust](./287%20Find%20the%20Duplicate%20Number.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[287 Find the Duplicate Number.js](./287%20Find%20the%20Duplicate%20Number.js)
 
 ```javascript
@@ -132,9 +134,57 @@ var findDuplicate = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[287 Find the Duplicate Number.go](./287%20Find%20the%20Duplicate%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-duplicate-number/description/
+
+func findDuplicate(nums []int) int {
+	return sort.Search(len(nums), func(x int) bool {
+		cnt := 0
+		for _, v := range nums {
+			if v <= x {
+				cnt++
+			}
+		}
+		return cnt > x
+	})
+}
+```
+
+### Rust
+
+> 源码：[287 Find the Duplicate Number.rs](./287%20Find%20the%20Duplicate%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-duplicate-number/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn find_duplicate(nums: Vec<i32>) -> i32 {
+        let mut left = 0;
+        let mut right = nums.len() - 1;
+
+        while left < right {
+            let mid = (left + right) >> 1;
+            let cnt = nums.iter().filter(|x| **x <= (mid as i32)).count();
+            if cnt > mid {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+
+        left as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #287](https://leetcode.cn/problems/find-the-duplicate-number/description/) · [LeetCode #287](https://leetcode.com/problems/find-the-duplicate-number/description/)。

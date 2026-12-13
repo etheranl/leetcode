@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-divisible-subset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-divisible-subset/description/) · [源码文件](./368%20Largest%20Divisible%20Subset.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-divisible-subset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-divisible-subset/description/) | 源码：[JavaScript](./368%20Largest%20Divisible%20Subset.js) · [Go](./368%20Largest%20Divisible%20Subset.go) · [Rust](./368%20Largest%20Divisible%20Subset.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[368 Largest Divisible Subset.js](./368%20Largest%20Divisible%20Subset.js)
 
 ```javascript
@@ -117,9 +119,87 @@ var largestDivisibleSubset = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[368 Largest Divisible Subset.go](./368%20Largest%20Divisible%20Subset.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-divisible-subset/description/
+
+func largestDivisibleSubset(nums []int) (ans []int) {
+	sort.Ints(nums)
+	n := len(nums)
+	f := make([]int, n)
+	k := 0
+	for i := 0; i < n; i++ {
+		f[i] = 1
+		for j := 0; j < i; j++ {
+			if nums[i]%nums[j] == 0 {
+				f[i] = max(f[i], f[j]+1)
+			}
+		}
+		if f[k] < f[i] {
+			k = i
+		}
+	}
+	m := f[k]
+	for i := k; m > 0; i-- {
+		if nums[k]%nums[i] == 0 && f[i] == m {
+			ans = append(ans, nums[i])
+			k = i
+			m--
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[368 Largest Divisible Subset.rs](./368%20Largest%20Divisible%20Subset.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-divisible-subset/description/
+
+impl Solution {
+    pub fn largest_divisible_subset(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        nums.sort();
+
+        let n = nums.len();
+        let mut f = vec![1; n];
+        let mut k = 0;
+
+        for i in 0..n {
+            for j in 0..i {
+                if nums[i] % nums[j] == 0 {
+                    f[i] = f[i].max(f[j] + 1);
+                }
+            }
+            if f[k] < f[i] {
+                k = i;
+            }
+        }
+
+        let mut m = f[k];
+        let mut ans = Vec::new();
+
+        for i in (0..=k).rev() {
+            if nums[k] % nums[i] == 0 && f[i] == m {
+                ans.push(nums[i]);
+                k = i;
+                m -= 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #368](https://leetcode.cn/problems/largest-divisible-subset/description/) · [LeetCode #368](https://leetcode.com/problems/largest-divisible-subset/description/)。

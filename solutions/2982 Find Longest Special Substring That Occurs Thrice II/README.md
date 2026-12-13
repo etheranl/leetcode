@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`二分查找`、`计数`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-longest-special-substring-that-occurs-thrice-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/description/) · [源码文件](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-longest-special-substring-that-occurs-thrice-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/description/) | 源码：[JavaScript](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.js) · [Go](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.go) · [Rust](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2982 Find Longest Special Substring That Occurs Thrice II.js](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.js)
 
 ```javascript
@@ -157,9 +159,105 @@ function maximumLength(s) {
 }
 ```
 
+### Go
+
+> 源码：[2982 Find Longest Special Substring That Occurs Thrice II.go](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/description/
+
+func maximumLength(s string) int {
+	n := len(s)
+	l, r := 0, n
+	check := func(x int) bool {
+		cnt := [26]int{}
+		for i := 0; i < n; {
+			j := i + 1
+			for j < n && s[j] == s[i] {
+				j++
+			}
+			k := s[i] - 'a'
+			cnt[k] += max(0, j-i-x+1)
+			if cnt[k] >= 3 {
+				return true
+			}
+			i = j
+		}
+		return false
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	if l == 0 {
+		return -1
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2982 Find Longest Special Substring That Occurs Thrice II.rs](./2982%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/description/
+
+impl Solution {
+    fn push(lengths: &mut (u32, u32, u32), length: u32) {
+        if length > lengths.1 {
+            (lengths.0, lengths.1) = if length > lengths.0 {
+                (length, lengths.0)
+            } else {
+                (lengths.0, length)
+            };
+        } else if length > lengths.2 {
+            lengths.2 = length;
+        }
+    }
+
+    pub fn maximum_length(s: String) -> i32 {
+        let mut max_lengths = [(0_u32, 0_u32, 0_u32); 26];
+        let mut prev = b'a';
+        let mut length = 0;
+
+        for c in s.bytes() {
+            if c == prev {
+                length += 1;
+            } else {
+                Self::push(&mut max_lengths[usize::from(prev) - usize::from(b'a')], length);
+
+                length = 1;
+            }
+
+            prev = c;
+        }
+
+        Self::push(&mut max_lengths[usize::from(prev) - usize::from(b'a')], length);
+
+        let result = max_lengths.iter().fold(0, |result, &(length_1, length_2, length_3)| {
+            result.max(if length_1 == length_2 && length_1 == length_3 {
+                length_1
+            } else if length_2 + 1 >= length_1 {
+                length_1 - 1
+            } else {
+                length_1 - 2
+            })
+        });
+
+        if result == 0 { -1 } else { result as _ }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2982](https://leetcode.cn/problems/find-longest-special-substring-that-occurs-thrice-ii/description/) · [LeetCode #2982](https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/description/)。

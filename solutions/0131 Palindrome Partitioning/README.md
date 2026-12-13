@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning/description/) · [源码文件](./131%20Palindrome%20Partitioning.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning/description/) | 源码：[JavaScript](./131%20Palindrome%20Partitioning.js) · [Go](./131%20Palindrome%20Partitioning.go) · [Rust](./131%20Palindrome%20Partitioning.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[131 Palindrome Partitioning.js](./131%20Palindrome%20Partitioning.js)
 
 ```javascript
@@ -124,9 +126,118 @@ var partition = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[131 Palindrome Partitioning.go](./131%20Palindrome%20Partitioning.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-partitioning/description/
+
+func partition(s string) (ans [][]string) {
+	n := len(s)
+	f := make([][]bool, n)
+	for i := range f {
+		f[i] = make([]bool, n)
+		for j := range f[i] {
+			f[i][j] = true
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			f[i][j] = s[i] == s[j] && f[i+1][j-1]
+		}
+	}
+	t := []string{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i == n {
+			ans = append(ans, append([]string(nil), t...))
+			return
+		}
+		for j := i; j < n; j++ {
+			if f[i][j] {
+				t = append(t, s[i:j+1])
+				dfs(j + 1)
+				t = t[:len(t)-1]
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[131 Palindrome Partitioning.rs](./131%20Palindrome%20Partitioning.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-partitioning/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn partition_helper(
+        data: &[u8],
+        palindromes: &HashMap<usize, Vec<usize>>,
+        i: usize,
+        base: &mut Vec<String>,
+        result: &mut Vec<Vec<String>>,
+    ) {
+        if let Some(nexts) = palindromes.get(&i) {
+            for &next in nexts {
+                base.push(String::from_utf8(data[i..next].to_vec()).unwrap());
+
+                Self::partition_helper(data, palindromes, next, base, result);
+
+                base.pop();
+            }
+        } else {
+            result.push(base.clone());
+        }
+    }
+
+    pub fn partition(s: String) -> Vec<Vec<String>> {
+        let s = s.into_bytes();
+        let mut palindromes = (0..s.len()).map(|i| (i, vec![i + 1])).collect::<HashMap<_, _>>();
+
+        for i in 1..s.len() {
+            let (left, right) = s.split_at(i);
+
+            for (j, _) in left
+                .iter()
+                .rev()
+                .zip(right)
+                .take_while(|(lhs, rhs)| lhs == rhs)
+                .enumerate()
+            {
+                palindromes.get_mut(&(i - 1 - j)).unwrap().push(i + 1 + j);
+            }
+
+            for (j, _) in left
+                .iter()
+                .rev()
+                .zip(&right[1..])
+                .take_while(|(lhs, rhs)| lhs == rhs)
+                .enumerate()
+            {
+                palindromes.get_mut(&(i - 1 - j)).unwrap().push(i + 2 + j);
+            }
+        }
+
+        let mut result = Vec::new();
+
+        Self::partition_helper(&s, &palindromes, 0, &mut Vec::new(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #131](https://leetcode.cn/problems/palindrome-partitioning/description/) · [LeetCode #131](https://leetcode.com/problems/palindrome-partitioning/description/)。

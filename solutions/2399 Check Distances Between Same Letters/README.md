@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-distances-between-same-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-distances-between-same-letters/description/) · [源码文件](./2399%20Check%20Distances%20Between%20Same%20Letters.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-distances-between-same-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-distances-between-same-letters/description/) | 源码：[JavaScript](./2399%20Check%20Distances%20Between%20Same%20Letters.js) · [Go](./2399%20Check%20Distances%20Between%20Same%20Letters.go) · [Rust](./2399%20Check%20Distances%20Between%20Same%20Letters.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2399 Check Distances Between Same Letters.js](./2399%20Check%20Distances%20Between%20Same%20Letters.js)
 
 ```javascript
@@ -120,9 +122,54 @@ function checkDistances(s, distance) {
 }
 ```
 
+### Go
+
+> 源码：[2399 Check Distances Between Same Letters.go](./2399%20Check%20Distances%20Between%20Same%20Letters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-distances-between-same-letters/description/
+
+func checkDistances(s string, distance []int) bool {
+	d := [26]int{}
+	for i, c := range s {
+		c -= 'a'
+		if d[c] > 0 && i-d[c] != distance[c] {
+			return false
+		}
+		d[c] = i + 1
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2399 Check Distances Between Same Letters.rs](./2399%20Check%20Distances%20Between%20Same%20Letters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-distances-between-same-letters/description/
+
+impl Solution {
+    pub fn check_distances(s: String, distance: Vec<i32>) -> bool {
+        let n = s.len();
+        let s = s.as_bytes();
+        let mut d = [0; 26];
+        for i in 0..n {
+            let j = (s[i] - b'a') as usize;
+            let i = i as i32;
+            if d[j] > 0 && i - d[j] != distance[j] {
+                return false;
+            }
+            d[j] = i + 1;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2399](https://leetcode.cn/problems/check-distances-between-same-letters/description/) · [LeetCode #2399](https://leetcode.com/problems/check-distances-between-same-letters/description/)。

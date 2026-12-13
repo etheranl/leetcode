@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`字符串匹配`、`KMP 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/form-array-by-concatenating-subarrays-of-another-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/description/) · [源码文件](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/form-array-by-concatenating-subarrays-of-another-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/description/) | 源码：[JavaScript](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.js) · [Go](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.go) · [Rust](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1764 Form Array by Concatenating Subarrays of Another Array.js](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.js)
 
 ```javascript
@@ -125,10 +127,115 @@ var canChoose = function(groups, nums) {
 };
 ```
 
+### Go
+
+> 源码：[1764 Form Array by Concatenating Subarrays of Another Array.go](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/description/
+
+func canChoose(groups [][]int, nums []int) bool {
+	check := func(a, b []int, j int) bool {
+		m, n := len(a), len(b)
+		i := 0
+		for ; i < m && j < n; i, j = i+1, j+1 {
+			if a[i] != b[j] {
+				return false
+			}
+		}
+		return i == m
+	}
+	n, m := len(groups), len(nums)
+	i := 0
+	for j := 0; i < n && j < m; {
+		if check(groups[i], nums, j) {
+			j += len(groups[i])
+			i++
+		} else {
+			j++
+		}
+	}
+	return i == n
+}
+```
+
+### Rust
+
+> 源码：[1764 Form Array by Concatenating Subarrays of Another Array.rs](./1764%20Form%20Array%20by%20Concatenating%20Subarrays%20of%20Another%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/description/
+
+impl Solution {
+    fn build_kmp_table(values: &[i32], target: &mut [usize]) {
+        target[0] = 0;
+
+        let mut matched = 0;
+        let mut i = 1;
+
+        while let Some(&value) = values.get(i) {
+            loop {
+                if value == values[matched] {
+                    matched += 1;
+
+                    break;
+                } else if let Some(&next_matched) = target.get(matched.wrapping_sub(1)) {
+                    matched = next_matched;
+                } else {
+                    break;
+                }
+            }
+
+            target[i] = matched;
+            i += 1;
+        }
+    }
+
+    pub fn can_choose(groups: Vec<Vec<i32>>, nums: Vec<i32>) -> bool {
+        let mut iter = nums.iter().copied();
+        let mut kmp_table = Vec::new();
+
+        for group in groups {
+            kmp_table.resize(group.len(), 0);
+
+            Self::build_kmp_table(&group, &mut kmp_table);
+
+            let mut matched = 0;
+
+            'outer: while let Some(&expected) = group.get(matched) {
+                let mut expected = expected;
+
+                loop {
+                    if let Some(value) = iter.next() {
+                        loop {
+                            if value == expected {
+                                matched += 1;
+
+                                continue 'outer;
+                            } else if let Some(&next_matched) = kmp_table.get(matched.wrapping_sub(1)) {
+                                matched = next_matched;
+                                expected = group[matched];
+                            } else {
+                                break;
+                            }
+                        }
+                    } else {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1764](https://leetcode.cn/problems/form-array-by-concatenating-subarrays-of-another-array/description/) · [LeetCode #1764](https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-multiplication-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-multiplication-score/description/) · [源码文件](./3290%20Maximum%20Multiplication%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-multiplication-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-multiplication-score/description/) | 源码：[JavaScript](./3290%20Maximum%20Multiplication%20Score.js) · [Go](./3290%20Maximum%20Multiplication%20Score.go) · [Rust](./3290%20Maximum%20Multiplication%20Score.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3290 Maximum Multiplication Score.js](./3290%20Maximum%20Multiplication%20Score.js)
 
 ```javascript
@@ -141,9 +143,75 @@ function maxScore(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[3290 Maximum Multiplication Score.go](./3290%20Maximum%20Multiplication%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-multiplication-score/description/
+
+func maxScore(a []int, b []int) int64 {
+	m, n := len(a), len(b)
+	f := make([][]int64, m)
+	for i := range f {
+		f[i] = make([]int64, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int64
+	dfs = func(i, j int) int64 {
+		if j >= n {
+			if i >= m {
+				return 0
+			}
+			return math.MinInt64 / 2
+		}
+		if i >= m {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		f[i][j] = max(dfs(i, j+1), int64(a[i])*int64(b[j])+dfs(i+1, j+1))
+		return f[i][j]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[3290 Maximum Multiplication Score.rs](./3290%20Maximum%20Multiplication%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-multiplication-score/description/
+
+impl Solution {
+    pub fn max_score(a: Vec<i32>, b: Vec<i32>) -> i64 {
+        let a = <(_, _, _, _)>::from(<[_; 4]>::map(a.try_into().ok().unwrap(), i64::from));
+        let mut cache = (i64::MIN / 2, i64::MIN / 2, i64::MIN / 2, i64::MIN / 2);
+
+        for x in b {
+            let x = i64::from(x);
+
+            cache = (
+                cache.0.max(a.0 * x),
+                cache.1.max(cache.0 + a.1 * x),
+                cache.2.max(cache.1 + a.2 * x),
+                cache.3.max(cache.2 + a.3 * x),
+            );
+        }
+
+        cache.3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3290](https://leetcode.cn/problems/maximum-multiplication-score/description/) · [LeetCode #3290](https://leetcode.com/problems/maximum-multiplication-score/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/diameter-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diameter-of-n-ary-tree/description/) · [源码文件](./1522%20Diameter%20of%20N-Ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/diameter-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diameter-of-n-ary-tree/description/) | 源码：[JavaScript](./1522%20Diameter%20of%20N-Ary%20Tree.js) · [Go](./1522%20Diameter%20of%20N-Ary%20Tree.go) · [Rust](./1522%20Diameter%20of%20N-Ary%20Tree.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1522 Diameter of N-Ary Tree.js](./1522%20Diameter%20of%20N-Ary%20Tree.js)
 
 ```javascript
@@ -128,10 +130,91 @@ var diameter = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1522 Diameter of N-Ary Tree.go](./1522%20Diameter%20of%20N-Ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/diameter-of-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func diameter(root *Node) int {
+	ans := 0
+	var dfs func(root *Node) int
+	dfs = func(root *Node) int {
+		if root == nil {
+			return 0
+		}
+		m1, m2 := 0, 0
+		for _, child := range root.Children {
+			t := dfs(child)
+			if t > m1 {
+				m2, m1 = m1, t
+			} else if t > m2 {
+				m2 = t
+			}
+		}
+		ans = max(ans, m1+m2)
+		return 1 + m1
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1522 Diameter of N-Ary Tree.rs](./1522%20Diameter%20of%20N-Ary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/diameter-of-n-ary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Solution {
+    pub fn diameter(root: Option<Rc<RefCell<Node>>>) -> i32 {
+        fn dfs(node: &Option<Rc<RefCell<Node>>>, ans: &mut i32) -> i32 {
+            let Some(rc) = node else { return 0; };
+            let borrowed = rc.borrow();
+            let (mut m1, mut m2) = (0, 0);
+            for child in &borrowed.children {
+                let d = dfs(child, ans);
+                if d > m1 {
+                    m2 = m1;
+                    m1 = d;
+                } else if d > m2 {
+                    m2 = d;
+                }
+            }
+            *ans = (*ans).max(m1 + m2);
+            1 + m1
+        }
+
+        let mut ans = 0;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1522](https://leetcode.cn/problems/diameter-of-n-ary-tree/description/) · [LeetCode #1522](https://leetcode.com/problems/diameter-of-n-ary-tree/description/)。

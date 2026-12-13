@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-elements-with-greatest-element-on-right-side/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-elements-with-greatest-element-on-right-side/description/) · [源码文件](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-elements-with-greatest-element-on-right-side/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-elements-with-greatest-element-on-right-side/description/) | 源码：[JavaScript](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.js) · [Go](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.go) · [Rust](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1299 Replace Elements with Greatest Element on Right Side.js](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.js)
 
 ```javascript
@@ -111,9 +113,50 @@ function replaceElements(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1299 Replace Elements with Greatest Element on Right Side.go](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-elements-with-greatest-element-on-right-side/description/
+
+func replaceElements(arr []int) []int {
+	for i, mx := len(arr)-1, -1; i >= 0; i-- {
+		x := arr[i]
+		arr[i] = mx
+		mx = max(mx, x)
+	}
+	return arr
+}
+```
+
+### Rust
+
+> 源码：[1299 Replace Elements with Greatest Element on Right Side.rs](./1299%20Replace%20Elements%20with%20Greatest%20Element%20on%20Right%20Side.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-elements-with-greatest-element-on-right-side/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn replace_elements(arr: Vec<i32>) -> Vec<i32> {
+        let mut arr = arr;
+        let mut max = -1;
+
+        for value in arr.iter_mut().rev() {
+            max = max.max(mem::replace(value, max));
+        }
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1299](https://leetcode.cn/problems/replace-elements-with-greatest-element-on-right-side/description/) · [LeetCode #1299](https://leetcode.com/problems/replace-elements-with-greatest-element-on-right-side/description/)。

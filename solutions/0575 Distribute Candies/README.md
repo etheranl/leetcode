@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies/description/) · [源码文件](./575%20Distribute%20Candies.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies/description/) | 源码：[JavaScript](./575%20Distribute%20Candies.js) · [Go](./575%20Distribute%20Candies.go) · [Rust](./575%20Distribute%20Candies.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[575 Distribute Candies.js](./575%20Distribute%20Candies.js)
 
 ```javascript
@@ -105,9 +107,51 @@ var distributeCandies = function (candyType) {
 };
 ```
 
+### Go
+
+> 源码：[575 Distribute Candies.go](./575%20Distribute%20Candies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-candies/description/
+
+func distributeCandies(candyType []int) int {
+	s := hashset.New()
+	for _, c := range candyType {
+		s.Add(c)
+	}
+	return min(len(candyType)>>1, s.Size())
+}
+```
+
+### Rust
+
+> 源码：[575 Distribute Candies.rs](./575%20Distribute%20Candies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-candies/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn distribute_candies(candy_type: Vec<i32>) -> i32 {
+        let half = candy_type.len() / 2;
+        let mut unique_types = HashSet::with_capacity(half);
+
+        for t in candy_type {
+            if unique_types.insert(t) && unique_types.len() == half {
+                break;
+            }
+        }
+
+        unique_types.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #575](https://leetcode.cn/problems/distribute-candies/description/) · [LeetCode #575](https://leetcode.com/problems/distribute-candies/description/)。

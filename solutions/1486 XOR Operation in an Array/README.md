@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/xor-operation-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-operation-in-an-array/description/) · [源码文件](./1486%20XOR%20Operation%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/xor-operation-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-operation-in-an-array/description/) | 源码：[JavaScript](./1486%20XOR%20Operation%20in%20an%20Array.js) · [Go](./1486%20XOR%20Operation%20in%20an%20Array.go) · [Rust](./1486%20XOR%20Operation%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1486 XOR Operation in an Array.js](./1486%20XOR%20Operation%20in%20an%20Array.js)
 
 ```javascript
@@ -108,9 +110,62 @@ function xorOperation(n, start) {
 }
 ```
 
+### Go
+
+> 源码：[1486 XOR Operation in an Array.go](./1486%20XOR%20Operation%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/xor-operation-in-an-array/description/
+
+func xorOperation(n int, start int) (ans int) {
+	for i := 0; i < n; i++ {
+		ans ^= start + 2*i
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1486 XOR Operation in an Array.rs](./1486%20XOR%20Operation%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/xor-operation-in-an-array/description/
+
+impl Solution {
+    fn cumulative_xor(n: i32) -> i32 {
+        // This function calculates:
+        //
+        // ```rust
+        // match n & 3 {
+        //     0 => n,
+        //     1 => 1,
+        //     2 => n + 1,
+        //     _ => 0
+        // }
+        // ```
+
+        let maybe_n = n & (n & 1).wrapping_sub(1);
+        let maybe_1 = (n ^ (n >> 1)) & 1;
+
+        maybe_n + maybe_1
+    }
+
+    pub fn xor_operation(n: i32, start: i32) -> i32 {
+        let i = (start >> 1) - 1;
+        let j = i + n;
+        let high = Self::cumulative_xor(i) ^ Self::cumulative_xor(j);
+        let low = start & n & 1;
+
+        (high << 1) | low
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1486](https://leetcode.cn/problems/xor-operation-in-an-array/description/) · [LeetCode #1486](https://leetcode.com/problems/xor-operation-in-an-array/description/)。

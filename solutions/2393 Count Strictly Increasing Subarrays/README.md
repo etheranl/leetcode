@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-strictly-increasing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-strictly-increasing-subarrays/description/) · [源码文件](./2393%20Count%20Strictly%20Increasing%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-strictly-increasing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-strictly-increasing-subarrays/description/) | 源码：[JavaScript](./2393%20Count%20Strictly%20Increasing%20Subarrays.js) · [Go](./2393%20Count%20Strictly%20Increasing%20Subarrays.go) · [Rust](./2393%20Count%20Strictly%20Increasing%20Subarrays.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2393 Count Strictly Increasing Subarrays.js](./2393%20Count%20Strictly%20Increasing%20Subarrays.js)
 
 ```javascript
@@ -119,9 +121,54 @@ function countSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2393 Count Strictly Increasing Subarrays.go](./2393%20Count%20Strictly%20Increasing%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-strictly-increasing-subarrays/description/
+
+func countSubarrays(nums []int) int64 {
+	ans, cnt := 1, 1
+	for i, x := range nums[1:] {
+		if nums[i] < x {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		ans += cnt
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2393 Count Strictly Increasing Subarrays.rs](./2393%20Count%20Strictly%20Increasing%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-strictly-increasing-subarrays/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>) -> i64 {
+        let mut ans = 1i64;
+        let mut cnt = 1i64;
+        for i in 1..nums.len() {
+            if nums[i - 1] < nums[i] {
+                cnt += 1;
+            } else {
+                cnt = 1;
+            }
+            ans += cnt;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2393](https://leetcode.cn/problems/count-strictly-increasing-subarrays/description/) · [LeetCode #2393](https://leetcode.com/problems/count-strictly-increasing-subarrays/description/)。

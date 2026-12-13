@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-partitions-with-even-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-partitions-with-even-sum-difference/description/) · [源码文件](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-partitions-with-even-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-partitions-with-even-sum-difference/description/) | 源码：[JavaScript](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.js) · [Go](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.go) · [Rust](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3432 Count Partitions with Even Sum Difference.js](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.js)
 
 ```javascript
@@ -151,9 +153,58 @@ function countPartitions(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3432 Count Partitions with Even Sum Difference.go](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-partitions-with-even-sum-difference/description/
+
+func countPartitions(nums []int) (ans int) {
+	l, r := 0, 0
+	for _, x := range nums {
+		r += x
+	}
+	for _, x := range nums[:len(nums)-1] {
+		l += x
+		r -= x
+		if (l-r)%2 == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3432 Count Partitions with Even Sum Difference.rs](./3432%20Count%20Partitions%20with%20Even%20Sum%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-partitions-with-even-sum-difference/description/
+
+impl Solution {
+    pub fn count_partitions(nums: Vec<i32>) -> i32 {
+        let mut l: i64 = 0;
+        let mut r: i64 = nums.iter().map(|&x| x as i64).sum();
+        let mut ans: i32 = 0;
+
+        for &x in nums[..nums.len() - 1].iter() {
+            l += x as i64;
+            r -= x as i64;
+            if (l - r) % 2 == 0 {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3432](https://leetcode.cn/problems/count-partitions-with-even-sum-difference/description/) · [LeetCode #3432](https://leetcode.com/problems/count-partitions-with-even-sum-difference/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/harshad-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/harshad-number/description/) · [源码文件](./3099%20Harshad%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/harshad-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/harshad-number/description/) | 源码：[JavaScript](./3099%20Harshad%20Number.js) · [Go](./3099%20Harshad%20Number.go) · [Rust](./3099%20Harshad%20Number.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3099 Harshad Number.js](./3099%20Harshad%20Number.js)
 
 ```javascript
@@ -105,9 +107,51 @@ function sumOfTheDigitsOfHarshadNumber(x) {
 }
 ```
 
+### Go
+
+> 源码：[3099 Harshad Number.go](./3099%20Harshad%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/harshad-number/description/
+
+func sumOfTheDigitsOfHarshadNumber(x int) int {
+	s := 0
+	for y := x; y > 0; y /= 10 {
+		s += y % 10
+	}
+	if x%s == 0 {
+		return s
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3099 Harshad Number.rs](./3099%20Harshad%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/harshad-number/description/
+
+impl Solution {
+    pub fn sum_of_the_digits_of_harshad_number(x: i32) -> i32 {
+        let x = x as u8;
+        let mut sum = 0;
+        let mut n = x;
+
+        while n != 0 {
+            (sum, n) = (sum + n % 10, n / 10);
+        }
+
+        if x.is_multiple_of(sum) { i32::from(sum) } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3099](https://leetcode.cn/problems/harshad-number/description/) · [LeetCode #3099](https://leetcode.com/problems/harshad-number/description/)。

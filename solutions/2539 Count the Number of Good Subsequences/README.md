@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`组合数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-subsequences/description/) · [源码文件](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-subsequences/description/) | 源码：[JavaScript](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.js) · [Go](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.go) · [Rust](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2539 Count the Number of Good Subsequences.js](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.js)
 
 ```javascript
@@ -165,10 +167,128 @@ var countGoodSubsequences = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2539 Count the Number of Good Subsequences.go](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-subsequences/description/
+
+const n = 1e4 + 1
+const mod = 1e9 + 7
+
+var f = make([]int, n)
+var g = make([]int, n)
+
+func qmi(a, k, p int) int {
+	res := 1
+	for k != 0 {
+		if k&1 == 1 {
+			res = res * a % p
+		}
+		k >>= 1
+		a = a * a % p
+	}
+	return res
+}
+
+func init() {
+	f[0], g[0] = 1, 1
+	for i := 1; i < n; i++ {
+		f[i] = f[i-1] * i % mod
+		g[i] = qmi(f[i], mod-2, mod)
+	}
+}
+
+func comb(n, k int) int {
+	return (f[n] * g[k] % mod) * g[n-k] % mod
+}
+
+func countGoodSubsequences(s string) (ans int) {
+	cnt := [26]int{}
+	mx := 1
+	for _, c := range s {
+		cnt[c-'a']++
+		mx = max(mx, cnt[c-'a'])
+	}
+	for i := 1; i <= mx; i++ {
+		x := 1
+		for _, v := range cnt {
+			if v >= i {
+				x = (x * (comb(v, i) + 1)) % mod
+			}
+		}
+		ans = (ans + x - 1) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2539 Count the Number of Good Subsequences.rs](./2539%20Count%20the%20Number%20of%20Good%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-subsequences/description/
+
+impl Solution {
+    pub fn count_good_subsequences(s: String) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn mod_pow(mut a: i64, mut e: i64) -> i64 {
+            let mut res = 1;
+            while e > 0 {
+                if e & 1 == 1 {
+                    res = res * a % MOD;
+                }
+                a = a * a % MOD;
+                e >>= 1;
+            }
+            res
+        }
+
+        let mut cnt = [0usize; 26];
+        for b in s.bytes() {
+            cnt[(b - b'a') as usize] += 1;
+        }
+        let mx = *cnt.iter().max().unwrap_or(&0);
+        if mx == 0 {
+            return 0;
+        }
+
+        let mut fact = vec![1i64; mx + 1];
+        for i in 1..=mx {
+            fact[i] = fact[i - 1] * (i as i64) % MOD;
+        }
+        let mut inv_fact = vec![1i64; mx + 1];
+        inv_fact[mx] = mod_pow(fact[mx], MOD - 2);
+        for i in (1..=mx).rev() {
+            inv_fact[i - 1] = inv_fact[i] * (i as i64) % MOD;
+        }
+
+        let comb = |n: usize, k: usize| -> i64 {
+            fact[n] * inv_fact[k] % MOD * inv_fact[n - k] % MOD
+        };
+
+        let mut ans = 0i64;
+        for i in 1..=mx {
+            let mut x = 1i64;
+            for &v in &cnt {
+                if v >= i {
+                    x = x * (comb(v, i) + 1) % MOD;
+                }
+            }
+            ans = (ans + x - 1 + MOD) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2539](https://leetcode.cn/problems/count-the-number-of-good-subsequences/description/) · [LeetCode #2539](https://leetcode.com/problems/count-the-number-of-good-subsequences/description/)。

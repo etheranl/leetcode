@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-score-after-performing-instructions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-score-after-performing-instructions/description/) · [源码文件](./3522%20Calculate%20Score%20After%20Performing%20Instructions.js)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-score-after-performing-instructions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-score-after-performing-instructions/description/) | 源码：[JavaScript](./3522%20Calculate%20Score%20After%20Performing%20Instructions.js) · [Go](./3522%20Calculate%20Score%20After%20Performing%20Instructions.go) · [Rust](./3522%20Calculate%20Score%20After%20Performing%20Instructions.rs)
 
 ## 题目描述
 
@@ -169,6 +169,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3522 Calculate Score After Performing Instructions.js](./3522%20Calculate%20Score%20After%20Performing%20Instructions.js)
 
 ```javascript
@@ -199,9 +201,73 @@ function calculateScore(instructions, values) {
 }
 ```
 
+### Go
+
+> 源码：[3522 Calculate Score After Performing Instructions.go](./3522%20Calculate%20Score%20After%20Performing%20Instructions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/calculate-score-after-performing-instructions/description/
+
+func calculateScore(instructions []string, values []int) (ans int64) {
+	n := len(values)
+	vis := make([]bool, n)
+	i := 0
+	for i >= 0 && i < n && !vis[i] {
+		vis[i] = true
+		if instructions[i][0] == 'a' {
+			ans += int64(values[i])
+			i += 1
+		} else {
+			i += values[i]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3522 Calculate Score After Performing Instructions.rs](./3522%20Calculate%20Score%20After%20Performing%20Instructions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/calculate-score-after-performing-instructions/description/
+
+impl Solution {
+    pub fn calculate_score(instructions: Vec<String>, values: Vec<i32>) -> i64 {
+        let mut result = 0;
+        let mut values = values;
+
+        assert_eq!(instructions.len(), values.len());
+
+        let mut i = 0;
+
+        while let Some(instruction) = instructions.get(i) {
+            let value = &mut values[i];
+            let saved_value = *value;
+
+            if saved_value == i32::MIN {
+                break;
+            }
+
+            *value = i32::MIN;
+
+            if instruction.bytes().next() == Some(b'a') {
+                result += i64::from(saved_value);
+                i += 1;
+            } else {
+                i = i.wrapping_add(saved_value as _);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3522](https://leetcode.cn/problems/calculate-score-after-performing-instructions/description/) · [LeetCode #3522](https://leetcode.com/problems/calculate-score-after-performing-instructions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/diameter-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diameter-of-binary-tree/description/) · [源码文件](./543%20Diameter%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/diameter-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diameter-of-binary-tree/description/) | 源码：[JavaScript](./543%20Diameter%20of%20Binary%20Tree.js) · [Go](./543%20Diameter%20of%20Binary%20Tree.go) · [Rust](./543%20Diameter%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[543 Diameter of Binary Tree.js](./543%20Diameter%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -111,9 +113,89 @@ var diameterOfBinaryTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[543 Diameter of Binary Tree.go](./543%20Diameter%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/diameter-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func diameterOfBinaryTree(root *TreeNode) (ans int) {
+	var dfs func(root *TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		ans = max(ans, l+r)
+		return 1 + max(l, r)
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[543 Diameter of Binary Tree.rs](./543%20Diameter%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/diameter-of-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn diameter_of_binary_tree(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut ans = 0;
+        fn dfs(root: Option<Rc<RefCell<TreeNode>>>, ans: &mut i32) -> i32 {
+            match root {
+                Some(node) => {
+                    let node = node.borrow();
+                    let l = dfs(node.left.clone(), ans);
+                    let r = dfs(node.right.clone(), ans);
+
+                    *ans = (*ans).max(l + r);
+
+                    1 + l.max(r)
+                }
+                None => 0,
+            }
+        }
+        dfs(root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #543](https://leetcode.cn/problems/diameter-of-binary-tree/description/) · [LeetCode #543](https://leetcode.com/problems/diameter-of-binary-tree/description/)。

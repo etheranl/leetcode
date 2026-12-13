@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/operations-on-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/operations-on-tree/description/) · [源码文件](./1993%20Operations%20on%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/operations-on-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/operations-on-tree/description/) | 源码：[JavaScript](./1993%20Operations%20on%20Tree.js) · [Go](./1993%20Operations%20on%20Tree.go) · [Rust](./1993%20Operations%20on%20Tree.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1993 Operations on Tree.js](./1993%20Operations%20on%20Tree.js)
 
 ```javascript
@@ -187,9 +189,232 @@ class LockingTree {
 }
 ```
 
+### Go
+
+> 源码：[1993 Operations on Tree.go](./1993%20Operations%20on%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/operations-on-tree/description/
+
+type LockingTree struct {
+	locked   []int
+	parent   []int
+	children [][]int
+}
+
+func Constructor(parent []int) LockingTree {
+	n := len(parent)
+	locked := make([]int, n)
+	for i := range locked {
+		locked[i] = -1
+	}
+	children := make([][]int, n)
+	for i := 1; i < n; i++ {
+		children[parent[i]] = append(children[parent[i]], i)
+	}
+	return LockingTree{locked, parent, children}
+}
+
+func (this *LockingTree) Lock(num int, user int) bool {
+	if this.locked[num] == -1 {
+		this.locked[num] = user
+		return true
+	}
+	return false
+}
+
+func (this *LockingTree) Unlock(num int, user int) bool {
+	if this.locked[num] == user {
+		this.locked[num] = -1
+		return true
+	}
+	return false
+}
+
+func (this *LockingTree) Upgrade(num int, user int) bool {
+	x := num
+	for ; x != -1; x = this.parent[x] {
+		if this.locked[x] != -1 {
+			return false
+		}
+	}
+	find := false
+	var dfs func(int)
+	dfs = func(x int) {
+		for _, y := range this.children[x] {
+			if this.locked[y] != -1 {
+				find = true
+				this.locked[y] = -1
+			}
+			dfs(y)
+		}
+	}
+	dfs(num)
+	if !find {
+		return false
+	}
+	this.locked[num] = user
+	return true
+}
+
+/**
+ * Your LockingTree object will be instantiated and called as such:
+ * obj := Constructor(parent);
+ * param_1 := obj.Lock(num,user);
+ * param_2 := obj.Unlock(num,user);
+ * param_3 := obj.Upgrade(num,user);
+ */
+```
+
+### Rust
+
+> 源码：[1993 Operations on Tree.rs](./1993%20Operations%20on%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/operations-on-tree/description/
+
+use std::collections::HashSet;
+
+struct Node {
+    parent: u16,
+    locking_user: u16,
+    locked_descendants: HashSet<u16>,
+}
+
+pub struct LockingTree {
+    nodes: Box<[Node]>,
+    unlock_queue: Vec<u16>,
+}
+
+impl LockingTree {
+    fn new(parent: Vec<i32>) -> Self {
+        Self {
+            nodes: parent
+                .into_iter()
+                .map(|parent| Node {
+                    parent: parent as _,
+                    locking_user: u16::MAX,
+                    locked_descendants: HashSet::new(),
+                })
+                .collect(),
+            unlock_queue: Vec::new(),
+        }
+    }
+
+    fn for_all_ancestors(nodes: &mut [Node], mut index: u16, mut f: impl FnMut(&mut HashSet<u16>)) {
+        while let Some(node) = nodes.get_mut(usize::from(index)) {
+            index = node.parent;
+            f(&mut node.locked_descendants);
+        }
+    }
+
+    fn insert_item(num: u16) -> impl FnMut(&mut HashSet<u16>) {
+        move |set| {
+            set.insert(num);
+        }
+    }
+
+    fn lock_helper(
+        nodes: &mut [Node],
+        num: u16,
+        expected: u16,
+        replace: u16,
+        f: impl FnMut(&mut HashSet<u16>),
+    ) -> bool {
+        let node = &mut nodes[usize::from(num)];
+        let can_operate = node.locking_user == expected;
+
+        if can_operate {
+            node.locking_user = replace;
+
+            let parent_index = node.parent;
+
+            Self::for_all_ancestors(nodes, parent_index, f);
+        }
+
+        can_operate
+    }
+
+    fn remove_item(num: u16) -> impl FnMut(&mut HashSet<u16>) {
+        move |set| {
+            set.remove(&num);
+        }
+    }
+
+    fn lock(&mut self, num: i32, user: i32) -> bool {
+        let num = num as u16;
+
+        Self::lock_helper(&mut self.nodes, num, u16::MAX, user as _, Self::insert_item(num))
+    }
+
+    fn unlock(&mut self, num: i32, user: i32) -> bool {
+        let num = num as u16;
+
+        Self::lock_helper(&mut self.nodes, num, user as _, u16::MAX, Self::remove_item(num))
+    }
+
+    fn upgrade(&mut self, num: i32, user: i32) -> bool {
+        let Self { nodes, unlock_queue } = self;
+        let num = usize::from(num as u16);
+        let nodes = nodes.as_mut();
+        let node = &nodes[num];
+
+        // Check update condition.
+        {
+            if node.locking_user != u16::MAX || node.locked_descendants.is_empty() {
+                return false;
+            }
+
+            let mut node = node;
+
+            loop {
+                let parent_index = node.parent;
+
+                if let Some(parent_node) = nodes.get(usize::from(parent_index)) {
+                    if parent_node.locking_user != u16::MAX {
+                        return false;
+                    }
+
+                    node = parent_node;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        // Unlock descendants.
+
+        unlock_queue.extend(&node.locked_descendants);
+
+        while let Some(descendant) = unlock_queue.pop() {
+            let node = &mut nodes[usize::from(descendant)];
+
+            node.locking_user = u16::MAX;
+
+            let parent_index = node.parent;
+
+            Self::for_all_ancestors(nodes, parent_index, Self::remove_item(descendant));
+        }
+
+        // Lock self.
+
+        let node = &mut nodes[num];
+
+        node.locking_user = user as _;
+
+        let parent_index = node.parent;
+
+        Self::for_all_ancestors(nodes, parent_index, Self::insert_item(num as _));
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1993](https://leetcode.cn/problems/operations-on-tree/description/) · [LeetCode #1993](https://leetcode.com/problems/operations-on-tree/description/)。

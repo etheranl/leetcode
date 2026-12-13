@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-you-can-obtain-from-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/description/) · [源码文件](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-you-can-obtain-from-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/description/) | 源码：[JavaScript](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.js) · [Go](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.go) · [Rust](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1423 Maximum Points You Can Obtain from Cards.js](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.js)
 
 ```javascript
@@ -135,9 +137,53 @@ var maxScore = function (cardPoints, k) {
 };
 ```
 
+### Go
+
+> 源码：[1423 Maximum Points You Can Obtain from Cards.go](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/description/
+
+func maxScore(cardPoints []int, k int) int {
+	n := len(cardPoints)
+	s := 0
+	for _, x := range cardPoints[n-k:] {
+		s += x
+	}
+	ans := s
+	for i := 0; i < k; i++ {
+		s += cardPoints[i] - cardPoints[n-k+i]
+		ans = max(ans, s)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1423 Maximum Points You Can Obtain from Cards.rs](./1423%20Maximum%20Points%20You%20Can%20Obtain%20from%20Cards.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/description/
+
+impl Solution {
+    pub fn max_score(card_points: Vec<i32>, k: i32) -> i32 {
+        let n = card_points.len();
+        let k = k as usize;
+        let mut s: i32 = card_points[n - k..].iter().sum();
+        let mut ans: i32 = s;
+        for i in 0..k {
+            s += card_points[i] - card_points[n - k + i];
+            ans = ans.max(s);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1423](https://leetcode.cn/problems/maximum-points-you-can-obtain-from-cards/description/) · [LeetCode #1423](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/description/)。

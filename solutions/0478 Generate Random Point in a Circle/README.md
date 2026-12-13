@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数学`、`拒绝采样`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/generate-random-point-in-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-random-point-in-a-circle/description/) · [源码文件](./478%20Generate%20Random%20Point%20in%20a%20Circle.js)
+> [力扣中文题面](https://leetcode.cn/problems/generate-random-point-in-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-random-point-in-a-circle/description/) | 源码：[JavaScript](./478%20Generate%20Random%20Point%20in%20a%20Circle.js) · [Go](./478%20Generate%20Random%20Point%20in%20a%20Circle.go) · [Rust](./478%20Generate%20Random%20Point%20in%20a%20Circle.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[478 Generate Random Point in a Circle.js](./478%20Generate%20Random%20Point%20in%20a%20Circle.js)
 
 ```javascript
@@ -103,9 +105,105 @@ Solution.prototype.randPoint = function () {
 };
 ```
 
+### Go
+
+> 源码：[478 Generate Random Point in a Circle.go](./478%20Generate%20Random%20Point%20in%20a%20Circle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/generate-random-point-in-a-circle/description/
+
+import (
+	"math"
+	"math/rand"
+	"time"
+)
+
+type Solution struct {
+	r float64
+	x float64
+	y float64
+}
+
+func Constructor(radius float64, x_center float64, y_center float64) Solution {
+	rand.Seed(time.Now().UnixNano())
+	return Solution{radius, x_center, y_center}
+}
+
+func (this *Solution) RandPoint() []float64 {
+	/*
+	   a := angle()
+	   r := this.r * math.Sqrt(rand.Float64())
+	   x := r * math.Cos(a) + this.x
+	   y := r * math.Sin(a) + this.y
+	   return []float64{x, y}*/
+	for {
+		rx := 2*rand.Float64() - 1.0
+		ry := 2*rand.Float64() - 1.0
+		x := this.r * rx
+		y := this.r * ry
+		if x*x+y*y <= this.r*this.r {
+			return []float64{x + this.x, y + this.y}
+		}
+	}
+}
+
+func angle() float64 {
+	return rand.Float64() * 2 * math.Pi
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(radius, x_center, y_center);
+ * param_1 := obj.RandPoint();
+ */
+```
+
+### Rust
+
+> 源码：[478 Generate Random Point in a Circle.rs](./478%20Generate%20Random%20Point%20in%20a%20Circle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/generate-random-point-in-a-circle/description/
+
+struct Solution {
+    radius: f64,
+    x_center: f64,
+    y_center: f64,
+    seed: u64,
+}
+
+impl Solution {
+    fn new(radius: f64, x_center: f64, y_center: f64) -> Self {
+        Self {
+            radius,
+            x_center,
+            y_center,
+            seed: 0x9e3779b97f4a7c15,
+        }
+    }
+
+    fn next_f64(&mut self) -> f64 {
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed = x;
+        ((x >> 11) as f64) * (1.0 / ((1u64 << 53) as f64))
+    }
+
+    fn rand_point(&mut self) -> Vec<f64> {
+        let r = self.next_f64().sqrt() * self.radius;
+        let theta = self.next_f64() * 2.0 * std::f64::consts::PI;
+        vec![self.x_center + r * theta.cos(), self.y_center + r * theta.sin()]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #478](https://leetcode.cn/problems/generate-random-point-in-a-circle/description/) · [LeetCode #478](https://leetcode.com/problems/generate-random-point-in-a-circle/description/)。

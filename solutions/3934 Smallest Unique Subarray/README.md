@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`后缀数组`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-unique-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-unique-subarray/description/) · [源码文件](./3934%20Smallest%20Unique%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-unique-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-unique-subarray/description/) | 源码：[JavaScript](./3934%20Smallest%20Unique%20Subarray.js) · [Go](./3934%20Smallest%20Unique%20Subarray.go) · [Rust](./3934%20Smallest%20Unique%20Subarray.rs)
 
 ## 题目描述
 
@@ -161,6 +161,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3934 Smallest Unique Subarray.js](./3934%20Smallest%20Unique%20Subarray.js)
 
 ```javascript
@@ -213,9 +215,106 @@ var smallestUniqueSubarray = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3934 Smallest Unique Subarray.go](./3934%20Smallest%20Unique%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-unique-subarray/description/
+
+func smallestUniqueSubarray(nums []int) int {
+	n := len(nums)
+	names := [][]int{nums}                  // names[k][i] is equal for equal windows of length 2^k starting at i
+	for half := 1; 2*half <= n; half *= 2 { // blocks of 2, 4, 8, ... while they fit
+		ids := map[[2]int]int{} // pair of halves -> number of the whole window
+		block := names[len(names)-1]
+		whole := make([]int, len(block)-half)
+		for i := half; i < len(block); i++ {
+			pair := [2]int{block[i-half], block[i]}
+			if _, seen := ids[pair]; !seen {
+				ids[pair] = len(ids)
+			}
+			whole[i-half] = ids[pair]
+		}
+		names = append(names, whole)
+	}
+
+	found := func(length int) bool { // is some window of this length unique?
+		k := bits.Len(uint(length)) - 1 // its first 2^k elements and its last 2^k cover it
+		block, shift := names[k], length-(1<<k)
+		count := map[[2]int]int{}
+		for i := shift; i < len(block); i++ {
+			count[[2]int{block[i-shift], block[i]}]++
+		}
+		for _, c := range count {
+			if c == 1 {
+				return true
+			}
+		}
+		return false
+	}
+
+	return 1 + sort.Search(n-1, func(i int) bool { return found(i + 1) })
+}
+```
+
+### Rust
+
+> 源码：[3934 Smallest Unique Subarray.rs](./3934%20Smallest%20Unique%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-unique-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn smallest_unique_subarray(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut names = vec![nums];
+        let mut half = 1usize;
+        while 2 * half <= n {
+            let mut ids: HashMap<(i32, i32), i32> = HashMap::new();
+            let block = names.last().unwrap();
+            let mut whole = Vec::with_capacity(block.len() - half);
+            for i in half..block.len() {
+                let pair = (block[i - half], block[i]);
+                let next_id = ids.len() as i32;
+                let id = *ids.entry(pair).or_insert(next_id);
+                whole.push(id);
+            }
+            names.push(whole);
+            half *= 2;
+        }
+
+        let found = |length: usize| -> bool {
+            let k = (usize::BITS - length.leading_zeros() - 1) as usize;
+            let block = &names[k];
+            let shift = length - (1usize << k);
+            let mut count: HashMap<(i32, i32), i32> = HashMap::new();
+            for i in shift..block.len() {
+                *count.entry((block[i - shift], block[i])).or_insert(0) += 1;
+            }
+            count.values().any(|&c| c == 1)
+        };
+
+        let mut lo = 1usize;
+        let mut hi = n;
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if found(mid) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        lo as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3934](https://leetcode.cn/problems/smallest-unique-subarray/description/) · [LeetCode #3934](https://leetcode.com/problems/smallest-unique-subarray/description/)。

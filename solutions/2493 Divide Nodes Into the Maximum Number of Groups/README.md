@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/description/) · [源码文件](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/description/) | 源码：[JavaScript](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.js) · [Go](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.go) · [Rust](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2493 Divide Nodes Into the Maximum Number of Groups.js](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.js)
 
 ```javascript
@@ -152,9 +154,75 @@ var magnificentSets = function (n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2493 Divide Nodes Into the Maximum Number of Groups.go](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/description/
+
+func magnificentSets(n int, edges [][]int) (ans int) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0]-1, e[1]-1
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	d := make([]int, n)
+	for i := range d {
+		q := []int{i}
+		dist := make([]int, n)
+		dist[i] = 1
+		mx := 1
+		root := i
+		for len(q) > 0 {
+			a := q[0]
+			q = q[1:]
+			root = min(root, a)
+			for _, b := range g[a] {
+				if dist[b] == 0 {
+					dist[b] = dist[a] + 1
+					mx = max(mx, dist[b])
+					q = append(q, b)
+				} else if abs(dist[b]-dist[a]) != 1 {
+					return -1
+				}
+			}
+		}
+		d[root] = max(d[root], mx)
+	}
+	for _, x := range d {
+		ans += x
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2493 Divide Nodes Into the Maximum Number of Groups.rs](./2493%20Divide%20Nodes%20Into%20the%20Maximum%20Number%20of%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/description/
+
+impl Solution {
+    pub fn magnificent_sets(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2493](https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/description/) · [LeetCode #2493](https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/description/)。

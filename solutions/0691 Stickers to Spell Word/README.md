@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数组`、`哈希表`、`字符串`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stickers-to-spell-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stickers-to-spell-word/description/) · [源码文件](./691%20Stickers%20to%20Spell%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/stickers-to-spell-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stickers-to-spell-word/description/) | 源码：[JavaScript](./691%20Stickers%20to%20Spell%20Word.js) · [Go](./691%20Stickers%20to%20Spell%20Word.go) · [Rust](./691%20Stickers%20to%20Spell%20Word.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[691 Stickers to Spell Word.js](./691%20Stickers%20to%20Spell%20Word.js)
 
 ```javascript
@@ -145,9 +147,100 @@ function minStickers(stickers, target) {
 }
 ```
 
+### Go
+
+> 源码：[691 Stickers to Spell Word.go](./691%20Stickers%20to%20Spell%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stickers-to-spell-word/description/
+
+func minStickers(stickers []string, target string) (ans int) {
+	n := len(target)
+	q := []int{0}
+	vis := make([]bool, 1<<n)
+	vis[0] = true
+	for ; len(q) > 0; ans++ {
+		for m := len(q); m > 0; m-- {
+			cur := q[0]
+			q = q[1:]
+			if cur == 1<<n-1 {
+				return
+			}
+			for _, s := range stickers {
+				cnt := [26]int{}
+				for _, c := range s {
+					cnt[c-'a']++
+				}
+				nxt := cur
+				for i, c := range target {
+					if cur>>i&1 == 0 && cnt[c-'a'] > 0 {
+						nxt |= 1 << i
+						cnt[c-'a']--
+					}
+				}
+				if !vis[nxt] {
+					vis[nxt] = true
+					q = append(q, nxt)
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[691 Stickers to Spell Word.rs](./691%20Stickers%20to%20Spell%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stickers-to-spell-word/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn min_stickers(stickers: Vec<String>, target: String) -> i32 {
+        let mut q = VecDeque::new();
+        q.push_back(0);
+        let mut ans = 0;
+        let n = target.len();
+        let mut vis = HashSet::new();
+        vis.insert(0);
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let state = q.pop_front().unwrap();
+                if state == (1 << n) - 1 {
+                    return ans;
+                }
+                for s in &stickers {
+                    let mut nxt = state;
+                    let mut cnt = [0; 26];
+                    for &c in s.as_bytes() {
+                        cnt[(c - b'a') as usize] += 1;
+                    }
+                    for (i, &c) in target.as_bytes().iter().enumerate() {
+                        let idx = (c - b'a') as usize;
+                        if (nxt & (1 << i)) == 0 && cnt[idx] > 0 {
+                            nxt |= 1 << i;
+                            cnt[idx] -= 1;
+                        }
+                    }
+                    if !vis.contains(&nxt) {
+                        q.push_back(nxt);
+                        vis.insert(nxt);
+                    }
+                }
+            }
+            ans += 1;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #691](https://leetcode.cn/problems/stickers-to-spell-word/description/) · [LeetCode #691](https://leetcode.com/problems/stickers-to-spell-word/description/)。

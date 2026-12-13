@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-to-make-binary-string-coherent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-to-make-binary-string-coherent/description/) · [源码文件](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-to-make-binary-string-coherent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-to-make-binary-string-coherent/description/) | 源码：[JavaScript](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.js) · [Go](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.go) · [Rust](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3922 Minimum Flips to Make Binary String Coherent.js](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.js)
 
 ```javascript
@@ -121,10 +123,74 @@ var minFlips = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3922 Minimum Flips to Make Binary String Coherent.go](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-flips-to-make-binary-string-coherent/description/
+
+func minFlips(s string) int {
+	n := len(s)
+	cnt0 := 0
+	for i := 0; i < n; i++ {
+		if s[i] == '0' {
+			cnt0++
+		}
+	}
+	cnt1 := n - cnt0
+	ends := 0
+	if s[0] == '1' {
+		ends++
+	}
+	if s[n-1] == '1' {
+		ends++
+	}
+	ans := cnt0
+	v1 := cnt1 - 1
+	if v1 < 0 {
+		v1 = 0
+	}
+	if v1 < ans {
+		ans = v1
+	}
+	v2 := cnt1 - ends
+	if v2 < 0 {
+		v2 = 0
+	}
+	if v2 < ans {
+		ans = v2
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3922 Minimum Flips to Make Binary String Coherent.rs](./3922%20Minimum%20Flips%20to%20Make%20Binary%20String%20Coherent.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-flips-to-make-binary-string-coherent/description/
+
+impl Solution {
+    pub fn min_flips(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        if n == 0 {
+            return 0;
+        }
+        let cnt0 = bytes.iter().filter(|&&b| b == b'0').count() as i32;
+        let cnt1 = n as i32 - cnt0;
+        let ends = i32::from(bytes[0] == b'1') + i32::from(bytes[n - 1] == b'1');
+        cnt0.min((cnt1 - 1).max(0)).min((cnt1 - ends).max(0))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3922](https://leetcode.cn/problems/minimum-flips-to-make-binary-string-coherent/description/) · [LeetCode #3922](https://leetcode.com/problems/minimum-flips-to-make-binary-string-coherent/description/)。

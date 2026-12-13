@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-integers-appearing-in-a-single-block/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-appearing-in-a-single-block/description/) · [源码文件](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-integers-appearing-in-a-single-block/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-appearing-in-a-single-block/description/) | 源码：[JavaScript](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.js) · [Go](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.go) · [Rust](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4038 Count Integers Appearing in a Single Block.js](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.js)
 
 ```javascript
@@ -133,9 +135,56 @@ function countSpecialIntegers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4038 Count Integers Appearing in a Single Block.go](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-integers-appearing-in-a-single-block/description/
+
+func countSpecialIntegers(nums []int) int {
+	cnt := [101]int{}
+	for i, x := range nums {
+		if i == 0 || x != nums[i-1] {
+			cnt[x]++
+		}
+	}
+	ans := 0
+	for _, c := range cnt {
+		if c == 1 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4038 Count Integers Appearing in a Single Block.rs](./4038%20Count%20Integers%20Appearing%20in%20a%20Single%20Block.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-integers-appearing-in-a-single-block/description/
+
+impl Solution {
+    pub fn count_special_integers(nums: Vec<i32>) -> i32 {
+        let mut states = [0_u8; 100];
+
+        for (i, num) in (1..).zip(nums) {
+            let state = &mut states[num.cast_unsigned() as usize - 1];
+
+            *state = if *state == 0 || *state + 1 == i { i } else { u8::MAX };
+        }
+
+        states.iter().filter(|&&state| state != 0 && state != u8::MAX).count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4038](https://leetcode.cn/problems/count-integers-appearing-in-a-single-block/description/) · [LeetCode #4038](https://leetcode.com/problems/count-integers-appearing-in-a-single-block/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partial-function-with-placeholders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partial-function-with-placeholders/description/) · [源码文件](./2797%20Partial%20Function%20with%20Placeholders.js)
+> [力扣中文题面](https://leetcode.cn/problems/partial-function-with-placeholders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partial-function-with-placeholders/description/) | 源码：[JavaScript](./2797%20Partial%20Function%20with%20Placeholders.js)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2797 Partial Function with Placeholders.js](./2797%20Partial%20Function%20with%20Placeholders.js)
 
 ```javascript
@@ -130,5 +132,5 @@ var partial = function (fn, args) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2797](https://leetcode.cn/problems/partial-function-with-placeholders/description/) · [LeetCode #2797](https://leetcode.com/problems/partial-function-with-placeholders/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`线段树`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/) · [源码文件](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/) | 源码：[JavaScript](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.js) · [Go](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.go) · [Rust](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1521 Find a Value of a Mysterious Function Closest to Target.js](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.js)
 
 ```javascript
@@ -131,9 +133,116 @@ function closestToTarget(arr, target) {
 }
 ```
 
+### Go
+
+> 源码：[1521 Find a Value of a Mysterious Function Closest to Target.go](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/
+
+func closestToTarget(arr []int, target int) int {
+	ans := abs(arr[0] - target)
+	pre := map[int]bool{arr[0]: true}
+	for _, x := range arr {
+		cur := map[int]bool{x: true}
+		for y := range pre {
+			cur[x&y] = true
+		}
+		for y := range cur {
+			ans = min(ans, abs(y-target))
+		}
+		pre = cur
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1521 Find a Value of a Mysterious Function Closest to Target.rs](./1521%20Find%20a%20Value%20of%20a%20Mysterious%20Function%20Closest%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn iter_bits(mut bits: u32, mut f: impl FnMut(usize, u32)) {
+        while bits != 0 {
+            let i = bits.trailing_zeros();
+            let bit = 1 << i;
+
+            f(i as usize, bit);
+
+            bits ^= bit;
+        }
+    }
+
+    pub fn closest_to_target(arr: Vec<i32>, target: i32) -> i32 {
+        let target = !target.cast_unsigned();
+        let mut start = 0;
+        let mut bit_counts = [0_u32; 32];
+        let mut bits = 0_u32;
+        let mut min_diff = u32::MAX;
+
+        for (i, &new) in arr.iter().enumerate() {
+            Self::iter_bits(!new.cast_unsigned(), |i, bit| {
+                bit_counts[i] += 1;
+                bits |= bit;
+            });
+
+            match bits.cmp(&target) {
+                Ordering::Less => min_diff = target - bits,
+                Ordering::Equal => return 0,
+                Ordering::Greater => loop {
+                    let old = !arr[start].cast_unsigned();
+                    let mut next_bits = bits;
+
+                    Self::iter_bits(old, |i, bit| {
+                        if bit_counts[i] == 1 {
+                            next_bits ^= bit;
+                        }
+                    });
+
+                    match next_bits.cmp(&target) {
+                        Ordering::Less => {
+                            min_diff = min_diff.min(bits - target);
+
+                            if start < i {
+                                min_diff = min_diff.min(target - next_bits);
+                            }
+
+                            break;
+                        }
+                        Ordering::Equal => return 0,
+                        Ordering::Greater => {
+                            start += 1;
+
+                            Self::iter_bits(old, |i, _| bit_counts[i] -= 1);
+
+                            bits = next_bits;
+                        }
+                    }
+                },
+            }
+        }
+
+        min_diff as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1521](https://leetcode.cn/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/) · [LeetCode #1521](https://leetcode.com/problems/find-a-value-of-a-mysterious-function-closest-to-target/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-elements-to-add-to-form-a-given-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-elements-to-add-to-form-a-given-sum/description/) · [源码文件](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-elements-to-add-to-form-a-given-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-elements-to-add-to-form-a-given-sum/description/) | 源码：[JavaScript](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.js) · [Go](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.go) · [Rust](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1785 Minimum Elements to Add to Form a Given Sum.js](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.js)
 
 ```javascript
@@ -108,9 +110,54 @@ function minElements(nums, limit, goal) {
 }
 ```
 
+### Go
+
+> 源码：[1785 Minimum Elements to Add to Form a Given Sum.go](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-elements-to-add-to-form-a-given-sum/description/
+
+func minElements(nums []int, limit int, goal int) int {
+	s := 0
+	for _, v := range nums {
+		s += v
+	}
+	d := abs(s - goal)
+	return (d + limit - 1) / limit
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1785 Minimum Elements to Add to Form a Given Sum.rs](./1785%20Minimum%20Elements%20to%20Add%20to%20Form%20a%20Given%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-elements-to-add-to-form-a-given-sum/description/
+
+impl Solution {
+    pub fn min_elements(nums: Vec<i32>, limit: i32, goal: i32) -> i32 {
+        let limit = limit as i64;
+        let goal = goal as i64;
+        let mut sum = 0;
+        for &num in nums.iter() {
+            sum += num as i64;
+        }
+        let diff = (goal - sum).abs();
+        ((diff + limit - 1) / limit) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1785](https://leetcode.cn/problems/minimum-elements-to-add-to-form-a-given-sum/description/) · [LeetCode #1785](https://leetcode.com/problems/minimum-elements-to-add-to-form-a-given-sum/description/)。

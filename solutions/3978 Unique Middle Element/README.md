@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-middle-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-middle-element/description/) · [源码文件](./3978%20Unique%20Middle%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-middle-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-middle-element/description/) | 源码：[JavaScript](./3978%20Unique%20Middle%20Element.js) · [Go](./3978%20Unique%20Middle%20Element.go) · [Rust](./3978%20Unique%20Middle%20Element.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3978 Unique Middle Element.js](./3978%20Unique%20Middle%20Element.js)
 
 ```javascript
@@ -113,9 +115,45 @@ function isMiddleElementUnique(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3978 Unique Middle Element.go](./3978%20Unique%20Middle%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-middle-element/description/
+
+func isMiddleElementUnique(nums []int) bool {
+	cnt := 0
+	for _, x := range nums {
+		if x == nums[len(nums)/2] {
+			cnt++
+		}
+	}
+	return cnt == 1
+}
+```
+
+### Rust
+
+> 源码：[3978 Unique Middle Element.rs](./3978%20Unique%20Middle%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-middle-element/description/
+
+impl Solution {
+    pub fn is_middle_element_unique(nums: Vec<i32>) -> bool {
+        let half = nums.len() / 2;
+        let middle = nums[half];
+
+        !(nums[..half].contains(&middle) || nums[half + 1..].contains(&middle))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3978](https://leetcode.cn/problems/unique-middle-element/description/) · [LeetCode #3978](https://leetcode.com/problems/unique-middle-element/description/)。

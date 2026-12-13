@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/) · [源码文件](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/) | 源码：[JavaScript](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.js) · [Go](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.go) · [Rust](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2086 Minimum Number of Food Buckets to Feed the Hamsters.js](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.js)
 
 ```javascript
@@ -133,9 +135,108 @@ var minimumBuckets = function (hamsters) {
 };
 ```
 
+### Go
+
+> 源码：[2086 Minimum Number of Food Buckets to Feed the Hamsters.go](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/
+
+func minimumBuckets(street string) int {
+	ans, n := 0, len(street)
+	for i := 0; i < n; i++ {
+		if street[i] == 'H' {
+			if i+1 < n && street[i+1] == '.' {
+				ans++
+				i += 2
+			} else if i > 0 && street[i-1] == '.' {
+				ans++
+			} else {
+				return -1
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2086 Minimum Number of Food Buckets to Feed the Hamsters.rs](./2086%20Minimum%20Number%20of%20Food%20Buckets%20to%20Feed%20the%20Hamsters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/
+
+enum State {
+    Start,
+    Empty,
+    Hamster,
+    EmptyHamster,
+    Food,
+}
+
+impl Solution {
+    pub fn minimum_buckets(hamsters: String) -> i32 {
+        let mut result = 0;
+        let mut state = State::Start;
+
+        for c in hamsters.into_bytes() {
+            let is_empty = c == b'.';
+
+            state = match state {
+                State::Start => {
+                    if is_empty {
+                        State::Empty
+                    } else {
+                        State::Hamster
+                    }
+                }
+                State::Empty => {
+                    if is_empty {
+                        State::Empty
+                    } else {
+                        State::EmptyHamster
+                    }
+                }
+                State::Hamster => {
+                    if is_empty {
+                        result += 1;
+
+                        State::Food
+                    } else {
+                        return -1;
+                    }
+                }
+                State::EmptyHamster => {
+                    result += 1;
+
+                    if is_empty { State::Food } else { State::Hamster }
+                }
+                State::Food => {
+                    if is_empty {
+                        State::Empty
+                    } else {
+                        State::Start
+                    }
+                }
+            };
+        }
+
+        result += match state {
+            State::Start | State::Empty | State::Food => 0,
+            State::Hamster => return -1,
+            State::EmptyHamster => 1,
+        };
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2086](https://leetcode.cn/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/) · [LeetCode #2086](https://leetcode.com/problems/minimum-number-of-food-buckets-to-feed-the-hamsters/description/)。

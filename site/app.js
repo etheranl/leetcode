@@ -6,6 +6,7 @@
   const STORAGE_STAR = 'sieve_star_v1';
   const STORAGE_THEME = 'sieve_theme_v1';
   const STORAGE_LANG = 'sieve_lang_v1';
+  const STORAGE_CODE_LANG = 'sieve_code_lang_v1';
 
   // Complete CN -> EN tag dictionary (100% coverage of all 163 tags in data.json)
   const TAG_EN = {
@@ -66,12 +67,12 @@
   const I18N = {
     zh: {
       htmlLang: 'zh-CN',
-      pageTitle: 'Sieve — 纯 JS 力扣全解工坊',
-      brandSub: '纯 JS 算法工坊',
+      pageTitle: 'Sieve — JS · Go · Rust 力扣全解工坊',
+      brandSub: 'JS · Go · Rust 算法工坊',
       searchPlaceholder: '搜索题号、题名或标签…',
       random: '随机一题',
       meterLabel: '刷题进度',
-      tplLink: 'JS 算法模板与避坑指南 ↗',
+      tplLink: '三语言算法模板与避坑指南 ↗',
       plans: {
         '': '全部题库',
         hot100: '热题 100',
@@ -89,6 +90,8 @@
       },
       diffs: { '': '全部', Easy: '简单', Medium: '中等', Hard: '困难' },
       hDiff: '难度',
+      hLangFilter: '语言',
+      allLangs: '全部',
       hCat: '分类',
       hTags: '算法标签',
       statuses: { all: '全部', todo: '未做', done: '已做', star: '收藏' },
@@ -136,12 +139,12 @@
     },
     en: {
       htmlLang: 'en',
-      pageTitle: 'Sieve — Zero-Dependency JavaScript LeetCode Atlas',
-      brandSub: 'Zero-Dep JS Atlas',
+      pageTitle: 'Sieve — JS · Go · Rust LeetCode Atlas',
+      brandSub: 'JS · Go · Rust Atlas',
       searchPlaceholder: 'Search #id, title, or tag…',
       random: 'Random',
       meterLabel: 'Progress',
-      tplLink: 'JS Templates & V8 Guide ↗',
+      tplLink: 'JS / Go / Rust Templates ↗',
       plans: {
         '': 'All Problems',
         hot100: 'Hot 100',
@@ -159,6 +162,8 @@
       },
       diffs: { '': 'All', Easy: 'Easy', Medium: 'Medium', Hard: 'Hard' },
       hDiff: 'Difficulty',
+      hLangFilter: 'Language',
+      allLangs: 'All',
       hCat: 'Category',
       hTags: 'Topics',
       statuses: { all: 'All', todo: 'Todo', done: 'Done', star: 'Starred' },
@@ -222,10 +227,13 @@
     plan: '',
     cat: '',
     diff: '',
+    langFilter: '',
     tag: '',
     status: 'all',
     sort: 'id-asc',
     lang: detectInitialLang(),
+    prefCodeLang: new URLSearchParams(location.search).get('code') || localStorage.getItem(STORAGE_CODE_LANG) || 'javascript',
+    activeCodeLang: 'javascript',
     done: new Set(JSON.parse(localStorage.getItem(STORAGE_DONE) || '[]')),
     star: new Set(JSON.parse(localStorage.getItem(STORAGE_STAR) || '[]')),
     activeId: null,
@@ -317,6 +325,7 @@
     $('meterLabel').textContent = L.meterLabel;
     $('tplLink').textContent = L.tplLink;
     $('hDiff').textContent = L.hDiff;
+    $('hLangFilter').textContent = L.hLangFilter;
     $('hCat').textContent = L.hCat;
     $('hTags').textContent = L.hTags;
     $('thDone').textContent = L.thDone;
@@ -354,6 +363,12 @@
     // Difficulty grid
     $('diffChips').innerHTML = ['', 'Easy', 'Medium', 'Hard']
       .map((d) => `<button class="diff-btn ${state.diff === d ? 'active' : ''}" data-diff="${d}">${L.diffs[d]}</button>`)
+      .join('');
+
+    // Language filter grid
+    const langOpts = [['', L.allLangs], ['js', 'JS'], ['go', 'Go'], ['rs', 'Rust'], ['sql', 'SQL'], ['py', 'Py']];
+    $('langFilterChips').innerHTML = langOpts
+      .map(([k, lbl]) => `<button class="diff-btn ${state.langFilter === k ? 'active' : ''}" data-lfilter="${k}">${lbl}</button>`)
       .join('');
 
     // Drawer tabs
@@ -425,6 +440,7 @@
       if (state.plan && !p.plans.includes(state.plan)) return false;
       if (state.cat && p.cat !== state.cat) return false;
       if (state.diff && p.diff !== state.diff) return false;
+      if (state.langFilter && !(p.langs || []).includes(state.langFilter)) return false;
       if (state.tag && !p.tags.includes(state.tag)) return false;
       if (state.status === 'done' && !state.done.has(p.id)) return false;
       if (state.status === 'todo' && state.done.has(p.id)) return false;
@@ -463,6 +479,7 @@
     if (state.plan) activeParts.push(L.plans[state.plan]);
     if (state.cat) activeParts.push(L.cats[state.cat] || state.cat);
     if (state.diff) activeParts.push(L.diffs[state.diff]);
+    if (state.langFilter) activeParts.push(state.langFilter.toUpperCase());
     if (state.tag) activeParts.push(tagLabel(state.tag));
     if (state.status !== 'all') activeParts.push(L.statuses[state.status]);
     $('activeFilterLabel').textContent = activeParts.join(' · ');
@@ -471,10 +488,12 @@
     $('emptyState').hidden = total > 0;
     $('pager').hidden = total <= PAGE_SIZE;
 
+    const LANG_SHORT = { js: 'JS', go: 'Go', rs: 'RS', sql: 'SQL', py: 'Py', sh: 'Sh' };
     $('problemBody').innerHTML = slice.map((p) => {
       const isDone = state.done.has(p.id);
       const isStar = state.star.has(p.id);
-      const ext = p.file.split('.').pop().toUpperCase();
+      const langs = (p.langs && p.langs.length) ? p.langs : [p.file.split('.').pop()];
+      const langChips = langs.map((k) => `<span class="lang-chip ${k}">${LANG_SHORT[k] || k.toUpperCase()}</span>`).join('');
       const tagsHtml = p.tags.slice(0, 3).map((tg) => `<span class="row-tag">${escapeHtml(tagLabel(tg))}</span>`).join('');
       return `
         <tr data-id="${p.id}" class="${isDone ? 'is-done' : ''}">
@@ -490,7 +509,7 @@
           </td>
           <td class="col-diff"><span class="diff-pill ${p.diff}">${L.diffs[p.diff]}</span></td>
           <td class="col-tags"><div class="row-tags">${tagsHtml}</div></td>
-          <td class="col-lang"><span class="lang-chip">${ext}</span></td>
+          <td class="col-lang"><div class="lang-chips">${langChips}</div></td>
         </tr>
       `;
     }).join('');
@@ -516,14 +535,31 @@
     const refs = grab('## 参考与致谢 / References & Acknowledgements');
 
     const mmdMatch = /```mermaid\n([\s\S]*?)\n```/.exec(diagramBlock);
-    const codeMatch = /```([a-z]*)\n([\s\S]*?)\n```/.exec(codeBlock);
+    // Parse all language sub-sections under Implementation (`### JavaScript`, `### Go`, `### Rust`, ...)
+    const codes = [];
+    const subRe = /###\s+([^\n]+)\n+(?:>\s*源码：\[([^\]]+)\][^\n]*\n+)?```([a-z]*)\n([\s\S]*?)\n```/g;
+    let cm;
+    while ((cm = subRe.exec(codeBlock))) {
+      codes.push({
+        label: cm[1].trim(),
+        file: (cm[2] || '').trim(),
+        lang: cm[3] || 'javascript',
+        code: cm[4],
+      });
+    }
+    if (!codes.length) {
+      const single = /```([a-z]*)\n([\s\S]*?)\n```/.exec(codeBlock);
+      if (single) {
+        const l = single[1] || 'javascript';
+        codes.push({ label: l.toUpperCase(), file: '', lang: l, code: single[2] });
+      }
+    }
     return {
       desc,
       explCn,
       explEn,
       mermaid: mmdMatch ? mmdMatch[1].trim() : '',
-      lang: codeMatch ? (codeMatch[1] || 'javascript') : 'javascript',
-      code: codeMatch ? codeMatch[2] : '',
+      codes,
       refs,
     };
   }
@@ -594,6 +630,31 @@
     $('dStarBtn').style.color = star ? '#f59e0b' : '';
   }
 
+  function renderCodePane(p) {
+    const codes = (state.activeSec && state.activeSec.codes) || [];
+    if (!codes.length) return;
+    let cur = codes.find((c) => c.lang === state.activeCodeLang)
+      || codes.find((c) => c.lang === state.prefCodeLang)
+      || codes[0];
+    state.activeCodeLang = cur.lang;
+
+    const sw = $('codeLangSwitch');
+    if (codes.length > 1) {
+      sw.hidden = false;
+      sw.innerHTML = codes
+        .map((c) => `<button data-clang="${c.lang}" class="${c.lang === cur.lang ? 'active' : ''}">${escapeHtml(c.label)}</button>`)
+        .join('');
+    } else {
+      sw.hidden = true;
+      sw.innerHTML = '';
+    }
+
+    $('dCodeFile').textContent = cur.file || p.file;
+    $('dCliHint').hidden = cur.lang !== 'javascript';
+    $('dCliHint').textContent = `npm run practice -- ${p.id}`;
+    highlightCode($('dCode'), cur.code, cur.lang);
+  }
+
   function populateDrawerBody(p, md) {
     const L = t();
     const dirUrl = `${state.solBase}${encSeg(p.dir)}/`;
@@ -616,10 +677,34 @@
     const activeExpl = state.lang === 'zh' ? sec.explCn : (sec.explEn || sec.explCn);
     renderMarkdownWithMath($('dExpl'), rewriteImgs(activeExpl));
 
-    $('dCodeFile').textContent = p.file;
-    $('dCliHint').textContent = `npm run practice -- ${p.id}`;
-    highlightCode($('dCode'), sec.code, sec.lang);
-    renderMarkdownWithMath($('dRefs'), sec.refs);
+    state.activeCodeLang = state.prefCodeLang;
+    renderCodePane(p);
+    renderMarkdownWithMath($('dRefs'), formatRefsForLang(sec.refs, p));
+  }
+
+  function formatRefsForLang(refsMd, p) {
+    if (state.lang === 'zh' || !refsMd) return refsMd;
+    const links = [];
+    const re = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+    let m;
+    while ((m = re.exec(refsMd))) {
+      const label = m[1];
+      const url = m[2];
+      if (/leetcode\.cn/i.test(url)) continue;
+      const cleanLabel = /leetcode\.com/i.test(url) ? `LeetCode #${p.id}` : label;
+      if (!links.some((x) => x.url === url)) links.push({ label: cleanLabel, url });
+    }
+    if (!links.length) return '';
+    const repoLinks = links.filter((x) => !/leetcode\.com/i.test(x.url));
+    const lcLink = links.find((x) => /leetcode\.com/i.test(x.url));
+    const lines = [];
+    if (repoLinks.length) {
+      lines.push(`- References & upstream attributions: ${repoLinks.map((x) => `[${x.label}](${x.url})`).join(' · ')}.`);
+    }
+    if (lcLink) {
+      lines.push(`- Problem source: [${lcLink.label}](${lcLink.url}).`);
+    }
+    return lines.join('\n');
   }
 
   function renderDrawerHeader(p) {
@@ -759,6 +844,25 @@
       closeMobileRail();
     });
 
+    $('langFilterChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lfilter]');
+      if (!btn) return;
+      state.langFilter = btn.dataset.lfilter;
+      renderChrome();
+      applyFilters();
+      closeMobileRail();
+    });
+
+    $('codeLangSwitch').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-clang]');
+      if (!btn || !state.activeId) return;
+      state.activeCodeLang = btn.dataset.clang;
+      state.prefCodeLang = btn.dataset.clang;
+      localStorage.setItem(STORAGE_CODE_LANG, btn.dataset.clang);
+      const p = state.data.problems.find((x) => x.id === state.activeId);
+      if (p) renderCodePane(p);
+    });
+
     $('tagList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-tag]');
       if (!btn) return;
@@ -791,6 +895,7 @@
       state.plan = '';
       state.cat = '';
       state.diff = '';
+      state.langFilter = '';
       state.tag = '';
       state.status = 'all';
       $('searchInput').value = '';
@@ -857,9 +962,11 @@
     $('zoomResetBtn').addEventListener('click', () => { state.zoom = 1; applyZoom(); });
 
     $('copyCodeBtn').addEventListener('click', async () => {
-      if (!state.activeSec) return;
+      const codes = (state.activeSec && state.activeSec.codes) || [];
+      const cur = codes.find((c) => c.lang === state.activeCodeLang) || codes[0];
+      if (!cur) return;
       try {
-        await navigator.clipboard.writeText(state.activeSec.code);
+        await navigator.clipboard.writeText(cur.code);
         $('copyCodeBtn').textContent = t().copied;
         setTimeout(() => { $('copyCodeBtn').textContent = t().copyCode; }, 1400);
       } catch {}

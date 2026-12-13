@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate-ii/description/) · [源码文件](./219%20Contains%20Duplicate%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate-ii/description/) | 源码：[JavaScript](./219%20Contains%20Duplicate%20II.js) · [Go](./219%20Contains%20Duplicate%20II.go) · [Rust](./219%20Contains%20Duplicate%20II.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[219 Contains Duplicate II.js](./219%20Contains%20Duplicate%20II.js)
 
 ```javascript
@@ -114,9 +116,59 @@ var containsNearbyDuplicate = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[219 Contains Duplicate II.go](./219%20Contains%20Duplicate%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/contains-duplicate-ii/description/
+
+func containsNearbyDuplicate(nums []int, k int) bool {
+	d := map[int]int{}
+	for i, x := range nums {
+		if j, ok := d[x]; ok && i-j <= k {
+			return true
+		}
+		d[x] = i
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[219 Contains Duplicate II.rs](./219%20Contains%20Duplicate%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/contains-duplicate-ii/description/
+
+use std::collections::HashMap;
+use std::ops::ControlFlow;
+
+impl Solution {
+    pub fn contains_nearby_duplicate(nums: Vec<i32>, k: i32) -> bool {
+        let mut indices = HashMap::with_capacity(nums.len());
+
+        (0..)
+            .zip(nums)
+            .try_for_each(|(i, num)| {
+                if let Some(old_index) = indices.insert(num, i)
+                    && i - old_index <= k
+                {
+                    ControlFlow::Break(())
+                } else {
+                    ControlFlow::Continue(())
+                }
+            })
+            .is_break()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #219](https://leetcode.cn/problems/contains-duplicate-ii/description/) · [LeetCode #219](https://leetcode.com/problems/contains-duplicate-ii/description/)。

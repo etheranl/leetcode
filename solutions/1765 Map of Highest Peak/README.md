@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/map-of-highest-peak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/map-of-highest-peak/description/) · [源码文件](./1765%20Map%20of%20Highest%20Peak.js)
+> [力扣中文题面](https://leetcode.cn/problems/map-of-highest-peak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/map-of-highest-peak/description/) | 源码：[JavaScript](./1765%20Map%20of%20Highest%20Peak.js) · [Go](./1765%20Map%20of%20Highest%20Peak.go) · [Rust](./1765%20Map%20of%20Highest%20Peak.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1765 Map of Highest Peak.js](./1765%20Map%20of%20Highest%20Peak.js)
 
 ```javascript
@@ -163,9 +165,105 @@ function highestPeak(isWater) {
 }
 ```
 
+### Go
+
+> 源码：[1765 Map of Highest Peak.go](./1765%20Map%20of%20Highest%20Peak.go)
+
+```go
+// @desc see:https://leetcode.com/problems/map-of-highest-peak/description/
+
+func highestPeak(isWater [][]int) [][]int {
+	m, n := len(isWater), len(isWater[0])
+	ans := make([][]int, m)
+	type pair struct{ i, j int }
+	q := []pair{}
+	for i, row := range isWater {
+		ans[i] = make([]int, n)
+		for j, v := range row {
+			ans[i][j] = v - 1
+			if v == 1 {
+				q = append(q, pair{i, j})
+			}
+		}
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		i, j := p.i, p.j
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && ans[x][y] == -1 {
+				ans[x][y] = ans[i][j] + 1
+				q = append(q, pair{x, y})
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1765 Map of Highest Peak.rs](./1765%20Map%20of%20Highest%20Peak.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/map-of-highest-peak/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn highest_peak(is_water: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = is_water.len();
+        let m = is_water[0].len();
+        let mut ret_vec = vec![vec![-1; m]; n];
+        let mut q: VecDeque<(usize, usize)> = VecDeque::new();
+        let vis_pair: Vec<(i32, i32)> = vec![(-1, 0), (1, 0), (0, -1), (0, 1)];
+
+        // Initialize the return vector
+        for i in 0..n {
+            for j in 0..m {
+                if is_water[i][j] == 1 {
+                    // This cell is water, the height of which must be 0
+                    ret_vec[i][j] = 0;
+                    q.push_back((i, j));
+                }
+            }
+        }
+
+        while !q.is_empty() {
+            // Get the front X-Y Coordinates
+            let (x, y) = q.front().unwrap().clone();
+            q.pop_front();
+            // Traverse through the vis pair
+            for d in &vis_pair {
+                let (dx, dy) = *d;
+                if Self::check_bounds((x as i32) + dx, (y as i32) + dy, n as i32, m as i32) {
+                    if ret_vec[((x as i32) + dx) as usize][((y as i32) + dy) as usize] == -1 {
+                        // This cell hasn't been visited, update its height
+                        ret_vec[((x as i32) + dx) as usize][((y as i32) + dy) as usize] =
+                            ret_vec[x][y] + 1;
+                        // Enqueue the current cell
+                        q.push_back((((x as i32) + dx) as usize, ((y as i32) + dy) as usize));
+                    }
+                }
+            }
+        }
+
+        ret_vec
+    }
+
+    #[allow(dead_code)]
+    fn check_bounds(i: i32, j: i32, n: i32, m: i32) -> bool {
+        i >= 0 && i < n && j >= 0 && j < m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1765](https://leetcode.cn/problems/map-of-highest-peak/description/) · [LeetCode #1765](https://leetcode.com/problems/map-of-highest-peak/description/)。

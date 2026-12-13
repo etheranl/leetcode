@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`线性代数`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/solve-the-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/solve-the-equation/description/) · [源码文件](./640%20Solve%20the%20Equation.js)
+> [力扣中文题面](https://leetcode.cn/problems/solve-the-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/solve-the-equation/description/) | 源码：[JavaScript](./640%20Solve%20the%20Equation.js) · [Go](./640%20Solve%20the%20Equation.go) · [Rust](./640%20Solve%20the%20Equation.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[640 Solve the Equation.js](./640%20Solve%20the%20Equation.js)
 
 ```javascript
@@ -173,9 +175,152 @@ function solveEquation(equation) {
 }
 ```
 
+### Go
+
+> 源码：[640 Solve the Equation.go](./640%20Solve%20the%20Equation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/solve-the-equation/description/
+
+func solveEquation(equation string) string {
+	f := func(s string) []int {
+		x, y := 0, 0
+		if s[0] != '-' {
+			s = "+" + s
+		}
+		i, n := 0, len(s)
+		for i < n {
+			sign := 1
+			if s[i] == '-' {
+				sign = -1
+			}
+			i++
+			j := i
+			for j < n && s[j] != '+' && s[j] != '-' {
+				j++
+			}
+			v := s[i:j]
+			if s[j-1] == 'x' {
+				a := 1
+				if len(v) > 1 {
+					a, _ = strconv.Atoi(v[:len(v)-1])
+				}
+				x += sign * a
+			} else {
+				a, _ := strconv.Atoi(v)
+				y += sign * a
+			}
+			i = j
+		}
+		return []int{x, y}
+	}
+
+	es := strings.Split(equation, "=")
+	a, b := f(es[0]), f(es[1])
+	x1, y1 := a[0], a[1]
+	x2, y2 := b[0], b[1]
+	if x1 == x2 {
+		if y1 == y2 {
+			return "Infinite solutions"
+		} else {
+			return "No solution"
+		}
+	}
+	return fmt.Sprintf("x=%d", (y2-y1)/(x1-x2))
+}
+```
+
+### Rust
+
+> 源码：[640 Solve the Equation.rs](./640%20Solve%20the%20Equation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/solve-the-equation/description/
+
+impl Solution {
+    fn parse_number(input: &[u8]) -> Option<(i32, &[u8])> {
+        let (first, mut rest) = input.split_first().unwrap();
+
+        first.is_ascii_digit().then(|| {
+            let mut result = i32::from(first - b'0');
+
+            while let Some((c @ b'0'..=b'9', next_rest)) = rest.split_first() {
+                result = result * 10 + i32::from(c - b'0');
+                rest = next_rest;
+            }
+
+            (result, rest)
+        })
+    }
+
+    fn parse_term(input: &[u8]) -> ((i32, i32), &[u8]) {
+        if let Some((number, rest)) = Self::parse_number(input) {
+            if let Some((b'x', rest)) = rest.split_first() {
+                ((number, 0), rest)
+            } else {
+                ((0, number), rest)
+            }
+        } else {
+            ((1, 0), &input[1..])
+        }
+    }
+
+    fn parse_one_side(input: &[u8]) -> ((i32, i32), &[u8]) {
+        let ((mut x_factor, mut constant), mut input) = if let Some((b'-', rest)) = input.split_first() {
+            let ((x, n), rest) = Self::parse_term(rest);
+
+            ((-x, -n), rest)
+        } else {
+            Self::parse_term(input)
+        };
+
+        while let Some((&op, rest)) = input.split_first().filter(|&(&op, _)| op == b'+' || op == b'-') {
+            let ((x, n), rest) = Self::parse_term(rest);
+
+            if op == b'+' {
+                x_factor += x;
+                constant += n;
+            } else {
+                x_factor -= x;
+                constant -= n;
+            }
+
+            input = rest;
+        }
+
+        ((x_factor, constant), input)
+    }
+
+    pub fn solve_equation(equation: String) -> String {
+        use std::fmt::Write;
+
+        let mut equation = equation;
+        let ((lhs_x, lhs_n), input) = Self::parse_one_side(equation.as_bytes());
+        let ((rhs_x, rhs_n), _) = Self::parse_one_side(&input[1..]);
+        let total_x = lhs_x - rhs_x;
+        let total_n = rhs_n - lhs_n;
+
+        equation.clear();
+
+        if total_x == 0 {
+            equation.push_str(if total_n == 0 {
+                "Infinite solutions"
+            } else {
+                "No solution"
+            });
+        } else {
+            write!(equation, "x={}", total_n / total_x).unwrap();
+        }
+
+        equation
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #640](https://leetcode.cn/problems/solve-the-equation/description/) · [LeetCode #640](https://leetcode.com/problems/solve-the-equation/description/)。

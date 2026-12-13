@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/day-of-the-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/day-of-the-year/description/) · [源码文件](./1154%20Day%20of%20the%20Year.js)
+> [力扣中文题面](https://leetcode.cn/problems/day-of-the-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/day-of-the-year/description/) | 源码：[JavaScript](./1154%20Day%20of%20the%20Year.js) · [Go](./1154%20Day%20of%20the%20Year.go) · [Rust](./1154%20Day%20of%20the%20Year.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1154 Day of the Year.js](./1154%20Day%20of%20the%20Year.js)
 
 ```javascript
@@ -110,9 +112,61 @@ var dayOfYear = function (date) {
 };
 ```
 
+### Go
+
+> 源码：[1154 Day of the Year.go](./1154%20Day%20of%20the%20Year.go)
+
+```go
+// @desc see:https://leetcode.com/problems/day-of-the-year/description/
+
+func dayOfYear(date string) (ans int) {
+	var y, m, d int
+	fmt.Sscanf(date, "%d-%d-%d", &y, &m, &d)
+	days := []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	if y%400 == 0 || (y%4 == 0 && y%100 != 0) {
+		days[1] = 29
+	}
+	ans += d
+	for _, v := range days[:m-1] {
+		ans += v
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1154 Day of the Year.rs](./1154%20Day%20of%20the%20Year.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/day-of-the-year/description/
+
+impl Solution {
+    pub fn day_of_year(date: String) -> i32 {
+        static COMMON_YEAR_DAYS: [i32; 12] = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        static LEAP_YEAR_DAYS: [i32; 12] = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+
+        let [y1, y2, y3, y4, _, m1, m2, _, d1, d2] = date.into_bytes().try_into().unwrap();
+
+        let year =
+            1000 * u16::from(y1) + 100 * u16::from(y2) + 10 * u16::from(y3) + u16::from(y4) - (1111 * u16::from(b'0'));
+
+        let month = 10 * usize::from(m1) + usize::from(m2) - (11 * usize::from(b'0') + 1);
+        let day = 10 * i32::from(d1) + i32::from(d2) - 11 * i32::from(b'0');
+
+        if year % (if year % 100 == 0 { 400 } else { 4 }) == 0 {
+            LEAP_YEAR_DAYS[month] + day
+        } else {
+            COMMON_YEAR_DAYS[month] + day
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1154](https://leetcode.cn/problems/day-of-the-year/description/) · [LeetCode #1154](https://leetcode.com/problems/day-of-the-year/description/)。

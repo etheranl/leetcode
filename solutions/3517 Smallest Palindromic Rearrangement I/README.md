@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-palindromic-rearrangement-i/description/) · [源码文件](./3517%20Smallest%20Palindromic%20Rearrangement%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-palindromic-rearrangement-i/description/) | 源码：[JavaScript](./3517%20Smallest%20Palindromic%20Rearrangement%20I.js) · [Go](./3517%20Smallest%20Palindromic%20Rearrangement%20I.go) · [Rust](./3517%20Smallest%20Palindromic%20Rearrangement%20I.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3517 Smallest Palindromic Rearrangement I.js](./3517%20Smallest%20Palindromic%20Rearrangement%20I.js)
 
 ```javascript
@@ -145,9 +147,92 @@ function smallestPalindrome(s) {
 }
 ```
 
+### Go
+
+> 源码：[3517 Smallest Palindromic Rearrangement I.go](./3517%20Smallest%20Palindromic%20Rearrangement%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-palindromic-rearrangement-i/description/
+
+func smallestPalindrome(s string) string {
+	cnt := make([]int, 26)
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+	}
+
+	t := make([]byte, 0, len(s)/2)
+	var ch byte
+	for c := byte('a'); c <= 'z'; c++ {
+		v := cnt[c-'a'] / 2
+		for i := 0; i < v; i++ {
+			t = append(t, c)
+		}
+		cnt[c-'a'] -= v * 2
+		if cnt[c-'a'] == 1 {
+			ch = c
+		}
+	}
+
+	totalLen := len(t) * 2
+	if ch != 0 {
+		totalLen++
+	}
+	var sb strings.Builder
+	sb.Grow(totalLen)
+
+	sb.Write(t)
+	if ch != 0 {
+		sb.WriteByte(ch)
+	}
+	for i := len(t) - 1; i >= 0; i-- {
+		sb.WriteByte(t[i])
+	}
+	return sb.String()
+}
+```
+
+### Rust
+
+> 源码：[3517 Smallest Palindromic Rearrangement I.rs](./3517%20Smallest%20Palindromic%20Rearrangement%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-palindromic-rearrangement-i/description/
+
+impl Solution {
+    pub fn smallest_palindrome(s: String) -> String {
+        let mut cnt = vec![0; 26];
+        for c in s.bytes() {
+            cnt[(c - b'a') as usize] += 1;
+        }
+
+        let mut t = String::new();
+        let mut ch = String::new();
+
+        for i in 0..26 {
+            let v = cnt[i] / 2;
+            if v > 0 {
+                t.extend(std::iter::repeat((b'a' + i as u8) as char).take(v as usize));
+            }
+            cnt[i] -= v * 2;
+            if cnt[i] == 1 {
+                ch.push((b'a' + i as u8) as char);
+            }
+        }
+
+        let mut ans = t.clone();
+        ans.push_str(&ch);
+
+        let rev: String = t.chars().rev().collect();
+        ans.push_str(&rev);
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3517](https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/description/) · [LeetCode #3517](https://leetcode.com/problems/smallest-palindromic-rearrangement-i/description/)。

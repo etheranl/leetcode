@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`、`矩阵`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-choose-coprime-integers-from-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-choose-coprime-integers-from-rows/description/) · [源码文件](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-choose-coprime-integers-from-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-choose-coprime-integers-from-rows/description/) | 源码：[JavaScript](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.js) · [Go](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.go) · [Rust](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3725 Count Ways to Choose Coprime Integers from Rows.js](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.js)
 
 ```javascript
@@ -176,10 +178,202 @@ var countCoprime = function(mat) {
 };
 ```
 
+### Go
+
+> 源码：[3725 Count Ways to Choose Coprime Integers from Rows.go](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-ways-to-choose-coprime-integers-from-rows/description/
+
+import "slices"
+func countCoprime1(mat [][]int) int {
+	const mod = 1_000_000_007
+	mx := 0
+	for _, row := range mat {
+		mx = max(mx, slices.Max(row))
+	}
+
+	m := len(mat)
+	memo := make([][]int, m)
+	for i := range memo {
+		memo[i] = make([]int, mx+1)
+		for j := range memo[i] {
+			memo[i][j] = -1 // -1 表示没有计算过
+		}
+	}
+	var dfs func(int, int) int
+	dfs = func(i, g int) (res int) {
+		if i < 0 {
+			if g == 1 {
+				return 1
+			}
+			return
+		}
+		p := &memo[i][g]
+		if *p != -1 { // 之前计算过
+			return *p
+		}
+		for _, x := range mat[i] {
+			res += dfs(i-1, gcd(g, x))
+		}
+		res %= mod
+		*p = res // 记忆化
+		return
+	}
+	return dfs(m-1, 0)
+}
+
+func countCoprime2(mat [][]int) int {
+	const mod = 1_000_000_007
+	mx := 0
+	for _, row := range mat {
+		mx = max(mx, slices.Max(row))
+	}
+
+	m := len(mat)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, mx+1)
+	}
+	f[0][1] = 1
+	for i, row := range mat {
+		for g := 0; g <= mx; g++ {
+			res := 0
+			for _, x := range row {
+				res += f[i][gcd(g, x)]
+			}
+			f[i+1][g] = res % mod
+		}
+	}
+	return f[m][0]
+}
+
+func gcd(a, b int) int {
+	for a != 0 {
+		a, b = b%a, a
+	}
+	return b
+}
+
+const maxVal = 151
+
+var divisors [maxVal][]int
+
+func init() {
+	for i := 1; i < maxVal; i++ {
+		for j := i; j < maxVal; j += i {
+			divisors[j] = append(divisors[j], i)
+		}
+	}
+}
+
+func countCoprime(mat [][]int) int {
+	const mod = 1_000_000_007
+	// 预处理每行的因子个数
+	divisorCnt := make([][]int, len(mat))
+	mx := 0
+	for i, row := range mat {
+		rowMax := slices.Max(row)
+		mx = max(mx, rowMax)
+		divisorCnt[i] = make([]int, rowMax+1)
+		for _, x := range row {
+			for _, d := range divisors[x] {
+				divisorCnt[i][d]++
+			}
+		}
+	}
+
+	cntGcd := make([]int, mx+1)
+	for i := mx; i > 0; i-- {
+		// 每行选一个 i 的倍数的方案数
+		res := 1
+		for _, cnt := range divisorCnt {
+			if i >= len(cnt) || cnt[i] == 0 {
+				res = 0
+				break
+			}
+			res = res * cnt[i] % mod // 乘法原理
+		}
+
+		for j := i; j <= mx; j += i {
+			res -= cntGcd[j] // 注意这里有减法，可能导致 res 是负数
+		}
+
+		cntGcd[i] = res % mod
+	}
+	return (cntGcd[1] + mod) % mod // 保证结果非负
+}
+```
+
+### Rust
+
+> 源码：[3725 Count Ways to Choose Coprime Integers from Rows.rs](./3725%20Count%20Ways%20to%20Choose%20Coprime%20Integers%20from%20Rows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-ways-to-choose-coprime-integers-from-rows/description/
+
+impl Solution {
+    pub fn count_coprime(mat: Vec<Vec<i32>>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mx = mat
+            .iter()
+            .flat_map(|row| row.iter())
+            .copied()
+            .max()
+            .unwrap_or(0) as usize;
+        if mx == 0 {
+            return 0;
+        }
+
+        let mut divisors = vec![Vec::new(); mx + 1];
+        for i in 1..=mx {
+            let mut j = i;
+            while j <= mx {
+                divisors[j].push(i);
+                j += i;
+            }
+        }
+
+        let mut divisor_cnt = Vec::with_capacity(mat.len());
+        for row in &mat {
+            let row_max = row.iter().copied().max().unwrap_or(0) as usize;
+            let mut cnt = vec![0i64; row_max + 1];
+            for &x in row {
+                for &d in &divisors[x as usize] {
+                    cnt[d] += 1;
+                }
+            }
+            divisor_cnt.push(cnt);
+        }
+
+        let mut cnt_gcd = vec![0i64; mx + 1];
+        for i in (1..=mx).rev() {
+            let mut res = 1i64;
+            for cnt in &divisor_cnt {
+                if i >= cnt.len() || cnt[i] == 0 {
+                    res = 0;
+                    break;
+                }
+                res = res * cnt[i] % MOD;
+            }
+            let mut j = i;
+            while j <= mx {
+                res = (res - cnt_gcd[j]) % MOD;
+                j += i;
+            }
+            cnt_gcd[i] = res;
+        }
+
+        ((cnt_gcd[1] % MOD + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3725](https://leetcode.cn/problems/count-ways-to-choose-coprime-integers-from-rows/description/) · [LeetCode #3725](https://leetcode.com/problems/count-ways-to-choose-coprime-integers-from-rows/description/)。

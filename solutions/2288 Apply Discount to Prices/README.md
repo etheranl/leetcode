@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-discount-to-prices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-discount-to-prices/description/) · [源码文件](./2288%20Apply%20Discount%20to%20Prices.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-discount-to-prices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-discount-to-prices/description/) | 源码：[JavaScript](./2288%20Apply%20Discount%20to%20Prices.js) · [Go](./2288%20Apply%20Discount%20to%20Prices.go) · [Rust](./2288%20Apply%20Discount%20to%20Prices.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2288 Apply Discount to Prices.js](./2288%20Apply%20Discount%20to%20Prices.js)
 
 ```javascript
@@ -124,9 +126,68 @@ function discountPrices(sentence, discount) {
 }
 ```
 
+### Go
+
+> 源码：[2288 Apply Discount to Prices.go](./2288%20Apply%20Discount%20to%20Prices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-discount-to-prices/description/
+
+func discountPrices(sentence string, discount int) string {
+	words := strings.Split(sentence, " ")
+	for i, w := range words {
+		if w[0] == '$' {
+			if v, err := strconv.Atoi(w[1:]); err == nil {
+				words[i] = fmt.Sprintf("$%.2f", float64(v*(100-discount))/100)
+			}
+		}
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[2288 Apply Discount to Prices.rs](./2288%20Apply%20Discount%20to%20Prices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-discount-to-prices/description/
+
+impl Solution {
+    pub fn discount_prices(sentence: String, discount: i32) -> String {
+        use std::fmt::Write;
+
+        let mut result = String::with_capacity(sentence.len() * 2);
+        let discount = u64::from(100 - discount.cast_unsigned());
+        let mut iter = sentence.split(' ');
+        let mut word = iter.next().unwrap();
+
+        loop {
+            if let Some(value) = word.strip_prefix('$').and_then(|word| word.parse::<u64>().ok()) {
+                let value = value * discount;
+
+                write!(result, "${}.{:02}", value / 100, value % 100).ok();
+            } else {
+                result.push_str(word);
+            }
+
+            if let Some(next_word) = iter.next() {
+                result.push(' ');
+                word = next_word;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2288](https://leetcode.cn/problems/apply-discount-to-prices/description/) · [LeetCode #2288](https://leetcode.com/problems/apply-discount-to-prices/description/)。

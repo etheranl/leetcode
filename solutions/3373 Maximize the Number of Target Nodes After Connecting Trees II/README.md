@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/) · [源码文件](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/) | 源码：[JavaScript](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.js) · [Go](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.go) · [Rust](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3373 Maximize the Number of Target Nodes After Connecting Trees II.js](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.js)
 
 ```javascript
@@ -182,9 +184,113 @@ function dfs(g, a, fa, c, d, cnt) {
 }
 ```
 
+### Go
+
+> 源码：[3373 Maximize the Number of Target Nodes After Connecting Trees II.go](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/
+
+func maxTargetNodes(edges1 [][]int, edges2 [][]int) []int {
+	g1 := build(edges1)
+	g2 := build(edges2)
+	n, m := len(g1), len(g2)
+	c1 := make([]int, n)
+	c2 := make([]int, m)
+	cnt1 := make([]int, 2)
+	cnt2 := make([]int, 2)
+
+	dfs(g2, 0, -1, c2, 0, cnt2)
+	dfs(g1, 0, -1, c1, 0, cnt1)
+
+	t := max(cnt2[0], cnt2[1])
+	ans := make([]int, n)
+	for i := 0; i < n; i++ {
+		ans[i] = t + cnt1[c1[i]]
+	}
+	return ans
+}
+
+func build(edges [][]int) [][]int {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	return g
+}
+
+func dfs(g [][]int, a, fa int, c []int, d int, cnt []int) {
+	c[a] = d
+	cnt[d]++
+	for _, b := range g[a] {
+		if b != fa {
+			dfs(g, b, a, c, d^1, cnt)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3373 Maximize the Number of Target Nodes After Connecting Trees II.rs](./3373%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/
+
+impl Solution {
+    pub fn max_target_nodes(edges1: Vec<Vec<i32>>, edges2: Vec<Vec<i32>>) -> Vec<i32> {
+        fn build(edges: &Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+            let n = edges.len() + 1;
+            let mut g = vec![vec![]; n];
+            for e in edges {
+                let a = e[0] as usize;
+                let b = e[1] as usize;
+                g[a].push(b as i32);
+                g[b].push(a as i32);
+            }
+            g
+        }
+
+        fn dfs(g: &Vec<Vec<i32>>, a: usize, fa: i32, c: &mut Vec<i32>, d: i32, cnt: &mut Vec<i32>) {
+            c[a] = d;
+            cnt[d as usize] += 1;
+            for &b in &g[a] {
+                if b != fa {
+                    dfs(g, b as usize, a as i32, c, d ^ 1, cnt);
+                }
+            }
+        }
+
+        let g1 = build(&edges1);
+        let g2 = build(&edges2);
+        let n = g1.len();
+        let m = g2.len();
+
+        let mut c1 = vec![0; n];
+        let mut c2 = vec![0; m];
+        let mut cnt1 = vec![0; 2];
+        let mut cnt2 = vec![0; 2];
+
+        dfs(&g2, 0, -1, &mut c2, 0, &mut cnt2);
+        dfs(&g1, 0, -1, &mut c1, 0, &mut cnt1);
+
+        let t = cnt2[0].max(cnt2[1]);
+        let mut ans = vec![0; n];
+        for i in 0..n {
+            ans[i] = t + cnt1[c1[i] as usize];
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3373](https://leetcode.cn/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/) · [LeetCode #3373](https://leetcode.com/problems/maximize-the-number-of-target-nodes-after-connecting-trees-ii/description/)。

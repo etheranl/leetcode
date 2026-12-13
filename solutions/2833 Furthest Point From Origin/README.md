@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/furthest-point-from-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/furthest-point-from-origin/description/) · [源码文件](./2833%20Furthest%20Point%20From%20Origin.js)
+> [力扣中文题面](https://leetcode.cn/problems/furthest-point-from-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/furthest-point-from-origin/description/) | 源码：[JavaScript](./2833%20Furthest%20Point%20From%20Origin.js) · [Go](./2833%20Furthest%20Point%20From%20Origin.go) · [Rust](./2833%20Furthest%20Point%20From%20Origin.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2833 Furthest Point From Origin.js](./2833%20Furthest%20Point%20From%20Origin.js)
 
 ```javascript
@@ -109,9 +111,46 @@ function furthestDistanceFromOrigin(moves) {
 }
 ```
 
+### Go
+
+> 源码：[2833 Furthest Point From Origin.go](./2833%20Furthest%20Point%20From%20Origin.go)
+
+```go
+// @desc see:https://leetcode.com/problems/furthest-point-from-origin/description/
+
+func furthestDistanceFromOrigin(moves string) int {
+	count := func(c string) int { return strings.Count(moves, c) }
+	return abs(count("L")-count("R")) + count("_")
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2833 Furthest Point From Origin.rs](./2833%20Furthest%20Point%20From%20Origin.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/furthest-point-from-origin/description/
+
+impl Solution {
+    pub fn furthest_distance_from_origin(moves: String) -> i32 {
+        let l = moves.chars().filter(|&c| c == 'L').count() as i32;
+        let r = moves.chars().filter(|&c| c == 'R').count() as i32;
+        let blank = moves.chars().filter(|&c| c == '_').count() as i32;
+        (l - r).abs() + blank
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2833](https://leetcode.cn/problems/furthest-point-from-origin/description/) · [LeetCode #2833](https://leetcode.com/problems/furthest-point-from-origin/description/)。

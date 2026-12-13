@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`、`拓扑排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-signal-activation-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-signal-activation-times/description/) · [源码文件](./4122%20Earliest%20Signal%20Activation%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-signal-activation-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-signal-activation-times/description/) | 源码：[JavaScript](./4122%20Earliest%20Signal%20Activation%20Times.js) · [Go](./4122%20Earliest%20Signal%20Activation%20Times.go) · [Rust](./4122%20Earliest%20Signal%20Activation%20Times.rs)
 
 ## 题目描述
 
@@ -177,6 +177,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4122 Earliest Signal Activation Times.js](./4122%20Earliest%20Signal%20Activation%20Times.js)
 
 ```javascript
@@ -257,10 +259,106 @@ var earliestActivationTimes = function(n, edges, requiredSignals) {
 };
 ```
 
+### Go
+
+> 源码：[4122 Earliest Signal Activation Times.go](./4122%20Earliest%20Signal%20Activation%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-signal-activation-times/description/
+
+import "container/heap"
+func earliestActivationTimes(n int, edges [][]int, requiredSignals []int) []int64 {
+	type edge struct{ to, delay int }
+	g := make([][]edge, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], edge{e[1], e[2]})
+	}
+
+	ans := make([]int64, n)
+	for i := range ans {
+		ans[i] = -1
+	}
+	h := &hp{{}}
+	requiredSignals[0] = 1
+
+	for h.Len() > 0 {
+		top := heap.Pop(h).(pair)
+		t := top.t
+		x := top.x
+		requiredSignals[x]--
+		if requiredSignals[x] != 0 { // x 尚未激活或者已经激活
+			continue
+		}
+		ans[x] = t
+		for _, e := range g[x] {
+			heap.Push(h, pair{t + int64(e.delay), e.to})
+		}
+	}
+
+	return ans
+}
+
+type pair struct {
+	t int64
+	x int
+}
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].t < h[j].t }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() (v any)      { a := *h; *h, v = a[:len(a)-1], a[len(a)-1]; return }
+```
+
+### Rust
+
+> 源码：[4122 Earliest Signal Activation Times.rs](./4122%20Earliest%20Signal%20Activation%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-signal-activation-times/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn earliest_activation_times(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        mut required_signals: Vec<i32>,
+    ) -> Vec<i64> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            g[e[0] as usize].push((e[1] as usize, e[2] as i64));
+        }
+
+        let mut ans = vec![-1i64; n];
+        let mut heap = BinaryHeap::new();
+        heap.push(Reverse((0i64, 0usize)));
+        required_signals[0] = 1;
+
+        while let Some(Reverse((t, x))) = heap.pop() {
+            required_signals[x] -= 1;
+            if required_signals[x] != 0 {
+                continue;
+            }
+            ans[x] = t;
+            for &(to, delay) in &g[x] {
+                heap.push(Reverse((t + delay, to)));
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4122](https://leetcode.cn/problems/earliest-signal-activation-times/description/) · [LeetCode #4122](https://leetcode.com/problems/earliest-signal-activation-times/description/)。

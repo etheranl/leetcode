@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-values-from-labels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-values-from-labels/description/) · [源码文件](./1090%20Largest%20Values%20From%20Labels.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-values-from-labels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-values-from-labels/description/) | 源码：[JavaScript](./1090%20Largest%20Values%20From%20Labels.js) · [Go](./1090%20Largest%20Values%20From%20Labels.go) · [Rust](./1090%20Largest%20Values%20From%20Labels.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1090 Largest Values From Labels.js](./1090%20Largest%20Values%20From%20Labels.js)
 
 ```javascript
@@ -152,9 +154,117 @@ function largestValsFromLabels(values, labels, numWanted, useLimit) {
 }
 ```
 
+### Go
+
+> 源码：[1090 Largest Values From Labels.go](./1090%20Largest%20Values%20From%20Labels.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-values-from-labels/description/
+
+func largestValsFromLabels(values []int, labels []int, numWanted int, useLimit int) (ans int) {
+	n := len(values)
+	pairs := make([][2]int, n)
+	for i := 0; i < n; i++ {
+		pairs[i] = [2]int{values[i], labels[i]}
+	}
+	sort.Slice(pairs, func(i, j int) bool { return pairs[i][0] > pairs[j][0] })
+	cnt := map[int]int{}
+	for i, num := 0, 0; i < n && num < numWanted; i++ {
+		v, l := pairs[i][0], pairs[i][1]
+		if cnt[l] < useLimit {
+			cnt[l]++
+			num++
+			ans += v
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1090 Largest Values From Labels.rs](./1090%20Largest%20Values%20From%20Labels.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-values-from-labels/description/
+
+use std::cmp::Ordering;
+use std::collections::hash_map::Entry;
+use std::collections::{BinaryHeap, HashMap};
+
+struct Item {
+    value: u32,
+    label: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        Ord::cmp(self, other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(Ord::cmp(self, other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        Ord::cmp(&self.value, &other.value)
+    }
+}
+
+impl Solution {
+    pub fn largest_vals_from_labels(values: Vec<i32>, labels: Vec<i32>, num_wanted: i32, use_limit: i32) -> i32 {
+        let use_limit = use_limit.cast_unsigned();
+
+        let mut queue = values
+            .into_iter()
+            .zip(labels)
+            .map(|(value, label)| Item {
+                value: value.cast_unsigned(),
+                label: label.cast_unsigned(),
+            })
+            .collect::<BinaryHeap<_>>();
+
+        let mut score = 0;
+        let mut label_used = HashMap::new();
+        let mut total_used = 0;
+
+        while let Some(item) = queue.pop() {
+            match label_used.entry(item.label) {
+                Entry::Occupied(entry) => {
+                    if *entry.get() < use_limit {
+                        *entry.into_mut() += 1;
+                    } else {
+                        continue;
+                    }
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            }
+
+            score += item.value;
+            total_used += 1;
+
+            if total_used == num_wanted {
+                break;
+            }
+        }
+
+        score as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1090](https://leetcode.cn/problems/largest-values-from-labels/description/) · [LeetCode #1090](https://leetcode.com/problems/largest-values-from-labels/description/)。

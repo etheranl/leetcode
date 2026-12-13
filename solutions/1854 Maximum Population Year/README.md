@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-population-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-population-year/description/) · [源码文件](./1854%20Maximum%20Population%20Year.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-population-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-population-year/description/) | 源码：[JavaScript](./1854%20Maximum%20Population%20Year.js) · [Go](./1854%20Maximum%20Population%20Year.go) · [Rust](./1854%20Maximum%20Population%20Year.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1854 Maximum Population Year.js](./1854%20Maximum%20Population%20Year.js)
 
 ```javascript
@@ -117,9 +119,75 @@ var maximumPopulation = function (logs) {
 };
 ```
 
+### Go
+
+> 源码：[1854 Maximum Population Year.go](./1854%20Maximum%20Population%20Year.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-population-year/description/
+
+func maximumPopulation(logs [][]int) int {
+	d := [101]int{}
+	offset := 1950
+	for _, log := range logs {
+		a, b := log[0]-offset, log[1]-offset
+		d[a]++
+		d[b]--
+	}
+	var s, mx, j int
+	for i, x := range d {
+		s += x
+		if mx < s {
+			mx = s
+			j = i
+		}
+	}
+	return j + offset
+}
+```
+
+### Rust
+
+> 源码：[1854 Maximum Population Year.rs](./1854%20Maximum%20Population%20Year.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-population-year/description/
+
+impl Solution {
+    pub fn maximum_population(logs: Vec<Vec<i32>>) -> i32 {
+        const MIN_YEAR: usize = 1950;
+
+        let mut diffs = [0_i8; 101];
+
+        for log in logs {
+            let [birth, death] = log.try_into().ok().unwrap();
+
+            diffs[birth.cast_unsigned() as usize - MIN_YEAR] += 1;
+            diffs[death.cast_unsigned() as usize - MIN_YEAR] -= 1;
+        }
+
+        let mut max_population = 0;
+        let mut max_population_year = 0;
+        let mut population = 0;
+
+        for (year, diff) in (MIN_YEAR..).zip(diffs) {
+            population += diff;
+
+            if population > max_population {
+                max_population = population;
+                max_population_year = year;
+            }
+        }
+
+        max_population_year as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1854](https://leetcode.cn/problems/maximum-population-year/description/) · [LeetCode #1854](https://leetcode.com/problems/maximum-population-year/description/)。

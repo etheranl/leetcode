@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/) · [源码文件](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/) | 源码：[JavaScript](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.js) · [Go](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.go) · [Rust](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4140 Count Pairs With Equal Digit Sum and Index Gap.js](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.js)
 
 ```javascript
@@ -172,6 +174,70 @@ var countPairs = function(nums, d) {
   }
   return ans;
 };
+```
+
+### Go
+
+> 源码：[4140 Count Pairs With Equal Digit Sum and Index Gap.go](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/
+
+func countPairs(nums []int, d int) int64 {
+	n := len(nums)
+	ds := make([]int, n)
+	for i, x := range nums {
+		sum := 0
+		for x > 0 {
+			sum += x % 10
+			x /= 10
+		}
+		ds[i] = sum
+	}
+
+	var cnt [82]int
+	var ans int64
+	for j := d; j < n; j++ {
+		cnt[ds[j-d]]++
+		ans += int64(cnt[ds[j]])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4140 Count Pairs With Equal Digit Sum and Index Gap.rs](./4140%20Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-with-equal-digit-sum-and-index-gap/description/
+
+impl Solution {
+    pub fn count_pairs(nums: Vec<i32>, d: i32) -> i64 {
+        let n = nums.len();
+        let ds: Vec<usize> = nums
+            .iter()
+            .map(|&val| {
+                let mut x = val;
+                let mut sum = 0usize;
+                while x > 0 {
+                    sum += (x % 10) as usize;
+                    x /= 10;
+                }
+                sum
+            })
+            .collect();
+
+        let mut cnt = [0i64; 83];
+        let mut ans = 0i64;
+        let d = d as usize;
+        for j in d..n {
+            cnt[ds[j - d]] += 1;
+            ans += cnt[ds[j]];
+        }
+        ans
+    }
+}
 ```
 
 ---

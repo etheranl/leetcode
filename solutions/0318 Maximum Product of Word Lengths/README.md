@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-word-lengths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-word-lengths/description/) · [源码文件](./318%20Maximum%20Product%20of%20Word%20Lengths.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-word-lengths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-word-lengths/description/) | 源码：[JavaScript](./318%20Maximum%20Product%20of%20Word%20Lengths.js) · [Go](./318%20Maximum%20Product%20of%20Word%20Lengths.go) · [Rust](./318%20Maximum%20Product%20of%20Word%20Lengths.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[318 Maximum Product of Word Lengths.js](./318%20Maximum%20Product%20of%20Word%20Lengths.js)
 
 ```javascript
@@ -121,9 +123,68 @@ var maxProduct = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[318 Maximum Product of Word Lengths.go](./318%20Maximum%20Product%20of%20Word%20Lengths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-word-lengths/description/
+
+func maxProduct(words []string) (ans int) {
+	n := len(words)
+	mask := make([]int, n)
+	for i, s := range words {
+		for _, c := range s {
+			mask[i] |= 1 << (c - 'a')
+		}
+		for j, t := range words[:i] {
+			if mask[i]&mask[j] == 0 {
+				ans = max(ans, len(s)*len(t))
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[318 Maximum Product of Word Lengths.rs](./318%20Maximum%20Product%20of%20Word%20Lengths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-word-lengths/description/
+
+impl Solution {
+    pub fn max_product(words: Vec<String>) -> i32 {
+        let mut result = 0;
+
+        if words.len() > 1 {
+            let mut word_ids = vec![0; words.len()];
+
+            for (target, word) in word_ids.iter_mut().zip(&words) {
+                for c in word.bytes() {
+                    *target |= 1 << u32::from(c - b'a');
+                }
+            }
+
+            for (i, lhs_id) in word_ids[..word_ids.len() - 1].iter().enumerate() {
+                for (j, rhs_id) in word_ids.iter().enumerate().skip(i + 1) {
+                    if lhs_id & rhs_id == 0 {
+                        result = result.max(words[i].len() * words[j].len());
+                    }
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #318](https://leetcode.cn/problems/maximum-product-of-word-lengths/description/) · [LeetCode #318](https://leetcode.com/problems/maximum-product-of-word-lengths/description/)。

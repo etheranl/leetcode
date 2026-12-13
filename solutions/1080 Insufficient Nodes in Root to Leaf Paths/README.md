@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insufficient-nodes-in-root-to-leaf-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/description/) · [源码文件](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/insufficient-nodes-in-root-to-leaf-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/description/) | 源码：[JavaScript](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.js) · [Go](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.go) · [Rust](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1080 Insufficient Nodes in Root to Leaf Paths.js](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.js)
 
 ```javascript
@@ -133,9 +135,96 @@ var sufficientSubset = function (root, limit) {
 };
 ```
 
+### Go
+
+> 源码：[1080 Insufficient Nodes in Root to Leaf Paths.go](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sufficientSubset(root *TreeNode, limit int) *TreeNode {
+	if root == nil {
+		return nil
+	}
+
+	limit -= root.Val
+	if root.Left == nil && root.Right == nil {
+		if limit > 0 {
+			return nil
+		}
+		return root
+	}
+
+	root.Left = sufficientSubset(root.Left, limit)
+	root.Right = sufficientSubset(root.Right, limit)
+
+	if root.Left == nil && root.Right == nil {
+		return nil
+	}
+	return root
+}
+```
+
+### Rust
+
+> 源码：[1080 Insufficient Nodes in Root to Leaf Paths.rs](./1080%20Insufficient%20Nodes%20in%20Root%20to%20Leaf%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &mut Option<Rc<RefCell<TreeNode>>>, limit: i32) -> i32 {
+        #[expect(clippy::option_if_let_else, reason = "false positive")]
+        if let Some(node_ref) = node.as_deref() {
+            let mut node_ref = node_ref.borrow_mut();
+            let child_limit = limit - node_ref.val;
+            let left_sum = Self::helper(&mut node_ref.left, child_limit);
+            let right_sum = Self::helper(&mut node_ref.right, child_limit);
+            let mut max_sum = left_sum.max(right_sum);
+
+            if max_sum == i32::MIN {
+                max_sum = node_ref.val;
+            } else {
+                max_sum += node_ref.val;
+            }
+
+            drop(node_ref);
+
+            if max_sum != i32::MIN && max_sum < limit {
+                *node = None;
+            }
+
+            max_sum
+        } else {
+            i32::MIN
+        }
+    }
+
+    pub fn sufficient_subset(root: Option<Rc<RefCell<TreeNode>>>, limit: i32) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut root = root;
+
+        Self::helper(&mut root, limit);
+
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1080](https://leetcode.cn/problems/insufficient-nodes-in-root-to-leaf-paths/description/) · [LeetCode #1080](https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/description/)。

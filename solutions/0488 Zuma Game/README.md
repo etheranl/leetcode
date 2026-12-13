@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`广度优先搜索`、`记忆化`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zuma-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zuma-game/description/) · [源码文件](./488%20Zuma%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/zuma-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zuma-game/description/) | 源码：[JavaScript](./488%20Zuma%20Game.js) · [Go](./488%20Zuma%20Game.go) · [Rust](./488%20Zuma%20Game.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[488 Zuma Game.js](./488%20Zuma%20Game.js)
 
 ```javascript
@@ -172,9 +174,257 @@ var findMinStep = function (board, hand) {
 };
 ```
 
+### Go
+
+> 源码：[488 Zuma Game.go](./488%20Zuma%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zuma-game/description/
+
+func findMinStep(board string, hand string) int {
+	q := [][]string{{board, hand}}
+	mp := make(map[string]bool)
+	minStep := 0
+	for len(q) > 0 {
+		length := len(q)
+		minStep++
+		for length > 0 {
+			length--
+			cur := q[0]
+			q = q[1:]
+			curB, curH := cur[0], cur[1]
+			for i := 0; i < len(curB); i++ {
+				for j := 0; j < len(curH); j++ {
+					curB2 := del3(curB[0:i] + string(curH[j]) + curB[i:])
+					curH2 := curH[0:j] + curH[j+1:]
+					if len(curB2) == 0 {
+						return minStep
+					}
+					if _, ok := mp[curB2+curH2]; ok {
+						continue
+					}
+					mp[curB2+curH2] = true
+					q = append(q, []string{curB2, curH2})
+				}
+			}
+		}
+	}
+	return -1
+}
+
+func del3(str string) string {
+	cnt := 1
+	for i := 1; i < len(str); i++ {
+		if str[i] == str[i-1] {
+			cnt++
+		} else {
+			if cnt >= 3 {
+				return del3(str[0:i-cnt] + str[i:])
+			}
+			cnt = 1
+		}
+	}
+	if cnt >= 3 {
+		return str[0 : len(str)-cnt]
+	}
+	return str
+}
+```
+
+### Rust
+
+> 源码：[488 Zuma Game.rs](./488%20Zuma%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zuma-game/description/
+
+use std::collections::{HashSet, VecDeque};
+use std::hash::{Hash, Hasher};
+
+#[derive(Clone, Copy, Eq)]
+struct State {
+    buffer: [u8; 21],
+    sizes: u8,
+}
+
+impl State {
+    fn normalize_board(board: &mut [u8]) {
+        let half = board.len() / 2;
+
+        if board[board.len() - half..].iter().rev().lt(&board[..half]) {
+            board.reverse();
+        }
+    }
+
+    fn normalize_hand(hand: &mut [u8]) {
+        hand.sort_unstable();
+    }
+
+    fn new(board: &[u8], hand: &[u8]) -> Self {
+        let mut buffer = [0; 21];
+        let board_buffer = &mut buffer[..board.len()];
+
+        board_buffer.copy_from_slice(board);
+
+        Self::normalize_board(board_buffer);
+
+        let hand_buffer = &mut buffer[board.len()..board.len() + hand.len()];
+
+        hand_buffer.copy_from_slice(hand);
+
+        Self::normalize_hand(hand_buffer);
+
+        Self {
+            buffer,
+            sizes: ((hand.len() as u8) << 5) | (board.len() as u8),
+        }
+    }
+
+    fn board_length(&self) -> usize {
+        usize::from(self.sizes & 31)
+    }
+
+    fn hand_length(&self) -> usize {
+        usize::from(self.sizes >> 5)
+    }
+
+    fn fields(&self) -> (&[u8], &[u8]) {
+        let board_length = self.board_length();
+
+        self.buffer[..board_length + self.hand_length()].split_at(board_length)
+    }
+
+    fn nexts(&self) -> impl Iterator<Item = Self> + '_ {
+        let (board, hand) = self.fields();
+
+        hand.iter()
+            .copied()
+            .enumerate()
+            .filter(move |&(i, insert_color)| hand.get(i.wrapping_sub(1)).copied() != Some(insert_color))
+            .flat_map(move |(i, insert_color)| {
+                let next_hand = (&hand[..i], &hand[i + 1..]);
+                let next_hand_length = hand.len() - 1;
+
+                (0..=board.len()).map(move |insert_index| {
+                    let (board_left, board_right) = board.split_at(insert_index);
+                    let mut stack = [(0, 0); 21];
+                    let mut stack_length = 0_usize;
+
+                    for color in board_left
+                        .iter()
+                        .copied()
+                        .chain(Some(insert_color))
+                        .chain(board_right.iter().copied())
+                    {
+                        loop {
+                            if let Some((top_color, top_count)) = stack.get_mut(stack_length.wrapping_sub(1)) {
+                                if *top_color == color {
+                                    *top_count += 1;
+
+                                    break;
+                                } else if *top_count > 2 {
+                                    stack_length -= 1;
+                                } else {
+                                    stack[stack_length] = (color, 1);
+                                    stack_length += 1;
+
+                                    break;
+                                }
+                            } else {
+                                stack[stack_length] = (color, 1);
+                                stack_length += 1;
+
+                                break;
+                            }
+                        }
+                    }
+
+                    if stack[stack_length - 1].1 > 2 {
+                        stack_length -= 1;
+                    }
+
+                    let mut buffer = [0; 21];
+                    let mut board_length = 0;
+
+                    for &(color, count) in &stack[..stack_length] {
+                        buffer[board_length] = color;
+                        board_length += 1;
+
+                        if count == 2 {
+                            buffer[board_length] = color;
+                            board_length += 1;
+                        }
+                    }
+
+                    let (board_buffer, rest_buffer) = buffer.split_at_mut(board_length);
+
+                    Self::normalize_board(board_buffer);
+
+                    let hand_buffer = rest_buffer[..next_hand_length].split_at_mut(next_hand.0.len());
+
+                    hand_buffer.0.copy_from_slice(next_hand.0);
+                    hand_buffer.1.copy_from_slice(next_hand.1);
+
+                    Self {
+                        buffer,
+                        sizes: ((next_hand_length as u8) << 5) | (board_length as u8),
+                    }
+                })
+            })
+    }
+}
+
+impl PartialEq for State {
+    fn eq(&self, other: &Self) -> bool {
+        PartialEq::eq(&self.fields(), &other.fields())
+    }
+}
+
+impl Hash for State {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.fields().hash(state);
+    }
+}
+
+impl Solution {
+    pub fn find_min_step(board: String, hand: String) -> i32 {
+        let mut depth = 1;
+        let node = State::new(board.as_bytes(), hand.as_bytes());
+        let mut queue = VecDeque::from([node]);
+        let mut visited = HashSet::from([node]);
+
+        loop {
+            for _ in 0..queue.len() {
+                let state = queue.pop_front().unwrap();
+
+                for next in state.nexts() {
+                    if next.board_length() == 0 {
+                        return depth;
+                    }
+
+                    if visited.insert(next) {
+                        queue.push_back(next);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            depth += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #488](https://leetcode.cn/problems/zuma-game/description/) · [LeetCode #488](https://leetcode.com/problems/zuma-game/description/)。

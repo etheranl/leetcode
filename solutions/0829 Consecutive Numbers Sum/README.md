@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/consecutive-numbers-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/consecutive-numbers-sum/description/) · [源码文件](./829%20Consecutive%20Numbers%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/consecutive-numbers-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/consecutive-numbers-sum/description/) | 源码：[JavaScript](./829%20Consecutive%20Numbers%20Sum.js) · [Go](./829%20Consecutive%20Numbers%20Sum.go) · [Rust](./829%20Consecutive%20Numbers%20Sum.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[829 Consecutive Numbers Sum.js](./829%20Consecutive%20Numbers%20Sum.js)
 
 ```javascript
@@ -130,9 +132,70 @@ function consecutiveNumbersSum(n) {
 }
 ```
 
+### Go
+
+> 源码：[829 Consecutive Numbers Sum.go](./829%20Consecutive%20Numbers%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/consecutive-numbers-sum/description/
+
+func consecutiveNumbersSum(n int) int {
+	n <<= 1
+	ans := 0
+	for k := 1; k*(k+1) <= n; k++ {
+		if n%k == 0 && (n/k+1-k)%2 == 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[829 Consecutive Numbers Sum.rs](./829%20Consecutive%20Numbers%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/consecutive-numbers-sum/description/
+
+impl Solution {
+    pub fn consecutive_numbers_sum(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let mut result = 1;
+        let mut size = 2;
+        let max_size = (f64::sqrt(f64::from(n * 2) + 0.25) + 0.5).ceil() as u32;
+
+        loop {
+            if size < max_size {
+                if n % size == size / 2 {
+                    result += 1;
+                }
+
+                size += 1;
+            } else {
+                break;
+            }
+
+            if size < max_size {
+                if n.is_multiple_of(size) {
+                    result += 1;
+                }
+
+                size += 1;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #829](https://leetcode.cn/problems/consecutive-numbers-sum/description/) · [LeetCode #829](https://leetcode.com/problems/consecutive-numbers-sum/description/)。

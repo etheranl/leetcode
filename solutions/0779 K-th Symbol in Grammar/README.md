@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-symbol-in-grammar/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-symbol-in-grammar/description/) · [源码文件](./779%20K-th%20Symbol%20in%20Grammar.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-symbol-in-grammar/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-symbol-in-grammar/description/) | 源码：[JavaScript](./779%20K-th%20Symbol%20in%20Grammar.js) · [Go](./779%20K-th%20Symbol%20in%20Grammar.go) · [Rust](./779%20K-th%20Symbol%20in%20Grammar.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[779 K-th Symbol in Grammar.js](./779%20K-th%20Symbol%20in%20Grammar.js)
 
 ```javascript
@@ -147,9 +149,44 @@ function kthGrammar(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[779 K-th Symbol in Grammar.go](./779%20K-th%20Symbol%20in%20Grammar.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-symbol-in-grammar/description/
+
+func kthGrammar(n int, k int) int {
+	if n == 1 {
+		return 0
+	}
+	if k <= (1 << (n - 2)) {
+		return kthGrammar(n-1, k)
+	}
+	return kthGrammar(n-1, k-(1<<(n-2))) ^ 1
+}
+```
+
+### Rust
+
+> 源码：[779 K-th Symbol in Grammar.rs](./779%20K-th%20Symbol%20in%20Grammar.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-symbol-in-grammar/description/
+
+impl Solution {
+    pub fn kth_grammar(n: i32, k: i32) -> i32 {
+        let _ = n;
+
+        ((k - 1).count_ones() & 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #779](https://leetcode.cn/problems/k-th-symbol-in-grammar/description/) · [LeetCode #779](https://leetcode.com/problems/k-th-symbol-in-grammar/description/)。

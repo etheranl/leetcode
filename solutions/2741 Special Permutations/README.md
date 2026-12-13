@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-permutations/description/) · [源码文件](./2741%20Special%20Permutations.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-permutations/description/) | 源码：[JavaScript](./2741%20Special%20Permutations.js) · [Go](./2741%20Special%20Permutations.go) · [Rust](./2741%20Special%20Permutations.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2741 Special Permutations.js](./2741%20Special%20Permutations.js)
 
 ```javascript
@@ -150,9 +152,88 @@ function specialPerm(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2741 Special Permutations.go](./2741%20Special%20Permutations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-permutations/description/
+
+func specialPerm(nums []int) (ans int) {
+	const mod int = 1e9 + 7
+	n := len(nums)
+	m := 1 << n
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	for i := 1; i < m; i++ {
+		for j, x := range nums {
+			if i>>j&1 == 1 {
+				ii := i ^ (1 << j)
+				if ii == 0 {
+					f[i][j] = 1
+					continue
+				}
+				for k, y := range nums {
+					if x%y == 0 || y%x == 0 {
+						f[i][j] = (f[i][j] + f[ii][k]) % mod
+					}
+				}
+			}
+		}
+	}
+	for _, x := range f[m-1] {
+		ans = (ans + x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2741 Special Permutations.rs](./2741%20Special%20Permutations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-permutations/description/
+
+impl Solution {
+    pub fn special_perm(nums: Vec<i32>) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let n = nums.len();
+        let m = 1 << n;
+        let mut f = vec![vec![0; n]; m];
+
+        for i in 1..m {
+            for j in 0..n {
+                if (i >> j) & 1 == 1 {
+                    let ii = i ^ (1 << j);
+                    if ii == 0 {
+                        f[i][j] = 1;
+                        continue;
+                    }
+                    for k in 0..n {
+                        if nums[j] % nums[k] == 0 || nums[k] % nums[j] == 0 {
+                            f[i][j] = (f[i][j] + f[ii][k]) % MOD;
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut ans = 0;
+        for &x in &f[m - 1] {
+            ans = (ans + x) % MOD;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2741](https://leetcode.cn/problems/special-permutations/description/) · [LeetCode #2741](https://leetcode.com/problems/special-permutations/description/)。

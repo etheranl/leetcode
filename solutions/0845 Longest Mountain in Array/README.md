@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-mountain-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-mountain-in-array/description/) · [源码文件](./845%20Longest%20Mountain%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-mountain-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-mountain-in-array/description/) | 源码：[JavaScript](./845%20Longest%20Mountain%20in%20Array.js) · [Go](./845%20Longest%20Mountain%20in%20Array.go) · [Rust](./845%20Longest%20Mountain%20in%20Array.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[845 Longest Mountain in Array.js](./845%20Longest%20Mountain%20in%20Array.js)
 
 ```javascript
@@ -132,9 +134,106 @@ function longestMountain(arr) {
 }
 ```
 
+### Go
+
+> 源码：[845 Longest Mountain in Array.go](./845%20Longest%20Mountain%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-mountain-in-array/description/
+
+func longestMountain(arr []int) (ans int) {
+	n := len(arr)
+	f := make([]int, n)
+	g := make([]int, n)
+	for i := range f {
+		f[i] = 1
+		g[i] = 1
+	}
+	for i := 1; i < n; i++ {
+		if arr[i] > arr[i-1] {
+			f[i] = f[i-1] + 1
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		if arr[i] > arr[i+1] {
+			g[i] = g[i+1] + 1
+			if f[i] > 1 {
+				ans = max(ans, f[i]+g[i]-1)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[845 Longest Mountain in Array.rs](./845%20Longest%20Mountain%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-mountain-in-array/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn longest_mountain(arr: Vec<i32>) -> i32 {
+        let mut iter = arr.iter().zip(&arr[1..]).map(|(lhs, rhs)| rhs.cmp(lhs));
+        let mut length = 1;
+        let mut result = 0;
+
+        loop {
+            // Going up.
+
+            loop {
+                if let Some(ordering) = iter.next() {
+                    match ordering {
+                        Ordering::Less => {
+                            if length > 1 {
+                                length += 1;
+
+                                break;
+                            }
+                        }
+                        Ordering::Equal => length = 1,
+                        Ordering::Greater => length += 1,
+                    }
+                } else {
+                    return result;
+                }
+            }
+
+            // Going down.
+
+            loop {
+                if let Some(ordering) = iter.next() {
+                    match ordering {
+                        Ordering::Less => length += 1,
+                        Ordering::Equal => {
+                            result = result.max(length);
+                            length = 1;
+
+                            break;
+                        }
+                        Ordering::Greater => {
+                            result = result.max(length);
+                            length = 2;
+
+                            break;
+                        }
+                    }
+                } else {
+                    return result.max(length);
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #845](https://leetcode.cn/problems/longest-mountain-in-array/description/) · [LeetCode #845](https://leetcode.com/problems/longest-mountain-in-array/description/)。

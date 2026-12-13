@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-i/description/) · [源码文件](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-i/description/) | 源码：[JavaScript](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.js) · [Go](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.go) · [Rust](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3201 Find the Maximum Length of Valid Subsequence I.js](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.js)
 
 ```javascript
@@ -151,9 +153,58 @@ function maximumLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3201 Find the Maximum Length of Valid Subsequence I.go](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-i/description/
+
+func maximumLength(nums []int) (ans int) {
+	k := 2
+	f := make([][]int, k)
+	for i := range f {
+		f[i] = make([]int, k)
+	}
+	for _, x := range nums {
+		x %= k
+		for j := 0; j < k; j++ {
+			y := (j - x + k) % k
+			f[x][y] = f[y][x] + 1
+			ans = max(ans, f[x][y])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3201 Find the Maximum Length of Valid Subsequence I.rs](./3201%20Find%20the%20Maximum%20Length%20of%20Valid%20Subsequence%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-i/description/
+
+impl Solution {
+    pub fn maximum_length(nums: Vec<i32>) -> i32 {
+        let mut f = [[0; 2]; 2];
+        let mut ans = 0;
+        for x in nums {
+            let x = (x % 2) as usize;
+            for j in 0..2 {
+                let y = ((j + 2 - x) % 2) as usize;
+                f[x][y] = f[y][x] + 1;
+                ans = ans.max(f[x][y]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3201](https://leetcode.cn/problems/find-the-maximum-length-of-valid-subsequence-i/description/) · [LeetCode #3201](https://leetcode.com/problems/find-the-maximum-length-of-valid-subsequence-i/description/)。

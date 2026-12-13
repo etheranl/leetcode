@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/three-consecutive-odds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-consecutive-odds/description/) · [源码文件](./1550%20Three%20Consecutive%20Odds.js)
+> [力扣中文题面](https://leetcode.cn/problems/three-consecutive-odds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-consecutive-odds/description/) | 源码：[JavaScript](./1550%20Three%20Consecutive%20Odds.js) · [Go](./1550%20Three%20Consecutive%20Odds.go) · [Rust](./1550%20Three%20Consecutive%20Odds.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1550 Three Consecutive Odds.js](./1550%20Three%20Consecutive%20Odds.js)
 
 ```javascript
@@ -112,9 +114,67 @@ function threeConsecutiveOdds(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1550 Three Consecutive Odds.go](./1550%20Three%20Consecutive%20Odds.go)
+
+```go
+// @desc see:https://leetcode.com/problems/three-consecutive-odds/description/
+
+func threeConsecutiveOdds(arr []int) bool {
+	cnt := 0
+	for _, x := range arr {
+		if x&1 == 1 {
+			cnt++
+			if cnt == 3 {
+				return true
+			}
+		} else {
+			cnt = 0
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1550 Three Consecutive Odds.rs](./1550%20Three%20Consecutive%20Odds.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/three-consecutive-odds/description/
+
+impl Solution {
+    pub fn three_consecutive_odds(arr: Vec<i32>) -> bool {
+        let mut iter = arr.iter().map(|&x| x & 1 != 0);
+
+        while let Some(is_odd) = iter.next() {
+            if is_odd {
+                if let Some(is_odd) = iter.next() {
+                    if is_odd {
+                        if let Some(is_odd) = iter.next() {
+                            if is_odd {
+                                return true;
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1550](https://leetcode.cn/problems/three-consecutive-odds/description/) · [LeetCode #1550](https://leetcode.com/problems/three-consecutive-odds/description/)。

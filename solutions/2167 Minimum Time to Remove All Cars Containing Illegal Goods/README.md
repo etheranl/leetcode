@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/) · [源码文件](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/) | 源码：[JavaScript](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.js) · [Go](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.go) · [Rust](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2167 Minimum Time to Remove All Cars Containing Illegal Goods.js](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.js)
 
 ```javascript
@@ -136,10 +138,65 @@ var minimumTime = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2167 Minimum Time to Remove All Cars Containing Illegal Goods.go](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/
+
+func minimumTime(s string) int {
+	n := len(s)
+	pre := make([]int, n+1)
+	suf := make([]int, n+1)
+	for i, c := range s {
+		pre[i+1] = pre[i]
+		if c == '1' {
+			pre[i+1] = min(pre[i]+2, i+1)
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		suf[i] = suf[i+1]
+		if s[i] == '1' {
+			suf[i] = min(suf[i+1]+2, n-i)
+		}
+	}
+	ans := 0x3f3f3f3f
+	for i := 1; i <= n; i++ {
+		ans = min(ans, pre[i]+suf[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2167 Minimum Time to Remove All Cars Containing Illegal Goods.rs](./2167%20Minimum%20Time%20to%20Remove%20All%20Cars%20Containing%20Illegal%20Goods.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/
+
+impl Solution {
+    pub fn minimum_time(s: String) -> i32 {
+        let n = s.len() as u32;
+        let mut left = 0_u32;
+        let mut result = n;
+
+        for (i, c) in (1..).zip(s.into_bytes()) {
+            left = i.min(left + (u32::from(c) - u32::from(b'0')) * 2);
+            result = result.min(left + (n - i));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2167](https://leetcode.cn/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/) · [LeetCode #2167](https://leetcode.com/problems/minimum-time-to-remove-all-cars-containing-illegal-goods/description/)。

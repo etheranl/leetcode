@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/process-string-with-special-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-string-with-special-operations-ii/description/) · [源码文件](./3614%20Process%20String%20with%20Special%20Operations%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/process-string-with-special-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-string-with-special-operations-ii/description/) | 源码：[JavaScript](./3614%20Process%20String%20with%20Special%20Operations%20II.js) · [Go](./3614%20Process%20String%20with%20Special%20Operations%20II.go) · [Rust](./3614%20Process%20String%20with%20Special%20Operations%20II.rs)
 
 ## 题目描述
 
@@ -258,6 +258,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3614 Process String with Special Operations II.js](./3614%20Process%20String%20with%20Special%20Operations%20II.js)
 
 ```javascript
@@ -308,9 +310,101 @@ function processStr(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3614 Process String with Special Operations II.go](./3614%20Process%20String%20with%20Special%20Operations%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/process-string-with-special-operations-ii/description/
+
+func processStr(s string, k int64) byte {
+	var m int64 = 0
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c == '*' {
+			if m-1 > 0 {
+				m = m - 1
+			} else {
+				m = 0
+			}
+		} else if c == '#' {
+			m <<= 1
+		} else if c != '%' {
+			m += 1
+		}
+	}
+	if k >= m {
+		return '.'
+	}
+	for i := len(s) - 1; ; i-- {
+		c := s[i]
+		if c == '*' {
+			m += 1
+		} else if c == '#' {
+			m /= 2
+			if k >= m {
+				k -= m
+			}
+		} else if c == '%' {
+			k = m - 1 - k
+		} else {
+			m -= 1
+			if k == m {
+				return c
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3614 Process String with Special Operations II.rs](./3614%20Process%20String%20with%20Special%20Operations%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/process-string-with-special-operations-ii/description/
+
+impl Solution {
+    pub fn process_str(s: String, mut k: i64) -> char {
+        let bytes = s.as_bytes();
+        let mut m: i64 = 0;
+        for &c in bytes {
+            match c {
+                b'*' => m = (m - 1).max(0),
+                b'#' => m <<= 1,
+                b'%' => {}
+                _ => m += 1,
+            }
+        }
+        if k >= m {
+            return '.';
+        }
+        for &c in bytes.iter().rev() {
+            match c {
+                b'*' => m += 1,
+                b'#' => {
+                    m /= 2;
+                    if k >= m {
+                        k -= m;
+                    }
+                }
+                b'%' => k = m - 1 - k,
+                _ => {
+                    m -= 1;
+                    if k == m {
+                        return c as char;
+                    }
+                }
+            }
+        }
+        '.'
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3614](https://leetcode.cn/problems/process-string-with-special-operations-ii/description/) · [LeetCode #3614](https://leetcode.com/problems/process-string-with-special-operations-ii/description/)。

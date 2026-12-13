@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-nodes-with-even-valued-grandparent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-nodes-with-even-valued-grandparent/description/) · [源码文件](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-nodes-with-even-valued-grandparent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-nodes-with-even-valued-grandparent/description/) | 源码：[JavaScript](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.js) · [Go](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.go) · [Rust](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1315 Sum of Nodes with Even-Valued Grandparent.js](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.js)
 
 ```javascript
@@ -123,9 +125,95 @@ function sumEvenGrandparent(root) {
 }
 ```
 
+### Go
+
+> 源码：[1315 Sum of Nodes with Even-Valued Grandparent.go](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-nodes-with-even-valued-grandparent/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sumEvenGrandparent(root *TreeNode) int {
+	var dfs func(*TreeNode, int) int
+	dfs = func(root *TreeNode, x int) int {
+		if root == nil {
+			return 0
+		}
+		ans := dfs(root.Left, root.Val) + dfs(root.Right, root.Val)
+		if x%2 == 0 {
+			if root.Left != nil {
+				ans += root.Left.Val
+			}
+			if root.Right != nil {
+				ans += root.Right.Val
+			}
+		}
+		return ans
+	}
+	return dfs(root, 1)
+}
+```
+
+### Rust
+
+> 源码：[1315 Sum of Nodes with Even-Valued Grandparent.rs](./1315%20Sum%20of%20Nodes%20with%20Even-Valued%20Grandparent.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-nodes-with-even-valued-grandparent/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn no_op(_: &mut i32, _: i32) {}
+
+    fn add_to_result(result: &mut i32, value: i32) {
+        *result += value;
+    }
+
+    fn helper(
+        node: Option<&RefCell<TreeNode>>,
+        result: &mut i32,
+        f1: impl FnOnce(&mut i32, i32) + Copy,
+        f2: impl FnOnce(&mut i32, i32) + Copy,
+    ) {
+        if let Some(node) = node.map(RefCell::borrow) {
+            f1(result, node.val);
+
+            let left = node.left.as_deref();
+            let right = node.right.as_deref();
+
+            if node.val % 2 == 0 {
+                Self::helper(left, result, f2, Self::add_to_result);
+                Self::helper(right, result, f2, Self::add_to_result);
+            } else {
+                Self::helper(left, result, f2, Self::no_op);
+                Self::helper(right, result, f2, Self::no_op);
+            }
+        }
+    }
+
+    pub fn sum_even_grandparent(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(root.as_deref(), &mut result, Self::no_op, Self::no_op);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1315](https://leetcode.cn/problems/sum-of-nodes-with-even-valued-grandparent/description/) · [LeetCode #1315](https://leetcode.com/problems/sum-of-nodes-with-even-valued-grandparent/description/)。

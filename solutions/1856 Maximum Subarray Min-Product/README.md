@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`前缀和`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-min-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-min-product/description/) · [源码文件](./1856%20Maximum%20Subarray%20Min-Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-min-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-min-product/description/) | 源码：[JavaScript](./1856%20Maximum%20Subarray%20Min-Product.js) · [Go](./1856%20Maximum%20Subarray%20Min-Product.go) · [Rust](./1856%20Maximum%20Subarray%20Min-Product.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1856 Maximum Subarray Min-Product.js](./1856%20Maximum%20Subarray%20Min-Product.js)
 
 ```javascript
@@ -155,9 +157,119 @@ function maxSumMinProduct(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1856 Maximum Subarray Min-Product.go](./1856%20Maximum%20Subarray%20Min-Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-min-product/description/
+
+func maxSumMinProduct(nums []int) int {
+	n := len(nums)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = -1
+		right[i] = n
+	}
+	stk := []int{}
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] > nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	ans := 0
+	for i, x := range nums {
+		if t := x * (s[right[i]] - s[left[i]+1]); ans < t {
+			ans = t
+		}
+	}
+	const mod = 1e9 + 7
+	return ans % mod
+}
+```
+
+### Rust
+
+> 源码：[1856 Maximum Subarray Min-Product.rs](./1856%20Maximum%20Subarray%20Min-Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-min-product/description/
+
+impl Solution {
+    pub fn max_sum_min_product(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut stack = Vec::<(u32, u64)>::with_capacity(nums.len());
+
+        let left_sums = nums
+            .iter()
+            .map(|&num| {
+                let mut left_sum = 0;
+
+                while let Some(&(top_num, top_sum)) = stack.last() {
+                    if top_num >= num {
+                        stack.pop();
+                        left_sum += top_sum;
+                    } else {
+                        break;
+                    }
+                }
+
+                stack.push((num, left_sum + u64::from(num)));
+
+                left_sum
+            })
+            .collect::<Box<_>>();
+
+        stack.clear();
+
+        let mut result = 0;
+
+        for (&num, &left_sum) in nums.iter().zip(&*left_sums).rev() {
+            let num = u64::from(num);
+            let mut right_sum = num;
+
+            while let Some(&(top_num, top_sum)) = stack.last() {
+                if top_num >= num as u32 {
+                    stack.pop();
+                    right_sum += top_sum;
+                } else {
+                    break;
+                }
+            }
+
+            stack.push((num as u32, right_sum));
+
+            result = result.max(num * (left_sum + right_sum));
+        }
+
+        (result % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1856](https://leetcode.cn/problems/maximum-subarray-min-product/description/) · [LeetCode #1856](https://leetcode.com/problems/maximum-subarray-min-product/description/)。

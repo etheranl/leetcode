@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/advantage-shuffle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/advantage-shuffle/description/) · [源码文件](./870%20Advantage%20Shuffle.js)
+> [力扣中文题面](https://leetcode.cn/problems/advantage-shuffle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/advantage-shuffle/description/) | 源码：[JavaScript](./870%20Advantage%20Shuffle.js) · [Go](./870%20Advantage%20Shuffle.go) · [Rust](./870%20Advantage%20Shuffle.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[870 Advantage Shuffle.js](./870%20Advantage%20Shuffle.js)
 
 ```javascript
@@ -112,9 +114,71 @@ function advantageCount(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[870 Advantage Shuffle.go](./870%20Advantage%20Shuffle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/advantage-shuffle/description/
+
+func advantageCount(nums1 []int, nums2 []int) []int {
+	n := len(nums1)
+	t := make([][]int, n)
+	for i, v := range nums2 {
+		t[i] = []int{v, i}
+	}
+	sort.Slice(t, func(i, j int) bool {
+		return t[i][0] < t[j][0]
+	})
+	sort.Ints(nums1)
+	ans := make([]int, n)
+	i, j := 0, n-1
+	for _, v := range nums1 {
+		if v <= t[i][0] {
+			ans[t[j][1]] = v
+			j--
+		} else {
+			ans[t[i][1]] = v
+			i++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[870 Advantage Shuffle.rs](./870%20Advantage%20Shuffle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/advantage-shuffle/description/
+
+impl Solution {
+    pub fn advantage_count(mut nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<i32> {
+        let n = nums1.len();
+        let mut idx = (0..n).collect::<Vec<usize>>();
+        idx.sort_by(|&i, &j| nums2[i].cmp(&nums2[j]));
+        nums1.sort();
+        let mut res = vec![0; n];
+        let mut left = 0;
+        let mut right = n - 1;
+        for &num in nums1.iter() {
+            if num > nums2[idx[left]] {
+                res[idx[left]] = num;
+                left += 1;
+            } else {
+                res[idx[right]] = num;
+                right -= 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #870](https://leetcode.cn/problems/advantage-shuffle/description/) · [LeetCode #870](https://leetcode.com/problems/advantage-shuffle/description/)。

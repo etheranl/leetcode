@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-string-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string-prefix/description/) · [源码文件](./3794%20Reverse%20String%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-string-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string-prefix/description/) | 源码：[JavaScript](./3794%20Reverse%20String%20Prefix.js) · [Go](./3794%20Reverse%20String%20Prefix.go) · [Rust](./3794%20Reverse%20String%20Prefix.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3794 Reverse String Prefix.js](./3794%20Reverse%20String%20Prefix.js)
 
 ```javascript
@@ -112,9 +114,42 @@ function reversePrefix(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3794 Reverse String Prefix.go](./3794%20Reverse%20String%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-string-prefix/description/
+
+func reversePrefix(s string, k int) string {
+	t := []byte(s[:k])
+	slices.Reverse(t)
+	return string(t) + s[k:]
+}
+```
+
+### Rust
+
+> 源码：[3794 Reverse String Prefix.rs](./3794%20Reverse%20String%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-string-prefix/description/
+
+impl Solution {
+    pub fn reverse_prefix(s: String, k: i32) -> String {
+        let mut s = s.into_bytes();
+
+        s[..k.cast_unsigned() as usize].reverse();
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3794](https://leetcode.cn/problems/reverse-string-prefix/description/) · [LeetCode #3794](https://leetcode.com/problems/reverse-string-prefix/description/)。

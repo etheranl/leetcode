@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-removing-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-removing-stones/description/) · [源码文件](./1753%20Maximum%20Score%20From%20Removing%20Stones.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-removing-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-removing-stones/description/) | 源码：[JavaScript](./1753%20Maximum%20Score%20From%20Removing%20Stones.js) · [Go](./1753%20Maximum%20Score%20From%20Removing%20Stones.go) · [Rust](./1753%20Maximum%20Score%20From%20Removing%20Stones.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1753 Maximum Score From Removing Stones.js](./1753%20Maximum%20Score%20From%20Removing%20Stones.js)
 
 ```javascript
@@ -127,10 +129,70 @@ var maximumScore = function(a, b, c) {
 };
 ```
 
+### Go
+
+> 源码：[1753 Maximum Score From Removing Stones.go](./1753%20Maximum%20Score%20From%20Removing%20Stones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-from-removing-stones/description/
+
+func maximumScore(a int, b int, c int) (ans int) {
+	s := []int{a, b, c}
+	sort.Ints(s)
+	for s[1] > 0 {
+		ans++
+		s[1]--
+		s[2]--
+		sort.Ints(s)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1753 Maximum Score From Removing Stones.rs](./1753%20Maximum%20Score%20From%20Removing%20Stones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-from-removing-stones/description/
+
+impl Solution {
+    fn sort_2(a: &mut u32, b: &mut u32) {
+        let (new_a, new_b) = if *b < *a { (*b, *a) } else { (*a, *b) };
+
+        *a = new_a;
+        *b = new_b;
+    }
+
+    fn sort_3(a: &mut u32, b: &mut u32, c: &mut u32) {
+        Self::sort_2(a, b);
+        Self::sort_2(b, c);
+        Self::sort_2(a, b);
+    }
+
+    pub fn maximum_score(a: i32, b: i32, c: i32) -> i32 {
+        let mut a = a.cast_unsigned();
+        let mut b = b.cast_unsigned();
+        let mut c = c.cast_unsigned();
+
+        Self::sort_3(&mut a, &mut b, &mut c);
+
+        let a_plus_b = a + b;
+
+        (if a_plus_b < c {
+            a_plus_b
+        } else {
+            u32::midpoint(a_plus_b, c)
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1753](https://leetcode.cn/problems/maximum-score-from-removing-stones/description/) · [LeetCode #1753](https://leetcode.com/problems/maximum-score-from-removing-stones/description/)。

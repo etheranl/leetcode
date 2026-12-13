@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-a-string-into-the-max-number-of-unique-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/description/) · [源码文件](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-a-string-into-the-max-number-of-unique-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/description/) | 源码：[JavaScript](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.js) · [Go](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.go) · [Rust](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1593 Split a String Into the Max Number of Unique Substrings.js](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.js)
 
 ```javascript
@@ -140,9 +142,93 @@ function maxUniqueSplit(s) {
 }
 ```
 
+### Go
+
+> 源码：[1593 Split a String Into the Max Number of Unique Substrings.go](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/description/
+
+func maxUniqueSplit(s string) (ans int) {
+	st := map[string]bool{}
+	n := len(s)
+	var dfs func(int)
+	dfs = func(i int) {
+		if len(st)+n-i <= ans {
+			return
+		}
+		if i >= n {
+			ans = max(ans, len(st))
+			return
+		}
+		for j := i + 1; j <= n; j++ {
+			if t := s[i:j]; !st[t] {
+				st[t] = true
+				dfs(j)
+				delete(st, t)
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1593 Split a String Into the Max Number of Unique Substrings.rs](./1593%20Split%20a%20String%20Into%20the%20Max%20Number%20of%20Unique%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/description/
+
+use std::collections::HashSet;
+
+struct Context {
+    used: HashSet<[u8; 16]>,
+    result: usize,
+}
+
+impl Solution {
+    fn helper(context: &mut Context, s: &[u8]) {
+        if s.is_empty() {
+            context.result = context.result.max(context.used.len());
+        } else {
+            let used_length = context.used.len();
+            let n = s.len();
+            let mut i = 0;
+            let mut buffer = [0; 16];
+
+            while i < n - context.result.saturating_sub(used_length) {
+                buffer[i] = s[i];
+
+                if context.used.insert(buffer) {
+                    Self::helper(context, &s[i + 1..]);
+
+                    context.used.remove(&buffer);
+                }
+
+                i += 1;
+            }
+        }
+    }
+
+    pub fn max_unique_split(s: String) -> i32 {
+        let mut context = Context {
+            used: HashSet::new(),
+            result: 0,
+        };
+
+        Self::helper(&mut context, s.as_bytes());
+
+        context.result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1593](https://leetcode.cn/problems/split-a-string-into-the-max-number-of-unique-substrings/description/) · [LeetCode #1593](https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/description/)。

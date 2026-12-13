@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/average-height-of-buildings-in-each-segment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-height-of-buildings-in-each-segment/description/) · [源码文件](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.js)
+> [力扣中文题面](https://leetcode.cn/problems/average-height-of-buildings-in-each-segment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-height-of-buildings-in-each-segment/description/) | 源码：[JavaScript](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.js) · [Go](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.go) · [Rust](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2015 Average Height of Buildings in Each Segment.js](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.js)
 
 ```javascript
@@ -180,9 +182,103 @@ function averageHeightOfBuildings(buildings) {
 }
 ```
 
+### Go
+
+> 源码：[2015 Average Height of Buildings in Each Segment.go](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.go)
+
+```go
+// @desc see:https://leetcode.com/problems/average-height-of-buildings-in-each-segment/description/
+
+func averageHeightOfBuildings(buildings [][]int) [][]int {
+	cnt := make(map[int]int)
+	d := make(map[int]int)
+
+	for _, e := range buildings {
+		start, end, height := e[0], e[1], e[2]
+		cnt[start]++
+		cnt[end]--
+		d[start] += height
+		d[end] -= height
+	}
+
+	s, m := 0, 0
+	last := -1
+	var ans [][]int
+
+	keys := make([]int, 0, len(d))
+	for k := range d {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+
+	for _, k := range keys {
+		v := d[k]
+		if m > 0 {
+			avg := s / m
+			if len(ans) > 0 && ans[len(ans)-1][2] == avg && ans[len(ans)-1][1] == last {
+				ans[len(ans)-1][1] = k
+			} else {
+				ans = append(ans, []int{last, k, avg})
+			}
+		}
+		s += v
+		m += cnt[k]
+		last = k
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2015 Average Height of Buildings in Each Segment.rs](./2015%20Average%20Height%20of%20Buildings%20in%20Each%20Segment.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/average-height-of-buildings-in-each-segment/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn average_height_of_buildings(buildings: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut events: BTreeMap<i32, (i64, i64)> = BTreeMap::new();
+        for b in buildings {
+            let (start, end, h) = (b[0], b[1], b[2] as i64);
+            let e1 = events.entry(start).or_insert((0, 0));
+            e1.0 += 1;
+            e1.1 += h;
+            let e2 = events.entry(end).or_insert((0, 0));
+            e2.0 -= 1;
+            e2.1 -= h;
+        }
+        let mut sum_h = 0i64;
+        let mut cnt = 0i64;
+        let mut last = -1;
+        let mut ans: Vec<Vec<i32>> = Vec::new();
+        for (k, (dc, dh)) in events {
+            if cnt > 0 {
+                let avg = (sum_h / cnt) as i32;
+                if let Some(prev) = ans.last_mut()
+                    && prev[2] == avg
+                    && prev[1] == last
+                {
+                    prev[1] = k;
+                } else {
+                    ans.push(vec![last, k, avg]);
+                }
+            }
+            cnt += dc;
+            sum_h += dh;
+            last = k;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2015](https://leetcode.cn/problems/average-height-of-buildings-in-each-segment/description/) · [LeetCode #2015](https://leetcode.com/problems/average-height-of-buildings-in-each-segment/description/)。

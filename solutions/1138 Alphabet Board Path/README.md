@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alphabet-board-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alphabet-board-path/description/) · [源码文件](./1138%20Alphabet%20Board%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/alphabet-board-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alphabet-board-path/description/) | 源码：[JavaScript](./1138%20Alphabet%20Board%20Path.js) · [Go](./1138%20Alphabet%20Board%20Path.go) · [Rust](./1138%20Alphabet%20Board%20Path.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1138 Alphabet Board Path.js](./1138%20Alphabet%20Board%20Path.js)
 
 ```javascript
@@ -128,10 +130,95 @@ var alphabetBoardPath = function(target) {
 };
 ```
 
+### Go
+
+> 源码：[1138 Alphabet Board Path.go](./1138%20Alphabet%20Board%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alphabet-board-path/description/
+
+func alphabetBoardPath(target string) string {
+	ans := []byte{}
+	var i, j int
+	for _, c := range target {
+		v := int(c - 'a')
+		x, y := v/5, v%5
+		for j > y {
+			j--
+			ans = append(ans, 'L')
+		}
+		for i > x {
+			i--
+			ans = append(ans, 'U')
+		}
+		for j < y {
+			j++
+			ans = append(ans, 'R')
+		}
+		for i < x {
+			i++
+			ans = append(ans, 'D')
+		}
+		ans = append(ans, '!')
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1138 Alphabet Board Path.rs](./1138%20Alphabet%20Board%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alphabet-board-path/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn alphabet_board_path(target: String) -> String {
+        let mut result = String::new();
+        let mut prev = 0;
+
+        for c in target.bytes() {
+            let c = c - b'a';
+            let prev_row = usize::from(prev / 5);
+            let prev_column = usize::from(prev % 5);
+            let row = usize::from(c / 5);
+            let column = usize::from(c % 5);
+
+            if prev_row < row {
+                if prev_column < column {
+                    result.extend(iter::repeat_n('R', column - prev_column));
+                } else {
+                    result.extend(iter::repeat_n('L', prev_column - column));
+                }
+
+                result.extend(iter::repeat_n('D', row - prev_row));
+            } else {
+                result.extend(iter::repeat_n('U', prev_row - row));
+
+                if prev_column < column {
+                    result.extend(iter::repeat_n('R', column - prev_column));
+                } else {
+                    result.extend(iter::repeat_n('L', prev_column - column));
+                }
+            }
+
+            result.push('!');
+
+            prev = c;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1138](https://leetcode.cn/problems/alphabet-board-path/description/) · [LeetCode #1138](https://leetcode.com/problems/alphabet-board-path/description/)。

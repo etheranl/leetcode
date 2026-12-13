@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`链表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-in-binary-tree/description/) · [源码文件](./1367%20Linked%20List%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-in-binary-tree/description/) | 源码：[JavaScript](./1367%20Linked%20List%20in%20Binary%20Tree.js) · [Go](./1367%20Linked%20List%20in%20Binary%20Tree.go) · [Rust](./1367%20Linked%20List%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1367 Linked List in Binary Tree.js](./1367%20Linked%20List%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -145,9 +147,124 @@ function isSubPath(head, root) {
 }
 ```
 
+### Go
+
+> 源码：[1367 Linked List in Binary Tree.go](./1367%20Linked%20List%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-in-binary-tree/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isSubPath(head *ListNode, root *TreeNode) bool {
+	if root == nil {
+		return false
+	}
+	return dfs(head, root) || isSubPath(head, root.Left) || isSubPath(head, root.Right)
+}
+
+func dfs(head *ListNode, root *TreeNode) bool {
+	if head == nil {
+		return true
+	}
+	if root == nil || head.Val != root.Val {
+		return false
+	}
+	return dfs(head.Next, root.Left) || dfs(head.Next, root.Right)
+}
+```
+
+### Rust
+
+> 源码：[1367 Linked List in Binary Tree.rs](./1367%20Linked%20List%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/linked-list-in-binary-tree/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(head: &Option<Box<ListNode>>, root: &Option<Rc<RefCell<TreeNode>>>) -> bool {
+        if head.is_none() {
+            return true;
+        }
+        if root.is_none() {
+            return false;
+        }
+        let node = head.as_ref().unwrap();
+        let root = root.as_ref().unwrap().borrow();
+        if node.val != root.val {
+            return false;
+        }
+        Self::dfs(&node.next, &root.left) || Self::dfs(&node.next, &root.right)
+    }
+
+    fn my_is_sub_path(head: &Option<Box<ListNode>>, root: &Option<Rc<RefCell<TreeNode>>>) -> bool {
+        if root.is_none() {
+            return false;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        Self::dfs(head, root)
+            || Self::my_is_sub_path(head, &node.left)
+            || Self::my_is_sub_path(head, &node.right)
+    }
+
+    pub fn is_sub_path(head: Option<Box<ListNode>>, root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        Self::my_is_sub_path(&head, &root)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1367](https://leetcode.cn/problems/linked-list-in-binary-tree/description/) · [LeetCode #1367](https://leetcode.com/problems/linked-list-in-binary-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/matchsticks-to-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matchsticks-to-square/description/) · [源码文件](./473%20Matchsticks%20to%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/matchsticks-to-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matchsticks-to-square/description/) | 源码：[JavaScript](./473%20Matchsticks%20to%20Square.js) · [Go](./473%20Matchsticks%20to%20Square.go) · [Rust](./473%20Matchsticks%20to%20Square.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[473 Matchsticks to Square.js](./473%20Matchsticks%20to%20Square.js)
 
 ```javascript
@@ -116,9 +118,87 @@ var makesquare = function (matchsticks) {
 };
 ```
 
+### Go
+
+> 源码：[473 Matchsticks to Square.go](./473%20Matchsticks%20to%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/matchsticks-to-square/description/
+
+func makesquare(matchsticks []int) bool {
+	s := 0
+	for _, v := range matchsticks {
+		s += v
+	}
+	if s%4 != 0 {
+		return false
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(matchsticks)))
+	edges := make([]int, 4)
+	var dfs func(u, x int) bool
+	dfs = func(u, x int) bool {
+		if u == len(matchsticks) {
+			return true
+		}
+		for i := 0; i < 4; i++ {
+			if i > 0 && edges[i-1] == edges[i] {
+				continue
+			}
+			edges[i] += matchsticks[u]
+			if edges[i] <= x && dfs(u+1, x) {
+				return true
+			}
+			edges[i] -= matchsticks[u]
+		}
+		return false
+	}
+	return dfs(0, s/4)
+}
+```
+
+### Rust
+
+> 源码：[473 Matchsticks to Square.rs](./473%20Matchsticks%20to%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/matchsticks-to-square/description/
+
+impl Solution {
+    pub fn makesquare(matchsticks: Vec<i32>) -> bool {
+        let mut matchsticks = matchsticks;
+
+        fn dfs(matchsticks: &Vec<i32>, edges: &mut [i32; 4], u: usize, x: i32) -> bool {
+            if u == matchsticks.len() {
+                return true;
+            }
+            for i in 0..4 {
+                if i > 0 && edges[i - 1] == edges[i] {
+                    continue;
+                }
+                edges[i] += matchsticks[u];
+                if edges[i] <= x && dfs(matchsticks, edges, u + 1, x) {
+                    return true;
+                }
+                edges[i] -= matchsticks[u];
+            }
+            false
+        }
+
+        let sum: i32 = matchsticks.iter().sum();
+        if sum % 4 != 0 {
+            return false;
+        }
+        matchsticks.sort_by(|x, y| y.cmp(x));
+        let mut edges = [0; 4];
+
+        dfs(&matchsticks, &mut edges, 0, sum / 4)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #473](https://leetcode.cn/problems/matchsticks-to-square/description/) · [LeetCode #473](https://leetcode.com/problems/matchsticks-to-square/description/)。

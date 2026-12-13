@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-closest-number-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-number-to-zero/description/) · [源码文件](./2239%20Find%20Closest%20Number%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-closest-number-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-number-to-zero/description/) | 源码：[JavaScript](./2239%20Find%20Closest%20Number%20to%20Zero.js) · [Go](./2239%20Find%20Closest%20Number%20to%20Zero.go) · [Rust](./2239%20Find%20Closest%20Number%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2239 Find Closest Number to Zero.js](./2239%20Find%20Closest%20Number%20to%20Zero.js)
 
 ```javascript
@@ -115,9 +117,52 @@ function findClosestNumber(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2239 Find Closest Number to Zero.go](./2239%20Find%20Closest%20Number%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-closest-number-to-zero/description/
+
+func findClosestNumber(nums []int) int {
+	ans, d := 0, 1<<30
+	for _, x := range nums {
+		if y := abs(x); y < d || (y == d && x > ans) {
+			ans, d = x, y
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2239 Find Closest Number to Zero.rs](./2239%20Find%20Closest%20Number%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-closest-number-to-zero/description/
+
+impl Solution {
+    pub fn find_closest_number(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .copied()
+            .min_by_key(|&x| if x < 0 { 1 - x * 2 } else { x * 2 })
+            .unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2239](https://leetcode.cn/problems/find-closest-number-to-zero/description/) · [LeetCode #2239](https://leetcode.com/problems/find-closest-number-to-zero/description/)。

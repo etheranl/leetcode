@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-in-binary-tree-to-get-result/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-in-binary-tree-to-get-result/description/) · [源码文件](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-in-binary-tree-to-get-result/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-in-binary-tree-to-get-result/description/) | 源码：[JavaScript](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.js) · [Go](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.go) · [Rust](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2313 Minimum Flips in Binary Tree to Get Result.js](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.js)
 
 ```javascript
@@ -181,9 +183,99 @@ function minimumFlips(root, result) {
 }
 ```
 
+### Go
+
+> 源码：[2313 Minimum Flips in Binary Tree to Get Result.go](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-flips-in-binary-tree-to-get-result/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minimumFlips(root *TreeNode, result bool) int {
+	var dfs func(*TreeNode) (int, int)
+	dfs = func(root *TreeNode) (int, int) {
+		if root == nil {
+			return 1 << 30, 1 << 30
+		}
+		x := root.Val
+		if x < 2 {
+			return x, x ^ 1
+		}
+		l0, l1 := dfs(root.Left)
+		r0, r1 := dfs(root.Right)
+		var a, b int
+		if x == 2 {
+			a = l0 + r0
+			b = min(l0+r1, min(l1+r0, l1+r1))
+		} else if x == 3 {
+			a = min(l0+r0, min(l0+r1, l1+r0))
+			b = l1 + r1
+		} else if x == 4 {
+			a = min(l0+r0, l1+r1)
+			b = min(l0+r1, l1+r0)
+		} else {
+			a = min(l1, r1)
+			b = min(l0, r0)
+		}
+		return a, b
+	}
+	a, b := dfs(root)
+	if result {
+		return b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[2313 Minimum Flips in Binary Tree to Get Result.rs](./2313%20Minimum%20Flips%20in%20Binary%20Tree%20to%20Get%20Result.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-flips-in-binary-tree-to-get-result/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn minimum_flips(root: Option<Rc<RefCell<TreeNode>>>, result: bool) -> i32 {
+        const INF: i32 = 1_000_000_000;
+
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>) -> (i32, i32) {
+            let Some(rc) = node else {
+                return (INF, INF);
+            };
+            let n = rc.borrow();
+            let x = n.val;
+            if x < 2 {
+                return (x, x ^ 1);
+            }
+            let (l0, l1) = dfs(&n.left);
+            let (r0, r1) = dfs(&n.right);
+            match x {
+                2 => (l0 + r0, (l0 + r1).min(l1 + r0).min(l1 + r1)),
+                3 => ((l0 + r0).min(l0 + r1).min(l1 + r0), l1 + r1),
+                4 => ((l0 + r0).min(l1 + r1), (l0 + r1).min(l1 + r0)),
+                _ => (l1.min(r1), l0.min(r0)),
+            }
+        }
+
+        let (a, b) = dfs(&root);
+        if result { b } else { a }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2313](https://leetcode.cn/problems/minimum-flips-in-binary-tree-to-get-result/description/) · [LeetCode #2313](https://leetcode.com/problems/minimum-flips-in-binary-tree-to-get-result/description/)。

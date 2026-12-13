@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/winning-candidate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/winning-candidate/description/) · [源码文件](./574%20Winning%20Candidate.sql)
+> [力扣中文题面](https://leetcode.cn/problems/winning-candidate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/winning-candidate/description/) | 源码：[SQL](./574%20Winning%20Candidate.sql)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[574 Winning Candidate.sql](./574%20Winning%20Candidate.sql)
 
 ```sql
@@ -130,5 +132,5 @@ INNER JOIN Candidate AS c ON t.id = c.id;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #574](https://leetcode.cn/problems/winning-candidate/description/) · [LeetCode #574](https://leetcode.com/problems/winning-candidate/description/)。

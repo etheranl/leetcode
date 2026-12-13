@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-two-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/description/) · [源码文件](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-two-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/description/) | 源码：[JavaScript](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.js) · [Go](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.go) · [Rust](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2896 Apply Operations to Make Two Strings Equal.js](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.js)
 
 ```javascript
@@ -169,9 +171,100 @@ function minOperations(s1, s2, x) {
 }
 ```
 
+### Go
+
+> 源码：[2896 Apply Operations to Make Two Strings Equal.go](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/description/
+
+func minOperations(s1 string, s2 string, x int) int {
+	idx := []int{}
+	for i := range s1 {
+		if s1[i] != s2[i] {
+			idx = append(idx, i)
+		}
+	}
+	m := len(idx)
+	if m&1 == 1 {
+		return -1
+	}
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, m)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i > j {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		f[i][j] = dfs(i+1, j-1) + x
+		f[i][j] = min(f[i][j], dfs(i+2, j)+idx[i+1]-idx[i])
+		f[i][j] = min(f[i][j], dfs(i, j-2)+idx[j]-idx[j-1])
+		return f[i][j]
+	}
+	return dfs(0, m-1)
+}
+```
+
+### Rust
+
+> 源码：[2896 Apply Operations to Make Two Strings Equal.rs](./2896%20Apply%20Operations%20to%20Make%20Two%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/description/
+
+impl Solution {
+    pub fn min_operations(s1: String, s2: String, x: i32) -> i32 {
+        fn dfs(
+            i: isize,
+            j: isize,
+            idx: &[i32],
+            x: i32,
+            f: &mut [Vec<i32>],
+        ) -> i32 {
+            if i > j {
+                return 0;
+            }
+            let (iu, ju) = (i as usize, j as usize);
+            if f[iu][ju] != -1 {
+                return f[iu][ju];
+            }
+            let mut res = dfs(i + 1, j - 1, idx, x, f) + x;
+            res = res.min(dfs(i + 2, j, idx, x, f) + idx[iu + 1] - idx[iu]);
+            res = res.min(dfs(i, j - 2, idx, x, f) + idx[ju] - idx[ju - 1]);
+            f[iu][ju] = res;
+            res
+        }
+
+        let idx: Vec<i32> = s1
+            .bytes()
+            .zip(s2.bytes())
+            .enumerate()
+            .filter_map(|(i, (a, b))| if a != b { Some(i as i32) } else { None })
+            .collect();
+        let m = idx.len();
+        if m % 2 == 1 {
+            return -1;
+        }
+        if m == 0 {
+            return 0;
+        }
+        let mut f = vec![vec![-1; m]; m];
+        dfs(0, (m - 1) as isize, &idx, x, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2896](https://leetcode.cn/problems/apply-operations-to-make-two-strings-equal/description/) · [LeetCode #2896](https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/description/)。

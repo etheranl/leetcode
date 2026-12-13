@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`二分查找`、`前缀和`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/description/) · [源码文件](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/description/) | 源码：[JavaScript](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.js) · [Go](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.go) · [Rust](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[862 Shortest Subarray with Sum at Least K.js](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.js)
 
 ```javascript
@@ -139,9 +141,89 @@ function shortestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[862 Shortest Subarray with Sum at Least K.go](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/description/
+
+func shortestSubarray(nums []int, k int) int {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	q := []int{}
+	ans := n + 1
+	for i, v := range s {
+		for len(q) > 0 && v-s[q[0]] >= k {
+			ans = min(ans, i-q[0])
+			q = q[1:]
+		}
+		for len(q) > 0 && s[q[len(q)-1]] >= v {
+			q = q[:len(q)-1]
+		}
+		q = append(q, i)
+	}
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[862 Shortest Subarray with Sum at Least K.rs](./862%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let k = i64::from(k);
+        let mut result = u32::MAX;
+        let mut sum = 0;
+        let mut queue = VecDeque::from([(0, 0)]);
+
+        for (i, &num) in (1..).zip(&nums) {
+            sum += i64::from(num);
+
+            while let Some(&(_, value)) = queue.back() {
+                if value >= sum {
+                    queue.pop_back();
+                } else {
+                    break;
+                }
+            }
+
+            let target = sum - k;
+
+            while let Some(&(j, value)) = queue.front() {
+                if value <= target {
+                    queue.pop_front();
+
+                    result = result.min(i - j);
+                } else {
+                    break;
+                }
+            }
+
+            queue.push_back((i, sum));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #862](https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/description/) · [LeetCode #862](https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/description/)。

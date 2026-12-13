@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`、`动态规划`、`博弈`、`无偏博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divisor-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisor-game/description/) · [源码文件](./1025%20Divisor%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/divisor-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisor-game/description/) | 源码：[JavaScript](./1025%20Divisor%20Game.js) · [Go](./1025%20Divisor%20Game.go) · [Rust](./1025%20Divisor%20Game.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1025 Divisor Game.js](./1025%20Divisor%20Game.js)
 
 ```javascript
@@ -139,9 +141,36 @@ var divisorGame = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1025 Divisor Game.go](./1025%20Divisor%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divisor-game/description/
+
+func divisorGame(n int) bool {
+	return n%2 == 0
+}
+```
+
+### Rust
+
+> 源码：[1025 Divisor Game.rs](./1025%20Divisor%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divisor-game/description/
+
+impl Solution {
+    pub fn divisor_game(n: i32) -> bool {
+        n % 2 == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1025](https://leetcode.cn/problems/divisor-game/description/) · [LeetCode #1025](https://leetcode.com/problems/divisor-game/description/)。

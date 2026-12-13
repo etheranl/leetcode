@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/queens-that-can-attack-the-king/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queens-that-can-attack-the-king/description/) · [源码文件](./1222%20Queens%20That%20Can%20Attack%20the%20King.js)
+> [力扣中文题面](https://leetcode.cn/problems/queens-that-can-attack-the-king/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queens-that-can-attack-the-king/description/) | 源码：[JavaScript](./1222%20Queens%20That%20Can%20Attack%20the%20King.js) · [Go](./1222%20Queens%20That%20Can%20Attack%20the%20King.go) · [Rust](./1222%20Queens%20That%20Can%20Attack%20the%20King.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1222 Queens That Can Attack the King.js](./1222%20Queens%20That%20Can%20Attack%20the%20King.js)
 
 ```javascript
@@ -143,9 +145,101 @@ function queensAttacktheKing(queens, king) {
 }
 ```
 
+### Go
+
+> 源码：[1222 Queens That Can Attack the King.go](./1222%20Queens%20That%20Can%20Attack%20the%20King.go)
+
+```go
+// @desc see:https://leetcode.com/problems/queens-that-can-attack-the-king/description/
+
+func queensAttacktheKing(queens [][]int, king []int) (ans [][]int) {
+	n := 8
+	s := [8][8]bool{}
+	for _, q := range queens {
+		s[q[0]][q[1]] = true
+	}
+	for a := -1; a <= 1; a++ {
+		for b := -1; b <= 1; b++ {
+			if a != 0 || b != 0 {
+				x, y := king[0]+a, king[1]+b
+				for 0 <= x && x < n && 0 <= y && y < n {
+					if s[x][y] {
+						ans = append(ans, []int{x, y})
+						break
+					}
+					x += a
+					y += b
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1222 Queens That Can Attack the King.rs](./1222%20Queens%20That%20Can%20Attack%20the%20King.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/queens-that-can-attack-the-king/description/
+
+impl Solution {
+    pub fn queens_attackthe_king(queens: Vec<Vec<i32>>, king: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut board = 0_u64;
+
+        for queen in queens.iter().map(Vec::as_slice) {
+            let [y, x] = queen.try_into().unwrap();
+
+            board |= 1 << (8 * y + x);
+        }
+
+        let [king_y, king_x] = king.try_into().unwrap();
+        let (king_y, king_x) = (king_y.cast_unsigned(), king_x.cast_unsigned());
+        let mut result = queens;
+        let mut result_length = 0;
+
+        for (y_diff, x_diff) in [
+            (u32::MAX, u32::MAX),
+            (u32::MAX, 0),
+            (u32::MAX, 1),
+            (0, u32::MAX),
+            (0, 1),
+            (1, u32::MAX),
+            (1, 0),
+            (1, 1),
+        ] {
+            let mut y = king_y;
+            let mut x = king_x;
+
+            loop {
+                y = y.wrapping_add(y_diff);
+                x = x.wrapping_add(x_diff);
+
+                if y < 8 && x < 8 {
+                    if board & (1 << (8 * y + x)) != 0 {
+                        result[result_length].splice(.., [y as i32, x as i32]);
+                        result_length += 1;
+
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result.truncate(result_length);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1222](https://leetcode.cn/problems/queens-that-can-attack-the-king/description/) · [LeetCode #1222](https://leetcode.com/problems/queens-that-can-attack-the-king/description/)。

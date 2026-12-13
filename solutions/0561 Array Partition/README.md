@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-partition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-partition/description/) · [源码文件](./561%20Array%20Partition.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-partition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-partition/description/) | 源码：[JavaScript](./561%20Array%20Partition.js) · [Go](./561%20Array%20Partition.go) · [Rust](./561%20Array%20Partition.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[561 Array Partition.js](./561%20Array%20Partition.js)
 
 ```javascript
@@ -106,9 +108,40 @@ var arrayPairSum = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[561 Array Partition.go](./561%20Array%20Partition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/array-partition/description/
+
+func arrayPairSum(nums []int) (ans int) {
+	sort.Ints(nums)
+	for i := 0; i < len(nums); i += 2 {
+		ans += nums[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[561 Array Partition.rs](./561%20Array%20Partition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/array-partition/description/
+
+impl Solution {
+    pub fn array_pair_sum(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        nums.iter().step_by(2).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #561](https://leetcode.cn/problems/array-partition/description/) · [LeetCode #561](https://leetcode.com/problems/array-partition/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance/description/) · [源码文件](./243%20Shortest%20Word%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance/description/) | 源码：[JavaScript](./243%20Shortest%20Word%20Distance.js) · [Go](./243%20Shortest%20Word%20Distance.go) · [Rust](./243%20Shortest%20Word%20Distance.rs)
 
 ## 题目描述
 
@@ -73,6 +73,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[243 Shortest Word Distance.js](./243%20Shortest%20Word%20Distance.js)
 
 ```javascript
@@ -109,9 +111,76 @@ var shortestDistance = function(wordsDict, word1, word2) {
 };
 ```
 
+### Go
+
+> 源码：[243 Shortest Word Distance.go](./243%20Shortest%20Word%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-word-distance/description/
+
+func shortestDistance(wordsDict []string, word1 string, word2 string) int {
+	ans := 0x3f3f3f3f
+	i, j := -1, -1
+	for k, w := range wordsDict {
+		if w == word1 {
+			i = k
+		}
+		if w == word2 {
+			j = k
+		}
+		if i != -1 && j != -1 {
+			ans = min(ans, abs(i-j))
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[243 Shortest Word Distance.rs](./243%20Shortest%20Word%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-word-distance/description/
+
+use std::collections::HashMap;
+use std::i32;
+
+impl Solution {
+    pub fn shortest_distance(words: Vec<String>, word1: String, word2: String) -> i32 {
+        let mut pos: HashMap<String, Vec<i32>> = HashMap::new();
+        let mut min = i32::MAX;
+        for i in 0..words.len() {
+            let w = &words[i];
+            if let Some(v) = pos.get_mut(w) {
+                v.push(i as i32);
+            } else {
+                pos.insert(w.clone(), vec![i as i32]);
+            }
+        }
+        let v1 = pos.get(&word1).unwrap();
+        let v2 = pos.get(&word2).unwrap();
+        for &i in v1 {
+            for &j in v2 {
+                min = i32::min(min, (i - j).abs());
+            }
+        }
+        min
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #243](https://leetcode.cn/problems/shortest-word-distance/description/) · [LeetCode #243](https://leetcode.com/problems/shortest-word-distance/description/)。

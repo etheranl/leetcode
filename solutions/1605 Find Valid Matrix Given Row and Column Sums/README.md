@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-valid-matrix-given-row-and-column-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-valid-matrix-given-row-and-column-sums/description/) · [源码文件](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-valid-matrix-given-row-and-column-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-valid-matrix-given-row-and-column-sums/description/) | 源码：[JavaScript](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.js) · [Go](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.go) · [Rust](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1605 Find Valid Matrix Given Row and Column Sums.js](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.js)
 
 ```javascript
@@ -162,9 +164,77 @@ var restoreMatrix = function (rowSum, colSum) {
 };
 ```
 
+### Go
+
+> 源码：[1605 Find Valid Matrix Given Row and Column Sums.go](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-valid-matrix-given-row-and-column-sums/description/
+
+func restoreMatrix(rowSum []int, colSum []int) [][]int {
+	m, n := len(rowSum), len(colSum)
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for i := range rowSum {
+		for j := range colSum {
+			x := min(rowSum[i], colSum[j])
+			ans[i][j] = x
+			rowSum[i] -= x
+			colSum[j] -= x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1605 Find Valid Matrix Given Row and Column Sums.rs](./1605%20Find%20Valid%20Matrix%20Given%20Row%20and%20Column%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-valid-matrix-given-row-and-column-sums/description/
+
+impl Solution {
+    pub fn restore_matrix(row_sum: Vec<i32>, col_sum: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut result = vec![vec![0; col_sum.len()]; row_sum.len()];
+        let mut row_iter = result.iter_mut().map(Vec::as_mut_slice).zip(row_sum.iter().copied());
+        let mut column_iter = col_sum.iter().copied();
+        let mut row = row_iter.next().unwrap();
+        let mut column_sum = column_iter.next().unwrap();
+        let mut x = 0;
+
+        loop {
+            if column_sum < row.1 {
+                row.0[x] = column_sum;
+
+                let next_column_sum = column_iter.next().unwrap();
+
+                row.1 -= column_sum;
+                column_sum = next_column_sum;
+                x += 1;
+            } else {
+                row.0[x] = row.1;
+
+                if let Some(next_row) = row_iter.next() {
+                    column_sum -= row.1;
+                    row = next_row;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1605](https://leetcode.cn/problems/find-valid-matrix-given-row-and-column-sums/description/) · [LeetCode #1605](https://leetcode.com/problems/find-valid-matrix-given-row-and-column-sums/description/)。

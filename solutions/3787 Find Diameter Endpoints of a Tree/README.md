@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-diameter-endpoints-of-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-diameter-endpoints-of-a-tree/description/) · [源码文件](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-diameter-endpoints-of-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-diameter-endpoints-of-a-tree/description/) | 源码：[JavaScript](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.js) · [Go](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.go) · [Rust](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3787 Find Diameter Endpoints of a Tree.js](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.js)
 
 ```javascript
@@ -195,9 +197,124 @@ function findSpecialNodes(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[3787 Find Diameter Endpoints of a Tree.go](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-diameter-endpoints-of-a-tree/description/
+
+func findSpecialNodes(n int, edges [][]int) string {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+
+	bfs := func(start int) (int, []int) {
+		dist := make([]int, n)
+		for i := range dist {
+			dist[i] = -1
+		}
+		dist[start] = 0
+		q := make([]int, 0, n)
+		q = append(q, start)
+		far := start
+		for head := 0; head < len(q); head++ {
+			u := q[head]
+			if dist[u] > dist[far] {
+				far = u
+			}
+			for _, v := range g[u] {
+				if dist[v] == -1 {
+					dist[v] = dist[u] + 1
+					q = append(q, v)
+				}
+			}
+		}
+		return far, dist
+	}
+
+	a, _ := bfs(0)
+	b, dist1 := bfs(a)
+	_, dist2 := bfs(b)
+	d := dist1[b]
+
+	ans := make([]byte, n)
+	for i := range ans {
+		ans[i] = '0'
+	}
+	for i := 0; i < n; i++ {
+		if dist1[i] == d || dist2[i] == d {
+			ans[i] = '1'
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3787 Find Diameter Endpoints of a Tree.rs](./3787%20Find%20Diameter%20Endpoints%20of%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-diameter-endpoints-of-a-tree/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn find_special_nodes(n: i32, edges: Vec<Vec<i32>>) -> String {
+        let n = n as usize;
+        let mut g: Vec<Vec<usize>> = vec![vec![]; n];
+        for e in edges {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+
+        fn bfs(start: usize, g: &Vec<Vec<usize>>) -> (usize, Vec<i32>) {
+            let n = g.len();
+            let mut dist = vec![-1i32; n];
+            let mut q: VecDeque<usize> = VecDeque::new();
+            dist[start] = 0;
+            q.push_back(start);
+
+            let mut far = start;
+            while let Some(u) = q.pop_front() {
+                if dist[u] > dist[far] {
+                    far = u;
+                }
+                for &v in &g[u] {
+                    if dist[v] == -1 {
+                        dist[v] = dist[u] + 1;
+                        q.push_back(v);
+                    }
+                }
+            }
+            (far, dist)
+        }
+
+        let (a, _) = bfs(0, &g);
+        let (b, dist1) = bfs(a, &g);
+        let (_, dist2) = bfs(b, &g);
+        let d = dist1[b];
+
+        let mut ans = vec![b'0'; n];
+        for i in 0..n {
+            if dist1[i] == d || dist2[i] == d {
+                ans[i] = b'1';
+            }
+        }
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3787](https://leetcode.cn/problems/find-diameter-endpoints-of-a-tree/description/) · [LeetCode #3787](https://leetcode.com/problems/find-diameter-endpoints-of-a-tree/description/)。

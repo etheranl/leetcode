@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/) · [源码文件](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/) | 源码：[JavaScript](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.js) · [Go](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.go) · [Rust](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[960 Delete Columns to Make Sorted III.js](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.js)
 
 ```javascript
@@ -136,9 +138,65 @@ function minDeletionSize(strs) {
 }
 ```
 
+### Go
+
+> 源码：[960 Delete Columns to Make Sorted III.go](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/
+
+func minDeletionSize(strs []string) int {
+	n := len(strs[0])
+	f := make([]int, n)
+	for i := range f {
+		f[i] = 1
+	}
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			ok := true
+			for _, s := range strs {
+				if s[j] > s[i] {
+					ok = false
+					break
+				}
+			}
+			if ok {
+				f[i] = max(f[i], f[j]+1)
+			}
+		}
+	}
+	return n - slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[960 Delete Columns to Make Sorted III.rs](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/
+
+impl Solution {
+    pub fn min_deletion_size(strs: Vec<String>) -> i32 {
+        let n = strs[0].len();
+        let mut f = vec![1; n];
+
+        for i in 1..n {
+            for j in 0..i {
+                if strs.iter().all(|s| s.as_bytes()[j] <= s.as_bytes()[i]) {
+                    f[i] = f[i].max(f[j] + 1);
+                }
+            }
+        }
+
+        (n - *f.iter().max().unwrap()) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #960](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/) · [LeetCode #960](https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-array-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-array-equal/description/) · [源码文件](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-array-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-array-equal/description/) | 源码：[JavaScript](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.js) · [Go](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.go) · [Rust](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2448 Minimum Cost to Make Array Equal.js](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.js)
 
 ```javascript
@@ -163,10 +165,98 @@ var minCost = function(nums, cost) {
 };
 ```
 
+### Go
+
+> 源码：[2448 Minimum Cost to Make Array Equal.go](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-array-equal/description/
+
+func minCost(nums []int, cost []int) int64 {
+	n := len(nums)
+	type pair struct{ a, b int }
+	arr := make([]pair, n)
+	for i, a := range nums {
+		b := cost[i]
+		arr[i] = pair{a, b}
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i].a < arr[j].a })
+	f := make([]int, n+1)
+	g := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		a, b := arr[i-1].a, arr[i-1].b
+		f[i] = f[i-1] + a*b
+		g[i] = g[i-1] + b
+	}
+	var ans int64 = 1e18
+	for i := 1; i <= n; i++ {
+		a := arr[i-1].a
+		l := a*g[i-1] - f[i-1]
+		r := f[n] - f[i] - a*(g[n]-g[i])
+		ans = min(ans, int64(l+r))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2448 Minimum Cost to Make Array Equal.rs](./2448%20Minimum%20Cost%20to%20Make%20Array%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-array-equal/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_cost(nums: Vec<i32>, cost: Vec<i32>) -> i64 {
+        let mut zip_vec: Vec<_> = nums.into_iter().zip(cost.into_iter()).collect();
+
+        // Sort the zip vector based on nums
+        zip_vec.sort_by(|lhs, rhs| lhs.0.cmp(&rhs.0));
+
+        let (nums, cost): (Vec<i32>, Vec<i32>) = zip_vec.into_iter().unzip();
+
+        let mut sum: i64 = 0;
+        for &c in &cost {
+            sum += c as i64;
+        }
+        let middle_cost = (sum + 1) / 2;
+        let mut cur_sum: i64 = 0;
+        let mut i = 0;
+        let n = nums.len();
+
+        while i < n {
+            if (cost[i] as i64) + cur_sum >= middle_cost {
+                break;
+            }
+            cur_sum += cost[i] as i64;
+            i += 1;
+        }
+
+        Self::compute_manhattan_dis(&nums, &cost, nums[i])
+    }
+
+    #[allow(dead_code)]
+    fn compute_manhattan_dis(v: &Vec<i32>, c: &Vec<i32>, e: i32) -> i64 {
+        let mut ret = 0;
+        let n = v.len();
+
+        for i in 0..n {
+            if v[i] == e {
+                continue;
+            }
+            ret += ((v[i] - e).abs() as i64) * (c[i] as i64);
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2448](https://leetcode.cn/problems/minimum-cost-to-make-array-equal/description/) · [LeetCode #2448](https://leetcode.com/problems/minimum-cost-to-make-array-equal/description/)。

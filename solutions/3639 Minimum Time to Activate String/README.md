@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-activate-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-activate-string/description/) · [源码文件](./3639%20Minimum%20Time%20to%20Activate%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-activate-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-activate-string/description/) | 源码：[JavaScript](./3639%20Minimum%20Time%20to%20Activate%20String.js) · [Go](./3639%20Minimum%20Time%20to%20Activate%20String.go) · [Rust](./3639%20Minimum%20Time%20to%20Activate%20String.rs)
 
 ## 题目描述
 
@@ -171,6 +171,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3639 Minimum Time to Activate String.js](./3639%20Minimum%20Time%20to%20Activate%20String.js)
 
 ```javascript
@@ -209,10 +211,120 @@ var minTime = function(s, order, k) {
 };
 ```
 
+### Go
+
+> 源码：[3639 Minimum Time to Activate String.go](./3639%20Minimum%20Time%20to%20Activate%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-activate-string/description/
+
+func minTime(s string, order []int, k int) int {
+	n := len(s)
+	cnt := int64(n) * int64(n+1) / 2
+	target := int64(k)
+	if cnt < target {
+		return -1
+	}
+
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := 0; i < n; i++ {
+		left[i] = i - 1
+		right[i] = i + 1
+	}
+
+	for t := n - 1; t >= 0; t-- {
+		i := order[t]
+		l, r := left[i], right[i]
+		cnt -= int64(i-l) * int64(r-i)
+		if cnt < target {
+			return t
+		}
+		if l >= 0 {
+			right[l] = r
+		}
+		if r < n {
+			left[r] = l
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3639 Minimum Time to Activate String.rs](./3639%20Minimum%20Time%20to%20Activate%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-activate-string/description/
+
+use std::mem;
+
+impl Solution {
+    fn check(s: &[u8], k: u32) -> bool {
+        let mut prev = 0;
+
+        (1..)
+            .zip(s)
+            .try_fold(0_u32, |result, (i, &c)| {
+                if c == 0 {
+                    prev = i;
+                }
+
+                result.checked_add(prev)
+            })
+            .is_some_and(|result| result < k)
+    }
+
+    pub fn min_time(s: String, order: Vec<i32>, k: i32) -> i32 {
+        let mut s = s.into_bytes();
+        let k = k.cast_unsigned();
+        let mut buffer = Vec::new();
+        let n = s.len();
+
+        if n * (n + 1) / 2 < k as usize {
+            return -1;
+        }
+
+        let mut left = 1;
+        let mut right = s.len();
+
+        while left < right {
+            let middle = left.midpoint(right);
+            let indices = &order[..middle];
+
+            buffer.extend(
+                indices
+                    .iter()
+                    .map(|index| mem::take(&mut s[index.cast_unsigned() as usize])),
+            );
+
+            let check_result = Self::check(&s, k);
+
+            buffer
+                .iter()
+                .zip(&order)
+                .for_each(|(&c, index)| s[index.cast_unsigned() as usize] = c);
+
+            buffer.clear();
+
+            if check_result {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as i32 - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3639](https://leetcode.cn/problems/minimum-time-to-activate-string/description/) · [LeetCode #3639](https://leetcode.com/problems/minimum-time-to-activate-string/description/)。

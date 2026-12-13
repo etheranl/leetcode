@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-anagrams-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-anagrams-in-a-string/description/) · [源码文件](./438%20Find%20All%20Anagrams%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-anagrams-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-anagrams-in-a-string/description/) | 源码：[JavaScript](./438%20Find%20All%20Anagrams%20in%20a%20String.js) · [Go](./438%20Find%20All%20Anagrams%20in%20a%20String.go) · [Rust](./438%20Find%20All%20Anagrams%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[438 Find All Anagrams in a String.js](./438%20Find%20All%20Anagrams%20in%20a%20String.js)
 
 ```javascript
@@ -125,9 +127,76 @@ var findAnagrams = function (s, p) {
 };
 ```
 
+### Go
+
+> 源码：[438 Find All Anagrams in a String.go](./438%20Find%20All%20Anagrams%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-anagrams-in-a-string/description/
+
+func findAnagrams(s string, p string) (ans []int) {
+	m, n := len(s), len(p)
+	if m < n {
+		return
+	}
+	cnt1 := [26]int{}
+	cnt2 := [26]int{}
+	for _, c := range p {
+		cnt1[c-'a']++
+	}
+	for _, c := range s[:n-1] {
+		cnt2[c-'a']++
+	}
+	for i := n - 1; i < m; i++ {
+		cnt2[s[i]-'a']++
+		if cnt1 == cnt2 {
+			ans = append(ans, i-n+1)
+		}
+		cnt2[s[i-n+1]-'a']--
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[438 Find All Anagrams in a String.rs](./438%20Find%20All%20Anagrams%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-anagrams-in-a-string/description/
+
+impl Solution {
+    pub fn find_anagrams(s: String, p: String) -> Vec<i32> {
+        let (s, p) = (s.as_bytes(), p.as_bytes());
+        let (m, n) = (s.len(), p.len());
+        let mut ans = vec![];
+        if m < n {
+            return ans;
+        }
+
+        let mut cnt = [0; 26];
+        for i in 0..n {
+            cnt[(p[i] - b'a') as usize] += 1;
+            cnt[(s[i] - b'a') as usize] -= 1;
+        }
+        for i in n..m {
+            if cnt.iter().all(|&v| v == 0) {
+                ans.push((i - n) as i32);
+            }
+            cnt[(s[i] - b'a') as usize] -= 1;
+            cnt[(s[i - n] - b'a') as usize] += 1;
+        }
+        if cnt.iter().all(|&v| v == 0) {
+            ans.push((m - n) as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #438](https://leetcode.cn/problems/find-all-anagrams-in-a-string/description/) · [LeetCode #438](https://leetcode.com/problems/find-all-anagrams-in-a-string/description/)。

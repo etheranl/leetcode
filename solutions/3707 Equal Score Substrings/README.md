@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-score-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-score-substrings/description/) · [源码文件](./3707%20Equal%20Score%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-score-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-score-substrings/description/) | 源码：[JavaScript](./3707%20Equal%20Score%20Substrings.js) · [Go](./3707%20Equal%20Score%20Substrings.go) · [Rust](./3707%20Equal%20Score%20Substrings.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3707 Equal Score Substrings.js](./3707%20Equal%20Score%20Substrings.js)
 
 ```javascript
@@ -130,9 +132,67 @@ function scoreBalance(s) {
 }
 ```
 
+### Go
+
+> 源码：[3707 Equal Score Substrings.go](./3707%20Equal%20Score%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-score-substrings/description/
+
+func scoreBalance(s string) bool {
+	var l, r int
+	for _, c := range s {
+		x := int(c-'a') + 1
+		r += x
+	}
+	for _, c := range s[:len(s)-1] {
+		x := int(c-'a') + 1
+		l += x
+		r -= x
+		if l == r {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3707 Equal Score Substrings.rs](./3707%20Equal%20Score%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-score-substrings/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn score_balance(s: String) -> bool {
+        let mut right = s.bytes().map(u32::from).sum::<u32>() - u32::from(b'a' - 1) * s.len() as u32;
+        let mut left = 0;
+
+        for c in s.bytes() {
+            let c = u32::from(c - (b'a' - 1));
+
+            left += c;
+            right -= c;
+
+            match left.cmp(&right) {
+                Ordering::Less => {}
+                Ordering::Equal => return true,
+                Ordering::Greater => break,
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3707](https://leetcode.cn/problems/equal-score-substrings/description/) · [LeetCode #3707](https://leetcode.com/problems/equal-score-substrings/description/)。

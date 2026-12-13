@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`双指针`、`线性代数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dot-product-of-two-sparse-vectors/description/) · [源码文件](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.js)
+> [力扣中文题面](https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dot-product-of-two-sparse-vectors/description/) | 源码：[JavaScript](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.js) · [Go](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.go) · [Rust](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1570 Dot Product of Two Sparse Vectors.js](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.js)
 
 ```javascript
@@ -138,9 +140,96 @@ class SparseVector {
 }
 ```
 
+### Go
+
+> 源码：[1570 Dot Product of Two Sparse Vectors.go](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/dot-product-of-two-sparse-vectors/description/
+
+type SparseVector struct {
+	d map[int]int
+}
+
+func Constructor(nums []int) SparseVector {
+	d := map[int]int{}
+	for i, x := range nums {
+		if x != 0 {
+			d[i] = x
+		}
+	}
+	return SparseVector{d}
+}
+
+// Return the dotProduct of two sparse vectors
+func (this *SparseVector) dotProduct(vec SparseVector) (ans int) {
+	a, b := this.d, vec.d
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	for i, x := range a {
+		if y, has := b[i]; has {
+			ans += x * y
+		}
+	}
+	return
+}
+
+/**
+ * Your SparseVector object will be instantiated and called as such:
+ * v1 := Constructor(nums1);
+ * v2 := Constructor(nums2);
+ * ans := v1.dotProduct(v2);
+ */
+```
+
+### Rust
+
+> 源码：[1570 Dot Product of Two Sparse Vectors.rs](./1570%20Dot%20Product%20of%20Two%20Sparse%20Vectors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/dot-product-of-two-sparse-vectors/description/
+
+use std::collections::HashMap;
+
+#[derive(Clone)]
+struct SparseVector {
+    d: HashMap<usize, i32>,
+}
+
+impl SparseVector {
+    fn new(nums: Vec<i32>) -> Self {
+        let mut d = HashMap::new();
+        for (i, &x) in nums.iter().enumerate() {
+            if x != 0 {
+                d.insert(i, x);
+            }
+        }
+        SparseVector { d }
+    }
+
+    fn dot_product(&self, vec: SparseVector) -> i32 {
+        let (a, b) = (&self.d, &vec.d);
+        let mut ans = 0;
+
+        if a.len() > b.len() {
+            return vec.dot_product(self.clone());
+        }
+
+        for (&i, &x) in a.iter() {
+            if let Some(&y) = b.get(&i) {
+                ans += x * y;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1570](https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/description/) · [LeetCode #1570](https://leetcode.com/problems/dot-product-of-two-sparse-vectors/description/)。

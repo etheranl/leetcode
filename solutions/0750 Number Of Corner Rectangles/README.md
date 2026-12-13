@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-corner-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-corner-rectangles/description/) · [源码文件](./750%20Number%20Of%20Corner%20Rectangles.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-corner-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-corner-rectangles/description/) | 源码：[JavaScript](./750%20Number%20Of%20Corner%20Rectangles.js) · [Go](./750%20Number%20Of%20Corner%20Rectangles.go) · [Rust](./750%20Number%20Of%20Corner%20Rectangles.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[750 Number Of Corner Rectangles.js](./750%20Number%20Of%20Corner%20Rectangles.js)
 
 ```javascript
@@ -129,9 +131,67 @@ function countCornerRectangles(grid) {
 }
 ```
 
+### Go
+
+> 源码：[750 Number Of Corner Rectangles.go](./750%20Number%20Of%20Corner%20Rectangles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-corner-rectangles/description/
+
+func countCornerRectangles(grid [][]int) (ans int) {
+	n := len(grid[0])
+	type pair struct{ x, y int }
+	cnt := map[pair]int{}
+	for _, row := range grid {
+		for i, x := range row {
+			if x == 1 {
+				for j := i + 1; j < n; j++ {
+					if row[j] == 1 {
+						t := pair{i, j}
+						ans += cnt[t]
+						cnt[t]++
+					}
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[750 Number Of Corner Rectangles.rs](./750%20Number%20Of%20Corner%20Rectangles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-corner-rectangles/description/
+
+impl Solution {
+    pub fn count_corner_rectangles(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid[0].len();
+        let mut res = 0;
+        let mut dp = vec![vec![0; m]; m];
+        for row in grid {
+            for l in 0..m - 1 {
+                if row[l] == 1 {
+                    for r in l + 1..m {
+                        if row[r] == 1 {
+                            res += dp[l][r];
+                            dp[l][r] += 1;
+                        }
+                    }
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #750](https://leetcode.cn/problems/number-of-corner-rectangles/description/) · [LeetCode #750](https://leetcode.com/problems/number-of-corner-rectangles/description/)。

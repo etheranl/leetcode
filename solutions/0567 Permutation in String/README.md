@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`双指针`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutation-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-in-string/description/) · [源码文件](./567%20Permutation%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutation-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-in-string/description/) | 源码：[JavaScript](./567%20Permutation%20in%20String.js) · [Go](./567%20Permutation%20in%20String.go) · [Rust](./567%20Permutation%20in%20String.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[567 Permutation in String.js](./567%20Permutation%20in%20String.js)
 
 ```javascript
@@ -123,9 +125,95 @@ var checkInclusion = function (s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[567 Permutation in String.go](./567%20Permutation%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutation-in-string/description/
+
+func checkInclusion(s1 string, s2 string) bool {
+	need := 0
+	cnt := [26]int{}
+
+	for _, c := range s1 {
+		if cnt[c-'a']++; cnt[c-'a'] == 1 {
+			need++
+		}
+	}
+
+	m, n := len(s1), len(s2)
+	for i := 0; i < n; i++ {
+		c := s2[i] - 'a'
+		if cnt[c]--; cnt[c] == 0 {
+			need--
+		}
+		if i >= m {
+			c = s2[i-m] - 'a'
+			if cnt[c]++; cnt[c] == 1 {
+				need++
+			}
+		}
+		if need == 0 {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[567 Permutation in String.rs](./567%20Permutation%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutation-in-string/description/
+
+impl Solution {
+    pub fn check_inclusion(s1: String, s2: String) -> bool {
+        let mut need = 0;
+        let mut cnt = vec![0; 26];
+
+        for c in s1.chars() {
+            let index = (c as u8 - b'a') as usize;
+            if cnt[index] == 0 {
+                need += 1;
+            }
+            cnt[index] += 1;
+        }
+
+        let m = s1.len();
+        let n = s2.len();
+        let s2_bytes = s2.as_bytes();
+
+        for i in 0..n {
+            let c = (s2_bytes[i] - b'a') as usize;
+            cnt[c] -= 1;
+            if cnt[c] == 0 {
+                need -= 1;
+            }
+
+            if i >= m {
+                let c = (s2_bytes[i - m] - b'a') as usize;
+                cnt[c] += 1;
+                if cnt[c] == 1 {
+                    need += 1;
+                }
+            }
+
+            if need == 0 {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #567](https://leetcode.cn/problems/permutation-in-string/description/) · [LeetCode #567](https://leetcode.com/problems/permutation-in-string/description/)。

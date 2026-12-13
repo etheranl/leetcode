@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`字符串`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/) · [源码文件](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/) | 源码：[JavaScript](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.js) · [Go](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.go) · [Rust](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3970 Shortest Path With At Most K Consecutive Identical Characters.js](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.js)
 
 ```javascript
@@ -249,9 +251,186 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3970 Shortest Path With At Most K Consecutive Identical Characters.go](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/
+
+func shortestPath(n int, edges [][]int, labels string, k int) int {
+	g := make([][][2]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], [2]int{e[1], e[2]})
+	}
+
+	const inf = int(^uint(0) >> 1)
+	dist := make([][]int, n)
+	for i := range dist {
+		dist[i] = make([]int, k+1)
+		for j := range dist[i] {
+			dist[i][j] = inf
+		}
+	}
+
+	dist[0][1] = 0
+	pq := &hp{{0, 0, 1}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		p := heap.Pop(pq).(tuple)
+		d, u, cur := p.d, p.u, p.cur
+
+		if u == n-1 {
+			return d
+		}
+		if d > dist[u][cur] {
+			continue
+		}
+
+		for _, e := range g[u] {
+			v, w := e[0], e[1]
+			nxt := cur + 1
+			if labels[v] != labels[u] {
+				nxt = 1
+			}
+			nd := d + w
+			if nxt <= k && nd < dist[v][nxt] {
+				dist[v][nxt] = nd
+				heap.Push(pq, tuple{nd, v, nxt})
+			}
+		}
+	}
+	return -1
+}
+
+type tuple struct {
+	d, u, cur int
+}
+
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].d < h[j].d }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any {
+	a := *h
+	v := a[len(a)-1]
+	*h = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[3970 Shortest Path With At Most K Consecutive Identical Characters.rs](./3970%20Shortest%20Path%20With%20At%20Most%20K%20Consecutive%20Identical%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    distance: u32,
+    node: (u16, u8),
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    pub fn shortest_path(n: i32, edges: Vec<Vec<i32>>, labels: String, k: i32) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let labels = labels.as_bytes();
+        let k = k.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to, weight] = <[_; 3]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[from as usize].push((to, weight));
+        }
+
+        let target = n as u16 - 1;
+        let mut distances = vec![u32::MAX; k * n].into_boxed_slice();
+
+        distances[0] = 0;
+
+        let mut queue = BinaryHeap::new();
+
+        let mut item = Item {
+            distance: 0,
+            node: (0, 0),
+        };
+
+        loop {
+            if item.node.0 == target {
+                return item.distance.cast_signed();
+            }
+
+            let label = labels[item.node.0 as usize];
+
+            for &(neighbor, weight) in &graph[item.node.0 as usize] {
+                let neighbor = neighbor as usize;
+                let neighbor_label = labels[neighbor];
+
+                if neighbor_label != label || item.node.1 + 1 < k as u8 {
+                    let candidate_distance = item.distance + weight;
+                    let next_length = if neighbor_label == label { item.node.1 + 1 } else { 0 };
+                    let distance = &mut distances[k * neighbor + usize::from(next_length)];
+
+                    if candidate_distance < *distance {
+                        *distance = candidate_distance;
+
+                        queue.push(Item {
+                            distance: candidate_distance,
+                            node: (neighbor as u16, next_length),
+                        });
+                    }
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance
+                        == distances[k * usize::from(next_item.node.0) + usize::from(next_item.node.1)]
+                    {
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    return -1;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3970](https://leetcode.cn/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/) · [LeetCode #3970](https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/description/)。

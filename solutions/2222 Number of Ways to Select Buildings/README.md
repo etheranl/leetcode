@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-select-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-select-buildings/description/) · [源码文件](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-select-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-select-buildings/description/) | 源码：[JavaScript](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.js) · [Go](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.go) · [Rust](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2222 Number of Ways to Select Buildings.js](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.js)
 
 ```javascript
@@ -134,9 +136,65 @@ function numberOfWays(s) {
 }
 ```
 
+### Go
+
+> 源码：[2222 Number of Ways to Select Buildings.go](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-select-buildings/description/
+
+func numberOfWays(s string) (ans int64) {
+	n := len(s)
+	l := [2]int{}
+	r := [2]int{}
+	r[0] = strings.Count(s, "0")
+	r[1] = n - r[0]
+	for _, c := range s {
+		x := int(c - '0')
+		r[x]--
+		ans += int64(l[x^1] * r[x^1])
+		l[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2222 Number of Ways to Select Buildings.rs](./2222%20Number%20of%20Ways%20to%20Select%20Buildings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-select-buildings/description/
+
+impl Solution {
+    pub fn number_of_ways(s: String) -> i64 {
+        let mut zero = 0_u32;
+        let mut one_zero = 0_u32;
+        let mut one = 0_u32;
+        let mut zero_one = 0_u32;
+
+        s.into_bytes().into_iter().fold(0_u64, |result, c| {
+            result
+                + u64::from(if c == b'0' {
+                    zero += 1;
+                    one_zero += one;
+
+                    zero_one
+                } else {
+                    one += 1;
+                    zero_one += zero;
+
+                    one_zero
+                })
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2222](https://leetcode.cn/problems/number-of-ways-to-select-buildings/description/) · [LeetCode #2222](https://leetcode.com/problems/number-of-ways-to-select-buildings/description/)。

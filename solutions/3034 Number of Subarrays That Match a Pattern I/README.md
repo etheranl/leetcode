@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-that-match-a-pattern-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-i/description/) · [源码文件](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-that-match-a-pattern-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-i/description/) | 源码：[JavaScript](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.js) · [Go](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.go) · [Rust](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3034 Number of Subarrays That Match a Pattern I.js](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.js)
 
 ```javascript
@@ -129,9 +131,116 @@ function countMatchingSubarrays(nums, pattern) {
 }
 ```
 
+### Go
+
+> 源码：[3034 Number of Subarrays That Match a Pattern I.go](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-i/description/
+
+func countMatchingSubarrays(nums []int, pattern []int) (ans int) {
+	f := func(a, b int) int {
+		if a == b {
+			return 0
+		}
+		if a < b {
+			return 1
+		}
+		return -1
+	}
+	n, m := len(nums), len(pattern)
+	for i := 0; i < n-m; i++ {
+		ok := 1
+		for k := 0; k < m && ok == 1; k++ {
+			if f(nums[i+k], nums[i+k+1]) != pattern[k] {
+				ok = 0
+			}
+		}
+		ans += ok
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3034 Number of Subarrays That Match a Pattern I.rs](./3034%20Number%20of%20Subarrays%20That%20Match%20a%20Pattern%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-i/description/
+
+impl Solution {
+    fn compute_prefix_function(pattern: &[i32]) -> Box<[u32]> {
+        let mut result = vec![0; pattern.len()].into_boxed_slice();
+        let mut matched = 0;
+        let mut i = 0;
+
+        for c in &pattern[1..] {
+            i += 1;
+
+            loop {
+                if pattern[matched] == *c {
+                    matched += 1;
+                    result[i] = matched as _;
+                } else if let Some(&new_matched) = result.get(matched.wrapping_sub(1)) {
+                    matched = new_matched as usize;
+
+                    continue;
+                }
+
+                break;
+            }
+        }
+
+        result
+    }
+
+    fn kmp(s: impl Iterator<Item = u8>, pattern: &[i32]) -> u32 {
+        let prefix_function = Self::compute_prefix_function(pattern);
+        let new_matches = *prefix_function.last().unwrap() as usize;
+        let mut matched = 0;
+        let mut result = 0;
+
+        s.for_each(|actual| {
+            loop {
+                if let Some(&expected) = pattern.get(matched) {
+                    if actual == expected as u8 {
+                        matched += 1;
+                    } else if let Some(&new_matched) = prefix_function.get(matched.wrapping_sub(1)) {
+                        matched = new_matched as usize;
+
+                        continue;
+                    }
+
+                    break;
+                }
+
+                result += 1;
+                matched = new_matches;
+            }
+        });
+
+        result + u32::from(matched == pattern.len())
+    }
+
+    pub fn count_matching_subarrays(nums: Vec<i32>, divisors: Vec<i32>) -> i32 {
+        Self::kmp(
+            nums.windows(2).map(|window| {
+                let [lhs, rhs] = window.try_into().unwrap();
+
+                rhs.cmp(&lhs) as _
+            }),
+            &divisors,
+        )
+        .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3034](https://leetcode.cn/problems/number-of-subarrays-that-match-a-pattern-i/description/) · [LeetCode #3034](https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-i/description/)。

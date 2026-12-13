@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-subsets/description/) · [源码文件](./916%20Word%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-subsets/description/) | 源码：[JavaScript](./916%20Word%20Subsets.js) · [Go](./916%20Word%20Subsets.go) · [Rust](./916%20Word%20Subsets.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[916 Word Subsets.js](./916%20Word%20Subsets.js)
 
 ```javascript
@@ -155,9 +157,84 @@ var wordSubsets = function (words1, words2) {
 };
 ```
 
+### Go
+
+> 源码：[916 Word Subsets.go](./916%20Word%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-subsets/description/
+
+func wordSubsets(words1 []string, words2 []string) (ans []string) {
+	cnt := [26]int{}
+	for _, b := range words2 {
+		t := [26]int{}
+		for _, c := range b {
+			t[c-'a']++
+		}
+		for i := range cnt {
+			cnt[i] = max(cnt[i], t[i])
+		}
+	}
+	for _, a := range words1 {
+		t := [26]int{}
+		for _, c := range a {
+			t[c-'a']++
+		}
+		ok := true
+		for i, v := range cnt {
+			if v > t[i] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans = append(ans, a)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[916 Word Subsets.rs](./916%20Word%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-subsets/description/
+
+impl Solution {
+    fn count_letters(word: &str) -> [u8; 26] {
+        let mut counts = [0; 26];
+
+        for c in word.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        counts
+    }
+
+    pub fn word_subsets(words1: Vec<String>, words2: Vec<String>) -> Vec<String> {
+        let mut required = [0_u8; 26];
+
+        for word in &words2 {
+            for (target, &source) in required.iter_mut().zip(&Self::count_letters(word)) {
+                *target = (*target).max(source);
+            }
+        }
+
+        let mut words1 = words1;
+
+        words1.retain(|word| Self::count_letters(word).iter().zip(&required).all(|(c, r)| c >= r));
+
+        words1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #916](https://leetcode.cn/problems/word-subsets/description/) · [LeetCode #916](https://leetcode.com/problems/word-subsets/description/)。

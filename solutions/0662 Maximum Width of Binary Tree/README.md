@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-width-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-width-of-binary-tree/description/) · [源码文件](./662%20Maximum%20Width%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-width-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-width-of-binary-tree/description/) | 源码：[JavaScript](./662%20Maximum%20Width%20of%20Binary%20Tree.js) · [Go](./662%20Maximum%20Width%20of%20Binary%20Tree.go) · [Rust](./662%20Maximum%20Width%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[662 Maximum Width of Binary Tree.js](./662%20Maximum%20Width%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -139,10 +141,94 @@ var widthOfBinaryTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[662 Maximum Width of Binary Tree.go](./662%20Maximum%20Width%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-width-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func widthOfBinaryTree(root *TreeNode) int {
+	q := []pair{{root, 1}}
+	ans := 0
+	for len(q) > 0 {
+		ans = max(ans, q[len(q)-1].i-q[0].i+1)
+		for n := len(q); n > 0; n-- {
+			p := q[0]
+			q = q[1:]
+			root = p.node
+			if root.Left != nil {
+				q = append(q, pair{root.Left, p.i << 1})
+			}
+			if root.Right != nil {
+				q = append(q, pair{root.Right, p.i<<1 | 1})
+			}
+		}
+	}
+	return ans
+}
+
+type pair struct {
+	node *TreeNode
+	i    int
+}
+```
+
+### Rust
+
+> 源码：[662 Maximum Width of Binary Tree.rs](./662%20Maximum%20Width%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-width-of-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn width_of_binary_tree(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut queue = VecDeque::from([(0, root.unwrap())]);
+        let mut result = 0;
+
+        loop {
+            result = result.max(queue.back().unwrap().0 - queue.front().unwrap().0);
+
+            for _ in 0..queue.len() {
+                let (position, node) = queue.pop_front().unwrap();
+                let node = node.borrow();
+
+                if let Some(left) = node.left.clone() {
+                    queue.push_back((position << 1, left));
+                }
+
+                if let Some(right) = node.right.clone() {
+                    queue.push_back(((position << 1) + 1, right));
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+        }
+
+        result + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #662](https://leetcode.cn/problems/maximum-width-of-binary-tree/description/) · [LeetCode #662](https://leetcode.com/problems/maximum-width-of-binary-tree/description/)。

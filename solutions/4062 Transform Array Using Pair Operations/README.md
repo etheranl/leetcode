@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transform-array-using-pair-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-array-using-pair-operations/description/) · [源码文件](./4062%20Transform%20Array%20Using%20Pair%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/transform-array-using-pair-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-array-using-pair-operations/description/) | 源码：[JavaScript](./4062%20Transform%20Array%20Using%20Pair%20Operations.js) · [Go](./4062%20Transform%20Array%20Using%20Pair%20Operations.go) · [Rust](./4062%20Transform%20Array%20Using%20Pair%20Operations.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4062 Transform Array Using Pair Operations.js](./4062%20Transform%20Array%20Using%20Pair%20Operations.js)
 
 ```javascript
@@ -164,9 +166,45 @@ function canTransform(source, target) {
 }
 ```
 
+### Go
+
+> 源码：[4062 Transform Array Using Pair Operations.go](./4062%20Transform%20Array%20Using%20Pair%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transform-array-using-pair-operations/description/
+
+func canTransform(source []int, target []int) bool {
+	var s, t int64
+	for _, x := range source {
+		s += int64(x)
+	}
+	for _, x := range target {
+		t += int64(x)
+	}
+	return s == t
+}
+```
+
+### Rust
+
+> 源码：[4062 Transform Array Using Pair Operations.rs](./4062%20Transform%20Array%20Using%20Pair%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transform-array-using-pair-operations/description/
+
+impl Solution {
+    pub fn can_transform(source: Vec<i32>, target: Vec<i32>) -> bool {
+        let sum = |v: &Vec<i32>| v.iter().fold(0, |sum, &x| sum + i64::from(x));
+
+        sum(&source) == sum(&target)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4062](https://leetcode.cn/problems/transform-array-using-pair-operations/description/) · [LeetCode #4062](https://leetcode.com/problems/transform-array-using-pair-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`矩阵`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/) · [源码文件](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/) | 源码：[JavaScript](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.js) · [Go](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.go) · [Rust](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3391 Design a 3D Binary Matrix with Efficient Layer Tracking.js](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.js)
 
 ```javascript
@@ -183,10 +185,119 @@ Matrix3D.prototype.largestMatrix = function() {
 };
 ```
 
+### Go
+
+> 源码：[3391 Design a 3D Binary Matrix with Efficient Layer Tracking.go](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/
+
+type Matrix3D struct {
+	n           int
+	matrix      []bool
+	layerCounts []int
+}
+
+func Constructor(n int) Matrix3D {
+	return Matrix3D{
+		n:           n,
+		matrix:      make([]bool, n*n*n),
+		layerCounts: make([]int, n),
+	}
+}
+
+func (this *Matrix3D) SetCell(x int, y int, z int) {
+	idx := (x*this.n+y)*this.n + z
+	if !this.matrix[idx] {
+		this.matrix[idx] = true
+		this.layerCounts[x]++
+	}
+}
+
+func (this *Matrix3D) UnsetCell(x int, y int, z int) {
+	idx := (x*this.n+y)*this.n + z
+	if this.matrix[idx] {
+		this.matrix[idx] = false
+		this.layerCounts[x]--
+	}
+}
+
+func (this *Matrix3D) LargestMatrix() int {
+	bestIdx := this.n - 1
+	maxCount := -1
+	for i := this.n - 1; i >= 0; i-- {
+		if this.layerCounts[i] > maxCount {
+			maxCount = this.layerCounts[i]
+			bestIdx = i
+		}
+	}
+	return bestIdx
+}
+```
+
+### Rust
+
+> 源码：[3391 Design a 3D Binary Matrix with Efficient Layer Tracking.rs](./3391%20Design%20a%203D%20Binary%20Matrix%20with%20Efficient%20Layer%20Tracking.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/
+
+use std::collections::BTreeSet;
+
+struct Matrix3D {
+    n: usize,
+    grid: Vec<bool>,
+    layer_counts: Vec<i32>,
+    layers: BTreeSet<(i32, usize)>,
+}
+
+impl Matrix3D {
+    fn new(n: i32) -> Self {
+        let n = n as usize;
+        let mut layers = BTreeSet::new();
+        for x in 0..n {
+            layers.insert((0, x));
+        }
+        Self {
+            n,
+            grid: vec![false; n * n * n],
+            layer_counts: vec![0; n],
+            layers,
+        }
+    }
+
+    fn set_cell(&mut self, x: i32, y: i32, z: i32) {
+        let (x, y, z) = (x as usize, y as usize, z as usize);
+        let idx = (x * self.n + y) * self.n + z;
+        if !self.grid[idx] {
+            self.grid[idx] = true;
+            self.layers.remove(&(self.layer_counts[x], x));
+            self.layer_counts[x] += 1;
+            self.layers.insert((self.layer_counts[x], x));
+        }
+    }
+
+    fn unset_cell(&mut self, x: i32, y: i32, z: i32) {
+        let (x, y, z) = (x as usize, y as usize, z as usize);
+        let idx = (x * self.n + y) * self.n + z;
+        if self.grid[idx] {
+            self.grid[idx] = false;
+            self.layers.remove(&(self.layer_counts[x], x));
+            self.layer_counts[x] -= 1;
+            self.layers.insert((self.layer_counts[x], x));
+        }
+    }
+
+    fn largest_matrix(&self) -> i32 {
+        self.layers.last().unwrap().1 as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3391](https://leetcode.cn/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/) · [LeetCode #3391](https://leetcode.com/problems/design-a-3d-binary-matrix-with-efficient-layer-tracking/description/)。

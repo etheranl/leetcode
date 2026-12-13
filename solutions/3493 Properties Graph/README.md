@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/properties-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/properties-graph/description/) · [源码文件](./3493%20Properties%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/properties-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/properties-graph/description/) | 源码：[JavaScript](./3493%20Properties%20Graph.js) · [Go](./3493%20Properties%20Graph.go) · [Rust](./3493%20Properties%20Graph.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3493 Properties Graph.js](./3493%20Properties%20Graph.js)
 
 ```javascript
@@ -182,9 +184,117 @@ function numberOfComponents(properties, k) {
 }
 ```
 
+### Go
+
+> 源码：[3493 Properties Graph.go](./3493%20Properties%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/properties-graph/description/
+
+func numberOfComponents(properties [][]int, k int) (ans int) {
+	n := len(properties)
+	ss := make([]map[int]struct{}, n)
+	g := make([][]int, n)
+
+	for i := 0; i < n; i++ {
+		ss[i] = make(map[int]struct{})
+		for _, x := range properties[i] {
+			ss[i][x] = struct{}{}
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		for j := 0; j < i; j++ {
+			cnt := 0
+			for x := range ss[i] {
+				if _, ok := ss[j][x]; ok {
+					cnt++
+				}
+			}
+			if cnt >= k {
+				g[i] = append(g[i], j)
+				g[j] = append(g[j], i)
+			}
+		}
+	}
+
+	vis := make([]bool, n)
+	var dfs func(int)
+	dfs = func(i int) {
+		vis[i] = true
+		for _, j := range g[i] {
+			if !vis[j] {
+				dfs(j)
+			}
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		if !vis[i] {
+			dfs(i)
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3493 Properties Graph.rs](./3493%20Properties%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/properties-graph/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn number_of_components(properties: Vec<Vec<i32>>, k: i32) -> i32 {
+        let n = properties.len();
+        let k = k as usize;
+        let sets: Vec<HashSet<i32>> = properties
+            .into_iter()
+            .map(|row| row.into_iter().collect())
+            .collect();
+
+        let mut parent: Vec<usize> = (0..n).collect();
+        fn find(parent: &mut [usize], mut x: usize) -> usize {
+            while parent[x] != x {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            x
+        }
+
+        let mut comps = n as i32;
+        for i in 0..n {
+            for j in 0..i {
+                let ri = find(&mut parent, i);
+                let rj = find(&mut parent, j);
+                if ri == rj {
+                    continue;
+                }
+                let (small, large) = if sets[i].len() <= sets[j].len() {
+                    (&sets[i], &sets[j])
+                } else {
+                    (&sets[j], &sets[i])
+                };
+                if small.iter().filter(|x| large.contains(x)).count() >= k {
+                    parent[ri] = rj;
+                    comps -= 1;
+                }
+            }
+        }
+
+        comps
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3493](https://leetcode.cn/problems/properties-graph/description/) · [LeetCode #3493](https://leetcode.com/problems/properties-graph/description/)。

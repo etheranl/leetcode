@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-poker-hand/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-poker-hand/description/) · [源码文件](./2347%20Best%20Poker%20Hand.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-poker-hand/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-poker-hand/description/) | 源码：[JavaScript](./2347%20Best%20Poker%20Hand.js) · [Go](./2347%20Best%20Poker%20Hand.go) · [Rust](./2347%20Best%20Poker%20Hand.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2347 Best Poker Hand.js](./2347%20Best%20Poker%20Hand.js)
 
 ```javascript
@@ -144,9 +146,67 @@ function bestHand(ranks, suits) {
 }
 ```
 
+### Go
+
+> 源码：[2347 Best Poker Hand.go](./2347%20Best%20Poker%20Hand.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-poker-hand/description/
+
+func bestHand(ranks []int, suits []byte) string {
+	flush := true
+	for i := 1; i < 5 && flush; i++ {
+		flush = suits[i] == suits[i-1]
+	}
+	if flush {
+		return "Flush"
+	}
+	cnt := [14]int{}
+	pair := false
+	for _, x := range ranks {
+		cnt[x]++
+		if cnt[x] == 3 {
+			return "Three of a Kind"
+		}
+		pair = pair || cnt[x] == 2
+	}
+	if pair {
+		return "Pair"
+	}
+	return "High Card"
+}
+```
+
+### Rust
+
+> 源码：[2347 Best Poker Hand.rs](./2347%20Best%20Poker%20Hand.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-poker-hand/description/
+
+impl Solution {
+    pub fn best_hand(ranks: Vec<i32>, suits: Vec<char>) -> String {
+        if suits.iter().all(|v| *v == suits[0]) {
+            return "Flush".to_string();
+        }
+        let mut count = [0; 14];
+        let mut is_pair = false;
+        for &v in ranks.iter() {
+            let i = v as usize;
+            count[i] += 1;
+            if count[i] == 3 {
+                return "Three of a Kind".to_string();
+            }
+            is_pair = is_pair || count[i] == 2;
+        }
+        (if is_pair { "Pair" } else { "High Card" }).to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2347](https://leetcode.cn/problems/best-poker-hand/description/) · [LeetCode #2347](https://leetcode.com/problems/best-poker-hand/description/)。

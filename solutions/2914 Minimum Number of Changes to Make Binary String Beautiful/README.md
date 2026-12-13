@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/) · [源码文件](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/) | 源码：[JavaScript](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.js) · [Go](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.go) · [Rust](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2914 Minimum Number of Changes to Make Binary String Beautiful.js](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.js)
 
 ```javascript
@@ -129,9 +131,49 @@ var minChanges = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[2914 Minimum Number of Changes to Make Binary String Beautiful.go](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/
+
+func minChanges(s string) (ans int) {
+	for i := 1; i < len(s); i += 2 {
+		if s[i] != s[i-1] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2914 Minimum Number of Changes to Make Binary String Beautiful.rs](./2914%20Minimum%20Number%20of%20Changes%20to%20Make%20Binary%20String%20Beautiful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/
+
+impl Solution {
+    pub fn min_changes(s: String) -> i32 {
+        let s = s.as_bytes();
+        let mut ans = 0;
+        let mut i = 1;
+        while i < s.len() {
+            if s[i] != s[i - 1] {
+                ans += 1;
+            }
+            i += 2;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2914](https://leetcode.cn/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/) · [LeetCode #2914](https://leetcode.com/problems/minimum-number-of-changes-to-make-binary-string-beautiful/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-beautiful-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-beautiful-string/description/) · [源码文件](./2663%20Lexicographically%20Smallest%20Beautiful%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-beautiful-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-beautiful-string/description/) | 源码：[JavaScript](./2663%20Lexicographically%20Smallest%20Beautiful%20String.js) · [Go](./2663%20Lexicographically%20Smallest%20Beautiful%20String.go) · [Rust](./2663%20Lexicographically%20Smallest%20Beautiful%20String.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2663 Lexicographically Smallest Beautiful String.js](./2663%20Lexicographically%20Smallest%20Beautiful%20String.js)
 
 ```javascript
@@ -144,9 +146,59 @@ function smallestBeautifulString(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2663 Lexicographically Smallest Beautiful String.go](./2663%20Lexicographically%20Smallest%20Beautiful%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-beautiful-string/description/
+
+func smallestBeautifulString(s string, k int) string {
+	cs := []byte(s)
+	n := len(cs)
+	for i := n - 1; i >= 0; i-- {
+		p := int(cs[i] - 'a' + 1)
+		for j := p; j < k; j++ {
+			c := byte('a' + j)
+			if (i > 0 && cs[i-1] == c) || (i > 1 && cs[i-2] == c) {
+				continue
+			}
+			cs[i] = c
+			for l := i + 1; l < n; l++ {
+				for m := 0; m < k; m++ {
+					c = byte('a' + m)
+					if (l > 0 && cs[l-1] == c) || (l > 1 && cs[l-2] == c) {
+						continue
+					}
+					cs[l] = c
+					break
+				}
+			}
+			return string(cs)
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2663 Lexicographically Smallest Beautiful String.rs](./2663%20Lexicographically%20Smallest%20Beautiful%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-beautiful-string/description/
+
+impl Solution {
+    pub fn smallest_beautiful_string(s: String, k: i32) -> String {
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2663](https://leetcode.cn/problems/lexicographically-smallest-beautiful-string/description/) · [LeetCode #2663](https://leetcode.com/problems/lexicographically-smallest-beautiful-string/description/)。

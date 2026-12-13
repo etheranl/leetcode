@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/) · [源码文件](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/) | 源码：[JavaScript](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.js) · [Go](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.go) · [Rust](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1293 Shortest Path in a Grid with Obstacles Elimination.js](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.js)
 
 ```javascript
@@ -161,9 +163,119 @@ function shortestPath(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[1293 Shortest Path in a Grid with Obstacles Elimination.go](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/
+
+func shortestPath(grid [][]int, k int) int {
+	m, n := len(grid), len(grid[0])
+	if k >= m+n-3 {
+		return m + n - 2
+	}
+	q := [][]int{[]int{0, 0, k}}
+	vis := make([][][]bool, m)
+	for i := range vis {
+		vis[i] = make([][]bool, n)
+		for j := range vis[i] {
+			vis[i][j] = make([]bool, k+1)
+		}
+	}
+	vis[0][0][k] = true
+	dirs := []int{-1, 0, 1, 0, -1}
+	ans := 0
+	for len(q) > 0 {
+		ans++
+		for i := len(q); i > 0; i-- {
+			p := q[0]
+			q = q[1:]
+			k = p[2]
+			for j := 0; j < 4; j++ {
+				x, y := p[0]+dirs[j], p[1]+dirs[j+1]
+				if x >= 0 && x < m && y >= 0 && y < n {
+					if x == m-1 && y == n-1 {
+						return ans
+					}
+					if grid[x][y] == 0 && !vis[x][y][k] {
+						q = append(q, []int{x, y, k})
+						vis[x][y][k] = true
+					} else if grid[x][y] == 1 && k > 0 && !vis[x][y][k-1] {
+						q = append(q, []int{x, y, k - 1})
+						vis[x][y][k-1] = true
+					}
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1293 Shortest Path in a Grid with Obstacles Elimination.rs](./1293%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_path(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+
+        if rows == 1 && columns == 1 {
+            return 0;
+        }
+
+        let mut max_budgets = vec![-1; columns * rows];
+
+        max_budgets[0] = k;
+
+        let mut queue = VecDeque::<(usize, usize, i32)>::from([(0, 0, k)]);
+        let mut result = 1;
+
+        loop {
+            for _ in 0..queue.len() {
+                let (y, x, budget) = queue.pop_front().unwrap();
+
+                for (next_y, next_x) in [(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)] {
+                    if next_y == rows - 1 && next_x == columns - 1 {
+                        return result;
+                    }
+
+                    if let Some(&next_state) = grid.get(next_y).and_then(|row| row.get(next_x))
+                        && let Some(next_budget) = u32::checked_sub(budget.cast_unsigned(), next_state.cast_unsigned())
+                    {
+                        let next_budget = next_budget as i32;
+                        let max_budget = &mut max_budgets[columns * next_y + next_x];
+
+                        if next_budget > *max_budget {
+                            *max_budget = next_budget;
+
+                            queue.push_back((next_y, next_x, next_budget));
+                        }
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                return -1;
+            }
+
+            result += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1293](https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/) · [LeetCode #1293](https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/description/)。

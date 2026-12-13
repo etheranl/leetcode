@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flipping-an-image/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flipping-an-image/description/) · [源码文件](./832%20Flipping%20an%20Image.js)
+> [力扣中文题面](https://leetcode.cn/problems/flipping-an-image/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flipping-an-image/description/) | 源码：[JavaScript](./832%20Flipping%20an%20Image.js) · [Go](./832%20Flipping%20an%20Image.go) · [Rust](./832%20Flipping%20an%20Image.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[832 Flipping an Image.js](./832%20Flipping%20an%20Image.js)
 
 ```javascript
@@ -132,9 +134,58 @@ var flipAndInvertImage = function (image) {
 };
 ```
 
+### Go
+
+> 源码：[832 Flipping an Image.go](./832%20Flipping%20an%20Image.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flipping-an-image/description/
+
+func flipAndInvertImage(image [][]int) [][]int {
+	for _, row := range image {
+		i, j := 0, len(row)-1
+		for ; i < j; i, j = i+1, j-1 {
+			if row[i] == row[j] {
+				row[i] ^= 1
+				row[j] ^= 1
+			}
+		}
+		if i == j {
+			row[i] ^= 1
+		}
+	}
+	return image
+}
+```
+
+### Rust
+
+> 源码：[832 Flipping an Image.rs](./832%20Flipping%20an%20Image.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flipping-an-image/description/
+
+impl Solution {
+    pub fn flip_and_invert_image(a: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut a = a;
+
+        for row in &mut a {
+            row.reverse();
+
+            for cell in row {
+                *cell = 1 - *cell;
+            }
+        }
+
+        a
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #832](https://leetcode.cn/problems/flipping-an-image/description/) · [LeetCode #832](https://leetcode.com/problems/flipping-an-image/description/)。

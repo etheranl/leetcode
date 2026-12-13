@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`计数`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-smallest-common-element-in-all-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-smallest-common-element-in-all-rows/description/) · [源码文件](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-smallest-common-element-in-all-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-smallest-common-element-in-all-rows/description/) | 源码：[JavaScript](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.js) · [Go](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.go) · [Rust](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1198 Find Smallest Common Element in All Rows.js](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.js)
 
 ```javascript
@@ -102,9 +104,59 @@ function smallestCommonElement(mat) {
 }
 ```
 
+### Go
+
+> 源码：[1198 Find Smallest Common Element in All Rows.go](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-smallest-common-element-in-all-rows/description/
+
+func smallestCommonElement(mat [][]int) int {
+	cnt := [10001]int{}
+	for _, row := range mat {
+		for _, x := range row {
+			cnt[x]++
+			if cnt[x] == len(mat) {
+				return x
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1198 Find Smallest Common Element in All Rows.rs](./1198%20Find%20Smallest%20Common%20Element%20in%20All%20Rows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-smallest-common-element-in-all-rows/description/
+
+impl Solution {
+    pub fn smallest_common_element(mat: Vec<Vec<i32>>) -> i32 {
+        let mut count: Vec<usize> = vec![0; 10001];
+        let n = mat.len();
+        let m = mat[0].len();
+        for i in 0..n {
+            for j in 0..m {
+                count[mat[i][j] as usize] += 1;
+            }
+        }
+        for j in 0..m {
+            let x = mat[0][j];
+            if count[x as usize] == n {
+                return x;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1198](https://leetcode.cn/problems/find-smallest-common-element-in-all-rows/description/) · [LeetCode #1198](https://leetcode.com/problems/find-smallest-common-element-in-all-rows/description/)。

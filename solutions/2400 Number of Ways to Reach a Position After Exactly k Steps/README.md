@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/) · [源码文件](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/) | 源码：[JavaScript](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.js) · [Go](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.go) · [Rust](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2400 Number of Ways to Reach a Position After Exactly k Steps.js](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.js)
 
 ```javascript
@@ -139,9 +141,128 @@ function numberOfWays(startPos, endPos, k) {
 }
 ```
 
+### Go
+
+> 源码：[2400 Number of Ways to Reach a Position After Exactly k Steps.go](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/
+
+func numberOfWays(startPos int, endPos int, k int) int {
+	const mod = 1e9 + 7
+	f := make([][]int, k+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i > j || j < 0 {
+			return 0
+		}
+		if j == 0 {
+			if i == 0 {
+				return 1
+			}
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		f[i][j] = (dfs(i+1, j-1) + dfs(abs(i-1), j-1)) % mod
+		return f[i][j]
+	}
+	return dfs(abs(startPos-endPos), k)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2400 Number of Ways to Reach a Position After Exactly k Steps.rs](./2400%20Number%20of%20Ways%20to%20Reach%20a%20Position%20After%20Exactly%20k%20Steps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn exp_mod(mut base: u64, mut exponent: u32) -> u64 {
+        let mut result = 1;
+
+        loop {
+            if exponent & 1 != 0 {
+                result = (result * base) % Self::MODULUS;
+            }
+
+            exponent >>= 1;
+
+            if exponent == 0 {
+                break;
+            }
+
+            base = (base * base) % Self::MODULUS;
+        }
+
+        result
+    }
+
+    fn mod_inverse(x: u64) -> u64 {
+        Self::exp_mod(x, Self::MODULUS as u32 - 2)
+    }
+
+    pub fn number_of_ways(start_pos: i32, end_pos: i32, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let distance = start_pos.abs_diff(end_pos);
+
+        match k.cmp(&distance) {
+            Ordering::Less => 0,
+            Ordering::Equal => 1,
+            Ordering::Greater => {
+                let k_plus_distance = k + distance;
+
+                if k_plus_distance.is_multiple_of(2) {
+                    let t = k_plus_distance / 2;
+                    let mut factorial = 1;
+
+                    let factorials = (1..=u64::from(k))
+                        .map(|i| {
+                            let result = factorial as u32;
+
+                            factorial = (factorial * i) % Self::MODULUS;
+
+                            result
+                        })
+                        .collect::<Box<_>>();
+
+                    (factorial
+                        * Self::mod_inverse(
+                            u64::from(factorials[t as usize]) * u64::from(factorials[(k - t) as usize]) % Self::MODULUS,
+                        )
+                        % Self::MODULUS) as _
+                } else {
+                    0
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2400](https://leetcode.cn/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/) · [LeetCode #2400](https://leetcode.com/problems/number-of-ways-to-reach-a-position-after-exactly-k-steps/description/)。

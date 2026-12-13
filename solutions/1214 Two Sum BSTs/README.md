@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉搜索树`、`双指针`、`二分查找`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-sum-bsts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-bsts/description/) · [源码文件](./1214%20Two%20Sum%20BSTs.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-sum-bsts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-bsts/description/) | 源码：[JavaScript](./1214%20Two%20Sum%20BSTs.js) · [Go](./1214%20Two%20Sum%20BSTs.go) · [Rust](./1214%20Two%20Sum%20BSTs.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1214 Two Sum BSTs.js](./1214%20Two%20Sum%20BSTs.js)
 
 ```javascript
@@ -129,9 +131,101 @@ function twoSumBSTs(root1, root2, target) {
 }
 ```
 
+### Go
+
+> 源码：[1214 Two Sum BSTs.go](./1214%20Two%20Sum%20BSTs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-sum-bsts/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func twoSumBSTs(root1 *TreeNode, root2 *TreeNode, target int) bool {
+	nums := [2][]int{}
+	var dfs func(*TreeNode, int)
+	dfs = func(root *TreeNode, i int) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left, i)
+		nums[i] = append(nums[i], root.Val)
+		dfs(root.Right, i)
+	}
+	dfs(root1, 0)
+	dfs(root2, 1)
+	i, j := 0, len(nums[1])-1
+	for i < len(nums[0]) && j >= 0 {
+		x := nums[0][i] + nums[1][j]
+		if x == target {
+			return true
+		}
+		if x < target {
+			i++
+		} else {
+			j--
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1214 Two Sum BSTs.rs](./1214%20Two%20Sum%20BSTs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-sum-bsts/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn two_sum_bsts(
+        root1: Option<Rc<RefCell<TreeNode>>>,
+        root2: Option<Rc<RefCell<TreeNode>>>,
+        target: i32,
+    ) -> bool {
+        fn inorder(node: &Option<Rc<RefCell<TreeNode>>>, out: &mut Vec<i32>) {
+            let Some(rc) = node else { return; };
+            let n = rc.borrow();
+            inorder(&n.left, out);
+            out.push(n.val);
+            inorder(&n.right, out);
+        }
+
+        let mut v1 = Vec::new();
+        let mut v2 = Vec::new();
+        inorder(&root1, &mut v1);
+        inorder(&root2, &mut v2);
+
+        let mut i = 0usize;
+        let mut j = v2.len() as isize - 1;
+        while i < v1.len() && j >= 0 {
+            let sum = v1[i] + v2[j as usize];
+            if sum == target {
+                return true;
+            }
+            if sum < target {
+                i += 1;
+            } else {
+                j -= 1;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1214](https://leetcode.cn/problems/two-sum-bsts/description/) · [LeetCode #1214](https://leetcode.com/problems/two-sum-bsts/description/)。

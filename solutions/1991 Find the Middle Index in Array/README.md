@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-middle-index-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-middle-index-in-array/description/) · [源码文件](./1991%20Find%20the%20Middle%20Index%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-middle-index-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-middle-index-in-array/description/) | 源码：[JavaScript](./1991%20Find%20the%20Middle%20Index%20in%20Array.js) · [Go](./1991%20Find%20the%20Middle%20Index%20in%20Array.go) · [Rust](./1991%20Find%20the%20Middle%20Index%20in%20Array.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1991 Find the Middle Index in Array.js](./1991%20Find%20the%20Middle%20Index%20in%20Array.js)
 
 ```javascript
@@ -155,9 +157,57 @@ var findMiddleIndex = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1991 Find the Middle Index in Array.go](./1991%20Find%20the%20Middle%20Index%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-middle-index-in-array/description/
+
+func findMiddleIndex(nums []int) int {
+	l, r := 0, 0
+	for _, x := range nums {
+		r += x
+	}
+	for i, x := range nums {
+		r -= x
+		if l == r {
+			return i
+		}
+		l += x
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1991 Find the Middle Index in Array.rs](./1991%20Find%20the%20Middle%20Index%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-middle-index-in-array/description/
+
+impl Solution {
+    pub fn find_middle_index(nums: Vec<i32>) -> i32 {
+        let mut l = 0;
+        let mut r: i32 = nums.iter().sum();
+
+        for (i, &x) in nums.iter().enumerate() {
+            r -= x;
+            if l == r {
+                return i as i32;
+            }
+            l += x;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1991](https://leetcode.cn/problems/find-the-middle-index-in-array/description/) · [LeetCode #1991](https://leetcode.com/problems/find-the-middle-index-in-array/description/)。

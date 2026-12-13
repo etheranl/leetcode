@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`数学`、`动态规划`、`二叉树`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subtree-removal-game-with-fibonacci-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-removal-game-with-fibonacci-tree/description/) · [源码文件](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/subtree-removal-game-with-fibonacci-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-removal-game-with-fibonacci-tree/description/) | 源码：[JavaScript](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.js) · [Go](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.go) · [Rust](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2005 Subtree Removal Game with Fibonacci Tree.js](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.js)
 
 ```javascript
@@ -121,10 +123,36 @@ var findGameWinner = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[2005 Subtree Removal Game with Fibonacci Tree.go](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subtree-removal-game-with-fibonacci-tree/description/
+
+func findGameWinner(n int) bool {
+	return n%6 != 1
+}
+```
+
+### Rust
+
+> 源码：[2005 Subtree Removal Game with Fibonacci Tree.rs](./2005%20Subtree%20Removal%20Game%20with%20Fibonacci%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subtree-removal-game-with-fibonacci-tree/description/
+
+impl Solution {
+    pub fn find_game_winner(n: i32) -> bool {
+        n % 6 != 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2005](https://leetcode.cn/problems/subtree-removal-game-with-fibonacci-tree/description/) · [LeetCode #2005](https://leetcode.com/problems/subtree-removal-game-with-fibonacci-tree/description/)。

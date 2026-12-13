@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/course-schedule-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-iii/description/) · [源码文件](./630%20Course%20Schedule%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/course-schedule-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-iii/description/) | 源码：[JavaScript](./630%20Course%20Schedule%20III.js) · [Go](./630%20Course%20Schedule%20III.go) · [Rust](./630%20Course%20Schedule%20III.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[630 Course Schedule III.js](./630%20Course%20Schedule%20III.js)
 
 ```javascript
@@ -172,9 +174,90 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[630 Course Schedule III.go](./630%20Course%20Schedule%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/course-schedule-iii/description/
+
+func scheduleCourse(courses [][]int) int {
+	sort.Slice(courses, func(i, j int) bool { return courses[i][1] < courses[j][1] })
+	pq := &hp{}
+	s := 0
+	for _, e := range courses {
+		duration, last := e[0], e[1]
+		s += duration
+		pq.push(duration)
+		for s > last {
+			s -= pq.pop()
+		}
+	}
+	return pq.Len()
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[630 Course Schedule III.rs](./630%20Course%20Schedule%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/course-schedule-iii/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn schedule_course(courses: Vec<Vec<i32>>) -> i32 {
+        let mut courses = courses
+            .iter()
+            .map(|course| {
+                let [duration, deadline] = course.as_slice().try_into().unwrap();
+
+                (duration as u16, deadline as u16)
+            })
+            .collect::<Vec<_>>();
+
+        courses.sort_unstable_by_key(|&(_, deadline)| deadline);
+
+        let mut queue = BinaryHeap::with_capacity(courses.len());
+        let mut time = 0;
+
+        for (duration, deadline) in courses {
+            let new_time = time + duration;
+
+            if new_time <= deadline {
+                time = new_time;
+                queue.push(duration);
+            } else if let Some(mut top) = queue.peek_mut()
+                && *top > duration
+            {
+                time -= *top - duration;
+                *top = duration;
+            }
+        }
+
+        queue.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #630](https://leetcode.cn/problems/course-schedule-iii/description/) · [LeetCode #630](https://leetcode.com/problems/course-schedule-iii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reach-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reach-a-number/description/) · [源码文件](./754%20Reach%20a%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/reach-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reach-a-number/description/) | 源码：[JavaScript](./754%20Reach%20a%20Number.js) · [Go](./754%20Reach%20a%20Number.go) · [Rust](./754%20Reach%20a%20Number.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[754 Reach a Number.js](./754%20Reach%20a%20Number.js)
 
 ```javascript
@@ -130,9 +132,54 @@ var reachNumber = function (target) {
 };
 ```
 
+### Go
+
+> 源码：[754 Reach a Number.go](./754%20Reach%20a%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reach-a-number/description/
+
+func reachNumber(target int) int {
+	if target < 0 {
+		target = -target
+	}
+	var s, k int
+	for {
+		if s >= target && (s-target)%2 == 0 {
+			return k
+		}
+		k++
+		s += k
+	}
+}
+```
+
+### Rust
+
+> 源码：[754 Reach a Number.rs](./754%20Reach%20a%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reach-a-number/description/
+
+impl Solution {
+    pub fn reach_number(target: i32) -> i32 {
+        let target = target.unsigned_abs();
+        let mut low = ((f64::from(target * 2) + 0.25).sqrt() - 0.5).ceil() as u32;
+        let reached = low * (low + 1) / 2;
+
+        if reached % 2 != target % 2 {
+            low = (low + 1) | 1;
+        }
+
+        low as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #754](https://leetcode.cn/problems/reach-a-number/description/) · [LeetCode #754](https://leetcode.com/problems/reach-a-number/description/)。

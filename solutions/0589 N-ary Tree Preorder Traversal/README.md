@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-preorder-traversal/description/) · [源码文件](./589%20N-ary%20Tree%20Preorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-preorder-traversal/description/) | 源码：[JavaScript](./589%20N-ary%20Tree%20Preorder%20Traversal.js) · [Go](./589%20N-ary%20Tree%20Preorder%20Traversal.go)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[589 N-ary Tree Preorder Traversal.js](./589%20N-ary%20Tree%20Preorder%20Traversal.js)
 
 ```javascript
@@ -115,9 +117,40 @@ var preorder = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[589 N-ary Tree Preorder Traversal.go](./589%20N-ary%20Tree%20Preorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/n-ary-tree-preorder-traversal/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func preorder(root *Node) (ans []int) {
+	var dfs func(*Node)
+	dfs = func(root *Node) {
+		if root == nil {
+			return
+		}
+		ans = append(ans, root.Val)
+		for _, child := range root.Children {
+			dfs(child)
+		}
+	}
+	dfs(root)
+	return
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #589](https://leetcode.cn/problems/n-ary-tree-preorder-traversal/description/) · [LeetCode #589](https://leetcode.com/problems/n-ary-tree-preorder-traversal/description/)。

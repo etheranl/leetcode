@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`链表`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-node-in-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-node-in-linked-list/description/) · [源码文件](./1019%20Next%20Greater%20Node%20In%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-node-in-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-node-in-linked-list/description/) | 源码：[JavaScript](./1019%20Next%20Greater%20Node%20In%20Linked%20List.js) · [Go](./1019%20Next%20Greater%20Node%20In%20Linked%20List.go) · [Rust](./1019%20Next%20Greater%20Node%20In%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1019 Next Greater Node In Linked List.js](./1019%20Next%20Greater%20Node%20In%20Linked%20List.js)
 
 ```javascript
@@ -141,9 +143,94 @@ var nextLargerNodes = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[1019 Next Greater Node In Linked List.go](./1019%20Next%20Greater%20Node%20In%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-node-in-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func nextLargerNodes(head *ListNode) []int {
+	nums := []int{}
+	for ; head != nil; head = head.Next {
+		nums = append(nums, head.Val)
+	}
+	stk := []int{}
+	n := len(nums)
+	ans := make([]int, n)
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && stk[len(stk)-1] <= nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			ans[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, nums[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1019 Next Greater Node In Linked List.rs](./1019%20Next%20Greater%20Node%20In%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-node-in-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+use std::collections::VecDeque;
+impl Solution {
+    pub fn next_larger_nodes(head: Option<Box<ListNode>>) -> Vec<i32> {
+        let mut nums = Vec::new();
+        let mut current = &head;
+        while let Some(node) = current {
+            nums.push(node.val);
+            current = &node.next;
+        }
+
+        let mut stk = VecDeque::new();
+        let n = nums.len();
+        let mut ans = vec![0; n];
+        for i in (0..n).rev() {
+            while !stk.is_empty() && stk.back().copied().unwrap() <= nums[i] {
+                stk.pop_back();
+            }
+            if let Some(&top) = stk.back() {
+                ans[i] = top;
+            }
+            stk.push_back(nums[i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1019](https://leetcode.cn/problems/next-greater-node-in-linked-list/description/) · [LeetCode #1019](https://leetcode.com/problems/next-greater-node-in-linked-list/description/)。

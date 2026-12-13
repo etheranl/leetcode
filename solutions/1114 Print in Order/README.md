@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Concurrency` | **标签**：`多线程`
 >
-> [力扣中文题面](https://leetcode.cn/problems/print-in-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-in-order/description/) · [源码文件](./1114%20Print%20in%20Order.py)
+> [力扣中文题面](https://leetcode.cn/problems/print-in-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-in-order/description/) | 源码：[Python](./1114%20Print%20in%20Order.py)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[1114 Print in Order.py](./1114%20Print%20in%20Order.py)
 
 ```python
@@ -141,5 +143,5 @@ class Foo:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1114](https://leetcode.cn/problems/print-in-order/description/) · [LeetCode #1114](https://leetcode.com/problems/print-in-order/description/)。

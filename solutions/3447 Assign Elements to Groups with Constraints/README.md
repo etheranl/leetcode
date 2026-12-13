@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/assign-elements-to-groups-with-constraints/description/) · [LeetCode 英文题面](https://leetcode.com/problems/assign-elements-to-groups-with-constraints/description/) · [源码文件](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.js)
+> [力扣中文题面](https://leetcode.cn/problems/assign-elements-to-groups-with-constraints/description/) · [LeetCode 英文题面](https://leetcode.com/problems/assign-elements-to-groups-with-constraints/description/) | 源码：[JavaScript](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.js) · [Go](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.go) · [Rust](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3447 Assign Elements to Groups with Constraints.js](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.js)
 
 ```javascript
@@ -163,9 +165,77 @@ function assignElements(groups, elements) {
 }
 ```
 
+### Go
+
+> 源码：[3447 Assign Elements to Groups with Constraints.go](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.go)
+
+```go
+// @desc see:https://leetcode.com/problems/assign-elements-to-groups-with-constraints/description/
+
+func assignElements(groups []int, elements []int) (ans []int) {
+	mx := slices.Max(groups)
+	d := make([]int, mx+1)
+	for i := range d {
+		d[i] = -1
+	}
+	for j, x := range elements {
+		if x > mx || d[x] != -1 {
+			continue
+		}
+		for y := x; y <= mx; y += x {
+			if d[y] == -1 {
+				d[y] = j
+			}
+		}
+	}
+	for _, x := range groups {
+		ans = append(ans, d[x])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3447 Assign Elements to Groups with Constraints.rs](./3447%20Assign%20Elements%20to%20Groups%20with%20Constraints.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/assign-elements-to-groups-with-constraints/description/
+
+impl Solution {
+    pub fn assign_elements(groups: Vec<i32>, elements: Vec<i32>) -> Vec<i32> {
+        let mut groups = groups;
+        let max_group = groups.iter().fold(0, |max, group| group.cast_unsigned().max(max));
+        let mut indices = vec![-1; max_group as usize + 1].into_boxed_slice();
+
+        (0..).zip(elements).for_each(|(i, element)| {
+            let element = element.cast_unsigned() as usize;
+            let mut iter = indices.iter_mut().skip(element).step_by(element);
+
+            if let Some(index @ -1) = iter.next() {
+                *index = i;
+
+                iter.for_each(|index| {
+                    if *index == -1 {
+                        *index = i;
+                    }
+                });
+            }
+        });
+
+        for group in &mut groups {
+            *group = indices[group.cast_unsigned() as usize];
+        }
+
+        groups
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3447](https://leetcode.cn/problems/assign-elements-to-groups-with-constraints/description/) · [LeetCode #3447](https://leetcode.com/problems/assign-elements-to-groups-with-constraints/description/)。

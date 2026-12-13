@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-linked-list-already-sorted-using-absolute-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-linked-list-already-sorted-using-absolute-values/description/) · [源码文件](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-linked-list-already-sorted-using-absolute-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-linked-list-already-sorted-using-absolute-values/description/) | 源码：[JavaScript](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.js) · [Go](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.go) · [Rust](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2046 Sort Linked List Already Sorted Using Absolute Values.js](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.js)
 
 ```javascript
@@ -125,9 +127,79 @@ function sortLinkedList(head) {
 }
 ```
 
+### Go
+
+> 源码：[2046 Sort Linked List Already Sorted Using Absolute Values.go](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-linked-list-already-sorted-using-absolute-values/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func sortLinkedList(head *ListNode) *ListNode {
+	prev, curr := head, head.Next
+	for curr != nil {
+		if curr.Val < 0 {
+			t := curr.Next
+			prev.Next = t
+			curr.Next = head
+			head = curr
+			curr = t
+		} else {
+			prev, curr = curr, curr.Next
+		}
+	}
+	return head
+}
+```
+
+### Rust
+
+> 源码：[2046 Sort Linked List Already Sorted Using Absolute Values.rs](./2046%20Sort%20Linked%20List%20Already%20Sorted%20Using%20Absolute%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-linked-list-already-sorted-using-absolute-values/description/
+
+impl Solution {
+    pub fn sort_linked_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut neg_head: Option<Box<ListNode>> = None;
+        let mut pos_dummy = Box::new(ListNode { val: 0, next: None });
+        let mut pos_tail = &mut pos_dummy;
+        let mut curr = head;
+        while let Some(mut node) = curr {
+            curr = node.next.take();
+            if node.val < 0 {
+                node.next = neg_head;
+                neg_head = Some(node);
+            } else {
+                pos_tail.next = Some(node);
+                pos_tail = pos_tail.next.as_mut().unwrap();
+            }
+        }
+        if neg_head.is_none() {
+            return pos_dummy.next;
+        }
+        let mut tail = &mut neg_head;
+        while let Some(node) = tail {
+            if node.next.is_none() {
+                node.next = pos_dummy.next;
+                break;
+            }
+            tail = &mut node.next;
+        }
+        neg_head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2046](https://leetcode.cn/problems/sort-linked-list-already-sorted-using-absolute-values/description/) · [LeetCode #2046](https://leetcode.com/problems/sort-linked-list-already-sorted-using-absolute-values/description/)。

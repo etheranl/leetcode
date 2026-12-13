@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`素性测试`、`筛法`、`模拟`、`素数筛法`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/) · [源码文件](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/) | 源码：[JavaScript](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.js) · [Go](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.go) · [Rust](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2507 Smallest Value After Replacing With Sum of Prime Factors.js](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.js)
 
 ```javascript
@@ -117,10 +119,85 @@ var smallestValue = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[2507 Smallest Value After Replacing With Sum of Prime Factors.go](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/
+
+func smallestValue(n int) int {
+	for {
+		t, s := n, 0
+		for i := 2; i <= n/i; i++ {
+			for n%i == 0 {
+				s += i
+				n /= i
+			}
+		}
+		if n > 1 {
+			s += n
+		}
+		if s == t {
+			return s
+		}
+		n = s
+	}
+}
+```
+
+### Rust
+
+> 源码：[2507 Smallest Value After Replacing With Sum of Prime Factors.rs](./2507%20Smallest%20Value%20After%20Replacing%20With%20Sum%20of%20Prime%20Factors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/
+
+impl Solution {
+    pub fn smallest_value(n: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+
+        if n > 5 {
+            loop {
+                let mut x = n;
+                let mut sum = 0;
+                let mut factor = 2;
+                let mut factor_squared = factor * factor;
+
+                loop {
+                    if x.is_multiple_of(factor) {
+                        x /= factor;
+                        sum += factor;
+                    } else {
+                        factor += 1;
+                        factor_squared = factor * factor;
+                    }
+
+                    if factor_squared >= x {
+                        break;
+                    }
+                }
+
+                sum += if factor_squared == x { factor * 2 } else { x };
+
+                if sum == n {
+                    break;
+                }
+
+                n = sum;
+            }
+        }
+
+        n.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2507](https://leetcode.cn/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/) · [LeetCode #2507](https://leetcode.com/problems/smallest-value-after-replacing-with-sum-of-prime-factors/description/)。

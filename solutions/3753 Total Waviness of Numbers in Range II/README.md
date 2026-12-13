@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-waviness-of-numbers-in-range-ii/description/) · [源码文件](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-waviness-of-numbers-in-range-ii/description/) | 源码：[JavaScript](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.js) · [Go](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.go) · [Rust](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3753 Total Waviness of Numbers in Range II.js](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.js)
 
 ```javascript
@@ -199,9 +201,139 @@ var totalWaviness = function(num1, num2) {
 };
 ```
 
+### Go
+
+> 源码：[3753 Total Waviness of Numbers in Range II.go](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-waviness-of-numbers-in-range-ii/description/
+
+func totalWaviness(num1 int64, num2 int64) int64 {
+	return calc(num2) - calc(num1-1)
+}
+
+func calc(x int64) int64 {
+	if x < 0 {
+		return 0
+	}
+	s := strconv.FormatInt(x, 10)
+	n := len(s)
+	var fCnt, fWav [20][11][11][2]int64
+	var vis [20][11][11][2]bool
+	var dfs func(pos, prev2, prev1, started int, limit bool) (int64, int64)
+	dfs = func(pos, prev2, prev1, started int, limit bool) (int64, int64) {
+		if pos == n {
+			return int64(started), 0
+		}
+		if !limit && vis[pos][prev2][prev1][started] {
+			return fCnt[pos][prev2][prev1][started], fWav[pos][prev2][prev1][started]
+		}
+		up := 9
+		if limit {
+			up = int(s[pos] - '0')
+		}
+		var c, w int64
+		for d := 0; d <= up; d++ {
+			nlimit := limit && d == up
+			ns, np2, np1, add := started, prev1, d, 0
+			if started == 0 {
+				if d == 0 {
+					ns, np2, np1 = 0, 10, 10
+				} else {
+					ns, np2, np1 = 1, 10, d
+				}
+			} else if prev2 != 10 && ((prev1 > prev2 && prev1 > d) || (prev1 < prev2 && prev1 < d)) {
+				add = 1
+			}
+			tc, tw := dfs(pos+1, np2, np1, ns, nlimit)
+			c += tc
+			w += tw + tc*int64(add)
+		}
+		if !limit {
+			vis[pos][prev2][prev1][started] = true
+			fCnt[pos][prev2][prev1][started] = c
+			fWav[pos][prev2][prev1][started] = w
+		}
+		return c, w
+	}
+	_, wav := dfs(0, 10, 10, 0, true)
+	return wav
+}
+```
+
+### Rust
+
+> 源码：[3753 Total Waviness of Numbers in Range II.rs](./3753%20Total%20Waviness%20of%20Numbers%20in%20Range%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-waviness-of-numbers-in-range-ii/description/
+
+impl Solution {
+    pub fn total_waviness(num1: i64, num2: i64) -> i64 {
+        fn dfs(
+            s: &[u8],
+            pos: usize,
+            prev2: usize,
+            prev1: usize,
+            started: usize,
+            limit: bool,
+            memo: &mut [[[[Option<(i64, i64)>; 2]; 11]; 11]; 20],
+        ) -> (i64, i64) {
+            if pos == s.len() {
+                return (started as i64, 0);
+            }
+            if !limit {
+                if let Some(res) = memo[pos][prev2][prev1][started] {
+                    return res;
+                }
+            }
+            let up = if limit { (s[pos] - b'0') as usize } else { 9 };
+            let (mut c, mut w) = (0i64, 0i64);
+            for d in 0..=up {
+                let nlimit = limit && d == up;
+                let (ns, np2, np1, add) = if started == 0 {
+                    if d == 0 {
+                        (0, 10, 10, 0)
+                    } else {
+                        (1, 10, d, 0)
+                    }
+                } else {
+                    let add = if prev2 != 10
+                        && ((prev1 > prev2 && prev1 > d) || (prev1 < prev2 && prev1 < d))
+                    {
+                        1
+                    } else {
+                        0
+                    };
+                    (1, prev1, d, add)
+                };
+                let (tc, tw) = dfs(s, pos + 1, np2, np1, ns, nlimit, memo);
+                c += tc;
+                w += tw + tc * add;
+            }
+            if !limit {
+                memo[pos][prev2][prev1][started] = Some((c, w));
+            }
+            (c, w)
+        }
+
+        fn calc(x: i64) -> i64 {
+            if x < 0 {
+                return 0;
+            }
+            let s = x.to_string();
+            let mut memo = [[[[None; 2]; 11]; 11]; 20];
+            dfs(s.as_bytes(), 0, 10, 10, 0, true, &mut memo).1
+        }
+
+        calc(num2) - calc(num1 - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3753](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-ii/description/) · [LeetCode #3753](https://leetcode.com/problems/total-waviness-of-numbers-in-range-ii/description/)。

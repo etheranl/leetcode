@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/occurrences-after-bigram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/occurrences-after-bigram/description/) · [源码文件](./1078%20Occurrences%20After%20Bigram.js)
+> [力扣中文题面](https://leetcode.cn/problems/occurrences-after-bigram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/occurrences-after-bigram/description/) | 源码：[JavaScript](./1078%20Occurrences%20After%20Bigram.js) · [Go](./1078%20Occurrences%20After%20Bigram.go) · [Rust](./1078%20Occurrences%20After%20Bigram.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1078 Occurrences After Bigram.js](./1078%20Occurrences%20After%20Bigram.js)
 
 ```javascript
@@ -110,9 +112,55 @@ function findOcurrences(text, first, second) {
 }
 ```
 
+### Go
+
+> 源码：[1078 Occurrences After Bigram.go](./1078%20Occurrences%20After%20Bigram.go)
+
+```go
+// @desc see:https://leetcode.com/problems/occurrences-after-bigram/description/
+
+func findOcurrences(text string, first string, second string) (ans []string) {
+	words := strings.Split(text, " ")
+	n := len(words)
+	for i := 0; i < n-2; i++ {
+		if words[i] == first && words[i+1] == second {
+			ans = append(ans, words[i+2])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1078 Occurrences After Bigram.rs](./1078%20Occurrences%20After%20Bigram.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/occurrences-after-bigram/description/
+
+impl Solution {
+    pub fn find_ocurrences(text: String, first: String, second: String) -> Vec<String> {
+        let mut iter = text.split(' ');
+        let mut prev_2 = iter.next().unwrap();
+        let mut prev_1 = iter.next().unwrap();
+
+        iter.filter_map(|word| {
+            let result = (prev_2 == first && prev_1 == second).then(|| word.to_string());
+
+            prev_2 = prev_1;
+            prev_1 = word;
+
+            result
+        })
+        .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1078](https://leetcode.cn/problems/occurrences-after-bigram/description/) · [LeetCode #1078](https://leetcode.com/problems/occurrences-after-bigram/description/)。

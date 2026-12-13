@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`数组`、`字符串`、`数据流`、`AC 自动机`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stream-of-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stream-of-characters/description/) · [源码文件](./1032%20Stream%20of%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/stream-of-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stream-of-characters/description/) | 源码：[JavaScript](./1032%20Stream%20of%20Characters.js) · [Go](./1032%20Stream%20of%20Characters.go) · [Rust](./1032%20Stream%20of%20Characters.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1032 Stream of Characters.js](./1032%20Stream%20of%20Characters.js)
 
 ```javascript
@@ -153,10 +155,227 @@ StreamChecker.prototype.query = function(letter) {
 };
 ```
 
+### Go
+
+> 源码：[1032 Stream of Characters.go](./1032%20Stream%20of%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stream-of-characters/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func newTrie() Trie {
+	return Trie{}
+}
+
+func (this *Trie) Insert(word string) {
+	node := this
+	for i := len(word) - 1; i >= 0; i-- {
+		idx := word[i] - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+	}
+	node.isEnd = true
+}
+
+func (this *Trie) Search(word []byte) bool {
+	node := this
+	for i := len(word) - 1; i >= 0; i-- {
+		idx := word[i] - 'a'
+		if node.children[idx] == nil {
+			return false
+		}
+		node = node.children[idx]
+		if node.isEnd {
+			return true
+		}
+	}
+	return false
+}
+
+type StreamChecker struct {
+	trie Trie
+	s    []byte
+}
+
+func Constructor(words []string) StreamChecker {
+	trie := newTrie()
+	for _, w := range words {
+		trie.Insert(w)
+	}
+	return StreamChecker{trie, []byte{}}
+}
+
+func (this *StreamChecker) Query(letter byte) bool {
+	this.s = append(this.s, letter)
+	return this.trie.Search(this.s)
+}
+
+/**
+ * Your StreamChecker object will be instantiated and called as such:
+ * obj := Constructor(words);
+ * param_1 := obj.Query(letter);
+ */
+```
+
+### Rust
+
+> 源码：[1032 Stream of Characters.rs](./1032%20Stream%20of%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stream-of-characters/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, VecDeque};
+use std::hash::{Hash, Hasher};
+use std::ptr;
+use std::rc::Rc;
+
+struct Node {
+    children: [u16; 26],
+    has_value: bool,
+}
+
+impl Node {
+    fn address(&self) -> usize {
+        ptr::from_ref(self) as _
+    }
+}
+
+impl Default for Node {
+    fn default() -> Self {
+        Self {
+            children: [u16::MAX; 26],
+            has_value: false,
+        }
+    }
+}
+
+impl PartialEq for Node {
+    fn eq(&self, other: &Self) -> bool {
+        self.address() == other.address()
+    }
+}
+
+impl Eq for Node {}
+
+impl Hash for Node {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.address().hash(state);
+    }
+}
+
+pub struct StreamChecker {
+    states: Vec<([u32; 26], bool)>,
+    current_state: u32,
+}
+
+impl StreamChecker {
+    fn new(words: Vec<String>) -> Self {
+        // Build trie.
+
+        let mut pool = vec![Node::default()];
+        let mut pool_length = 1;
+
+        for word in &words {
+            let mut node = 0;
+
+            for c in word.bytes() {
+                let child = &mut pool[usize::from(node)].children[usize::from(c) - usize::from(b'a')];
+
+                node = if *child < pool_length {
+                    *child
+                } else {
+                    *child = pool_length;
+
+                    let child = *child;
+
+                    pool.push(Node::default());
+                    pool_length += 1;
+
+                    child
+                };
+            }
+
+            pool[usize::from(node)].has_value = true;
+        }
+
+        // Build DFA.
+
+        let root = pool.first().unwrap();
+        let mut current_state: Rc<[&Node]> = Rc::new([root]);
+        let mut next_state_buffer = Vec::new();
+        let mut state_ids = HashMap::<Rc<[_]>, _>::new();
+        let mut queue = VecDeque::new();
+        let mut states = Vec::new();
+
+        loop {
+            let mut transitions = [0; 26];
+
+            for (c, next) in transitions.iter_mut().enumerate() {
+                for &sub_state in &*current_state {
+                    if let Some(child) = pool.get(usize::from(sub_state.children[c])) {
+                        next_state_buffer.push(child);
+                    }
+                }
+
+                if !next_state_buffer.is_empty() {
+                    next_state_buffer.push(root);
+                    next_state_buffer.sort_unstable_by_key(|node| node.address());
+                    next_state_buffer.dedup();
+
+                    let next_state = Rc::from(next_state_buffer.as_slice());
+
+                    next_state_buffer.clear();
+
+                    let candidate_id = state_ids.len() as u32 + 1;
+
+                    *next = match state_ids.entry(next_state) {
+                        Entry::Occupied(entry) => *entry.get(),
+                        Entry::Vacant(entry) => {
+                            queue.push_back(Rc::clone(entry.key()));
+
+                            entry.insert(candidate_id);
+
+                            candidate_id
+                        }
+                    };
+                }
+            }
+
+            states.push((transitions, current_state.iter().any(|node| node.has_value)));
+
+            if let Some(next_state) = queue.pop_front() {
+                current_state = next_state;
+            } else {
+                break;
+            }
+        }
+
+        Self {
+            states,
+            current_state: 0,
+        }
+    }
+
+    fn query(&mut self, letter: char) -> bool {
+        self.current_state = self.states[self.current_state as usize].0[u32::from(letter) as usize - usize::from(b'a')];
+
+        self.states[self.current_state as usize].1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1032](https://leetcode.cn/problems/stream-of-characters/description/) · [LeetCode #1032](https://leetcode.com/problems/stream-of-characters/description/)。

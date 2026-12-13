@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`、`牛顿迭代法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sqrtx/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sqrtx/description/) · [源码文件](./69%20Sqrt%28x%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/sqrtx/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sqrtx/description/) | 源码：[JavaScript](./69%20Sqrt%28x%29.js) · [Go](./69%20Sqrt%28x%29.go) · [Rust](./69%20Sqrt%28x%29.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[69 Sqrt(x).js](./69%20Sqrt%28x%29.js)
 
 ```javascript
@@ -113,9 +115,48 @@ var mySqrt = function (x) {
 };
 ```
 
+### Go
+
+> 源码：[69 Sqrt(x).go](./69%20Sqrt%28x%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sqrtx/description/
+
+func mySqrt(x int) int {
+	return sort.Search(x+1, func(i int) bool { return i*i > x }) - 1
+}
+```
+
+### Rust
+
+> 源码：[69 Sqrt(x).rs](./69%20Sqrt%28x%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sqrtx/description/
+
+impl Solution {
+    pub fn my_sqrt(x: i32) -> i32 {
+        let mut l = 0;
+        let mut r = x;
+
+        while l < r {
+            let mid = (l + r + 1) / 2;
+
+            if mid > x / mid {
+                r = mid - 1;
+            } else {
+                l = mid;
+            }
+        }
+
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #69](https://leetcode.cn/problems/sqrtx/description/) · [LeetCode #69](https://leetcode.com/problems/sqrtx/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-all-houses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-all-houses/description/) · [源码文件](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-all-houses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-all-houses/description/) | 源码：[JavaScript](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.js) · [Go](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.go) · [Rust](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3540 Minimum Time to Visit All Houses.js](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.js)
 
 ```javascript
@@ -126,10 +128,78 @@ var minTotalTime = function(forward, backward, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3540 Minimum Time to Visit All Houses.go](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-all-houses/description/
+
+func minTotalTime(forward []int, backward []int, queries []int) int64 {
+	n := len(forward)
+	pFwd := make([]int64, 2*n+1)
+	pBwd := make([]int64, 2*n+1)
+	for i := 0; i < 2*n; i++ {
+		idx := i
+		if idx >= n {
+			idx -= n
+		}
+		pFwd[i+1] = pFwd[i] + int64(forward[idx])
+		pBwd[i+1] = pBwd[i] + int64(backward[idx])
+	}
+
+	var ans int64
+	prev := 0
+	for _, q := range queries {
+		if prev > q {
+			ans += min(pFwd[q+n]-pFwd[prev], pBwd[prev+1]-pBwd[q+1])
+		} else if prev < q {
+			ans += min(pFwd[q]-pFwd[prev], pBwd[prev+n+1]-pBwd[q+1])
+		}
+		prev = q
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3540 Minimum Time to Visit All Houses.rs](./3540%20Minimum%20Time%20to%20Visit%20All%20Houses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-all-houses/description/
+
+impl Solution {
+    pub fn min_total_time(forward: Vec<i32>, backward: Vec<i32>, queries: Vec<i32>) -> i64 {
+        let n = forward.len();
+        let mut p_fwd = vec![0i64; 2 * n + 1];
+        let mut p_bwd = vec![0i64; 2 * n + 1];
+        for i in 0..2 * n {
+            let idx = if i < n { i } else { i - n };
+            p_fwd[i + 1] = p_fwd[i] + forward[idx] as i64;
+            p_bwd[i + 1] = p_bwd[i] + backward[idx] as i64;
+        }
+
+        let mut ans = 0i64;
+        let mut prev = 0usize;
+        for q in queries {
+            let q = q as usize;
+            if prev > q {
+                ans += (p_fwd[q + n] - p_fwd[prev]).min(p_bwd[prev + 1] - p_bwd[q + 1]);
+            } else if prev < q {
+                ans += (p_fwd[q] - p_fwd[prev]).min(p_bwd[prev + n + 1] - p_bwd[q + 1]);
+            }
+            prev = q;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3540](https://leetcode.cn/problems/minimum-time-to-visit-all-houses/description/) · [LeetCode #3540](https://leetcode.com/problems/minimum-time-to-visit-all-houses/description/)。

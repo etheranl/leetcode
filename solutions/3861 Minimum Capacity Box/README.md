@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-capacity-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-capacity-box/description/) · [源码文件](./3861%20Minimum%20Capacity%20Box.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-capacity-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-capacity-box/description/) | 源码：[JavaScript](./3861%20Minimum%20Capacity%20Box.js) · [Go](./3861%20Minimum%20Capacity%20Box.go) · [Rust](./3861%20Minimum%20Capacity%20Box.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3861 Minimum Capacity Box.js](./3861%20Minimum%20Capacity%20Box.js)
 
 ```javascript
@@ -138,9 +140,55 @@ function minimumIndex(capacity, itemSize) {
 }
 ```
 
+### Go
+
+> 源码：[3861 Minimum Capacity Box.go](./3861%20Minimum%20Capacity%20Box.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-capacity-box/description/
+
+func minimumIndex(capacity []int, itemSize int) int {
+	ans := -1
+	for i, x := range capacity {
+		if x >= itemSize && (ans == -1 || x < capacity[ans]) {
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3861 Minimum Capacity Box.rs](./3861%20Minimum%20Capacity%20Box.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-capacity-box/description/
+
+impl Solution {
+    pub fn minimum_index(capacity: Vec<i32>, item_size: i32) -> i32 {
+        let item_size = item_size.cast_unsigned();
+        let mut result = u32::MAX;
+        let mut min_capacity = u32::MAX;
+
+        (0..).zip(capacity).for_each(|(i, capacity)| {
+            let capacity = capacity.cast_unsigned();
+
+            if capacity >= item_size && capacity < min_capacity {
+                min_capacity = capacity;
+                result = i;
+            }
+        });
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3861](https://leetcode.cn/problems/minimum-capacity-box/description/) · [LeetCode #3861](https://leetcode.com/problems/minimum-capacity-box/description/)。

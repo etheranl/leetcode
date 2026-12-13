@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`双指针`、`字符串`、`回溯`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-repeated-k-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-repeated-k-times/description/) · [源码文件](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-repeated-k-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-repeated-k-times/description/) | 源码：[JavaScript](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.js) · [Go](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.go) · [Rust](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2014 Longest Subsequence Repeated k Times.js](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.js)
 
 ```javascript
@@ -167,9 +169,146 @@ function longestSubsequenceRepeatedK(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2014 Longest Subsequence Repeated k Times.go](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-repeated-k-times/description/
+
+func longestSubsequenceRepeatedK(s string, k int) string {
+	check := func(t string, k int) bool {
+		i := 0
+		for _, c := range s {
+			if byte(c) == t[i] {
+				i++
+				if i == len(t) {
+					k--
+					if k == 0 {
+						return true
+					}
+					i = 0
+				}
+			}
+		}
+		return false
+	}
+
+	cnt := [26]int{}
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+	}
+
+	cs := []byte{}
+	for c := byte('a'); c <= 'z'; c++ {
+		if cnt[c-'a'] >= k {
+			cs = append(cs, c)
+		}
+	}
+
+	q := []string{""}
+	ans := ""
+	for len(q) > 0 {
+		cur := q[0]
+		q = q[1:]
+		for _, c := range cs {
+			nxt := cur + string(c)
+			if check(nxt, k) {
+				ans = nxt
+				q = append(q, nxt)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2014 Longest Subsequence Repeated k Times.rs](./2014%20Longest%20Subsequence%20Repeated%20k%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-repeated-k-times/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn is_subsequence(s: &[u8], k: u16, pattern: &[u8]) -> bool {
+        let mut iter = s.iter();
+
+        (0..k).all(|_| pattern.iter().all(|&lhs| iter.any(|&rhs| lhs == rhs)))
+    }
+
+    pub fn longest_subsequence_repeated_k(s: String, k: i32) -> String {
+        let k = k as u16;
+        let mut counts = [0_u16; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let mut candidates = [0_u8; 26];
+        let mut i = 0;
+
+        for (c, &count) in (b'a'..).zip(&counts) {
+            if count >= k {
+                candidates[i] = c;
+                i += 1;
+            }
+        }
+
+        let candidates = &candidates[..i];
+        let mut queue = VecDeque::from([[0; 8]]);
+        let mut result_bytes = [0; 8];
+        let mut length = 0;
+
+        loop {
+            for _ in 0..queue.len() {
+                let current = queue.pop_front().unwrap();
+                let mut current_counts = [0_u8; 26];
+
+                for &c in &current[..length] {
+                    current_counts[usize::from(c) - usize::from(b'a')] += 1;
+                }
+
+                for &append in candidates {
+                    if counts[usize::from(append) - usize::from(b'a')]
+                        - u16::from(current_counts[usize::from(append) - usize::from(b'a')])
+                        >= k
+                    {
+                        let mut next = current;
+
+                        next[length] = append;
+
+                        if Self::is_subsequence(s.as_bytes(), k, &next[..=length]) {
+                            queue.push_back(next);
+                        }
+                    }
+                }
+            }
+
+            if let Some(&front) = queue.back() {
+                result_bytes = front;
+                length += 1;
+            } else {
+                break;
+            }
+        }
+
+        let mut result = s.into_bytes();
+
+        result.truncate(length);
+        result.copy_from_slice(&result_bytes[..length]);
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2014](https://leetcode.cn/problems/longest-subsequence-repeated-k-times/description/) · [LeetCode #2014](https://leetcode.com/problems/longest-subsequence-repeated-k-times/description/)。

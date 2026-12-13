@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-integer/description/) · [源码文件](./7%20Reverse%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-integer/description/) | 源码：[JavaScript](./7%20Reverse%20Integer.js) · [Go](./7%20Reverse%20Integer.go) · [Rust](./7%20Reverse%20Integer.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[7 Reverse Integer.js](./7%20Reverse%20Integer.js)
 
 ```javascript
@@ -152,9 +154,49 @@ var reverse = function (x) {
 };
 ```
 
+### Go
+
+> 源码：[7 Reverse Integer.go](./7%20Reverse%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-integer/description/
+
+func reverse(x int) (ans int) {
+	for ; x != 0; x /= 10 {
+		if ans < math.MinInt32/10 || ans > math.MaxInt32/10 {
+			return 0
+		}
+		ans = ans*10 + x%10
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[7 Reverse Integer.rs](./7%20Reverse%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-integer/description/
+
+impl Solution {
+    pub fn reverse(mut x: i32) -> i32 {
+        let mut ans = 0;
+        while x != 0 {
+            if ans < i32::MIN / 10 || ans > i32::MAX / 10 {
+                return 0;
+            }
+            ans = ans * 10 + x % 10;
+            x /= 10;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #7](https://leetcode.cn/problems/reverse-integer/description/) · [LeetCode #7](https://leetcode.com/problems/reverse-integer/description/)。

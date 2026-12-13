@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/handshakes-that-dont-cross/description/) · [LeetCode 英文题面](https://leetcode.com/problems/handshakes-that-dont-cross/description/) · [源码文件](./1259%20Handshakes%20That%20Don't%20Cross.js)
+> [力扣中文题面](https://leetcode.cn/problems/handshakes-that-dont-cross/description/) · [LeetCode 英文题面](https://leetcode.com/problems/handshakes-that-dont-cross/description/) | 源码：[JavaScript](./1259%20Handshakes%20That%20Don't%20Cross.js) · [Go](./1259%20Handshakes%20That%20Don't%20Cross.go) · [Rust](./1259%20Handshakes%20That%20Don't%20Cross.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1259 Handshakes That Don't Cross.js](./1259%20Handshakes%20That%20Don't%20Cross.js)
 
 ```javascript
@@ -137,9 +139,73 @@ function numberOfWays(numPeople) {
 }
 ```
 
+### Go
+
+> 源码：[1259 Handshakes That Don't Cross.go](./1259%20Handshakes%20That%20Don't%20Cross.go)
+
+```go
+// @desc see:https://leetcode.com/problems/handshakes-that-dont-cross/description/
+
+func numberOfWays(numPeople int) int {
+	const mod int = 1e9 + 7
+	f := make([]int, numPeople+1)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i < 2 {
+			return 1
+		}
+		if f[i] != 0 {
+			return f[i]
+		}
+		for l := 0; l < i; l += 2 {
+			r := i - l - 2
+			f[i] = (f[i] + dfs(l)*dfs(r)) % mod
+		}
+		return f[i]
+	}
+	return dfs(numPeople)
+}
+```
+
+### Rust
+
+> 源码：[1259 Handshakes That Don't Cross.rs](./1259%20Handshakes%20That%20Don't%20Cross.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/handshakes-that-dont-cross/description/
+
+use std::collections::HashMap;
+
+const MOD: i64 = 1_000_000_007;
+
+impl Solution {
+    pub fn number_of_ways(num_people: i32) -> i32 {
+        let mut memo: HashMap<i32, i64> = HashMap::new();
+        memo.insert(2, 2);
+        memo.insert(1, 1);
+        memo.insert(0, 1);
+        Self::dp(num_people / 2, &mut memo) as i32
+    }
+
+    fn dp(n: i32, memo: &mut HashMap<i32, i64>) -> i64 {
+        if let Some(&res) = memo.get(&n) {
+            return res;
+        }
+        let mut res = 0;
+        for i in 0..n {
+            res += Self::dp(i, memo) * Self::dp(n - 1 - i, memo);
+            res %= MOD;
+        }
+        memo.insert(n, res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1259](https://leetcode.cn/problems/handshakes-that-dont-cross/description/) · [LeetCode #1259](https://leetcode.com/problems/handshakes-that-dont-cross/description/)。

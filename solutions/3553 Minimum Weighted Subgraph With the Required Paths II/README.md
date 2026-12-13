@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/) · [源码文件](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/) | 源码：[JavaScript](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.js) · [Go](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.go) · [Rust](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3553 Minimum Weighted Subgraph With the Required Paths II.js](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.js)
 
@@ -213,10 +215,236 @@ var minimumWeight = function(edges, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3553 Minimum Weighted Subgraph With the Required Paths II.go](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/
+
+func minimumWeight(edges [][]int, queries [][]int) []int {
+	type edge struct {
+		to, w int
+	}
+
+	n := len(edges) + 1
+	adj := make([][]edge, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		adj[u] = append(adj[u], edge{v, w})
+		adj[v] = append(adj[v], edge{u, w})
+	}
+
+	nodeQ := make([][]int, n)
+	for i, q := range queries {
+		nodeQ[q[0]] = append(nodeQ[q[0]], i)
+		nodeQ[q[1]] = append(nodeQ[q[1]], i)
+		nodeQ[q[2]] = append(nodeQ[q[2]], i)
+	}
+
+	uf := make([]int, n)
+	rank := make([]int, n)
+	anc := make([]int, n)
+	for i := 0; i < n; i++ {
+		uf[i] = i
+		anc[i] = i
+	}
+
+	find := func(x int) int {
+		r := x
+		for uf[r] != r {
+			r = uf[r]
+		}
+		for uf[x] != r {
+			uf[x], x = r, uf[x]
+		}
+		return r
+	}
+
+	union := func(x, y int) {
+		rx, ry := find(x), find(y)
+		if rx == ry {
+			return
+		}
+		if rank[rx] > rank[ry] {
+			rx, ry = ry, rx
+		}
+		uf[rx] = ry
+		if rank[rx] == rank[ry] {
+			rank[ry]++
+		}
+	}
+
+	visited := make([]bool, n)
+	iter := make([]int, n)
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	dist := make([]int64, n)
+	res := make([]int64, len(queries))
+
+	stk := []int{0}
+	for len(stk) > 0 {
+		u := stk[len(stk)-1]
+		if !visited[u] {
+			for _, qi := range nodeQ[u] {
+				res[qi] += dist[u]
+				q := queries[qi]
+				if visited[q[0]] {
+					res[qi] -= dist[anc[find(q[0])]]
+				}
+				if visited[q[1]] {
+					res[qi] -= dist[anc[find(q[1])]]
+				}
+				if visited[q[2]] {
+					res[qi] -= dist[anc[find(q[2])]]
+				}
+			}
+			visited[u] = true
+		}
+
+		list := adj[u]
+		idx := iter[u]
+		for idx < len(list) && visited[list[idx].to] {
+			idx++
+		}
+		if idx < len(list) {
+			v, w := list[idx].to, list[idx].w
+			iter[u] = idx + 1
+			dist[v] = dist[u] + int64(w)
+			parent[v] = u
+			stk = append(stk, v)
+		} else {
+			stk = stk[:len(stk)-1]
+			p := parent[u]
+			if p != -1 {
+				union(u, p)
+				anc[find(p)] = p
+			}
+		}
+	}
+
+	ans := make([]int, len(queries))
+	for i, v := range res {
+		ans[i] = int(v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3553 Minimum Weighted Subgraph With the Required Paths II.rs](./3553%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/
+
+impl Solution {
+    pub fn minimum_weight(edges: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = edges.len() + 1;
+        let mut adj = vec![Vec::new(); n];
+        for e in &edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            let w = e[2] as i64;
+            adj[u].push((v, w));
+            adj[v].push((u, w));
+        }
+
+        let mut node_q = vec![Vec::new(); n];
+        for (i, q) in queries.iter().enumerate() {
+            node_q[q[0] as usize].push(i);
+            node_q[q[1] as usize].push(i);
+            node_q[q[2] as usize].push(i);
+        }
+
+        let mut uf: Vec<usize> = (0..n).collect();
+        let mut rank = vec![0i32; n];
+        let mut anc: Vec<usize> = (0..n).collect();
+
+        fn find(uf: &mut [usize], mut x: usize) -> usize {
+            let mut r = x;
+            while uf[r] != r {
+                r = uf[r];
+            }
+            while uf[x] != r {
+                let nxt = uf[x];
+                uf[x] = r;
+                x = nxt;
+            }
+            r
+        }
+
+        fn union(uf: &mut [usize], rank: &mut [i32], x: usize, y: usize) {
+            let mut rx = find(uf, x);
+            let mut ry = find(uf, y);
+            if rx == ry {
+                return;
+            }
+            if rank[rx] > rank[ry] {
+                std::mem::swap(&mut rx, &mut ry);
+            }
+            uf[rx] = ry;
+            if rank[rx] == rank[ry] {
+                rank[ry] += 1;
+            }
+        }
+
+        let mut visited = vec![false; n];
+        let mut iter = vec![0usize; n];
+        let mut parent = vec![usize::MAX; n];
+        let mut dist = vec![0i64; n];
+        let mut res = vec![0i64; queries.len()];
+
+        let mut stk = vec![0usize];
+        while let Some(&u) = stk.last() {
+            if !visited[u] {
+                for &qi in &node_q[u] {
+                    res[qi] += dist[u];
+                    let q = &queries[qi];
+                    for &node in q.iter().take(3) {
+                        let node = node as usize;
+                        if visited[node] {
+                            let r = find(&mut uf, node);
+                            res[qi] -= dist[anc[r]];
+                        }
+                    }
+                }
+                visited[u] = true;
+            }
+
+            let list = &adj[u];
+            let mut idx = iter[u];
+            while idx < list.len() && visited[list[idx].0] {
+                idx += 1;
+            }
+            if idx < list.len() {
+                let (v, w) = list[idx];
+                iter[u] = idx + 1;
+                dist[v] = dist[u] + w;
+                parent[v] = u;
+                stk.push(v);
+            } else {
+                stk.pop();
+                let p = parent[u];
+                if p != usize::MAX {
+                    union(&mut uf, &mut rank, u, p);
+                    let r = find(&mut uf, p);
+                    anc[r] = p;
+                }
+            }
+        }
+
+        res.into_iter().map(|x| x as i32).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3553](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/) · [LeetCode #3553](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths-ii/description/)。

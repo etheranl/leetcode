@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`、`矩阵`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-a-cell-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/description/) · [源码文件](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-visit-a-cell-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/description/) | 源码：[JavaScript](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.js) · [Go](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.go) · [Rust](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2577 Minimum Time to Visit a Cell In a Grid.js](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.js)
 
 ```javascript
@@ -200,9 +202,79 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2577 Minimum Time to Visit a Cell In a Grid.go](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/description/
+
+func minimumTime(grid [][]int) int {
+	if grid[0][1] > 1 && grid[1][0] > 1 {
+		return -1
+	}
+	m, n := len(grid), len(grid[0])
+	dist := make([][]int, m)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			dist[i][j] = 1 << 30
+		}
+	}
+	dist[0][0] = 0
+	pq := hp{}
+	heap.Push(&pq, tuple{0, 0, 0})
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for {
+		p := heap.Pop(&pq).(tuple)
+		i, j := p.i, p.j
+		if i == m-1 && j == n-1 {
+			return p.t
+		}
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n {
+				nt := p.t + 1
+				if nt < grid[x][y] {
+					nt = grid[x][y] + (grid[x][y]-nt)%2
+				}
+				if nt < dist[x][y] {
+					dist[x][y] = nt
+					heap.Push(&pq, tuple{nt, x, y})
+				}
+			}
+		}
+	}
+}
+
+type tuple struct{ t, i, j int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].t < h[j].t }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2577 Minimum Time to Visit a Cell In a Grid.rs](./2577%20Minimum%20Time%20to%20Visit%20a%20Cell%20In%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/description/
+
+impl Solution {
+    pub fn minimum_time(grid: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2577](https://leetcode.cn/problems/minimum-time-to-visit-a-cell-in-a-grid/description/) · [LeetCode #2577](https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/description/)。

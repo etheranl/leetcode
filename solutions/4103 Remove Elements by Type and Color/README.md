@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-elements-by-type-and-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-elements-by-type-and-color/description/) · [源码文件](./4103%20Remove%20Elements%20by%20Type%20and%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-elements-by-type-and-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-elements-by-type-and-color/description/) | 源码：[JavaScript](./4103%20Remove%20Elements%20by%20Type%20and%20Color.js) · [Go](./4103%20Remove%20Elements%20by%20Type%20and%20Color.go) · [Rust](./4103%20Remove%20Elements%20by%20Type%20and%20Color.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4103 Remove Elements by Type and Color.js](./4103%20Remove%20Elements%20by%20Type%20and%20Color.js)
 
 ```javascript
@@ -177,10 +179,70 @@ var canRemoveAll = function(types, colors, groupSize) {
 };
 ```
 
+### Go
+
+> 源码：[4103 Remove Elements by Type and Color.go](./4103%20Remove%20Elements%20by%20Type%20and%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-elements-by-type-and-color/description/
+
+func canRemoveAll(types, colors, groupSize []int) bool {
+	type tuple struct{ tp, color, cnt int }
+	st := []tuple{}
+	for i, tp := range types {
+		color := colors[i]
+		if len(st) > 0 && tp == st[len(st)-1].tp && color == st[len(st)-1].color {
+			st[len(st)-1].cnt++
+		} else {
+			st = append(st, tuple{tp, color, 1})
+		}
+		// 只要发现满足要求的连续元素，就立刻移除
+		if groupSize[st[len(st)-1].tp] == st[len(st)-1].cnt {
+			st = st[:len(st)-1]
+		}
+	}
+	return len(st) == 0
+}
+```
+
+### Rust
+
+> 源码：[4103 Remove Elements by Type and Color.rs](./4103%20Remove%20Elements%20by%20Type%20and%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-elements-by-type-and-color/description/
+
+impl Solution {
+    pub fn can_remove_all(types: Vec<i32>, colors: Vec<i32>, group_size: Vec<i32>) -> bool {
+        let mut stack = Vec::<(i32, i32, i32)>::new();
+
+        types.into_iter().zip(colors).for_each(|(r#type, color)| {
+            let group_size = group_size[r#type.cast_unsigned() as usize];
+
+            if group_size != 1 {
+                if let Some(top) = stack.last_mut().filter(|top| top.0 == r#type && top.1 == color) {
+                    top.2 += 1;
+
+                    if top.2 == group_size {
+                        stack.pop();
+                    }
+                } else {
+                    stack.push((r#type, color, 1));
+                }
+            }
+        });
+
+        stack.is_empty()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4103](https://leetcode.cn/problems/remove-elements-by-type-and-color/description/) · [LeetCode #4103](https://leetcode.com/problems/remove-elements-by-type-and-color/description/)。

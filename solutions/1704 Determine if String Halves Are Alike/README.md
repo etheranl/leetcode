@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-if-string-halves-are-alike/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-string-halves-are-alike/description/) · [源码文件](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-if-string-halves-are-alike/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-string-halves-are-alike/description/) | 源码：[JavaScript](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.js) · [Go](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.go) · [Rust](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1704 Determine if String Halves Are Alike.js](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.js)
 
 ```javascript
@@ -106,9 +108,61 @@ var halvesAreAlike = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1704 Determine if String Halves Are Alike.go](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-if-string-halves-are-alike/description/
+
+func halvesAreAlike(s string) bool {
+	vowels := map[byte]bool{}
+	for _, c := range "aeiouAEIOU" {
+		vowels[byte(c)] = true
+	}
+	cnt, n := 0, len(s)>>1
+	for i := 0; i < n; i++ {
+		if vowels[s[i]] {
+			cnt++
+		}
+		if vowels[s[i+n]] {
+			cnt--
+		}
+	}
+	return cnt == 0
+}
+```
+
+### Rust
+
+> 源码：[1704 Determine if String Halves Are Alike.rs](./1704%20Determine%20if%20String%20Halves%20Are%20Alike.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-if-string-halves-are-alike/description/
+
+impl Solution {
+    pub fn halves_are_alike(s: String) -> bool {
+        let n = s.len() / 2;
+        let vowels: std::collections::HashSet<char> = "aeiouAEIOU".chars().collect();
+        let mut cnt = 0;
+
+        for i in 0..n {
+            if vowels.contains(&s.chars().nth(i).unwrap()) {
+                cnt += 1;
+            }
+            if vowels.contains(&s.chars().nth(i + n).unwrap()) {
+                cnt -= 1;
+            }
+        }
+
+        cnt == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1704](https://leetcode.cn/problems/determine-if-string-halves-are-alike/description/) · [LeetCode #1704](https://leetcode.com/problems/determine-if-string-halves-are-alike/description/)。

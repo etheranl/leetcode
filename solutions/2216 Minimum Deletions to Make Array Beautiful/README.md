@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-beautiful/description/) · [源码文件](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-beautiful/description/) | 源码：[JavaScript](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.js) · [Go](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.go) · [Rust](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2216 Minimum Deletions to Make Array Beautiful.js](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.js)
 
 ```javascript
@@ -122,9 +124,56 @@ function minDeletion(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2216 Minimum Deletions to Make Array Beautiful.go](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-beautiful/description/
+
+func minDeletion(nums []int) (ans int) {
+	n := len(nums)
+	for i := 0; i < n-1; i++ {
+		if nums[i] == nums[i+1] {
+			ans++
+		} else {
+			i++
+		}
+	}
+	ans += (n - ans) % 2
+	return
+}
+```
+
+### Rust
+
+> 源码：[2216 Minimum Deletions to Make Array Beautiful.rs](./2216%20Minimum%20Deletions%20to%20Make%20Array%20Beautiful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-beautiful/description/
+
+impl Solution {
+    pub fn min_deletion(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0;
+        let mut i = 0;
+        while i < n - 1 {
+            if nums[i] == nums[i + 1] {
+                ans += 1;
+                i += 1;
+            } else {
+                i += 2;
+            }
+        }
+        ans += (n - ans) % 2;
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2216](https://leetcode.cn/problems/minimum-deletions-to-make-array-beautiful/description/) · [LeetCode #2216](https://leetcode.com/problems/minimum-deletions-to-make-array-beautiful/description/)。

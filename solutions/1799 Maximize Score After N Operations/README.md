@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`动态规划`、`回溯`、`位掩码`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-n-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-n-operations/description/) · [源码文件](./1799%20Maximize%20Score%20After%20N%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-n-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-n-operations/description/) | 源码：[JavaScript](./1799%20Maximize%20Score%20After%20N%20Operations.js) · [Go](./1799%20Maximize%20Score%20After%20N%20Operations.go) · [Rust](./1799%20Maximize%20Score%20After%20N%20Operations.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1799 Maximize Score After N Operations.js](./1799%20Maximize%20Score%20After%20N%20Operations.js)
 
 ```javascript
@@ -169,9 +171,113 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[1799 Maximize Score After N Operations.go](./1799%20Maximize%20Score%20After%20N%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-score-after-n-operations/description/
+
+func maxScore(nums []int) int {
+	m := len(nums)
+	g := [14][14]int{}
+	for i := 0; i < m; i++ {
+		for j := i + 1; j < m; j++ {
+			g[i][j] = gcd(nums[i], nums[j])
+		}
+	}
+	f := make([]int, 1<<m)
+	for k := 0; k < 1<<m; k++ {
+		cnt := bits.OnesCount(uint(k))
+		if cnt%2 == 0 {
+			for i := 0; i < m; i++ {
+				if k>>i&1 == 1 {
+					for j := i + 1; j < m; j++ {
+						if k>>j&1 == 1 {
+							f[k] = max(f[k], f[k^(1<<i)^(1<<j)]+cnt/2*g[i][j])
+						}
+					}
+				}
+			}
+		}
+	}
+	return f[1<<m-1]
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1799 Maximize Score After N Operations.rs](./1799%20Maximize%20Score%20After%20N%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-score-after-n-operations/description/
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        while y != 0 {
+            let z = x % y;
+
+            x = y;
+            y = z;
+        }
+
+        x
+    }
+
+    pub fn max_score(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let n = nums.len();
+        let mut cache = vec![0_u32; 1 << n];
+
+        for bits in 3_u16..1 << n {
+            let bit_count = bits.count_ones();
+
+            if bit_count % 2 == 0 {
+                let i = bit_count / 2;
+                let mut max_score = 0;
+                let mut x = bits;
+
+                for steps_1 in 1..bit_count {
+                    let bit_1 = x.isolate_lowest_one();
+                    let mut y = x & (x - 1);
+
+                    for _ in 0..bit_count - steps_1 {
+                        let bit_2 = y.isolate_lowest_one();
+                        let prev_score = cache[usize::from(bits ^ bit_1 ^ bit_2)];
+
+                        let score = Self::gcd(
+                            nums[bit_1.trailing_zeros() as usize],
+                            nums[bit_2.trailing_zeros() as usize],
+                        ) * i;
+
+                        max_score = max_score.max(prev_score + score);
+
+                        y &= y - 1;
+                    }
+
+                    x &= x - 1;
+                }
+
+                cache[usize::from(bits)] = max_score;
+            }
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1799](https://leetcode.cn/problems/maximize-score-after-n-operations/description/) · [LeetCode #1799](https://leetcode.com/problems/maximize-score-after-n-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`匈牙利算法`、`排序`、`SSP 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-city-scheduling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-city-scheduling/description/) · [源码文件](./1029%20Two%20City%20Scheduling.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-city-scheduling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-city-scheduling/description/) | 源码：[JavaScript](./1029%20Two%20City%20Scheduling.js) · [Go](./1029%20Two%20City%20Scheduling.go) · [Rust](./1029%20Two%20City%20Scheduling.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1029 Two City Scheduling.js](./1029%20Two%20City%20Scheduling.js)
 
 ```javascript
@@ -119,9 +121,64 @@ function twoCitySchedCost(costs) {
 }
 ```
 
+### Go
+
+> 源码：[1029 Two City Scheduling.go](./1029%20Two%20City%20Scheduling.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-city-scheduling/description/
+
+func twoCitySchedCost(costs [][]int) (ans int) {
+	sort.Slice(costs, func(i, j int) bool {
+		return costs[i][0]-costs[i][1] < costs[j][0]-costs[j][1]
+	})
+	n := len(costs) >> 1
+	for i, a := range costs[:n] {
+		ans += a[0] + costs[i+n][1]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1029 Two City Scheduling.rs](./1029%20Two%20City%20Scheduling.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-city-scheduling/description/
+
+impl Solution {
+    pub fn two_city_sched_cost(costs: Vec<Vec<i32>>) -> i32 {
+        let n = costs.len() / 2;
+        let mut cache = vec![u32::MAX / 2; n + 1];
+
+        cache[0] = 0;
+
+        for (max_count, cost) in (2..).zip(&costs) {
+            let [cost_a, cost_b] = <[_; 2]>::try_from(cost.as_slice()).unwrap();
+            let (cost_a, cost_b) = (cost_a.cast_unsigned(), cost_b.cast_unsigned());
+            let count = max_count.min(n + 1);
+
+            let mut iter = cache[..count].iter_mut().rev();
+            let mut next = iter.next().unwrap();
+
+            for current in iter {
+                *next = (*current + cost_a).min(*next + cost_b);
+                next = current;
+            }
+
+            *next += cost_b;
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1029](https://leetcode.cn/problems/two-city-scheduling/description/) · [LeetCode #1029](https://leetcode.com/problems/two-city-scheduling/description/)。

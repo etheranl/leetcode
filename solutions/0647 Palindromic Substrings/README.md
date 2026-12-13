@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindromic-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-substrings/description/) · [源码文件](./647%20Palindromic%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindromic-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-substrings/description/) | 源码：[JavaScript](./647%20Palindromic%20Substrings.js) · [Go](./647%20Palindromic%20Substrings.go) · [Rust](./647%20Palindromic%20Substrings.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[647 Palindromic Substrings.js](./647%20Palindromic%20Substrings.js)
 
 ```javascript
@@ -109,9 +111,63 @@ var countSubstrings = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[647 Palindromic Substrings.go](./647%20Palindromic%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindromic-substrings/description/
+
+func countSubstrings(s string) int {
+	ans, n := 0, len(s)
+	for k := 0; k < n*2-1; k++ {
+		i, j := k/2, (k+1)/2
+		for i >= 0 && j < n && s[i] == s[j] {
+			ans++
+			i, j = i-1, j+1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[647 Palindromic Substrings.rs](./647%20Palindromic%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindromic-substrings/description/
+
+impl Solution {
+    pub fn count_substrings(s: String) -> i32 {
+        let s = s.into_bytes();
+        let mut result = s.len();
+
+        for i in 1..s.len() {
+            result += s[..i]
+                .iter()
+                .rev()
+                .zip(&s[i..])
+                .take_while(|(left, right)| left == right)
+                .count();
+
+            result += s[..i]
+                .iter()
+                .rev()
+                .zip(&s[i + 1..])
+                .take_while(|(left, right)| left == right)
+                .count();
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #647](https://leetcode.cn/problems/palindromic-substrings/description/) · [LeetCode #647](https://leetcode.com/problems/palindromic-substrings/description/)。

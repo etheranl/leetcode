@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-difference-between-two-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-difference-between-two-pairs/description/) · [源码文件](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-difference-between-two-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-difference-between-two-pairs/description/) | 源码：[JavaScript](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.js) · [Go](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.go) · [Rust](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1913 Maximum Product Difference Between Two Pairs.js](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.js)
 
 ```javascript
@@ -95,9 +97,71 @@ var maxProductDifference = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1913 Maximum Product Difference Between Two Pairs.go](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-difference-between-two-pairs/description/
+
+func maxProductDifference(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	return nums[n-1]*nums[n-2] - nums[0]*nums[1]
+}
+```
+
+### Rust
+
+> 源码：[1913 Maximum Product Difference Between Two Pairs.rs](./1913%20Maximum%20Product%20Difference%20Between%20Two%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-difference-between-two-pairs/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn max_product_difference(nums: Vec<i32>) -> i32 {
+        let (head, tail) = nums.split_at(4);
+        let mut head = <[_; 4]>::try_from(head).ok().unwrap();
+
+        head.sort_unstable();
+
+        let [mut min_1, mut min_2, mut max_1, mut max_2] = head;
+
+        for &num in tail {
+            match num.cmp(&max_1) {
+                Ordering::Less => {
+                    if num < min_2 {
+                        if num < min_1 {
+                            min_2 = min_1;
+                            min_1 = num;
+                        } else {
+                            min_2 = num;
+                        }
+                    }
+                }
+                Ordering::Equal => {}
+                Ordering::Greater => {
+                    if num > max_2 {
+                        max_1 = max_2;
+                        max_2 = num;
+                    } else {
+                        max_1 = num;
+                    }
+                }
+            }
+        }
+
+        (max_1 * max_2) - (min_1 * min_2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1913](https://leetcode.cn/problems/maximum-product-difference-between-two-pairs/description/) · [LeetCode #1913](https://leetcode.com/problems/maximum-product-difference-between-two-pairs/description/)。

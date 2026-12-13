@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-subsequences-after-one-inserting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-subsequences-after-one-inserting/description/) · [源码文件](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-subsequences-after-one-inserting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-subsequences-after-one-inserting/description/) | 源码：[JavaScript](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.js) · [Go](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.go) · [Rust](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3628 Maximum Number of Subsequences After One Inserting.js](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.js)
 
 ```javascript
@@ -173,9 +175,97 @@ function numOfSubsequences(s) {
 }
 ```
 
+### Go
+
+> 源码：[3628 Maximum Number of Subsequences After One Inserting.go](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-subsequences-after-one-inserting/description/
+
+func numOfSubsequences(s string) int64 {
+	calc := func(t string) int64 {
+		cnt, a := int64(0), int64(0)
+		for _, c := range s {
+			if c == rune(t[1]) {
+				cnt += a
+			}
+			if c == rune(t[0]) {
+				a++
+			}
+		}
+		return cnt
+	}
+
+	l, r := int64(0), int64(0)
+	for _, c := range s {
+		if c == 'T' {
+			r++
+		}
+	}
+
+	ans, mx := int64(0), int64(0)
+	for _, c := range s {
+		if c == 'T' {
+			r--
+		}
+		if c == 'C' {
+			ans += l * r
+		}
+		if c == 'L' {
+			l++
+		}
+		mx = max(mx, l*r)
+	}
+	mx = max(mx, calc("LC"), calc("CT"))
+	ans += mx
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3628 Maximum Number of Subsequences After One Inserting.rs](./3628%20Maximum%20Number%20of%20Subsequences%20After%20One%20Inserting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-subsequences-after-one-inserting/description/
+
+impl Solution {
+    pub fn num_of_subsequences(s: String) -> i64 {
+        let mut right_t = s.bytes().map(|c| u64::from(c == b'T')).sum::<u64>();
+        let mut c = 0;
+        let mut l = 0;
+        let mut ct = 0;
+        let mut lc = 0;
+        let mut lct = 0;
+        let mut max_c_increase = 0;
+
+        for ch in s.bytes() {
+            max_c_increase = max_c_increase.max(l * right_t);
+
+            match ch {
+                b'C' => {
+                    c += 1;
+                    lc += l;
+                }
+                b'L' => l += 1,
+                b'T' => {
+                    right_t -= 1;
+                    ct += c;
+                    lct += lc;
+                }
+                _ => {}
+            }
+        }
+
+        (lct + ct.max(lc).max(max_c_increase)).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3628](https://leetcode.cn/problems/maximum-number-of-subsequences-after-one-inserting/description/) · [LeetCode #3628](https://leetcode.com/problems/maximum-number-of-subsequences-after-one-inserting/description/)。

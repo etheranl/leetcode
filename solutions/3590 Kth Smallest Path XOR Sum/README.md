@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-path-xor-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-path-xor-sum/description/) · [源码文件](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-path-xor-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-path-xor-sum/description/) | 源码：[JavaScript](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.js) · [Go](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.go) · [Rust](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3590 Kth Smallest Path XOR Sum.js](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.js)
 
@@ -299,9 +301,282 @@ var kthSmallest = function(par, vals, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3590 Kth Smallest Path XOR Sum.go](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-path-xor-sum/description/
+
+type binarySumTrie struct {
+	count    int
+	children [2]*binarySumTrie
+}
+
+func (t *binarySumTrie) add(num, delta, bit int) {
+	t.count += delta
+	if bit < 0 {
+		return
+	}
+	b := (num >> bit) & 1
+	if t.children[b] == nil {
+		t.children[b] = &binarySumTrie{}
+	}
+	t.children[b].add(num, delta, bit-1)
+}
+
+func (t *binarySumTrie) collect(prefix, bit int, output *[]int) {
+	if t.count == 0 {
+		return
+	}
+	if bit < 0 {
+		*output = append(*output, prefix)
+		return
+	}
+	if t.children[0] != nil {
+		t.children[0].collect(prefix, bit-1, output)
+	}
+	if t.children[1] != nil {
+		t.children[1].collect(prefix|(1<<bit), bit-1, output)
+	}
+}
+
+func (t *binarySumTrie) exists(num, bit int) bool {
+	if t.count == 0 {
+		return false
+	}
+	if bit < 0 {
+		return true
+	}
+	b := (num >> bit) & 1
+	return t.children[b] != nil && t.children[b].exists(num, bit-1)
+}
+
+func (t *binarySumTrie) findKth(k, bit int) int {
+	if k > t.count {
+		return -1
+	}
+	if bit < 0 {
+		return 0
+	}
+	leftCount := 0
+	if t.children[0] != nil {
+		leftCount = t.children[0].count
+	}
+	if k <= leftCount {
+		return t.children[0].findKth(k, bit-1)
+	}
+	if t.children[1] != nil {
+		return (1 << bit) + t.children[1].findKth(k-leftCount, bit-1)
+	}
+	return -1
+}
+
+func kthSmallest(par []int, vals []int, queries [][]int) []int {
+	n := len(par)
+	tree := make([][]int, n)
+	for i := 1; i < n; i++ {
+		tree[par[i]] = append(tree[par[i]], i)
+	}
+	pathXor := append([]int(nil), vals...)
+	var computeXor func(int, int)
+	computeXor = func(node, acc int) {
+		pathXor[node] ^= acc
+		for _, child := range tree[node] {
+			computeXor(child, pathXor[node])
+		}
+	}
+	computeXor(0, 0)
+
+	nodeQueries := make([][][2]int, n)
+	for i, q := range queries {
+		nodeQueries[q[0]] = append(nodeQueries[q[0]], [2]int{q[1], i})
+	}
+
+	pool := make([]*binarySumTrie, n)
+	result := make([]int, len(queries))
+	var dfs func(int)
+	dfs = func(node int) {
+		pool[node] = &binarySumTrie{}
+		pool[node].add(pathXor[node], 1, 17)
+		for _, child := range tree[node] {
+			dfs(child)
+			if pool[node].count < pool[child].count {
+				pool[node], pool[child] = pool[child], pool[node]
+			}
+			vals := []int{}
+			pool[child].collect(0, 17, &vals)
+			for _, val := range vals {
+				if !pool[node].exists(val, 17) {
+					pool[node].add(val, 1, 17)
+				}
+			}
+		}
+		for _, q := range nodeQueries[node] {
+			if pool[node].count < q[0] {
+				result[q[1]] = -1
+			} else {
+				result[q[1]] = pool[node].findKth(q[0], 17)
+			}
+		}
+	}
+	dfs(0)
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3590 Kth Smallest Path XOR Sum.rs](./3590%20Kth%20Smallest%20Path%20XOR%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-path-xor-sum/description/
+
+impl Solution {
+    pub fn kth_smallest(par: Vec<i32>, vals: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        #[derive(Clone, Copy, Default)]
+        struct Node {
+            cnt: i32,
+            ch: [usize; 2],
+        }
+
+        struct Trie {
+            nodes: Vec<Node>,
+        }
+
+        impl Trie {
+            fn new() -> Self {
+                Self {
+                    nodes: vec![Node::default()],
+                }
+            }
+
+            fn new_node(&mut self) -> usize {
+                let id = self.nodes.len();
+                self.nodes.push(Node::default());
+                id
+            }
+
+            fn exists(&self, mut node: usize, val: i32) -> bool {
+                for bit in (0..=17).rev() {
+                    if node == 0 || self.nodes[node].cnt == 0 {
+                        return false;
+                    }
+                    let b = ((val >> bit) & 1) as usize;
+                    node = self.nodes[node].ch[b];
+                }
+                node != 0 && self.nodes[node].cnt > 0
+            }
+
+            fn insert_unique(&mut self, mut node: usize, val: i32) {
+                if self.exists(node, val) {
+                    return;
+                }
+                self.nodes[node].cnt += 1;
+                for bit in (0..=17).rev() {
+                    let b = ((val >> bit) & 1) as usize;
+                    if self.nodes[node].ch[b] == 0 {
+                        let nxt = self.new_node();
+                        self.nodes[node].ch[b] = nxt;
+                    }
+                    node = self.nodes[node].ch[b];
+                    self.nodes[node].cnt += 1;
+                }
+            }
+
+            fn collect(&self, node: usize, prefix: i32, bit: i32, out: &mut Vec<i32>) {
+                if node == 0 || self.nodes[node].cnt == 0 {
+                    return;
+                }
+                if bit < 0 {
+                    out.push(prefix);
+                    return;
+                }
+                let c0 = self.nodes[node].ch[0];
+                if c0 != 0 {
+                    self.collect(c0, prefix, bit - 1, out);
+                }
+                let c1 = self.nodes[node].ch[1];
+                if c1 != 0 {
+                    self.collect(c1, prefix | (1 << bit), bit - 1, out);
+                }
+            }
+
+            fn find_kth(&self, mut node: usize, mut k: i32) -> i32 {
+                if node == 0 || k > self.nodes[node].cnt {
+                    return -1;
+                }
+                let mut res = 0;
+                for bit in (0..=17).rev() {
+                    let left = self.nodes[node].ch[0];
+                    let left_cnt = if left != 0 { self.nodes[left].cnt } else { 0 };
+                    if k <= left_cnt {
+                        node = left;
+                    } else {
+                        k -= left_cnt;
+                        res |= 1 << bit;
+                        node = self.nodes[node].ch[1];
+                    }
+                }
+                res
+            }
+        }
+
+        let n = par.len();
+        let mut tree = vec![Vec::new(); n];
+        for i in 1..n {
+            tree[par[i] as usize].push(i);
+        }
+
+        let mut path_xor = vals;
+        let mut order = Vec::with_capacity(n);
+        let mut stk = vec![0usize];
+        while let Some(u) = stk.pop() {
+            order.push(u);
+            for &c in &tree[u] {
+                path_xor[c] ^= path_xor[u];
+                stk.push(c);
+            }
+        }
+
+        let mut node_queries = vec![Vec::new(); n];
+        for (i, q) in queries.iter().enumerate() {
+            node_queries[q[0] as usize].push((q[1], i));
+        }
+
+        let mut trie = Trie::new();
+        let mut roots = vec![0usize; n];
+        let mut result = vec![0i32; queries.len()];
+        let mut buf = Vec::new();
+
+        for &u in order.iter().rev() {
+            let mut r = trie.new_node();
+            trie.insert_unique(r, path_xor[u]);
+            for &c in &tree[u] {
+                let mut rc = roots[c];
+                if trie.nodes[r].cnt < trie.nodes[rc].cnt {
+                    std::mem::swap(&mut r, &mut rc);
+                }
+                buf.clear();
+                trie.collect(rc, 0, 17, &mut buf);
+                for &v in &buf {
+                    trie.insert_unique(r, v);
+                }
+            }
+            roots[u] = r;
+            for &(k, qi) in &node_queries[u] {
+                result[qi] = trie.find_kth(r, k);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3590](https://leetcode.cn/problems/kth-smallest-path-xor-sum/description/) · [LeetCode #3590](https://leetcode.com/problems/kth-smallest-path-xor-sum/description/)。

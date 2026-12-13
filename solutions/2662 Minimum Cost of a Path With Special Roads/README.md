@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-of-a-path-with-special-roads/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/description/) · [源码文件](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-of-a-path-with-special-roads/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/description/) | 源码：[JavaScript](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.js) · [Go](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.go) · [Rust](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2662 Minimum Cost of a Path With Special Roads.js](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.js)
 
 ```javascript
@@ -250,9 +252,76 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[2662 Minimum Cost of a Path With Special Roads.go](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/description/
+
+func minimumCost(start []int, target []int, specialRoads [][]int) int {
+	ans := 1 << 30
+	const n int = 1e6
+	pq := hp{{0, start[0], start[1]}}
+	vis := map[int]bool{}
+	for len(pq) > 0 {
+		p := pq[0]
+		heap.Pop(&pq)
+		d, x, y := p.d, p.x, p.y
+		if vis[x*n+y] {
+			continue
+		}
+		vis[x*n+y] = true
+		ans = min(ans, d+dist(x, y, target[0], target[1]))
+		for _, r := range specialRoads {
+			x1, y1, x2, y2, cost := r[0], r[1], r[2], r[3], r[4]
+			heap.Push(&pq, tuple{d + dist(x, y, x1, y1) + cost, x2, y2})
+		}
+	}
+	return ans
+}
+
+func dist(x1, y1, x2, y2 int) int {
+	return abs(x1-x2) + abs(y1-y2)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+type tuple struct {
+	d, x, y int
+}
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].d < h[j].d }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2662 Minimum Cost of a Path With Special Roads.rs](./2662%20Minimum%20Cost%20of%20a%20Path%20With%20Special%20Roads.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/description/
+
+impl Solution {
+    pub fn minimum_cost(start: Vec<i32>, target: Vec<i32>, special_roads: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2662](https://leetcode.cn/problems/minimum-cost-of-a-path-with-special-roads/description/) · [LeetCode #2662](https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/description/)。

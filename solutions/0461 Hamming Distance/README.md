@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hamming-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hamming-distance/description/) · [源码文件](./461%20Hamming%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/hamming-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hamming-distance/description/) | 源码：[JavaScript](./461%20Hamming%20Distance.js) · [Go](./461%20Hamming%20Distance.go) · [Rust](./461%20Hamming%20Distance.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[461 Hamming Distance.js](./461%20Hamming%20Distance.js)
 
 ```javascript
@@ -104,9 +106,36 @@ var hammingDistance = function (x, y) {
 };
 ```
 
+### Go
+
+> 源码：[461 Hamming Distance.go](./461%20Hamming%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/hamming-distance/description/
+
+func hammingDistance(x int, y int) int {
+	return bits.OnesCount(uint(x ^ y))
+}
+```
+
+### Rust
+
+> 源码：[461 Hamming Distance.rs](./461%20Hamming%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/hamming-distance/description/
+
+impl Solution {
+    pub fn hamming_distance(x: i32, y: i32) -> i32 {
+        (x ^ y).count_ones() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #461](https://leetcode.cn/problems/hamming-distance/description/) · [LeetCode #461](https://leetcode.com/problems/hamming-distance/description/)。

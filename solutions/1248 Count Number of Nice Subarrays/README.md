@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-nice-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-nice-subarrays/description/) · [源码文件](./1248%20Count%20Number%20of%20Nice%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-nice-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-nice-subarrays/description/) | 源码：[JavaScript](./1248%20Count%20Number%20of%20Nice%20Subarrays.js) · [Go](./1248%20Count%20Number%20of%20Nice%20Subarrays.go) · [Rust](./1248%20Count%20Number%20of%20Nice%20Subarrays.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1248 Count Number of Nice Subarrays.js](./1248%20Count%20Number%20of%20Nice%20Subarrays.js)
 
 ```javascript
@@ -117,9 +119,85 @@ function numberOfSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1248 Count Number of Nice Subarrays.go](./1248%20Count%20Number%20of%20Nice%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-nice-subarrays/description/
+
+func numberOfSubarrays(nums []int, k int) (ans int) {
+	n := len(nums)
+	cnt := make([]int, n+1)
+	cnt[0] = 1
+	t := 0
+	for _, v := range nums {
+		t += v & 1
+		if t >= k {
+			ans += cnt[t-k]
+		}
+		cnt[t]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1248 Count Number of Nice Subarrays.rs](./1248%20Count%20Number%20of%20Nice%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-nice-subarrays/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn number_of_subarrays(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut result = 0;
+        let mut count = 0;
+        let mut min_start = 0;
+        let mut max_start = 0;
+
+        for &num in &nums {
+            count += u32::from(num % 2 != 0);
+
+            match count.cmp(&k) {
+                Ordering::Less => {}
+                Ordering::Equal => {
+                    while nums[max_start] % 2 == 0 {
+                        max_start += 1;
+                    }
+
+                    result += max_start - min_start + 1;
+                }
+                Ordering::Greater => {
+                    while nums[min_start] % 2 == 0 {
+                        min_start += 1;
+                    }
+
+                    count -= 1;
+                    min_start += 1;
+                    max_start = min_start;
+
+                    while nums[max_start] % 2 == 0 {
+                        max_start += 1;
+                    }
+
+                    result += max_start - min_start + 1;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1248](https://leetcode.cn/problems/count-number-of-nice-subarrays/description/) · [LeetCode #1248](https://leetcode.com/problems/count-number-of-nice-subarrays/description/)。

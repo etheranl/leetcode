@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-non-negative-product-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-non-negative-product-in-a-matrix/description/) · [源码文件](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-non-negative-product-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-non-negative-product-in-a-matrix/description/) | 源码：[JavaScript](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.js) · [Go](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.go) · [Rust](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1594 Maximum Non Negative Product in a Matrix.js](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.js)
 
 ```javascript
@@ -152,9 +154,110 @@ function maxProductPath(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1594 Maximum Non Negative Product in a Matrix.go](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-non-negative-product-in-a-matrix/description/
+
+func maxProductPath(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	f := make([][][2]int64, m)
+	for i := range f {
+		f[i] = make([][2]int64, n)
+	}
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			x := int64(grid[i][j])
+			if i == 0 && j == 0 {
+				f[i][j] = [2]int64{x, x}
+				continue
+			}
+
+			mn, mx := int64(1<<63-1), int64(-1<<63)
+
+			if i > 0 {
+				a, b := f[i-1][j][0], f[i-1][j][1]
+				mn = min(mn, min(a*x, b*x))
+				mx = max(mx, max(a*x, b*x))
+			}
+
+			if j > 0 {
+				a, b := f[i][j-1][0], f[i][j-1][1]
+				mn = min(mn, min(a*x, b*x))
+				mx = max(mx, max(a*x, b*x))
+			}
+
+			f[i][j] = [2]int64{mn, mx}
+		}
+	}
+
+	ans := f[m-1][n-1][1]
+	mod := int64(1e9 + 7)
+	if ans < 0 {
+		return -1
+	}
+	return int(ans % mod)
+}
+```
+
+### Rust
+
+> 源码：[1594 Maximum Non Negative Product in a Matrix.rs](./1594%20Maximum%20Non%20Negative%20Product%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-non-negative-product-in-a-matrix/description/
+
+impl Solution {
+    pub fn max_product_path(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut f = vec![vec![[0i64; 2]; n]; m];
+
+        for i in 0..m {
+            for j in 0..n {
+                let x = grid[i][j] as i64;
+
+                if i == 0 && j == 0 {
+                    f[i][j] = [x, x];
+                    continue;
+                }
+
+                let mut mn = i64::MAX;
+                let mut mx = i64::MIN;
+
+                if i > 0 {
+                    let [a, b] = f[i - 1][j];
+                    mn = mn.min(a * x).min(b * x);
+                    mx = mx.max(a * x).max(b * x);
+                }
+
+                if j > 0 {
+                    let [a, b] = f[i][j - 1];
+                    mn = mn.min(a * x).min(b * x);
+                    mx = mx.max(a * x).max(b * x);
+                }
+
+                f[i][j] = [mn, mx];
+            }
+        }
+
+        let ans = f[m - 1][n - 1][1];
+        let mod_val = 1_000_000_007i64;
+        if ans < 0 {
+            -1
+        } else {
+            (ans % mod_val) as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1594](https://leetcode.cn/problems/maximum-non-negative-product-in-a-matrix/description/) · [LeetCode #1594](https://leetcode.com/problems/maximum-non-negative-product-in-a-matrix/description/)。

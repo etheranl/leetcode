@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`动态规划`、`背包问题`、`完全背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coin-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-change/description/) · [源码文件](./322%20Coin%20Change.js)
+> [力扣中文题面](https://leetcode.cn/problems/coin-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-change/description/) | 源码：[JavaScript](./322%20Coin%20Change.js) · [Go](./322%20Coin%20Change.go) · [Rust](./322%20Coin%20Change.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[322 Coin Change.js](./322%20Coin%20Change.js)
 
 ```javascript
@@ -154,9 +156,74 @@ var coinChange = function (coins, amount) {
 };
 ```
 
+### Go
+
+> 源码：[322 Coin Change.go](./322%20Coin%20Change.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coin-change/description/
+
+func coinChange(coins []int, amount int) int {
+	m, n := len(coins), amount
+	f := make([][]int, m+1)
+	const inf = 1 << 30
+	for i := range f {
+		f[i] = make([]int, n+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= coins[i-1] {
+				f[i][j] = min(f[i][j], f[i][j-coins[i-1]]+1)
+			}
+		}
+	}
+	if f[m][n] > n {
+		return -1
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[322 Coin Change.rs](./322%20Coin%20Change.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coin-change/description/
+
+impl Solution {
+    pub fn coin_change(coins: Vec<i32>, amount: i32) -> i32 {
+        let m = coins.len();
+        let n = amount as usize;
+        let inf = 1 << 30;
+        let mut f = vec![vec![inf; n + 1]; m + 1];
+        f[0][0] = 0;
+        for i in 1..=m {
+            let x = coins[i - 1] as usize;
+            for j in 0..=n {
+                f[i][j] = f[i - 1][j];
+                if j >= x {
+                    f[i][j] = f[i][j].min(f[i][j - x] + 1);
+                }
+            }
+        }
+        if f[m][n] > amount {
+            -1
+        } else {
+            f[m][n]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #322](https://leetcode.cn/problems/coin-change/description/) · [LeetCode #322](https://leetcode.com/problems/coin-change/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-i/description/) · [源码文件](./3151%20Special%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-i/description/) | 源码：[JavaScript](./3151%20Special%20Array%20I.js) · [Go](./3151%20Special%20Array%20I.go) · [Rust](./3151%20Special%20Array%20I.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3151 Special Array I.js](./3151%20Special%20Array%20I.js)
 
 ```javascript
@@ -124,9 +126,51 @@ function isArraySpecial(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3151 Special Array I.go](./3151%20Special%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-array-i/description/
+
+func isArraySpecial(nums []int) bool {
+	for i, x := range nums[1:] {
+		if x%2 == nums[i]%2 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3151 Special Array I.rs](./3151%20Special%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-array-i/description/
+
+impl Solution {
+    pub fn is_array_special(nums: Vec<i32>) -> bool {
+        let mut iter = nums.iter().copied();
+
+        iter.next().is_none_or(|mut prev| {
+            iter.all(|num| {
+                let result = (num ^ prev) & 1 != 0;
+
+                prev = num;
+
+                result
+            })
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3151](https://leetcode.cn/problems/special-array-i/description/) · [LeetCode #3151](https://leetcode.com/problems/special-array-i/description/)。

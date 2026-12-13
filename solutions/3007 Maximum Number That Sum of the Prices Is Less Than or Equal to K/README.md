@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/) · [源码文件](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/) | 源码：[JavaScript](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.js) · [Go](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.go) · [Rust](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -287,6 +287,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3007 Maximum Number That Sum of the Prices Is Less Than or Equal to K.js](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.js)
 
 ```javascript
@@ -349,9 +351,121 @@ function findMaximumNumber(k, x) {
 }
 ```
 
+### Go
+
+> 源码：[3007 Maximum Number That Sum of the Prices Is Less Than or Equal to K.go](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/
+
+func findMaximumNumber(k int64, x int) int64 {
+	var l, r int64 = 1, 1e17
+	var num int64
+	var f [65][65]int64
+	var dfs func(pos, cnt int, limit bool) int64
+	dfs = func(pos, cnt int, limit bool) int64 {
+		if pos == 0 {
+			return int64(cnt)
+		}
+		if !limit && f[pos][cnt] != -1 {
+			return f[pos][cnt]
+		}
+		var ans int64
+		up := 1
+		if limit {
+			up = int(num >> (pos - 1) & 1)
+		}
+		for i := 0; i <= up; i++ {
+			v := cnt
+			if i == 1 && pos%x == 0 {
+				v++
+			}
+			ans += dfs(pos-1, v, limit && i == up)
+		}
+		if !limit {
+			f[pos][cnt] = ans
+		}
+		return ans
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		num = mid
+		m := bits.Len(uint(num))
+		for i := range f {
+			for j := range f[i] {
+				f[i][j] = -1
+			}
+		}
+		if dfs(m, 0, true) <= k {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3007 Maximum Number That Sum of the Prices Is Less Than or Equal to K.rs](./3007%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/
+
+impl Solution {
+    pub fn find_maximum_number(k: i64, x: i32) -> i64 {
+        fn dfs(
+            pos: usize,
+            cnt: usize,
+            limit: bool,
+            num: i64,
+            x: usize,
+            f: &mut [[i64; 65]; 65],
+        ) -> i64 {
+            if pos == 0 {
+                return cnt as i64;
+            }
+            if !limit && f[pos][cnt] != -1 {
+                return f[pos][cnt];
+            }
+            let up = if limit {
+                ((num >> (pos - 1)) & 1) as usize
+            } else {
+                1
+            };
+            let mut ans = 0i64;
+            for i in 0..=up {
+                let v = cnt + usize::from(i == 1 && pos % x == 0);
+                ans += dfs(pos - 1, v, limit && i == up, num, x, f);
+            }
+            if !limit {
+                f[pos][cnt] = ans;
+            }
+            ans
+        }
+
+        let mut l = 1i64;
+        let mut r = 100_000_000_000_000_000i64;
+        let x = x as usize;
+        while l < r {
+            let mid = (l + r + 1) >> 1;
+            let m = (64 - (mid as u64).leading_zeros()) as usize;
+            let mut f = [[-1i64; 65]; 65];
+            if dfs(m, 0, true, mid, x, &mut f) <= k {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3007](https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/) · [LeetCode #3007](https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/description/)。

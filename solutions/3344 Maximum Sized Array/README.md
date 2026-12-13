@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sized-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sized-array/description/) · [源码文件](./3344%20Maximum%20Sized%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sized-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sized-array/description/) | 源码：[JavaScript](./3344%20Maximum%20Sized%20Array.js) · [Go](./3344%20Maximum%20Sized%20Array.go) · [Rust](./3344%20Maximum%20Sized%20Array.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3344 Maximum Sized Array.js](./3344%20Maximum%20Sized%20Array.js)
 
 ```javascript
@@ -158,9 +160,79 @@ function maxSizedArray(s) {
 }
 ```
 
+### Go
+
+> 源码：[3344 Maximum Sized Array.go](./3344%20Maximum%20Sized%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sized-array/description/
+
+const MX = 1330
+
+var f [MX]int64
+
+func init() {
+	f[0] = 0
+	for i := 1; i < MX; i++ {
+		f[i] = f[i-1] + int64(i)
+		for j := 0; j < i; j++ {
+			f[i] += 2 * int64(i|j)
+		}
+	}
+}
+
+func maxSizedArray(s int64) int {
+	l, r := 1, MX
+	for l < r {
+		m := (l + r + 1) >> 1
+		if f[m-1]*int64(m-1)*int64(m)/2 <= s {
+			l = m
+		} else {
+			r = m - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3344 Maximum Sized Array.rs](./3344%20Maximum%20Sized%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sized-array/description/
+
+impl Solution {
+    pub fn max_sized_array(s: i64) -> i32 {
+        const MX: usize = 1330;
+        let mut f = vec![0i64; MX];
+        for i in 1..MX {
+            let mut acc = f[i - 1] + i as i64;
+            for j in 0..i {
+                acc += 2 * ((i | j) as i64);
+            }
+            f[i] = acc;
+        }
+
+        let mut l = 1usize;
+        let mut r = MX;
+        while l < r {
+            let m = (l + r + 1) >> 1;
+            let mm = m as i64;
+            if f[m - 1] * (mm - 1) * mm / 2 <= s {
+                l = m;
+            } else {
+                r = m - 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3344](https://leetcode.cn/problems/maximum-sized-array/description/) · [LeetCode #3344](https://leetcode.com/problems/maximum-sized-array/description/)。

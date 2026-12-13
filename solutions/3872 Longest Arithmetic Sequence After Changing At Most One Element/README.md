@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/) · [源码文件](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/) | 源码：[JavaScript](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.js) · [Go](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.go) · [Rust](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3872 Longest Arithmetic Sequence After Changing At Most One Element.js](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.js)
 
 ```javascript
@@ -200,9 +202,135 @@ function longestArithmetic(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3872 Longest Arithmetic Sequence After Changing At Most One Element.go](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/
+
+func longestArithmetic(nums []int) int {
+	n := len(nums)
+	d := make([]int, n)
+	for i := 1; i < n; i++ {
+		d[i] = nums[i] - nums[i-1]
+	}
+
+	f := make([]int, n)
+	g := make([]int, n)
+	for i := range f {
+		f[i], g[i] = 2, 2
+	}
+	f[0], g[n-1] = 1, 1
+
+	for i := 2; i < n; i++ {
+		if d[i] == d[i-1] {
+			f[i] = f[i-1] + 1
+		}
+	}
+
+	for i := n - 3; i >= 0; i-- {
+		if d[i+1] == d[i+2] {
+			g[i] = g[i+1] + 1
+		}
+	}
+
+	ans := 3
+	for i := 0; i < n; i++ {
+		ans = max(ans, f[i], g[i])
+
+		if i > 0 {
+			ans = max(ans, f[i-1]+1)
+		}
+		if i+1 < n {
+			ans = max(ans, g[i+1]+1)
+		}
+
+		if i > 0 && i < n-1 {
+			diff := nums[i+1] - nums[i-1]
+			if diff%2 == 0 {
+				diff /= 2
+				k := 3
+				if i > 1 && diff == d[i-1] {
+					k += f[i-1] - 1
+				}
+				if i < n-2 && diff == d[i+2] {
+					k += g[i+1] - 1
+				}
+				ans = max(ans, k)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3872 Longest Arithmetic Sequence After Changing At Most One Element.rs](./3872%20Longest%20Arithmetic%20Sequence%20After%20Changing%20At%20Most%20One%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/
+
+impl Solution {
+    pub fn longest_arithmetic(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        if n <= 2 {
+            return n as i32;
+        }
+        let mut d = vec![0i64; n];
+        for i in 1..n {
+            d[i] = nums[i] as i64 - nums[i - 1] as i64;
+        }
+
+        let mut f = vec![2usize; n];
+        let mut g = vec![2usize; n];
+        f[0] = 1;
+        g[n - 1] = 1;
+
+        for i in 2..n {
+            if d[i] == d[i - 1] {
+                f[i] = f[i - 1] + 1;
+            }
+        }
+        for i in (0..n - 2).rev() {
+            if d[i + 1] == d[i + 2] {
+                g[i] = g[i + 1] + 1;
+            }
+        }
+
+        let mut ans = 3usize;
+        for i in 0..n {
+            ans = ans.max(f[i]).max(g[i]);
+            if i > 0 {
+                ans = ans.max(f[i - 1] + 1);
+            }
+            if i + 1 < n {
+                ans = ans.max(g[i + 1] + 1);
+            }
+            if i > 0 && i + 1 < n {
+                let diff = nums[i + 1] as i64 - nums[i - 1] as i64;
+                if diff % 2 == 0 {
+                    let half = diff / 2;
+                    let mut k = 3;
+                    if i > 1 && half == d[i - 1] {
+                        k += f[i - 1] - 1;
+                    }
+                    if i + 2 < n && half == d[i + 2] {
+                        k += g[i + 1] - 1;
+                    }
+                    ans = ans.max(k);
+                }
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3872](https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/) · [LeetCode #3872](https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-consecutive-cards-to-pick-up/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/) · [源码文件](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-consecutive-cards-to-pick-up/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/) | 源码：[JavaScript](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.js) · [Go](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.go) · [Rust](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2260 Minimum Consecutive Cards to Pick Up.js](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.js)
 
 ```javascript
@@ -102,9 +104,69 @@ function minimumCardPickup(cards) {
 }
 ```
 
+### Go
+
+> 源码：[2260 Minimum Consecutive Cards to Pick Up.go](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/
+
+func minimumCardPickup(cards []int) int {
+	last := map[int]int{}
+	n := len(cards)
+	ans := n + 1
+	for i, x := range cards {
+		if j, ok := last[x]; ok && ans > i-j+1 {
+			ans = i - j + 1
+		}
+		last[x] = i
+	}
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2260 Minimum Consecutive Cards to Pick Up.rs](./2260%20Minimum%20Consecutive%20Cards%20to%20Pick%20Up.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn minimum_card_pickup(cards: Vec<i32>) -> i32 {
+        let mut prevs = HashMap::new();
+        let mut result = u32::MAX - 1;
+
+        for (i, value) in (0_u32..).zip(cards) {
+            match prevs.entry(value) {
+                Entry::Occupied(entry) => {
+                    let prev = entry.into_mut();
+
+                    result = result.min(i - *prev);
+
+                    *prev = i;
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(i);
+                }
+            }
+        }
+
+        (result + 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2260](https://leetcode.cn/problems/minimum-consecutive-cards-to-pick-up/description/) · [LeetCode #2260](https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/)。

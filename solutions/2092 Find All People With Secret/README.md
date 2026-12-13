@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-people-with-secret/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-people-with-secret/description/) · [源码文件](./2092%20Find%20All%20People%20With%20Secret.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-people-with-secret/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-people-with-secret/description/) | 源码：[JavaScript](./2092%20Find%20All%20People%20With%20Secret.js) · [Go](./2092%20Find%20All%20People%20With%20Secret.go) · [Rust](./2092%20Find%20All%20People%20With%20Secret.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2092 Find All People With Secret.js](./2092%20Find%20All%20People%20With%20Secret.js)
 
 ```javascript
@@ -190,9 +192,168 @@ function findAllPeople(n, meetings, firstPerson) {
 }
 ```
 
+### Go
+
+> 源码：[2092 Find All People With Secret.go](./2092%20Find%20All%20People%20With%20Secret.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-people-with-secret/description/
+
+func findAllPeople(n int, meetings [][]int, firstPerson int) []int {
+	vis := make([]bool, n)
+	vis[0], vis[firstPerson] = true, true
+	sort.Slice(meetings, func(i, j int) bool {
+		return meetings[i][2] < meetings[j][2]
+	})
+	for i, j, m := 0, 0, len(meetings); i < m; i = j + 1 {
+		j = i
+		for j+1 < m && meetings[j+1][2] == meetings[i][2] {
+			j++
+		}
+		g := map[int][]int{}
+		s := map[int]bool{}
+		for _, e := range meetings[i : j+1] {
+			x, y := e[0], e[1]
+			g[x] = append(g[x], y)
+			g[y] = append(g[y], x)
+			s[x], s[y] = true, true
+		}
+		q := []int{}
+		for u := range s {
+			if vis[u] {
+				q = append(q, u)
+			}
+		}
+		for len(q) > 0 {
+			u := q[0]
+			q = q[1:]
+			for _, v := range g[u] {
+				if !vis[v] {
+					vis[v] = true
+					q = append(q, v)
+				}
+			}
+		}
+	}
+	var ans []int
+	for i, v := range vis {
+		if v {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2092 Find All People With Secret.rs](./2092%20Find%20All%20People%20With%20Secret.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-people-with-secret/description/
+
+use std::cell::Cell;
+use std::ptr;
+
+type State = (Cell<u32>, Cell<u32>);
+
+impl Solution {
+    fn get_node(union_find: &[State], state: &State) -> u32 {
+        ((ptr::from_ref(state) as usize - union_find.as_ptr() as usize) / size_of::<State>()) as _
+    }
+
+    fn find_root<'a>(union_find: &'a [State], state: &'a State) -> &'a State {
+        let parent = state.0.get();
+
+        union_find.get(parent as usize).map_or(state, |parent_state| {
+            let root = Self::find_root(union_find, parent_state);
+
+            state.0.set(Self::get_node(union_find, root));
+
+            root
+        })
+    }
+
+    fn union(union_find: &[State], left: &State, right: &State) {
+        let left_root = Self::find_root(union_find, left);
+        let right_root = Self::find_root(union_find, right);
+
+        if !ptr::eq(left_root, right_root) {
+            let left_rank = left_root.1.get();
+            let right_rank = right_root.1.get();
+
+            if left_rank < right_rank {
+                left_root.0.set(Self::get_node(union_find, right_root));
+            } else {
+                if left_rank == right_rank {
+                    left_root.1.set(left_rank + 1);
+                }
+
+                right_root.0.set(Self::get_node(union_find, left_root));
+            }
+        }
+    }
+
+    fn broadcast_in_time_frame(union_find: &[State], time_frame: &mut Vec<(&State, &State)>) {
+        for &(x, y) in &*time_frame {
+            Self::union(union_find, x, y);
+        }
+
+        let zero_root = Self::find_root(union_find, &union_find[0]);
+
+        while let Some(item) = time_frame.pop() {
+            if !ptr::eq(Self::find_root(union_find, item.0), zero_root) {
+                for node in <[_; 2]>::from(item) {
+                    node.0.set(u32::MAX);
+                    node.1.set(0);
+                }
+            }
+        }
+    }
+
+    pub fn find_all_people(n: i32, meetings: Vec<Vec<i32>>, first_person: i32) -> Vec<i32> {
+        let n = n.cast_unsigned() as usize;
+
+        let mut meetings = meetings
+            .into_iter()
+            .map(|meeting| <[_; 3]>::map(meeting.try_into().ok().unwrap(), i32::cast_unsigned))
+            .collect::<Vec<_>>();
+
+        let first_person = first_person.cast_unsigned();
+
+        meetings.sort_unstable_by_key(|&[_, _, time]| time);
+
+        let union_find = vec![(Cell::new(u32::MAX), Cell::new(0)); n].into_boxed_slice();
+        let mut prev_time = 0;
+        let mut time_frame = vec![(&union_find[0], &union_find[first_person as usize])];
+
+        for [x, y, time] in meetings {
+            if time != prev_time {
+                prev_time = time;
+
+                Self::broadcast_in_time_frame(&union_find, &mut time_frame);
+            }
+
+            time_frame.push((&union_find[x as usize], &union_find[y as usize]));
+        }
+
+        Self::broadcast_in_time_frame(&union_find, &mut time_frame);
+
+        let zero_root = Self::find_root(&union_find, &union_find[0]);
+
+        union_find
+            .iter()
+            .filter(|&node| ptr::eq(Self::find_root(&union_find, node), zero_root))
+            .map(|node| Self::get_node(&union_find, node) as _)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2092](https://leetcode.cn/problems/find-all-people-with-secret/description/) · [LeetCode #2092](https://leetcode.com/problems/find-all-people-with-secret/description/)。

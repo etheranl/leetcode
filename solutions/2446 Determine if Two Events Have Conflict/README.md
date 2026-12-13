@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-if-two-events-have-conflict/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-two-events-have-conflict/description/) · [源码文件](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-if-two-events-have-conflict/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-two-events-have-conflict/description/) | 源码：[JavaScript](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.js) · [Go](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.go) · [Rust](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2446 Determine if Two Events Have Conflict.js](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.js)
 
 ```javascript
@@ -115,9 +117,35 @@ function haveConflict(event1, event2) {
 }
 ```
 
+### Go
+
+> 源码：[2446 Determine if Two Events Have Conflict.go](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-if-two-events-have-conflict/description/
+
+func haveConflict(event1 []string, event2 []string) bool {
+	return !(event1[0] > event2[1] || event1[1] < event2[0])
+}
+```
+
+### Rust
+
+> 源码：[2446 Determine if Two Events Have Conflict.rs](./2446%20Determine%20if%20Two%20Events%20Have%20Conflict.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-if-two-events-have-conflict/description/
+
+impl Solution {
+    pub fn have_conflict(event1: Vec<String>, event2: Vec<String>) -> bool {
+        !(event1[1] < event2[0] || event1[0] > event2[1])
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2446](https://leetcode.cn/problems/determine-if-two-events-have-conflict/description/) · [LeetCode #2446](https://leetcode.com/problems/determine-if-two-events-have-conflict/description/)。

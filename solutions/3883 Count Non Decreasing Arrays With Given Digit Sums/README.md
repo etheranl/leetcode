@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-non-decreasing-arrays-with-given-digit-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/description/) · [源码文件](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-non-decreasing-arrays-with-given-digit-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/description/) | 源码：[JavaScript](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.js) · [Go](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.go) · [Rust](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3883 Count Non Decreasing Arrays With Given Digit Sums.js](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.js)
 
 ```javascript
@@ -172,10 +174,122 @@ var countArrays = function(digitSum) {
 };
 ```
 
+### Go
+
+> 源码：[3883 Count Non Decreasing Arrays With Given Digit Sums.go](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/description/
+
+var digitSumLookup = func() [51][]int {
+	var res [51][]int
+	for i := 0; i <= 5000; i++ {
+		x, s := i, 0
+		for x > 0 {
+			s += x % 10
+			x /= 10
+		}
+		res[s] = append(res[s], i)
+	}
+	return res
+}()
+
+func countArrays(digitSum []int) int {
+	const mod = 1000000007
+	type state struct{ val, cnt int }
+	dp := []state{{0, 1}}
+	for _, d := range digitSum {
+		if d < 0 || d >= len(digitSumLookup) || len(digitSumLookup[d]) == 0 {
+			return 0
+		}
+		vals := digitSumLookup[d]
+		next := make([]state, 0, len(vals))
+		prefix, i := 0, 0
+		for _, v := range vals {
+			for i < len(dp) && dp[i].val <= v {
+				prefix += dp[i].cnt
+				if prefix >= mod {
+					prefix -= mod
+				}
+				i++
+			}
+			if prefix > 0 {
+				next = append(next, state{v, prefix})
+			}
+		}
+		if len(next) == 0 {
+			return 0
+		}
+		dp = next
+	}
+	ans := 0
+	for _, s := range dp {
+		ans += s.cnt
+		if ans >= mod {
+			ans -= mod
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3883 Count Non Decreasing Arrays With Given Digit Sums.rs](./3883%20Count%20Non%20Decreasing%20Arrays%20With%20Given%20Digit%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/description/
+
+impl Solution {
+    pub fn count_arrays(digit_sum: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut lookup = vec![Vec::new(); 51];
+        for i in 0..=5000i32 {
+            let mut x = i;
+            let mut s = 0usize;
+            while x > 0 {
+                s += (x % 10) as usize;
+                x /= 10;
+            }
+            lookup[s].push(i);
+        }
+
+        let mut dp = vec![(0i32, 1i64)];
+        for ds in digit_sum {
+            if ds < 0 || ds as usize >= lookup.len() {
+                return 0;
+            }
+            let vals = &lookup[ds as usize];
+            if vals.is_empty() {
+                return 0;
+            }
+            let mut next = Vec::with_capacity(vals.len());
+            let mut prefix = 0i64;
+            let mut i = 0usize;
+            for &v in vals {
+                while i < dp.len() && dp[i].0 <= v {
+                    prefix = (prefix + dp[i].1) % MOD;
+                    i += 1;
+                }
+                if prefix > 0 {
+                    next.push((v, prefix));
+                }
+            }
+            if next.is_empty() {
+                return 0;
+            }
+            dp = next;
+        }
+
+        dp.iter().fold(0i64, |acc, &(_, c)| (acc + c) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3883](https://leetcode.cn/problems/count-non-decreasing-arrays-with-given-digit-sums/description/) · [LeetCode #3883](https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/description/)。

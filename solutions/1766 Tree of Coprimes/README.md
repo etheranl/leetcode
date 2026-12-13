@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tree-of-coprimes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tree-of-coprimes/description/) · [源码文件](./1766%20Tree%20of%20Coprimes.js)
+> [力扣中文题面](https://leetcode.cn/problems/tree-of-coprimes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tree-of-coprimes/description/) | 源码：[JavaScript](./1766%20Tree%20of%20Coprimes.js) · [Go](./1766%20Tree%20of%20Coprimes.go) · [Rust](./1766%20Tree%20of%20Coprimes.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1766 Tree of Coprimes.js](./1766%20Tree%20of%20Coprimes.js)
 
 ```javascript
@@ -167,10 +169,147 @@ var getCoprimes = function(nums, edges) {
 };
 ```
 
+### Go
+
+> 源码：[1766 Tree of Coprimes.go](./1766%20Tree%20of%20Coprimes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tree-of-coprimes/description/
+
+func getCoprimes(nums []int, edges [][]int) []int {
+	n := len(nums)
+	g := make([][]int, n)
+	f := [51][]int{}
+	type pair struct{ first, second int }
+	stks := [51][]pair{}
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	for i := 1; i < 51; i++ {
+		for j := 1; j < 51; j++ {
+			if gcd(i, j) == 1 {
+				f[i] = append(f[i], j)
+			}
+		}
+	}
+	ans := make([]int, n)
+	var dfs func(i, fa, depth int)
+	dfs = func(i, fa, depth int) {
+		t, k := -1, -1
+		for _, v := range f[nums[i]] {
+			stk := stks[v]
+			if len(stk) > 0 && stk[len(stk)-1].second > k {
+				t, k = stk[len(stk)-1].first, stk[len(stk)-1].second
+			}
+		}
+		ans[i] = t
+		for _, j := range g[i] {
+			if j != fa {
+				stks[nums[i]] = append(stks[nums[i]], pair{i, depth})
+				dfs(j, i, depth+1)
+				stks[nums[i]] = stks[nums[i]][:len(stks[nums[i]])-1]
+			}
+		}
+	}
+	dfs(0, -1, 0)
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1766 Tree of Coprimes.rs](./1766%20Tree%20of%20Coprimes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tree-of-coprimes/description/
+
+use std::mem;
+
+struct Context<'a> {
+    nums: &'a [i32],
+    graph: &'a [Vec<u32>],
+    ancestors: [(u32, u32); 50],
+    result: Vec<i32>,
+}
+
+impl Solution {
+    fn is_coprime(mut x: u32, mut y: u32) -> bool {
+        while y != 0 {
+            let z = x % y;
+
+            x = y;
+            y = z;
+        }
+
+        x == 1
+    }
+
+    fn dfs(context: &mut Context, depth: u32, parent: u32, node: u32) {
+        let num = context.nums[node as usize].cast_unsigned();
+        let mut max_depth = 0;
+        let mut max_index = u32::MAX;
+
+        for (ancestor_num, &(ancestor_depth, ancestor_index)) in (1..).zip(&context.ancestors) {
+            if Self::is_coprime(ancestor_num, num) && ancestor_depth > max_depth {
+                max_depth = ancestor_depth;
+                max_index = ancestor_index;
+            }
+        }
+
+        context.result[node as usize] = max_index as _;
+
+        let old_ancestor = mem::replace(&mut context.ancestors[num as usize - 1], (depth, node));
+
+        for &child in &context.graph[node as usize] {
+            if child != parent {
+                Self::dfs(context, depth + 1, node, child);
+            }
+        }
+
+        context.ancestors[num as usize - 1] = old_ancestor;
+    }
+
+    pub fn get_coprimes(nums: Vec<i32>, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned();
+            let to = to.cast_unsigned();
+
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+        }
+
+        let mut context = Context {
+            nums: &nums,
+            graph: &graph,
+            ancestors: [(0, 0); 50],
+            result: vec![0; n],
+        };
+
+        Self::dfs(&mut context, 1, u32::MAX, 0);
+
+        context.result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1766](https://leetcode.cn/problems/tree-of-coprimes/description/) · [LeetCode #1766](https://leetcode.com/problems/tree-of-coprimes/description/)。

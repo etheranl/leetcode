@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-balloons/description/) · [源码文件](./1189%20Maximum%20Number%20of%20Balloons.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-balloons/description/) | 源码：[JavaScript](./1189%20Maximum%20Number%20of%20Balloons.js) · [Go](./1189%20Maximum%20Number%20of%20Balloons.go) · [Rust](./1189%20Maximum%20Number%20of%20Balloons.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1189 Maximum Number of Balloons.js](./1189%20Maximum%20Number%20of%20Balloons.js)
 
 ```javascript
@@ -111,9 +113,74 @@ function maxNumberOfBalloons(text) {
 }
 ```
 
+### Go
+
+> 源码：[1189 Maximum Number of Balloons.go](./1189%20Maximum%20Number%20of%20Balloons.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-balloons/description/
+
+func maxNumberOfBalloons(text string) int {
+	cnt := [26]int{}
+	for _, c := range text {
+		cnt[c-'a']++
+	}
+	cnt['l'-'a'] >>= 1
+	cnt['o'-'a'] >>= 1
+	ans := 1 << 30
+	for _, c := range "balon" {
+		if x := cnt[c-'a']; ans > x {
+			ans = x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1189 Maximum Number of Balloons.rs](./1189%20Maximum%20Number%20of%20Balloons.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-balloons/description/
+
+impl Solution {
+    pub fn max_number_of_balloons(text: String) -> i32 {
+        let mut arr = [0; 5];
+        for c in text.chars() {
+            match c {
+                'b' => {
+                    arr[0] += 1;
+                }
+                'a' => {
+                    arr[1] += 1;
+                }
+                'l' => {
+                    arr[2] += 1;
+                }
+                'o' => {
+                    arr[3] += 1;
+                }
+                'n' => {
+                    arr[4] += 1;
+                }
+                _ => {}
+            }
+        }
+        arr[2] /= 2;
+        arr[3] /= 2;
+        let mut res = i32::MAX;
+        for num in arr {
+            res = res.min(num);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1189](https://leetcode.cn/problems/maximum-number-of-balloons/description/) · [LeetCode #1189](https://leetcode.com/problems/maximum-number-of-balloons/description/)。

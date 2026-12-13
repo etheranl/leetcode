@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`、`割点`、`强连通分量`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-disconnect-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/description/) · [源码文件](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-disconnect-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/description/) | 源码：[JavaScript](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.js) · [Go](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.go) · [Rust](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1568 Minimum Number of Days to Disconnect Island.js](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.js)
 
 ```javascript
@@ -146,9 +148,227 @@ var minDays = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[1568 Minimum Number of Days to Disconnect Island.go](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/description/
+
+func minDays(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	dirs := []int{-1, 0, 1, 0, -1}
+
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		grid[i][j] = 2
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 {
+				dfs(x, y)
+			}
+		}
+	}
+
+	count := func() int {
+		cnt := 0
+		for i := 0; i < m; i++ {
+			for j := 0; j < n; j++ {
+				if grid[i][j] == 1 {
+					dfs(i, j)
+					cnt++
+				}
+			}
+		}
+		for i := 0; i < m; i++ {
+			for j := 0; j < n; j++ {
+				if grid[i][j] == 2 {
+					grid[i][j] = 1
+				}
+			}
+		}
+		return cnt
+	}
+
+	if count() != 1 {
+		return 0
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				grid[i][j] = 0
+				if count() != 1 {
+					return 1
+				}
+				grid[i][j] = 1
+			}
+		}
+	}
+	return 2
+}
+```
+
+### Rust
+
+> 源码：[1568 Minimum Number of Days to Disconnect Island.rs](./1568%20Minimum%20Number%20of%20Days%20to%20Disconnect%20Island.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/description/
+
+struct Clock(u16);
+
+impl Clock {
+    fn now(&mut self) -> u16 {
+        self.0 += 1;
+
+        self.0
+    }
+}
+
+struct Context {
+    grid: [u32; 32],
+    states: [u16; 32 * 32], // Discovery time.
+    clock: Clock,
+}
+
+impl Solution {
+    fn dfs(context: &mut Context, parent: (u8, u8), node: (u8, u8), discovery_time: u16) -> Option<u16> {
+        let mut min_time = Some(discovery_time);
+
+        for child in [
+            (node.0 - 1, node.1),
+            (node.0, node.1 - 1),
+            (node.0, node.1 + 1),
+            (node.0 + 1, node.1),
+        ] {
+            if child != parent && context.grid[usize::from(child.0)] & (1 << child.1) != 0 {
+                let state = &mut context.states[32 * usize::from(child.0) + usize::from(child.1)];
+
+                let child_min_time = if *state == 0 {
+                    let child_discovery_time = context.clock.now();
+
+                    *state = child_discovery_time;
+
+                    Self::dfs(context, node, child, child_discovery_time)
+                        .filter(|&child_min_time| child_min_time < discovery_time)
+                } else {
+                    Some(*state)
+                };
+
+                min_time = min_time.min(child_min_time);
+            }
+        }
+
+        min_time
+    }
+
+    fn has_articulation_point(context: &mut Context, node: (u8, u8)) -> bool {
+        // Check if the sub graph rooted at `(y, x)` contains articulation points.
+
+        let mut seen_child = false;
+        let mut result = false;
+
+        for child in [(node.0, node.1 + 1), (node.0 + 1, node.1)] {
+            if context.grid[usize::from(child.0)] & (1 << child.1) != 0 {
+                let state = &mut context.states[32 * usize::from(child.0) + usize::from(child.1)];
+
+                if *state == 0 {
+                    if seen_child {
+                        // Root node is an articulation point because it has more than one child.
+                        result = true;
+                    } else {
+                        seen_child = true;
+                    }
+
+                    let child_discovery_time = context.clock.now();
+
+                    *state = child_discovery_time;
+
+                    // Child nodes contains articulation points.
+                    result |= Self::dfs(context, node, child, child_discovery_time).is_none();
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn min_days(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len() as u8;
+        let columns = grid.first().map_or(0, Vec::len) as u8;
+
+        assert!(rows <= 30 && columns <= 30);
+
+        // Build graph.
+
+        let grid = {
+            let mut cells = 0;
+            let mut new_grid = [0_u32; 32];
+
+            for (target_row, row) in new_grid[1..].iter_mut().zip(grid) {
+                let mut new_row = 0;
+
+                for (i, cell) in (1..).zip(row) {
+                    let cell = cell.cast_unsigned();
+
+                    cells += cell;
+                    new_row |= cell << i;
+                }
+
+                *target_row = new_row;
+            }
+
+            // Special case.
+
+            if cells < 2 {
+                return cells as _;
+            }
+
+            new_grid
+        };
+
+        // DFS.
+
+        let mut seen_island = false;
+        let mut has_articulation_point = false;
+
+        let mut context = Context {
+            grid,
+            states: [0; 32 * 32],
+            clock: Clock(0),
+        };
+
+        for y in 1..=rows {
+            for x in 1..=columns {
+                if grid[usize::from(y)] & (1 << x) != 0 {
+                    let state = &mut context.states[32 * usize::from(y) + usize::from(x)];
+
+                    if *state == 0 {
+                        // We have found a new island.
+
+                        if seen_island {
+                            return 0; // We have seen two islands.
+                        }
+
+                        seen_island = true;
+
+                        *state = context.clock.now();
+
+                        has_articulation_point |= Self::has_articulation_point(&mut context, (y, x));
+                    }
+                }
+            }
+        }
+
+        2 - i32::from(has_articulation_point)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1568](https://leetcode.cn/problems/minimum-number-of-days-to-disconnect-island/description/) · [LeetCode #1568](https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/description/)。

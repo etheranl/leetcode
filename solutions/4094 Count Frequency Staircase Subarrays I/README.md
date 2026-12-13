@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-frequency-staircase-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-frequency-staircase-subarrays-i/description/) · [源码文件](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-frequency-staircase-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-frequency-staircase-subarrays-i/description/) | 源码：[JavaScript](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.js) · [Go](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.go) · [Rust](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -193,6 +193,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4094 Count Frequency Staircase Subarrays I.js](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.js)
 
 ```javascript
@@ -230,9 +232,82 @@ function countStaircase(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4094 Count Frequency Staircase Subarrays I.go](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-frequency-staircase-subarrays-i/description/
+
+func countStaircase(nums []int) int {
+	n := len(nums)
+	ans := 0
+	for i := 0; i < n; i++ {
+		orders := map[int]int{}
+		cnt := map[int]int{}
+		ok := 0
+		for j := i; j < n; j++ {
+			x := nums[j]
+			if _, exists := orders[x]; !exists {
+				orders[x] = len(orders) + 1
+			}
+			cnt[x]++
+			count := cnt[x]
+			order := orders[x]
+			if count > order {
+				break
+			}
+			if count == order && func() int { ok++; return ok }() == len(cnt) {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4094 Count Frequency Staircase Subarrays I.rs](./4094%20Count%20Frequency%20Staircase%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-frequency-staircase-subarrays-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_staircase(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0i32;
+
+        for i in 0..n {
+            let mut map: HashMap<i32, (usize, usize)> = HashMap::new();
+            let mut ok = 0usize;
+            for &x in &nums[i..] {
+                let next_order = map.len() + 1;
+                let entry = map.entry(x).or_insert((next_order, 0));
+                entry.1 += 1;
+                let (order, count) = *entry;
+                if count > order {
+                    break;
+                }
+                if count == order {
+                    ok += 1;
+                    if ok == map.len() {
+                        ans += 1;
+                    }
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4094](https://leetcode.cn/problems/count-frequency-staircase-subarrays-i/description/) · [LeetCode #4094](https://leetcode.com/problems/count-frequency-staircase-subarrays-i/description/)。

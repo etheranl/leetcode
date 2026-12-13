@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`素性测试`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-palindrome/description/) · [源码文件](./866%20Prime%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-palindrome/description/) | 源码：[JavaScript](./866%20Prime%20Palindrome.js) · [Go](./866%20Prime%20Palindrome.go) · [Rust](./866%20Prime%20Palindrome.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[866 Prime Palindrome.js](./866%20Prime%20Palindrome.js)
 
 ```javascript
@@ -136,10 +138,144 @@ function isPalindrome(str) {
 }
 ```
 
+### Go
+
+> 源码：[866 Prime Palindrome.go](./866%20Prime%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-palindrome/description/
+
+func primePalindrome(n int) int {
+	isPrime := func(x int) bool {
+		if x < 2 {
+			return false
+		}
+		for v := 2; v*v <= x; v++ {
+			if x%v == 0 {
+				return false
+			}
+		}
+		return true
+	}
+
+	reverse := func(x int) int {
+		res := 0
+		for x != 0 {
+			res = res*10 + x%10
+			x /= 10
+		}
+		return res
+	}
+	for {
+		if reverse(n) == n && isPrime(n) {
+			return n
+		}
+		if n > 10000000 && n < 100000000 {
+			n = 100000000
+		}
+		n++
+	}
+}
+```
+
+### Rust
+
+> 源码：[866 Prime Palindrome.rs](./866%20Prime%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-palindrome/description/
+
+// See <https://leetcode.com/problems/prime-palindrome/discuss/146798/JavaC%2B%2BPython-All-Even-Length-Palindrome-are-Divisible-by-11>.
+
+impl Solution {
+    fn count_digits(mut n: u32) -> u32 {
+        let mut result = 0;
+
+        while n != 0 {
+            n /= 10;
+            result += 1;
+        }
+
+        result
+    }
+
+    fn make_palindrome(mut seed: u32) -> u32 {
+        let mut high = seed;
+        let mut low = 0;
+
+        loop {
+            seed /= 10;
+
+            if seed == 0 {
+                break;
+            }
+
+            high *= 10;
+            low = low * 10 + seed % 10;
+        }
+
+        high + low
+    }
+
+    fn smallest_palindrome_seed(n: u32) -> u32 {
+        let num_digits = Self::count_digits(n);
+        let low_base = u32::pow(10, num_digits / 2);
+
+        if num_digits.is_multiple_of(2) {
+            low_base
+        } else {
+            let seed = n / low_base;
+            let palindrome = Self::make_palindrome(seed);
+
+            if palindrome < n { seed + 1 } else { seed }
+        }
+    }
+
+    fn is_prime(n: u32) -> bool {
+        let end = n.isqrt();
+
+        for x in 2..=end {
+            if n.is_multiple_of(x) {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn prime_palindrome(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+
+        match n {
+            0..=2 => 2,
+            3 => 3,
+            4..=5 => 5,
+            6..=7 => 7,
+            8..=11 => 11,
+            12..=101 => 101,
+            _ => {
+                let mut seed = Self::smallest_palindrome_seed(n);
+
+                loop {
+                    let palindrome = Self::make_palindrome(seed);
+
+                    if Self::is_prime(palindrome) {
+                        return palindrome as _;
+                    }
+
+                    seed += 1;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #866](https://leetcode.cn/problems/prime-palindrome/description/) · [LeetCode #866](https://leetcode.com/problems/prime-palindrome/description/)。

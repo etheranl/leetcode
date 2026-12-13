@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-a-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-a-character/description/) · [源码文件](./821%20Shortest%20Distance%20to%20a%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-a-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-a-character/description/) | 源码：[JavaScript](./821%20Shortest%20Distance%20to%20a%20Character.js) · [Go](./821%20Shortest%20Distance%20to%20a%20Character.go) · [Rust](./821%20Shortest%20Distance%20to%20a%20Character.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[821 Shortest Distance to a Character.js](./821%20Shortest%20Distance%20to%20a%20Character.js)
 
 ```javascript
@@ -117,9 +119,70 @@ function shortestToChar(s, c) {
 }
 ```
 
+### Go
+
+> 源码：[821 Shortest Distance to a Character.go](./821%20Shortest%20Distance%20to%20a%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-distance-to-a-character/description/
+
+func shortestToChar(s string, c byte) []int {
+	n := len(s)
+	ans := make([]int, n)
+	const inf int = 1 << 30
+	pre := -inf
+	for i := range s {
+		if s[i] == c {
+			pre = i
+		}
+		ans[i] = i - pre
+	}
+	suf := inf
+	for i := n - 1; i >= 0; i-- {
+		if s[i] == c {
+			suf = i
+		}
+		ans[i] = min(ans[i], suf-i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[821 Shortest Distance to a Character.rs](./821%20Shortest%20Distance%20to%20a%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-distance-to-a-character/description/
+
+impl Solution {
+    pub fn shortest_to_char(s: String, c: char) -> Vec<i32> {
+        let c = c as u8;
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut res = vec![i32::MAX; n];
+        let mut pre = i32::MAX;
+        for i in 0..n {
+            if s[i] == c {
+                pre = i as i32;
+            }
+            res[i] = i32::abs((i as i32) - pre);
+        }
+        pre = i32::MAX;
+        for i in (0..n).rev() {
+            if s[i] == c {
+                pre = i as i32;
+            }
+            res[i] = res[i].min(i32::abs((i as i32) - pre));
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #821](https://leetcode.cn/problems/shortest-distance-to-a-character/description/) · [LeetCode #821](https://leetcode.com/problems/shortest-distance-to-a-character/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`几何`、`数组`、`哈希表`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-area-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-area-of-a-triangle/description/) · [源码文件](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-area-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-area-of-a-triangle/description/) | 源码：[JavaScript](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.js) · [Go](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.go) · [Rust](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3588 Find Maximum Area of a Triangle.js](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.js)
 
 ```javascript
@@ -160,9 +162,166 @@ function maxArea(coords) {
 }
 ```
 
+### Go
+
+> 源码：[3588 Find Maximum Area of a Triangle.go](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-area-of-a-triangle/description/
+
+func maxArea(coords [][]int) int64 {
+	calc := func() int64 {
+		mn, mx := int(1e9), 0
+		f := make(map[int]int)
+		g := make(map[int]int)
+		for _, c := range coords {
+			x, y := c[0], c[1]
+			mn = min(mn, x)
+			mx = max(mx, x)
+			if _, ok := f[x]; ok {
+				f[x] = min(f[x], y)
+				g[x] = max(g[x], y)
+			} else {
+				f[x] = y
+				g[x] = y
+			}
+		}
+		var ans int64
+		for x, y := range f {
+			d := g[x] - y
+			ans = max(ans, int64(d)*int64(max(mx-x, x-mn)))
+		}
+		return ans
+	}
+
+	ans := calc()
+	for _, c := range coords {
+		c[0], c[1] = c[1], c[0]
+	}
+	ans = max(ans, calc())
+	if ans > 0 {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3588 Find Maximum Area of a Triangle.rs](./3588%20Find%20Maximum%20Area%20of%20a%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-area-of-a-triangle/description/
+
+use std::collections::HashMap;
+use std::mem;
+
+impl Solution {
+    fn min_max(mut iter: impl Iterator<Item = u32>) -> Option<(u32, u32)> {
+        iter.next().and_then(|mut min| {
+            iter.next().map(|mut max| {
+                if max < min {
+                    mem::swap(&mut min, &mut max);
+                }
+
+                while let Some(mut first) = iter.next() {
+                    if let Some(mut second) = iter.next() {
+                        if second < first {
+                            mem::swap(&mut first, &mut second);
+                        }
+
+                        if first < min {
+                            min = first;
+                        }
+
+                        if second > max {
+                            max = second;
+                        }
+                    } else {
+                        if first < min {
+                            min = first;
+                        } else if first > max {
+                            max = first;
+                        }
+
+                        break;
+                    }
+                }
+
+                (min, max)
+            })
+        })
+    }
+
+    fn check(buckets: &HashMap<u32, Vec<u32>>) -> Option<u64> {
+        Self::min_max(buckets.keys().copied()).and_then(|(major_min, major_max)| {
+            buckets
+                .iter()
+                .filter_map(|(major, minors)| {
+                    Self::min_max(minors.iter().copied()).map(|(minor_min, minor_max)| {
+                        u64::from(minor_max - minor_min)
+                            * u64::from(u32::max(major.abs_diff(major_min), major.abs_diff(major_max)))
+                    })
+                })
+                .max()
+        })
+    }
+
+    pub fn max_area(coords: Vec<Vec<i32>>) -> i64 {
+        let mut buckets = HashMap::<u32, Vec<_>>::new();
+
+        let coords = coords
+            .into_iter()
+            .map(|coord| {
+                let [x, y] = coord.try_into().ok().unwrap();
+                let x = x.cast_unsigned();
+                let y = y.cast_unsigned();
+
+                buckets
+                    .entry(x)
+                    .and_modify(|values| values.push(y))
+                    .or_insert_with(|| vec![y]);
+
+                (x, y)
+            })
+            .collect::<Vec<_>>();
+
+        let candidate_1 = Self::check(&buckets);
+
+        let mut recycled = buckets
+            .drain()
+            .map(|(_, mut values)| {
+                values.clear();
+                values
+            })
+            .collect::<Vec<_>>();
+
+        for (x, y) in coords {
+            buckets.entry(y).and_modify(|values| values.push(x)).or_insert_with(|| {
+                recycled.pop().map_or_else(
+                    || vec![x],
+                    |mut buffer| {
+                        buffer.push(x);
+
+                        buffer
+                    },
+                )
+            });
+        }
+
+        let candidate_2 = Self::check(&buckets);
+
+        drop(buckets);
+
+        candidate_1.max(candidate_2).unwrap_or(u64::MAX).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3588](https://leetcode.cn/problems/find-maximum-area-of-a-triangle/description/) · [LeetCode #3588](https://leetcode.com/problems/find-maximum-area-of-a-triangle/description/)。

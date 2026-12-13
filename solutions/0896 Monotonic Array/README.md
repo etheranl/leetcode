@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/monotonic-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/monotonic-array/description/) · [源码文件](./896%20Monotonic%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/monotonic-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/monotonic-array/description/) | 源码：[JavaScript](./896%20Monotonic%20Array.js) · [Go](./896%20Monotonic%20Array.go) · [Rust](./896%20Monotonic%20Array.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[896 Monotonic Array.js](./896%20Monotonic%20Array.js)
 
 ```javascript
@@ -122,9 +124,58 @@ var isMonotonic = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[896 Monotonic Array.go](./896%20Monotonic%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/monotonic-array/description/
+
+func isMonotonic(nums []int) bool {
+	asc, desc := false, false
+	for i, x := range nums[1:] {
+		if nums[i] < x {
+			asc = true
+		} else if nums[i] > x {
+			desc = true
+		}
+		if asc && desc {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[896 Monotonic Array.rs](./896%20Monotonic%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/monotonic-array/description/
+
+impl Solution {
+    pub fn is_monotonic(nums: Vec<i32>) -> bool {
+        let mut asc = false;
+        let mut desc = false;
+        for i in 1..nums.len() {
+            if nums[i - 1] < nums[i] {
+                asc = true;
+            } else if nums[i - 1] > nums[i] {
+                desc = true;
+            }
+            if asc && desc {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #896](https://leetcode.cn/problems/monotonic-array/description/) · [LeetCode #896](https://leetcode.com/problems/monotonic-array/description/)。

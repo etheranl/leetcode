@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/weighted-word-mapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-word-mapping/description/) · [源码文件](./3838%20Weighted%20Word%20Mapping.js)
+> [力扣中文题面](https://leetcode.cn/problems/weighted-word-mapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-word-mapping/description/) | 源码：[JavaScript](./3838%20Weighted%20Word%20Mapping.js) · [Go](./3838%20Weighted%20Word%20Mapping.go) · [Rust](./3838%20Weighted%20Word%20Mapping.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3838 Weighted Word Mapping.js](./3838%20Weighted%20Word%20Mapping.js)
 
 ```javascript
@@ -151,9 +153,60 @@ function mapWordWeights(words, weights) {
 }
 ```
 
+### Go
+
+> 源码：[3838 Weighted Word Mapping.go](./3838%20Weighted%20Word%20Mapping.go)
+
+```go
+// @desc see:https://leetcode.com/problems/weighted-word-mapping/description/
+
+func mapWordWeights(words []string, weights []int) string {
+	ans := make([]byte, 0, len(words))
+	for _, w := range words {
+		s := 0
+		for i := 0; i < len(w); i++ {
+			s = (s + weights[int(w[i]-'a')]) % 26
+		}
+		ans = append(ans, byte('a'+(25-s)))
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3838 Weighted Word Mapping.rs](./3838%20Weighted%20Word%20Mapping.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/weighted-word-mapping/description/
+
+impl Solution {
+    pub fn map_word_weights(words: Vec<String>, weights: Vec<i32>) -> String {
+        let weights = <[_; 26]>::try_from(&*weights).unwrap();
+
+        String::from_utf8(
+            words
+                .into_iter()
+                .map(|word| {
+                    b'a' + 25
+                        - (word
+                            .bytes()
+                            .map(|c| weights[usize::from(c) - usize::from(b'a')])
+                            .sum::<i32>()
+                            .cast_unsigned()
+                            % 26) as u8
+                })
+                .collect::<Vec<u8>>(),
+        )
+        .unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3838](https://leetcode.cn/problems/weighted-word-mapping/description/) · [LeetCode #3838](https://leetcode.com/problems/weighted-word-mapping/description/)。

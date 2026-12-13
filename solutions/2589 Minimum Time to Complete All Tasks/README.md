@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-all-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-all-tasks/description/) · [源码文件](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-all-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-all-tasks/description/) | 源码：[JavaScript](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.js) · [Go](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.go) · [Rust](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2589 Minimum Time to Complete All Tasks.js](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.js)
 
 ```javascript
@@ -134,9 +136,71 @@ function findMinimumTime(tasks) {
 }
 ```
 
+### Go
+
+> 源码：[2589 Minimum Time to Complete All Tasks.go](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-all-tasks/description/
+
+func findMinimumTime(tasks [][]int) (ans int) {
+	sort.Slice(tasks, func(i, j int) bool { return tasks[i][1] < tasks[j][1] })
+	vis := [2010]int{}
+	for _, task := range tasks {
+		start, end, duration := task[0], task[1], task[2]
+		for _, x := range vis[start : end+1] {
+			duration -= x
+		}
+		for i := end; i >= start && duration > 0; i-- {
+			if vis[i] == 0 {
+				vis[i] = 1
+				duration--
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2589 Minimum Time to Complete All Tasks.rs](./2589%20Minimum%20Time%20to%20Complete%20All%20Tasks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-all-tasks/description/
+
+impl Solution {
+    pub fn find_minimum_time(tasks: Vec<Vec<i32>>) -> i32 {
+        let mut tasks = tasks;
+        tasks.sort_by(|a, b| a[1].cmp(&b[1]));
+        let mut vis = vec![0; 2010];
+        let mut ans = 0;
+
+        for task in tasks {
+            let start = task[0] as usize;
+            let end = task[1] as usize;
+            let mut duration = task[2] - vis[start..=end].iter().sum::<i32>();
+            let mut i = end;
+
+            while i >= start && duration > 0 {
+                if vis[i] == 0 {
+                    duration -= 1;
+                    vis[i] = 1;
+                    ans += 1;
+                }
+                i -= 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2589](https://leetcode.cn/problems/minimum-time-to-complete-all-tasks/description/) · [LeetCode #2589](https://leetcode.com/problems/minimum-time-to-complete-all-tasks/description/)。

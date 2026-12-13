@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`设计`、`哈希表`、`二分查找`、`数据流`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/data-stream-as-disjoint-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/data-stream-as-disjoint-intervals/description/) · [源码文件](./352%20Data%20Stream%20as%20Disjoint%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/data-stream-as-disjoint-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/data-stream-as-disjoint-intervals/description/) | 源码：[JavaScript](./352%20Data%20Stream%20as%20Disjoint%20Intervals.js) · [Go](./352%20Data%20Stream%20as%20Disjoint%20Intervals.go) · [Rust](./352%20Data%20Stream%20as%20Disjoint%20Intervals.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[352 Data Stream as Disjoint Intervals.js](./352%20Data%20Stream%20as%20Disjoint%20Intervals.js)
 
 ```javascript
@@ -134,9 +136,126 @@ SummaryRanges.prototype.getIntervals = function () {
 };
 ```
 
+### Go
+
+> 源码：[352 Data Stream as Disjoint Intervals.go](./352%20Data%20Stream%20as%20Disjoint%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/data-stream-as-disjoint-intervals/description/
+
+import "sort"
+
+type SummaryRanges struct {
+	nums []int
+	mp   map[int]int
+}
+
+func Constructor() SummaryRanges {
+	return SummaryRanges{
+		nums: []int{},
+		mp:   map[int]int{},
+	}
+}
+
+func (this *SummaryRanges) AddNum(val int) {
+	if _, ok := this.mp[val]; !ok {
+		this.mp[val] = 1
+		this.nums = append(this.nums, val)
+	}
+	sort.Ints(this.nums)
+}
+
+func (this *SummaryRanges) GetIntervals() [][]int {
+	n := len(this.nums)
+	var ans [][]int
+	if n == 0 {
+		return ans
+	}
+	if n == 1 {
+		ans = append(ans, []int{this.nums[0], this.nums[0]})
+		return ans
+	}
+	start, end := this.nums[0], this.nums[0]
+	ans = append(ans, []int{start, end})
+	index := 0
+	for i := 1; i < n; i++ {
+		if this.nums[i] == end+1 {
+			end = this.nums[i]
+			ans[index][1] = end
+		} else {
+			start, end = this.nums[i], this.nums[i]
+			ans = append(ans, []int{start, end})
+			index++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[352 Data Stream as Disjoint Intervals.rs](./352%20Data%20Stream%20as%20Disjoint%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/data-stream-as-disjoint-intervals/description/
+
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+
+pub struct SummaryRanges {
+    intervals: BTreeMap<i32, i32>,
+}
+
+impl SummaryRanges {
+    fn new() -> Self {
+        Self {
+            intervals: BTreeMap::new(),
+        }
+    }
+
+    fn add_num(&mut self, val: i32) {
+        if let Some((right_from, right_to)) = self
+            .intervals
+            .range(val + 1..)
+            .next()
+            .and_then(|(&from, &to)| (from == val + 1).then_some((from, to)))
+        {
+            if let Some(left_to) = self
+                .intervals
+                .range_mut(..val)
+                .next_back()
+                .and_then(|(_, to)| (*to == val - 1).then_some(to))
+            {
+                *left_to = right_to;
+            } else {
+                self.intervals.insert(val, right_to);
+            }
+
+            self.intervals.remove(&right_from);
+        } else if let Some((_, left_to)) = self.intervals.range_mut(..val).next_back() {
+            match (*left_to).cmp(&(val - 1)) {
+                Ordering::Less => {
+                    self.intervals.entry(val).or_insert(val);
+                }
+                Ordering::Equal => *left_to = val,
+                Ordering::Greater => {}
+            }
+        } else {
+            self.intervals.entry(val).or_insert(val);
+        }
+    }
+
+    fn get_intervals(&self) -> Vec<Vec<i32>> {
+        self.intervals.iter().map(|(&from, &to)| vec![from, to]).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #352](https://leetcode.cn/problems/data-stream-as-disjoint-intervals/description/) · [LeetCode #352](https://leetcode.com/problems/data-stream-as-disjoint-intervals/description/)。

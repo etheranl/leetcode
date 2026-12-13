@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-unique-digits-ii/description/) · [源码文件](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-unique-digits-ii/description/) | 源码：[JavaScript](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.js) · [Go](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.go) · [Rust](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3032 Count Numbers With Unique Digits II.js](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.js)
 
 ```javascript
@@ -156,9 +158,117 @@ function numberCount(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[3032 Count Numbers With Unique Digits II.go](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-numbers-with-unique-digits-ii/description/
+
+func numberCount(a int, b int) int {
+	num := strconv.Itoa(b)
+	f := make([][1 << 10]int, len(num))
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(pos, mask int, limit bool) int
+	dfs = func(pos, mask int, limit bool) int {
+		if pos >= len(num) {
+			if mask != 0 {
+				return 1
+			}
+			return 0
+		}
+		if !limit && f[pos][mask] != -1 {
+			return f[pos][mask]
+		}
+		up := 9
+		if limit {
+			up = int(num[pos] - '0')
+		}
+		ans := 0
+		for i := 0; i <= up; i++ {
+			if mask>>i&1 == 1 {
+				continue
+			}
+			nxt := mask | 1<<i
+			if mask == 0 && i == 0 {
+				nxt = 0
+			}
+			ans += dfs(pos+1, nxt, limit && i == up)
+		}
+		if !limit {
+			f[pos][mask] = ans
+		}
+		return ans
+	}
+	y := dfs(0, 0, true)
+	num = strconv.Itoa(a - 1)
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	x := dfs(0, 0, true)
+	return y - x
+}
+```
+
+### Rust
+
+> 源码：[3032 Count Numbers With Unique Digits II.rs](./3032%20Count%20Numbers%20With%20Unique%20Digits%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-numbers-with-unique-digits-ii/description/
+
+impl Solution {
+    pub fn number_count(a: i32, b: i32) -> i32 {
+        fn count(x: i32) -> i32 {
+            let s = x.to_string().into_bytes();
+            let mut f = vec![[-1i32; 1 << 10]; s.len()];
+            fn dfs(
+                pos: usize,
+                mask: usize,
+                limit: bool,
+                s: &[u8],
+                f: &mut Vec<[i32; 1 << 10]>,
+            ) -> i32 {
+                if pos >= s.len() {
+                    return if mask != 0 { 1 } else { 0 };
+                }
+                if !limit && f[pos][mask] != -1 {
+                    return f[pos][mask];
+                }
+                let up = if limit { (s[pos] - b'0') as usize } else { 9 };
+                let mut ans = 0;
+                for i in 0..=up {
+                    if (mask >> i) & 1 == 1 {
+                        continue;
+                    }
+                    let nxt = if mask == 0 && i == 0 {
+                        0
+                    } else {
+                        mask | (1 << i)
+                    };
+                    ans += dfs(pos + 1, nxt, limit && i == up, s, f);
+                }
+                if !limit {
+                    f[pos][mask] = ans;
+                }
+                ans
+            }
+            dfs(0, 0, true, &s, &mut f)
+        }
+        count(b) - count(a - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3032](https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/description/) · [LeetCode #3032](https://leetcode.com/problems/count-numbers-with-unique-digits-ii/description/)。

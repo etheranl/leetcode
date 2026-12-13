@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`数学`、`数论`、`素性测试`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-prime-differences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-prime-differences-ii/description/) · [源码文件](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-prime-differences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-prime-differences-ii/description/) | 源码：[JavaScript](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.js) · [Go](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.go) · [Rust](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4141 Longest Subsequence With Prime Differences II.js](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.js)
 
 ```javascript
@@ -229,6 +231,196 @@ var longestGoodSubsequence = function(nums) {
   }
   return maxLen;
 };
+```
+
+### Go
+
+> 源码：[4141 Longest Subsequence With Prime Differences II.go](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-prime-differences-ii/description/
+
+func longestGoodSubsequence(nums []int) int {
+	modPow := func(base, exp, mod int64) int64 {
+		var res int64 = 1
+		base %= mod
+		for exp > 0 {
+			if exp&1 == 1 {
+				res = (res * base) % mod
+			}
+			base = (base * base) % mod
+			exp >>= 1
+		}
+		return res
+	}
+
+	isPrime := func(x int) bool {
+		if x < 2 {
+			return false
+		}
+		if x == 2 || x == 3 || x == 5 || x == 7 || x == 11 || x == 13 || x == 17 || x == 19 || x == 23 || x == 29 {
+			return true
+		}
+		if x%2 == 0 || x%3 == 0 || x%5 == 0 || x%7 == 0 || x%11 == 0 || x%13 == 0 || x%17 == 0 || x%19 == 0 || x%23 == 0 || x%29 == 0 {
+			return false
+		}
+		if x < 961 {
+			return true
+		}
+		d := int64(x - 1)
+		s := 0
+		for d&1 == 0 {
+			d >>= 1
+			s++
+		}
+		x64 := int64(x)
+		bases := [3]int64{2, 7, 61}
+		for _, a := range bases {
+			v := modPow(a, d, x64)
+			if v == 1 || v == x64-1 {
+				continue
+			}
+			comp := true
+			for r := 1; r < s; r++ {
+				v = (v * v) % x64
+				if v == x64-1 {
+					comp = false
+					break
+				}
+			}
+			if comp {
+				return false
+			}
+		}
+		return true
+	}
+
+	buckets := make([][]int, 2)
+	maxLen := 0
+
+	for _, x := range nums {
+		best := 1
+		for length := maxLen; length >= 1; length-- {
+			bucket := buckets[length]
+			found := false
+			for _, y := range bucket {
+				diff := x - y
+				if diff < 0 {
+					diff = -diff
+				}
+				if isPrime(diff) {
+					best = length + 1
+					found = true
+					break
+				}
+			}
+			if found {
+				break
+			}
+		}
+		if best > maxLen {
+			maxLen = best
+			for len(buckets) <= best {
+				buckets = append(buckets, nil)
+			}
+		}
+		buckets[best] = append(buckets[best], x)
+	}
+	return maxLen
+}
+```
+
+### Rust
+
+> 源码：[4141 Longest Subsequence With Prime Differences II.rs](./4141%20Longest%20Subsequence%20With%20Prime%20Differences%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-prime-differences-ii/description/
+
+impl Solution {
+    pub fn longest_good_subsequence(nums: Vec<i32>) -> i32 {
+        fn mod_pow(base: u64, mut exp: u64, m: u64) -> u64 {
+            let mut res = 1u128;
+            let m128 = m as u128;
+            let mut b128 = (base % m) as u128;
+            while exp > 0 {
+                if exp & 1 == 1 {
+                    res = (res * b128) % m128;
+                }
+                b128 = (b128 * b128) % m128;
+                exp >>= 1;
+            }
+            res as u64
+        }
+
+        fn is_prime(x: u64) -> bool {
+            if x < 2 {
+                return false;
+            }
+            const SMALL: [u64; 10] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
+            for &p in &SMALL {
+                if x == p {
+                    return true;
+                }
+                if x % p == 0 {
+                    return false;
+                }
+            }
+            if x < 961 {
+                return true;
+            }
+            let mut d = x - 1;
+            let mut s = 0u32;
+            while d & 1 == 0 {
+                d >>= 1;
+                s += 1;
+            }
+            for &a in &[2u64, 7, 61] {
+                let mut v = mod_pow(a, d, x);
+                if v == 1 || v == x - 1 {
+                    continue;
+                }
+                let mut comp = true;
+                for _ in 1..s {
+                    v = ((v as u128 * v as u128) % x as u128) as u64;
+                    if v == x - 1 {
+                        comp = false;
+                        break;
+                    }
+                }
+                if comp {
+                    return false;
+                }
+            }
+            true
+        }
+
+        let mut buckets: Vec<Vec<i32>> = vec![Vec::new(), Vec::new()];
+        let mut max_len = 0usize;
+
+        for &x in &nums {
+            let mut best = 1usize;
+            for len in (1..=max_len).rev() {
+                if buckets[len]
+                    .iter()
+                    .any(|&y| is_prime((x as i64 - y as i64).unsigned_abs()))
+                {
+                    best = len + 1;
+                    break;
+                }
+            }
+            if best > max_len {
+                max_len = best;
+                while buckets.len() <= best {
+                    buckets.push(Vec::new());
+                }
+            }
+            buckets[best].push(x);
+        }
+
+        max_len as i32
+    }
+}
 ```
 
 ---

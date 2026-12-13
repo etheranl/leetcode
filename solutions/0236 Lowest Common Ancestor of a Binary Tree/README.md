@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/) · [源码文件](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/) | 源码：[JavaScript](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.js) · [Go](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.go) · [Rust](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[236 Lowest Common Ancestor of a Binary Tree.js](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -125,9 +127,97 @@ var lowestCommonAncestor = function (root, p, q) {
 };
 ```
 
+### Go
+
+> 源码：[236 Lowest Common Ancestor of a Binary Tree.go](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func lowestCommonAncestor(root, p, q *TreeNode) *TreeNode {
+	if root == nil || root == p || root == q {
+		return root
+	}
+	left := lowestCommonAncestor(root.Left, p, q)
+	right := lowestCommonAncestor(root.Right, p, q)
+	if left != nil && right != nil {
+		return root
+	}
+	if left != nil {
+		return left
+	}
+	return right
+}
+```
+
+### Rust
+
+> 源码：[236 Lowest Common Ancestor of a Binary Tree.rs](./236%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn lowest_common_ancestor(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        p: Option<Rc<RefCell<TreeNode>>>,
+        q: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        if root.is_none() || root == p || root == q {
+            return root;
+        }
+        let left = Self::lowest_common_ancestor(
+            root.as_ref().unwrap().borrow().left.clone(),
+            p.clone(),
+            q.clone(),
+        );
+        let right = Self::lowest_common_ancestor(
+            root.as_ref().unwrap().borrow().right.clone(),
+            p.clone(),
+            q.clone(),
+        );
+        if left.is_some() && right.is_some() {
+            return root;
+        }
+        if left.is_none() {
+            return right;
+        }
+        return left;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #236](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/description/) · [LeetCode #236](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/)。

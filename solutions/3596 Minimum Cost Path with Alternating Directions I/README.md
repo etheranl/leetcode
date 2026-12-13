@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-i/description/) · [源码文件](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-i/description/) | 源码：[JavaScript](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.js) · [Go](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.go) · [Rust](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3596 Minimum Cost Path with Alternating Directions I.js](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.js)
 
 ```javascript
@@ -137,9 +139,48 @@ function minCost(m, n) {
 }
 ```
 
+### Go
+
+> 源码：[3596 Minimum Cost Path with Alternating Directions I.go](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-i/description/
+
+func minCost(m int, n int) int {
+	if m == 1 && n == 1 {
+		return 1
+	}
+	if m == 1 && n == 2 {
+		return 3
+	}
+	if m == 2 && n == 1 {
+		return 3
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3596 Minimum Cost Path with Alternating Directions I.rs](./3596%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-i/description/
+
+impl Solution {
+    pub fn min_cost(m: i32, n: i32) -> i32 {
+        match (m, n) {
+            (1, 1) => 1,
+            (1, 2) | (2, 1) => 3,
+            _ => -1,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3596](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-i/description/) · [LeetCode #3596](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-i/description/)。

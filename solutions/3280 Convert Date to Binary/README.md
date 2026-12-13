@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-date-to-binary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-date-to-binary/description/) · [源码文件](./3280%20Convert%20Date%20to%20Binary.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-date-to-binary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-date-to-binary/description/) | 源码：[JavaScript](./3280%20Convert%20Date%20to%20Binary.js) · [Go](./3280%20Convert%20Date%20to%20Binary.go) · [Rust](./3280%20Convert%20Date%20to%20Binary.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3280 Convert Date to Binary.js](./3280%20Convert%20Date%20to%20Binary.js)
 
 ```javascript
@@ -104,9 +106,48 @@ function convertDateToBinary(date) {
 }
 ```
 
+### Go
+
+> 源码：[3280 Convert Date to Binary.go](./3280%20Convert%20Date%20to%20Binary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-date-to-binary/description/
+
+func convertDateToBinary(date string) string {
+	ans := []string{}
+	for _, s := range strings.Split(date, "-") {
+		x, _ := strconv.Atoi(s)
+		ans = append(ans, strconv.FormatUint(uint64(x), 2))
+	}
+	return strings.Join(ans, "-")
+}
+```
+
+### Rust
+
+> 源码：[3280 Convert Date to Binary.rs](./3280%20Convert%20Date%20to%20Binary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-date-to-binary/description/
+
+impl Solution {
+    pub fn convert_date_to_binary(date: String) -> String {
+        let [y0, y1, y2, y3, _, m0, m1, _, d0, d1] = date.into_bytes().try_into().ok().unwrap();
+
+        format!(
+            "{:b}-{:b}-{:b}",
+            u16::from(y0) * 1000 + u16::from(y1) * 100 + u16::from(y2) * 10 + u16::from(y3) - u16::from(b'0') * 1111,
+            u16::from(m0) * 10 + u16::from(m1) - u16::from(b'0') * 11,
+            u16::from(d0) * 10 + u16::from(d1) - u16::from(b'0') * 11,
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3280](https://leetcode.cn/problems/convert-date-to-binary/description/) · [LeetCode #3280](https://leetcode.com/problems/convert-date-to-binary/description/)。

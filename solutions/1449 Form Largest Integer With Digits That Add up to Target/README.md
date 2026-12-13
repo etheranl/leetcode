@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`完全背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/form-largest-integer-with-digits-that-add-up-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/) · [源码文件](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/form-largest-integer-with-digits-that-add-up-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/) | 源码：[JavaScript](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.js) · [Go](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.go) · [Rust](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1449 Form Largest Integer With Digits That Add up to Target.js](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.js)
 
 ```javascript
@@ -165,9 +167,110 @@ function largestNumber(cost, target) {
 }
 ```
 
+### Go
+
+> 源码：[1449 Form Largest Integer With Digits That Add up to Target.go](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/
+
+func largestNumber(cost []int, target int) string {
+	const inf = 1 << 30
+	f := make([][]int, 10)
+	g := make([][]int, 10)
+	for i := range f {
+		f[i] = make([]int, target+1)
+		g[i] = make([]int, target+1)
+		for j := range f[i] {
+			f[i][j] = -inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= 9; i++ {
+		c := cost[i-1]
+		for j := 0; j <= target; j++ {
+			if j < c || f[i][j-c]+1 < f[i-1][j] {
+				f[i][j] = f[i-1][j]
+				g[i][j] = j
+			} else {
+				f[i][j] = f[i][j-c] + 1
+				g[i][j] = j - c
+			}
+		}
+	}
+	if f[9][target] < 0 {
+		return "0"
+	}
+	ans := []byte{}
+	for i, j := 9, target; i > 0; {
+		if g[i][j] == j {
+			i--
+		} else {
+			ans = append(ans, '0'+byte(i))
+			j = g[i][j]
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1449 Form Largest Integer With Digits That Add up to Target.rs](./1449%20Form%20Largest%20Integer%20With%20Digits%20That%20Add%20up%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/
+
+impl Solution {
+    pub fn largest_number(cost: Vec<i32>, target: i32) -> String {
+        let cost: &[_; 9] = cost.as_slice().try_into().ok().unwrap();
+        let mut target = target.cast_unsigned() as usize;
+        let mut cache = vec![(0_u16, 0_u16); target + 1].into_boxed_slice();
+
+        cache[0].0 = u16::MAX;
+
+        for current_cost in 1..=target {
+            cache[current_cost] = cost
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &digit_cost)| {
+                    let prev_length = cache.get(current_cost.wrapping_sub(digit_cost.cast_unsigned() as _))?.1;
+
+                    (prev_length != u16::MAX).then_some((i, prev_length))
+                })
+                .max_by_key(|&(_, prev_length)| prev_length)
+                .map_or((u16::MAX, u16::MAX), |(i, length)| (i as _, length + 1));
+        }
+
+        let mut node = cache[target];
+
+        if node.1 == u16::MAX {
+            String::from("0")
+        } else {
+            let mut result = Vec::with_capacity(usize::from(node.1));
+
+            loop {
+                result.push(b'1' + node.0 as u8);
+
+                target -= cost[usize::from(node.0)].cast_unsigned() as usize;
+
+                if target == 0 {
+                    break;
+                }
+
+                node = cache[target];
+            }
+
+            String::from_utf8(result).unwrap()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1449](https://leetcode.cn/problems/form-largest-integer-with-digits-that-add-up-to-target/description/) · [LeetCode #1449](https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-rows-covered-by-columns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-rows-covered-by-columns/description/) · [源码文件](./2397%20Maximum%20Rows%20Covered%20by%20Columns.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-rows-covered-by-columns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-rows-covered-by-columns/description/) | 源码：[JavaScript](./2397%20Maximum%20Rows%20Covered%20by%20Columns.js) · [Go](./2397%20Maximum%20Rows%20Covered%20by%20Columns.go) · [Rust](./2397%20Maximum%20Rows%20Covered%20by%20Columns.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2397 Maximum Rows Covered by Columns.js](./2397%20Maximum%20Rows%20Covered%20by%20Columns.js)
 
 ```javascript
@@ -161,9 +163,100 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2397 Maximum Rows Covered by Columns.go](./2397%20Maximum%20Rows%20Covered%20by%20Columns.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-rows-covered-by-columns/description/
+
+func maximumRows(matrix [][]int, numSelect int) (ans int) {
+	m, n := len(matrix), len(matrix[0])
+	rows := make([]int, m)
+	for i, row := range matrix {
+		for j, x := range row {
+			if x == 1 {
+				rows[i] |= 1 << j
+			}
+		}
+	}
+	for mask := 1; mask < 1<<n; mask++ {
+		if bits.OnesCount(uint(mask)) != numSelect {
+			continue
+		}
+		t := 0
+		for _, x := range rows {
+			if (x & mask) == x {
+				t++
+			}
+		}
+		if ans < t {
+			ans = t
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2397 Maximum Rows Covered by Columns.rs](./2397%20Maximum%20Rows%20Covered%20by%20Columns.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-rows-covered-by-columns/description/
+
+impl Solution {
+    fn combinations(n: u8, mut k: u8, base: u16, f: &mut impl FnMut(u16) -> bool) -> bool {
+        if k == 0 {
+            f(base)
+        } else {
+            k -= 1;
+
+            for i in k..n {
+                if Self::combinations(i, k, base | (1 << i), f) {
+                    return true;
+                }
+            }
+
+            false
+        }
+    }
+
+    pub fn maximum_rows(matrix: Vec<Vec<i32>>, num_select: i32) -> i32 {
+        let columns = matrix.first().map_or(0, Vec::len) as u8;
+
+        let matrix = matrix
+            .into_iter()
+            .map(|row| row.into_iter().fold(0_u16, |bits, bit| (bits << 1) | bit as u16))
+            .collect::<Box<_>>();
+
+        let mut max = 0;
+
+        Self::combinations(columns, num_select as _, 0, &mut |combination| {
+            let count = matrix
+                .iter()
+                .fold(0, |count, &row| count + u8::from(row & combination == row));
+
+            if count > max {
+                max = count;
+
+                if max == matrix.len() as u8 {
+                    return true;
+                }
+            }
+
+            false
+        });
+
+        i32::from(max)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2397](https://leetcode.cn/problems/maximum-rows-covered-by-columns/description/) · [LeetCode #2397](https://leetcode.com/problems/maximum-rows-covered-by-columns/description/)。

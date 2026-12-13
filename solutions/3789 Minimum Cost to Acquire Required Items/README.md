@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-acquire-required-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-acquire-required-items/description/) · [源码文件](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-acquire-required-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-acquire-required-items/description/) | 源码：[JavaScript](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.js) · [Go](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.go) · [Rust](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3789 Minimum Cost to Acquire Required Items.js](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.js)
 
 ```javascript
@@ -147,9 +149,47 @@ function minimumCost(cost1, cost2, costBoth, need1, need2) {
 }
 ```
 
+### Go
+
+> 源码：[3789 Minimum Cost to Acquire Required Items.go](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-acquire-required-items/description/
+
+func minimumCost(cost1 int, cost2 int, costBoth int, need1 int, need2 int) int64 {
+	a := int64(need1)*int64(cost1) + int64(need2)*int64(cost2)
+	b := int64(costBoth) * int64(max(need1, need2))
+	mn := min(need1, need2)
+	c := int64(costBoth)*int64(mn) +
+		int64(need1-mn)*int64(cost1) +
+		int64(need2-mn)*int64(cost2)
+	return min(a, min(b, c))
+}
+```
+
+### Rust
+
+> 源码：[3789 Minimum Cost to Acquire Required Items.rs](./3789%20Minimum%20Cost%20to%20Acquire%20Required%20Items.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-acquire-required-items/description/
+
+impl Solution {
+    pub fn minimum_cost(cost1: i32, cost2: i32, cost_both: i32, need1: i32, need2: i32) -> i64 {
+        let (c1, c2, cb) = (cost1 as i64, cost2 as i64, cost_both as i64);
+        let (n1, n2) = (need1 as i64, need2 as i64);
+        let a = n1 * c1 + n2 * c2;
+        let b = cb * n1.max(n2);
+        let mn = n1.min(n2);
+        let c = cb * mn + (n1 - mn) * c1 + (n2 - mn) * c2;
+        a.min(b).min(c)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3789](https://leetcode.cn/problems/minimum-cost-to-acquire-required-items/description/) · [LeetCode #3789](https://leetcode.com/problems/minimum-cost-to-acquire-required-items/description/)。

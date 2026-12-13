@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/take-k-of-each-character-from-left-and-right/description/) · [LeetCode 英文题面](https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/description/) · [源码文件](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.js)
+> [力扣中文题面](https://leetcode.cn/problems/take-k-of-each-character-from-left-and-right/description/) · [LeetCode 英文题面](https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/description/) | 源码：[JavaScript](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.js) · [Go](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.go) · [Rust](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2516 Take K of Each Character From Left and Right.js](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.js)
 
 ```javascript
@@ -138,9 +140,75 @@ function takeCharacters(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2516 Take K of Each Character From Left and Right.go](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.go)
+
+```go
+// @desc see:https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/description/
+
+func takeCharacters(s string, k int) int {
+	cnt := [3]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	for _, x := range cnt {
+		if x < k {
+			return -1
+		}
+	}
+	mx, j := 0, 0
+	for i, c := range s {
+		c -= 'a'
+		for cnt[c]--; cnt[c] < k; j++ {
+			cnt[s[j]-'a']++
+		}
+		mx = max(mx, i-j+1)
+	}
+	return len(s) - mx
+}
+```
+
+### Rust
+
+> 源码：[2516 Take K of Each Character From Left and Right.rs](./2516%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn take_characters(s: String, k: i32) -> i32 {
+        let mut cnt: HashMap<char, i32> = HashMap::new();
+        for c in s.chars() {
+            *cnt.entry(c).or_insert(0) += 1;
+        }
+
+        if "abc".chars().any(|c| cnt.get(&c).unwrap_or(&0) < &k) {
+            return -1;
+        }
+
+        let mut mx = 0i32;
+        let mut j = 0;
+        let mut cs = s.chars().collect::<Vec<char>>();
+        for i in 0..cs.len() {
+            let c = cs[i];
+            *cnt.get_mut(&c).unwrap() -= 1;
+            while cnt.get(&c).unwrap() < &k {
+                *cnt.get_mut(&cs[j]).unwrap() += 1;
+                j += 1;
+            }
+            mx = mx.max(i as i32 - j as i32 + 1);
+        }
+        cs.len() as i32 - mx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2516](https://leetcode.cn/problems/take-k-of-each-character-from-left-and-right/description/) · [LeetCode #2516](https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/description/)。

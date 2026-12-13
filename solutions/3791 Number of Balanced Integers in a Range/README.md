@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-balanced-integers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-balanced-integers-in-a-range/description/) · [源码文件](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-balanced-integers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-balanced-integers-in-a-range/description/) | 源码：[JavaScript](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.js) · [Go](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.go) · [Rust](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3791 Number of Balanced Integers in a Range.js](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.js)
 
 ```javascript
@@ -181,9 +183,128 @@ function countBalanced(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[3791 Number of Balanced Integers in a Range.go](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-balanced-integers-in-a-range/description/
+
+func countBalanced(low int64, high int64) int64 {
+	if high < 11 {
+		return 0
+	}
+	if low < 11 {
+		low = 11
+	}
+	const base = 90
+
+	var num []byte
+	var f [20][181]int64
+
+	var dfs func(pos int, diff int, lim bool) int64
+	dfs = func(pos int, diff int, lim bool) int64 {
+		if pos >= len(num) {
+			if diff == 0 {
+				return 1
+			}
+			return 0
+		}
+		if !lim && f[pos][diff+base] != -1 {
+			return f[pos][diff+base]
+		}
+		up := 9
+		if lim {
+			up = int(num[pos] - '0')
+		}
+		var res int64 = 0
+		for i := 0; i <= up; i++ {
+			if pos%2 == 0 {
+				res += dfs(pos+1, diff+i, lim && i == up)
+			} else {
+				res += dfs(pos+1, diff-i, lim && i == up)
+			}
+		}
+		if !lim {
+			f[pos][diff+base] = res
+		}
+		return res
+	}
+
+	num = []byte(fmt.Sprint(low - 1))
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	a := dfs(0, 0, true)
+
+	num = []byte(fmt.Sprint(high))
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	b := dfs(0, 0, true)
+
+	return b - a
+}
+```
+
+### Rust
+
+> 源码：[3791 Number of Balanced Integers in a Range.rs](./3791%20Number%20of%20Balanced%20Integers%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-balanced-integers-in-a-range/description/
+
+impl Solution {
+    pub fn count_balanced(low: i64, high: i64) -> i64 {
+        if high < 11 {
+            return 0;
+        }
+        let low = low.max(11);
+
+        fn dfs(
+            pos: usize,
+            diff: i32,
+            lim: bool,
+            digits: &[u8],
+            memo: &mut [[i64; 181]; 20],
+        ) -> i64 {
+            if pos >= digits.len() {
+                return i64::from(diff == 0);
+            }
+            let idx = (diff + 90) as usize;
+            if !lim && memo[pos][idx] != -1 {
+                return memo[pos][idx];
+            }
+            let up = if lim { (digits[pos] - b'0') as i32 } else { 9 };
+            let mut res = 0;
+            for d in 0..=up {
+                let next_diff = if pos % 2 == 0 { diff + d } else { diff - d };
+                res += dfs(pos + 1, next_diff, lim && d == up, digits, memo);
+            }
+            if !lim {
+                memo[pos][idx] = res;
+            }
+            res
+        }
+
+        fn count_up_to(n: i64) -> i64 {
+            let digits = n.to_string().into_bytes();
+            let mut memo = [[-1i64; 181]; 20];
+            dfs(0, 0, true, &digits, &mut memo)
+        }
+
+        count_up_to(high) - count_up_to(low - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3791](https://leetcode.cn/problems/number-of-balanced-integers-in-a-range/description/) · [LeetCode #3791](https://leetcode.com/problems/number-of-balanced-integers-in-a-range/description/)。

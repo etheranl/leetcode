@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`双指针`、`二分查找`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-good-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-good-subarray/description/) · [源码文件](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-good-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-good-subarray/description/) | 源码：[JavaScript](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.js) · [Go](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.go) · [Rust](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1793 Maximum Score of a Good Subarray.js](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.js)
 
 ```javascript
@@ -132,9 +134,126 @@ function maximumScore(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1793 Maximum Score of a Good Subarray.go](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-good-subarray/description/
+
+func maximumScore(nums []int, k int) (ans int) {
+	n := len(nums)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = -1
+		right[i] = n
+	}
+	stk := []int{}
+	for i, v := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= v {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		v := nums[i]
+		for len(stk) > 0 && nums[stk[len(stk)-1]] > v {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	for i, v := range nums {
+		if left[i]+1 <= k && k <= right[i]-1 {
+			ans = max(ans, v*(right[i]-left[i]-1))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1793 Maximum Score of a Good Subarray.rs](./1793%20Maximum%20Score%20of%20a%20Good%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-good-subarray/description/
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut result = nums[k].cast_unsigned();
+        let mut left = k;
+        let mut left_height = result;
+        let mut right = k;
+        let mut right_height = result;
+
+        loop {
+            let width = (right - left) as u32;
+
+            if left_height < right_height {
+                result = result.max(right_height * width);
+                right += 1;
+
+                if let Some(&next_right_height) = nums.get(right) {
+                    let next_right_height = next_right_height.cast_unsigned();
+
+                    right_height = right_height.min(next_right_height);
+                } else {
+                    loop {
+                        result = result.max(left_height * (right as u32 - left as u32));
+                        left = left.wrapping_sub(1);
+
+                        if let Some(&next_left_height) = nums.get(left) {
+                            left_height = left_height.min(next_left_height.cast_unsigned());
+                        } else {
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+            } else {
+                result = result.max(left_height * width);
+                left = left.wrapping_sub(1);
+
+                if let Some(&next_left_height) = nums.get(left) {
+                    let next_left_height = next_left_height.cast_unsigned();
+
+                    left_height = left_height.min(next_left_height);
+                } else {
+                    loop {
+                        result = result.max(right_height * (right as u32).wrapping_sub(left as _));
+                        right += 1;
+
+                        if let Some(&next_right_height) = nums.get(right) {
+                            right_height = right_height.min(next_right_height.cast_unsigned());
+                        } else {
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1793](https://leetcode.cn/problems/maximum-score-of-a-good-subarray/description/) · [LeetCode #1793](https://leetcode.com/problems/maximum-score-of-a-good-subarray/description/)。

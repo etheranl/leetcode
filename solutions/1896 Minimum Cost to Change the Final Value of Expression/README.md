@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-change-the-final-value-of-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/description/) · [源码文件](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-change-the-final-value-of-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/description/) | 源码：[JavaScript](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.js) · [Go](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.go) · [Rust](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1896 Minimum Cost to Change the Final Value of Expression.js](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.js)
 
 ```javascript
@@ -227,10 +229,125 @@ var minOperationsToFlip = function(expression) {
 };
 ```
 
+### Go
+
+> 源码：[1896 Minimum Cost to Change the Final Value of Expression.go](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/description/
+
+func minOperationsToFlip(expression string) int {
+	type pair struct{ val, cost int }
+	nums := make([]pair, 0)
+	ops := make([]byte, 0)
+	merge := func(op byte) {
+		b := nums[len(nums)-1]
+		a := nums[len(nums)-2]
+		nums = nums[:len(nums)-2]
+		v1, c1, v2, c2 := a.val, a.cost, b.val, b.cost
+		val, cost := 0, 0
+		if op == '&' {
+			val = v1 & v2
+			if v1 == 1 && v2 == 1 {
+				cost = min(c1, c2)
+			} else if v1 == 0 && v2 == 0 {
+				cost = min(c1+c2, 1+min(c1, c2))
+			} else if v1 == 0 {
+				cost = min(c1, 1)
+			} else {
+				cost = min(c2, 1)
+			}
+		} else {
+			val = v1 | v2
+			if v1 == 0 && v2 == 0 {
+				cost = min(c1, c2)
+			} else if v1 == 1 && v2 == 1 {
+				cost = min(c1+c2, 1+min(c1, c2))
+			} else if v1 == 1 {
+				cost = min(c1, 1)
+			} else {
+				cost = min(c2, 1)
+			}
+		}
+		nums = append(nums, pair{val, cost})
+	}
+	for i := 0; i < len(expression); i++ {
+		c := expression[i]
+		if c == '(' {
+			ops = append(ops, c)
+		} else if c == '0' || c == '1' {
+			nums = append(nums, pair{int(c - '0'), 1})
+		} else if c == '&' || c == '|' {
+			for len(ops) > 0 && (ops[len(ops)-1] == '&' || ops[len(ops)-1] == '|') {
+				merge(ops[len(ops)-1])
+				ops = ops[:len(ops)-1]
+			}
+			ops = append(ops, c)
+		} else {
+			for ops[len(ops)-1] != '(' {
+				merge(ops[len(ops)-1])
+				ops = ops[:len(ops)-1]
+			}
+			ops = ops[:len(ops)-1]
+		}
+	}
+	for len(ops) > 0 {
+		merge(ops[len(ops)-1])
+		ops = ops[:len(ops)-1]
+	}
+	return nums[0].cost
+}
+```
+
+### Rust
+
+> 源码：[1896 Minimum Cost to Change the Final Value of Expression.rs](./1896%20Minimum%20Cost%20to%20Change%20the%20Final%20Value%20of%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/description/
+
+use std::str::Bytes;
+
+impl Solution {
+    fn parse_term(iter: &mut Bytes) -> (bool, u32) {
+        match iter.next().unwrap() {
+            b'(' => Self::parse_expression(iter),
+            c => (c != b'0', 1),
+        }
+    }
+
+    fn parse_expression(iter: &mut Bytes) -> (bool, u32) {
+        let mut lhs = Self::parse_term(iter);
+
+        while let Some(operator) = iter.next() {
+            if operator == b')' {
+                break;
+            }
+
+            let rhs = Self::parse_term(iter);
+            let is_or = operator == b'|';
+
+            lhs = match (lhs.0 == is_or, rhs.0 == is_or) {
+                (false, false) => (!is_or, lhs.1.min(rhs.1)),
+                (true, false) | (false, true) => (is_or, 1),
+                (true, true) => (is_or, lhs.1.min(rhs.1) + 1),
+            };
+        }
+
+        lhs
+    }
+
+    pub fn min_operations_to_flip(expression: String) -> i32 {
+        Self::parse_expression(&mut expression.bytes()).1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1896](https://leetcode.cn/problems/minimum-cost-to-change-the-final-value-of-expression/description/) · [LeetCode #1896](https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/description/)。

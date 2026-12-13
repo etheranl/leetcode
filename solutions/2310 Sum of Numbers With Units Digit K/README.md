@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-numbers-with-units-digit-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-numbers-with-units-digit-k/description/) · [源码文件](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-numbers-with-units-digit-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-numbers-with-units-digit-k/description/) | 源码：[JavaScript](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.js) · [Go](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.go) · [Rust](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2310 Sum of Numbers With Units Digit K.js](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.js)
 
 ```javascript
@@ -133,9 +135,71 @@ function minimumNumbers(num, k) {
 }
 ```
 
+### Go
+
+> 源码：[2310 Sum of Numbers With Units Digit K.go](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-numbers-with-units-digit-k/description/
+
+func minimumNumbers(num int, k int) int {
+	if num == 0 {
+		return 0
+	}
+	for i := 1; i <= num; i++ {
+		t := num - k*i
+		if t >= 0 && t%10 == 0 {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2310 Sum of Numbers With Units Digit K.rs](./2310%20Sum%20of%20Numbers%20With%20Units%20Digit%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-numbers-with-units-digit-k/description/
+
+impl Solution {
+    pub fn minimum_numbers(num: i32, k: i32) -> i32 {
+        let num = num as u16;
+        let k = k as u16;
+
+        if num == 0 {
+            return 0;
+        }
+
+        let num_unit_digit = num % 10;
+        let mut x = k;
+        let mut count = 1;
+
+        while x <= num {
+            let unit_digit = x % 10;
+
+            if unit_digit == num_unit_digit {
+                return count;
+            }
+
+            if unit_digit == 0 {
+                return -1;
+            }
+
+            x += k;
+            count += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2310](https://leetcode.cn/problems/sum-of-numbers-with-units-digit-k/description/) · [LeetCode #2310](https://leetcode.com/problems/sum-of-numbers-with-units-digit-k/description/)。

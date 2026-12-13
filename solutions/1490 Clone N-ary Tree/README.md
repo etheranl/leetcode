@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/clone-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clone-n-ary-tree/description/) · [源码文件](./1490%20Clone%20N-ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/clone-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clone-n-ary-tree/description/) | 源码：[JavaScript](./1490%20Clone%20N-ary%20Tree.js) · [Go](./1490%20Clone%20N-ary%20Tree.go) · [Rust](./1490%20Clone%20N-ary%20Tree.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1490 Clone N-ary Tree.js](./1490%20Clone%20N-ary%20Tree.js)
 
 ```javascript
@@ -117,10 +119,70 @@ var cloneTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1490 Clone N-ary Tree.go](./1490%20Clone%20N-ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/clone-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func cloneTree(root *Node) *Node {
+	if root == nil {
+		return nil
+	}
+	children := []*Node{}
+	for _, child := range root.Children {
+		children = append(children, cloneTree(child))
+	}
+	return &Node{root.Val, children}
+}
+```
+
+### Rust
+
+> 源码：[1490 Clone N-ary Tree.rs](./1490%20Clone%20N-ary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/clone-n-ary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Solution {
+    pub fn clone_tree(root: Option<Rc<RefCell<Node>>>) -> Option<Rc<RefCell<Node>>> {
+        let rc = root?;
+        let borrowed = rc.borrow();
+        let children = borrowed
+            .children
+            .iter()
+            .map(|c| Self::clone_tree(c.clone()))
+            .collect();
+        Some(Rc::new(RefCell::new(Node {
+            val: borrowed.val,
+            children,
+        })))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1490](https://leetcode.cn/problems/clone-n-ary-tree/description/) · [LeetCode #1490](https://leetcode.com/problems/clone-n-ary-tree/description/)。

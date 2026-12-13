@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-number-of-string-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-number-of-string-pairs/description/) · [源码文件](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-number-of-string-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-number-of-string-pairs/description/) | 源码：[JavaScript](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.js) · [Go](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.go) · [Rust](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2744 Find Maximum Number of String Pairs.js](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.js)
 
 ```javascript
@@ -138,9 +140,58 @@ function maximumNumberOfStringPairs(words) {
 }
 ```
 
+### Go
+
+> 源码：[2744 Find Maximum Number of String Pairs.go](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-number-of-string-pairs/description/
+
+func maximumNumberOfStringPairs(words []string) (ans int) {
+	cnt := map[int]int{}
+	for _, w := range words {
+		a, b := int(w[0]-'a'), int(w[1]-'a')
+		ans += cnt[b<<5|a]
+		cnt[a<<5|b]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2744 Find Maximum Number of String Pairs.rs](./2744%20Find%20Maximum%20Number%20of%20String%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-number-of-string-pairs/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn maximum_number_of_string_pairs(words: Vec<String>) -> i32 {
+        let mut reversed = HashSet::new();
+        let mut result = 0;
+
+        for word in words {
+            let mut word = word.into_bytes();
+
+            if reversed.remove(word.as_slice()) {
+                result += 1;
+            } else {
+                word.reverse();
+                reversed.insert(word);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2744](https://leetcode.cn/problems/find-maximum-number-of-string-pairs/description/) · [LeetCode #2744](https://leetcode.com/problems/find-maximum-number-of-string-pairs/description/)。

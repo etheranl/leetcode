@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/confusing-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/confusing-number-ii/description/) · [源码文件](./1088%20Confusing%20Number%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/confusing-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/confusing-number-ii/description/) | 源码：[JavaScript](./1088%20Confusing%20Number%20II.js) · [Go](./1088%20Confusing%20Number%20II.go) · [Rust](./1088%20Confusing%20Number%20II.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1088 Confusing Number II.js](./1088%20Confusing%20Number%20II.js)
 
 ```javascript
@@ -158,9 +160,93 @@ function confusingNumberII(n) {
 }
 ```
 
+### Go
+
+> 源码：[1088 Confusing Number II.go](./1088%20Confusing%20Number%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/confusing-number-ii/description/
+
+func confusingNumberII(n int) int {
+	d := [10]int{0, 1, -1, -1, -1, -1, 9, -1, 8, 6}
+	s := strconv.Itoa(n)
+	check := func(x int) bool {
+		y := 0
+		for t := x; t > 0; t /= 10 {
+			v := t % 10
+			y = y*10 + d[v]
+		}
+		return x != y
+	}
+	var dfs func(pos int, limit bool, x int) int
+	dfs = func(pos int, limit bool, x int) (ans int) {
+		if pos >= len(s) {
+			if check(x) {
+				return 1
+			}
+			return 0
+		}
+		up := 9
+		if limit {
+			up = int(s[pos] - '0')
+		}
+		for i := 0; i <= up; i++ {
+			if d[i] != -1 {
+				ans += dfs(pos+1, limit && i == up, x*10+i)
+			}
+		}
+		return
+	}
+	return dfs(0, true, 0)
+}
+```
+
+### Rust
+
+> 源码：[1088 Confusing Number II.rs](./1088%20Confusing%20Number%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/confusing-number-ii/description/
+
+impl Solution {
+    pub fn confusing_number_ii(n: i32) -> i32 {
+        const ROT: [i32; 10] = [0, 1, -1, -1, -1, -1, 9, -1, 8, 6];
+        let s = n.to_string();
+        let bytes = s.as_bytes();
+
+        fn check(mut x: i64) -> bool {
+            let orig = x;
+            let mut y = 0i64;
+            while x > 0 {
+                let v = (x % 10) as usize;
+                y = y * 10 + ROT[v] as i64;
+                x /= 10;
+            }
+            orig != y
+        }
+
+        fn dfs(pos: usize, limit: bool, x: i64, bytes: &[u8]) -> i32 {
+            if pos >= bytes.len() {
+                return i32::from(check(x));
+            }
+            let up = if limit { (bytes[pos] - b'0') as i32 } else { 9 };
+            let mut ans = 0;
+            for i in 0..=up {
+                if ROT[i as usize] != -1 {
+                    ans += dfs(pos + 1, limit && i == up, x * 10 + i as i64, bytes);
+                }
+            }
+            ans
+        }
+
+        dfs(0, true, 0, bytes)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1088](https://leetcode.cn/problems/confusing-number-ii/description/) · [LeetCode #1088](https://leetcode.com/problems/confusing-number-ii/description/)。

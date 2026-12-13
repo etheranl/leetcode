@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-array-is-sorted-and-rotated/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/description/) · [源码文件](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-array-is-sorted-and-rotated/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/description/) | 源码：[JavaScript](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.js) · [Go](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.go) · [Rust](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1752 Check if Array Is Sorted and Rotated.js](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.js)
 
 ```javascript
@@ -117,9 +119,45 @@ function check(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1752 Check if Array Is Sorted and Rotated.go](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/description/
+
+func check(nums []int) bool {
+	cnt := 0
+	for i, x := range nums {
+		if x > nums[(i+1)%len(nums)] {
+			cnt++
+		}
+	}
+	return cnt <= 1
+}
+```
+
+### Rust
+
+> 源码：[1752 Check if Array Is Sorted and Rotated.rs](./1752%20Check%20if%20Array%20Is%20Sorted%20and%20Rotated.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/description/
+
+impl Solution {
+    pub fn check(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let cnt = nums.iter().enumerate().fold(0, |cnt, (i, &x)| {
+            cnt + if x > nums[(i + 1) % n] { 1 } else { 0 }
+        });
+        cnt <= 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1752](https://leetcode.cn/problems/check-if-array-is-sorted-and-rotated/description/) · [LeetCode #1752](https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/description/)。

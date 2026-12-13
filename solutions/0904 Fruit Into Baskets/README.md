@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fruit-into-baskets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruit-into-baskets/description/) · [源码文件](./904%20Fruit%20Into%20Baskets.js)
+> [力扣中文题面](https://leetcode.cn/problems/fruit-into-baskets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruit-into-baskets/description/) | 源码：[JavaScript](./904%20Fruit%20Into%20Baskets.js) · [Go](./904%20Fruit%20Into%20Baskets.go) · [Rust](./904%20Fruit%20Into%20Baskets.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[904 Fruit Into Baskets.js](./904%20Fruit%20Into%20Baskets.js)
 
 ```javascript
@@ -170,9 +172,69 @@ function totalFruit(fruits) {
 }
 ```
 
+### Go
+
+> 源码：[904 Fruit Into Baskets.go](./904%20Fruit%20Into%20Baskets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fruit-into-baskets/description/
+
+func totalFruit(fruits []int) int {
+	cnt := map[int]int{}
+	ans, j := 0, 0
+	for i, x := range fruits {
+		cnt[x]++
+		for ; len(cnt) > 2; j++ {
+			y := fruits[j]
+			cnt[y]--
+			if cnt[y] == 0 {
+				delete(cnt, y)
+			}
+		}
+		ans = max(ans, i-j+1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[904 Fruit Into Baskets.rs](./904%20Fruit%20Into%20Baskets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fruit-into-baskets/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn total_fruit(fruits: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        let mut ans = 0;
+        let mut j = 0;
+
+        for (i, &x) in fruits.iter().enumerate() {
+            *cnt.entry(x).or_insert(0) += 1;
+
+            while cnt.len() > 2 {
+                let y = fruits[j];
+                j += 1;
+                *cnt.get_mut(&y).unwrap() -= 1;
+                if cnt[&y] == 0 {
+                    cnt.remove(&y);
+                }
+            }
+
+            ans = ans.max(i - j + 1);
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #904](https://leetcode.cn/problems/fruit-into-baskets/description/) · [LeetCode #904](https://leetcode.com/problems/fruit-into-baskets/description/)。

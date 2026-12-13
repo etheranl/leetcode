@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`数组`、`矩阵`、`Edmonds–Karp 算法`、`Dinic 算法`、`MPM 算法`、`Push-Relabel 算法`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/) · [源码文件](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/) | 源码：[JavaScript](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.js) · [Go](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.go) · [Rust](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2123 Minimum Operations to Remove Adjacent Ones in Matrix.js](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.js)
 
 ```javascript
@@ -157,9 +159,131 @@ function minimumOperations(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2123 Minimum Operations to Remove Adjacent Ones in Matrix.go](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/
+
+func minimumOperations(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	vis := map[int]bool{}
+	match := make([]int, m*n)
+	for i := range match {
+		match[i] = -1
+	}
+	g := map[int][]int{}
+	for i, row := range grid {
+		for j, v := range row {
+			if (i+j)&1 == 1 && v == 1 {
+				x := i*n + j
+				if i < m-1 && grid[i+1][j] == 1 {
+					g[x] = append(g[x], x+n)
+				}
+				if i > 0 && grid[i-1][j] == 1 {
+					g[x] = append(g[x], x-n)
+				}
+				if j < n-1 && grid[i][j+1] == 1 {
+					g[x] = append(g[x], x+1)
+				}
+				if j > 0 && grid[i][j-1] == 1 {
+					g[x] = append(g[x], x-1)
+				}
+			}
+		}
+	}
+	var find func(int) int
+	find = func(i int) int {
+		for _, j := range g[i] {
+			if !vis[j] {
+				vis[j] = true
+				if match[j] == -1 || find(match[j]) == 1 {
+					match[j] = i
+					return 1
+				}
+			}
+		}
+		return 0
+	}
+	for i := range g {
+		ans += find(i)
+		vis = map[int]bool{}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2123 Minimum Operations to Remove Adjacent Ones in Matrix.rs](./2123%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/
+
+impl Solution {
+    pub fn minimum_operations(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let total = m * n;
+        let mut match_arr = vec![usize::MAX; total];
+        let mut g = vec![Vec::new(); total];
+        let mut odd_nodes = Vec::new();
+        for i in 0..m {
+            for j in 0..n {
+                if (i + j) & 1 == 1 && grid[i][j] == 1 {
+                    let x = i * n + j;
+                    odd_nodes.push(x);
+                    if i + 1 < m && grid[i + 1][j] == 1 {
+                        g[x].push(x + n);
+                    }
+                    if i > 0 && grid[i - 1][j] == 1 {
+                        g[x].push(x - n);
+                    }
+                    if j + 1 < n && grid[i][j + 1] == 1 {
+                        g[x].push(x + 1);
+                    }
+                    if j > 0 && grid[i][j - 1] == 1 {
+                        g[x].push(x - 1);
+                    }
+                }
+            }
+        }
+
+        fn find(
+            i: usize,
+            stamp: usize,
+            g: &[Vec<usize>],
+            vis: &mut [usize],
+            match_arr: &mut [usize],
+        ) -> bool {
+            for &j in &g[i] {
+                if vis[j] != stamp {
+                    vis[j] = stamp;
+                    if match_arr[j] == usize::MAX || find(match_arr[j], stamp, g, vis, match_arr) {
+                        match_arr[j] = i;
+                        return true;
+                    }
+                }
+            }
+            false
+        }
+
+        let mut vis = vec![0usize; total];
+        let mut ans = 0;
+        for (idx, &i) in odd_nodes.iter().enumerate() {
+            if find(i, idx + 1, &g, &mut vis, &mut match_arr) {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2123](https://leetcode.cn/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/) · [LeetCode #2123](https://leetcode.com/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/description/)。

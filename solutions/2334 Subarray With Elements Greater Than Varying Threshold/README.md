@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`并查集`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarray-with-elements-greater-than-varying-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-with-elements-greater-than-varying-threshold/description/) · [源码文件](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarray-with-elements-greater-than-varying-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-with-elements-greater-than-varying-threshold/description/) | 源码：[JavaScript](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.js) · [Go](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.go) · [Rust](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2334 Subarray With Elements Greater Than Varying Threshold.js](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.js)
 
 ```javascript
@@ -131,10 +133,81 @@ var validSubarraySize = function(nums, threshold) {
 };
 ```
 
+### Go
+
+> 源码：[2334 Subarray With Elements Greater Than Varying Threshold.go](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarray-with-elements-greater-than-varying-threshold/description/
+
+func validSubarraySize(nums []int, threshold int) int {
+	n := len(nums)
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	merge := func(a, b int) {
+		pa, pb := find(a), find(b)
+		if pa == pb {
+			return
+		}
+		p[pa] = pb
+		size[pb] += size[pa]
+	}
+
+	arr := make([][]int, n)
+	for i, v := range nums {
+		arr[i] = []int{v, i}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		return arr[i][0] > arr[j][0]
+	})
+	vis := make([]bool, n)
+	for _, e := range arr {
+		v, i := e[0], e[1]
+		if i > 0 && vis[i-1] {
+			merge(i, i-1)
+		}
+		if i < n-1 && vis[i+1] {
+			merge(i, i+1)
+		}
+		if v > threshold/size[find(i)] {
+			return size[find(i)]
+		}
+		vis[i] = true
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2334 Subarray With Elements Greater Than Varying Threshold.rs](./2334%20Subarray%20With%20Elements%20Greater%20Than%20Varying%20Threshold.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarray-with-elements-greater-than-varying-threshold/description/
+
+impl Solution {
+    pub fn valid_subarray_size(nums: Vec<i32>, threshold: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2334](https://leetcode.cn/problems/subarray-with-elements-greater-than-varying-threshold/description/) · [LeetCode #2334](https://leetcode.com/problems/subarray-with-elements-greater-than-varying-threshold/description/)。

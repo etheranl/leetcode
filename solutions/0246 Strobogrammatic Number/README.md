@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number/description/) · [源码文件](./246%20Strobogrammatic%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number/description/) | 源码：[JavaScript](./246%20Strobogrammatic%20Number.js) · [Go](./246%20Strobogrammatic%20Number.go) · [Rust](./246%20Strobogrammatic%20Number.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[246 Strobogrammatic Number.js](./246%20Strobogrammatic%20Number.js)
 
 ```javascript
@@ -116,9 +118,60 @@ var isStrobogrammatic = function(num) {
 };
 ```
 
+### Go
+
+> 源码：[246 Strobogrammatic Number.go](./246%20Strobogrammatic%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strobogrammatic-number/description/
+
+func isStrobogrammatic(num string) bool {
+	d := []int{0, 1, -1, -1, -1, -1, 9, -1, 8, 6}
+	for i, j := 0, len(num)-1; i <= j; i, j = i+1, j-1 {
+		a, b := int(num[i]-'0'), int(num[j]-'0')
+		if d[a] != b {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[246 Strobogrammatic Number.rs](./246%20Strobogrammatic%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strobogrammatic-number/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn is_strobogrammatic(nums: String) -> bool {
+        let map: HashMap<char, char> =
+            vec![('0', '0'), ('1', '1'), ('6', '9'), ('8', '8'), ('9', '6')]
+                .into_iter()
+                .collect();
+        let nums: Vec<char> = nums.chars().collect();
+        let n = nums.len();
+        for i in 0..nums.len() {
+            if let Some(&x) = map.get(&nums[n - 1 - i]) {
+                if nums[i] != x {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #246](https://leetcode.cn/problems/strobogrammatic-number/description/) · [LeetCode #246](https://leetcode.com/problems/strobogrammatic-number/description/)。

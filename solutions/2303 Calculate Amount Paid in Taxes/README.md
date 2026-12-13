@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-amount-paid-in-taxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-amount-paid-in-taxes/description/) · [源码文件](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-amount-paid-in-taxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-amount-paid-in-taxes/description/) | 源码：[JavaScript](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.js) · [Go](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.go) · [Rust](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2303 Calculate Amount Paid in Taxes.js](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.js)
 
 ```javascript
@@ -129,9 +131,50 @@ function calculateTax(brackets, income) {
 }
 ```
 
+### Go
+
+> 源码：[2303 Calculate Amount Paid in Taxes.go](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/calculate-amount-paid-in-taxes/description/
+
+func calculateTax(brackets [][]int, income int) float64 {
+	var ans, prev int
+	for _, e := range brackets {
+		upper, percent := e[0], e[1]
+		ans += max(0, min(income, upper)-prev) * percent
+		prev = upper
+	}
+	return float64(ans) / 100.0
+}
+```
+
+### Rust
+
+> 源码：[2303 Calculate Amount Paid in Taxes.rs](./2303%20Calculate%20Amount%20Paid%20in%20Taxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/calculate-amount-paid-in-taxes/description/
+
+impl Solution {
+    pub fn calculate_tax(brackets: Vec<Vec<i32>>, income: i32) -> f64 {
+        let mut res = 0f64;
+        let mut pre = 0i32;
+        for bracket in brackets.iter() {
+            res += f64::from(income.min(bracket[0]) - pre) * f64::from(bracket[1]) * 0.01;
+            if income <= bracket[0] {
+                break;
+            }
+            pre = bracket[0];
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2303](https://leetcode.cn/problems/calculate-amount-paid-in-taxes/description/) · [LeetCode #2303](https://leetcode.com/problems/calculate-amount-paid-in-taxes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-amount-of-money-robot-can-earn/description/) · [源码文件](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-amount-of-money-robot-can-earn/description/) | 源码：[JavaScript](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.js) · [Go](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.go) · [Rust](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3418 Maximum Amount of Money Robot Can Earn.js](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.js)
 
 ```javascript
@@ -175,9 +177,106 @@ function maximumAmount(coins) {
 }
 ```
 
+### Go
+
+> 源码：[3418 Maximum Amount of Money Robot Can Earn.go](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-amount-of-money-robot-can-earn/description/
+
+func maximumAmount(coins [][]int) int {
+	m, n := len(coins), len(coins[0])
+	f := make([][][]int, m)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, 3)
+			for k := range f[i][j] {
+				f[i][j][k] = math.MinInt32
+			}
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i >= m || j >= n {
+			return math.MinInt32 / 2
+		}
+		if f[i][j][k] != math.MinInt32 {
+			return f[i][j][k]
+		}
+		if i == m-1 && j == n-1 {
+			if k > 0 {
+				return max(0, coins[i][j])
+			}
+			return coins[i][j]
+		}
+		ans := coins[i][j] + max(dfs(i+1, j, k), dfs(i, j+1, k))
+		if coins[i][j] < 0 && k > 0 {
+			ans = max(ans, max(dfs(i+1, j, k-1), dfs(i, j+1, k-1)))
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, 0, 2)
+}
+```
+
+### Rust
+
+> 源码：[3418 Maximum Amount of Money Robot Can Earn.rs](./3418%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-amount-of-money-robot-can-earn/description/
+
+impl Solution {
+    pub fn maximum_amount(coins: Vec<Vec<i32>>) -> i32 {
+        let mut iter = coins.iter();
+        let mut prev = (0, 0, 0);
+
+        let mut cache = iter
+            .next()
+            .into_iter()
+            .flatten()
+            .map(|&coins| {
+                prev = (
+                    prev.0 + coins,
+                    i32::max(prev.0, prev.1 + coins),
+                    i32::max(prev.1, prev.2 + coins),
+                );
+
+                prev
+            })
+            .collect::<Box<_>>();
+
+        for row in iter {
+            prev = (i32::MIN / 2, i32::MIN / 2, i32::MIN / 2);
+
+            cache.iter_mut().zip(row).for_each(|(target, &coins)| {
+                prev = (
+                    i32::max(prev.0, target.0),
+                    i32::max(prev.1, target.1),
+                    i32::max(prev.2, target.2),
+                );
+
+                prev = (
+                    prev.0 + coins,
+                    i32::max(prev.0, prev.1 + coins),
+                    i32::max(prev.1, prev.2 + coins),
+                );
+
+                *target = prev;
+            });
+        }
+
+        i32::max(i32::max(prev.0, prev.1), prev.2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3418](https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/description/) · [LeetCode #3418](https://leetcode.com/problems/maximum-amount-of-money-robot-can-earn/description/)。

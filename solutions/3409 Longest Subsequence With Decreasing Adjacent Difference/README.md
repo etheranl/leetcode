@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-decreasing-adjacent-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-decreasing-adjacent-difference/description/) · [源码文件](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-decreasing-adjacent-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-decreasing-adjacent-difference/description/) | 源码：[JavaScript](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.js) · [Go](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.go) · [Rust](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3409 Longest Subsequence With Decreasing Adjacent Difference.js](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.js)
 
 ```javascript
@@ -132,10 +134,88 @@ var longestSubsequence = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3409 Longest Subsequence With Decreasing Adjacent Difference.go](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-decreasing-adjacent-difference/description/
+
+func longestSubsequence(nums []int) int {
+	mx := 0
+	for _, x := range nums {
+		if x > mx {
+			mx = x
+		}
+	}
+	dp := make([][]int, mx)
+	for i := range dp {
+		dp[i] = make([]int, mx)
+	}
+	result := 2
+	for _, x := range nums {
+		x--
+		row := dp[x]
+		for nx := 0; nx < mx; nx++ {
+			d := nx - x
+			if d < 0 {
+				d = -d
+			}
+			if cand := dp[nx][d] + 1; cand > row[d] {
+				row[d] = cand
+			}
+		}
+		for d := mx - 2; d >= 0; d-- {
+			if row[d+1] > row[d] {
+				row[d] = row[d+1]
+			}
+		}
+		if row[0] > result {
+			result = row[0]
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3409 Longest Subsequence With Decreasing Adjacent Difference.rs](./3409%20Longest%20Subsequence%20With%20Decreasing%20Adjacent%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-decreasing-adjacent-difference/description/
+
+impl Solution {
+    pub fn longest_subsequence(nums: Vec<i32>) -> i32 {
+        let mx = *nums.iter().max().unwrap() as usize;
+        let mut dp = vec![vec![0i32; mx]; mx];
+        let mut result = 2i32;
+
+        for val in nums {
+            let x = (val - 1) as usize;
+            for nx in 0..mx {
+                let d = x.abs_diff(nx);
+                let cand = dp[nx][d] + 1;
+                if cand > dp[x][d] {
+                    dp[x][d] = cand;
+                }
+            }
+            for d in (0..mx.saturating_sub(1)).rev() {
+                if dp[x][d + 1] > dp[x][d] {
+                    dp[x][d] = dp[x][d + 1];
+                }
+            }
+            result = result.max(dp[x][0]);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3409](https://leetcode.cn/problems/longest-subsequence-with-decreasing-adjacent-difference/description/) · [LeetCode #3409](https://leetcode.com/problems/longest-subsequence-with-decreasing-adjacent-difference/description/)。

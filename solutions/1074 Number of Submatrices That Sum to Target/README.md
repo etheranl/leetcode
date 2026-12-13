@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/description/) · [源码文件](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/description/) | 源码：[JavaScript](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.js) · [Go](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.go) · [Rust](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1074 Number of Submatrices That Sum to Target.js](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.js)
 
 ```javascript
@@ -146,9 +148,104 @@ function f(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[1074 Number of Submatrices That Sum to Target.go](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/description/
+
+func numSubmatrixSumTarget(matrix [][]int, target int) (ans int) {
+	m, n := len(matrix), len(matrix[0])
+	for i := 0; i < m; i++ {
+		col := make([]int, n)
+		for j := i; j < m; j++ {
+			for k := 0; k < n; k++ {
+				col[k] += matrix[j][k]
+			}
+			ans += f(col, target)
+		}
+	}
+	return
+}
+
+func f(nums []int, target int) (cnt int) {
+	d := map[int]int{0: 1}
+	s := 0
+	for _, x := range nums {
+		s += x
+		if v, ok := d[s-target]; ok {
+			cnt += v
+		}
+		d[s]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1074 Number of Submatrices That Sum to Target.rs](./1074%20Number%20of%20Submatrices%20That%20Sum%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn num_submatrix_sum_target(matrix: Vec<Vec<i32>>, target: i32) -> i32 {
+        let mut matrix = matrix;
+        let mut sum_counts = HashMap::with_capacity(matrix.first().map_or(0, Vec::len));
+        let mut result = 0;
+
+        for i in 0..matrix.len() {
+            let mut iter = matrix[i..].iter_mut().map(Vec::as_mut_slice);
+            let buffer = iter.next().unwrap();
+            let mut sum = 0;
+
+            sum_counts.insert(0, 1);
+
+            for value in &*buffer {
+                sum += *value;
+
+                if let Some(&count) = sum_counts.get(&(sum - target)) {
+                    result += count;
+                }
+
+                sum_counts.entry(sum).and_modify(|count| *count += 1).or_insert(1);
+            }
+
+            sum_counts.clear();
+
+            for row in iter {
+                let mut sum = 0;
+
+                sum_counts.insert(0, 1);
+
+                for (top_sum, &mut value) in buffer.iter_mut().zip(row) {
+                    *top_sum += value;
+                    sum += *top_sum;
+
+                    if let Some(&count) = sum_counts.get(&(sum - target)) {
+                        result += count;
+                    }
+
+                    sum_counts.entry(sum).and_modify(|count| *count += 1).or_insert(1);
+                }
+
+                sum_counts.clear();
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1074](https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/description/) · [LeetCode #1074](https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/description/)。

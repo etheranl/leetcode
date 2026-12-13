@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-numbers-non-positive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-numbers-non-positive/description/) · [源码文件](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-numbers-non-positive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-numbers-non-positive/description/) | 源码：[JavaScript](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.js) · [Go](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.go) · [Rust](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2702 Minimum Operations to Make Numbers Non-positive.js](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.js)
 
 ```javascript
@@ -129,9 +131,77 @@ function minOperations(nums, x, y) {
 }
 ```
 
+### Go
+
+> 源码：[2702 Minimum Operations to Make Numbers Non-positive.go](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-numbers-non-positive/description/
+
+func minOperations(nums []int, x int, y int) int {
+	check := func(t int) bool {
+		cnt := 0
+		for _, v := range nums {
+			if v > t*y {
+				cnt += (v - t*y + x - y - 1) / (x - y)
+			}
+		}
+		return cnt <= t
+	}
+
+	l, r := 0, slices.Max(nums)
+	for l < r {
+		mid := (l + r) >> 1
+		if check(mid) {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2702 Minimum Operations to Make Numbers Non-positive.rs](./2702%20Minimum%20Operations%20to%20Make%20Numbers%20Non-positive.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-numbers-non-positive/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, x: i32, y: i32) -> i32 {
+        let x = x as i64;
+        let y = y as i64;
+        let check = |t: i64| -> bool {
+            let mut cnt = 0i64;
+            for &v in &nums {
+                let v = v as i64;
+                if v > t * y {
+                    cnt += (v - t * y + x - y - 1) / (x - y);
+                }
+            }
+            cnt <= t
+        };
+
+        let mut l = 0i64;
+        let mut r = *nums.iter().max().unwrap_or(&0) as i64;
+        while l < r {
+            let mid = l + ((r - l) >> 1);
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2702](https://leetcode.cn/problems/minimum-operations-to-make-numbers-non-positive/description/) · [LeetCode #2702](https://leetcode.com/problems/minimum-operations-to-make-numbers-non-positive/description/)。

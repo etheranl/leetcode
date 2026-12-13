@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strange-printer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strange-printer/description/) · [源码文件](./664%20Strange%20Printer.js)
+> [力扣中文题面](https://leetcode.cn/problems/strange-printer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strange-printer/description/) | 源码：[JavaScript](./664%20Strange%20Printer.js) · [Go](./664%20Strange%20Printer.go) · [Rust](./664%20Strange%20Printer.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[664 Strange Printer.js](./664%20Strange%20Printer.js)
 
 ```javascript
@@ -142,9 +144,104 @@ function strangePrinter(s) {
 }
 ```
 
+### Go
+
+> 源码：[664 Strange Printer.go](./664%20Strange%20Printer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strange-printer/description/
+
+func strangePrinter(s string) int {
+	n := len(s)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = 1 << 30
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		f[i][i] = 1
+		for j := i + 1; j < n; j++ {
+			if s[i] == s[j] {
+				f[i][j] = f[i][j-1]
+			} else {
+				for k := i; k < j; k++ {
+					f[i][j] = min(f[i][j], f[i][k]+f[k+1][j])
+				}
+			}
+		}
+	}
+	return f[0][n-1]
+}
+```
+
+### Rust
+
+> 源码：[664 Strange Printer.rs](./664%20Strange%20Printer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strange-printer/description/
+
+struct Cache {
+    buffer: Box<[u8]>,
+    n: usize,
+}
+
+impl Cache {
+    fn new(n: usize) -> Self {
+        Self {
+            buffer: vec![0; (n - 1) * (n - 1)].into_boxed_slice(),
+            n: n - 1,
+        }
+    }
+
+    fn get(&self, length: usize, start: usize) -> u8 {
+        if length < 2 {
+            length as _
+        } else {
+            self.buffer[self.n * (length - 2) + start]
+        }
+    }
+
+    fn set(&mut self, length: usize, start: usize, value: u8) {
+        self.buffer[self.n * (length - 2) + start] = value;
+    }
+}
+
+impl Solution {
+    pub fn strange_printer(s: String) -> i32 {
+        let mut s = s.into_bytes();
+
+        s.dedup();
+
+        let n = s.len();
+        let mut cache = Cache::new(n);
+
+        for length in 2..=n {
+            for start in 0..=(n - length) {
+                let mut value = cache.get(length - 1, start + 1) + 1;
+                let (first, rest) = s[start..start + length].split_first().unwrap();
+
+                for (i, c) in rest.iter().enumerate() {
+                    if c == first {
+                        value = value.min(cache.get(i, start + 1) + cache.get(length - (i + 1), start + 1 + i));
+                    }
+                }
+
+                cache.set(length, start, value);
+            }
+        }
+
+        cache.get(n, 0).into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #664](https://leetcode.cn/problems/strange-printer/description/) · [LeetCode #664](https://leetcode.com/problems/strange-printer/description/)。

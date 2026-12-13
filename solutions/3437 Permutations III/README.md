@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutations-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-iii/description/) · [源码文件](./3437%20Permutations%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutations-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-iii/description/) | 源码：[JavaScript](./3437%20Permutations%20III.js) · [Go](./3437%20Permutations%20III.go) · [Rust](./3437%20Permutations%20III.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3437 Permutations III.js](./3437%20Permutations%20III.js)
 
 ```javascript
@@ -132,9 +134,74 @@ function permute(n) {
 }
 ```
 
+### Go
+
+> 源码：[3437 Permutations III.go](./3437%20Permutations%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutations-iii/description/
+
+func permute(n int) (ans [][]int) {
+	vis := make([]bool, n+1)
+	t := make([]int, n)
+	var dfs func(i int)
+	dfs = func(i int) {
+		if i >= n {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		for j := 1; j <= n; j++ {
+			if !vis[j] && (i == 0 || t[i-1]%2 != j%2) {
+				vis[j] = true
+				t[i] = j
+				dfs(i + 1)
+				vis[j] = false
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3437 Permutations III.rs](./3437%20Permutations%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutations-iii/description/
+
+impl Solution {
+    pub fn permute(n: i32) -> Vec<Vec<i32>> {
+        let n = n as usize;
+        let mut vis = vec![false; n + 1];
+        let mut t = vec![0i32; n];
+        let mut ans = Vec::new();
+
+        fn dfs(i: usize, n: usize, vis: &mut [bool], t: &mut [i32], ans: &mut Vec<Vec<i32>>) {
+            if i == n {
+                ans.push(t.to_vec());
+                return;
+            }
+            for j in 1..=n {
+                if !vis[j] && (i == 0 || (t[i - 1] % 2) != ((j as i32) % 2)) {
+                    vis[j] = true;
+                    t[i] = j as i32;
+                    dfs(i + 1, n, vis, t, ans);
+                    vis[j] = false;
+                }
+            }
+        }
+
+        dfs(0, n, &mut vis, &mut t, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3437](https://leetcode.cn/problems/permutations-iii/description/) · [LeetCode #3437](https://leetcode.com/problems/permutations-iii/description/)。

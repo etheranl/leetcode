@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strong-password-checker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strong-password-checker/description/) · [源码文件](./420%20Strong%20Password%20Checker.js)
+> [力扣中文题面](https://leetcode.cn/problems/strong-password-checker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strong-password-checker/description/) | 源码：[JavaScript](./420%20Strong%20Password%20Checker.js) · [Go](./420%20Strong%20Password%20Checker.go) · [Rust](./420%20Strong%20Password%20Checker.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[420 Strong Password Checker.js](./420%20Strong%20Password%20Checker.js)
 
 ```javascript
@@ -136,9 +138,175 @@ var strongPasswordChecker = function (password) {
 };
 ```
 
+### Go
+
+> 源码：[420 Strong Password Checker.go](./420%20Strong%20Password%20Checker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strong-password-checker/description/
+
+func strongPasswordChecker(password string) int {
+	n := len(password)
+	hasLower, hasUpper, hasDigit := false, false, false
+	for i := 0; i < n; i++ {
+		c := password[i]
+		switch {
+		case c >= 'a' && c <= 'z':
+			hasLower = true
+		case c >= 'A' && c <= 'Z':
+			hasUpper = true
+		case c >= '0' && c <= '9':
+			hasDigit = true
+		}
+	}
+	missing := 3
+	if hasLower {
+		missing--
+	}
+	if hasUpper {
+		missing--
+	}
+	if hasDigit {
+		missing--
+	}
+
+	replace, one, two := 0, 0, 0
+	for i := 0; i < n; {
+		j := i
+		for j < n && password[j] == password[i] {
+			j++
+		}
+		runLen := j - i
+		if runLen >= 3 {
+			replace += runLen / 3
+			if runLen%3 == 0 {
+				one++
+			} else if runLen%3 == 1 {
+				two++
+			}
+		}
+		i = j
+	}
+
+	maxInt := func(a, b int) int {
+		if a > b {
+			return a
+		}
+		return b
+	}
+	minInt := func(a, b int) int {
+		if a < b {
+			return a
+		}
+		return b
+	}
+
+	if n < 6 {
+		return maxInt(missing, 6-n)
+	}
+	if n <= 20 {
+		return maxInt(missing, replace)
+	}
+	remove := n - 20
+	replace -= minInt(remove, one)
+	replace -= minInt(maxInt(remove-one, 0), two*2) / 2
+	replace -= maxInt(remove-one-2*two, 0) / 3
+	return remove + maxInt(missing, replace)
+}
+```
+
+### Rust
+
+> 源码：[420 Strong Password Checker.rs](./420%20Strong%20Password%20Checker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strong-password-checker/description/
+
+impl Solution {
+    fn get_streaks(s: &[u8]) -> (usize, usize, usize) {
+        let length = s.len();
+        let mut replace_steps = 0;
+        let mut zero = 0;
+        let mut one = 0;
+        let mut iter = s.iter().copied().enumerate();
+        let mut start = 0;
+        let mut prev = iter.next().unwrap().1;
+
+        for (i, c) in iter {
+            if c != prev {
+                let streak_length = i - start;
+
+                if streak_length > 2 {
+                    replace_steps += streak_length / 3;
+
+                    match streak_length % 3 {
+                        0 => zero += 1,
+                        1 => one += 1,
+                        _ => {}
+                    }
+                }
+
+                start = i;
+                prev = c;
+            }
+        }
+
+        let streak_length = length - start;
+
+        if streak_length > 2 {
+            replace_steps += streak_length / 3;
+
+            match streak_length % 3 {
+                0 => zero += 1,
+                1 => one += 1,
+                _ => {}
+            }
+        }
+
+        (replace_steps, zero, one)
+    }
+
+    pub fn strong_password_checker(password: String) -> i32 {
+        let password = password.into_bytes();
+        let length = password.len();
+
+        let required_steps = 3
+            - usize::from(password.iter().any(u8::is_ascii_lowercase))
+            - usize::from(password.iter().any(u8::is_ascii_uppercase))
+            - usize::from(password.iter().any(u8::is_ascii_digit));
+
+        if length < 6 {
+            required_steps.max(6 - length) as _
+        } else {
+            let (mut replace_steps, zero, one) = Self::get_streaks(&password);
+
+            if length < 21 {
+                required_steps.max(replace_steps) as _
+            } else {
+                let need_to_delete = length - 20;
+
+                if need_to_delete <= zero {
+                    replace_steps -= need_to_delete;
+                } else if need_to_delete <= (zero + one) {
+                    replace_steps -= zero;
+                    replace_steps -= (need_to_delete - zero) / 2;
+                } else {
+                    replace_steps -= zero;
+                    replace_steps -= one;
+                    replace_steps = replace_steps.saturating_sub((need_to_delete - (zero + one * 2)) / 3);
+                }
+
+                (need_to_delete + replace_steps.max(required_steps)) as _
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #420](https://leetcode.cn/problems/strong-password-checker/description/) · [LeetCode #420](https://leetcode.com/problems/strong-password-checker/description/)。

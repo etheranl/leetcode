@@ -1,9 +1,11 @@
-# JavaScript Algorithm Templates & V8 Performance Guide
-# JavaScript 算法模板库与 V8 性能避坑指南
+# Multi-Language Algorithm Templates & Performance Guide
+# 多语言算法模板库（JS · Go · Rust）与性能避坑指南
 
-> Zero-dependency, battle-tested data structures and algorithms written specifically for **Node.js / V8 / LeetCode JavaScript**. Every template is verified by [`templates.test.js`](./templates.test.js) (`npm test`).
+> Zero-dependency, battle-tested data structures and algorithms written for **JavaScript (V8)**, **Go**, and **Rust (2024 edition)**. Every template is verified by CI (`npm test` + `rustc --test`).
 
 ## 1. Template Catalog / 模板目录
+
+### JavaScript (`templates/*.js`) — Verified by [`templates.test.js`](./templates.test.js)
 
 | File | Contents | Complexity | Common LeetCode Patterns |
 | :--- | :--- | :--- | :--- |
@@ -18,53 +20,27 @@
 | [binary-search.js](./binary-search.js) | `lowerBound`, `upperBound`, `firstTrue`, `lastTrue` | $O(\log n)$ | Binary Search on Answer, Range Bounds |
 | [monotonic.js](./monotonic.js) | `nextGreaterIndices`, `slidingWindowMax` | $O(n)$ | Monotonic Stack, Monotonic Deque |
 
+### Go (`templates/go/`)
+
+| File | Contents |
+| :--- | :--- |
+| [go/templates.go](./go/templates.go) | Generic `Heap[T]` (`container/heap`), `DSU`, `Fenwick` (BIT), `ModPow`, `SievePrimes`, `KMPSearch` |
+
+### Rust (`templates/rust/`) — Verified by `rustc --edition=2024 --test`
+
+| File | Contents |
+| :--- | :--- |
+| [rust/templates.rs](./rust/templates.rs) | `Dsu`, `Fenwick` (BIT), generic iterative `SegTree<T, F>`, `dijkstra`, `mod_pow`, `sieve_primes`, `kmp_search` |
+
 ---
 
-## 2. JavaScript-Specific Pitfalls & V8 Optimization Rules / JS 刷题避坑与 V8 提速清单
+## 2. Tri-Language Pitfalls Comparison / 三语言刷题高频避坑对照
 
-### 1) Modular Multiplication Overflow (`10^9 + 7`) / 模乘精度溢出
-In JavaScript, `Number.MAX_SAFE_INTEGER` is $2^{53} - 1 \approx 9 \times 10^{15}$, while $(10^9 + 7)^2 \approx 10^{18} > 2^{53}$!
-```js
-// WRONG: silently loses low bits when a, b ~ 1e9!
-const prod = (a * b) % 1000000007;
-
-// RIGHT: use BigInt for modular multiplication
-const MOD = 1000000007n;
-const prod = Number((BigInt(a) * BigInt(b)) % MOD);
-```
-
-### 2) 32-bit Bitwise Overflow Trap / 32 位位运算截断陷阱
-All bitwise operators (`| 0`, `>> 1`, `<< 1`, `^`, `&`) truncate operands to **signed 32-bit integers** ($[-2^{31}, 2^{31} - 1]$).
-```js
-// WRONG when mid > 2^31 - 1 (e.g., binary search up to 10^14):
-const mid = (l + r) >> 1;
-
-// RIGHT: safe up to 2^53 - 1
-const mid = l + Math.floor((r - l) / 2);
-```
-Similarly, for negative floor division: `-3 | 0` or `(-3 / 2) | 0` yields `-1` (truncates toward 0), whereas Python's `-3 // 2` is `-2` (`Math.floor(-3 / 2)`).
-
-### 3) `Array.prototype.sort()` Sorts Lexicographically by Default / 默认按字典序排序
-```js
-[10, 2, 1].sort();                 // [1, 10, 2]  <-- BUG!
-[10, 2, 1].sort((a, b) => a - b);  // [1, 2, 10]  <-- CORRECT
-```
-
-### 4) Never Use `Array.prototype.shift()` in BFS / BFS 队列禁止用 `shift()`
-`queue.shift()` is $O(n)$, turning an $O(V + E)$ BFS into $O(V^2)$ and causing TLE! Use a head index pointer instead:
-```js
-const queue = [start];
-for (let head = 0; head < queue.length; head++) {
-  const cur = queue[head];
-  // ...
-}
-```
-
-### 5) Use `TypedArray` (`Int32Array` / `Float64Array` / `Uint8Array`) for DP & Grids / 用定型数组提速
-- Zero-initialized automatically (`new Int32Array(n)`), packed unboxed memory, zero GC overhead.
-- A 2D DP table `dp[i][j]` of size $n \times m$ can be flattened into `new Int32Array(n * m)` accessed via `dp[i * m + j]` — often **3–5x faster** in V8 than nested JS arrays.
-- For large 64-bit sums where values stay below $2^{53}$, `Float64Array` stores exact integers up to $9 \times 10^{15}$; above $2^{53}$, use `BigInt64Array`.
-
-### 6) Avoid Raw Object `{}` as Dynamic Hash Map for Arbitrary Keys / 哈希表优先选 `Map`
-- Plain objects coerce keys to strings, suffer from prototype keys (`constructor`, `toString`), and transition V8 hidden classes into slow dictionary mode under frequent insertions/deletions.
-- Prefer `Map` / `Set` for dynamic keys, or a fixed-size `Int32Array` when the key domain is small (e.g., `26` lowercase letters or `0..10^5`).
+| Trap | JavaScript (V8) | Go | Rust |
+| :--- | :--- | :--- | :--- |
+| **Integer overflow (`10^9+7`)** | `(a * b) % MOD` loses precision (`> 2^53`); use `BigInt` | `int` is 64-bit on 64-bit platforms; use `int64` explicitly for portability | `i32` overflows silently in release or panics in debug; cast to `i64` before multiply |
+| **Bitwise truncation** | `| 0`, `>> 1`, `<< 1` truncate to signed 32-bit! Use `Math.floor(x / 2)` for `> 2^31` | Native 64-bit shifts on `int64` | Explicit `i32`/`i64`/`usize`; watch `usize` underflow on `0 - 1` |
+| **Sorting numbers** | Always pass `(a, b) => a - b` (bare `.sort()` sorts strings!) | `slices.Sort(a)` or `sort.Ints(a)` | `nums.sort_unstable()` (faster than stable `sort()`) |
+| **BFS Queue** | Never `queue.shift()` ($O(n)$); use a `head` index pointer | Slice with `q = q[1:]` (watch underlying memory) or ring buffer | `VecDeque::pop_front()` ($O(1)$) |
+| **Priority Queue** | No stdlib heap — use `BinaryHeap` in [`heap.js`](./heap.js) | Implement `container/heap` — see [`go/templates.go`](./go/templates.go) | `std::collections::BinaryHeap` (max-heap; wrap in `Reverse(...)` for min-heap) |
+| **Memory & Cache** | Flatten 2D DP into `Int32Array(n * m)` for 3–5x V8 speedup | Pre-allocate slices with `make([]int, 0, n)` | Use `Vec::with_capacity(n)` and flat `vec![0; n * m]` |

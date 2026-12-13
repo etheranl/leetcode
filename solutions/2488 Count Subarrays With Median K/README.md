@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-median-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-median-k/description/) · [源码文件](./2488%20Count%20Subarrays%20With%20Median%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-median-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-median-k/description/) | 源码：[JavaScript](./2488%20Count%20Subarrays%20With%20Median%20K.js) · [Go](./2488%20Count%20Subarrays%20With%20Median%20K.go) · [Rust](./2488%20Count%20Subarrays%20With%20Median%20K.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2488 Count Subarrays With Median K.js](./2488%20Count%20Subarrays%20With%20Median%20K.js)
 
 ```javascript
@@ -146,9 +148,66 @@ function countSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2488 Count Subarrays With Median K.go](./2488%20Count%20Subarrays%20With%20Median%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-median-k/description/
+
+func countSubarrays(nums []int, k int) int {
+	i, n := 0, len(nums)
+	for nums[i] != k {
+		i++
+	}
+	ans := 1
+	cnt := make([]int, n<<1|1)
+	x := 0
+	for j := i + 1; j < n; j++ {
+		if nums[j] > k {
+			x++
+		} else {
+			x--
+		}
+		if x >= 0 && x <= 1 {
+			ans++
+		}
+		cnt[x+n]++
+	}
+	x = 0
+	for j := i - 1; j >= 0; j-- {
+		if nums[j] > k {
+			x++
+		} else {
+			x--
+		}
+		if x >= 0 && x <= 1 {
+			ans++
+		}
+		ans += cnt[-x+n] + cnt[-x+1+n]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2488 Count Subarrays With Median K.rs](./2488%20Count%20Subarrays%20With%20Median%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-median-k/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2488](https://leetcode.cn/problems/count-subarrays-with-median-k/description/) · [LeetCode #2488](https://leetcode.com/problems/count-subarrays-with-median-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-encrypted-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-encrypted-string/description/) · [源码文件](./3210%20Find%20the%20Encrypted%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-encrypted-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-encrypted-string/description/) | 源码：[JavaScript](./3210%20Find%20the%20Encrypted%20String.js) · [Go](./3210%20Find%20the%20Encrypted%20String.go) · [Rust](./3210%20Find%20the%20Encrypted%20String.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3210 Find the Encrypted String.js](./3210%20Find%20the%20Encrypted%20String.js)
 
 ```javascript
@@ -119,9 +121,53 @@ function getEncryptedString(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3210 Find the Encrypted String.go](./3210%20Find%20the%20Encrypted%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-encrypted-string/description/
+
+func getEncryptedString(s string, k int) string {
+	cs := []byte(s)
+	for i := range s {
+		cs[i] = s[(i+k)%len(s)]
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[3210 Find the Encrypted String.rs](./3210%20Find%20the%20Encrypted%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-encrypted-string/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn get_encrypted_string(s: String, k: i32) -> String {
+        let mut s = s;
+        let k = k as usize;
+
+        if let Some(n) = NonZero::new(s.len()).filter(|&n| k % n != 0) {
+            let mut bytes = s.into_bytes();
+
+            bytes.rotate_left(k % n);
+
+            s = String::from_utf8(bytes).unwrap();
+        }
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3210](https://leetcode.cn/problems/find-the-encrypted-string/description/) · [LeetCode #3210](https://leetcode.com/problems/find-the-encrypted-string/description/)。

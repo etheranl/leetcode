@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`双指针`、`二分查找`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/) · [源码文件](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/) | 源码：[JavaScript](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.js) · [Go](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.go) · [Rust](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1574 Shortest Subarray to be Removed to Make Array Sorted.js](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.js)
 
 ```javascript
@@ -138,9 +140,104 @@ function findLengthOfShortestSubarray(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1574 Shortest Subarray to be Removed to Make Array Sorted.go](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/
+
+func findLengthOfShortestSubarray(arr []int) int {
+	n := len(arr)
+	i, j := 0, n-1
+	for i+1 < n && arr[i] <= arr[i+1] {
+		i++
+	}
+	for j-1 >= 0 && arr[j-1] <= arr[j] {
+		j--
+	}
+	if i >= j {
+		return 0
+	}
+	ans := min(n-i-1, j)
+	for l := 0; l <= i; l++ {
+		r := j + sort.SearchInts(arr[j:], arr[l])
+		ans = min(ans, r-l-1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1574 Shortest Subarray to be Removed to Make Array Sorted.rs](./1574%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/
+
+impl Solution {
+    pub fn find_length_of_shortest_subarray(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut prev = i32::MAX;
+        let mut i = n;
+
+        loop {
+            if let Some(&num) = arr.get(i.wrapping_sub(1)) {
+                if num > prev {
+                    break;
+                }
+
+                prev = num;
+                i -= 1;
+            } else {
+                return 0;
+            }
+        }
+
+        prev = i32::MIN;
+
+        let mut length = i;
+
+        'outer: while let Some(&right) = arr.get(i) {
+            loop {
+                let left = arr[i - length];
+
+                if left < prev {
+                    break 'outer;
+                }
+
+                prev = left;
+
+                if right < left {
+                    break;
+                }
+
+                length -= 1;
+            }
+
+            i += 1;
+        }
+
+        loop {
+            let left = arr[i - length];
+
+            if left < prev {
+                break;
+            }
+
+            prev = left;
+            length -= 1;
+        }
+
+        length as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1574](https://leetcode.cn/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/) · [LeetCode #1574](https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/description/)。

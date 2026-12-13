@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`二分查找`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-complete-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-tree-nodes/description/) · [源码文件](./222%20Count%20Complete%20Tree%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-complete-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-tree-nodes/description/) | 源码：[JavaScript](./222%20Count%20Complete%20Tree%20Nodes.js) · [Go](./222%20Count%20Complete%20Tree%20Nodes.go) · [Rust](./222%20Count%20Complete%20Tree%20Nodes.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[222 Count Complete Tree Nodes.js](./222%20Count%20Complete%20Tree%20Nodes.js)
 
 ```javascript
@@ -114,9 +116,68 @@ var countNodes = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[222 Count Complete Tree Nodes.go](./222%20Count%20Complete%20Tree%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-complete-tree-nodes/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func countNodes(root *TreeNode) int {
+	if root == nil {
+		return 0
+	}
+	return 1 + countNodes(root.Left) + countNodes(root.Right)
+}
+```
+
+### Rust
+
+> 源码：[222 Count Complete Tree Nodes.rs](./222%20Count%20Complete%20Tree%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-complete-tree-nodes/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn count_nodes(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if let Some(node) = root {
+            let node = node.borrow();
+            let left = Self::depth(&node.left);
+            let right = Self::depth(&node.right);
+            if left == right {
+                Self::count_nodes(node.right.clone()) + (1 << left)
+            } else {
+                Self::count_nodes(node.left.clone()) + (1 << right)
+            }
+        } else {
+            0
+        }
+    }
+
+    fn depth(root: &Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if let Some(node) = root {
+            Self::depth(&node.borrow().left) + 1
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #222](https://leetcode.cn/problems/count-complete-tree-nodes/description/) · [LeetCode #222](https://leetcode.com/problems/count-complete-tree-nodes/description/)。

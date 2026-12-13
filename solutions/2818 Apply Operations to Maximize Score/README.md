@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`数学`、`数论`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-maximize-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-maximize-score/description/) · [源码文件](./2818%20Apply%20Operations%20to%20Maximize%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-maximize-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-maximize-score/description/) | 源码：[JavaScript](./2818%20Apply%20Operations%20to%20Maximize%20Score.js) · [Go](./2818%20Apply%20Operations%20to%20Maximize%20Score.go) · [Rust](./2818%20Apply%20Operations%20to%20Maximize%20Score.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2818 Apply Operations to Maximize Score.js](./2818%20Apply%20Operations%20to%20Maximize%20Score.js)
 
 ```javascript
@@ -195,9 +197,188 @@ function qpow(a, n, mod) {
 }
 ```
 
+### Go
+
+> 源码：[2818 Apply Operations to Maximize Score.go](./2818%20Apply%20Operations%20to%20Maximize%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-maximize-score/description/
+
+func maximumScore(nums []int, k int) int {
+	n := len(nums)
+	const mod = 1e9 + 7
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	arr := make([][3]int, n)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i, x := range nums {
+		left[i] = -1
+		right[i] = n
+		arr[i] = [3]int{i, primeFactors(x), x}
+	}
+	stk := []int{}
+	for _, e := range arr {
+		i, f := e[0], e[1]
+		for len(stk) > 0 && arr[stk[len(stk)-1]][1] < f {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		f := arr[i][1]
+		for len(stk) > 0 && arr[stk[len(stk)-1]][1] <= f {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i][2] > arr[j][2] })
+	ans := 1
+	for _, e := range arr {
+		i, x := e[0], e[2]
+		l, r := left[i], right[i]
+		cnt := (i - l) * (r - i)
+		if cnt <= k {
+			ans = ans * qpow(x, cnt) % mod
+			k -= cnt
+		} else {
+			ans = ans * qpow(x, k) % mod
+			break
+		}
+	}
+	return ans
+}
+
+func primeFactors(n int) int {
+	i := 2
+	ans := map[int]bool{}
+	for i <= n/i {
+		for n%i == 0 {
+			ans[i] = true
+			n /= i
+		}
+		i++
+	}
+	if n > 1 {
+		ans[n] = true
+	}
+	return len(ans)
+}
+```
+
+### Rust
+
+> 源码：[2818 Apply Operations to Maximize Score.rs](./2818%20Apply%20Operations%20to%20Maximize%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-maximize-score/description/
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn qpow(mut a: i64, mut n: i64) -> i64 {
+            let mut ans = 1i64;
+            a %= MOD;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        }
+
+        fn prime_factors(mut n: i32) -> i32 {
+            let mut cnt = 0;
+            let mut i = 2;
+            while i * i <= n {
+                if n % i == 0 {
+                    cnt += 1;
+                    while n % i == 0 {
+                        n /= i;
+                    }
+                }
+                i += 1;
+            }
+            if n > 1 {
+                cnt += 1;
+            }
+            cnt
+        }
+
+        let n = nums.len();
+        let scores: Vec<i32> = nums.iter().map(|&x| prime_factors(x)).collect();
+        let mut left = vec![-1isize; n];
+        let mut right = vec![n as isize; n];
+        let mut stk: Vec<usize> = Vec::new();
+        for (i, &f) in scores.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if scores[top] < f {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                left[i] = top as isize;
+            }
+            stk.push(i);
+        }
+        stk.clear();
+        for i in (0..n).rev() {
+            let f = scores[i];
+            while let Some(&top) = stk.last() {
+                if scores[top] <= f {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                right[i] = top as isize;
+            }
+            stk.push(i);
+        }
+
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_unstable_by(|&a, &b| nums[b].cmp(&nums[a]));
+
+        let mut k = k as i64;
+        let mut ans = 1i64;
+        for i in order {
+            let cnt = (i as i64 - left[i] as i64) * (right[i] as i64 - i as i64);
+            let take = cnt.min(k);
+            ans = ans * qpow(nums[i] as i64, take) % MOD;
+            k -= take;
+            if k == 0 {
+                break;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2818](https://leetcode.cn/problems/apply-operations-to-maximize-score/description/) · [LeetCode #2818](https://leetcode.com/problems/apply-operations-to-maximize-score/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`哈希表`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/) · [源码文件](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/) | 源码：[JavaScript](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.js) · [Go](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.go) · [Rust](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1676 Lowest Common Ancestor of a Binary Tree IV.js](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.js)
 
 ```javascript
@@ -135,9 +137,94 @@ var lowestCommonAncestor = function (root, nodes) {
 };
 ```
 
+### Go
+
+> 源码：[1676 Lowest Common Ancestor of a Binary Tree IV.go](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+func lowestCommonAncestor(root *TreeNode, nodes []*TreeNode) *TreeNode {
+	s := make(map[int]bool, len(nodes))
+	for _, node := range nodes {
+		s[node.Val] = true
+	}
+	var dfs func(*TreeNode) *TreeNode
+	dfs = func(node *TreeNode) *TreeNode {
+		if node == nil || s[node.Val] {
+			return node
+		}
+		left, right := dfs(node.Left), dfs(node.Right)
+		if left != nil && right != nil {
+			return node
+		}
+		if left != nil {
+			return left
+		}
+		return right
+	}
+	return dfs(root)
+}
+```
+
+### Rust
+
+> 源码：[1676 Lowest Common Ancestor of a Binary Tree IV.rs](./1676%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/
+
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn lowest_common_ancestor(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        nodes: Vec<Option<Rc<RefCell<TreeNode>>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        fn dfs(
+            node: Option<Rc<RefCell<TreeNode>>>,
+            targets: &HashSet<i32>,
+        ) -> Option<Rc<RefCell<TreeNode>>> {
+            let rc = node?;
+            if targets.contains(&rc.borrow().val) {
+                return Some(rc);
+            }
+            let (left, right) = {
+                let b = rc.borrow();
+                (b.left.clone(), b.right.clone())
+            };
+            let l = dfs(left, targets);
+            let r = dfs(right, targets);
+            match (l, r) {
+                (Some(_), Some(_)) => Some(rc),
+                (l, r) => l.or(r),
+            }
+        }
+
+        let targets: HashSet<i32> = nodes
+            .into_iter()
+            .flatten()
+            .map(|n| n.borrow().val)
+            .collect();
+        dfs(root, &targets)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1676](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/) · [LeetCode #1676](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-boomerangs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-boomerangs/description/) · [源码文件](./447%20Number%20of%20Boomerangs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-boomerangs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-boomerangs/description/) | 源码：[JavaScript](./447%20Number%20of%20Boomerangs.js) · [Go](./447%20Number%20of%20Boomerangs.go) · [Rust](./447%20Number%20of%20Boomerangs.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[447 Number of Boomerangs.js](./447%20Number%20of%20Boomerangs.js)
 
 ```javascript
@@ -121,9 +123,71 @@ var numberOfBoomerangs = function (points) {
 };
 ```
 
+### Go
+
+> 源码：[447 Number of Boomerangs.go](./447%20Number%20of%20Boomerangs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-boomerangs/description/
+
+func numberOfBoomerangs(points [][]int) (ans int) {
+	for _, p1 := range points {
+		cnt := map[int]int{}
+		for _, p2 := range points {
+			d := (p1[0]-p2[0])*(p1[0]-p2[0]) + (p1[1]-p2[1])*(p1[1]-p2[1])
+			ans += cnt[d]
+			cnt[d]++
+		}
+	}
+	ans <<= 1
+	return
+}
+```
+
+### Rust
+
+> 源码：[447 Number of Boomerangs.rs](./447%20Number%20of%20Boomerangs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-boomerangs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn number_of_boomerangs(points: Vec<Vec<i32>>) -> i32 {
+        let mut distance_map = vec![HashMap::new(); points.len()];
+
+        for (i, p1) in points[..points.len() - 1].iter().enumerate() {
+            let [x1, y1] = p1.as_slice().try_into().unwrap();
+
+            for (j, p2) in points.iter().enumerate().skip(i + 1) {
+                let [x2, y2] = p2.as_slice().try_into().unwrap();
+                let dx = x2 - x1;
+                let dy = y2 - y1;
+                let distance = dx * dx + dy * dy;
+
+                distance_map[i].entry(distance).and_modify(|c| *c += 1).or_insert(1);
+                distance_map[j].entry(distance).and_modify(|c| *c += 1).or_insert(1);
+            }
+        }
+
+        let mut result = 0;
+
+        for distances in distance_map {
+            for count in distances.values() {
+                result += count * (count - 1);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #447](https://leetcode.cn/problems/number-of-boomerangs/description/) · [LeetCode #447](https://leetcode.com/problems/number-of-boomerangs/description/)。

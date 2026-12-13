@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-fibonacci-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/description/) · [源码文件](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-fibonacci-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/description/) | 源码：[JavaScript](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.js) · [Go](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.go) · [Rust](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[873 Length of Longest Fibonacci Subsequence.js](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.js)
 
 ```javascript
@@ -141,9 +143,81 @@ var lenLongestFibSubseq = function (arr) {
 };
 ```
 
+### Go
+
+> 源码：[873 Length of Longest Fibonacci Subsequence.go](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/description/
+
+func lenLongestFibSubseq(arr []int) (ans int) {
+	n := len(arr)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+
+	d := make(map[int]int)
+	for i, x := range arr {
+		d[x] = i
+		for j := 0; j < i; j++ {
+			f[i][j] = 2
+		}
+	}
+
+	for i := 2; i < n; i++ {
+		for j := 1; j < i; j++ {
+			t := arr[i] - arr[j]
+			if k, ok := d[t]; ok && k < j {
+				f[i][j] = max(f[i][j], f[j][k]+1)
+				ans = max(ans, f[i][j])
+			}
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[873 Length of Longest Fibonacci Subsequence.rs](./873%20Length%20of%20Longest%20Fibonacci%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn len_longest_fib_subseq(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut f = vec![vec![0; n]; n];
+        let mut d = HashMap::new();
+        for i in 0..n {
+            d.insert(arr[i], i);
+            for j in 0..i {
+                f[i][j] = 2;
+            }
+        }
+        let mut ans = 0;
+        for i in 2..n {
+            for j in 1..i {
+                let t = arr[i] - arr[j];
+                if let Some(&k) = d.get(&t) {
+                    if k < j {
+                        f[i][j] = f[i][j].max(f[j][k] + 1);
+                        ans = ans.max(f[i][j]);
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #873](https://leetcode.cn/problems/length-of-longest-fibonacci-subsequence/description/) · [LeetCode #873](https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/description/)。

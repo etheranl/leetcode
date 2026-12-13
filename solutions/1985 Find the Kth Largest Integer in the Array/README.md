@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`分治`、`快速选择`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-kth-largest-integer-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/description/) · [源码文件](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-kth-largest-integer-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/description/) | 源码：[JavaScript](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.js) · [Go](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.go) · [Rust](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1985 Find the Kth Largest Integer in the Array.js](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.js)
 
 ```javascript
@@ -112,10 +114,53 @@ var kthLargestNumber = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1985 Find the Kth Largest Integer in the Array.go](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/description/
+
+func kthLargestNumber(nums []string, k int) string {
+	sort.Slice(nums, func(i, j int) bool {
+		a, b := nums[i], nums[j]
+		if len(a) == len(b) {
+			return a > b
+		}
+		return len(a) > len(b)
+	})
+	return nums[k-1]
+}
+```
+
+### Rust
+
+> 源码：[1985 Find the Kth Largest Integer in the Array.rs](./1985%20Find%20the%20Kth%20Largest%20Integer%20in%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn kth_largest_number(nums: Vec<String>, k: i32) -> String {
+        let mut nums = nums;
+
+        mem::take(
+            nums.select_nth_unstable_by(k.cast_unsigned() as usize - 1, |x, y| {
+                y.len().cmp(&x.len()).then_with(|| y.cmp(x))
+            })
+            .1,
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1985](https://leetcode.cn/problems/find-the-kth-largest-integer-in-the-array/description/) · [LeetCode #1985](https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`、`最近公共祖先`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-subtree-with-all-the-deepest-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/description/) · [源码文件](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-subtree-with-all-the-deepest-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/description/) | 源码：[JavaScript](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.js) · [Go](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.go) · [Rust](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[865 Smallest Subtree with all the Deepest Nodes.js](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.js)
 
 ```javascript
@@ -166,9 +168,104 @@ function subtreeWithAllDeepest(root) {
 }
 ```
 
+### Go
+
+> 源码：[865 Smallest Subtree with all the Deepest Nodes.go](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func subtreeWithAllDeepest(root *TreeNode) *TreeNode {
+	type pair struct {
+		node  *TreeNode
+		depth int
+	}
+	var dfs func(*TreeNode) pair
+	dfs = func(root *TreeNode) pair {
+		if root == nil {
+			return pair{nil, 0}
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		ld, rd := l.depth, r.depth
+		if ld > rd {
+			return pair{l.node, ld + 1}
+		}
+		if ld < rd {
+			return pair{r.node, rd + 1}
+		}
+		return pair{root, ld + 1}
+	}
+	return dfs(root).node
+}
+```
+
+### Rust
+
+> 源码：[865 Smallest Subtree with all the Deepest Nodes.rs](./865%20Smallest%20Subtree%20with%20all%20the%20Deepest%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn subtree_with_all_deepest(
+        root: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        fn dfs(root: Option<Rc<RefCell<TreeNode>>>) -> (Option<Rc<RefCell<TreeNode>>>, i32) {
+            if let Some(node) = root {
+                let left = node.borrow().left.clone();
+                let right = node.borrow().right.clone();
+
+                let (l, ld) = dfs(left);
+                let (r, rd) = dfs(right);
+
+                if ld > rd {
+                    (l, ld + 1)
+                } else if ld < rd {
+                    (r, rd + 1)
+                } else {
+                    (Some(node), ld + 1)
+                }
+            } else {
+                (None, 0)
+            }
+        }
+
+        dfs(root).0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #865](https://leetcode.cn/problems/smallest-subtree-with-all-the-deepest-nodes/description/) · [LeetCode #865](https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/description/)。

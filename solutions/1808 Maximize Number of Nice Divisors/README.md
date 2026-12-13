@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-number-of-nice-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-number-of-nice-divisors/description/) · [源码文件](./1808%20Maximize%20Number%20of%20Nice%20Divisors.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-number-of-nice-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-number-of-nice-divisors/description/) | 源码：[JavaScript](./1808%20Maximize%20Number%20of%20Nice%20Divisors.js) · [Go](./1808%20Maximize%20Number%20of%20Nice%20Divisors.go) · [Rust](./1808%20Maximize%20Number%20of%20Nice%20Divisors.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1808 Maximize Number of Nice Divisors.js](./1808%20Maximize%20Number%20of%20Nice%20Divisors.js)
 
 ```javascript
@@ -149,9 +151,85 @@ var maxNiceDivisors = function (primeFactors) {
 };
 ```
 
+### Go
+
+> 源码：[1808 Maximize Number of Nice Divisors.go](./1808%20Maximize%20Number%20of%20Nice%20Divisors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-number-of-nice-divisors/description/
+
+func maxNiceDivisors(primeFactors int) int {
+	if primeFactors < 4 {
+		return primeFactors
+	}
+	const mod = 1e9 + 7
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	if primeFactors%3 == 0 {
+		return qpow(3, primeFactors/3)
+	}
+	if primeFactors%3 == 1 {
+		return qpow(3, primeFactors/3-1) * 4 % mod
+	}
+	return qpow(3, primeFactors/3) * 2 % mod
+}
+```
+
+### Rust
+
+> 源码：[1808 Maximize Number of Nice Divisors.rs](./1808%20Maximize%20Number%20of%20Nice%20Divisors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-number-of-nice-divisors/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn exp_mod(mut base: u64, mut exponent: u64) -> u64 {
+        let mut result = 1;
+
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                result = (result * base) % Self::MODULUS;
+            }
+
+            base = (base * base) % Self::MODULUS;
+            exponent >>= 1;
+        }
+
+        result
+    }
+
+    pub fn max_nice_divisors(prime_factors: i32) -> i32 {
+        let prime_factors = prime_factors.cast_unsigned();
+
+        (if prime_factors < 5 {
+            prime_factors
+        } else {
+            let prime_factors_div_3 = u64::from(prime_factors / 3);
+
+            (match prime_factors % 3 {
+                0 => Self::exp_mod(3, prime_factors_div_3),
+                1 => (Self::exp_mod(3, prime_factors_div_3 - 1) * 4) % Self::MODULUS,
+                _ => (Self::exp_mod(3, prime_factors_div_3) * 2) % Self::MODULUS,
+            }) as _
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1808](https://leetcode.cn/problems/maximize-number-of-nice-divisors/description/) · [LeetCode #1808](https://leetcode.com/problems/maximize-number-of-nice-divisors/description/)。

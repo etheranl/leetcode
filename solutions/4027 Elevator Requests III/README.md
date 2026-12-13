@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-iii/description/) · [源码文件](./4027%20Elevator%20Requests%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-iii/description/) | 源码：[JavaScript](./4027%20Elevator%20Requests%20III.js) · [Go](./4027%20Elevator%20Requests%20III.go) · [Rust](./4027%20Elevator%20Requests%20III.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4027 Elevator Requests III.js](./4027%20Elevator%20Requests%20III.js)
 
 ```javascript
@@ -194,9 +196,117 @@ function elevatorRequests(n, start, requests) {
 }
 ```
 
+### Go
+
+> 源码：[4027 Elevator Requests III.go](./4027%20Elevator%20Requests%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/elevator-requests-iii/description/
+
+func elevatorRequests(n int, start int, requests [][]int) int64 {
+	m := len(requests)
+	f := make([][]int64, 1<<m)
+
+	for i := range f {
+		f[i] = make([]int64, m)
+	}
+
+	const INF int64 = 1 << 60
+
+	for i := 0; i < 1<<m; i++ {
+		for j := 0; j < m; j++ {
+			if (i>>j)&1 == 1 {
+				f[i][j] = INF
+				i0 := i ^ (1 << j)
+
+				if i0 == 0 {
+					d := int64(abs(start - requests[j][1]))
+					f[i][j] = min(
+						f[i][j],
+						max(d, int64(requests[j][0])),
+					)
+				} else {
+					for j0 := 0; j0 < m; j0++ {
+						if j0 != j && (i>>j0)&1 == 1 {
+							d := int64(abs(
+								requests[j0][1] - requests[j][1],
+							))
+
+							f[i][j] = min(
+								f[i][j],
+								max(
+									f[i0][j0]+d,
+									int64(requests[j][0]),
+								),
+							)
+						}
+					}
+				}
+			}
+		}
+	}
+
+	full := (1 << m) - 1
+	ans := INF
+
+	for j := 0; j < m; j++ {
+		ans = min(ans, f[full][j])
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4027 Elevator Requests III.rs](./4027%20Elevator%20Requests%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/elevator-requests-iii/description/
+
+impl Solution {
+    pub fn elevator_requests(n: i32, start: i32, requests: Vec<Vec<i32>>) -> i64 {
+        let _ = n;
+        let m = requests.len();
+        const INF: i64 = 1_i64 << 60;
+        let mut f = vec![vec![INF; m]; 1 << m];
+
+        for mask in 1usize..(1 << m) {
+            for j in 0..m {
+                if (mask >> j) & 1 == 1 {
+                    let i0 = mask ^ (1 << j);
+                    if i0 == 0 {
+                        let d = (start as i64 - requests[j][1] as i64).abs();
+                        f[mask][j] = f[mask][j].min(d.max(requests[j][0] as i64));
+                    } else {
+                        for j0 in 0..m {
+                            if j0 != j && (i0 >> j0) & 1 == 1 {
+                                let d = (requests[j0][1] as i64 - requests[j][1] as i64).abs();
+                                f[mask][j] = f[mask][j]
+                                    .min((f[i0][j0] + d).max(requests[j][0] as i64));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let full = (1 << m) - 1;
+        (0..m).map(|j| f[full][j]).min().unwrap_or(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4027](https://leetcode.cn/problems/elevator-requests-iii/description/) · [LeetCode #4027](https://leetcode.com/problems/elevator-requests-iii/description/)。

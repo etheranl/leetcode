@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-transformable-with-substring-sort-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/description/) · [源码文件](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-transformable-with-substring-sort-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/description/) | 源码：[JavaScript](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.js) · [Go](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.go) · [Rust](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1585 Check If String Is Transformable With Substring Sort Operations.js](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.js)
 
 ```javascript
@@ -162,10 +164,76 @@ var isTransformable = function(source, target) {
 };
 ```
 
+### Go
+
+> 源码：[1585 Check If String Is Transformable With Substring Sort Operations.go](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/description/
+
+func isTransformable(s string, t string) bool {
+	pos := [10][]int{}
+	for i, c := range s {
+		pos[c-'0'] = append(pos[c-'0'], i)
+	}
+	for _, c := range t {
+		x := int(c - '0')
+		if len(pos[x]) == 0 {
+			return false
+		}
+		for j := 0; j < x; j++ {
+			if len(pos[j]) > 0 && pos[j][0] < pos[x][0] {
+				return false
+			}
+		}
+		pos[x] = pos[x][1:]
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1585 Check If String Is Transformable With Substring Sort Operations.rs](./1585%20Check%20If%20String%20Is%20Transformable%20With%20Substring%20Sort%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn is_transformable(s: String, t: String) -> bool {
+        let mut indices = [(); 10].map(|()| VecDeque::new());
+
+        for (i, digit) in (0_u32..).zip(s.into_bytes()) {
+            indices[usize::from(digit) - usize::from(b'0')].push_back(i);
+        }
+
+        for digit in t.into_bytes() {
+            let digit = usize::from(digit) - usize::from(b'0');
+
+            if let Some(index) = indices[digit].pop_front() {
+                if indices[..digit]
+                    .iter()
+                    .any(|indices| indices.front().is_some_and(|&index_2| index_2 < index))
+                {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1585](https://leetcode.cn/problems/check-if-string-is-transformable-with-substring-sort-operations/description/) · [LeetCode #1585](https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/description/)。

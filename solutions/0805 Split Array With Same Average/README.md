@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`数学`、`动态规划`、`位掩码`、`中途相遇`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-with-same-average/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-same-average/description/) · [源码文件](./805%20Split%20Array%20With%20Same%20Average.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-with-same-average/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-same-average/description/) | 源码：[JavaScript](./805%20Split%20Array%20With%20Same%20Average.js) · [Go](./805%20Split%20Array%20With%20Same%20Average.go) · [Rust](./805%20Split%20Array%20With%20Same%20Average.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[805 Split Array With Same Average.js](./805%20Split%20Array%20With%20Same%20Average.js)
 
 ```javascript
@@ -202,10 +204,122 @@ var splitArraySameAverage = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[805 Split Array With Same Average.go](./805%20Split%20Array%20With%20Same%20Average.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-with-same-average/description/
+
+func splitArraySameAverage(nums []int) bool {
+	n := len(nums)
+	if n == 1 {
+		return false
+	}
+	s := 0
+	for _, v := range nums {
+		s += v
+	}
+	for i, v := range nums {
+		nums[i] = v*n - s
+	}
+	m := n >> 1
+	vis := map[int]bool{}
+	for i := 1; i < 1<<m; i++ {
+		t := 0
+		for j, v := range nums[:m] {
+			if (i >> j & 1) == 1 {
+				t += v
+			}
+		}
+		if t == 0 {
+			return true
+		}
+		vis[t] = true
+	}
+	for i := 1; i < 1<<(n-m); i++ {
+		t := 0
+		for j, v := range nums[m:] {
+			if (i >> j & 1) == 1 {
+				t += v
+			}
+		}
+		if t == 0 || (i != (1<<(n-m))-1 && vis[-t]) {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[805 Split Array With Same Average.rs](./805%20Split%20Array%20With%20Same%20Average.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-with-same-average/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    fn helper(nums: &[u32], sum: u32, count: u16, target: u32, cache: &mut HashSet<u64>) -> bool {
+        // Invariant: `nums.iter().sum() == sum`.
+        // Invariant: `0 <= count <= nums.len()`.
+        // Invariant: `0 <= target <= sum`.
+
+        if count == 0 {
+            target == 0
+        } else if count == nums.len() as u16 {
+            target == sum
+        } else {
+            let key = ((nums.len() as u64) << 48) | (u64::from(count) << 32) | u64::from(target);
+
+            if cache.contains(&key) {
+                false
+            } else {
+                let (&first, nums) = nums.split_first().unwrap();
+                let sum = sum - first;
+
+                let result = first <= target
+                    && (Self::helper(nums, sum, count - 1, target - first, cache)
+                        || (target <= sum && Self::helper(nums, sum, count, target, cache)));
+
+                if !result {
+                    cache.insert(key);
+                }
+
+                result
+            }
+        }
+    }
+
+    pub fn split_array_same_average(nums: Vec<i32>) -> bool {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        nums.sort_unstable();
+
+        let n = nums.len() as u32;
+        let sum = nums.iter().sum::<u32>();
+        let mut cache = HashSet::new();
+
+        for count in 1..=n / 2 {
+            let denominator = sum * count;
+
+            if denominator.is_multiple_of(n) && Self::helper(&nums, sum, count as _, denominator / n, &mut cache) {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #805](https://leetcode.cn/problems/split-array-with-same-average/description/) · [LeetCode #805](https://leetcode.com/problems/split-array-with-same-average/description/)。

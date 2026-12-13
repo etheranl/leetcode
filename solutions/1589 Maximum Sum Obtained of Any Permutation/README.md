@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-obtained-of-any-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation/description/) · [源码文件](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-obtained-of-any-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation/description/) | 源码：[JavaScript](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.js) · [Go](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.go) · [Rust](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1589 Maximum Sum Obtained of Any Permutation.js](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.js)
 
 ```javascript
@@ -133,9 +135,86 @@ function maxSumRangeQuery(nums, requests) {
 }
 ```
 
+### Go
+
+> 源码：[1589 Maximum Sum Obtained of Any Permutation.go](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation/description/
+
+func maxSumRangeQuery(nums []int, requests [][]int) (ans int) {
+	n := len(nums)
+	d := make([]int, n)
+	for _, req := range requests {
+		l, r := req[0], req[1]
+		d[l]++
+		if r+1 < n {
+			d[r+1]--
+		}
+	}
+	for i := 1; i < n; i++ {
+		d[i] += d[i-1]
+	}
+	sort.Ints(nums)
+	sort.Ints(d)
+	const mod = 1e9 + 7
+	for i, a := range nums {
+		b := d[i]
+		ans = (ans + a*b) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1589 Maximum Sum Obtained of Any Permutation.rs](./1589%20Maximum%20Sum%20Obtained%20of%20Any%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation/description/
+
+impl Solution {
+    pub fn max_sum_range_query(nums: Vec<i32>, requests: Vec<Vec<i32>>) -> i32 {
+        let mut nums = nums;
+        let nums = nums.as_mut_slice();
+        let n = nums.len();
+        let mut usages = vec![0_i32; n].into_boxed_slice();
+
+        for request in requests {
+            let [start, end] = request.try_into().ok().unwrap();
+
+            usages[start.cast_unsigned() as usize] += 1;
+
+            if let Some(diff) = usages.get_mut(end.cast_unsigned() as usize + 1) {
+                *diff -= 1;
+            }
+        }
+
+        let mut usage = 0;
+
+        for diff_or_usage in &mut *usages {
+            usage += *diff_or_usage;
+            *diff_or_usage = usage;
+        }
+
+        nums.sort_unstable();
+        usages.sort_unstable();
+
+        let result = nums
+            .iter()
+            .zip(&*usages)
+            .map(|(&num, &usage)| i64::from(num) * i64::from(usage))
+            .sum::<i64>();
+
+        (result.cast_unsigned() % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1589](https://leetcode.cn/problems/maximum-sum-obtained-of-any-permutation/description/) · [LeetCode #1589](https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation/description/)。

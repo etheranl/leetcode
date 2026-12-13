@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number-ii/description/) · [源码文件](./247%20Strobogrammatic%20Number%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number-ii/description/) | 源码：[JavaScript](./247%20Strobogrammatic%20Number%20II.js) · [Go](./247%20Strobogrammatic%20Number%20II.go) · [Rust](./247%20Strobogrammatic%20Number%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[247 Strobogrammatic Number II.js](./247%20Strobogrammatic%20Number%20II.js)
 
 ```javascript
@@ -144,9 +146,94 @@ var findStrobogrammatic = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[247 Strobogrammatic Number II.go](./247%20Strobogrammatic%20Number%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strobogrammatic-number-ii/description/
+
+func findStrobogrammatic(n int) []string {
+	var dfs func(int) []string
+	dfs = func(u int) []string {
+		if u == 0 {
+			return []string{""}
+		}
+		if u == 1 {
+			return []string{"0", "1", "8"}
+		}
+		var ans []string
+		pairs := [][]string{{"1", "1"}, {"8", "8"}, {"6", "9"}, {"9", "6"}}
+		for _, v := range dfs(u - 2) {
+			for _, p := range pairs {
+				ans = append(ans, p[0]+v+p[1])
+			}
+			if u != n {
+				ans = append(ans, "0"+v+"0")
+			}
+		}
+		return ans
+	}
+	return dfs(n)
+}
+```
+
+### Rust
+
+> 源码：[247 Strobogrammatic Number II.rs](./247%20Strobogrammatic%20Number%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strobogrammatic-number-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_strobogrammatic(n: i32) -> Vec<String> {
+        let mut res = vec![];
+        let hm: HashMap<char, char> =
+            vec![('0', '0'), ('1', '1'), ('6', '9'), ('8', '8'), ('9', '6')]
+                .into_iter()
+                .collect();
+        let n = n as usize;
+        let mut cur: Vec<char> = vec![];
+        Self::dfs(0, &mut cur, &mut res, &hm, n);
+        res
+    }
+
+    fn dfs(
+        i: usize,
+        cur: &mut Vec<char>,
+        all: &mut Vec<String>,
+        hm: &HashMap<char, char>,
+        n: usize,
+    ) {
+        if i == n {
+            all.push(cur.iter().collect());
+        } else {
+            for (&k, &v) in hm {
+                if n != 1 && i == 0 && k == '0' {
+                    continue;
+                }
+                let j = n - 1 - i;
+                if j < i && cur[j] != v {
+                    continue;
+                }
+                if j == i && k != v {
+                    continue;
+                }
+                cur.push(k);
+                Self::dfs(i + 1, cur, all, hm, n);
+                cur.pop();
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #247](https://leetcode.cn/problems/strobogrammatic-number-ii/description/) · [LeetCode #247](https://leetcode.com/problems/strobogrammatic-number-ii/description/)。

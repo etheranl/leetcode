@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-with-alternating-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-with-alternating-colors/description/) · [源码文件](./1129%20Shortest%20Path%20with%20Alternating%20Colors.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-with-alternating-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-with-alternating-colors/description/) | 源码：[JavaScript](./1129%20Shortest%20Path%20with%20Alternating%20Colors.js) · [Go](./1129%20Shortest%20Path%20with%20Alternating%20Colors.go) · [Rust](./1129%20Shortest%20Path%20with%20Alternating%20Colors.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1129 Shortest Path with Alternating Colors.js](./1129%20Shortest%20Path%20with%20Alternating%20Colors.js)
 
 ```javascript
@@ -185,9 +187,125 @@ function shortestAlternatingPaths(n, redEdges, blueEdges) {
 }
 ```
 
+### Go
+
+> 源码：[1129 Shortest Path with Alternating Colors.go](./1129%20Shortest%20Path%20with%20Alternating%20Colors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-with-alternating-colors/description/
+
+func shortestAlternatingPaths(n int, redEdges [][]int, blueEdges [][]int) []int {
+	g := [2][][]int{}
+	for i := range g {
+		g[i] = make([][]int, n)
+	}
+	for _, e := range redEdges {
+		g[0][e[0]] = append(g[0][e[0]], e[1])
+	}
+	for _, e := range blueEdges {
+		g[1][e[0]] = append(g[1][e[0]], e[1])
+	}
+	type pair struct{ i, c int }
+	q := []pair{pair{0, 0}, pair{0, 1}}
+	ans := make([]int, n)
+	vis := make([][2]bool, n)
+	for i := range ans {
+		ans[i] = -1
+	}
+	d := 0
+	for len(q) > 0 {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			i, c := p.i, p.c
+			if ans[i] == -1 {
+				ans[i] = d
+			}
+			vis[i][c] = true
+			c ^= 1
+			for _, j := range g[c][i] {
+				if !vis[j][c] {
+					q = append(q, pair{j, c})
+				}
+			}
+		}
+		d++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1129 Shortest Path with Alternating Colors.rs](./1129%20Shortest%20Path%20with%20Alternating%20Colors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-with-alternating-colors/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_alternating_paths(n: i32, red_edges: Vec<Vec<i32>>, blue_edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut graph = vec![Vec::new(); n * 2];
+
+        for edge in &red_edges {
+            let [from, to] = <[_; 2]>::try_from(edge.as_slice()).unwrap();
+
+            graph[from as usize * 2 + 1].push(to as usize * 2);
+        }
+
+        drop(red_edges);
+
+        for edge in &blue_edges {
+            let [from, to] = <[_; 2]>::try_from(edge.as_slice()).unwrap();
+
+            graph[from as usize * 2].push(to as usize * 2 + 1);
+        }
+
+        drop(blue_edges);
+
+        let mut result = vec![-1; n];
+        let mut queue = VecDeque::from([0, 1]);
+        let mut visited = vec![false; n * 2];
+        let mut distance = 1;
+
+        visited[..2].fill(true);
+        result[0] = 0;
+
+        loop {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for &next in &graph[node] {
+                    if let visited_value @ false = &mut visited[next] {
+                        *visited_value = true;
+
+                        if let distance_value @ -1 = &mut result[next / 2] {
+                            *distance_value = distance;
+                        }
+
+                        queue.push_back(next);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            distance += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1129](https://leetcode.cn/problems/shortest-path-with-alternating-colors/description/) · [LeetCode #1129](https://leetcode.com/problems/shortest-path-with-alternating-colors/description/)。

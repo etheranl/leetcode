@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-jumps-to-reach-home/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-jumps-to-reach-home/description/) · [源码文件](./1654%20Minimum%20Jumps%20to%20Reach%20Home.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-jumps-to-reach-home/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-jumps-to-reach-home/description/) | 源码：[JavaScript](./1654%20Minimum%20Jumps%20to%20Reach%20Home.js) · [Go](./1654%20Minimum%20Jumps%20to%20Reach%20Home.go) · [Rust](./1654%20Minimum%20Jumps%20to%20Reach%20Home.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1654 Minimum Jumps to Reach Home.js](./1654%20Minimum%20Jumps%20to%20Reach%20Home.js)
 
 ```javascript
@@ -201,9 +203,101 @@ function minimumJumps(forbidden, a, b, x) {
 }
 ```
 
+### Go
+
+> 源码：[1654 Minimum Jumps to Reach Home.go](./1654%20Minimum%20Jumps%20to%20Reach%20Home.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-jumps-to-reach-home/description/
+
+func minimumJumps(forbidden []int, a int, b int, x int) (ans int) {
+	s := map[int]bool{}
+	for _, v := range forbidden {
+		s[v] = true
+	}
+	q := [][2]int{[2]int{0, 1}}
+	const n = 6000
+	vis := make([][2]bool, n)
+	vis[0][1] = true
+	for ; len(q) > 0; ans++ {
+		for t := len(q); t > 0; t-- {
+			p := q[0]
+			q = q[1:]
+			i, k := p[0], p[1]
+			if i == x {
+				return
+			}
+			nxt := [][2]int{[2]int{i + a, 1}}
+			if k&1 == 1 {
+				nxt = append(nxt, [2]int{i - b, 0})
+			}
+			for _, e := range nxt {
+				j, l := e[0], e[1]
+				if j >= 0 && j < n && !s[j] && !vis[j][l] {
+					q = append(q, [2]int{j, l})
+					vis[j][l] = true
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1654 Minimum Jumps to Reach Home.rs](./1654%20Minimum%20Jumps%20to%20Reach%20Home.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-jumps-to-reach-home/description/
+
+impl Solution {
+    pub fn minimum_jumps(forbidden: Vec<i32>, a: i32, b: i32, x: i32) -> i32 {
+        if x == 0 {
+            return 0;
+        }
+        let a = a as usize;
+        let b = b as usize;
+        let x = x as usize;
+
+        let mut visited = vec![0; 6000];
+        visited[0] = 2;
+        for i in forbidden.iter() {
+            visited[(*i) as usize] = 2;
+        }
+        let mut q = std::collections::VecDeque::new();
+
+        q.push_back((0, 0, true));
+
+        while let Some((p, c, forward)) = q.pop_front() {
+            if p + a == x {
+                return c + 1;
+            }
+            if p + a < 6000 && visited[p + a] != 2 {
+                visited[p + a] = 2;
+                q.push_back((p + a, c + 1, true));
+            }
+
+            if forward && p > b {
+                if p - b == x {
+                    return c + 1;
+                }
+                if visited[p - b] == 0 {
+                    visited[p - b] = 1;
+                    q.push_back((p - b, c + 1, false));
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1654](https://leetcode.cn/problems/minimum-jumps-to-reach-home/description/) · [LeetCode #1654](https://leetcode.com/problems/minimum-jumps-to-reach-home/description/)。

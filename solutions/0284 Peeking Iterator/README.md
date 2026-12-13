@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/peeking-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peeking-iterator/description/) · [源码文件](./284%20Peeking%20Iterator.js)
+> [力扣中文题面](https://leetcode.cn/problems/peeking-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peeking-iterator/description/) | 源码：[JavaScript](./284%20Peeking%20Iterator.js) · [Go](./284%20Peeking%20Iterator.go)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[284 Peeking Iterator.js](./284%20Peeking%20Iterator.js)
 
 ```javascript
@@ -142,9 +144,62 @@ PeekingIterator.prototype.hasNext = function () {
 };
 ```
 
+### Go
+
+> 源码：[284 Peeking Iterator.go](./284%20Peeking%20Iterator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/peeking-iterator/description/
+
+/*   Below is the interface for Iterator, which is already defined for you.
+ *
+ *   type Iterator struct {
+ *
+ *   }
+ *
+ *   func (this *Iterator) hasNext() bool {
+ *		// Returns true if the iteration has more elements.
+ *   }
+ *
+ *   func (this *Iterator) next() int {
+ *		// Returns the next element in the iteration.
+ *   }
+ */
+
+type PeekingIterator struct {
+	iter          *Iterator
+	hasPeeked     bool
+	peekedElement int
+}
+
+func Constructor(iter *Iterator) *PeekingIterator {
+	return &PeekingIterator{iter, iter.hasNext(), iter.next()}
+}
+
+func (this *PeekingIterator) hasNext() bool {
+	return this.hasPeeked || this.iter.hasNext()
+}
+
+func (this *PeekingIterator) next() int {
+	if !this.hasPeeked {
+		return this.iter.next()
+	}
+	this.hasPeeked = false
+	return this.peekedElement
+}
+
+func (this *PeekingIterator) peek() int {
+	if !this.hasPeeked {
+		this.peekedElement = this.iter.next()
+		this.hasPeeked = true
+	}
+	return this.peekedElement
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #284](https://leetcode.cn/problems/peeking-iterator/description/) · [LeetCode #284](https://leetcode.com/problems/peeking-iterator/description/)。

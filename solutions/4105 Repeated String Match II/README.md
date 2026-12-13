@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`数论`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/repeated-string-match-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-string-match-ii/description/) · [源码文件](./4105%20Repeated%20String%20Match%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/repeated-string-match-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-string-match-ii/description/) | 源码：[JavaScript](./4105%20Repeated%20String%20Match%20II.js) · [Go](./4105%20Repeated%20String%20Match%20II.go) · [Rust](./4105%20Repeated%20String%20Match%20II.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4105 Repeated String Match II.js](./4105%20Repeated%20String%20Match%20II.js)
 
 ```javascript
@@ -205,10 +207,144 @@ var repeatedStringMatch = function(a, b, x, y) {
 };
 ```
 
+### Go
+
+> 源码：[4105 Repeated String Match II.go](./4105%20Repeated%20String%20Match%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/repeated-string-match-ii/description/
+
+func repeatedStringMatch(a string, b string, x int, y int) bool {
+	gcd := func(p, q int) int {
+		for q != 0 {
+			p, q = q, p%q
+		}
+		return p
+	}
+
+	n, m := len(a), len(b)
+	g := gcd(n, m)
+	totalA := int64(n) * int64(x)
+	totalB := int64(m) * int64(y)
+	if totalA < totalB {
+		return false
+	}
+
+	l := int(min(totalB, int64(n+m-g)))
+	limit := n
+	if l == n+m-g {
+		limit = g
+	}
+	cnt := int(min(int64(limit), totalA-totalB+1))
+	textLen := l + cnt - 1
+
+	pat := make([]byte, l)
+	for i := 0; i < l; i++ {
+		pat[i] = b[i%m]
+	}
+
+	lps := make([]int, l)
+	for i := range lps {
+		lps[i] = -1
+	}
+	for i, j := 1, -1; i < l; i++ {
+		for j >= 0 && pat[j+1] != pat[i] {
+			j = lps[j]
+		}
+		if pat[j+1] == pat[i] {
+			j++
+		}
+		lps[i] = j
+	}
+
+	for i, j := 0, -1; i < textLen; i++ {
+		ch := a[i%n]
+		for j >= 0 && pat[j+1] != ch {
+			j = lps[j]
+		}
+		if pat[j+1] == ch {
+			j++
+		}
+		if j+1 == l {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[4105 Repeated String Match II.rs](./4105%20Repeated%20String%20Match%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/repeated-string-match-ii/description/
+
+impl Solution {
+    pub fn repeated_string_match(a: String, b: String, x: i32, y: i32) -> bool {
+        fn gcd(mut p: usize, mut q: usize) -> usize {
+            while q != 0 {
+                let t = p % q;
+                p = q;
+                q = t;
+            }
+            p
+        }
+
+        let ab = a.as_bytes();
+        let bb = b.as_bytes();
+        let (n, m) = (ab.len(), bb.len());
+        let g = gcd(n, m);
+        let total_a = n as i64 * x as i64;
+        let total_b = m as i64 * y as i64;
+        if total_a < total_b {
+            return false;
+        }
+
+        let l = total_b.min((n + m - g) as i64) as usize;
+        if l == 0 {
+            return true;
+        }
+        let base_cnt = if l == n + m - g { g as i64 } else { n as i64 };
+        let cnt = base_cnt.min(total_a - total_b + 1) as usize;
+        let text_len = l + cnt - 1;
+
+        let pat: Vec<u8> = (0..l).map(|i| bb[i % m]).collect();
+        let mut lps = vec![-1isize; l];
+        let mut j: isize = -1;
+        for i in 1..l {
+            while j >= 0 && pat[(j + 1) as usize] != pat[i] {
+                j = lps[j as usize];
+            }
+            if pat[(j + 1) as usize] == pat[i] {
+                j += 1;
+            }
+            lps[i] = j;
+        }
+
+        let mut j: isize = -1;
+        for i in 0..text_len {
+            let ch = ab[i % n];
+            while j >= 0 && pat[(j + 1) as usize] != ch {
+                j = lps[j as usize];
+            }
+            if pat[(j + 1) as usize] == ch {
+                j += 1;
+            }
+            if (j + 1) as usize == l {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4105](https://leetcode.cn/problems/repeated-string-match-ii/description/) · [LeetCode #4105](https://leetcode.com/problems/repeated-string-match-ii/description/)。

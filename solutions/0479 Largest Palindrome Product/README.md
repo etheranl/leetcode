@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-palindrome-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-palindrome-product/description/) · [源码文件](./479%20Largest%20Palindrome%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-palindrome-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-palindrome-product/description/) | 源码：[JavaScript](./479%20Largest%20Palindrome%20Product.js) · [Go](./479%20Largest%20Palindrome%20Product.go) · [Rust](./479%20Largest%20Palindrome%20Product.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[479 Largest Palindrome Product.js](./479%20Largest%20Palindrome%20Product.js)
 
 ```javascript
@@ -98,9 +100,87 @@ var largestPalindrome = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[479 Largest Palindrome Product.go](./479%20Largest%20Palindrome%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-palindrome-product/description/
+
+func largestPalindrome(n int) int {
+	mx := int(math.Pow10(n)) - 1
+	for a := mx; a > mx/10; a-- {
+		x := a
+		for b := a; b != 0; b /= 10 {
+			x = x*10 + b%10
+		}
+		for t := mx; t*t >= x; t-- {
+			if x%t == 0 {
+				return x % 1337
+			}
+		}
+	}
+	return 9
+}
+```
+
+### Rust
+
+> 源码：[479 Largest Palindrome Product.rs](./479%20Largest%20Palindrome%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-palindrome-product/description/
+
+impl Solution {
+    fn reverse(mut n: u64) -> u64 {
+        let mut result = 0;
+
+        loop {
+            result += n % 10;
+            n /= 10;
+
+            if n == 0 {
+                break;
+            }
+
+            result *= 10;
+        }
+
+        result
+    }
+
+    pub fn largest_palindrome(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let pow_10_n = u64::pow(10, n);
+
+        for base in (u64::pow(10, n - 1)..pow_10_n).rev() {
+            let num = base * pow_10_n + Self::reverse(base);
+            let mut x = (num + (pow_10_n - 2)) / (pow_10_n - 1);
+
+            loop {
+                let y = num / x;
+
+                if y < x {
+                    break;
+                }
+
+                if num.is_multiple_of(x) {
+                    return (num % 1337) as _;
+                }
+
+                x += 1;
+            }
+        }
+
+        9
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #479](https://leetcode.cn/problems/largest-palindrome-product/description/) · [LeetCode #479](https://leetcode.com/problems/largest-palindrome-product/description/)。

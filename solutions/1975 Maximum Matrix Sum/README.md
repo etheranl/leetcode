@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-matrix-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-matrix-sum/description/) · [源码文件](./1975%20Maximum%20Matrix%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-matrix-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-matrix-sum/description/) | 源码：[JavaScript](./1975%20Maximum%20Matrix%20Sum.js) · [Go](./1975%20Maximum%20Matrix%20Sum.go) · [Rust](./1975%20Maximum%20Matrix%20Sum.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1975 Maximum Matrix Sum.js](./1975%20Maximum%20Matrix%20Sum.js)
 
 ```javascript
@@ -119,9 +121,65 @@ var maxMatrixSum = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[1975 Maximum Matrix Sum.go](./1975%20Maximum%20Matrix%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-matrix-sum/description/
+
+func maxMatrixSum(matrix [][]int) int64 {
+	var s int64
+	mi, cnt := 1<<30, 0
+	for _, row := range matrix {
+		for _, x := range row {
+			if x < 0 {
+				cnt++
+				x = -x
+			}
+			mi = min(mi, x)
+			s += int64(x)
+		}
+	}
+	if cnt%2 == 0 {
+		return s
+	}
+	return s - int64(mi*2)
+}
+```
+
+### Rust
+
+> 源码：[1975 Maximum Matrix Sum.rs](./1975%20Maximum%20Matrix%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-matrix-sum/description/
+
+impl Solution {
+    pub fn max_matrix_sum(matrix: Vec<Vec<i32>>) -> i64 {
+        let mut s = 0;
+        let mut mi = i32::MAX;
+        let mut cnt = 0;
+        for row in matrix {
+            for &x in row.iter() {
+                cnt += if x < 0 { 1 } else { 0 };
+                let y = x.abs();
+                mi = mi.min(y);
+                s += y as i64;
+            }
+        }
+        if cnt % 2 == 0 {
+            s
+        } else {
+            s - (mi as i64 * 2)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1975](https://leetcode.cn/problems/maximum-matrix-sum/description/) · [LeetCode #1975](https://leetcode.com/problems/maximum-matrix-sum/description/)。

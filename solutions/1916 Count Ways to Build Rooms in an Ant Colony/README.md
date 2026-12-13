@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`拓扑排序`、`数组`、`数学`、`动态规划`、`组合数学`、`树形 DP`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-build-rooms-in-an-ant-colony/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/description/) · [源码文件](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-build-rooms-in-an-ant-colony/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/description/) | 源码：[JavaScript](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.js) · [Go](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.go) · [Rust](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1916 Count Ways to Build Rooms in an Ant Colony.js](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.js)
 
 ```javascript
@@ -151,10 +153,161 @@ var waysToBuildRooms = function(prevRoom) {
 };
 ```
 
+### Go
+
+> 源码：[1916 Count Ways to Build Rooms in an Ant Colony.go](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/description/
+
+func waysToBuildRooms(prevRoom []int) int {
+	const mod = 1_000_000_007
+	n := len(prevRoom)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[prevRoom[i]] = append(g[prevRoom[i]], i)
+	}
+	fact := make([]int, n+1)
+	invFact := make([]int, n+1)
+	fact[0] = 1
+	for i := 1; i <= n; i++ {
+		fact[i] = fact[i-1] * i % mod
+	}
+	qpow := func(a, n int) int {
+		res := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				res = res * a % mod
+			}
+			a = a * a % mod
+		}
+		return res
+	}
+	invFact[n] = qpow(fact[n], mod-2)
+	for i := n; i > 0; i-- {
+		invFact[i-1] = invFact[i] * i % mod
+	}
+	comb := func(n, k int) int {
+		return fact[n] * invFact[k] % mod * invFact[n-k] % mod
+	}
+	ans := 1
+	var dfs func(int) int
+	dfs = func(u int) int {
+		merged := 0
+		for _, v := range g[u] {
+			cn := dfs(v)
+			if merged != 0 {
+				ans = ans * comb(merged+cn, cn) % mod
+			}
+			merged += cn
+		}
+		return merged + 1
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1916 Count Ways to Build Rooms in an Ant Colony.rs](./1916%20Count%20Ways%20to%20Build%20Rooms%20in%20an%20Ant%20Colony.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/description/
+
+use std::num::NonZeroU64;
+
+struct Context<'a> {
+    nodes: &'a [Vec<u32>],
+    factorials: &'a [i32],
+}
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn factorials(result: &mut Vec<i32>, size: usize) {
+        result.push(1);
+
+        let mut prev = 1;
+
+        result.extend((1..size as u64).map(|i| {
+            prev = prev * i % Self::MODULUS;
+
+            prev as i32
+        }));
+    }
+
+    fn exp_mod(mut base: u64, mut exp: u32, modulus: NonZeroU64) -> u64 {
+        let mut result = 1;
+
+        while exp != 0 {
+            if exp & 1 != 0 {
+                result = (result * base) % modulus;
+            }
+
+            exp >>= 1;
+            base = base * base % modulus;
+        }
+
+        result
+    }
+
+    fn mod_inverse(x: u64) -> u64 {
+        Self::exp_mod(x, (Self::MODULUS - 2) as _, NonZeroU64::new(Self::MODULUS).unwrap())
+    }
+
+    fn dfs(context: &Context, node: u32) -> (u32, u64) {
+        let mut nodes = 0;
+        let mut ways = 1_u64;
+
+        for &child in context.nodes[node as usize].as_slice() {
+            let (child_nodes, child_ways) = Self::dfs(context, child);
+
+            nodes += child_nodes;
+
+            ways = (ways * child_ways) % Self::MODULUS;
+
+            ways = (ways * Self::mod_inverse(u64::from(context.factorials[child_nodes as usize].cast_unsigned())))
+                % Self::MODULUS;
+        }
+
+        ways = ways * u64::from(context.factorials[nodes as usize].cast_unsigned()) % Self::MODULUS;
+
+        (nodes + 1, ways)
+    }
+
+    pub fn ways_to_build_rooms(prev_room: Vec<i32>) -> i32 {
+        let mut nodes = vec![Vec::new(); prev_room.len()].into_boxed_slice();
+
+        for (room, &parent) in (0_u32..).zip(&prev_room) {
+            if let Some(children) = nodes.get_mut(parent as usize) {
+                children.push(room);
+            }
+        }
+
+        let mut factorials = prev_room;
+
+        factorials.clear();
+
+        Self::factorials(&mut factorials, nodes.len());
+
+        Self::dfs(
+            &Context {
+                nodes: &nodes,
+                factorials: &factorials,
+            },
+            0,
+        )
+        .1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1916](https://leetcode.cn/problems/count-ways-to-build-rooms-in-an-ant-colony/description/) · [LeetCode #1916](https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/aggregate-two-time-series/description/) · [LeetCode 英文题面](https://leetcode.com/problems/aggregate-two-time-series/description/) · [源码文件](./4001%20Aggregate%20Two%20Time%20Series.js)
+> [力扣中文题面](https://leetcode.cn/problems/aggregate-two-time-series/description/) · [LeetCode 英文题面](https://leetcode.com/problems/aggregate-two-time-series/description/) | 源码：[JavaScript](./4001%20Aggregate%20Two%20Time%20Series.js) · [Go](./4001%20Aggregate%20Two%20Time%20Series.go) · [Rust](./4001%20Aggregate%20Two%20Time%20Series.rs)
 
 ## 题目描述
 
@@ -205,6 +205,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4001 Aggregate Two Time Series.js](./4001%20Aggregate%20Two%20Time%20Series.js)
 
 ```javascript
@@ -259,9 +261,118 @@ function aggregateTimeSeries(series1, series2) {
 }
 ```
 
+### Go
+
+> 源码：[4001 Aggregate Two Time Series.go](./4001%20Aggregate%20Two%20Time%20Series.go)
+
+```go
+// @desc see:https://leetcode.com/problems/aggregate-two-time-series/description/
+
+func aggregateTimeSeries(series1 [][]int, series2 [][]int) [][]int {
+	m, n := len(series1), len(series2)
+	i, j := 0, 0
+	ans := make([][]int, 0)
+
+	for i < m && j < n {
+		t1, v1 := series1[i][0], series1[i][1]
+		t2, v2 := series2[j][0], series2[j][1]
+
+		if t1 == t2 {
+			ans = append(ans, []int{t1, v1 + v2})
+			i++
+			j++
+		} else if t1 < t2 {
+			ans = append(ans, []int{t1, v1 + v2})
+			i++
+		} else {
+			ans = append(ans, []int{t2, v1 + v2})
+			j++
+		}
+	}
+
+	for i < m {
+		ans = append(ans, series1[i])
+		i++
+	}
+
+	for j < n {
+		ans = append(ans, series2[j])
+		j++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4001 Aggregate Two Time Series.rs](./4001%20Aggregate%20Two%20Time%20Series.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/aggregate-two-time-series/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn aggregate_time_series(nums1: Vec<Vec<i32>>, nums2: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut result = Vec::with_capacity(nums1.len() + nums2.len());
+        let mut iter_1 = nums1.into_iter();
+        let mut iter_2 = nums2.into_iter();
+
+        'outer: while let Some(mut left) = iter_1.next() {
+            let mut left_slice: &mut [_; 2] = left.as_mut_slice().try_into().ok().unwrap();
+
+            for mut right in iter_2.by_ref() {
+                let right_slice: &mut [_; 2] = right.as_mut_slice().try_into().ok().unwrap();
+
+                loop {
+                    match u32::cmp(&left_slice[0].cast_unsigned(), &right_slice[0].cast_unsigned()) {
+                        Ordering::Less => {
+                            left_slice[1] += right_slice[1];
+                            result.push(left);
+
+                            if let Some(new_left) = iter_1.next() {
+                                left = new_left;
+                                left_slice = left.as_mut_slice().try_into().ok().unwrap();
+                            } else {
+                                result.push(right);
+
+                                break 'outer;
+                            }
+                        }
+                        Ordering::Equal => {
+                            left_slice[1] += right_slice[1];
+                            result.push(left);
+
+                            continue 'outer;
+                        }
+                        Ordering::Greater => {
+                            right_slice[1] += left_slice[1];
+                            result.push(right);
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            iter_2 = iter_1;
+            result.push(left);
+
+            break;
+        }
+
+        result.extend(iter_2);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4001](https://leetcode.cn/problems/aggregate-two-time-series/description/) · [LeetCode #4001](https://leetcode.com/problems/aggregate-two-time-series/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-erasure-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-erasure-value/description/) · [源码文件](./1695%20Maximum%20Erasure%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-erasure-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-erasure-value/description/) | 源码：[JavaScript](./1695%20Maximum%20Erasure%20Value.js) · [Go](./1695%20Maximum%20Erasure%20Value.go) · [Rust](./1695%20Maximum%20Erasure%20Value.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1695 Maximum Erasure Value.js](./1695%20Maximum%20Erasure%20Value.js)
 
 ```javascript
@@ -122,9 +124,64 @@ function maximumUniqueSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1695 Maximum Erasure Value.go](./1695%20Maximum%20Erasure%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-erasure-value/description/
+
+func maximumUniqueSubarray(nums []int) (ans int) {
+	d := [10001]int{}
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, v := range nums {
+		s[i+1] = s[i] + v
+	}
+	for i, j := 1, 0; i <= n; i++ {
+		v := nums[i-1]
+		j = max(j, d[v])
+		ans = max(ans, s[i]-s[j])
+		d[v] = i
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1695 Maximum Erasure Value.rs](./1695%20Maximum%20Erasure%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-erasure-value/description/
+
+impl Solution {
+    pub fn maximum_unique_subarray(nums: Vec<i32>) -> i32 {
+        let m = *nums.iter().max().unwrap() as usize;
+        let mut d = vec![0; m + 1];
+        let n = nums.len();
+
+        let mut s = vec![0; n + 1];
+        for i in 0..n {
+            s[i + 1] = s[i] + nums[i];
+        }
+
+        let mut ans = 0;
+        let mut j = 0;
+        for (i, &v) in nums.iter().enumerate().map(|(i, v)| (i + 1, v)) {
+            j = j.max(d[v as usize]);
+            ans = ans.max(s[i] - s[j]);
+            d[v as usize] = i;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1695](https://leetcode.cn/problems/maximum-erasure-value/description/) · [LeetCode #1695](https://leetcode.com/problems/maximum-erasure-value/description/)。

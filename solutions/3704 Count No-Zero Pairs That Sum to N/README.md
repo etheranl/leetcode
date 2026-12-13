@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-no-zero-pairs-that-sum-to-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-no-zero-pairs-that-sum-to-n/description/) · [源码文件](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-no-zero-pairs-that-sum-to-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-no-zero-pairs-that-sum-to-n/description/) | 源码：[JavaScript](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.js) · [Go](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.go) · [Rust](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3704 Count No-Zero Pairs That Sum to N.js](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.js)
 
 ```javascript
@@ -185,9 +187,185 @@ var countNoZeroPairs = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[3704 Count No-Zero Pairs That Sum to N.go](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-no-zero-pairs-that-sum-to-n/description/
+
+func countNoZeroPairs(n int64) int64 {
+	trivanople := n
+	s := []byte(strconv.FormatInt(trivanople, 10))
+	m := len(s)
+	digits := make([]int, m+1)
+	for i := 0; i < m; i++ {
+		digits[i] = int(s[m-1-i] - '0')
+	}
+	digits[m] = 0
+
+	var dp [2][2][2]int64
+	dp[0][1][1] = 1
+
+	for pos := 0; pos < m+1; pos++ {
+		var ndp [2][2][2]int64
+		target := digits[pos]
+		for carry := 0; carry <= 1; carry++ {
+			for aliveA := 0; aliveA <= 1; aliveA++ {
+				for aliveB := 0; aliveB <= 1; aliveB++ {
+					ways := dp[carry][aliveA][aliveB]
+					if ways == 0 {
+						continue
+					}
+					var A [10][2]int
+					aLen := 0
+					if aliveA == 1 {
+						for d := 1; d <= 9; d++ {
+							A[aLen][0] = d
+							A[aLen][1] = 1
+							aLen++
+						}
+						if pos > 0 {
+							A[aLen][0] = 0
+							A[aLen][1] = 0
+							aLen++
+						}
+					} else {
+						A[0][0] = 0
+						A[0][1] = 0
+						aLen = 1
+					}
+
+					var B [10][2]int
+					bLen := 0
+					if aliveB == 1 {
+						for d := 1; d <= 9; d++ {
+							B[bLen][0] = d
+							B[bLen][1] = 1
+							bLen++
+						}
+						if pos > 0 {
+							B[bLen][0] = 0
+							B[bLen][1] = 0
+							bLen++
+						}
+					} else {
+						B[0][0] = 0
+						B[0][1] = 0
+						bLen = 1
+					}
+
+					for ai := 0; ai < aLen; ai++ {
+						da, na := A[ai][0], A[ai][1]
+						for bi := 0; bi < bLen; bi++ {
+							db, nb := B[bi][0], B[bi][1]
+							sum := da + db + carry
+							if sum%10 != target {
+								continue
+							}
+							ncarry := sum / 10
+							ndp[ncarry][na][nb] += ways
+						}
+					}
+				}
+			}
+		}
+		dp = ndp
+	}
+
+	return dp[0][0][0]
+}
+
+func countPairs(n int64) int64 {
+	return countNoZeroPairs(n)
+}
+```
+
+### Rust
+
+> 源码：[3704 Count No-Zero Pairs That Sum to N.rs](./3704%20Count%20No-Zero%20Pairs%20That%20Sum%20to%20N.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-no-zero-pairs-that-sum-to-n/description/
+
+impl Solution {
+    pub fn count_no_zero_pairs(n: i64) -> i64 {
+        let s = n.to_string();
+        let bytes = s.as_bytes();
+        let m = bytes.len();
+        let mut digits = vec![0usize; m + 1];
+        for i in 0..m {
+            digits[i] = (bytes[m - 1 - i] - b'0') as usize;
+        }
+
+        let mut dp = [[[0i64; 2]; 2]; 2];
+        dp[0][1][1] = 1;
+
+        for (pos, &target) in digits.iter().enumerate() {
+            let mut ndp = [[[0i64; 2]; 2]; 2];
+            for carry in 0..=1 {
+                for alive_a in 0..=1 {
+                    for alive_b in 0..=1 {
+                        let ways = dp[carry][alive_a][alive_b];
+                        if ways == 0 {
+                            continue;
+                        }
+                        let mut a_opts = [(0usize, 0usize); 10];
+                        let mut a_len = 0;
+                        if alive_a == 1 {
+                            for d in 1..=9 {
+                                a_opts[a_len] = (d, 1);
+                                a_len += 1;
+                            }
+                            if pos > 0 {
+                                a_opts[a_len] = (0, 0);
+                                a_len += 1;
+                            }
+                        } else {
+                            a_opts[0] = (0, 0);
+                            a_len = 1;
+                        }
+
+                        let mut b_opts = [(0usize, 0usize); 10];
+                        let mut b_len = 0;
+                        if alive_b == 1 {
+                            for d in 1..=9 {
+                                b_opts[b_len] = (d, 1);
+                                b_len += 1;
+                            }
+                            if pos > 0 {
+                                b_opts[b_len] = (0, 0);
+                                b_len += 1;
+                            }
+                        } else {
+                            b_opts[0] = (0, 0);
+                            b_len = 1;
+                        }
+
+                        for &(da, na) in &a_opts[..a_len] {
+                            for &(db, nb) in &b_opts[..b_len] {
+                                let sum = da + db + carry;
+                                if sum % 10 != target {
+                                    continue;
+                                }
+                                let ncarry = sum / 10;
+                                ndp[ncarry][na][nb] += ways;
+                            }
+                        }
+                    }
+                }
+            }
+            dp = ndp;
+        }
+
+        dp[0][0][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3704](https://leetcode.cn/problems/count-no-zero-pairs-that-sum-to-n/description/) · [LeetCode #3704](https://leetcode.com/problems/count-no-zero-pairs-that-sum-to-n/description/)。

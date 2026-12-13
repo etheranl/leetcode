@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-special-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-triplets/description/) · [源码文件](./3583%20Count%20Special%20Triplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-special-triplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-triplets/description/) | 源码：[JavaScript](./3583%20Count%20Special%20Triplets.js) · [Go](./3583%20Count%20Special%20Triplets.go) · [Rust](./3583%20Count%20Special%20Triplets.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3583 Count Special Triplets.js](./3583%20Count%20Special%20Triplets.js)
 
 ```javascript
@@ -189,9 +191,74 @@ function specialTriplets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3583 Count Special Triplets.go](./3583%20Count%20Special%20Triplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-special-triplets/description/
+
+func specialTriplets(nums []int) int {
+	left := make(map[int]int)
+	right := make(map[int]int)
+	for _, x := range nums {
+		right[x]++
+	}
+	ans := int64(0)
+	mod := int64(1e9 + 7)
+	for _, x := range nums {
+		right[x]--
+		ans = (ans + int64(left[x*2])*int64(right[x*2])%mod) % mod
+		left[x]++
+	}
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3583 Count Special Triplets.rs](./3583%20Count%20Special%20Triplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-special-triplets/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn special_triplets(nums: Vec<i32>) -> i32 {
+        let mut left: HashMap<i32, i64> = HashMap::new();
+        let mut right: HashMap<i32, i64> = HashMap::new();
+
+        for &x in &nums {
+            *right.entry(x).or_insert(0) += 1;
+        }
+
+        let modulo: i64 = 1_000_000_007;
+        let mut ans: i64 = 0;
+
+        for &x in &nums {
+            if let Some(v) = right.get_mut(&x) {
+                *v -= 1;
+            }
+
+            let t = x * 2;
+
+            let l = *left.get(&t).unwrap_or(&0);
+            let r = *right.get(&t).unwrap_or(&0);
+
+            ans = (ans + (l * r) % modulo) % modulo;
+
+            *left.entry(x).or_insert(0) += 1;
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3583](https://leetcode.cn/problems/count-special-triplets/description/) · [LeetCode #3583](https://leetcode.com/problems/count-special-triplets/description/)。

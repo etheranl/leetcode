@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-split-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-split-array/description/) · [源码文件](./2270%20Number%20of%20Ways%20to%20Split%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-split-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-split-array/description/) | 源码：[JavaScript](./2270%20Number%20of%20Ways%20to%20Split%20Array.js) · [Go](./2270%20Number%20of%20Ways%20to%20Split%20Array.go) · [Rust](./2270%20Number%20of%20Ways%20to%20Split%20Array.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2270 Number of Ways to Split Array.js](./2270%20Number%20of%20Ways%20to%20Split%20Array.js)
 
 ```javascript
@@ -127,9 +129,56 @@ function waysToSplitArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2270 Number of Ways to Split Array.go](./2270%20Number%20of%20Ways%20to%20Split%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-split-array/description/
+
+func waysToSplitArray(nums []int) (ans int) {
+	var s, t int
+	for _, x := range nums {
+		s += x
+	}
+	for _, x := range nums[:len(nums)-1] {
+		t += x
+		if t >= s-t {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2270 Number of Ways to Split Array.rs](./2270%20Number%20of%20Ways%20to%20Split%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-split-array/description/
+
+impl Solution {
+    pub fn ways_to_split_array(nums: Vec<i32>) -> i32 {
+        let sum = nums.iter().fold(0_i64, |sum, &x| sum + i64::from(x));
+        let nums = &nums[..nums.len() - 1];
+        let mut left_sum = 0;
+        let mut result = 0;
+
+        for &num in nums {
+            left_sum += i64::from(num);
+            result += i32::from(left_sum + left_sum >= sum);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2270](https://leetcode.cn/problems/number-of-ways-to-split-array/description/) · [LeetCode #2270](https://leetcode.com/problems/number-of-ways-to-split-array/description/)。

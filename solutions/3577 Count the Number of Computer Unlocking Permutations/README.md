@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数组`、`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-computer-unlocking-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-computer-unlocking-permutations/description/) · [源码文件](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-computer-unlocking-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-computer-unlocking-permutations/description/) | 源码：[JavaScript](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.js) · [Go](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.go) · [Rust](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3577 Count the Number of Computer Unlocking Permutations.js](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.js)
 
 ```javascript
@@ -144,9 +146,51 @@ function countPermutations(complexity) {
 }
 ```
 
+### Go
+
+> 源码：[3577 Count the Number of Computer Unlocking Permutations.go](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-computer-unlocking-permutations/description/
+
+func countPermutations(complexity []int) int {
+	mod := int64(1e9 + 7)
+	ans := int64(1)
+	for i := 1; i < len(complexity); i++ {
+		if complexity[i] <= complexity[0] {
+			return 0
+		}
+		ans = ans * int64(i) % mod
+	}
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3577 Count the Number of Computer Unlocking Permutations.rs](./3577%20Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-computer-unlocking-permutations/description/
+
+impl Solution {
+    pub fn count_permutations(complexity: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ans = 1i64;
+        for i in 1..complexity.len() {
+            if complexity[i] <= complexity[0] {
+                return 0;
+            }
+            ans = ans * i as i64 % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3577](https://leetcode.cn/problems/count-the-number-of-computer-unlocking-permutations/description/) · [LeetCode #3577](https://leetcode.com/problems/count-the-number-of-computer-unlocking-permutations/description/)。

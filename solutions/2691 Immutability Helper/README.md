@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/immutability-helper/description/) · [LeetCode 英文题面](https://leetcode.com/problems/immutability-helper/description/) · [源码文件](./2691%20Immutability%20Helper.js)
+> [力扣中文题面](https://leetcode.cn/problems/immutability-helper/description/) · [LeetCode 英文题面](https://leetcode.com/problems/immutability-helper/description/) | 源码：[JavaScript](./2691%20Immutability%20Helper.js)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2691 Immutability Helper.js](./2691%20Immutability%20Helper.js)
 
 ```javascript
@@ -197,6 +199,6 @@ ImmutableHelper.prototype.produce = function(mutator) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2691](https://leetcode.cn/problems/immutability-helper/description/) · [LeetCode #2691](https://leetcode.com/problems/immutability-helper/description/)。

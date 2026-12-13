@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-common-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-common-factors/description/) · [源码文件](./2427%20Number%20of%20Common%20Factors.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-common-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-common-factors/description/) | 源码：[JavaScript](./2427%20Number%20of%20Common%20Factors.js) · [Go](./2427%20Number%20of%20Common%20Factors.go) · [Rust](./2427%20Number%20of%20Common%20Factors.rs)
 
 ## 题目描述
 
@@ -74,6 +74,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2427 Number of Common Factors.js](./2427%20Number%20of%20Common%20Factors.js)
 
 ```javascript
@@ -101,9 +103,74 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2427 Number of Common Factors.go](./2427%20Number%20of%20Common%20Factors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-common-factors/description/
+
+func commonFactors(a int, b int) (ans int) {
+	g := gcd(a, b)
+	for x := 1; x <= g; x++ {
+		if g%x == 0 {
+			ans++
+		}
+	}
+	return
+}
+
+func gcd(a int, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2427 Number of Common Factors.rs](./2427%20Number%20of%20Common%20Factors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-common-factors/description/
+
+impl Solution {
+    fn gcd(mut x: u16, mut y: u16) -> u16 {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    pub fn common_factors(a: i32, b: i32) -> i32 {
+        let a = a as u16;
+        let b = b as u16;
+        let gcd = Self::gcd(a, b);
+        let middle = gcd.isqrt();
+        let mut result = 0;
+
+        for i in 1..middle {
+            result += u8::from(gcd.is_multiple_of(i));
+        }
+
+        result = result * 2
+            + if middle * middle == gcd {
+                1
+            } else {
+                u8::from(gcd.is_multiple_of(middle)) * 2
+            };
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2427](https://leetcode.cn/problems/number-of-common-factors/description/) · [LeetCode #2427](https://leetcode.com/problems/number-of-common-factors/description/)。

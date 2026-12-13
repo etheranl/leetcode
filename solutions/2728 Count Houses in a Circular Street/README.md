@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-houses-in-a-circular-street/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-houses-in-a-circular-street/description/) · [源码文件](./2728%20Count%20Houses%20in%20a%20Circular%20Street.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-houses-in-a-circular-street/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-houses-in-a-circular-street/description/) | 源码：[JavaScript](./2728%20Count%20Houses%20in%20a%20Circular%20Street.js) · [Go](./2728%20Count%20Houses%20in%20a%20Circular%20Street.go) · [Rust](./2728%20Count%20Houses%20in%20a%20Circular%20Street.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2728 Count Houses in a Circular Street.js](./2728%20Count%20Houses%20in%20a%20Circular%20Street.js)
 
 ```javascript
@@ -115,9 +117,75 @@ function houseCount(street, k) {
 }
 ```
 
+### Go
+
+> 源码：[2728 Count Houses in a Circular Street.go](./2728%20Count%20Houses%20in%20a%20Circular%20Street.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-houses-in-a-circular-street/description/
+
+/**
+ * Definition for a street.
+ * type Street interface {
+ *     OpenDoor()
+ *     CloseDoor()
+ *     IsDoorOpen() bool
+ *     MoveRight()
+ *     MoveLeft()
+ * }
+ */
+func houseCount(street Street, k int) (ans int) {
+	for ; k > 0; k-- {
+		street.OpenDoor()
+		street.MoveLeft()
+	}
+	for ; street.IsDoorOpen(); street.MoveLeft() {
+		ans++
+		street.CloseDoor()
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2728 Count Houses in a Circular Street.rs](./2728%20Count%20Houses%20in%20a%20Circular%20Street.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-houses-in-a-circular-street/description/
+
+pub struct Street;
+
+impl Street {
+    pub fn open_door(&mut self) {}
+    pub fn close_door(&mut self) {}
+    pub fn is_door_open(&self) -> bool {
+        false
+    }
+    pub fn move_right(&mut self) {}
+    pub fn move_left(&mut self) {}
+}
+
+impl Solution {
+    pub fn house_count(street: &mut Street, k: i32) -> i32 {
+        for _ in 0..k {
+            street.open_door();
+            street.move_left();
+        }
+        let mut ans = 0;
+        while street.is_door_open() {
+            ans += 1;
+            street.close_door();
+            street.move_left();
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2728](https://leetcode.cn/problems/count-houses-in-a-circular-street/description/) · [LeetCode #2728](https://leetcode.com/problems/count-houses-in-a-circular-street/description/)。

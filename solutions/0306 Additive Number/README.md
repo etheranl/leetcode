@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/additive-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/additive-number/description/) · [源码文件](./306%20Additive%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/additive-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/additive-number/description/) | 源码：[JavaScript](./306%20Additive%20Number.js) · [Go](./306%20Additive%20Number.go) · [Rust](./306%20Additive%20Number.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[306 Additive Number.js](./306%20Additive%20Number.js)
 
 ```javascript
@@ -114,9 +116,159 @@ var isAdditiveNumber = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[306 Additive Number.go](./306%20Additive%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/additive-number/description/
+
+func isAdditiveNumber(num string) bool {
+	n := len(num)
+	var dfs func(a, b int64, num string) bool
+	dfs = func(a, b int64, num string) bool {
+		if num == "" {
+			return true
+		}
+		if a+b > 0 && num[0] == '0' {
+			return false
+		}
+		for i := 1; i < min(len(num)+1, 19); i++ {
+			c, _ := strconv.ParseInt(num[:i], 10, 64)
+			if a+b == c {
+				if dfs(b, c, num[i:]) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	for i := 1; i < min(n-1, 19); i++ {
+		for j := i + 1; j < min(n, i+19); j++ {
+			if i > 1 && num[0] == '0' {
+				break
+			}
+			if j-i > 1 && num[i] == '0' {
+				continue
+			}
+			a, _ := strconv.ParseInt(num[:i], 10, 64)
+			b, _ := strconv.ParseInt(num[i:j], 10, 64)
+			if dfs(a, b, num[j:]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[306 Additive Number.rs](./306%20Additive%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/additive-number/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn starts_with(first_digit: u8, s: &[u8], head: u64) -> Option<&[u8]> {
+        if first_digit == 0 {
+            (head == 0).then_some(s)
+        } else {
+            let mut num = u64::from(first_digit);
+            let mut iter = s.iter();
+            let mut i = 0;
+
+            loop {
+                match num.cmp(&head) {
+                    Ordering::Less => {
+                        if let Some(&digit) = iter.next() {
+                            num = num * 10 + u64::from(digit);
+                            i += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    Ordering::Equal => return Some(&s[i..]),
+                    Ordering::Greater => break,
+                }
+            }
+
+            None
+        }
+    }
+
+    fn is_additive(mut first: u64, mut second: u64, mut s: &[u8]) -> bool {
+        while let Some((&digit, rest)) = s.split_first() {
+            let third = first + second;
+
+            if let Some(next) = Self::starts_with(digit, rest, third) {
+                first = second;
+                second = third;
+                s = next;
+            } else {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    fn enumerate_head(s: &[u8], mut i: usize, mut f: impl FnMut(usize, u64) -> bool) -> bool {
+        let (&first, s) = s.split_first().unwrap();
+        let mut num = u64::from(first);
+
+        if f(i, num) {
+            return true;
+        }
+
+        if first != 0 {
+            for &digit in s {
+                i += 1;
+                num = num * 10 + u64::from(digit);
+
+                if f(i, num) {
+                    return true;
+                }
+            }
+        }
+
+        false
+    }
+
+    pub fn is_additive_number(num: String) -> bool {
+        if num.len() < 3 {
+            false
+        } else {
+            let mut num = num.into_bytes();
+
+            for digit in &mut num {
+                *digit -= b'0';
+            }
+
+            let length = num.len();
+
+            Self::enumerate_head(&num[..(length - 1) / 2], 1, |i, first| {
+                let max_length_2 = if length < i * 3 {
+                    length - i * 2
+                } else {
+                    (length - i) / 2
+                };
+
+                Self::enumerate_head(&num[i..i + max_length_2], i + 1, |j, second| {
+                    Self::is_additive(first, second, &num[j..])
+                })
+            })
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #306](https://leetcode.cn/problems/additive-number/description/) · [LeetCode #306](https://leetcode.com/problems/additive-number/description/)。

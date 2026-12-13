@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-occurrences-of-an-element-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/) · [源码文件](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-occurrences-of-an-element-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/) | 源码：[JavaScript](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.js) · [Go](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.go) · [Rust](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3159 Find Occurrences of an Element in an Array.js](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.js)
 
 ```javascript
@@ -126,9 +128,65 @@ function occurrencesOfElement(nums, queries, x) {
 }
 ```
 
+### Go
+
+> 源码：[3159 Find Occurrences of an Element in an Array.go](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/
+
+func occurrencesOfElement(nums []int, queries []int, x int) (ans []int) {
+	ids := []int{}
+	for i, v := range nums {
+		if v == x {
+			ids = append(ids, i)
+		}
+	}
+	for _, i := range queries {
+		if i-1 < len(ids) {
+			ans = append(ans, ids[i-1])
+		} else {
+			ans = append(ans, -1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3159 Find Occurrences of an Element in an Array.rs](./3159%20Find%20Occurrences%20of%20an%20Element%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/
+
+impl Solution {
+    pub fn occurrences_of_element(nums: Vec<i32>, queries: Vec<i32>, x: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let nums = &mut *nums;
+        let mut count = 0;
+
+        for i in 0..nums.len() {
+            if nums[i] == x {
+                nums[count] = i as _;
+                count += 1;
+            }
+        }
+
+        let indices = &mut nums[..count];
+
+        queries
+            .into_iter()
+            .map(|i| indices.get(i.cast_unsigned() as usize - 1).copied().unwrap_or(-1))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3159](https://leetcode.cn/problems/find-occurrences-of-an-element-in-an-array/description/) · [LeetCode #3159](https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/plates-between-candles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plates-between-candles/description/) · [源码文件](./2055%20Plates%20Between%20Candles.js)
+> [力扣中文题面](https://leetcode.cn/problems/plates-between-candles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plates-between-candles/description/) | 源码：[JavaScript](./2055%20Plates%20Between%20Candles.js) · [Go](./2055%20Plates%20Between%20Candles.go) · [Rust](./2055%20Plates%20Between%20Candles.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2055 Plates Between Candles.js](./2055%20Plates%20Between%20Candles.js)
 
 ```javascript
@@ -132,10 +134,103 @@ var platesBetweenCandles = function(s, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2055 Plates Between Candles.go](./2055%20Plates%20Between%20Candles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/plates-between-candles/description/
+
+func platesBetweenCandles(s string, queries [][]int) []int {
+	n := len(s)
+	presum := make([]int, n+1)
+	for i := range s {
+		if s[i] == '*' {
+			presum[i+1] = 1
+		}
+		presum[i+1] += presum[i]
+	}
+	left, right := make([]int, n), make([]int, n)
+	for i, l := 0, -1; i < n; i++ {
+		if s[i] == '|' {
+			l = i
+		}
+		left[i] = l
+	}
+	for i, r := n-1, -1; i >= 0; i-- {
+		if s[i] == '|' {
+			r = i
+		}
+		right[i] = r
+	}
+	ans := make([]int, len(queries))
+	for k, q := range queries {
+		i, j := right[q[0]], left[q[1]]
+		if i >= 0 && j >= 0 && i < j {
+			ans[k] = presum[j] - presum[i+1]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2055 Plates Between Candles.rs](./2055%20Plates%20Between%20Candles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/plates-between-candles/description/
+
+impl Solution {
+    pub fn plates_between_candles(s: String, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut prefix_sums = vec![(0_u32, 0_u32); s.len()].into_boxed_slice();
+        let mut full_plates = 0;
+        let mut current_plates = 0;
+
+        for (target, c) in prefix_sums.iter_mut().zip(s.bytes()) {
+            if c == b'|' {
+                full_plates += current_plates;
+                current_plates = 0;
+            } else {
+                current_plates += 1;
+            }
+
+            target.1 = full_plates;
+        }
+
+        full_plates += current_plates;
+        current_plates = 0;
+
+        for (target, c) in prefix_sums.iter_mut().zip(s.bytes()).rev() {
+            if c == b'|' {
+                full_plates -= current_plates;
+                current_plates = 0;
+            } else {
+                current_plates += 1;
+            }
+
+            target.0 = full_plates;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [left, right] = query.try_into().ok().unwrap();
+                let right_sum = prefix_sums[right.cast_unsigned() as usize].1;
+                let left_sum = prefix_sums[left.cast_unsigned() as usize].0;
+
+                right_sum.saturating_sub(left_sum) as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2055](https://leetcode.cn/problems/plates-between-candles/description/) · [LeetCode #2055](https://leetcode.com/problems/plates-between-candles/description/)。

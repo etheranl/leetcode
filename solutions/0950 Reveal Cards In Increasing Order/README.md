@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reveal-cards-in-increasing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reveal-cards-in-increasing-order/description/) · [源码文件](./950%20Reveal%20Cards%20In%20Increasing%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/reveal-cards-in-increasing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reveal-cards-in-increasing-order/description/) | 源码：[JavaScript](./950%20Reveal%20Cards%20In%20Increasing%20Order.js) · [Go](./950%20Reveal%20Cards%20In%20Increasing%20Order.go) · [Rust](./950%20Reveal%20Cards%20In%20Increasing%20Order.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[950 Reveal Cards In Increasing Order.js](./950%20Reveal%20Cards%20In%20Increasing%20Order.js)
 
 ```javascript
@@ -117,10 +119,92 @@ var deckRevealedIncreasing = function(deck) {
 };
 ```
 
+### Go
+
+> 源码：[950 Reveal Cards In Increasing Order.go](./950%20Reveal%20Cards%20In%20Increasing%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reveal-cards-in-increasing-order/description/
+
+func deckRevealedIncreasing(deck []int) []int {
+	sort.Sort(sort.Reverse(sort.IntSlice(deck)))
+	q := []int{}
+	for _, v := range deck {
+		if len(q) > 0 {
+			q = append([]int{q[len(q)-1]}, q[:len(q)-1]...)
+		}
+		q = append([]int{v}, q...)
+	}
+	return q
+}
+```
+
+### Rust
+
+> 源码：[950 Reveal Cards In Increasing Order.rs](./950%20Reveal%20Cards%20In%20Increasing%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reveal-cards-in-increasing-order/description/
+
+impl Solution {
+    fn helper_1(range: &mut [i32], step: usize, length: usize, iter: &mut impl Iterator<Item = i32>) {
+        let next_step = step * 2;
+
+        for (target, source) in range.iter_mut().step_by(next_step).zip(iter.by_ref()) {
+            *target = source;
+        }
+
+        if let Some(rest) = range.get_mut(step..) {
+            let next_length = length / 2;
+
+            if next_length != 0 {
+                if length.is_multiple_of(2) {
+                    Self::helper_1(rest, next_step, next_length, iter);
+                } else {
+                    Self::helper_2(rest, next_step, next_length, iter);
+                }
+            }
+        }
+    }
+
+    fn helper_2(range: &mut [i32], step: usize, length: usize, iter: &mut impl Iterator<Item = i32>) {
+        let next_step = step * 2;
+
+        if let Some(range) = range.get_mut(step..) {
+            for (target, source) in range.iter_mut().step_by(next_step).zip(iter.by_ref()) {
+                *target = source;
+            }
+        }
+
+        let next_length = length.div_ceil(2);
+
+        if length.is_multiple_of(2) {
+            Self::helper_2(range, next_step, next_length, iter);
+        } else {
+            Self::helper_1(range, next_step, next_length, iter);
+        }
+    }
+
+    pub fn deck_revealed_increasing(deck: Vec<i32>) -> Vec<i32> {
+        let mut deck = deck;
+
+        deck.sort_unstable();
+
+        let n = deck.len();
+        let mut result = vec![0; n];
+
+        Self::helper_1(&mut result, 1, n, &mut deck.into_iter());
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #950](https://leetcode.cn/problems/reveal-cards-in-increasing-order/description/) · [LeetCode #950](https://leetcode.com/problems/reveal-cards-in-increasing-order/description/)。

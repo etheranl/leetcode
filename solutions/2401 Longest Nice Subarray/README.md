@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-nice-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-nice-subarray/description/) · [源码文件](./2401%20Longest%20Nice%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-nice-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-nice-subarray/description/) | 源码：[JavaScript](./2401%20Longest%20Nice%20Subarray.js) · [Go](./2401%20Longest%20Nice%20Subarray.go) · [Rust](./2401%20Longest%20Nice%20Subarray.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2401 Longest Nice Subarray.js](./2401%20Longest%20Nice%20Subarray.js)
 
 ```javascript
@@ -131,9 +133,55 @@ function longestNiceSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2401 Longest Nice Subarray.go](./2401%20Longest%20Nice%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-nice-subarray/description/
+
+func longestNiceSubarray(nums []int) (ans int) {
+	mask, l := 0, 0
+	for r, x := range nums {
+		for mask&x != 0 {
+			mask ^= nums[l]
+			l++
+		}
+		mask |= x
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2401 Longest Nice Subarray.rs](./2401%20Longest%20Nice%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-nice-subarray/description/
+
+impl Solution {
+    pub fn longest_nice_subarray(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut mask = 0;
+        let mut l = 0;
+        for (r, &x) in nums.iter().enumerate() {
+            while mask & x != 0 {
+                mask ^= nums[l];
+                l += 1;
+            }
+            mask |= x;
+            ans = ans.max((r - l + 1) as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2401](https://leetcode.cn/problems/longest-nice-subarray/description/) · [LeetCode #2401](https://leetcode.com/problems/longest-nice-subarray/description/)。

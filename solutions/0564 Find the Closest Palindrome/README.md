@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-closest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-closest-palindrome/description/) · [源码文件](./564%20Find%20the%20Closest%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-closest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-closest-palindrome/description/) | 源码：[JavaScript](./564%20Find%20the%20Closest%20Palindrome.js) · [Go](./564%20Find%20the%20Closest%20Palindrome.go) · [Rust](./564%20Find%20the%20Closest%20Palindrome.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[564 Find the Closest Palindrome.js](./564%20Find%20the%20Closest%20Palindrome.js)
 
 ```javascript
@@ -102,9 +104,152 @@ var nearestPalindromic = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[564 Find the Closest Palindrome.go](./564%20Find%20the%20Closest%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-closest-palindrome/description/
+
+func nearestPalindromic(n string) string {
+	x := new(big.Int)
+	x.SetString(n, 10)
+	l := len(n)
+	ten := big.NewInt(10)
+	base := new(big.Int).Exp(ten, big.NewInt(int64(l-1)), nil)
+	res := []*big.Int{
+		new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(1)),
+		new(big.Int).Add(new(big.Int).Mul(new(big.Int).Set(base), ten), big.NewInt(1)),
+	}
+	left := new(big.Int)
+	left.SetString(n[:(l+1)/2], 10)
+	for d := int64(-1); d <= 1; d++ {
+		i := new(big.Int).Add(left, big.NewInt(d))
+		j := new(big.Int).Set(i)
+		if l&1 == 1 {
+			j.Quo(j, ten)
+		}
+		for j.Sign() > 0 {
+			i.Mul(i, ten)
+			i.Add(i, new(big.Int).Mod(j, ten))
+			j.Quo(j, ten)
+		}
+		res = append(res, i)
+	}
+	var ans *big.Int
+	for _, t := range res {
+		if t.Cmp(x) == 0 {
+			continue
+		}
+		dist := new(big.Int).Abs(new(big.Int).Sub(t, x))
+		if ans == nil {
+			ans = new(big.Int).Set(t)
+			continue
+		}
+		best := new(big.Int).Abs(new(big.Int).Sub(ans, x))
+		if dist.Cmp(best) < 0 || (dist.Cmp(best) == 0 && t.Cmp(ans) < 0) {
+			ans = new(big.Int).Set(t)
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[564 Find the Closest Palindrome.rs](./564%20Find%20the%20Closest%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-closest-palindrome/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn reverse(mut value: u64) -> u64 {
+        let mut result = 0;
+
+        while value != 0 {
+            result = result * 10 + value % 10;
+            value /= 10;
+        }
+
+        result
+    }
+
+    fn shr(value: u64, n: u32) -> u64 {
+        value / u64::pow(10, n)
+    }
+
+    fn shl(value: u64, n: u32) -> u64 {
+        value * u64::pow(10, n)
+    }
+
+    fn is_powers_of_10(mut value: u64) -> bool {
+        while value != 1 {
+            if !value.is_multiple_of(10) {
+                return false;
+            }
+
+            value /= 10;
+        }
+
+        true
+    }
+
+    fn helper(n: u64, len: u32) -> u64 {
+        let is_len_even = len.is_multiple_of(2);
+        let half_len = len / 2;
+        let base = Self::shr(n, half_len);
+        let candidate = Self::shl(base, half_len) + Self::reverse(if is_len_even { base } else { base / 10 });
+
+        let get_low = || {
+            if Self::is_powers_of_10(base) {
+                u64::pow(10, len - 1) - 1
+            } else if is_len_even {
+                Self::shl(base - 1, half_len) + Self::reverse(base - 1)
+            } else {
+                Self::shl(base - 1, half_len) + Self::reverse((base - 1) / 10)
+            }
+        };
+
+        let get_high = || {
+            if Self::is_powers_of_10(base + 1) {
+                u64::pow(10, len) + 1
+            } else if is_len_even {
+                Self::shl(base + 1, half_len) + Self::reverse(base + 1)
+            } else {
+                Self::shl(base + 1, half_len) + Self::reverse((base + 1) / 10)
+            }
+        };
+
+        let (low, high) = match candidate.cmp(&n) {
+            Ordering::Less => (candidate, get_high()),
+            Ordering::Equal => (get_low(), get_high()),
+            Ordering::Greater => (get_low(), candidate),
+        };
+
+        if high - n < n - low { high } else { low }
+    }
+
+    pub fn nearest_palindromic(n: String) -> String {
+        use std::fmt::Write;
+
+        let mut n = n;
+        let result = Self::helper(n.parse().unwrap(), n.len() as _);
+
+        n.clear();
+
+        write!(&mut n, "{result}").unwrap();
+
+        n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #564](https://leetcode.cn/problems/find-the-closest-palindrome/description/) · [LeetCode #564](https://leetcode.com/problems/find-the-closest-palindrome/description/)。

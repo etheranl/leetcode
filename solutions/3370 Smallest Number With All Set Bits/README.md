@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-number-with-all-set-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-with-all-set-bits/description/) · [源码文件](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-number-with-all-set-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-with-all-set-bits/description/) | 源码：[JavaScript](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.js) · [Go](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.go) · [Rust](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3370 Smallest Number With All Set Bits.js](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.js)
 
 ```javascript
@@ -119,9 +121,43 @@ function smallestNumber(n) {
 }
 ```
 
+### Go
+
+> 源码：[3370 Smallest Number With All Set Bits.go](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-number-with-all-set-bits/description/
+
+func smallestNumber(n int) int {
+	x := 1
+	for x-1 < n {
+		x <<= 1
+	}
+	return x - 1
+}
+```
+
+### Rust
+
+> 源码：[3370 Smallest Number With All Set Bits.rs](./3370%20Smallest%20Number%20With%20All%20Set%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-number-with-all-set-bits/description/
+
+impl Solution {
+    pub fn smallest_number(n: i32) -> i32 {
+        let mut x = 1;
+        while x - 1 < n {
+            x <<= 1;
+        }
+        x - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3370](https://leetcode.cn/problems/smallest-number-with-all-set-bits/description/) · [LeetCode #3370](https://leetcode.com/problems/smallest-number-with-all-set-bits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-profit-as-the-salesman/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-profit-as-the-salesman/description/) · [源码文件](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-profit-as-the-salesman/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-profit-as-the-salesman/description/) | 源码：[JavaScript](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.js) · [Go](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.go) · [Rust](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2830 Maximize the Profit as the Salesman.js](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.js)
 
 ```javascript
@@ -134,9 +136,72 @@ function maximizeTheProfit(n, offers) {
 }
 ```
 
+### Go
+
+> 源码：[2830 Maximize the Profit as the Salesman.go](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-profit-as-the-salesman/description/
+
+func maximizeTheProfit(n int, offers [][]int) int {
+	sort.Slice(offers, func(i, j int) bool { return offers[i][1] < offers[j][1] })
+	n = len(offers)
+	f := make([]int, n+1)
+	g := []int{}
+	for _, o := range offers {
+		g = append(g, o[1])
+	}
+	for i := 1; i <= n; i++ {
+		j := sort.SearchInts(g, offers[i-1][0])
+		f[i] = max(f[i-1], f[j]+offers[i-1][2])
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[2830 Maximize the Profit as the Salesman.rs](./2830%20Maximize%20the%20Profit%20as%20the%20Salesman.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-profit-as-the-salesman/description/
+
+impl Solution {
+    pub fn maximize_the_profit(n: i32, offers: Vec<Vec<i32>>) -> i32 {
+        let mut offers = offers
+            .into_iter()
+            .map(|offer| <(_, _, _)>::from(<[_; 3]>::try_from(offer).unwrap().map(i32::cast_unsigned)))
+            .collect::<Box<_>>();
+
+        offers.sort_unstable_by_key(|offer| offer.1);
+
+        let mut cache = vec![0_u32; n.cast_unsigned() as usize].into_boxed_slice();
+        let mut processed = 0;
+        let mut prev = 0;
+
+        for (start, end, gold) in offers {
+            let start = start as usize;
+            let end = end as usize;
+
+            cache[processed..=end].fill(prev);
+
+            let candidate = cache.get((start).wrapping_sub(1)).copied().unwrap_or(0) + gold;
+            let target = &mut cache[end];
+
+            *target = (*target).max(candidate);
+            processed = end + 1;
+            prev = *target;
+        }
+
+        prev as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2830](https://leetcode.cn/problems/maximize-the-profit-as-the-salesman/description/) · [LeetCode #2830](https://leetcode.com/problems/maximize-the-profit-as-the-salesman/description/)。

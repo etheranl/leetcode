@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`树状数组`、`线段树`、`数组`、`二分查找`、`摩尔投票算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/online-majority-element-in-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-majority-element-in-subarray/description/) · [源码文件](./1157%20Online%20Majority%20Element%20In%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/online-majority-element-in-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-majority-element-in-subarray/description/) | 源码：[JavaScript](./1157%20Online%20Majority%20Element%20In%20Subarray.js) · [Go](./1157%20Online%20Majority%20Element%20In%20Subarray.go) · [Rust](./1157%20Online%20Majority%20Element%20In%20Subarray.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1157 Online Majority Element In Subarray.js](./1157%20Online%20Majority%20Element%20In%20Subarray.js)
 
 ```javascript
@@ -192,10 +194,217 @@ function upperBound(arr, target) {
 }
 ```
 
+### Go
+
+> 源码：[1157 Online Majority Element In Subarray.go](./1157%20Online%20Majority%20Element%20In%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/online-majority-element-in-subarray/description/
+
+type node struct {
+	l, r, x, cnt int
+}
+
+type segmentTree struct {
+	nums []int
+	tr   []*node
+}
+
+type pair struct{ x, cnt int }
+
+func newSegmentTree(nums []int) *segmentTree {
+	n := len(nums)
+	tr := make([]*node, n<<2)
+	for i := range tr {
+		tr[i] = &node{}
+	}
+	t := &segmentTree{nums, tr}
+	t.build(1, 1, n)
+	return t
+}
+
+func (t *segmentTree) build(u, l, r int) {
+	t.tr[u].l, t.tr[u].r = l, r
+	if l == r {
+		t.tr[u].x = t.nums[l-1]
+		t.tr[u].cnt = 1
+		return
+	}
+	mid := (l + r) >> 1
+	t.build(u<<1, l, mid)
+	t.build(u<<1|1, mid+1, r)
+	t.pushup(u)
+}
+
+func (t *segmentTree) query(u, l, r int) pair {
+	if t.tr[u].l >= l && t.tr[u].r <= r {
+		return pair{t.tr[u].x, t.tr[u].cnt}
+	}
+	mid := (t.tr[u].l + t.tr[u].r) >> 1
+	if r <= mid {
+		return t.query(u<<1, l, r)
+	}
+	if l > mid {
+		return t.query(u<<1|1, l, r)
+	}
+	left, right := t.query(u<<1, l, r), t.query(u<<1|1, l, r)
+	if left.x == right.x {
+		left.cnt += right.cnt
+	} else if left.cnt >= right.cnt {
+		left.cnt -= right.cnt
+	} else {
+		right.cnt -= left.cnt
+		left = right
+	}
+	return left
+}
+
+func (t *segmentTree) pushup(u int) {
+	if t.tr[u<<1].x == t.tr[u<<1|1].x {
+		t.tr[u].x = t.tr[u<<1].x
+		t.tr[u].cnt = t.tr[u<<1].cnt + t.tr[u<<1|1].cnt
+	} else if t.tr[u<<1].cnt >= t.tr[u<<1|1].cnt {
+		t.tr[u].x = t.tr[u<<1].x
+		t.tr[u].cnt = t.tr[u<<1].cnt - t.tr[u<<1|1].cnt
+	} else {
+		t.tr[u].x = t.tr[u<<1|1].x
+		t.tr[u].cnt = t.tr[u<<1|1].cnt - t.tr[u<<1].cnt
+	}
+}
+
+type MajorityChecker struct {
+	tree *segmentTree
+	d    map[int][]int
+}
+
+func Constructor(arr []int) MajorityChecker {
+	tree := newSegmentTree(arr)
+	d := map[int][]int{}
+	for i, x := range arr {
+		d[x] = append(d[x], i)
+	}
+	return MajorityChecker{tree, d}
+}
+
+func (this *MajorityChecker) Query(left int, right int, threshold int) int {
+	x := this.tree.query(1, left+1, right+1).x
+	l := sort.SearchInts(this.d[x], left)
+	r := sort.SearchInts(this.d[x], right+1)
+	if r-l >= threshold {
+		return x
+	}
+	return -1
+}
+
+/**
+ * Your MajorityChecker object will be instantiated and called as such:
+ * obj := Constructor(arr);
+ * param_1 := obj.Query(left,right,threshold);
+ */
+```
+
+### Rust
+
+> 源码：[1157 Online Majority Element In Subarray.rs](./1157%20Online%20Majority%20Element%20In%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/online-majority-element-in-subarray/description/
+
+use std::collections::HashMap;
+
+pub struct MajorityChecker {
+    tree: Box<[(i32, u32)]>,
+    indices: HashMap<i32, Vec<u32>>,
+}
+
+impl MajorityChecker {
+    fn merge_state(target: &mut (i32, u32), new: (i32, u32)) {
+        if new.0 == target.0 {
+            target.1 += new.1;
+        } else if target.1 < new.1 {
+            target.0 = new.0;
+            target.1 = new.1 - target.1;
+        } else {
+            target.1 -= new.1;
+        }
+    }
+
+    fn new(arr: Vec<i32>) -> Self {
+        let n = arr.len();
+        let mut tree = vec![(0, 0); n * 2 - 1].into_boxed_slice();
+
+        for (target, &value) in tree[n - 1..].iter_mut().zip(&arr) {
+            *target = (value, 1);
+        }
+
+        for i in (0..n - 1).rev() {
+            let left_index = i * 2 + 1;
+            let right_index = left_index + 1;
+            let mut state = tree[left_index];
+
+            Self::merge_state(&mut state, tree[right_index]);
+
+            tree[i] = state;
+        }
+
+        let mut indices = HashMap::<_, Vec<_>>::new();
+
+        for (i, value) in (0..).zip(arr) {
+            indices
+                .entry(value)
+                .and_modify(|indices| indices.push(i))
+                .or_insert_with(|| vec![i]);
+        }
+
+        Self { tree, indices }
+    }
+
+    fn query(&self, left: i32, right: i32, threshold: i32) -> i32 {
+        let left = left.cast_unsigned();
+        let right = right.cast_unsigned();
+        let threshold = threshold.cast_unsigned();
+        let first_leaf = self.tree.len() / 2;
+        let mut i = first_leaf + left as usize;
+        let mut j = first_leaf + right as usize;
+        let mut state = (0, 0);
+
+        loop {
+            if i.is_multiple_of(2) {
+                Self::merge_state(&mut state, self.tree[i]);
+            }
+
+            if !j.is_multiple_of(2) {
+                Self::merge_state(&mut state, self.tree[j]);
+            }
+
+            i /= 2;
+            j /= 2;
+
+            if i == j {
+                break;
+            }
+
+            j -= 1;
+        }
+
+        if state.1 == 0 {
+            -1
+        } else {
+            let indices = self.indices[&state.0].as_slice();
+            let first_index = indices.partition_point(|&i| i < left);
+            let count = indices[first_index..].partition_point(|&i| i <= right) as u32;
+
+            if count < threshold { -1 } else { state.0 }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1157](https://leetcode.cn/problems/online-majority-element-in-subarray/description/) · [LeetCode #1157](https://leetcode.com/problems/online-majority-element-in-subarray/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-compression-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression-iii/description/) · [源码文件](./3163%20String%20Compression%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-compression-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression-iii/description/) | 源码：[JavaScript](./3163%20String%20Compression%20III.js) · [Go](./3163%20String%20Compression%20III.go) · [Rust](./3163%20String%20Compression%20III.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3163 String Compression III.js](./3163%20String%20Compression%20III.js)
 
 ```javascript
@@ -147,9 +149,81 @@ var compressedString = function (word) {
 };
 ```
 
+### Go
+
+> 源码：[3163 String Compression III.go](./3163%20String%20Compression%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-compression-iii/description/
+
+func compressedString(word string) string {
+	ans := []byte{}
+	n := len(word)
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && word[j] == word[i] {
+			j++
+		}
+		k := j - i
+		for k > 0 {
+			x := min(9, k)
+			ans = append(ans, byte('0'+x))
+			ans = append(ans, word[i])
+			k -= x
+		}
+		i = j
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3163 String Compression III.rs](./3163%20String%20Compression%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-compression-iii/description/
+
+impl Solution {
+    pub fn compressed_string(word: String) -> String {
+        let mut result = String::new();
+        let mut iter = word.bytes();
+
+        'outer: while let Some(mut first) = iter.next() {
+            let mut count = b'1';
+
+            loop {
+                if let Some(c) = iter.next() {
+                    if c == first {
+                        if count < b'8' {
+                            count += 1;
+                        } else {
+                            result.extend(['9', char::from(first)]);
+
+                            break;
+                        }
+                    } else {
+                        result.extend([char::from(count), char::from(first)]);
+                        first = c;
+                        count = b'1';
+                    }
+                } else {
+                    result.extend([char::from(count), char::from(first)]);
+
+                    break 'outer;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3163](https://leetcode.cn/problems/string-compression-iii/description/) · [LeetCode #3163](https://leetcode.com/problems/string-compression-iii/description/)。

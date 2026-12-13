@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-pairs-with-absolute-difference-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-pairs-with-absolute-difference-k/description/) · [源码文件](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-pairs-with-absolute-difference-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-pairs-with-absolute-difference-k/description/) | 源码：[JavaScript](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.js) · [Go](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.go) · [Rust](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2006 Count Number of Pairs With Absolute Difference K.js](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.js)
 
 ```javascript
@@ -124,9 +126,60 @@ function countKDifference(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2006 Count Number of Pairs With Absolute Difference K.go](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-pairs-with-absolute-difference-k/description/
+
+func countKDifference(nums []int, k int) int {
+	n := len(nums)
+	ans := 0
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			if abs(nums[i]-nums[j]) == k {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x > 0 {
+		return x
+	}
+	return -x
+}
+```
+
+### Rust
+
+> 源码：[2006 Count Number of Pairs With Absolute Difference K.rs](./2006%20Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-pairs-with-absolute-difference-k/description/
+
+impl Solution {
+    pub fn count_k_difference(nums: Vec<i32>, k: i32) -> i32 {
+        let mut res = 0;
+        let n = nums.len();
+        for i in 0..n - 1 {
+            for j in i..n {
+                if (nums[i] - nums[j]).abs() == k {
+                    res += 1;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2006](https://leetcode.cn/problems/count-number-of-pairs-with-absolute-difference-k/description/) · [LeetCode #2006](https://leetcode.com/problems/count-number-of-pairs-with-absolute-difference-k/description/)。

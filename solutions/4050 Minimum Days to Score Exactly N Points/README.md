@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-days-to-score-exactly-n-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-days-to-score-exactly-n-points/description/) · [源码文件](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-days-to-score-exactly-n-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-days-to-score-exactly-n-points/description/) | 源码：[JavaScript](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.js) · [Go](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.go) · [Rust](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4050 Minimum Days to Score Exactly N Points.js](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.js)
 
 ```javascript
@@ -164,9 +166,73 @@ function minDays(n) {
 }
 ```
 
+### Go
+
+> 源码：[4050 Minimum Days to Score Exactly N Points.go](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-days-to-score-exactly-n-points/description/
+
+const mx = 100001
+
+var f = func() []int {
+	f := make([]int, mx)
+
+	for i := range f {
+		f[i] = int(^uint(0) >> 1)
+	}
+
+	f[0] = -1
+
+	for i := 1; i < mx; i++ {
+		for j := 1; j*(j+1)/2 <= i; j++ {
+			s := j * (j + 1) / 2
+			f[i] = min(f[i], f[i-s]+j+1)
+		}
+	}
+
+	return f
+}()
+
+func minDays(n int) int {
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[4050 Minimum Days to Score Exactly N Points.rs](./4050%20Minimum%20Days%20to%20Score%20Exactly%20N%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-days-to-score-exactly-n-points/description/
+
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn min_days(n: i32) -> i32 {
+        static TABLE: OnceLock<Vec<i32>> = OnceLock::new();
+        let f = TABLE.get_or_init(|| {
+            const MX: usize = 100_001;
+            let mut f = vec![i32::MAX / 2; MX];
+            f[0] = -1;
+            for i in 1..MX {
+                let mut j = 1usize;
+                while j * (j + 1) / 2 <= i {
+                    let s = j * (j + 1) / 2;
+                    f[i] = f[i].min(f[i - s] + j as i32 + 1);
+                    j += 1;
+                }
+            }
+            f
+        });
+        f[n as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4050](https://leetcode.cn/problems/minimum-days-to-score-exactly-n-points/description/) · [LeetCode #4050](https://leetcode.com/problems/minimum-days-to-score-exactly-n-points/description/)。

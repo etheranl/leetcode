@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`哈希表`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-i/description/) · [源码文件](./496%20Next%20Greater%20Element%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-i/description/) | 源码：[JavaScript](./496%20Next%20Greater%20Element%20I.js) · [Go](./496%20Next%20Greater%20Element%20I.go) · [Rust](./496%20Next%20Greater%20Element%20I.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[496 Next Greater Element I.js](./496%20Next%20Greater%20Element%20I.js)
 
 ```javascript
@@ -128,9 +130,75 @@ var nextGreaterElement = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[496 Next Greater Element I.go](./496%20Next%20Greater%20Element%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-element-i/description/
+
+func nextGreaterElement(nums1 []int, nums2 []int) (ans []int) {
+	stk := []int{}
+	d := map[int]int{}
+	for i := len(nums2) - 1; i >= 0; i-- {
+		x := nums2[i]
+		for len(stk) > 0 && stk[len(stk)-1] < x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			d[x] = stk[len(stk)-1]
+		}
+		stk = append(stk, x)
+	}
+	for _, x := range nums1 {
+		if v, ok := d[x]; ok {
+			ans = append(ans, v)
+		} else {
+			ans = append(ans, -1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[496 Next Greater Element I.rs](./496%20Next%20Greater%20Element%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-element-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn next_greater_element(nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<i32> {
+        let mut stk = Vec::new();
+        let mut d = HashMap::new();
+        for &x in nums2.iter().rev() {
+            while let Some(&top) = stk.last() {
+                if top <= x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                d.insert(x, top);
+            }
+            stk.push(x);
+        }
+
+        nums1
+            .into_iter()
+            .map(|x| *d.get(&x).unwrap_or(&-1))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #496](https://leetcode.cn/problems/next-greater-element-i/description/) · [LeetCode #496](https://leetcode.com/problems/next-greater-element-i/description/)。

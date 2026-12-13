@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-word-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word-square/description/) · [源码文件](./422%20Valid%20Word%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-word-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word-square/description/) | 源码：[JavaScript](./422%20Valid%20Word%20Square.js) · [Go](./422%20Valid%20Word%20Square.go) · [Rust](./422%20Valid%20Word%20Square.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[422 Valid Word Square.js](./422%20Valid%20Word%20Square.js)
 
 ```javascript
@@ -131,9 +133,64 @@ function validWordSquare(words) {
 }
 ```
 
+### Go
+
+> 源码：[422 Valid Word Square.go](./422%20Valid%20Word%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-word-square/description/
+
+func validWordSquare(words []string) bool {
+	m := len(words)
+	for i, w := range words {
+		for j := range w {
+			if j >= m || i >= len(words[j]) || w[j] != words[j][i] {
+				return false
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[422 Valid Word Square.rs](./422%20Valid%20Word%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-word-square/description/
+
+impl Solution {
+    pub fn valid_word_square(words: Vec<String>) -> bool {
+        let n = words.len();
+        for i in 0..n {
+            let m = words[i].len();
+            if m > n {
+                return false;
+            }
+        }
+        let mut a: Vec<Vec<u8>> = vec![vec![0; n]; n];
+        for i in 0..n {
+            for (j, b) in words[i].bytes().enumerate() {
+                a[i][j] = b;
+            }
+        }
+        for i in 0..n {
+            for j in 0..n {
+                if a[i][j] != a[j][i] {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #422](https://leetcode.cn/problems/valid-word-square/description/) · [LeetCode #422](https://leetcode.com/problems/valid-word-square/description/)。

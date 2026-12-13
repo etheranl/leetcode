@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`回溯`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-paths-from-source-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-paths-from-source-to-target/description/) · [源码文件](./797%20All%20Paths%20From%20Source%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-paths-from-source-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-paths-from-source-to-target/description/) | 源码：[JavaScript](./797%20All%20Paths%20From%20Source%20to%20Target.js) · [Go](./797%20All%20Paths%20From%20Source%20to%20Target.go) · [Rust](./797%20All%20Paths%20From%20Source%20to%20Target.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[797 All Paths From Source to Target.js](./797%20All%20Paths%20From%20Source%20to%20Target.js)
 
 ```javascript
@@ -118,9 +120,66 @@ var allPathsSourceTarget = function (graph) {
 };
 ```
 
+### Go
+
+> 源码：[797 All Paths From Source to Target.go](./797%20All%20Paths%20From%20Source%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-paths-from-source-to-target/description/
+
+func allPathsSourceTarget(graph [][]int) [][]int {
+	var path []int
+	path = append(path, 0)
+	var ans [][]int
+
+	var dfs func(i int)
+	dfs = func(i int) {
+		if i == len(graph)-1 {
+			ans = append(ans, append([]int(nil), path...))
+			return
+		}
+		for _, j := range graph[i] {
+			path = append(path, j)
+			dfs(j)
+			path = path[:len(path)-1]
+		}
+	}
+
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[797 All Paths From Source to Target.rs](./797%20All%20Paths%20From%20Source%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-paths-from-source-to-target/description/
+
+impl Solution {
+    fn dfs(i: usize, path: &mut Vec<i32>, res: &mut Vec<Vec<i32>>, graph: &Vec<Vec<i32>>) {
+        path.push(i as i32);
+        if i == graph.len() - 1 {
+            res.push(path.clone());
+        }
+        for j in graph[i].iter() {
+            Self::dfs(*j as usize, path, res, graph);
+        }
+        path.pop();
+    }
+
+    pub fn all_paths_source_target(graph: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut res = Vec::new();
+        Self::dfs(0, &mut vec![], &mut res, &graph);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #797](https://leetcode.cn/problems/all-paths-from-source-to-target/description/) · [LeetCode #797](https://leetcode.com/problems/all-paths-from-source-to-target/description/)。

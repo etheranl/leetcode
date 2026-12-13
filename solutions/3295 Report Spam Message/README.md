@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/report-spam-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/report-spam-message/description/) · [源码文件](./3295%20Report%20Spam%20Message.js)
+> [力扣中文题面](https://leetcode.cn/problems/report-spam-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/report-spam-message/description/) | 源码：[JavaScript](./3295%20Report%20Spam%20Message.js) · [Go](./3295%20Report%20Spam%20Message.go) · [Rust](./3295%20Report%20Spam%20Message.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3295 Report Spam Message.js](./3295%20Report%20Spam%20Message.js)
 
 ```javascript
@@ -117,9 +119,55 @@ function reportSpam(message, bannedWords) {
 }
 ```
 
+### Go
+
+> 源码：[3295 Report Spam Message.go](./3295%20Report%20Spam%20Message.go)
+
+```go
+// @desc see:https://leetcode.com/problems/report-spam-message/description/
+
+func reportSpam(message []string, bannedWords []string) bool {
+	s := map[string]bool{}
+	for _, w := range bannedWords {
+		s[w] = true
+	}
+	cnt := 0
+	for _, w := range message {
+		if s[w] {
+			cnt++
+			if cnt >= 2 {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3295 Report Spam Message.rs](./3295%20Report%20Spam%20Message.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/report-spam-message/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn report_spam(message: Vec<String>, banned_words: Vec<String>) -> bool {
+        let banned_words = banned_words.iter().map(String::as_str).collect::<HashSet<_>>();
+        let mut message_iter = message.iter().map(String::as_str);
+        let mut check = || message_iter.any(|message| banned_words.contains(message));
+
+        check() && check()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3295](https://leetcode.cn/problems/report-spam-message/description/) · [LeetCode #3295](https://leetcode.com/problems/report-spam-message/description/)。

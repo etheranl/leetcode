@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/) · [源码文件](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/) | 源码：[JavaScript](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.js) · [Go](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.go) · [Rust](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3091 Apply Operations to Make Sum of Array Greater Than or Equal to k.js](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.js)
 
 ```javascript
@@ -131,9 +133,47 @@ function minOperations(k) {
 }
 ```
 
+### Go
+
+> 源码：[3091 Apply Operations to Make Sum of Array Greater Than or Equal to k.go](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/
+
+func minOperations(k int) int {
+	ans := k
+	for a := 0; a < k; a++ {
+		x := a + 1
+		b := (k+x-1)/x - 1
+		ans = min(ans, a+b)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3091 Apply Operations to Make Sum of Array Greater Than or Equal to k.rs](./3091%20Apply%20Operations%20to%20Make%20Sum%20of%20Array%20Greater%20Than%20or%20Equal%20to%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/
+
+impl Solution {
+    pub fn min_operations(k: i32) -> i32 {
+        let mut ans = k;
+        for a in 0..k {
+            let x = a + 1;
+            let b = (k + x - 1) / x - 1;
+            ans = ans.min(a + b);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3091](https://leetcode.cn/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/) · [LeetCode #3091](https://leetcode.com/problems/apply-operations-to-make-sum-of-array-greater-than-or-equal-to-k/description/)。

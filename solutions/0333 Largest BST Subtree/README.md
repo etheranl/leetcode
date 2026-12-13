@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-bst-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-bst-subtree/description/) · [源码文件](./333%20Largest%20BST%20Subtree.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-bst-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-bst-subtree/description/) | 源码：[JavaScript](./333%20Largest%20BST%20Subtree.js) · [Go](./333%20Largest%20BST%20Subtree.go) · [Rust](./333%20Largest%20BST%20Subtree.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[333 Largest BST Subtree.js](./333%20Largest%20BST%20Subtree.js)
 
 ```javascript
@@ -132,9 +134,80 @@ var largestBSTSubtree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[333 Largest BST Subtree.go](./333%20Largest%20BST%20Subtree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-bst-subtree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func largestBSTSubtree(root *TreeNode) int {
+	ans := 0
+	var dfs func(root *TreeNode) []int
+	dfs = func(root *TreeNode) []int {
+		if root == nil {
+			return []int{math.MaxInt32, math.MinInt32, 0}
+		}
+		left := dfs(root.Left)
+		right := dfs(root.Right)
+		if left[1] < root.Val && root.Val < right[0] {
+			ans = max(ans, left[2]+right[2]+1)
+			return []int{min(root.Val, left[0]), max(root.Val, right[1]), left[2] + right[2] + 1}
+		}
+		return []int{math.MinInt32, math.MaxInt32, 0}
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[333 Largest BST Subtree.rs](./333%20Largest%20BST%20Subtree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-bst-subtree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn largest_bst_subtree(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut i32) -> (i32, i32, i32) {
+            let Some(rc) = node else {
+                return (i32::MAX, i32::MIN, 0);
+            };
+            let n = rc.borrow();
+            let left = dfs(&n.left, ans);
+            let right = dfs(&n.right, ans);
+            if left.1 < n.val && n.val < right.0 {
+                let sz = left.2 + right.2 + 1;
+                *ans = (*ans).max(sz);
+                (n.val.min(left.0), n.val.max(right.1), sz)
+            } else {
+                (i32::MIN, i32::MAX, 0)
+            }
+        }
+
+        let mut ans = 0;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #333](https://leetcode.cn/problems/largest-bst-subtree/description/) · [LeetCode #333](https://leetcode.com/problems/largest-bst-subtree/description/)。

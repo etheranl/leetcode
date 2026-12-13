@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`二叉搜索树`、`递归`、`数组`、`二叉树`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/verify-preorder-sequence-in-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verify-preorder-sequence-in-binary-search-tree/description/) · [源码文件](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/verify-preorder-sequence-in-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verify-preorder-sequence-in-binary-search-tree/description/) | 源码：[JavaScript](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.js) · [Go](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.go) · [Rust](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[255 Verify Preorder Sequence in Binary Search Tree.js](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -103,9 +105,64 @@ var verifyPreorder = function(preorder) {
 };
 ```
 
+### Go
+
+> 源码：[255 Verify Preorder Sequence in Binary Search Tree.go](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/verify-preorder-sequence-in-binary-search-tree/description/
+
+func verifyPreorder(preorder []int) bool {
+	var stk []int
+	last := math.MinInt32
+	for _, x := range preorder {
+		if x < last {
+			return false
+		}
+		for len(stk) > 0 && stk[len(stk)-1] < x {
+			last = stk[len(stk)-1]
+			stk = stk[0 : len(stk)-1]
+		}
+		stk = append(stk, x)
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[255 Verify Preorder Sequence in Binary Search Tree.rs](./255%20Verify%20Preorder%20Sequence%20in%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/verify-preorder-sequence-in-binary-search-tree/description/
+
+impl Solution {
+    pub fn verify_preorder(preorder: Vec<i32>) -> bool {
+        let mut low = std::i32::MIN;
+        let mut stack: Vec<i32> = vec![];
+        for x in preorder {
+            if x < low {
+                return false;
+            }
+            while let Some(&top) = stack.last() {
+                if top < x {
+                    stack.pop();
+                    low = top;
+                } else {
+                    break;
+                }
+            }
+            stack.push(x);
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #255](https://leetcode.cn/problems/verify-preorder-sequence-in-binary-search-tree/description/) · [LeetCode #255](https://leetcode.com/problems/verify-preorder-sequence-in-binary-search-tree/description/)。

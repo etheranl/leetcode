@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-topmost-element-after-k-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-topmost-element-after-k-moves/description/) · [源码文件](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-topmost-element-after-k-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-topmost-element-after-k-moves/description/) | 源码：[JavaScript](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.js) · [Go](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.go) · [Rust](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2202 Maximize the Topmost Element After K Moves.js](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.js)
 
 ```javascript
@@ -127,10 +129,72 @@ var maximumTop = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2202 Maximize the Topmost Element After K Moves.go](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-topmost-element-after-k-moves/description/
+
+func maximumTop(nums []int, k int) int {
+	if k == 0 {
+		return nums[0]
+	}
+	n := len(nums)
+	if n == 1 {
+		if k%2 == 1 {
+			return -1
+		}
+		return nums[0]
+	}
+	ans := -1
+	for i := 0; i < min(k-1, n); i++ {
+		ans = max(ans, nums[i])
+	}
+	if k < n {
+		ans = max(ans, nums[k])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2202 Maximize the Topmost Element After K Moves.rs](./2202%20Maximize%20the%20Topmost%20Element%20After%20K%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-topmost-element-after-k-moves/description/
+
+impl Solution {
+    pub fn maximum_top(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+
+        if nums.len() < 2 {
+            if k.is_multiple_of(2) { nums[0] } else { -1 }
+        } else {
+            let result = if let Some(&right) = nums.get(k) {
+                if k < 2 {
+                    return right;
+                }
+
+                right
+            } else {
+                i32::MIN
+            };
+
+            nums[..(k - 1).min(nums.len())]
+                .iter()
+                .fold(result, |max, &x| max.max(x))
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2202](https://leetcode.cn/problems/maximize-the-topmost-element-after-k-moves/description/) · [LeetCode #2202](https://leetcode.com/problems/maximize-the-topmost-element-after-k-moves/description/)。

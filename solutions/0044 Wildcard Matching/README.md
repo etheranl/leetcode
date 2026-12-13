@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`递归`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/wildcard-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wildcard-matching/description/) · [源码文件](./44%20Wildcard%20Matching.js)
+> [力扣中文题面](https://leetcode.cn/problems/wildcard-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wildcard-matching/description/) | 源码：[JavaScript](./44%20Wildcard%20Matching.js) · [Go](./44%20Wildcard%20Matching.go) · [Rust](./44%20Wildcard%20Matching.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[44 Wildcard Matching.js](./44%20Wildcard%20Matching.js)
 
 ```javascript
@@ -151,9 +153,113 @@ var isMatch = function (s, p) {
 };
 ```
 
+### Go
+
+> 源码：[44 Wildcard Matching.go](./44%20Wildcard%20Matching.go)
+
+```go
+// @desc see:https://leetcode.com/problems/wildcard-matching/description/
+
+func isMatch(s string, p string) bool {
+	m, n := len(s), len(p)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	var dfs func(i, j int) bool
+	dfs = func(i, j int) bool {
+		if i >= m {
+			return j >= n || p[j] == '*' && dfs(i, j+1)
+		}
+		if j >= n {
+			return false
+		}
+		if f[i][j] != 0 {
+			return f[i][j] == 1
+		}
+		f[i][j] = 2
+		ok := false
+		if p[j] == '*' {
+			ok = dfs(i+1, j) || dfs(i+1, j+1) || dfs(i, j+1)
+		} else {
+			ok = (p[j] == '?' || s[i] == p[j]) && dfs(i+1, j+1)
+		}
+		if ok {
+			f[i][j] = 1
+		}
+		return ok
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[44 Wildcard Matching.rs](./44%20Wildcard%20Matching.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/wildcard-matching/description/
+
+impl Solution {
+    fn is_segment_match(s: &[u8], p: &[u8]) -> bool {
+        for (s_char, p_char) in s.iter().zip(p) {
+            if s_char != p_char && *p_char != b'?' {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    fn find_chunk<'a>(s: &'a [u8], p: &[u8]) -> Option<&'a [u8]> {
+        if p.is_empty() {
+            Some(s)
+        } else {
+            s.windows(p.len())
+                .enumerate()
+                .find_map(|(i, chunk)| Self::is_segment_match(chunk, p).then(|| &s[i + p.len()..]))
+        }
+    }
+
+    pub fn is_match(s: String, p: String) -> bool {
+        let mut patterns = p.as_bytes().split(|c| *c == b'*');
+        let first_pattern = patterns.next().unwrap();
+
+        if first_pattern.len() <= s.len() {
+            let (first_str, s) = s.as_bytes().split_at(first_pattern.len());
+
+            if Self::is_segment_match(first_str, first_pattern) {
+                if let Some(last_pattern) = patterns.next_back() {
+                    if let Some(rest_len) = s.len().checked_sub(last_pattern.len()) {
+                        let (mut s, last_str) = s.split_at(rest_len);
+
+                        if Self::is_segment_match(last_str, last_pattern) {
+                            for pattern in patterns {
+                                if let Some(new_rest_str) = Self::find_chunk(s, pattern) {
+                                    s = new_rest_str;
+                                } else {
+                                    return false;
+                                }
+                            }
+
+                            return true;
+                        }
+                    }
+                } else {
+                    return s.is_empty();
+                }
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #44](https://leetcode.cn/problems/wildcard-matching/description/) · [LeetCode #44](https://leetcode.com/problems/wildcard-matching/description/)。

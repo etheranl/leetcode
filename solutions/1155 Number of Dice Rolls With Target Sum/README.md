@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-dice-rolls-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/description/) · [源码文件](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-dice-rolls-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/description/) | 源码：[JavaScript](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.js) · [Go](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.go) · [Rust](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1155 Number of Dice Rolls With Target Sum.js](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.js)
 
 ```javascript
@@ -133,9 +135,63 @@ function numRollsToTarget(n, k, target) {
 }
 ```
 
+### Go
+
+> 源码：[1155 Number of Dice Rolls With Target Sum.go](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/description/
+
+func numRollsToTarget(n int, k int, target int) int {
+	const mod int = 1e9 + 7
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, target+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= min(target, i*k); j++ {
+			for h := 1; h <= min(j, k); h++ {
+				f[i][j] = (f[i][j] + f[i-1][j-h]) % mod
+			}
+		}
+	}
+	return f[n][target]
+}
+```
+
+### Rust
+
+> 源码：[1155 Number of Dice Rolls With Target Sum.rs](./1155%20Number%20of%20Dice%20Rolls%20With%20Target%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/description/
+
+impl Solution {
+    pub fn num_rolls_to_target(n: i32, k: i32, target: i32) -> i32 {
+        let _mod = 1_000_000_007;
+        let n = n as usize;
+        let k = k as usize;
+        let target = target as usize;
+        let mut f = vec![vec![0; target + 1]; n + 1];
+        f[0][0] = 1;
+
+        for i in 1..=n {
+            for j in 1..=target.min(i * k) {
+                for h in 1..=j.min(k) {
+                    f[i][j] = (f[i][j] + f[i - 1][j - h]) % _mod;
+                }
+            }
+        }
+
+        f[n][target]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1155](https://leetcode.cn/problems/number-of-dice-rolls-with-target-sum/description/) · [LeetCode #1155](https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`树状数组`、`线段树`、`数组`、`二分查找`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-queries/description/) · [源码文件](./2736%20Maximum%20Sum%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-queries/description/) | 源码：[JavaScript](./2736%20Maximum%20Sum%20Queries.js) · [Go](./2736%20Maximum%20Sum%20Queries.go) · [Rust](./2736%20Maximum%20Sum%20Queries.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2736 Maximum Sum Queries.js](./2736%20Maximum%20Sum%20Queries.js)
 
 ```javascript
@@ -211,9 +213,93 @@ function maximumSumQueries(nums1, nums2, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2736 Maximum Sum Queries.go](./2736%20Maximum%20Sum%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-queries/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) BinaryIndexedTree {
+	c := make([]int, n+1)
+	for i := range c {
+		c[i] = -1
+	}
+	return BinaryIndexedTree{n: n, c: c}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for x <= bit.n {
+		bit.c[x] = max(bit.c[x], v)
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	mx := -1
+	for x > 0 {
+		mx = max(mx, bit.c[x])
+		x -= x & -x
+	}
+	return mx
+}
+
+func maximumSumQueries(nums1 []int, nums2 []int, queries [][]int) []int {
+	n, m := len(nums1), len(queries)
+	nums := make([][2]int, n)
+	for i := range nums {
+		nums[i] = [2]int{nums1[i], nums2[i]}
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[j][0] < nums[i][0] })
+	sort.Ints(nums2)
+	idx := make([]int, m)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return queries[idx[j]][0] < queries[idx[i]][0] })
+	tree := NewBinaryIndexedTree(n)
+	ans := make([]int, m)
+	j := 0
+	for _, i := range idx {
+		x, y := queries[i][0], queries[i][1]
+		for ; j < n && nums[j][0] >= x; j++ {
+			k := n - sort.SearchInts(nums2, nums[j][1])
+			tree.update(k, nums[j][0]+nums[j][1])
+		}
+		k := n - sort.SearchInts(nums2, y)
+		ans[i] = tree.query(k)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2736 Maximum Sum Queries.rs](./2736%20Maximum%20Sum%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-queries/description/
+
+impl Solution {
+    pub fn maximum_sum_queries(
+        nums1: Vec<i32>,
+        nums2: Vec<i32>,
+        queries: Vec<Vec<i32>>,
+    ) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2736](https://leetcode.cn/problems/maximum-sum-queries/description/) · [LeetCode #2736](https://leetcode.com/problems/maximum-sum-queries/description/)。

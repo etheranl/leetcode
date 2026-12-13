@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-splits-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-splits-in-an-array/description/) · [源码文件](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-splits-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-splits-in-an-array/description/) | 源码：[JavaScript](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.js) · [Go](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.go) · [Rust](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3388 Count Beautiful Splits in an Array.js](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.js)
 
 ```javascript
@@ -158,9 +160,79 @@ function beautifulSplits(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3388 Count Beautiful Splits in an Array.go](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-beautiful-splits-in-an-array/description/
+
+func beautifulSplits(nums []int) (ans int) {
+    n := len(nums)
+    lcp := make([][]int, n+1)
+    for i := range lcp {
+        lcp[i] = make([]int, n+1)
+    }
+
+    for i := n - 1; i >= 0; i-- {
+        for j := n - 1; j > i; j-- {
+            if nums[i] == nums[j] {
+                lcp[i][j] = lcp[i+1][j+1] + 1
+            }
+        }
+    }
+
+    for i := 1; i < n-1; i++ {
+        for j := i + 1; j < n; j++ {
+            a := i <= j-i && lcp[0][i] >= i
+            b := j-i <= n-j && lcp[i][j] >= j-i
+            if a || b {
+                ans++
+            }
+        }
+    }
+
+    return
+}
+```
+
+### Rust
+
+> 源码：[3388 Count Beautiful Splits in an Array.rs](./3388%20Count%20Beautiful%20Splits%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-beautiful-splits-in-an-array/description/
+
+impl Solution {
+    pub fn beautiful_splits(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut lcp = vec![vec![0u16; n + 1]; n + 1];
+        for i in (0..n).rev() {
+            for j in ((i + 1)..n).rev() {
+                if nums[i] == nums[j] {
+                    lcp[i][j] = lcp[i + 1][j + 1] + 1;
+                }
+            }
+        }
+
+        let mut ans = 0i32;
+        for i in 1..n.saturating_sub(1) {
+            for j in (i + 1)..n {
+                let a = i <= j - i && (lcp[0][i] as usize) >= i;
+                let b = j - i <= n - j && (lcp[i][j] as usize) >= j - i;
+                if a || b {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3388](https://leetcode.cn/problems/count-beautiful-splits-in-an-array/description/) · [LeetCode #3388](https://leetcode.com/problems/count-beautiful-splits-in-an-array/description/)。

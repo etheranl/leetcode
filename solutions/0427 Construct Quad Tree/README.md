@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`数组`、`分治`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-quad-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-quad-tree/description/) · [源码文件](./427%20Construct%20Quad%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-quad-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-quad-tree/description/) | 源码：[JavaScript](./427%20Construct%20Quad%20Tree.js) · [Go](./427%20Construct%20Quad%20Tree.go)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[427 Construct Quad Tree.js](./427%20Construct%20Quad%20Tree.js)
 
 ```javascript
@@ -167,9 +169,57 @@ var construct = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[427 Construct Quad Tree.go](./427%20Construct%20Quad%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-quad-tree/description/
+
+/**
+ * Definition for a QuadTree node.
+ * type Node struct {
+ *     Val bool
+ *     IsLeaf bool
+ *     TopLeft *Node
+ *     TopRight *Node
+ *     BottomLeft *Node
+ *     BottomRight *Node
+ * }
+ */
+
+func construct(grid [][]int) *Node {
+	var dfs func(a, b, c, d int) *Node
+	dfs = func(a, b, c, d int) *Node {
+		zero, one := 0, 0
+		for i := a; i <= c; i++ {
+			for j := b; j <= d; j++ {
+				if grid[i][j] == 0 {
+					zero = 1
+				} else {
+					one = 1
+				}
+			}
+		}
+		isLeaf := zero+one == 1
+		val := isLeaf && one == 1
+		node := &Node{Val: val, IsLeaf: isLeaf}
+		if isLeaf {
+			return node
+		}
+		node.TopLeft = dfs(a, b, (a+c)/2, (b+d)/2)
+		node.TopRight = dfs(a, (b+d)/2+1, (a+c)/2, d)
+		node.BottomLeft = dfs((a+c)/2+1, b, c, (b+d)/2)
+		node.BottomRight = dfs((a+c)/2+1, (b+d)/2+1, c, d)
+		return node
+	}
+	return dfs(0, 0, len(grid)-1, len(grid[0])-1)
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #427](https://leetcode.cn/problems/construct-quad-tree/description/) · [LeetCode #427](https://leetcode.com/problems/construct-quad-tree/description/)。

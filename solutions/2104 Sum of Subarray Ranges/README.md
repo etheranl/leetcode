@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-subarray-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subarray-ranges/description/) · [源码文件](./2104%20Sum%20of%20Subarray%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-subarray-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subarray-ranges/description/) | 源码：[JavaScript](./2104%20Sum%20of%20Subarray%20Ranges.js) · [Go](./2104%20Sum%20of%20Subarray%20Ranges.go) · [Rust](./2104%20Sum%20of%20Subarray%20Ranges.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2104 Sum of Subarray Ranges.js](./2104%20Sum%20of%20Subarray%20Ranges.js)
 
 ```javascript
@@ -137,9 +139,56 @@ function subArrayRanges(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2104 Sum of Subarray Ranges.go](./2104%20Sum%20of%20Subarray%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-subarray-ranges/description/
+
+func subArrayRanges(nums []int) int64 {
+	var ans int64
+	n := len(nums)
+	for i := 0; i < n-1; i++ {
+		mi, mx := nums[i], nums[i]
+		for j := i + 1; j < n; j++ {
+			mi = min(mi, nums[j])
+			mx = max(mx, nums[j])
+			ans += (int64)(mx - mi)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2104 Sum of Subarray Ranges.rs](./2104%20Sum%20of%20Subarray%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-subarray-ranges/description/
+
+impl Solution {
+    pub fn sub_array_ranges(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut res: i64 = 0;
+        for i in 1..n {
+            let mut min = nums[i - 1];
+            let mut max = nums[i - 1];
+            for j in i..n {
+                min = min.min(nums[j]);
+                max = max.max(nums[j]);
+                res += (max - min) as i64;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2104](https://leetcode.cn/problems/sum-of-subarray-ranges/description/) · [LeetCode #2104](https://leetcode.com/problems/sum-of-subarray-ranges/description/)。

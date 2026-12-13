@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-i/description/) · [源码文件](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-i/description/) | 源码：[JavaScript](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.js) · [Go](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.go) · [Rust](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2913 Subarrays Distinct Element Sum of Squares I.js](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.js)
 
 ```javascript
@@ -132,9 +134,58 @@ function sumCounts(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2913 Subarrays Distinct Element Sum of Squares I.go](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-i/description/
+
+func sumCounts(nums []int) (ans int) {
+	for i := range nums {
+		s := [101]int{}
+		cnt := 0
+		for _, x := range nums[i:] {
+			s[x]++
+			if s[x] == 1 {
+				cnt++
+			}
+			ans += cnt * cnt
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2913 Subarrays Distinct Element Sum of Squares I.rs](./2913%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-i/description/
+
+impl Solution {
+    pub fn sum_counts(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        for i in 0..nums.len() {
+            let mut s = [false; 101];
+            let mut cnt = 0;
+            for &x in &nums[i..] {
+                if !s[x as usize] {
+                    s[x as usize] = true;
+                    cnt += 1;
+                }
+                ans += cnt * cnt;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2913](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-i/description/) · [LeetCode #2913](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-i/description/)。

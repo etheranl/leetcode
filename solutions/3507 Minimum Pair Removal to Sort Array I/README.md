@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`链表`、`双向链表`、`有序集合`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-i/description/) · [源码文件](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-i/description/) | 源码：[JavaScript](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.js) · [Go](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.go) · [Rust](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3507 Minimum Pair Removal to Sort Array I.js](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.js)
 
 ```javascript
@@ -143,9 +145,92 @@ function minimumPairRemoval(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3507 Minimum Pair Removal to Sort Array I.go](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-pair-removal-to-sort-array-i/description/
+
+func minimumPairRemoval(nums []int) int {
+	arr := append([]int(nil), nums...)
+	ans := 0
+
+	isNonDecreasing := func(a []int) bool {
+		for i := 1; i < len(a); i++ {
+			if a[i] < a[i-1] {
+				return false
+			}
+		}
+		return true
+	}
+
+	for !isNonDecreasing(arr) {
+		k := 0
+		s := arr[0] + arr[1]
+
+		for i := 1; i < len(arr)-1; i++ {
+			t := arr[i] + arr[i+1]
+			if s > t {
+				s = t
+				k = i
+			}
+		}
+
+		arr[k] = s
+		copy(arr[k+1:], arr[k+2:])
+		arr = arr[:len(arr)-1]
+		ans++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3507 Minimum Pair Removal to Sort Array I.rs](./3507%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-pair-removal-to-sort-array-i/description/
+
+impl Solution {
+    pub fn minimum_pair_removal(nums: Vec<i32>) -> i32 {
+        let mut arr: Vec<i32> = nums.clone();
+        let mut ans: i32 = 0;
+
+        fn is_non_decreasing(a: &Vec<i32>) -> bool {
+            for i in 1..a.len() {
+                if a[i] < a[i - 1] {
+                    return false;
+                }
+            }
+            true
+        }
+
+        while !is_non_decreasing(&arr) {
+            let mut k: usize = 0;
+            let mut s: i32 = arr[0] + arr[1];
+            for i in 1..arr.len() - 1 {
+                let t: i32 = arr[i] + arr[i + 1];
+                if s > t {
+                    s = t;
+                    k = i;
+                }
+            }
+            arr[k] = s;
+            arr.remove(k + 1);
+            ans += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3507](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-i/description/) · [LeetCode #3507](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-i/description/)。

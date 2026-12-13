@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-dominant-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-dominant-indices/description/) · [源码文件](./3833%20Count%20Dominant%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-dominant-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-dominant-indices/description/) | 源码：[JavaScript](./3833%20Count%20Dominant%20Indices.js) · [Go](./3833%20Count%20Dominant%20Indices.go) · [Rust](./3833%20Count%20Dominant%20Indices.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3833 Count Dominant Indices.js](./3833%20Count%20Dominant%20Indices.js)
 
 ```javascript
@@ -136,9 +138,56 @@ function dominantIndices(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3833 Count Dominant Indices.go](./3833%20Count%20Dominant%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-dominant-indices/description/
+
+func dominantIndices(nums []int) int {
+	n := len(nums)
+	ans := 0
+	suf := nums[n-1]
+	for i := n - 2; i >= 0; i-- {
+		if nums[i]*(n-i-1) > suf {
+			ans++
+		}
+		suf += nums[i]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3833 Count Dominant Indices.rs](./3833%20Count%20Dominant%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-dominant-indices/description/
+
+impl Solution {
+    pub fn dominant_indices(nums: Vec<i32>) -> i32 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut sum = nums.pop().unwrap();
+        let mut count = 1;
+        let mut result = 0;
+
+        while let Some(num) = nums.pop() {
+            result += i32::from(num * count > sum);
+            sum += num;
+            count += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3833](https://leetcode.cn/problems/count-dominant-indices/description/) · [LeetCode #3833](https://leetcode.com/problems/count-dominant-indices/description/)。

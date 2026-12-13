@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number/description/) · [源码文件](./136%20Single%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number/description/) | 源码：[JavaScript](./136%20Single%20Number.js) · [Go](./136%20Single%20Number.go) · [Rust](./136%20Single%20Number.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[136 Single Number.js](./136%20Single%20Number.js)
 
 ```javascript
@@ -122,9 +124,38 @@ var singleNumber = function (nums) {
 console.log(singleNumber([2, 1, 2, 1, 3]));
 ```
 
+### Go
+
+> 源码：[136 Single Number.go](./136%20Single%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-number/description/
+
+func singleNumber(nums []int) (ans int) {
+	for _, v := range nums {
+		ans ^= v
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[136 Single Number.rs](./136%20Single%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-number/description/
+
+impl Solution {
+    pub fn single_number(nums: Vec<i32>) -> i32 {
+        nums.into_iter().reduce(|r, v| r ^ v).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #136](https://leetcode.cn/problems/single-number/description/) · [LeetCode #136](https://leetcode.com/problems/single-number/description/)。

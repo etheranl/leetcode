@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-minimum-game-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-minimum-game-score/description/) · [源码文件](./3449%20Maximize%20the%20Minimum%20Game%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-minimum-game-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-minimum-game-score/description/) | 源码：[JavaScript](./3449%20Maximize%20the%20Minimum%20Game%20Score.js) · [Go](./3449%20Maximize%20the%20Minimum%20Game%20Score.go) · [Rust](./3449%20Maximize%20the%20Minimum%20Game%20Score.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3449 Maximize the Minimum Game Score.js](./3449%20Maximize%20the%20Minimum%20Game%20Score.js)
 
 ```javascript
@@ -219,10 +221,117 @@ var maxScore = function(points, m) {
 };
 ```
 
+### Go
+
+> 源码：[3449 Maximize the Minimum Game Score.go](./3449%20Maximize%20the%20Minimum%20Game%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-minimum-game-score/description/
+
+func maxScore(points []int, m int) int64 {
+	n := len(points)
+	if m < n {
+		return 0
+	}
+
+	minP := int64(points[0])
+	for i := 1; i < n; i++ {
+		if int64(points[i]) < minP {
+			minP = int64(points[i])
+		}
+	}
+
+	m64 := int64(m)
+	check := func(x int64) bool {
+		var cnt, prev int64
+		for i := 0; i < n; i++ {
+			p := int64(points[i])
+			need := (x + p - 1) / p
+			remain := need - prev
+			if remain >= 1 {
+				prev = remain - 1
+				cnt += 2*remain - 1
+			} else if i != n-1 {
+				prev = 0
+				cnt++
+			}
+			if cnt > m64 {
+				return false
+			}
+		}
+		return true
+	}
+
+	var left int64 = 1
+	right := minP * ((m64 + 1) / 2)
+	for left <= right {
+		mid := left + (right-left)/2
+		if check(mid) {
+			left = mid + 1
+		} else {
+			right = mid - 1
+		}
+	}
+	return right
+}
+```
+
+### Rust
+
+> 源码：[3449 Maximize the Minimum Game Score.rs](./3449%20Maximize%20the%20Minimum%20Game%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-minimum-game-score/description/
+
+impl Solution {
+    pub fn max_score(points: Vec<i32>, m: i32) -> i64 {
+        let n = points.len();
+        let m = m as i64;
+        if m < n as i64 {
+            return 0;
+        }
+
+        let min_p = *points.iter().min().unwrap() as i64;
+        let check = |x: i64| -> bool {
+            let mut cnt = 0i64;
+            let mut prev = 0i64;
+            for (i, &p) in points.iter().enumerate() {
+                let p = p as i64;
+                let need = (x + p - 1) / p;
+                let remain = need - prev;
+                if remain >= 1 {
+                    prev = remain - 1;
+                    cnt += 2 * remain - 1;
+                } else if i != n - 1 {
+                    prev = 0;
+                    cnt += 1;
+                }
+                if cnt > m {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let mut left = 1i64;
+        let mut right = min_p * ((m + 1) / 2);
+        while left <= right {
+            let mid = left + (right - left) / 2;
+            if check(mid) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+        right
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3449](https://leetcode.cn/problems/maximize-the-minimum-game-score/description/) · [LeetCode #3449](https://leetcode.com/problems/maximize-the-minimum-game-score/description/)。

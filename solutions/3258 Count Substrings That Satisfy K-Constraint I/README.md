@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-satisfy-k-constraint-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-satisfy-k-constraint-i/description/) · [源码文件](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-satisfy-k-constraint-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-satisfy-k-constraint-i/description/) | 源码：[JavaScript](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.js) · [Go](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.go) · [Rust](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3258 Count Substrings That Satisfy K-Constraint I.js](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.js)
 
 ```javascript
@@ -149,9 +151,58 @@ function countKConstraintSubstrings(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3258 Count Substrings That Satisfy K-Constraint I.go](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-that-satisfy-k-constraint-i/description/
+
+func countKConstraintSubstrings(s string, k int) (ans int) {
+	cnt := [2]int{}
+	l := 0
+	for r, c := range s {
+		cnt[c-'0']++
+		for ; cnt[0] > k && cnt[1] > k; l++ {
+			cnt[s[l]-'0']--
+		}
+		ans += r - l + 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3258 Count Substrings That Satisfy K-Constraint I.rs](./3258%20Count%20Substrings%20That%20Satisfy%20K-Constraint%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-that-satisfy-k-constraint-i/description/
+
+impl Solution {
+    pub fn count_k_constraint_substrings(s: String, k: i32) -> i32 {
+        let mut cnt = [0; 2];
+        let mut l = 0;
+        let mut ans = 0;
+        let s = s.as_bytes();
+
+        for (r, &c) in s.iter().enumerate() {
+            cnt[(c - b'0') as usize] += 1;
+            while cnt[0] > k && cnt[1] > k {
+                cnt[(s[l] - b'0') as usize] -= 1;
+                l += 1;
+            }
+            ans += r - l + 1;
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3258](https://leetcode.cn/problems/count-substrings-that-satisfy-k-constraint-i/description/) · [LeetCode #3258](https://leetcode.com/problems/count-substrings-that-satisfy-k-constraint-i/description/)。

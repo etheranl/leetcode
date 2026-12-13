@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-strictly-smaller-and-greater-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-strictly-smaller-and-greater-elements/description/) · [源码文件](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-strictly-smaller-and-greater-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-strictly-smaller-and-greater-elements/description/) | 源码：[JavaScript](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.js) · [Go](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.go) · [Rust](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2148 Count Elements With Strictly Smaller and Greater Elements.js](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.js)
 
 ```javascript
@@ -103,9 +105,75 @@ function countElements(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2148 Count Elements With Strictly Smaller and Greater Elements.go](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-elements-with-strictly-smaller-and-greater-elements/description/
+
+func countElements(nums []int) (ans int) {
+	mi := slices.Min(nums)
+	mx := slices.Max(nums)
+	for _, x := range nums {
+		if mi < x && x < mx {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2148 Count Elements With Strictly Smaller and Greater Elements.rs](./2148%20Count%20Elements%20With%20Strictly%20Smaller%20and%20Greater%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-elements-with-strictly-smaller-and-greater-elements/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn count_elements(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.iter().copied();
+        let mut min = iter.next().unwrap();
+        let mut min_count = 1;
+        let mut max = min;
+        let mut max_count = 1;
+
+        for num in iter {
+            match num.cmp(&min) {
+                Ordering::Less => {
+                    min = num;
+                    min_count = 1;
+                }
+                Ordering::Equal => min_count += 1,
+                Ordering::Greater => {}
+            }
+
+            match num.cmp(&max) {
+                Ordering::Less => {}
+                Ordering::Equal => max_count += 1,
+                Ordering::Greater => {
+                    max = num;
+                    max_count = 1;
+                }
+            }
+        }
+
+        if min == max {
+            0
+        } else {
+            nums.len() as i32 - min_count - max_count
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2148](https://leetcode.cn/problems/count-elements-with-strictly-smaller-and-greater-elements/description/) · [LeetCode #2148](https://leetcode.com/problems/count-elements-with-strictly-smaller-and-greater-elements/description/)。

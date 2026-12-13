@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`、`双指针`、`Floyd 判圈算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-cycle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-cycle-ii/description/) · [源码文件](./142%20Linked%20List%20Cycle%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-cycle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-cycle-ii/description/) | 源码：[JavaScript](./142%20Linked%20List%20Cycle%20II.js) · [Go](./142%20Linked%20List%20Cycle%20II.go)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[142 Linked List Cycle II.js](./142%20Linked%20List%20Cycle%20II.js)
 
 ```javascript
@@ -167,9 +169,41 @@ var detectCycle = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[142 Linked List Cycle II.go](./142%20Linked%20List%20Cycle%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-cycle-ii/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func detectCycle(head *ListNode) *ListNode {
+	fast, slow := head, head
+	for fast != nil && fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next.Next
+		if slow == fast {
+			ans := head
+			for ans != slow {
+				ans = ans.Next
+				slow = slow.Next
+			}
+			return ans
+		}
+	}
+	return nil
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #142](https://leetcode.cn/problems/linked-list-cycle-ii/description/) · [LeetCode #142](https://leetcode.com/problems/linked-list-cycle-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/direction-assignments-with-exactly-k-visible-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/direction-assignments-with-exactly-k-visible-people/description/) · [源码文件](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.js)
+> [力扣中文题面](https://leetcode.cn/problems/direction-assignments-with-exactly-k-visible-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/direction-assignments-with-exactly-k-visible-people/description/) | 源码：[JavaScript](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.js) · [Go](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.go) · [Rust](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3881 Direction Assignments with Exactly K Visible People.js](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.js)
 
 ```javascript
@@ -190,9 +192,97 @@ function countVisiblePeople(n, pos, k) {
 }
 ```
 
+### Go
+
+> 源码：[3881 Direction Assignments with Exactly K Visible People.go](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.go)
+
+```go
+// @desc see:https://leetcode.com/problems/direction-assignments-with-exactly-k-visible-people/description/
+
+const N = 100001
+const MOD = 1e9 + 7
+
+var f = make([]int, N)
+var g = make([]int, N)
+
+func qmi(a, k, p int) int {
+	res := 1
+	for k != 0 {
+		if k&1 == 1 {
+			res = res * a % p
+		}
+		k >>= 1
+		a = a * a % p
+	}
+	return res
+}
+
+func init() {
+	f[0], g[0] = 1, 1
+	for i := 1; i < N; i++ {
+		f[i] = f[i-1] * i % MOD
+		g[i] = qmi(f[i], MOD-2, MOD)
+	}
+}
+
+func comb(n, k int) int {
+	return f[n] * g[k] % MOD * g[n-k] % MOD
+}
+
+func countVisiblePeople(n int, pos int, k int) int {
+	l, r := pos, n-pos-1
+	ans := 0
+
+	for a := 0; a <= min(k, l); a++ {
+		b := k - a
+		if b <= r {
+			ans = (ans + 2*comb(l, a)%MOD*comb(r, b)%MOD) % MOD
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3881 Direction Assignments with Exactly K Visible People.rs](./3881%20Direction%20Assignments%20with%20Exactly%20K%20Visible%20People.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/direction-assignments-with-exactly-k-visible-people/description/
+
+impl Solution {
+    pub fn count_visible_people(n: i32, _pos: i32, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let m = (n - 1) as i64;
+        let k = k as i64;
+        if k < 0 || k > m {
+            return 0;
+        }
+        let k = k.min(m - k);
+        let mut num = 1i64;
+        let mut den = 1i64;
+        for i in 0..k {
+            num = num * (m - i) % MOD;
+            den = den * (i + 1) % MOD;
+        }
+        let mut exp = MOD - 2;
+        let mut base = den;
+        let mut inv = 1i64;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                inv = inv * base % MOD;
+            }
+            base = base * base % MOD;
+            exp >>= 1;
+        }
+        (2 * num % MOD * inv % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3881](https://leetcode.cn/problems/direction-assignments-with-exactly-k-visible-people/description/) · [LeetCode #3881](https://leetcode.com/problems/direction-assignments-with-exactly-k-visible-people/description/)。

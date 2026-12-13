@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-nth-smallest-integer-with-k-one-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nth-smallest-integer-with-k-one-bits/description/) · [源码文件](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-nth-smallest-integer-with-k-one-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nth-smallest-integer-with-k-one-bits/description/) | 源码：[JavaScript](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.js) · [Go](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.go) · [Rust](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3821 Find Nth Smallest Integer With K One Bits.js](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.js)
 
 ```javascript
@@ -157,9 +159,80 @@ function nthSmallest(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[3821 Find Nth Smallest Integer With K One Bits.go](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-nth-smallest-integer-with-k-one-bits/description/
+
+const MX = 50
+
+var c [MX][MX + 1]int64
+
+func init() {
+	for i := 0; i < MX; i++ {
+		c[i][0] = 1
+		for j := 1; j <= i; j++ {
+			c[i][j] = c[i-1][j-1] + c[i-1][j]
+		}
+	}
+}
+
+func nthSmallest(n int64, k int) int64 {
+	var ans int64 = 0
+	for i := 49; i >= 0; i-- {
+		if n > c[i][k] {
+			n -= c[i][k]
+			ans |= 1 << i
+			k--
+			if k == 0 {
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3821 Find Nth Smallest Integer With K One Bits.rs](./3821%20Find%20Nth%20Smallest%20Integer%20With%20K%20One%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-nth-smallest-integer-with-k-one-bits/description/
+
+impl Solution {
+    pub fn nth_smallest(mut n: i64, k: i32) -> i64 {
+        const MX: usize = 50;
+        let mut c = [[0i64; MX + 1]; MX];
+        for i in 0..MX {
+            c[i][0] = 1;
+            for j in 1..=i {
+                c[i][j] = c[i - 1][j - 1] + c[i - 1][j];
+            }
+        }
+
+        let mut k = k as usize;
+        let mut ans = 0i64;
+        for i in (0..MX).rev() {
+            if n > c[i][k] {
+                n -= c[i][k];
+                ans |= 1i64 << i;
+                k -= 1;
+                if k == 0 {
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3821](https://leetcode.cn/problems/find-nth-smallest-integer-with-k-one-bits/description/) · [LeetCode #3821](https://leetcode.com/problems/find-nth-smallest-integer-with-k-one-bits/description/)。

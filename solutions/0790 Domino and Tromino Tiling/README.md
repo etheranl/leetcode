@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/domino-and-tromino-tiling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/domino-and-tromino-tiling/description/) · [源码文件](./790%20Domino%20and%20Tromino%20Tiling.js)
+> [力扣中文题面](https://leetcode.cn/problems/domino-and-tromino-tiling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/domino-and-tromino-tiling/description/) | 源码：[JavaScript](./790%20Domino%20and%20Tromino%20Tiling.js) · [Go](./790%20Domino%20and%20Tromino%20Tiling.go) · [Rust](./790%20Domino%20and%20Tromino%20Tiling.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[790 Domino and Tromino Tiling.js](./790%20Domino%20and%20Tromino%20Tiling.js)
 
 ```javascript
@@ -170,9 +172,56 @@ function numTilings(n) {
 }
 ```
 
+### Go
+
+> 源码：[790 Domino and Tromino Tiling.go](./790%20Domino%20and%20Tromino%20Tiling.go)
+
+```go
+// @desc see:https://leetcode.com/problems/domino-and-tromino-tiling/description/
+
+func numTilings(n int) int {
+	f := [4]int{}
+	f[0] = 1
+	const mod int = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		g := [4]int{}
+		g[0] = (f[0] + f[1] + f[2] + f[3]) % mod
+		g[1] = (f[2] + f[3]) % mod
+		g[2] = (f[1] + f[3]) % mod
+		g[3] = f[0]
+		f = g
+	}
+	return f[0]
+}
+```
+
+### Rust
+
+> 源码：[790 Domino and Tromino Tiling.rs](./790%20Domino%20and%20Tromino%20Tiling.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/domino-and-tromino-tiling/description/
+
+impl Solution {
+    pub fn num_tilings(n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut f: [i64; 4] = [1, 0, 0, 0];
+        for _ in 1..=n {
+            let mut g = [0i64; 4];
+            g[0] = (f[0] + f[1] + f[2] + f[3]) % MOD;
+            g[1] = (f[2] + f[3]) % MOD;
+            g[2] = (f[1] + f[3]) % MOD;
+            g[3] = f[0] % MOD;
+            f = g;
+        }
+        f[0] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #790](https://leetcode.cn/problems/domino-and-tromino-tiling/description/) · [LeetCode #790](https://leetcode.com/problems/domino-and-tromino-tiling/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`分治`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray/description/) · [源码文件](./53%20Maximum%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray/description/) | 源码：[JavaScript](./53%20Maximum%20Subarray.js) · [Go](./53%20Maximum%20Subarray.go) · [Rust](./53%20Maximum%20Subarray.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[53 Maximum Subarray.js](./53%20Maximum%20Subarray.js)
 
 ```javascript
@@ -150,9 +152,47 @@ var maxSubArray = function (nums) {
 console.log(maxSubArray([-3, 1, 3, -2, 3]));
 ```
 
+### Go
+
+> 源码：[53 Maximum Subarray.go](./53%20Maximum%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray/description/
+
+func maxSubArray(nums []int) int {
+	ans, f := nums[0], nums[0]
+	for _, x := range nums[1:] {
+		f = max(f, 0) + x
+		ans = max(ans, f)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[53 Maximum Subarray.rs](./53%20Maximum%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray/description/
+
+impl Solution {
+    pub fn max_sub_array(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = nums[0];
+        let mut f = nums[0];
+        for i in 1..n {
+            f = f.max(0) + nums[i];
+            ans = ans.max(f);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #53](https://leetcode.cn/problems/maximum-subarray/description/) · [LeetCode #53](https://leetcode.com/problems/maximum-subarray/description/)。

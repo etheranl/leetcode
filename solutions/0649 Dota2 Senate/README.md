@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`队列`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/dota2-senate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dota2-senate/description/) · [源码文件](./649%20Dota2%20Senate.js)
+> [力扣中文题面](https://leetcode.cn/problems/dota2-senate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dota2-senate/description/) | 源码：[JavaScript](./649%20Dota2%20Senate.js) · [Go](./649%20Dota2%20Senate.go) · [Rust](./649%20Dota2%20Senate.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[649 Dota2 Senate.js](./649%20Dota2%20Senate.js)
 
 ```javascript
@@ -146,9 +148,82 @@ function predictPartyVictory(senate) {
 }
 ```
 
+### Go
+
+> 源码：[649 Dota2 Senate.go](./649%20Dota2%20Senate.go)
+
+```go
+// @desc see:https://leetcode.com/problems/dota2-senate/description/
+
+func predictPartyVictory(senate string) string {
+	n := len(senate)
+	qr := []int{}
+	qd := []int{}
+	for i, c := range senate {
+		if c == 'R' {
+			qr = append(qr, i)
+		} else {
+			qd = append(qd, i)
+		}
+	}
+	for len(qr) > 0 && len(qd) > 0 {
+		r, d := qr[0], qd[0]
+		qr, qd = qr[1:], qd[1:]
+		if r < d {
+			qr = append(qr, r+n)
+		} else {
+			qd = append(qd, d+n)
+		}
+	}
+	if len(qr) > 0 {
+		return "Radiant"
+	}
+	return "Dire"
+}
+```
+
+### Rust
+
+> 源码：[649 Dota2 Senate.rs](./649%20Dota2%20Senate.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/dota2-senate/description/
+
+impl Solution {
+    pub fn predict_party_victory(senate: String) -> String {
+        let mut qr = std::collections::VecDeque::new();
+        let mut qd = std::collections::VecDeque::new();
+        let n = senate.len();
+        for i in 0..n {
+            if let Some(char) = senate.chars().nth(i) {
+                if char == 'R' {
+                    qr.push_back(i);
+                } else {
+                    qd.push_back(i);
+                }
+            }
+        }
+
+        while !qr.is_empty() && !qd.is_empty() {
+            let front_qr = qr.pop_front().unwrap();
+            let front_qd = qd.pop_front().unwrap();
+            if front_qr < front_qd {
+                qr.push_back(front_qr + n);
+            } else {
+                qd.push_back(front_qd + n);
+            }
+        }
+        if qr.is_empty() {
+            return "Dire".to_string();
+        }
+        "Radiant".to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #649](https://leetcode.cn/problems/dota2-senate/description/) · [LeetCode #649](https://leetcode.com/problems/dota2-senate/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-video-sharing-platform/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-video-sharing-platform/description/) · [源码文件](./2254%20Design%20Video%20Sharing%20Platform.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-video-sharing-platform/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-video-sharing-platform/description/) | 源码：[JavaScript](./2254%20Design%20Video%20Sharing%20Platform.js) · [Go](./2254%20Design%20Video%20Sharing%20Platform.go) · [Rust](./2254%20Design%20Video%20Sharing%20Platform.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2254 Design Video Sharing Platform.js](./2254%20Design%20Video%20Sharing%20Platform.js)
 
 ```javascript
@@ -233,10 +235,218 @@ VideoSharingPlatform.prototype.getViews = function(videoId) {
 };
 ```
 
+### Go
+
+> 源码：[2254 Design Video Sharing Platform.go](./2254%20Design%20Video%20Sharing%20Platform.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-video-sharing-platform/description/
+
+import "container/heap"
+
+type intMinHeap []int
+
+func (h intMinHeap) Len() int            { return len(h) }
+func (h intMinHeap) Less(i, j int) bool  { return h[i] < h[j] }
+func (h intMinHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *intMinHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *intMinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+type videoData struct {
+	content  string
+	views    int
+	likes    int
+	dislikes int
+}
+
+type VideoSharingPlatform struct {
+	videos       map[int]*videoData
+	availableIds *intMinHeap
+	nextId       int
+}
+
+func Constructor() VideoSharingPlatform {
+	return VideoSharingPlatform{
+		videos:       make(map[int]*videoData),
+		availableIds: &intMinHeap{},
+		nextId:       0,
+	}
+}
+
+func (this *VideoSharingPlatform) Upload(video string) int {
+	var videoId int
+	if this.availableIds.Len() > 0 {
+		videoId = heap.Pop(this.availableIds).(int)
+	} else {
+		videoId = this.nextId
+		this.nextId++
+	}
+	this.videos[videoId] = &videoData{content: video}
+	return videoId
+}
+
+func (this *VideoSharingPlatform) Remove(videoId int) {
+	if _, ok := this.videos[videoId]; ok {
+		delete(this.videos, videoId)
+		heap.Push(this.availableIds, videoId)
+	}
+}
+
+func (this *VideoSharingPlatform) Watch(videoId int, startMinute int, endMinute int) string {
+	v, ok := this.videos[videoId]
+	if !ok {
+		return "-1"
+	}
+	v.views++
+	actualEndMinute := endMinute
+	if len(v.content)-1 < actualEndMinute {
+		actualEndMinute = len(v.content) - 1
+	}
+	return v.content[startMinute : actualEndMinute+1]
+}
+
+func (this *VideoSharingPlatform) Like(videoId int) {
+	if v, ok := this.videos[videoId]; ok {
+		v.likes++
+	}
+}
+
+func (this *VideoSharingPlatform) Dislike(videoId int) {
+	if v, ok := this.videos[videoId]; ok {
+		v.dislikes++
+	}
+}
+
+func (this *VideoSharingPlatform) GetLikesAndDislikes(videoId int) []int {
+	v, ok := this.videos[videoId]
+	if !ok {
+		return []int{-1}
+	}
+	return []int{v.likes, v.dislikes}
+}
+
+func (this *VideoSharingPlatform) GetViews(videoId int) int {
+	v, ok := this.videos[videoId]
+	if !ok {
+		return -1
+	}
+	return v.views
+}
+```
+
+### Rust
+
+> 源码：[2254 Design Video Sharing Platform.rs](./2254%20Design%20Video%20Sharing%20Platform.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-video-sharing-platform/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+struct Video {
+    content: String,
+    views: i32,
+    likes: i32,
+    dislikes: i32,
+}
+
+pub struct VideoSharingPlatform {
+    videos: HashMap<i32, Video>,
+    available_ids: BinaryHeap<Reverse<i32>>,
+    next_id: i32,
+}
+
+impl VideoSharingPlatform {
+    pub fn new() -> Self {
+        Self {
+            videos: HashMap::new(),
+            available_ids: BinaryHeap::new(),
+            next_id: 0,
+        }
+    }
+
+    pub fn upload(&mut self, video: String) -> i32 {
+        let video_id = match self.available_ids.pop() {
+            Some(Reverse(id)) => id,
+            None => {
+                let id = self.next_id;
+                self.next_id += 1;
+                id
+            }
+        };
+        self.videos.insert(
+            video_id,
+            Video {
+                content: video,
+                views: 0,
+                likes: 0,
+                dislikes: 0,
+            },
+        );
+        video_id
+    }
+
+    pub fn remove(&mut self, video_id: i32) {
+        if self.videos.remove(&video_id).is_some() {
+            self.available_ids.push(Reverse(video_id));
+        }
+    }
+
+    pub fn watch(&mut self, video_id: i32, start_minute: i32, end_minute: i32) -> String {
+        match self.videos.get_mut(&video_id) {
+            Some(v) => {
+                v.views += 1;
+                let start = start_minute.max(0) as usize;
+                let end = end_minute.max(0) as usize;
+                if start >= v.content.len() || start > end {
+                    return String::new();
+                }
+                let actual_end = end.min(v.content.len() - 1);
+                v.content[start..=actual_end].to_string()
+            }
+            None => "-1".to_string(),
+        }
+    }
+
+    pub fn like(&mut self, video_id: i32) {
+        if let Some(v) = self.videos.get_mut(&video_id) {
+            v.likes += 1;
+        }
+    }
+
+    pub fn dislike(&mut self, video_id: i32) {
+        if let Some(v) = self.videos.get_mut(&video_id) {
+            v.dislikes += 1;
+        }
+    }
+
+    pub fn get_likes_and_dislikes(&self, video_id: i32) -> Vec<i32> {
+        match self.videos.get(&video_id) {
+            Some(v) => vec![v.likes, v.dislikes],
+            None => vec![-1],
+        }
+    }
+
+    pub fn get_views(&self, video_id: i32) -> i32 {
+        match self.videos.get(&video_id) {
+            Some(v) => v.views,
+            None => -1,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2254](https://leetcode.cn/problems/design-video-sharing-platform/description/) · [LeetCode #2254](https://leetcode.com/problems/design-video-sharing-platform/description/)。

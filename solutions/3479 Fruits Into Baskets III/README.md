@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`二分查找`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fruits-into-baskets-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruits-into-baskets-iii/description/) · [源码文件](./3479%20Fruits%20Into%20Baskets%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/fruits-into-baskets-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruits-into-baskets-iii/description/) | 源码：[JavaScript](./3479%20Fruits%20Into%20Baskets%20III.js) · [Go](./3479%20Fruits%20Into%20Baskets%20III.go) · [Rust](./3479%20Fruits%20Into%20Baskets%20III.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3479 Fruits Into Baskets III.js](./3479%20Fruits%20Into%20Baskets%20III.js)
 
 ```javascript
@@ -191,9 +193,173 @@ function numOfUnplacedFruits(fruits, baskets) {
 }
 ```
 
+### Go
+
+> 源码：[3479 Fruits Into Baskets III.go](./3479%20Fruits%20Into%20Baskets%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fruits-into-baskets-iii/description/
+
+type SegmentTree struct {
+	nums, tr []int
+}
+
+func NewSegmentTree(nums []int) *SegmentTree {
+	n := len(nums)
+	tree := &SegmentTree{
+		nums: nums,
+		tr:   make([]int, n*4),
+	}
+	tree.build(1, 1, n)
+	return tree
+}
+
+func (st *SegmentTree) build(u, l, r int) {
+	if l == r {
+		st.tr[u] = st.nums[l-1]
+		return
+	}
+	mid := (l + r) >> 1
+	st.build(u*2, l, mid)
+	st.build(u*2+1, mid+1, r)
+	st.pushup(u)
+}
+
+func (st *SegmentTree) modify(u, l, r, i, v int) {
+	if l == r {
+		st.tr[u] = v
+		return
+	}
+	mid := (l + r) >> 1
+	if i <= mid {
+		st.modify(u*2, l, mid, i, v)
+	} else {
+		st.modify(u*2+1, mid+1, r, i, v)
+	}
+	st.pushup(u)
+}
+
+func (st *SegmentTree) query(u, l, r, v int) int {
+	if st.tr[u] < v {
+		return -1
+	}
+	if l == r {
+		return l
+	}
+	mid := (l + r) >> 1
+	if st.tr[u*2] >= v {
+		return st.query(u*2, l, mid, v)
+	}
+	return st.query(u*2+1, mid+1, r, v)
+}
+
+func (st *SegmentTree) pushup(u int) {
+	st.tr[u] = max(st.tr[u*2], st.tr[u*2+1])
+}
+
+func numOfUnplacedFruits(fruits []int, baskets []int) (ans int) {
+	tree := NewSegmentTree(baskets)
+	n := len(baskets)
+	for _, x := range fruits {
+		i := tree.query(1, 1, n, x)
+		if i < 0 {
+			ans++
+		} else {
+			tree.modify(1, 1, n, i, 0)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3479 Fruits Into Baskets III.rs](./3479%20Fruits%20Into%20Baskets%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fruits-into-baskets-iii/description/
+
+struct SegmentTree<'a> {
+    nums: &'a [i32],
+    tr: Vec<i32>,
+}
+
+impl<'a> SegmentTree<'a> {
+    fn new(nums: &'a [i32]) -> Self {
+        let n = nums.len();
+        let mut tree = SegmentTree {
+            nums,
+            tr: vec![0; n * 4],
+        };
+        tree.build(1, 1, n);
+        tree
+    }
+
+    fn build(&mut self, u: usize, l: usize, r: usize) {
+        if l == r {
+            self.tr[u] = self.nums[l - 1];
+            return;
+        }
+        let mid = (l + r) >> 1;
+        self.build(u * 2, l, mid);
+        self.build(u * 2 + 1, mid + 1, r);
+        self.pushup(u);
+    }
+
+    fn modify(&mut self, u: usize, l: usize, r: usize, i: usize, v: i32) {
+        if l == r {
+            self.tr[u] = v;
+            return;
+        }
+        let mid = (l + r) >> 1;
+        if i <= mid {
+            self.modify(u * 2, l, mid, i, v);
+        } else {
+            self.modify(u * 2 + 1, mid + 1, r, i, v);
+        }
+        self.pushup(u);
+    }
+
+    fn query(&self, u: usize, l: usize, r: usize, v: i32) -> i32 {
+        if self.tr[u] < v {
+            return -1;
+        }
+        if l == r {
+            return l as i32;
+        }
+        let mid = (l + r) >> 1;
+        if self.tr[u * 2] >= v {
+            return self.query(u * 2, l, mid, v);
+        }
+        self.query(u * 2 + 1, mid + 1, r, v)
+    }
+
+    fn pushup(&mut self, u: usize) {
+        self.tr[u] = self.tr[u * 2].max(self.tr[u * 2 + 1]);
+    }
+}
+
+impl Solution {
+    pub fn num_of_unplaced_fruits(fruits: Vec<i32>, baskets: Vec<i32>) -> i32 {
+        let mut tree = SegmentTree::new(&baskets);
+        let n = baskets.len();
+        let mut ans = 0;
+        for &x in fruits.iter() {
+            let i = tree.query(1, 1, n, x);
+            if i < 0 {
+                ans += 1;
+            } else {
+                tree.modify(1, 1, n, i as usize, 0);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3479](https://leetcode.cn/problems/fruits-into-baskets-iii/description/) · [LeetCode #3479](https://leetcode.com/problems/fruits-into-baskets-iii/description/)。

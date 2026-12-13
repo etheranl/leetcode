@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-get-a-peaceful-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-get-a-peaceful-board/description/) · [源码文件](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-get-a-peaceful-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-get-a-peaceful-board/description/) | 源码：[JavaScript](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.js) · [Go](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.go) · [Rust](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3189 Minimum Moves to Get a Peaceful Board.js](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.js)
 
 ```javascript
@@ -107,9 +109,52 @@ function minMoves(rooks) {
 }
 ```
 
+### Go
+
+> 源码：[3189 Minimum Moves to Get a Peaceful Board.go](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-get-a-peaceful-board/description/
+
+func minMoves(rooks [][]int) (ans int) {
+	sort.Slice(rooks, func(i, j int) bool { return rooks[i][0] < rooks[j][0] })
+	for i, row := range rooks {
+		ans += int(math.Abs(float64(row[0] - i)))
+	}
+	sort.Slice(rooks, func(i, j int) bool { return rooks[i][1] < rooks[j][1] })
+	for j, col := range rooks {
+		ans += int(math.Abs(float64(col[1] - j)))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3189 Minimum Moves to Get a Peaceful Board.rs](./3189%20Minimum%20Moves%20to%20Get%20a%20Peaceful%20Board.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-get-a-peaceful-board/description/
+
+impl Solution {
+    pub fn min_moves(mut rooks: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        rooks.sort_unstable_by_key(|r| r[0]);
+        for (i, r) in rooks.iter().enumerate() {
+            ans += (r[0] - i as i32).abs();
+        }
+        rooks.sort_unstable_by_key(|r| r[1]);
+        for (j, r) in rooks.iter().enumerate() {
+            ans += (r[1] - j as i32).abs();
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3189](https://leetcode.cn/problems/minimum-moves-to-get-a-peaceful-board/description/) · [LeetCode #3189](https://leetcode.com/problems/minimum-moves-to-get-a-peaceful-board/description/)。

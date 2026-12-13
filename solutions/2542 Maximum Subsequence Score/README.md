@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subsequence-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subsequence-score/description/) · [源码文件](./2542%20Maximum%20Subsequence%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subsequence-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subsequence-score/description/) | 源码：[JavaScript](./2542%20Maximum%20Subsequence%20Score.js) · [Go](./2542%20Maximum%20Subsequence%20Score.go) · [Rust](./2542%20Maximum%20Subsequence%20Score.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2542 Maximum Subsequence Score.js](./2542%20Maximum%20Subsequence%20Score.js)
 
 ```javascript
@@ -177,10 +179,99 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2542 Maximum Subsequence Score.go](./2542%20Maximum%20Subsequence%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subsequence-score/description/
+
+func maxScore(nums1 []int, nums2 []int, k int) int64 {
+	type pair struct{ a, b int }
+	nums := []pair{}
+	for i, a := range nums1 {
+		b := nums2[i]
+		nums = append(nums, pair{a, b})
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[i].b > nums[j].b })
+	q := hp{}
+	var ans, s int
+	for _, e := range nums {
+		a, b := e.a, e.b
+		s += a
+		heap.Push(&q, a)
+		if q.Len() == k {
+			ans = max(ans, s*b)
+			s -= heap.Pop(&q).(int)
+		}
+	}
+	return int64(ans)
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[2542 Maximum Subsequence Score.rs](./2542%20Maximum%20Subsequence%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subsequence-score/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::{iter, mem};
+
+impl Solution {
+    pub fn max_score(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> i64 {
+        let k = k.cast_unsigned() as usize;
+
+        let mut nums = iter::zip(nums1, nums2)
+            .map(|(num_1, num_2)| (num_1.cast_unsigned(), num_2.cast_unsigned()))
+            .collect::<Box<_>>();
+
+        nums.sort_unstable_by_key(|&(_, num_2)| num_2);
+
+        let mut sum = 0;
+
+        let mut heap = nums[nums.len() - k..]
+            .iter()
+            .map(|&(num_1, _)| {
+                sum += u64::from(num_1);
+
+                Reverse(num_1)
+            })
+            .collect::<BinaryHeap<_>>();
+
+        let mut result = sum * u64::from(nums[nums.len() - k].1);
+
+        for &(num_1, num_2) in nums[..nums.len() - k].iter().rev() {
+            let old_top = mem::replace(&mut heap.peek_mut().unwrap().0, num_1);
+
+            sum += u64::from(num_1);
+            sum -= u64::from(old_top);
+            result = result.max(sum * u64::from(num_2));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2542](https://leetcode.cn/problems/maximum-subsequence-score/description/) · [LeetCode #2542](https://leetcode.com/problems/maximum-subsequence-score/description/)。

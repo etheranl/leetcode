@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`多重背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-earn-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-earn-points/description/) · [源码文件](./2585%20Number%20of%20Ways%20to%20Earn%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-earn-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-earn-points/description/) | 源码：[JavaScript](./2585%20Number%20of%20Ways%20to%20Earn%20Points.js) · [Go](./2585%20Number%20of%20Ways%20to%20Earn%20Points.go) · [Rust](./2585%20Number%20of%20Ways%20to%20Earn%20Points.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2585 Number of Ways to Earn Points.js](./2585%20Number%20of%20Ways%20to%20Earn%20Points.js)
 
 ```javascript
@@ -159,9 +161,105 @@ function waysToReachTarget(target, types) {
 }
 ```
 
+### Go
+
+> 源码：[2585 Number of Ways to Earn Points.go](./2585%20Number%20of%20Ways%20to%20Earn%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-earn-points/description/
+
+func waysToReachTarget(target int, types [][]int) int {
+	n := len(types)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, target+1)
+	}
+	f[0][0] = 1
+	const mod = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		count, marks := types[i-1][0], types[i-1][1]
+		for j := 0; j <= target; j++ {
+			for k := 0; k <= count; k++ {
+				if j >= k*marks {
+					f[i][j] = (f[i][j] + f[i-1][j-k*marks]) % mod
+				}
+			}
+		}
+	}
+	return f[n][target]
+}
+```
+
+### Rust
+
+> 源码：[2585 Number of Ways to Earn Points.rs](./2585%20Number%20of%20Ways%20to%20Earn%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-earn-points/description/
+
+use std::mem;
+
+impl Solution {
+    const MODULUS: u32 = 1_000_000_007;
+
+    fn add(mut lhs: u32, rhs: u32) -> u32 {
+        lhs += rhs;
+
+        if lhs < Self::MODULUS { lhs } else { lhs - Self::MODULUS }
+    }
+
+    fn sub(lhs: u32, rhs: u32) -> u32 {
+        (if lhs < rhs { lhs + Self::MODULUS } else { lhs }) - rhs
+    }
+
+    pub fn ways_to_reach_target(target: i32, types: Vec<Vec<i32>>) -> i32 {
+        let target = target.cast_unsigned() as usize;
+        let mut cache = vec![0_u32; target + 1].into_boxed_slice();
+
+        cache[0] = 1;
+
+        for question in types {
+            let [count, marks] = question.try_into().ok().unwrap();
+            let count = count.cast_unsigned() as usize;
+            let marks = marks.cast_unsigned() as usize;
+
+            if target < marks {
+                continue;
+            }
+
+            let offset = marks * count;
+            let groups = marks.min(target + 1 - marks);
+
+            (target + 1 - groups..=target).rev().for_each(|last_target| {
+                let mut window = cache[..=last_target]
+                    .iter()
+                    .rev()
+                    .step_by(marks)
+                    .take(count)
+                    .copied()
+                    .fold(0, Self::add);
+
+                (marks..=last_target).rev().step_by(marks).for_each(|target| {
+                    if let Some(&new_value) = cache.get(target.wrapping_sub(offset)) {
+                        window = Self::add(window, new_value);
+                    }
+
+                    let old_value = mem::replace(&mut cache[target], window);
+
+                    window = Self::sub(window, old_value);
+                });
+            });
+        }
+
+        cache.last().unwrap().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2585](https://leetcode.cn/problems/number-of-ways-to-earn-points/description/) · [LeetCode #2585](https://leetcode.com/problems/number-of-ways-to-earn-points/description/)。

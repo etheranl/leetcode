@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/generate-binary-strings-without-adjacent-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-binary-strings-without-adjacent-zeros/description/) · [源码文件](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/generate-binary-strings-without-adjacent-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-binary-strings-without-adjacent-zeros/description/) | 源码：[JavaScript](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.js) · [Go](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.go) · [Rust](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3211 Generate Binary Strings Without Adjacent Zeros.js](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.js)
 
 ```javascript
@@ -123,9 +125,101 @@ function validStrings(n) {
 }
 ```
 
+### Go
+
+> 源码：[3211 Generate Binary Strings Without Adjacent Zeros.go](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/generate-binary-strings-without-adjacent-zeros/description/
+
+func validStrings(n int) (ans []string) {
+	t := []byte{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= n {
+			ans = append(ans, string(t))
+			return
+		}
+		for j := 0; j < 2; j++ {
+			if (j == 0 && (i == 0 || t[i-1] == '1')) || j == 1 {
+				t = append(t, byte('0'+j))
+				dfs(i + 1)
+				t = t[:len(t)-1]
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3211 Generate Binary Strings Without Adjacent Zeros.rs](./3211%20Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/generate-binary-strings-without-adjacent-zeros/description/
+
+struct Context {
+    buffer: String,
+    result: Vec<String>,
+    length: usize,
+}
+
+impl Context {
+    fn emit(&mut self) {
+        self.result.push(self.buffer.clone());
+    }
+
+    fn push<const C: char>(&mut self, f: impl FnOnce(&mut Self)) {
+        self.buffer.push(C);
+        self.length -= 1;
+
+        f(self);
+
+        self.length += 1;
+        self.buffer.pop();
+    }
+}
+
+impl Solution {
+    fn dfs_0(context: &mut Context) {
+        if context.length == 0 {
+            context.emit();
+        } else {
+            context.push::<'1'>(Self::dfs_1);
+        }
+    }
+
+    fn dfs_1(context: &mut Context) {
+        if context.length == 0 {
+            context.emit();
+        } else {
+            context.push::<'0'>(Self::dfs_0);
+            context.push::<'1'>(Self::dfs_1);
+        }
+    }
+
+    pub fn valid_strings(n: i32) -> Vec<String> {
+        let n = n.cast_unsigned() as usize;
+
+        let mut context = Context {
+            buffer: String::with_capacity(n),
+            result: Vec::new(),
+            length: n,
+        };
+
+        Self::dfs_1(&mut context);
+
+        context.result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3211](https://leetcode.cn/problems/generate-binary-strings-without-adjacent-zeros/description/) · [LeetCode #3211](https://leetcode.com/problems/generate-binary-strings-without-adjacent-zeros/description/)。

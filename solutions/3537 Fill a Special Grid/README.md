@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`分治`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fill-a-special-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fill-a-special-grid/description/) · [源码文件](./3537%20Fill%20a%20Special%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/fill-a-special-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fill-a-special-grid/description/) | 源码：[JavaScript](./3537%20Fill%20a%20Special%20Grid.js) · [Go](./3537%20Fill%20a%20Special%20Grid.go) · [Rust](./3537%20Fill%20a%20Special%20Grid.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3537 Fill a Special Grid.js](./3537%20Fill%20a%20Special%20Grid.js)
 
 ```javascript
@@ -168,9 +170,76 @@ function specialGrid(n) {
 }
 ```
 
+### Go
+
+> 源码：[3537 Fill a Special Grid.go](./3537%20Fill%20a%20Special%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fill-a-special-grid/description/
+
+func specialGrid(n int) [][]int {
+	m := 1 << n
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, m)
+	}
+	val := 0
+
+	var dfs func(int, int, int)
+	dfs = func(x, y, k int) {
+		if k == 1 {
+			ans[x][y] = val
+			val++
+			return
+		}
+
+		h := k / 2
+		dfs(x, y, h)
+		dfs(x+h, y, h)
+		dfs(x+h, y-h, h)
+		dfs(x, y-h, h)
+	}
+
+	dfs(0, m-1, m)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3537 Fill a Special Grid.rs](./3537%20Fill%20a%20Special%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fill-a-special-grid/description/
+
+impl Solution {
+    pub fn special_grid(n: i32) -> Vec<Vec<i32>> {
+        fn dfs(x: usize, y: usize, k: usize, ans: &mut Vec<Vec<i32>>, val: &mut i32) {
+            if k == 1 {
+                ans[x][y] = *val;
+                *val += 1;
+                return;
+            }
+
+            let h = k / 2;
+            dfs(x, y, h, ans, val);
+            dfs(x + h, y, h, ans, val);
+            dfs(x + h, y - h, h, ans, val);
+            dfs(x, y - h, h, ans, val);
+        }
+
+        let m = 1usize << n;
+        let mut ans = vec![vec![0; m]; m];
+        let mut val = 0;
+        dfs(0, m - 1, m, &mut ans, &mut val);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3537](https://leetcode.cn/problems/fill-a-special-grid/description/) · [LeetCode #3537](https://leetcode.com/problems/fill-a-special-grid/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finish-time-of-tasks-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finish-time-of-tasks-ii/description/) · [源码文件](./3967%20Finish%20Time%20of%20Tasks%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/finish-time-of-tasks-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finish-time-of-tasks-ii/description/) | 源码：[JavaScript](./3967%20Finish%20Time%20of%20Tasks%20II.js) · [Go](./3967%20Finish%20Time%20of%20Tasks%20II.go) · [Rust](./3967%20Finish%20Time%20of%20Tasks%20II.rs)
 
 ## 题目描述
 
@@ -177,6 +177,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3967 Finish Time of Tasks II.js](./3967%20Finish%20Time%20of%20Tasks%20II.js)
 
 ```javascript
@@ -255,10 +257,219 @@ var finishTime = function(n, edges, baseTime) {
 };
 ```
 
+### Go
+
+> 源码：[3967 Finish Time of Tasks II.go](./3967%20Finish%20Time%20of%20Tasks%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finish-time-of-tasks-ii/description/
+
+import "math/big"
+
+func finishTime(n int, edges [][]int, baseTime []int) int64 {
+	adj := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		adj[u] = append(adj[u], v)
+		adj[v] = append(adj[v], u)
+	}
+
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	order := make([]int, n)
+	tail := 0
+	order[tail] = 0
+	tail++
+	for head := 0; head < tail; head++ {
+		u := order[head]
+		p := parent[u]
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			parent[v] = u
+			order[tail] = v
+			tail++
+		}
+	}
+
+	calcNode := func(mx, mn *big.Int, base int) *big.Int {
+		res := big.NewInt(int64(base))
+		if mx != nil {
+			tmp := new(big.Int).Lsh(mx, 1)
+			tmp.Sub(tmp, mn)
+			res.Add(res, tmp)
+		}
+		return res
+	}
+
+	dp := make([]*big.Int, n)
+	for idx := n - 1; idx >= 0; idx-- {
+		u := order[idx]
+		p := parent[u]
+		var mx, mn *big.Int
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			val := dp[v]
+			if mx == nil || val.Cmp(mx) > 0 {
+				mx = val
+			}
+			if mn == nil || val.Cmp(mn) < 0 {
+				mn = val
+			}
+		}
+		dp[u] = calcNode(mx, mn, baseTime[u])
+	}
+
+	var result *big.Int
+	up := make([]*big.Int, n)
+	for idx := 0; idx < n; idx++ {
+		u := order[idx]
+		p := parent[u]
+		var mx1, mx2, mn1, mn2 *big.Int
+		for _, v := range adj[u] {
+			x := dp[v]
+			if v == p {
+				x = up[u]
+			}
+			if mx1 == nil || x.Cmp(mx1) > 0 {
+				mx2 = mx1
+				mx1 = x
+			} else if mx2 == nil || x.Cmp(mx2) > 0 {
+				mx2 = x
+			}
+			if mn1 == nil || x.Cmp(mn1) < 0 {
+				mn2 = mn1
+				mn1 = x
+			} else if mn2 == nil || x.Cmp(mn2) < 0 {
+				mn2 = x
+			}
+		}
+		total := calcNode(mx1, mn1, baseTime[u])
+		if result == nil || total.Cmp(result) < 0 {
+			result = total
+		}
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			dv := dp[v]
+			mx := mx1
+			if dv == mx1 {
+				mx = mx2
+			}
+			mn := mn1
+			if dv == mn1 {
+				mn = mn2
+			}
+			up[v] = calcNode(mx, mn, baseTime[u])
+		}
+	}
+	return result.Int64()
+}
+```
+
+### Rust
+
+> 源码：[3967 Finish Time of Tasks II.rs](./3967%20Finish%20Time%20of%20Tasks%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finish-time-of-tasks-ii/description/
+
+impl Solution {
+    pub fn finish_time(n: i32, edges: Vec<Vec<i32>>, base_time: Vec<i32>) -> i64 {
+        let n_us = n as usize;
+        let mut adj = vec![Vec::new(); n_us];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+
+        let mut parent = vec![usize::MAX; n_us];
+        let mut order = Vec::with_capacity(n_us);
+        order.push(0);
+        let mut head = 0;
+        while head < order.len() {
+            let u = order[head];
+            head += 1;
+            for &v in &adj[u] {
+                if v == parent[u] {
+                    continue;
+                }
+                parent[v] = u;
+                order.push(v);
+            }
+        }
+
+        let mut dp = vec![0i64; n_us];
+        for &u in order.iter().rev() {
+            let p = parent[u];
+            let mut mx: Option<i64> = None;
+            let mut mn: Option<i64> = None;
+            for &v in &adj[u] {
+                if v == p {
+                    continue;
+                }
+                let val = dp[v];
+                mx = Some(mx.map_or(val, |m| m.max(val)));
+                mn = Some(mn.map_or(val, |m| m.min(val)));
+            }
+            dp[u] = mx.map_or(0, |m| 2 * m - mn.unwrap()) + base_time[u] as i64;
+        }
+
+        let mut result: Option<i64> = None;
+        let mut up = vec![0i64; n_us];
+        for &u in &order {
+            let p = parent[u];
+            let mut mx1: Option<i64> = None;
+            let mut mx2: Option<i64> = None;
+            let mut mn1: Option<i64> = None;
+            let mut mn2: Option<i64> = None;
+            for &v in &adj[u] {
+                let x = if v != p { dp[v] } else { up[u] };
+                if mx1.is_none_or(|m| x > m) {
+                    mx2 = mx1;
+                    mx1 = Some(x);
+                } else if mx2.is_none_or(|m| x > m) {
+                    mx2 = Some(x);
+                }
+                if mn1.is_none_or(|m| x < m) {
+                    mn2 = mn1;
+                    mn1 = Some(x);
+                } else if mn2.is_none_or(|m| x < m) {
+                    mn2 = Some(x);
+                }
+            }
+            let base = base_time[u] as i64;
+            let total = mx1.map_or(0, |m| 2 * m - mn1.unwrap()) + base;
+            result = Some(result.map_or(total, |r| r.min(total)));
+
+            for &v in &adj[u] {
+                if v == p {
+                    continue;
+                }
+                let dv = dp[v];
+                let mx = if mx1 != Some(dv) { mx1 } else { mx2 };
+                let mn = if mn1 != Some(dv) { mn1 } else { mn2 };
+                up[v] = mx.map_or(0, |m| 2 * m - mn.unwrap()) + base;
+            }
+        }
+
+        result.unwrap_or(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3967](https://leetcode.cn/problems/finish-time-of-tasks-ii/description/) · [LeetCode #3967](https://leetcode.com/problems/finish-time-of-tasks-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-empty/description/) · [源码文件](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-empty/description/) | 源码：[JavaScript](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.js) · [Go](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.go) · [Rust](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2870 Minimum Number of Operations to Make Array Empty.js](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.js)
 
 ```javascript
@@ -115,9 +117,64 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2870 Minimum Number of Operations to Make Array Empty.go](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-empty/description/
+
+func minOperations(nums []int) (ans int) {
+	count := map[int]int{}
+	for _, num := range nums {
+		count[num]++
+	}
+	for _, c := range count {
+		if c < 2 {
+			return -1
+		}
+		ans += (c + 2) / 3
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2870 Minimum Number of Operations to Make Array Empty.rs](./2870%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Empty.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-empty/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut counts = HashMap::<_, u32>::new();
+
+        for num in nums {
+            counts.entry(num).and_modify(|count| *count += 1).or_insert(1);
+        }
+
+        let mut result = 0;
+
+        for &value in counts.values() {
+            if value == 1 {
+                return -1;
+            }
+
+            result += value.div_ceil(3);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2870](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-empty/description/) · [LeetCode #2870](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-empty/description/)。

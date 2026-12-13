@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/description/) · [源码文件](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/description/) | 源码：[JavaScript](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.js) · [Go](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.go) · [Rust](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[440 K-th Smallest in Lexicographical Order.js](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.js)
 
 ```javascript
@@ -181,9 +183,83 @@ var findKthNumber = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[440 K-th Smallest in Lexicographical Order.go](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/description/
+
+func findKthNumber(n int, k int) int {
+	count := func(curr int) int {
+		next := curr + 1
+		cnt := 0
+		for curr <= n {
+			cnt += min(n-curr+1, next-curr)
+			next *= 10
+			curr *= 10
+		}
+		return cnt
+	}
+	curr := 1
+	k--
+	for k > 0 {
+		cnt := count(curr)
+		if k >= cnt {
+			k -= cnt
+			curr++
+		} else {
+			k--
+			curr *= 10
+		}
+	}
+	return curr
+}
+```
+
+### Rust
+
+> 源码：[440 K-th Smallest in Lexicographical Order.rs](./440%20K-th%20Smallest%20in%20Lexicographical%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/description/
+
+impl Solution {
+    pub fn find_kth_number(n: i32, k: i32) -> i32 {
+        fn count(mut curr: i64, n: i32) -> i32 {
+            let mut next = curr + 1;
+            let mut total = 0;
+            let n = n as i64;
+            while curr <= n {
+                total += std::cmp::min(n - curr + 1, next - curr);
+                curr *= 10;
+                next *= 10;
+            }
+            total as i32
+        }
+
+        let mut curr = 1;
+        let mut k = k - 1;
+
+        while k > 0 {
+            let cnt = count(curr as i64, n);
+            if k >= cnt {
+                k -= cnt;
+                curr += 1;
+            } else {
+                k -= 1;
+                curr *= 10;
+            }
+        }
+
+        curr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #440](https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/description/) · [LeetCode #440](https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/description/)。

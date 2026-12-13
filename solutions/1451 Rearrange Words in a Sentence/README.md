@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-words-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-words-in-a-sentence/description/) · [源码文件](./1451%20Rearrange%20Words%20in%20a%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-words-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-words-in-a-sentence/description/) | 源码：[JavaScript](./1451%20Rearrange%20Words%20in%20a%20Sentence.js) · [Go](./1451%20Rearrange%20Words%20in%20a%20Sentence.go) · [Rust](./1451%20Rearrange%20Words%20in%20a%20Sentence.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1451 Rearrange Words in a Sentence.js](./1451%20Rearrange%20Words%20in%20a%20Sentence.js)
 
 ```javascript
@@ -109,9 +111,52 @@ var arrangeWords = function (text) {
 };
 ```
 
+### Go
+
+> 源码：[1451 Rearrange Words in a Sentence.go](./1451%20Rearrange%20Words%20in%20a%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-words-in-a-sentence/description/
+
+func arrangeWords(text string) string {
+	words := strings.Split(text, " ")
+	words[0] = strings.ToLower(words[0])
+	sort.SliceStable(words, func(i, j int) bool { return len(words[i]) < len(words[j]) })
+	words[0] = strings.Title(words[0])
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[1451 Rearrange Words in a Sentence.rs](./1451%20Rearrange%20Words%20in%20a%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-words-in-a-sentence/description/
+
+impl Solution {
+    pub fn arrange_words(text: String) -> String {
+        let mut text = text.into_bytes();
+
+        text[0].make_ascii_lowercase();
+
+        let mut words = text.split(|&c| c == b' ').collect::<Vec<_>>();
+
+        words.sort_unstable_by_key(|word| (word.len(), word.as_ptr()));
+
+        let mut result = words.join(&b' ');
+
+        result[0].make_ascii_uppercase();
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1451](https://leetcode.cn/problems/rearrange-words-in-a-sentence/description/) · [LeetCode #1451](https://leetcode.com/problems/rearrange-words-in-a-sentence/description/)。

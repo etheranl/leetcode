@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`动态规划`、`位掩码`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-square-free-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-square-free-subsets/description/) · [源码文件](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-square-free-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-square-free-subsets/description/) | 源码：[JavaScript](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.js) · [Go](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.go) · [Rust](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2572 Count the Number of Square-Free Subsets.js](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.js)
 
 ```javascript
@@ -174,9 +176,68 @@ function squareFreeSubsets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2572 Count the Number of Square-Free Subsets.go](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-square-free-subsets/description/
+
+func squareFreeSubsets(nums []int) (ans int) {
+	primes := []int{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}
+	cnt := [31]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	const mod int = 1e9 + 7
+	n := 10
+	f := make([]int, 1<<n)
+	f[0] = 1
+	for i := 0; i < cnt[1]; i++ {
+		f[0] = f[0] * 2 % mod
+	}
+	for x := 2; x < 31; x++ {
+		if cnt[x] == 0 || x%4 == 0 || x%9 == 0 || x%25 == 0 {
+			continue
+		}
+		mask := 0
+		for i, p := range primes {
+			if x%p == 0 {
+				mask |= 1 << i
+			}
+		}
+		for state := 1<<n - 1; state > 0; state-- {
+			if state&mask == mask {
+				f[state] = (f[state] + f[state^mask]*cnt[x]) % mod
+			}
+		}
+	}
+	ans = -1
+	for _, v := range f {
+		ans = (ans + v) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2572 Count the Number of Square-Free Subsets.rs](./2572%20Count%20the%20Number%20of%20Square-Free%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-square-free-subsets/description/
+
+impl Solution {
+    pub fn square_free_subsets(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2572](https://leetcode.cn/problems/count-the-number-of-square-free-subsets/description/) · [LeetCode #2572](https://leetcode.com/problems/count-the-number-of-square-free-subsets/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-to-base-2/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-to-base-2/description/) · [源码文件](./1017%20Convert%20to%20Base%20-2.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-to-base-2/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-to-base-2/description/) | 源码：[JavaScript](./1017%20Convert%20to%20Base%20-2.js) · [Go](./1017%20Convert%20to%20Base%20-2.go) · [Rust](./1017%20Convert%20to%20Base%20-2.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1017 Convert to Base -2.js](./1017%20Convert%20to%20Base%20-2.js)
 
 ```javascript
@@ -127,9 +129,69 @@ function baseNeg2(n) {
 }
 ```
 
+### Go
+
+> 源码：[1017 Convert to Base -2.go](./1017%20Convert%20to%20Base%20-2.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-to-base-2/description/
+
+func baseNeg2(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	ans := []byte{}
+	k := 1
+	for n != 0 {
+		if n%2 != 0 {
+			ans = append(ans, '1')
+			n -= k
+		} else {
+			ans = append(ans, '0')
+		}
+		k *= -1
+		n /= 2
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1017 Convert to Base -2.rs](./1017%20Convert%20to%20Base%20-2.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-to-base-2/description/
+
+impl Solution {
+    pub fn base_neg2(n: i32) -> String {
+        if n == 0 {
+            return "0".to_string();
+        }
+        let mut k = 1;
+        let mut ans = String::new();
+        let mut num = n;
+        while num != 0 {
+            if num % 2 != 0 {
+                ans.push('1');
+                num -= k;
+            } else {
+                ans.push('0');
+            }
+            k *= -1;
+            num /= 2;
+        }
+        ans.chars().rev().collect::<String>()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1017](https://leetcode.cn/problems/convert-to-base-2/description/) · [LeetCode #1017](https://leetcode.com/problems/convert-to-base-2/description/)。

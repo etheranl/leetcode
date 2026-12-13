@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/) · [源码文件](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/) | 源码：[JavaScript](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.js) · [Go](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.go) · [Rust](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3298 Count Substrings That Can Be Rearranged to Contain a String II.js](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.js)
 
 ```javascript
@@ -171,9 +173,94 @@ function validSubstringCount(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[3298 Count Substrings That Can Be Rearranged to Contain a String II.go](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/
+
+func validSubstringCount(word1 string, word2 string) (ans int64) {
+	if len(word1) < len(word2) {
+		return 0
+	}
+	cnt := [26]int{}
+	need := 0
+	for _, c := range word2 {
+		cnt[c-'a']++
+		if cnt[c-'a'] == 1 {
+			need++
+		}
+	}
+	win := [26]int{}
+	l := 0
+	for _, c := range word1 {
+		i := int(c - 'a')
+		win[i]++
+		if win[i] == cnt[i] {
+			need--
+		}
+		for need == 0 {
+			i = int(word1[l] - 'a')
+			if win[i] == cnt[i] {
+				need++
+			}
+			win[i]--
+			l++
+		}
+		ans += int64(l)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3298 Count Substrings That Can Be Rearranged to Contain a String II.rs](./3298%20Count%20Substrings%20That%20Can%20Be%20Rearranged%20to%20Contain%20a%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/
+
+impl Solution {
+    pub fn valid_substring_count(word1: String, word2: String) -> i64 {
+        let word1 = word1.into_bytes();
+        let word2 = word2.into_bytes();
+        let mut counts = [0_i32; 26];
+
+        for c in word2 {
+            counts[usize::from(c) - usize::from(b'a')] -= 1;
+        }
+
+        let mut start = 0;
+        let mut miss = counts.iter().map(|&count| u8::from(count != 0)).sum::<u8>();
+        let mut result = 0;
+
+        for &c in &word1 {
+            let count = &mut counts[usize::from(c) - usize::from(b'a')];
+
+            *count += 1;
+            miss -= u8::from(*count == 0);
+
+            while miss == 0 {
+                let count = &mut counts[usize::from(word1[start]) - usize::from(b'a')];
+
+                miss += u8::from(*count == 0);
+                *count -= 1;
+                start += 1;
+            }
+
+            result += start;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3298](https://leetcode.cn/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/) · [LeetCode #3298](https://leetcode.com/problems/count-substrings-that-can-be-rearranged-to-contain-a-string-ii/description/)。

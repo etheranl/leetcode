@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insertion-sort-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insertion-sort-list/description/) · [源码文件](./147%20Insertion%20Sort%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/insertion-sort-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insertion-sort-list/description/) | 源码：[JavaScript](./147%20Insertion%20Sort%20List.js) · [Go](./147%20Insertion%20Sort%20List.go) · [Rust](./147%20Insertion%20Sort%20List.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[147 Insertion Sort List.js](./147%20Insertion%20Sort%20List.js)
 
 ```javascript
@@ -119,9 +121,91 @@ var insertionSortList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[147 Insertion Sort List.go](./147%20Insertion%20Sort%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insertion-sort-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func insertionSortList(head *ListNode) *ListNode {
+	if head == nil || head.Next == nil {
+		return head
+	}
+	dummy := &ListNode{head.Val, head}
+	pre, cur := dummy, head
+	for cur != nil {
+		if pre.Val <= cur.Val {
+			pre = cur
+			cur = cur.Next
+			continue
+		}
+		p := dummy
+		for p.Next.Val <= cur.Val {
+			p = p.Next
+		}
+		t := cur.Next
+		cur.Next = p.Next
+		p.Next = cur
+		pre.Next = t
+		cur = t
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[147 Insertion Sort List.rs](./147%20Insertion%20Sort%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insertion-sort-list/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn insertion_sort_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut result: Option<Box<ListNode>> = None;
+        let mut head = head;
+
+        while let Some(mut node) = head {
+            let mut target = &mut result;
+
+            head = node.next.take();
+
+            loop {
+                if let Some(target_node) = target {
+                    if target_node.val < node.val {
+                        target = &mut target_node.next;
+                    } else {
+                        target_node.next = Some(mem::replace(target_node, node));
+
+                        break;
+                    }
+                } else {
+                    *target = Some(node);
+
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #147](https://leetcode.cn/problems/insertion-sort-list/description/) · [LeetCode #147](https://leetcode.com/problems/insertion-sort-list/description/)。

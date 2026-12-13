@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-win-from-two-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-win-from-two-segments/description/) · [源码文件](./2555%20Maximize%20Win%20From%20Two%20Segments.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-win-from-two-segments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-win-from-two-segments/description/) | 源码：[JavaScript](./2555%20Maximize%20Win%20From%20Two%20Segments.js) · [Go](./2555%20Maximize%20Win%20From%20Two%20Segments.go) · [Rust](./2555%20Maximize%20Win%20From%20Two%20Segments.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2555 Maximize Win From Two Segments.js](./2555%20Maximize%20Win%20From%20Two%20Segments.js)
 
 ```javascript
@@ -135,9 +137,62 @@ function maximizeWin(prizePositions, k) {
 }
 ```
 
+### Go
+
+> 源码：[2555 Maximize Win From Two Segments.go](./2555%20Maximize%20Win%20From%20Two%20Segments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-win-from-two-segments/description/
+
+func maximizeWin(prizePositions []int, k int) (ans int) {
+	n := len(prizePositions)
+	f := make([]int, n+1)
+	for i, x := range prizePositions {
+		j := sort.Search(n, func(h int) bool { return prizePositions[h] >= x-k })
+		ans = max(ans, f[j]+i-j+1)
+		f[i+1] = max(f[i], i-j+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2555 Maximize Win From Two Segments.rs](./2555%20Maximize%20Win%20From%20Two%20Segments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-win-from-two-segments/description/
+
+impl Solution {
+    pub fn maximize_win(prize_positions: Vec<i32>, k: i32) -> i32 {
+        let prize_positions = prize_positions.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut cache = vec![0_u32; prize_positions.len()].into_boxed_slice();
+        let k = k.cast_unsigned();
+        let mut start = 0;
+        let mut result = 0;
+        let mut max_segment = 0;
+
+        for (i, &prize_position) in prize_positions.iter().enumerate() {
+            while prize_positions[start] + k < prize_position {
+                start += 1;
+            }
+
+            let score = (i + 1 - start) as u32;
+
+            result = result.max(cache.get(start.wrapping_sub(1)).copied().unwrap_or(0) + score);
+            max_segment = max_segment.max(score);
+            cache[i] = max_segment;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2555](https://leetcode.cn/problems/maximize-win-from-two-segments/description/) · [LeetCode #2555](https://leetcode.com/problems/maximize-win-from-two-segments/description/)。

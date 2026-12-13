@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-wonderful-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-wonderful-substrings/description/) · [源码文件](./1915%20Number%20of%20Wonderful%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-wonderful-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-wonderful-substrings/description/) | 源码：[JavaScript](./1915%20Number%20of%20Wonderful%20Substrings.js) · [Go](./1915%20Number%20of%20Wonderful%20Substrings.go) · [Rust](./1915%20Number%20of%20Wonderful%20Substrings.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1915 Number of Wonderful Substrings.js](./1915%20Number%20of%20Wonderful%20Substrings.js)
 
 ```javascript
@@ -158,9 +160,57 @@ var wonderfulSubstrings = function (word) {
 };
 ```
 
+### Go
+
+> 源码：[1915 Number of Wonderful Substrings.go](./1915%20Number%20of%20Wonderful%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-wonderful-substrings/description/
+
+func wonderfulSubstrings(word string) (ans int64) {
+	cnt := [1024]int{1}
+	st := 0
+	for _, c := range word {
+		st ^= 1 << (c - 'a')
+		ans += int64(cnt[st])
+		for i := 0; i < 10; i++ {
+			ans += int64(cnt[st^(1<<i)])
+		}
+		cnt[st]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1915 Number of Wonderful Substrings.rs](./1915%20Number%20of%20Wonderful%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-wonderful-substrings/description/
+
+impl Solution {
+    pub fn wonderful_substrings(word: String) -> i64 {
+        let mut cnt = [0i64; 1 << 10];
+        cnt[0] = 1;
+        let mut ans: i64 = 0;
+        let mut st: usize = 0;
+        for c in word.chars() {
+            st ^= 1 << (c as usize - 'a' as usize);
+            ans += cnt[st];
+            for i in 0..10 {
+                ans += cnt[st ^ (1 << i)];
+            }
+            cnt[st] += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1915](https://leetcode.cn/problems/number-of-wonderful-substrings/description/) · [LeetCode #1915](https://leetcode.com/problems/number-of-wonderful-substrings/description/)。

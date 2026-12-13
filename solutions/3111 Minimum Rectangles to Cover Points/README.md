@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-rectangles-to-cover-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rectangles-to-cover-points/description/) · [源码文件](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-rectangles-to-cover-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rectangles-to-cover-points/description/) | 源码：[JavaScript](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.js) · [Go](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.go) · [Rust](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.rs)
 
 ## 题目描述
 
@@ -149,6 +149,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3111 Minimum Rectangles to Cover Points.js](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.js)
 
 ```javascript
@@ -177,9 +179,53 @@ function minRectanglesToCoverPoints(points, w) {
 }
 ```
 
+### Go
+
+> 源码：[3111 Minimum Rectangles to Cover Points.go](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-rectangles-to-cover-points/description/
+
+func minRectanglesToCoverPoints(points [][]int, w int) (ans int) {
+	sort.Slice(points, func(i, j int) bool { return points[i][0] < points[j][0] })
+	x1 := -1
+	for _, p := range points {
+		if x := p[0]; x > x1 {
+			ans++
+			x1 = x + w
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3111 Minimum Rectangles to Cover Points.rs](./3111%20Minimum%20Rectangles%20to%20Cover%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-rectangles-to-cover-points/description/
+
+impl Solution {
+    pub fn min_rectangles_to_cover_points(mut points: Vec<Vec<i32>>, w: i32) -> i32 {
+        points.sort_by(|a, b| a[0].cmp(&b[0]));
+        let mut ans = 0;
+        let mut x1 = -1;
+        for p in points {
+            let x = p[0];
+            if x > x1 {
+                ans += 1;
+                x1 = x + w;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3111](https://leetcode.cn/problems/minimum-rectangles-to-cover-points/description/) · [LeetCode #3111](https://leetcode.com/problems/minimum-rectangles-to-cover-points/description/)。

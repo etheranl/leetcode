@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-square-area-by-removing-fences-from-a-field/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/description/) · [源码文件](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-square-area-by-removing-fences-from-a-field/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/description/) | 源码：[JavaScript](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.js) · [Go](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.go) · [Rust](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2975 Maximum Square Area by Removing Fences From a Field.js](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.js)
 
 ```javascript
@@ -129,9 +131,88 @@ function maximizeSquareArea(m, n, hFences, vFences) {
 }
 ```
 
+### Go
+
+> 源码：[2975 Maximum Square Area by Removing Fences From a Field.go](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/description/
+
+func maximizeSquareArea(m int, n int, hFences []int, vFences []int) int {
+	f := func(nums []int, k int) map[int]bool {
+		nums = append(nums, 1, k)
+		sort.Ints(nums)
+		s := map[int]bool{}
+		for i := 0; i < len(nums); i++ {
+			for j := 0; j < i; j++ {
+				s[nums[i]-nums[j]] = true
+			}
+		}
+		return s
+	}
+	hs := f(hFences, m)
+	vs := f(vFences, n)
+	ans := 0
+	for h := range hs {
+		if vs[h] {
+			ans = max(ans, h)
+		}
+	}
+	if ans > 0 {
+		return ans * ans % (1e9 + 7)
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2975 Maximum Square Area by Removing Fences From a Field.rs](./2975%20Maximum%20Square%20Area%20by%20Removing%20Fences%20From%20a%20Field.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn maximize_square_area(m: i32, n: i32, h_fences: Vec<i32>, v_fences: Vec<i32>) -> i32 {
+        fn calc(mut nums: Vec<i32>, k: i32) -> HashSet<i32> {
+            nums.push(k);
+            nums.push(1);
+            nums.sort_unstable();
+            let mut s = HashSet::new();
+            let len = nums.len();
+            for i in 0..len {
+                for j in 0..i {
+                    s.insert(nums[i] - nums[j]);
+                }
+            }
+            s
+        }
+
+        let hs = calc(h_fences, m);
+        let vs = calc(v_fences, n);
+
+        let mut ans = 0i64;
+        for &h in hs.iter() {
+            if vs.contains(&h) {
+                ans = ans.max(h as i64);
+            }
+        }
+
+        if ans > 0 {
+            let modv = 1_000_000_007i64;
+            ((ans * ans) % modv) as i32
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2975](https://leetcode.cn/problems/maximum-square-area-by-removing-fences-from-a-field/description/) · [LeetCode #2975](https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/description/)。

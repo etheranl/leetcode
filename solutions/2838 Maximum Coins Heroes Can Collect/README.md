@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-coins-heroes-can-collect/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coins-heroes-can-collect/description/) · [源码文件](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-coins-heroes-can-collect/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coins-heroes-can-collect/description/) | 源码：[JavaScript](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.js) · [Go](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.go) · [Rust](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2838 Maximum Coins Heroes Can Collect.js](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.js)
 
 ```javascript
@@ -139,9 +141,62 @@ function maximumCoins(heroes, monsters, coins) {
 }
 ```
 
+### Go
+
+> 源码：[2838 Maximum Coins Heroes Can Collect.go](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-coins-heroes-can-collect/description/
+
+func maximumCoins(heroes []int, monsters []int, coins []int) (ans []int64) {
+	m := len(monsters)
+	idx := make([]int, m)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return monsters[idx[i]] < monsters[idx[j]] })
+	s := make([]int64, m+1)
+	for i, j := range idx {
+		s[i+1] = s[i] + int64(coins[j])
+	}
+	for _, h := range heroes {
+		i := sort.Search(m, func(i int) bool { return monsters[idx[i]] > h })
+		ans = append(ans, s[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2838 Maximum Coins Heroes Can Collect.rs](./2838%20Maximum%20Coins%20Heroes%20Can%20Collect.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-coins-heroes-can-collect/description/
+
+impl Solution {
+    pub fn maximum_coins(heroes: Vec<i32>, monsters: Vec<i32>, coins: Vec<i32>) -> Vec<i64> {
+        let m = monsters.len();
+        let mut idx: Vec<usize> = (0..m).collect();
+        idx.sort_unstable_by_key(|&i| monsters[i]);
+        let mut s = vec![0i64; m + 1];
+        for (i, &j) in idx.iter().enumerate() {
+            s[i + 1] = s[i] + coins[j] as i64;
+        }
+        heroes
+            .into_iter()
+            .map(|h| {
+                let i = idx.partition_point(|&j| monsters[j] <= h);
+                s[i]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2838](https://leetcode.cn/problems/maximum-coins-heroes-can-collect/description/) · [LeetCode #2838](https://leetcode.com/problems/maximum-coins-heroes-can-collect/description/)。

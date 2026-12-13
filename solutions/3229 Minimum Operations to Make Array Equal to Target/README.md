@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-to-target/description/) · [源码文件](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-to-target/description/) | 源码：[JavaScript](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.js) · [Go](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.go) · [Rust](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3229 Minimum Operations to Make Array Equal to Target.js](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.js)
 
 ```javascript
@@ -137,9 +139,67 @@ function minimumOperations(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3229 Minimum Operations to Make Array Equal to Target.go](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-to-target/description/
+
+func minimumOperations(nums []int, target []int) int64 {
+	f := abs(target[0] - nums[0])
+	for i := 1; i < len(target); i++ {
+		x := target[i] - nums[i]
+		y := target[i-1] - nums[i-1]
+		if x*y > 0 {
+			if d := abs(x) - abs(y); d > 0 {
+				f += d
+			}
+		} else {
+			f += abs(x)
+		}
+	}
+	return int64(f)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3229 Minimum Operations to Make Array Equal to Target.rs](./3229%20Minimum%20Operations%20to%20Make%20Array%20Equal%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-to-target/description/
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>, target: Vec<i32>) -> i64 {
+        let mut f = (target[0] as i64 - nums[0] as i64).abs();
+        for i in 1..target.len() {
+            let x = target[i] as i64 - nums[i] as i64;
+            let y = target[i - 1] as i64 - nums[i - 1] as i64;
+            if x * y > 0 {
+                let d = x.abs() - y.abs();
+                if d > 0 {
+                    f += d;
+                }
+            } else {
+                f += x.abs();
+            }
+        }
+        f
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3229](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-to-target/description/) · [LeetCode #3229](https://leetcode.com/problems/minimum-operations-to-make-array-equal-to-target/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paths-in-maze-that-lead-to-same-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paths-in-maze-that-lead-to-same-room/description/) · [源码文件](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.js)
+> [力扣中文题面](https://leetcode.cn/problems/paths-in-maze-that-lead-to-same-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paths-in-maze-that-lead-to-same-room/description/) | 源码：[JavaScript](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.js) · [Go](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.go) · [Rust](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2077 Paths in Maze That Lead to Same Room.js](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.js)
 
 ```javascript
@@ -138,10 +140,83 @@ var numberOfPaths = function(n, corridors) {
 };
 ```
 
+### Go
+
+> 源码：[2077 Paths in Maze That Lead to Same Room.go](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paths-in-maze-that-lead-to-same-room/description/
+
+func numberOfPaths(n int, corridors [][]int) int {
+	g := make([]map[int]bool, n+1)
+	for i := range g {
+		g[i] = make(map[int]bool)
+	}
+	for _, c := range corridors {
+		a, b := c[0], c[1]
+		g[a][b] = true
+		g[b][a] = true
+	}
+	ans := 0
+	for c := 1; c <= n; c++ {
+		nxt := []int{}
+		for v := range g[c] {
+			nxt = append(nxt, v)
+		}
+		m := len(nxt)
+		for i := 0; i < m; i++ {
+			for j := i + 1; j < m; j++ {
+				a, b := nxt[i], nxt[j]
+				if g[b][a] {
+					ans++
+				}
+			}
+		}
+	}
+	return ans / 3
+}
+```
+
+### Rust
+
+> 源码：[2077 Paths in Maze That Lead to Same Room.rs](./2077%20Paths%20in%20Maze%20That%20Lead%20to%20Same%20Room.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paths-in-maze-that-lead-to-same-room/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn number_of_paths(n: i32, corridors: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut g = vec![HashSet::new(); n + 1];
+        for c in &corridors {
+            let a = c[0] as usize;
+            let b = c[1] as usize;
+            g[a].insert(b);
+            g[b].insert(a);
+        }
+        let mut ans = 0;
+        for c in 1..=n {
+            let nxt: Vec<usize> = g[c].iter().copied().collect();
+            let m = nxt.len();
+            for i in 0..m {
+                for j in (i + 1)..m {
+                    if g[nxt[j]].contains(&nxt[i]) {
+                        ans += 1;
+                    }
+                }
+            }
+        }
+        ans / 3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2077](https://leetcode.cn/problems/paths-in-maze-that-lead-to-same-room/description/) · [LeetCode #2077](https://leetcode.com/problems/paths-in-maze-that-lead-to-same-room/description/)。

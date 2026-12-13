@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/removing-minimum-and-maximum-from-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-minimum-and-maximum-from-array/description/) · [源码文件](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/removing-minimum-and-maximum-from-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-minimum-and-maximum-from-array/description/) | 源码：[JavaScript](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.js) · [Go](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.go) · [Rust](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2091 Removing Minimum and Maximum From Array.js](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.js)
 
 ```javascript
@@ -115,9 +117,85 @@ function minimumDeletions(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2091 Removing Minimum and Maximum From Array.go](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/removing-minimum-and-maximum-from-array/description/
+
+func minimumDeletions(nums []int) int {
+	mi, mx, n := 0, 0, len(nums)
+	for i, num := range nums {
+		if num < nums[mi] {
+			mi = i
+		}
+		if num > nums[mx] {
+			mx = i
+		}
+	}
+	if mi > mx {
+		mi, mx = mx, mi
+	}
+	return min(min(mx+1, n-mi), mi+1+n-mx)
+}
+```
+
+### Rust
+
+> 源码：[2091 Removing Minimum and Maximum From Array.rs](./2091%20Removing%20Minimum%20and%20Maximum%20From%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/removing-minimum-and-maximum-from-array/description/
+
+impl Solution {
+    fn min_max(nums: &[i32]) -> (usize, usize) {
+        let mut iter = nums.iter().copied().enumerate();
+        let mut min = iter.next().unwrap();
+        let mut max = min;
+
+        while let Some(left) = iter.next() {
+            if let Some(right) = iter.next() {
+                let (new_min, new_max) = if right.1 < left.1 { (right, left) } else { (left, right) };
+
+                if new_min.1 < min.1 {
+                    min = new_min;
+                }
+
+                if new_max.1 > max.1 {
+                    max = new_max;
+                }
+            } else {
+                if left.1 < min.1 {
+                    min = left;
+                } else if left.1 > max.1 {
+                    max = left;
+                }
+
+                break;
+            }
+        }
+
+        (min.0, max.0)
+    }
+
+    pub fn minimum_deletions(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let (i, j) = Self::min_max(&nums);
+        let (i, j) = if j < i { (j, i) } else { (i, j) };
+        let candidate_1 = j + 1;
+        let candidate_2 = n - i;
+        let candidate_3 = i + 1 + (n - j);
+
+        candidate_1.min(candidate_2).min(candidate_3) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2091](https://leetcode.cn/problems/removing-minimum-and-maximum-from-array/description/) · [LeetCode #2091](https://leetcode.com/problems/removing-minimum-and-maximum-from-array/description/)。

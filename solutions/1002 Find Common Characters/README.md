@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-common-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-common-characters/description/) · [源码文件](./1002%20Find%20Common%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-common-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-common-characters/description/) | 源码：[JavaScript](./1002%20Find%20Common%20Characters.js) · [Go](./1002%20Find%20Common%20Characters.go) · [Rust](./1002%20Find%20Common%20Characters.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1002 Find Common Characters.js](./1002%20Find%20Common%20Characters.js)
 
 ```javascript
@@ -111,9 +113,76 @@ function commonChars(words) {
 }
 ```
 
+### Go
+
+> 源码：[1002 Find Common Characters.go](./1002%20Find%20Common%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-common-characters/description/
+
+func commonChars(words []string) (ans []string) {
+	cnt := make([]int, 26)
+	for i := range cnt {
+		cnt[i] = 20000
+	}
+	for _, w := range words {
+		t := make([]int, 26)
+		for _, c := range w {
+			t[c-'a']++
+		}
+		for i := 0; i < 26; i++ {
+			cnt[i] = min(cnt[i], t[i])
+		}
+	}
+	for i := 0; i < 26; i++ {
+		for j := 0; j < cnt[i]; j++ {
+			ans = append(ans, string('a'+rune(i)))
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1002 Find Common Characters.rs](./1002%20Find%20Common%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-common-characters/description/
+
+impl Solution {
+    pub fn common_chars(words: Vec<String>) -> Vec<String> {
+        let mut counts = [u8::MAX; 26];
+
+        for word in &words {
+            let mut buffer = [u8::MIN; 26];
+
+            for c in word.bytes() {
+                buffer[usize::from(c) - usize::from(b'a')] += 1;
+            }
+
+            for (target, &count) in counts.iter_mut().zip(&buffer) {
+                *target = (*target).min(count);
+            }
+        }
+
+        let mut result = Vec::with_capacity(usize::from(counts.iter().sum::<u8>()));
+
+        for (c, count) in (b'a'..).zip(counts) {
+            for _ in 0..count {
+                result.push(char::from(c).to_string());
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1002](https://leetcode.cn/problems/find-common-characters/description/) · [LeetCode #1002](https://leetcode.com/problems/find-common-characters/description/)。

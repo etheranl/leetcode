@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`并查集`、`数组`、`哈希表`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-reverse-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-reverse-operations/description/) · [源码文件](./2612%20Minimum%20Reverse%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-reverse-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-reverse-operations/description/) | 源码：[JavaScript](./2612%20Minimum%20Reverse%20Operations.js) · [Go](./2612%20Minimum%20Reverse%20Operations.go) · [Rust](./2612%20Minimum%20Reverse%20Operations.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2612 Minimum Reverse Operations.js](./2612%20Minimum%20Reverse%20Operations.js)
 
@@ -708,9 +710,94 @@ class TreeMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[2612 Minimum Reverse Operations.go](./2612%20Minimum%20Reverse%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-reverse-operations/description/
+
+func minReverseOperations(n int, p int, banned []int, k int) []int {
+	ans := make([]int, n)
+	ts := [2]*redblacktree.Tree{redblacktree.NewWithIntComparator(), redblacktree.NewWithIntComparator()}
+	for i := 0; i < n; i++ {
+		ts[i%2].Put(i, struct{}{})
+		ans[i] = -1
+	}
+	ans[p] = 0
+	ts[p%2].Remove(p)
+	for _, i := range banned {
+		ts[i%2].Remove(i)
+	}
+	ts[0].Put(n, struct{}{})
+	ts[1].Put(n, struct{}{})
+	q := []int{p}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		mi := max(i-k+1, k-i-1)
+		mx := min(i+k-1, n*2-k-i-1)
+		s := ts[mi%2]
+		for x, _ := s.Ceiling(mi); x.Key.(int) <= mx; x, _ = s.Ceiling(mi) {
+			j := x.Key.(int)
+			s.Remove(j)
+			ans[j] = ans[i] + 1
+			q = append(q, j)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2612 Minimum Reverse Operations.rs](./2612%20Minimum%20Reverse%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-reverse-operations/description/
+
+use std::collections::{BTreeSet, VecDeque};
+
+impl Solution {
+    pub fn min_reverse_operations(n: i32, p: i32, banned: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut ans = vec![-1; n as usize];
+        let mut ts = [BTreeSet::new(), BTreeSet::new()];
+
+        for i in 0..n {
+            ts[(i % 2) as usize].insert(i);
+        }
+        ans[p as usize] = 0;
+        ts[(p % 2) as usize].remove(&p);
+
+        for &b in &banned {
+            ts[(b % 2) as usize].remove(&b);
+        }
+
+        ts[0].insert(n);
+        ts[1].insert(n);
+        let mut q = VecDeque::new();
+        q.push_back(p);
+
+        while let Some(i) = q.pop_front() {
+            let mi = (i - k + 1).max(k - i - 1);
+            let mx = (i + k - 1).min(2 * n - k - i - 1);
+            let s = &mut ts[(mi % 2) as usize];
+
+            while let Some(&j) = s.range(mi..=mx).next() {
+                q.push_back(j);
+                ans[j as usize] = ans[i as usize] + 1;
+                s.remove(&j);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2612](https://leetcode.cn/problems/minimum-reverse-operations/description/) · [LeetCode #2612](https://leetcode.com/problems/minimum-reverse-operations/description/)。

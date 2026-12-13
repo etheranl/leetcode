@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cells-with-odd-values-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cells-with-odd-values-in-a-matrix/description/) · [源码文件](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/cells-with-odd-values-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cells-with-odd-values-in-a-matrix/description/) | 源码：[JavaScript](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.js) · [Go](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.go) · [Rust](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1252 Cells with Odd Values in a Matrix.js](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.js)
 
 ```javascript
@@ -129,10 +131,71 @@ var oddCells = function(n, m, indices) {
 };
 ```
 
+### Go
+
+> 源码：[1252 Cells with Odd Values in a Matrix.go](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cells-with-odd-values-in-a-matrix/description/
+
+func oddCells(m int, n int, indices [][]int) int {
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for _, e := range indices {
+		r, c := e[0], e[1]
+		for i := 0; i < m; i++ {
+			g[i][c]++
+		}
+		for j := 0; j < n; j++ {
+			g[r][j]++
+		}
+	}
+	ans := 0
+	for _, row := range g {
+		for _, v := range row {
+			ans += v % 2
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1252 Cells with Odd Values in a Matrix.rs](./1252%20Cells%20with%20Odd%20Values%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cells-with-odd-values-in-a-matrix/description/
+
+impl Solution {
+    pub fn odd_cells(m: i32, n: i32, indices: Vec<Vec<i32>>) -> i32 {
+        let m = m.cast_unsigned();
+        let n = n.cast_unsigned();
+        let mut row_states = 0_u64;
+        let mut column_states = 0_u64;
+
+        for index in &indices {
+            let [r, c] = index.as_slice().try_into().unwrap();
+
+            row_states ^= 1 << r;
+            column_states ^= 1 << c;
+        }
+
+        let row_flipped = row_states.count_ones();
+        let column_flipped = column_states.count_ones();
+
+        (row_flipped * n + column_flipped * m - row_flipped * column_flipped * 2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1252](https://leetcode.cn/problems/cells-with-odd-values-in-a-matrix/description/) · [LeetCode #1252](https://leetcode.com/problems/cells-with-odd-values-in-a-matrix/description/)。

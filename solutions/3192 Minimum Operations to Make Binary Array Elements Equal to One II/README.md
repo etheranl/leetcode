@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/) · [源码文件](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/) | 源码：[JavaScript](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.js) · [Go](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.go) · [Rust](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3192 Minimum Operations to Make Binary Array Elements Equal to One II.js](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.js)
 
 ```javascript
@@ -144,9 +146,54 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3192 Minimum Operations to Make Binary Array Elements Equal to One II.go](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/
+
+func minOperations(nums []int) (ans int) {
+	v := 0
+	for _, x := range nums {
+		x ^= v
+		if x == 0 {
+			v ^= 1
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3192 Minimum Operations to Make Binary Array Elements Equal to One II.rs](./3192%20Minimum%20Operations%20to%20Make%20Binary%20Array%20Elements%20Equal%20to%20One%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut mask = 0_u32;
+        let mut result = 0;
+
+        for num in nums {
+            if num.cast_unsigned() == mask {
+                mask ^= 1;
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3192](https://leetcode.cn/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/) · [LeetCode #3192](https://leetcode.com/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-ii/description/)。

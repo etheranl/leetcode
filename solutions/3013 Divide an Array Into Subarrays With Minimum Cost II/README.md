@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/) · [源码文件](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/) | 源码：[JavaScript](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.js) · [Go](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.go) · [Rust](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3013 Divide an Array Into Subarrays With Minimum Cost II.js](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.js)
 
@@ -566,9 +568,191 @@ class TreapMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[3013 Divide an Array Into Subarrays With Minimum Cost II.go](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/
+
+func minimumCost(nums []int, k int, dist int) int64 {
+	k--
+	l := redblacktree.New[int, int]()
+	r := redblacktree.New[int, int]()
+	merge := func(st *redblacktree.Tree[int, int], x, v int) {
+		c, _ := st.Get(x)
+		if c+v == 0 {
+			st.Remove(x)
+		} else {
+			st.Put(x, c+v)
+		}
+	}
+
+	s := nums[0]
+	for _, x := range nums[1 : dist+2] {
+		s += x
+		merge(l, x, 1)
+	}
+	size := dist + 1
+
+	l2r := func() {
+		x := l.Right().Key
+		merge(l, x, -1)
+		s -= x
+		size--
+		merge(r, x, 1)
+	}
+	r2l := func() {
+		x := r.Left().Key
+		merge(r, x, -1)
+		merge(l, x, 1)
+		s += x
+		size++
+	}
+
+	for size > k {
+		l2r()
+	}
+
+	ans := s
+	for i := dist + 2; i < len(nums); i++ {
+		x := nums[i-dist-1]
+		if _, ok := l.Get(x); ok {
+			merge(l, x, -1)
+			s -= x
+			size--
+		} else {
+			merge(r, x, -1)
+		}
+		y := nums[i]
+		if y < l.Right().Key {
+			merge(l, y, 1)
+			s += y
+			size++
+		} else {
+			merge(r, y, 1)
+		}
+		for size < k {
+			r2l()
+		}
+		for size > k {
+			l2r()
+		}
+		ans = min(ans, s)
+
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3013 Divide an Array Into Subarrays With Minimum Cost II.rs](./3013%20Divide%20an%20Array%20Into%20Subarrays%20With%20Minimum%20Cost%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn minimum_cost(nums: Vec<i32>, k: i32, dist: i32) -> i64 {
+        let n = nums.len();
+        let k = (k - 1) as usize;
+        let dist = dist as usize;
+
+        let mut l: BTreeMap<i32, i32> = BTreeMap::new();
+        let mut r: BTreeMap<i32, i32> = BTreeMap::new();
+
+        let mut s: i64 = nums[0] as i64;
+        let mut size: usize = 0;
+
+        for i in 1..=dist + 1 {
+            s += nums[i] as i64;
+            *l.entry(nums[i]).or_insert(0) += 1;
+        }
+        size = dist + 1;
+
+        while size > k {
+            l2r(&mut l, &mut r, &mut s, &mut size);
+        }
+
+        let mut ans = s;
+
+        for i in dist + 2..n {
+            let x = nums[i - dist - 1];
+            if let Some(v) = l.get_mut(&x) {
+                *v -= 1;
+                if *v == 0 {
+                    l.remove(&x);
+                }
+                s -= x as i64;
+                size -= 1;
+            } else {
+                let v = r.get_mut(&x).unwrap();
+                *v -= 1;
+                if *v == 0 {
+                    r.remove(&x);
+                }
+            }
+
+            let y = nums[i];
+            let l_max = *l.iter().next_back().unwrap().0;
+            if y < l_max {
+                *l.entry(y).or_insert(0) += 1;
+                size += 1;
+                s += y as i64;
+            } else {
+                *r.entry(y).or_insert(0) += 1;
+            }
+
+            while size < k {
+                r2l(&mut l, &mut r, &mut s, &mut size);
+            }
+            while size > k {
+                l2r(&mut l, &mut r, &mut s, &mut size);
+            }
+
+            ans = ans.min(s);
+        }
+
+        ans
+    }
+}
+
+fn l2r(l: &mut BTreeMap<i32, i32>, r: &mut BTreeMap<i32, i32>, s: &mut i64, size: &mut usize) {
+    let x = *l.iter().next_back().unwrap().0;
+    *s -= x as i64;
+
+    if let Some(v) = l.get_mut(&x) {
+        *v -= 1;
+        if *v == 0 {
+            l.remove(&x);
+        }
+    }
+
+    *size -= 1;
+    *r.entry(x).or_insert(0) += 1;
+}
+
+fn r2l(l: &mut BTreeMap<i32, i32>, r: &mut BTreeMap<i32, i32>, s: &mut i64, size: &mut usize) {
+    let x = *r.iter().next().unwrap().0;
+
+    if let Some(v) = r.get_mut(&x) {
+        *v -= 1;
+        if *v == 0 {
+            r.remove(&x);
+        }
+    }
+
+    *l.entry(x).or_insert(0) += 1;
+    *s += x as i64;
+    *size += 1;
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3013](https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/) · [LeetCode #3013](https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`双指针`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-subarray-to-sort-in-every-sliding-window/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subarray-to-sort-in-every-sliding-window/description/) · [源码文件](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-subarray-to-sort-in-every-sliding-window/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subarray-to-sort-in-every-sliding-window/description/) | 源码：[JavaScript](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.js) · [Go](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.go) · [Rust](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3555 Smallest Subarray to Sort in Every Sliding Window.js](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.js)
 
 ```javascript
@@ -140,9 +142,91 @@ function minSubarraySort(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3555 Smallest Subarray to Sort in Every Sliding Window.go](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-subarray-to-sort-in-every-sliding-window/description/
+
+func minSubarraySort(nums []int, k int) []int {
+	const inf = 1 << 30
+	n := len(nums)
+	f := func(i, j int) int {
+		mi := inf
+		mx := -inf
+		l, r := -1, -1
+		for p := i; p <= j; p++ {
+			if nums[p] < mx {
+				r = p
+			} else {
+				mx = nums[p]
+			}
+			q := j - p + i
+			if nums[q] > mi {
+				l = q
+			} else {
+				mi = nums[q]
+			}
+		}
+		if r == -1 {
+			return 0
+		}
+		return r - l + 1
+	}
+
+	ans := make([]int, 0, n-k+1)
+	for i := 0; i <= n-k; i++ {
+		ans = append(ans, f(i, i+k-1))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3555 Smallest Subarray to Sort in Every Sliding Window.rs](./3555%20Smallest%20Subarray%20to%20Sort%20in%20Every%20Sliding%20Window.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-subarray-to-sort-in-every-sliding-window/description/
+
+impl Solution {
+    pub fn min_subarray_sort(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let k = k as usize;
+        let n = nums.len();
+        let f = |i: usize, j: usize| -> i32 {
+            let mut mi = i32::MAX;
+            let mut mx = i32::MIN;
+            let mut l = -1i32;
+            let mut r = -1i32;
+            for p in i..=j {
+                if nums[p] < mx {
+                    r = p as i32;
+                } else {
+                    mx = nums[p];
+                }
+                let q = j - p + i;
+                if nums[q] > mi {
+                    l = q as i32;
+                } else {
+                    mi = nums[q];
+                }
+            }
+            if r == -1 { 0 } else { r - l + 1 }
+        };
+
+        let mut ans = Vec::with_capacity(n - k + 1);
+        for i in 0..=n - k {
+            ans.push(f(i, i + k - 1));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3555](https://leetcode.cn/problems/smallest-subarray-to-sort-in-every-sliding-window/description/) · [LeetCode #3555](https://leetcode.com/problems/smallest-subarray-to-sort-in-every-sliding-window/description/)。

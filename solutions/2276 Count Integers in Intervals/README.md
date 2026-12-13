@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-integers-in-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-in-intervals/description/) · [源码文件](./2276%20Count%20Integers%20in%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-integers-in-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-in-intervals/description/) | 源码：[JavaScript](./2276%20Count%20Integers%20in%20Intervals.js) · [Go](./2276%20Count%20Integers%20in%20Intervals.go) · [Rust](./2276%20Count%20Integers%20in%20Intervals.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2276 Count Integers in Intervals.js](./2276%20Count%20Integers%20in%20Intervals.js)
 
 ```javascript
@@ -157,9 +159,209 @@ class CountIntervals {
 }
 ```
 
+### Go
+
+> 源码：[2276 Count Integers in Intervals.go](./2276%20Count%20Integers%20in%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-integers-in-intervals/description/
+
+type Node struct {
+	left  *Node
+	right *Node
+	l     int
+	r     int
+	mid   int
+	v     int
+	add   int
+}
+
+type SegmentTree struct {
+	root *Node
+}
+
+func newNode(l, r int) *Node {
+	return &Node{
+		left:  nil,
+		right: nil,
+		l:     l,
+		r:     r,
+		mid:   (l + r) / 2,
+		v:     0,
+		add:   0,
+	}
+}
+
+func newSegmentTree() *SegmentTree {
+	return &SegmentTree{
+		root: newNode(1, 1000000001),
+	}
+}
+
+func (st *SegmentTree) modify(l, r, v int, node *Node) {
+	if node == nil {
+		node = st.root
+	}
+	if l > r {
+		return
+	}
+	if node.l >= l && node.r <= r {
+		node.v = node.r - node.l + 1
+		node.add = v
+		return
+	}
+	st.pushdown(node)
+	if l <= node.mid {
+		st.modify(l, r, v, node.left)
+	}
+	if r > node.mid {
+		st.modify(l, r, v, node.right)
+	}
+	st.pushup(node)
+}
+
+func (st *SegmentTree) query(l, r int, node *Node) int {
+	if node == nil {
+		node = st.root
+	}
+	if l > r {
+		return 0
+	}
+	if node.l >= l && node.r <= r {
+		return node.v
+	}
+	st.pushdown(node)
+	v := 0
+	if l <= node.mid {
+		v += st.query(l, r, node.left)
+	}
+	if r > node.mid {
+		v += st.query(l, r, node.right)
+	}
+	return v
+}
+
+func (st *SegmentTree) pushup(node *Node) {
+	node.v = node.left.v + node.right.v
+}
+
+func (st *SegmentTree) pushdown(node *Node) {
+	if node.left == nil {
+		node.left = newNode(node.l, node.mid)
+	}
+	if node.right == nil {
+		node.right = newNode(node.mid+1, node.r)
+	}
+	if node.add != 0 {
+		left := node.left
+		right := node.right
+		left.add = node.add
+		right.add = node.add
+		left.v = left.r - left.l + 1
+		right.v = right.r - right.l + 1
+		node.add = 0
+	}
+}
+
+type CountIntervals struct {
+	tree *SegmentTree
+}
+
+func Constructor() CountIntervals {
+	return CountIntervals{
+		tree: newSegmentTree(),
+	}
+}
+
+func (ci *CountIntervals) Add(left, right int) {
+	ci.tree.modify(left, right, 1, nil)
+}
+
+func (ci *CountIntervals) Count() int {
+	return ci.tree.query(1, 1000000000, nil)
+}
+
+/**
+ * Your CountIntervals object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Add(left,right);
+ * param_2 := obj.Count();
+ */
+```
+
+### Rust
+
+> 源码：[2276 Count Integers in Intervals.rs](./2276%20Count%20Integers%20in%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-integers-in-intervals/description/
+
+use std::collections::BTreeMap;
+
+pub struct CountIntervals {
+    intervals: BTreeMap<u32, u32>,
+    count: u32,
+    buffer: Vec<u32>,
+}
+
+impl CountIntervals {
+    fn new() -> Self {
+        Self {
+            intervals: BTreeMap::new(),
+            count: 0,
+            buffer: Vec::new(),
+        }
+    }
+
+    fn add(&mut self, left: i32, right: i32) {
+        let left = left.cast_unsigned();
+        let mut right = right.cast_unsigned() + 1;
+
+        let mut to_remove_iter = self.intervals.range(left + 1..=right).map(|(&start, &end)| {
+            self.count -= end - start;
+
+            (start, end)
+        });
+
+        if let Some((last_start, last_end)) = to_remove_iter.next_back() {
+            self.buffer.extend(to_remove_iter.map(|(start, _)| start));
+
+            for &start in &self.buffer {
+                self.intervals.remove(&start);
+            }
+
+            self.intervals.remove(&last_start);
+
+            self.buffer.clear();
+
+            right = right.max(last_end);
+        }
+
+        if let Some(previous_node) = self.intervals.range_mut(..=left).next_back()
+            && *previous_node.1 >= left
+        {
+            if *previous_node.1 < right {
+                self.count += right - *previous_node.1;
+                *previous_node.1 = right;
+            }
+
+            return;
+        }
+
+        self.count += right - left;
+        self.intervals.insert(left, right);
+    }
+
+    fn count(&self) -> i32 {
+        self.count as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2276](https://leetcode.cn/problems/count-integers-in-intervals/description/) · [LeetCode #2276](https://leetcode.com/problems/count-integers-in-intervals/description/)。

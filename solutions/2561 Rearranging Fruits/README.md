@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`排序`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearranging-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearranging-fruits/description/) · [源码文件](./2561%20Rearranging%20Fruits.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearranging-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearranging-fruits/description/) | 源码：[JavaScript](./2561%20Rearranging%20Fruits.js) · [Go](./2561%20Rearranging%20Fruits.go) · [Rust](./2561%20Rearranging%20Fruits.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2561 Rearranging Fruits.js](./2561%20Rearranging%20Fruits.js)
 
 ```javascript
@@ -144,9 +146,95 @@ function minCost(basket1, basket2) {
 }
 ```
 
+### Go
+
+> 源码：[2561 Rearranging Fruits.go](./2561%20Rearranging%20Fruits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearranging-fruits/description/
+
+func minCost(basket1 []int, basket2 []int) (ans int64) {
+	cnt := map[int]int{}
+	for i, a := range basket1 {
+		cnt[a]++
+		cnt[basket2[i]]--
+	}
+	mi := 1 << 30
+	nums := []int{}
+	for x, v := range cnt {
+		if v%2 != 0 {
+			return -1
+		}
+		for i := abs(v) / 2; i > 0; i-- {
+			nums = append(nums, x)
+		}
+		mi = min(mi, x)
+	}
+	sort.Ints(nums)
+	m := len(nums)
+	for i := 0; i < m/2; i++ {
+		ans += int64(min(nums[i], mi*2))
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2561 Rearranging Fruits.rs](./2561%20Rearranging%20Fruits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearranging-fruits/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_cost(basket1: Vec<i32>, basket2: Vec<i32>) -> i64 {
+        let n = basket1.len();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+
+        for i in 0..n {
+            *cnt.entry(basket1[i]).or_insert(0) += 1;
+            *cnt.entry(basket2[i]).or_insert(0) -= 1;
+        }
+
+        let mut mi = i32::MAX;
+        let mut nums = Vec::new();
+
+        for (x, v) in cnt {
+            if v % 2 != 0 {
+                return -1;
+            }
+            for _ in 0..(v.abs() / 2) {
+                nums.push(x);
+            }
+            mi = mi.min(x);
+        }
+
+        nums.sort();
+
+        let m = nums.len();
+        let mut ans = 0;
+
+        for i in 0..(m / 2) {
+            ans += nums[i].min(mi * 2) as i64;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2561](https://leetcode.cn/problems/rearranging-fruits/description/) · [LeetCode #2561](https://leetcode.com/problems/rearranging-fruits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-message-based-on-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-message-based-on-limit/description/) · [源码文件](./2468%20Split%20Message%20Based%20on%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-message-based-on-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-message-based-on-limit/description/) | 源码：[JavaScript](./2468%20Split%20Message%20Based%20on%20Limit.js) · [Go](./2468%20Split%20Message%20Based%20on%20Limit.go) · [Rust](./2468%20Split%20Message%20Based%20on%20Limit.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2468 Split Message Based on Limit.js](./2468%20Split%20Message%20Based%20on%20Limit.js)
 
 ```javascript
@@ -143,10 +145,55 @@ var splitMessage = function(message, limit) {
 };
 ```
 
+### Go
+
+> 源码：[2468 Split Message Based on Limit.go](./2468%20Split%20Message%20Based%20on%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-message-based-on-limit/description/
+
+func splitMessage(message string, limit int) (ans []string) {
+	n := len(message)
+	sa := 0
+	for k := 1; k <= n; k++ {
+		lk := len(strconv.Itoa(k))
+		sa += lk
+		sb := lk * k
+		sc := 3 * k
+		if limit*k-(sa+sb+sc) >= n {
+			i := 0
+			for j := 1; j <= k; j++ {
+				tail := "<" + strconv.Itoa(j) + "/" + strconv.Itoa(k) + ">"
+				t := message[i:min(i+limit-len(tail), n)] + tail
+				ans = append(ans, t)
+				i += limit - len(tail)
+			}
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2468 Split Message Based on Limit.rs](./2468%20Split%20Message%20Based%20on%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-message-based-on-limit/description/
+
+impl Solution {
+    pub fn split_message(message: String, limit: i32) -> Vec<String> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2468](https://leetcode.cn/problems/split-message-based-on-limit/description/) · [LeetCode #2468](https://leetcode.com/problems/split-message-based-on-limit/description/)。

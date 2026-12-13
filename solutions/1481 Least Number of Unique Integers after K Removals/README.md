@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/least-number-of-unique-integers-after-k-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/description/) · [源码文件](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/least-number-of-unique-integers-after-k-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/description/) | 源码：[JavaScript](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.js) · [Go](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.go) · [Rust](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1481 Least Number of Unique Integers after K Removals.js](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.js)
 
 ```javascript
@@ -114,9 +116,78 @@ function findLeastNumOfUniqueInts(arr, k) {
 }
 ```
 
+### Go
+
+> 源码：[1481 Least Number of Unique Integers after K Removals.go](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/description/
+
+func findLeastNumOfUniqueInts(arr []int, k int) int {
+	cnt := map[int]int{}
+	for _, x := range arr {
+		cnt[x]++
+	}
+	nums := make([]int, 0, len(cnt))
+	for _, v := range cnt {
+		nums = append(nums, v)
+	}
+	sort.Ints(nums)
+	for i, v := range nums {
+		k -= v
+		if k < 0 {
+			return len(nums) - i
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1481 Least Number of Unique Integers after K Removals.rs](./1481%20Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/description/
+
+use std::cmp::Reverse;
+use std::collections::binary_heap::PeekMut;
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn find_least_num_of_unique_ints(arr: Vec<i32>, k: i32) -> i32 {
+        let mut k = k.cast_unsigned();
+        let mut counts = HashMap::new();
+
+        for value in arr {
+            counts
+                .entry(value)
+                .and_modify(|count: &mut u32| *count += 1)
+                .or_insert(1);
+        }
+
+        let mut queue = counts.into_values().map(Reverse).collect::<BinaryHeap<_>>();
+
+        while k != 0 {
+            let top = queue.peek_mut().unwrap();
+
+            if let Some(new_k) = k.checked_sub(top.0) {
+                PeekMut::pop(top);
+                k = new_k;
+            } else {
+                break;
+            }
+        }
+
+        queue.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1481](https://leetcode.cn/problems/least-number-of-unique-integers-after-k-removals/description/) · [LeetCode #1481](https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/description/)。

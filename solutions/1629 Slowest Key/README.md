@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/slowest-key/description/) · [LeetCode 英文题面](https://leetcode.com/problems/slowest-key/description/) · [源码文件](./1629%20Slowest%20Key.js)
+> [力扣中文题面](https://leetcode.cn/problems/slowest-key/description/) · [LeetCode 英文题面](https://leetcode.com/problems/slowest-key/description/) | 源码：[JavaScript](./1629%20Slowest%20Key.js) · [Go](./1629%20Slowest%20Key.go) · [Rust](./1629%20Slowest%20Key.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1629 Slowest Key.js](./1629%20Slowest%20Key.js)
 
 ```javascript
@@ -124,10 +126,54 @@ var slowestKey = function(releaseTimes, keysPressed) {
 };
 ```
 
+### Go
+
+> 源码：[1629 Slowest Key.go](./1629%20Slowest%20Key.go)
+
+```go
+// @desc see:https://leetcode.com/problems/slowest-key/description/
+
+func slowestKey(releaseTimes []int, keysPressed string) byte {
+	ans := keysPressed[0]
+	mx := releaseTimes[0]
+	for i := 1; i < len(releaseTimes); i++ {
+		d := releaseTimes[i] - releaseTimes[i-1]
+		if d > mx || (d == mx && keysPressed[i] > ans) {
+			mx = d
+			ans = keysPressed[i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1629 Slowest Key.rs](./1629%20Slowest%20Key.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/slowest-key/description/
+
+impl Solution {
+    pub fn slowest_key(release_times: Vec<i32>, keys_pressed: String) -> char {
+        let mut time = 0;
+        let mut state = 0; // High 56 bits for duration, low 8 bits for key.
+
+        for (&release_time, key) in release_times.iter().zip(keys_pressed.bytes()) {
+            state = state.max((u64::from((release_time - time).cast_unsigned()) << 8) | u64::from(key));
+            time = release_time;
+        }
+
+        char::from(state as u8)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1629](https://leetcode.cn/problems/slowest-key/description/) · [LeetCode #1629](https://leetcode.com/problems/slowest-key/description/)。

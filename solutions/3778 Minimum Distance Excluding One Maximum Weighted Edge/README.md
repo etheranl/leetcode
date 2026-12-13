@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/) · [源码文件](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/) | 源码：[JavaScript](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.js) · [Go](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.go) · [Rust](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3778 Minimum Distance Excluding One Maximum Weighted Edge.js](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.js)
 
 ```javascript
@@ -262,9 +264,147 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3778 Minimum Distance Excluding One Maximum Weighted Edge.go](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/
+
+func minCostExcludingMax(n int, edges [][]int) int64 {
+	g := make([][]edge, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], edge{v, w})
+		g[v] = append(g[v], edge{u, w})
+	}
+
+	inf := int64(math.MaxInt64 / 4)
+	dist := make([][2]int64, n)
+	for i := 0; i < n; i++ {
+		dist[i][0] = inf
+		dist[i][1] = inf
+	}
+	dist[0][0] = 0
+
+	pq := hp{{0, 0, 0}}
+	for len(pq) > 0 {
+		t := heap.Pop(&pq).(state)
+		cur, u, used := t.cur, t.u, t.used
+		if cur > dist[u][used] {
+			continue
+		}
+		if u == n-1 && used == 1 {
+			return cur
+		}
+		for _, ed := range g[u] {
+			v, w := ed.to, int64(ed.w)
+
+			nxt := cur + w
+			if nxt < dist[v][used] {
+				dist[v][used] = nxt
+				heap.Push(&pq, state{nxt, v, used})
+			}
+
+			if used == 0 {
+				nxt = cur
+				if nxt < dist[v][1] {
+					dist[v][1] = nxt
+					heap.Push(&pq, state{nxt, v, 1})
+				}
+			}
+		}
+	}
+	return dist[n-1][1]
+}
+
+type edge struct {
+	to int
+	w  int
+}
+
+type state struct {
+	cur  int64
+	u    int
+	used int
+}
+
+type hp []state
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].cur < h[j].cur }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(x any)        { *h = append(*h, x.(state)) }
+func (h *hp) Pop() (x any)      { a := *h; x = a[len(a)-1]; *h = a[:len(a)-1]; return }
+```
+
+### Rust
+
+> 源码：[3778 Minimum Distance Excluding One Maximum Weighted Edge.rs](./3778%20Minimum%20Distance%20Excluding%20One%20Maximum%20Weighted%20Edge.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_cost_excluding_max(n: i32, edges: Vec<Vec<i32>>) -> i64 {
+        let n = n as usize;
+
+        let mut g: Vec<Vec<(usize, i64)>> = vec![Vec::new(); n];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            let w = e[2] as i64;
+            g[u].push((v, w));
+            g[v].push((u, w));
+        }
+
+        let inf: i64 = i64::MAX / 4;
+        let mut dist = vec![[inf; 2]; n];
+        dist[0][0] = 0;
+
+        // (cur_cost, node, used)
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0_i64, 0_usize, 0_usize)));
+
+        while let Some(Reverse((cur, u, used))) = pq.pop() {
+            if cur > dist[u][used] {
+                continue;
+            }
+
+            if u == n - 1 && used == 1 {
+                return cur;
+            }
+
+            for &(v, w) in &g[u] {
+                // normal edge
+                let nxt = cur + w;
+                if nxt < dist[v][used] {
+                    dist[v][used] = nxt;
+                    pq.push(Reverse((nxt, v, used)));
+                }
+
+                // skip max edge (only once)
+                if used == 0 {
+                    let nxt = cur;
+                    if nxt < dist[v][1] {
+                        dist[v][1] = nxt;
+                        pq.push(Reverse((nxt, v, 1)));
+                    }
+                }
+            }
+        }
+
+        dist[n - 1][1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3778](https://leetcode.cn/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/) · [LeetCode #3778](https://leetcode.com/problems/minimum-distance-excluding-one-maximum-weighted-edge/description/)。

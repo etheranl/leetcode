@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-time-to-finish-one-task/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-time-to-finish-one-task/description/) · [源码文件](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-time-to-finish-one-task/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-time-to-finish-one-task/description/) | 源码：[JavaScript](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.js) · [Go](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.go) · [Rust](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3683 Earliest Time to Finish One Task.js](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.js)
 
 ```javascript
@@ -107,9 +109,40 @@ function earliestTime(tasks) {
 }
 ```
 
+### Go
+
+> 源码：[3683 Earliest Time to Finish One Task.go](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-time-to-finish-one-task/description/
+
+func earliestTime(tasks [][]int) int {
+	ans := 200
+	for _, task := range tasks {
+		ans = min(ans, task[0]+task[1])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3683 Earliest Time to Finish One Task.rs](./3683%20Earliest%20Time%20to%20Finish%20One%20Task.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-time-to-finish-one-task/description/
+
+impl Solution {
+    pub fn earliest_time(tasks: Vec<Vec<i32>>) -> i32 {
+        tasks.iter().map(|task| task.iter().sum()).min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3683](https://leetcode.cn/problems/earliest-time-to-finish-one-task/description/) · [LeetCode #3683](https://leetcode.com/problems/earliest-time-to-finish-one-task/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-trees-with-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-trees-with-factors/description/) · [源码文件](./823%20Binary%20Trees%20With%20Factors.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-trees-with-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-trees-with-factors/description/) | 源码：[JavaScript](./823%20Binary%20Trees%20With%20Factors.js) · [Go](./823%20Binary%20Trees%20With%20Factors.go) · [Rust](./823%20Binary%20Trees%20With%20Factors.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[823 Binary Trees With Factors.js](./823%20Binary%20Trees%20With%20Factors.js)
 
 ```javascript
@@ -119,9 +121,104 @@ function numFactoredBinaryTrees(arr) {
 }
 ```
 
+### Go
+
+> 源码：[823 Binary Trees With Factors.go](./823%20Binary%20Trees%20With%20Factors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-trees-with-factors/description/
+
+func numFactoredBinaryTrees(arr []int) int {
+	const mod int = 1e9 + 7
+	sort.Ints(arr)
+	f := make([]int, len(arr))
+	idx := map[int]int{}
+	for i, v := range arr {
+		f[i] = 1
+		idx[v] = i
+	}
+	for i, a := range arr {
+		for j := 0; j < i; j++ {
+			b := arr[j]
+			if c := a / b; a%b == 0 {
+				if k, ok := idx[c]; ok {
+					f[i] = (f[i] + f[j]*f[k]) % mod
+				}
+			}
+		}
+	}
+	ans := 0
+	for _, v := range f {
+		ans = (ans + v) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[823 Binary Trees With Factors.rs](./823%20Binary%20Trees%20With%20Factors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-trees-with-factors/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn num_factored_binary_trees(arr: Vec<i32>) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let arr = {
+            let mut arr = arr.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+            arr.sort_unstable();
+
+            arr
+        };
+
+        let mut result = 0;
+        let mut cache = HashMap::<u32, u32>::with_capacity(arr.len());
+
+        for (i, num) in arr.iter().copied().enumerate() {
+            let mut count = 1;
+
+            for lhs in arr[..i].iter().copied() {
+                if num % lhs == 0 {
+                    let rhs = num / lhs;
+
+                    match lhs.cmp(&rhs) {
+                        Ordering::Less => {
+                            if let Some(&rhs_count) = cache.get(&rhs) {
+                                count += (u64::from(cache[&lhs]) * u64::from(rhs_count) * 2) % MODULUS;
+                            }
+                        }
+                        Ordering::Equal => {
+                            count += u64::from(cache[&lhs]).pow(2) % MODULUS;
+
+                            break;
+                        }
+                        Ordering::Greater => break,
+                    }
+                }
+            }
+
+            count %= MODULUS;
+
+            cache.insert(num, count as _);
+
+            result += count;
+        }
+
+        (result % MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #823](https://leetcode.cn/problems/binary-trees-with-factors/description/) · [LeetCode #823](https://leetcode.com/problems/binary-trees-with-factors/description/)。

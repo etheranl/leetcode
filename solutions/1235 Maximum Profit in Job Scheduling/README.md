@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-in-job-scheduling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-in-job-scheduling/description/) · [源码文件](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-in-job-scheduling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-in-job-scheduling/description/) | 源码：[JavaScript](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.js) · [Go](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.go) · [Rust](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1235 Maximum Profit in Job Scheduling.js](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.js)
 
 ```javascript
@@ -172,9 +174,79 @@ function jobScheduling(startTime, endTime, profit) {
 }
 ```
 
+### Go
+
+> 源码：[1235 Maximum Profit in Job Scheduling.go](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profit-in-job-scheduling/description/
+
+func jobScheduling(startTime []int, endTime []int, profit []int) int {
+	n := len(profit)
+	type tuple struct{ s, e, p int }
+	jobs := make([]tuple, n)
+	for i, p := range profit {
+		jobs[i] = tuple{startTime[i], endTime[i], p}
+	}
+	sort.Slice(jobs, func(i, j int) bool { return jobs[i].s < jobs[j].s })
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] != 0 {
+			return f[i]
+		}
+		j := sort.Search(n, func(j int) bool { return jobs[j].s >= jobs[i].e })
+		ans := max(dfs(i+1), jobs[i].p+dfs(j))
+		f[i] = ans
+		return ans
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[1235 Maximum Profit in Job Scheduling.rs](./1235%20Maximum%20Profit%20in%20Job%20Scheduling.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profit-in-job-scheduling/description/
+
+impl Solution {
+    pub fn job_scheduling(start_time: Vec<i32>, end_time: Vec<i32>, profit: Vec<i32>) -> i32 {
+        let n = start_time.len();
+        let mut events = Vec::with_capacity(n * 2);
+
+        for (i, (start, end)) in (0_u16..).zip(start_time.into_iter().zip(end_time)) {
+            events.extend([(start.cast_unsigned() * 2 + 1, i), (end.cast_unsigned() * 2, i)]);
+        }
+
+        events.sort_unstable_by_key(|&(key, _)| key);
+
+        let mut cache = vec![0_u32; n];
+        let mut max_profit = 0;
+
+        for (position, i) in events {
+            let i = usize::from(i);
+
+            if position % 2 == 0 {
+                max_profit = max_profit.max(cache[i]);
+            } else {
+                cache[i] = max_profit + profit[i].cast_unsigned();
+            }
+        }
+
+        max_profit.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1235](https://leetcode.cn/problems/maximum-profit-in-job-scheduling/description/) · [LeetCode #1235](https://leetcode.com/problems/maximum-profit-in-job-scheduling/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-all-the-integers-in-a-range-are-covered/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/description/) · [源码文件](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-all-the-integers-in-a-range-are-covered/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/description/) | 源码：[JavaScript](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.js) · [Go](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.go) · [Rust](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1893 Check if All the Integers in a Range Are Covered.js](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.js)
 
 ```javascript
@@ -129,9 +131,61 @@ var isCovered = function (ranges, left, right) {
 };
 ```
 
+### Go
+
+> 源码：[1893 Check if All the Integers in a Range Are Covered.go](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/description/
+
+func isCovered(ranges [][]int, left int, right int) bool {
+	diff := [52]int{}
+	for _, e := range ranges {
+		l, r := e[0], e[1]
+		diff[l]++
+		diff[r+1]--
+	}
+	s := 0
+	for i, x := range diff {
+		s += x
+		if s <= 0 && left <= i && i <= right {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1893 Check if All the Integers in a Range Are Covered.rs](./1893%20Check%20if%20All%20the%20Integers%20in%20a%20Range%20Are%20Covered.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/description/
+
+impl Solution {
+    fn make_range([start, end]: [i32; 2]) -> u64 {
+        ((1 << end) - 1) ^ ((1 << (start - 1)) - 1)
+    }
+
+    pub fn is_covered(ranges: Vec<Vec<i32>>, left: i32, right: i32) -> bool {
+        let mut covered = 0_u64;
+
+        for range in ranges {
+            covered |= Self::make_range(range.try_into().ok().unwrap());
+        }
+
+        let expected = Self::make_range([left, right]);
+
+        covered & expected == expected
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1893](https://leetcode.cn/problems/check-if-all-the-integers-in-a-range-are-covered/description/) · [LeetCode #1893](https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/description/)。

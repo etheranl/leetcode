@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-continuous/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-continuous/description/) · [源码文件](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-continuous/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-continuous/description/) | 源码：[JavaScript](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.js) · [Go](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.go) · [Rust](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2009 Minimum Number of Operations to Make Array Continuous.js](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.js)
 
 ```javascript
@@ -151,9 +153,68 @@ function search(nums, x, left, right) {
 }
 ```
 
+### Go
+
+> 源码：[2009 Minimum Number of Operations to Make Array Continuous.go](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-continuous/description/
+
+func minOperations(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	m := 1
+	for i := 1; i < n; i++ {
+		if nums[i] != nums[i-1] {
+			nums[m] = nums[i]
+			m++
+		}
+	}
+	ans := n
+	for i := 0; i < m; i++ {
+		j := sort.Search(m, func(k int) bool { return nums[k] > nums[i]+n-1 })
+		ans = min(ans, n-(j-i))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2009 Minimum Number of Operations to Make Array Continuous.rs](./2009%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-continuous/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let nums = nums.into_iter().collect::<BTreeSet<i32>>();
+
+        let m = nums.len();
+        let nums = nums.into_iter().collect::<Vec<i32>>();
+
+        let mut ans = n;
+
+        for i in 0..m {
+            let j = match nums.binary_search(&(nums[i] + (n as i32))) {
+                Ok(idx) => idx,
+                Err(idx) => idx,
+            };
+            ans = std::cmp::min(ans, n - (j - i));
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2009](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-continuous/description/) · [LeetCode #2009](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-continuous/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/widest-vertical-area-between-two-points-containing-no-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/widest-vertical-area-between-two-points-containing-no-points/description/) · [源码文件](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/widest-vertical-area-between-two-points-containing-no-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/widest-vertical-area-between-two-points-containing-no-points/description/) | 源码：[JavaScript](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.js) · [Go](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.go) · [Rust](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1637 Widest Vertical Area Between Two Points Containing No Points.js](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.js)
 
 ```javascript
@@ -102,9 +104,56 @@ var maxWidthOfVerticalArea = function (points) {
 };
 ```
 
+### Go
+
+> 源码：[1637 Widest Vertical Area Between Two Points Containing No Points.go](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/widest-vertical-area-between-two-points-containing-no-points/description/
+
+func maxWidthOfVerticalArea(points [][]int) (ans int) {
+	sort.Slice(points, func(i, j int) bool { return points[i][0] < points[j][0] })
+	for i, p := range points[1:] {
+		ans = max(ans, p[0]-points[i][0])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1637 Widest Vertical Area Between Two Points Containing No Points.rs](./1637%20Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/widest-vertical-area-between-two-points-containing-no-points/description/
+
+impl Solution {
+    pub fn max_width_of_vertical_area(points: Vec<Vec<i32>>) -> i32 {
+        let mut xs = points
+            .into_iter()
+            .map(|point| point[0].cast_unsigned())
+            .collect::<Box<_>>();
+
+        xs.sort_unstable();
+
+        let mut iter = xs.iter().copied();
+        let mut prev: u32 = iter.next().unwrap();
+        let mut result = 0;
+
+        for x in iter {
+            result = result.max(x - prev);
+            prev = x;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1637](https://leetcode.cn/problems/widest-vertical-area-between-two-points-containing-no-points/description/) · [LeetCode #1637](https://leetcode.com/problems/widest-vertical-area-between-two-points-containing-no-points/description/)。

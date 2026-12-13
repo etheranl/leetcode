@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`记忆化`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-one-bit-operations-to-make-integers-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-one-bit-operations-to-make-integers-zero/description/) · [源码文件](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-one-bit-operations-to-make-integers-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-one-bit-operations-to-make-integers-zero/description/) | 源码：[JavaScript](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.js) · [Go](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.go) · [Rust](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1611 Minimum One Bit Operations to Make Integers Zero.js](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.js)
 
 ```javascript
@@ -148,9 +150,43 @@ function minimumOneBitOperations(n) {
 }
 ```
 
+### Go
+
+> 源码：[1611 Minimum One Bit Operations to Make Integers Zero.go](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-one-bit-operations-to-make-integers-zero/description/
+
+func minimumOneBitOperations(n int) (ans int) {
+	for ; n > 0; n >>= 1 {
+		ans ^= n
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1611 Minimum One Bit Operations to Make Integers Zero.rs](./1611%20Minimum%20One%20Bit%20Operations%20to%20Make%20Integers%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-one-bit-operations-to-make-integers-zero/description/
+
+impl Solution {
+    pub fn minimum_one_bit_operations(mut n: i32) -> i32 {
+        let mut ans = 0;
+        while n > 0 {
+            ans ^= n;
+            n >>= 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1611](https://leetcode.cn/problems/minimum-one-bit-operations-to-make-integers-zero/description/) · [LeetCode #1611](https://leetcode.com/problems/minimum-one-bit-operations-to-make-integers-zero/description/)。

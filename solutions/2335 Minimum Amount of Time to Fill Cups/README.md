@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-time-to-fill-cups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/description/) · [源码文件](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-time-to-fill-cups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/description/) | 源码：[JavaScript](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.js) · [Go](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.go) · [Rust](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2335 Minimum Amount of Time to Fill Cups.js](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.js)
 
 ```javascript
@@ -111,9 +113,49 @@ function fillCups(amount) {
 }
 ```
 
+### Go
+
+> 源码：[2335 Minimum Amount of Time to Fill Cups.go](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/description/
+
+func fillCups(amount []int) int {
+	ans := 0
+	for amount[0]+amount[1]+amount[2] > 0 {
+		sort.Ints(amount)
+		ans++
+		amount[2]--
+		if amount[1] > 0 {
+			amount[1]--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2335 Minimum Amount of Time to Fill Cups.rs](./2335%20Minimum%20Amount%20of%20Time%20to%20Fill%20Cups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/description/
+
+impl Solution {
+    pub fn fill_cups(mut amount: Vec<i32>) -> i32 {
+        amount.sort();
+        let dif = amount[0] + amount[1] - amount[2];
+        if dif <= 0 {
+            return amount[2];
+        }
+        (dif + 1) / 2 + amount[2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2335](https://leetcode.cn/problems/minimum-amount-of-time-to-fill-cups/description/) · [LeetCode #2335](https://leetcode.com/problems/minimum-amount-of-time-to-fill-cups/description/)。

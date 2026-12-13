@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-ascii-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-ascii-palindromic/description/) · [源码文件](./4030%20Check%20ASCII%20Palindromic.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-ascii-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-ascii-palindromic/description/) | 源码：[JavaScript](./4030%20Check%20ASCII%20Palindromic.js) · [Go](./4030%20Check%20ASCII%20Palindromic.go) · [Rust](./4030%20Check%20ASCII%20Palindromic.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4030 Check ASCII Palindromic.js](./4030%20Check%20ASCII%20Palindromic.js)
 
 ```javascript
@@ -123,9 +125,54 @@ function isPalindromic(s) {
 }
 ```
 
+### Go
+
+> 源码：[4030 Check ASCII Palindromic.go](./4030%20Check%20ASCII%20Palindromic.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-ascii-palindromic/description/
+
+func isPalindromic(s string) bool {
+	var t []byte
+	for _, c := range []byte(s) {
+		for i := 7; i >= 0; i-- {
+			t = append(t, '0'+((c>>i)&1))
+		}
+	}
+	for i := range t[:len(t)/2] {
+		if t[i] != t[len(t)-1-i] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[4030 Check ASCII Palindromic.rs](./4030%20Check%20ASCII%20Palindromic.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-ascii-palindromic/description/
+
+impl Solution {
+    pub fn is_palindromic(s: String) -> bool {
+        let s = s.as_bytes();
+        let n = s.len();
+        let half = n.div_ceil(2);
+
+        s[..half]
+            .iter()
+            .zip(s[n - half..].iter().rev())
+            .all(|(&left, &right)| left.reverse_bits() == right)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4030](https://leetcode.cn/problems/check-ascii-palindromic/description/) · [LeetCode #4030](https://leetcode.com/problems/check-ascii-palindromic/description/)。

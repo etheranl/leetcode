@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/description/) · [源码文件](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/description/) | 源码：[JavaScript](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.js) · [Go](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.go) · [Rust](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3500 Minimum Cost to Divide Array Into Subarrays.js](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.js)
 
 ```javascript
@@ -162,10 +164,127 @@ var minimumCost = function(nums, cost, k) {
 };
 ```
 
+### Go
+
+> 源码：[3500 Minimum Cost to Divide Array Into Subarrays.go](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/description/
+
+import "math/big"
+
+func minimumCost(nums []int, cost []int, k int) int64 {
+	n := len(nums)
+	p1 := make([]int64, n+1)
+	p2 := make([]int64, n+1)
+	for i := 0; i < n; i++ {
+		p1[i+1] = p1[i] + int64(nums[i])
+		p2[i+1] = p2[i] + int64(cost[i])
+	}
+
+	var hullA, hullB []int64
+	head := 0
+
+	lhs := new(big.Int)
+	rhs := new(big.Int)
+	t1 := new(big.Int)
+	t2 := new(big.Int)
+	isBad := func(a1, b1, a2, b2, a3, b3 int64) bool {
+		t1.SetInt64(b2 - b3)
+		t2.SetInt64(a2 - a1)
+		lhs.Mul(t1, t2)
+		t1.SetInt64(b1 - b2)
+		t2.SetInt64(a3 - a2)
+		rhs.Mul(t1, t2)
+		return lhs.Cmp(rhs) >= 0
+	}
+
+	var dp int64
+	k64 := int64(k)
+	for i := n - 1; i >= 0; i-- {
+		a := -p1[i+1]
+		b := dp + p1[i+1]*p2[i+1]
+		for len(hullA)-head >= 2 &&
+			isBad(
+				hullA[len(hullA)-2], hullB[len(hullB)-2],
+				hullA[len(hullA)-1], hullB[len(hullB)-1],
+				a, b,
+			) {
+			hullA = hullA[:len(hullA)-1]
+			hullB = hullB[:len(hullB)-1]
+		}
+		hullA = append(hullA, a)
+		hullB = append(hullB, b)
+
+		x := p2[i]
+		for head+1 < len(hullA) &&
+			hullA[head+1]*x+hullB[head+1] <= hullA[head]*x+hullB[head] {
+			head++
+		}
+		dp = hullA[head]*x + hullB[head] + k64*(p2[n]-p2[i])
+	}
+	return dp
+}
+```
+
+### Rust
+
+> 源码：[3500 Minimum Cost to Divide Array Into Subarrays.rs](./3500%20Minimum%20Cost%20to%20Divide%20Array%20Into%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/description/
+
+impl Solution {
+    pub fn minimum_cost(nums: Vec<i32>, cost: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let k = k as i64;
+        let mut p1 = vec![0i64; n + 1];
+        let mut p2 = vec![0i64; n + 1];
+        for i in 0..n {
+            p1[i + 1] = p1[i] + nums[i] as i64;
+            p2[i + 1] = p2[i] + cost[i] as i64;
+        }
+
+        let is_bad = |a1: i64, b1: i64, a2: i64, b2: i64, a3: i64, b3: i64| -> bool {
+            (b2 - b3) as i128 * (a2 - a1) as i128 >= (b1 - b2) as i128 * (a3 - a2) as i128
+        };
+
+        let mut hull: Vec<(i64, i64)> = Vec::with_capacity(n);
+        let mut head = 0usize;
+        let mut dp = 0i64;
+
+        for i in (0..n).rev() {
+            let a = -p1[i + 1];
+            let b = dp + p1[i + 1] * p2[i + 1];
+            while hull.len() - head >= 2 {
+                let (a1, b1) = hull[hull.len() - 2];
+                let (a2, b2) = hull[hull.len() - 1];
+                if is_bad(a1, b1, a2, b2, a, b) {
+                    hull.pop();
+                } else {
+                    break;
+                }
+            }
+            hull.push((a, b));
+
+            let x = p2[i];
+            while head + 1 < hull.len()
+                && hull[head + 1].0 * x + hull[head + 1].1 <= hull[head].0 * x + hull[head].1
+            {
+                head += 1;
+            }
+            dp = hull[head].0 * x + hull[head].1 + k * (p2[n] - p2[i]);
+        }
+
+        dp
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3500](https://leetcode.cn/problems/minimum-cost-to-divide-array-into-subarrays/description/) · [LeetCode #3500](https://leetcode.com/problems/minimum-cost-to-divide-array-into-subarrays/description/)。

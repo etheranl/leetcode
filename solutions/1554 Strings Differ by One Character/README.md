@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strings-differ-by-one-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strings-differ-by-one-character/description/) · [源码文件](./1554%20Strings%20Differ%20by%20One%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/strings-differ-by-one-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strings-differ-by-one-character/description/) | 源码：[JavaScript](./1554%20Strings%20Differ%20by%20One%20Character.js) · [Go](./1554%20Strings%20Differ%20by%20One%20Character.go) · [Rust](./1554%20Strings%20Differ%20by%20One%20Character.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1554 Strings Differ by One Character.js](./1554%20Strings%20Differ%20by%20One%20Character.js)
 
 ```javascript
@@ -113,10 +115,61 @@ var differByOne = function(dict) {
 };
 ```
 
+### Go
+
+> 源码：[1554 Strings Differ by One Character.go](./1554%20Strings%20Differ%20by%20One%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strings-differ-by-one-character/description/
+
+func differByOne(dict []string) bool {
+	s := make(map[string]bool)
+	for _, word := range dict {
+		for i := range word {
+			t := word[:i] + "*" + word[i+1:]
+			if s[t] {
+				return true
+			}
+			s[t] = true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1554 Strings Differ by One Character.rs](./1554%20Strings%20Differ%20by%20One%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strings-differ-by-one-character/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn differ_by_one(dict: Vec<String>) -> bool {
+        let n = dict.len();
+        let m = dict[0].len();
+        for j in 0..m {
+            let mut hs: HashSet<String> = HashSet::new();
+            for i in 0..n {
+                let left = &dict[i][..j];
+                let right = &dict[i][j + 1..];
+                if !hs.insert(format!("{}{}", left, right)) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1554](https://leetcode.cn/problems/strings-differ-by-one-character/description/) · [LeetCode #1554](https://leetcode.com/problems/strings-differ-by-one-character/description/)。

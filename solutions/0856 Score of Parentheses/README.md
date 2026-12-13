@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/score-of-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-of-parentheses/description/) · [源码文件](./856%20Score%20of%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/score-of-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-of-parentheses/description/) | 源码：[JavaScript](./856%20Score%20of%20Parentheses.js) · [Go](./856%20Score%20of%20Parentheses.go) · [Rust](./856%20Score%20of%20Parentheses.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[856 Score of Parentheses.js](./856%20Score%20of%20Parentheses.js)
 
 ```javascript
@@ -164,9 +166,59 @@ var scoreOfParentheses = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[856 Score of Parentheses.go](./856%20Score%20of%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/score-of-parentheses/description/
+
+func scoreOfParentheses(s string) int {
+	ans, d := 0, 0
+	for i, c := range s {
+		if c == '(' {
+			d++
+		} else {
+			d--
+			if s[i-1] == '(' {
+				ans += 1 << d
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[856 Score of Parentheses.rs](./856%20Score%20of%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/score-of-parentheses/description/
+
+impl Solution {
+    pub fn score_of_parentheses(s: String) -> i32 {
+        let s = s.as_bytes();
+        let mut ans = 0;
+        let mut d = 0;
+        for i in 0..s.len() {
+            if s[i] == b'(' {
+                d += 1;
+            } else {
+                d -= 1;
+                if s[i - 1] == b'(' {
+                    ans += 1 << d;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #856](https://leetcode.cn/problems/score-of-parentheses/description/) · [LeetCode #856](https://leetcode.com/problems/score-of-parentheses/description/)。

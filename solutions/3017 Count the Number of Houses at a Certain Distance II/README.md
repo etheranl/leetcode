@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/) · [源码文件](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/) | 源码：[JavaScript](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.js) · [Go](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.go) · [Rust](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3017 Count the Number of Houses at a Certain Distance II.js](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.js)
 
 ```javascript
@@ -148,9 +150,75 @@ var countOfPairs = function(n, x, y) {
 };
 ```
 
+### Go
+
+> 源码：[3017 Count the Number of Houses at a Certain Distance II.go](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/
+
+func countOfPairs(n int, x int, y int) []int64 {
+	if x > y {
+		x, y = y, x
+	}
+	A := make([]int64, n)
+	for i := 1; i <= n; i++ {
+		A[0] += 2
+		A[min(int64(i-1), int64(math.Abs(float64(i-y)))+int64(x))] -= 1
+		A[min(int64(n-i), int64(math.Abs(float64(i-x)))+1+int64(n-y))] -= 1
+		A[min(int64(math.Abs(float64(i-x))), int64(math.Abs(float64(y-i)))+1)] += 1
+		A[min(int64(math.Abs(float64(i-x)))+1, int64(math.Abs(float64(y-i))))] += 1
+		r := max(int64(x-i), 0) + max(int64(i-y), 0)
+		A[r+int64((y-x+0)/2)] -= 1
+		A[r+int64((y-x+1)/2)] -= 1
+	}
+	for i := 1; i < n; i++ {
+		A[i] += A[i-1]
+	}
+
+	return A
+}
+```
+
+### Rust
+
+> 源码：[3017 Count the Number of Houses at a Certain Distance II.rs](./3017%20Count%20the%20Number%20of%20Houses%20at%20a%20Certain%20Distance%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/
+
+impl Solution {
+    pub fn count_of_pairs(n: i32, mut x: i32, mut y: i32) -> Vec<i64> {
+        if x > y {
+            std::mem::swap(&mut x, &mut y);
+        }
+        let n_us = n as usize;
+        let mut diff = vec![0i64; n_us];
+        for i in 1..=n {
+            diff[0] += 2;
+            let d1 = (i - 1).min((i - y).abs() + x) as usize;
+            let d2 = (n - i).min((i - x).abs() + 1 + n - y) as usize;
+            let d3 = (i - x).abs().min((y - i).abs() + 1) as usize;
+            let d4 = ((i - x).abs() + 1).min((y - i).abs()) as usize;
+            diff[d1] -= 1;
+            diff[d2] -= 1;
+            diff[d3] += 1;
+            diff[d4] += 1;
+            let r = (x - i).max(0) + (i - y).max(0);
+            diff[(r + (y - x) / 2) as usize] -= 1;
+            diff[(r + (y - x + 1) / 2) as usize] -= 1;
+        }
+        for i in 1..n_us {
+            diff[i] += diff[i - 1];
+        }
+        diff
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3017](https://leetcode.cn/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/) · [LeetCode #3017](https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/description/)。

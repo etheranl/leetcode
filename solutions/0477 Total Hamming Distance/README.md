@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-hamming-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-hamming-distance/description/) · [源码文件](./477%20Total%20Hamming%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-hamming-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-hamming-distance/description/) | 源码：[JavaScript](./477%20Total%20Hamming%20Distance.js) · [Go](./477%20Total%20Hamming%20Distance.go) · [Rust](./477%20Total%20Hamming%20Distance.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[477 Total Hamming Distance.js](./477%20Total%20Hamming%20Distance.js)
 
 ```javascript
@@ -107,9 +109,52 @@ var totalHammingDistance = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[477 Total Hamming Distance.go](./477%20Total%20Hamming%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-hamming-distance/description/
+
+func totalHammingDistance(nums []int) (ans int) {
+	for i := 0; i < 32; i++ {
+		a := 0
+		for _, x := range nums {
+			a += x >> i & 1
+		}
+		b := len(nums) - a
+		ans += a * b
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[477 Total Hamming Distance.rs](./477%20Total%20Hamming%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-hamming-distance/description/
+
+impl Solution {
+    pub fn total_hamming_distance(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        for i in 0..32 {
+            let mut a = 0;
+            for &x in nums.iter() {
+                a += (x >> i) & 1;
+            }
+            let b = (nums.len() as i32) - a;
+            ans += a * b;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #477](https://leetcode.cn/problems/total-hamming-distance/description/) · [LeetCode #477](https://leetcode.com/problems/total-hamming-distance/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`图`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-profitable-path-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-profitable-path-in-a-tree/description/) · [源码文件](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-profitable-path-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-profitable-path-in-a-tree/description/) | 源码：[JavaScript](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.js) · [Go](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.go) · [Rust](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2467 Most Profitable Path in a Tree.js](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.js)
 
 ```javascript
@@ -199,10 +201,138 @@ var mostProfitablePath = function(edges, bob, amount) {
 };
 ```
 
+### Go
+
+> 源码：[2467 Most Profitable Path in a Tree.go](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-profitable-path-in-a-tree/description/
+
+func mostProfitablePath(edges [][]int, bob int, amount []int) int {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ts := make([]int, n)
+	for i := range ts {
+		ts[i] = n
+	}
+	var dfs1 func(int, int, int) bool
+	dfs1 = func(i, fa, t int) bool {
+		if i == 0 {
+			ts[i] = min(ts[i], t)
+			return true
+		}
+		for _, j := range g[i] {
+			if j != fa && dfs1(j, i, t+1) {
+				ts[j] = min(ts[j], t+1)
+				return true
+			}
+		}
+		return false
+	}
+	dfs1(bob, -1, 0)
+	ts[bob] = 0
+	ans := -0x3f3f3f3f
+	var dfs2 func(int, int, int, int)
+	dfs2 = func(i, fa, t, v int) {
+		if t == ts[i] {
+			v += amount[i] >> 1
+		} else if t < ts[i] {
+			v += amount[i]
+		}
+		if len(g[i]) == 1 && g[i][0] == fa {
+			ans = max(ans, v)
+			return
+		}
+		for _, j := range g[i] {
+			if j != fa {
+				dfs2(j, i, t+1, v)
+			}
+		}
+	}
+	dfs2(0, -1, 0, 0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2467 Most Profitable Path in a Tree.rs](./2467%20Most%20Profitable%20Path%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-profitable-path-in-a-tree/description/
+
+impl Solution {
+    pub fn most_profitable_path(edges: Vec<Vec<i32>>, bob: i32, amount: Vec<i32>) -> i32 {
+        let n = edges.len() + 1;
+        let mut g = vec![Vec::new(); n];
+        for e in &edges {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut ts = vec![n; n];
+
+        fn dfs1(i: usize, fa: usize, t: usize, g: &[Vec<usize>], ts: &mut [usize]) -> bool {
+            if i == 0 {
+                ts[i] = ts[i].min(t);
+                return true;
+            }
+            for &j in &g[i] {
+                if j != fa && dfs1(j, i, t + 1, g, ts) {
+                    ts[j] = ts[j].min(t + 1);
+                    return true;
+                }
+            }
+            false
+        }
+
+        dfs1(bob as usize, usize::MAX, 0, &g, &mut ts);
+        ts[bob as usize] = 0;
+
+        fn dfs2(
+            i: usize,
+            fa: usize,
+            t: usize,
+            mut v: i32,
+            g: &[Vec<usize>],
+            ts: &[usize],
+            amount: &[i32],
+            ans: &mut i32,
+        ) {
+            if t == ts[i] {
+                v += amount[i] >> 1;
+            } else if t < ts[i] {
+                v += amount[i];
+            }
+            if g[i].len() == 1 && g[i][0] == fa {
+                *ans = (*ans).max(v);
+                return;
+            }
+            for &j in &g[i] {
+                if j != fa {
+                    dfs2(j, i, t + 1, v, g, ts, amount, ans);
+                }
+            }
+        }
+
+        let mut ans = i32::MIN;
+        dfs2(0, usize::MAX, 0, 0, &g, &ts, &amount, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2467](https://leetcode.cn/problems/most-profitable-path-in-a-tree/description/) · [LeetCode #2467](https://leetcode.com/problems/most-profitable-path-in-a-tree/description/)。

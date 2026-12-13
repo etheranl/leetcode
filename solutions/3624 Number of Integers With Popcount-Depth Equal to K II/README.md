@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/) · [源码文件](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/) | 源码：[JavaScript](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.js) · [Go](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.go) · [Rust](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.rs)
 
 ## 题目描述
 
@@ -326,6 +326,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3624 Number of Integers With Popcount-Depth Equal to K II.js](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.js)
 
 ```javascript
@@ -411,10 +413,174 @@ var popcountDepth = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3624 Number of Integers With Popcount-Depth Equal to K II.go](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/
+
+import "math/bits"
+
+func popcountDepth(nums []int64, queries [][]int64) []int {
+	var depth [65]int
+	for i := 2; i <= 64; i++ {
+		depth[i] = depth[bits.OnesCount(uint(i))] + 1
+	}
+
+	getDepth := func(x int64) int {
+		if x == 1 {
+			return 0
+		}
+		return depth[bits.OnesCount64(uint64(x))] + 1
+	}
+
+	n := len(nums)
+	const maxK = 5
+	fenw := make([][]int, maxK+1)
+	for i := range fenw {
+		fenw[i] = make([]int, n+1)
+	}
+
+	add := func(bit []int, idx, delta int) {
+		for i := idx + 1; i <= n; i += i & -i {
+			bit[i] += delta
+		}
+	}
+
+	query := func(bit []int, idx int) int {
+		sum := 0
+		for i := idx + 1; i > 0; i -= i & -i {
+			sum += bit[i]
+		}
+		return sum
+	}
+
+	depths := make([]int, n)
+	for i, v := range nums {
+		d := getDepth(v)
+		depths[i] = d
+		if d <= maxK {
+			add(fenw[d], i, 1)
+		}
+	}
+
+	var ans []int
+	for _, q := range queries {
+		if q[0] == 1 {
+			l, r, k := int(q[1]), int(q[2]), int(q[3])
+			if k <= maxK {
+				ans = append(ans, query(fenw[k], r)-query(fenw[k], l-1))
+			} else {
+				ans = append(ans, 0)
+			}
+		} else {
+			idx := int(q[1])
+			val := q[2]
+			oldD := depths[idx]
+			newD := getDepth(val)
+			if newD != oldD {
+				if oldD <= maxK {
+					add(fenw[oldD], idx, -1)
+				}
+				if newD <= maxK {
+					add(fenw[newD], idx, 1)
+				}
+				depths[idx] = newD
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3624 Number of Integers With Popcount-Depth Equal to K II.rs](./3624%20Number%20of%20Integers%20With%20Popcount-Depth%20Equal%20to%20K%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/
+
+impl Solution {
+    pub fn popcount_depth(nums: Vec<i64>, queries: Vec<Vec<i64>>) -> Vec<i32> {
+        let mut depth = [0usize; 65];
+        for i in 2..=64 {
+            depth[i] = depth[i.count_ones() as usize] + 1;
+        }
+        let get_depth = |x: i64| -> usize {
+            if x == 1 {
+                0
+            } else {
+                depth[x.count_ones() as usize] + 1
+            }
+        };
+
+        const MAX_K: usize = 5;
+        let n = nums.len();
+        let mut bits = vec![vec![0i32; n + 1]; MAX_K + 1];
+
+        let add = |bit: &mut [i32], idx: usize, delta: i32| {
+            let mut i = idx + 1;
+            while i <= n {
+                bit[i] += delta;
+                i += i & i.wrapping_neg();
+            }
+        };
+
+        let prefix = |bit: &[i32], mut i: usize| -> i32 {
+            let mut sum = 0;
+            while i > 0 {
+                sum += bit[i];
+                i -= i & i.wrapping_neg();
+            }
+            sum
+        };
+
+        let mut depths = vec![0usize; n];
+        for i in 0..n {
+            let d = get_depth(nums[i]);
+            depths[i] = d;
+            if d <= MAX_K {
+                add(&mut bits[d], i, 1);
+            }
+        }
+
+        let mut ans = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let l = q[1] as usize;
+                let r = q[2] as usize;
+                let k = q[3] as usize;
+                if k <= MAX_K {
+                    ans.push(prefix(&bits[k], r + 1) - prefix(&bits[k], l));
+                } else {
+                    ans.push(0);
+                }
+            } else {
+                let idx = q[1] as usize;
+                let val = q[2];
+                let old_d = depths[idx];
+                let new_d = get_depth(val);
+                if new_d != old_d {
+                    if old_d <= MAX_K {
+                        add(&mut bits[old_d], idx, -1);
+                    }
+                    if new_d <= MAX_K {
+                        add(&mut bits[new_d], idx, 1);
+                    }
+                    depths[idx] = new_d;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3624](https://leetcode.cn/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/) · [LeetCode #3624](https://leetcode.com/problems/number-of-integers-with-popcount-depth-equal-to-k-ii/description/)。

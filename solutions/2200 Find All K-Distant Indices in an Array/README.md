@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-k-distant-indices-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-k-distant-indices-in-an-array/description/) · [源码文件](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-k-distant-indices-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-k-distant-indices-in-an-array/description/) | 源码：[JavaScript](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.js) · [Go](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.go) · [Rust](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2200 Find All K-Distant Indices in an Array.js](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.js)
 
 ```javascript
@@ -119,9 +121,60 @@ function findKDistantIndices(nums, key, k) {
 }
 ```
 
+### Go
+
+> 源码：[2200 Find All K-Distant Indices in an Array.go](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-k-distant-indices-in-an-array/description/
+
+func findKDistantIndices(nums []int, key int, k int) (ans []int) {
+	for i := range nums {
+		for j, x := range nums {
+			if abs(i-j) <= k && x == key {
+				ans = append(ans, i)
+				break
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2200 Find All K-Distant Indices in an Array.rs](./2200%20Find%20All%20K-Distant%20Indices%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-k-distant-indices-in-an-array/description/
+
+impl Solution {
+    pub fn find_k_distant_indices(nums: Vec<i32>, key: i32, k: i32) -> Vec<i32> {
+        let n = nums.len();
+        let mut ans = Vec::new();
+        for i in 0..n {
+            for j in 0..n {
+                if (i as i32 - j as i32).abs() <= k && nums[j] == key {
+                    ans.push(i as i32);
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2200](https://leetcode.cn/problems/find-all-k-distant-indices-in-an-array/description/) · [LeetCode #2200](https://leetcode.com/problems/find-all-k-distant-indices-in-an-array/description/)。

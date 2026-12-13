@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/egg-drop-with-2-eggs-and-n-floors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/egg-drop-with-2-eggs-and-n-floors/description/) · [源码文件](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.js)
+> [力扣中文题面](https://leetcode.cn/problems/egg-drop-with-2-eggs-and-n-floors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/egg-drop-with-2-eggs-and-n-floors/description/) | 源码：[JavaScript](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.js) · [Go](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.go) · [Rust](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1884 Egg Drop With 2 Eggs and N Floors.js](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.js)
 
 ```javascript
@@ -140,9 +142,58 @@ function twoEggDrop(n) {
 }
 ```
 
+### Go
+
+> 源码：[1884 Egg Drop With 2 Eggs and N Floors.go](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/egg-drop-with-2-eggs-and-n-floors/description/
+
+func twoEggDrop(n int) int {
+	f := make([]int, n+1)
+	for i := range f {
+		f[i] = 1 << 29
+	}
+	f[0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= i; j++ {
+			f[i] = min(f[i], 1+max(j-1, f[i-j]))
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[1884 Egg Drop With 2 Eggs and N Floors.rs](./1884%20Egg%20Drop%20With%202%20Eggs%20and%20N%20Floors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/egg-drop-with-2-eggs-and-n-floors/description/
+
+impl Solution {
+    pub fn two_egg_drop(n: i32) -> i32 {
+        let n = n.cast_unsigned() as usize + 1;
+        let mut cache = vec![0_u16; n].into_boxed_slice();
+
+        for i in 1..n {
+            cache[i] = (0..)
+                .zip(cache[..i].iter().rev())
+                .map(|(x, &y)| x.max(y))
+                .min()
+                .unwrap()
+                + 1;
+        }
+
+        i32::from(*cache.last().unwrap())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1884](https://leetcode.cn/problems/egg-drop-with-2-eggs-and-n-floors/description/) · [LeetCode #1884](https://leetcode.com/problems/egg-drop-with-2-eggs-and-n-floors/description/)。

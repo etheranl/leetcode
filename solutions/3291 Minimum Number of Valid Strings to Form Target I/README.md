@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字典树`、`线段树`、`数组`、`字符串`、`二分查找`、`动态规划`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-i/description/) · [源码文件](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-i/description/) | 源码：[JavaScript](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.js) · [Go](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.go) · [Rust](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3291 Minimum Number of Valid Strings to Form Target I.js](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.js)
 
 ```javascript
@@ -189,9 +191,117 @@ function minValidStrings(words, target) {
 }
 ```
 
+### Go
+
+> 源码：[3291 Minimum Number of Valid Strings to Form Target I.go](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-i/description/
+
+type Trie struct {
+	children [26]*Trie
+}
+
+func (t *Trie) insert(word string) {
+	node := t
+	for _, c := range word {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+	}
+}
+
+func minValidStrings(words []string, target string) int {
+	n := len(target)
+	trie := &Trie{}
+	for _, w := range words {
+		trie.insert(w)
+	}
+	const inf int = 1 << 30
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] != 0 {
+			return f[i]
+		}
+		node := trie
+		f[i] = inf
+		for j := i; j < n; j++ {
+			k := int(target[j] - 'a')
+			if node.children[k] == nil {
+				break
+			}
+			f[i] = min(f[i], 1+dfs(j+1))
+			node = node.children[k]
+		}
+		return f[i]
+	}
+	if ans := dfs(0); ans < inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3291 Minimum Number of Valid Strings to Form Target I.rs](./3291%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-i/description/
+
+impl Solution {
+    pub fn min_valid_strings(words: Vec<String>, target: String) -> i32 {
+        #[derive(Default)]
+        struct TrieNode {
+            children: [usize; 26],
+        }
+
+        let mut trie = vec![TrieNode::default()];
+        for w in words {
+            let mut node = 0;
+            for &b in w.as_bytes() {
+                let idx = (b - b'a') as usize;
+                if trie[node].children[idx] == 0 {
+                    trie[node].children[idx] = trie.len();
+                    trie.push(TrieNode::default());
+                }
+                node = trie[node].children[idx];
+            }
+        }
+
+        let target = target.as_bytes();
+        let n = target.len();
+        const INF: i32 = 1 << 30;
+        let mut f = vec![INF; n + 1];
+        f[n] = 0;
+
+        for i in (0..n).rev() {
+            let mut node = 0;
+            for j in i..n {
+                let idx = (target[j] - b'a') as usize;
+                let nxt = trie[node].children[idx];
+                if nxt == 0 {
+                    break;
+                }
+                node = nxt;
+                f[i] = f[i].min(1 + f[j + 1]);
+            }
+        }
+
+        if f[0] < INF { f[0] } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3291](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-i/description/) · [LeetCode #3291](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-i/description/)。

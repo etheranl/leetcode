@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`哈希表`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-convert-all-elements-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-convert-all-elements-to-zero/description/) · [源码文件](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-convert-all-elements-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-convert-all-elements-to-zero/description/) | 源码：[JavaScript](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.js) · [Go](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.go) · [Rust](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3542 Minimum Operations to Convert All Elements to Zero.js](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.js)
 
 ```javascript
@@ -162,9 +164,63 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3542 Minimum Operations to Convert All Elements to Zero.go](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-convert-all-elements-to-zero/description/
+
+func minOperations(nums []int) int {
+	stk := []int{}
+	ans := 0
+	for _, x := range nums {
+		for len(stk) > 0 && stk[len(stk)-1] > x {
+			ans++
+			stk = stk[:len(stk)-1]
+		}
+		if x != 0 && (len(stk) == 0 || stk[len(stk)-1] != x) {
+			stk = append(stk, x)
+		}
+	}
+	ans += len(stk)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3542 Minimum Operations to Convert All Elements to Zero.rs](./3542%20Minimum%20Operations%20to%20Convert%20All%20Elements%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-convert-all-elements-to-zero/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut stk = Vec::new();
+        let mut ans = 0;
+        for &x in nums.iter() {
+            while let Some(&last) = stk.last() {
+                if last > x {
+                    ans += 1;
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if x != 0 && (stk.is_empty() || *stk.last().unwrap() != x) {
+                stk.push(x);
+            }
+        }
+        ans += stk.len() as i32;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3542](https://leetcode.cn/problems/minimum-operations-to-convert-all-elements-to-zero/description/) · [LeetCode #3542](https://leetcode.com/problems/minimum-operations-to-convert-all-elements-to-zero/description/)。

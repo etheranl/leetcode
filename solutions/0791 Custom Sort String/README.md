@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/custom-sort-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/custom-sort-string/description/) · [源码文件](./791%20Custom%20Sort%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/custom-sort-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/custom-sort-string/description/) | 源码：[JavaScript](./791%20Custom%20Sort%20String.js) · [Go](./791%20Custom%20Sort%20String.go) · [Rust](./791%20Custom%20Sort%20String.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[791 Custom Sort String.js](./791%20Custom%20Sort%20String.js)
 
 ```javascript
@@ -110,9 +112,50 @@ function customSortString(order, s) {
 }
 ```
 
+### Go
+
+> 源码：[791 Custom Sort String.go](./791%20Custom%20Sort%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/custom-sort-string/description/
+
+func customSortString(order string, s string) string {
+	d := [26]int{}
+	for i := range order {
+		d[order[i]-'a'] = i
+	}
+	cs := []byte(s)
+	sort.Slice(cs, func(i, j int) bool { return d[cs[i]-'a'] < d[cs[j]-'a'] })
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[791 Custom Sort String.rs](./791%20Custom%20Sort%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/custom-sort-string/description/
+
+impl Solution {
+    pub fn custom_sort_string(order: String, s: String) -> String {
+        let n = order.len();
+        let mut d = [n; 26];
+        for (i, c) in order.as_bytes().iter().enumerate() {
+            d[(c - b'a') as usize] = i;
+        }
+        let mut ans = s.chars().collect::<Vec<_>>();
+        ans.sort_by(|&a, &b| {
+            d[((a as u8) - ('a' as u8)) as usize].cmp(&d[((b as u8) - ('a' as u8)) as usize])
+        });
+        ans.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #791](https://leetcode.cn/problems/custom-sort-string/description/) · [LeetCode #791](https://leetcode.com/problems/custom-sort-string/description/)。

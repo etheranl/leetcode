@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-two-strings-to-make-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-two-strings-to-make-palindrome/description/) · [源码文件](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-two-strings-to-make-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-two-strings-to-make-palindrome/description/) | 源码：[JavaScript](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.js) · [Go](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.go) · [Rust](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1616 Split Two Strings to Make Palindrome.js](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.js)
 
 ```javascript
@@ -142,9 +144,74 @@ function checkPalindromeFormation(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1616 Split Two Strings to Make Palindrome.go](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-two-strings-to-make-palindrome/description/
+
+func checkPalindromeFormation(a string, b string) bool {
+	return check1(a, b) || check1(b, a)
+}
+
+func check1(a, b string) bool {
+	i, j := 0, len(b)-1
+	for i < j && a[i] == b[j] {
+		i++
+		j--
+	}
+	return i >= j || check2(a, i, j) || check2(b, i, j)
+}
+
+func check2(a string, i, j int) bool {
+	for i < j && a[i] == a[j] {
+		i++
+		j--
+	}
+	return i >= j
+}
+```
+
+### Rust
+
+> 源码：[1616 Split Two Strings to Make Palindrome.rs](./1616%20Split%20Two%20Strings%20to%20Make%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-two-strings-to-make-palindrome/description/
+
+impl Solution {
+    pub fn check_palindrome_formation(a: String, b: String) -> bool {
+        fn check1(a: &[u8], b: &[u8]) -> bool {
+            let (mut i, mut j) = (0, b.len() - 1);
+            while i < j && a[i] == b[j] {
+                i += 1;
+                j -= 1;
+            }
+            if i >= j {
+                return true;
+            }
+            check2(a, i, j) || check2(b, i, j)
+        }
+
+        fn check2(a: &[u8], mut i: usize, mut j: usize) -> bool {
+            while i < j && a[i] == a[j] {
+                i += 1;
+                j -= 1;
+            }
+            i >= j
+        }
+
+        let a = a.as_bytes();
+        let b = b.as_bytes();
+        check1(a, b) || check1(b, a)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1616](https://leetcode.cn/problems/split-two-strings-to-make-palindrome/description/) · [LeetCode #1616](https://leetcode.com/problems/split-two-strings-to-make-palindrome/description/)。

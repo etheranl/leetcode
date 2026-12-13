@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`并查集`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/groups-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/groups-of-strings/description/) · [源码文件](./2157%20Groups%20of%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/groups-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/groups-of-strings/description/) | 源码：[JavaScript](./2157%20Groups%20of%20Strings.js) · [Go](./2157%20Groups%20of%20Strings.go) · [Rust](./2157%20Groups%20of%20Strings.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2157 Groups of Strings.js](./2157%20Groups%20of%20Strings.js)
 
@@ -225,10 +227,181 @@ class UnionFind {
 }
 ```
 
+### Go
+
+> 源码：[2157 Groups of Strings.go](./2157%20Groups%20of%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/groups-of-strings/description/
+
+func groupStrings(words []string) []int {
+	p := map[int]int{}
+	size := map[int]int{}
+	mx, n := 0, len(words)
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	union := func(a, b int) {
+		if _, ok := p[b]; !ok {
+			return
+		}
+		pa, pb := find(a), find(b)
+		if pa == pb {
+			return
+		}
+		p[pa] = pb
+		size[pb] += size[pa]
+		mx = max(mx, size[pb])
+		n--
+	}
+
+	for _, word := range words {
+		x := 0
+		for _, c := range word {
+			x |= 1 << (c - 'a')
+		}
+		p[x] = x
+		size[x]++
+		mx = max(mx, size[x])
+		if size[x] > 1 {
+			n--
+		}
+	}
+	for x := range p {
+		for i := 0; i < 26; i++ {
+			union(x, x^(1<<i))
+			if ((x >> i) & 1) != 0 {
+				for j := 0; j < 26; j++ {
+					if ((x >> j) & 1) == 0 {
+						union(x, x^(1<<i)|(1<<j))
+					}
+				}
+			}
+		}
+	}
+	return []int{n, mx}
+}
+```
+
+### Rust
+
+> 源码：[2157 Groups of Strings.rs](./2157%20Groups%20of%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/groups-of-strings/description/
+
+use std::cell::Cell;
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    pub fn group_strings(words: Vec<String>) -> Vec<i32> {
+        // Build graph.
+
+        let mut nodes = Vec::<(Cell<u16>, Vec<u16>)>::new();
+        let mut word_ids = HashMap::<u32, u16>::new();
+        let mut buckets = HashMap::<u32, u16>::new();
+
+        for word in words {
+            let word = word
+                .into_bytes()
+                .into_iter()
+                .fold(0_u32, |word, c| word | (1 << (c - b'a')));
+
+            match word_ids.entry(word) {
+                Entry::Occupied(entry) => *nodes[usize::from(*entry.get())].0.get_mut() += 1,
+                Entry::Vacant(entry) => {
+                    let word_id = nodes.len() as _;
+                    let mut node_neighbors = Vec::with_capacity(word.count_ones() as usize);
+                    let mut word_bits = word;
+
+                    while word_bits != 0 {
+                        let bit = word_bits.isolate_lowest_one();
+                        let group = word ^ bit;
+
+                        match buckets.entry(group) {
+                            Entry::Occupied(entry) => {
+                                // Link numbers connected by replacing a letter.
+
+                                let sibling = *entry.get();
+
+                                node_neighbors.push(sibling);
+                                nodes[usize::from(sibling)].1.push(word_id);
+                            }
+                            Entry::Vacant(entry) => {
+                                entry.insert(word_id);
+                            }
+                        }
+
+                        word_bits ^= bit;
+                    }
+
+                    entry.insert(word_id);
+                    nodes.push((Cell::new(1), node_neighbors));
+                }
+            }
+        }
+
+        for (key, lhs) in buckets {
+            if let Some(&rhs) = word_ids.get(&key) {
+                // Link numbers connected by adding or removing a letter.
+
+                nodes[usize::from(rhs)].1.push(lhs);
+                nodes[usize::from(lhs)].1.push(rhs);
+            }
+        }
+
+        // BFS.
+
+        let mut groups = 0_u32;
+        let mut max_group_size = 0_u16;
+        let mut queue = VecDeque::new();
+
+        for (count, neighbors) in &nodes {
+            let count = count.take();
+            let mut neighbors = neighbors;
+
+            if count != 0 {
+                groups += 1;
+
+                let mut group_size = count;
+
+                loop {
+                    for &neighbor in neighbors {
+                        let (neighbor_count, neighbor_neighbors) = &nodes[usize::from(neighbor)];
+                        let neighbor_count = neighbor_count.take();
+
+                        if neighbor_count != 0 {
+                            group_size += neighbor_count;
+                            queue.push_back(neighbor_neighbors);
+                        }
+                    }
+
+                    if let Some(neighbor_neighbors) = queue.pop_front() {
+                        neighbors = neighbor_neighbors;
+                    } else {
+                        break;
+                    }
+                }
+
+                max_group_size = max_group_size.max(group_size);
+            }
+        }
+
+        vec![groups as _, i32::from(max_group_size)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2157](https://leetcode.cn/problems/groups-of-strings/description/) · [LeetCode #2157](https://leetcode.com/problems/groups-of-strings/description/)。

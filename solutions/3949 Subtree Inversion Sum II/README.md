@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subtree-inversion-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-inversion-sum-ii/description/) · [源码文件](./3949%20Subtree%20Inversion%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/subtree-inversion-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-inversion-sum-ii/description/) | 源码：[JavaScript](./3949%20Subtree%20Inversion%20Sum%20II.js) · [Go](./3949%20Subtree%20Inversion%20Sum%20II.go) · [Rust](./3949%20Subtree%20Inversion%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -157,6 +157,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3949 Subtree Inversion Sum II.js](./3949%20Subtree%20Inversion%20Sum%20II.js)
 
 ```javascript
@@ -220,10 +222,188 @@ var subtreeInversionSum = function(edges, nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3949 Subtree Inversion Sum II.go](./3949%20Subtree%20Inversion%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subtree-inversion-sum-ii/description/
+
+func subtreeInversionSum(edges [][]int, nums []int, k int) int64 {
+	n := len(nums)
+	adj := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		adj[u] = append(adj[u], v)
+		adj[v] = append(adj[v], u)
+	}
+
+	half := k >> 1
+	makeDp := func(val int64) []int64 {
+		dp := make([]int64, k)
+		for i := range dp {
+			dp[i] = val
+		}
+		return dp
+	}
+
+	type frame struct {
+		u, p, idx int
+		dp1, dp2  []int64
+	}
+	stk := []frame{{u: 0, p: -1, idx: 0, dp1: makeDp(int64(nums[0])), dp2: makeDp(int64(nums[0]))}}
+
+	for len(stk) > 0 {
+		top := &stk[len(stk)-1]
+		u, p := top.u, top.p
+		neighbors := adj[u]
+		for top.idx < len(neighbors) && neighbors[top.idx] == p {
+			top.idx++
+		}
+		if top.idx < len(neighbors) {
+			v := neighbors[top.idx]
+			top.idx++
+			stk = append(stk, frame{u: v, p: u, idx: 0, dp1: makeDp(int64(nums[v])), dp2: makeDp(int64(nums[v]))})
+		} else {
+			dp1, dp2 := top.dp1, top.dp2
+			stk = stk[:len(stk)-1]
+			mx := dp1[0]
+			if -dp2[k-1] > mx {
+				mx = -dp2[k-1]
+			}
+			mn := dp2[0]
+			if -dp1[k-1] < mn {
+				mn = -dp1[k-1]
+			}
+			for i := k - 1; i > 0; i-- {
+				dp1[i] = dp1[i-1]
+				dp2[i] = dp2[i-1]
+			}
+			dp1[0] = mx
+			dp2[0] = mn
+
+			if len(stk) == 0 {
+				return dp1[0]
+			}
+			parentTop := &stk[len(stk)-1]
+			pDp1, pDp2 := parentTop.dp1, parentTop.dp2
+			for i := 0; i < half; i++ {
+				j := k - 2 - i
+				a1, b1 := pDp1[i]+dp1[j], pDp1[j]+dp1[i]
+				if b1 > a1 {
+					a1 = b1
+				}
+				pDp1[i] = a1
+
+				a2, b2 := pDp2[i]+dp2[j], pDp2[j]+dp2[i]
+				if b2 < a2 {
+					a2 = b2
+				}
+				pDp2[i] = a2
+			}
+			for i := half; i < k; i++ {
+				pDp1[i] += dp1[i]
+				pDp2[i] += dp2[i]
+			}
+			for i := k - 2; i >= 0; i-- {
+				if pDp1[i+1] > pDp1[i] {
+					pDp1[i] = pDp1[i+1]
+				}
+				if pDp2[i+1] < pDp2[i] {
+					pDp2[i] = pDp2[i+1]
+				}
+			}
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3949 Subtree Inversion Sum II.rs](./3949%20Subtree%20Inversion%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subtree-inversion-sum-ii/description/
+
+impl Solution {
+    pub fn subtree_inversion_sum(edges: Vec<Vec<i32>>, nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let k_us = k as usize;
+        let mut adj = vec![Vec::new(); n];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+
+        let half = k_us >> 1;
+        let mut stk = vec![(
+            0usize,
+            usize::MAX,
+            0usize,
+            vec![nums[0] as i64; k_us],
+            vec![nums[0] as i64; k_us],
+        )];
+
+        while let Some(top) = stk.last_mut() {
+            let u = top.0;
+            let p = top.1;
+            while top.2 < adj[u].len() && adj[u][top.2] == p {
+                top.2 += 1;
+            }
+            if top.2 < adj[u].len() {
+                let v = adj[u][top.2];
+                top.2 += 1;
+                stk.push((
+                    v,
+                    u,
+                    0,
+                    vec![nums[v] as i64; k_us],
+                    vec![nums[v] as i64; k_us],
+                ));
+            } else {
+                let (_, _, _, mut dp1, mut dp2) = stk.pop().unwrap();
+                let mx = dp1[0].max(-dp2[k_us - 1]);
+                let mn = dp2[0].min(-dp1[k_us - 1]);
+                for i in (1..k_us).rev() {
+                    dp1[i] = dp1[i - 1];
+                    dp2[i] = dp2[i - 1];
+                }
+                dp1[0] = mx;
+                dp2[0] = mn;
+
+                if let Some(parent_top) = stk.last_mut() {
+                    let p_dp1 = &mut parent_top.3;
+                    let p_dp2 = &mut parent_top.4;
+                    for i in 0..half {
+                        let j = k_us - 2 - i;
+                        p_dp1[i] = (p_dp1[i] + dp1[j]).max(p_dp1[j] + dp1[i]);
+                        p_dp2[i] = (p_dp2[i] + dp2[j]).min(p_dp2[j] + dp2[i]);
+                    }
+                    for i in half..k_us {
+                        p_dp1[i] += dp1[i];
+                        p_dp2[i] += dp2[i];
+                    }
+                    for i in (0..k_us - 1).rev() {
+                        p_dp1[i] = p_dp1[i].max(p_dp1[i + 1]);
+                        p_dp2[i] = p_dp2[i].min(p_dp2[i + 1]);
+                    }
+                } else {
+                    return dp1[0];
+                }
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3949](https://leetcode.cn/problems/subtree-inversion-sum-ii/description/) · [LeetCode #3949](https://leetcode.com/problems/subtree-inversion-sum-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-neighbor-sum-service/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-neighbor-sum-service/description/) · [源码文件](./3242%20Design%20Neighbor%20Sum%20Service.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-neighbor-sum-service/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-neighbor-sum-service/description/) | 源码：[JavaScript](./3242%20Design%20Neighbor%20Sum%20Service.js) · [Go](./3242%20Design%20Neighbor%20Sum%20Service.go) · [Rust](./3242%20Design%20Neighbor%20Sum%20Service.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3242 Design Neighbor Sum Service.js](./3242%20Design%20Neighbor%20Sum%20Service.js)
 
 ```javascript
@@ -181,9 +183,103 @@ class NeighborSum {
 }
 ```
 
+### Go
+
+> 源码：[3242 Design Neighbor Sum Service.go](./3242%20Design%20Neighbor%20Sum%20Service.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-neighbor-sum-service/description/
+
+type NeighborSum struct {
+	grid [][]int
+	d    map[int][2]int
+	dirs [2][5]int
+}
+
+func Constructor(grid [][]int) NeighborSum {
+	d := map[int][2]int{}
+	for i, row := range grid {
+		for j, x := range row {
+			d[x] = [2]int{i, j}
+		}
+	}
+	dirs := [2][5]int{{-1, 0, 1, 0, -1}, {-1, 1, 1, -1, -1}}
+	return NeighborSum{grid, d, dirs}
+}
+
+func (this *NeighborSum) AdjacentSum(value int) int {
+	return this.cal(value, 0)
+}
+
+func (this *NeighborSum) DiagonalSum(value int) int {
+	return this.cal(value, 1)
+}
+
+func (this *NeighborSum) cal(value, k int) int {
+	p := this.d[value]
+	s := 0
+	for q := 0; q < 4; q++ {
+		x, y := p[0]+this.dirs[k][q], p[1]+this.dirs[k][q+1]
+		if x >= 0 && x < len(this.grid) && y >= 0 && y < len(this.grid[0]) {
+			s += this.grid[x][y]
+		}
+	}
+	return s
+}
+
+/**
+ * Your NeighborSum object will be instantiated and called as such:
+ * obj := Constructor(grid);
+ * param_1 := obj.AdjacentSum(value);
+ * param_2 := obj.DiagonalSum(value);
+ */
+```
+
+### Rust
+
+> 源码：[3242 Design Neighbor Sum Service.rs](./3242%20Design%20Neighbor%20Sum%20Service.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-neighbor-sum-service/description/
+
+pub struct NeighborSum {
+    precomputed: Box<[(u16, u16)]>,
+}
+
+impl NeighborSum {
+    fn new(grid: Vec<Vec<i32>>) -> Self {
+        let mut precomputed = vec![(0, 0); grid.len().pow(2)].into_boxed_slice();
+        let get = |y: usize, x: usize| grid.get(y).and_then(|row| row.get(x)).copied().unwrap_or(0) as u16;
+
+        for (y, row) in grid.iter().enumerate() {
+            for (x, &value) in row.iter().enumerate() {
+                precomputed[value.cast_unsigned() as usize] = (
+                    get(y.wrapping_sub(1), x) + get(y, x.wrapping_sub(1)) + get(y, x + 1) + get(y + 1, x),
+                    get(y.wrapping_sub(1), x.wrapping_sub(1))
+                        + get(y.wrapping_sub(1), x + 1)
+                        + get(y + 1, x.wrapping_sub(1))
+                        + get(y + 1, x + 1),
+                );
+            }
+        }
+
+        Self { precomputed }
+    }
+
+    fn adjacent_sum(&self, value: i32) -> i32 {
+        i32::from(self.precomputed[value.cast_unsigned() as usize].0)
+    }
+
+    fn diagonal_sum(&self, value: i32) -> i32 {
+        i32::from(self.precomputed[value.cast_unsigned() as usize].1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3242](https://leetcode.cn/problems/design-neighbor-sum-service/description/) · [LeetCode #3242](https://leetcode.com/problems/design-neighbor-sum-service/description/)。

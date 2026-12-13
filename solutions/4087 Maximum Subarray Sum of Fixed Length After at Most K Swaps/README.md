@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/) · [源码文件](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/) | 源码：[JavaScript](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.js) · [Go](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.go) · [Rust](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4087 Maximum Subarray Sum of Fixed Length After at Most K Swaps.js](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.js)
 
 ```javascript
@@ -153,9 +155,84 @@ function maxSum(nums, length, k) {
 }
 ```
 
+### Go
+
+> 源码：[4087 Maximum Subarray Sum of Fixed Length After at Most K Swaps.go](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/
+
+func maxSum(nums []int, length int, k int) int64 {
+	n := len(nums)
+	maxSwaps := min(k, min(length, n-length))
+	ans := int64(math.MinInt64)
+	for i := 0; i <= n-length; i++ {
+		internal := make([]int, length)
+		copy(internal, nums[i:i+length])
+		external := make([]int, 0, n-length)
+		external = append(external, nums[:i]...)
+		external = append(external, nums[i+length:]...)
+		sort.Ints(internal)
+		sort.Slice(external, func(a, b int) bool { return external[a] > external[b] })
+		var total int64
+		for _, v := range internal {
+			total += int64(v)
+		}
+		for j := 0; j < maxSwaps; j++ {
+			gain := int64(external[j]) - int64(internal[j])
+			if gain <= 0 {
+				break
+			}
+			total += gain
+		}
+		ans = max(ans, total)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4087 Maximum Subarray Sum of Fixed Length After at Most K Swaps.rs](./4087%20Maximum%20Subarray%20Sum%20of%20Fixed%20Length%20After%20at%20Most%20K%20Swaps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/
+
+impl Solution {
+    pub fn max_sum(nums: Vec<i32>, length: i32, k: i32) -> i64 {
+        let n = nums.len();
+        let length = length as usize;
+        let max_swaps = (k as usize).min(length).min(n - length);
+        let mut ans = i64::MIN;
+
+        for i in 0..=n - length {
+            let mut internal = nums[i..i + length].to_vec();
+            let mut external = Vec::with_capacity(n - length);
+            external.extend_from_slice(&nums[..i]);
+            external.extend_from_slice(&nums[i + length..]);
+
+            internal.sort_unstable();
+            external.sort_unstable_by(|a, b| b.cmp(a));
+
+            let mut total: i64 = internal.iter().map(|&v| v as i64).sum();
+            for j in 0..max_swaps {
+                let gain = external[j] as i64 - internal[j] as i64;
+                if gain <= 0 {
+                    break;
+                }
+                total += gain;
+            }
+            ans = ans.max(total);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4087](https://leetcode.cn/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/) · [LeetCode #4087](https://leetcode.com/problems/maximum-subarray-sum-of-fixed-length-after-at-most-k-swaps/description/)。

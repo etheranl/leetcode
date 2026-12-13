@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-consistent-columns-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-consistent-columns-in-a-grid/description/) · [源码文件](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-consistent-columns-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-consistent-columns-in-a-grid/description/) | 源码：[JavaScript](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.js) · [Go](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.go) · [Rust](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3989 Maximum Consistent Columns in a Grid.js](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.js)
 
 ```javascript
@@ -193,10 +195,80 @@ var maxConsistentColumns = function(grid, limit) {
 };
 ```
 
+### Go
+
+> 源码：[3989 Maximum Consistent Columns in a Grid.go](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-consistent-columns-in-a-grid/description/
+
+func maxConsistentColumns(grid [][]int, limit int) (ans int) {
+	n := len(grid[0])
+	f := make([]int, n)
+	for i := range n {
+	next:
+		for j := i - 1; j >= 0; j-- { // 枚举上一个保留的列
+			if f[j] <= f[i] {
+				continue
+			}
+			for _, row := range grid {
+				if abs(row[i]-row[j]) > limit {
+					continue next // 列 i 和列 j 不是一致的
+				}
+			}
+			f[i] = f[j]
+		}
+		f[i]++
+		ans = max(ans, f[i])
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3989 Maximum Consistent Columns in a Grid.rs](./3989%20Maximum%20Consistent%20Columns%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-consistent-columns-in-a-grid/description/
+
+impl Solution {
+    pub fn max_consistent_columns(grid: Vec<Vec<i32>>, limit: i32) -> i32 {
+        let n = grid[0].len();
+        let limit = limit as i64;
+        let mut f = vec![0i32; n];
+        let mut ans = 0i32;
+
+        for i in 0..n {
+            for j in (0..i).rev() {
+                if f[j] <= f[i] {
+                    continue;
+                }
+                if grid.iter().all(|row| (row[i] as i64 - row[j] as i64).abs() <= limit) {
+                    f[i] = f[j];
+                }
+            }
+            f[i] += 1;
+            ans = ans.max(f[i]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3989](https://leetcode.cn/problems/maximum-consistent-columns-in-a-grid/description/) · [LeetCode #3989](https://leetcode.com/problems/maximum-consistent-columns-in-a-grid/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-delayed-arrival-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-delayed-arrival-time/description/) · [源码文件](./2651%20Calculate%20Delayed%20Arrival%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-delayed-arrival-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-delayed-arrival-time/description/) | 源码：[JavaScript](./2651%20Calculate%20Delayed%20Arrival%20Time.js) · [Go](./2651%20Calculate%20Delayed%20Arrival%20Time.go) · [Rust](./2651%20Calculate%20Delayed%20Arrival%20Time.rs)
 
 ## 题目描述
 
@@ -68,6 +68,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2651 Calculate Delayed Arrival Time.js](./2651%20Calculate%20Delayed%20Arrival%20Time.js)
 
 ```javascript
@@ -85,9 +87,35 @@ function findDelayedArrivalTime(arrivalTime, delayedTime) {
 }
 ```
 
+### Go
+
+> 源码：[2651 Calculate Delayed Arrival Time.go](./2651%20Calculate%20Delayed%20Arrival%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/calculate-delayed-arrival-time/description/
+
+func findDelayedArrivalTime(arrivalTime int, delayedTime int) int {
+	return (arrivalTime + delayedTime) % 24
+}
+```
+
+### Rust
+
+> 源码：[2651 Calculate Delayed Arrival Time.rs](./2651%20Calculate%20Delayed%20Arrival%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/calculate-delayed-arrival-time/description/
+
+impl Solution {
+    pub fn find_delayed_arrival_time(arrival_time: i32, delayed_time: i32) -> i32 {
+        (arrival_time + delayed_time) % 24
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2651](https://leetcode.cn/problems/calculate-delayed-arrival-time/description/) · [LeetCode #2651](https://leetcode.com/problems/calculate-delayed-arrival-time/description/)。

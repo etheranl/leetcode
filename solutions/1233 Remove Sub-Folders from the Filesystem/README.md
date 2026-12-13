@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`字典树`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-sub-folders-from-the-filesystem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/description/) · [源码文件](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-sub-folders-from-the-filesystem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/description/) | 源码：[JavaScript](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.js) · [Go](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.go) · [Rust](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1233 Remove Sub-Folders from the Filesystem.js](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.js)
 
 ```javascript
@@ -117,9 +119,83 @@ function removeSubfolders(folder) {
 }
 ```
 
+### Go
+
+> 源码：[1233 Remove Sub-Folders from the Filesystem.go](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/description/
+
+func removeSubfolders(folder []string) []string {
+	sort.Strings(folder)
+	ans := []string{folder[0]}
+	for _, f := range folder[1:] {
+		m, n := len(ans[len(ans)-1]), len(f)
+		if m >= n || !(ans[len(ans)-1] == f[:m] && f[m] == '/') {
+			ans = append(ans, f)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1233 Remove Sub-Folders from the Filesystem.rs](./1233%20Remove%20Sub-Folders%20from%20the%20Filesystem.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/description/
+
+use std::collections::HashMap;
+
+enum Folder<'a> {
+    Internal(HashMap<&'a str, Self>),
+    Leaf(&'a str),
+}
+
+impl Solution {
+    fn dfs(node: &Folder, result: &mut Vec<String>) {
+        match node {
+            Folder::Internal(children) => {
+                for child in children.values() {
+                    Self::dfs(child, result);
+                }
+            }
+            &Folder::Leaf(path) => result.push(path.to_string()),
+        }
+    }
+
+    pub fn remove_subfolders(folder: Vec<String>) -> Vec<String> {
+        let mut root = Folder::Internal(HashMap::new());
+
+        'outer: for path in folder.iter().map(String::as_str) {
+            let mut node = &mut root;
+
+            for name in path.split('/').skip(1) {
+                match node {
+                    Folder::Internal(children) => {
+                        node = children.entry(name).or_insert_with(|| Folder::Internal(HashMap::new()));
+                    }
+                    Folder::Leaf(_) => continue 'outer,
+                }
+            }
+
+            *node = Folder::Leaf(path);
+        }
+
+        let mut result = Vec::new();
+
+        Self::dfs(&root, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1233](https://leetcode.cn/problems/remove-sub-folders-from-the-filesystem/description/) · [LeetCode #1233](https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/description/)。

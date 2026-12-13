@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-characters-to-make-fancy-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-characters-to-make-fancy-string/description/) · [源码文件](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-characters-to-make-fancy-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-characters-to-make-fancy-string/description/) | 源码：[JavaScript](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.js) · [Go](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.go) · [Rust](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1957 Delete Characters to Make Fancy String.js](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.js)
 
 ```javascript
@@ -123,9 +125,69 @@ var makeFancyString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1957 Delete Characters to Make Fancy String.go](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-characters-to-make-fancy-string/description/
+
+func makeFancyString(s string) string {
+	ans := []byte{}
+	for i, ch := range s {
+		if c := byte(ch); i < 2 || c != s[i-1] || c != s[i-2] {
+			ans = append(ans, c)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1957 Delete Characters to Make Fancy String.rs](./1957%20Delete%20Characters%20to%20Make%20Fancy%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-characters-to-make-fancy-string/description/
+
+impl Solution {
+    pub fn make_fancy_string(s: String) -> String {
+        let mut s = s.into_bytes();
+        let slice = s.as_mut_slice();
+        let mut writer = 0;
+        let mut i = 0;
+        let mut prev = 0;
+        let mut count = 0_u8;
+
+        while let Some(&c) = slice.get(i) {
+            i += 1;
+
+            if c == prev {
+                if count < 2 {
+                    count += 1;
+                } else {
+                    continue;
+                }
+            } else {
+                prev = c;
+                count = 1;
+            }
+
+            slice[writer] = c;
+            writer += 1;
+        }
+
+        s.truncate(writer);
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1957](https://leetcode.cn/problems/delete-characters-to-make-fancy-string/description/) · [LeetCode #1957](https://leetcode.com/problems/delete-characters-to-make-fancy-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/points-that-intersect-with-cars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/points-that-intersect-with-cars/description/) · [源码文件](./2848%20Points%20That%20Intersect%20With%20Cars.js)
+> [力扣中文题面](https://leetcode.cn/problems/points-that-intersect-with-cars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/points-that-intersect-with-cars/description/) | 源码：[JavaScript](./2848%20Points%20That%20Intersect%20With%20Cars.js) · [Go](./2848%20Points%20That%20Intersect%20With%20Cars.go) · [Rust](./2848%20Points%20That%20Intersect%20With%20Cars.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2848 Points That Intersect With Cars.js](./2848%20Points%20That%20Intersect%20With%20Cars.js)
 
 ```javascript
@@ -112,9 +114,72 @@ function numberOfPoints(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2848 Points That Intersect With Cars.go](./2848%20Points%20That%20Intersect%20With%20Cars.go)
+
+```go
+// @desc see:https://leetcode.com/problems/points-that-intersect-with-cars/description/
+
+func numberOfPoints(nums [][]int) (ans int) {
+	d := [102]int{}
+	for _, e := range nums {
+		start, end := e[0], e[1]
+		d[start]++
+		d[end+1]--
+	}
+	s := 0
+	for _, x := range d {
+		s += x
+		if s > 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2848 Points That Intersect With Cars.rs](./2848%20Points%20That%20Intersect%20With%20Cars.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/points-that-intersect-with-cars/description/
+
+impl Solution {
+    pub fn number_of_points(nums: Vec<Vec<i32>>) -> i32 {
+        let mut events = Vec::with_capacity(nums.len());
+
+        for num in nums {
+            let [start, end] = num.try_into().ok().unwrap();
+
+            events.extend([(start.cast_unsigned()) << 2, ((end.cast_unsigned() + 1) << 2) + 2]);
+        }
+
+        events.sort_unstable();
+
+        let mut result = 0;
+        let mut prev_position = 0;
+        let mut count = 0;
+
+        for event in events {
+            let position = event >> 2;
+            let state = event & 0b_11;
+
+            result += u32::from(count != 0) * (position - prev_position);
+            prev_position = position;
+            count = count + 1 - state;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2848](https://leetcode.cn/problems/points-that-intersect-with-cars/description/) · [LeetCode #2848](https://leetcode.com/problems/points-that-intersect-with-cars/description/)。

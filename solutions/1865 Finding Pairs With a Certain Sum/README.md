@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finding-pairs-with-a-certain-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-pairs-with-a-certain-sum/description/) · [源码文件](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/finding-pairs-with-a-certain-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-pairs-with-a-certain-sum/description/) | 源码：[JavaScript](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.js) · [Go](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.go) · [Rust](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1865 Finding Pairs With a Certain Sum.js](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.js)
 
 ```javascript
@@ -160,9 +162,101 @@ FindSumPairs.prototype.count = function (tot) {
  */
 ```
 
+### Go
+
+> 源码：[1865 Finding Pairs With a Certain Sum.go](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finding-pairs-with-a-certain-sum/description/
+
+type FindSumPairs struct {
+	nums1 []int
+	nums2 []int
+	cnt   map[int]int
+}
+
+func Constructor(nums1 []int, nums2 []int) FindSumPairs {
+	cnt := map[int]int{}
+	for _, x := range nums2 {
+		cnt[x]++
+	}
+	return FindSumPairs{nums1, nums2, cnt}
+}
+
+func (this *FindSumPairs) Add(index int, val int) {
+	this.cnt[this.nums2[index]]--
+	this.nums2[index] += val
+	this.cnt[this.nums2[index]]++
+}
+
+func (this *FindSumPairs) Count(tot int) (ans int) {
+	for _, x := range this.nums1 {
+		ans += this.cnt[tot-x]
+	}
+	return
+}
+
+/**
+ * Your FindSumPairs object will be instantiated and called as such:
+ * obj := Constructor(nums1, nums2);
+ * obj.Add(index,val);
+ * param_2 := obj.Count(tot);
+ */
+```
+
+### Rust
+
+> 源码：[1865 Finding Pairs With a Certain Sum.rs](./1865%20Finding%20Pairs%20With%20a%20Certain%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finding-pairs-with-a-certain-sum/description/
+
+use std::collections::HashMap;
+
+struct FindSumPairs {
+    nums1: Vec<i32>,
+    nums2: Vec<i32>,
+    cnt: HashMap<i32, i32>,
+}
+
+impl FindSumPairs {
+    fn new(nums1: Vec<i32>, nums2: Vec<i32>) -> Self {
+        let mut cnt = HashMap::new();
+        for &x in &nums2 {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        Self { nums1, nums2, cnt }
+    }
+
+    fn add(&mut self, index: i32, val: i32) {
+        let i = index as usize;
+        let old_val = self.nums2[i];
+        *self.cnt.entry(old_val).or_insert(0) -= 1;
+        if self.cnt[&old_val] == 0 {
+            self.cnt.remove(&old_val);
+        }
+
+        self.nums2[i] += val;
+        let new_val = self.nums2[i];
+        *self.cnt.entry(new_val).or_insert(0) += 1;
+    }
+
+    fn count(&self, tot: i32) -> i32 {
+        let mut ans = 0;
+        for &x in &self.nums1 {
+            let target = tot - x;
+            if let Some(&c) = self.cnt.get(&target) {
+                ans += c;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1865](https://leetcode.cn/problems/finding-pairs-with-a-certain-sum/description/) · [LeetCode #1865](https://leetcode.com/problems/finding-pairs-with-a-certain-sum/description/)。

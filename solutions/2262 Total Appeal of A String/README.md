@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-appeal-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-appeal-of-a-string/description/) · [源码文件](./2262%20Total%20Appeal%20of%20A%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-appeal-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-appeal-of-a-string/description/) | 源码：[JavaScript](./2262%20Total%20Appeal%20of%20A%20String.js) · [Go](./2262%20Total%20Appeal%20of%20A%20String.go) · [Rust](./2262%20Total%20Appeal%20of%20A%20String.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2262 Total Appeal of A String.js](./2262%20Total%20Appeal%20of%20A%20String.js)
 
 ```javascript
@@ -138,9 +140,60 @@ function appealSum(s) {
 }
 ```
 
+### Go
+
+> 源码：[2262 Total Appeal of A String.go](./2262%20Total%20Appeal%20of%20A%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-appeal-of-a-string/description/
+
+func appealSum(s string) int64 {
+	var ans, t int64
+	pos := make([]int, 26)
+	for i := range pos {
+		pos[i] = -1
+	}
+	for i, c := range s {
+		c -= 'a'
+		t += int64(i - pos[c])
+		ans += t
+		pos[c] = i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2262 Total Appeal of A String.rs](./2262%20Total%20Appeal%20of%20A%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-appeal-of-a-string/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn appeal_sum(s: String) -> i64 {
+        let mut prev_indices = [0_u32; 26];
+        let mut i = 0;
+        let mut result = 0_u64;
+        let mut appeal = 0;
+
+        for c in s.into_bytes() {
+            i += 1;
+            appeal += i - mem::replace(&mut prev_indices[usize::from(c) - usize::from(b'a')], i);
+            result += u64::from(appeal);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2262](https://leetcode.cn/problems/total-appeal-of-a-string/description/) · [LeetCode #2262](https://leetcode.com/problems/total-appeal-of-a-string/description/)。

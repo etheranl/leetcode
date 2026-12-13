@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-rearrangement-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-rearrangement-queries/description/) · [源码文件](./2983%20Palindrome%20Rearrangement%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-rearrangement-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-rearrangement-queries/description/) | 源码：[JavaScript](./2983%20Palindrome%20Rearrangement%20Queries.js) · [Go](./2983%20Palindrome%20Rearrangement%20Queries.go) · [Rust](./2983%20Palindrome%20Rearrangement%20Queries.rs)
 
 ## 题目描述
 
@@ -162,6 +162,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2983 Palindrome Rearrangement Queries.js](./2983%20Palindrome%20Rearrangement%20Queries.js)
 
 ```javascript
@@ -248,9 +250,175 @@ function arraysEqual(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[2983 Palindrome Rearrangement Queries.go](./2983%20Palindrome%20Rearrangement%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-rearrangement-queries/description/
+
+func canMakePalindromeQueries(s string, queries [][]int) (ans []bool) {
+	n := len(s)
+	m := n / 2
+	t := reverse(s[m:])
+	s = s[:m]
+
+	pre1 := make([][]int, m+1)
+	pre2 := make([][]int, m+1)
+	diff := make([]int, m+1)
+	pre1[0] = make([]int, 26)
+	pre2[0] = make([]int, 26)
+
+	for i := 1; i <= m; i++ {
+		pre1[i] = slices.Clone(pre1[i-1])
+		pre2[i] = slices.Clone(pre2[i-1])
+		pre1[i][int(s[i-1]-'a')]++
+		pre2[i][int(t[i-1]-'a')]++
+		diff[i] = diff[i-1]
+		if s[i-1] != t[i-1] {
+			diff[i]++
+		}
+	}
+	for _, q := range queries {
+		a, b := q[0], q[1]
+		c, d := n-1-q[3], n-1-q[2]
+		if a <= c {
+			ans = append(ans, check(pre1, pre2, diff, a, b, c, d))
+		} else {
+			ans = append(ans, check(pre2, pre1, diff, c, d, a, b))
+		}
+	}
+	return
+}
+
+func check(pre1, pre2 [][]int, diff []int, a, b, c, d int) bool {
+	if diff[a] > 0 || diff[len(diff)-1]-diff[max(b, d)+1] > 0 {
+		return false
+	}
+
+	if d <= b {
+		return slices.Equal(count(pre1, a, b), count(pre2, a, b))
+	}
+
+	if b < c {
+		return diff[c]-diff[b+1] == 0 && slices.Equal(count(pre1, a, b), count(pre2, a, b)) && slices.Equal(count(pre1, c, d), count(pre2, c, d))
+	}
+
+	cnt1 := sub(count(pre1, a, b), count(pre2, a, c-1))
+	cnt2 := sub(count(pre2, c, d), count(pre1, b+1, d))
+
+	return !slices.Equal(cnt1, []int{}) && !slices.Equal(cnt2, []int{}) && slices.Equal(cnt1, cnt2)
+}
+
+func count(pre [][]int, i, j int) []int {
+	cnt := make([]int, 26)
+	for k := 0; k < 26; k++ {
+		cnt[k] = pre[j+1][k] - pre[i][k]
+	}
+	return cnt
+}
+
+func sub(cnt1, cnt2 []int) []int {
+	cnt := make([]int, 26)
+	for i := 0; i < 26; i++ {
+		cnt[i] = cnt1[i] - cnt2[i]
+		if cnt[i] < 0 {
+			return []int{}
+		}
+	}
+	return cnt
+}
+
+func reverse(s string) string {
+	runes := []rune(s)
+	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
+		runes[i], runes[j] = runes[j], runes[i]
+	}
+	return string(runes)
+}
+```
+
+### Rust
+
+> 源码：[2983 Palindrome Rearrangement Queries.rs](./2983%20Palindrome%20Rearrangement%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-rearrangement-queries/description/
+
+impl Solution {
+    pub fn can_make_palindrome_queries(s: String, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let m = n / 2;
+        let s1 = &bytes[..m];
+        let t: Vec<u8> = bytes[m..].iter().copied().rev().collect();
+
+        let mut pre1 = vec![[0i32; 26]; m + 1];
+        let mut pre2 = vec![[0i32; 26]; m + 1];
+        let mut diff = vec![0i32; m + 1];
+        for i in 1..=m {
+            pre1[i] = pre1[i - 1];
+            pre2[i] = pre2[i - 1];
+            pre1[i][(s1[i - 1] - b'a') as usize] += 1;
+            pre2[i][(t[i - 1] - b'a') as usize] += 1;
+            diff[i] = diff[i - 1] + i32::from(s1[i - 1] != t[i - 1]);
+        }
+
+        let count_range = |pre: &[[i32; 26]], l: usize, r: usize| -> [i32; 26] {
+            let mut cnt = [0i32; 26];
+            for k in 0..26 {
+                cnt[k] = pre[r][k] - pre[l][k];
+            }
+            cnt
+        };
+
+        let sub = |c1: [i32; 26], c2: [i32; 26]| -> Option<[i32; 26]> {
+            let mut cnt = [0i32; 26];
+            for i in 0..26 {
+                cnt[i] = c1[i] - c2[i];
+                if cnt[i] < 0 {
+                    return None;
+                }
+            }
+            Some(cnt)
+        };
+
+        let check = |pre1: &[[i32; 26]], pre2: &[[i32; 26]], a: usize, b: usize, c: usize, d: usize| -> bool {
+            if diff[a] > 0 || diff[m] - diff[b.max(d) + 1] > 0 {
+                return false;
+            }
+            if d <= b {
+                return count_range(pre1, a, b + 1) == count_range(pre2, a, b + 1);
+            }
+            if b < c {
+                return diff[c] - diff[b + 1] == 0
+                    && count_range(pre1, a, b + 1) == count_range(pre2, a, b + 1)
+                    && count_range(pre1, c, d + 1) == count_range(pre2, c, d + 1);
+            }
+            let cnt1 = sub(count_range(pre1, a, b + 1), count_range(pre2, a, c));
+            let cnt2 = sub(count_range(pre2, c, d + 1), count_range(pre1, b + 1, d + 1));
+            cnt1.is_some() && cnt1 == cnt2
+        };
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let (a, b) = (q[0] as usize, q[1] as usize);
+                let (c, d) = (n - 1 - q[3] as usize, n - 1 - q[2] as usize);
+                if a <= c {
+                    check(&pre1, &pre2, a, b, c, d)
+                } else {
+                    check(&pre2, &pre1, c, d, a, b)
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2983](https://leetcode.cn/problems/palindrome-rearrangement-queries/description/) · [LeetCode #2983](https://leetcode.com/problems/palindrome-rearrangement-queries/description/)。

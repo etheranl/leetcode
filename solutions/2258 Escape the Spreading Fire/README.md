@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/escape-the-spreading-fire/description/) · [LeetCode 英文题面](https://leetcode.com/problems/escape-the-spreading-fire/description/) · [源码文件](./2258%20Escape%20the%20Spreading%20Fire.js)
+> [力扣中文题面](https://leetcode.cn/problems/escape-the-spreading-fire/description/) · [LeetCode 英文题面](https://leetcode.com/problems/escape-the-spreading-fire/description/) | 源码：[JavaScript](./2258%20Escape%20the%20Spreading%20Fire.js) · [Go](./2258%20Escape%20the%20Spreading%20Fire.go) · [Rust](./2258%20Escape%20the%20Spreading%20Fire.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2258 Escape the Spreading Fire.js](./2258%20Escape%20the%20Spreading%20Fire.js)
 
@@ -244,9 +246,256 @@ function maximumMinutes(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2258 Escape the Spreading Fire.go](./2258%20Escape%20the%20Spreading%20Fire.go)
+
+```go
+// @desc see:https://leetcode.com/problems/escape-the-spreading-fire/description/
+
+func maximumMinutes(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	fire := make([][]bool, m)
+	vis := make([][]bool, m)
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for i := range fire {
+		fire[i] = make([]bool, n)
+		vis[i] = make([]bool, n)
+	}
+	l, r := -1, m*n
+	spread := func(q [][2]int) [][2]int {
+		nq := [][2]int{}
+		for len(q) > 0 {
+			p := q[0]
+			q = q[1:]
+			for k := 0; k < 4; k++ {
+				x, y := p[0]+dirs[k], p[1]+dirs[k+1]
+				if x >= 0 && x < m && y >= 0 && y < n && !fire[x][y] && grid[x][y] == 0 {
+					fire[x][y] = true
+					nq = append(nq, [2]int{x, y})
+				}
+			}
+		}
+		return nq
+	}
+	check := func(t int) bool {
+		for i := range fire {
+			for j := range fire[i] {
+				fire[i][j] = false
+				vis[i][j] = false
+			}
+		}
+		q1 := [][2]int{}
+		for i := 0; i < m; i++ {
+			for j := 0; j < n; j++ {
+				if grid[i][j] == 1 {
+					q1 = append(q1, [2]int{i, j})
+					fire[i][j] = true
+				}
+			}
+		}
+		for ; t > 0 && len(q1) > 0; t-- {
+			q1 = spread(q1)
+		}
+		q2 := [][2]int{{0, 0}}
+		vis[0][0] = true
+		for ; len(q2) > 0; q1 = spread(q1) {
+			for d := len(q2); d > 0; d-- {
+				p := q2[0]
+				q2 = q2[1:]
+				if fire[p[0]][p[1]] {
+					continue
+				}
+				for k := 0; k < 4; k++ {
+					x, y := p[0]+dirs[k], p[1]+dirs[k+1]
+					if x >= 0 && x < m && y >= 0 && y < n && !fire[x][y] && !vis[x][y] && grid[x][y] == 0 {
+						if x == m-1 && y == n-1 {
+							return true
+						}
+						vis[x][y] = true
+						q2 = append(q2, [2]int{x, y})
+					}
+				}
+			}
+		}
+		return false
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	if l == m*n {
+		return int(1e9)
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2258 Escape the Spreading Fire.rs](./2258%20Escape%20the%20Spreading%20Fire.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/escape-the-spreading-fire/description/
+
+use std::collections::VecDeque;
+
+struct Distances {
+    top: u16,
+    left: u16,
+    center: u16,
+    required: u8,
+}
+
+impl Distances {
+    fn update(&mut self, rows: u16, columns: u16, steps: u16, node: (u16, u16)) -> bool {
+        if node.0 == rows - 2 {
+            if node.1 == columns - 1 {
+                self.top = steps;
+            } else {
+                return false;
+            }
+        } else if node.0 == rows - 1 {
+            if node.1 == columns - 2 {
+                self.left = steps;
+            } else if node.1 == columns - 1 {
+                self.center = steps;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+        self.required -= 1;
+
+        self.required == 0
+    }
+}
+
+impl Solution {
+    pub fn maximum_minutes(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut queue = VecDeque::from([(0_u16, 0_u16)]);
+
+        let mut start_distances = Distances {
+            top: u16::MAX,
+            left: u16::MAX,
+            center: u16::MAX,
+            required: 1 + u8::from(grid[rows - 2][columns - 1] == 0) + u8::from(grid[rows - 1][columns - 2] == 0),
+        };
+
+        let mut steps = 1;
+
+        grid[0][0] = 3;
+
+        'outer: loop {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for neighbor in [
+                    (node.0.wrapping_sub(1), node.1),
+                    (node.0, node.1.wrapping_sub(1)),
+                    (node.0, node.1 + 1),
+                    (node.0 + 1, node.1),
+                ] {
+                    if let Some(state) = grid
+                        .get_mut(usize::from(neighbor.0))
+                        .and_then(|row| row.get_mut(usize::from(neighbor.1)))
+                        && *state == 0
+                    {
+                        if start_distances.update(rows as _, columns as _, steps, neighbor) {
+                            break 'outer;
+                        }
+
+                        *state = 3;
+
+                        queue.push_back(neighbor);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                return -1;
+            }
+
+            steps += 1;
+        }
+
+        queue.clear();
+
+        (0..).zip(&grid).for_each(|(y, row)| {
+            queue.extend((0..).zip(row).filter_map(|(x, &value)| (value == 1).then_some((y, x))));
+        });
+
+        let top_state = grid[rows - 2][columns - 1];
+        let left_state = grid[rows - 1][columns - 2];
+
+        let mut fire_distances = Distances {
+            top: if top_state == 1 { 0 } else { u16::MAX },
+            left: if left_state == 1 { 0 } else { u16::MAX },
+            center: u16::MAX,
+            required: 1 + u8::from(matches!(top_state, 0 | 3)) + u8::from(matches!(left_state, 0 | 3)),
+        };
+
+        let mut steps = 1;
+
+        'outer: loop {
+            if queue.is_empty() {
+                return 1_000_000_000;
+            }
+
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for neighbor in [
+                    (node.0.wrapping_sub(1), node.1),
+                    (node.0, node.1.wrapping_sub(1)),
+                    (node.0, node.1 + 1),
+                    (node.0 + 1, node.1),
+                ] {
+                    if let Some(state) = grid
+                        .get_mut(usize::from(neighbor.0))
+                        .and_then(|row| row.get_mut(usize::from(neighbor.1)))
+                        && matches!(state, 0 | 3)
+                    {
+                        if fire_distances.update(rows as _, columns as _, steps, neighbor) {
+                            break 'outer;
+                        }
+
+                        *state = 1;
+
+                        queue.push_back(neighbor);
+                    }
+                }
+            }
+
+            steps += 1;
+        }
+
+        if fire_distances.center < start_distances.center {
+            return -1;
+        }
+
+        let top_diff = i32::from(fire_distances.top) - i32::from(start_distances.top);
+        let left_diff = i32::from(fire_distances.left) - i32::from(start_distances.left);
+        let center_diff = i32::from(fire_distances.center) - i32::from(start_distances.center);
+
+        (top_diff.max(left_diff) - 1).min(center_diff)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2258](https://leetcode.cn/problems/escape-the-spreading-fire/description/) · [LeetCode #2258](https://leetcode.com/problems/escape-the-spreading-fire/description/)。

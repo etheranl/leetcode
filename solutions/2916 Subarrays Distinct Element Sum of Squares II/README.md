@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/description/) · [源码文件](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/description/) | 源码：[JavaScript](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.js) · [Go](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.go) · [Rust](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2916 Subarrays Distinct Element Sum of Squares II.js](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.js)
 
 ```javascript
@@ -206,9 +208,207 @@ function sumCounts(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2916 Subarrays Distinct Element Sum of Squares II.go](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/description/
+
+const mod = 1_000_000_007
+
+type node struct {
+	l, r       int
+	sum, sumSq int
+	lazy       int
+}
+
+type segmentTree struct {
+	tr []node
+}
+
+func newSegmentTree(n int) *segmentTree {
+	st := &segmentTree{tr: make([]node, n<<2)}
+	st.build(1, 0, n-1)
+	return st
+}
+
+func (st *segmentTree) build(u, l, r int) {
+	st.tr[u].l, st.tr[u].r = l, r
+	if l == r {
+		return
+	}
+	mid := (l + r) >> 1
+	st.build(u<<1, l, mid)
+	st.build(u<<1|1, mid+1, r)
+}
+
+func (st *segmentTree) apply(u, v int) {
+	length := st.tr[u].r - st.tr[u].l + 1
+	st.tr[u].sumSq += 2*v*st.tr[u].sum + v*v*length
+	st.tr[u].sum += v * length
+	st.tr[u].lazy += v
+}
+
+func (st *segmentTree) pushdown(u int) {
+	if st.tr[u].lazy != 0 {
+		st.apply(u<<1, st.tr[u].lazy)
+		st.apply(u<<1|1, st.tr[u].lazy)
+		st.tr[u].lazy = 0
+	}
+}
+
+func (st *segmentTree) pushup(u int) {
+	st.tr[u].sum = st.tr[u<<1].sum + st.tr[u<<1|1].sum
+	st.tr[u].sumSq = st.tr[u<<1].sumSq + st.tr[u<<1|1].sumSq
+}
+
+func (st *segmentTree) modify(u, l, r, v int) {
+	if st.tr[u].l >= l && st.tr[u].r <= r {
+		st.apply(u, v)
+		return
+	}
+	st.pushdown(u)
+	mid := (st.tr[u].l + st.tr[u].r) >> 1
+	if l <= mid {
+		st.modify(u<<1, l, r, v)
+	}
+	if r > mid {
+		st.modify(u<<1|1, l, r, v)
+	}
+	st.pushup(u)
+}
+
+func sumCounts(nums []int) int {
+	n := len(nums)
+	st := newSegmentTree(n)
+	last := map[int]int{}
+	ans := 0
+	for i, x := range nums {
+		p, ok := last[x]
+		if !ok {
+			p = -1
+		}
+		st.modify(1, p+1, i, 1)
+		last[x] = i
+		ans = (ans + st.tr[1].sumSq) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2916 Subarrays Distinct Element Sum of Squares II.rs](./2916%20Subarrays%20Distinct%20Element%20Sum%20of%20Squares%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/description/
+
+use std::collections::HashMap;
+
+const MOD: i64 = 1_000_000_007;
+
+#[derive(Clone, Copy)]
+struct Node {
+    l: i32,
+    r: i32,
+    sum: i64,
+    sum_sq: i64,
+    lazy: i32,
+}
+
+struct SegmentTree {
+    tr: Vec<Node>,
+}
+
+impl SegmentTree {
+    fn new(n: i32) -> Self {
+        let mut st = Self {
+            tr: vec![
+                Node {
+                    l: 0,
+                    r: 0,
+                    sum: 0,
+                    sum_sq: 0,
+                    lazy: 0,
+                };
+                (n as usize) << 2
+            ],
+        };
+        st.build(1, 0, n - 1);
+        st
+    }
+
+    fn build(&mut self, u: usize, l: i32, r: i32) {
+        self.tr[u].l = l;
+        self.tr[u].r = r;
+        if l == r {
+            return;
+        }
+        let mid = (l + r) >> 1;
+        self.build(u << 1, l, mid);
+        self.build(u << 1 | 1, mid + 1, r);
+    }
+
+    fn apply(&mut self, u: usize, v: i32) {
+        let len = (self.tr[u].r - self.tr[u].l + 1) as i64;
+        let add = v as i64;
+        self.tr[u].sum_sq += 2 * add * self.tr[u].sum + add * add * len;
+        self.tr[u].sum += add * len;
+        self.tr[u].lazy += v;
+    }
+
+    fn pushdown(&mut self, u: usize) {
+        if self.tr[u].lazy != 0 {
+            let lazy = self.tr[u].lazy;
+            self.apply(u << 1, lazy);
+            self.apply(u << 1 | 1, lazy);
+            self.tr[u].lazy = 0;
+        }
+    }
+
+    fn pushup(&mut self, u: usize) {
+        self.tr[u].sum = self.tr[u << 1].sum + self.tr[u << 1 | 1].sum;
+        self.tr[u].sum_sq = self.tr[u << 1].sum_sq + self.tr[u << 1 | 1].sum_sq;
+    }
+
+    fn modify(&mut self, u: usize, l: i32, r: i32, v: i32) {
+        if self.tr[u].l >= l && self.tr[u].r <= r {
+            self.apply(u, v);
+            return;
+        }
+        self.pushdown(u);
+        let mid = (self.tr[u].l + self.tr[u].r) >> 1;
+        if l <= mid {
+            self.modify(u << 1, l, r, v);
+        }
+        if r > mid {
+            self.modify(u << 1 | 1, l, r, v);
+        }
+        self.pushup(u);
+    }
+}
+
+impl Solution {
+    pub fn sum_counts(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i32;
+        let mut st = SegmentTree::new(n);
+        let mut last = HashMap::new();
+        let mut ans = 0_i64;
+        for (i, &x) in nums.iter().enumerate() {
+            let p = *last.get(&x).unwrap_or(&-1);
+            st.modify(1, p + 1, i as i32, 1);
+            last.insert(x, i as i32);
+            ans = (ans + st.tr[1].sum_sq) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2916](https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/description/) · [LeetCode #2916](https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/description/)。

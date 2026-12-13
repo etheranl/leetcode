@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-the-lonely-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-the-lonely-nodes/description/) · [源码文件](./1469%20Find%20All%20The%20Lonely%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-the-lonely-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-the-lonely-nodes/description/) | 源码：[JavaScript](./1469%20Find%20All%20The%20Lonely%20Nodes.js) · [Go](./1469%20Find%20All%20The%20Lonely%20Nodes.go) · [Rust](./1469%20Find%20All%20The%20Lonely%20Nodes.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1469 Find All The Lonely Nodes.js](./1469%20Find%20All%20The%20Lonely%20Nodes.js)
 
 ```javascript
@@ -133,9 +135,77 @@ function getLonelyNodes(root) {
 }
 ```
 
+### Go
+
+> 源码：[1469 Find All The Lonely Nodes.go](./1469%20Find%20All%20The%20Lonely%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-the-lonely-nodes/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+ func getLonelyNodes(root *TreeNode) (ans []int) {
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil || (root.Left == root.Right) {
+			return
+		}
+		if root.Left == nil {
+			ans = append(ans, root.Right.Val)
+		}
+		if root.Right == nil {
+			ans = append(ans, root.Left.Val)
+		}
+		dfs(root.Left)
+		dfs(root.Right)
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1469 Find All The Lonely Nodes.rs](./1469%20Find%20All%20The%20Lonely%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-the-lonely-nodes/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn get_lonely_nodes(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut Vec<i32>) {
+            let Some(rc) = node else { return; };
+            let n = rc.borrow();
+            match (&n.left, &n.right) {
+                (None, None) => return,
+                (None, Some(r)) => ans.push(r.borrow().val),
+                (Some(l), None) => ans.push(l.borrow().val),
+                (Some(_), Some(_)) => {}
+            }
+            dfs(&n.left, ans);
+            dfs(&n.right, ans);
+        }
+
+        let mut ans = Vec::new();
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1469](https://leetcode.cn/problems/find-all-the-lonely-nodes/description/) · [LeetCode #1469](https://leetcode.com/problems/find-all-the-lonely-nodes/description/)。

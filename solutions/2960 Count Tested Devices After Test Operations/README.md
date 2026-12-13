@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-tested-devices-after-test-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-tested-devices-after-test-operations/description/) · [源码文件](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-tested-devices-after-test-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-tested-devices-after-test-operations/description/) | 源码：[JavaScript](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.js) · [Go](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.go) · [Rust](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2960 Count Tested Devices After Test Operations.js](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.js)
 
 ```javascript
@@ -130,9 +132,44 @@ function countTestedDevices(batteryPercentages) {
 }
 ```
 
+### Go
+
+> 源码：[2960 Count Tested Devices After Test Operations.go](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-tested-devices-after-test-operations/description/
+
+func countTestedDevices(batteryPercentages []int) (ans int) {
+	for _, x := range batteryPercentages {
+		if x > ans {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2960 Count Tested Devices After Test Operations.rs](./2960%20Count%20Tested%20Devices%20After%20Test%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-tested-devices-after-test-operations/description/
+
+impl Solution {
+    pub fn count_tested_devices(battery_percentages: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        for x in battery_percentages {
+            ans += if x > ans { 1 } else { 0 };
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2960](https://leetcode.cn/problems/count-tested-devices-after-test-operations/description/) · [LeetCode #2960](https://leetcode.com/problems/count-tested-devices-after-test-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-ways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-ways/description/) · [源码文件](./91%20Decode%20Ways.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-ways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-ways/description/) | 源码：[JavaScript](./91%20Decode%20Ways.js) · [Go](./91%20Decode%20Ways.go) · [Rust](./91%20Decode%20Ways.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[91 Decode Ways.js](./91%20Decode%20Ways.js)
 
 ```javascript
@@ -150,9 +152,68 @@ var numDecodings = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[91 Decode Ways.go](./91%20Decode%20Ways.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-ways/description/
+
+func numDecodings(s string) int {
+	n := len(s)
+	f := make([]int, n+1)
+	f[0] = 1
+	for i := 1; i <= n; i++ {
+		if s[i-1] != '0' {
+			f[i] = f[i-1]
+		}
+		if i > 1 && (s[i-2] == '1' || (s[i-2] == '2' && s[i-1] <= '6')) {
+			f[i] += f[i-2]
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[91 Decode Ways.rs](./91%20Decode%20Ways.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-ways/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn num_decodings(s: String) -> i32 {
+        let s = s.into_bytes();
+
+        s.last().map_or(1, |last| {
+            let mut cache_2 = 1;
+            let mut cache_1 = i32::from(*last != b'0');
+
+            for window in s.windows(2).rev() {
+                cache_2 = match window {
+                    [b'0', _] => mem::replace(&mut cache_1, 0),
+                    [b'1', _] | [b'2', b'0'..=b'6'] => {
+                        let new_cache_1 = cache_1 + cache_2;
+
+                        mem::replace(&mut cache_1, new_cache_1)
+                    }
+                    _ => cache_1,
+                };
+            }
+
+            cache_1
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #91](https://leetcode.cn/problems/decode-ways/description/) · [LeetCode #91](https://leetcode.com/problems/decode-ways/description/)。

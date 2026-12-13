@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-changing-keys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-changing-keys/description/) · [源码文件](./3019%20Number%20of%20Changing%20Keys.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-changing-keys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-changing-keys/description/) | 源码：[JavaScript](./3019%20Number%20of%20Changing%20Keys.js) · [Go](./3019%20Number%20of%20Changing%20Keys.go) · [Rust](./3019%20Number%20of%20Changing%20Keys.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3019 Number of Changing Keys.js](./3019%20Number%20of%20Changing%20Keys.js)
 
 ```javascript
@@ -112,9 +114,49 @@ function countKeyChanges(s) {
 }
 ```
 
+### Go
+
+> 源码：[3019 Number of Changing Keys.go](./3019%20Number%20of%20Changing%20Keys.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-changing-keys/description/
+
+func countKeyChanges(s string) (ans int) {
+	s = strings.ToLower(s)
+	for i, c := range s[1:] {
+		if byte(c) != s[i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3019 Number of Changing Keys.rs](./3019%20Number%20of%20Changing%20Keys.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-changing-keys/description/
+
+impl Solution {
+    pub fn count_key_changes(s: String) -> i32 {
+        let s = s.to_lowercase();
+        let bytes = s.as_bytes();
+        let mut ans = 0;
+        for i in 1..bytes.len() {
+            if bytes[i] != bytes[i - 1] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3019](https://leetcode.cn/problems/number-of-changing-keys/description/) · [LeetCode #3019](https://leetcode.com/problems/number-of-changing-keys/description/)。

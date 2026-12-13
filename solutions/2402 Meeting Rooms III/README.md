@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms-iii/description/) · [源码文件](./2402%20Meeting%20Rooms%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms-iii/description/) | 源码：[JavaScript](./2402%20Meeting%20Rooms%20III.js) · [Go](./2402%20Meeting%20Rooms%20III.go) · [Rust](./2402%20Meeting%20Rooms%20III.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2402 Meeting Rooms III.js](./2402%20Meeting%20Rooms%20III.js)
 
 ```javascript
@@ -180,9 +182,152 @@ var mostBooked = function(n, meetings) {
 };
 ```
 
+### Go
+
+> 源码：[2402 Meeting Rooms III.go](./2402%20Meeting%20Rooms%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/meeting-rooms-iii/description/
+
+func mostBooked(n int, meetings [][]int) int {
+	sort.Slice(meetings, func(i, j int) bool { return meetings[i][0] < meetings[j][0] })
+	idle := hp{make([]int, n)}
+	for i := 0; i < n; i++ {
+		idle.IntSlice[i] = i
+	}
+	busy := hp2{}
+	cnt := make([]int, n)
+	for _, v := range meetings {
+		s, e := v[0], v[1]
+		for len(busy) > 0 && busy[0].end <= s {
+			heap.Push(&idle, heap.Pop(&busy).(pair).i)
+		}
+		var i int
+		if idle.Len() > 0 {
+			i = heap.Pop(&idle).(int)
+			heap.Push(&busy, pair{e, i})
+		} else {
+			x := heap.Pop(&busy).(pair)
+			i = x.i
+			heap.Push(&busy, pair{x.end + e - s, i})
+		}
+		cnt[i]++
+	}
+	ans := 0
+	for i, v := range cnt {
+		if cnt[ans] < v {
+			ans = i
+		}
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+type pair struct{ end, i int }
+type hp2 []pair
+
+func (h hp2) Len() int { return len(h) }
+func (h hp2) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.end < b.end || a.end == b.end && a.i < b.i
+}
+func (h hp2) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp2) Push(v any)   { *h = append(*h, v.(pair)) }
+func (h *hp2) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2402 Meeting Rooms III.rs](./2402%20Meeting%20Rooms%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/meeting-rooms-iii/description/
+
+use std::cmp::Reverse;
+use std::collections::binary_heap::PeekMut;
+use std::collections::{BinaryHeap, VecDeque};
+
+impl Solution {
+    pub fn most_booked(n: i32, meetings: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned();
+
+        let mut meetings = meetings
+            .into_iter()
+            .map(|meeting| {
+                let [start, end] = meeting.try_into().ok().unwrap();
+
+                (start.cast_unsigned(), end.cast_unsigned())
+            })
+            .collect::<Vec<_>>();
+
+        meetings.sort_unstable_by_key(|&(start, _)| start);
+
+        let mut deallocate_queue = BinaryHeap::<Reverse<(u32, u8)>>::new();
+        let mut allocate_queue = VecDeque::new();
+        let usage = &mut [0_u32; 100][..n as usize];
+        let mut free_rooms = (0..n as u8).map(Reverse).collect::<BinaryHeap<_>>();
+
+        for (start, end) in meetings {
+            while let Some(mut top) = deallocate_queue.peek_mut() {
+                let Reverse((time, room)) = *top;
+
+                if time <= start {
+                    if let Some(allocate_request) = allocate_queue.pop_front() {
+                        usage[usize::from(room)] += 1;
+                        top.0.0 += allocate_request;
+                    } else {
+                        PeekMut::pop(top);
+                        free_rooms.push(Reverse(room));
+                    }
+                } else {
+                    break;
+                }
+            }
+
+            if let Some(Reverse(free_room)) = free_rooms.pop() {
+                usage[usize::from(free_room)] += 1;
+
+                deallocate_queue.push(Reverse((end, free_room)));
+            } else {
+                allocate_queue.push_back(end - start);
+            }
+        }
+
+        while let Some(allocate_request) = allocate_queue.pop_front() {
+            let top = &mut *deallocate_queue.peek_mut().unwrap();
+
+            usage[usize::from(top.0.1)] += 1;
+            top.0.0 += allocate_request;
+        }
+
+        let mut max_room = 0;
+        let mut max_room_count = 0;
+
+        (0..).zip(usage).for_each(|(room, &mut count)| {
+            if count > max_room_count {
+                max_room_count = count;
+                max_room = room;
+            }
+        });
+
+        max_room
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2402](https://leetcode.cn/problems/meeting-rooms-iii/description/) · [LeetCode #2402](https://leetcode.com/problems/meeting-rooms-iii/description/)。

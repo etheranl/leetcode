@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-distinct-ways-to-form-target-from-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-distinct-ways-to-form-target-from-two-strings/description/) · [源码文件](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-distinct-ways-to-form-target-from-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-distinct-ways-to-form-target-from-two-strings/description/) | 源码：[JavaScript](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.js) · [Go](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.go) · [Rust](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3981 Count Distinct Ways to Form Target from Two Strings.js](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.js)
 
 ```javascript
@@ -213,10 +215,149 @@ var interleaveCharacters = function(word1, word2, target) {
 };
 ```
 
+### Go
+
+> 源码：[3981 Count Distinct Ways to Form Target from Two Strings.go](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-distinct-ways-to-form-target-from-two-strings/description/
+
+import "math"
+func interleaveCharacters(word1, word2, target string) int {
+	const mod = 1_000_000_007
+	n, m1, m2 := len(target), len(word1), len(word2)
+	f := make([][][]int, n+1)
+	for i := range f {
+		f[i] = make([][]int, m1+2)
+		for j := range f[i] {
+			f[i][j] = make([]int, m2+2)
+		}
+	}
+	for j := 1; j < m1+2; j++ {
+		for k := 1; k < m2+2; k++ {
+			f[0][j][k] = 1
+		}
+	}
+
+	for i, ch := range target {
+		for j := range m1 + 1 {
+			// j+k >= i+1
+			for k := max(0, i+1-j); k <= m2; k++ {
+				res := f[i+1][j][k+1] + f[i+1][j+1][k] - f[i+1][j][k]
+				if j > 0 && word1[j-1] == byte(ch) {
+					res += f[i][j][k+1] - f[i][j][k]
+				}
+				if k > 0 && word2[k-1] == byte(ch) {
+					res += f[i][j+1][k] - f[i][j][k]
+				}
+				f[i+1][j+1][k+1] = res % mod
+			}
+		}
+	}
+
+	ans := f[n][m1+1][m2+1] - f[n][m1+1][1] - f[n][1][m2+1]
+	return (ans%mod + mod) % mod // 保证 ans 非负
+}
+
+func interleaveCharacters1(word1, word2, target string) int {
+	const mod = 1_000_000_007
+	n, m1, m2 := len(target), len(word1), len(word2)
+	memo := make([][][]int, n)
+	for i := range memo {
+		memo[i] = make([][]int, m1+1)
+		for j := range memo[i] {
+			memo[i][j] = make([]int, m2+1)
+			for p := range memo[i][j] {
+				memo[i][j][p] = math.MinInt
+			}
+		}
+	}
+
+	var dfs func(int, int, int) int
+	dfs = func(i, j, k int) int {
+		if j < -1 || k < -1 || j+k+1 < i {
+			return 0
+		}
+		if i < 0 {
+			return 1
+		}
+		p := &memo[i][j+1][k+1]
+		if *p != math.MinInt {
+			return *p
+		}
+
+		// 不选 word1[j] 或 word2[k]（至少一个不在 target 中）
+		res := dfs(i, j-1, k) + dfs(i, j, k-1) - dfs(i, j-1, k-1) // 容斥
+
+		// 选 word1[j] 和 word2[k]（都在 target 中）
+		if j >= 0 && word1[j] == target[i] {
+			// 选 word1[j]，减去不选 word2[k] 的方案数，就是 word2[k] 也在 target 中的方案数
+			res += dfs(i-1, j-1, k) - dfs(i-1, j-1, k-1)
+		}
+		if k >= 0 && word2[k] == target[i] {
+			// 选 word2[k]，减去不选 word1[j] 的方案数，就是 word1[j] 也在 target 中的方案数
+			res += dfs(i-1, j, k-1) - dfs(i-1, j-1, k-1)
+		}
+
+		res %= mod
+		*p = res
+		return res
+	}
+
+	ans := dfs(n-1, m1-1, m2-1) - dfs(n-1, m1-1, -1) - dfs(n-1, -1, m2-1)
+	return (ans%mod + mod) % mod // 保证 ans 非负
+}
+```
+
+### Rust
+
+> 源码：[3981 Count Distinct Ways to Form Target from Two Strings.rs](./3981%20Count%20Distinct%20Ways%20to%20Form%20Target%20from%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-distinct-ways-to-form-target-from-two-strings/description/
+
+impl Solution {
+    pub fn interleave_characters(word1: String, word2: String, target: String) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let w1 = word1.as_bytes();
+        let w2 = word2.as_bytes();
+        let t = target.as_bytes();
+        let (n, m1, m2) = (t.len(), w1.len(), w2.len());
+
+        let mut f = vec![vec![vec![0i64; m2 + 2]; m1 + 2]; n + 1];
+        for j in 1..m1 + 2 {
+            for k in 1..m2 + 2 {
+                f[0][j][k] = 1;
+            }
+        }
+
+        for (i, &ch) in t.iter().enumerate() {
+            for j in 0..=m1 {
+                let start_k = (i + 1).saturating_sub(j);
+                for k in start_k..=m2 {
+                    let mut res = f[i + 1][j][k + 1] + f[i + 1][j + 1][k] - f[i + 1][j][k];
+                    if j > 0 && w1[j - 1] == ch {
+                        res += f[i][j][k + 1] - f[i][j][k];
+                    }
+                    if k > 0 && w2[k - 1] == ch {
+                        res += f[i][j + 1][k] - f[i][j][k];
+                    }
+                    f[i + 1][j + 1][k + 1] = res.rem_euclid(MOD);
+                }
+            }
+        }
+
+        let ans = f[n][m1 + 1][m2 + 1] - f[n][m1 + 1][1] - f[n][1][m2 + 1];
+        ans.rem_euclid(MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3981](https://leetcode.cn/problems/count-distinct-ways-to-form-target-from-two-strings/description/) · [LeetCode #3981](https://leetcode.com/problems/count-distinct-ways-to-form-target-from-two-strings/description/)。

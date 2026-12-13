@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-digit-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-digit-number/description/) · [源码文件](./3908%20Valid%20Digit%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-digit-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-digit-number/description/) | 源码：[JavaScript](./3908%20Valid%20Digit%20Number.js) · [Go](./3908%20Valid%20Digit%20Number.go) · [Rust](./3908%20Valid%20Digit%20Number.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3908 Valid Digit Number.js](./3908%20Valid%20Digit%20Number.js)
 
 ```javascript
@@ -136,9 +138,45 @@ function validDigit(n, x) {
 }
 ```
 
+### Go
+
+> 源码：[3908 Valid Digit Number.go](./3908%20Valid%20Digit%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-digit-number/description/
+
+func validDigit(n int, x int) bool {
+	hasX := false
+	for n > 9 {
+		hasX = hasX || (n%10 == x)
+		n /= 10
+	}
+	return hasX && (n != x)
+}
+```
+
+### Rust
+
+> 源码：[3908 Valid Digit Number.rs](./3908%20Valid%20Digit%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-digit-number/description/
+
+impl Solution {
+    pub fn valid_digit(mut n: i32, x: i32) -> bool {
+        let mut has_x = false;
+        while n > 9 {
+            has_x = has_x || (n % 10 == x);
+            n /= 10;
+        }
+        has_x && (n != x)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3908](https://leetcode.cn/problems/valid-digit-number/description/) · [LeetCode #3908](https://leetcode.com/problems/valid-digit-number/description/)。

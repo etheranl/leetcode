@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`树状数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/weighted-range-sum-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-range-sum-queries/description/) · [源码文件](./4128%20Weighted%20Range%20Sum%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/weighted-range-sum-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-range-sum-queries/description/) | 源码：[JavaScript](./4128%20Weighted%20Range%20Sum%20Queries.js) · [Go](./4128%20Weighted%20Range%20Sum%20Queries.go) · [Rust](./4128%20Weighted%20Range%20Sum%20Queries.rs)
 
 ## 题目描述
 
@@ -265,6 +265,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4128 Weighted Range Sum Queries.js](./4128%20Weighted%20Range%20Sum%20Queries.js)
 
 ```javascript
@@ -327,10 +329,124 @@ var rangeWeightedSum = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[4128 Weighted Range Sum Queries.go](./4128%20Weighted%20Range%20Sum%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/weighted-range-sum-queries/description/
+
+type fenwick [][2]int
+
+func (t fenwick) update(i, v int) {
+	iv := i * v
+	for ; i < len(t); i += i & -i {
+		t[i][0] += v
+		t[i][1] += iv
+	}
+}
+
+func (t fenwick) pre(i int) (res [2]int) {
+	for ; i > 0; i &= i - 1 {
+		res[0] += t[i][0]
+		res[1] += t[i][1]
+	}
+	return
+}
+
+func rangeWeightedSum(nums []int, queries [][]int) (ans []int64) {
+	t := make(fenwick, len(nums)+1)
+	for i, x := range nums {
+		t.update(i+1, x)
+	}
+
+	for _, q := range queries {
+		if q[0] == 1 {
+			i, v := q[1], q[2]
+			t.update(i+1, v-nums[i])
+			nums[i] = v
+		} else {
+			l, r := q[1], q[2]
+			sl := t.pre(l)
+			sr := t.pre(r + 1)
+			ans = append(ans, int64(sr[1]-sl[1]-l*(sr[0]-sl[0])))
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[4128 Weighted Range Sum Queries.rs](./4128%20Weighted%20Range%20Sum%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/weighted-range-sum-queries/description/
+
+struct Fenwick {
+    tree: Vec<[i64; 2]>,
+}
+
+impl Fenwick {
+    fn new(n: usize) -> Self {
+        Self {
+            tree: vec![[0; 2]; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut i: usize, v: i64) {
+        let iv = (i as i64) * v;
+        while i < self.tree.len() {
+            self.tree[i][0] += v;
+            self.tree[i][1] += iv;
+            i += i & i.wrapping_neg();
+        }
+    }
+
+    fn pre(&self, mut i: usize) -> [i64; 2] {
+        let mut res = [0i64; 2];
+        while i > 0 {
+            res[0] += self.tree[i][0];
+            res[1] += self.tree[i][1];
+            i &= i - 1;
+        }
+        res
+    }
+}
+
+impl Solution {
+    pub fn range_weighted_sum(mut nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i64> {
+        let mut bit = Fenwick::new(nums.len());
+        for (i, &x) in nums.iter().enumerate() {
+            bit.update(i + 1, x as i64);
+        }
+
+        let mut ans = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let i = q[1] as usize;
+                let v = q[2];
+                bit.update(i + 1, v as i64 - nums[i] as i64);
+                nums[i] = v;
+            } else {
+                let l = q[1] as usize;
+                let r = q[2] as usize;
+                let sl = bit.pre(l);
+                let sr = bit.pre(r + 1);
+                ans.push(sr[1] - sl[1] - (l as i64) * (sr[0] - sl[0]));
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4128](https://leetcode.cn/problems/weighted-range-sum-queries/description/) · [LeetCode #4128](https://leetcode.com/problems/weighted-range-sum-queries/description/)。

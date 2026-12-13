@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-median-sum-of-subsequences-of-size-3/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-median-sum-of-subsequences-of-size-3/description/) · [源码文件](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-median-sum-of-subsequences-of-size-3/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-median-sum-of-subsequences-of-size-3/description/) | 源码：[JavaScript](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.js) · [Go](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.go) · [Rust](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3627 Maximum Median Sum of Subsequences of Size 3.js](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.js)
 
 ```javascript
@@ -129,9 +131,56 @@ function maximumMedianSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3627 Maximum Median Sum of Subsequences of Size 3.go](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-median-sum-of-subsequences-of-size-3/description/
+
+func maximumMedianSum(nums []int) (ans int64) {
+	sort.Ints(nums)
+	n := len(nums)
+	for i := n / 3; i < n; i += 2 {
+		ans += int64(nums[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3627 Maximum Median Sum of Subsequences of Size 3.rs](./3627%20Maximum%20Median%20Sum%20of%20Subsequences%20of%20Size%203.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-median-sum-of-subsequences-of-size-3/description/
+
+impl Solution {
+    pub fn maximum_median_sum(nums: Vec<i32>) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let split = nums.len() / 3;
+
+        nums.select_nth_unstable(split);
+
+        let right = &mut nums[split..];
+
+        right.sort_unstable();
+
+        right
+            .iter()
+            .step_by(2)
+            .copied()
+            .map(u64::from)
+            .sum::<u64>()
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3627](https://leetcode.cn/problems/maximum-median-sum-of-subsequences-of-size-3/description/) · [LeetCode #3627](https://leetcode.com/problems/maximum-median-sum-of-subsequences-of-size-3/description/)。

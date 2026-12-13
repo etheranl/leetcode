@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/) · [源码文件](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/) | 源码：[JavaScript](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.js) · [Go](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.go) · [Rust](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2461 Maximum Sum of Distinct Subarrays With Length K.js](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.js)
 
 ```javascript
@@ -126,9 +128,119 @@ function maximumSubarraySum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2461 Maximum Sum of Distinct Subarrays With Length K.go](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/
+
+func maximumSubarraySum(nums []int, k int) (ans int64) {
+	n := len(nums)
+	cnt := map[int]int64{}
+	var s int64
+	for _, x := range nums[:k] {
+		cnt[x]++
+		s += int64(x)
+	}
+	if len(cnt) == k {
+		ans = s
+	}
+	for i := k; i < n; i++ {
+		cnt[nums[i]]++
+		cnt[nums[i-k]]--
+		if cnt[nums[i-k]] == 0 {
+			delete(cnt, nums[i-k])
+		}
+		s += int64(nums[i] - nums[i-k])
+		if len(cnt) == k && ans < s {
+			ans = s
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2461 Maximum Sum of Distinct Subarrays With Length K.rs](./2461%20Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+struct Counter {
+    counts: HashMap<u32, u32>,
+    sum: u64,
+}
+
+impl Counter {
+    fn add(&mut self, value: u32) {
+        match self.counts.entry(value) {
+            Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+            Entry::Vacant(vacant_entry) => {
+                vacant_entry.insert(1);
+            }
+        }
+
+        self.sum += u64::from(value);
+    }
+
+    fn remove(&mut self, value: u32) {
+        match self.counts.entry(value) {
+            Entry::Occupied(occupied_entry) => {
+                if *occupied_entry.get() == 1 {
+                    occupied_entry.remove();
+                } else {
+                    *occupied_entry.into_mut() -= 1;
+                }
+            }
+            Entry::Vacant(_) => unreachable!(),
+        }
+
+        self.sum -= u64::from(value);
+    }
+}
+
+impl Solution {
+    pub fn maximum_subarray_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k as usize;
+
+        let mut counter = Counter {
+            counts: HashMap::with_capacity(k),
+            sum: 0,
+        };
+
+        let (left, right) = nums.split_at(k - 1);
+
+        for &value in left {
+            counter.add(value);
+        }
+
+        let mut result = 0;
+
+        nums.iter().zip(right).for_each(|(&old, &new)| {
+            counter.add(new);
+
+            if counter.counts.len() == k {
+                result = result.max(counter.sum);
+            }
+
+            counter.remove(old);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2461](https://leetcode.cn/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/) · [LeetCode #2461](https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`Kosaraju 算法`、`Tarjan 强连通分量算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-cycle-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-cycle-in-a-graph/description/) · [源码文件](./2360%20Longest%20Cycle%20in%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-cycle-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-cycle-in-a-graph/description/) | 源码：[JavaScript](./2360%20Longest%20Cycle%20in%20a%20Graph.js) · [Go](./2360%20Longest%20Cycle%20in%20a%20Graph.go) · [Rust](./2360%20Longest%20Cycle%20in%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2360 Longest Cycle in a Graph.js](./2360%20Longest%20Cycle%20in%20a%20Graph.js)
 
 ```javascript
@@ -139,9 +141,85 @@ function longestCycle(edges) {
 }
 ```
 
+### Go
+
+> 源码：[2360 Longest Cycle in a Graph.go](./2360%20Longest%20Cycle%20in%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-cycle-in-a-graph/description/
+
+func longestCycle(edges []int) int {
+	vis := make([]bool, len(edges))
+	ans := -1
+	for i := range edges {
+		if vis[i] {
+			continue
+		}
+		j := i
+		cycle := []int{}
+		for ; j != -1 && !vis[j]; j = edges[j] {
+			vis[j] = true
+			cycle = append(cycle, j)
+		}
+		if j == -1 {
+			continue
+		}
+		for k := range cycle {
+			if cycle[k] == j {
+				ans = max(ans, len(cycle)-k)
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2360 Longest Cycle in a Graph.rs](./2360%20Longest%20Cycle%20in%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-cycle-in-a-graph/description/
+
+impl Solution {
+    pub fn longest_cycle(edges: Vec<i32>) -> i32 {
+        let n = edges.len();
+        let mut vis = vec![false; n];
+        let mut ans = -1;
+
+        for i in 0..n {
+            if vis[i] {
+                continue;
+            }
+            let mut j = i as i32;
+            let mut cycle = Vec::new();
+
+            while j != -1 && !vis[j as usize] {
+                vis[j as usize] = true;
+                cycle.push(j);
+                j = edges[j as usize];
+            }
+
+            if j == -1 {
+                continue;
+            }
+
+            for k in 0..cycle.len() {
+                if cycle[k] == j {
+                    ans = ans.max((cycle.len() - k) as i32);
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2360](https://leetcode.cn/problems/longest-cycle-in-a-graph/description/) · [LeetCode #2360](https://leetcode.com/problems/longest-cycle-in-a-graph/description/)。

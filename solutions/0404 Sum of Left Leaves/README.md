@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-left-leaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-left-leaves/description/) · [源码文件](./404%20Sum%20of%20Left%20Leaves.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-left-leaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-left-leaves/description/) | 源码：[JavaScript](./404%20Sum%20of%20Left%20Leaves.js) · [Go](./404%20Sum%20of%20Left%20Leaves.go) · [Rust](./404%20Sum%20of%20Left%20Leaves.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[404 Sum of Left Leaves.js](./404%20Sum%20of%20Left%20Leaves.js)
 
 ```javascript
@@ -122,9 +124,90 @@ var sumOfLeftLeaves = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[404 Sum of Left Leaves.go](./404%20Sum%20of%20Left%20Leaves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-left-leaves/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sumOfLeftLeaves(root *TreeNode) int {
+	if root == nil {
+		return 0
+	}
+	ans := sumOfLeftLeaves(root.Right)
+	if root.Left != nil {
+		if root.Left.Left == root.Left.Right {
+			ans += root.Left.Val
+		} else {
+			ans += sumOfLeftLeaves(root.Left)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[404 Sum of Left Leaves.rs](./404%20Sum%20of%20Left%20Leaves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-left-leaves/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, is_left: bool) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        let left = &node.left;
+        let right = &node.right;
+        if left.is_none() && right.is_none() {
+            if is_left {
+                return node.val;
+            }
+            return 0;
+        }
+        Self::dfs(left, true) + Self::dfs(right, false)
+    }
+
+    pub fn sum_of_left_leaves(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        Self::dfs(&root, false)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #404](https://leetcode.cn/problems/sum-of-left-leaves/description/) · [LeetCode #404](https://leetcode.com/problems/sum-of-left-leaves/description/)。

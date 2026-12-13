@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-node-in-a-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-node-in-a-bst/description/) · [源码文件](./450%20Delete%20Node%20in%20a%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-node-in-a-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-node-in-a-bst/description/) | 源码：[JavaScript](./450%20Delete%20Node%20in%20a%20BST.js) · [Go](./450%20Delete%20Node%20in%20a%20BST.go) · [Rust](./450%20Delete%20Node%20in%20a%20BST.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[450 Delete Node in a BST.js](./450%20Delete%20Node%20in%20a%20BST.js)
 
 ```javascript
@@ -153,9 +155,132 @@ var deleteNode = function (root, key) {
 };
 ```
 
+### Go
+
+> 源码：[450 Delete Node in a BST.go](./450%20Delete%20Node%20in%20a%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-node-in-a-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func deleteNode(root *TreeNode, key int) *TreeNode {
+	if root == nil {
+		return nil
+	}
+	if root.Val > key {
+		root.Left = deleteNode(root.Left, key)
+		return root
+	}
+	if root.Val < key {
+		root.Right = deleteNode(root.Right, key)
+		return root
+	}
+	if root.Left == nil {
+		return root.Right
+	}
+	if root.Right == nil {
+		return root.Left
+	}
+	node := root.Right
+	for node.Left != nil {
+		node = node.Left
+	}
+	node.Left = root.Left
+	root = root.Right
+	return root
+}
+```
+
+### Rust
+
+> 源码：[450 Delete Node in a BST.rs](./450%20Delete%20Node%20in%20a%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-node-in-a-bst/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let node = root.as_ref().unwrap().borrow();
+        if node.left.is_none() {
+            return node.val;
+        }
+        Self::dfs(&node.left)
+    }
+
+    pub fn delete_node(
+        mut root: Option<Rc<RefCell<TreeNode>>>,
+        key: i32,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        if root.is_some() {
+            let mut node = root.as_mut().unwrap().borrow_mut();
+            match node.val.cmp(&key) {
+                std::cmp::Ordering::Less => {
+                    node.right = Self::delete_node(node.right.take(), key);
+                }
+                std::cmp::Ordering::Greater => {
+                    node.left = Self::delete_node(node.left.take(), key);
+                }
+                std::cmp::Ordering::Equal => {
+                    match (node.left.is_some(), node.right.is_some()) {
+                        (false, false) => {
+                            return None;
+                        }
+                        (true, false) => {
+                            return node.left.take();
+                        }
+                        (false, true) => {
+                            return node.right.take();
+                        }
+                        (true, true) => {
+                            if node.right.as_ref().unwrap().borrow().left.is_none() {
+                                let mut r = node.right.take();
+                                r.as_mut().unwrap().borrow_mut().left = node.left.take();
+                                return r;
+                            } else {
+                                let val = Self::dfs(&node.right);
+                                node.val = val;
+                                node.right = Self::delete_node(node.right.take(), val);
+                            }
+                        }
+                    };
+                }
+            }
+        }
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #450](https://leetcode.cn/problems/delete-node-in-a-bst/description/) · [LeetCode #450](https://leetcode.com/problems/delete-node-in-a-bst/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-people-to-teach/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-people-to-teach/description/) · [源码文件](./1733%20Minimum%20Number%20of%20People%20to%20Teach.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-people-to-teach/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-people-to-teach/description/) | 源码：[JavaScript](./1733%20Minimum%20Number%20of%20People%20to%20Teach.js) · [Go](./1733%20Minimum%20Number%20of%20People%20to%20Teach.go) · [Rust](./1733%20Minimum%20Number%20of%20People%20to%20Teach.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1733 Minimum Number of People to Teach.js](./1733%20Minimum%20Number%20of%20People%20to%20Teach.js)
 
 ```javascript
@@ -143,9 +145,92 @@ function minimumTeachings(n, languages, friendships) {
 }
 ```
 
+### Go
+
+> 源码：[1733 Minimum Number of People to Teach.go](./1733%20Minimum%20Number%20of%20People%20to%20Teach.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-people-to-teach/description/
+
+func minimumTeachings(n int, languages [][]int, friendships [][]int) int {
+	check := func(u, v int) bool {
+		for _, x := range languages[u-1] {
+			for _, y := range languages[v-1] {
+				if x == y {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	s := map[int]bool{}
+	for _, e := range friendships {
+		u, v := e[0], e[1]
+		if !check(u, v) {
+			s[u], s[v] = true, true
+		}
+	}
+	if len(s) == 0 {
+		return 0
+	}
+	cnt := make([]int, n+1)
+	for u := range s {
+		for _, l := range languages[u-1] {
+			cnt[l]++
+		}
+	}
+	return len(s) - slices.Max(cnt)
+}
+```
+
+### Rust
+
+> 源码：[1733 Minimum Number of People to Teach.rs](./1733%20Minimum%20Number%20of%20People%20to%20Teach.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-people-to-teach/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn minimum_teachings(n: i32, languages: Vec<Vec<i32>>, friendships: Vec<Vec<i32>>) -> i32 {
+        fn check(u: usize, v: usize, languages: &Vec<Vec<i32>>) -> bool {
+            for &x in &languages[u - 1] {
+                for &y in &languages[v - 1] {
+                    if x == y {
+                        return true;
+                    }
+                }
+            }
+            false
+        }
+
+        let mut s: HashSet<usize> = HashSet::new();
+        for edge in friendships.iter() {
+            let u = edge[0] as usize;
+            let v = edge[1] as usize;
+            if !check(u, v, &languages) {
+                s.insert(u);
+                s.insert(v);
+            }
+        }
+
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for &u in s.iter() {
+            for &l in &languages[u - 1] {
+                *cnt.entry(l).or_insert(0) += 1;
+            }
+        }
+
+        let mx = cnt.values().cloned().max().unwrap_or(0);
+        (s.len() as i32) - mx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1733](https://leetcode.cn/problems/minimum-number-of-people-to-teach/description/) · [LeetCode #1733](https://leetcode.com/problems/minimum-number-of-people-to-teach/description/)。

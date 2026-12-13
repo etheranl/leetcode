@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-billboard-revenue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-billboard-revenue/description/) · [源码文件](./4127%20Maximum%20Billboard%20Revenue.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-billboard-revenue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-billboard-revenue/description/) | 源码：[JavaScript](./4127%20Maximum%20Billboard%20Revenue.js) · [Go](./4127%20Maximum%20Billboard%20Revenue.go) · [Rust](./4127%20Maximum%20Billboard%20Revenue.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4127 Maximum Billboard Revenue.js](./4127%20Maximum%20Billboard%20Revenue.js)
 
 ```javascript
@@ -198,9 +200,101 @@ function maxRevenue(positions, revenue, gap, boost) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[4127 Maximum Billboard Revenue.go](./4127%20Maximum%20Billboard%20Revenue.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-billboard-revenue/description/
+
+func maxRevenue(positions []int, revenue []int, gap int, boost int) int64 {
+	n := len(positions)
+	left := make([]int64, n+1)
+	right := make([]int64, n+1)
+
+	for i, pos := range positions {
+		k := sort.SearchInts(positions, pos-gap+1)
+		left[i+1] = max(left[i], left[k]+int64(revenue[i]))
+	}
+
+	for i := n - 1; i >= 0; i-- {
+		k := sort.SearchInts(positions, positions[i]+gap)
+		right[i] = max(right[i+1], int64(revenue[i])+right[k])
+	}
+
+	ans := left[n]
+	for i, pos := range positions {
+		l := sort.SearchInts(positions, pos-gap*2+1)
+		r := sort.SearchInts(positions, pos+gap*2)
+		ans = max(ans, left[l]+int64(boost)*int64(revenue[i])+right[r])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4127 Maximum Billboard Revenue.rs](./4127%20Maximum%20Billboard%20Revenue.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-billboard-revenue/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_revenue(positions: Vec<i32>, revenue: Vec<i32>, gap: i32, boost: i32) -> i64 {
+        let positions = positions.into_iter().map(i32::cast_unsigned);
+        let revenue = revenue.into_iter().map(i32::cast_unsigned);
+        let gap = gap.cast_unsigned();
+        let boost = u64::from(boost.cast_unsigned());
+        let mut window = VecDeque::<(u32, u64, u64, u64)>::new();
+        let mut best_normal_1 = 0;
+        let mut best_digital_1 = 0;
+        let mut best_normal_2 = 0;
+        let mut best_mixed_2 = 0;
+        let mut best_normal = 0;
+        let mut best_digital = 0;
+        let mut best_mixed = 0;
+        let mut head = 0;
+
+        positions.into_iter().zip(revenue).for_each(|(position, revenue)| {
+            let revenue = u64::from(revenue);
+            let gap_boundary = position.wrapping_sub(gap);
+            let two_gap_boundary = gap_boundary.wrapping_sub(gap);
+
+            while let Some(&(left_position, left_normal, _, left_mixed)) = window.get(head) {
+                if left_position.cast_signed() <= gap_boundary.cast_signed() {
+                    best_normal_2 = left_normal;
+                    best_mixed_2 = left_mixed;
+                    head += 1;
+                } else {
+                    break;
+                }
+            }
+
+            while let Some((_, left_normal, left_digital, _)) = window
+                .pop_front_if(|&mut (left_position, ..)| left_position.cast_signed() <= two_gap_boundary.cast_signed())
+            {
+                best_normal_1 = left_normal;
+                best_digital_1 = left_digital;
+                head -= 1;
+            }
+
+            best_normal = best_normal.max(best_normal_2 + revenue);
+            best_digital = best_digital.max(best_normal_1 + revenue * boost);
+            best_mixed = best_mixed.max(best_mixed_2.max(best_digital_1) + revenue);
+            window.push_back((position, best_normal, best_digital, best_mixed));
+        });
+
+        best_normal.max(best_mixed).max(best_digital).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4127](https://leetcode.cn/problems/maximum-billboard-revenue/description/) · [LeetCode #4127](https://leetcode.com/problems/maximum-billboard-revenue/description/)。

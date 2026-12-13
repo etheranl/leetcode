@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/short-encoding-of-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/short-encoding-of-words/description/) · [源码文件](./820%20Short%20Encoding%20of%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/short-encoding-of-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/short-encoding-of-words/description/) | 源码：[JavaScript](./820%20Short%20Encoding%20of%20Words.js) · [Go](./820%20Short%20Encoding%20of%20Words.go) · [Rust](./820%20Short%20Encoding%20of%20Words.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[820 Short Encoding of Words.js](./820%20Short%20Encoding%20of%20Words.js)
 
 ```javascript
@@ -115,10 +117,103 @@ var minimumLengthEncoding = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[820 Short Encoding of Words.go](./820%20Short%20Encoding%20of%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/short-encoding-of-words/description/
+
+type trie struct {
+	children [26]*trie
+}
+
+func minimumLengthEncoding(words []string) int {
+	root := new(trie)
+	for _, w := range words {
+		cur := root
+		for i := len(w) - 1; i >= 0; i-- {
+			if cur.children[w[i]-'a'] == nil {
+				cur.children[w[i]-'a'] = new(trie)
+			}
+			cur = cur.children[w[i]-'a']
+		}
+	}
+	return dfs(root, 1)
+}
+
+func dfs(cur *trie, l int) int {
+	isLeaf, ans := true, 0
+	for i := 0; i < 26; i++ {
+		if cur.children[i] != nil {
+			isLeaf = false
+			ans += dfs(cur.children[i], l+1)
+		}
+	}
+	if isLeaf {
+		ans += l
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[820 Short Encoding of Words.rs](./820%20Short%20Encoding%20of%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/short-encoding-of-words/description/
+
+use std::mem;
+
+#[derive(Default)]
+struct Node {
+    children: [Option<Box<Self>>; 26],
+    has_children: bool,
+}
+
+impl Solution {
+    pub fn minimum_length_encoding(words: Vec<String>) -> i32 {
+        let mut root = Node::default();
+        let mut result = 1;
+
+        for word in &words {
+            let mut iter = word.bytes().rev();
+            let mut node = &mut root;
+            let mut i = 2;
+
+            for c in &mut iter {
+                let child_slot = &mut node.children[usize::from(c) - usize::from(b'a')];
+                let old_has_children = mem::replace(&mut node.has_children, true);
+
+                if let Some(child) = child_slot {
+                    node = child;
+                    i += 1;
+                } else {
+                    node = child_slot.get_or_insert_with(Box::default);
+                    result += if old_has_children { i } else { 1 };
+
+                    break;
+                }
+            }
+
+            for c in iter {
+                node.has_children = true;
+                node = node.children[usize::from(c) - usize::from(b'a')].get_or_insert_with(Box::default);
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #820](https://leetcode.cn/problems/short-encoding-of-words/description/) · [LeetCode #820](https://leetcode.com/problems/short-encoding-of-words/description/)。

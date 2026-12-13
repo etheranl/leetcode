@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-replacements-to-sort-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-replacements-to-sort-the-array/description/) · [源码文件](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-replacements-to-sort-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-replacements-to-sort-the-array/description/) | 源码：[JavaScript](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.js) · [Go](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.go) · [Rust](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2366 Minimum Replacements to Sort the Array.js](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.js)
 
 ```javascript
@@ -131,9 +133,67 @@ function minimumReplacement(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2366 Minimum Replacements to Sort the Array.go](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-replacements-to-sort-the-array/description/
+
+func minimumReplacement(nums []int) (ans int64) {
+	n := len(nums)
+	mx := nums[n-1]
+	for i := n - 2; i >= 0; i-- {
+		if nums[i] <= mx {
+			mx = nums[i]
+			continue
+		}
+		k := (nums[i] + mx - 1) / mx
+		ans += int64(k - 1)
+		mx = nums[i] / k
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2366 Minimum Replacements to Sort the Array.rs](./2366%20Minimum%20Replacements%20to%20Sort%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-replacements-to-sort-the-array/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn minimum_replacement(nums: Vec<i32>) -> i64 {
+        if nums.len() == 1 {
+            return 0;
+        }
+
+        let n = nums.len();
+        let mut max = *nums.last().unwrap();
+        let mut ret = 0;
+
+        for i in (0..=n - 2).rev() {
+            if nums[i] <= max {
+                max = nums[i];
+                continue;
+            }
+            // Otherwise make the substitution
+            let k = (nums[i] + max - 1) / max;
+            ret += (k - 1) as i64;
+            // Update the max value, which should be the minimum among the substitution
+            max = nums[i] / k;
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2366](https://leetcode.cn/problems/minimum-replacements-to-sort-the-array/description/) · [LeetCode #2366](https://leetcode.com/problems/minimum-replacements-to-sort-the-array/description/)。

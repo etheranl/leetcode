@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-health-to-beat-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-health-to-beat-game/description/) · [源码文件](./2214%20Minimum%20Health%20to%20Beat%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-health-to-beat-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-health-to-beat-game/description/) | 源码：[JavaScript](./2214%20Minimum%20Health%20to%20Beat%20Game.js) · [Go](./2214%20Minimum%20Health%20to%20Beat%20Game.go) · [Rust](./2214%20Minimum%20Health%20to%20Beat%20Game.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2214 Minimum Health to Beat Game.js](./2214%20Minimum%20Health%20to%20Beat%20Game.js)
 
 ```javascript
@@ -123,9 +125,47 @@ function minimumHealth(damage, armor) {
 }
 ```
 
+### Go
+
+> 源码：[2214 Minimum Health to Beat Game.go](./2214%20Minimum%20Health%20to%20Beat%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-health-to-beat-game/description/
+
+func minimumHealth(damage []int, armor int) int64 {
+	var s int64
+	var mx int
+	for _, v := range damage {
+		s += int64(v)
+		mx = max(mx, v)
+	}
+	return s - int64(min(mx, armor)) + 1
+}
+```
+
+### Rust
+
+> 源码：[2214 Minimum Health to Beat Game.rs](./2214%20Minimum%20Health%20to%20Beat%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-health-to-beat-game/description/
+
+impl Solution {
+    pub fn minimum_health(damage: Vec<i32>, armor: i32) -> i64 {
+        let mut s = 0i64;
+        let mut mx = 0i32;
+        for v in damage {
+            s += v as i64;
+            mx = mx.max(v);
+        }
+        s - mx.min(armor) as i64 + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2214](https://leetcode.cn/problems/minimum-health-to-beat-game/description/) · [LeetCode #2214](https://leetcode.com/problems/minimum-health-to-beat-game/description/)。

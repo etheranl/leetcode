@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-k-weakest-rows-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/description/) · [源码文件](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-k-weakest-rows-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/description/) | 源码：[JavaScript](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.js) · [Go](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.go) · [Rust](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1337 The K Weakest Rows in a Matrix.js](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.js)
 
 ```javascript
@@ -131,9 +133,70 @@ function kWeakestRows(mat, k) {
 }
 ```
 
+### Go
+
+> 源码：[1337 The K Weakest Rows in a Matrix.go](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/description/
+
+func kWeakestRows(mat [][]int, k int) []int {
+	m, n := len(mat), len(mat[0])
+	res := make([]int, m)
+	var idx []int
+	for i, row := range mat {
+		idx = append(idx, i)
+		left, right := 0, n
+		for left < right {
+			mid := (left + right) >> 1
+			if row[mid] == 0 {
+				right = mid
+			} else {
+				left = mid + 1
+			}
+		}
+		res[i] = left
+	}
+	sort.Slice(idx, func(i, j int) bool {
+		return res[idx[i]] < res[idx[j]] || (res[idx[i]] == res[idx[j]] && idx[i] < idx[j])
+	})
+	return idx[:k]
+}
+```
+
+### Rust
+
+> 源码：[1337 The K Weakest Rows in a Matrix.rs](./1337%20The%20K%20Weakest%20Rows%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::iter;
+
+impl Solution {
+    pub fn k_weakest_rows(mat: Vec<Vec<i32>>, k: i32) -> Vec<i32> {
+        let k = k.cast_unsigned() as usize;
+
+        let mut rows = (0_u32..)
+            .zip(mat)
+            .map(|(i, row)| Reverse((row.into_iter().sum::<i32>().cast_unsigned(), i)))
+            .collect::<BinaryHeap<_>>();
+
+        let mut result = Vec::with_capacity(k);
+
+        result.extend(iter::from_fn(|| rows.pop().map(|Reverse((_, i))| i.cast_signed())).take(k));
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1337](https://leetcode.cn/problems/the-k-weakest-rows-in-a-matrix/description/) · [LeetCode #1337](https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/description/)。

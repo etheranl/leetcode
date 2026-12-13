@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/container-with-most-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/container-with-most-water/description/) · [源码文件](./11%20Container%20With%20Most%20Water.js)
+> [力扣中文题面](https://leetcode.cn/problems/container-with-most-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/container-with-most-water/description/) | 源码：[JavaScript](./11%20Container%20With%20Most%20Water.js) · [Go](./11%20Container%20With%20Most%20Water.go) · [Rust](./11%20Container%20With%20Most%20Water.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[11 Container With Most Water.js](./11%20Container%20With%20Most%20Water.js)
 
 ```javascript
@@ -134,9 +136,56 @@ var maxArea = function (height) {
 console.log(maxArea([2,1,10,5]));
 ```
 
+### Go
+
+> 源码：[11 Container With Most Water.go](./11%20Container%20With%20Most%20Water.go)
+
+```go
+// @desc see:https://leetcode.com/problems/container-with-most-water/description/
+
+func maxArea(height []int) (ans int) {
+	l, r := 0, len(height)-1
+	for l < r {
+		t := min(height[l], height[r]) * (r - l)
+		ans = max(ans, t)
+		if height[l] < height[r] {
+			l++
+		} else {
+			r--
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[11 Container With Most Water.rs](./11%20Container%20With%20Most%20Water.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/container-with-most-water/description/
+
+impl Solution {
+    pub fn max_area(height: Vec<i32>) -> i32 {
+        let mut l = 0;
+        let mut r = height.len() - 1;
+        let mut ans = 0;
+        while l < r {
+            ans = ans.max(height[l].min(height[r]) * ((r - l) as i32));
+            if height[l] < height[r] {
+                l += 1;
+            } else {
+                r -= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #11](https://leetcode.cn/problems/container-with-most-water/description/) · [LeetCode #11](https://leetcode.com/problems/container-with-most-water/description/)。

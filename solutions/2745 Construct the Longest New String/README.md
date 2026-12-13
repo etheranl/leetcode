@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`脑筋急转弯`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-the-longest-new-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-longest-new-string/description/) · [源码文件](./2745%20Construct%20the%20Longest%20New%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-the-longest-new-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-longest-new-string/description/) | 源码：[JavaScript](./2745%20Construct%20the%20Longest%20New%20String.js) · [Go](./2745%20Construct%20the%20Longest%20New%20String.go) · [Rust](./2745%20Construct%20the%20Longest%20New%20String.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2745 Construct the Longest New String.js](./2745%20Construct%20the%20Longest%20New%20String.js)
 
 ```javascript
@@ -115,9 +117,54 @@ function longestString(x, y, z) {
 }
 ```
 
+### Go
+
+> 源码：[2745 Construct the Longest New String.go](./2745%20Construct%20the%20Longest%20New%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-the-longest-new-string/description/
+
+func longestString(x int, y int, z int) int {
+	if x < y {
+		return (x*2 + z + 1) * 2
+	}
+	if x > y {
+		return (y*2 + z + 1) * 2
+	}
+	return (x + y + z) * 2
+}
+```
+
+### Rust
+
+> 源码：[2745 Construct the Longest New String.rs](./2745%20Construct%20the%20Longest%20New%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-the-longest-new-string/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn longest_string(x: i32, y: i32, z: i32) -> i32 {
+        let x = x.cast_unsigned();
+        let y = y.cast_unsigned();
+        let z = z.cast_unsigned();
+
+        let k = match x.cmp(&y) {
+            Ordering::Less => x * 4 + 2,
+            Ordering::Equal => x * 4,
+            Ordering::Greater => y * 4 + 2,
+        };
+
+        (k + z * 2).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2745](https://leetcode.cn/problems/construct-the-longest-new-string/description/) · [LeetCode #2745](https://leetcode.com/problems/construct-the-longest-new-string/description/)。

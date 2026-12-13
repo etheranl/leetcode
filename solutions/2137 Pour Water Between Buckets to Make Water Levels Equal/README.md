@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pour-water-between-buckets-to-make-water-levels-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pour-water-between-buckets-to-make-water-levels-equal/description/) · [源码文件](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/pour-water-between-buckets-to-make-water-levels-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pour-water-between-buckets-to-make-water-levels-equal/description/) | 源码：[JavaScript](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.js) · [Go](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.go) · [Rust](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2137 Pour Water Between Buckets to Make Water Levels Equal.js](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.js)
 
 ```javascript
@@ -144,9 +146,81 @@ function equalizeWater(buckets, loss) {
 }
 ```
 
+### Go
+
+> 源码：[2137 Pour Water Between Buckets to Make Water Levels Equal.go](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pour-water-between-buckets-to-make-water-levels-equal/description/
+
+func equalizeWater(buckets []int, loss int) float64 {
+	check := func(v float64) bool {
+		var a, b float64
+		for _, x := range buckets {
+			if float64(x) >= v {
+				a += float64(x) - v
+			} else {
+				b += (v - float64(x)) * 100 / float64(100-loss)
+			}
+		}
+		return a >= b
+	}
+
+	l, r := float64(0), float64(slices.Max(buckets))
+	for r-l > 1e-5 {
+		mid := (l + r) / 2
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2137 Pour Water Between Buckets to Make Water Levels Equal.rs](./2137%20Pour%20Water%20Between%20Buckets%20to%20Make%20Water%20Levels%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pour-water-between-buckets-to-make-water-levels-equal/description/
+
+impl Solution {
+    pub fn equalize_water(buckets: Vec<i32>, loss: i32) -> f64 {
+        let check = |v: f64| -> bool {
+            let mut a = 0.0f64;
+            let mut b = 0.0f64;
+            let factor = 100.0 / (100 - loss) as f64;
+            for &x in &buckets {
+                let x = x as f64;
+                if x >= v {
+                    a += x - v;
+                } else {
+                    b += (v - x) * factor;
+                }
+            }
+            a >= b
+        };
+
+        let mut l = 0.0f64;
+        let mut r = *buckets.iter().max().unwrap_or(&0) as f64;
+        while r - l > 1e-5 {
+            let mid = (l + r) / 2.0;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2137](https://leetcode.cn/problems/pour-water-between-buckets-to-make-water-levels-equal/description/) · [LeetCode #2137](https://leetcode.com/problems/pour-water-between-buckets-to-make-water-levels-equal/description/)。

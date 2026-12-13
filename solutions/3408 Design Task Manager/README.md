@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-task-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-task-manager/description/) · [源码文件](./3408%20Design%20Task%20Manager.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-task-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-task-manager/description/) | 源码：[JavaScript](./3408%20Design%20Task%20Manager.js) · [Go](./3408%20Design%20Task%20Manager.go) · [Rust](./3408%20Design%20Task%20Manager.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3408 Design Task Manager.js](./3408%20Design%20Task%20Manager.js)
 
 ```javascript
@@ -242,9 +244,148 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3408 Design Task Manager.go](./3408%20Design%20Task%20Manager.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-task-manager/description/
+
+type TaskManager struct {
+	d  map[int][2]int
+	st *redblacktree.Tree[int, int]
+}
+
+func encode(priority, taskId int) int {
+	return (priority << 32) | taskId
+}
+
+func comparator(a, b int) int {
+	if a > b {
+		return -1
+	} else if a < b {
+		return 1
+	}
+	return 0
+}
+
+func Constructor(tasks [][]int) TaskManager {
+	tm := TaskManager{
+		d:  make(map[int][2]int),
+		st: redblacktree.NewWith[int, int](comparator),
+	}
+	for _, task := range tasks {
+		tm.Add(task[0], task[1], task[2])
+	}
+	return tm
+}
+
+func (this *TaskManager) Add(userId int, taskId int, priority int) {
+	this.d[taskId] = [2]int{userId, priority}
+	this.st.Put(encode(priority, taskId), taskId)
+}
+
+func (this *TaskManager) Edit(taskId int, newPriority int) {
+	if e, ok := this.d[taskId]; ok {
+		priority := e[1]
+		this.st.Remove(encode(priority, taskId))
+		this.d[taskId] = [2]int{e[0], newPriority}
+		this.st.Put(encode(newPriority, taskId), taskId)
+	}
+}
+
+func (this *TaskManager) Rmv(taskId int) {
+	if e, ok := this.d[taskId]; ok {
+		priority := e[1]
+		delete(this.d, taskId)
+		this.st.Remove(encode(priority, taskId))
+	}
+}
+
+func (this *TaskManager) ExecTop() int {
+	if this.st.Empty() {
+		return -1
+	}
+	it := this.st.Iterator()
+	it.Next()
+	taskId := it.Value()
+	if e, ok := this.d[taskId]; ok {
+		delete(this.d, taskId)
+		this.st.Remove(it.Key())
+		return e[0]
+	}
+	return -1
+}
+
+/**
+ * Your TaskManager object will be instantiated and called as such:
+ * obj := Constructor(tasks);
+ * obj.Add(userId,taskId,priority);
+ * obj.Edit(taskId,newPriority);
+ * obj.Rmv(taskId);
+ * param_4 := obj.ExecTop();
+ */
+```
+
+### Rust
+
+> 源码：[3408 Design Task Manager.rs](./3408%20Design%20Task%20Manager.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-task-manager/description/
+
+use std::collections::{BTreeSet, HashMap};
+
+struct TaskManager {
+    tasks: HashMap<i32, (i32, i32)>,
+    ordered: BTreeSet<(i32, i32)>,
+}
+
+impl TaskManager {
+    fn new(tasks: Vec<Vec<i32>>) -> Self {
+        let mut tm = Self {
+            tasks: HashMap::new(),
+            ordered: BTreeSet::new(),
+        };
+        for task in tasks {
+            tm.add(task[0], task[1], task[2]);
+        }
+        tm
+    }
+
+    fn add(&mut self, user_id: i32, task_id: i32, priority: i32) {
+        self.tasks.insert(task_id, (user_id, priority));
+        self.ordered.insert((priority, task_id));
+    }
+
+    fn edit(&mut self, task_id: i32, new_priority: i32) {
+        if let Some(&(user_id, old_priority)) = self.tasks.get(&task_id) {
+            self.ordered.remove(&(old_priority, task_id));
+            self.tasks.insert(task_id, (user_id, new_priority));
+            self.ordered.insert((new_priority, task_id));
+        }
+    }
+
+    fn rmv(&mut self, task_id: i32) {
+        if let Some((_, priority)) = self.tasks.remove(&task_id) {
+            self.ordered.remove(&(priority, task_id));
+        }
+    }
+
+    fn exec_top(&mut self) -> i32 {
+        if let Some((_, task_id)) = self.ordered.pop_last() {
+            if let Some((user_id, _)) = self.tasks.remove(&task_id) {
+                return user_id;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3408](https://leetcode.cn/problems/design-task-manager/description/) · [LeetCode #3408](https://leetcode.com/problems/design-task-manager/description/)。

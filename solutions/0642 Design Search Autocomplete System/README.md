@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`设计`、`字典树`、`字符串`、`数据流`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-search-autocomplete-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-search-autocomplete-system/description/) · [源码文件](./642%20Design%20Search%20Autocomplete%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-search-autocomplete-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-search-autocomplete-system/description/) | 源码：[JavaScript](./642%20Design%20Search%20Autocomplete%20System.js) · [Go](./642%20Design%20Search%20Autocomplete%20System.go) · [Rust](./642%20Design%20Search%20Autocomplete%20System.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[642 Design Search Autocomplete System.js](./642%20Design%20Search%20Autocomplete%20System.js)
 
 ```javascript
@@ -176,10 +178,199 @@ AutocompleteSystem.prototype.search = function(node, prefix, candidates) {
 };
 ```
 
+### Go
+
+> 源码：[642 Design Search Autocomplete System.go](./642%20Design%20Search%20Autocomplete%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-search-autocomplete-system/description/
+
+import "sort"
+
+type acTrieNode struct {
+	children map[byte]*acTrieNode
+	count    int
+}
+
+type acCandidate struct {
+	sentence string
+	count    int
+}
+
+type AutocompleteSystem struct {
+	trie    *acTrieNode
+	cur     *acTrieNode
+	current []byte
+}
+
+func Constructor(sentences []string, times []int) AutocompleteSystem {
+	root := &acTrieNode{children: make(map[byte]*acTrieNode)}
+	sys := AutocompleteSystem{
+		trie: root,
+		cur:  root,
+	}
+	for i, s := range sentences {
+		sys.insert(s, times[i])
+	}
+	return sys
+}
+
+func (this *AutocompleteSystem) insert(sentence string, count int) {
+	node := this.trie
+	for i := 0; i < len(sentence); i++ {
+		ch := sentence[i]
+		if node.children[ch] == nil {
+			node.children[ch] = &acTrieNode{children: make(map[byte]*acTrieNode)}
+		}
+		node = node.children[ch]
+	}
+	node.count += count
+}
+
+func (this *AutocompleteSystem) search(node *acTrieNode, prefix []byte, candidates *[]acCandidate) {
+	if node.count > 0 {
+		*candidates = append(*candidates, acCandidate{
+			sentence: string(prefix),
+			count:    node.count,
+		})
+	}
+	for ch, child := range node.children {
+		prefix = append(prefix, ch)
+		this.search(child, prefix, candidates)
+		prefix = prefix[:len(prefix)-1]
+	}
+}
+
+func (this *AutocompleteSystem) Input(c byte) []string {
+	if c == '#' {
+		this.insert(string(this.current), 1)
+		this.current = this.current[:0]
+		this.cur = this.trie
+		return []string{}
+	}
+
+	this.current = append(this.current, c)
+	if this.cur != nil {
+		this.cur = this.cur.children[c]
+	}
+	if this.cur == nil {
+		return []string{}
+	}
+
+	var candidates []acCandidate
+	buf := append([]byte(nil), this.current...)
+	this.search(this.cur, buf, &candidates)
+
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].count != candidates[j].count {
+			return candidates[i].count > candidates[j].count
+		}
+		return candidates[i].sentence < candidates[j].sentence
+	})
+
+	limit := len(candidates)
+	if limit > 3 {
+		limit = 3
+	}
+	res := make([]string, limit)
+	for i := 0; i < limit; i++ {
+		res[i] = candidates[i].sentence
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[642 Design Search Autocomplete System.rs](./642%20Design%20Search%20Autocomplete%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-search-autocomplete-system/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::collections::HashMap;
+use std::collections::VecDeque;
+
+type Pair = (Reverse<usize>, String);
+
+#[derive(Default, Debug)]
+struct Trie {
+    children: HashMap<char, Trie>,
+    count: usize,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie::default()
+    }
+
+    fn insert(&mut self, s: String, time: usize) {
+        let mut link = self;
+        for c in s.chars() {
+            link = link.children.entry(c).or_default();
+        }
+        link.count += time;
+    }
+
+    fn search(&self, s: &mut Vec<char>, top3: &mut BinaryHeap<Pair>) {
+        if self.count > 0 {
+            top3.push((Reverse(self.count), s.iter().copied().collect()));
+        }
+        if top3.len() > 3 {
+            top3.pop();
+        }
+        for (&k, v) in &self.children {
+            s.push(k);
+            v.search(s, top3);
+            s.pop();
+        }
+    }
+}
+
+struct AutocompleteSystem {
+    buffer: Vec<char>,
+    trie: Trie,
+}
+
+impl AutocompleteSystem {
+    fn new(sentences: Vec<String>, times: Vec<i32>) -> Self {
+        let mut trie = Trie::default();
+        for (i, s) in sentences.into_iter().enumerate() {
+            trie.insert(s, times[i] as usize);
+        }
+        let buffer: Vec<char> = vec![];
+        AutocompleteSystem { buffer, trie }
+    }
+
+    fn input(&mut self, c: char) -> Vec<String> {
+        if c == '#' {
+            let s: String = self.buffer.drain(..).collect();
+            self.trie.insert(s, 1);
+            vec![]
+        } else {
+            let mut top3: BinaryHeap<Pair> = BinaryHeap::new();
+            self.buffer.push(c);
+            let mut link = &mut self.trie;
+            for &c in self.buffer.iter() {
+                link = link.children.entry(c).or_default();
+            }
+            link.search(&mut self.buffer, &mut top3);
+            let mut res: VecDeque<String> = VecDeque::new();
+            while let Some((_, s)) = top3.pop() {
+                res.push_front(s);
+            }
+            res.into_iter().collect()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #642](https://leetcode.cn/problems/design-search-autocomplete-system/description/) · [LeetCode #642](https://leetcode.com/problems/design-search-autocomplete-system/description/)。

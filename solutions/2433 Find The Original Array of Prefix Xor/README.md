@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-original-array-of-prefix-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-array-of-prefix-xor/description/) · [源码文件](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-original-array-of-prefix-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-array-of-prefix-xor/description/) | 源码：[JavaScript](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.js) · [Go](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.go) · [Rust](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2433 Find The Original Array of Prefix Xor.js](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.js)
 
 ```javascript
@@ -140,9 +142,46 @@ function findArray(pref) {
 }
 ```
 
+### Go
+
+> 源码：[2433 Find The Original Array of Prefix Xor.go](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-original-array-of-prefix-xor/description/
+
+func findArray(pref []int) []int {
+	n := len(pref)
+	ans := []int{pref[0]}
+	for i := 1; i < n; i++ {
+		ans = append(ans, pref[i-1]^pref[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2433 Find The Original Array of Prefix Xor.rs](./2433%20Find%20The%20Original%20Array%20of%20Prefix%20Xor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-original-array-of-prefix-xor/description/
+
+impl Solution {
+    pub fn find_array(pref: Vec<i32>) -> Vec<i32> {
+        let n = pref.len();
+        let mut res = vec![0; n];
+        res[0] = pref[0];
+        for i in 1..n {
+            res[i] = pref[i] ^ pref[i - 1];
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2433](https://leetcode.cn/problems/find-the-original-array-of-prefix-xor/description/) · [LeetCode #2433](https://leetcode.com/problems/find-the-original-array-of-prefix-xor/description/)。

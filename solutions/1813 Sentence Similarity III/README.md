@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity-iii/description/) · [源码文件](./1813%20Sentence%20Similarity%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity-iii/description/) | 源码：[JavaScript](./1813%20Sentence%20Similarity%20III.js) · [Go](./1813%20Sentence%20Similarity%20III.go) · [Rust](./1813%20Sentence%20Similarity%20III.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1813 Sentence Similarity III.js](./1813%20Sentence%20Similarity%20III.js)
 
 ```javascript
@@ -137,9 +139,82 @@ function areSentencesSimilar(sentence1, sentence2) {
 }
 ```
 
+### Go
+
+> 源码：[1813 Sentence Similarity III.go](./1813%20Sentence%20Similarity%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sentence-similarity-iii/description/
+
+func areSentencesSimilar(sentence1 string, sentence2 string) bool {
+	words1, words2 := strings.Fields(sentence1), strings.Fields(sentence2)
+	if len(words1) < len(words2) {
+		words1, words2 = words2, words1
+	}
+	m, n := len(words1), len(words2)
+	i, j := 0, 0
+	for i < n && words1[i] == words2[i] {
+		i++
+	}
+	for j < n && words1[m-1-j] == words2[n-1-j] {
+		j++
+	}
+	return i+j >= n
+}
+```
+
+### Rust
+
+> 源码：[1813 Sentence Similarity III.rs](./1813%20Sentence%20Similarity%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sentence-similarity-iii/description/
+
+impl Solution {
+    fn check(source: &str, target: &str) -> bool {
+        let source = source.as_bytes();
+        let target = target.as_bytes();
+        let mut word_start = 0;
+        let mut iter = (1..).zip(source.iter().zip(target));
+
+        loop {
+            if let Some((i, (&lhs, &rhs))) = iter.next() {
+                if lhs != rhs {
+                    break;
+                }
+
+                if lhs == b' ' {
+                    word_start = i;
+                }
+            } else {
+                if target.get(source.len()).is_none_or(|&c| c == b' ') {
+                    return true;
+                }
+
+                break;
+            }
+        }
+
+        let split = target.len() - (source.len() - word_start);
+
+        target.get(split.wrapping_sub(1)).is_none_or(|&c| c == b' ') && source[word_start..] == target[split..]
+    }
+
+    pub fn are_sentences_similar(sentence1: String, sentence2: String) -> bool {
+        if sentence2.len() < sentence1.len() {
+            Self::check(&sentence2, &sentence1)
+        } else {
+            Self::check(&sentence1, &sentence2)
+                || (sentence1.len() == sentence2.len() && Self::check(&sentence2, &sentence1))
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1813](https://leetcode.cn/problems/sentence-similarity-iii/description/) · [LeetCode #1813](https://leetcode.com/problems/sentence-similarity-iii/description/)。

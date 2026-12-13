@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-equal-and-divisible-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-equal-and-divisible-pairs-in-an-array/description/) · [源码文件](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-equal-and-divisible-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-equal-and-divisible-pairs-in-an-array/description/) | 源码：[JavaScript](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.js) · [Go](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.go) · [Rust](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2176 Count Equal and Divisible Pairs in an Array.js](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.js)
 
 ```javascript
@@ -111,9 +113,50 @@ function countPairs(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2176 Count Equal and Divisible Pairs in an Array.go](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-equal-and-divisible-pairs-in-an-array/description/
+
+func countPairs(nums []int, k int) (ans int) {
+	for j, y := range nums {
+		for i, x := range nums[:j] {
+			if x == y && (i*j%k) == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2176 Count Equal and Divisible Pairs in an Array.rs](./2176%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-equal-and-divisible-pairs-in-an-array/description/
+
+impl Solution {
+    pub fn count_pairs(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 0;
+        for j in 1..nums.len() {
+            for (i, &x) in nums[..j].iter().enumerate() {
+                if x == nums[j] && (i * j) as i32 % k == 0 {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2176](https://leetcode.cn/problems/count-equal-and-divisible-pairs-in-an-array/description/) · [LeetCode #2176](https://leetcode.com/problems/count-equal-and-divisible-pairs-in-an-array/description/)。

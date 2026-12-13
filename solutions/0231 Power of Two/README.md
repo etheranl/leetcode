@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/power-of-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-two/description/) · [源码文件](./231%20Power%20of%20Two.js)
+> [力扣中文题面](https://leetcode.cn/problems/power-of-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-two/description/) | 源码：[JavaScript](./231%20Power%20of%20Two.js) · [Go](./231%20Power%20of%20Two.go) · [Rust](./231%20Power%20of%20Two.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[231 Power of Two.js](./231%20Power%20of%20Two.js)
 
 ```javascript
@@ -101,9 +103,35 @@ var isPowerOfTwo = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[231 Power of Two.go](./231%20Power%20of%20Two.go)
+
+```go
+// @desc see:https://leetcode.com/problems/power-of-two/description/
+
+func isPowerOfTwo(n int) bool {
+	return n > 0 && (n&(n-1)) == 0
+}
+```
+
+### Rust
+
+> 源码：[231 Power of Two.rs](./231%20Power%20of%20Two.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/power-of-two/description/
+
+impl Solution {
+    pub fn is_power_of_two(n: i32) -> bool {
+        n > 0 && (n & (n - 1)) == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #231](https://leetcode.cn/problems/power-of-two/description/) · [LeetCode #231](https://leetcode.com/problems/power-of-two/description/)。

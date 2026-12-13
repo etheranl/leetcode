@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/) · [源码文件](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/) | 源码：[JavaScript](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.js) · [Go](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.go) · [Rust](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2455 Average Value of Even Numbers That Are Divisible by Three.js](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.js)
 
 ```javascript
@@ -102,9 +104,56 @@ function averageValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2455 Average Value of Even Numbers That Are Divisible by Three.go](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/
+
+func averageValue(nums []int) int {
+	var s, n int
+	for _, x := range nums {
+		if x%6 == 0 {
+			s += x
+			n++
+		}
+	}
+	if n == 0 {
+		return 0
+	}
+	return s / n
+}
+```
+
+### Rust
+
+> 源码：[2455 Average Value of Even Numbers That Are Divisible by Three.rs](./2455%20Average%20Value%20of%20Even%20Numbers%20That%20Are%20Divisible%20by%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/
+
+impl Solution {
+    pub fn average_value(nums: Vec<i32>) -> i32 {
+        let mut s = 0;
+        let mut n = 0;
+        for x in nums.iter() {
+            if x % 6 == 0 {
+                s += x;
+                n += 1;
+            }
+        }
+        if n == 0 {
+            return 0;
+        }
+        s / n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2455](https://leetcode.cn/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/) · [LeetCode #2455](https://leetcode.com/problems/average-value-of-even-numbers-that-are-divisible-by-three/description/)。

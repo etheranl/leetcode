@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/describe-the-painting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/describe-the-painting/description/) · [源码文件](./1943%20Describe%20the%20Painting.js)
+> [力扣中文题面](https://leetcode.cn/problems/describe-the-painting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/describe-the-painting/description/) | 源码：[JavaScript](./1943%20Describe%20the%20Painting.js) · [Go](./1943%20Describe%20the%20Painting.go) · [Rust](./1943%20Describe%20the%20Painting.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1943 Describe the Painting.js](./1943%20Describe%20the%20Painting.js)
 
 ```javascript
@@ -156,10 +158,88 @@ var splitPainting = function(segments) {
 };
 ```
 
+### Go
+
+> 源码：[1943 Describe the Painting.go](./1943%20Describe%20the%20Painting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/describe-the-painting/description/
+
+func splitPainting(segments [][]int) [][]int64 {
+	d := make(map[int]int64)
+	for _, seg := range segments {
+		d[seg[0]] += int64(seg[2])
+		d[seg[1]] -= int64(seg[2])
+	}
+	dList := make([]int, 0, len(d))
+	for k := range d {
+		dList = append(dList, k)
+	}
+	sort.Ints(dList)
+
+	var ans [][]int64
+
+	i := dList[0]
+	cur := d[i]
+	for j := 1; j < len(dList); j++ {
+		it := d[dList[j]]
+		if cur > 0 {
+			ans = append(ans, []int64{int64(i), int64(dList[j]), cur})
+		}
+		cur += it
+		i = dList[j]
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1943 Describe the Painting.rs](./1943%20Describe%20the%20Painting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/describe-the-painting/description/
+
+impl Solution {
+    pub fn split_painting(segments: Vec<Vec<i32>>) -> Vec<Vec<i64>> {
+        let n = segments.len();
+        let mut events = Vec::with_capacity(n * 2);
+
+        for segment in segments {
+            let [left, right, color] = segment.try_into().ok().unwrap();
+
+            events.extend([(left.cast_unsigned(), color), (right.cast_unsigned(), -color)]);
+        }
+
+        events.sort_unstable_by_key(|&(x, _)| x);
+
+        let mut result = Vec::with_capacity(n);
+        let mut prev_x = 0;
+        let mut prev_sum = 0;
+
+        for (x, color) in events {
+            if x != prev_x {
+                if prev_sum != 0 {
+                    result.push(vec![i64::from(prev_x), i64::from(x), prev_sum]);
+                }
+
+                prev_x = x;
+            }
+
+            prev_sum += i64::from(color);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1943](https://leetcode.cn/problems/describe-the-painting/description/) · [LeetCode #1943](https://leetcode.com/problems/describe-the-painting/description/)。

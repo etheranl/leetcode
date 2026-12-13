@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-domino-rotations-for-equal-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/description/) · [源码文件](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-domino-rotations-for-equal-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/description/) | 源码：[JavaScript](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.js) · [Go](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.go) · [Rust](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1007 Minimum Domino Rotations For Equal Row.js](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.js)
 
 ```javascript
@@ -137,9 +139,79 @@ function minDominoRotations(tops, bottoms) {
 }
 ```
 
+### Go
+
+> 源码：[1007 Minimum Domino Rotations For Equal Row.go](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/description/
+
+func minDominoRotations(tops []int, bottoms []int) int {
+	n := len(tops)
+	f := func(x int) int {
+		cnt1, cnt2 := 0, 0
+		for i, a := range tops {
+			b := bottoms[i]
+			if a != x && b != x {
+				return n + 1
+			}
+			if a == x {
+				cnt1++
+			}
+			if b == x {
+				cnt2++
+			}
+		}
+		return n - max(cnt1, cnt2)
+	}
+	ans := min(f(tops[0]), f(bottoms[0]))
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1007 Minimum Domino Rotations For Equal Row.rs](./1007%20Minimum%20Domino%20Rotations%20For%20Equal%20Row.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/description/
+
+impl Solution {
+    pub fn min_domino_rotations(tops: Vec<i32>, bottoms: Vec<i32>) -> i32 {
+        let n = tops.len() as i32;
+        let f = |x: i32| -> i32 {
+            let mut cnt1 = 0;
+            let mut cnt2 = 0;
+            for i in 0..n as usize {
+                if tops[i] != x && bottoms[i] != x {
+                    return n + 1;
+                }
+                if tops[i] == x {
+                    cnt1 += 1;
+                }
+                if bottoms[i] == x {
+                    cnt2 += 1;
+                }
+            }
+            n - cnt1.max(cnt2)
+        };
+
+        let ans = f(tops[0]).min(f(bottoms[0]));
+        if ans > n {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1007](https://leetcode.cn/problems/minimum-domino-rotations-for-equal-row/description/) · [LeetCode #1007](https://leetcode.com/problems/minimum-domino-rotations-for-equal-row/description/)。

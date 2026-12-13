@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-row-and-column-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-row-and-column-pairs/description/) · [源码文件](./2352%20Equal%20Row%20and%20Column%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-row-and-column-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-row-and-column-pairs/description/) | 源码：[JavaScript](./2352%20Equal%20Row%20and%20Column%20Pairs.js) · [Go](./2352%20Equal%20Row%20and%20Column%20Pairs.go) · [Rust](./2352%20Equal%20Row%20and%20Column%20Pairs.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2352 Equal Row and Column Pairs.js](./2352%20Equal%20Row%20and%20Column%20Pairs.js)
 
 ```javascript
@@ -120,9 +122,76 @@ function equalPairs(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2352 Equal Row and Column Pairs.go](./2352%20Equal%20Row%20and%20Column%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-row-and-column-pairs/description/
+
+func equalPairs(grid [][]int) (ans int) {
+	for i := range grid {
+		for j := range grid {
+			ok := 1
+			for k := range grid {
+				if grid[i][k] != grid[k][j] {
+					ok = 0
+					break
+				}
+			}
+			ans += ok
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2352 Equal Row and Column Pairs.rs](./2352%20Equal%20Row%20and%20Column%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-row-and-column-pairs/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn equal_pairs(grid: Vec<Vec<i32>>) -> i32 {
+        let mut counts = HashMap::new();
+
+        for row in &grid {
+            match counts.entry(&**row) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(1);
+                }
+            }
+        }
+
+        let mut result = 0;
+        let n = grid.len();
+        let mut buffer = Vec::with_capacity(n);
+
+        for x in 0..n {
+            buffer.extend(grid.iter().map(|row| row[x]));
+
+            if let Some(count) = counts.get(&*buffer) {
+                result += count;
+            }
+
+            buffer.clear();
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2352](https://leetcode.cn/problems/equal-row-and-column-pairs/description/) · [LeetCode #2352](https://leetcode.com/problems/equal-row-and-column-pairs/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`滑动窗口`、`哈希函数`、`滚动哈希`、`Boyer–Moore 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/repeated-dna-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-dna-sequences/description/) · [源码文件](./187%20Repeated%20DNA%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/repeated-dna-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-dna-sequences/description/) | 源码：[JavaScript](./187%20Repeated%20DNA%20Sequences.js) · [Go](./187%20Repeated%20DNA%20Sequences.go) · [Rust](./187%20Repeated%20DNA%20Sequences.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[187 Repeated DNA Sequences.js](./187%20Repeated%20DNA%20Sequences.js)
 
 ```javascript
@@ -112,9 +114,58 @@ var findRepeatedDnaSequences = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[187 Repeated DNA Sequences.go](./187%20Repeated%20DNA%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/repeated-dna-sequences/description/
+
+func findRepeatedDnaSequences(s string) (ans []string) {
+	cnt := map[string]int{}
+	for i := 0; i < len(s)-10+1; i++ {
+		t := s[i : i+10]
+		cnt[t]++
+		if cnt[t] == 2 {
+			ans = append(ans, t)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[187 Repeated DNA Sequences.rs](./187%20Repeated%20DNA%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/repeated-dna-sequences/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_repeated_dna_sequences(s: String) -> Vec<String> {
+        if s.len() < 10 {
+            return vec![];
+        }
+        let mut cnt = HashMap::new();
+        let mut ans = Vec::new();
+        for i in 0..s.len() - 9 {
+            let t = &s[i..i + 10];
+            let count = cnt.entry(t).or_insert(0);
+            *count += 1;
+            if *count == 2 {
+                ans.push(t.to_string());
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #187](https://leetcode.cn/problems/repeated-dna-sequences/description/) · [LeetCode #187](https://leetcode.com/problems/repeated-dna-sequences/description/)。

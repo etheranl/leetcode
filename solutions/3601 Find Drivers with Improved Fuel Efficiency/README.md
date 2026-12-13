@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-drivers-with-improved-fuel-efficiency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-drivers-with-improved-fuel-efficiency/description/) · [源码文件](./3601%20Find%20Drivers%20with%20Improved%20Fuel%20Efficiency.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-drivers-with-improved-fuel-efficiency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-drivers-with-improved-fuel-efficiency/description/) | 源码：[SQL](./3601%20Find%20Drivers%20with%20Improved%20Fuel%20Efficiency.sql)
 
 ## 题目描述
 
@@ -179,6 +179,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3601 Find Drivers with Improved Fuel Efficiency.sql](./3601%20Find%20Drivers%20with%20Improved%20Fuel%20Efficiency.sql)
 
 ```sql
@@ -213,5 +215,5 @@ ORDER BY efficiency_improvement DESC, d.driver_name;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3601](https://leetcode.cn/problems/find-drivers-with-improved-fuel-efficiency/description/) · [LeetCode #3601](https://leetcode.com/problems/find-drivers-with-improved-fuel-efficiency/description/)。

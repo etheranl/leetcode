@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-interesting-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-interesting-subarrays/description/) · [源码文件](./2845%20Count%20of%20Interesting%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-interesting-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-interesting-subarrays/description/) | 源码：[JavaScript](./2845%20Count%20of%20Interesting%20Subarrays.js) · [Go](./2845%20Count%20of%20Interesting%20Subarrays.go) · [Rust](./2845%20Count%20of%20Interesting%20Subarrays.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2845 Count of Interesting Subarrays.js](./2845%20Count%20of%20Interesting%20Subarrays.js)
 
 ```javascript
@@ -150,9 +152,68 @@ function countInterestingSubarrays(nums, modulo, k) {
 }
 ```
 
+### Go
+
+> 源码：[2845 Count of Interesting Subarrays.go](./2845%20Count%20of%20Interesting%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-interesting-subarrays/description/
+
+func countInterestingSubarrays(nums []int, modulo int, k int) (ans int64) {
+	arr := make([]int, len(nums))
+	for i, x := range nums {
+		if x%modulo == k {
+			arr[i] = 1
+		}
+	}
+	cnt := map[int]int{}
+	cnt[0] = 1
+	s := 0
+	for _, x := range arr {
+		s += x
+		ans += int64(cnt[(s-k+modulo)%modulo])
+		cnt[s%modulo]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2845 Count of Interesting Subarrays.rs](./2845%20Count%20of%20Interesting%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-interesting-subarrays/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_interesting_subarrays(nums: Vec<i32>, modulo: i32, k: i32) -> i64 {
+        let mut arr: Vec<i32> = nums
+            .iter()
+            .map(|&x| if x % modulo == k { 1 } else { 0 })
+            .collect();
+        let mut cnt: HashMap<i32, i64> = HashMap::new();
+        cnt.insert(0, 1);
+
+        let mut ans: i64 = 0;
+        let mut s: i32 = 0;
+
+        for x in arr {
+            s += x;
+            let key = (s - k).rem_euclid(modulo);
+            ans += *cnt.get(&key).unwrap_or(&0);
+            *cnt.entry(s % modulo).or_insert(0) += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2845](https://leetcode.cn/problems/count-of-interesting-subarrays/description/) · [LeetCode #2845](https://leetcode.com/problems/count-of-interesting-subarrays/description/)。

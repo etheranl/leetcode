@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-energy-boost-from-two-drinks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-energy-boost-from-two-drinks/description/) · [源码文件](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-energy-boost-from-two-drinks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-energy-boost-from-two-drinks/description/) | 源码：[JavaScript](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.js) · [Go](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.go) · [Rust](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3259 Maximum Energy Boost From Two Drinks.js](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.js)
 
 ```javascript
@@ -149,9 +151,61 @@ function maxEnergyBoost(energyDrinkA, energyDrinkB) {
 }
 ```
 
+### Go
+
+> 源码：[3259 Maximum Energy Boost From Two Drinks.go](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-energy-boost-from-two-drinks/description/
+
+func maxEnergyBoost(energyDrinkA []int, energyDrinkB []int) int64 {
+	n := len(energyDrinkA)
+	f := make([][2]int64, n)
+	f[0][0] = int64(energyDrinkA[0])
+	f[0][1] = int64(energyDrinkB[0])
+	for i := 1; i < n; i++ {
+		f[i][0] = max(f[i-1][0]+int64(energyDrinkA[i]), f[i-1][1])
+		f[i][1] = max(f[i-1][1]+int64(energyDrinkB[i]), f[i-1][0])
+	}
+	return max(f[n-1][0], f[n-1][1])
+}
+```
+
+### Rust
+
+> 源码：[3259 Maximum Energy Boost From Two Drinks.rs](./3259%20Maximum%20Energy%20Boost%20From%20Two%20Drinks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-energy-boost-from-two-drinks/description/
+
+impl Solution {
+    pub fn max_energy_boost(energy_drink_a: Vec<i32>, energy_drink_b: Vec<i32>) -> i64 {
+        let [energy_drink_a, energy_drink_b] =
+            [energy_drink_a, energy_drink_b].map(|v| v.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>());
+
+        let (max_boost_1, max_boost_2, _) =
+            energy_drink_a
+                .iter()
+                .zip(&energy_drink_b)
+                .fold((0, 0, 0), |cache, (&boost_1, &boost_2)| {
+                    let [boost_1, boost_2] = [boost_1, boost_2].map(u64::from);
+
+                    (
+                        (cache.0).max(cache.2) + boost_1,
+                        (cache.1).max(cache.2) + boost_2,
+                        cache.0.max(cache.1),
+                    )
+                });
+
+        max_boost_1.max(max_boost_2).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3259](https://leetcode.cn/problems/maximum-energy-boost-from-two-drinks/description/) · [LeetCode #3259](https://leetcode.com/problems/maximum-energy-boost-from-two-drinks/description/)。

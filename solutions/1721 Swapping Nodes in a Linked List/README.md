@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/swapping-nodes-in-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swapping-nodes-in-a-linked-list/description/) · [源码文件](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/swapping-nodes-in-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swapping-nodes-in-a-linked-list/description/) | 源码：[JavaScript](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.js) · [Go](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.go) · [Rust](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1721 Swapping Nodes in a Linked List.js](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.js)
 
 ```javascript
@@ -145,9 +147,97 @@ function swapNodes(head, k) {
 }
 ```
 
+### Go
+
+> 源码：[1721 Swapping Nodes in a Linked List.go](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/swapping-nodes-in-a-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func swapNodes(head *ListNode, k int) *ListNode {
+	fast := head
+	for ; k > 1; k-- {
+		fast = fast.Next
+	}
+	p := fast
+	slow := head
+	for fast.Next != nil {
+		fast, slow = fast.Next, slow.Next
+	}
+	q := slow
+	p.Val, q.Val = q.Val, p.Val
+	return head
+}
+```
+
+### Rust
+
+> 源码：[1721 Swapping Nodes in a Linked List.rs](./1721%20Swapping%20Nodes%20in%20a%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/swapping-nodes-in-a-linked-list/description/
+
+use std::cmp::Ordering;
+use std::{iter, mem};
+
+impl Solution {
+    fn make_iter(mut head: Option<&mut ListNode>) -> impl Iterator<Item = &mut i32> {
+        iter::from_fn(move || {
+            head.take().map(|node| {
+                let result = &mut node.val;
+
+                head = node.next.as_deref_mut();
+
+                result
+            })
+        })
+    }
+
+    pub fn swap_nodes(head: Option<Box<ListNode>>, k: i32) -> Option<Box<ListNode>> {
+        let mut head = head;
+        let k = k.cast_unsigned() as usize;
+        let n = iter::successors(head.as_deref(), |node| node.next.as_deref()).count();
+        let right = n - k;
+        let left = k - 1;
+
+        let (left, right) = match left.cmp(&right) {
+            Ordering::Less => (left, right),
+            Ordering::Equal => return head,
+            Ordering::Greater => (right, left),
+        };
+
+        let mut iter = Self::make_iter(head.as_deref_mut());
+
+        for _ in 0..left {
+            iter.next();
+        }
+
+        let left_val = iter.next().unwrap();
+
+        for _ in left + 1..right {
+            iter.next();
+        }
+
+        mem::swap(left_val, iter.next().unwrap());
+
+        drop(iter);
+
+        head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1721](https://leetcode.cn/problems/swapping-nodes-in-a-linked-list/description/) · [LeetCode #1721](https://leetcode.com/problems/swapping-nodes-in-a-linked-list/description/)。

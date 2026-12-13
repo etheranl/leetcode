@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/house-robber-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-iv/description/) · [源码文件](./2560%20House%20Robber%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/house-robber-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-iv/description/) | 源码：[JavaScript](./2560%20House%20Robber%20IV.js) · [Go](./2560%20House%20Robber%20IV.go) · [Rust](./2560%20House%20Robber%20IV.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2560 House Robber IV.js](./2560%20House%20Robber%20IV.js)
 
 ```javascript
@@ -135,9 +137,72 @@ function minCapability(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2560 House Robber IV.go](./2560%20House%20Robber%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/house-robber-iv/description/
+
+func minCapability(nums []int, k int) int {
+	return sort.Search(1e9+1, func(x int) bool {
+		cnt, j := 0, -2
+		for i, v := range nums {
+			if v > x || i == j+1 {
+				continue
+			}
+			cnt++
+			j = i
+		}
+		return cnt >= k
+	})
+}
+```
+
+### Rust
+
+> 源码：[2560 House Robber IV.rs](./2560%20House%20Robber%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/house-robber-iv/description/
+
+impl Solution {
+    fn check(nums: &[u32], mut k: u32, capacity: u32) -> bool {
+        let mut selected = false;
+
+        nums.iter().any(|&num| {
+            selected = num <= capacity && !selected;
+            k -= u32::from(selected);
+
+            k == 0
+        })
+    }
+
+    pub fn min_capability(nums: Vec<i32>, k: i32) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+        let mut left = nums.iter().fold(u32::MAX, |min, &x| min.min(x));
+        let mut right = nums.iter().fold(0, |min, &x| min.max(x));
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::check(&nums, k, middle) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2560](https://leetcode.cn/problems/house-robber-iv/description/) · [LeetCode #2560](https://leetcode.com/problems/house-robber-iv/description/)。

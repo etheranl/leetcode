@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-buy-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-buy-apples/description/) · [源码文件](./2473%20Minimum%20Cost%20to%20Buy%20Apples.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-buy-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-buy-apples/description/) | 源码：[JavaScript](./2473%20Minimum%20Cost%20to%20Buy%20Apples.js) · [Go](./2473%20Minimum%20Cost%20to%20Buy%20Apples.go) · [Rust](./2473%20Minimum%20Cost%20to%20Buy%20Apples.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2473 Minimum Cost to Buy Apples.js](./2473%20Minimum%20Cost%20to%20Buy%20Apples.js)
 
 ```javascript
@@ -151,10 +153,123 @@ var minCost = function(n, roads, appleCost, k) {
 };
 ```
 
+### Go
+
+> 源码：[2473 Minimum Cost to Buy Apples.go](./2473%20Minimum%20Cost%20to%20Buy%20Apples.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-buy-apples/description/
+
+func minCost(n int, roads [][]int, appleCost []int, k int) []int64 {
+	g := make([]pairs, n)
+	for _, e := range roads {
+		a, b, c := e[0]-1, e[1]-1, e[2]
+		g[a] = append(g[a], pair{b, c})
+		g[b] = append(g[b], pair{a, c})
+	}
+	const inf int = 0x3f3f3f3f
+	dist := make([]int, n)
+	dijkstra := func(u int) int64 {
+		var ans int64 = math.MaxInt64
+		for i := range dist {
+			dist[i] = inf
+		}
+		dist[u] = 0
+		q := make(pairs, 0)
+		heap.Push(&q, pair{0, u})
+		for len(q) > 0 {
+			p := heap.Pop(&q).(pair)
+			d := p.first
+			u = p.second
+			ans = min(ans, int64(appleCost[u]+d*(k+1)))
+			for _, ne := range g[u] {
+				v, w := ne.first, ne.second
+				if dist[v] > dist[u]+w {
+					dist[v] = dist[u] + w
+					heap.Push(&q, pair{dist[v], v})
+				}
+			}
+		}
+		return ans
+	}
+	ans := make([]int64, n)
+	for i := range ans {
+		ans[i] = dijkstra(i)
+	}
+	return ans
+}
+
+type pair struct{ first, second int }
+
+var _ heap.Interface = (*pairs)(nil)
+
+type pairs []pair
+
+func (a pairs) Len() int { return len(a) }
+func (a pairs) Less(i int, j int) bool {
+	return a[i].first < a[j].first || a[i].first == a[j].first && a[i].second < a[j].second
+}
+func (a pairs) Swap(i int, j int) { a[i], a[j] = a[j], a[i] }
+func (a *pairs) Push(x any)       { *a = append(*a, x.(pair)) }
+func (a *pairs) Pop() any         { l := len(*a); t := (*a)[l-1]; *a = (*a)[:l-1]; return t }
+```
+
+### Rust
+
+> 源码：[2473 Minimum Cost to Buy Apples.rs](./2473%20Minimum%20Cost%20to%20Buy%20Apples.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-buy-apples/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_cost(n: i32, roads: Vec<Vec<i32>>, apple_cost: Vec<i32>, k: i32) -> Vec<i64> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in &roads {
+            let a = e[0] as usize - 1;
+            let b = e[1] as usize - 1;
+            let c = e[2] as i64;
+            g[a].push((b, c));
+            g[b].push((a, c));
+        }
+
+        let factor = k as i64 + 1;
+        let mut dist = vec![i64::MAX; n];
+        let mut ans = vec![0i64; n];
+
+        for start in 0..n {
+            dist.fill(i64::MAX);
+            dist[start] = 0;
+            let mut pq = BinaryHeap::new();
+            pq.push(Reverse((0i64, start)));
+            let mut best = i64::MAX;
+            while let Some(Reverse((d, u))) = pq.pop() {
+                if d > dist[u] {
+                    continue;
+                }
+                best = best.min(apple_cost[u] as i64 + d * factor);
+                for &(v, w) in &g[u] {
+                    if dist[v] > d + w {
+                        dist[v] = d + w;
+                        pq.push(Reverse((dist[v], v)));
+                    }
+                }
+            }
+            ans[start] = best;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2473](https://leetcode.cn/problems/minimum-cost-to-buy-apples/description/) · [LeetCode #2473](https://leetcode.com/problems/minimum-cost-to-buy-apples/description/)。

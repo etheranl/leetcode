@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-bitwise-xor-after-rearrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-bitwise-xor-after-rearrangement/description/) · [源码文件](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-bitwise-xor-after-rearrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-bitwise-xor-after-rearrangement/description/) | 源码：[JavaScript](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.js) · [Go](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.go) · [Rust](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3849 Maximum Bitwise XOR After Rearrangement.js](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.js)
 
 ```javascript
@@ -158,9 +160,78 @@ function maximumXor(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3849 Maximum Bitwise XOR After Rearrangement.go](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-bitwise-xor-after-rearrangement/description/
+
+func maximumXor(s string, t string) string {
+	cnt := make([]int, 2)
+	for _, c := range t {
+		cnt[c-'0']++
+	}
+
+	ans := make([]byte, len(s))
+	for i := 0; i < len(s); i++ {
+		x := s[i] - '0'
+		if cnt[x^1] > 0 {
+			cnt[x^1]--
+			ans[i] = '1'
+		} else {
+			cnt[x]--
+			ans[i] = '0'
+		}
+	}
+
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3849 Maximum Bitwise XOR After Rearrangement.rs](./3849%20Maximum%20Bitwise%20XOR%20After%20Rearrangement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-bitwise-xor-after-rearrangement/description/
+
+impl Solution {
+    pub fn maximum_xor(s: String, t: String) -> String {
+        let mut result = s.into_bytes();
+        let mut ones = t.bytes().map(|c| u32::from(c & 1)).sum::<u32>();
+        let mut zeros = t.len() as u32 - ones;
+        let mut iter = result.iter_mut();
+
+        while let Some(c) = iter.next() {
+            if *c == b'0' {
+                if ones == 0 {
+                    break;
+                }
+
+                *c = b'1';
+                ones -= 1;
+            } else {
+                if zeros == 0 {
+                    *c ^= 1;
+                    iter.for_each(|c| *c ^= 1);
+
+                    break;
+                }
+
+                zeros -= 1;
+            }
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3849](https://leetcode.cn/problems/maximum-bitwise-xor-after-rearrangement/description/) · [LeetCode #3849](https://leetcode.com/problems/maximum-bitwise-xor-after-rearrangement/description/)。

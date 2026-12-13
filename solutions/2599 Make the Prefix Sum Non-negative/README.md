@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-the-prefix-sum-non-negative/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-prefix-sum-non-negative/description/) · [源码文件](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-the-prefix-sum-non-negative/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-the-prefix-sum-non-negative/description/) | 源码：[JavaScript](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.js) · [Go](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.go) · [Rust](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2599 Make the Prefix Sum Non-negative.js](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.js)
 
 ```javascript
@@ -166,9 +168,76 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2599 Make the Prefix Sum Non-negative.go](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-the-prefix-sum-non-negative/description/
+
+func makePrefSumNonNegative(nums []int) (ans int) {
+	pq := hp{}
+	s := 0
+	for _, x := range nums {
+		s += x
+		if x < 0 {
+			heap.Push(&pq, x)
+		}
+		for s < 0 {
+			s -= heap.Pop(&pq).(int)
+			ans++
+		}
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[2599 Make the Prefix Sum Non-negative.rs](./2599%20Make%20the%20Prefix%20Sum%20Non-negative.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-the-prefix-sum-non-negative/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn make_pref_sum_non_negative(nums: Vec<i32>) -> i32 {
+        let mut pq = BinaryHeap::new();
+        let mut s = 0i64;
+        let mut ans = 0i32;
+        for x in nums {
+            s += x as i64;
+            if x < 0 {
+                pq.push(Reverse(x));
+            }
+            while s < 0 {
+                if let Some(Reverse(v)) = pq.pop() {
+                    s -= v as i64;
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2599](https://leetcode.cn/problems/make-the-prefix-sum-non-negative/description/) · [LeetCode #2599](https://leetcode.com/problems/make-the-prefix-sum-non-negative/description/)。

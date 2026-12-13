@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/projection-area-of-3d-shapes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/projection-area-of-3d-shapes/description/) · [源码文件](./883%20Projection%20Area%20of%203D%20Shapes.js)
+> [力扣中文题面](https://leetcode.cn/problems/projection-area-of-3d-shapes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/projection-area-of-3d-shapes/description/) | 源码：[JavaScript](./883%20Projection%20Area%20of%203D%20Shapes.js) · [Go](./883%20Projection%20Area%20of%203D%20Shapes.go) · [Rust](./883%20Projection%20Area%20of%203D%20Shapes.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[883 Projection Area of 3D Shapes.js](./883%20Projection%20Area%20of%203D%20Shapes.js)
 
 ```javascript
@@ -135,9 +137,56 @@ function projectionArea(grid) {
 }
 ```
 
+### Go
+
+> 源码：[883 Projection Area of 3D Shapes.go](./883%20Projection%20Area%20of%203D%20Shapes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/projection-area-of-3d-shapes/description/
+
+func projectionArea(grid [][]int) int {
+	xy, yz, zx := 0, 0, 0
+	for i, row := range grid {
+		maxYz, maxZx := 0, 0
+		for j, v := range row {
+			if v > 0 {
+				xy++
+			}
+			maxYz = max(maxYz, v)
+			maxZx = max(maxZx, grid[j][i])
+		}
+		yz += maxYz
+		zx += maxZx
+	}
+	return xy + yz + zx
+}
+```
+
+### Rust
+
+> 源码：[883 Projection Area of 3D Shapes.rs](./883%20Projection%20Area%20of%203D%20Shapes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/projection-area-of-3d-shapes/description/
+
+impl Solution {
+    pub fn projection_area(grid: Vec<Vec<i32>>) -> i32 {
+        let xy: i32 = grid
+            .iter()
+            .map(|row| row.iter().filter(|&&v| v > 0).count() as i32)
+            .sum();
+        let yz: i32 = grid.iter().map(|row| *row.iter().max().unwrap_or(&0)).sum();
+        let zx: i32 = (0..grid[0].len())
+            .map(|i| grid.iter().map(|row| row[i]).max().unwrap_or(0))
+            .sum();
+        xy + yz + zx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #883](https://leetcode.cn/problems/projection-area-of-3d-shapes/description/) · [LeetCode #883](https://leetcode.com/problems/projection-area-of-3d-shapes/description/)。

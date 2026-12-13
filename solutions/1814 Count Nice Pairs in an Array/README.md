@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-nice-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nice-pairs-in-an-array/description/) · [源码文件](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-nice-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nice-pairs-in-an-array/description/) | 源码：[JavaScript](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.js) · [Go](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.go) · [Rust](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1814 Count Nice Pairs in an Array.js](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.js)
 
 ```javascript
@@ -123,9 +125,81 @@ var countNicePairs = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1814 Count Nice Pairs in an Array.go](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-nice-pairs-in-an-array/description/
+
+func countNicePairs(nums []int) (ans int) {
+	rev := func(x int) (y int) {
+		for ; x > 0; x /= 10 {
+			y = y*10 + x%10
+		}
+		return
+	}
+	cnt := map[int]int{}
+	for _, x := range nums {
+		y := x - rev(x)
+		cnt[y]++
+	}
+	const mod int = 1e9 + 7
+	for _, v := range cnt {
+		ans = (ans + v*(v-1)/2) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1814 Count Nice Pairs in an Array.rs](./1814%20Count%20Nice%20Pairs%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-nice-pairs-in-an-array/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    fn calculate_diff(x: u32) -> u32 {
+        let mut y = x;
+        let mut rev = 0;
+
+        while y != 0 {
+            rev = rev * 10 + y % 10;
+            y /= 10;
+        }
+
+        x.wrapping_sub(rev)
+    }
+
+    pub fn count_nice_pairs(nums: Vec<i32>) -> i32 {
+        let mut diffs = HashMap::new();
+        let mut result = 0_u64;
+
+        for num in nums {
+            match diffs.entry(Self::calculate_diff(num.cast_unsigned())) {
+                Entry::Occupied(entry) => {
+                    result += *entry.get();
+                    *entry.into_mut() += 1;
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            }
+        }
+
+        (result % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1814](https://leetcode.cn/problems/count-nice-pairs-in-an-array/description/) · [LeetCode #1814](https://leetcode.com/problems/count-nice-pairs-in-an-array/description/)。

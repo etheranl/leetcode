@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/one-edit-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/one-edit-distance/description/) · [源码文件](./161%20One%20Edit%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/one-edit-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/one-edit-distance/description/) | 源码：[JavaScript](./161%20One%20Edit%20Distance.js) · [Go](./161%20One%20Edit%20Distance.go) · [Rust](./161%20One%20Edit%20Distance.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[161 One Edit Distance.js](./161%20One%20Edit%20Distance.js)
 
 ```javascript
@@ -126,9 +128,73 @@ function isOneEditDistance(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[161 One Edit Distance.go](./161%20One%20Edit%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/one-edit-distance/description/
+
+func isOneEditDistance(s string, t string) bool {
+	m, n := len(s), len(t)
+	if m < n {
+		return isOneEditDistance(t, s)
+	}
+	if m-n > 1 {
+		return false
+	}
+	for i := range t {
+		if s[i] != t[i] {
+			if m == n {
+				return s[i+1:] == t[i+1:]
+			}
+			return s[i+1:] == t[i:]
+		}
+	}
+	return m == n+1
+}
+```
+
+### Rust
+
+> 源码：[161 One Edit Distance.rs](./161%20One%20Edit%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/one-edit-distance/description/
+
+impl Solution {
+    pub fn is_one_edit_distance(s: String, t: String) -> bool {
+        let (short, long): (Vec<char>, Vec<char>) = if s.len() < t.len() {
+            (s.chars().collect(), t.chars().collect())
+        } else {
+            (t.chars().collect(), s.chars().collect())
+        };
+        let n = short.len();
+        let m = long.len();
+        if m - n > 1 {
+            return false;
+        }
+        let mut i = 0;
+        while i < n {
+            if short[i] == long[i] {
+                i += 1;
+            } else {
+                if n == m {
+                    return short[i + 1..n] == long[i + 1..m];
+                } else {
+                    return short[i..n] == long[i + 1..m];
+                }
+            }
+        }
+        n != m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #161](https://leetcode.cn/problems/one-edit-distance/description/) · [LeetCode #161](https://leetcode.com/problems/one-edit-distance/description/)。

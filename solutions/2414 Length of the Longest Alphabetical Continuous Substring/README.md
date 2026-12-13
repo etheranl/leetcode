@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-alphabetical-continuous-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/description/) · [源码文件](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-alphabetical-continuous-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/description/) | 源码：[JavaScript](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.js) · [Go](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.go) · [Rust](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2414 Length of the Longest Alphabetical Continuous Substring.js](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.js)
 
 ```javascript
@@ -116,9 +118,55 @@ function longestContinuousSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[2414 Length of the Longest Alphabetical Continuous Substring.go](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/description/
+
+func longestContinuousSubstring(s string) int {
+	ans, cnt := 1, 1
+	for i := range s[1:] {
+		if s[i+1]-s[i] == 1 {
+			cnt++
+			ans = max(ans, cnt)
+		} else {
+			cnt = 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2414 Length of the Longest Alphabetical Continuous Substring.rs](./2414%20Length%20of%20the%20Longest%20Alphabetical%20Continuous%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/description/
+
+impl Solution {
+    pub fn longest_continuous_substring(s: String) -> i32 {
+        let mut ans = 1;
+        let mut cnt = 1;
+        let s = s.as_bytes();
+        for i in 1..s.len() {
+            if s[i] - s[i - 1] == 1 {
+                cnt += 1;
+                ans = ans.max(cnt);
+            } else {
+                cnt = 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2414](https://leetcode.cn/problems/length-of-the-longest-alphabetical-continuous-substring/description/) · [LeetCode #2414](https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/description/)。

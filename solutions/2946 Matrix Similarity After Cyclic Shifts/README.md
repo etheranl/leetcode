@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/matrix-similarity-after-cyclic-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-similarity-after-cyclic-shifts/description/) · [源码文件](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.js)
+> [力扣中文题面](https://leetcode.cn/problems/matrix-similarity-after-cyclic-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-similarity-after-cyclic-shifts/description/) | 源码：[JavaScript](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.js) · [Go](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.go) · [Rust](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2946 Matrix Similarity After Cyclic Shifts.js](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.js)
 
 ```javascript
@@ -163,9 +165,61 @@ function areSimilar(mat, k) {
 }
 ```
 
+### Go
+
+> 源码：[2946 Matrix Similarity After Cyclic Shifts.go](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/matrix-similarity-after-cyclic-shifts/description/
+
+func areSimilar(mat [][]int, k int) bool {
+	n := len(mat[0])
+	k %= n
+	for i, row := range mat {
+		for j, x := range row {
+			if i%2 == 1 && x != mat[i][(j+k)%n] {
+				return false
+			}
+			if i%2 == 0 && x != mat[i][(j-k+n)%n] {
+				return false
+			}
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2946 Matrix Similarity After Cyclic Shifts.rs](./2946%20Matrix%20Similarity%20After%20Cyclic%20Shifts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/matrix-similarity-after-cyclic-shifts/description/
+
+impl Solution {
+    pub fn are_similar(mat: Vec<Vec<i32>>, k: i32) -> bool {
+        let m = mat.len();
+        let n = mat[0].len();
+        let k = (k as usize) % n;
+
+        for i in 0..m {
+            for j in 0..n {
+                if i % 2 == 1 && mat[i][j] != mat[i][(j + k) % n] {
+                    return false;
+                }
+                if i % 2 == 0 && mat[i][j] != mat[i][(j + n - k) % n] {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2946](https://leetcode.cn/problems/matrix-similarity-after-cyclic-shifts/description/) · [LeetCode #2946](https://leetcode.com/problems/matrix-similarity-after-cyclic-shifts/description/)。

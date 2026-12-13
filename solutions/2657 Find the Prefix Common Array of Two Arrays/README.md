@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-prefix-common-array-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-prefix-common-array-of-two-arrays/description/) · [源码文件](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-prefix-common-array-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-prefix-common-array-of-two-arrays/description/) | 源码：[JavaScript](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.js) · [Go](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.go) · [Rust](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2657 Find the Prefix Common Array of Two Arrays.js](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.js)
 
 ```javascript
@@ -124,9 +126,58 @@ function findThePrefixCommonArray(A, B) {
 }
 ```
 
+### Go
+
+> 源码：[2657 Find the Prefix Common Array of Two Arrays.go](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-prefix-common-array-of-two-arrays/description/
+
+func findThePrefixCommonArray(A []int, B []int) []int {
+	n := len(A)
+	cnt1 := make([]int, n+1)
+	cnt2 := make([]int, n+1)
+	ans := make([]int, n)
+	for i, a := range A {
+		b := B[i]
+		cnt1[a]++
+		cnt2[b]++
+		for j := 1; j <= n; j++ {
+			ans[i] += min(cnt1[j], cnt2[j])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2657 Find the Prefix Common Array of Two Arrays.rs](./2657%20Find%20the%20Prefix%20Common%20Array%20of%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-prefix-common-array-of-two-arrays/description/
+
+impl Solution {
+    pub fn find_the_prefix_common_array(a: Vec<i32>, b: Vec<i32>) -> Vec<i32> {
+        let n = a.len();
+        let mut ans = vec![0; n];
+        let mut cnt1 = vec![0; n + 1];
+        let mut cnt2 = vec![0; n + 1];
+        for i in 0..n {
+            cnt1[a[i] as usize] += 1;
+            cnt2[b[i] as usize] += 1;
+            for j in 1..=n {
+                ans[i] += std::cmp::min(cnt1[j], cnt2[j]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2657](https://leetcode.cn/problems/find-the-prefix-common-array-of-two-arrays/description/) · [LeetCode #2657](https://leetcode.com/problems/find-the-prefix-common-array-of-two-arrays/description/)。

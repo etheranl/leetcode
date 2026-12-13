@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-circular-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-circular-queue/description/) · [源码文件](./622%20Design%20Circular%20Queue.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-circular-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-circular-queue/description/) | 源码：[JavaScript](./622%20Design%20Circular%20Queue.js) · [Go](./622%20Design%20Circular%20Queue.go) · [Rust](./622%20Design%20Circular%20Queue.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[622 Design Circular Queue.js](./622%20Design%20Circular%20Queue.js)
 
 ```javascript
@@ -171,9 +173,152 @@ class MyCircularQueue {
 }
 ```
 
+### Go
+
+> 源码：[622 Design Circular Queue.go](./622%20Design%20Circular%20Queue.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-circular-queue/description/
+
+type MyCircularQueue struct {
+	front    int
+	size     int
+	capacity int
+	q        []int
+}
+
+func Constructor(k int) MyCircularQueue {
+	q := make([]int, k)
+	return MyCircularQueue{0, 0, k, q}
+}
+
+func (this *MyCircularQueue) EnQueue(value int) bool {
+	if this.IsFull() {
+		return false
+	}
+	idx := (this.front + this.size) % this.capacity
+	this.q[idx] = value
+	this.size++
+	return true
+}
+
+func (this *MyCircularQueue) DeQueue() bool {
+	if this.IsEmpty() {
+		return false
+	}
+	this.front = (this.front + 1) % this.capacity
+	this.size--
+	return true
+}
+
+func (this *MyCircularQueue) Front() int {
+	if this.IsEmpty() {
+		return -1
+	}
+	return this.q[this.front]
+}
+
+func (this *MyCircularQueue) Rear() int {
+	if this.IsEmpty() {
+		return -1
+	}
+	idx := (this.front + this.size - 1) % this.capacity
+	return this.q[idx]
+}
+
+func (this *MyCircularQueue) IsEmpty() bool {
+	return this.size == 0
+}
+
+func (this *MyCircularQueue) IsFull() bool {
+	return this.size == this.capacity
+}
+
+/**
+ * Your MyCircularQueue object will be instantiated and called as such:
+ * obj := Constructor(k);
+ * param_1 := obj.EnQueue(value);
+ * param_2 := obj.DeQueue();
+ * param_3 := obj.Front();
+ * param_4 := obj.Rear();
+ * param_5 := obj.IsEmpty();
+ * param_6 := obj.IsFull();
+ */
+```
+
+### Rust
+
+> 源码：[622 Design Circular Queue.rs](./622%20Design%20Circular%20Queue.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-circular-queue/description/
+
+struct MyCircularQueue {
+    q: Vec<i32>,
+    size: usize,
+    capacity: usize,
+    front: usize,
+}
+
+impl MyCircularQueue {
+    fn new(k: i32) -> Self {
+        MyCircularQueue {
+            q: vec![0; k as usize],
+            size: 0,
+            capacity: k as usize,
+            front: 0,
+        }
+    }
+
+    fn en_queue(&mut self, value: i32) -> bool {
+        if self.is_full() {
+            return false;
+        }
+        let rear = (self.front + self.size) % self.capacity;
+        self.q[rear] = value;
+        self.size += 1;
+        true
+    }
+
+    fn de_queue(&mut self) -> bool {
+        if self.is_empty() {
+            return false;
+        }
+        self.front = (self.front + 1) % self.capacity;
+        self.size -= 1;
+        true
+    }
+
+    fn front(&self) -> i32 {
+        if self.is_empty() {
+            -1
+        } else {
+            self.q[self.front]
+        }
+    }
+
+    fn rear(&self) -> i32 {
+        if self.is_empty() {
+            -1
+        } else {
+            let rear = (self.front + self.size - 1) % self.capacity;
+            self.q[rear]
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.size == 0
+    }
+
+    fn is_full(&self) -> bool {
+        self.size == self.capacity
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #622](https://leetcode.cn/problems/design-circular-queue/description/) · [LeetCode #622](https://leetcode.com/problems/design-circular-queue/description/)。

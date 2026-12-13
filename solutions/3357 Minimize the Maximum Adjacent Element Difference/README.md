@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-adjacent-element-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-adjacent-element-difference/description/) · [源码文件](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-adjacent-element-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-adjacent-element-difference/description/) | 源码：[JavaScript](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.js) · [Go](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.go) · [Rust](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3357 Minimize the Maximum Adjacent Element Difference.js](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.js)
 
 ```javascript
@@ -200,10 +202,229 @@ var minDifference = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3357 Minimize the Maximum Adjacent Element Difference.go](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-adjacent-element-difference/description/
+
+import "math"
+
+func minDifference(nums []int) int {
+	n := len(nums)
+	var maxDiff int64
+	minVal := int64(math.MaxInt64)
+	maxVal := int64(math.MinInt64)
+
+	abs64 := func(a int64) int64 {
+		if a < 0 {
+			return -a
+		}
+		return a
+	}
+
+	for i := 0; i < n; i++ {
+		if nums[i] != -1 {
+			if i+1 < n && nums[i+1] != -1 {
+				d := abs64(int64(nums[i]) - int64(nums[i+1]))
+				if d > maxDiff {
+					maxDiff = d
+				}
+			}
+			continue
+		}
+		if i-1 >= 0 && nums[i-1] != -1 {
+			v := int64(nums[i-1])
+			if v < minVal {
+				minVal = v
+			}
+			if v > maxVal {
+				maxVal = v
+			}
+		}
+		if i+1 < n && nums[i+1] != -1 {
+			v := int64(nums[i+1])
+			if v < minVal {
+				minVal = v
+			}
+			if v > maxVal {
+				maxVal = v
+			}
+		}
+	}
+
+	if minVal > maxVal {
+		return int(maxDiff)
+	}
+
+	check := func(d int64) bool {
+		x := minVal + d
+		y := maxVal - d
+		if x >= y {
+			return true
+		}
+
+		var prev int64 = -1
+		cnt := 0
+		for i := 0; i < n; i++ {
+			if nums[i] == -1 {
+				cnt++
+				continue
+			}
+			cur := int64(nums[i])
+			if cnt > 0 {
+				if prev == -1 {
+					if min(abs64(cur-x), abs64(cur-y)) > d {
+						return false
+					}
+				} else {
+					singleBest := min(
+						max(abs64(prev-x), abs64(cur-x)),
+						max(abs64(prev-y), abs64(cur-y)),
+					)
+					if singleBest > d {
+						if cnt == 1 || y-x > d {
+							return false
+						}
+						if min(abs64(prev-x), abs64(prev-y)) > d {
+							return false
+						}
+						if min(abs64(cur-x), abs64(cur-y)) > d {
+							return false
+						}
+					}
+				}
+				cnt = 0
+			}
+			prev = cur
+		}
+		if cnt > 0 && prev != -1 {
+			if min(abs64(prev-x), abs64(prev-y)) > d {
+				return false
+			}
+		}
+		return true
+	}
+
+	lo := maxDiff
+	hi := max(maxDiff, (maxVal-minVal+1)/2)
+	for lo < hi {
+		mid := lo + (hi-lo)/2
+		if check(mid) {
+			hi = mid
+		} else {
+			lo = mid + 1
+		}
+	}
+	return int(lo)
+}
+```
+
+### Rust
+
+> 源码：[3357 Minimize the Maximum Adjacent Element Difference.rs](./3357%20Minimize%20the%20Maximum%20Adjacent%20Element%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-adjacent-element-difference/description/
+
+impl Solution {
+    pub fn min_difference(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut max_diff: i64 = 0;
+        let mut min_val: i64 = i64::MAX;
+        let mut max_val: i64 = i64::MIN;
+
+        for i in 0..n {
+            if nums[i] != -1 {
+                if i + 1 < n && nums[i + 1] != -1 {
+                    let d = (nums[i] as i64 - nums[i + 1] as i64).abs();
+                    max_diff = max_diff.max(d);
+                }
+                continue;
+            }
+            if i > 0 && nums[i - 1] != -1 {
+                let v = nums[i - 1] as i64;
+                min_val = min_val.min(v);
+                max_val = max_val.max(v);
+            }
+            if i + 1 < n && nums[i + 1] != -1 {
+                let v = nums[i + 1] as i64;
+                min_val = min_val.min(v);
+                max_val = max_val.max(v);
+            }
+        }
+
+        if min_val > max_val {
+            return max_diff as i32;
+        }
+
+        let check = |d: i64| -> bool {
+            let x = min_val + d;
+            let y = max_val - d;
+            if x >= y {
+                return true;
+            }
+
+            let mut prev: i64 = -1;
+            let mut cnt = 0usize;
+            for &val in &nums {
+                if val == -1 {
+                    cnt += 1;
+                    continue;
+                }
+                let cur = val as i64;
+                if cnt > 0 {
+                    if prev == -1 {
+                        if (cur - x).abs().min((cur - y).abs()) > d {
+                            return false;
+                        }
+                    } else {
+                        let single_best = (prev - x)
+                            .abs()
+                            .max((cur - x).abs())
+                            .min((prev - y).abs().max((cur - y).abs()));
+                        if single_best > d {
+                            if cnt == 1 || y - x > d {
+                                return false;
+                            }
+                            if (prev - x).abs().min((prev - y).abs()) > d {
+                                return false;
+                            }
+                            if (cur - x).abs().min((cur - y).abs()) > d {
+                                return false;
+                            }
+                        }
+                    }
+                    cnt = 0;
+                }
+                prev = cur;
+            }
+            if cnt > 0 && prev != -1 && (prev - x).abs().min((prev - y).abs()) > d {
+                return false;
+            }
+            true
+        };
+
+        let mut lo = max_diff;
+        let mut hi = max_diff.max((max_val - min_val + 1) / 2);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if check(mid) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        lo as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3357](https://leetcode.cn/problems/minimize-the-maximum-adjacent-element-difference/description/) · [LeetCode #3357](https://leetcode.com/problems/minimize-the-maximum-adjacent-element-difference/description/)。

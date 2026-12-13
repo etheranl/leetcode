@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`冒泡排序`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/height-checker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-checker/description/) · [源码文件](./1051%20Height%20Checker.js)
+> [力扣中文题面](https://leetcode.cn/problems/height-checker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-checker/description/) | 源码：[JavaScript](./1051%20Height%20Checker.js) · [Go](./1051%20Height%20Checker.go) · [Rust](./1051%20Height%20Checker.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1051 Height Checker.js](./1051%20Height%20Checker.js)
 
 ```javascript
@@ -119,9 +121,68 @@ function heightChecker(heights) {
 }
 ```
 
+### Go
+
+> 源码：[1051 Height Checker.go](./1051%20Height%20Checker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/height-checker/description/
+
+func heightChecker(heights []int) (ans int) {
+	expected := slices.Clone(heights)
+	sort.Ints(expected)
+	for i, v := range heights {
+		if v != expected[i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1051 Height Checker.rs](./1051%20Height%20Checker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/height-checker/description/
+
+impl Solution {
+    pub fn height_checker(heights: Vec<i32>) -> i32 {
+        let mut counts = [0_u8; 101];
+
+        for &height in &heights {
+            counts[height as usize] += 1;
+        }
+
+        let mut result = 0;
+        let mut i = 0;
+
+        for height in heights {
+            loop {
+                let count = &mut counts[i];
+
+                if *count == 0 {
+                    i += 1;
+                } else {
+                    *count -= 1;
+
+                    break;
+                }
+            }
+
+            result += i32::from(height != i as i32);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1051](https://leetcode.cn/problems/height-checker/description/) · [LeetCode #1051](https://leetcode.com/problems/height-checker/description/)。

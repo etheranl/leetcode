@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-speed-to-arrive-on-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-speed-to-arrive-on-time/description/) · [源码文件](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-speed-to-arrive-on-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-speed-to-arrive-on-time/description/) | 源码：[JavaScript](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.js) · [Go](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.go) · [Rust](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1870 Minimum Speed to Arrive on Time.js](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.js)
 
 ```javascript
@@ -163,9 +165,82 @@ var minSpeedOnTime = function (dist, hour) {
 };
 ```
 
+### Go
+
+> 源码：[1870 Minimum Speed to Arrive on Time.go](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-speed-to-arrive-on-time/description/
+
+func minSpeedOnTime(dist []int, hour float64) int {
+	if float64(len(dist)) > math.Ceil(hour) {
+		return -1
+	}
+	const m int = 1e7
+	n := len(dist)
+	ans := sort.Search(m+1, func(v int) bool {
+		v++
+		s := 0.0
+		for i, d := range dist {
+			t := float64(d) / float64(v)
+			if i == n-1 {
+				s += t
+			} else {
+				s += math.Ceil(t)
+			}
+		}
+		return s <= hour
+	}) + 1
+	if ans > m {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1870 Minimum Speed to Arrive on Time.rs](./1870%20Minimum%20Speed%20to%20Arrive%20on%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-speed-to-arrive-on-time/description/
+
+impl Solution {
+    pub fn min_speed_on_time(dist: Vec<i32>, hour: f64) -> i32 {
+        if dist.len() as f64 > hour.ceil() {
+            return -1;
+        }
+        const M: i32 = 10_000_000;
+        let (mut l, mut r) = (1, M + 1);
+        let n = dist.len();
+        let check = |v: i32| -> bool {
+            let mut s = 0.0;
+            for i in 0..n {
+                let t = dist[i] as f64 / v as f64;
+                s += if i == n - 1 { t } else { t.ceil() };
+            }
+            s <= hour
+        };
+        while l < r {
+            let mid = (l + r) / 2;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if l > M {
+            -1
+        } else {
+            l
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1870](https://leetcode.cn/problems/minimum-speed-to-arrive-on-time/description/) · [LeetCode #1870](https://leetcode.com/problems/minimum-speed-to-arrive-on-time/description/)。

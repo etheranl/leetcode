@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/description/) · [源码文件](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/description/) | 源码：[JavaScript](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.js) · [Go](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.go) · [Rust](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2948 Make Lexicographically Smallest Array by Swapping Elements.js](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.js)
 
 ```javascript
@@ -143,9 +145,78 @@ function lexicographicallySmallestArray(nums, limit) {
 }
 ```
 
+### Go
+
+> 源码：[2948 Make Lexicographically Smallest Array by Swapping Elements.go](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/description/
+
+func lexicographicallySmallestArray(nums []int, limit int) []int {
+	n := len(nums)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+	slices.SortFunc(idx, func(i, j int) int { return nums[i] - nums[j] })
+	ans := make([]int, n)
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && nums[idx[j]]-nums[idx[j-1]] <= limit {
+			j++
+		}
+		t := slices.Clone(idx[i:j])
+		slices.Sort(t)
+		for k := i; k < j; k++ {
+			ans[t[k-i]] = nums[idx[k]]
+		}
+		i = j
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2948 Make Lexicographically Smallest Array by Swapping Elements.rs](./2948%20Make%20Lexicographically%20Smallest%20Array%20by%20Swapping%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/description/
+
+impl Solution {
+    pub fn lexicographically_smallest_array(nums: Vec<i32>, limit: i32) -> Vec<i32> {
+        let n = nums.len();
+        let mut idx: Vec<usize> = (0..n).collect();
+
+        idx.sort_by_key(|&i| nums[i]);
+
+        let mut ans = vec![0; n];
+
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n && nums[idx[j]] - nums[idx[j - 1]] <= limit {
+                j += 1;
+            }
+
+            let mut t = idx[i..j].to_vec();
+            t.sort();
+
+            for k in i..j {
+                ans[t[k - i]] = nums[idx[k]];
+            }
+
+            i = j;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2948](https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/description/) · [LeetCode #2948](https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/description/)。

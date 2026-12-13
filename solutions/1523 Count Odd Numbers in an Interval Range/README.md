@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-odd-numbers-in-an-interval-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-odd-numbers-in-an-interval-range/description/) · [源码文件](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-odd-numbers-in-an-interval-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-odd-numbers-in-an-interval-range/description/) | 源码：[JavaScript](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.js) · [Go](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.go) · [Rust](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.rs)
 
 ## 题目描述
 
@@ -70,6 +70,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1523 Count Odd Numbers in an Interval Range.js](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.js)
 
 ```javascript
@@ -87,9 +89,35 @@ function countOdds(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[1523 Count Odd Numbers in an Interval Range.go](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-odd-numbers-in-an-interval-range/description/
+
+func countOdds(low int, high int) int {
+	return ((high + 1) >> 1) - (low >> 1)
+}
+```
+
+### Rust
+
+> 源码：[1523 Count Odd Numbers in an Interval Range.rs](./1523%20Count%20Odd%20Numbers%20in%20an%20Interval%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-odd-numbers-in-an-interval-range/description/
+
+impl Solution {
+    pub fn count_odds(low: i32, high: i32) -> i32 {
+        ((high + 1) >> 1) - (low >> 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1523](https://leetcode.cn/problems/count-odd-numbers-in-an-interval-range/description/) · [LeetCode #1523](https://leetcode.com/problems/count-odd-numbers-in-an-interval-range/description/)。

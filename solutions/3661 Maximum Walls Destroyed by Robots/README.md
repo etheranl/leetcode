@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-walls-destroyed-by-robots/description/) · [源码文件](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-walls-destroyed-by-robots/description/) | 源码：[JavaScript](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.js) · [Go](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.go) · [Rust](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3661 Maximum Walls Destroyed by Robots.js](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.js)
 
 ```javascript
@@ -217,9 +219,144 @@ function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m =
 function _sortBy(a, fn) { return a.slice().sort((x, y) => { const vx = fn ? fn(x) : x, vy = fn ? fn(y) : y; return vx < vy ? -1 : vx > vy ? 1 : 0; }); }
 ```
 
+### Go
+
+> 源码：[3661 Maximum Walls Destroyed by Robots.go](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-walls-destroyed-by-robots/description/
+
+func maxWalls(robots []int, distance []int, walls []int) int {
+	type pair struct {
+		x, d int
+	}
+	n := len(robots)
+	arr := make([]pair, n)
+	for i := 0; i < n; i++ {
+		arr[i] = pair{robots[i], distance[i]}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		return arr[i].x < arr[j].x
+	})
+	sort.Ints(walls)
+
+	f := make(map[[2]int]int)
+
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if i < 0 {
+			return 0
+		}
+		key := [2]int{i, j}
+		if v, ok := f[key]; ok {
+			return v
+		}
+
+		left := arr[i].x - arr[i].d
+		if i > 0 {
+			left = max(left, arr[i-1].x+1)
+		}
+		l := sort.SearchInts(walls, left)
+		r := sort.SearchInts(walls, arr[i].x+1)
+		ans := dfs(i-1, 0) + (r - l)
+
+		right := arr[i].x + arr[i].d
+		if i+1 < n {
+			if j == 0 {
+				right = min(right, arr[i+1].x-arr[i+1].d-1)
+			} else {
+				right = min(right, arr[i+1].x-1)
+			}
+		}
+		l = sort.SearchInts(walls, arr[i].x)
+		r = sort.SearchInts(walls, right+1)
+		ans = max(ans, dfs(i-1, 1)+(r-l))
+
+		f[key] = ans
+		return ans
+	}
+
+	return dfs(n-1, 1)
+}
+```
+
+### Rust
+
+> 源码：[3661 Maximum Walls Destroyed by Robots.rs](./3661%20Maximum%20Walls%20Destroyed%20by%20Robots.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-walls-destroyed-by-robots/description/
+
+impl Solution {
+    pub fn max_walls(robots: Vec<i32>, distance: Vec<i32>, walls: Vec<i32>) -> i32 {
+        let n = robots.len();
+        if n == 0 {
+            return 0;
+        }
+        let mut arr: Vec<(i64, i64)> = robots
+            .into_iter()
+            .zip(distance.into_iter())
+            .map(|(x, d)| (x as i64, d as i64))
+            .collect();
+        arr.sort_unstable_by_key(|p| p.0);
+
+        let mut walls: Vec<i64> = walls.into_iter().map(|w| w as i64).collect();
+        walls.sort_unstable();
+
+        let mut memo = vec![[-1i32; 2]; n];
+
+        fn count_walls(walls: &[i64], lo: i64, hi: i64) -> i32 {
+            if lo > hi {
+                return 0;
+            }
+            let l = walls.partition_point(|&w| w < lo);
+            let r = walls.partition_point(|&w| w <= hi);
+            (r - l) as i32
+        }
+
+        fn dfs(
+            i: isize,
+            j: usize,
+            arr: &[(i64, i64)],
+            walls: &[i64],
+            memo: &mut [[i32; 2]],
+        ) -> i32 {
+            if i < 0 {
+                return 0;
+            }
+            let iu = i as usize;
+            if memo[iu][j] >= 0 {
+                return memo[iu][j];
+            }
+
+            let mut left = arr[iu].0 - arr[iu].1;
+            if iu > 0 {
+                left = left.max(arr[iu - 1].0 + 1);
+            }
+            let mut ans = dfs(i - 1, 0, arr, walls, memo) + count_walls(walls, left, arr[iu].0);
+
+            let mut right = arr[iu].0 + arr[iu].1;
+            if iu + 1 < arr.len() {
+                if j == 0 {
+                    right = right.min(arr[iu + 1].0 - arr[iu + 1].1 - 1);
+                } else {
+                    right = right.min(arr[iu + 1].0 - 1);
+                }
+            }
+            ans = ans.max(dfs(i - 1, 1, arr, walls, memo) + count_walls(walls, arr[iu].0, right));
+
+            memo[iu][j] = ans;
+            ans
+        }
+
+        dfs(n as isize - 1, 1, &arr, &walls, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3661](https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/description/) · [LeetCode #3661](https://leetcode.com/problems/maximum-walls-destroyed-by-robots/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/) · [源码文件](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/) | 源码：[JavaScript](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.js) · [Go](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.go) · [Rust](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2772 Apply Operations to Make All Array Elements Equal to Zero.js](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.js)
 
 ```javascript
@@ -148,9 +150,66 @@ function checkArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2772 Apply Operations to Make All Array Elements Equal to Zero.go](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/
+
+func checkArray(nums []int, k int) bool {
+	n := len(nums)
+	d := make([]int, n+1)
+	s := 0
+	for i, x := range nums {
+		s += d[i]
+		x += s
+		if x == 0 {
+			continue
+		}
+		if x < 0 || i+k > n {
+			return false
+		}
+		s -= x
+		d[i+k] += x
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2772 Apply Operations to Make All Array Elements Equal to Zero.rs](./2772%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/
+
+impl Solution {
+    pub fn check_array(nums: Vec<i32>, k: i32) -> bool {
+        let n = nums.len();
+        let k = k as usize;
+        let mut d = vec![0i64; n + 1];
+        let mut s = 0i64;
+        for (i, &num) in nums.iter().enumerate() {
+            s += d[i];
+            let x = num as i64 + s;
+            if x == 0 {
+                continue;
+            }
+            if x < 0 || i + k > n {
+                return false;
+            }
+            s -= x;
+            d[i + k] += x;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2772](https://leetcode.cn/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/) · [LeetCode #2772](https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/description/)。

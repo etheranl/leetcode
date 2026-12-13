@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/validate-stack-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-stack-sequences/description/) · [源码文件](./946%20Validate%20Stack%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/validate-stack-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-stack-sequences/description/) | 源码：[JavaScript](./946%20Validate%20Stack%20Sequences.js) · [Go](./946%20Validate%20Stack%20Sequences.go) · [Rust](./946%20Validate%20Stack%20Sequences.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[946 Validate Stack Sequences.js](./946%20Validate%20Stack%20Sequences.js)
 
 ```javascript
@@ -105,9 +107,53 @@ var validateStackSequences = function (pushed, popped) {
 };
 ```
 
+### Go
+
+> 源码：[946 Validate Stack Sequences.go](./946%20Validate%20Stack%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/validate-stack-sequences/description/
+
+func validateStackSequences(pushed []int, popped []int) bool {
+	stk := []int{}
+	i := 0
+	for _, x := range pushed {
+		stk = append(stk, x)
+		for len(stk) > 0 && stk[len(stk)-1] == popped[i] {
+			stk = stk[:len(stk)-1]
+			i++
+		}
+	}
+	return i == len(popped)
+}
+```
+
+### Rust
+
+> 源码：[946 Validate Stack Sequences.rs](./946%20Validate%20Stack%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/validate-stack-sequences/description/
+
+impl Solution {
+    pub fn validate_stack_sequences(pushed: Vec<i32>, popped: Vec<i32>) -> bool {
+        let mut stk: Vec<i32> = Vec::new();
+        let mut i = 0;
+        for &x in &pushed {
+            stk.push(x);
+            while !stk.is_empty() && *stk.last().unwrap() == popped[i] {
+                stk.pop();
+                i += 1;
+            }
+        }
+        i == popped.len()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #946](https://leetcode.cn/problems/validate-stack-sequences/description/) · [LeetCode #946](https://leetcode.com/problems/validate-stack-sequences/description/)。

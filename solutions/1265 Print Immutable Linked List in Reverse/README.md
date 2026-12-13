@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/print-immutable-linked-list-in-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-immutable-linked-list-in-reverse/description/) · [源码文件](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/print-immutable-linked-list-in-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-immutable-linked-list-in-reverse/description/) | 源码：[JavaScript](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.js) · [Go](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.go) · [Rust](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1265 Print Immutable Linked List in Reverse.js](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.js)
 
 ```javascript
@@ -119,9 +121,64 @@ function printLinkedListInReverse(head) {
 }
 ```
 
+### Go
+
+> 源码：[1265 Print Immutable Linked List in Reverse.go](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/print-immutable-linked-list-in-reverse/description/
+
+/*   Below is the interface for ImmutableListNode, which is already defined for you.
+ *
+ *   type ImmutableListNode struct {
+ *
+ *   }
+ *
+ *   func (this *ImmutableListNode) getNext() ImmutableListNode {
+ *		// return the next node.
+ *   }
+ *
+ *   func (this *ImmutableListNode) printValue() {
+ *		// print the value of this node.
+ *   }
+ */
+
+func printLinkedListInReverse(head ImmutableListNode) {
+	if head != nil {
+		printLinkedListInReverse(head.getNext())
+		head.printValue()
+	}
+}
+```
+
+### Rust
+
+> 源码：[1265 Print Immutable Linked List in Reverse.rs](./1265%20Print%20Immutable%20Linked%20List%20in%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/print-immutable-linked-list-in-reverse/description/
+
+pub struct ImmutableListNode;
+impl ImmutableListNode {
+    pub fn print_value(&self) {}
+    pub fn get_next(&self) -> Option<ImmutableListNode> {
+        None
+    }
+}
+
+impl Solution {
+    pub fn print_linked_list_in_reverse(head: Option<ImmutableListNode>) {
+        if let Some(node) = head {
+            Self::print_linked_list_in_reverse(node.get_next());
+            node.print_value();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1265](https://leetcode.cn/problems/print-immutable-linked-list-in-reverse/description/) · [LeetCode #1265](https://leetcode.com/problems/print-immutable-linked-list-in-reverse/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-valid-partition-for-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-valid-partition-for-the-array/description/) · [源码文件](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-valid-partition-for-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-valid-partition-for-the-array/description/) | 源码：[JavaScript](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.js) · [Go](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.go) · [Rust](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2369 Check if There is a Valid Partition For The Array.js](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.js)
 
 ```javascript
@@ -166,9 +168,73 @@ function validPartition(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2369 Check if There is a Valid Partition For The Array.go](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-valid-partition-for-the-array/description/
+
+func validPartition(nums []int) bool {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i == n {
+			return true
+		}
+		if f[i] != -1 {
+			return f[i] == 1
+		}
+		a := i+1 < n && nums[i] == nums[i+1]
+		b := i+2 < n && nums[i] == nums[i+1] && nums[i+1] == nums[i+2]
+		c := i+2 < n && nums[i+1]-nums[i] == 1 && nums[i+2]-nums[i+1] == 1
+		f[i] = 0
+		if a && dfs(i+2) || b && dfs(i+3) || c && dfs(i+3) {
+			f[i] = 1
+		}
+		return f[i] == 1
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2369 Check if There is a Valid Partition For The Array.rs](./2369%20Check%20if%20There%20is%20a%20Valid%20Partition%20For%20The%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-valid-partition-for-the-array/description/
+
+impl Solution {
+    pub fn valid_partition(nums: Vec<i32>) -> bool {
+        let mut cache = (false, false, true);
+        let mut prev = (0, 0);
+
+        for num in nums {
+            cache = (
+                cache.1,
+                cache.2,
+                (cache.1 && prev.1 == num)
+                    || (cache.0
+                        && ((prev.0 == prev.1 && prev.1 == num) || (prev.0 + 1 == prev.1 && prev.1 + 1 == num))),
+            );
+
+            prev = (prev.1, num);
+        }
+
+        cache.2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2369](https://leetcode.cn/problems/check-if-there-is-a-valid-partition-for-the-array/description/) · [LeetCode #2369](https://leetcode.com/problems/check-if-there-is-a-valid-partition-for-the-array/description/)。

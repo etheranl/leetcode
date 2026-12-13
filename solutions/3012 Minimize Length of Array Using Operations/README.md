@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-length-of-array-using-operations/description/) · [源码文件](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-length-of-array-using-operations/description/) | 源码：[JavaScript](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.js) · [Go](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.go) · [Rust](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3012 Minimize Length of Array Using Operations.js](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.js)
 
 ```javascript
@@ -154,9 +156,60 @@ function minimumArrayLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3012 Minimize Length of Array Using Operations.go](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-length-of-array-using-operations/description/
+
+func minimumArrayLength(nums []int) int {
+	mi := slices.Min(nums)
+	cnt := 0
+	for _, x := range nums {
+		if x%mi != 0 {
+			return 1
+		}
+		if x == mi {
+			cnt++
+		}
+	}
+	return (cnt + 1) / 2
+}
+```
+
+### Rust
+
+> 源码：[3012 Minimize Length of Array Using Operations.rs](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-length-of-array-using-operations/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn minimum_array_length(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let min = NonZero::new(nums.iter().copied().fold(u32::MAX, u32::min)).unwrap();
+        let mut min_count = 0;
+
+        for &num in &nums {
+            if num % min != 0 {
+                return 1;
+            }
+
+            min_count += u32::from(num == min.get());
+        }
+
+        min_count.div_ceil(2).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3012](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/) · [LeetCode #3012](https://leetcode.com/problems/minimize-length-of-array-using-operations/description/)。

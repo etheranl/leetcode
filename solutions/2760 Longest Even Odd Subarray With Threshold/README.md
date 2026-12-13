@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-even-odd-subarray-with-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/description/) · [源码文件](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-even-odd-subarray-with-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/description/) | 源码：[JavaScript](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.js) · [Go](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.go) · [Rust](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2760 Longest Even Odd Subarray With Threshold.js](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.js)
 
 ```javascript
@@ -129,9 +131,69 @@ function longestAlternatingSubarray(nums, threshold) {
 }
 ```
 
+### Go
+
+> 源码：[2760 Longest Even Odd Subarray With Threshold.go](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/description/
+
+func longestAlternatingSubarray(nums []int, threshold int) (ans int) {
+	n := len(nums)
+	for l := range nums {
+		if nums[l]%2 == 0 && nums[l] <= threshold {
+			r := l + 1
+			for r < n && nums[r]%2 != nums[r-1]%2 && nums[r] <= threshold {
+				r++
+			}
+			ans = max(ans, r-l)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2760 Longest Even Odd Subarray With Threshold.rs](./2760%20Longest%20Even%20Odd%20Subarray%20With%20Threshold.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/description/
+
+impl Solution {
+    pub fn longest_alternating_subarray(nums: Vec<i32>, threshold: i32) -> i32 {
+        let mut result = 0;
+        let mut length = 0;
+        let mut prev_is_even = false;
+
+        for num in nums {
+            if num <= threshold {
+                let is_even = num % 2 == 0;
+
+                if is_even == prev_is_even {
+                    result = result.max(length);
+                    length = i32::from(is_even);
+                } else {
+                    length += 1;
+                }
+
+                prev_is_even = is_even;
+            } else {
+                result = result.max(length);
+                length = 0;
+                prev_is_even = false;
+            }
+        }
+
+        result.max(length)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2760](https://leetcode.cn/problems/longest-even-odd-subarray-with-threshold/description/) · [LeetCode #2760](https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/description/)。

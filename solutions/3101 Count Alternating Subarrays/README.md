@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-alternating-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-alternating-subarrays/description/) · [源码文件](./3101%20Count%20Alternating%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-alternating-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-alternating-subarrays/description/) | 源码：[JavaScript](./3101%20Count%20Alternating%20Subarrays.js) · [Go](./3101%20Count%20Alternating%20Subarrays.go) · [Rust](./3101%20Count%20Alternating%20Subarrays.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3101 Count Alternating Subarrays.js](./3101%20Count%20Alternating%20Subarrays.js)
 
 ```javascript
@@ -139,9 +141,61 @@ function countAlternatingSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3101 Count Alternating Subarrays.go](./3101%20Count%20Alternating%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-alternating-subarrays/description/
+
+func countAlternatingSubarrays(nums []int) int64 {
+	ans, s := int64(1), int64(1)
+	for i, x := range nums[1:] {
+		if x != nums[i] {
+			s++
+		} else {
+			s = 1
+		}
+		ans += s
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3101 Count Alternating Subarrays.rs](./3101%20Count%20Alternating%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-alternating-subarrays/description/
+
+impl Solution {
+    pub fn count_alternating_subarrays(nums: Vec<i32>) -> i64 {
+        let mut result = 0_u64;
+        let mut length = 0;
+        let mut prev = 0;
+
+        for num in nums {
+            if num == prev {
+                result += length * (length + 1) / 2;
+                length = 1;
+            } else {
+                length += 1;
+                prev = num;
+            }
+        }
+
+        result += length * (length + 1) / 2;
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3101](https://leetcode.cn/problems/count-alternating-subarrays/description/) · [LeetCode #3101](https://leetcode.com/problems/count-alternating-subarrays/description/)。

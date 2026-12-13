@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`博弈`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-coins-you-can-get/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-coins-you-can-get/description/) · [源码文件](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-coins-you-can-get/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-coins-you-can-get/description/) | 源码：[JavaScript](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.js) · [Go](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.go) · [Rust](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1561 Maximum Number of Coins You Can Get.js](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.js)
 
 ```javascript
@@ -115,9 +117,44 @@ function maxCoins(piles) {
 }
 ```
 
+### Go
+
+> 源码：[1561 Maximum Number of Coins You Can Get.go](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-coins-you-can-get/description/
+
+func maxCoins(piles []int) (ans int) {
+	sort.Ints(piles)
+	for i := len(piles) / 3; i < len(piles); i += 2 {
+		ans += piles[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1561 Maximum Number of Coins You Can Get.rs](./1561%20Maximum%20Number%20of%20Coins%20You%20Can%20Get.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-coins-you-can-get/description/
+
+impl Solution {
+    pub fn max_coins(mut piles: Vec<i32>) -> i32 {
+        piles.sort();
+        let mut ans = 0;
+        for i in (piles.len() / 3..piles.len()).step_by(2) {
+            ans += piles[i];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1561](https://leetcode.cn/problems/maximum-number-of-coins-you-can-get/description/) · [LeetCode #1561](https://leetcode.com/problems/maximum-number-of-coins-you-can-get/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`素性测试`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-number-of-set-bits-in-binary-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/description/) · [源码文件](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-number-of-set-bits-in-binary-representation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/description/) | 源码：[JavaScript](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.js) · [Go](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.go) · [Rust](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[762 Prime Number of Set Bits in Binary Representation.js](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.js)
 
 ```javascript
@@ -143,9 +145,52 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[762 Prime Number of Set Bits in Binary Representation.go](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/description/
+
+func countPrimeSetBits(left int, right int) (ans int) {
+	primes := map[int]int{}
+	for _, v := range []int{2, 3, 5, 7, 11, 13, 17, 19} {
+		primes[v] = 1
+	}
+	for i := left; i <= right; i++ {
+		ans += primes[bits.OnesCount(uint(i))]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[762 Prime Number of Set Bits in Binary Representation.rs](./762%20Prime%20Number%20of%20Set%20Bits%20in%20Binary%20Representation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/description/
+
+impl Solution {
+    pub fn count_prime_set_bits(left: i32, right: i32) -> i32 {
+        let primes = [2, 3, 5, 7, 11, 13, 17, 19];
+        let mut ans = 0;
+
+        for i in left..=right {
+            let bits = i.count_ones() as i32;
+            if primes.contains(&bits) {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #762](https://leetcode.cn/problems/prime-number-of-set-bits-in-binary-representation/description/) · [LeetCode #762](https://leetcode.com/problems/prime-number-of-set-bits-in-binary-representation/description/)。

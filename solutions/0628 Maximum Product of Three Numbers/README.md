@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-three-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-three-numbers/description/) · [源码文件](./628%20Maximum%20Product%20of%20Three%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-three-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-three-numbers/description/) | 源码：[JavaScript](./628%20Maximum%20Product%20of%20Three%20Numbers.js) · [Go](./628%20Maximum%20Product%20of%20Three%20Numbers.go) · [Rust](./628%20Maximum%20Product%20of%20Three%20Numbers.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[628 Maximum Product of Three Numbers.js](./628%20Maximum%20Product%20of%20Three%20Numbers.js)
 
 ```javascript
@@ -115,9 +117,71 @@ function maximumProduct(nums) {
 }
 ```
 
+### Go
+
+> 源码：[628 Maximum Product of Three Numbers.go](./628%20Maximum%20Product%20of%20Three%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-three-numbers/description/
+
+func maximumProduct(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	a := nums[n-1] * nums[n-2] * nums[n-3]
+	b := nums[n-1] * nums[0] * nums[1]
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[628 Maximum Product of Three Numbers.rs](./628%20Maximum%20Product%20of%20Three%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-three-numbers/description/
+
+impl Solution {
+    pub fn maximum_product(nums: Vec<i32>) -> i32 {
+        let (left, right) = nums.split_at(2);
+        let [first, second] = left.try_into().unwrap();
+
+        let (mut min_1, mut max_1) = if first < second {
+            (first, second)
+        } else {
+            (second, first)
+        };
+
+        let mut min_2 = first * second;
+        let mut max_2 = min_2;
+        let mut max_3 = i32::MIN;
+
+        for &num in right {
+            if num < 0 {
+                max_3 = max_3.max(min_2 * num);
+                min_2 = min_2.min(max_1 * num);
+                max_2 = max_2.max(min_1 * num);
+            } else {
+                max_3 = max_3.max(max_2 * num);
+                min_2 = min_2.min(min_1 * num);
+                max_2 = max_2.max(max_1 * num);
+            }
+
+            max_1 = max_1.max(num);
+            min_1 = min_1.min(num);
+        }
+
+        max_3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #628](https://leetcode.cn/problems/maximum-product-of-three-numbers/description/) · [LeetCode #628](https://leetcode.com/problems/maximum-product-of-three-numbers/description/)。

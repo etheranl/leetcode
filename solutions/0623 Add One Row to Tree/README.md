@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-one-row-to-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-one-row-to-tree/description/) · [源码文件](./623%20Add%20One%20Row%20to%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-one-row-to-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-one-row-to-tree/description/) | 源码：[JavaScript](./623%20Add%20One%20Row%20to%20Tree.js) · [Go](./623%20Add%20One%20Row%20to%20Tree.go) · [Rust](./623%20Add%20One%20Row%20to%20Tree.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[623 Add One Row to Tree.js](./623%20Add%20One%20Row%20to%20Tree.js)
 
 ```javascript
@@ -127,9 +129,98 @@ function addOneRow(root, val, depth) {
 }
 ```
 
+### Go
+
+> 源码：[623 Add One Row to Tree.go](./623%20Add%20One%20Row%20to%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-one-row-to-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func addOneRow(root *TreeNode, val int, depth int) *TreeNode {
+	if depth == 1 {
+		return &TreeNode{Val: val, Left: root}
+	}
+	var dfs func(root *TreeNode, d int)
+	dfs = func(root *TreeNode, d int) {
+		if root == nil {
+			return
+		}
+		if d == depth-1 {
+			l, r := &TreeNode{Val: val, Left: root.Left}, &TreeNode{Val: val, Right: root.Right}
+			root.Left, root.Right = l, r
+			return
+		}
+		dfs(root.Left, d+1)
+		dfs(root.Right, d+1)
+	}
+	dfs(root, 1)
+	return root
+}
+```
+
+### Rust
+
+> 源码：[623 Add One Row to Tree.rs](./623%20Add%20One%20Row%20to%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-one-row-to-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn new_node_with_left_child(val: i32, node: Option<Rc<RefCell<TreeNode>>>) -> TreeNode {
+        TreeNode {
+            val,
+            left: node,
+            right: None,
+        }
+    }
+
+    fn new_node_with_right_child(val: i32, node: Option<Rc<RefCell<TreeNode>>>) -> TreeNode {
+        TreeNode {
+            val,
+            left: None,
+            right: node,
+        }
+    }
+
+    fn helper(
+        node: &mut Option<Rc<RefCell<TreeNode>>>,
+        val: i32,
+        depth: i32,
+        make_child: impl FnOnce(i32, Option<Rc<RefCell<TreeNode>>>) -> TreeNode,
+    ) {
+        if depth == 1 {
+            *node = Some(Rc::new(RefCell::new(make_child(val, node.take()))));
+        } else if let Some(mut node) = node.as_deref().map(RefCell::borrow_mut) {
+            Self::helper(&mut node.left, val, depth - 1, Self::new_node_with_left_child);
+            Self::helper(&mut node.right, val, depth - 1, Self::new_node_with_right_child);
+        }
+    }
+
+    pub fn add_one_row(root: Option<Rc<RefCell<TreeNode>>>, val: i32, depth: i32) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut root = root;
+
+        Self::helper(&mut root, val, depth, Self::new_node_with_left_child);
+
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #623](https://leetcode.cn/problems/add-one-row-to-tree/description/) · [LeetCode #623](https://leetcode.com/problems/add-one-row-to-tree/description/)。

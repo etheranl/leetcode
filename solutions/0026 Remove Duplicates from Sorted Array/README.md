@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-sorted-array/description/) · [源码文件](./26%20Remove%20Duplicates%20from%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-sorted-array/description/) | 源码：[JavaScript](./26%20Remove%20Duplicates%20from%20Sorted%20Array.js) · [Go](./26%20Remove%20Duplicates%20from%20Sorted%20Array.go) · [Rust](./26%20Remove%20Duplicates%20from%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[26 Remove Duplicates from Sorted Array.js](./26%20Remove%20Duplicates%20from%20Sorted%20Array.js)
 
 ```javascript
@@ -164,9 +166,49 @@ var removeDuplicates = function (nums) {
 console.log(removeDuplicates([1,1,3,1]))
 ```
 
+### Go
+
+> 源码：[26 Remove Duplicates from Sorted Array.go](./26%20Remove%20Duplicates%20from%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-sorted-array/description/
+
+func removeDuplicates(nums []int) int {
+	k := 0
+	for _, x := range nums {
+		if k == 0 || x != nums[k-1] {
+			nums[k] = x
+			k++
+		}
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[26 Remove Duplicates from Sorted Array.rs](./26%20Remove%20Duplicates%20from%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-sorted-array/description/
+
+impl Solution {
+    pub fn remove_duplicates(nums: &mut Vec<i32>) -> i32 {
+        let mut k = 0;
+        for i in 0..nums.len() {
+            if k == 0 || nums[i] != nums[k - 1] {
+                nums[k] = nums[i];
+                k += 1;
+            }
+        }
+        k as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #26](https://leetcode.cn/problems/remove-duplicates-from-sorted-array/description/) · [LeetCode #26](https://leetcode.com/problems/remove-duplicates-from-sorted-array/description/)。

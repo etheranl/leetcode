@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数组`、`数学`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/final-element-after-subarray-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-element-after-subarray-deletions/description/) · [源码文件](./3828%20Final%20Element%20After%20Subarray%20Deletions.js)
+> [力扣中文题面](https://leetcode.cn/problems/final-element-after-subarray-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-element-after-subarray-deletions/description/) | 源码：[JavaScript](./3828%20Final%20Element%20After%20Subarray%20Deletions.js) · [Go](./3828%20Final%20Element%20After%20Subarray%20Deletions.go) · [Rust](./3828%20Final%20Element%20After%20Subarray%20Deletions.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3828 Final Element After Subarray Deletions.js](./3828%20Final%20Element%20After%20Subarray%20Deletions.js)
 
 ```javascript
@@ -130,9 +132,35 @@ function finalElement(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3828 Final Element After Subarray Deletions.go](./3828%20Final%20Element%20After%20Subarray%20Deletions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/final-element-after-subarray-deletions/description/
+
+func finalElement(nums []int) int {
+	return max(nums[0], nums[len(nums)-1])
+}
+```
+
+### Rust
+
+> 源码：[3828 Final Element After Subarray Deletions.rs](./3828%20Final%20Element%20After%20Subarray%20Deletions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/final-element-after-subarray-deletions/description/
+
+impl Solution {
+    pub fn final_element(nums: Vec<i32>) -> i32 {
+        nums[0].max(*nums.last().unwrap())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3828](https://leetcode.cn/problems/final-element-after-subarray-deletions/description/) · [LeetCode #3828](https://leetcode.com/problems/final-element-after-subarray-deletions/description/)。

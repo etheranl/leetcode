@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-special-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-special-number/description/) · [源码文件](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-special-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-special-number/description/) | 源码：[JavaScript](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.js) · [Go](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.go) · [Rust](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2844 Minimum Operations to Make a Special Number.js](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.js)
 
 ```javascript
@@ -139,9 +141,83 @@ function minimumOperations(num) {
 }
 ```
 
+### Go
+
+> 源码：[2844 Minimum Operations to Make a Special Number.go](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-special-number/description/
+
+func minimumOperations(num string) int {
+	n := len(num)
+	f := make([][25]int, n)
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, k int) int
+	dfs = func(i, k int) int {
+		if i == n {
+			if k == 0 {
+				return 0
+			}
+			return n
+		}
+		if f[i][k] != -1 {
+			return f[i][k]
+		}
+		f[i][k] = dfs(i+1, k) + 1
+		f[i][k] = min(f[i][k], dfs(i+1, (k*10+int(num[i]-'0'))%25))
+		return f[i][k]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[2844 Minimum Operations to Make a Special Number.rs](./2844%20Minimum%20Operations%20to%20Make%20a%20Special%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-special-number/description/
+
+impl Solution {
+    pub fn minimum_operations(num: String) -> i32 {
+        let n = num.len();
+        let bytes = num.as_bytes();
+
+        let mut memo = vec![vec![-1; 25]; n];
+
+        fn dfs(i: usize, k: usize, n: usize, bytes: &[u8], memo: &mut Vec<Vec<i32>>) -> i32 {
+            if i == n {
+                return if k == 0 { 0 } else { n as i32 };
+            }
+
+            if memo[i][k] != -1 {
+                return memo[i][k];
+            }
+
+            // delete current digit
+            let mut res = dfs(i + 1, k, n, bytes, memo) + 1;
+
+            // keep current digit
+            let digit = (bytes[i] - b'0') as usize;
+            let nk = (k * 10 + digit) % 25;
+            res = res.min(dfs(i + 1, nk, n, bytes, memo));
+
+            memo[i][k] = res;
+            res
+        }
+
+        dfs(0, 0, n, &bytes, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2844](https://leetcode.cn/problems/minimum-operations-to-make-a-special-number/description/) · [LeetCode #2844](https://leetcode.com/problems/minimum-operations-to-make-a-special-number/description/)。

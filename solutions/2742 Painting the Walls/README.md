@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/painting-the-walls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/painting-the-walls/description/) · [源码文件](./2742%20Painting%20the%20Walls.js)
+> [力扣中文题面](https://leetcode.cn/problems/painting-the-walls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/painting-the-walls/description/) | 源码：[JavaScript](./2742%20Painting%20the%20Walls.js) · [Go](./2742%20Painting%20the%20Walls.go) · [Rust](./2742%20Painting%20the%20Walls.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2742 Painting the Walls.js](./2742%20Painting%20the%20Walls.js)
 
 ```javascript
@@ -133,10 +135,90 @@ var paintWalls = function(cost, time) {
 };
 ```
 
+### Go
+
+> 源码：[2742 Painting the Walls.go](./2742%20Painting%20the%20Walls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/painting-the-walls/description/
+
+func paintWalls(cost []int, time []int) int {
+	n := len(cost)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n<<1|1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if n-i <= j-n {
+			return 0
+		}
+		if i >= n {
+			return 1 << 30
+		}
+		if f[i][j] == -1 {
+			f[i][j] = min(dfs(i+1, j+time[i])+cost[i], dfs(i+1, j-1))
+		}
+		return f[i][j]
+	}
+	return dfs(0, n)
+}
+```
+
+### Rust
+
+> 源码：[2742 Painting the Walls.rs](./2742%20Painting%20the%20Walls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/painting-the-walls/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn paint_walls(cost: Vec<i32>, time: Vec<i32>) -> i32 {
+        let n = cost.len();
+        let mut record_vec: Vec<Vec<i32>> = vec![vec![-1; n << 1 | 1]; n];
+        Self::dfs(&mut record_vec, 0, n as i32, n as i32, &time, &cost)
+    }
+
+    #[allow(dead_code)]
+    fn dfs(
+        record_vec: &mut Vec<Vec<i32>>,
+        i: i32,
+        j: i32,
+        n: i32,
+        time: &Vec<i32>,
+        cost: &Vec<i32>,
+    ) -> i32 {
+        if n - i <= j - n {
+            // All the remaining walls can be printed at no cost
+            // Just return 0
+            return 0;
+        }
+        if i >= n {
+            // No way this case can be achieved
+            // Just return +INF
+            return 1 << 30;
+        }
+        if record_vec[i as usize][j as usize] == -1 {
+            // This record hasn't been written
+            record_vec[i as usize][j as usize] = std::cmp::min(
+                Self::dfs(record_vec, i + 1, j + time[i as usize], n, time, cost)
+                    + cost[i as usize],
+                Self::dfs(record_vec, i + 1, j - 1, n, time, cost),
+            );
+        }
+        record_vec[i as usize][j as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2742](https://leetcode.cn/problems/painting-the-walls/description/) · [LeetCode #2742](https://leetcode.com/problems/painting-the-walls/description/)。

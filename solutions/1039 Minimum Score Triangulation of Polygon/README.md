@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`多边形`、`三角剖分`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-triangulation-of-polygon/description/) · [源码文件](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-triangulation-of-polygon/description/) | 源码：[JavaScript](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.js) · [Go](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.go) · [Rust](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1039 Minimum Score Triangulation of Polygon.js](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.js)
 
 ```javascript
@@ -158,9 +160,96 @@ function minScoreTriangulation(values) {
 }
 ```
 
+### Go
+
+> 源码：[1039 Minimum Score Triangulation of Polygon.go](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-score-triangulation-of-polygon/description/
+
+func minScoreTriangulation(values []int) int {
+	n := len(values)
+	f := [50][50]int{}
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if i+1 == j {
+			return 0
+		}
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		f[i][j] = 1 << 30
+		for k := i + 1; k < j; k++ {
+			f[i][j] = min(f[i][j], dfs(i, k)+dfs(k, j)+values[i]*values[k]*values[j])
+		}
+		return f[i][j]
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[1039 Minimum Score Triangulation of Polygon.rs](./1039%20Minimum%20Score%20Triangulation%20of%20Polygon.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-score-triangulation-of-polygon/description/
+
+struct Cache {
+    data: Box<[i32]>,
+    columns: usize,
+}
+
+impl Cache {
+    fn new(n: usize) -> Self {
+        let columns = n - 1;
+
+        Self {
+            data: vec![0; columns * columns].into_boxed_slice(),
+            columns,
+        }
+    }
+
+    fn get(&self, length: usize, start: usize) -> i32 {
+        self.data[self.columns * (length - 1) + start]
+    }
+
+    fn set(&mut self, length: usize, start: usize, value: i32) {
+        self.data[self.columns * (length - 1) + start] = value;
+    }
+}
+
+impl Solution {
+    pub fn min_score_triangulation(values: Vec<i32>) -> i32 {
+        let n = values.len();
+        let mut cache = Cache::new(n);
+
+        for length in 2..n {
+            for (start, (left, right)) in values.iter().zip(&values[length..]).enumerate() {
+                let left_right = left * right;
+                let mut score = i32::MAX;
+
+                for (left_length, middle) in (1..).zip(&values[start + 1..start + length]) {
+                    score = score.min(
+                        left_right * middle
+                            + cache.get(left_length, start)
+                            + cache.get(length - left_length, start + left_length),
+                    );
+                }
+
+                cache.set(length, start, score);
+            }
+        }
+
+        cache.get(n - 1, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1039](https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/description/) · [LeetCode #1039](https://leetcode.com/problems/minimum-score-triangulation-of-polygon/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-exam-scores-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-exam-scores-tracker/description/) · [源码文件](./3709%20Design%20Exam%20Scores%20Tracker.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-exam-scores-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-exam-scores-tracker/description/) | 源码：[JavaScript](./3709%20Design%20Exam%20Scores%20Tracker.js) · [Go](./3709%20Design%20Exam%20Scores%20Tracker.go) · [Rust](./3709%20Design%20Exam%20Scores%20Tracker.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3709 Design Exam Scores Tracker.js](./3709%20Design%20Exam%20Scores%20Tracker.js)
 
 ```javascript
@@ -129,9 +131,78 @@ class ExamTracker {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3709 Design Exam Scores Tracker.go](./3709%20Design%20Exam%20Scores%20Tracker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-exam-scores-tracker/description/
+
+type ExamTracker struct {
+	times []int
+	pre   []int64
+}
+
+func Constructor() ExamTracker {
+	return ExamTracker{[]int{0}, []int64{int64(0)}}
+}
+
+func (this *ExamTracker) Record(time int, score int) {
+	this.times = append(this.times, time)
+	this.pre = append(this.pre, this.pre[len(this.pre)-1]+int64(score))
+}
+
+func (this *ExamTracker) TotalScore(startTime int, endTime int) int64 {
+	l := sort.SearchInts(this.times, startTime) - 1
+	r := sort.SearchInts(this.times, endTime+1) - 1
+	return this.pre[r] - this.pre[l]
+}
+
+/**
+ * Your ExamTracker object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Record(time,score);
+ * param_2 := obj.TotalScore(startTime,endTime);
+ */
+```
+
+### Rust
+
+> 源码：[3709 Design Exam Scores Tracker.rs](./3709%20Design%20Exam%20Scores%20Tracker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-exam-scores-tracker/description/
+
+struct ExamTracker {
+    times: Vec<i32>,
+    pre: Vec<i64>,
+}
+
+impl ExamTracker {
+    fn new() -> Self {
+        Self {
+            times: vec![0],
+            pre: vec![0],
+        }
+    }
+
+    fn record(&mut self, time: i32, score: i32) {
+        self.times.push(time);
+        let last = *self.pre.last().unwrap();
+        self.pre.push(last + score as i64);
+    }
+
+    fn total_score(&self, start_time: i32, end_time: i32) -> i64 {
+        let l = self.times.partition_point(|&t| t < start_time).saturating_sub(1);
+        let r = self.times.partition_point(|&t| t <= end_time).saturating_sub(1);
+        self.pre[r] - self.pre[l]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3709](https://leetcode.cn/problems/design-exam-scores-tracker/description/) · [LeetCode #3709](https://leetcode.com/problems/design-exam-scores-tracker/description/)。

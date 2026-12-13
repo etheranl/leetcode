@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-stable-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-stable-subarrays/description/) · [源码文件](./3748%20Count%20Stable%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-stable-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-stable-subarrays/description/) | 源码：[JavaScript](./3748%20Count%20Stable%20Subarrays.js) · [Go](./3748%20Count%20Stable%20Subarrays.go) · [Rust](./3748%20Count%20Stable%20Subarrays.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3748 Count Stable Subarrays.js](./3748%20Count%20Stable%20Subarrays.js)
 
 ```javascript
@@ -187,9 +189,96 @@ function countStableSubarrays(nums, queries) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3748 Count Stable Subarrays.go](./3748%20Count%20Stable%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-stable-subarrays/description/
+
+func countStableSubarrays(nums []int, queries [][]int) []int64 {
+	n := len(nums)
+	seg := []int{}
+	s := []int64{0}
+
+	l := 0
+	for r := 0; r < n; r++ {
+		if r == n-1 || nums[r] > nums[r+1] {
+			seg = append(seg, l)
+			k := int64(r - l + 1)
+			s = append(s, s[len(s)-1]+k*(k+1)/2)
+			l = r + 1
+		}
+	}
+
+	ans := make([]int64, len(queries))
+	for idx, q := range queries {
+		left, right := q[0], q[1]
+
+		i := sort.SearchInts(seg, left+1)
+		j := sort.SearchInts(seg, right+1) - 1
+
+		if i > j {
+			k := int64(right - left + 1)
+			ans[idx] = k * (k + 1) / 2
+		} else {
+			a := int64(seg[i] - left)
+			b := int64(right - seg[j] + 1)
+			ans[idx] = a*(a+1)/2 + s[j] - s[i] + b*(b+1)/2
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3748 Count Stable Subarrays.rs](./3748%20Count%20Stable%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-stable-subarrays/description/
+
+impl Solution {
+    pub fn count_stable_subarrays(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i64> {
+        let n = nums.len();
+        let mut seg = Vec::new();
+        let mut s = vec![0i64];
+
+        let mut l = 0usize;
+        for r in 0..n {
+            if r == n - 1 || nums[r] > nums[r + 1] {
+                seg.push(l);
+                let k = (r - l + 1) as i64;
+                s.push(s.last().unwrap() + k * (k + 1) / 2);
+                l = r + 1;
+            }
+        }
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let left = q[0] as usize;
+                let right = q[1] as usize;
+                let i = seg.partition_point(|&x| x < left + 1);
+                let j = seg.partition_point(|&x| x < right + 1) - 1;
+                if i > j {
+                    let k = (right - left + 1) as i64;
+                    k * (k + 1) / 2
+                } else {
+                    let a = (seg[i] - left) as i64;
+                    let b = (right - seg[j] + 1) as i64;
+                    a * (a + 1) / 2 + s[j] - s[i] + b * (b + 1) / 2
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3748](https://leetcode.cn/problems/count-stable-subarrays/description/) · [LeetCode #3748](https://leetcode.com/problems/count-stable-subarrays/description/)。

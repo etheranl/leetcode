@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`数学`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/) · [源码文件](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/) | 源码：[JavaScript](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.js) · [Go](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.go) · [Rust](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.rs)
 
 ## 题目描述
 
@@ -370,6 +370,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3430 Maximum and Minimum Sums of at Most Size K Subarrays.js](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.js)
 
 ```javascript
@@ -470,9 +472,145 @@ var minMaxSubarraySum = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3430 Maximum and Minimum Sums of at Most Size K Subarrays.go](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/
+
+func minMaxSubarraySum(nums []int, k int) int64 {
+	var total, windowMax, windowMin int64
+	type item struct {
+		idx, num int
+		shares   int64
+	}
+	maxStack, minStack := []item{}, []item{}
+	for end := 0; end < len(nums); end++ {
+		start := end - k + 1
+		if start < 0 {
+			start = 0
+		}
+		if start > 0 {
+			maxStack[0].shares--
+			windowMax -= int64(maxStack[0].num)
+			if maxStack[0].idx < start {
+				maxStack = maxStack[1:]
+			}
+			minStack[0].shares--
+			windowMin -= int64(minStack[0].num)
+			if minStack[0].idx < start {
+				minStack = minStack[1:]
+			}
+		}
+		num := int64(nums[end])
+		maxShares := int64(1)
+		windowMax += num
+		for len(maxStack) > 0 && int64(maxStack[len(maxStack)-1].num) <= num {
+			prev := maxStack[len(maxStack)-1]
+			maxStack = maxStack[:len(maxStack)-1]
+			maxShares += prev.shares
+			windowMax += (num - int64(prev.num)) * prev.shares
+		}
+		maxStack = append(maxStack, item{end, nums[end], maxShares})
+		minShares := int64(1)
+		windowMin += num
+		for len(minStack) > 0 && int64(minStack[len(minStack)-1].num) >= num {
+			prev := minStack[len(minStack)-1]
+			minStack = minStack[:len(minStack)-1]
+			minShares += prev.shares
+			windowMin += (num - int64(prev.num)) * prev.shares
+		}
+		minStack = append(minStack, item{end, nums[end], minShares})
+		total += windowMax + windowMin
+	}
+	return total
+}
+```
+
+### Rust
+
+> 源码：[3430 Maximum and Minimum Sums of at Most Size K Subarrays.rs](./3430%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_max_subarray_sum(nums: Vec<i32>, k: i32) -> i64 {
+        struct Item {
+            idx: usize,
+            num: i64,
+            shares: i64,
+        }
+
+        let k = k as usize;
+        let mut total = 0i64;
+        let mut window_max = 0i64;
+        let mut window_min = 0i64;
+        let mut max_stack: VecDeque<Item> = VecDeque::new();
+        let mut min_stack: VecDeque<Item> = VecDeque::new();
+
+        for (end, &val) in nums.iter().enumerate() {
+            let start = end.saturating_sub(k - 1);
+            if start > 0 {
+                max_stack[0].shares -= 1;
+                window_max -= max_stack[0].num;
+                if max_stack[0].idx < start {
+                    max_stack.pop_front();
+                }
+
+                min_stack[0].shares -= 1;
+                window_min -= min_stack[0].num;
+                if min_stack[0].idx < start {
+                    min_stack.pop_front();
+                }
+            }
+
+            let num = val as i64;
+            let mut max_shares = 1i64;
+            window_max += num;
+            while let Some(prev) = max_stack.back() {
+                if prev.num > num {
+                    break;
+                }
+                let prev = max_stack.pop_back().unwrap();
+                max_shares += prev.shares;
+                window_max += (num - prev.num) * prev.shares;
+            }
+            max_stack.push_back(Item {
+                idx: end,
+                num,
+                shares: max_shares,
+            });
+
+            let mut min_shares = 1i64;
+            window_min += num;
+            while let Some(prev) = min_stack.back() {
+                if prev.num < num {
+                    break;
+                }
+                let prev = min_stack.pop_back().unwrap();
+                min_shares += prev.shares;
+                window_min += (num - prev.num) * prev.shares;
+            }
+            min_stack.push_back(Item {
+                idx: end,
+                num,
+                shares: min_shares,
+            });
+
+            total += window_max + window_min;
+        }
+        total
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3430](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/) · [LeetCode #3430](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subarrays/description/)。

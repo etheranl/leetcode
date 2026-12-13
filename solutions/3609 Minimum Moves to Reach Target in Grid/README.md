@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-reach-target-in-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-reach-target-in-grid/description/) · [源码文件](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-reach-target-in-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-reach-target-in-grid/description/) | 源码：[JavaScript](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.js) · [Go](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.go) · [Rust](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3609 Minimum Moves to Reach Target in Grid.js](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.js)
 
 ```javascript
@@ -172,10 +174,102 @@ var minMoves = function(sx, sy, tx, ty) {
 };
 ```
 
+### Go
+
+> 源码：[3609 Minimum Moves to Reach Target in Grid.go](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-reach-target-in-grid/description/
+
+func minMoves(sx int, sy int, tx int, ty int) int {
+	result := 0
+	for sx != tx || sy != ty {
+		if sx > tx || sy > ty {
+			return -1
+		}
+		if tx < ty {
+			if tx > ty-tx {
+				ty -= tx
+			} else {
+				if ty%2 != 0 {
+					return -1
+				}
+				ty /= 2
+			}
+		} else if tx > ty {
+			if ty > tx-ty {
+				tx -= ty
+			} else {
+				if tx%2 != 0 {
+					return -1
+				}
+				tx /= 2
+			}
+		} else {
+			if sx == 0 {
+				tx -= ty
+			} else if sy == 0 {
+				ty -= tx
+			} else {
+				return -1
+			}
+		}
+		result++
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3609 Minimum Moves to Reach Target in Grid.rs](./3609%20Minimum%20Moves%20to%20Reach%20Target%20in%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-reach-target-in-grid/description/
+
+impl Solution {
+    pub fn min_moves(sx: i32, sy: i32, mut tx: i32, mut ty: i32) -> i32 {
+        let mut result = 0;
+        while sx != tx || sy != ty {
+            if sx > tx || sy > ty {
+                return -1;
+            }
+            if tx < ty {
+                if tx > ty - tx {
+                    ty -= tx;
+                } else {
+                    if ty % 2 != 0 {
+                        return -1;
+                    }
+                    ty /= 2;
+                }
+            } else if tx > ty {
+                if ty > tx - ty {
+                    tx -= ty;
+                } else {
+                    if tx % 2 != 0 {
+                        return -1;
+                    }
+                    tx /= 2;
+                }
+            } else if sx == 0 {
+                tx -= ty;
+            } else if sy == 0 {
+                ty -= tx;
+            } else {
+                return -1;
+            }
+            result += 1;
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3609](https://leetcode.cn/problems/minimum-moves-to-reach-target-in-grid/description/) · [LeetCode #3609](https://leetcode.com/problems/minimum-moves-to-reach-target-in-grid/description/)。

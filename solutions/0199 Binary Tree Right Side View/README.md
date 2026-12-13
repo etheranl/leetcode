@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-right-side-view/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-right-side-view/description/) · [源码文件](./199%20Binary%20Tree%20Right%20Side%20View.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-right-side-view/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-right-side-view/description/) | 源码：[JavaScript](./199%20Binary%20Tree%20Right%20Side%20View.js) · [Go](./199%20Binary%20Tree%20Right%20Side%20View.go) · [Rust](./199%20Binary%20Tree%20Right%20Side%20View.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[199 Binary Tree Right Side View.js](./199%20Binary%20Tree%20Right%20Side%20View.js)
 
 ```javascript
@@ -133,9 +135,102 @@ var rightSideView = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[199 Binary Tree Right Side View.go](./199%20Binary%20Tree%20Right%20Side%20View.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-right-side-view/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func rightSideView(root *TreeNode) (ans []int) {
+	if root == nil {
+		return
+	}
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		ans = append(ans, q[0].Val)
+		for k := len(q); k > 0; k-- {
+			node := q[0]
+			q = q[1:]
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[199 Binary Tree Right Side View.rs](./199%20Binary%20Tree%20Right%20Side%20View.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-right-side-view/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn right_side_view(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        let mut ans = vec![];
+        if root.is_none() {
+            return ans;
+        }
+        let mut q = VecDeque::new();
+        q.push_back(root);
+        while !q.is_empty() {
+            let k = q.len();
+            ans.push(q[0].as_ref().unwrap().borrow().val);
+            for _ in 0..k {
+                if let Some(node) = q.pop_front().unwrap() {
+                    let mut node = node.borrow_mut();
+                    if node.right.is_some() {
+                        q.push_back(node.right.take());
+                    }
+                    if node.left.is_some() {
+                        q.push_back(node.left.take());
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #199](https://leetcode.cn/problems/binary-tree-right-side-view/description/) · [LeetCode #199](https://leetcode.com/problems/binary-tree-right-side-view/description/)。

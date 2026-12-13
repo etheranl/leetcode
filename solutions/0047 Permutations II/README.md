@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-ii/description/) · [源码文件](./47%20Permutations%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutations-ii/description/) | 源码：[JavaScript](./47%20Permutations%20II.js) · [Go](./47%20Permutations%20II.go) · [Rust](./47%20Permutations%20II.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[47 Permutations II.js](./47%20Permutations%20II.js)
 
 ```javascript
@@ -140,9 +142,85 @@ var permuteUnique = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[47 Permutations II.go](./47%20Permutations%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutations-ii/description/
+
+func permuteUnique(nums []int) (ans [][]int) {
+	slices.Sort(nums)
+	n := len(nums)
+	t := make([]int, n)
+	vis := make([]bool, n)
+	var dfs func(int)
+	dfs = func(i int) {
+		if i == n {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		for j := 0; j < n; j++ {
+			if vis[j] || (j > 0 && nums[j] == nums[j-1] && !vis[j-1]) {
+				continue
+			}
+			vis[j] = true
+			t[i] = nums[j]
+			dfs(i + 1)
+			vis[j] = false
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[47 Permutations II.rs](./47%20Permutations%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutations-ii/description/
+
+impl Solution {
+    pub fn permute_unique(mut nums: Vec<i32>) -> Vec<Vec<i32>> {
+        nums.sort();
+        let n = nums.len();
+        let mut ans = Vec::new();
+        let mut t = vec![0; n];
+        let mut vis = vec![false; n];
+
+        fn dfs(
+            nums: &Vec<i32>,
+            t: &mut Vec<i32>,
+            vis: &mut Vec<bool>,
+            ans: &mut Vec<Vec<i32>>,
+            i: usize,
+        ) {
+            if i == nums.len() {
+                ans.push(t.clone());
+                return;
+            }
+            for j in 0..nums.len() {
+                if vis[j] || (j > 0 && nums[j] == nums[j - 1] && !vis[j - 1]) {
+                    continue;
+                }
+                t[i] = nums[j];
+                vis[j] = true;
+                dfs(nums, t, vis, ans, i + 1);
+                vis[j] = false;
+            }
+        }
+
+        dfs(&nums, &mut t, &mut vis, &mut ans, 0);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #47](https://leetcode.cn/problems/permutations-ii/description/) · [LeetCode #47](https://leetcode.com/problems/permutations-ii/description/)。

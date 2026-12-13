@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`动态规划`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-restricted-paths-from-first-to-last-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/description/) · [源码文件](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-restricted-paths-from-first-to-last-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/description/) | 源码：[JavaScript](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.js) · [Go](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.go) · [Rust](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1786 Number of Restricted Paths From First to Last Node.js](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.js)
 
 ```javascript
@@ -152,10 +154,186 @@ var countRestrictedPaths = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[1786 Number of Restricted Paths From First to Last Node.go](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/description/
+
+const inf = math.MaxInt32
+const mod = 1e9 + 7
+
+type pair struct {
+	first  int
+	second int
+}
+
+var _ heap.Interface = (*pairs)(nil)
+
+type pairs []pair
+
+func (a pairs) Len() int { return len(a) }
+func (a pairs) Less(i int, j int) bool {
+	return a[i].first < a[j].first || a[i].first == a[j].first && a[i].second < a[j].second
+}
+func (a pairs) Swap(i int, j int) { a[i], a[j] = a[j], a[i] }
+func (a *pairs) Push(x any)       { *a = append(*a, x.(pair)) }
+func (a *pairs) Pop() any         { l := len(*a); t := (*a)[l-1]; *a = (*a)[:l-1]; return t }
+
+func countRestrictedPaths(n int, edges [][]int) int {
+	g := make([]pairs, n+1)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], pair{v, w})
+		g[v] = append(g[v], pair{u, w})
+	}
+	dist := make([]int, n+1)
+	f := make([]int, n+1)
+	for i := range dist {
+		dist[i] = inf
+		f[i] = -1
+	}
+	dist[n] = 0
+	h := make(pairs, 0)
+	heap.Push(&h, pair{0, n})
+	for len(h) > 0 {
+		u := heap.Pop(&h).(pair).second
+		for _, ne := range g[u] {
+			v, w := ne.first, ne.second
+			if dist[v] > dist[u]+w {
+				dist[v] = dist[u] + w
+				heap.Push(&h, pair{dist[v], v})
+			}
+		}
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if f[i] != -1 {
+			return f[i]
+		}
+		if i == n {
+			return 1
+		}
+		ans := 0
+		for _, ne := range g[i] {
+			j := ne.first
+			if dist[i] > dist[j] {
+				ans = (ans + dfs(j)) % mod
+			}
+		}
+		f[i] = ans
+		return ans
+	}
+	return dfs(1)
+}
+```
+
+### Rust
+
+> 源码：[1786 Number of Restricted Paths From First to Last Node.rs](./1786%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    distance: u32,
+    node: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    pub fn count_restricted_paths(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut states = vec![(u32::MAX, 0_u32); n].into_boxed_slice();
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to, weight] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned() - 1;
+            let to = to.cast_unsigned() - 1;
+            let weight = weight.cast_unsigned();
+
+            graph[from as usize].push((to, weight));
+            graph[to as usize].push((from, weight));
+        }
+
+        *states.last_mut().unwrap() = (0, 1);
+
+        let mut queue = BinaryHeap::new();
+
+        let mut item = Item {
+            distance: 0,
+            node: n as u32 - 1,
+        };
+
+        'outer: loop {
+            let node_paths = states[item.node as usize].1;
+
+            for &(neighbor, weight) in &graph[item.node as usize] {
+                let (neighbor_distance, neighbor_paths) = &mut states[neighbor as usize];
+                let candidate_distance = item.distance + weight;
+
+                if candidate_distance < *neighbor_distance {
+                    *neighbor_distance = candidate_distance;
+
+                    queue.push(Item {
+                        distance: candidate_distance,
+                        node: neighbor,
+                    });
+                }
+
+                if item.distance < *neighbor_distance {
+                    *neighbor_paths += node_paths;
+                    *neighbor_paths = neighbor_paths.checked_sub(1_000_000_007).unwrap_or(*neighbor_paths);
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance == states[next_item.node as usize].0 {
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+
+        states[0].1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1786](https://leetcode.cn/problems/number-of-restricted-paths-from-first-to-last-node/description/) · [LeetCode #1786](https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/description/)。

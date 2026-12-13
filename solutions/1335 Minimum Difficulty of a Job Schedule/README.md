@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/description/) · [源码文件](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/description/) | 源码：[JavaScript](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.js) · [Go](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.go) · [Rust](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1335 Minimum Difficulty of a Job Schedule.js](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.js)
 
 ```javascript
@@ -152,9 +154,107 @@ function minDifficulty(jobDifficulty, d) {
 }
 ```
 
+### Go
+
+> 源码：[1335 Minimum Difficulty of a Job Schedule.go](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/description/
+
+func minDifficulty(jobDifficulty []int, d int) int {
+	n := len(jobDifficulty)
+	f := make([][]int, n+1)
+	const inf = 1 << 30
+	for i := range f {
+		f[i] = make([]int, d+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= min(d, i); j++ {
+			mx := 0
+			for k := i; k > 0; k-- {
+				mx = max(mx, jobDifficulty[k-1])
+				f[i][j] = min(f[i][j], f[k-1][j-1]+mx)
+			}
+		}
+	}
+	if f[n][d] == inf {
+		return -1
+	}
+	return f[n][d]
+}
+```
+
+### Rust
+
+> 源码：[1335 Minimum Difficulty of a Job Schedule.rs](./1335%20Minimum%20Difficulty%20of%20a%20Job%20Schedule.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/description/
+
+// See <https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/discuss/490316/JavaC%2B%2BPython3-DP-O(nd)-Solution>.
+
+use std::mem;
+
+impl Solution {
+    pub fn min_difficulty(job_difficulty: Vec<i32>, d: i32) -> i32 {
+        let n = job_difficulty.len();
+        let d = d as usize;
+
+        if n < d {
+            -1
+        } else {
+            let mut buffer = vec![0; n * 2];
+            let (mut cache, mut temp) = buffer.split_at_mut(n);
+            let mut max = 0;
+
+            for (target, &difficulty) in cache.iter_mut().zip(&job_difficulty) {
+                max = max.max(difficulty);
+                *target = max;
+            }
+
+            let mut stack = Vec::new();
+
+            for start in 1..d {
+                for (i, (&prev, &value)) in (start..).zip(cache[start - 1..].iter().zip(&job_difficulty[start..])) {
+                    let mut min = prev + value;
+
+                    while let Some(&j) = stack.last() {
+                        let left_difficulty = job_difficulty[j];
+                        let left_cost = temp[j];
+
+                        if left_difficulty <= value {
+                            min = min.min(left_cost + (value - left_difficulty));
+
+                            stack.pop();
+                        } else {
+                            min = min.min(left_cost);
+
+                            break;
+                        }
+                    }
+
+                    stack.push(i);
+                    temp[i] = min;
+                }
+
+                stack.clear();
+                mem::swap(&mut cache, &mut temp);
+            }
+
+            *cache.last().unwrap()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1335](https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/description/) · [LeetCode #1335](https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/description/)。

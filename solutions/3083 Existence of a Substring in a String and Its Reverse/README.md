@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/) · [源码文件](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/) | 源码：[JavaScript](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.js) · [Go](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.go) · [Rust](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3083 Existence of a Substring in a String and Its Reverse.js](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.js)
 
 ```javascript
@@ -130,9 +132,64 @@ function isSubstringPresent(s) {
 }
 ```
 
+### Go
+
+> 源码：[3083 Existence of a Substring in a String and Its Reverse.go](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/
+
+func isSubstringPresent(s string) bool {
+	st := [26][26]bool{}
+	for i := 0; i < len(s)-1; i++ {
+		st[s[i+1]-'a'][s[i]-'a'] = true
+	}
+	for i := 0; i < len(s)-1; i++ {
+		if st[s[i]-'a'][s[i+1]-'a'] {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3083 Existence of a Substring in a String and Its Reverse.rs](./3083%20Existence%20of%20a%20Substring%20in%20a%20String%20and%20Its%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/
+
+impl Solution {
+    pub fn is_substring_present(s: String) -> bool {
+        let mut cache = [0_u64; 11];
+
+        for c in s.as_bytes().windows(2) {
+            let [c_0, c_1] = c.try_into().ok().unwrap();
+
+            if c_0 == c_1 {
+                return true;
+            }
+
+            let key = (u16::from(c_0) - u16::from(b'a')) * 26 + u16::from(c_1) - u16::from(b'a');
+
+            cache[usize::from(key / 64)] |= 1 << (key % 64);
+        }
+
+        s.as_bytes().windows(2).any(|c| {
+            let [c_0, c_1] = c.try_into().ok().unwrap();
+            let key = (u16::from(c_1) - u16::from(b'a')) * 26 + u16::from(c_0) - u16::from(b'a');
+
+            (cache[usize::from(key / 64)] & 1 << (key % 64)) != 0
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3083](https://leetcode.cn/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/) · [LeetCode #3083](https://leetcode.com/problems/existence-of-a-substring-in-a-string-and-its-reverse/description/)。

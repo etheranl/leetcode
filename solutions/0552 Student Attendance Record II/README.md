@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/student-attendance-record-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/student-attendance-record-ii/description/) · [源码文件](./552%20Student%20Attendance%20Record%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/student-attendance-record-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/student-attendance-record-ii/description/) | 源码：[JavaScript](./552%20Student%20Attendance%20Record%20II.js) · [Go](./552%20Student%20Attendance%20Record%20II.go) · [Rust](./552%20Student%20Attendance%20Record%20II.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[552 Student Attendance Record II.js](./552%20Student%20Attendance%20Record%20II.js)
 
 ```javascript
@@ -150,9 +152,93 @@ var checkRecord = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[552 Student Attendance Record II.go](./552%20Student%20Attendance%20Record%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/student-attendance-record-ii/description/
+
+func checkRecord(n int) int {
+	const mod = int(1e9 + 7)
+	f := [2][3]int{{1, 1, 1}, {1, 1, 1}}
+	for i := 0; i < n; i++ {
+		var g [2][3]int
+		for j := 0; j < 2; j++ {
+			for k := 0; k < 3; k++ {
+				ans := f[j][0]
+				if j == 0 {
+					ans = (ans + f[1][0]) % mod
+				}
+				if k < 2 {
+					ans = (ans + f[j][k+1]) % mod
+				}
+				g[j][k] = ans % mod
+			}
+		}
+		f = g
+	}
+	return f[0][0]
+}
+```
+
+### Rust
+
+> 源码：[552 Student Attendance Record II.rs](./552%20Student%20Attendance%20Record%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/student-attendance-record-ii/description/
+
+use std::ops::Add;
+
+#[derive(Clone, Copy)]
+struct WrappingNum(i32);
+
+impl Add for WrappingNum {
+    type Output = Self;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        let modulus = 1_000_000_007;
+        let value = self.0 + rhs.0;
+
+        Self(if value < modulus { value } else { value - modulus })
+    }
+}
+
+impl Solution {
+    pub fn check_record(n: i32) -> i32 {
+        let mut a0l0 = WrappingNum(1);
+        let mut a0l1 = WrappingNum(0);
+        let mut a0l2 = WrappingNum(0);
+        let mut a1l0 = WrappingNum(0);
+        let mut a1l1 = WrappingNum(0);
+        let mut a1l2 = WrappingNum(0);
+
+        for _ in 0..n {
+            let next_a0l0 = a0l0 + a0l1 + a0l2;
+            let next_a0l1 = a0l0;
+            let next_a0l2 = a0l1;
+            let next_a1l0 = a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2;
+            let next_a1l1 = a1l0;
+            let next_a1l2 = a1l1;
+
+            a0l0 = next_a0l0;
+            a0l1 = next_a0l1;
+            a0l2 = next_a0l2;
+            a1l0 = next_a1l0;
+            a1l1 = next_a1l1;
+            a1l2 = next_a1l2;
+        }
+
+        (a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2).0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #552](https://leetcode.cn/problems/student-attendance-record-ii/description/) · [LeetCode #552](https://leetcode.com/problems/student-attendance-record-ii/description/)。

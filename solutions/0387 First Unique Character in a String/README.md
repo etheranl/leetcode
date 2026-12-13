@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`队列`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-unique-character-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-character-in-a-string/description/) · [源码文件](./387%20First%20Unique%20Character%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-unique-character-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-character-in-a-string/description/) | 源码：[JavaScript](./387%20First%20Unique%20Character%20in%20a%20String.js) · [Go](./387%20First%20Unique%20Character%20in%20a%20String.go) · [Rust](./387%20First%20Unique%20Character%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[387 First Unique Character in a String.js](./387%20First%20Unique%20Character%20in%20a%20String.js)
 
 ```javascript
@@ -113,9 +115,57 @@ var firstUniqChar = function (s) {
 console.log(firstUniqChar('leetcode'));
 ```
 
+### Go
+
+> 源码：[387 First Unique Character in a String.go](./387%20First%20Unique%20Character%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-unique-character-in-a-string/description/
+
+func firstUniqChar(s string) int {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	for i, c := range s {
+		if cnt[c-'a'] == 1 {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[387 First Unique Character in a String.rs](./387%20First%20Unique%20Character%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-unique-character-in-a-string/description/
+
+impl Solution {
+    pub fn first_uniq_char(s: String) -> i32 {
+        let mut states = [0_u8; 26];
+
+        for byte in s.bytes() {
+            match &mut states[usize::from(byte - b'a')] {
+                state @ 0 => *state = 1,
+                state @ 1 => *state = 2,
+                _ => {}
+            }
+        }
+
+        s.bytes()
+            .position(|byte| states[usize::from(byte - b'a')] == 1)
+            .map_or(-1, |i| i as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #387](https://leetcode.cn/problems/first-unique-character-in-a-string/description/) · [LeetCode #387](https://leetcode.com/problems/first-unique-character-in-a-string/description/)。

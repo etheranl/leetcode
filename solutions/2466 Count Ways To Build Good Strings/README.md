@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-build-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-build-good-strings/description/) · [源码文件](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-build-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-build-good-strings/description/) | 源码：[JavaScript](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.js) · [Go](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.go) · [Rust](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2466 Count Ways To Build Good Strings.js](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.js)
 
 ```javascript
@@ -131,9 +133,91 @@ function countGoodStrings(low, high, zero, one) {
 }
 ```
 
+### Go
+
+> 源码：[2466 Count Ways To Build Good Strings.go](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-ways-to-build-good-strings/description/
+
+func countGoodStrings(low int, high int, zero int, one int) int {
+	f := make([]int, high+1)
+	for i := range f {
+		f[i] = -1
+	}
+	const mod int = 1e9 + 7
+	var dfs func(i int) int
+	dfs = func(i int) int {
+		if i > high {
+			return 0
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		ans := 0
+		if i >= low && i <= high {
+			ans++
+		}
+		ans += dfs(i+zero) + dfs(i+one)
+		ans %= mod
+		f[i] = ans
+		return ans
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2466 Count Ways To Build Good Strings.rs](./2466%20Count%20Ways%20To%20Build%20Good%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-ways-to-build-good-strings/description/
+
+impl Solution {
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        let result = lhs + rhs;
+
+        result.checked_sub(1_000_000_007).unwrap_or(result)
+    }
+
+    pub fn count_good_strings(low: i32, high: i32, zero: i32, one: i32) -> i32 {
+        let low = low.cast_unsigned() as usize;
+        let high = high.cast_unsigned() as usize;
+        let zero = zero.cast_unsigned() as usize;
+        let one = one.cast_unsigned() as usize;
+        let range_size = high - low + 1;
+        let capacity = (zero.max(one) + 1).max(range_size).next_power_of_two();
+        let mut cache = vec![0_u32; capacity].into_boxed_slice();
+        let mask = capacity - 1;
+
+        cache[0] = 1;
+
+        for length in 1..=high {
+            cache[length & mask] = Self::add(
+                cache[length.wrapping_sub(zero) & mask],
+                cache[length.wrapping_sub(one) & mask],
+            );
+        }
+
+        let end = (high + 1) & mask;
+        let start = end.wrapping_sub(range_size) & mask;
+
+        let (init, window) = if end < start {
+            (cache[..end].iter().copied().fold(0, Self::add), &cache[start..])
+        } else {
+            (0, &cache[start..end])
+        };
+
+        window.iter().copied().fold(init, Self::add) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2466](https://leetcode.cn/problems/count-ways-to-build-good-strings/description/) · [LeetCode #2466](https://leetcode.com/problems/count-ways-to-build-good-strings/description/)。

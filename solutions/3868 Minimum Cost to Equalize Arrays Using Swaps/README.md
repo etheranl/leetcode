@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-equalize-arrays-using-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-equalize-arrays-using-swaps/description/) · [源码文件](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-equalize-arrays-using-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-equalize-arrays-using-swaps/description/) | 源码：[JavaScript](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.js) · [Go](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.go) · [Rust](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3868 Minimum Cost to Equalize Arrays Using Swaps.js](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.js)
 
 ```javascript
@@ -179,9 +181,93 @@ function minCost(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3868 Minimum Cost to Equalize Arrays Using Swaps.go](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-equalize-arrays-using-swaps/description/
+
+func minCost(nums1 []int, nums2 []int) int {
+	cnt2 := map[int]int{}
+	for _, x := range nums2 {
+		cnt2[x]++
+	}
+
+	cnt1 := map[int]int{}
+	for _, x := range nums1 {
+		if cnt2[x] > 0 {
+			cnt2[x]--
+		} else {
+			cnt1[x]++
+		}
+	}
+
+	ans := 0
+
+	for _, v := range cnt1 {
+		if v%2 == 1 {
+			return -1
+		}
+		ans += v / 2
+	}
+
+	for _, v := range cnt2 {
+		if v%2 == 1 {
+			return -1
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3868 Minimum Cost to Equalize Arrays Using Swaps.rs](./3868%20Minimum%20Cost%20to%20Equalize%20Arrays%20Using%20Swaps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-equalize-arrays-using-swaps/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_cost(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut cnt2: HashMap<i32, i32> = HashMap::new();
+        for x in nums2 {
+            *cnt2.entry(x).or_insert(0) += 1;
+        }
+        let mut cnt1: HashMap<i32, i32> = HashMap::new();
+        for x in nums1 {
+            if let Some(c) = cnt2.get_mut(&x) {
+                if *c > 0 {
+                    *c -= 1;
+                    continue;
+                }
+            }
+            *cnt1.entry(x).or_insert(0) += 1;
+        }
+
+        let mut ans = 0;
+        for &v in cnt1.values() {
+            if v % 2 != 0 {
+                return -1;
+            }
+            ans += v / 2;
+        }
+        for &v in cnt2.values() {
+            if v % 2 != 0 {
+                return -1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3868](https://leetcode.cn/problems/minimum-cost-to-equalize-arrays-using-swaps/description/) · [LeetCode #3868](https://leetcode.com/problems/minimum-cost-to-equalize-arrays-using-swaps/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`图的着色`、`二分图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/possible-bipartition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/possible-bipartition/description/) · [源码文件](./886%20Possible%20Bipartition.js)
+> [力扣中文题面](https://leetcode.cn/problems/possible-bipartition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/possible-bipartition/description/) | 源码：[JavaScript](./886%20Possible%20Bipartition.js) · [Go](./886%20Possible%20Bipartition.go) · [Rust](./886%20Possible%20Bipartition.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[886 Possible Bipartition.js](./886%20Possible%20Bipartition.js)
 
 ```javascript
@@ -137,9 +139,83 @@ function possibleBipartition(n, dislikes) {
 }
 ```
 
+### Go
+
+> 源码：[886 Possible Bipartition.go](./886%20Possible%20Bipartition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/possible-bipartition/description/
+
+func possibleBipartition(n int, dislikes [][]int) bool {
+	g := make([][]int, n)
+	for _, e := range dislikes {
+		a, b := e[0]-1, e[1]-1
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	color := make([]int, n)
+	var dfs func(int, int) bool
+	dfs = func(i, c int) bool {
+		color[i] = c
+		for _, j := range g[i] {
+			if color[j] == c {
+				return false
+			}
+			if color[j] == 0 && !dfs(j, 3-c) {
+				return false
+			}
+		}
+		return true
+	}
+	for i, c := range color {
+		if c == 0 && !dfs(i, 1) {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[886 Possible Bipartition.rs](./886%20Possible%20Bipartition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/possible-bipartition/description/
+
+impl Solution {
+    fn dfs(i: usize, v: usize, color: &mut Vec<usize>, g: &Vec<Vec<usize>>) -> bool {
+        color[i] = v;
+        for &j in (*g[i]).iter() {
+            if color[j] == color[i] || (color[j] == 0 && Self::dfs(j, v ^ 3, color, g)) {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn possible_bipartition(n: i32, dislikes: Vec<Vec<i32>>) -> bool {
+        let n = n as usize;
+        let mut color = vec![0; n + 1];
+        let mut g = vec![Vec::new(); n + 1];
+        for d in dislikes.iter() {
+            let (i, j) = (d[0] as usize, d[1] as usize);
+            g[i].push(j);
+            g[j].push(i);
+        }
+        for i in 1..=n {
+            if color[i] == 0 && Self::dfs(i, 1, &mut color, &g) {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #886](https://leetcode.cn/problems/possible-bipartition/description/) · [LeetCode #886](https://leetcode.com/problems/possible-bipartition/description/)。

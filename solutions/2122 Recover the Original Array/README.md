@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/recover-the-original-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-the-original-array/description/) · [源码文件](./2122%20Recover%20the%20Original%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/recover-the-original-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-the-original-array/description/) | 源码：[JavaScript](./2122%20Recover%20the%20Original%20Array.js) · [Go](./2122%20Recover%20the%20Original%20Array.go) · [Rust](./2122%20Recover%20the%20Original%20Array.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2122 Recover the Original Array.js](./2122%20Recover%20the%20Original%20Array.js)
 
 ```javascript
@@ -141,10 +143,137 @@ var recoverArray = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2122 Recover the Original Array.go](./2122%20Recover%20the%20Original%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/recover-the-original-array/description/
+
+func recoverArray(nums []int) []int {
+	sort.Ints(nums)
+	for i, n := 1, len(nums); i < n; i++ {
+		d := nums[i] - nums[0]
+		if d == 0 || d%2 == 1 {
+			continue
+		}
+		vis := make([]bool, n)
+		vis[i] = true
+		ans := []int{(nums[0] + nums[i]) >> 1}
+		for l, r := 1, i+1; r < n; l, r = l+1, r+1 {
+			for l < n && vis[l] {
+				l++
+			}
+			for r < n && nums[r]-nums[l] < d {
+				r++
+			}
+			if r == n || nums[r]-nums[l] > d {
+				break
+			}
+			vis[r] = true
+			ans = append(ans, (nums[l]+nums[r])>>1)
+		}
+		if len(ans) == (n >> 1) {
+			return ans
+		}
+	}
+	return []int{}
+}
+```
+
+### Rust
+
+> 源码：[2122 Recover the Original Array.rs](./2122%20Recover%20the%20Original%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/recover-the-original-array/description/
+
+use std::cmp::Ordering;
+use std::ptr;
+
+impl Solution {
+    pub fn recover_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let n = nums.len() / 2;
+        let mut visited = vec![false; nums.len()].into_boxed_slice();
+
+        nums.sort_unstable();
+
+        let first_num = nums[0];
+
+        for mut j in 1..n {
+            let diff = nums[j] - first_num;
+
+            if diff & 1 != 0 || diff == 0 {
+                continue;
+            }
+
+            let mut i = 1;
+
+            'next: loop {
+                visited[j] = true;
+                j += 1;
+
+                loop {
+                    if let Some(&left) = nums.get(i) {
+                        let visited_value = visited[i];
+
+                        i += 1;
+
+                        if !visited_value {
+                            let target = left + diff;
+
+                            loop {
+                                if let Some(&right) = nums.get(j) {
+                                    match right.cmp(&target) {
+                                        Ordering::Less => j += 1,
+                                        Ordering::Equal => continue 'next,
+                                        Ordering::Greater => break 'next,
+                                    }
+                                } else {
+                                    break 'next;
+                                }
+                            }
+                        }
+                    } else {
+                        let half_diff = diff >> 1;
+                        let start_address = nums.as_ptr() as usize;
+
+                        nums.retain_mut(|num| {
+                            let retain = !visited[(ptr::from_ref(num) as usize - start_address) / size_of::<i32>()];
+
+                            if retain {
+                                *num += half_diff;
+                            }
+
+                            retain
+                        });
+
+                        return nums;
+                    }
+                }
+            }
+
+            visited.fill(false);
+        }
+
+        let half_diff = (nums[n] - first_num) >> 1;
+
+        nums.truncate(n);
+        for x in &mut nums {
+            *x += half_diff;
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2122](https://leetcode.cn/problems/recover-the-original-array/description/) · [LeetCode #2122](https://leetcode.com/problems/recover-the-original-array/description/)。

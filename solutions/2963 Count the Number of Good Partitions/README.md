@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-partitions/description/) · [源码文件](./2963%20Count%20the%20Number%20of%20Good%20Partitions.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-partitions/description/) | 源码：[JavaScript](./2963%20Count%20the%20Number%20of%20Good%20Partitions.js) · [Go](./2963%20Count%20the%20Number%20of%20Good%20Partitions.go) · [Rust](./2963%20Count%20the%20Number%20of%20Good%20Partitions.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2963 Count the Number of Good Partitions.js](./2963%20Count%20the%20Number%20of%20Good%20Partitions.js)
 
 ```javascript
@@ -147,9 +149,84 @@ function numberOfGoodPartitions(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2963 Count the Number of Good Partitions.go](./2963%20Count%20the%20Number%20of%20Good%20Partitions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-partitions/description/
+
+func numberOfGoodPartitions(nums []int) int {
+	qpow := func(a, n, mod int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	last := map[int]int{}
+	for i, x := range nums {
+		last[x] = i
+	}
+	const mod int = 1e9 + 7
+	j, k := -1, 0
+	for i, x := range nums {
+		j = max(j, last[x])
+		if i == j {
+			k++
+		}
+	}
+	return qpow(2, k-1, mod)
+}
+```
+
+### Rust
+
+> 源码：[2963 Count the Number of Good Partitions.rs](./2963%20Count%20the%20Number%20of%20Good%20Partitions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-partitions/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn number_of_good_partitions(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let qpow = |mut a: i64, mut n: i64| -> i64 {
+            let mut ans = 1i64;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        };
+
+        let mut last = HashMap::new();
+        for (i, &x) in nums.iter().enumerate() {
+            last.insert(x, i);
+        }
+        let mut j = 0usize;
+        let mut k = 0i64;
+        for (i, &x) in nums.iter().enumerate() {
+            j = j.max(last[&x]);
+            if i == j {
+                k += 1;
+            }
+        }
+        qpow(2, k - 1) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2963](https://leetcode.cn/problems/count-the-number-of-good-partitions/description/) · [LeetCode #2963](https://leetcode.com/problems/count-the-number-of-good-partitions/description/)。

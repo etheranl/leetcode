@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-frequency-staircase-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-frequency-staircase-subarrays-ii/description/) · [源码文件](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-frequency-staircase-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-frequency-staircase-subarrays-ii/description/) | 源码：[JavaScript](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.js) · [Go](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.go) · [Rust](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.rs)
 
 ## 题目描述
 
@@ -215,6 +215,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4095 Count Frequency Staircase Subarrays II.js](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.js)
 
 ```javascript
@@ -265,10 +267,115 @@ var countStaircase = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4095 Count Frequency Staircase Subarrays II.go](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-frequency-staircase-subarrays-ii/description/
+
+func countStaircase(nums []int) int {
+	n := len(nums)
+	maxVal := 0
+	for _, x := range nums {
+		if x > maxVal {
+			maxVal = x
+		}
+	}
+	lookup := make([][]int, maxVal+1)
+	result := 0
+
+	for left := n - 1; left >= 0; left-- {
+		v := nums[left]
+		lookup[v] = append(lookup[v], left)
+		right := left
+		d := 0
+		l := -1
+		r := n
+		for right < r && l < r {
+			idxs := lookup[nums[right]]
+			ln := len(idxs)
+			if idxs[ln-1] == right {
+				d++
+				if ln < d {
+					break
+				}
+				if ln >= d+1 {
+					if bound := idxs[ln-1-d]; bound < r {
+						r = bound
+					}
+				}
+				if need := idxs[ln-d]; need > l {
+					l = need
+				}
+			}
+			if l <= right {
+				result++
+			}
+			right++
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4095 Count Frequency Staircase Subarrays II.rs](./4095%20Count%20Frequency%20Staircase%20Subarrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-frequency-staircase-subarrays-ii/description/
+
+impl Solution {
+    pub fn count_staircase(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let max_val = nums.iter().copied().max().unwrap_or(0) as usize;
+        let mut lookup = vec![Vec::new(); max_val + 1];
+        let mut result = 0i32;
+
+        for left in (0..n).rev() {
+            let v = nums[left] as usize;
+            lookup[v].push(left);
+            let mut right = left as isize;
+            let mut d = 0usize;
+            let mut l: isize = -1;
+            let mut r = n as isize;
+
+            while right < r && l < r {
+                let idxs = &lookup[nums[right as usize] as usize];
+                let len = idxs.len();
+                if idxs[len - 1] == right as usize {
+                    d += 1;
+                    if len < d {
+                        break;
+                    }
+                    if len >= d + 1 {
+                        let bound = idxs[len - 1 - d] as isize;
+                        if bound < r {
+                            r = bound;
+                        }
+                    }
+                    let need = idxs[len - d] as isize;
+                    if need > l {
+                        l = need;
+                    }
+                }
+                if l <= right {
+                    result += 1;
+                }
+                right += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4095](https://leetcode.cn/problems/count-frequency-staircase-subarrays-ii/description/) · [LeetCode #4095](https://leetcode.com/problems/count-frequency-staircase-subarrays-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-invalid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-invalid-parentheses/description/) · [源码文件](./301%20Remove%20Invalid%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-invalid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-invalid-parentheses/description/) | 源码：[JavaScript](./301%20Remove%20Invalid%20Parentheses.js) · [Go](./301%20Remove%20Invalid%20Parentheses.go) · [Rust](./301%20Remove%20Invalid%20Parentheses.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[301 Remove Invalid Parentheses.js](./301%20Remove%20Invalid%20Parentheses.js)
 
 ```javascript
@@ -141,9 +143,131 @@ var removeInvalidParentheses = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[301 Remove Invalid Parentheses.go](./301%20Remove%20Invalid%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-invalid-parentheses/description/
+
+func removeInvalidParentheses(s string) []string {
+	vis := map[string]bool{}
+	l, r, n := 0, 0, len(s)
+	for _, c := range s {
+		if c == '(' {
+			l++
+		} else if c == ')' {
+			if l > 0 {
+				l--
+			} else {
+				r++
+			}
+		}
+	}
+	var dfs func(i, l, r, lcnt, rcnt int, t string)
+	dfs = func(i, l, r, lcnt, rcnt int, t string) {
+		if i == n {
+			if l == 0 && r == 0 {
+				vis[t] = true
+			}
+			return
+		}
+		if n-i < l+r || lcnt < rcnt {
+			return
+		}
+		if s[i] == '(' && l > 0 {
+			dfs(i+1, l-1, r, lcnt, rcnt, t)
+		}
+		if s[i] == ')' && r > 0 {
+			dfs(i+1, l, r-1, lcnt, rcnt, t)
+		}
+		x, y := 0, 0
+		if s[i] == '(' {
+			x = 1
+		} else if s[i] == ')' {
+			y = 1
+		}
+		dfs(i+1, l, r, lcnt+x, rcnt+y, t+string(s[i]))
+	}
+	dfs(0, l, r, 0, 0, "")
+	ans := make([]string, 0, len(vis))
+	for v := range vis {
+		ans = append(ans, v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[301 Remove Invalid Parentheses.rs](./301%20Remove%20Invalid%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-invalid-parentheses/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn remove_invalid_parentheses(s: String) -> Vec<String> {
+        let s = s.into_bytes();
+        let mut l = 0;
+        let mut r = 0;
+        for &c in &s {
+            if c == b'(' {
+                l += 1;
+            } else if c == b')' {
+                if l > 0 {
+                    l -= 1;
+                } else {
+                    r += 1;
+                }
+            }
+        }
+        let mut ans = HashSet::new();
+
+        fn dfs(
+            s: &[u8],
+            i: usize,
+            l: usize,
+            r: usize,
+            lcnt: usize,
+            rcnt: usize,
+            t: &mut Vec<u8>,
+            ans: &mut HashSet<String>,
+        ) {
+            let n = s.len();
+            if i == n {
+                if l == 0 && r == 0 {
+                    ans.insert(String::from_utf8(t.clone()).unwrap());
+                }
+                return;
+            }
+            if n - i < l + r || lcnt < rcnt {
+                return;
+            }
+            let c = s[i];
+            if c == b'(' && l > 0 {
+                dfs(s, i + 1, l - 1, r, lcnt, rcnt, t, ans);
+            }
+            if c == b')' && r > 0 {
+                dfs(s, i + 1, l, r - 1, lcnt, rcnt, t, ans);
+            }
+            let x = if c == b'(' { 1 } else { 0 };
+            let y = if c == b')' { 1 } else { 0 };
+            t.push(c);
+            dfs(s, i + 1, l, r, lcnt + x, rcnt + y, t, ans);
+            t.pop();
+        }
+
+        dfs(&s, 0, l, r, 0, 0, &mut Vec::new(), &mut ans);
+        ans.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #301](https://leetcode.cn/problems/remove-invalid-parentheses/description/) · [LeetCode #301](https://leetcode.com/problems/remove-invalid-parentheses/description/)。

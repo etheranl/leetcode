@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`图`、`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reconstruct-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/description/) · [源码文件](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-reconstruct-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/description/) | 源码：[JavaScript](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.js) · [Go](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.go) · [Rust](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1719 Number Of Ways To Reconstruct A Tree.js](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.js)
 
 ```javascript
@@ -165,10 +167,129 @@ var checkWays = function(pairs) {
 };
 ```
 
+### Go
+
+> 源码：[1719 Number Of Ways To Reconstruct A Tree.go](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/description/
+
+func checkWays(pairs [][]int) int {
+	g := make([][]bool, 510)
+	v := make([][]int, 510)
+	for i := range g {
+		g[i] = make([]bool, 510)
+	}
+	for _, p := range pairs {
+		x, y := p[0], p[1]
+		g[x][y] = true
+		g[y][x] = true
+		v[x] = append(v[x], y)
+		v[y] = append(v[y], x)
+	}
+	var nodes []int
+	for i := 1; i <= 500; i++ {
+		if len(v[i]) > 0 {
+			nodes = append(nodes, i)
+			g[i][i] = true
+		}
+	}
+	sort.Slice(nodes, func(i, j int) bool {
+		return len(v[nodes[i]]) < len(v[nodes[j]])
+	})
+	equal := false
+	root := 0
+	for i, x := range nodes {
+		j := i + 1
+		for ; j < len(nodes) && !g[x][nodes[j]]; j++ {
+		}
+		if j < len(nodes) {
+			y := nodes[j]
+			if len(v[x]) == len(v[y]) {
+				equal = true
+			}
+			for _, z := range v[x] {
+				if !g[y][z] {
+					return 0
+				}
+			}
+		} else {
+			root++
+		}
+	}
+	if root > 1 {
+		return 0
+	}
+	if equal {
+		return 2
+	}
+	return 1
+}
+```
+
+### Rust
+
+> 源码：[1719 Number Of Ways To Reconstruct A Tree.rs](./1719%20Number%20Of%20Ways%20To%20Reconstruct%20A%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/description/
+
+impl Solution {
+    // Credit: https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/solutions/3200062/just-a-runnable-solution/
+    pub fn check_ways(pairs: Vec<Vec<i32>>) -> i32 {
+        let mut adj: std::collections::HashMap<i32, std::collections::HashSet<i32>> =
+            std::collections::HashMap::new();
+        for pair in pairs.iter() {
+            adj.entry(pair[0]).or_default().insert(pair[1]);
+            adj.entry(pair[1]).or_default().insert(pair[0]);
+        }
+        let mut q: std::collections::BinaryHeap<(usize, i32)> = std::collections::BinaryHeap::new();
+        for (x, arr) in adj.iter() {
+            q.push((arr.len(), *x));
+        }
+        let n = q.len();
+        let mut multiple = false;
+        let mut seen: std::collections::HashSet<i32> = std::collections::HashSet::new();
+        while let Some((sz, v)) = q.pop() {
+            let mut u = 0;
+            let mut usz = n + 1;
+            if !seen.is_empty() {
+                for x in adj.get(&v).unwrap() {
+                    if adj.get(x).unwrap().len() < usz && seen.contains(x) {
+                        u = *x;
+                        usz = adj.get(x).unwrap().len();
+                    }
+                }
+            }
+            seen.insert(v);
+            if u == 0 {
+                if sz != (n - 1) {
+                    return 0;
+                }
+                continue;
+            }
+            for x in adj.get(&v).unwrap() {
+                if *x == u {
+                    continue;
+                }
+                if !adj.get(&u).unwrap().contains(x) {
+                    return 0;
+                }
+            }
+            if usz == sz {
+                multiple = true;
+            }
+        }
+        if multiple { 2 } else { 1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1719](https://leetcode.cn/problems/number-of-ways-to-reconstruct-a-tree/description/) · [LeetCode #1719](https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/description/)。

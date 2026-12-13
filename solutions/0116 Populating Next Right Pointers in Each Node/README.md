@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`链表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/populating-next-right-pointers-in-each-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/populating-next-right-pointers-in-each-node/description/) · [源码文件](./116%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node.js)
+> [力扣中文题面](https://leetcode.cn/problems/populating-next-right-pointers-in-each-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/populating-next-right-pointers-in-each-node/description/) | 源码：[JavaScript](./116%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node.js) · [Go](./116%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node.go)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[116 Populating Next Right Pointers in Each Node.js](./116%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node.js)
 
 ```javascript
@@ -129,9 +131,52 @@ var connect = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[116 Populating Next Right Pointers in Each Node.go](./116%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node.go)
+
+```go
+// @desc see:https://leetcode.com/problems/populating-next-right-pointers-in-each-node/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Left *Node
+ *     Right *Node
+ *     Next *Node
+ * }
+ */
+
+func connect(root *Node) *Node {
+	if root == nil {
+		return root
+	}
+	q := []*Node{root}
+	for len(q) > 0 {
+		var p *Node
+		for n := len(q); n > 0; n-- {
+			node := q[0]
+			q = q[1:]
+			if p != nil {
+				p.Next = node
+			}
+			p = node
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+	}
+	return root
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #116](https://leetcode.cn/problems/populating-next-right-pointers-in-each-node/description/) · [LeetCode #116](https://leetcode.com/problems/populating-next-right-pointers-in-each-node/description/)。

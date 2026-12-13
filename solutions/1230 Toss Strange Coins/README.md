@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`概率与统计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/toss-strange-coins/description/) · [LeetCode 英文题面](https://leetcode.com/problems/toss-strange-coins/description/) · [源码文件](./1230%20Toss%20Strange%20Coins.js)
+> [力扣中文题面](https://leetcode.cn/problems/toss-strange-coins/description/) · [LeetCode 英文题面](https://leetcode.com/problems/toss-strange-coins/description/) | 源码：[JavaScript](./1230%20Toss%20Strange%20Coins.js) · [Go](./1230%20Toss%20Strange%20Coins.go) · [Rust](./1230%20Toss%20Strange%20Coins.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1230 Toss Strange Coins.js](./1230%20Toss%20Strange%20Coins.js)
 
 ```javascript
@@ -121,9 +123,59 @@ function probabilityOfHeads(prob, target) {
 }
 ```
 
+### Go
+
+> 源码：[1230 Toss Strange Coins.go](./1230%20Toss%20Strange%20Coins.go)
+
+```go
+// @desc see:https://leetcode.com/problems/toss-strange-coins/description/
+
+func probabilityOfHeads(prob []float64, target int) float64 {
+	n := len(prob)
+	f := make([][]float64, n+1)
+	for i := range f {
+		f[i] = make([]float64, target+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		for j := 0; j <= i && j <= target; j++ {
+			f[i][j] = (1 - prob[i-1]) * f[i-1][j]
+			if j > 0 {
+				f[i][j] += prob[i-1] * f[i-1][j-1]
+			}
+		}
+	}
+	return f[n][target]
+}
+```
+
+### Rust
+
+> 源码：[1230 Toss Strange Coins.rs](./1230%20Toss%20Strange%20Coins.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/toss-strange-coins/description/
+
+impl Solution {
+    pub fn probability_of_heads(prob: Vec<f64>, target: i32) -> f64 {
+        let n = prob.len();
+        let mut dp = vec![vec![0.0; n + 1]; n + 1];
+        dp[0][0] = 1.0;
+        for i in 0..n {
+            for j in 0..=i {
+                dp[i + 1][j + 1] += dp[i][j] * prob[i];
+                dp[i + 1][j] += dp[i][j] * (1.0 - prob[i]);
+            }
+        }
+        dp[n][target as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1230](https://leetcode.cn/problems/toss-strange-coins/description/) · [LeetCode #1230](https://leetcode.com/problems/toss-strange-coins/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`、`中途相遇`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tallest-billboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tallest-billboard/description/) · [源码文件](./956%20Tallest%20Billboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/tallest-billboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tallest-billboard/description/) | 源码：[JavaScript](./956%20Tallest%20Billboard.js) · [Go](./956%20Tallest%20Billboard.go) · [Rust](./956%20Tallest%20Billboard.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[956 Tallest Billboard.js](./956%20Tallest%20Billboard.js)
 
 ```javascript
@@ -125,9 +127,102 @@ function tallestBillboard(rods) {
 }
 ```
 
+### Go
+
+> 源码：[956 Tallest Billboard.go](./956%20Tallest%20Billboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tallest-billboard/description/
+
+func tallestBillboard(rods []int) int {
+	s := 0
+	for _, x := range rods {
+		s += x
+	}
+	n := len(rods)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, s+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= n {
+			if j == 0 {
+				return 0
+			}
+			return -(1 << 30)
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := max(dfs(i+1, j), dfs(i+1, j+rods[i]))
+		ans = max(ans, dfs(i+1, abs(j-rods[i]))+min(j, rods[i]))
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, 0)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[956 Tallest Billboard.rs](./956%20Tallest%20Billboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tallest-billboard/description/
+
+use std::collections::HashMap;
+use std::mem;
+
+impl Solution {
+    pub fn tallest_billboard(rods: Vec<i32>) -> i32 {
+        let mut cache = HashMap::from([(0, 0)]);
+        let mut temp = HashMap::new();
+
+        for rod in rods {
+            let rod = rod.cast_unsigned();
+
+            temp.extend(cache.iter().map(|(&key, &value)| (key, value)));
+
+            for (&diff, &short_length) in &cache {
+                let this_length = short_length + rod;
+                let other_length = short_length + diff;
+
+                let (new_diff, new_short_length) = if other_length < this_length {
+                    (this_length - other_length, other_length)
+                } else {
+                    (other_length - this_length, this_length)
+                };
+
+                for (diff, length) in [(new_diff, new_short_length), (diff + rod, short_length)] {
+                    temp.entry(diff)
+                        .and_modify(|target| *target = (*target).max(length))
+                        .or_insert(length);
+                }
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache.get(&0).copied().unwrap_or(0) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #956](https://leetcode.cn/problems/tallest-billboard/description/) · [LeetCode #956](https://leetcode.com/problems/tallest-billboard/description/)。

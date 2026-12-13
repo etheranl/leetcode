@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`二分图`、`图的匹配`、`完美匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-wear-different-hats-to-each-other/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/description/) · [源码文件](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-wear-different-hats-to-each-other/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/description/) | 源码：[JavaScript](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.js) · [Go](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.go) · [Rust](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1434 Number of Ways to Wear Different Hats to Each Other.js](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.js)
 
 ```javascript
@@ -165,9 +167,132 @@ function numberWays(hats) {
 }
 ```
 
+### Go
+
+> 源码：[1434 Number of Ways to Wear Different Hats to Each Other.go](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/description/
+
+func numberWays(hats [][]int) int {
+	n := len(hats)
+	m := 0
+	for _, h := range hats {
+		m = max(m, slices.Max(h))
+	}
+	g := make([][]int, m+1)
+	for i, h := range hats {
+		for _, v := range h {
+			g[v] = append(g[v], i)
+		}
+	}
+	const mod = 1e9 + 7
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, 1<<n)
+	}
+	f[0][0] = 1
+	for i := 1; i <= m; i++ {
+		for j := 0; j < 1<<n; j++ {
+			f[i][j] = f[i-1][j]
+			for _, k := range g[i] {
+				if j>>k&1 == 1 {
+					f[i][j] = (f[i][j] + f[i-1][j^(1<<k)]) % mod
+				}
+			}
+		}
+	}
+	return f[m][(1<<n)-1]
+}
+```
+
+### Rust
+
+> 源码：[1434 Number of Ways to Wear Different Hats to Each Other.rs](./1434%20Number%20of%20Ways%20to%20Wear%20Different%20Hats%20to%20Each%20Other.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/description/
+
+impl Solution {
+    fn combinations(n: u8, k: u8, base: u16, f: &mut impl FnMut(u16)) {
+        if k == 0 {
+            f(base);
+        } else {
+            for i in (k - 1)..n {
+                Self::combinations(i, k - 1, base | (1 << i), f);
+            }
+        }
+    }
+
+    pub fn number_ways(hats: Vec<Vec<i32>>) -> i32 {
+        let n = hats.len() as u8;
+        let mut hat_to_people = [0; 41];
+        let mut all_hats = 0_u64;
+        let all_people = (1 << n) - 1;
+
+        // Get a hat-to-people map.
+
+        for (i, hats) in hats.into_iter().enumerate() {
+            for hat in hats {
+                hat_to_people[hat.cast_unsigned() as usize] |= 1 << i;
+                all_hats |= 1 << hat;
+            }
+        }
+
+        // Get a list of states that is sorted by bit count.
+
+        let mut states_by_bit_count = [0_u16; 1024];
+        let mut i = 0;
+
+        for k in 0..=n {
+            Self::combinations(n, k, 0, &mut |state| {
+                states_by_bit_count[i] = state;
+                i += 1;
+            });
+        }
+
+        let states_by_bit_count = &states_by_bit_count[..1 << n];
+
+        // Dynamic programming.
+
+        // Stores number of ways to wear hats for a people configuration represented by bits.
+        let mut cache = [0_u64; 1024];
+
+        cache[all_people] = 1;
+
+        while all_hats != 0 {
+            let current_hat = all_hats.trailing_zeros();
+
+            // List of people we can assign this hat to.
+            let candidates = hat_to_people[current_hat as usize];
+
+            for &state in states_by_bit_count {
+                let current_count = cache[usize::from(state)];
+                let mut candidate = state & candidates;
+
+                while candidate != 0 {
+                    let mask = candidate & !(candidate - 1);
+                    let target = &mut cache[usize::from(state ^ mask)];
+
+                    *target += current_count;
+                    *target = target.checked_sub(1_000_000_007).unwrap_or(*target);
+
+                    candidate &= candidate - 1;
+                }
+            }
+
+            all_hats &= all_hats - 1;
+        }
+
+        cache[0] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1434](https://leetcode.cn/problems/number-of-ways-to-wear-different-hats-to-each-other/description/) · [LeetCode #1434](https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/description/)。

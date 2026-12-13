@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/move-pieces-to-obtain-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-pieces-to-obtain-a-string/description/) · [源码文件](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/move-pieces-to-obtain-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-pieces-to-obtain-a-string/description/) | 源码：[JavaScript](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.js) · [Go](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.go) · [Rust](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2337 Move Pieces to Obtain a String.js](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.js)
 
 ```javascript
@@ -154,9 +156,123 @@ function canChange(start, target) {
 }
 ```
 
+### Go
+
+> 源码：[2337 Move Pieces to Obtain a String.go](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/move-pieces-to-obtain-a-string/description/
+
+func canChange(start string, target string) bool {
+	f := func(s string) [][]int {
+		res := [][]int{}
+		for i, c := range s {
+			if c == 'L' {
+				res = append(res, []int{1, i})
+			} else if c == 'R' {
+				res = append(res, []int{2, i})
+			}
+		}
+		return res
+	}
+
+	a, b := f(start), f(target)
+	if len(a) != len(b) {
+		return false
+	}
+	for i, x := range a {
+		y := b[i]
+		if x[0] != y[0] {
+			return false
+		}
+		if x[0] == 1 && x[1] < y[1] {
+			return false
+		}
+		if x[0] == 2 && x[1] > y[1] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2337 Move Pieces to Obtain a String.rs](./2337%20Move%20Pieces%20to%20Obtain%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/move-pieces-to-obtain-a-string/description/
+
+impl Solution {
+    pub fn can_change(start: String, target: String) -> bool {
+        let top = start.as_bytes();
+        let bottom = target.as_bytes();
+        let mut i = 0;
+        let mut j = 0;
+
+        while let Some(&y) = bottom.get(j) {
+            match y {
+                b'L' => loop {
+                    if let Some(&x) = top.get(i) {
+                        match x {
+                            b'L' => {
+                                if i < j {
+                                    return false;
+                                }
+
+                                i += 1;
+
+                                break;
+                            }
+                            b'R' => return false,
+                            _ => i += 1,
+                        }
+                    } else {
+                        return false;
+                    }
+                },
+                b'R' => {
+                    let window = &top[..=j];
+
+                    loop {
+                        if let Some(&x) = window.get(i) {
+                            match x {
+                                b'L' => return false,
+                                b'R' => {
+                                    i += 1;
+
+                                    break;
+                                }
+                                _ => i += 1,
+                            }
+                        } else {
+                            return false;
+                        }
+                    }
+                }
+                _ => {}
+            }
+
+            j += 1;
+        }
+
+        while let Some(&c) = top.get(i) {
+            if c != b'_' {
+                return false;
+            }
+
+            i += 1;
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2337](https://leetcode.cn/problems/move-pieces-to-obtain-a-string/description/) · [LeetCode #2337](https://leetcode.com/problems/move-pieces-to-obtain-a-string/description/)。

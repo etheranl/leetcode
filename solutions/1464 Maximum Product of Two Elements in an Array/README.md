@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/description/) · [源码文件](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/description/) | 源码：[JavaScript](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.js) · [Go](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.go) · [Rust](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1464 Maximum Product of Two Elements in an Array.js](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.js)
 
 ```javascript
@@ -107,9 +109,54 @@ function maxProduct(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1464 Maximum Product of Two Elements in an Array.go](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/description/
+
+func maxProduct(nums []int) int {
+	ans := 0
+	for i, a := range nums {
+		for _, b := range nums[i+1:] {
+			t := (a - 1) * (b - 1)
+			if ans < t {
+				ans = t
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1464 Maximum Product of Two Elements in an Array.rs](./1464%20Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/description/
+
+impl Solution {
+    pub fn max_product(nums: Vec<i32>) -> i32 {
+        let mut max = 0;
+        let mut submax = 0;
+        for &num in nums.iter() {
+            if num > max {
+                submax = max;
+                max = num;
+            } else if num > submax {
+                submax = num;
+            }
+        }
+        (max - 1) * (submax - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1464](https://leetcode.cn/problems/maximum-product-of-two-elements-in-an-array/description/) · [LeetCode #1464](https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/description/)。

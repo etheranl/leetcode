@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/same-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/same-tree/description/) · [源码文件](./100%20Same%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/same-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/same-tree/description/) | 源码：[JavaScript](./100%20Same%20Tree.js) · [Go](./100%20Same%20Tree.go) · [Rust](./100%20Same%20Tree.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[100 Same Tree.js](./100%20Same%20Tree.js)
 
 ```javascript
@@ -115,9 +117,84 @@ var isSameTree = function (p, q) {
 };
 ```
 
+### Go
+
+> 源码：[100 Same Tree.go](./100%20Same%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/same-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isSameTree(p *TreeNode, q *TreeNode) bool {
+	if p == q {
+		return true
+	}
+	if p == nil || q == nil || p.Val != q.Val {
+		return false
+	}
+	return isSameTree(p.Left, q.Left) && isSameTree(p.Right, q.Right)
+}
+```
+
+### Rust
+
+> 源码：[100 Same Tree.rs](./100%20Same%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/same-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(p: &Option<Rc<RefCell<TreeNode>>>, q: &Option<Rc<RefCell<TreeNode>>>) -> bool {
+        if p.is_none() && q.is_none() {
+            return true;
+        }
+        if p.is_none() || q.is_none() {
+            return false;
+        }
+        let r1 = p.as_ref().unwrap().borrow();
+        let r2 = q.as_ref().unwrap().borrow();
+        r1.val == r2.val && Self::dfs(&r1.left, &r2.left) && Self::dfs(&r1.right, &r2.right)
+    }
+
+    pub fn is_same_tree(
+        p: Option<Rc<RefCell<TreeNode>>>,
+        q: Option<Rc<RefCell<TreeNode>>>,
+    ) -> bool {
+        Self::dfs(&p, &q)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #100](https://leetcode.cn/problems/same-tree/description/) · [LeetCode #100](https://leetcode.com/problems/same-tree/description/)。

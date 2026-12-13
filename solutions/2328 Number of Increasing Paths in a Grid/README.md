@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`记忆化`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-increasing-paths-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/description/) · [源码文件](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-increasing-paths-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/description/) | 源码：[JavaScript](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.js) · [Go](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.go) · [Rust](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2328 Number of Increasing Paths in a Grid.js](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.js)
 
 ```javascript
@@ -163,9 +165,145 @@ function countPaths(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2328 Number of Increasing Paths in a Grid.go](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/description/
+
+func countPaths(grid [][]int) (ans int) {
+	const mod = 1e9 + 7
+	m, n := len(grid), len(grid[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		f[i][j] = 1
+		dirs := [5]int{-1, 0, 1, 0, -1}
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[i][j] < grid[x][y] {
+				f[i][j] = (f[i][j] + dfs(x, y)) % mod
+			}
+		}
+		return f[i][j]
+	}
+	for i, row := range grid {
+		for j := range row {
+			ans = (ans + dfs(i, j)) % mod
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2328 Number of Increasing Paths in a Grid.rs](./2328%20Number%20of%20Increasing%20Paths%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/description/
+
+use std::cmp::Ordering;
+use std::collections::VecDeque;
+
+impl Solution {
+    fn assign_add(target: &mut u32, value: u32) {
+        *target += value;
+        *target = target.checked_sub(1_000_000_007).unwrap_or(*target);
+    }
+
+    pub fn count_paths(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut states = vec![0_u8; columns * rows].into_boxed_slice();
+        let mut queue = VecDeque::new();
+
+        grid.iter()
+            .zip(states.chunks_exact_mut(columns))
+            .enumerate()
+            .for_each(|(y, (row, states))| {
+                row.iter()
+                    .zip(states)
+                    .enumerate()
+                    .for_each(|(x, (&value, target_state))| {
+                        let mut state = 0;
+
+                        for (neighbor, neighbor_y, neighbor_x) in [
+                            (1 << 0, y.wrapping_sub(1), x),
+                            (1 << 1, y, x.wrapping_sub(1)),
+                            (1 << 2, y, x + 1),
+                            (1 << 3, y + 1, x),
+                        ] {
+                            if let Some(&neighbor_value) = grid.get(neighbor_y).and_then(|row| row.get(neighbor_x)) {
+                                match neighbor_value.cmp(&value) {
+                                    Ordering::Less => state |= neighbor,
+                                    Ordering::Equal => {}
+                                    Ordering::Greater => state += 1 << 4,
+                                }
+                            }
+                        }
+
+                        *target_state = state;
+
+                        if state < 0b_10000 {
+                            queue.push_back(columns as u32 * y as u32 + x as u32);
+                        }
+                    });
+            });
+
+        drop(grid);
+
+        let mut cache = vec![1_u32; columns * rows].into_boxed_slice();
+
+        while let Some(node) = queue.pop_front() {
+            let node = node as usize;
+            let state = states[node];
+            let count = cache[node];
+
+            for (mask, offset) in [
+                (1 << 0, columns.wrapping_neg()),
+                (1 << 1, usize::MAX),
+                (1 << 2, 1),
+                (1 << 3, columns),
+            ] {
+                if state & mask != 0 {
+                    let neighbor = node.wrapping_add(offset);
+                    let neighbor_state = &mut states[neighbor];
+                    let neighbor_count = &mut cache[neighbor];
+
+                    *neighbor_state -= 1 << 4;
+
+                    if *neighbor_state < 0b_10000 {
+                        queue.push_back(neighbor as _);
+                    }
+
+                    Self::assign_add(neighbor_count, count);
+                }
+            }
+        }
+
+        let mut result = 0;
+
+        for &count in &*cache {
+            Self::assign_add(&mut result, count);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2328](https://leetcode.cn/problems/number-of-increasing-paths-in-a-grid/description/) · [LeetCode #2328](https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/description/)。

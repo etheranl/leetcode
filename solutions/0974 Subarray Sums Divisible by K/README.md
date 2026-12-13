@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarray-sums-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-sums-divisible-by-k/description/) · [源码文件](./974%20Subarray%20Sums%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarray-sums-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-sums-divisible-by-k/description/) | 源码：[JavaScript](./974%20Subarray%20Sums%20Divisible%20by%20K.js) · [Go](./974%20Subarray%20Sums%20Divisible%20by%20K.go) · [Rust](./974%20Subarray%20Sums%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[974 Subarray Sums Divisible by K.js](./974%20Subarray%20Sums%20Divisible%20by%20K.js)
 
 ```javascript
@@ -119,9 +121,62 @@ function subarraysDivByK(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[974 Subarray Sums Divisible by K.go](./974%20Subarray%20Sums%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarray-sums-divisible-by-k/description/
+
+func subarraysDivByK(nums []int, k int) (ans int) {
+	cnt := map[int]int{0: 1}
+	s := 0
+	for _, x := range nums {
+		s = ((s+x)%k + k) % k
+		ans += cnt[s]
+		cnt[s]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[974 Subarray Sums Divisible by K.rs](./974%20Subarray%20Sums%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarray-sums-divisible-by-k/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn subarrays_div_by_k(nums: Vec<i32>, k: i32) -> i32 {
+        let mut counts = HashMap::from([(0_u32, 1_i32)]);
+        let mut result = 0;
+        let mut sum = 0;
+
+        assert_ne!(k, 0);
+
+        for num in nums {
+            sum += num.rem_euclid(k) as u32;
+            sum = sum.checked_sub(k.cast_unsigned()).unwrap_or(sum);
+
+            if let Some(&count) = counts.get(&sum) {
+                result += count;
+            }
+
+            counts.entry(sum).and_modify(|count| *count += 1).or_insert(1);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #974](https://leetcode.cn/problems/subarray-sums-divisible-by-k/description/) · [LeetCode #974](https://leetcode.com/problems/subarray-sums-divisible-by-k/description/)。

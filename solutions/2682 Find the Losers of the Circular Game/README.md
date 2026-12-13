@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-losers-of-the-circular-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-losers-of-the-circular-game/description/) · [源码文件](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-losers-of-the-circular-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-losers-of-the-circular-game/description/) | 源码：[JavaScript](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.js) · [Go](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.go) · [Rust](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2682 Find the Losers of the Circular Game.js](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.js)
 
 ```javascript
@@ -131,9 +133,62 @@ function circularGameLosers(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[2682 Find the Losers of the Circular Game.go](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-losers-of-the-circular-game/description/
+
+func circularGameLosers(n int, k int) (ans []int) {
+	vis := make([]bool, n)
+	for i, p := 0, 1; !vis[i]; p++ {
+		vis[i] = true
+		i = (i + p*k) % n
+	}
+	for i, x := range vis {
+		if !x {
+			ans = append(ans, i+1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2682 Find the Losers of the Circular Game.rs](./2682%20Find%20the%20Losers%20of%20the%20Circular%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-losers-of-the-circular-game/description/
+
+impl Solution {
+    pub fn circular_game_losers(n: i32, k: i32) -> Vec<i32> {
+        let mut vis: Vec<bool> = vec![false; n as usize];
+
+        let mut i = 0;
+        let mut p = 1;
+        while !vis[i] {
+            vis[i] = true;
+            i = (i + p * (k as usize)) % (n as usize);
+            p += 1;
+        }
+
+        let mut ans = Vec::new();
+        for i in 0..vis.len() {
+            if !vis[i] {
+                ans.push((i + 1) as i32);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2682](https://leetcode.cn/problems/find-the-losers-of-the-circular-game/description/) · [LeetCode #2682](https://leetcode.com/problems/find-the-losers-of-the-circular-game/description/)。

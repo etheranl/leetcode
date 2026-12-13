@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-subarrays-with-exactly-one-peak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-subarrays-with-exactly-one-peak/description/) · [源码文件](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-subarrays-with-exactly-one-peak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-subarrays-with-exactly-one-peak/description/) | 源码：[JavaScript](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.js) · [Go](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.go) · [Rust](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3874 Valid Subarrays With Exactly One Peak.js](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.js)
 
 ```javascript
@@ -171,9 +173,83 @@ function validSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3874 Valid Subarrays With Exactly One Peak.go](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-subarrays-with-exactly-one-peak/description/
+
+func validSubarrays(nums []int, k int) int64 {
+	n := len(nums)
+	peaks := []int{}
+
+	for i := 1; i < n-1; i++ {
+		if nums[i] > nums[i-1] && nums[i] > nums[i+1] {
+			peaks = append(peaks, i)
+		}
+	}
+
+	var ans int64
+	for j, p := range peaks {
+		leftMin := max(p-k, 0)
+		if j > 0 {
+			leftMin = max(leftMin, peaks[j-1]+1)
+		}
+
+		rightMax := min(p+k, n-1)
+		if j < len(peaks)-1 {
+			rightMax = min(rightMax, peaks[j+1]-1)
+		}
+
+		ans += int64(p-leftMin+1) * int64(rightMax-p+1)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3874 Valid Subarrays With Exactly One Peak.rs](./3874%20Valid%20Subarrays%20With%20Exactly%20One%20Peak.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-subarrays-with-exactly-one-peak/description/
+
+impl Solution {
+    pub fn valid_subarrays(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        if n < 3 {
+            return 0;
+        }
+        let k = k as usize;
+        let mut peaks = Vec::new();
+        for i in 1..n - 1 {
+            if nums[i] > nums[i - 1] && nums[i] > nums[i + 1] {
+                peaks.push(i);
+            }
+        }
+
+        let mut ans = 0i64;
+        for (j, &p) in peaks.iter().enumerate() {
+            let mut left_min = p.saturating_sub(k);
+            if j > 0 {
+                left_min = left_min.max(peaks[j - 1] + 1);
+            }
+            let mut right_max = (p + k).min(n - 1);
+            if j + 1 < peaks.len() {
+                right_max = right_max.min(peaks[j + 1] - 1);
+            }
+            ans += (p - left_min + 1) as i64 * (right_max - p + 1) as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3874](https://leetcode.cn/problems/valid-subarrays-with-exactly-one-peak/description/) · [LeetCode #3874](https://leetcode.com/problems/valid-subarrays-with-exactly-one-peak/description/)。

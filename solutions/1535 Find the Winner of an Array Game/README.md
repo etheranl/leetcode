@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-winner-of-an-array-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-winner-of-an-array-game/description/) · [源码文件](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-winner-of-an-array-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-winner-of-an-array-game/description/) | 源码：[JavaScript](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.js) · [Go](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.go) · [Rust](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1535 Find the Winner of an Array Game.js](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.js)
 
 ```javascript
@@ -139,9 +141,65 @@ function getWinner(arr, k) {
 }
 ```
 
+### Go
+
+> 源码：[1535 Find the Winner of an Array Game.go](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-winner-of-an-array-game/description/
+
+func getWinner(arr []int, k int) int {
+	mx, cnt := arr[0], 0
+	for _, x := range arr[1:] {
+		if mx < x {
+			mx = x
+			cnt = 1
+		} else {
+			cnt++
+		}
+		if cnt == k {
+			break
+		}
+	}
+	return mx
+}
+```
+
+### Rust
+
+> 源码：[1535 Find the Winner of an Array Game.rs](./1535%20Find%20the%20Winner%20of%20an%20Array%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-winner-of-an-array-game/description/
+
+impl Solution {
+    pub fn get_winner(arr: Vec<i32>, k: i32) -> i32 {
+        let mut iter = arr.iter().copied();
+        let mut max = iter.next().unwrap();
+        let mut wins = 0;
+
+        for value in iter {
+            if value > max {
+                max = value;
+                wins = 1;
+            } else {
+                wins += 1;
+            }
+
+            if wins == k {
+                break;
+            }
+        }
+
+        max
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1535](https://leetcode.cn/problems/find-the-winner-of-an-array-game/description/) · [LeetCode #1535](https://leetcode.com/problems/find-the-winner-of-an-array-game/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-good-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-good-numbers/description/) · [源码文件](./3452%20Sum%20of%20Good%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-good-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-good-numbers/description/) | 源码：[JavaScript](./3452%20Sum%20of%20Good%20Numbers.js) · [Go](./3452%20Sum%20of%20Good%20Numbers.go) · [Rust](./3452%20Sum%20of%20Good%20Numbers.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3452 Sum of Good Numbers.js](./3452%20Sum%20of%20Good%20Numbers.js)
 
 ```javascript
@@ -134,9 +136,55 @@ function sumOfGoodNumbers(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3452 Sum of Good Numbers.go](./3452%20Sum%20of%20Good%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-good-numbers/description/
+
+func sumOfGoodNumbers(nums []int, k int) (ans int) {
+	for i, x := range nums {
+		if i >= k && x <= nums[i-k] {
+			continue
+		}
+		if i+k < len(nums) && x <= nums[i+k] {
+			continue
+		}
+		ans += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3452 Sum of Good Numbers.rs](./3452%20Sum%20of%20Good%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-good-numbers/description/
+
+impl Solution {
+    pub fn sum_of_good_numbers(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+
+        nums.iter()
+            .enumerate()
+            .filter_map(|(i, &num)| {
+                [i.wrapping_sub(k), i + k]
+                    .iter()
+                    .all(|&j| nums.get(j).is_none_or(|&other| num > other))
+                    .then_some(num)
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3452](https://leetcode.cn/problems/sum-of-good-numbers/description/) · [LeetCode #3452](https://leetcode.com/problems/sum-of-good-numbers/description/)。

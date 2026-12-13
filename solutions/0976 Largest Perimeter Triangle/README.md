@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`多边形`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-perimeter-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-perimeter-triangle/description/) · [源码文件](./976%20Largest%20Perimeter%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-perimeter-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-perimeter-triangle/description/) | 源码：[JavaScript](./976%20Largest%20Perimeter%20Triangle.js) · [Go](./976%20Largest%20Perimeter%20Triangle.go) · [Rust](./976%20Largest%20Perimeter%20Triangle.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[976 Largest Perimeter Triangle.js](./976%20Largest%20Perimeter%20Triangle.js)
 
 ```javascript
@@ -106,9 +108,49 @@ function largestPerimeter(nums) {
 }
 ```
 
+### Go
+
+> 源码：[976 Largest Perimeter Triangle.go](./976%20Largest%20Perimeter%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-perimeter-triangle/description/
+
+func largestPerimeter(nums []int) int {
+	sort.Ints(nums)
+	for i := len(nums) - 1; i >= 2; i-- {
+		if c := nums[i-1] + nums[i-2]; c > nums[i] {
+			return c + nums[i]
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[976 Largest Perimeter Triangle.rs](./976%20Largest%20Perimeter%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-perimeter-triangle/description/
+
+impl Solution {
+    pub fn largest_perimeter(mut nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        nums.sort_unstable_by(|a, b| b.cmp(&a));
+        for i in 2..n {
+            let (a, b, c) = (nums[i - 2], nums[i - 1], nums[i]);
+            if a < b + c {
+                return a + b + c;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #976](https://leetcode.cn/problems/largest-perimeter-triangle/description/) · [LeetCode #976](https://leetcode.com/problems/largest-perimeter-triangle/description/)。

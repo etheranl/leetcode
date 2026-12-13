@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/global-and-local-inversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/global-and-local-inversions/description/) · [源码文件](./775%20Global%20and%20Local%20Inversions.js)
+> [力扣中文题面](https://leetcode.cn/problems/global-and-local-inversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/global-and-local-inversions/description/) | 源码：[JavaScript](./775%20Global%20and%20Local%20Inversions.js) · [Go](./775%20Global%20and%20Local%20Inversions.go) · [Rust](./775%20Global%20and%20Local%20Inversions.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[775 Global and Local Inversions.js](./775%20Global%20and%20Local%20Inversions.js)
 
 ```javascript
@@ -117,10 +119,50 @@ var isIdealPermutation = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[775 Global and Local Inversions.go](./775%20Global%20and%20Local%20Inversions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/global-and-local-inversions/description/
+
+func isIdealPermutation(nums []int) bool {
+	mx := 0
+	for i := 2; i < len(nums); i++ {
+		mx = max(mx, nums[i-2])
+		if mx > nums[i] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[775 Global and Local Inversions.rs](./775%20Global%20and%20Local%20Inversions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/global-and-local-inversions/description/
+
+impl Solution {
+    pub fn is_ideal_permutation(nums: Vec<i32>) -> bool {
+        for (i, num) in (0..).zip(nums) {
+            if !matches!(num - i, -1..=1) {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #775](https://leetcode.cn/problems/global-and-local-inversions/description/) · [LeetCode #775](https://leetcode.com/problems/global-and-local-inversions/description/)。

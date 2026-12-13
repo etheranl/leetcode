@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`双指针`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/backspace-string-compare/description/) · [LeetCode 英文题面](https://leetcode.com/problems/backspace-string-compare/description/) · [源码文件](./844%20Backspace%20String%20Compare.js)
+> [力扣中文题面](https://leetcode.cn/problems/backspace-string-compare/description/) · [LeetCode 英文题面](https://leetcode.com/problems/backspace-string-compare/description/) | 源码：[JavaScript](./844%20Backspace%20String%20Compare.js) · [Go](./844%20Backspace%20String%20Compare.go) · [Rust](./844%20Backspace%20String%20Compare.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[844 Backspace String Compare.js](./844%20Backspace%20String%20Compare.js)
 
 ```javascript
@@ -143,9 +145,105 @@ function backspaceCompare(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[844 Backspace String Compare.go](./844%20Backspace%20String%20Compare.go)
+
+```go
+// @desc see:https://leetcode.com/problems/backspace-string-compare/description/
+
+func backspaceCompare(s string, t string) bool {
+	i, j := len(s)-1, len(t)-1
+	skip1, skip2 := 0, 0
+	for ; i >= 0 || j >= 0; i, j = i-1, j-1 {
+		for i >= 0 {
+			if s[i] == '#' {
+				skip1++
+				i--
+			} else if skip1 > 0 {
+				skip1--
+				i--
+			} else {
+				break
+			}
+		}
+		for j >= 0 {
+			if t[j] == '#' {
+				skip2++
+				j--
+			} else if skip2 > 0 {
+				skip2--
+				j--
+			} else {
+				break
+			}
+		}
+		if i >= 0 && j >= 0 {
+			if s[i] != t[j] {
+				return false
+			}
+		} else if i >= 0 || j >= 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[844 Backspace String Compare.rs](./844%20Backspace%20String%20Compare.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/backspace-string-compare/description/
+
+impl Solution {
+    pub fn backspace_compare(s: String, t: String) -> bool {
+        let (s, t) = (s.as_bytes(), t.as_bytes());
+        let (mut i, mut j) = (s.len(), t.len());
+        while i != 0 || j != 0 {
+            let mut skip = 0;
+            while i != 0 {
+                if s[i - 1] == b'#' {
+                    skip += 1;
+                } else if skip != 0 {
+                    skip -= 1;
+                } else {
+                    break;
+                }
+                i -= 1;
+            }
+            skip = 0;
+            while j != 0 {
+                if t[j - 1] == b'#' {
+                    skip += 1;
+                } else if skip != 0 {
+                    skip -= 1;
+                } else {
+                    break;
+                }
+                j -= 1;
+            }
+            if i == 0 && j == 0 {
+                break;
+            }
+            if i == 0 || j == 0 {
+                return false;
+            }
+            if s[i - 1] != t[j - 1] {
+                return false;
+            }
+            i -= 1;
+            j -= 1;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #844](https://leetcode.cn/problems/backspace-string-compare/description/) · [LeetCode #844](https://leetcode.com/problems/backspace-string-compare/description/)。

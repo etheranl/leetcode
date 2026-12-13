@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-palindromic-subsequences/description/) · [源码文件](./2484%20Count%20Palindromic%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-palindromic-subsequences/description/) | 源码：[JavaScript](./2484%20Count%20Palindromic%20Subsequences.js) · [Go](./2484%20Count%20Palindromic%20Subsequences.go) · [Rust](./2484%20Count%20Palindromic%20Subsequences.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2484 Count Palindromic Subsequences.js](./2484%20Count%20Palindromic%20Subsequences.js)
 
 ```javascript
@@ -140,10 +142,127 @@ var countPalindromes = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2484 Count Palindromic Subsequences.go](./2484%20Count%20Palindromic%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-palindromic-subsequences/description/
+
+func countPalindromes(s string) int {
+	n := len(s)
+	pre := [10010][10][10]int{}
+	suf := [10010][10][10]int{}
+	t := make([]int, n)
+	for i, c := range s {
+		t[i] = int(c - '0')
+	}
+	c := [10]int{}
+	for i := 1; i <= n; i++ {
+		v := t[i-1]
+		for j := 0; j < 10; j++ {
+			for k := 0; k < 10; k++ {
+				pre[i][j][k] = pre[i-1][j][k]
+			}
+		}
+		for j := 0; j < 10; j++ {
+			pre[i][j][v] += c[j]
+		}
+		c[v]++
+	}
+	c = [10]int{}
+	for i := n; i > 0; i-- {
+		v := t[i-1]
+		for j := 0; j < 10; j++ {
+			for k := 0; k < 10; k++ {
+				suf[i][j][k] = suf[i+1][j][k]
+			}
+		}
+		for j := 0; j < 10; j++ {
+			suf[i][j][v] += c[j]
+		}
+		c[v]++
+	}
+	ans := 0
+	const mod int = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 10; j++ {
+			for k := 0; k < 10; k++ {
+				ans += pre[i-1][j][k] * suf[i+1][j][k]
+				ans %= mod
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2484 Count Palindromic Subsequences.rs](./2484%20Count%20Palindromic%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-palindromic-subsequences/description/
+
+impl Solution {
+    const MODULUS: u32 = 1_000_000_007;
+
+    fn assign_add(target: &mut u32, value: u32) {
+        *target += value;
+        *target = target.checked_sub(Self::MODULUS).unwrap_or(*target);
+    }
+
+    fn add_subsequence(counts: &mut ([u32; 10], [u32; 100]), c: u8) {
+        let digit = usize::from(c) - usize::from(b'0');
+
+        assert!(digit < 10);
+
+        counts.1[10 * digit..10 * digit + 10]
+            .iter_mut()
+            .zip(counts.0)
+            .for_each(|(count_2, count_1)| Self::assign_add(count_2, count_1));
+
+        counts.0[digit] += 1;
+    }
+
+    pub fn count_palindromes(s: String) -> i32 {
+        let mut prev = ([0_u32; 10], [0_u32; 100]);
+
+        let left_counts = s
+            .bytes()
+            .map(|c| {
+                let result = prev;
+
+                Self::add_subsequence(&mut prev, c);
+
+                result
+            })
+            .collect::<Box<_>>();
+
+        prev = ([0_u32; 10], [0_u32; 100]);
+
+        let mut result = 0;
+
+        s.bytes().zip(&*left_counts).rev().for_each(|(c, left_counts)| {
+            left_counts
+                .1
+                .iter()
+                .zip(&prev.1)
+                .for_each(|(&lhs, &rhs)| result += (u64::from(lhs) * u64::from(rhs)) % u64::from(Self::MODULUS));
+
+            Self::add_subsequence(&mut prev, c);
+        });
+
+        (result % u64::from(Self::MODULUS)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2484](https://leetcode.cn/problems/count-palindromic-subsequences/description/) · [LeetCode #2484](https://leetcode.com/problems/count-palindromic-subsequences/description/)。

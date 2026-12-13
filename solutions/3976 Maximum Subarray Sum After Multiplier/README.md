@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-after-multiplier/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-after-multiplier/description/) · [源码文件](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-after-multiplier/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-after-multiplier/description/) | 源码：[JavaScript](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.js) · [Go](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.go) · [Rust](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3976 Maximum Subarray Sum After Multiplier.js](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.js)
 
 ```javascript
@@ -185,9 +187,73 @@ function maxSubarraySum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3976 Maximum Subarray Sum After Multiplier.go](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-after-multiplier/description/
+
+func maxSubarraySum(nums []int, k int) int64 {
+	n := len(nums)
+	inf := int64(math.MinInt64 / 4)
+
+	f := make([][4]int64, n+1)
+	for i := range f {
+		for j := 0; j < 4; j++ {
+			f[i][j] = inf
+		}
+	}
+
+	f[0][0] = 0
+	ans := inf
+
+	for i := 1; i <= n; i++ {
+		x := int64(nums[i-1])
+
+		f[i][0] = max(f[i-1][0], 0) + x
+		f[i][1] = max(max(f[i-1][0], f[i-1][1]), 0) + x*int64(k)
+		f[i][2] = max(max(f[i-1][0], f[i-1][2]), 0) + x/int64(k)
+		f[i][3] = max(max(f[i-1][1], f[i-1][2]), f[i-1][3]) + x
+
+		ans = max(ans, max(max(f[i][0], f[i][1]), max(f[i][2], f[i][3])))
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3976 Maximum Subarray Sum After Multiplier.rs](./3976%20Maximum%20Subarray%20Sum%20After%20Multiplier.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-after-multiplier/description/
+
+impl Solution {
+    pub fn max_subarray_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let inf = i64::MIN / 4;
+        let k64 = k as i64;
+        let mut f = [0i64, inf, inf, inf];
+        let mut ans = inf;
+
+        for num in nums {
+            let x = num as i64;
+            let nf0 = f[0].max(0) + x;
+            let nf1 = f[0].max(f[1]).max(0) + x * k64;
+            let nf2 = f[0].max(f[2]).max(0) + x / k64;
+            let nf3 = f[1].max(f[2]).max(f[3]) + x;
+            f = [nf0, nf1, nf2, nf3];
+            ans = ans.max(f[0]).max(f[1]).max(f[2]).max(f[3]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3976](https://leetcode.cn/problems/maximum-subarray-sum-after-multiplier/description/) · [LeetCode #3976](https://leetcode.com/problems/maximum-subarray-sum-after-multiplier/description/)。

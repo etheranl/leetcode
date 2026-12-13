@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`分治`、`快速选择`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-at-least-k-greater-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-at-least-k-greater-values/description/) · [源码文件](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-elements-with-at-least-k-greater-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-elements-with-at-least-k-greater-values/description/) | 源码：[JavaScript](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.js) · [Go](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.go) · [Rust](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3759 Count Elements With at Least K Greater Values.js](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.js)
 
 ```javascript
@@ -119,9 +121,57 @@ function countElements(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3759 Count Elements With at Least K Greater Values.go](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-elements-with-at-least-k-greater-values/description/
+
+func countElements(nums []int, k int) int {
+	n := len(nums)
+	if k == 0 {
+		return n
+	}
+	sort.Ints(nums)
+	ans := 0
+	for i := 0; i < n-k; i++ {
+		if nums[n-k] > nums[i] {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3759 Count Elements With at Least K Greater Values.rs](./3759%20Count%20Elements%20With%20at%20Least%20K%20Greater%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-elements-with-at-least-k-greater-values/description/
+
+impl Solution {
+    pub fn count_elements(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned() as usize;
+        let n = nums.len();
+
+        (if k == 0 {
+            n
+        } else {
+            let (left, &mut middle, _) = nums.select_nth_unstable(n - k);
+
+            left.iter().rposition(|&x| x != middle).map_or(0, |i| i + 1)
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3759](https://leetcode.cn/problems/count-elements-with-at-least-k-greater-values/description/) · [LeetCode #3759](https://leetcode.com/problems/count-elements-with-at-least-k-greater-values/description/)。

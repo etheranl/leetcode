@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/increment-submatrices-by-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increment-submatrices-by-one/description/) · [源码文件](./2536%20Increment%20Submatrices%20by%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/increment-submatrices-by-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increment-submatrices-by-one/description/) | 源码：[JavaScript](./2536%20Increment%20Submatrices%20by%20One.js) · [Go](./2536%20Increment%20Submatrices%20by%20One.go) · [Rust](./2536%20Increment%20Submatrices%20by%20One.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2536 Increment Submatrices by One.js](./2536%20Increment%20Submatrices%20by%20One.js)
 
 ```javascript
@@ -152,9 +154,96 @@ function rangeAddQueries(n, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2536 Increment Submatrices by One.go](./2536%20Increment%20Submatrices%20by%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/increment-submatrices-by-one/description/
+
+func rangeAddQueries(n int, queries [][]int) [][]int {
+	mat := make([][]int, n)
+	for i := range mat {
+		mat[i] = make([]int, n)
+	}
+	for _, q := range queries {
+		x1, y1, x2, y2 := q[0], q[1], q[2], q[3]
+		mat[x1][y1]++
+		if x2+1 < n {
+			mat[x2+1][y1]--
+		}
+		if y2+1 < n {
+			mat[x1][y2+1]--
+		}
+		if x2+1 < n && y2+1 < n {
+			mat[x2+1][y2+1]++
+		}
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if i > 0 {
+				mat[i][j] += mat[i-1][j]
+			}
+			if j > 0 {
+				mat[i][j] += mat[i][j-1]
+			}
+			if i > 0 && j > 0 {
+				mat[i][j] -= mat[i-1][j-1]
+			}
+		}
+	}
+	return mat
+}
+```
+
+### Rust
+
+> 源码：[2536 Increment Submatrices by One.rs](./2536%20Increment%20Submatrices%20by%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/increment-submatrices-by-one/description/
+
+impl Solution {
+    pub fn range_add_queries(n: i32, queries: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = n as usize;
+        let mut mat = vec![vec![0; n]; n];
+
+        for q in queries {
+            let (x1, y1, x2, y2) = (q[0] as usize, q[1] as usize, q[2] as usize, q[3] as usize);
+            mat[x1][y1] += 1;
+            if x2 + 1 < n {
+                mat[x2 + 1][y1] -= 1;
+            }
+            if y2 + 1 < n {
+                mat[x1][y2 + 1] -= 1;
+            }
+            if x2 + 1 < n && y2 + 1 < n {
+                mat[x2 + 1][y2 + 1] += 1;
+            }
+        }
+
+        for i in 0..n {
+            for j in 0..n {
+                if i > 0 {
+                    mat[i][j] += mat[i - 1][j];
+                }
+                if j > 0 {
+                    mat[i][j] += mat[i][j - 1];
+                }
+                if i > 0 && j > 0 {
+                    mat[i][j] -= mat[i - 1][j - 1];
+                }
+            }
+        }
+
+        mat
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2536](https://leetcode.cn/problems/increment-submatrices-by-one/description/) · [LeetCode #2536](https://leetcode.com/problems/increment-submatrices-by-one/description/)。

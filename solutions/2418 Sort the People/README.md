@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-the-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-people/description/) · [源码文件](./2418%20Sort%20the%20People.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-the-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-people/description/) | 源码：[JavaScript](./2418%20Sort%20the%20People.js) · [Go](./2418%20Sort%20the%20People.go) · [Rust](./2418%20Sort%20the%20People.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2418 Sort the People.js](./2418%20Sort%20the%20People.js)
 
 ```javascript
@@ -108,9 +110,46 @@ function sortPeople(names, heights) {
 }
 ```
 
+### Go
+
+> 源码：[2418 Sort the People.go](./2418%20Sort%20the%20People.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-the-people/description/
+
+func sortPeople(names []string, heights []int) (ans []string) {
+	n := len(names)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return heights[idx[j]] < heights[idx[i]] })
+	for _, i := range idx {
+		ans = append(ans, names[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2418 Sort the People.rs](./2418%20Sort%20the%20People.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-the-people/description/
+
+impl Solution {
+    pub fn sort_people(names: Vec<String>, heights: Vec<i32>) -> Vec<String> {
+        let mut combine: Vec<(String, i32)> = names.into_iter().zip(heights.into_iter()).collect();
+        combine.sort_by(|a, b| b.1.cmp(&a.1));
+        combine.iter().map(|s| s.0.clone()).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2418](https://leetcode.cn/problems/sort-the-people/description/) · [LeetCode #2418](https://leetcode.com/problems/sort-the-people/description/)。

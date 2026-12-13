@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-score-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-score-in-a-grid/description/) · [源码文件](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-score-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-score-in-a-grid/description/) | 源码：[JavaScript](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.js) · [Go](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.go) · [Rust](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3148 Maximum Difference Score in a Grid.js](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.js)
 
 ```javascript
@@ -152,9 +154,77 @@ function maxScore(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3148 Maximum Difference Score in a Grid.go](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-score-in-a-grid/description/
+
+func maxScore(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	const inf int = 1 << 30
+	ans := -inf
+	for i, row := range grid {
+		for j, x := range row {
+			mi := inf
+			if i > 0 {
+				mi = min(mi, f[i-1][j])
+			}
+			if j > 0 {
+				mi = min(mi, f[i][j-1])
+			}
+			ans = max(ans, x-mi)
+			f[i][j] = min(x, mi)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3148 Maximum Difference Score in a Grid.rs](./3148%20Maximum%20Difference%20Score%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-score-in-a-grid/description/
+
+impl Solution {
+    pub fn max_score(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let mut iter = grid.iter_mut().map(Vec::as_mut_slice);
+        let cache = iter.next().unwrap();
+
+        let mut result = cache
+            .iter()
+            .fold((i32::MIN, i32::MAX / 2), |(result, min), &value| {
+                (result.max(value - min), min.min(value))
+            })
+            .0;
+
+        iter.for_each(|row| {
+            let mut left = i32::MAX;
+
+            cache.iter_mut().zip(&*row).for_each(|(target, &value)| {
+                result = result.max(value - left.min(*target));
+                *target = (*target).min(value);
+                left = left.min(*target);
+            });
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3148](https://leetcode.cn/problems/maximum-difference-score-in-a-grid/description/) · [LeetCode #3148](https://leetcode.com/problems/maximum-difference-score-in-a-grid/description/)。

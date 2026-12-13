@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/) · [源码文件](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/) | 源码：[JavaScript](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.js) · [Go](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.go) · [Rust](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1318 Minimum Flips to Make a OR b Equal to c.js](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.js)
 
 ```javascript
@@ -113,9 +115,47 @@ function minFlips(a, b, c) {
 }
 ```
 
+### Go
+
+> 源码：[1318 Minimum Flips to Make a OR b Equal to c.go](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/
+
+func minFlips(a int, b int, c int) (ans int) {
+	for i := 0; i < 32; i++ {
+		x, y, z := a>>i&1, b>>i&1, c>>i&1
+		if z == 0 {
+			ans += x + y
+		} else if x == 0 && y == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1318 Minimum Flips to Make a OR b Equal to c.rs](./1318%20Minimum%20Flips%20to%20Make%20a%20OR%20b%20Equal%20to%20c.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/
+
+impl Solution {
+    pub fn min_flips(a: i32, b: i32, c: i32) -> i32 {
+        let different = (a | b) ^ c;
+        let one_to_zero = a & b & !c;
+
+        (different.count_ones() + one_to_zero.count_ones()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1318](https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/) · [LeetCode #1318](https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/description/)。

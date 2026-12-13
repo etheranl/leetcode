@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/description/) · [源码文件](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/description/) | 源码：[JavaScript](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.js) · [Go](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.go) · [Rust](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[154 Find Minimum in Rotated Sorted Array II.js](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.js)
 
 ```javascript
@@ -126,9 +128,57 @@ var findMin = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[154 Find Minimum in Rotated Sorted Array II.go](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/description/
+
+func findMin(nums []int) int {
+	l, r := 0, len(nums)-1
+	for l < r {
+		mid := (l + r) >> 1
+		if nums[mid] > nums[r] {
+			l = mid + 1
+		} else if nums[mid] == nums[r] {
+			r--
+		} else {
+			r = mid
+		}
+	}
+	return nums[l]
+}
+```
+
+### Rust
+
+> 源码：[154 Find Minimum in Rotated Sorted Array II.rs](./154%20Find%20Minimum%20in%20Rotated%20Sorted%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/description/
+
+impl Solution {
+    pub fn find_min(nums: Vec<i32>) -> i32 {
+        let (mut l, mut r) = (0, nums.len() - 1);
+        while l < r {
+            let mid = (l + r) >> 1;
+            if nums[mid] > nums[r] {
+                l = mid + 1;
+            } else if nums[mid] == nums[r] {
+                r -= 1;
+            } else {
+                r = mid;
+            }
+        }
+        nums[l]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #154](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array-ii/description/) · [LeetCode #154](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/description/)。

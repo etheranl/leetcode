@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/queries-quality-and-percentage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-quality-and-percentage/description/) · [源码文件](./1211%20Queries%20Quality%20and%20Percentage.sql)
+> [力扣中文题面](https://leetcode.cn/problems/queries-quality-and-percentage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-quality-and-percentage/description/) | 源码：[SQL](./1211%20Queries%20Quality%20and%20Percentage.sql)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1211 Queries Quality and Percentage.sql](./1211%20Queries%20Quality%20and%20Percentage.sql)
 
 ```sql
@@ -131,5 +133,5 @@ GROUP BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1211](https://leetcode.cn/problems/queries-quality-and-percentage/description/) · [LeetCode #1211](https://leetcode.com/problems/queries-quality-and-percentage/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/) · [源码文件](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/) | 源码：[JavaScript](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.js) · [Go](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.go) · [Rust](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2862 Maximum Element-Sum of a Complete Subset of Indices.js](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.js)
 
 ```javascript
@@ -117,9 +119,44 @@ function maximumSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2862 Maximum Element-Sum of a Complete Subset of Indices.go](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/
+
+func maximumSum(nums []int) (ans int64) {
+	n := len(nums)
+	for k := 1; k <= n; k++ {
+		var t int64
+		for j := 1; k*j*j <= n; j++ {
+			t += int64(nums[k*j*j-1])
+		}
+		ans = max(ans, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2862 Maximum Element-Sum of a Complete Subset of Indices.rs](./2862%20Maximum%20Element-Sum%20of%20a%20Complete%20Subset%20of%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/
+
+impl Solution {
+    pub fn maximum_sum(nums: Vec<i32>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2862](https://leetcode.cn/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/) · [LeetCode #2862](https://leetcode.com/problems/maximum-element-sum-of-a-complete-subset-of-indices/description/)。

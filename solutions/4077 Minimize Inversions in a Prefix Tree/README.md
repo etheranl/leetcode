@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`动态规划`、`位掩码`、`位运算`、`树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-inversions-in-a-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-inversions-in-a-prefix-tree/description/) · [源码文件](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-inversions-in-a-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-inversions-in-a-prefix-tree/description/) | 源码：[JavaScript](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.js) · [Go](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.go) · [Rust](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.rs)
 
 ## 题目描述
 
@@ -220,6 +220,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4077 Minimize Inversions in a Prefix Tree.js](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.js)
 
 ```javascript
@@ -363,10 +365,254 @@ var minInversions = function(words, target) {
 };
 ```
 
+### Go
+
+> 源码：[4077 Minimize Inversions in a Prefix Tree.go](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-inversions-in-a-prefix-tree/description/
+
+import (
+	"math"
+	"slices"
+	"sort"
+)
+// 计算 a 在 b 左侧时，a 和 b 之间的逆序对个数
+// a 和 b 已经升序排序
+func calcInversions(a, b []int) (inv int) {
+	n, m := len(a), len(b)
+	i, j := 0, 0
+	for i < n && j < m {
+		if a[i] > b[j] {
+			// a 的子数组 [i, n-1] 中的数都大于 b[j] 
+			inv += n - i
+			j++
+		} else {
+			i++
+		}
+	}
+	return
+}
+
+func minInversions(words []string, target []int) (ans int) {
+	n := len(target)
+	pos := make([]int, n)
+	for i, x := range target {
+		pos[x] = i
+	}
+
+	// 创建前缀树（字典树）
+	type node struct {
+		son [10]*node
+		pos int
+	}
+	root := &node{}
+	for i, word := range words {
+		cur := root
+		for _, ch := range word {
+			ch -= 'a'
+			if cur.son[ch] == nil {
+				cur.son[ch] = &node{}
+			}
+			cur = cur.son[ch]
+		}
+		// 对于不是 word 的节点，pos 是 0
+		cur.pos = pos[i] + 1 // +1，与 pos = 0 的节点区分开
+	}
+
+	// 返回 node 子树的 pos 列表（已从小到大排序）
+	var dfs func(*node) []int
+	dfs = func(node *node) []int {
+		a := [][]int{}
+		for _, son := range node.son {
+			if son != nil {
+				a = append(a, dfs(son))
+			}
+		}
+
+		// 预处理逆序对个数
+		m := len(a)
+		inv := make([][]int, m)
+		for i, p := range a {
+			inv[i] = make([]int, m)
+			for j, q := range a {
+				if j != i {
+					inv[i][j] = calcInversions(p, q)
+				}
+			}
+		}
+
+		u := 1 << m
+		sumInv := make([][]int, m)
+		for j := range sumInv {
+			sum := make([]int, u)
+			for i := range m {
+				highBit := 1 << i
+				for mask, s := range sum[:highBit] {
+					sum[highBit|mask] = s + inv[i][j]
+				}
+			}
+			sumInv[j] = sum
+		}
+
+		f := make([]int, u)
+		for i := 1; i < u; i++ {
+			f[i] = math.MaxInt
+		}
+		for s, fs := range f { // 之前选的下标集合是 s
+			// 在 s 的右边添加 j
+			for j := range m {
+				if s>>j&1 == 0 {
+					f[s|1<<j] = min(f[s|1<<j], fs+sumInv[j][s])
+				}
+			}
+		}
+		ans += f[u-1]
+
+		res := []int{}
+		curPos := node.pos
+		if curPos > 0 {
+			res = append(res, curPos)
+		}
+		for _, sub := range a {
+			if curPos > 0 {
+				// curPos 与子树之间的逆序对个数
+				ans += sort.SearchInts(sub, curPos)
+			}
+			res = append(res, sub...)
+		}
+
+		slices.Sort(res)
+		return res
+	}
+	dfs(root)
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[4077 Minimize Inversions in a Prefix Tree.rs](./4077%20Minimize%20Inversions%20in%20a%20Prefix%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-inversions-in-a-prefix-tree/description/
+
+impl Solution {
+    pub fn min_inversions(words: Vec<String>, target: Vec<i32>) -> i32 {
+        struct Node {
+            son: [Option<usize>; 10],
+            pos: i32,
+        }
+
+        fn calc_inversions(a: &[i32], b: &[i32]) -> i32 {
+            let (n, m) = (a.len(), b.len());
+            let (mut i, mut j, mut inv) = (0usize, 0usize, 0i32);
+            while i < n && j < m {
+                if a[i] > b[j] {
+                    inv += (n - i) as i32;
+                    j += 1;
+                } else {
+                    i += 1;
+                }
+            }
+            inv
+        }
+
+        fn dfs(u_idx: usize, nodes: &[Node], ans: &mut i32) -> Vec<i32> {
+            let mut a: Vec<Vec<i32>> = Vec::new();
+            for son in nodes[u_idx].son {
+                if let Some(child_idx) = son {
+                    a.push(dfs(child_idx, nodes, ans));
+                }
+            }
+
+            let m = a.len();
+            let mut inv = vec![vec![0i32; m]; m];
+            for i in 0..m {
+                for j in 0..m {
+                    if j != i {
+                        inv[i][j] = calc_inversions(&a[i], &a[j]);
+                    }
+                }
+            }
+
+            let u = 1usize << m;
+            let mut sum_inv = vec![vec![0i32; u]; m];
+            for j in 0..m {
+                for i in 0..m {
+                    let high_bit = 1usize << i;
+                    for mask in 0..high_bit {
+                        sum_inv[j][high_bit | mask] = sum_inv[j][mask] + inv[i][j];
+                    }
+                }
+            }
+
+            let mut f = vec![i32::MAX / 4; u];
+            f[0] = 0;
+            for s in 0..u {
+                let fs = f[s];
+                for j in 0..m {
+                    if ((s >> j) & 1) == 0 {
+                        let ns = s | (1usize << j);
+                        f[ns] = f[ns].min(fs + sum_inv[j][s]);
+                    }
+                }
+            }
+            *ans += f[u - 1];
+
+            let mut res = Vec::new();
+            let cur_pos = nodes[u_idx].pos;
+            if cur_pos > 0 {
+                res.push(cur_pos);
+            }
+            for sub in a {
+                if cur_pos > 0 {
+                    *ans += sub.partition_point(|&x| x < cur_pos) as i32;
+                }
+                res.extend_from_slice(&sub);
+            }
+
+            res.sort_unstable();
+            res
+        }
+
+        let n = target.len();
+        let mut pos = vec![0i32; n];
+        for (i, &x) in target.iter().enumerate() {
+            pos[x as usize] = i as i32;
+        }
+
+        let mut nodes = vec![Node { son: [None; 10], pos: 0 }];
+        for (i, word) in words.iter().enumerate() {
+            let mut cur = 0usize;
+            for &b in word.as_bytes() {
+                let ch = (b - b'a') as usize;
+                let nxt = if let Some(idx) = nodes[cur].son[ch] {
+                    idx
+                } else {
+                    let idx = nodes.len();
+                    nodes.push(Node { son: [None; 10], pos: 0 });
+                    nodes[cur].son[ch] = Some(idx);
+                    idx
+                };
+                cur = nxt;
+            }
+            nodes[cur].pos = pos[i] + 1;
+        }
+
+        let mut ans = 0i32;
+        dfs(0, &nodes, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4077](https://leetcode.cn/problems/minimize-inversions-in-a-prefix-tree/description/) · [LeetCode #4077](https://leetcode.com/problems/minimize-inversions-in-a-prefix-tree/description/)。

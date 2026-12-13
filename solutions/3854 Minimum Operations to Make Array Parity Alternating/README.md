@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-parity-alternating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-parity-alternating/description/) · [源码文件](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-parity-alternating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-parity-alternating/description/) | 源码：[JavaScript](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.js) · [Go](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.go) · [Rust](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3854 Minimum Operations to Make Array Parity Alternating.js](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.js)
 
 ```javascript
@@ -194,9 +196,106 @@ function makeParityAlternating(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3854 Minimum Operations to Make Array Parity Alternating.go](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-parity-alternating/description/
+
+func makeParityAlternating(nums []int) []int {
+	if len(nums) == 1 {
+		return []int{0, 0}
+	}
+
+	mn := slices.Min(nums)
+	mx := slices.Max(nums)
+
+	f := func(k int) []int {
+		cnt := 0
+		a, b := math.MaxInt, math.MinInt
+
+		for i, x := range nums {
+			if ((x - i) & 1) != k {
+				cnt++
+				if x == mn {
+					x++
+				} else if x == mx {
+					x--
+				}
+			}
+			a = min(a, x)
+			b = max(b, x)
+		}
+
+		return []int{cnt, max(1, b-a)}
+	}
+
+	r0 := f(0)
+	r1 := f(1)
+
+	if r0[0] != r1[0] {
+		if r0[0] < r1[0] {
+			return r0
+		}
+		return r1
+	}
+	if r0[1] <= r1[1] {
+		return r0
+	}
+	return r1
+}
+```
+
+### Rust
+
+> 源码：[3854 Minimum Operations to Make Array Parity Alternating.rs](./3854%20Minimum%20Operations%20to%20Make%20Array%20Parity%20Alternating.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-parity-alternating/description/
+
+impl Solution {
+    pub fn make_parity_alternating(nums: Vec<i32>) -> Vec<i32> {
+        if nums.len() == 1 {
+            return vec![0, 0];
+        }
+        let mn = *nums.iter().min().unwrap();
+        let mx = *nums.iter().max().unwrap();
+
+        let solve = |k: i64| -> Vec<i32> {
+            let mut cnt = 0;
+            let mut a = i32::MAX;
+            let mut b = i32::MIN;
+            for (i, &orig) in nums.iter().enumerate() {
+                let mut x = orig;
+                if ((orig as i64 - i as i64) & 1) != k {
+                    cnt += 1;
+                    if x == mn {
+                        x += 1;
+                    } else if x == mx {
+                        x -= 1;
+                    }
+                }
+                a = a.min(x);
+                b = b.max(x);
+            }
+            vec![cnt, (b - a).max(1)]
+        };
+
+        let r0 = solve(0);
+        let r1 = solve(1);
+        if (r0[0], r0[1]) <= (r1[0], r1[1]) {
+            r0
+        } else {
+            r1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3854](https://leetcode.cn/problems/minimum-operations-to-make-array-parity-alternating/description/) · [LeetCode #3854](https://leetcode.com/problems/minimum-operations-to-make-array-parity-alternating/description/)。

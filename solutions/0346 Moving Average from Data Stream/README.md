@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/moving-average-from-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-average-from-data-stream/description/) · [源码文件](./346%20Moving%20Average%20from%20Data%20Stream.js)
+> [力扣中文题面](https://leetcode.cn/problems/moving-average-from-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-average-from-data-stream/description/) | 源码：[JavaScript](./346%20Moving%20Average%20from%20Data%20Stream.js) · [Go](./346%20Moving%20Average%20from%20Data%20Stream.go) · [Rust](./346%20Moving%20Average%20from%20Data%20Stream.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[346 Moving Average from Data Stream.js](./346%20Moving%20Average%20from%20Data%20Stream.js)
 
 ```javascript
@@ -112,9 +114,81 @@ class MovingAverage {
 }
 ```
 
+### Go
+
+> 源码：[346 Moving Average from Data Stream.go](./346%20Moving%20Average%20from%20Data%20Stream.go)
+
+```go
+// @desc see:https://leetcode.com/problems/moving-average-from-data-stream/description/
+
+type MovingAverage struct {
+	s    int
+	cnt  int
+	data []int
+}
+
+func Constructor(size int) MovingAverage {
+	return MovingAverage{
+		data: make([]int, size),
+	}
+}
+
+func (this *MovingAverage) Next(val int) float64 {
+	i := this.cnt % len(this.data)
+	this.s += val - this.data[i]
+	this.data[i] = val
+	this.cnt++
+	return float64(this.s) / float64(min(this.cnt, len(this.data)))
+}
+
+/**
+ * Your MovingAverage object will be instantiated and called as such:
+ * obj := Constructor(size);
+ * param_1 := obj.Next(val);
+ */
+```
+
+### Rust
+
+> 源码：[346 Moving Average from Data Stream.rs](./346%20Moving%20Average%20from%20Data%20Stream.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/moving-average-from-data-stream/description/
+
+use std::collections::VecDeque;
+
+struct MovingAverage {
+    queue: VecDeque<i32>,
+    sum: i32,
+    size: usize,
+}
+
+impl MovingAverage {
+    fn new(size: i32) -> Self {
+        MovingAverage {
+            queue: VecDeque::new(),
+            sum: 0,
+            size: size as usize,
+        }
+    }
+
+    fn next(&mut self, val: i32) -> f64 {
+        self.sum += val;
+        self.queue.push_back(val);
+        if self.queue.len() > self.size {
+            if let Some(front) = self.queue.pop_front() {
+                self.sum -= front;
+            }
+        }
+        self.sum as f64 / self.queue.len() as f64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #346](https://leetcode.cn/problems/moving-average-from-data-stream/description/) · [LeetCode #346](https://leetcode.com/problems/moving-average-from-data-stream/description/)。

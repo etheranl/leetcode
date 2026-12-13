@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/gas-station/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gas-station/description/) · [源码文件](./134%20Gas%20Station.js)
+> [力扣中文题面](https://leetcode.cn/problems/gas-station/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gas-station/description/) | 源码：[JavaScript](./134%20Gas%20Station.js) · [Go](./134%20Gas%20Station.go) · [Rust](./134%20Gas%20Station.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[134 Gas Station.js](./134%20Gas%20Station.js)
 
 ```javascript
@@ -125,9 +127,72 @@ var canCompleteCircuit = function (gas, cost) {
 };
 ```
 
+### Go
+
+> 源码：[134 Gas Station.go](./134%20Gas%20Station.go)
+
+```go
+// @desc see:https://leetcode.com/problems/gas-station/description/
+
+func canCompleteCircuit(gas []int, cost []int) int {
+	n := len(gas)
+	i, j := n-1, n-1
+	cnt, s := 0, 0
+	for cnt < n {
+		s += gas[j] - cost[j]
+		cnt++
+		j = (j + 1) % n
+		for s < 0 && cnt < n {
+			i--
+			s += gas[i] - cost[i]
+			cnt++
+		}
+	}
+	if s < 0 {
+		return -1
+	}
+	return i
+}
+```
+
+### Rust
+
+> 源码：[134 Gas Station.rs](./134%20Gas%20Station.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/gas-station/description/
+
+impl Solution {
+    pub fn can_complete_circuit(gas: Vec<i32>, cost: Vec<i32>) -> i32 {
+        // https://leetcode.com/problems/gas-station/discuss/42572/Proof-of-%22if-total-gas-is-greater-than-total-cost-there-is-a-solution%22.-C%2B%2B.
+
+        let n = gas.len();
+        let mut remaining_gas = 0;
+        let mut min_remaining_gas = 0;
+        let mut min_index = 0;
+
+        for (i, (g, c)) in gas.into_iter().zip(cost).enumerate() {
+            remaining_gas += g - c;
+
+            if remaining_gas < min_remaining_gas {
+                min_remaining_gas = remaining_gas;
+                min_index = i;
+            }
+        }
+
+        if remaining_gas < 0 {
+            -1
+        } else {
+            ((min_index + 1) % n) as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #134](https://leetcode.cn/problems/gas-station/description/) · [LeetCode #134](https://leetcode.com/problems/gas-station/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`数组`、`哈希表`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finding-3-digit-even-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-3-digit-even-numbers/description/) · [源码文件](./2094%20Finding%203-Digit%20Even%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/finding-3-digit-even-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-3-digit-even-numbers/description/) | 源码：[JavaScript](./2094%20Finding%203-Digit%20Even%20Numbers.js) · [Go](./2094%20Finding%203-Digit%20Even%20Numbers.go) · [Rust](./2094%20Finding%203-Digit%20Even%20Numbers.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2094 Finding 3-Digit Even Numbers.js](./2094%20Finding%203-Digit%20Even%20Numbers.js)
 
 ```javascript
@@ -145,9 +147,87 @@ var findEvenNumbers = function (digits) {
 };
 ```
 
+### Go
+
+> 源码：[2094 Finding 3-Digit Even Numbers.go](./2094%20Finding%203-Digit%20Even%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finding-3-digit-even-numbers/description/
+
+func findEvenNumbers(digits []int) (ans []int) {
+	cnt := [10]int{}
+	for _, x := range digits {
+		cnt[x]++
+	}
+	for x := 100; x < 1000; x += 2 {
+		cnt1 := [10]int{}
+		for y := x; y > 0; y /= 10 {
+			cnt1[y%10]++
+		}
+		ok := true
+		for i := 0; i < 10 && ok; i++ {
+			ok = cnt[i] >= cnt1[i]
+		}
+		if ok {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2094 Finding 3-Digit Even Numbers.rs](./2094%20Finding%203-Digit%20Even%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finding-3-digit-even-numbers/description/
+
+use std::cell::Cell;
+
+impl Solution {
+    pub fn find_even_numbers(digits: Vec<i32>) -> Vec<i32> {
+        let mut counts = [const { Cell::new(0) }; 10];
+
+        for digit in digits {
+            *counts[digit.cast_unsigned() as usize].get_mut() += 1;
+        }
+
+        let mut result = Vec::new();
+
+        for candidate in (100_u32..1000).step_by(2) {
+            let first_count = &counts[(candidate / 100) as usize];
+
+            if first_count.get() != 0 {
+                first_count.set(first_count.get() - 1);
+
+                let second_count = &counts[((candidate / 10) % 10) as usize];
+
+                if second_count.get() != 0 {
+                    second_count.set(second_count.get() - 1);
+
+                    let third_count = &counts[(candidate % 10) as usize];
+
+                    if third_count.get() != 0 {
+                        result.push(candidate as _);
+                    }
+
+                    second_count.set(second_count.get() + 1);
+                }
+
+                first_count.set(first_count.get() + 1);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2094](https://leetcode.cn/problems/finding-3-digit-even-numbers/description/) · [LeetCode #2094](https://leetcode.com/problems/finding-3-digit-even-numbers/description/)。

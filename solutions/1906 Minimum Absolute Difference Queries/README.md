@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-queries/description/) · [源码文件](./1906%20Minimum%20Absolute%20Difference%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-queries/description/) | 源码：[JavaScript](./1906%20Minimum%20Absolute%20Difference%20Queries.js) · [Go](./1906%20Minimum%20Absolute%20Difference%20Queries.go) · [Rust](./1906%20Minimum%20Absolute%20Difference%20Queries.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1906 Minimum Absolute Difference Queries.js](./1906%20Minimum%20Absolute%20Difference%20Queries.js)
 
 ```javascript
@@ -142,9 +144,97 @@ function minDifference(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1906 Minimum Absolute Difference Queries.go](./1906%20Minimum%20Absolute%20Difference%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-queries/description/
+
+func minDifference(nums []int, queries [][]int) []int {
+	m, n := len(nums), len(queries)
+	preSum := make([][101]int, m+1)
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= 100; j++ {
+			t := 0
+			if nums[i-1] == j {
+				t = 1
+			}
+			preSum[i][j] = preSum[i-1][j] + t
+		}
+	}
+
+	ans := make([]int, n)
+	for i := 0; i < n; i++ {
+		left, right := queries[i][0], queries[i][1]+1
+		t, last := 101, -1
+		for j := 1; j <= 100; j++ {
+			if preSum[right][j]-preSum[left][j] > 0 {
+				if last != -1 {
+					if t > j-last {
+						t = j - last
+					}
+				}
+				last = j
+			}
+		}
+		if t == 101 {
+			t = -1
+		}
+		ans[i] = t
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1906 Minimum Absolute Difference Queries.rs](./1906%20Minimum%20Absolute%20Difference%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-queries/description/
+
+impl Solution {
+    pub fn min_difference(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut counts = vec![[0_u32; 100]; nums.len()];
+        let mut count = [0; 100];
+
+        for (target, num) in counts.iter_mut().zip(nums) {
+            count[(num - 1).cast_unsigned() as usize] += 1;
+
+            *target = count;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [left, right] = query.try_into().ok().unwrap();
+                let left_count = counts.get((left - 1).cast_unsigned() as usize).unwrap_or(&[0; 100]);
+                let right_count = &counts[right.cast_unsigned() as usize];
+                let mut result = u32::MAX;
+
+                let mut iter = (0_u32..)
+                    .zip(left_count.iter().zip(right_count))
+                    .filter_map(|(i, (&x, &y))| (x != y).then_some(i));
+
+                let mut prev = iter.next().unwrap();
+
+                for i in iter {
+                    result = result.min(i - prev);
+                    prev = i;
+                }
+
+                result as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1906](https://leetcode.cn/problems/minimum-absolute-difference-queries/description/) · [LeetCode #1906](https://leetcode.com/problems/minimum-absolute-difference-queries/description/)。

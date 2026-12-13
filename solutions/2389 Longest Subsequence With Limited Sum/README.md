@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-limited-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-limited-sum/description/) · [源码文件](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-limited-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-limited-sum/description/) | 源码：[JavaScript](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.js) · [Go](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.go) · [Rust](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2389 Longest Subsequence With Limited Sum.js](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.js)
 
 ```javascript
@@ -128,9 +130,54 @@ var answerQueries = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2389 Longest Subsequence With Limited Sum.go](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-limited-sum/description/
+
+func answerQueries(nums []int, queries []int) (ans []int) {
+	sort.Ints(nums)
+	for i := 1; i < len(nums); i++ {
+		nums[i] += nums[i-1]
+	}
+	for _, q := range queries {
+		ans = append(ans, sort.SearchInts(nums, q+1))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2389 Longest Subsequence With Limited Sum.rs](./2389%20Longest%20Subsequence%20With%20Limited%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-limited-sum/description/
+
+impl Solution {
+    pub fn answer_queries(mut nums: Vec<i32>, queries: Vec<i32>) -> Vec<i32> {
+        nums.sort();
+
+        for i in 1..nums.len() {
+            nums[i] += nums[i - 1];
+        }
+
+        queries
+            .iter()
+            .map(|&q| match nums.binary_search(&q) {
+                Ok(idx) => idx as i32 + 1,
+                Err(idx) => idx as i32,
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2389](https://leetcode.cn/problems/longest-subsequence-with-limited-sum/description/) · [LeetCode #2389](https://leetcode.com/problems/longest-subsequence-with-limited-sum/description/)。

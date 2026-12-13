@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-distinct-colors-among-the-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-distinct-colors-among-the-balls/description/) · [源码文件](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-distinct-colors-among-the-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-distinct-colors-among-the-balls/description/) | 源码：[JavaScript](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.js) · [Go](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.go) · [Rust](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3160 Find the Number of Distinct Colors Among the Balls.js](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.js)
 
 ```javascript
@@ -155,9 +157,97 @@ function queryResults(limit, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3160 Find the Number of Distinct Colors Among the Balls.go](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-distinct-colors-among-the-balls/description/
+
+func queryResults(limit int, queries [][]int) (ans []int) {
+	g := map[int]int{}
+	cnt := map[int]int{}
+	for _, q := range queries {
+		x, y := q[0], q[1]
+		cnt[y]++
+		if v, ok := g[x]; ok {
+			cnt[v]--
+			if cnt[v] == 0 {
+				delete(cnt, v)
+			}
+		}
+		g[x] = y
+		ans = append(ans, len(cnt))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3160 Find the Number of Distinct Colors Among the Balls.rs](./3160%20Find%20the%20Number%20of%20Distinct%20Colors%20Among%20the%20Balls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-distinct-colors-among-the-balls/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::mem;
+
+impl Solution {
+    fn helper(queries: Vec<Vec<i32>>, mut set_color: impl FnMut(i32, i32) -> i32) -> Vec<i32> {
+        let mut color_counts = HashMap::new();
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [index, color] = query.try_into().ok().unwrap();
+                let old_color = set_color(index, color);
+
+                if color != old_color {
+                    if let Entry::Occupied(entry) = color_counts.entry(old_color) {
+                        if *entry.get() == 0 {
+                            entry.remove();
+                        } else {
+                            *entry.into_mut() -= 1;
+                        }
+                    }
+
+                    match color_counts.entry(color) {
+                        Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                        Entry::Vacant(vacant_entry) => {
+                            vacant_entry.insert(0);
+                        }
+                    }
+                }
+
+                color_counts.len() as _
+            })
+            .collect()
+    }
+
+    pub fn query_results(limit: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let limit = limit.cast_unsigned() as usize;
+
+        if limit < queries.len() {
+            let mut colors = vec![0; limit + 1].into_boxed_slice();
+
+            Self::helper(queries, |index, color| {
+                mem::replace(&mut colors[index.cast_unsigned() as usize], color)
+            })
+        } else {
+            let mut colors = HashMap::new();
+
+            Self::helper(queries, |index, color| colors.insert(index, color).unwrap_or(0))
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3160](https://leetcode.cn/problems/find-the-number-of-distinct-colors-among-the-balls/description/) · [LeetCode #3160](https://leetcode.com/problems/find-the-number-of-distinct-colors-among-the-balls/description/)。

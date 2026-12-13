@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-concatenated-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-concatenated-strings/description/) · [源码文件](./555%20Split%20Concatenated%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-concatenated-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-concatenated-strings/description/) | 源码：[JavaScript](./555%20Split%20Concatenated%20Strings.js) · [Go](./555%20Split%20Concatenated%20Strings.go) · [Rust](./555%20Split%20Concatenated%20Strings.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[555 Split Concatenated Strings.js](./555%20Split%20Concatenated%20Strings.js)
 
 ```javascript
@@ -133,9 +135,104 @@ var splitLoopedString = function(strs) {
 };
 ```
 
+### Go
+
+> 源码：[555 Split Concatenated Strings.go](./555%20Split%20Concatenated%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-concatenated-strings/description/
+
+func splitLoopedString(strs []string) (ans string) {
+	for i, s := range strs {
+		t := reverse(s)
+		if s < t {
+			strs[i] = t
+		}
+	}
+	for i, s := range strs {
+		sb := &strings.Builder{}
+		for _, w := range strs[i+1:] {
+			sb.WriteString(w)
+		}
+		for _, w := range strs[:i] {
+			sb.WriteString(w)
+		}
+		t := sb.String()
+		for j := 0; j < len(s); j++ {
+			a, b := s[j:], s[0:j]
+			cur := a + t + b
+			if ans < cur {
+				ans = cur
+			}
+			cur = reverse(b) + t + reverse(a)
+			if ans < cur {
+				ans = cur
+			}
+		}
+	}
+	return ans
+}
+
+func reverse(s string) string {
+	t := []byte(s)
+	for i, j := 0, len(t)-1; i < j; i, j = i+1, j-1 {
+		t[i], t[j] = t[j], t[i]
+	}
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[555 Split Concatenated Strings.rs](./555%20Split%20Concatenated%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-concatenated-strings/description/
+
+use std::cmp::Ordering::Less;
+
+impl Solution {
+    pub fn split_looped_string(mut strs: Vec<String>) -> String {
+        let n = strs.len();
+        strs = strs
+            .into_iter()
+            .map(|s| {
+                let a = s.to_string();
+                let b = s.chars().rev().collect();
+                if let Less = a.cmp(&b) {
+                    b
+                } else {
+                    a
+                }
+            })
+            .collect();
+        let mut max = strs.join("");
+        for i in 0..n {
+            let left = strs[..i].join("");
+            let right = strs[i + 1..].join("");
+            let m = strs[i].len();
+            let a = strs[i].to_string();
+            let b = a.chars().rev().collect();
+            for s in &[a, b] {
+                for j in 0..m {
+                    let mut t = "".to_string();
+                    t.push_str(&s[j..]);
+                    t.push_str(&right);
+                    t.push_str(&left);
+                    t.push_str(&s[..j]);
+                    max = if let Less = max.cmp(&t) { t } else { max };
+                }
+            }
+        }
+        max
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #555](https://leetcode.cn/problems/split-concatenated-strings/description/) · [LeetCode #555](https://leetcode.com/problems/split-concatenated-strings/description/)。

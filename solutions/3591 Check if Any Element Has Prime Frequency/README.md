@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-any-element-has-prime-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-any-element-has-prime-frequency/description/) · [源码文件](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-any-element-has-prime-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-any-element-has-prime-frequency/description/) | 源码：[JavaScript](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.js) · [Go](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.go) · [Rust](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3591 Check if Any Element Has Prime Frequency.js](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.js)
 
 ```javascript
@@ -140,9 +142,91 @@ function isPrime(x) {
 }
 ```
 
+### Go
+
+> 源码：[3591 Check if Any Element Has Prime Frequency.go](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-any-element-has-prime-frequency/description/
+
+func checkPrimeFrequency(nums []int) bool {
+	cnt := make(map[int]int)
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for _, x := range cnt {
+		if isPrime(x) {
+			return true
+		}
+	}
+	return false
+}
+
+func isPrime(x int) bool {
+	if x < 2 {
+		return false
+	}
+	for i := 2; i*i <= x; i++ {
+		if x%i == 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3591 Check if Any Element Has Prime Frequency.rs](./3591%20Check%20if%20Any%20Element%20Has%20Prime%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-any-element-has-prime-frequency/description/
+
+impl Solution {
+    pub fn check_prime_frequency(nums: Vec<i32>) -> bool {
+        let mut counts = [0_u8; 101];
+
+        for num in nums {
+            counts[num.cast_unsigned() as usize] += 1;
+        }
+
+        counts.iter().any(|count| {
+            matches!(
+                count,
+                2 | 3
+                    | 5
+                    | 7
+                    | 11
+                    | 13
+                    | 17
+                    | 19
+                    | 23
+                    | 29
+                    | 31
+                    | 37
+                    | 41
+                    | 43
+                    | 47
+                    | 53
+                    | 59
+                    | 61
+                    | 67
+                    | 71
+                    | 73
+                    | 79
+                    | 83
+                    | 89
+                    | 97
+            )
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3591](https://leetcode.cn/problems/check-if-any-element-has-prime-frequency/description/) · [LeetCode #3591](https://leetcode.com/problems/check-if-any-element-has-prime-frequency/description/)。

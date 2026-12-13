@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-good-people-based-on-statements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-good-people-based-on-statements/description/) · [源码文件](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-good-people-based-on-statements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-good-people-based-on-statements/description/) | 源码：[JavaScript](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.js) · [Go](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.go) · [Rust](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2151 Maximum Good People Based on Statements.js](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.js)
 
 ```javascript
@@ -166,9 +168,55 @@ function maximumGood(statements) {
 }
 ```
 
+### Go
+
+> 源码：[2151 Maximum Good People Based on Statements.go](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-good-people-based-on-statements/description/
+
+func maximumGood(statements [][]int) int {
+	n := len(statements)
+	check := func(mask int) int {
+		cnt := 0
+		for i, s := range statements {
+			if ((mask >> i) & 1) == 1 {
+				for j, v := range s {
+					if v < 2 && ((mask>>j)&1) != v {
+						return 0
+					}
+				}
+				cnt++
+			}
+		}
+		return cnt
+	}
+	ans := 0
+	for mask := 1; mask < 1<<n; mask++ {
+		ans = max(ans, check(mask))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2151 Maximum Good People Based on Statements.rs](./2151%20Maximum%20Good%20People%20Based%20on%20Statements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-good-people-based-on-statements/description/
+
+impl Solution {
+    pub fn maximum_good(statements: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2151](https://leetcode.cn/problems/maximum-good-people-based-on-statements/description/) · [LeetCode #2151](https://leetcode.com/problems/maximum-good-people-based-on-statements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-array-pairs-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-array-pairs-divisible-by-k/description/) · [源码文件](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-array-pairs-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-array-pairs-divisible-by-k/description/) | 源码：[JavaScript](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.js) · [Go](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.go) · [Rust](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2183 Count Array Pairs Divisible by K.js](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.js)
 
 ```javascript
@@ -121,10 +123,117 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2183 Count Array Pairs Divisible by K.go](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-array-pairs-divisible-by-k/description/
+
+import "math"
+
+func countPairs(nums []int, k int) int64 {
+	n := int(math.Sqrt(float64(k)))
+	gcds, res := make(map[int]int, n), 0
+	for _, num := range nums {
+		gcds[gcd(num, k)]++
+	}
+
+	for a, n1 := range gcds {
+		for b, n2 := range gcds {
+			if a > b || (a*b)%k != 0 {
+				continue
+			}
+			if a != b {
+				res += n1 * n2
+			} else { // a == b
+				res += n1 * (n1 - 1) / 2
+			}
+		}
+	}
+	return int64(res)
+}
+
+func gcd(a, b int) int {
+	for a%b != 0 {
+		a, b = b, a%b
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[2183 Count Array Pairs Divisible by K.rs](./2183%20Count%20Array%20Pairs%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-array-pairs-divisible-by-k/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::num::NonZeroU32;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: NonZeroU32) -> NonZeroU32 {
+        while let Some(z) = NonZeroU32::new(x % y) {
+            x = y.get();
+            y = z;
+        }
+
+        y
+    }
+
+    pub fn count_pairs(nums: Vec<i32>, k: i32) -> i64 {
+        let k = NonZeroU32::new(k.cast_unsigned()).unwrap();
+        let mut factors = Vec::new();
+        let middle = NonZeroU32::new(k.get().isqrt()).unwrap();
+
+        for candidate in 1..middle.get() {
+            let candidate = NonZeroU32::new(candidate).unwrap();
+
+            if k.get() % candidate == 0 {
+                factors.extend([candidate, NonZeroU32::new(k.get() / candidate).unwrap()]);
+            }
+        }
+
+        if k.get() % middle == 0 {
+            if middle.get() * middle.get() == k.get() {
+                factors.push(middle);
+            } else {
+                factors.extend([middle, NonZeroU32::new(k.get() / middle).unwrap()]);
+            }
+        }
+
+        let mut counts = HashMap::<_, u32>::new();
+
+        nums.into_iter().fold(0_u64, |mut result, num| {
+            let num = num.cast_unsigned();
+
+            result += u64::from(counts.get(&(k.get() / Self::gcd(num, k))).copied().unwrap_or(0));
+
+            for &factor in &factors {
+                if num % factor == 0 {
+                    match counts.entry(factor.get()) {
+                        Entry::Occupied(entry) => *entry.into_mut() += 1,
+                        Entry::Vacant(entry) => {
+                            entry.insert(1);
+                        }
+                    }
+                }
+            }
+
+            result
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2183](https://leetcode.cn/problems/count-array-pairs-divisible-by-k/description/) · [LeetCode #2183](https://leetcode.com/problems/count-array-pairs-divisible-by-k/description/)。

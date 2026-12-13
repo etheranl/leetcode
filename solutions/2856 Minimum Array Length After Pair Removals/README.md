@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`双指针`、`二分查找`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-array-length-after-pair-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-length-after-pair-removals/description/) · [源码文件](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-array-length-after-pair-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-length-after-pair-removals/description/) | 源码：[JavaScript](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.js) · [Go](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.go) · [Rust](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2856 Minimum Array Length After Pair Removals.js](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.js)
 
 ```javascript
@@ -197,9 +199,85 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2856 Minimum Array Length After Pair Removals.go](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-array-length-after-pair-removals/description/
+
+func minLengthAfterRemovals(nums []int) int {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	h := &hp{}
+	for _, x := range cnt {
+		h.push(x)
+	}
+	ans := len(nums)
+	for h.Len() > 1 {
+		x, y := h.pop(), h.pop()
+		if x > 1 {
+			h.push(x - 1)
+		}
+		if y > 1 {
+			h.push(y - 1)
+		}
+		ans -= 2
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[2856 Minimum Array Length After Pair Removals.rs](./2856%20Minimum%20Array%20Length%20After%20Pair%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-array-length-after-pair-removals/description/
+
+impl Solution {
+    pub fn min_length_after_removals(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as u32;
+        let mut double_max_count = 0;
+        let mut current_value = 0;
+        let mut current_double_count = 0;
+
+        for num in nums {
+            if num == current_value {
+                current_double_count += 2;
+            } else {
+                double_max_count = u32::max(double_max_count, current_double_count);
+                current_value = num;
+                current_double_count = 2;
+            }
+        }
+
+        u32::max(double_max_count, current_double_count)
+            .checked_sub(n)
+            .unwrap_or(n & 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2856](https://leetcode.cn/problems/minimum-array-length-after-pair-removals/description/) · [LeetCode #2856](https://leetcode.com/problems/minimum-array-length-after-pair-removals/description/)。

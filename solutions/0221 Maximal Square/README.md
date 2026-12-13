@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximal-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-square/description/) · [源码文件](./221%20Maximal%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximal-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-square/description/) | 源码：[JavaScript](./221%20Maximal%20Square.js) · [Go](./221%20Maximal%20Square.go) · [Rust](./221%20Maximal%20Square.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[221 Maximal Square.js](./221%20Maximal%20Square.js)
 
 ```javascript
@@ -134,9 +136,75 @@ var maximalSquare = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[221 Maximal Square.go](./221%20Maximal%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximal-square/description/
+
+func maximalSquare(matrix [][]byte) int {
+	m, n := len(matrix), len(matrix[0])
+	dp := make([][]int, m+1)
+	for i := 0; i <= m; i++ {
+		dp[i] = make([]int, n+1)
+	}
+	mx := 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if matrix[i][j] == '1' {
+				dp[i+1][j+1] = min(min(dp[i][j+1], dp[i+1][j]), dp[i][j]) + 1
+				mx = max(mx, dp[i+1][j+1])
+			}
+		}
+	}
+	return mx * mx
+}
+```
+
+### Rust
+
+> 源码：[221 Maximal Square.rs](./221%20Maximal%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximal-square/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn maximal_square(matrix: Vec<Vec<char>>) -> i32 {
+        let columns = matrix.first().map_or(0, Vec::len) as i32;
+        let mut cache = vec![(0, 0); columns as _];
+        let mut result = 0;
+
+        for row in matrix {
+            let mut prev_max_square = 0;
+            let mut max_left = 0;
+
+            for ((max_square, max_height), c) in cache.iter_mut().zip(&row) {
+                if *c == '0' {
+                    max_left = 0;
+                    *max_height = 0;
+                    prev_max_square = mem::replace(max_square, 0);
+                } else {
+                    max_left += 1;
+                    *max_height += 1;
+                    prev_max_square = mem::replace(max_square, max_left.min(*max_height).min(prev_max_square + 1));
+
+                    result = result.max(*max_square);
+                }
+            }
+        }
+
+        result * result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #221](https://leetcode.cn/problems/maximal-square/description/) · [LeetCode #221](https://leetcode.com/problems/maximal-square/description/)。

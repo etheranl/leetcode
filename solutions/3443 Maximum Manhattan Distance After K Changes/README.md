@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-manhattan-distance-after-k-changes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-manhattan-distance-after-k-changes/description/) · [源码文件](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-manhattan-distance-after-k-changes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-manhattan-distance-after-k-changes/description/) | 源码：[JavaScript](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.js) · [Go](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.go) · [Rust](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3443 Maximum Manhattan Distance After K Changes.js](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.js)
 
 ```javascript
@@ -203,9 +205,76 @@ function maxDistance(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3443 Maximum Manhattan Distance After K Changes.go](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-manhattan-distance-after-k-changes/description/
+
+func maxDistance(s string, k int) int {
+	calc := func(a rune, b rune) int {
+		var ans, mx, cnt int
+		for _, c := range s {
+			if c == a || c == b {
+				mx++
+			} else if cnt < k {
+				mx++
+				cnt++
+			} else {
+				mx--
+			}
+			ans = max(ans, mx)
+		}
+		return ans
+	}
+	a := calc('S', 'E')
+	b := calc('S', 'W')
+	c := calc('N', 'E')
+	d := calc('N', 'W')
+	return max(a, b, c, d)
+}
+```
+
+### Rust
+
+> 源码：[3443 Maximum Manhattan Distance After K Changes.rs](./3443%20Maximum%20Manhattan%20Distance%20After%20K%20Changes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-manhattan-distance-after-k-changes/description/
+
+impl Solution {
+    pub fn max_distance(s: String, k: i32) -> i32 {
+        fn calc(s: &str, a: char, b: char, k: i32) -> i32 {
+            let mut ans = 0;
+            let mut mx = 0;
+            let mut cnt = 0;
+            for c in s.chars() {
+                if c == a || c == b {
+                    mx += 1;
+                } else if cnt < k {
+                    mx += 1;
+                    cnt += 1;
+                } else {
+                    mx -= 1;
+                }
+                ans = ans.max(mx);
+            }
+            ans
+        }
+
+        let a = calc(&s, 'S', 'E', k);
+        let b = calc(&s, 'S', 'W', k);
+        let c = calc(&s, 'N', 'E', k);
+        let d = calc(&s, 'N', 'W', k);
+        a.max(b).max(c).max(d)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3443](https://leetcode.cn/problems/maximum-manhattan-distance-after-k-changes/description/) · [LeetCode #3443](https://leetcode.com/problems/maximum-manhattan-distance-after-k-changes/description/)。

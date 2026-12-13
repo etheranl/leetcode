@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-xored-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-xored-array/description/) · [源码文件](./1720%20Decode%20XORed%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-xored-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-xored-array/description/) | 源码：[JavaScript](./1720%20Decode%20XORed%20Array.js) · [Go](./1720%20Decode%20XORed%20Array.go) · [Rust](./1720%20Decode%20XORed%20Array.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1720 Decode XORed Array.js](./1720%20Decode%20XORed%20Array.js)
 
 ```javascript
@@ -143,9 +145,54 @@ function decode(encoded, first) {
 }
 ```
 
+### Go
+
+> 源码：[1720 Decode XORed Array.go](./1720%20Decode%20XORed%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-xored-array/description/
+
+func decode(encoded []int, first int) []int {
+	ans := []int{first}
+	for i, x := range encoded {
+		ans = append(ans, ans[i]^x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1720 Decode XORed Array.rs](./1720%20Decode%20XORed%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-xored-array/description/
+
+impl Solution {
+    pub fn decode(encoded: Vec<i32>, first: i32) -> Vec<i32> {
+        let mut result = Vec::with_capacity(encoded.len() + 1);
+        let mut prev = first;
+        let mut iter = encoded.into_iter();
+
+        loop {
+            result.push(prev);
+
+            if let Some(value) = iter.next() {
+                prev ^= value;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1720](https://leetcode.cn/problems/decode-xored-array/description/) · [LeetCode #1720](https://leetcode.com/problems/decode-xored-array/description/)。

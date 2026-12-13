@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-string-k-special/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/description/) · [源码文件](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-string-k-special/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/description/) | 源码：[JavaScript](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.js) · [Go](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.go) · [Rust](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3085 Minimum Deletions to Make String K-Special.js](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.js)
 
 ```javascript
@@ -153,9 +155,83 @@ function minimumDeletions(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[3085 Minimum Deletions to Make String K-Special.go](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/description/
+
+func minimumDeletions(word string, k int) int {
+	freq := [26]int{}
+	for _, c := range word {
+		freq[c-'a']++
+	}
+	nums := []int{}
+	for _, v := range freq {
+		if v > 0 {
+			nums = append(nums, v)
+		}
+	}
+	f := func(v int) int {
+		ans := 0
+		for _, x := range nums {
+			if x < v {
+				ans += x
+			} else if x > v+k {
+				ans += x - v - k
+			}
+		}
+		return ans
+	}
+	ans := len(word)
+	for i := 0; i <= len(word); i++ {
+		ans = min(ans, f(i))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3085 Minimum Deletions to Make String K-Special.rs](./3085%20Minimum%20Deletions%20to%20Make%20String%20K-Special.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/description/
+
+impl Solution {
+    pub fn minimum_deletions(word: String, k: i32) -> i32 {
+        let mut freq = [0; 26];
+        for c in word.chars() {
+            freq[(c as u8 - b'a') as usize] += 1;
+        }
+        let mut nums = vec![];
+        for &v in freq.iter() {
+            if v > 0 {
+                nums.push(v);
+            }
+        }
+        let n = word.len() as i32;
+        let mut ans = n;
+        for i in 0..=n {
+            let mut cur = 0;
+            for &x in nums.iter() {
+                if x < i {
+                    cur += x;
+                } else if x > i + k {
+                    cur += x - i - k;
+                }
+            }
+            ans = ans.min(cur);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3085](https://leetcode.cn/problems/minimum-deletions-to-make-string-k-special/description/) · [LeetCode #3085](https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/description/)。

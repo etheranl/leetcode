@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/score-after-flipping-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-after-flipping-matrix/description/) · [源码文件](./861%20Score%20After%20Flipping%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/score-after-flipping-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-after-flipping-matrix/description/) | 源码：[JavaScript](./861%20Score%20After%20Flipping%20Matrix.js) · [Go](./861%20Score%20After%20Flipping%20Matrix.go) · [Rust](./861%20Score%20After%20Flipping%20Matrix.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[861 Score After Flipping Matrix.js](./861%20Score%20After%20Flipping%20Matrix.js)
 
 ```javascript
@@ -121,9 +123,68 @@ function matrixScore(grid) {
 }
 ```
 
+### Go
+
+> 源码：[861 Score After Flipping Matrix.go](./861%20Score%20After%20Flipping%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/score-after-flipping-matrix/description/
+
+func matrixScore(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	for i := 0; i < m; i++ {
+		if grid[i][0] == 0 {
+			for j := 0; j < n; j++ {
+				grid[i][j] ^= 1
+			}
+		}
+	}
+	ans := 0
+	for j := 0; j < n; j++ {
+		cnt := 0
+		for i := 0; i < m; i++ {
+			cnt += grid[i][j]
+		}
+		if cnt < m-cnt {
+			cnt = m - cnt
+		}
+		ans += cnt * (1 << (n - j - 1))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[861 Score After Flipping Matrix.rs](./861%20Score%20After%20Flipping%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/score-after-flipping-matrix/description/
+
+impl Solution {
+    pub fn matrix_score(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut result = 0;
+        let mut base = 1;
+
+        for column in (0..columns).rev() {
+            let same = grid.iter().filter(|row| row[column] == row[0]).count();
+
+            result += base * same.max(rows - same);
+
+            base *= 2;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #861](https://leetcode.cn/problems/score-after-flipping-matrix/description/) · [LeetCode #861](https://leetcode.com/problems/score-after-flipping-matrix/description/)。

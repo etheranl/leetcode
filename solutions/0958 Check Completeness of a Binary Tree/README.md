@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-completeness-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-completeness-of-a-binary-tree/description/) · [源码文件](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-completeness-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-completeness-of-a-binary-tree/description/) | 源码：[JavaScript](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.js) · [Go](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.go) · [Rust](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[958 Check Completeness of a Binary Tree.js](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -114,10 +116,91 @@ var isCompleteTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[958 Check Completeness of a Binary Tree.go](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-completeness-of-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isCompleteTree(root *TreeNode) bool {
+	q := []*TreeNode{root}
+	for q[0] != nil {
+		root = q[0]
+		q = q[1:]
+		q = append(q, root.Left)
+		q = append(q, root.Right)
+	}
+	for len(q) > 0 && q[0] == nil {
+		q = q[1:]
+	}
+	return len(q) == 0
+}
+```
+
+### Rust
+
+> 源码：[958 Check Completeness of a Binary Tree.rs](./958%20Check%20Completeness%20of%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-completeness-of-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn is_complete_tree(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        root.is_none_or(|mut node| {
+            let mut queue = VecDeque::new();
+
+            loop {
+                let node_ref = node.borrow();
+
+                if let Some(left) = node_ref.left.clone() {
+                    queue.push_back(left);
+
+                    if let Some(right) = node_ref.right.clone() {
+                        queue.push_back(right);
+                    } else {
+                        break;
+                    }
+                } else {
+                    if node_ref.right.is_some() {
+                        return false;
+                    }
+
+                    break;
+                }
+
+                drop(node_ref);
+
+                node = queue.pop_front().unwrap();
+            }
+
+            queue.iter().all(|node| {
+                let node_ref = node.borrow();
+
+                node_ref.left.is_none() && node_ref.right.is_none()
+            })
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #958](https://leetcode.cn/problems/check-completeness-of-a-binary-tree/description/) · [LeetCode #958](https://leetcode.com/problems/check-completeness-of-a-binary-tree/description/)。

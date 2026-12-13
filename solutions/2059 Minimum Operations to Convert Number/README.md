@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-convert-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-convert-number/description/) · [源码文件](./2059%20Minimum%20Operations%20to%20Convert%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-convert-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-convert-number/description/) | 源码：[JavaScript](./2059%20Minimum%20Operations%20to%20Convert%20Number.js) · [Go](./2059%20Minimum%20Operations%20to%20Convert%20Number.go) · [Rust](./2059%20Minimum%20Operations%20to%20Convert%20Number.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2059 Minimum Operations to Convert Number.js](./2059%20Minimum%20Operations%20to%20Convert%20Number.js)
 
 ```javascript
@@ -168,9 +170,99 @@ function minimumOperations(nums, start, goal) {
 }
 ```
 
+### Go
+
+> 源码：[2059 Minimum Operations to Convert Number.go](./2059%20Minimum%20Operations%20to%20Convert%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-convert-number/description/
+
+func minimumOperations(nums []int, start int, goal int) int {
+	type pair struct {
+		x    int
+		step int
+	}
+
+	ops := []func(int, int) int{
+		func(x, y int) int { return x + y },
+		func(x, y int) int { return x - y },
+		func(x, y int) int { return x ^ y },
+	}
+	vis := make([]bool, 1001)
+	q := []pair{{start, 0}}
+
+	for len(q) > 0 {
+		x, step := q[0].x, q[0].step
+		q = q[1:]
+		for _, num := range nums {
+			for _, op := range ops {
+				nx := op(x, num)
+				if nx == goal {
+					return step + 1
+				}
+				if nx >= 0 && nx <= 1000 && !vis[nx] {
+					q = append(q, pair{nx, step + 1})
+					vis[nx] = true
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2059 Minimum Operations to Convert Number.rs](./2059%20Minimum%20Operations%20to%20Convert%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-convert-number/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>, start: i32, goal: i32) -> i32 {
+        let mut visited = vec![false; 1001].into_boxed_slice();
+        let mut queue = VecDeque::from([start]);
+        let mut result = 1;
+
+        visited[start.cast_unsigned() as usize] = true;
+
+        loop {
+            for _ in 0..queue.len() {
+                let current = queue.pop_front().unwrap();
+
+                for &num in &nums {
+                    for next in [current + num, current - num, current ^ num] {
+                        if next == goal {
+                            return result;
+                        }
+
+                        if let Some(state @ false) = visited.get_mut(next as usize) {
+                            *state = true;
+
+                            queue.push_back(next);
+                        }
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            result += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2059](https://leetcode.cn/problems/minimum-operations-to-convert-number/description/) · [LeetCode #2059](https://leetcode.com/problems/minimum-operations-to-convert-number/description/)。

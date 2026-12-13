@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-threaded-cpu/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-threaded-cpu/description/) · [源码文件](./1834%20Single-Threaded%20CPU.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-threaded-cpu/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-threaded-cpu/description/) | 源码：[JavaScript](./1834%20Single-Threaded%20CPU.js) · [Go](./1834%20Single-Threaded%20CPU.go) · [Rust](./1834%20Single-Threaded%20CPU.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1834 Single-Threaded CPU.js](./1834%20Single-Threaded%20CPU.js)
 
 ```javascript
@@ -204,10 +206,108 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1834 Single-Threaded CPU.go](./1834%20Single-Threaded%20CPU.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-threaded-cpu/description/
+
+func getOrder(tasks [][]int) (ans []int) {
+	for i := range tasks {
+		tasks[i] = append(tasks[i], i)
+	}
+	sort.Slice(tasks, func(i, j int) bool { return tasks[i][0] < tasks[j][0] })
+	q := hp{}
+	i, t, n := 0, 0, len(tasks)
+	for len(q) > 0 || i < n {
+		if len(q) == 0 {
+			t = max(t, tasks[i][0])
+		}
+		for i < n && tasks[i][0] <= t {
+			heap.Push(&q, pair{tasks[i][1], tasks[i][2]})
+			i++
+		}
+		p := heap.Pop(&q).(pair)
+		ans = append(ans, p.i)
+		t += p.t
+	}
+	return
+}
+
+type pair struct{ t, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].t < h[j].t || (h[i].t == h[j].t && h[i].i < h[j].i) }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1834 Single-Threaded CPU.rs](./1834%20Single-Threaded%20CPU.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-threaded-cpu/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn get_order(tasks: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut tasks = (0_u32..)
+            .zip(tasks)
+            .map(|(i, task)| {
+                let [enqueue_time, processing_time] = task.try_into().ok().unwrap();
+
+                (enqueue_time.cast_unsigned(), processing_time.cast_unsigned(), i)
+            })
+            .collect::<Box<_>>();
+
+        tasks.sort_unstable();
+
+        let mut result = Vec::with_capacity(tasks.len());
+        let mut queue = BinaryHeap::<Reverse<(u32, u32)>>::new();
+        let mut next_idle = 0;
+
+        for &(enqueue_time, processing_time, i) in &*tasks {
+            loop {
+                if next_idle < enqueue_time {
+                    if let Some(Reverse((top_process_time, top_index))) = queue.pop() {
+                        next_idle += top_process_time;
+                        result.push(top_index as _);
+                    } else {
+                        next_idle = enqueue_time + processing_time;
+                        result.push(i as _);
+
+                        break;
+                    }
+                } else {
+                    queue.push(Reverse((processing_time, i)));
+
+                    break;
+                }
+            }
+        }
+
+        drop(tasks);
+
+        while let Some(Reverse((_, i))) = queue.pop() {
+            result.push(i as _);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1834](https://leetcode.cn/problems/single-threaded-cpu/description/) · [LeetCode #1834](https://leetcode.com/problems/single-threaded-cpu/description/)。

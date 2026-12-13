@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-increase-to-maximize-special-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increase-to-maximize-special-indices/description/) · [源码文件](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-increase-to-maximize-special-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increase-to-maximize-special-indices/description/) | 源码：[JavaScript](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.js) · [Go](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.go) · [Rust](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.rs)
 
 ## 题目描述
 
@@ -155,6 +155,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3891 Minimum Increase to Maximize Special Indices.js](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.js)
 
 ```javascript
@@ -190,9 +192,74 @@ function minIncrease(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3891 Minimum Increase to Maximize Special Indices.go](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-increase-to-maximize-special-indices/description/
+
+func minIncrease(nums []int) int64 {
+	n := len(nums)
+
+	f := make([][]int64, n)
+	for i := range f {
+		f[i] = []int64{-1, -1}
+	}
+
+	var dfs func(i, j int) int64
+	dfs = func(i, j int) int64 {
+		if i >= n-1 {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+
+		cost := max(0, max(nums[i-1], nums[i+1])+1-nums[i])
+		ans := int64(cost) + dfs(i+2, j)
+
+		if j > 0 {
+			if t := dfs(i+1, 0); t < ans {
+				ans = t
+			}
+		}
+
+		f[i][j] = ans
+		return ans
+	}
+
+	return dfs(1, (n&1)^1)
+}
+```
+
+### Rust
+
+> 源码：[3891 Minimum Increase to Maximize Special Indices.rs](./3891%20Minimum%20Increase%20to%20Maximize%20Special%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-increase-to-maximize-special-indices/description/
+
+impl Solution {
+    pub fn min_increase(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        if n < 3 {
+            return 0;
+        }
+        let mut dp = vec![[0_i64; 2]; n + 1];
+        for i in (1..n - 1).rev() {
+            let cost = 0_i64.max((nums[i - 1].max(nums[i + 1]) as i64) + 1 - nums[i] as i64);
+            dp[i][0] = cost + dp[i + 2][0];
+            dp[i][1] = (cost + dp[i + 2][1]).min(dp[i + 1][0]);
+        }
+        dp[1][(n & 1) ^ 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3891](https://leetcode.cn/problems/minimum-increase-to-maximize-special-indices/description/) · [LeetCode #3891](https://leetcode.com/problems/minimum-increase-to-maximize-special-indices/description/)。

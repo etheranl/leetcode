@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`前缀和`、`抽屉原理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/continuous-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/continuous-subarray-sum/description/) · [源码文件](./523%20Continuous%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/continuous-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/continuous-subarray-sum/description/) | 源码：[JavaScript](./523%20Continuous%20Subarray%20Sum.js) · [Go](./523%20Continuous%20Subarray%20Sum.go) · [Rust](./523%20Continuous%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[523 Continuous Subarray Sum.js](./523%20Continuous%20Subarray%20Sum.js)
 
 ```javascript
@@ -139,9 +141,67 @@ var checkSubarraySum = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[523 Continuous Subarray Sum.go](./523%20Continuous%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/continuous-subarray-sum/description/
+
+func checkSubarraySum(nums []int, k int) bool {
+	d := map[int]int{0: -1}
+	s := 0
+	for i, x := range nums {
+		s = (s + x) % k
+		if _, ok := d[s]; !ok {
+			d[s] = i
+		} else if i-d[s] > 1 {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[523 Continuous Subarray Sum.rs](./523%20Continuous%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/continuous-subarray-sum/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn check_subarray_sum(nums: Vec<i32>, k: i32) -> bool {
+        let (&first, rest) = nums.split_first().unwrap();
+        let mut sum_set = HashSet::with_capacity(nums.len().min(k as _));
+        let mut sum = first % k;
+
+        sum_set.insert(0);
+
+        for num in rest {
+            let prev = sum;
+
+            sum += num;
+            sum %= k;
+
+            if sum_set.contains(&sum) {
+                return true;
+            }
+
+            sum_set.insert(prev);
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #523](https://leetcode.cn/problems/continuous-subarray-sum/description/) · [LeetCode #523](https://leetcode.com/problems/continuous-subarray-sum/description/)。

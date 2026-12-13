@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-distribute-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-distribute-candies/description/) · [源码文件](./1692%20Count%20Ways%20to%20Distribute%20Candies.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-distribute-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-distribute-candies/description/) | 源码：[JavaScript](./1692%20Count%20Ways%20to%20Distribute%20Candies.js) · [Go](./1692%20Count%20Ways%20to%20Distribute%20Candies.go) · [Rust](./1692%20Count%20Ways%20to%20Distribute%20Candies.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1692 Count Ways to Distribute Candies.js](./1692%20Count%20Ways%20to%20Distribute%20Candies.js)
 
 ```javascript
@@ -143,9 +145,76 @@ function waysToDistribute(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[1692 Count Ways to Distribute Candies.go](./1692%20Count%20Ways%20to%20Distribute%20Candies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-ways-to-distribute-candies/description/
+
+func waysToDistribute(n int, k int) int {
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	f[0][0] = 1
+	const mod = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= k; j++ {
+			f[i][j] = (f[i-1][j]*j + f[i-1][j-1]) % mod
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[1692 Count Ways to Distribute Candies.rs](./1692%20Count%20Ways%20to%20Distribute%20Candies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-ways-to-distribute-candies/description/
+
+use std::cmp::Ordering::*;
+
+const MOD: i64 = 1_000_000_007;
+
+impl Solution {
+    pub fn ways_to_distribute(n: i32, k: i32) -> i32 {
+        let n = n as usize;
+        let k = k as usize;
+        let mut memo: Vec<Vec<Option<i64>>> = vec![vec![None; k + 1]; n + 1];
+        Self::dp(n, k, &mut memo) as i32
+    }
+
+    fn dp(n: usize, k: usize, memo: &mut Vec<Vec<Option<i64>>>) -> i64 {
+        match n.cmp(&k) {
+            Equal => 1,
+            Less => 0,
+            Greater => {
+                if k == 0 {
+                    0
+                } else {
+                    if let Some(res) = memo[n][k] {
+                        res
+                    } else {
+                        let res = (k as i64 * Self::dp(n - 1, k, memo)
+                            + Self::dp(n - 1, k - 1, memo))
+                            % MOD;
+                        memo[n][k] = Some(res);
+                        res
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1692](https://leetcode.cn/problems/count-ways-to-distribute-candies/description/) · [LeetCode #1692](https://leetcode.com/problems/count-ways-to-distribute-candies/description/)。

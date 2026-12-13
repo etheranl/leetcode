@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-differ-by-one-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-differ-by-one-character/description/) · [源码文件](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-that-differ-by-one-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-that-differ-by-one-character/description/) | 源码：[JavaScript](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.js) · [Go](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.go) · [Rust](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1638 Count Substrings That Differ by One Character.js](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.js)
 
 ```javascript
@@ -139,10 +141,82 @@ var countSubstrings = function(s, t) {
 };
 ```
 
+### Go
+
+> 源码：[1638 Count Substrings That Differ by One Character.go](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-that-differ-by-one-character/description/
+
+func countSubstrings(s string, t string) (ans int) {
+	m, n := len(s), len(t)
+	for i, a := range s {
+		for j, b := range t {
+			if a != b {
+				l, r := 0, 0
+				for i > l && j > l && s[i-l-1] == t[j-l-1] {
+					l++
+				}
+				for i+r+1 < m && j+r+1 < n && s[i+r+1] == t[j+r+1] {
+					r++
+				}
+				ans += (l + 1) * (r + 1)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1638 Count Substrings That Differ by One Character.rs](./1638%20Count%20Substrings%20That%20Differ%20by%20One%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-that-differ-by-one-character/description/
+
+// See <https://leetcode.com/problems/count-substrings-that-differ-by-one-character/discuss/917985/JavaC%2B%2BPython-Time-O(nm)-Space-O(1)>.
+
+impl Solution {
+    fn helper(s: &[u8], t: &[u8], result: &mut i32) {
+        let mut length_1 = 0;
+        let mut length_2 = 0;
+
+        for (left, right) in s.iter().zip(t) {
+            length_2 += 1;
+
+            if left != right {
+                length_1 = length_2;
+                length_2 = 0;
+            }
+
+            *result += length_1;
+        }
+    }
+
+    pub fn count_substrings(s: String, t: String) -> i32 {
+        let s = s.as_bytes();
+        let t = t.as_bytes();
+        let mut result = 0;
+
+        for i in 0..t.len() {
+            Self::helper(s, &t[i..], &mut result);
+        }
+
+        for i in 1..s.len() {
+            Self::helper(&s[i..], t, &mut result);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1638](https://leetcode.cn/problems/count-substrings-that-differ-by-one-character/description/) · [LeetCode #1638](https://leetcode.com/problems/count-substrings-that-differ-by-one-character/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/amount-of-time-for-binary-tree-to-be-infected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/description/) · [源码文件](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.js)
+> [力扣中文题面](https://leetcode.cn/problems/amount-of-time-for-binary-tree-to-be-infected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/description/) | 源码：[JavaScript](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.js) · [Go](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.go) · [Rust](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2385 Amount of Time for Binary Tree to Be Infected.js](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.js)
 
 ```javascript
@@ -150,9 +152,122 @@ function amountOfTime(root, start) {
 }
 ```
 
+### Go
+
+> 源码：[2385 Amount of Time for Binary Tree to Be Infected.go](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.go)
+
+```go
+// @desc see:https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func amountOfTime(root *TreeNode, start int) int {
+	g := map[int][]int{}
+	var dfs func(*TreeNode, *TreeNode)
+	dfs = func(node, fa *TreeNode) {
+		if node == nil {
+			return
+		}
+		if fa != nil {
+			g[node.Val] = append(g[node.Val], fa.Val)
+			g[fa.Val] = append(g[fa.Val], node.Val)
+		}
+		dfs(node.Left, node)
+		dfs(node.Right, node)
+	}
+	var dfs2 func(int, int) int
+	dfs2 = func(node, fa int) (ans int) {
+		for _, nxt := range g[node] {
+			if nxt != fa {
+				ans = max(ans, 1+dfs2(nxt, node))
+			}
+		}
+		return
+	}
+	dfs(root, nil)
+	return dfs2(start, -1)
+}
+```
+
+### Rust
+
+> 源码：[2385 Amount of Time for Binary Tree to Be Infected.rs](./2385%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn get_depth(node: Option<&RefCell<TreeNode>>) -> u32 {
+        node.map_or(0, |node| {
+            let node = node.borrow();
+            let node = &*node;
+
+            u32::max(
+                Self::get_depth(node.left.as_deref()),
+                Self::get_depth(node.right.as_deref()),
+            ) + 1
+        })
+    }
+
+    fn helper(node: Option<&RefCell<TreeNode>>, start: i32, result: &mut u32) -> (bool, u32) {
+        node.map_or((false, 0), |node| {
+            let node = node.borrow();
+            let node = &*node;
+            let (has_start, left_depth) = Self::helper(node.left.as_deref(), start, result);
+
+            let (candidate, depth) = 'block: {
+                let (start_branch_depth, other_branch_depth) = if has_start {
+                    let right_depth = Self::get_depth(node.right.as_deref());
+
+                    (left_depth, right_depth)
+                } else {
+                    let (has_start, right_depth) = Self::helper(node.right.as_deref(), start, result);
+
+                    if has_start {
+                        (right_depth, left_depth)
+                    } else {
+                        let depth = u32::max(left_depth, right_depth);
+
+                        if node.val == start {
+                            break 'block (depth, 1);
+                        }
+
+                        return (false, depth + 1);
+                    }
+                };
+
+                (start_branch_depth + other_branch_depth, start_branch_depth + 1)
+            };
+
+            *result = (*result).max(candidate);
+
+            (true, depth)
+        })
+    }
+
+    pub fn amount_of_time(root: Option<Rc<RefCell<TreeNode>>>, start: i32) -> i32 {
+        let mut result = 0;
+
+        Self::helper(root.as_deref(), start, &mut result);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2385](https://leetcode.cn/problems/amount-of-time-for-binary-tree-to-be-infected/description/) · [LeetCode #2385](https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/description/)。

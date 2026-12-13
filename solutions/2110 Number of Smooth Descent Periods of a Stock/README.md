@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-smooth-descent-periods-of-a-stock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/description/) · [源码文件](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-smooth-descent-periods-of-a-stock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/description/) | 源码：[JavaScript](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.js) · [Go](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.go) · [Rust](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2110 Number of Smooth Descent Periods of a Stock.js](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.js)
 
 ```javascript
@@ -132,9 +134,58 @@ function getDescentPeriods(prices) {
 }
 ```
 
+### Go
+
+> 源码：[2110 Number of Smooth Descent Periods of a Stock.go](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/description/
+
+func getDescentPeriods(prices []int) (ans int64) {
+	n := len(prices)
+	for i, j := 0, 0; i < n; i = j {
+		j = i + 1
+		for j < n && prices[j-1]-prices[j] == 1 {
+			j++
+		}
+		cnt := j - i
+		ans += int64((1 + cnt) * cnt / 2)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2110 Number of Smooth Descent Periods of a Stock.rs](./2110%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/description/
+
+impl Solution {
+    pub fn get_descent_periods(prices: Vec<i32>) -> i64 {
+        let mut ans: i64 = 0;
+        let n: usize = prices.len();
+        let mut i: usize = 0;
+
+        while i < n {
+            let mut j: usize = i + 1;
+            while j < n && prices[j - 1] - prices[j] == 1 {
+                j += 1;
+            }
+            let cnt: i64 = (j - i) as i64;
+            ans += (1 + cnt) * cnt / 2;
+            i = j;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2110](https://leetcode.cn/problems/number-of-smooth-descent-periods-of-a-stock/description/) · [LeetCode #2110](https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/description/)。

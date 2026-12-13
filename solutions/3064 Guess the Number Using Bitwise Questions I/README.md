@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-i/description/) · [源码文件](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-i/description/) | 源码：[JavaScript](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.js) · [Go](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.go) · [Rust](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3064 Guess the Number Using Bitwise Questions I.js](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.js)
 
 ```javascript
@@ -111,9 +113,55 @@ function findNumber() {
 }
 ```
 
+### Go
+
+> 源码：[3064 Guess the Number Using Bitwise Questions I.go](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-the-number-using-bitwise-questions-i/description/
+
+/**
+ * Definition of commonSetBits API.
+ * func commonSetBits(num int) int;
+ */
+
+func findNumber() (n int) {
+	for i := 0; i < 32; i++ {
+		if commonSetBits(1<<i) > 0 {
+			n |= 1 << i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3064 Guess the Number Using Bitwise Questions I.rs](./3064%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-the-number-using-bitwise-questions-i/description/
+
+fn common_set_bits(_num: i32) -> i32 {
+    0
+}
+
+impl Solution {
+    pub fn find_number() -> i32 {
+        let mut n = 0i32;
+        for i in 0..31 {
+            if common_set_bits(1 << i) > 0 {
+                n |= 1 << i;
+            }
+        }
+        n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3064](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-i/description/) · [LeetCode #3064](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-i/description/)。

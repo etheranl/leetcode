@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/description/) · [源码文件](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/description/) | 源码：[JavaScript](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.js) · [Go](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.go) · [Rust](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2817 Minimum Absolute Difference Between Elements With Constraint.js](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.js)
 
@@ -513,9 +515,62 @@ class TreeMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[2817 Minimum Absolute Difference Between Elements With Constraint.go](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/description/
+
+func minAbsoluteDifference(nums []int, x int) int {
+	rbt := redblacktree.NewWithIntComparator()
+	ans := 1 << 30
+	for i := x; i < len(nums); i++ {
+		rbt.Put(nums[i-x], nil)
+		c, _ := rbt.Ceiling(nums[i])
+		f, _ := rbt.Floor(nums[i])
+		if c != nil {
+			ans = min(ans, c.Key.(int)-nums[i])
+		}
+		if f != nil {
+			ans = min(ans, nums[i]-f.Key.(int))
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2817 Minimum Absolute Difference Between Elements With Constraint.rs](./2817%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn min_absolute_difference(nums: Vec<i32>, x: i32) -> i32 {
+        let x = x as usize;
+        let mut set = BTreeSet::new();
+        let mut ans = i32::MAX;
+        for i in x..nums.len() {
+            set.insert(nums[i - x]);
+            if let Some(&c) = set.range(nums[i]..).next() {
+                ans = ans.min(c - nums[i]);
+            }
+            if let Some(&f) = set.range(..=nums[i]).next_back() {
+                ans = ans.min(nums[i] - f);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2817](https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/description/) · [LeetCode #2817](https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/description/)。

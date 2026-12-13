@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/graph-valid-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/graph-valid-tree/description/) · [源码文件](./261%20Graph%20Valid%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/graph-valid-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/graph-valid-tree/description/) | 源码：[JavaScript](./261%20Graph%20Valid%20Tree.js) · [Go](./261%20Graph%20Valid%20Tree.go) · [Rust](./261%20Graph%20Valid%20Tree.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[261 Graph Valid Tree.js](./261%20Graph%20Valid%20Tree.js)
 
 ```javascript
@@ -129,9 +131,98 @@ var validTree = function (n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[261 Graph Valid Tree.go](./261%20Graph%20Valid%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/graph-valid-tree/description/
+
+func validTree(n int, edges [][]int) bool {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, e := range edges {
+		pa, pb := find(e[0]), find(e[1])
+		if pa == pb {
+			return false
+		}
+		p[pa] = pb
+		n--
+	}
+	return n == 1
+}
+```
+
+### Rust
+
+> 源码：[261 Graph Valid Tree.rs](./261%20Graph%20Valid%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/graph-valid-tree/description/
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if i == j {
+            i
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, i: usize, j: usize) -> bool {
+        let i = self.find(i);
+        let j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+            self.n -= 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+impl Solution {
+    pub fn valid_tree(n: i32, edges: Vec<Vec<i32>>) -> bool {
+        let n = n as usize;
+        let mut uf = UnionFind::new(n);
+        for edge in edges {
+            let i = edge[0] as usize;
+            let j = edge[1] as usize;
+            if !uf.union(i, j) {
+                return false;
+            }
+        }
+        uf.n == 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #261](https://leetcode.cn/problems/graph-valid-tree/description/) · [LeetCode #261](https://leetcode.com/problems/graph-valid-tree/description/)。

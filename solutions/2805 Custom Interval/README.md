@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/custom-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/custom-interval/description/) · [源码文件](./2805%20Custom%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/custom-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/custom-interval/description/) | 源码：[JavaScript](./2805%20Custom%20Interval.js)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2805 Custom Interval.js](./2805%20Custom%20Interval.js)
 
 ```javascript
@@ -135,5 +137,5 @@ function customClearInterval(id) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2805](https://leetcode.cn/problems/custom-interval/description/) · [LeetCode #2805](https://leetcode.com/problems/custom-interval/description/)。

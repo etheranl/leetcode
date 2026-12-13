@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-distance-to-closest-person/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-distance-to-closest-person/description/) · [源码文件](./849%20Maximize%20Distance%20to%20Closest%20Person.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-distance-to-closest-person/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-distance-to-closest-person/description/) | 源码：[JavaScript](./849%20Maximize%20Distance%20to%20Closest%20Person.js) · [Go](./849%20Maximize%20Distance%20to%20Closest%20Person.go) · [Rust](./849%20Maximize%20Distance%20to%20Closest%20Person.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[849 Maximize Distance to Closest Person.js](./849%20Maximize%20Distance%20to%20Closest%20Person.js)
 
 ```javascript
@@ -135,9 +137,79 @@ function maxDistToClosest(seats) {
 }
 ```
 
+### Go
+
+> 源码：[849 Maximize Distance to Closest Person.go](./849%20Maximize%20Distance%20to%20Closest%20Person.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-distance-to-closest-person/description/
+
+func maxDistToClosest(seats []int) int {
+	first, last := -1, -1
+	d := 0
+	for i, c := range seats {
+		if c == 1 {
+			if last != -1 {
+				d = max(d, i-last)
+			}
+			if first == -1 {
+				first = i
+			}
+			last = i
+		}
+	}
+	return max(d/2, max(first, len(seats)-last-1))
+}
+```
+
+### Rust
+
+> 源码：[849 Maximize Distance to Closest Person.rs](./849%20Maximize%20Distance%20to%20Closest%20Person.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-distance-to-closest-person/description/
+
+impl Solution {
+    pub fn max_dist_to_closest(seats: Vec<i32>) -> i32 {
+        let i = seats.iter().position(|&x| x != 0).unwrap();
+        let mut iter = seats[i + 1..].iter().map(|&x| x != 0);
+        let mut result = i as i32;
+
+        loop {
+            loop {
+                if let Some(value) = iter.next() {
+                    if !value {
+                        break;
+                    }
+                } else {
+                    return result;
+                }
+            }
+
+            let mut length = 1;
+
+            loop {
+                if let Some(value) = iter.next() {
+                    if value {
+                        result = result.max((length + 1) / 2);
+
+                        break;
+                    }
+
+                    length += 1;
+                } else {
+                    return result.max(length);
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #849](https://leetcode.cn/problems/maximize-distance-to-closest-person/description/) · [LeetCode #849](https://leetcode.com/problems/maximize-distance-to-closest-person/description/)。

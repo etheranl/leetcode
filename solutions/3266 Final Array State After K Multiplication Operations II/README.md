@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-ii/description/) · [源码文件](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-ii/description/) | 源码：[JavaScript](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.js) · [Go](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.go) · [Rust](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.rs)
 
 ## 题目描述
 
@@ -168,6 +168,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3266 Final Array State After K Multiplication Operations II.js](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.js)
 
 ```javascript
@@ -270,9 +272,127 @@ var getFinalState = function(nums, k, multiplier) {
 };
 ```
 
+### Go
+
+> 源码：[3266 Final Array State After K Multiplication Operations II.go](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-ii/description/
+
+func getFinalState(nums []int, k int, multiplier int) []int {
+	if multiplier == 1 {
+		return nums
+	}
+	n := len(nums)
+	pq := make(hp, n)
+	for i, x := range nums {
+		pq[i] = pair{x, i}
+	}
+	heap.Init(&pq)
+	m := slices.Max(nums)
+	for ; k > 0 && pq[0].x < m; k-- {
+		x := pq[0]
+		heap.Pop(&pq)
+		x.x *= multiplier
+		heap.Push(&pq, x)
+	}
+	const mod int = 1e9 + 7
+
+	for i := range nums {
+		p := heap.Pop(&pq).(pair)
+		x, j := p.x, p.i
+		power := k / n
+		if i < k%n {
+			power++
+		}
+		nums[j] = (x % mod) * qpow(multiplier, power, mod) % mod
+	}
+	return nums
+}
+
+func qpow(a, n, mod int) int {
+	ans := 1 % mod
+	a = a % mod
+	for n > 0 {
+		if n&1 == 1 {
+			ans = (ans * a) % mod
+		}
+		a = (a * a) % mod
+		n >>= 1
+	}
+	return int(ans)
+}
+
+type pair struct{ x, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].x < h[j].x || h[i].x == h[j].x && h[i].i < h[j].i }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(x any)        { *h = append(*h, x.(pair)) }
+func (h *hp) Pop() (x any)      { a := *h; x = a[len(a)-1]; *h = a[:len(a)-1]; return x }
+```
+
+### Rust
+
+> 源码：[3266 Final Array State After K Multiplication Operations II.rs](./3266%20Final%20Array%20State%20After%20K%20Multiplication%20Operations%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-ii/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn get_final_state(mut nums: Vec<i32>, k: i32, multiplier: i32) -> Vec<i32> {
+        if multiplier == 1 {
+            return nums;
+        }
+        const MOD: i64 = 1_000_000_007;
+
+        fn mod_pow(mut a: i64, mut e: i64) -> i64 {
+            let mut res = 1i64;
+            a %= MOD;
+            while e > 0 {
+                if e & 1 == 1 {
+                    res = res * a % MOD;
+                }
+                a = a * a % MOD;
+                e >>= 1;
+            }
+            res
+        }
+
+        let n = nums.len();
+        let m = *nums.iter().max().unwrap() as i64;
+        let mul = multiplier as i64;
+        let mut k = k as usize;
+
+        let mut pq: BinaryHeap<Reverse<(i64, usize)>> = nums
+            .iter()
+            .enumerate()
+            .map(|(i, &x)| Reverse((x as i64, i)))
+            .collect();
+
+        while k > 0 && pq.peek().unwrap().0.0 < m {
+            let Reverse((x, i)) = pq.pop().unwrap();
+            pq.push(Reverse((x * mul, i)));
+            k -= 1;
+        }
+
+        for i in 0..n {
+            let Reverse((x, j)) = pq.pop().unwrap();
+            let power = k / n + if i < k % n { 1 } else { 0 };
+            nums[j] = ((x % MOD) * mod_pow(mul, power as i64) % MOD) as i32;
+        }
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3266](https://leetcode.cn/problems/final-array-state-after-k-multiplication-operations-ii/description/) · [LeetCode #3266](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-ii/description/)。

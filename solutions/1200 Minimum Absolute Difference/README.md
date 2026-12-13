@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference/description/) · [源码文件](./1200%20Minimum%20Absolute%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference/description/) | 源码：[JavaScript](./1200%20Minimum%20Absolute%20Difference.js) · [Go](./1200%20Minimum%20Absolute%20Difference.go) · [Rust](./1200%20Minimum%20Absolute%20Difference.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1200 Minimum Absolute Difference.js](./1200%20Minimum%20Absolute%20Difference.js)
 
 ```javascript
@@ -132,9 +134,63 @@ function minimumAbsDifference(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1200 Minimum Absolute Difference.go](./1200%20Minimum%20Absolute%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference/description/
+
+func minimumAbsDifference(arr []int) (ans [][]int) {
+	sort.Ints(arr)
+	mi := 1 << 30
+	n := len(arr)
+	for i := 0; i < n-1; i++ {
+		if t := arr[i+1] - arr[i]; t < mi {
+			mi = t
+		}
+	}
+	for i := 0; i < n-1; i++ {
+		if arr[i+1]-arr[i] == mi {
+			ans = append(ans, []int{arr[i], arr[i+1]})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1200 Minimum Absolute Difference.rs](./1200%20Minimum%20Absolute%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference/description/
+
+impl Solution {
+    pub fn minimum_abs_difference(mut arr: Vec<i32>) -> Vec<Vec<i32>> {
+        arr.sort();
+        let n = arr.len();
+
+        let mut mi = i32::MAX;
+        for i in 1..n {
+            mi = mi.min(arr[i] - arr[i - 1]);
+        }
+
+        let mut ans = Vec::new();
+        for i in 1..n {
+            if arr[i] - arr[i - 1] == mi {
+                ans.push(vec![arr[i - 1], arr[i]]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1200](https://leetcode.cn/problems/minimum-absolute-difference/description/) · [LeetCode #1200](https://leetcode.com/problems/minimum-absolute-difference/description/)。

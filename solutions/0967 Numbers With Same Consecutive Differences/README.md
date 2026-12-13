@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/numbers-with-same-consecutive-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-with-same-consecutive-differences/description/) · [源码文件](./967%20Numbers%20With%20Same%20Consecutive%20Differences.js)
+> [力扣中文题面](https://leetcode.cn/problems/numbers-with-same-consecutive-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-with-same-consecutive-differences/description/) | 源码：[JavaScript](./967%20Numbers%20With%20Same%20Consecutive%20Differences.js) · [Go](./967%20Numbers%20With%20Same%20Consecutive%20Differences.go) · [Rust](./967%20Numbers%20With%20Same%20Consecutive%20Differences.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[967 Numbers With Same Consecutive Differences.js](./967%20Numbers%20With%20Same%20Consecutive%20Differences.js)
 
 ```javascript
@@ -129,9 +131,89 @@ var numsSameConsecDiff = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[967 Numbers With Same Consecutive Differences.go](./967%20Numbers%20With%20Same%20Consecutive%20Differences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/numbers-with-same-consecutive-differences/description/
+
+func numsSameConsecDiff(n int, k int) (ans []int) {
+	bounary := int(math.Pow10(n - 1))
+	var dfs func(int)
+	dfs = func(x int) {
+		if x >= bounary {
+			ans = append(ans, x)
+			return
+		}
+		last := x % 10
+		if last+k < 10 {
+			dfs(x*10 + last + k)
+		}
+		if k > 0 && last-k >= 0 {
+			dfs(x*10 + last - k)
+		}
+	}
+	for i := 1; i < 10; i++ {
+		dfs(i)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[967 Numbers With Same Consecutive Differences.rs](./967%20Numbers%20With%20Same%20Consecutive%20Differences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/numbers-with-same-consecutive-differences/description/
+
+impl Solution {
+    fn dfs(base: u32, last_digit: u32, n: u32, k: u32, result: &mut Vec<i32>) {
+        if n == 0 {
+            result.push(base as _);
+        } else {
+            if let Some(low) = last_digit.checked_sub(k) {
+                Self::dfs(base * 10 + low, low, n - 1, k, result);
+            }
+
+            let high = last_digit + k;
+
+            if high < 10 {
+                Self::dfs(base * 10 + high, high, n - 1, k, result);
+            }
+        }
+    }
+
+    pub fn nums_same_consec_diff(n: i32, k: i32) -> Vec<i32> {
+        let n = n.cast_unsigned();
+        let k = k.cast_unsigned();
+        let mut result = Vec::new();
+
+        if k == 0 {
+            let step = u32::pow(10, n) / 9;
+            let mut value = 0;
+
+            result.extend((0..9).map(|_| {
+                value += step;
+
+                value as i32
+            }));
+        } else {
+            for i in 1..10 {
+                Self::dfs(i, i, n - 1, k, &mut result);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #967](https://leetcode.cn/problems/numbers-with-same-consecutive-differences/description/) · [LeetCode #967](https://leetcode.com/problems/numbers-with-same-consecutive-differences/description/)。

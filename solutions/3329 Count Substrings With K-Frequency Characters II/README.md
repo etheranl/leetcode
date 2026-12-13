@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-with-k-frequency-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-with-k-frequency-characters-ii/description/) · [源码文件](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-with-k-frequency-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-with-k-frequency-characters-ii/description/) | 源码：[JavaScript](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.js) · [Go](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.go) · [Rust](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3329 Count Substrings With K-Frequency Characters II.js](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.js)
 
 ```javascript
@@ -138,9 +140,58 @@ function numberOfSubstrings(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3329 Count Substrings With K-Frequency Characters II.go](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-with-k-frequency-characters-ii/description/
+
+func numberOfSubstrings(s string, k int) (ans int64) {
+	l := 0
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+		for cnt[c-'a'] >= k {
+			cnt[s[l]-'a']--
+			l++
+		}
+		ans += int64(l)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3329 Count Substrings With K-Frequency Characters II.rs](./3329%20Count%20Substrings%20With%20K-Frequency%20Characters%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-with-k-frequency-characters-ii/description/
+
+impl Solution {
+    pub fn number_of_substrings(s: String, k: i32) -> i64 {
+        let s = s.as_bytes();
+        let mut l = 0usize;
+        let mut cnt = [0i32; 26];
+        let mut ans = 0i64;
+        for &c in s {
+            let idx = (c - b'a') as usize;
+            cnt[idx] += 1;
+            while cnt[idx] >= k {
+                cnt[(s[l] - b'a') as usize] -= 1;
+                l += 1;
+            }
+            ans += l as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3329](https://leetcode.cn/problems/count-substrings-with-k-frequency-characters-ii/description/) · [LeetCode #3329](https://leetcode.com/problems/count-substrings-with-k-frequency-characters-ii/description/)。

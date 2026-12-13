@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-morse-code-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-morse-code-words/description/) · [源码文件](./804%20Unique%20Morse%20Code%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-morse-code-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-morse-code-words/description/) | 源码：[JavaScript](./804%20Unique%20Morse%20Code%20Words.js) · [Go](./804%20Unique%20Morse%20Code%20Words.go) · [Rust](./804%20Unique%20Morse%20Code%20Words.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[804 Unique Morse Code Words.js](./804%20Unique%20Morse%20Code%20Words.js)
 
 ```javascript
@@ -145,9 +147,60 @@ function uniqueMorseRepresentations(words) {
 }
 ```
 
+### Go
+
+> 源码：[804 Unique Morse Code Words.go](./804%20Unique%20Morse%20Code%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-morse-code-words/description/
+
+func uniqueMorseRepresentations(words []string) int {
+	codes := []string{".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.",
+		"---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."}
+	s := make(map[string]bool)
+	for _, word := range words {
+		t := &strings.Builder{}
+		for _, c := range word {
+			t.WriteString(codes[c-'a'])
+		}
+		s[t.String()] = true
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[804 Unique Morse Code Words.rs](./804%20Unique%20Morse%20Code%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-morse-code-words/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn unique_morse_representations(words: Vec<String>) -> i32 {
+        const codes: [&str; 26] = [
+            ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..",
+            "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-",
+            "-.--", "--..",
+        ];
+        words
+            .iter()
+            .map(|word| {
+                word.as_bytes()
+                    .iter()
+                    .map(|v| codes[(v - b'a') as usize])
+                    .collect::<String>()
+            })
+            .collect::<HashSet<String>>()
+            .len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #804](https://leetcode.cn/problems/unique-morse-code-words/description/) · [LeetCode #804](https://leetcode.com/problems/unique-morse-code-words/description/)。

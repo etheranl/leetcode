@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`多边形`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-triangle-area/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-triangle-area/description/) · [源码文件](./812%20Largest%20Triangle%20Area.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-triangle-area/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-triangle-area/description/) | 源码：[JavaScript](./812%20Largest%20Triangle%20Area.js) · [Go](./812%20Largest%20Triangle%20Area.go) · [Rust](./812%20Largest%20Triangle%20Area.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[812 Largest Triangle Area.js](./812%20Largest%20Triangle%20Area.js)
 
 ```javascript
@@ -113,9 +115,72 @@ function largestTriangleArea(points) {
 }
 ```
 
+### Go
+
+> 源码：[812 Largest Triangle Area.go](./812%20Largest%20Triangle%20Area.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-triangle-area/description/
+
+func largestTriangleArea(points [][]int) float64 {
+	ans := 0.0
+	for _, p1 := range points {
+		x1, y1 := p1[0], p1[1]
+		for _, p2 := range points {
+			x2, y2 := p2[0], p2[1]
+			for _, p3 := range points {
+				x3, y3 := p3[0], p3[1]
+				u1, v1 := x2-x1, y2-y1
+				u2, v2 := x3-x1, y3-y1
+				t := float64(abs(u1*v2-u2*v1)) / 2.0
+				ans = math.Max(ans, t)
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[812 Largest Triangle Area.rs](./812%20Largest%20Triangle%20Area.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-triangle-area/description/
+
+impl Solution {
+    pub fn largest_triangle_area(points: Vec<Vec<i32>>) -> f64 {
+        let mut ans: f64 = 0.0;
+        for point1 in &points {
+            let (x1, y1) = (point1[0], point1[1]);
+            for point2 in &points {
+                let (x2, y2) = (point2[0], point2[1]);
+                for point3 in &points {
+                    let (x3, y3) = (point3[0], point3[1]);
+                    let u1 = x2 - x1;
+                    let v1 = y2 - y1;
+                    let u2 = x3 - x1;
+                    let v2 = y3 - y1;
+                    let t = ((u1 * v2 - u2 * v1) as f64).abs() / 2.0;
+                    ans = ans.max(t);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #812](https://leetcode.cn/problems/largest-triangle-area/description/) · [LeetCode #812](https://leetcode.com/problems/largest-triangle-area/description/)。

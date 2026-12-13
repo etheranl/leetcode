@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`记忆化`、`数组`、`哈希表`、`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-score-of-students-solving-math-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-score-of-students-solving-math-expression/description/) · [源码文件](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-score-of-students-solving-math-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-score-of-students-solving-math-expression/description/) | 源码：[JavaScript](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.js) · [Go](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.go) · [Rust](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2019 The Score of Students Solving Math Expression.js](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.js)
 
 ```javascript
@@ -225,9 +227,177 @@ function scoreOfStudents(s, answers) {
 }
 ```
 
+### Go
+
+> 源码：[2019 The Score of Students Solving Math Expression.go](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-score-of-students-solving-math-expression/description/
+
+func scoreOfStudents(s string, answers []int) int {
+	n := len(s)
+	x := cal(s)
+	m := (n + 1) >> 1
+	f := make([][]map[int]bool, m)
+	for i := range f {
+		f[i] = make([]map[int]bool, m)
+		for j := range f[i] {
+			f[i][j] = make(map[int]bool)
+		}
+		f[i][i][int(s[i<<1]-'0')] = true
+	}
+	for i := m - 1; i >= 0; i-- {
+		for j := i; j < m; j++ {
+			for k := i; k < j; k++ {
+				for l := range f[i][k] {
+					for r := range f[k+1][j] {
+						op := s[k<<1|1]
+						if op == '+' && l+r <= 1000 {
+							f[i][j][l+r] = true
+						} else if op == '*' && l*r <= 1000 {
+							f[i][j][l*r] = true
+						}
+					}
+				}
+			}
+		}
+	}
+	cnt := [1001]int{}
+	for _, v := range answers {
+		cnt[v]++
+	}
+	ans := cnt[x] * 5
+	for k, v := range cnt {
+		if k != x && f[0][m-1][k] {
+			ans += v << 1
+		}
+	}
+	return ans
+}
+
+func cal(s string) int {
+	res, pre := 0, int(s[0]-'0')
+	for i := 1; i < len(s); i += 2 {
+		cur := int(s[i+1] - '0')
+		if s[i] == '+' {
+			res += pre
+			pre = cur
+		} else {
+			pre *= cur
+		}
+	}
+	res += pre
+	return res
+}
+```
+
+### Rust
+
+> 源码：[2019 The Score of Students Solving Math Expression.rs](./2019%20The%20Score%20of%20Students%20Solving%20Math%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-score-of-students-solving-math-expression/description/
+
+impl Solution {
+    fn evaluate(s: &[u8]) -> u16 {
+        let (&first, rest) = s.split_first().unwrap();
+        let mut result = 0;
+        let mut term = u16::from(first - b'0');
+
+        for &[operator, rhs] in rest.as_chunks::<2>().0 {
+            let rhs = u16::from(rhs) - u16::from(b'0');
+
+            if operator == b'+' {
+                result += term;
+                term = rhs;
+            } else {
+                term *= rhs;
+            }
+        }
+
+        result + term
+    }
+
+    pub fn score_of_students(s: String, answers: Vec<i32>) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len() / 2 + 1;
+        let correct_answer = Self::evaluate(s);
+        let mut cache = vec![Vec::new(); n * n];
+        let mut values_set = [false; 1001];
+
+        for (&c, values) in s.iter().step_by(2).zip(&mut cache) {
+            values.push(u16::from(c - b'0'));
+        }
+
+        for operators in 1..n {
+            for start in 0..n - operators {
+                let mut values = Vec::new();
+
+                for left_operators in 0..operators {
+                    let left = &*cache[n * left_operators + start];
+                    let right = &*cache[n * (operators - 1 - left_operators) + start + left_operators + 1];
+
+                    if s[(start + left_operators) * 2 + 1] == b'+' {
+                        for &lhs in left {
+                            for &rhs in right {
+                                let x = lhs + rhs;
+
+                                if let Some(state @ false) = values_set.get_mut(usize::from(x)) {
+                                    *state = true;
+                                    values.push(x);
+                                }
+                            }
+                        }
+                    } else {
+                        for &lhs in left {
+                            for &rhs in right {
+                                if let Some(x) = lhs.checked_mul(rhs)
+                                    && let Some(state @ false) = values_set.get_mut(usize::from(x))
+                                {
+                                    *state = true;
+                                    values.push(x);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for &value in &values {
+                    values_set[usize::from(value)] = false;
+                }
+
+                cache[n * operators + start] = values;
+            }
+        }
+
+        for &value in &cache[n * (n - 1)] {
+            values_set[usize::from(value)] = true;
+        }
+
+        drop(cache);
+
+        answers
+            .iter()
+            .map(|&answer| {
+                let answer = answer as u16;
+
+                if answer == correct_answer {
+                    5
+                } else if values_set[usize::from(answer)] {
+                    2
+                } else {
+                    0
+                }
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2019](https://leetcode.cn/problems/the-score-of-students-solving-math-expression/description/) · [LeetCode #2019](https://leetcode.com/problems/the-score-of-students-solving-math-expression/description/)。

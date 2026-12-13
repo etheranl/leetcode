@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/description/) · [源码文件](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/description/) | 源码：[JavaScript](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.js) · [Go](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.go) · [Rust](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3042 Count Prefix and Suffix Pairs I.js](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.js)
 
 ```javascript
@@ -130,9 +132,51 @@ function countPrefixSuffixPairs(words) {
 }
 ```
 
+### Go
+
+> 源码：[3042 Count Prefix and Suffix Pairs I.go](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/description/
+
+func countPrefixSuffixPairs(words []string) (ans int) {
+	for i, s := range words {
+		for _, t := range words[i+1:] {
+			if strings.HasPrefix(t, s) && strings.HasSuffix(t, s) {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3042 Count Prefix and Suffix Pairs I.rs](./3042%20Count%20Prefix%20and%20Suffix%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/description/
+
+impl Solution {
+    pub fn count_prefix_suffix_pairs(words: Vec<String>) -> i32 {
+        let mut ans = 0;
+        for i in 0..words.len() {
+            let s = &words[i];
+            for t in &words[i + 1..] {
+                if t.starts_with(s.as_str()) && t.ends_with(s.as_str()) {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3042](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-i/description/) · [LeetCode #3042](https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/description/)。

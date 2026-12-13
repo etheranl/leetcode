@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-common-elements-between-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-common-elements-between-two-arrays/description/) · [源码文件](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-common-elements-between-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-common-elements-between-two-arrays/description/) | 源码：[JavaScript](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.js) · [Go](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.go) · [Rust](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2956 Find Common Elements Between Two Arrays.js](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.js)
 
 ```javascript
@@ -150,9 +152,61 @@ function findIntersectionValues(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2956 Find Common Elements Between Two Arrays.go](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-common-elements-between-two-arrays/description/
+
+func findIntersectionValues(nums1 []int, nums2 []int) []int {
+	s1 := [101]int{}
+	s2 := [101]int{}
+	for _, x := range nums1 {
+		s1[x] = 1
+	}
+	for _, x := range nums2 {
+		s2[x] = 1
+	}
+	ans := make([]int, 2)
+	for _, x := range nums1 {
+		ans[0] += s2[x]
+	}
+	for _, x := range nums2 {
+		ans[1] += s1[x]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2956 Find Common Elements Between Two Arrays.rs](./2956%20Find%20Common%20Elements%20Between%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-common-elements-between-two-arrays/description/
+
+impl Solution {
+    fn check(count: &[i32], target: &[i32]) -> i32 {
+        let mut buffer = [false; 100];
+
+        for &x in target {
+            buffer[x.cast_unsigned() as usize - 1] = true;
+        }
+
+        count.iter().filter(|&x| buffer[x.cast_unsigned() as usize - 1]).count() as _
+    }
+
+    pub fn find_intersection_values(nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<i32> {
+        vec![Self::check(&nums1, &nums2), Self::check(&nums2, &nums1)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2956](https://leetcode.cn/problems/find-common-elements-between-two-arrays/description/) · [LeetCode #2956](https://leetcode.com/problems/find-common-elements-between-two-arrays/description/)。

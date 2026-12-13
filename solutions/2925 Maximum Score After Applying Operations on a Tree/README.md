@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-applying-operations-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/description/) · [源码文件](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-applying-operations-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/description/) | 源码：[JavaScript](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.js) · [Go](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.go) · [Rust](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2925 Maximum Score After Applying Operations on a Tree.js](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.js)
 
 ```javascript
@@ -173,9 +175,86 @@ function maximumScoreAfterOperations(edges, values) {
 }
 ```
 
+### Go
+
+> 源码：[2925 Maximum Score After Applying Operations on a Tree.go](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/description/
+
+func maximumScoreAfterOperations(edges [][]int, values []int) int64 {
+	g := make([][]int, len(values))
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int, int) (int64, int64)
+	dfs = func(i, fa int) (int64, int64) {
+		a, b := int64(0), int64(0)
+		leaf := true
+		for _, j := range g[i] {
+			if j != fa {
+				leaf = false
+				aa, bb := dfs(j, i)
+				a += aa
+				b += bb
+			}
+		}
+		if leaf {
+			return int64(values[i]), int64(0)
+		}
+		return int64(values[i]) + a, max(int64(values[i])+b, a)
+	}
+	_, b := dfs(0, -1)
+	return b
+}
+```
+
+### Rust
+
+> 源码：[2925 Maximum Score After Applying Operations on a Tree.rs](./2925%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/description/
+
+impl Solution {
+    pub fn maximum_score_after_operations(edges: Vec<Vec<i32>>, values: Vec<i32>) -> i64 {
+        fn dfs(i: usize, fa: usize, g: &[Vec<usize>], values: &[i32]) -> (i64, i64) {
+            let mut a = 0i64;
+            let mut b = 0i64;
+            let mut leaf = true;
+            for &j in &g[i] {
+                if j != fa {
+                    leaf = false;
+                    let (aa, bb) = dfs(j, i, g, values);
+                    a += aa;
+                    b += bb;
+                }
+            }
+            let v = values[i] as i64;
+            if leaf {
+                (v, 0)
+            } else {
+                (v + a, (v + b).max(a))
+            }
+        }
+
+        let mut g = vec![Vec::new(); values.len()];
+        for e in edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let (_, b) = dfs(0, usize::MAX, &g, &values);
+        b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2925](https://leetcode.cn/problems/maximum-score-after-applying-operations-on-a-tree/description/) · [LeetCode #2925](https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/description/)。

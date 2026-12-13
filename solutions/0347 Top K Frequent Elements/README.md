@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`分治`、`桶排序`、`计数`、`快速选择`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/top-k-frequent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/top-k-frequent-elements/description/) · [源码文件](./347%20Top%20K%20Frequent%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/top-k-frequent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/top-k-frequent-elements/description/) | 源码：[JavaScript](./347%20Top%20K%20Frequent%20Elements.js) · [Go](./347%20Top%20K%20Frequent%20Elements.go) · [Rust](./347%20Top%20K%20Frequent%20Elements.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[347 Top K Frequent Elements.js](./347%20Top%20K%20Frequent%20Elements.js)
 
 ```javascript
@@ -123,9 +125,73 @@ var topKFrequent = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[347 Top K Frequent Elements.go](./347%20Top%20K%20Frequent%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/top-k-frequent-elements/description/
+
+func topKFrequent(nums []int, k int) []int {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	pq := hp{}
+	for x, c := range cnt {
+		heap.Push(&pq, pair{x, c})
+		if pq.Len() > k {
+			heap.Pop(&pq)
+		}
+	}
+	ans := make([]int, k)
+	for i := 0; i < k; i++ {
+		ans[i] = heap.Pop(&pq).(pair).v
+	}
+	return ans
+}
+
+type pair struct{ v, cnt int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].cnt < h[j].cnt }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[347 Top K Frequent Elements.rs](./347%20Top%20K%20Frequent%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/top-k-frequent-elements/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn top_k_frequent(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut cnt = HashMap::new();
+        for x in nums {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        let mut pq = BinaryHeap::with_capacity(k as usize);
+        for (&x, &c) in cnt.iter() {
+            pq.push(Reverse((c, x)));
+            if pq.len() > k as usize {
+                pq.pop();
+            }
+        }
+        pq.into_iter().map(|Reverse((_, x))| x).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #347](https://leetcode.cn/problems/top-k-frequent-elements/description/) · [LeetCode #347](https://leetcode.com/problems/top-k-frequent-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`回溯`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/factor-combinations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/factor-combinations/description/) · [源码文件](./254%20Factor%20Combinations.js)
+> [力扣中文题面](https://leetcode.cn/problems/factor-combinations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/factor-combinations/description/) | 源码：[JavaScript](./254%20Factor%20Combinations.js) · [Go](./254%20Factor%20Combinations.go) · [Rust](./254%20Factor%20Combinations.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[254 Factor Combinations.js](./254%20Factor%20Combinations.js)
 
 ```javascript
@@ -142,9 +144,71 @@ var getFactors = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[254 Factor Combinations.go](./254%20Factor%20Combinations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/factor-combinations/description/
+
+func getFactors(n int) [][]int {
+	t := []int{}
+	ans := [][]int{}
+	var dfs func(n, i int)
+	dfs = func(n, i int) {
+		if len(t) > 0 {
+			ans = append(ans, append(slices.Clone(t), n))
+		}
+		for j := i; j <= n/j; j++ {
+			if n%j == 0 {
+				t = append(t, j)
+				dfs(n/j, j)
+				t = t[:len(t)-1]
+			}
+		}
+	}
+	dfs(n, 2)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[254 Factor Combinations.rs](./254%20Factor%20Combinations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/factor-combinations/description/
+
+impl Solution {
+    pub fn get_factors(n: i32) -> Vec<Vec<i32>> {
+        let mut cur = vec![];
+        let mut res = vec![];
+        Self::dfs(2, n, &mut cur, &mut res);
+        res
+    }
+
+    fn dfs(start: i32, n: i32, cur: &mut Vec<i32>, all: &mut Vec<Vec<i32>>) {
+        if n == 1 {
+            if cur.len() > 1 {
+                all.push(cur.to_vec());
+            }
+        } else {
+            for i in start..=n {
+                if n % i == 0 {
+                    cur.push(i);
+                    Self::dfs(i, n / i, cur, all);
+                    cur.pop();
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #254](https://leetcode.cn/problems/factor-combinations/description/) · [LeetCode #254](https://leetcode.com/problems/factor-combinations/description/)。

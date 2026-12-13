@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-second-to-mark-indices-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-second-to-mark-indices-ii/description/) · [源码文件](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-second-to-mark-indices-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-second-to-mark-indices-ii/description/) | 源码：[JavaScript](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.js) · [Go](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.go) · [Rust](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3049 Earliest Second to Mark Indices II.js](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.js)
 
 ```javascript
@@ -228,10 +230,169 @@ var earliestSecondToMarkIndices = function(nums, changeIndices) {
 };
 ```
 
+### Go
+
+> 源码：[3049 Earliest Second to Mark Indices II.go](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-second-to-mark-indices-ii/description/
+
+import "container/heap"
+
+type minIntHeap []int
+
+func (h minIntHeap) Len() int           { return len(h) }
+func (h minIntHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h minIntHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minIntHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *minIntHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+func earliestSecondToMarkIndices(nums []int, changeIndices []int) int {
+	n := len(nums)
+	m := len(changeIndices)
+	firstIdx := make([]int, n)
+	for i := range firstIdx {
+		firstIdx[i] = -1
+	}
+	for i := m - 1; i >= 0; i-- {
+		idx := changeIndices[i] - 1
+		if nums[idx] > 0 {
+			firstIdx[idx] = i
+		}
+	}
+
+	total := int64(n)
+	minOps := int64(n)
+	for i := 0; i < n; i++ {
+		total += int64(nums[i])
+		if firstIdx[i] != -1 {
+			minOps++
+		} else {
+			minOps += int64(nums[i])
+		}
+	}
+	if minOps > int64(m) {
+		return -1
+	}
+
+	check := func(t int) bool {
+		var h minIntHeap
+		var saved int64
+		cnt := 0
+		for i := t - 1; i >= 0; i-- {
+			idx := changeIndices[i] - 1
+			if i != firstIdx[idx] {
+				cnt++
+				continue
+			}
+			val := nums[idx]
+			heap.Push(&h, val)
+			saved += int64(val)
+			if cnt > 0 {
+				cnt--
+			} else {
+				cnt++
+				saved -= int64(heap.Pop(&h).(int))
+			}
+		}
+		return total-(saved+int64(len(h))) <= int64(cnt)
+	}
+
+	left := int(minOps)
+	right := m
+	for left <= right {
+		mid := left + (right-left)/2
+		if check(mid) {
+			right = mid - 1
+		} else {
+			left = mid + 1
+		}
+	}
+	if left <= m {
+		return left
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3049 Earliest Second to Mark Indices II.rs](./3049%20Earliest%20Second%20to%20Mark%20Indices%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-second-to-mark-indices-ii/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn earliest_second_to_mark_indices(nums: Vec<i32>, change_indices: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let m = change_indices.len();
+        let mut first_idx = vec![usize::MAX; n];
+        for i in (0..m).rev() {
+            let idx = change_indices[i] as usize - 1;
+            if nums[idx] > 0 {
+                first_idx[idx] = i;
+            }
+        }
+        let mut total = n as i64;
+        let mut min_ops = n as i64;
+        for i in 0..n {
+            total += nums[i] as i64;
+            min_ops += if first_idx[i] != usize::MAX {
+                1
+            } else {
+                nums[i] as i64
+            };
+        }
+        let check = |t: usize| -> bool {
+            let mut min_heap: BinaryHeap<Reverse<i64>> = BinaryHeap::new();
+            let mut saved = 0i64;
+            let mut cnt = 0i64;
+            for i in (0..t).rev() {
+                let idx = change_indices[i] as usize - 1;
+                if first_idx[idx] != i {
+                    cnt += 1;
+                    continue;
+                }
+                let val = nums[idx] as i64;
+                min_heap.push(Reverse(val));
+                saved += val;
+                if cnt > 0 {
+                    cnt -= 1;
+                } else {
+                    cnt += 1;
+                    saved -= min_heap.pop().unwrap().0;
+                }
+            }
+            total - (saved + min_heap.len() as i64) <= cnt
+        };
+
+        let mut left = min_ops;
+        let mut right = m as i64;
+        while left <= right {
+            let mid = left + (right - left) / 2;
+            if check(mid as usize) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+        if left <= m as i64 { left as i32 } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3049](https://leetcode.cn/problems/earliest-second-to-mark-indices-ii/description/) · [LeetCode #3049](https://leetcode.com/problems/earliest-second-to-mark-indices-ii/description/)。

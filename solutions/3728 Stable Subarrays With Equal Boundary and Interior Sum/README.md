@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/) · [源码文件](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/) | 源码：[JavaScript](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.js) · [Go](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.go) · [Rust](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3728 Stable Subarrays With Equal Boundary and Interior Sum.js](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.js)
 
 ```javascript
@@ -169,9 +171,77 @@ function countStableSubarrays(capacity) {
 }
 ```
 
+### Go
+
+> 源码：[3728 Stable Subarrays With Equal Boundary and Interior Sum.go](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/
+
+func countStableSubarrays(capacity []int) (ans int64) {
+	n := len(capacity)
+	s := make([]int64, n+1)
+	for i := 1; i <= n; i++ {
+		s[i] = s[i-1] + int64(capacity[i-1])
+	}
+
+	type key struct {
+		first  int
+		second int64
+	}
+
+	cnt := make(map[key]int)
+
+	for r := 2; r < n; r++ {
+		l := r - 2
+		keyL := key{capacity[l], int64(capacity[l]) + s[l+1]}
+		cnt[keyL] += 1
+
+		keyR := key{capacity[r], s[r]}
+		ans += int64(cnt[keyR])
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3728 Stable Subarrays With Equal Boundary and Interior Sum.rs](./3728%20Stable%20Subarrays%20With%20Equal%20Boundary%20and%20Interior%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_stable_subarrays(capacity: Vec<i32>) -> i64 {
+        let n = capacity.len();
+        let mut s = vec![0i64; n + 1];
+        for i in 1..=n {
+            s[i] = s[i - 1] + capacity[i - 1] as i64;
+        }
+
+        let mut cnt: HashMap<(i32, i64), i64> = HashMap::new();
+        let mut ans = 0i64;
+        for r in 2..n {
+            let l = r - 2;
+            let key_l = (capacity[l], capacity[l] as i64 + s[l + 1]);
+            *cnt.entry(key_l).or_insert(0) += 1;
+
+            let key_r = (capacity[r], s[r]);
+            if let Some(&c) = cnt.get(&key_r) {
+                ans += c;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3728](https://leetcode.cn/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/) · [LeetCode #3728](https://leetcode.com/problems/stable-subarrays-with-equal-boundary-and-interior-sum/description/)。

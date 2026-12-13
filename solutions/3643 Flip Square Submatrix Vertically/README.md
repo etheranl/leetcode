@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-square-submatrix-vertically/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-square-submatrix-vertically/description/) · [源码文件](./3643%20Flip%20Square%20Submatrix%20Vertically.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-square-submatrix-vertically/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-square-submatrix-vertically/description/) | 源码：[JavaScript](./3643%20Flip%20Square%20Submatrix%20Vertically.js) · [Go](./3643%20Flip%20Square%20Submatrix%20Vertically.go) · [Rust](./3643%20Flip%20Square%20Submatrix%20Vertically.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3643 Flip Square Submatrix Vertically.js](./3643%20Flip%20Square%20Submatrix%20Vertically.js)
 
 ```javascript
@@ -141,9 +143,54 @@ function reverseSubmatrix(grid, x, y, k) {
 }
 ```
 
+### Go
+
+> 源码：[3643 Flip Square Submatrix Vertically.go](./3643%20Flip%20Square%20Submatrix%20Vertically.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-square-submatrix-vertically/description/
+
+func reverseSubmatrix(grid [][]int, x int, y int, k int) [][]int {
+	for i := x; i < x+k/2; i++ {
+		i2 := x + k - 1 - (i - x)
+		for j := y; j < y+k; j++ {
+			grid[i][j], grid[i2][j] = grid[i2][j], grid[i][j]
+		}
+	}
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[3643 Flip Square Submatrix Vertically.rs](./3643%20Flip%20Square%20Submatrix%20Vertically.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-square-submatrix-vertically/description/
+
+impl Solution {
+    pub fn reverse_submatrix(mut grid: Vec<Vec<i32>>, x: i32, y: i32, k: i32) -> Vec<Vec<i32>> {
+        let x = x as usize;
+        let y = y as usize;
+        let k = k as usize;
+
+        for i in x..(x + k / 2) {
+            let i2 = x + k - 1 - (i - x);
+            for j in y..(y + k) {
+                let t = grid[i][j];
+                grid[i][j] = grid[i2][j];
+                grid[i2][j] = t;
+            }
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3643](https://leetcode.cn/problems/flip-square-submatrix-vertically/description/) · [LeetCode #3643](https://leetcode.com/problems/flip-square-submatrix-vertically/description/)。

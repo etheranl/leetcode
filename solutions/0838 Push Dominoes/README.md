@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/push-dominoes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/push-dominoes/description/) · [源码文件](./838%20Push%20Dominoes.js)
+> [力扣中文题面](https://leetcode.cn/problems/push-dominoes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/push-dominoes/description/) | 源码：[JavaScript](./838%20Push%20Dominoes.js) · [Go](./838%20Push%20Dominoes.go) · [Rust](./838%20Push%20Dominoes.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[838 Push Dominoes.js](./838%20Push%20Dominoes.js)
 
 ```javascript
@@ -185,9 +187,120 @@ function pushDominoes(dominoes) {
 }
 ```
 
+### Go
+
+> 源码：[838 Push Dominoes.go](./838%20Push%20Dominoes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/push-dominoes/description/
+
+func pushDominoes(dominoes string) string {
+	n := len(dominoes)
+	q := []int{}
+	time := make([]int, n)
+	for i := range time {
+		time[i] = -1
+	}
+	force := make([][]byte, n)
+	for i, c := range dominoes {
+		if c != '.' {
+			q = append(q, i)
+			time[i] = 0
+			force[i] = append(force[i], byte(c))
+		}
+	}
+
+	ans := bytes.Repeat([]byte{'.'}, n)
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		if len(force[i]) > 1 {
+			continue
+		}
+		f := force[i][0]
+		ans[i] = f
+		j := i - 1
+		if f == 'R' {
+			j = i + 1
+		}
+		if 0 <= j && j < n {
+			t := time[i]
+			if time[j] == -1 {
+				q = append(q, j)
+				time[j] = t + 1
+				force[j] = append(force[j], f)
+			} else if time[j] == t+1 {
+				force[j] = append(force[j], f)
+			}
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[838 Push Dominoes.rs](./838%20Push%20Dominoes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/push-dominoes/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn push_dominoes(dominoes: String) -> String {
+        let mut distances = vec![0; dominoes.len()];
+        let mut prev_left = usize::MAX;
+
+        for (distance, (i, c)) in distances.iter_mut().zip(dominoes.bytes().enumerate()).rev() {
+            match c {
+                b'L' => prev_left = i,
+                b'R' => {
+                    *distance = usize::MAX;
+                    prev_left = usize::MAX;
+                }
+                _ => {
+                    *distance = if prev_left == usize::MAX {
+                        usize::MAX
+                    } else {
+                        prev_left - i
+                    }
+                }
+            }
+        }
+
+        let mut dominoes = dominoes.into_bytes();
+        let mut prev_right = usize::MAX;
+
+        for (i, (target, right_distance)) in dominoes.iter_mut().zip(distances).enumerate() {
+            match target {
+                b'L' => prev_right = usize::MAX,
+                b'R' => prev_right = i,
+                _ => {
+                    if prev_right == usize::MAX {
+                        if right_distance != usize::MAX {
+                            *target = b'L';
+                        }
+                    } else {
+                        match (i - prev_right).cmp(&right_distance) {
+                            Ordering::Less => *target = b'R',
+                            Ordering::Equal => {}
+                            Ordering::Greater => *target = b'L',
+                        }
+                    }
+                }
+            }
+        }
+
+        String::from_utf8(dominoes).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #838](https://leetcode.cn/problems/push-dominoes/description/) · [LeetCode #838](https://leetcode.com/problems/push-dominoes/description/)。

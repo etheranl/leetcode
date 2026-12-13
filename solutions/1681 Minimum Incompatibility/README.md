@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-incompatibility/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-incompatibility/description/) · [源码文件](./1681%20Minimum%20Incompatibility.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-incompatibility/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-incompatibility/description/) | 源码：[JavaScript](./1681%20Minimum%20Incompatibility.js) · [Go](./1681%20Minimum%20Incompatibility.go) · [Rust](./1681%20Minimum%20Incompatibility.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1681 Minimum Incompatibility.js](./1681%20Minimum%20Incompatibility.js)
 
 ```javascript
@@ -196,9 +198,176 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[1681 Minimum Incompatibility.go](./1681%20Minimum%20Incompatibility.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-incompatibility/description/
+
+func minimumIncompatibility(nums []int, k int) int {
+	n := len(nums)
+	m := n / k
+	const inf = 1 << 30
+	f := make([]int, 1<<n)
+	g := make([]int, 1<<n)
+	for i := range g {
+		f[i] = inf
+		g[i] = -1
+	}
+	for i := 1; i < 1<<n; i++ {
+		if bits.OnesCount(uint(i)) != m {
+			continue
+		}
+		s := map[int]struct{}{}
+		mi, mx := 20, 0
+		for j, x := range nums {
+			if i>>j&1 == 1 {
+				if _, ok := s[x]; ok {
+					break
+				}
+				s[x] = struct{}{}
+				mi = min(mi, x)
+				mx = max(mx, x)
+			}
+		}
+		if len(s) == m {
+			g[i] = mx - mi
+		}
+	}
+	f[0] = 0
+	for i := 0; i < 1<<n; i++ {
+		if f[i] == inf {
+			continue
+		}
+		s := map[int]struct{}{}
+		mask := 0
+		for j, x := range nums {
+			if _, ok := s[x]; !ok && i>>j&1 == 0 {
+				s[x] = struct{}{}
+				mask |= 1 << j
+			}
+		}
+		if len(s) < m {
+			continue
+		}
+		for j := mask; j > 0; j = (j - 1) & mask {
+			if g[j] != -1 {
+				f[i|j] = min(f[i|j], f[i]+g[j])
+			}
+		}
+	}
+	if f[1<<n-1] == inf {
+		return -1
+	}
+	return f[1<<n-1]
+}
+```
+
+### Rust
+
+> 源码：[1681 Minimum Incompatibility.rs](./1681%20Minimum%20Incompatibility.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-incompatibility/description/
+
+impl Solution {
+    fn normalize_nums(mut nums: Vec<i32>) -> ([u8; 16], u8) {
+        nums.sort_unstable();
+
+        let mut result = [0_u8; 16];
+        let n = nums.len() as u8;
+
+        for (target, source) in result.iter_mut().zip(nums) {
+            *target = source as _;
+        }
+
+        (result, n)
+    }
+
+    fn combinations(selected: u16, mut available: u16, mut available_count: u8, required: u8, f: &mut impl FnMut(u16)) {
+        if required == 0 {
+            f(selected);
+        } else {
+            for _ in 0..available_count - (required - 1) {
+                let last_bit = available.isolate_lowest_one();
+
+                available ^= last_bit;
+                available_count -= 1;
+
+                Self::combinations(selected | last_bit, available, available_count, required - 1, f);
+            }
+        }
+    }
+
+    pub fn minimum_incompatibility(nums: Vec<i32>, k: i32) -> i32 {
+        let (nums, n) = Self::normalize_nums(nums);
+        let total_bits = if n < 16 { (1_u16 << n) - 1 } else { u16::MAX };
+
+        #[expect(clippy::large_stack_arrays, reason = "by-design")]
+        let mut cache = [0_u8; 65536];
+
+        #[expect(clippy::large_stack_arrays, reason = "by-design")]
+        let mut set_incompatibility = [u8::MAX; 65536];
+
+        let set_size = n / k as u8;
+
+        Self::combinations(0, total_bits, n, set_size, &mut |bits| {
+            let mut x = bits;
+            let mut prev = 0;
+
+            while x != 0 {
+                let num = nums[x.trailing_zeros() as usize];
+
+                if num == prev {
+                    return;
+                }
+
+                prev = num;
+                x &= x - 1;
+            }
+
+            let min_value = nums[bits.trailing_zeros() as usize];
+            let max_value = nums[15 - bits.leading_zeros() as usize];
+
+            set_incompatibility[usize::from(bits)] = max_value - min_value;
+        });
+
+        let mut total_size = set_size;
+
+        while total_size <= n {
+            Self::combinations(0, total_bits, n, total_size, &mut |selected| {
+                let last_bit = selected.isolate_lowest_one();
+                let mut min_incompatibility = u8::MAX;
+
+                Self::combinations(
+                    last_bit,
+                    selected ^ last_bit,
+                    total_size - 1,
+                    set_size - 1,
+                    &mut |last_set| {
+                        min_incompatibility = min_incompatibility.min(
+                            cache[usize::from(selected ^ last_set)]
+                                .saturating_add(set_incompatibility[usize::from(last_set)]),
+                        );
+                    },
+                );
+
+                cache[usize::from(selected)] = min_incompatibility;
+            });
+
+            total_size += set_size;
+        }
+
+        i32::from(cache[usize::from(total_bits)] as i8)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1681](https://leetcode.cn/problems/minimum-incompatibility/description/) · [LeetCode #1681](https://leetcode.com/problems/minimum-incompatibility/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/capitalize-the-title/description/) · [LeetCode 英文题面](https://leetcode.com/problems/capitalize-the-title/description/) · [源码文件](./2129%20Capitalize%20the%20Title.js)
+> [力扣中文题面](https://leetcode.cn/problems/capitalize-the-title/description/) · [LeetCode 英文题面](https://leetcode.com/problems/capitalize-the-title/description/) | 源码：[JavaScript](./2129%20Capitalize%20the%20Title.js) · [Go](./2129%20Capitalize%20the%20Title.go) · [Rust](./2129%20Capitalize%20the%20Title.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2129 Capitalize the Title.js](./2129%20Capitalize%20the%20Title.js)
 
 ```javascript
@@ -116,9 +118,85 @@ function capitalizeTitle(title) {
 }
 ```
 
+### Go
+
+> 源码：[2129 Capitalize the Title.go](./2129%20Capitalize%20the%20Title.go)
+
+```go
+// @desc see:https://leetcode.com/problems/capitalize-the-title/description/
+
+func capitalizeTitle(title string) string {
+	title = strings.ToLower(title)
+	words := strings.Split(title, " ")
+	for i, s := range words {
+		if len(s) > 2 {
+			words[i] = strings.Title(s)
+		}
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[2129 Capitalize the Title.rs](./2129%20Capitalize%20the%20Title.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/capitalize-the-title/description/
+
+impl Solution {
+    pub fn capitalize_title(title: String) -> String {
+        let mut title = title.into_bytes();
+        let mut iter = title.iter_mut();
+
+        'outer: while let Some(c1) = iter.next() {
+            if let Some(c2) = iter.next() {
+                if *c2 == b' ' {
+                    c1.make_ascii_lowercase();
+                } else {
+                    c2.make_ascii_lowercase();
+
+                    if let Some(c3) = iter.next() {
+                        if *c3 == b' ' {
+                            c1.make_ascii_lowercase();
+                        } else {
+                            c1.make_ascii_uppercase();
+                            c3.make_ascii_lowercase();
+
+                            loop {
+                                if let Some(c) = iter.next() {
+                                    if *c == b' ' {
+                                        break;
+                                    }
+
+                                    c.make_ascii_lowercase();
+                                } else {
+                                    break 'outer;
+                                }
+                            }
+                        }
+                    } else {
+                        c1.make_ascii_lowercase();
+
+                        break;
+                    }
+                }
+            } else {
+                c1.make_ascii_lowercase();
+
+                break;
+            }
+        }
+
+        String::from_utf8(title).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2129](https://leetcode.cn/problems/capitalize-the-title/description/) · [LeetCode #2129](https://leetcode.com/problems/capitalize-the-title/description/)。

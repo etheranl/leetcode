@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/burst-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/burst-balloons/description/) · [源码文件](./312%20Burst%20Balloons.js)
+> [力扣中文题面](https://leetcode.cn/problems/burst-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/burst-balloons/description/) | 源码：[JavaScript](./312%20Burst%20Balloons.js) · [Go](./312%20Burst%20Balloons.go) · [Rust](./312%20Burst%20Balloons.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[312 Burst Balloons.js](./312%20Burst%20Balloons.js)
 
 ```javascript
@@ -129,9 +131,68 @@ var maxCoins = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[312 Burst Balloons.go](./312%20Burst%20Balloons.go)
+
+```go
+// @desc see:https://leetcode.com/problems/burst-balloons/description/
+
+func maxCoins(nums []int) int {
+    n := len(nums)
+    arr := make([]int, n+2)
+    arr[0] = 1
+    arr[n+1] = 1
+    copy(arr[1:], nums)
+    
+    f := make([][]int, n+2)
+    for i := range f {
+        f[i] = make([]int, n+2)
+    }
+
+    for i := n - 1; i >= 0; i-- {
+        for j := i + 2; j <= n+1; j++ {
+            for k := i + 1; k < j; k++ {
+                f[i][j] = max(f[i][j], f[i][k] + f[k][j] + arr[i]*arr[k]*arr[j])
+            }
+        }
+    }
+
+    return f[0][n+1]
+}
+```
+
+### Rust
+
+> 源码：[312 Burst Balloons.rs](./312%20Burst%20Balloons.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/burst-balloons/description/
+
+impl Solution {
+    pub fn max_coins(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut arr = vec![1; n + 2];
+        for i in 0..n {
+            arr[i + 1] = nums[i];
+        }
+
+        let mut f = vec![vec![0; n + 2]; n + 2];
+        for i in (0..n).rev() {
+            for j in i + 2..n + 2 {
+                for k in i + 1..j {
+                    f[i][j] = f[i][j].max(f[i][k] + f[k][j] + arr[i] * arr[k] * arr[j]);
+                }
+            }
+        }
+        f[0][n + 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #312](https://leetcode.cn/problems/burst-balloons/description/) · [LeetCode #312](https://leetcode.com/problems/burst-balloons/description/)。

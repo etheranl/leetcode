@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-positive-sum-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-positive-sum-subarray/description/) · [源码文件](./3364%20Minimum%20Positive%20Sum%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-positive-sum-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-positive-sum-subarray/description/) | 源码：[JavaScript](./3364%20Minimum%20Positive%20Sum%20Subarray.js) · [Go](./3364%20Minimum%20Positive%20Sum%20Subarray.go) · [Rust](./3364%20Minimum%20Positive%20Sum%20Subarray.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3364 Minimum Positive Sum Subarray.js](./3364%20Minimum%20Positive%20Sum%20Subarray.js)
 
 ```javascript
@@ -151,9 +153,77 @@ function minimumSumSubarray(nums, l, r) {
 }
 ```
 
+### Go
+
+> 源码：[3364 Minimum Positive Sum Subarray.go](./3364%20Minimum%20Positive%20Sum%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-positive-sum-subarray/description/
+
+func minimumSumSubarray(nums []int, l int, r int) int {
+	const inf int = 1 << 30
+	ans := inf
+	for i := range nums {
+		s := 0
+		for j := i; j < len(nums); j++ {
+			s += nums[j]
+			k := j - i + 1
+			if k >= l && k <= r && s > 0 {
+				ans = min(ans, s)
+			}
+		}
+	}
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3364 Minimum Positive Sum Subarray.rs](./3364%20Minimum%20Positive%20Sum%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-positive-sum-subarray/description/
+
+impl Solution {
+    pub fn minimum_sum_subarray(nums: Vec<i32>, l: i32, r: i32) -> i32 {
+        let mut nums = nums;
+        let mut sum = 0;
+
+        for num in &mut nums {
+            sum += *num;
+            *num = sum;
+        }
+
+        let mut result = u32::MAX;
+
+        for window_size in l.cast_unsigned() as usize..=r.cast_unsigned() as usize {
+            let mut left = 0;
+
+            nums.iter()
+                .zip(&nums[window_size - 1..])
+                .for_each(|(&new_left, right)| {
+                    let sum = right - left;
+
+                    if sum > 0 {
+                        result = result.min(sum.cast_unsigned());
+                    }
+
+                    left = new_left;
+                });
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3364](https://leetcode.cn/problems/minimum-positive-sum-subarray/description/) · [LeetCode #3364](https://leetcode.com/problems/minimum-positive-sum-subarray/description/)。

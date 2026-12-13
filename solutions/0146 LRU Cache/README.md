@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`链表`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lru-cache/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lru-cache/description/) · [源码文件](./146%20LRU%20Cache.js)
+> [力扣中文题面](https://leetcode.cn/problems/lru-cache/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lru-cache/description/) | 源码：[JavaScript](./146%20LRU%20Cache.js) · [Go](./146%20LRU%20Cache.go) · [Rust](./146%20LRU%20Cache.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[146 LRU Cache.js](./146%20LRU%20Cache.js)
 
 ```javascript
@@ -153,9 +155,226 @@ LRUCache.prototype.put = function (key, value) {
 };
 ```
 
+### Go
+
+> 源码：[146 LRU Cache.go](./146%20LRU%20Cache.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lru-cache/description/
+
+type Node struct {
+	key, val   int
+	prev, next *Node
+}
+
+type LRUCache struct {
+	size, capacity int
+	head, tail     *Node
+	cache          map[int]*Node
+}
+
+func Constructor(capacity int) LRUCache {
+	head := &Node{}
+	tail := &Node{}
+	head.next = tail
+	tail.prev = head
+	return LRUCache{
+		capacity: capacity,
+		head:     head,
+		tail:     tail,
+		cache:    make(map[int]*Node),
+	}
+}
+
+func (this *LRUCache) Get(key int) int {
+	if node, exists := this.cache[key]; exists {
+		this.removeNode(node)
+		this.addToHead(node)
+		return node.val
+	}
+	return -1
+}
+
+func (this *LRUCache) Put(key int, value int) {
+	if node, exists := this.cache[key]; exists {
+		this.removeNode(node)
+		node.val = value
+		this.addToHead(node)
+	} else {
+		node := &Node{key: key, val: value}
+		this.cache[key] = node
+		this.addToHead(node)
+		if this.size++; this.size > this.capacity {
+			node = this.tail.prev
+			delete(this.cache, node.key)
+			this.removeNode(node)
+			this.size--
+		}
+	}
+}
+
+func (this *LRUCache) removeNode(node *Node) {
+	node.prev.next = node.next
+	node.next.prev = node.prev
+}
+
+func (this *LRUCache) addToHead(node *Node) {
+	node.next = this.head.next
+	node.prev = this.head
+	this.head.next = node
+	node.next.prev = node
+}
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * obj := Constructor(capacity);
+ * param_1 := obj.Get(key);
+ * obj.Put(key,value);
+ */
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * obj := Constructor(capacity);
+ * param_1 := obj.Get(key);
+ * obj.Put(key,value);
+ */
+```
+
+### Rust
+
+> 源码：[146 LRU Cache.rs](./146%20LRU%20Cache.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lru-cache/description/
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+struct Node {
+    key: i32,
+    value: i32,
+    prev: Option<Rc<RefCell<Node>>>,
+    next: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    fn new(key: i32, value: i32) -> Self {
+        Self {
+            key,
+            value,
+            prev: None,
+            next: None,
+        }
+    }
+}
+
+struct LRUCache {
+    capacity: usize,
+    cache: HashMap<i32, Rc<RefCell<Node>>>,
+    head: Option<Rc<RefCell<Node>>>,
+    tail: Option<Rc<RefCell<Node>>>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl LRUCache {
+    fn new(capacity: i32) -> Self {
+        Self {
+            capacity: capacity as usize,
+            cache: HashMap::new(),
+            head: None,
+            tail: None,
+        }
+    }
+
+    fn get(&mut self, key: i32) -> i32 {
+        match self.cache.get(&key) {
+            Some(node) => {
+                let node = Rc::clone(node);
+                self.remove(&node);
+                self.push_front(&node);
+                let value = node.borrow().value;
+                value
+            }
+            None => -1,
+        }
+    }
+
+    fn put(&mut self, key: i32, value: i32) {
+        match self.cache.get(&key) {
+            Some(node) => {
+                let node = Rc::clone(node);
+                node.borrow_mut().value = value;
+                self.remove(&node);
+                self.push_front(&node);
+            }
+            None => {
+                let node = Rc::new(RefCell::new(Node::new(key, value)));
+                self.cache.insert(key, Rc::clone(&node));
+                self.push_front(&node);
+                if self.cache.len() > self.capacity {
+                    let back_key = self.pop_back().unwrap().borrow().key;
+                    self.cache.remove(&back_key);
+                }
+            }
+        };
+    }
+
+    fn push_front(&mut self, node: &Rc<RefCell<Node>>) {
+        match self.head.take() {
+            Some(head) => {
+                head.borrow_mut().prev = Some(Rc::clone(node));
+                node.borrow_mut().prev = None;
+                node.borrow_mut().next = Some(head);
+                self.head = Some(Rc::clone(node));
+            }
+            None => {
+                self.head = Some(Rc::clone(node));
+                self.tail = Some(Rc::clone(node));
+            }
+        };
+    }
+
+    fn remove(&mut self, node: &Rc<RefCell<Node>>) {
+        match (node.borrow().prev.as_ref(), node.borrow().next.as_ref()) {
+            (None, None) => {
+                self.head = None;
+                self.tail = None;
+            }
+            (None, Some(next)) => {
+                self.head = Some(Rc::clone(next));
+                next.borrow_mut().prev = None;
+            }
+            (Some(prev), None) => {
+                self.tail = Some(Rc::clone(prev));
+                prev.borrow_mut().next = None;
+            }
+            (Some(prev), Some(next)) => {
+                next.borrow_mut().prev = Some(Rc::clone(prev));
+                prev.borrow_mut().next = Some(Rc::clone(next));
+            }
+        };
+    }
+
+    fn pop_back(&mut self) -> Option<Rc<RefCell<Node>>> {
+        match self.tail.take() {
+            Some(tail) => {
+                self.remove(&tail);
+                Some(tail)
+            }
+            None => None,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #146](https://leetcode.cn/problems/lru-cache/description/) · [LeetCode #146](https://leetcode.com/problems/lru-cache/description/)。

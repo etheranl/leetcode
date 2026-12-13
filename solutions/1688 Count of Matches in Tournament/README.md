@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-matches-in-tournament/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-matches-in-tournament/description/) · [源码文件](./1688%20Count%20of%20Matches%20in%20Tournament.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-matches-in-tournament/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-matches-in-tournament/description/) | 源码：[JavaScript](./1688%20Count%20of%20Matches%20in%20Tournament.js) · [Go](./1688%20Count%20of%20Matches%20in%20Tournament.go) · [Rust](./1688%20Count%20of%20Matches%20in%20Tournament.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1688 Count of Matches in Tournament.js](./1688%20Count%20of%20Matches%20in%20Tournament.js)
 
 ```javascript
@@ -100,9 +102,36 @@ var numberOfMatches = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1688 Count of Matches in Tournament.go](./1688%20Count%20of%20Matches%20in%20Tournament.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-matches-in-tournament/description/
+
+func numberOfMatches(n int) int {
+	return n - 1
+}
+```
+
+### Rust
+
+> 源码：[1688 Count of Matches in Tournament.rs](./1688%20Count%20of%20Matches%20in%20Tournament.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-matches-in-tournament/description/
+
+impl Solution {
+    pub fn number_of_matches(n: i32) -> i32 {
+        n - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1688](https://leetcode.cn/problems/count-of-matches-in-tournament/description/) · [LeetCode #1688](https://leetcode.com/problems/count-of-matches-in-tournament/description/)。

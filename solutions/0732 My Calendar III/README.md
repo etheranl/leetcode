@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`二分查找`、`有序集合`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/my-calendar-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-iii/description/) · [源码文件](./732%20My%20Calendar%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/my-calendar-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-iii/description/) | 源码：[JavaScript](./732%20My%20Calendar%20III.js) · [Go](./732%20My%20Calendar%20III.go) · [Rust](./732%20My%20Calendar%20III.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[732 My Calendar III.js](./732%20My%20Calendar%20III.js)
 
 ```javascript
@@ -207,9 +209,164 @@ class MyCalendarThree {
 }
 ```
 
+### Go
+
+> 源码：[732 My Calendar III.go](./732%20My%20Calendar%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/my-calendar-iii/description/
+
+type node struct {
+	left      *node
+	right     *node
+	l, mid, r int
+	v, add    int
+}
+
+func newNode(l, r int) *node {
+	return &node{
+		l:   l,
+		r:   r,
+		mid: int(uint(l+r) >> 1),
+	}
+}
+
+type segmentTree struct {
+	root *node
+}
+
+func newSegmentTree() *segmentTree {
+	return &segmentTree{
+		root: newNode(1, 1e9+1),
+	}
+}
+
+func (t *segmentTree) modify(l, r, v int, n *node) {
+	if l > r {
+		return
+	}
+	if n.l >= l && n.r <= r {
+		n.v += v
+		n.add += v
+		return
+	}
+	t.pushdown(n)
+	if l <= n.mid {
+		t.modify(l, r, v, n.left)
+	}
+	if r > n.mid {
+		t.modify(l, r, v, n.right)
+	}
+	t.pushup(n)
+}
+
+func (t *segmentTree) query(l, r int, n *node) int {
+	if l > r {
+		return 0
+	}
+	if n.l >= l && n.r <= r {
+		return n.v
+	}
+	t.pushdown(n)
+	v := 0
+	if l <= n.mid {
+		v = max(v, t.query(l, r, n.left))
+	}
+	if r > n.mid {
+		v = max(v, t.query(l, r, n.right))
+	}
+	return v
+}
+
+func (t *segmentTree) pushup(n *node) {
+	n.v = max(n.left.v, n.right.v)
+}
+
+func (t *segmentTree) pushdown(n *node) {
+	if n.left == nil {
+		n.left = newNode(n.l, n.mid)
+	}
+	if n.right == nil {
+		n.right = newNode(n.mid+1, n.r)
+	}
+	if n.add != 0 {
+		n.left.add += n.add
+		n.right.add += n.add
+		n.left.v += n.add
+		n.right.v += n.add
+		n.add = 0
+	}
+}
+
+type MyCalendarThree struct {
+	tree *segmentTree
+}
+
+func Constructor() MyCalendarThree {
+	return MyCalendarThree{newSegmentTree()}
+}
+
+func (this *MyCalendarThree) Book(start int, end int) int {
+	this.tree.modify(start+1, end, 1, this.tree.root)
+	return this.tree.query(1, int(1e9)+1, this.tree.root)
+}
+
+/**
+ * Your MyCalendarThree object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Book(start,end);
+ */
+```
+
+### Rust
+
+> 源码：[732 My Calendar III.rs](./732%20My%20Calendar%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/my-calendar-iii/description/
+
+use std::collections::BTreeMap;
+
+pub struct MyCalendarThree {
+    events: BTreeMap<i32, i32>,
+    max_booking: i32,
+}
+
+impl MyCalendarThree {
+    fn new() -> Self {
+        Self {
+            events: BTreeMap::new(),
+            max_booking: 0,
+        }
+    }
+
+    fn book(&mut self, left: i32, right: i32) -> i32 {
+        self.events.entry(left).and_modify(|event| *event += 1).or_insert(1);
+        self.events.entry(right).and_modify(|event| *event -= 1).or_insert(-1);
+
+        let mut max_count = 0;
+        let mut count = 0;
+
+        for (&x, &event) in &self.events {
+            if x < right {
+                count += event;
+                max_count = max_count.max(count);
+            } else {
+                break;
+            }
+        }
+
+        self.max_booking = max_count.max(self.max_booking);
+
+        self.max_booking
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #732](https://leetcode.cn/problems/my-calendar-iii/description/) · [LeetCode #732](https://leetcode.com/problems/my-calendar-iii/description/)。

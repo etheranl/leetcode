@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ternary-expression-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ternary-expression-parser/description/) · [源码文件](./439%20Ternary%20Expression%20Parser.js)
+> [力扣中文题面](https://leetcode.cn/problems/ternary-expression-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ternary-expression-parser/description/) | 源码：[JavaScript](./439%20Ternary%20Expression%20Parser.js) · [Go](./439%20Ternary%20Expression%20Parser.go) · [Rust](./439%20Ternary%20Expression%20Parser.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[439 Ternary Expression Parser.js](./439%20Ternary%20Expression%20Parser.js)
 
 ```javascript
@@ -135,9 +137,87 @@ var parseTernary = function(expression) {
 };
 ```
 
+### Go
+
+> 源码：[439 Ternary Expression Parser.go](./439%20Ternary%20Expression%20Parser.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ternary-expression-parser/description/
+
+func parseTernary(expression string) string {
+	stk := []byte{}
+	cond := false
+	for i := len(expression) - 1; i >= 0; i-- {
+		c := expression[i]
+		if c == ':' {
+			continue
+		}
+		if c == '?' {
+			cond = true
+		} else {
+			if cond {
+				if c == 'T' {
+					x := stk[len(stk)-1]
+					stk = stk[:len(stk)-2]
+					stk = append(stk, x)
+				} else {
+					stk = stk[:len(stk)-1]
+				}
+				cond = false
+			} else {
+				stk = append(stk, c)
+			}
+		}
+	}
+	return string(stk[0])
+}
+```
+
+### Rust
+
+> 源码：[439 Ternary Expression Parser.rs](./439%20Ternary%20Expression%20Parser.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ternary-expression-parser/description/
+
+impl Solution {
+    pub fn parse_ternary(expression: String) -> String {
+        let expression: Vec<char> = expression.chars().collect();
+        Self::parse(&expression).iter().copied().collect()
+    }
+
+    fn parse(expression: &[char]) -> &[char] {
+        let n = expression.len();
+        if n == 1 {
+            expression
+        } else {
+            let mut count = 1;
+            for i in 2..n {
+                if expression[i] == '?' {
+                    count += 1;
+                    continue;
+                }
+                if expression[i] == ':' {
+                    count -= 1;
+                    if count == 0 {
+                        return if expression[0] == 'T' {
+                            Self::parse(&expression[2..i])
+                        } else {
+                            Self::parse(&expression[i + 1..])
+                        };
+                    }
+                }
+            }
+            &[]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #439](https://leetcode.cn/problems/ternary-expression-parser/description/) · [LeetCode #439](https://leetcode.com/problems/ternary-expression-parser/description/)。

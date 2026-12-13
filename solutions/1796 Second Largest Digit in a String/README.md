@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/second-largest-digit-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-largest-digit-in-a-string/description/) · [源码文件](./1796%20Second%20Largest%20Digit%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/second-largest-digit-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-largest-digit-in-a-string/description/) | 源码：[JavaScript](./1796%20Second%20Largest%20Digit%20in%20a%20String.js) · [Go](./1796%20Second%20Largest%20Digit%20in%20a%20String.go) · [Rust](./1796%20Second%20Largest%20Digit%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1796 Second Largest Digit in a String.js](./1796%20Second%20Largest%20Digit%20in%20a%20String.js)
 
 ```javascript
@@ -121,9 +123,59 @@ function secondHighest(s) {
 }
 ```
 
+### Go
+
+> 源码：[1796 Second Largest Digit in a String.go](./1796%20Second%20Largest%20Digit%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/second-largest-digit-in-a-string/description/
+
+func secondHighest(s string) int {
+	a, b := -1, -1
+	for _, c := range s {
+		if c >= '0' && c <= '9' {
+			v := int(c - '0')
+			if v > a {
+				b, a = a, v
+			} else if v > b && v < a {
+				b = v
+			}
+		}
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[1796 Second Largest Digit in a String.rs](./1796%20Second%20Largest%20Digit%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/second-largest-digit-in-a-string/description/
+
+impl Solution {
+    pub fn second_highest(s: String) -> i32 {
+        let mut first = -1;
+        let mut second = -1;
+        for c in s.as_bytes() {
+            if char::is_digit(*c as char, 10) {
+                let num = (c - b'0') as i32;
+                if first < num {
+                    second = first;
+                    first = num;
+                } else if num < first && second < num {
+                    second = num;
+                }
+            }
+        }
+        second
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1796](https://leetcode.cn/problems/second-largest-digit-in-a-string/description/) · [LeetCode #1796](https://leetcode.com/problems/second-largest-digit-in-a-string/description/)。

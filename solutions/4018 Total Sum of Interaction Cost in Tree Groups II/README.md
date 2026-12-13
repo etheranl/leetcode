@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/) · [源码文件](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/) | 源码：[JavaScript](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.js) · [Go](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.go) · [Rust](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4018 Total Sum of Interaction Cost in Tree Groups II.js](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.js)
 
 ```javascript
@@ -227,10 +229,166 @@ var interactionCosts = function(n, edges, group) {
 };
 ```
 
+### Go
+
+> 源码：[4018 Total Sum of Interaction Cost in Tree Groups II.go](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/
+
+func interactionCosts(n int, edges [][]int, group []int) int64 {
+	adj := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		adj[u] = append(adj[u], v)
+		adj[v] = append(adj[v], u)
+	}
+
+	total := make([]int64, n+1)
+	for i := 0; i < n; i++ {
+		total[group[i]]++
+	}
+
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	order := make([]int, n)
+	stk := []int{0}
+	ordLen := 0
+	for len(stk) > 0 {
+		u := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		order[ordLen] = u
+		ordLen++
+		p := parent[u]
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			parent[v] = u
+			stk = append(stk, v)
+		}
+	}
+
+	cnt := make([]map[int]int64, n)
+	cnt2 := make([]int64, n)
+	var result int64
+	for idx := ordLen - 1; idx >= 0; idx-- {
+		u := order[idx]
+		g0 := group[u]
+		mp := map[int]int64{g0: 1}
+		sum := total[g0] - 1
+		p := parent[u]
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			childMp := cnt[v]
+			cnt[v] = nil
+			if len(mp) < len(childMp) {
+				mp, childMp = childMp, mp
+				sum = cnt2[v]
+			}
+			for g, c := range childMp {
+				cur := mp[g]
+				nxt := cur + c
+				tot := total[g]
+				sum += nxt*(tot-nxt) - cur*(tot-cur)
+				mp[g] = nxt
+			}
+		}
+		cnt[u] = mp
+		cnt2[u] = sum
+		result += sum
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4018 Total Sum of Interaction Cost in Tree Groups II.rs](./4018%20Total%20Sum%20of%20Interaction%20Cost%20in%20Tree%20Groups%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn interaction_costs(n: i32, edges: Vec<Vec<i32>>, group: Vec<i32>) -> i64 {
+        let n = n as usize;
+        let mut adj = vec![Vec::new(); n];
+        for e in &edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+
+        let mut total = vec![0i64; n + 1];
+        for &g in &group {
+            total[g as usize] += 1;
+        }
+
+        let mut parent = vec![usize::MAX; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stk = vec![0usize];
+        while let Some(u) = stk.pop() {
+            order.push(u);
+            let p = parent[u];
+            for &v in &adj[u] {
+                if v != p {
+                    parent[v] = u;
+                    stk.push(v);
+                }
+            }
+        }
+
+        let mut cnt: Vec<HashMap<i32, i64>> = vec![HashMap::new(); n];
+        let mut cnt2 = vec![0i64; n];
+        let mut result = 0i64;
+
+        for &u in order.iter().rev() {
+            let g0 = group[u];
+            let mut mp = HashMap::new();
+            mp.insert(g0, 1i64);
+            let mut sum = total[g0 as usize] - 1;
+            let p = parent[u];
+
+            for &v in &adj[u] {
+                if v == p {
+                    continue;
+                }
+                let mut child_mp = std::mem::take(&mut cnt[v]);
+                let mut child_sum = cnt2[v];
+                if mp.len() < child_mp.len() {
+                    std::mem::swap(&mut mp, &mut child_mp);
+                    std::mem::swap(&mut sum, &mut child_sum);
+                }
+                for (g, c) in child_mp {
+                    let tot = total[g as usize];
+                    let entry = mp.entry(g).or_insert(0);
+                    let cur = *entry;
+                    let nxt = cur + c;
+                    sum += nxt * (tot - nxt) - cur * (tot - cur);
+                    *entry = nxt;
+                }
+            }
+
+            cnt[u] = mp;
+            cnt2[u] = sum;
+            result += sum;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4018](https://leetcode.cn/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/) · [LeetCode #4018](https://leetcode.com/problems/total-sum-of-interaction-cost-in-tree-groups-ii/description/)。

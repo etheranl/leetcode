@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`深度优先搜索`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nested-list-weight-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nested-list-weight-sum-ii/description/) · [源码文件](./364%20Nested%20List%20Weight%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/nested-list-weight-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nested-list-weight-sum-ii/description/) | 源码：[JavaScript](./364%20Nested%20List%20Weight%20Sum%20II.js) · [Go](./364%20Nested%20List%20Weight%20Sum%20II.go) · [Rust](./364%20Nested%20List%20Weight%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[364 Nested List Weight Sum II.js](./364%20Nested%20List%20Weight%20Sum%20II.js)
 
 ```javascript
@@ -202,9 +204,96 @@ var depthSumInverse = function (nestedList) {
 };
 ```
 
+### Go
+
+> 源码：[364 Nested List Weight Sum II.go](./364%20Nested%20List%20Weight%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nested-list-weight-sum-ii/description/
+
+/**
+ * // This is the interface that allows for creating nested lists.
+ * // You should not implement it, or speculate about its implementation
+ * type NestedInteger struct {
+ * }
+ *
+ * // Return true if this NestedInteger holds a single integer, rather than a nested list.
+ * func (n NestedInteger) IsInteger() bool {}
+ *
+ * // Return the single integer that this NestedInteger holds, if it holds a single integer
+ * // The result is undefined if this NestedInteger holds a nested list
+ * // So before calling this method, you should have a check
+ * func (n NestedInteger) GetInteger() int {}
+ *
+ * // Set this NestedInteger to hold a single integer.
+ * func (n *NestedInteger) SetInteger(value int) {}
+ *
+ * // Set this NestedInteger to hold a nested list and adds a nested integer to it.
+ * func (n *NestedInteger) Add(elem NestedInteger) {}
+ *
+ * // Return the nested list that this NestedInteger holds, if it holds a nested list
+ * // The list length is zero if this NestedInteger holds a single integer
+ * // You can access NestedInteger's List element directly if you want to modify it
+ * func (n NestedInteger) GetList() []*NestedInteger {}
+ */
+func depthSumInverse(nestedList []*NestedInteger) int {
+	var maxDepth, ws, s int
+	var dfs func(*NestedInteger, int)
+	dfs = func(x *NestedInteger, d int) {
+		maxDepth = max(maxDepth, d)
+		if x.IsInteger() {
+			ws += x.GetInteger() * d
+			s += x.GetInteger()
+		} else {
+			for _, y := range x.GetList() {
+				dfs(y, d+1)
+			}
+		}
+	}
+	for _, x := range nestedList {
+		dfs(x, 1)
+	}
+	return (maxDepth+1)*s - ws
+}
+```
+
+### Rust
+
+> 源码：[364 Nested List Weight Sum II.rs](./364%20Nested%20List%20Weight%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nested-list-weight-sum-ii/description/
+
+impl Solution {
+    pub fn depth_sum_inverse(nested_list: Vec<NestedInteger>) -> i32 {
+        use NestedInteger::*;
+        let mut weighted = 0;
+        let mut unweighted = 0;
+        let mut v: Vec<NestedInteger> = nested_list;
+        while !v.is_empty() {
+            let mut u: Vec<NestedInteger> = vec![];
+            for n in v.into_iter() {
+                match n {
+                    Int(x) => unweighted += x,
+                    List(v) => {
+                        for x in v.into_iter() {
+                            u.push(x);
+                        }
+                    }
+                }
+            }
+            weighted += unweighted;
+            v = u;
+        }
+        weighted
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #364](https://leetcode.cn/problems/nested-list-weight-sum-ii/description/) · [LeetCode #364](https://leetcode.com/problems/nested-list-weight-sum-ii/description/)。

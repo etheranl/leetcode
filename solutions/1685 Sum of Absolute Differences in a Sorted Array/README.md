@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-absolute-differences-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-absolute-differences-in-a-sorted-array/description/) · [源码文件](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-absolute-differences-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-absolute-differences-in-a-sorted-array/description/) | 源码：[JavaScript](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.js) · [Go](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.go) · [Rust](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1685 Sum of Absolute Differences in a Sorted Array.js](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.js)
 
 ```javascript
@@ -113,9 +115,56 @@ var getSumAbsoluteDifferences = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1685 Sum of Absolute Differences in a Sorted Array.go](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-absolute-differences-in-a-sorted-array/description/
+
+func getSumAbsoluteDifferences(nums []int) (ans []int) {
+	var s, t int
+	for _, x := range nums {
+		s += x
+	}
+	for i, x := range nums {
+		v := x*i - t + s - t - x*(len(nums)-i)
+		ans = append(ans, v)
+		t += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1685 Sum of Absolute Differences in a Sorted Array.rs](./1685%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-absolute-differences-in-a-sorted-array/description/
+
+impl Solution {
+    pub fn get_sum_absolute_differences(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let n = nums.len() as i32;
+        let total_sum = nums.iter().sum::<i32>();
+        let mut sum = 0;
+
+        for (i, target) in (1..).zip(&mut nums) {
+            sum += *target;
+
+            *target = *target * (i * 2 - n) + total_sum - sum * 2;
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1685](https://leetcode.cn/problems/sum-of-absolute-differences-in-a-sorted-array/description/) · [LeetCode #1685](https://leetcode.com/problems/sum-of-absolute-differences-in-a-sorted-array/description/)。

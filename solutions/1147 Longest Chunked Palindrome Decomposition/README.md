@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`、`动态规划`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-chunked-palindrome-decomposition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-chunked-palindrome-decomposition/description/) · [源码文件](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-chunked-palindrome-decomposition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-chunked-palindrome-decomposition/description/) | 源码：[JavaScript](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.js) · [Go](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.go) · [Rust](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1147 Longest Chunked Palindrome Decomposition.js](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.js)
 
 ```javascript
@@ -143,9 +145,99 @@ function longestDecomposition(text) {
 }
 ```
 
+### Go
+
+> 源码：[1147 Longest Chunked Palindrome Decomposition.go](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-chunked-palindrome-decomposition/description/
+
+func longestDecomposition(text string) (ans int) {
+	for i, j := 0, len(text)-1; i <= j; {
+		ok := false
+		for k := 1; i+k-1 < j-k+1; k++ {
+			if text[i:i+k] == text[j-k+1:j+1] {
+				ans += 2
+				i += k
+				j -= k
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			ans++
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1147 Longest Chunked Palindrome Decomposition.rs](./1147%20Longest%20Chunked%20Palindrome%20Decomposition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-chunked-palindrome-decomposition/description/
+
+impl Solution {
+    fn helper(text: &[u8]) -> i32 {
+        const D: u64 = 26;
+        const MODULUS: u64 = 0x_09D8_9D89_D89D_89AD;
+
+        let n = text.len();
+        let mut iter = text.iter().copied().map(|c| u64::from(c - b'a'));
+        let mut start = 0;
+        let mut length = 0;
+        let mut base_hash = 1;
+        let mut left_hash = 0;
+        let mut right_hash = 0;
+        let mut result = 0;
+
+        loop {
+            if let Some(left) = iter.next() {
+                if let Some(right) = iter.next_back() {
+                    length += 1;
+                    left_hash = (left_hash * D + left) % MODULUS;
+                    right_hash = (base_hash * right + right_hash) % MODULUS;
+                    base_hash = (base_hash * D) % MODULUS;
+
+                    if left_hash == right_hash && text[start..start + length] == text[n - start - length..n - start] {
+                        result += 2;
+
+                        start += length;
+                        length = 0;
+                        base_hash = 1;
+                        left_hash = 0;
+                        right_hash = 0;
+                    }
+                } else {
+                    result += 1;
+
+                    break;
+                }
+            } else {
+                if length != 0 {
+                    result += 1;
+                }
+
+                break;
+            }
+        }
+
+        result
+    }
+
+    pub fn longest_decomposition(text: String) -> i32 {
+        Self::helper(text.as_bytes())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1147](https://leetcode.cn/problems/longest-chunked-palindrome-decomposition/description/) · [LeetCode #1147](https://leetcode.com/problems/longest-chunked-palindrome-decomposition/description/)。

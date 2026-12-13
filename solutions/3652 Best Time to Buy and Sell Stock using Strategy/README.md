@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-using-strategy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-using-strategy/description/) · [源码文件](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-using-strategy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-using-strategy/description/) | 源码：[JavaScript](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.js) · [Go](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.go) · [Rust](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.rs)
 
 ## 题目描述
 
@@ -195,6 +195,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3652 Best Time to Buy and Sell Stock using Strategy.js](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.js)
 
 ```javascript
@@ -227,9 +229,71 @@ function maxProfit(prices, strategy, k) {
 }
 ```
 
+### Go
+
+> 源码：[3652 Best Time to Buy and Sell Stock using Strategy.go](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-using-strategy/description/
+
+func maxProfit(prices []int, strategy []int, k int) int64 {
+	n := len(prices)
+	s := make([]int64, n+1)
+	t := make([]int64, n+1)
+
+	for i := 1; i <= n; i++ {
+		a := prices[i-1]
+		b := strategy[i-1]
+		s[i] = s[i-1] + int64(a*b)
+		t[i] = t[i-1] + int64(a)
+	}
+
+	ans := s[n]
+	for i := k; i <= n; i++ {
+		ans = max(ans, s[n]-(s[i]-s[i-k])+(t[i]-t[i-k/2]))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3652 Best Time to Buy and Sell Stock using Strategy.rs](./3652%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20using%20Strategy.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-using-strategy/description/
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>, strategy: Vec<i32>, k: i32) -> i64 {
+        let n: usize = prices.len();
+        let k: usize = k as usize;
+
+        let mut s: Vec<i64> = vec![0; n + 1];
+        let mut t: Vec<i64> = vec![0; n + 1];
+
+        for i in 1..=n {
+            let a: i64 = prices[i - 1] as i64;
+            let b: i64 = strategy[i - 1] as i64;
+            s[i] = s[i - 1] + a * b;
+            t[i] = t[i - 1] + a;
+        }
+
+        let mut ans: i64 = s[n];
+        for i in k..=n {
+            let cur = s[n] - (s[i] - s[i - k]) + (t[i] - t[i - k / 2]);
+            if cur > ans {
+                ans = cur;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3652](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-using-strategy/description/) · [LeetCode #3652](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-using-strategy/description/)。

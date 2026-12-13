@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pascals-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pascals-triangle/description/) · [源码文件](./118%20Pascal's%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/pascals-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pascals-triangle/description/) | 源码：[JavaScript](./118%20Pascal's%20Triangle.js) · [Go](./118%20Pascal's%20Triangle.go) · [Rust](./118%20Pascal's%20Triangle.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[118 Pascal's Triangle.js](./118%20Pascal's%20Triangle.js)
 
 ```javascript
@@ -121,9 +123,53 @@ var generate = function (numRows) {
 generate(5)
 ```
 
+### Go
+
+> 源码：[118 Pascal's Triangle.go](./118%20Pascal's%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pascals-triangle/description/
+
+func generate(numRows int) [][]int {
+	f := [][]int{[]int{1}}
+	for i := 0; i < numRows-1; i++ {
+		g := []int{1}
+		for j := 1; j < len(f[i]); j++ {
+			g = append(g, f[i][j-1]+f[i][j])
+		}
+		g = append(g, 1)
+		f = append(f, g)
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[118 Pascal's Triangle.rs](./118%20Pascal's%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pascals-triangle/description/
+
+impl Solution {
+    pub fn generate(num_rows: i32) -> Vec<Vec<i32>> {
+        let mut f = vec![vec![1]];
+        for i in 1..num_rows {
+            let mut g = vec![1];
+            for j in 1..f[i as usize - 1].len() {
+                g.push(f[i as usize - 1][j - 1] + f[i as usize - 1][j]);
+            }
+            g.push(1);
+            f.push(g);
+        }
+        f
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #118](https://leetcode.cn/problems/pascals-triangle/description/) · [LeetCode #118](https://leetcode.com/problems/pascals-triangle/description/)。

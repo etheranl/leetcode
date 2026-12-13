@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/walking-robot-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walking-robot-simulation/description/) · [源码文件](./874%20Walking%20Robot%20Simulation.js)
+> [力扣中文题面](https://leetcode.cn/problems/walking-robot-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walking-robot-simulation/description/) | 源码：[JavaScript](./874%20Walking%20Robot%20Simulation.js) · [Go](./874%20Walking%20Robot%20Simulation.go) · [Rust](./874%20Walking%20Robot%20Simulation.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[874 Walking Robot Simulation.js](./874%20Walking%20Robot%20Simulation.js)
 
 ```javascript
@@ -209,9 +211,90 @@ var robotSim = function (commands, obstacles) {
 };
 ```
 
+### Go
+
+> 源码：[874 Walking Robot Simulation.go](./874%20Walking%20Robot%20Simulation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/walking-robot-simulation/description/
+
+func robotSim(commands []int, obstacles [][]int) (ans int) {
+	dirs := [5]int{0, 1, 0, -1, 0}
+	type pair struct{ x, y int }
+	s := map[pair]bool{}
+	for _, e := range obstacles {
+		s[pair{e[0], e[1]}] = true
+	}
+	var x, y, k int
+	for _, c := range commands {
+		if c == -2 {
+			k = (k + 3) % 4
+		} else if c == -1 {
+			k = (k + 1) % 4
+		} else {
+			for ; c > 0 && !s[pair{x + dirs[k], y + dirs[k+1]}]; c-- {
+				x += dirs[k]
+				y += dirs[k+1]
+				ans = max(ans, x*x+y*y)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[874 Walking Robot Simulation.rs](./874%20Walking%20Robot%20Simulation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/walking-robot-simulation/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn robot_sim(commands: Vec<i32>, obstacles: Vec<Vec<i32>>) -> i32 {
+        let dirs: [i32; 5] = [0, 1, 0, -1, 0];
+        let mut s: HashSet<(i32, i32)> = HashSet::new();
+
+        for o in obstacles {
+            s.insert((o[0], o[1]));
+        }
+
+        let mut ans: i32 = 0;
+        let mut k: i32 = 0;
+        let mut x: i32 = 0;
+        let mut y: i32 = 0;
+
+        for c in commands {
+            if c == -2 {
+                k = (k + 3) % 4;
+            } else if c == -1 {
+                k = (k + 1) % 4;
+            } else {
+                for _ in 0..c {
+                    let nx: i32 = x + dirs[k as usize];
+                    let ny: i32 = y + dirs[k as usize + 1];
+
+                    if s.contains(&(nx, ny)) {
+                        break;
+                    }
+
+                    x = nx;
+                    y = ny;
+                    ans = ans.max(x * x + y * y);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #874](https://leetcode.cn/problems/walking-robot-simulation/description/) · [LeetCode #874](https://leetcode.com/problems/walking-robot-simulation/description/)。

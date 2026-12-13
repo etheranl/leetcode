@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`多边形`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-polygon-with-the-largest-perimeter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-polygon-with-the-largest-perimeter/description/) · [源码文件](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-polygon-with-the-largest-perimeter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-polygon-with-the-largest-perimeter/description/) | 源码：[JavaScript](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.js) · [Go](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.go) · [Rust](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2971 Find Polygon With the Largest Perimeter.js](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.js)
 
 ```javascript
@@ -123,9 +125,69 @@ function largestPerimeter(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2971 Find Polygon With the Largest Perimeter.go](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-polygon-with-the-largest-perimeter/description/
+
+func largestPerimeter(nums []int) int64 {
+	sort.Ints(nums)
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	ans := -1
+	for k := 3; k <= n; k++ {
+		if s[k-1] > nums[k-1] {
+			ans = max(ans, s[k])
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2971 Find Polygon With the Largest Perimeter.rs](./2971%20Find%20Polygon%20With%20the%20Largest%20Perimeter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-polygon-with-the-largest-perimeter/description/
+
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+impl Solution {
+    pub fn largest_perimeter(nums: Vec<i32>) -> i64 {
+        let mut heap = nums.into_iter().map(i32::cast_unsigned).collect::<BinaryHeap<_>>();
+        let mut sum = heap.iter().copied().map(u64::from).sum::<u64>();
+
+        loop {
+            if heap.len() > 2 {
+                let peek_mut = heap.peek_mut().unwrap();
+                let top = u64::from(*peek_mut);
+
+                if top * 2 < sum {
+                    return sum.cast_signed();
+                }
+
+                PeekMut::pop(peek_mut);
+
+                sum -= top;
+            } else {
+                return -1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2971](https://leetcode.cn/problems/find-polygon-with-the-largest-perimeter/description/) · [LeetCode #2971](https://leetcode.com/problems/find-polygon-with-the-largest-perimeter/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/) · [源码文件](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/) | 源码：[JavaScript](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.js) · [Go](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.go) · [Rust](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3190 Find Minimum Operations to Make All Elements Divisible by Three.js](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.js)
 
 ```javascript
@@ -120,9 +122,40 @@ function minimumOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3190 Find Minimum Operations to Make All Elements Divisible by Three.go](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/
+
+func minimumOperations(nums []int) (ans int) {
+	for _, x := range nums {
+		if x%3 != 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3190 Find Minimum Operations to Make All Elements Divisible by Three.rs](./3190%20Find%20Minimum%20Operations%20to%20Make%20All%20Elements%20Divisible%20by%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>) -> i32 {
+        nums.iter().filter(|&&x| x % 3 != 0).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3190](https://leetcode.cn/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/) · [LeetCode #3190](https://leetcode.com/problems/find-minimum-operations-to-make-all-elements-divisible-by-three/description/)。

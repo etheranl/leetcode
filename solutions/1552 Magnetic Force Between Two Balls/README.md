@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/magnetic-force-between-two-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/magnetic-force-between-two-balls/description/) · [源码文件](./1552%20Magnetic%20Force%20Between%20Two%20Balls.js)
+> [力扣中文题面](https://leetcode.cn/problems/magnetic-force-between-two-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/magnetic-force-between-two-balls/description/) | 源码：[JavaScript](./1552%20Magnetic%20Force%20Between%20Two%20Balls.js) · [Go](./1552%20Magnetic%20Force%20Between%20Two%20Balls.go) · [Rust](./1552%20Magnetic%20Force%20Between%20Two%20Balls.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1552 Magnetic Force Between Two Balls.js](./1552%20Magnetic%20Force%20Between%20Two%20Balls.js)
 
 ```javascript
@@ -133,9 +135,89 @@ var maxDistance = function (position, m) {
 };
 ```
 
+### Go
+
+> 源码：[1552 Magnetic Force Between Two Balls.go](./1552%20Magnetic%20Force%20Between%20Two%20Balls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/magnetic-force-between-two-balls/description/
+
+func maxDistance(position []int, m int) int {
+	sort.Ints(position)
+	return sort.Search(position[len(position)-1], func(f int) bool {
+		prev := position[0]
+		cnt := 1
+		for _, curr := range position {
+			if curr-prev >= f {
+				cnt++
+				prev = curr
+			}
+		}
+		return cnt < m
+	}) - 1
+}
+```
+
+### Rust
+
+> 源码：[1552 Magnetic Force Between Two Balls.rs](./1552%20Magnetic%20Force%20Between%20Two%20Balls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/magnetic-force-between-two-balls/description/
+
+impl Solution {
+    fn check(position: &[u32], mut m: u32, middle: u32) -> bool {
+        let mut iter = position.iter().copied();
+        let mut prev = iter.next().unwrap();
+
+        m -= 1;
+
+        for x in iter {
+            if x - prev >= middle {
+                m -= 1;
+
+                if m == 0 {
+                    return true;
+                }
+
+                prev = x;
+            }
+        }
+
+        false
+    }
+
+    pub fn max_distance(position: Vec<i32>, m: i32) -> i32 {
+        let mut position = position.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let position = position.as_mut_slice();
+        let m = m.cast_unsigned();
+
+        assert!(position.len() > 1);
+
+        position.sort_unstable();
+
+        let mut low = 2;
+        let mut high = (*position.last().unwrap() - position.first().unwrap()) / (m - 1) + 1;
+
+        while low < high {
+            let middle = u32::midpoint(low, high);
+
+            if Self::check(position, m, middle) {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+
+        (low - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1552](https://leetcode.cn/problems/magnetic-force-between-two-balls/description/) · [LeetCode #1552](https://leetcode.com/problems/magnetic-force-between-two-balls/description/)。

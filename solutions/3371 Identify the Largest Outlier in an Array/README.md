@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/identify-the-largest-outlier-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/description/) · [源码文件](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/identify-the-largest-outlier-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/description/) | 源码：[JavaScript](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.js) · [Go](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.go) · [Rust](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3371 Identify the Largest Outlier in an Array.js](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.js)
 
 ```javascript
@@ -151,9 +153,73 @@ function getLargestOutlier(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3371 Identify the Largest Outlier in an Array.go](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/description/
+
+func getLargestOutlier(nums []int) int {
+	s := 0
+	cnt := map[int]int{}
+	for _, x := range nums {
+		s += x
+		cnt[x]++
+	}
+	ans := math.MinInt32
+	for x, v := range cnt {
+		t := s - x
+		if t%2 != 0 || cnt[t/2] == 0 {
+			continue
+		}
+		if x != t/2 || v > 1 {
+			ans = max(ans, x)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3371 Identify the Largest Outlier in an Array.rs](./3371%20Identify%20the%20Largest%20Outlier%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn get_largest_outlier(nums: Vec<i32>) -> i32 {
+        let mut s = 0;
+        let mut cnt = HashMap::new();
+        for &x in &nums {
+            s += x;
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+
+        let mut ans = i32::MIN;
+        for (&x, &v) in &cnt {
+            let t = s - x;
+            if t % 2 != 0 {
+                continue;
+            }
+            let y = t / 2;
+            if let Some(&count_y) = cnt.get(&y) {
+                if x != y || v > 1 {
+                    ans = ans.max(x);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3371](https://leetcode.cn/problems/identify-the-largest-outlier-in-an-array/description/) · [LeetCode #3371](https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/description/)。

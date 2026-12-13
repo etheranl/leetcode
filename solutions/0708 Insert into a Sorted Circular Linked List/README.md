@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/description/) · [源码文件](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/description/) | 源码：[JavaScript](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.js) · [Go](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.go) · [Rust](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[708 Insert into a Sorted Circular Linked List.js](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.js)
 
 ```javascript
@@ -136,10 +138,98 @@ var insert = function(head, insertVal) {
 };
 ```
 
+### Go
+
+> 源码：[708 Insert into a Sorted Circular Linked List.go](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Next *Node
+ * }
+ */
+
+func insert(head *Node, x int) *Node {
+	node := &Node{Val: x}
+	if head == nil {
+		node.Next = node
+		return node
+	}
+	prev, curr := head, head.Next
+	for curr != head {
+		if (prev.Val <= x && x <= curr.Val) || (prev.Val > curr.Val && (x >= prev.Val || x <= curr.Val)) {
+			break
+		}
+		prev, curr = curr, curr.Next
+	}
+	prev.Next = node
+	node.Next = curr
+	return head
+}
+```
+
+### Rust
+
+> 源码：[708 Insert into a Sorted Circular Linked List.rs](./708%20Insert%20into%20a%20Sorted%20Circular%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub next: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Self { val, next: None }
+    }
+}
+
+impl Solution {
+    pub fn insert(
+        head: Option<Rc<RefCell<Node>>>,
+        insert_val: i32,
+    ) -> Option<Rc<RefCell<Node>>> {
+        let node = Rc::new(RefCell::new(Node::new(insert_val)));
+        let Some(head_rc) = head else {
+            node.borrow_mut().next = Some(node.clone());
+            return Some(node);
+        };
+        let mut prev = head_rc.clone();
+        let mut curr = head_rc.borrow().next.clone().unwrap();
+        while !Rc::ptr_eq(&curr, &head_rc) {
+            let p_val = prev.borrow().val;
+            let c_val = curr.borrow().val;
+            if (p_val <= insert_val && insert_val <= c_val)
+                || (p_val > c_val && (insert_val >= p_val || insert_val <= c_val))
+            {
+                break;
+            }
+            let next = curr.borrow().next.clone().unwrap();
+            prev = curr;
+            curr = next;
+        }
+        node.borrow_mut().next = Some(curr);
+        prev.borrow_mut().next = Some(node);
+        Some(head_rc)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #708](https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/description/) · [LeetCode #708](https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/description/)。

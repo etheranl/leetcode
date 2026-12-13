@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-weeks-for-which-you-can-work/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/description/) · [源码文件](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-weeks-for-which-you-can-work/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/description/) | 源码：[JavaScript](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.js) · [Go](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.go) · [Rust](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1953 Maximum Number of Weeks for Which You Can Work.js](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.js)
 
 ```javascript
@@ -135,9 +137,59 @@ function numberOfWeeks(milestones) {
 }
 ```
 
+### Go
+
+> 源码：[1953 Maximum Number of Weeks for Which You Can Work.go](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/description/
+
+func numberOfWeeks(milestones []int) int64 {
+	mx := slices.Max(milestones)
+	s := 0
+	for _, x := range milestones {
+		s += x
+	}
+	rest := s - mx
+	if mx > rest+1 {
+		return int64(rest*2 + 1)
+	}
+	return int64(s)
+}
+```
+
+### Rust
+
+> 源码：[1953 Maximum Number of Weeks for Which You Can Work.rs](./1953%20Maximum%20Number%20of%20Weeks%20for%20Which%20You%20Can%20Work.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/description/
+
+impl Solution {
+    fn helper(milestones: Vec<u32>) -> u64 {
+        let (sum, max) = milestones
+            .iter()
+            .fold((0_u64, 0_u32), |(sum, max), &x| (sum + u64::from(x), max.max(x)));
+
+        let other = sum - u64::from(max);
+
+        if u64::from(max) <= other + 1 {
+            sum
+        } else {
+            other * 2 + 1
+        }
+    }
+
+    pub fn number_of_weeks(milestones: Vec<i32>) -> i64 {
+        Self::helper(milestones.into_iter().map(i32::cast_unsigned).collect()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1953](https://leetcode.cn/problems/maximum-number-of-weeks-for-which-you-can-work/description/) · [LeetCode #1953](https://leetcode.com/problems/maximum-number-of-weeks-for-which-you-can-work/description/)。

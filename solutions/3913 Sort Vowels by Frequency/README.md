@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-vowels-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-vowels-by-frequency/description/) · [源码文件](./3913%20Sort%20Vowels%20by%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-vowels-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-vowels-by-frequency/description/) | 源码：[JavaScript](./3913%20Sort%20Vowels%20by%20Frequency.js) · [Go](./3913%20Sort%20Vowels%20by%20Frequency.go) · [Rust](./3913%20Sort%20Vowels%20by%20Frequency.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3913 Sort Vowels by Frequency.js](./3913%20Sort%20Vowels%20by%20Frequency.js)
 
 ```javascript
@@ -174,9 +176,107 @@ function sortVowels(s) {
 }
 ```
 
+### Go
+
+> 源码：[3913 Sort Vowels by Frequency.go](./3913%20Sort%20Vowels%20by%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-vowels-by-frequency/description/
+
+func sortVowels(s string) string {
+	st := map[rune]bool{'a': true, 'e': true, 'i': true, 'o': true, 'u': true}
+	var vowels []rune
+	cnt := make(map[rune]int)
+	for _, c := range s {
+		if !st[c] {
+			continue
+		}
+		if _, ok := cnt[c]; !ok {
+			vowels = append(vowels, c)
+		}
+		cnt[c]++
+	}
+	sort.Slice(vowels, func(i, j int) bool {
+		return cnt[vowels[i]] > cnt[vowels[j]]
+	})
+	ans := []rune(s)
+	i := 0
+	for k, c := range s {
+		if !st[c] {
+			continue
+		}
+		char := vowels[i]
+		ans[k] = char
+		cnt[char]--
+		if cnt[char] == 0 {
+			i++
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3913 Sort Vowels by Frequency.rs](./3913%20Sort%20Vowels%20by%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-vowels-by-frequency/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn sort_vowels(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut states = b"aeiou".map(|c| (0_u32, u32::MAX, c));
+
+        (0..).zip(&s).for_each(|(i, c)| {
+            let state = &mut states[match c {
+                b'a' => 0,
+                b'e' => 1,
+                b'i' => 2,
+                b'o' => 3,
+                b'u' => 4,
+                _ => return,
+            }];
+
+            state.0 += 1;
+
+            if state.1 == u32::MAX {
+                state.1 = i;
+            }
+        });
+
+        states.sort_unstable_by_key(|state| (Reverse(state.0), state.1));
+
+        let mut cursor = 0;
+
+        for c in &mut s {
+            if matches!(c, b'a' | b'e' | b'i' | b'o' | b'u') {
+                let state = loop {
+                    let state = &mut states[cursor];
+
+                    if state.0 == 0 {
+                        cursor += 1;
+                    } else {
+                        break state;
+                    }
+                };
+
+                state.0 -= 1;
+                *c = state.2;
+            }
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3913](https://leetcode.cn/problems/sort-vowels-by-frequency/description/) · [LeetCode #3913](https://leetcode.com/problems/sort-vowels-by-frequency/description/)。

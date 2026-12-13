@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-earliest-moment-when-everyone-become-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/description/) · [源码文件](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-earliest-moment-when-everyone-become-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/description/) | 源码：[JavaScript](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.js) · [Go](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.go) · [Rust](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1101 The Earliest Moment When Everyone Become Friends.js](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.js)
 
 ```javascript
@@ -130,9 +132,109 @@ function earliestAcq(logs, n) {
 }
 ```
 
+### Go
+
+> 源码：[1101 The Earliest Moment When Everyone Become Friends.go](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/description/
+
+func earliestAcq(logs [][]int, n int) int {
+	sort.Slice(logs, func(i, j int) bool { return logs[i][0] < logs[j][0] })
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, log := range logs {
+		t, x, y := log[0], log[1], log[2]
+		if find(x) == find(y) {
+			continue
+		}
+		p[find(x)] = find(y)
+		n--
+		if n == 1 {
+			return t
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1101 The Earliest Moment When Everyone Become Friends.rs](./1101%20The%20Earliest%20Moment%20When%20Everyone%20Become%20Friends.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/description/
+
+struct UnionFind {
+    p: Vec<usize>,
+    size: Vec<usize>,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let p: Vec<usize> = (0..n).collect();
+        let size = vec![1; n];
+        UnionFind { p, size }
+    }
+
+    fn find(&mut self, x: usize) -> usize {
+        if self.p[x] != x {
+            self.p[x] = self.find(self.p[x]);
+        }
+        self.p[x]
+    }
+
+    fn union(&mut self, a: usize, b: usize) -> bool {
+        let pa = self.find(a);
+        let pb = self.find(b);
+        if pa == pb {
+            false
+        } else if self.size[pa] > self.size[pb] {
+            self.p[pb] = pa;
+            self.size[pa] += self.size[pb];
+            true
+        } else {
+            self.p[pa] = pb;
+            self.size[pb] += self.size[pa];
+            true
+        }
+    }
+}
+
+impl Solution {
+    pub fn earliest_acq(logs: Vec<Vec<i32>>, n: i32) -> i32 {
+        let mut logs = logs;
+        logs.sort_by(|a, b| a[0].cmp(&b[0]));
+        let mut uf = UnionFind::new(n as usize);
+        let mut n = n;
+        for log in logs {
+            let t = log[0];
+            let x = log[1] as usize;
+            let y = log[2] as usize;
+            if uf.union(x, y) {
+                n -= 1;
+                if n == 1 {
+                    return t;
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1101](https://leetcode.cn/problems/the-earliest-moment-when-everyone-become-friends/description/) · [LeetCode #1101](https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/description/)。

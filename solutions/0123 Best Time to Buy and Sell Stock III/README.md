@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/description/) · [源码文件](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/description/) | 源码：[JavaScript](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.js) · [Go](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.go) · [Rust](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[123 Best Time to Buy and Sell Stock III.js](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.js)
 
 ```javascript
@@ -134,9 +136,56 @@ var maxProfit = function (prices) {
 };
 ```
 
+### Go
+
+> 源码：[123 Best Time to Buy and Sell Stock III.go](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/description/
+
+func maxProfit(prices []int) int {
+	f1, f2, f3, f4 := -prices[0], 0, -prices[0], 0
+	for i := 1; i < len(prices); i++ {
+		f1 = max(f1, -prices[i])
+		f2 = max(f2, f1+prices[i])
+		f3 = max(f3, f2-prices[i])
+		f4 = max(f4, f3+prices[i])
+	}
+	return f4
+}
+```
+
+### Rust
+
+> 源码：[123 Best Time to Buy and Sell Stock III.rs](./123%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn max_profit(prices: Vec<i32>) -> i32 {
+        let mut f1 = -prices[0];
+        let mut f2 = 0;
+        let mut f3 = -prices[0];
+        let mut f4 = 0;
+        let n = prices.len();
+
+        for i in 1..n {
+            f1 = std::cmp::max(f1, -prices[i]);
+            f2 = std::cmp::max(f2, f1 + prices[i]);
+            f3 = std::cmp::max(f3, f2 - prices[i]);
+            f4 = std::cmp::max(f4, f3 + prices[i]);
+        }
+
+        f4
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #123](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iii/description/) · [LeetCode #123](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/description/)。

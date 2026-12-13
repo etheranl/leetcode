@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`数组`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-binary-tree-from-descriptions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-binary-tree-from-descriptions/description/) · [源码文件](./2196%20Create%20Binary%20Tree%20From%20Descriptions.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-binary-tree-from-descriptions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-binary-tree-from-descriptions/description/) | 源码：[JavaScript](./2196%20Create%20Binary%20Tree%20From%20Descriptions.js) · [Go](./2196%20Create%20Binary%20Tree%20From%20Descriptions.go) · [Rust](./2196%20Create%20Binary%20Tree%20From%20Descriptions.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2196 Create Binary Tree From Descriptions.js](./2196%20Create%20Binary%20Tree%20From%20Descriptions.js)
 
 ```javascript
@@ -155,9 +157,118 @@ var createBinaryTree = function (descriptions) {
 };
 ```
 
+### Go
+
+> 源码：[2196 Create Binary Tree From Descriptions.go](./2196%20Create%20Binary%20Tree%20From%20Descriptions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-binary-tree-from-descriptions/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func createBinaryTree(descriptions [][]int) *TreeNode {
+	nodes := map[int]*TreeNode{}
+	children := map[int]bool{}
+	for _, d := range descriptions {
+		parent, child, isLeft := d[0], d[1], d[2]
+		if _, ok := nodes[parent]; !ok {
+			nodes[parent] = &TreeNode{Val: parent}
+		}
+		if _, ok := nodes[child]; !ok {
+			nodes[child] = &TreeNode{Val: child}
+		}
+		if isLeft == 1 {
+			nodes[parent].Left = nodes[child]
+		} else {
+			nodes[parent].Right = nodes[child]
+		}
+		children[child] = true
+	}
+	for k, v := range nodes {
+		if _, ok := children[k]; !ok {
+			return v
+		}
+	}
+	return nil
+}
+```
+
+### Rust
+
+> 源码：[2196 Create Binary Tree From Descriptions.rs](./2196%20Create%20Binary%20Tree%20From%20Descriptions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-binary-tree-from-descriptions/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
+impl Solution {
+    pub fn create_binary_tree(descriptions: Vec<Vec<i32>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut nodes = HashMap::new();
+        let mut children = HashSet::new();
+
+        for d in descriptions {
+            let parent = d[0];
+            let child = d[1];
+            let is_left = d[2];
+
+            nodes
+                .entry(parent)
+                .or_insert_with(|| Rc::new(RefCell::new(TreeNode::new(parent))));
+            nodes
+                .entry(child)
+                .or_insert_with(|| Rc::new(RefCell::new(TreeNode::new(child))));
+
+            if is_left == 1 {
+                nodes.get(&parent).unwrap().borrow_mut().left =
+                    Some(Rc::clone(nodes.get(&child).unwrap()));
+            } else {
+                nodes.get(&parent).unwrap().borrow_mut().right =
+                    Some(Rc::clone(nodes.get(&child).unwrap()));
+            }
+
+            children.insert(child);
+        }
+
+        for (key, node) in &nodes {
+            if !children.contains(key) {
+                return Some(Rc::clone(node));
+            }
+        }
+
+        None
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2196](https://leetcode.cn/problems/create-binary-tree-from-descriptions/description/) · [LeetCode #2196](https://leetcode.com/problems/create-binary-tree-from-descriptions/description/)。

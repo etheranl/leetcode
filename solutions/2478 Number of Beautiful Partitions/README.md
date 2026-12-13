@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-partitions/description/) · [源码文件](./2478%20Number%20of%20Beautiful%20Partitions.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-partitions/description/) | 源码：[JavaScript](./2478%20Number%20of%20Beautiful%20Partitions.js) · [Go](./2478%20Number%20of%20Beautiful%20Partitions.go) · [Rust](./2478%20Number%20of%20Beautiful%20Partitions.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2478 Number of Beautiful Partitions.js](./2478%20Number%20of%20Beautiful%20Partitions.js)
 
 ```javascript
@@ -177,9 +179,61 @@ function beautifulPartitions(s, k, minLength) {
 }
 ```
 
+### Go
+
+> 源码：[2478 Number of Beautiful Partitions.go](./2478%20Number%20of%20Beautiful%20Partitions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-beautiful-partitions/description/
+
+func beautifulPartitions(s string, k int, minLength int) int {
+	prime := func(c byte) bool {
+		return c == '2' || c == '3' || c == '5' || c == '7'
+	}
+	n := len(s)
+	if !prime(s[0]) || prime(s[n-1]) {
+		return 0
+	}
+	const mod int = 1e9 + 7
+	f := make([][]int, n+1)
+	g := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+		g[i] = make([]int, k+1)
+	}
+	f[0][0], g[0][0] = 1, 1
+	for i := 1; i <= n; i++ {
+		if i >= minLength && !prime(s[i-1]) && (i == n || prime(s[i])) {
+			for j := 1; j <= k; j++ {
+				f[i][j] = g[i-minLength][j-1]
+			}
+		}
+		for j := 0; j <= k; j++ {
+			g[i][j] = (g[i-1][j] + f[i][j]) % mod
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[2478 Number of Beautiful Partitions.rs](./2478%20Number%20of%20Beautiful%20Partitions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-beautiful-partitions/description/
+
+impl Solution {
+    pub fn beautiful_partitions(s: String, k: i32, min_length: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2478](https://leetcode.cn/problems/number-of-beautiful-partitions/description/) · [LeetCode #2478](https://leetcode.com/problems/number-of-beautiful-partitions/description/)。

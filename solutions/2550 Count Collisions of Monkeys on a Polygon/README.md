@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-collisions-of-monkeys-on-a-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-collisions-of-monkeys-on-a-polygon/description/) · [源码文件](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-collisions-of-monkeys-on-a-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-collisions-of-monkeys-on-a-polygon/description/) | 源码：[JavaScript](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.js) · [Go](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.go) · [Rust](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2550 Count Collisions of Monkeys on a Polygon.js](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.js)
 
 ```javascript
@@ -126,9 +128,67 @@ function monkeyMove(n) {
 }
 ```
 
+### Go
+
+> 源码：[2550 Count Collisions of Monkeys on a Polygon.go](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-collisions-of-monkeys-on-a-polygon/description/
+
+func monkeyMove(n int) int {
+	const mod = 1e9 + 7
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	return (qpow(2, n) - 2 + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[2550 Count Collisions of Monkeys on a Polygon.rs](./2550%20Count%20Collisions%20of%20Monkeys%20on%20a%20Polygon.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-collisions-of-monkeys-on-a-polygon/description/
+
+impl Solution {
+    pub fn monkey_move(n: i32) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let mut base = 2_u64;
+        let mut exponent = n;
+        let mut result = 1;
+
+        loop {
+            if exponent & 1 != 0 {
+                result = (result * base) % MODULUS;
+            }
+
+            exponent >>= 1;
+
+            if exponent == 0 {
+                break;
+            }
+
+            base = (base * base) % MODULUS;
+        }
+
+        ((result + MODULUS - 2) % MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2550](https://leetcode.cn/problems/count-collisions-of-monkeys-on-a-polygon/description/) · [LeetCode #2550](https://leetcode.com/problems/count-collisions-of-monkeys-on-a-polygon/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/) · [源码文件](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/) | 源码：[JavaScript](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.js) · [Go](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.go) · [Rust](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3942 Minimum Operations to Sort a Permutation.js](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.js)
 
 ```javascript
@@ -188,9 +190,104 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3942 Minimum Operations to Sort a Permutation.go](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/
+
+func minOperations(nums []int) int {
+	n := len(nums)
+
+	zero := 0
+	for i, x := range nums {
+		if x == 0 {
+			zero = i
+			break
+		}
+	}
+
+	check := func(step int) bool {
+		for i := 1; i < n; i++ {
+			prev := (zero + (i-1)*step + n) % n
+			curr := (zero + i*step + n) % n
+
+			if nums[prev] > nums[curr] {
+				return false
+			}
+		}
+
+		return true
+	}
+
+	ans := math.MaxInt
+
+	if check(1) {
+		ans = min(ans, zero)
+		ans = min(ans, n-zero+2)
+	}
+
+	if check(-1) {
+		ans = min(ans, zero+2)
+		ans = min(ans, n-zero)
+	}
+
+	if ans == math.MaxInt {
+		return -1
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3942 Minimum Operations to Sort a Permutation.rs](./3942%20Minimum%20Operations%20to%20Sort%20a%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i32;
+        let zero = nums.iter().position(|&x| x == 0).unwrap() as i32;
+
+        let check = |step: i32| -> bool {
+            for i in 1..n {
+                let prev = (zero + (i - 1) * step + n) % n;
+                let curr = (zero + i * step + n) % n;
+                if nums[prev as usize] > nums[curr as usize] {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let mut ans = i32::MAX;
+
+        if check(1) {
+            ans = ans.min(zero);
+            ans = ans.min(n - zero + 2);
+        }
+
+        if check(-1) {
+            ans = ans.min(zero + 2);
+            ans = ans.min(n - zero);
+        }
+
+        if ans == i32::MAX {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3942](https://leetcode.cn/problems/minimum-operations-to-sort-a-permutation/description/) · [LeetCode #3942](https://leetcode.com/problems/minimum-operations-to-sort-a-permutation/description/)。

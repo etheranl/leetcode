@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transform-to-chessboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-to-chessboard/description/) · [源码文件](./782%20Transform%20to%20Chessboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/transform-to-chessboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-to-chessboard/description/) | 源码：[JavaScript](./782%20Transform%20to%20Chessboard.js) · [Go](./782%20Transform%20to%20Chessboard.go) · [Rust](./782%20Transform%20to%20Chessboard.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[782 Transform to Chessboard.js](./782%20Transform%20to%20Chessboard.js)
 
 ```javascript
@@ -180,10 +182,155 @@ var movesToChessboard = function(board) {
 };
 ```
 
+### Go
+
+> 源码：[782 Transform to Chessboard.go](./782%20Transform%20to%20Chessboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transform-to-chessboard/description/
+
+func movesToChessboard(board [][]int) int {
+	n := len(board)
+	mask := (1 << n) - 1
+	rowMask, colMask := 0, 0
+	for i := 0; i < n; i++ {
+		rowMask |= board[0][i] << i
+		colMask |= board[i][0] << i
+	}
+	revRowMask := mask ^ rowMask
+	revColMask := mask ^ colMask
+	sameRow, sameCol := 0, 0
+	for i := 0; i < n; i++ {
+		curRowMask, curColMask := 0, 0
+		for j := 0; j < n; j++ {
+			curRowMask |= board[i][j] << j
+			curColMask |= board[j][i] << j
+		}
+		if curRowMask != rowMask && curRowMask != revRowMask {
+			return -1
+		}
+		if curColMask != colMask && curColMask != revColMask {
+			return -1
+		}
+		if curRowMask == rowMask {
+			sameRow++
+		}
+		if curColMask == colMask {
+			sameCol++
+		}
+	}
+	f := func(mask, cnt int) int {
+		ones := bits.OnesCount(uint(mask))
+		if n%2 == 1 {
+			if abs(n-ones*2) != 1 || abs(n-cnt*2) != 1 {
+				return -1
+			}
+			if ones == n/2 {
+				return n/2 - bits.OnesCount(uint(mask&0xAAAAAAAA))
+			}
+			return (n+1)/2 - bits.OnesCount(uint(mask&0x55555555))
+		} else {
+			if ones != n/2 || cnt != n/2 {
+				return -1
+			}
+			cnt0 := n/2 - bits.OnesCount(uint(mask&0xAAAAAAAA))
+			cnt1 := n/2 - bits.OnesCount(uint(mask&0x55555555))
+			return min(cnt0, cnt1)
+		}
+	}
+	t1 := f(rowMask, sameRow)
+	t2 := f(colMask, sameCol)
+	if t1 == -1 || t2 == -1 {
+		return -1
+	}
+	return t1 + t2
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[782 Transform to Chessboard.rs](./782%20Transform%20to%20Chessboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transform-to-chessboard/description/
+
+impl Solution {
+    fn count_out_of_place(iter: impl Iterator<Item = i32>) -> usize {
+        let mut expected = 0;
+        let mut out_of_place = 0;
+
+        for value in iter {
+            if value != expected {
+                out_of_place += 1;
+            }
+
+            expected = 1 - expected;
+        }
+
+        out_of_place
+    }
+
+    fn min_steps_helper(iter: impl Iterator<Item = i32>, n: usize) -> usize {
+        let out_of_place = Self::count_out_of_place(iter);
+
+        if n.is_multiple_of(2) {
+            out_of_place.min(n - out_of_place) / 2
+        } else if out_of_place.is_multiple_of(2) {
+            out_of_place / 2
+        } else {
+            (n - out_of_place) / 2
+        }
+    }
+
+    pub fn moves_to_chessboard(board: Vec<Vec<i32>>) -> i32 {
+        let (first_row, rest_rows) = board.split_first().unwrap();
+        let n = first_row.len();
+        let half = n / 2;
+        let is_half = |x| x == half || x == n - half;
+
+        if is_half(first_row.iter().filter(|&&value| value == 0).count()) {
+            let mut same_count = 1;
+
+            for row in rest_rows {
+                let mut iter = first_row.iter().zip(row).map(|(lhs, rhs)| lhs == rhs);
+                let same = iter.next().unwrap();
+
+                if iter.any(|value| value != same) {
+                    return -1;
+                }
+
+                if same {
+                    same_count += 1;
+                }
+            }
+
+            if is_half(same_count) {
+                let count_1 = Self::min_steps_helper(first_row.iter().copied(), n);
+                let count_2 = Self::min_steps_helper(board.iter().map(|row| row[0]), n);
+
+                (count_1 + count_2) as _
+            } else {
+                -1
+            }
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #782](https://leetcode.cn/problems/transform-to-chessboard/description/) · [LeetCode #782](https://leetcode.com/problems/transform-to-chessboard/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-iv/description/) · [源码文件](./1745%20Palindrome%20Partitioning%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-iv/description/) | 源码：[JavaScript](./1745%20Palindrome%20Partitioning%20IV.js) · [Go](./1745%20Palindrome%20Partitioning%20IV.go) · [Rust](./1745%20Palindrome%20Partitioning%20IV.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1745 Palindrome Partitioning IV.js](./1745%20Palindrome%20Partitioning%20IV.js)
 
 ```javascript
@@ -142,9 +144,111 @@ function checkPartitioning(s) {
 }
 ```
 
+### Go
+
+> 源码：[1745 Palindrome Partitioning IV.go](./1745%20Palindrome%20Partitioning%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-iv/description/
+
+func checkPartitioning(s string) bool {
+	n := len(s)
+	f := make([][]bool, n)
+	for i := range f {
+		f[i] = make([]bool, n)
+		for j := range f[i] {
+			f[i][j] = true
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			f[i][j] = s[i] == s[j] && (i+1 == j || f[i+1][j-1])
+		}
+	}
+	for i := 0; i < n-2; i++ {
+		for j := i + 1; j < n-1; j++ {
+			if f[0][i] && f[i+1][j] && f[j+1][n-1] {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1745 Palindrome Partitioning IV.rs](./1745%20Palindrome%20Partitioning%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-iv/description/
+
+impl Solution {
+    pub fn check_partitioning(s: String) -> bool {
+        let s = s.into_bytes().into_boxed_slice();
+        let n = s.len();
+
+        if n < 4 {
+            true
+        } else {
+            let mut cache = vec![false; n * (n - 2)].into_boxed_slice();
+            let mut cache_row_iter = cache.chunks_exact_mut(n);
+            let mut prev_cache_row_1 = cache_row_iter.next().unwrap();
+            let mut prev_cache_row_2 = cache_row_iter.next().unwrap();
+
+            // Fill cache of length 1.
+
+            prev_cache_row_1.fill(true);
+
+            // Fill cache of length 2.
+
+            for (target, (x, y)) in prev_cache_row_2.iter_mut().zip(s.iter().zip(&s[1..])) {
+                *target = x == y;
+            }
+
+            // Fill cache of length > 2.
+
+            for (length, cache_row) in (3..).zip(cache_row_iter) {
+                for (target, (middle, (x, y))) in cache_row
+                    .iter_mut()
+                    .zip(prev_cache_row_1[1..].iter().zip(s.iter().zip(&s[length - 1..])))
+                {
+                    *target = *middle && x == y;
+                }
+
+                prev_cache_row_1 = prev_cache_row_2;
+                prev_cache_row_2 = cache_row;
+            }
+
+            // Try all solutions.
+
+            for (length_1, &is_valid_1) in (1..n - 1).zip(cache.iter().step_by(n)) {
+                if is_valid_1 {
+                    let is_valid_2_iter = cache[length_1..].iter().step_by(n);
+
+                    let is_valid_3_iter = cache[1..n * (n - 2 - length_1) + length_1 + 2]
+                        .iter()
+                        .rev()
+                        .step_by(n - 1);
+
+                    for (is_valid_2, is_valid_3) in is_valid_2_iter.zip(is_valid_3_iter) {
+                        if *is_valid_2 && *is_valid_3 {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1745](https://leetcode.cn/problems/palindrome-partitioning-iv/description/) · [LeetCode #1745](https://leetcode.com/problems/palindrome-partitioning-iv/description/)。

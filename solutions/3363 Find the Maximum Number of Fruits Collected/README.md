@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-fruits-collected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected/description/) · [源码文件](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-fruits-collected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected/description/) | 源码：[JavaScript](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.js) · [Go](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.go) · [Rust](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.rs)
 
 ## 题目描述
 
@@ -161,6 +161,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3363 Find the Maximum Number of Fruits Collected.js](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.js)
 
 ```javascript
@@ -204,9 +206,99 @@ function maxCollectedFruits(fruits) {
 }
 ```
 
+### Go
+
+> 源码：[3363 Find the Maximum Number of Fruits Collected.go](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected/description/
+
+func maxCollectedFruits(fruits [][]int) int {
+	n := len(fruits)
+	const inf = 1 << 29
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -inf
+		}
+	}
+
+	f[0][n-1] = fruits[0][n-1]
+	for i := 1; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			f[i][j] = max(f[i-1][j], f[i-1][j-1]) + fruits[i][j]
+			if j+1 < n {
+				f[i][j] = max(f[i][j], f[i-1][j+1]+fruits[i][j])
+			}
+		}
+	}
+
+	f[n-1][0] = fruits[n-1][0]
+	for j := 1; j < n; j++ {
+		for i := j + 1; i < n; i++ {
+			f[i][j] = max(f[i][j-1], f[i-1][j-1]) + fruits[i][j]
+			if i+1 < n {
+				f[i][j] = max(f[i][j], f[i+1][j-1]+fruits[i][j])
+			}
+		}
+	}
+
+	ans := f[n-2][n-1] + f[n-1][n-2]
+	for i := 0; i < n; i++ {
+		ans += fruits[i][i]
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3363 Find the Maximum Number of Fruits Collected.rs](./3363%20Find%20the%20Maximum%20Number%20of%20Fruits%20Collected.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected/description/
+
+impl Solution {
+    pub fn max_collected_fruits(fruits: Vec<Vec<i32>>) -> i32 {
+        let n = fruits.len();
+        let inf = 1 << 29;
+        let mut f = vec![vec![-inf; n]; n];
+
+        f[0][n - 1] = fruits[0][n - 1];
+        for i in 1..n {
+            for j in i + 1..n {
+                f[i][j] = std::cmp::max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j];
+                if j + 1 < n {
+                    f[i][j] = std::cmp::max(f[i][j], f[i - 1][j + 1] + fruits[i][j]);
+                }
+            }
+        }
+
+        f[n - 1][0] = fruits[n - 1][0];
+        for j in 1..n {
+            for i in j + 1..n {
+                f[i][j] = std::cmp::max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j];
+                if i + 1 < n {
+                    f[i][j] = std::cmp::max(f[i][j], f[i + 1][j - 1] + fruits[i][j]);
+                }
+            }
+        }
+
+        let mut ans = f[n - 2][n - 1] + f[n - 1][n - 2];
+        for i in 0..n {
+            ans += fruits[i][i];
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3363](https://leetcode.cn/problems/find-the-maximum-number-of-fruits-collected/description/) · [LeetCode #3363](https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected/description/)。

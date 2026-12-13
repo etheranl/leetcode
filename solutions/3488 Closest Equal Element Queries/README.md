@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-equal-element-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-equal-element-queries/description/) · [源码文件](./3488%20Closest%20Equal%20Element%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-equal-element-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-equal-element-queries/description/) | 源码：[JavaScript](./3488%20Closest%20Equal%20Element%20Queries.js) · [Go](./3488%20Closest%20Equal%20Element%20Queries.go) · [Rust](./3488%20Closest%20Equal%20Element%20Queries.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3488 Closest Equal Element Queries.js](./3488%20Closest%20Equal%20Element%20Queries.js)
 
 ```javascript
@@ -140,9 +142,110 @@ function solveQueries(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3488 Closest Equal Element Queries.go](./3488%20Closest%20Equal%20Element%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-equal-element-queries/description/
+
+func solveQueries(nums []int, queries []int) []int {
+	n := len(nums)
+	m := n * 2
+	d := make([]int, m)
+	for i := range d {
+		d[i] = m
+	}
+
+	left := make(map[int]int)
+	for i := 0; i < m; i++ {
+		x := nums[i%n]
+		if idx, exists := left[x]; exists {
+			d[i] = min(d[i], i-idx)
+		}
+		left[x] = i
+	}
+
+	right := make(map[int]int)
+	for i := m - 1; i >= 0; i-- {
+		x := nums[i%n]
+		if idx, exists := right[x]; exists {
+			d[i] = min(d[i], idx-i)
+		}
+		right[x] = i
+	}
+
+	for i := 0; i < n; i++ {
+		d[i] = min(d[i], d[i+n])
+	}
+
+	ans := make([]int, len(queries))
+	for i, query := range queries {
+		if d[query] >= n {
+			ans[i] = -1
+		} else {
+			ans[i] = d[query]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3488 Closest Equal Element Queries.rs](./3488%20Closest%20Equal%20Element%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-equal-element-queries/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn solve_queries(nums: Vec<i32>, queries: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let m = n * 2;
+        let mut d = vec![m as i32; m];
+        let mut left = HashMap::new();
+
+        for i in 0..m {
+            let x = nums[i % n];
+            if let Some(&l) = left.get(&x) {
+                d[i] = d[i].min((i - l) as i32);
+            }
+            left.insert(x, i);
+        }
+
+        let mut right = HashMap::new();
+
+        for i in (0..m).rev() {
+            let x = nums[i % n];
+            if let Some(&r) = right.get(&x) {
+                d[i] = d[i].min((r - i) as i32);
+            }
+            right.insert(x, i);
+        }
+
+        for i in 0..n {
+            d[i] = d[i].min(d[i + n]);
+        }
+
+        queries
+            .iter()
+            .map(|&query| {
+                if d[query as usize] >= n as i32 {
+                    -1
+                } else {
+                    d[query as usize]
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3488](https://leetcode.cn/problems/closest-equal-element-queries/description/) · [LeetCode #3488](https://leetcode.com/problems/closest-equal-element-queries/description/)。

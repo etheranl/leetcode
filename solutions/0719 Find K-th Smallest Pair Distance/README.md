@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-k-th-smallest-pair-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-th-smallest-pair-distance/description/) · [源码文件](./719%20Find%20K-th%20Smallest%20Pair%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-k-th-smallest-pair-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-th-smallest-pair-distance/description/) | 源码：[JavaScript](./719%20Find%20K-th%20Smallest%20Pair%20Distance.js) · [Go](./719%20Find%20K-th%20Smallest%20Pair%20Distance.go) · [Rust](./719%20Find%20K-th%20Smallest%20Pair%20Distance.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[719 Find K-th Smallest Pair Distance.js](./719%20Find%20K-th%20Smallest%20Pair%20Distance.js)
 
 ```javascript
@@ -135,9 +137,97 @@ function smallestDistancePair(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[719 Find K-th Smallest Pair Distance.go](./719%20Find%20K-th%20Smallest%20Pair%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-k-th-smallest-pair-distance/description/
+
+func smallestDistancePair(nums []int, k int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	left, right := 0, nums[n-1]-nums[0]
+	count := func(dist int) int {
+		cnt := 0
+		for i, v := range nums {
+			target := v - dist
+			left, right := 0, i
+			for left < right {
+				mid := (left + right) >> 1
+				if nums[mid] >= target {
+					right = mid
+				} else {
+					left = mid + 1
+				}
+			}
+			cnt += i - left
+		}
+		return cnt
+	}
+	for left < right {
+		mid := (left + right) >> 1
+		if count(mid) >= k {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[719 Find K-th Smallest Pair Distance.rs](./719%20Find%20K-th%20Smallest%20Pair%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-k-th-smallest-pair-distance/description/
+
+impl Solution {
+    fn check(nums: &[i32], length: i32, k: usize) -> bool {
+        let mut count = 0;
+        let mut start = 0;
+
+        for (i, &num) in (1..).zip(nums[1..].iter()) {
+            while nums[start] < num - length {
+                start += 1;
+            }
+
+            count += i - start;
+        }
+
+        count < k
+    }
+
+    pub fn smallest_distance_pair(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let k = k as _;
+        let mut left = 0;
+        let mut right = nums.last().unwrap() - nums.first().unwrap();
+
+        while left < right {
+            let middle = i32::midpoint(left, right);
+
+            if Self::check(&nums, middle, k) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #719](https://leetcode.cn/problems/find-k-th-smallest-pair-distance/description/) · [LeetCode #719](https://leetcode.com/problems/find-k-th-smallest-pair-distance/description/)。

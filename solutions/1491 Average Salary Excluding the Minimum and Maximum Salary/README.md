@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/) · [源码文件](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.js)
+> [力扣中文题面](https://leetcode.cn/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/) | 源码：[JavaScript](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.js) · [Go](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.go) · [Rust](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1491 Average Salary Excluding the Minimum and Maximum Salary.js](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.js)
 
 ```javascript
@@ -115,9 +117,52 @@ function average(salary) {
 }
 ```
 
+### Go
+
+> 源码：[1491 Average Salary Excluding the Minimum and Maximum Salary.go](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/
+
+func average(salary []int) float64 {
+	s := 0
+	mi, mx := 10000000, 0
+	for _, v := range salary {
+		s += v
+		mi = min(mi, v)
+		mx = max(mx, v)
+	}
+	s -= (mi + mx)
+	return float64(s) / float64(len(salary)-2)
+}
+```
+
+### Rust
+
+> 源码：[1491 Average Salary Excluding the Minimum and Maximum Salary.rs](./1491%20Average%20Salary%20Excluding%20the%20Minimum%20and%20Maximum%20Salary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/
+
+impl Solution {
+    pub fn average(salary: Vec<i32>) -> f64 {
+        let n = salary.len() as i32;
+        let mut min = i32::MAX;
+        let mut max = i32::MIN;
+        let mut sum = 0;
+        for &num in salary.iter() {
+            min = min.min(num);
+            max = max.max(num);
+            sum += num;
+        }
+        f64::from(sum - min - max) / f64::from(n - 2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1491](https://leetcode.cn/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/) · [LeetCode #1491](https://leetcode.com/problems/average-salary-excluding-the-minimum-and-maximum-salary/description/)。

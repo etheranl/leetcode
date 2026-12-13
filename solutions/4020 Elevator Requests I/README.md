@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-i/description/) · [源码文件](./4020%20Elevator%20Requests%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-i/description/) | 源码：[JavaScript](./4020%20Elevator%20Requests%20I.js) · [Go](./4020%20Elevator%20Requests%20I.go) · [Rust](./4020%20Elevator%20Requests%20I.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4020 Elevator Requests I.js](./4020%20Elevator%20Requests%20I.js)
 
 ```javascript
@@ -137,9 +139,57 @@ function elevatorRequests(n, requests) {
 }
 ```
 
+### Go
+
+> 源码：[4020 Elevator Requests I.go](./4020%20Elevator%20Requests%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/elevator-requests-i/description/
+
+func elevatorRequests(n int, requests []int) int {
+	ans := requests[0]
+	for i, x := range requests[1:] {
+		ans += abs(x - requests[i])
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4020 Elevator Requests I.rs](./4020%20Elevator%20Requests%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/elevator-requests-i/description/
+
+impl Solution {
+    pub fn elevator_requests(n: i32, requests: Vec<i32>) -> i32 {
+        _ = n;
+
+        let mut result = 0;
+        let mut prev = 0;
+
+        for request in requests {
+            result += request.abs_diff(prev);
+            prev = request;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4020](https://leetcode.cn/problems/elevator-requests-i/description/) · [LeetCode #4020](https://leetcode.com/problems/elevator-requests-i/description/)。

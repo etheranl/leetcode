@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`数学`、`数论`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-count-of-distinct-primes-after-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-count-of-distinct-primes-after-split/description/) · [源码文件](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-count-of-distinct-primes-after-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-count-of-distinct-primes-after-split/description/) | 源码：[JavaScript](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.js) · [Go](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.go) · [Rust](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3569 Maximize Count of Distinct Primes After Split.js](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.js)
 
@@ -291,10 +293,424 @@ var maximumCount = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3569 Maximize Count of Distinct Primes After Split.go](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-count-of-distinct-primes-after-split/description/
+
+import "math/bits"
+
+type idxHeap3569 struct {
+	items []int
+	isMax bool
+}
+
+func (h *idxHeap3569) less(i, j int) bool {
+	if h.isMax {
+		return h.items[i] > h.items[j]
+	}
+	return h.items[i] < h.items[j]
+}
+
+func (h *idxHeap3569) peek() int {
+	return h.items[0]
+}
+
+func (h *idxHeap3569) push(v int) {
+	h.items = append(h.items, v)
+	i := len(h.items) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if !h.less(i, p) {
+			break
+		}
+		h.items[i], h.items[p] = h.items[p], h.items[i]
+		i = p
+	}
+}
+
+func (h *idxHeap3569) pop() int {
+	top := h.items[0]
+	last := h.items[len(h.items)-1]
+	h.items = h.items[:len(h.items)-1]
+	n := len(h.items)
+	if n > 0 {
+		h.items[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < n && h.less(l, best) {
+				best = l
+			}
+			if r < n && h.less(r, best) {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			h.items[i], h.items[best] = h.items[best], h.items[i]
+			i = best
+		}
+	}
+	return top
+}
+
+func maximumCount(nums []int, queries [][]int) []int {
+	n := len(nums)
+	maxVal := 2
+	for _, x := range nums {
+		if x > maxVal {
+			maxVal = x
+		}
+	}
+	for _, q := range queries {
+		if q[1] > maxVal {
+			maxVal = q[1]
+		}
+	}
+
+	isPrime := make([]bool, maxVal+1)
+	for i := 2; i <= maxVal; i++ {
+		isPrime[i] = true
+	}
+	for i := 2; i*i <= maxVal; i++ {
+		if isPrime[i] {
+			for j := i * i; j <= maxVal; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+
+	N := n - 1
+	base := 1
+	if N > 1 {
+		base = 1 << bits.Len(uint(N-1))
+	}
+	tree := make([]int, base*2)
+	lazy := make([]int, base)
+
+	apply := func(x, delta int) {
+		tree[x] += delta
+		if x < base {
+			lazy[x] += delta
+		}
+	}
+
+	pull := func(x int) {
+		for x > 1 {
+			x >>= 1
+			mx := tree[x<<1]
+			if tree[(x<<1)|1] > mx {
+				mx = tree[(x<<1)|1]
+			}
+			tree[x] = mx + lazy[x]
+		}
+	}
+
+	rangeAdd := func(l, r, delta int) {
+		L, R := l+base, r+base
+		L0, R0 := L, R
+		for L <= R {
+			if L&1 == 1 {
+				apply(L, delta)
+				L++
+			}
+			if R&1 == 0 {
+				apply(R, delta)
+				R--
+			}
+			L >>= 1
+			R >>= 1
+		}
+		pull(L0)
+		pull(R0)
+	}
+
+	a := append([]int(nil), nums...)
+	cnt := make(map[int]int)
+	minHeaps := make(map[int]*idxHeap3569)
+	maxHeaps := make(map[int]*idxHeap3569)
+	curL := make(map[int]int)
+	curR := make(map[int]int)
+	distinctPrimes := 0
+
+	ensurePrime := func(p int) {
+		if _, ok := minHeaps[p]; !ok {
+			minHeaps[p] = &idxHeap3569{isMax: false}
+			maxHeaps[p] = &idxHeap3569{isMax: true}
+			cnt[p] = 0
+			curL[p] = -1
+			curR[p] = -1
+		}
+	}
+
+	syncPrime := func(p int) {
+		c := cnt[p]
+		newL, newR := -1, -1
+		if c >= 2 {
+			minH := minHeaps[p]
+			maxH := maxHeaps[p]
+			for a[minH.peek()] != p {
+				minH.pop()
+			}
+			for a[maxH.peek()] != p {
+				maxH.pop()
+			}
+			newL = minH.peek()
+			newR = maxH.peek()
+		}
+		oldL := curL[p]
+		oldR := curR[p]
+		if newL != oldL || newR != oldR {
+			if oldL != -1 {
+				rangeAdd(oldL, oldR-1, -1)
+			}
+			if newL != -1 {
+				rangeAdd(newL, newR-1, 1)
+			}
+			curL[p] = newL
+			curR[p] = newR
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		x := a[i]
+		if isPrime[x] {
+			ensurePrime(x)
+			c := cnt[x]
+			if c == 0 {
+				distinctPrimes++
+			}
+			cnt[x] = c + 1
+			minHeaps[x].push(i)
+			maxHeaps[x].push(i)
+		}
+	}
+	for p := range cnt {
+		syncPrime(p)
+	}
+
+	res := make([]int, len(queries))
+	for i, q := range queries {
+		idx, newVal := q[0], q[1]
+		oldVal := a[idx]
+		if oldVal != newVal {
+			a[idx] = newVal
+			if isPrime[oldVal] {
+				c := cnt[oldVal] - 1
+				cnt[oldVal] = c
+				if c == 0 {
+					distinctPrimes--
+				}
+				syncPrime(oldVal)
+			}
+			if isPrime[newVal] {
+				ensurePrime(newVal)
+				c := cnt[newVal]
+				if c == 0 {
+					distinctPrimes++
+				}
+				cnt[newVal] = c + 1
+				minHeaps[newVal].push(idx)
+				maxHeaps[newVal].push(idx)
+				syncPrime(newVal)
+			}
+		}
+		res[i] = distinctPrimes + tree[1]
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3569 Maximize Count of Distinct Primes After Split.rs](./3569%20Maximize%20Count%20of%20Distinct%20Primes%20After%20Split.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-count-of-distinct-primes-after-split/description/
+
+use std::collections::{BTreeSet, HashMap};
+
+impl Solution {
+    pub fn maximum_count(mut nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let mut max_val = 2usize;
+        for &x in &nums {
+            max_val = max_val.max(x as usize);
+        }
+        for q in &queries {
+            max_val = max_val.max(q[1] as usize);
+        }
+
+        let mut is_prime = vec![true; max_val + 1];
+        is_prime[0] = false;
+        is_prime[1] = false;
+        let mut i = 2usize;
+        while i * i <= max_val {
+            if is_prime[i] {
+                let mut j = i * i;
+                while j <= max_val {
+                    is_prime[j] = false;
+                    j += i;
+                }
+            }
+            i += 1;
+        }
+
+        struct SegTree {
+            split_cnt: usize,
+            base: usize,
+            tree: Vec<i32>,
+            lazy: Vec<i32>,
+        }
+
+        impl SegTree {
+            fn new(split_cnt: usize) -> Self {
+                let base = if split_cnt > 1 {
+                    split_cnt.next_power_of_two()
+                } else {
+                    1
+                };
+                Self {
+                    split_cnt,
+                    base,
+                    tree: vec![0i32; base * 2],
+                    lazy: vec![0i32; base],
+                }
+            }
+
+            fn apply(&mut self, x: usize, delta: i32) {
+                self.tree[x] += delta;
+                if x < self.base {
+                    self.lazy[x] += delta;
+                }
+            }
+
+            fn pull(&mut self, mut x: usize) {
+                while x > 1 {
+                    x >>= 1;
+                    let mx = self.tree[x << 1].max(self.tree[(x << 1) | 1]);
+                    self.tree[x] = mx + self.lazy[x];
+                }
+            }
+
+            fn range_add(&mut self, l: usize, r: usize, delta: i32) {
+                if self.split_cnt == 0 || l > r {
+                    return;
+                }
+                let mut l = l + self.base;
+                let mut r = r + self.base;
+                let l0 = l;
+                let r0 = r;
+                while l <= r {
+                    if (l & 1) == 1 {
+                        self.apply(l, delta);
+                        l += 1;
+                    }
+                    if (r & 1) == 0 {
+                        self.apply(r, delta);
+                        r -= 1;
+                    }
+                    l >>= 1;
+                    r >>= 1;
+                }
+                self.pull(l0);
+                self.pull(r0);
+            }
+
+            fn max_val(&self) -> i32 {
+                if self.split_cnt > 0 { self.tree[1] } else { 0 }
+            }
+        }
+
+        fn insert_pos(
+            p: i32,
+            idx: usize,
+            pos: &mut HashMap<i32, BTreeSet<usize>>,
+            seg: &mut SegTree,
+            distinct: &mut i32,
+        ) {
+            let set = pos.entry(p).or_default();
+            if set.is_empty() {
+                *distinct += 1;
+            } else if set.len() >= 2 {
+                let l = *set.first().unwrap();
+                let r = *set.last().unwrap();
+                seg.range_add(l, r - 1, -1);
+            }
+            set.insert(idx);
+            if set.len() >= 2 {
+                let l = *set.first().unwrap();
+                let r = *set.last().unwrap();
+                seg.range_add(l, r - 1, 1);
+            }
+        }
+
+        fn remove_pos(
+            p: i32,
+            idx: usize,
+            pos: &mut HashMap<i32, BTreeSet<usize>>,
+            seg: &mut SegTree,
+            distinct: &mut i32,
+        ) {
+            if let Some(set) = pos.get_mut(&p) {
+                if set.len() >= 2 {
+                    let l = *set.first().unwrap();
+                    let r = *set.last().unwrap();
+                    seg.range_add(l, r - 1, -1);
+                }
+                set.remove(&idx);
+                if set.is_empty() {
+                    *distinct -= 1;
+                    pos.remove(&p);
+                } else if set.len() >= 2 {
+                    let l = *set.first().unwrap();
+                    let r = *set.last().unwrap();
+                    seg.range_add(l, r - 1, 1);
+                }
+            }
+        }
+
+        let mut seg = SegTree::new(n.saturating_sub(1));
+        let mut pos: HashMap<i32, BTreeSet<usize>> = HashMap::new();
+        let mut distinct = 0i32;
+
+        for (idx, &x) in nums.iter().enumerate() {
+            if is_prime[x as usize] {
+                insert_pos(x, idx, &mut pos, &mut seg, &mut distinct);
+            }
+        }
+
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let idx = q[0] as usize;
+            let val = q[1];
+            let old = nums[idx];
+            if old != val {
+                if is_prime[old as usize] {
+                    remove_pos(old, idx, &mut pos, &mut seg, &mut distinct);
+                }
+                nums[idx] = val;
+                if is_prime[val as usize] {
+                    insert_pos(val, idx, &mut pos, &mut seg, &mut distinct);
+                }
+            }
+            ans.push(distinct + seg.max_val());
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3569](https://leetcode.cn/problems/maximize-count-of-distinct-primes-after-split/description/) · [LeetCode #3569](https://leetcode.com/problems/maximize-count-of-distinct-primes-after-split/description/)。

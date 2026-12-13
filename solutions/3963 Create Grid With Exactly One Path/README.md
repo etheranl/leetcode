@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-grid-with-exactly-one-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-grid-with-exactly-one-path/description/) · [源码文件](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-grid-with-exactly-one-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-grid-with-exactly-one-path/description/) | 源码：[JavaScript](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.js) · [Go](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.go) · [Rust](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3963 Create Grid With Exactly One Path.js](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.js)
 
 ```javascript
@@ -155,9 +157,66 @@ function createGrid(m, n) {
 }
 ```
 
+### Go
+
+> 源码：[3963 Create Grid With Exactly One Path.go](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-grid-with-exactly-one-path/description/
+
+func createGrid(m int, n int) []string {
+    g := make([][]byte, m)
+    for i := range g {
+        g[i] = make([]byte, n)
+        for j := range g[i] {
+            g[i][j] = '#'
+        }
+    }
+
+    for j := 0; j < n; j++ {
+        g[0][j] = '.'
+    }
+
+    for i := 0; i < m; i++ {
+        g[i][n-1] = '.'
+    }
+
+    ans := make([]string, m)
+    for i := range g {
+        ans[i] = string(g[i])
+    }
+    return ans
+}
+```
+
+### Rust
+
+> 源码：[3963 Create Grid With Exactly One Path.rs](./3963%20Create%20Grid%20With%20Exactly%20One%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-grid-with-exactly-one-path/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn create_grid(m: i32, n: i32) -> Vec<String> {
+        let m = m.cast_unsigned() as usize;
+        let n = n.cast_unsigned() as usize;
+
+        iter::once(".".repeat(n))
+            .chain(iter::repeat_n(
+                iter::repeat_n('#', n - 1).chain(iter::once('.')).collect(),
+                m - 1,
+            ))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3963](https://leetcode.cn/problems/create-grid-with-exactly-one-path/description/) · [LeetCode #3963](https://leetcode.com/problems/create-grid-with-exactly-one-path/description/)。

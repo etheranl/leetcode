@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-grid-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-grid-operations/description/) · [源码文件](./3225%20Maximum%20Score%20From%20Grid%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-grid-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-grid-operations/description/) | 源码：[JavaScript](./3225%20Maximum%20Score%20From%20Grid%20Operations.js) · [Go](./3225%20Maximum%20Score%20From%20Grid%20Operations.go) · [Rust](./3225%20Maximum%20Score%20From%20Grid%20Operations.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3225 Maximum Score From Grid Operations.js](./3225%20Maximum%20Score%20From%20Grid%20Operations.js)
 
 ```javascript
@@ -191,9 +193,143 @@ var maximumScore = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[3225 Maximum Score From Grid Operations.go](./3225%20Maximum%20Score%20From%20Grid%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-from-grid-operations/description/
+
+func maximumScore(grid [][]int) int64 {
+	n := len(grid)
+	const inf = math.MinInt64 / 2
+	s := make([][]int64, n)
+	for j := 0; j < n; j++ {
+		s[j] = make([]int64, n+1)
+		for i := 0; i < n; i++ {
+			s[j][i+1] = s[j][i] + int64(grid[i][j])
+		}
+	}
+	f := make([][]int64, n+1)
+	for i := range f {
+		f[i] = make([]int64, n+1)
+		for k := range f[i] {
+			f[i][k] = inf
+		}
+	}
+	for h := 0; h <= n; h++ {
+		f[h][0] = 0
+	}
+	for j := 0; j < n-1; j++ {
+		g := make([][]int64, n+1)
+		for i := range g {
+			g[i] = make([]int64, n+1)
+			for k := range g[i] {
+				g[i][k] = inf
+			}
+		}
+		for h1 := 0; h1 <= n; h1++ {
+			pre := make([]int64, n+2)
+			pre[0] = f[h1][0]
+			for h2 := 1; h2 <= n; h2++ {
+				pre[h2] = max(pre[h2-1], f[h1][h2])
+			}
+			suf := make([]int64, n+2)
+			for i := range suf {
+				suf[i] = inf
+			}
+			for h2 := n; h2 >= 0; h2-- {
+				v := int64(inf)
+				if f[h1][h2] != inf {
+					v = f[h1][h2] + max(int64(0), s[j][h2]-s[j][h1])
+				}
+				suf[h2] = max(suf[h2+1], v)
+			}
+			for hp := 0; hp <= n; hp++ {
+				add := max(int64(0), s[j][hp]-s[j][h1])
+				v1 := int64(inf)
+				if pre[hp] != inf {
+					v1 = pre[hp] + add
+				}
+				g[hp][h1] = max(v1, suf[hp+1])
+			}
+		}
+		f = g
+	}
+	var ans int64
+	for h1 := 0; h1 <= n; h1++ {
+		for h2 := 0; h2 <= n; h2++ {
+			if f[h1][h2] != inf {
+				ans = max(ans, f[h1][h2]+max(int64(0), s[n-1][h2]-s[n-1][h1]))
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3225 Maximum Score From Grid Operations.rs](./3225%20Maximum%20Score%20From%20Grid%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-from-grid-operations/description/
+
+impl Solution {
+    pub fn maximum_score(grid: Vec<Vec<i32>>) -> i64 {
+        let n = grid.len();
+        const INF: i64 = i64::MIN / 2;
+        let mut s = vec![vec![0i64; n + 1]; n];
+        for j in 0..n {
+            for i in 0..n {
+                s[j][i + 1] = s[j][i] + grid[i][j] as i64;
+            }
+        }
+        let mut f = vec![vec![INF; n + 1]; n + 1];
+        for h in 0..=n {
+            f[h][0] = 0;
+        }
+        for j in 0..n - 1 {
+            let mut g = vec![vec![INF; n + 1]; n + 1];
+            for h1 in 0..=n {
+                let mut pre = vec![INF; n + 2];
+                pre[0] = f[h1][0];
+                for h2 in 1..=n {
+                    pre[h2] = pre[h2 - 1].max(f[h1][h2]);
+                }
+                let mut suf = vec![INF; n + 2];
+                for h2 in (0..=n).rev() {
+                    let v = if f[h1][h2] != INF {
+                        f[h1][h2] + (s[j][h2] - s[j][h1]).max(0)
+                    } else {
+                        INF
+                    };
+                    suf[h2] = suf[h2 + 1].max(v);
+                }
+                for hp in 0..=n {
+                    let add = (s[j][hp] - s[j][h1]).max(0);
+                    let v1 = if pre[hp] != INF { pre[hp] + add } else { INF };
+                    g[hp][h1] = v1.max(suf[hp + 1]);
+                }
+            }
+            f = g;
+        }
+        let mut ans = 0i64;
+        for h1 in 0..=n {
+            for h2 in 0..=n {
+                if f[h1][h2] != INF {
+                    ans = ans.max(f[h1][h2] + (s[n - 1][h2] - s[n - 1][h1]).max(0));
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3225](https://leetcode.cn/problems/maximum-score-from-grid-operations/description/) · [LeetCode #3225](https://leetcode.com/problems/maximum-score-from-grid-operations/description/)。

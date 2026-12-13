@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decrypt-the-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrypt-the-message/description/) · [源码文件](./4131%20Decrypt%20the%20Message.js)
+> [力扣中文题面](https://leetcode.cn/problems/decrypt-the-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrypt-the-message/description/) | 源码：[JavaScript](./4131%20Decrypt%20the%20Message.js) · [Go](./4131%20Decrypt%20the%20Message.go) · [Rust](./4131%20Decrypt%20the%20Message.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4131 Decrypt the Message.js](./4131%20Decrypt%20the%20Message.js)
 
 ```javascript
@@ -133,9 +135,102 @@ function decryptMessage(s) {
 }
 ```
 
+### Go
+
+> 源码：[4131 Decrypt the Message.go](./4131%20Decrypt%20the%20Message.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decrypt-the-message/description/
+
+func decryptMessage(s string) string {
+	words := strings.Fields(s)
+	ans := make([]string, 0, len(words))
+	for _, w := range words {
+		i := strings.IndexByte(w, '#')
+		x, _ := strconv.Atoi(w[i+1:])
+		x %= 26
+		t := make([]byte, i)
+		for j := 0; j < i; j++ {
+			t[j] = byte('a' + (int(w[j]-'a')-x+26)%26)
+		}
+		ans = append(ans, string(t))
+	}
+	return strings.Join(ans, " ")
+}
+```
+
+### Rust
+
+> 源码：[4131 Decrypt the Message.rs](./4131%20Decrypt%20the%20Message.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decrypt-the-message/description/
+
+use std::cell::Cell;
+
+impl Solution {
+    pub fn decrypt_message(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut word_start = 0;
+        let mut written = 0;
+
+        loop {
+            let word_end = word_start + s[word_start..].iter().position(|&c| c == b'#').unwrap();
+            let key_start = word_end + 1;
+
+            let key_end = s[key_start..]
+                .iter()
+                .position(|&c| c == b' ')
+                .map_or(s.len(), |i| key_start + i);
+
+            let mut key = 0;
+
+            for &c in &s[key_start..key_end] {
+                key = key * 10 + u32::from(c - b'0');
+            }
+
+            let key = (key % 26) as u8;
+
+            if written != 0 {
+                s[written] = b' ';
+                written += 1;
+            }
+
+            let cells = Cell::from_mut(&mut *s).as_slice_of_cells();
+
+            cells[written..]
+                .iter()
+                .zip(&cells[word_start..word_end])
+                .for_each(|(target, source)| {
+                    let mut candidate = source.get() - key;
+
+                    if candidate < b'a' {
+                        candidate += 26;
+                    }
+
+                    target.set(candidate);
+                });
+
+            written += word_end - word_start;
+
+            if key_end == s.len() {
+                break;
+            }
+
+            word_start = key_end + 1;
+        }
+
+        s.truncate(written);
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4131](https://leetcode.cn/problems/decrypt-the-message/description/) · [LeetCode #4131](https://leetcode.com/problems/decrypt-the-message/description/)。

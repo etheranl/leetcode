@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/counting-words-with-a-given-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-words-with-a-given-prefix/description/) · [源码文件](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/counting-words-with-a-given-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-words-with-a-given-prefix/description/) | 源码：[JavaScript](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.js) · [Go](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.go) · [Rust](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2185 Counting Words With a Given Prefix.js](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.js)
 
 ```javascript
@@ -98,9 +100,40 @@ function prefixCount(words, pref) {
 }
 ```
 
+### Go
+
+> 源码：[2185 Counting Words With a Given Prefix.go](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/counting-words-with-a-given-prefix/description/
+
+func prefixCount(words []string, pref string) (ans int) {
+	for _, w := range words {
+		if strings.HasPrefix(w, pref) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2185 Counting Words With a Given Prefix.rs](./2185%20Counting%20Words%20With%20a%20Given%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/counting-words-with-a-given-prefix/description/
+
+impl Solution {
+    pub fn prefix_count(words: Vec<String>, pref: String) -> i32 {
+        words.iter().filter(|s| s.starts_with(&pref)).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2185](https://leetcode.cn/problems/counting-words-with-a-given-prefix/description/) · [LeetCode #2185](https://leetcode.com/problems/counting-words-with-a-given-prefix/description/)。

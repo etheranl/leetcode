@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance-iii/description/) · [源码文件](./245%20Shortest%20Word%20Distance%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-word-distance-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-word-distance-iii/description/) | 源码：[JavaScript](./245%20Shortest%20Word%20Distance%20III.js) · [Go](./245%20Shortest%20Word%20Distance%20III.go) · [Rust](./245%20Shortest%20Word%20Distance%20III.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[245 Shortest Word Distance III.js](./245%20Shortest%20Word%20Distance%20III.js)
 
 ```javascript
@@ -122,9 +124,96 @@ function shortestWordDistance(wordsDict, word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[245 Shortest Word Distance III.go](./245%20Shortest%20Word%20Distance%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-word-distance-iii/description/
+
+func shortestWordDistance(wordsDict []string, word1 string, word2 string) int {
+	ans := len(wordsDict)
+	if word1 == word2 {
+		j := -1
+		for i, w := range wordsDict {
+			if w == word1 {
+				if j != -1 {
+					ans = min(ans, i-j)
+				}
+				j = i
+			}
+		}
+	} else {
+		i, j := -1, -1
+		for k, w := range wordsDict {
+			if w == word1 {
+				i = k
+			}
+			if w == word2 {
+				j = k
+			}
+			if i != -1 && j != -1 {
+				ans = min(ans, abs(i-j))
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[245 Shortest Word Distance III.rs](./245%20Shortest%20Word%20Distance%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-word-distance-iii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn shortest_word_distance(words: Vec<String>, word1: String, word2: String) -> i32 {
+        let mut hm: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, word) in words.into_iter().enumerate() {
+            hm.entry(word).or_default().push(i);
+        }
+        let mut min = std::usize::MAX;
+        let indexes1 = &hm[&word1];
+        let indexes2 = &hm[&word2];
+        let n1 = indexes1.len();
+        let n2 = indexes2.len();
+        if word1 == word2 {
+            for i in 1..n1 {
+                min = min.min(indexes1[i] - indexes1[i - 1]);
+            }
+        } else {
+            let mut i1 = 0;
+            let mut i2 = 0;
+            while i1 < n1 && i2 < n2 {
+                if indexes1[i1] < indexes2[i2] {
+                    min = min.min(indexes2[i2] - indexes1[i1]);
+                    i1 += 1;
+                } else {
+                    min = min.min(indexes1[i1] - indexes2[i2]);
+                    i2 += 1;
+                }
+            }
+        }
+        min as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #245](https://leetcode.cn/problems/shortest-word-distance-iii/description/) · [LeetCode #245](https://leetcode.com/problems/shortest-word-distance-iii/description/)。

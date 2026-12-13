@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数学`、`数论`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/digit-operations-to-make-two-integers-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-operations-to-make-two-integers-equal/description/) · [源码文件](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/digit-operations-to-make-two-integers-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-operations-to-make-two-integers-equal/description/) | 源码：[JavaScript](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.js) · [Go](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.go) · [Rust](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3377 Digit Operations to Make Two Integers Equal.js](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.js)
 
 ```javascript
@@ -222,9 +224,173 @@ var minOperations = function(n, m) {
 };
 ```
 
+### Go
+
+> 源码：[3377 Digit Operations to Make Two Integers Equal.go](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/digit-operations-to-make-two-integers-equal/description/
+
+type MinHeap [][]int
+
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i][0] < h[j][0] }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x interface{}) {
+	*h = append(*h, x.([]int))
+}
+func (h *MinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+var sieve []bool
+
+func runSieve() {
+	sieve = make([]bool, 100000)
+	for i := range sieve {
+		sieve[i] = true
+	}
+	sieve[0], sieve[1] = false, false
+	for i := 2; i < 100000; i++ {
+		if sieve[i] {
+			for j := 2 * i; j < 100000; j += i {
+				sieve[j] = false
+			}
+		}
+	}
+}
+
+func solve(n int, m int) int {
+	pq := &MinHeap{}
+	heap.Init(pq)
+	heap.Push(pq, []int{n, n})
+	visited := make(map[int]bool)
+
+	for pq.Len() > 0 {
+		top := heap.Pop(pq).([]int)
+		sum, cur := top[0], top[1]
+
+		if visited[cur] {
+			continue
+		}
+		visited[cur] = true
+
+		if cur == m {
+			return sum
+		}
+
+		s := []rune(strconv.Itoa(cur))
+		for i := 0; i < len(s); i++ {
+			c := s[i]
+
+			if s[i] < '9' {
+				s[i]++
+				next, _ := strconv.Atoi(string(s))
+				if !sieve[next] && !visited[next] {
+					heap.Push(pq, []int{sum + next, next})
+				}
+				s[i] = c
+			}
+
+			if s[i] > '0' && !(i == 0 && s[i] == '1') {
+				s[i]--
+				next, _ := strconv.Atoi(string(s))
+				if !sieve[next] && !visited[next] {
+					heap.Push(pq, []int{sum + next, next})
+				}
+				s[i] = c
+			}
+		}
+	}
+
+	return -1
+}
+
+func minOperations(n int, m int) int {
+	runSieve()
+	if sieve[n] || sieve[m] {
+		return -1
+	}
+	return solve(n, m)
+}
+```
+
+### Rust
+
+> 源码：[3377 Digit Operations to Make Two Integers Equal.rs](./3377%20Digit%20Operations%20to%20Make%20Two%20Integers%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/digit-operations-to-make-two-integers-equal/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_operations(n: i32, m: i32) -> i32 {
+        const LIM: usize = 10_000;
+        let mut is_prime = vec![true; LIM];
+        is_prime[0] = false;
+        is_prime[1] = false;
+        for i in 2..LIM {
+            if is_prime[i] {
+                let mut j = i * 2;
+                while j < LIM {
+                    is_prime[j] = false;
+                    j += i;
+                }
+            }
+        }
+
+        if is_prime[n as usize] || is_prime[m as usize] {
+            return -1;
+        }
+
+        let mut dist = vec![i32::MAX; LIM];
+        dist[n as usize] = n;
+        let mut pq = BinaryHeap::new();
+        pq.push((Reverse(n), n));
+
+        while let Some((Reverse(sum), cur)) = pq.pop() {
+            if sum > dist[cur as usize] {
+                continue;
+            }
+            if cur == m {
+                return sum;
+            }
+            let mut bytes = cur.to_string().into_bytes();
+            for i in 0..bytes.len() {
+                let orig = bytes[i];
+                if orig < b'9' {
+                    bytes[i] = orig + 1;
+                    let next: i32 = std::str::from_utf8(&bytes).unwrap().parse().unwrap();
+                    if !is_prime[next as usize] && sum + next < dist[next as usize] {
+                        dist[next as usize] = sum + next;
+                        pq.push((Reverse(sum + next), next));
+                    }
+                }
+                if orig > b'0' && !(i == 0 && orig == b'1') {
+                    bytes[i] = orig - 1;
+                    let next: i32 = std::str::from_utf8(&bytes).unwrap().parse().unwrap();
+                    if !is_prime[next as usize] && sum + next < dist[next as usize] {
+                        dist[next as usize] = sum + next;
+                        pq.push((Reverse(sum + next), next));
+                    }
+                }
+                bytes[i] = orig;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3377](https://leetcode.cn/problems/digit-operations-to-make-two-integers-equal/description/) · [LeetCode #3377](https://leetcode.com/problems/digit-operations-to-make-two-integers-equal/description/)。

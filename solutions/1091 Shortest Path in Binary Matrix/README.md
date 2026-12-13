@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-binary-matrix/description/) · [源码文件](./1091%20Shortest%20Path%20in%20Binary%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-binary-matrix/description/) | 源码：[JavaScript](./1091%20Shortest%20Path%20in%20Binary%20Matrix.js) · [Go](./1091%20Shortest%20Path%20in%20Binary%20Matrix.go) · [Rust](./1091%20Shortest%20Path%20in%20Binary%20Matrix.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1091 Shortest Path in Binary Matrix.js](./1091%20Shortest%20Path%20in%20Binary%20Matrix.js)
 
 ```javascript
@@ -151,9 +153,87 @@ function shortestPathBinaryMatrix(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1091 Shortest Path in Binary Matrix.go](./1091%20Shortest%20Path%20in%20Binary%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-in-binary-matrix/description/
+
+func shortestPathBinaryMatrix(grid [][]int) int {
+	if grid[0][0] == 1 {
+		return -1
+	}
+	n := len(grid)
+	grid[0][0] = 1
+	q := [][2]int{{0, 0}}
+	for ans := 1; len(q) > 0; ans++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			i, j := p[0], p[1]
+			q = q[1:]
+			if i == n-1 && j == n-1 {
+				return ans
+			}
+			for x := i - 1; x <= i+1; x++ {
+				for y := j - 1; y <= j+1; y++ {
+					if x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 0 {
+						grid[x][y] = 1
+						q = append(q, [2]int{x, y})
+					}
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1091 Shortest Path in Binary Matrix.rs](./1091%20Shortest%20Path%20in%20Binary%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-in-binary-matrix/description/
+
+use std::collections::VecDeque;
+impl Solution {
+    pub fn shortest_path_binary_matrix(mut grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let mut queue = VecDeque::new();
+        queue.push_back([0, 0]);
+        let mut res = 0;
+        while !queue.is_empty() {
+            res += 1;
+            for _ in 0..queue.len() {
+                let [i, j] = queue.pop_front().unwrap();
+                if grid[i][j] == 1 {
+                    continue;
+                }
+                if i == n - 1 && j == n - 1 {
+                    return res;
+                }
+                grid[i][j] = 1;
+                for x in -1..=1 {
+                    for y in -1..=1 {
+                        let x = x + (i as i32);
+                        let y = y + (j as i32);
+                        if x < 0 || x == (n as i32) || y < 0 || y == (n as i32) {
+                            continue;
+                        }
+                        queue.push_back([x as usize, y as usize]);
+                    }
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1091](https://leetcode.cn/problems/shortest-path-in-binary-matrix/description/) · [LeetCode #1091](https://leetcode.com/problems/shortest-path-in-binary-matrix/description/)。

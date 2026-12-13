@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/clumsy-factorial/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clumsy-factorial/description/) · [源码文件](./1006%20Clumsy%20Factorial.js)
+> [力扣中文题面](https://leetcode.cn/problems/clumsy-factorial/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clumsy-factorial/description/) | 源码：[JavaScript](./1006%20Clumsy%20Factorial.js) · [Go](./1006%20Clumsy%20Factorial.go) · [Rust](./1006%20Clumsy%20Factorial.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1006 Clumsy Factorial.js](./1006%20Clumsy%20Factorial.js)
 
 ```javascript
@@ -148,9 +150,104 @@ function clumsy(n) {
 }
 ```
 
+### Go
+
+> 源码：[1006 Clumsy Factorial.go](./1006%20Clumsy%20Factorial.go)
+
+```go
+// @desc see:https://leetcode.com/problems/clumsy-factorial/description/
+
+func clumsy(n int) (ans int) {
+	stk := []int{n}
+	k := 0
+	for x := n - 1; x > 0; x-- {
+		switch k {
+		case 0:
+			stk[len(stk)-1] *= x
+		case 1:
+			stk[len(stk)-1] /= x
+		case 2:
+			stk = append(stk, x)
+		case 3:
+			stk = append(stk, -x)
+		}
+		k = (k + 1) % 4
+	}
+	for _, x := range stk {
+		ans += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1006 Clumsy Factorial.rs](./1006%20Clumsy%20Factorial.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/clumsy-factorial/description/
+
+impl Solution {
+    pub fn clumsy(n: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+        let mut result = n;
+
+        n -= 1;
+
+        if n != 0 {
+            result *= n;
+            n -= 1;
+
+            if let Some(new_result) = result.checked_div(n) {
+                result = new_result;
+                n -= 1;
+
+                while n != 0 {
+                    result += n;
+
+                    n -= 1;
+
+                    if n == 0 {
+                        break;
+                    }
+
+                    let mut value = n;
+
+                    n -= 1;
+
+                    if n == 0 {
+                        result -= value;
+
+                        break;
+                    }
+
+                    value *= n;
+
+                    n -= 1;
+
+                    if n == 0 {
+                        result -= value;
+
+                        break;
+                    }
+
+                    value /= n;
+                    result -= value;
+
+                    n -= 1;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1006](https://leetcode.cn/problems/clumsy-factorial/description/) · [LeetCode #1006](https://leetcode.com/problems/clumsy-factorial/description/)。

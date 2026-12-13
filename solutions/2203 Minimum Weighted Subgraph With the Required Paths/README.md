@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/description/) · [源码文件](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/description/) | 源码：[JavaScript](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.js) · [Go](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.go) · [Rust](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2203 Minimum Weighted Subgraph With the Required Paths.js](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.js)
 
 ```javascript
@@ -217,10 +219,232 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2203 Minimum Weighted Subgraph With the Required Paths.go](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/description/
+
+import (
+	"container/heap"
+	"math"
+)
+
+type weightEdge struct {
+	to     int
+	weight int64
+}
+
+type weightState struct {
+	dist int64
+	node int
+}
+
+type weightHeap []weightState
+
+func (h weightHeap) Len() int            { return len(h) }
+func (h weightHeap) Less(i, j int) bool  { return h[i].dist < h[j].dist }
+func (h weightHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *weightHeap) Push(x interface{}) { *h = append(*h, x.(weightState)) }
+func (h *weightHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func minimumWeight(n int, edges [][]int, src1 int, src2 int, dest int) int64 {
+	const inf = int64(math.MaxInt64)
+	forwardGraph := make([][]weightEdge, n)
+	reverseGraph := make([][]weightEdge, n)
+
+	for _, e := range edges {
+		from, to, w := e[0], e[1], int64(e[2])
+		forwardGraph[from] = append(forwardGraph[from], weightEdge{to, w})
+		reverseGraph[to] = append(reverseGraph[to], weightEdge{from, w})
+	}
+
+	dijkstra := func(graph [][]weightEdge, start int) []int64 {
+		distances := make([]int64, n)
+		for i := range distances {
+			distances[i] = inf
+		}
+		distances[start] = 0
+		pq := &weightHeap{{0, start}}
+		heap.Init(pq)
+
+		for pq.Len() > 0 {
+			cur := heap.Pop(pq).(weightState)
+			if cur.dist > distances[cur.node] {
+				continue
+			}
+			for _, next := range graph[cur.node] {
+				nd := cur.dist + next.weight
+				if nd < distances[next.to] {
+					distances[next.to] = nd
+					heap.Push(pq, weightState{nd, next.to})
+				}
+			}
+		}
+		return distances
+	}
+
+	distFromSrc1 := dijkstra(forwardGraph, src1)
+	distFromSrc2 := dijkstra(forwardGraph, src2)
+	distToDest := dijkstra(reverseGraph, dest)
+
+	minWeight := inf
+	for i := 0; i < n; i++ {
+		if distFromSrc1[i] < inf && distFromSrc2[i] < inf && distToDest[i] < inf {
+			total := distFromSrc1[i] + distFromSrc2[i] + distToDest[i]
+			if total < minWeight {
+				minWeight = total
+			}
+		}
+	}
+
+	if minWeight == inf {
+		return -1
+	}
+	return minWeight
+}
+```
+
+### Rust
+
+> 源码：[2203 Minimum Weighted Subgraph With the Required Paths.rs](./2203%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+use std::mem;
+
+struct Item {
+    distance: u64,
+    node: usize,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    fn dijkstra(graph: &[Vec<(u32, u32)>], start: u32, distances: &mut [u64], queue: &mut BinaryHeap<Item>) {
+        let start = start as usize;
+
+        distances[start] = 0;
+
+        let mut item = Item {
+            distance: 0,
+            node: start,
+        };
+
+        'outer: loop {
+            for &(neighbor, weight) in &graph[item.node] {
+                let neighbor = neighbor as usize;
+                let candidate_distance = item.distance + u64::from(weight);
+                let distance = &mut distances[neighbor];
+
+                if candidate_distance < *distance {
+                    *distance = candidate_distance;
+
+                    queue.push(Item {
+                        distance: candidate_distance,
+                        node: neighbor,
+                    });
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance == distances[next_item.node] {
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+    }
+
+    pub fn minimum_weight(n: i32, edges: Vec<Vec<i32>>, src1: i32, src2: i32, dest: i32) -> i64 {
+        let n = n.cast_unsigned() as usize;
+
+        // Build forward graph.
+
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in &edges {
+            let [from, to, weight] = <[_; 3]>::map(edge.as_slice().try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[from as usize].push((to, weight));
+        }
+
+        // Calculate forward distances.
+
+        let mut distances = vec![u64::MAX; n * 2].into_boxed_slice();
+        let (distances_1, distances_2) = distances.split_at_mut(n);
+        let mut queue = BinaryHeap::new();
+
+        Self::dijkstra(&graph, src1.cast_unsigned(), distances_1, &mut queue);
+        Self::dijkstra(&graph, src2.cast_unsigned(), distances_2, &mut queue);
+
+        distances_1
+            .iter_mut()
+            .zip(&mut *distances_2)
+            .for_each(|(target, source)| *target = target.saturating_add(mem::replace(source, u64::MAX)));
+
+        // Build backward graph.
+
+        graph.iter_mut().for_each(Vec::clear);
+
+        for edge in &edges {
+            let [from, to, weight] = <[_; 3]>::map(edge.as_slice().try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[to as usize].push((from, weight));
+        }
+
+        drop(edges);
+
+        // Calculate backward distances.
+
+        Self::dijkstra(&graph, dest.cast_unsigned(), distances_2, &mut queue);
+
+        distances_1
+            .iter()
+            .zip(&*distances_2)
+            .fold(u64::MAX, |distance, (&x, &y)| distance.min(x.saturating_add(y))) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2203](https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths/description/) · [LeetCode #2203](https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`动态规划`、`枚举`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-after-subarray-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-after-subarray-operation/description/) · [源码文件](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-after-subarray-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-after-subarray-operation/description/) | 源码：[JavaScript](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.js) · [Go](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.go) · [Rust](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3434 Maximum Frequency After Subarray Operation.js](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.js)
 
 ```javascript
@@ -119,10 +121,57 @@ var maxFrequency = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3434 Maximum Frequency After Subarray Operation.go](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-frequency-after-subarray-operation/description/
+
+func maxFrequency(nums []int, k int) int {
+	var cnt [51]int
+	result := 0
+	for _, x := range nums {
+		best := max(cnt[x], cnt[k]) + 1
+		cnt[x] = best
+		keep := result
+		if x == k {
+			keep++
+		}
+		result = max(keep, best)
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3434 Maximum Frequency After Subarray Operation.rs](./3434%20Maximum%20Frequency%20After%20Subarray%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-frequency-after-subarray-operation/description/
+
+impl Solution {
+    pub fn max_frequency(nums: Vec<i32>, k: i32) -> i32 {
+        let mut cnt = [0i32; 51];
+        let mut result = 0i32;
+        let ku = k as usize;
+        for x in nums {
+            let xu = x as usize;
+            let best = cnt[xu].max(cnt[ku]) + 1;
+            cnt[xu] = best;
+            let keep = result + if x == k { 1 } else { 0 };
+            result = keep.max(best);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3434](https://leetcode.cn/problems/maximum-frequency-after-subarray-operation/description/) · [LeetCode #3434](https://leetcode.com/problems/maximum-frequency-after-subarray-operation/description/)。

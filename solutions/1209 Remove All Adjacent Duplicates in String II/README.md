@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/description/) · [源码文件](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/description/) | 源码：[JavaScript](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.js) · [Go](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.go) · [Rust](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1209 Remove All Adjacent Duplicates in String II.js](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.js)
 
 ```javascript
@@ -129,10 +131,84 @@ var removeDuplicates = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[1209 Remove All Adjacent Duplicates in String II.go](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/description/
+
+func removeDuplicates(s string, k int) string {
+	stk := []pair{}
+	for _, c := range s {
+		if len(stk) > 0 && stk[len(stk)-1].c == c {
+			stk[len(stk)-1].v = (stk[len(stk)-1].v + 1) % k
+			if stk[len(stk)-1].v == 0 {
+				stk = stk[:len(stk)-1]
+			}
+		} else {
+			stk = append(stk, pair{c, 1})
+		}
+	}
+	ans := []rune{}
+	for _, e := range stk {
+		for i := 0; i < e.v; i++ {
+			ans = append(ans, e.c)
+		}
+	}
+	return string(ans)
+}
+
+type pair struct {
+	c rune
+	v int
+}
+```
+
+### Rust
+
+> 源码：[1209 Remove All Adjacent Duplicates in String II.rs](./1209%20Remove%20All%20Adjacent%20Duplicates%20in%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/description/
+
+impl Solution {
+    pub fn remove_duplicates(s: String, k: i32) -> String {
+        let k = k.cast_unsigned();
+        let mut stack = Vec::new();
+
+        for c in s.bytes() {
+            if let Some((_, top_count)) = stack.last_mut().filter(|(top_c, _)| *top_c == c) {
+                *top_count += 1;
+
+                if *top_count == k {
+                    stack.pop();
+                }
+            } else {
+                stack.push((c, 1));
+            }
+        }
+
+        let mut s = s.into_bytes();
+
+        s.clear();
+
+        for (c, count) in stack {
+            for _ in 0..count {
+                s.push(c);
+            }
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1209](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string-ii/description/) · [LeetCode #1209](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/description/)。

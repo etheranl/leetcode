@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/difference-between-peaks-and-valleys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-peaks-and-valleys/description/) · [源码文件](./4088%20Difference%20Between%20Peaks%20and%20Valleys.js)
+> [力扣中文题面](https://leetcode.cn/problems/difference-between-peaks-and-valleys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-peaks-and-valleys/description/) | 源码：[JavaScript](./4088%20Difference%20Between%20Peaks%20and%20Valleys.js) · [Go](./4088%20Difference%20Between%20Peaks%20and%20Valleys.go) · [Rust](./4088%20Difference%20Between%20Peaks%20and%20Valleys.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4088 Difference Between Peaks and Valleys.js](./4088%20Difference%20Between%20Peaks%20and%20Valleys.js)
 
 ```javascript
@@ -162,9 +164,66 @@ function peakValleyDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4088 Difference Between Peaks and Valleys.go](./4088%20Difference%20Between%20Peaks%20and%20Valleys.go)
+
+```go
+// @desc see:https://leetcode.com/problems/difference-between-peaks-and-valleys/description/
+
+func peakValleyDifference(nums []int) int {
+	ans := 0
+	for i := 1; i < len(nums)-1; i++ {
+		if nums[i-1] < nums[i] && nums[i] > nums[i+1] {
+			ans += nums[i]
+		} else if nums[i-1] > nums[i] && nums[i] < nums[i+1] {
+			ans -= nums[i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4088 Difference Between Peaks and Valleys.rs](./4088%20Difference%20Between%20Peaks%20and%20Valleys.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/difference-between-peaks-and-valleys/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn peak_valley_difference(nums: Vec<i32>) -> i32 {
+        let mut diff = 0;
+
+        nums.windows(3).for_each(|window| {
+            let [left, middle, right] = window.try_into().unwrap();
+
+            match left.cmp(&middle) {
+                Ordering::Less => {
+                    if right < middle {
+                        diff += middle;
+                    }
+                }
+                Ordering::Equal => {}
+                Ordering::Greater => {
+                    if middle < right {
+                        diff -= middle;
+                    }
+                }
+            }
+        });
+
+        diff
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4088](https://leetcode.cn/problems/difference-between-peaks-and-valleys/description/) · [LeetCode #4088](https://leetcode.com/problems/difference-between-peaks-and-valleys/description/)。

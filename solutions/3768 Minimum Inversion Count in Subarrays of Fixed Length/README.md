@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/) · [源码文件](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/) | 源码：[JavaScript](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.js) · [Go](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.go) · [Rust](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3768 Minimum Inversion Count in Subarrays of Fixed Length.js](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.js)
 
 ```javascript
@@ -157,10 +159,132 @@ var minInversionCount = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3768 Minimum Inversion Count in Subarrays of Fixed Length.go](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/
+
+import (
+	"math"
+	"slices"
+	"sort"
+)
+type fenwick []int
+
+func (t fenwick) update(i, val int) {
+	for ; i < len(t); i += i & -i {
+		t[i] += val
+	}
+}
+
+func (t fenwick) pre(i int) (res int) {
+	for ; i > 0; i &= i - 1 {
+		res += t[i]
+	}
+	return
+}
+
+func minInversionCount(nums []int, k int) int64 {
+	// 离散化
+	sorted := slices.Clone(nums)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+	for i, x := range nums {
+		nums[i] = sort.SearchInts(sorted, x) + 1
+	}
+
+	t := make(fenwick, len(sorted)+1)
+	inv := 0
+	ans := math.MaxInt
+
+	for i, in := range nums {
+		// 1. 入
+		t.update(in, 1)
+		inv += min(i+1, k) - t.pre(in) // 窗口大小 - (<=x 的元素个数) = (>x 的元素个数)
+
+		left := i + 1 - k
+		if left < 0 { // 尚未形成第一个窗口
+			continue
+		}
+
+		// 2. 更新答案
+		ans = min(ans, inv)
+		if ans == 0 { // 已经最小了，无需再计算
+			break
+		}
+
+		// 3. 出
+		out := nums[left]
+		inv -= t.pre(out - 1)
+		t.update(out, -1)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3768 Minimum Inversion Count in Subarrays of Fixed Length.rs](./3768%20Minimum%20Inversion%20Count%20in%20Subarrays%20of%20Fixed%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/
+
+impl Solution {
+    pub fn min_inversion_count(nums: Vec<i32>, k: i32) -> i64 {
+        let mut sorted = nums.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        let comp: Vec<usize> = nums
+            .iter()
+            .map(|x| sorted.binary_search(x).unwrap() + 1)
+            .collect();
+
+        let m = sorted.len();
+        let mut bit = vec![0i64; m + 1];
+        let add = |bit: &mut [i64], mut i: usize, val: i64| {
+            while i < bit.len() {
+                bit[i] += val;
+                i += i & i.wrapping_neg();
+            }
+        };
+        let pre = |bit: &[i64], mut i: usize| -> i64 {
+            let mut res = 0i64;
+            while i > 0 {
+                res += bit[i];
+                i &= i - 1;
+            }
+            res
+        };
+
+        let k = k as usize;
+        let mut inv = 0i64;
+        let mut ans = i64::MAX;
+        for (i, &in_v) in comp.iter().enumerate() {
+            add(&mut bit, in_v, 1);
+            inv += (i + 1).min(k) as i64 - pre(&bit, in_v);
+            if i + 1 < k {
+                continue;
+            }
+            ans = ans.min(inv);
+            if ans == 0 {
+                break;
+            }
+            let out = comp[i + 1 - k];
+            inv -= pre(&bit, out - 1);
+            add(&mut bit, out, -1);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3768](https://leetcode.cn/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/) · [LeetCode #3768](https://leetcode.com/problems/minimum-inversion-count-in-subarrays-of-fixed-length/description/)。

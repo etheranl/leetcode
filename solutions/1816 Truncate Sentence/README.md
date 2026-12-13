@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/truncate-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/truncate-sentence/description/) · [源码文件](./1816%20Truncate%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/truncate-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/truncate-sentence/description/) | 源码：[JavaScript](./1816%20Truncate%20Sentence.js) · [Go](./1816%20Truncate%20Sentence.go) · [Rust](./1816%20Truncate%20Sentence.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1816 Truncate Sentence.js](./1816%20Truncate%20Sentence.js)
 
 ```javascript
@@ -117,9 +119,63 @@ var truncateSentence = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[1816 Truncate Sentence.go](./1816%20Truncate%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/truncate-sentence/description/
+
+func truncateSentence(s string, k int) string {
+	for i, c := range s {
+		if c == ' ' {
+			k--
+		}
+		if k == 0 {
+			return s[:i]
+		}
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[1816 Truncate Sentence.rs](./1816%20Truncate%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/truncate-sentence/description/
+
+impl Solution {
+    pub fn truncate_sentence(s: String, k: i32) -> String {
+        let mut s = s;
+        let bytes = s.as_bytes();
+        let mut i = 0;
+        let mut k = k;
+
+        while let Some(&c) = bytes.get(i) {
+            if c == b' ' {
+                k -= 1;
+
+                if k == 0 {
+                    s.truncate(i);
+
+                    break;
+                }
+            }
+
+            i += 1;
+        }
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1816](https://leetcode.cn/problems/truncate-sentence/description/) · [LeetCode #1816](https://leetcode.com/problems/truncate-sentence/description/)。

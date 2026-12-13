@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`拒绝采样`、`概率与统计`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-rand10-using-rand7/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-rand10-using-rand7/description/) · [源码文件](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-rand10-using-rand7/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-rand10-using-rand7/description/) | 源码：[JavaScript](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.js) · [Go](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.go) · [Rust](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[470 Implement Rand10() Using Rand7().js](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.js)
 
 ```javascript
@@ -120,9 +122,55 @@ var rand10 = function () {
 };
 ```
 
+### Go
+
+> 源码：[470 Implement Rand10() Using Rand7().go](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-rand10-using-rand7/description/
+
+func rand10() int {
+	for {
+		i := rand7() - 1
+		j := rand7()
+		x := i*7 + j
+		if x <= 40 {
+			return x%10 + 1
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[470 Implement Rand10() Using Rand7().rs](./470%20Implement%20Rand10%28%29%20Using%20Rand7%28%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-rand10-using-rand7/description/
+
+/**
+ * The rand7() API is already defined for you.
+ * @return a random integer in the range 1 to 7
+ * fn rand7() -> i32;
+ */
+
+impl Solution {
+    pub fn rand10() -> i32 {
+        loop {
+            let i = rand7() - 1;
+            let j = rand7();
+            let x = i * 7 + j;
+            if x <= 40 {
+                return (x % 10) + 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #470](https://leetcode.cn/problems/implement-rand10-using-rand7/description/) · [LeetCode #470](https://leetcode.com/problems/implement-rand10-using-rand7/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`前缀和`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-viii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-viii/description/) · [源码文件](./1872%20Stone%20Game%20VIII.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-viii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-viii/description/) | 源码：[JavaScript](./1872%20Stone%20Game%20VIII.js) · [Go](./1872%20Stone%20Game%20VIII.go) · [Rust](./1872%20Stone%20Game%20VIII.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1872 Stone Game VIII.js](./1872%20Stone%20Game%20VIII.js)
 
 ```javascript
@@ -161,9 +163,73 @@ function stoneGameVIII(stones) {
 }
 ```
 
+### Go
+
+> 源码：[1872 Stone Game VIII.go](./1872%20Stone%20Game%20VIII.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-viii/description/
+
+func stoneGameVIII(stones []int) int {
+	n := len(stones)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	for i := 1; i < n; i++ {
+		stones[i] += stones[i-1]
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n-1 {
+			return stones[i]
+		}
+		if f[i] == -1 {
+			f[i] = max(dfs(i+1), stones[i]-dfs(i+1))
+		}
+		return f[i]
+	}
+	return dfs(1)
+}
+```
+
+### Rust
+
+> 源码：[1872 Stone Game VIII.rs](./1872%20Stone%20Game%20VIII.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-viii/description/
+
+impl Solution {
+    pub fn stone_game_viii(stones: Vec<i32>) -> i32 {
+        let mut stones = stones;
+        let stones = stones.as_mut_slice();
+        let n = stones.len();
+
+        assert!(n > 1);
+
+        let mut sum = 0;
+
+        for target in &mut *stones {
+            sum += *target;
+            *target = sum;
+        }
+
+        let mut diff = sum;
+
+        for &value in stones[1..n - 1].iter().rev() {
+            diff = diff.max(value - diff);
+        }
+
+        diff
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1872](https://leetcode.cn/problems/stone-game-viii/description/) · [LeetCode #1872](https://leetcode.com/problems/stone-game-viii/description/)。

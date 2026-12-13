@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-inside-the-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-inside-the-square/description/) · [源码文件](./3143%20Maximum%20Points%20Inside%20the%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-inside-the-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-inside-the-square/description/) | 源码：[JavaScript](./3143%20Maximum%20Points%20Inside%20the%20Square.js) · [Go](./3143%20Maximum%20Points%20Inside%20the%20Square.go) · [Rust](./3143%20Maximum%20Points%20Inside%20the%20Square.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3143 Maximum Points Inside the Square.js](./3143%20Maximum%20Points%20Inside%20the%20Square.js)
 
 ```javascript
@@ -166,9 +168,131 @@ function maxPointsInsideSquare(points, s) {
 }
 ```
 
+### Go
+
+> 源码：[3143 Maximum Points Inside the Square.go](./3143%20Maximum%20Points%20Inside%20the%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-inside-the-square/description/
+
+func maxPointsInsideSquare(points [][]int, s string) (ans int) {
+	g := map[int][]int{}
+	for i, p := range points {
+		key := max(p[0], -p[0], p[1], -p[1])
+		g[key] = append(g[key], i)
+	}
+	vis := [26]bool{}
+	keys := []int{}
+	for k := range g {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+	for _, k := range keys {
+		idx := g[k]
+		for _, i := range idx {
+			j := s[i] - 'a'
+			if vis[j] {
+				return
+			}
+			vis[j] = true
+		}
+		ans += len(idx)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3143 Maximum Points Inside the Square.rs](./3143%20Maximum%20Points%20Inside%20the%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-inside-the-square/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn partition<T>(values: &mut [T], mut f: impl FnMut(&T) -> bool) -> usize {
+        let mut result = 0;
+        let mut iter = values.iter_mut();
+
+        'outer: while let Some(left) = iter.next() {
+            if !f(left) {
+                loop {
+                    if let Some(right) = iter.next_back() {
+                        if f(right) {
+                            mem::swap(left, right);
+
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+
+            result += 1;
+        }
+
+        result
+    }
+
+    pub fn max_points_inside_square(points: Vec<Vec<i32>>, s: String) -> i32 {
+        let mut points = points
+            .into_iter()
+            .zip(s.into_bytes())
+            .map(|(point, tag)| {
+                let [x, y] = point.try_into().unwrap();
+
+                (x.unsigned_abs().max(y.unsigned_abs()), 1 << (tag - b'a'))
+            })
+            .collect::<Vec<_>>();
+
+        let sort_key = |&(x, _): &_| x;
+
+        if points.len() < 27 {
+            points.sort_unstable_by_key(sort_key);
+        } else {
+            let key = points.select_nth_unstable_by_key(25, sort_key).1.0;
+            let n = Self::partition(&mut points[26..], |&(x, _)| x == key);
+
+            points.truncate(26 + n);
+            points[..25].sort_unstable_by_key(sort_key);
+        }
+
+        points.dedup_by(|right, left| {
+            let is_same = left.0 == right.0;
+
+            if is_same {
+                if left.1 & right.1 == 0 {
+                    left.1 |= right.1;
+                } else {
+                    left.1 = u32::MAX;
+                }
+            }
+
+            is_same
+        });
+
+        let mut bits = 0;
+
+        for point in points {
+            if point.1 != u32::MAX && point.1 & bits == 0 {
+                bits |= point.1;
+            } else {
+                break;
+            }
+        }
+
+        bits.count_ones().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3143](https://leetcode.cn/problems/maximum-points-inside-the-square/description/) · [LeetCode #3143](https://leetcode.com/problems/maximum-points-inside-the-square/description/)。

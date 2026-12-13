@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-linked-list-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-linked-list-ii/description/) · [源码文件](./92%20Reverse%20Linked%20List%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-linked-list-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-linked-list-ii/description/) | 源码：[JavaScript](./92%20Reverse%20Linked%20List%20II.js) · [Go](./92%20Reverse%20Linked%20List%20II.go) · [Rust](./92%20Reverse%20Linked%20List%20II.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[92 Reverse Linked List II.js](./92%20Reverse%20Linked%20List%20II.js)
 
 ```javascript
@@ -116,9 +118,96 @@ var reverseBetween = function (head, left, right) {
 };
 ```
 
+### Go
+
+> 源码：[92 Reverse Linked List II.go](./92%20Reverse%20Linked%20List%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-linked-list-ii/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func reverseBetween(head *ListNode, left int, right int) *ListNode {
+	if head.Next == nil || left == right {
+		return head
+	}
+	dummy := &ListNode{0, head}
+	pre := dummy
+	for i := 0; i < left-1; i++ {
+		pre = pre.Next
+	}
+	p, q := pre, pre.Next
+	cur := q
+	for i := 0; i < right-left+1; i++ {
+		t := cur.Next
+		cur.Next = pre
+		pre = cur
+		cur = t
+	}
+	p.Next = pre
+	q.Next = cur
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[92 Reverse Linked List II.rs](./92%20Reverse%20Linked%20List%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-linked-list-ii/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn reverse_between(
+        head: Option<Box<ListNode>>,
+        left: i32,
+        right: i32,
+    ) -> Option<Box<ListNode>> {
+        let mut dummy = Some(Box::new(ListNode { val: 0, next: head }));
+        let mut pre = &mut dummy;
+        for _ in 1..left {
+            pre = &mut pre.as_mut().unwrap().next;
+        }
+        let mut cur = pre.as_mut().unwrap().next.take();
+        for _ in 0..right - left + 1 {
+            let mut next = cur.as_mut().unwrap().next.take();
+            cur.as_mut().unwrap().next = pre.as_mut().unwrap().next.take();
+            pre.as_mut().unwrap().next = cur.take();
+            cur = next;
+        }
+        for _ in 0..right - left + 1 {
+            pre = &mut pre.as_mut().unwrap().next;
+        }
+        pre.as_mut().unwrap().next = cur;
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #92](https://leetcode.cn/problems/reverse-linked-list-ii/description/) · [LeetCode #92](https://leetcode.com/problems/reverse-linked-list-ii/description/)。

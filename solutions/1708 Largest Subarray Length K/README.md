@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-subarray-length-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-subarray-length-k/description/) · [源码文件](./1708%20Largest%20Subarray%20Length%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-subarray-length-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-subarray-length-k/description/) | 源码：[JavaScript](./1708%20Largest%20Subarray%20Length%20K.js) · [Go](./1708%20Largest%20Subarray%20Length%20K.go) · [Rust](./1708%20Largest%20Subarray%20Length%20K.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1708 Largest Subarray Length K.js](./1708%20Largest%20Subarray%20Length%20K.js)
 
 ```javascript
@@ -118,9 +120,47 @@ function largestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1708 Largest Subarray Length K.go](./1708%20Largest%20Subarray%20Length%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-subarray-length-k/description/
+
+func largestSubarray(nums []int, k int) []int {
+	j := 0
+	for i := 1; i < len(nums)-k+1; i++ {
+		if nums[j] < nums[i] {
+			j = i
+		}
+	}
+	return nums[j : j+k]
+}
+```
+
+### Rust
+
+> 源码：[1708 Largest Subarray Length K.rs](./1708%20Largest%20Subarray%20Length%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-subarray-length-k/description/
+
+impl Solution {
+    pub fn largest_subarray(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut j = 0;
+        for i in 1..=nums.len() - (k as usize) {
+            if nums[i] > nums[j] {
+                j = i;
+            }
+        }
+        nums[j..j + (k as usize)].to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1708](https://leetcode.cn/problems/largest-subarray-length-k/description/) · [LeetCode #1708](https://leetcode.com/problems/largest-subarray-length-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`记忆化`、`极小化极大`、`数学`、`动态规划`、`回溯`、`博弈`、`无偏博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-game-ii/description/) · [源码文件](./294%20Flip%20Game%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-game-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-game-ii/description/) | 源码：[JavaScript](./294%20Flip%20Game%20II.js) · [Go](./294%20Flip%20Game%20II.go) · [Rust](./294%20Flip%20Game%20II.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[294 Flip Game II.js](./294%20Flip%20Game%20II.js)
 
 ```javascript
@@ -111,9 +113,90 @@ var canWin = function(currentState) {
 };
 ```
 
+### Go
+
+> 源码：[294 Flip Game II.go](./294%20Flip%20Game%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-game-ii/description/
+
+func canWin(currentState string) bool {
+	n := len(currentState)
+	memo := map[int]bool{}
+	mask := 0
+	for i, c := range currentState {
+		if c == '+' {
+			mask |= 1 << i
+		}
+	}
+	var dfs func(int) bool
+	dfs = func(mask int) bool {
+		if v, ok := memo[mask]; ok {
+			return v
+		}
+		for i := 0; i < n-1; i++ {
+			if (mask&(1<<i)) == 0 || (mask&(1<<(i+1))) == 0 {
+				continue
+			}
+			if dfs(mask ^ (1 << i) ^ (1 << (i + 1))) {
+				continue
+			}
+			memo[mask] = true
+			return true
+		}
+		memo[mask] = false
+		return false
+	}
+	return dfs(mask)
+}
+```
+
+### Rust
+
+> 源码：[294 Flip Game II.rs](./294%20Flip%20Game%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-game-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn can_win(s: String) -> bool {
+        let mut s: Vec<char> = s.chars().collect();
+        let n = s.len();
+        if n == 0 {
+            return false;
+        }
+        let mut memo: HashMap<Vec<char>, bool> = HashMap::new();
+        Self::dp(&mut s, &mut memo, n)
+    }
+    fn dp(s: &mut Vec<char>, memo: &mut HashMap<Vec<char>, bool>, n: usize) -> bool {
+        if let Some(&res) = memo.get(s) {
+            return res;
+        }
+        let mut res = false;
+        for i in 0..n - 1 {
+            if res {
+                break;
+            }
+            if s[i] == '+' && s[i + 1] == '+' {
+                s[i] = '-';
+                s[i + 1] = '-';
+                res |= !Self::dp(s, memo, n);
+                s[i] = '+';
+                s[i + 1] = '+';
+            }
+        }
+        memo.insert(s.to_vec(), res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #294](https://leetcode.cn/problems/flip-game-ii/description/) · [LeetCode #294](https://leetcode.com/problems/flip-game-ii/description/)。

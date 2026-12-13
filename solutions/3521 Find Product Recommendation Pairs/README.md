@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-product-recommendation-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-product-recommendation-pairs/description/) · [源码文件](./3521%20Find%20Product%20Recommendation%20Pairs.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-product-recommendation-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-product-recommendation-pairs/description/) | 源码：[SQL](./3521%20Find%20Product%20Recommendation%20Pairs.sql)
 
 ## 题目描述
 
@@ -167,6 +167,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3521 Find Product Recommendation Pairs.sql](./3521%20Find%20Product%20Recommendation%20Pairs.sql)
 
 ```sql
@@ -196,6 +198,6 @@ ORDER BY 5 DESC, 1, 2;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3521](https://leetcode.cn/problems/find-product-recommendation-pairs/description/) · [LeetCode #3521](https://leetcode.com/problems/find-product-recommendation-pairs/description/)。

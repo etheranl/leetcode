@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-parity/description/) · [源码文件](./905%20Sort%20Array%20By%20Parity.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-parity/description/) | 源码：[JavaScript](./905%20Sort%20Array%20By%20Parity.js) · [Go](./905%20Sort%20Array%20By%20Parity.go) · [Rust](./905%20Sort%20Array%20By%20Parity.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[905 Sort Array By Parity.js](./905%20Sort%20Array%20By%20Parity.js)
 
 ```javascript
@@ -117,9 +119,56 @@ var sortArrayByParity = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[905 Sort Array By Parity.go](./905%20Sort%20Array%20By%20Parity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-array-by-parity/description/
+
+func sortArrayByParity(nums []int) []int {
+	for i, j := 0, len(nums)-1; i < j; {
+		if nums[i]%2 == 0 {
+			i++
+		} else if nums[j]%2 == 1 {
+			j--
+		} else {
+			nums[i], nums[j] = nums[j], nums[i]
+		}
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[905 Sort Array By Parity.rs](./905%20Sort%20Array%20By%20Parity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-array-by-parity/description/
+
+impl Solution {
+    pub fn sort_array_by_parity(mut nums: Vec<i32>) -> Vec<i32> {
+        let (mut i, mut j) = (0, nums.len() - 1);
+        while i < j {
+            if nums[i] % 2 == 0 {
+                i += 1;
+            } else if nums[j] % 2 == 1 {
+                j -= 1;
+            } else {
+                nums.swap(i, j);
+                i += 1;
+                j -= 1;
+            }
+        }
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #905](https://leetcode.cn/problems/sort-array-by-parity/description/) · [LeetCode #905](https://leetcode.com/problems/sort-array-by-parity/description/)。

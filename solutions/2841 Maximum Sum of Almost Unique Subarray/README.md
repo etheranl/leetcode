@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-almost-unique-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/description/) · [源码文件](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-almost-unique-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/description/) | 源码：[JavaScript](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.js) · [Go](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.go) · [Rust](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2841 Maximum Sum of Almost Unique Subarray.js](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.js)
 
 ```javascript
@@ -131,9 +133,101 @@ function maxSum(nums, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[2841 Maximum Sum of Almost Unique Subarray.go](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/description/
+
+func maxSum(nums []int, m int, k int) int64 {
+	cnt := map[int]int{}
+	var s int64
+	for _, x := range nums[:k] {
+		cnt[x]++
+		s += int64(x)
+	}
+	var ans int64
+	if len(cnt) >= m {
+		ans = s
+	}
+	for i := k; i < len(nums); i++ {
+		cnt[nums[i]]++
+		cnt[nums[i-k]]--
+		if cnt[nums[i-k]] == 0 {
+			delete(cnt, nums[i-k])
+		}
+		s += int64(nums[i]) - int64(nums[i-k])
+		if len(cnt) >= m {
+			ans = max(ans, s)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2841 Maximum Sum of Almost Unique Subarray.rs](./2841%20Maximum%20Sum%20of%20Almost%20Unique%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    fn add_num(counts: &mut HashMap<u32, u32>, num: u32) {
+        counts.entry(num).and_modify(|count| *count += 1).or_insert(0);
+    }
+
+    fn remove_num(counts: &mut HashMap<u32, u32>, num: u32) {
+        let Entry::Occupied(entry) = counts.entry(num) else {
+            unreachable!()
+        };
+
+        if *entry.get() == 0 {
+            entry.remove();
+        } else {
+            *entry.into_mut() -= 1;
+        }
+    }
+
+    pub fn max_sum(nums: Vec<i32>, m: i32, k: i32) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let m = m.cast_unsigned();
+        let (left, right) = nums.split_at(k.cast_unsigned() as usize - 1);
+        let mut counts = HashMap::new();
+
+        let mut sum = left.iter().fold(0, |sum, &num| {
+            Self::add_num(&mut counts, num);
+
+            sum + u64::from(num)
+        });
+
+        let mut result = 0;
+
+        nums.iter().zip(right).for_each(|(&old, &new)| {
+            Self::add_num(&mut counts, new);
+            sum += u64::from(new);
+
+            if counts.len() as u32 >= m {
+                result = result.max(sum);
+            }
+
+            Self::remove_num(&mut counts, old);
+            sum -= u64::from(old);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2841](https://leetcode.cn/problems/maximum-sum-of-almost-unique-subarray/description/) · [LeetCode #2841](https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/description/)。

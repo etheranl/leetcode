@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`哈希表`、`字符串`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/description/) · [源码文件](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/description/) | 源码：[JavaScript](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.js) · [Go](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.go) · [Rust](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2115 Find All Possible Recipes from Given Supplies.js](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.js)
 
 ```javascript
@@ -166,10 +168,133 @@ var findAllRecipes = function(recipes, ingredients, supplies) {
 };
 ```
 
+### Go
+
+> 源码：[2115 Find All Possible Recipes from Given Supplies.go](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/description/
+
+func findAllRecipes(recipes []string, ingredients [][]string, supplies []string) []string {
+	g := map[string][]string{}
+	indeg := map[string]int{}
+	for i, a := range recipes {
+		for _, b := range ingredients[i] {
+			g[b] = append(g[b], a)
+		}
+		indeg[a] = len(ingredients[i])
+	}
+	q := []string{}
+	for _, s := range supplies {
+		q = append(q, s)
+	}
+	ans := []string{}
+	for len(q) > 0 {
+		for n := len(q); n > 0; n-- {
+			i := q[0]
+			q = q[1:]
+			for _, j := range g[i] {
+				indeg[j]--
+				if indeg[j] == 0 {
+					ans = append(ans, j)
+					q = append(q, j)
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2115 Find All Possible Recipes from Given Supplies.rs](./2115%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, VecDeque};
+use std::{iter, mem};
+
+impl Solution {
+    fn intern<'a>(word_to_id: &mut HashMap<&'a str, u16>, word: &'a str) -> u16 {
+        let candidate = word_to_id.len() as _;
+
+        match word_to_id.entry(word) {
+            Entry::Occupied(entry) => *entry.get(),
+            Entry::Vacant(entry) => {
+                entry.insert(candidate);
+
+                candidate
+            }
+        }
+    }
+
+    pub fn find_all_recipes(recipes: Vec<String>, ingredients: Vec<Vec<String>>, supplies: Vec<String>) -> Vec<String> {
+        let mut word_to_id = (0..).zip(&recipes).map(|(id, recipe)| (recipe.as_str(), id)).collect();
+
+        let mut in_degrees = ingredients
+            .iter()
+            .map(|ingredients| ingredients.len() as u8)
+            .collect::<Box<_>>();
+
+        let mut graph = Vec::<Vec<u16>>::new();
+
+        for (recipe, ingredients) in (0..).zip(&ingredients) {
+            for ingredient in ingredients {
+                let ingredient = usize::from(Self::intern(&mut word_to_id, ingredient));
+
+                if let Some(nexts) = graph.get_mut(ingredient) {
+                    nexts.push(recipe);
+                } else {
+                    let extra = ingredient - graph.len();
+
+                    graph.extend(iter::repeat_with(Vec::new).take(extra));
+                    graph.push(vec![recipe]);
+                }
+            }
+        }
+
+        let mut result = Vec::new();
+
+        let mut queue = supplies
+            .iter()
+            .filter_map(|supply| word_to_id.get(supply.as_str()).copied())
+            .collect::<VecDeque<_>>();
+
+        drop(word_to_id);
+
+        let mut recipes = recipes;
+
+        while !queue.is_empty() {
+            for _ in 0..queue.len() {
+                let ingredient = usize::from(queue.pop_front().unwrap());
+
+                for &recipe in &graph[ingredient] {
+                    let recipe = usize::from(recipe);
+                    let in_degree = &mut in_degrees[recipe];
+
+                    if *in_degree == 1 {
+                        result.push(mem::take(&mut recipes[recipe]));
+                        queue.push_back(recipe as _);
+                    } else {
+                        *in_degree -= 1;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2115](https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/description/) · [LeetCode #2115](https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/android-unlock-patterns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/android-unlock-patterns/description/) · [源码文件](./351%20Android%20Unlock%20Patterns.js)
+> [力扣中文题面](https://leetcode.cn/problems/android-unlock-patterns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/android-unlock-patterns/description/) | 源码：[JavaScript](./351%20Android%20Unlock%20Patterns.js) · [Go](./351%20Android%20Unlock%20Patterns.go) · [Rust](./351%20Android%20Unlock%20Patterns.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[351 Android Unlock Patterns.js](./351%20Android%20Unlock%20Patterns.js)
 
 ```javascript
@@ -160,9 +162,118 @@ function numberOfPatterns(m, n) {
 }
 ```
 
+### Go
+
+> 源码：[351 Android Unlock Patterns.go](./351%20Android%20Unlock%20Patterns.go)
+
+```go
+// @desc see:https://leetcode.com/problems/android-unlock-patterns/description/
+
+func numberOfPatterns(m int, n int) int {
+	cross := [10][10]int{}
+	vis := [10]bool{}
+	cross[1][3] = 2
+	cross[1][7] = 4
+	cross[1][9] = 5
+	cross[2][8] = 5
+	cross[3][7] = 5
+	cross[3][9] = 6
+	cross[4][6] = 5
+	cross[7][9] = 8
+	cross[3][1] = 2
+	cross[7][1] = 4
+	cross[9][1] = 5
+	cross[8][2] = 5
+	cross[7][3] = 5
+	cross[9][3] = 6
+	cross[6][4] = 5
+	cross[9][7] = 8
+	var dfs func(int, int) int
+	dfs = func(i, cnt int) int {
+		if cnt > n {
+			return 0
+		}
+		vis[i] = true
+		ans := 0
+		if cnt >= m {
+			ans++
+		}
+		for j := 1; j < 10; j++ {
+			x := cross[i][j]
+			if !vis[j] && (x == 0 || vis[x]) {
+				ans += dfs(j, cnt+1)
+			}
+		}
+		vis[i] = false
+		return ans
+	}
+	return dfs(1, 1)*4 + dfs(2, 1)*4 + dfs(5, 1)
+}
+```
+
+### Rust
+
+> 源码：[351 Android Unlock Patterns.rs](./351%20Android%20Unlock%20Patterns.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/android-unlock-patterns/description/
+
+impl Solution {
+    pub fn number_of_patterns(m: i32, n: i32) -> i32 {
+        let mut res = 0;
+        let mut visited = vec![vec![false; 3]; 3];
+        Self::dfs(0, None, &mut visited, &mut res, m as usize, n as usize);
+        res as i32
+    }
+
+    fn dfs(
+        start: usize,
+        prev: Option<(usize, usize)>,
+        visited: &mut Vec<Vec<bool>>,
+        all: &mut usize,
+        m: usize,
+        n: usize,
+    ) {
+        if start >= m {
+            *all += 1;
+        }
+        if start == n {
+            return;
+        }
+        if let Some((r, c)) = prev {
+            for i in 0..3 {
+                for j in 0..3 {
+                    if !visited[i][j] {
+                        if ((i == r && j + c == 2)
+                            || (j == c && i + r == 2)
+                            || (i + r == 2 && j + c == 2))
+                            && !visited[(i + r) / 2][(j + c) / 2]
+                        {
+                            continue;
+                        }
+                        visited[i][j] = true;
+                        Self::dfs(start + 1, Some((i, j)), visited, all, m, n);
+                        visited[i][j] = false;
+                    }
+                }
+            }
+        } else {
+            for i in 0..3 {
+                for j in 0..3 {
+                    visited[i][j] = true;
+                    Self::dfs(start + 1, Some((i, j)), visited, all, m, n);
+                    visited[i][j] = false;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #351](https://leetcode.cn/problems/android-unlock-patterns/description/) · [LeetCode #351](https://leetcode.com/problems/android-unlock-patterns/description/)。

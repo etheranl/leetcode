@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-original-typed-string-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-typed-string-i/description/) · [源码文件](./3330%20Find%20the%20Original%20Typed%20String%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-original-typed-string-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-typed-string-i/description/) | 源码：[JavaScript](./3330%20Find%20the%20Original%20Typed%20String%20I.js) · [Go](./3330%20Find%20the%20Original%20Typed%20String%20I.go) · [Rust](./3330%20Find%20the%20Original%20Typed%20String%20I.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3330 Find the Original Typed String I.js](./3330%20Find%20the%20Original%20Typed%20String%20I.js)
 
 ```javascript
@@ -132,9 +134,41 @@ function possibleStringCount(word) {
 }
 ```
 
+### Go
+
+> 源码：[3330 Find the Original Typed String I.go](./3330%20Find%20the%20Original%20Typed%20String%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-original-typed-string-i/description/
+
+func possibleStringCount(word string) int {
+	f := 1
+	for i := 1; i < len(word); i++ {
+		if word[i] == word[i-1] {
+			f++
+		}
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[3330 Find the Original Typed String I.rs](./3330%20Find%20the%20Original%20Typed%20String%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-original-typed-string-i/description/
+
+impl Solution {
+    pub fn possible_string_count(word: String) -> i32 {
+        1 + word.as_bytes().windows(2).filter(|w| w[0] == w[1]).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3330](https://leetcode.cn/problems/find-the-original-typed-string-i/description/) · [LeetCode #3330](https://leetcode.com/problems/find-the-original-typed-string-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`筛法`、`混合背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-ways-to-make-the-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-ways-to-make-the-sum/description/) · [源码文件](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-ways-to-make-the-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-ways-to-make-the-sum/description/) | 源码：[JavaScript](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.js) · [Go](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.go) · [Rust](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3183 The Number of Ways to Make the Sum.js](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.js)
 
 ```javascript
@@ -145,9 +147,67 @@ function numberOfWays(n) {
 }
 ```
 
+### Go
+
+> 源码：[3183 The Number of Ways to Make the Sum.go](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-ways-to-make-the-sum/description/
+
+func numberOfWays(n int) int {
+	const mod int = 1e9 + 7
+	coins := []int{1, 2, 6}
+	f := make([]int, n+1)
+	f[0] = 1
+	for _, x := range coins {
+		for j := x; j <= n; j++ {
+			f[j] = (f[j] + f[j-x]) % mod
+		}
+	}
+	ans := f[n]
+	if n >= 4 {
+		ans = (ans + f[n-4]) % mod
+	}
+	if n >= 8 {
+		ans = (ans + f[n-8]) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3183 The Number of Ways to Make the Sum.rs](./3183%20The%20Number%20of%20Ways%20to%20Make%20the%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-ways-to-make-the-sum/description/
+
+impl Solution {
+    pub fn number_of_ways(n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let mut f = vec![0i64; n + 1];
+        f[0] = 1;
+        for x in [1usize, 2, 6] {
+            for j in x..=n {
+                f[j] = (f[j] + f[j - x]) % MOD;
+            }
+        }
+        let mut ans = f[n];
+        if n >= 4 {
+            ans = (ans + f[n - 4]) % MOD;
+        }
+        if n >= 8 {
+            ans = (ans + f[n - 8]) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3183](https://leetcode.cn/problems/the-number-of-ways-to-make-the-sum/description/) · [LeetCode #3183](https://leetcode.com/problems/the-number-of-ways-to-make-the-sum/description/)。

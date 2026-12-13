@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/multi-source-flood-fill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multi-source-flood-fill/description/) · [源码文件](./3905%20Multi%20Source%20Flood%20Fill.js)
+> [力扣中文题面](https://leetcode.cn/problems/multi-source-flood-fill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multi-source-flood-fill/description/) | 源码：[JavaScript](./3905%20Multi%20Source%20Flood%20Fill.js) · [Go](./3905%20Multi%20Source%20Flood%20Fill.go) · [Rust](./3905%20Multi%20Source%20Flood%20Fill.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3905 Multi Source Flood Fill.js](./3905%20Multi%20Source%20Flood%20Fill.js)
 
 ```javascript
@@ -201,9 +203,117 @@ function colorGrid(n, m, sources) {
 }
 ```
 
+### Go
+
+> 源码：[3905 Multi Source Flood Fill.go](./3905%20Multi%20Source%20Flood%20Fill.go)
+
+```go
+// @desc see:https://leetcode.com/problems/multi-source-flood-fill/description/
+
+func colorGrid(n int, m int, sources [][]int) [][]int {
+	ans := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, m)
+	}
+	q := make([][]int, len(sources))
+	copy(q, sources)
+	dirs := []int{-1, 0, 1, 0, -1}
+	for _, s := range q {
+		ans[s[0]][s[1]] = s[2]
+	}
+	for len(q) > 0 {
+		vis := make(map[[2]int]int)
+		for _, curr := range q {
+			r, c, color := curr[0], curr[1], curr[2]
+			for i := 0; i < 4; i++ {
+				x, y := r+dirs[i], c+dirs[i+1]
+				if x >= 0 && x < n && y >= 0 && y < m && ans[x][y] == 0 {
+					if color > vis[[2]int{x, y}] {
+						vis[[2]int{x, y}] = color
+					}
+				}
+			}
+		}
+		q = nil
+		for pos, color := range vis {
+			ans[pos[0]][pos[1]] = color
+			q = append(q, []int{pos[0], pos[1], color})
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3905 Multi Source Flood Fill.rs](./3905%20Multi%20Source%20Flood%20Fill.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/multi-source-flood-fill/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn color_grid(n: i32, m: i32, sources: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        const VISITING: i32 = i32::MIN;
+        const MASK: i32 = i32::MAX;
+
+        let n = n.cast_unsigned() as usize;
+        let m = m.cast_unsigned() as usize;
+        let mut result = vec![vec![0_i32; m]; n];
+
+        let mut queue = sources
+            .into_iter()
+            .map(|source| {
+                let [row, column, color] = <[_; 3]>::map(source.try_into().ok().unwrap(), i32::cast_unsigned);
+
+                result[row as usize][column as usize] = color.cast_signed();
+
+                (row, column)
+            })
+            .collect::<VecDeque<_>>();
+
+        while !queue.is_empty() {
+            for _ in 0..queue.len() {
+                let (row, column) = queue.pop_front().unwrap();
+                let row = row as usize;
+                let column = column as usize;
+                let color = result[row][column];
+
+                for (next_row, next_column) in [
+                    (row.wrapping_sub(1), column),
+                    (row, column.wrapping_sub(1)),
+                    (row, column + 1),
+                    (row + 1, column),
+                ] {
+                    if let Some(state) = result.get_mut(next_row).and_then(|row| row.get_mut(next_column)) {
+                        *state = if *state == 0 {
+                            queue.push_back((next_row as _, next_column as _));
+
+                            color | VISITING
+                        } else if *state & VISITING == 0 {
+                            continue;
+                        } else {
+                            u32::max((*state & MASK).cast_unsigned(), color.cast_unsigned()).cast_signed() | VISITING
+                        };
+                    }
+                }
+            }
+
+            for &(row, column) in &queue {
+                result[row as usize][column as usize] &= MASK;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3905](https://leetcode.cn/problems/multi-source-flood-fill/description/) · [LeetCode #3905](https://leetcode.com/problems/multi-source-flood-fill/description/)。

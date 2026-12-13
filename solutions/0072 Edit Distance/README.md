@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/edit-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/edit-distance/description/) · [源码文件](./72%20Edit%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/edit-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/edit-distance/description/) | 源码：[JavaScript](./72%20Edit%20Distance.js) · [Go](./72%20Edit%20Distance.go) · [Rust](./72%20Edit%20Distance.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[72 Edit Distance.js](./72%20Edit%20Distance.js)
 
 ```javascript
@@ -157,9 +159,78 @@ var minDistance = function (word1, word2) {
 };
 ```
 
+### Go
+
+> 源码：[72 Edit Distance.go](./72%20Edit%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/edit-distance/description/
+
+func minDistance(word1 string, word2 string) int {
+	m, n := len(word1), len(word2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for j := 1; j <= n; j++ {
+		f[0][j] = j
+	}
+	for i := 1; i <= m; i++ {
+		f[i][0] = i
+		for j := 1; j <= n; j++ {
+			if word1[i-1] == word2[j-1] {
+				f[i][j] = f[i-1][j-1]
+			} else {
+				f[i][j] = min(f[i-1][j], min(f[i][j-1], f[i-1][j-1])) + 1
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[72 Edit Distance.rs](./72%20Edit%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/edit-distance/description/
+
+impl Solution {
+    pub fn min_distance(word1: String, word2: String) -> i32 {
+        let (word1, word2) = if word2.len() < word1.len() {
+            (word2.as_str(), word1.as_str())
+        } else {
+            (word1.as_str(), word2.as_str())
+        };
+
+        let mut cache = (1..=word1.len() as u16).collect::<Box<_>>();
+
+        for (mut top_left, c1) in (0..).zip(word2.bytes()) {
+            let mut left = top_left + 1;
+
+            for (target, c2) in cache.iter_mut().zip(word1.bytes()) {
+                let distance = if c1 == c2 {
+                    top_left
+                } else {
+                    top_left.min(*target).min(left) + 1
+                };
+
+                top_left = *target;
+                left = distance;
+                *target = distance;
+            }
+        }
+
+        cache.last().map_or(word2.len() as _, |&last| i32::from(last))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #72](https://leetcode.cn/problems/edit-distance/description/) · [LeetCode #72](https://leetcode.com/problems/edit-distance/description/)。

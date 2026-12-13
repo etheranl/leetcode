@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`双指针`、`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/camelcase-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/camelcase-matching/description/) · [源码文件](./1023%20Camelcase%20Matching.js)
+> [力扣中文题面](https://leetcode.cn/problems/camelcase-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/camelcase-matching/description/) | 源码：[JavaScript](./1023%20Camelcase%20Matching.js) · [Go](./1023%20Camelcase%20Matching.go) · [Rust](./1023%20Camelcase%20Matching.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1023 Camelcase Matching.js](./1023%20Camelcase%20Matching.js)
 
 ```javascript
@@ -151,9 +153,77 @@ function camelMatch(queries, pattern) {
 }
 ```
 
+### Go
+
+> 源码：[1023 Camelcase Matching.go](./1023%20Camelcase%20Matching.go)
+
+```go
+// @desc see:https://leetcode.com/problems/camelcase-matching/description/
+
+func camelMatch(queries []string, pattern string) (ans []bool) {
+	check := func(s, t string) bool {
+		m, n := len(s), len(t)
+		i, j := 0, 0
+		for ; j < n; i, j = i+1, j+1 {
+			for i < m && s[i] != t[j] && (s[i] >= 'a' && s[i] <= 'z') {
+				i++
+			}
+			if i == m || s[i] != t[j] {
+				return false
+			}
+		}
+		for i < m && s[i] >= 'a' && s[i] <= 'z' {
+			i++
+		}
+		return i == m
+	}
+	for _, q := range queries {
+		ans = append(ans, check(q, pattern))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1023 Camelcase Matching.rs](./1023%20Camelcase%20Matching.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/camelcase-matching/description/
+
+impl Solution {
+    fn check(query: &str, pattern: &str) -> bool {
+        let mut iter = query.bytes();
+
+        for p in pattern.bytes() {
+            loop {
+                if let Some(c) = iter.next() {
+                    if c == p {
+                        break;
+                    }
+
+                    if c.is_ascii_uppercase() {
+                        return false;
+                    }
+                } else {
+                    return false;
+                }
+            }
+        }
+
+        iter.all(|c| c.is_ascii_lowercase())
+    }
+
+    pub fn camel_match(queries: Vec<String>, pattern: String) -> Vec<bool> {
+        queries.iter().map(|query| Self::check(query, &pattern)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1023](https://leetcode.cn/problems/camelcase-matching/description/) · [LeetCode #1023](https://leetcode.com/problems/camelcase-matching/description/)。

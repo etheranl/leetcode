@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`、`数学`、`博弈`、`零和博弈`、`无偏博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/chalkboard-xor-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/chalkboard-xor-game/description/) · [源码文件](./810%20Chalkboard%20XOR%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/chalkboard-xor-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/chalkboard-xor-game/description/) | 源码：[JavaScript](./810%20Chalkboard%20XOR%20Game.js) · [Go](./810%20Chalkboard%20XOR%20Game.go) · [Rust](./810%20Chalkboard%20XOR%20Game.rs)
 
 ## 题目描述
 
@@ -172,6 +172,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[810 Chalkboard XOR Game.js](./810%20Chalkboard%20XOR%20Game.js)
 
 ```javascript
@@ -190,10 +192,50 @@ var xorGame = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[810 Chalkboard XOR Game.go](./810%20Chalkboard%20XOR%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/chalkboard-xor-game/description/
+
+func xorGame(nums []int) bool {
+	if len(nums)%2 == 0 {
+		return true
+	}
+	x := 0
+	for _, v := range nums {
+		x ^= v
+	}
+	return x == 0
+}
+```
+
+### Rust
+
+> 源码：[810 Chalkboard XOR Game.rs](./810%20Chalkboard%20XOR%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/chalkboard-xor-game/description/
+
+impl Solution {
+    pub fn xor_game(nums: Vec<i32>) -> bool {
+        let mut total_xor = 0;
+
+        for num in &nums {
+            total_xor ^= num;
+        }
+
+        total_xor == 0 || nums.len().is_multiple_of(2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #810](https://leetcode.cn/problems/chalkboard-xor-game/description/) · [LeetCode #810](https://leetcode.com/problems/chalkboard-xor-game/description/)。

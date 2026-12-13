@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-grid-can-be-cut-into-sections/description/) · [源码文件](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-grid-can-be-cut-into-sections/description/) | 源码：[JavaScript](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.js) · [Go](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.go) · [Rust](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3394 Check if Grid can be Cut into Sections.js](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.js)
 
 ```javascript
@@ -153,9 +155,126 @@ function checkValidCuts(n, rectangles) {
 }
 ```
 
+### Go
+
+> 源码：[3394 Check if Grid can be Cut into Sections.go](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-grid-can-be-cut-into-sections/description/
+
+type Pair struct {
+	val int
+	typ int // 1 = start, 0 = end
+}
+
+func countLineIntersections(coords []Pair) bool {
+	lines := 0
+	overlap := 0
+	for _, p := range coords {
+		if p.typ == 0 {
+			overlap--
+		} else {
+			overlap++
+		}
+		if overlap == 0 {
+			lines++
+		}
+	}
+	return lines >= 3
+}
+
+func checkValidCuts(n int, rectangles [][]int) bool {
+	var xCoords []Pair
+	var yCoords []Pair
+
+	for _, rect := range rectangles {
+		x1, y1, x2, y2 := rect[0], rect[1], rect[2], rect[3]
+
+		yCoords = append(yCoords, Pair{y1, 1}) // start
+		yCoords = append(yCoords, Pair{y2, 0}) // end
+
+		xCoords = append(xCoords, Pair{x1, 1})
+		xCoords = append(xCoords, Pair{x2, 0})
+	}
+
+	sort.Slice(yCoords, func(i, j int) bool {
+		if yCoords[i].val == yCoords[j].val {
+			return yCoords[i].typ < yCoords[j].typ // end before start
+		}
+		return yCoords[i].val < yCoords[j].val
+	})
+
+	sort.Slice(xCoords, func(i, j int) bool {
+		if xCoords[i].val == xCoords[j].val {
+			return xCoords[i].typ < xCoords[j].typ
+		}
+		return xCoords[i].val < xCoords[j].val
+	})
+
+	return countLineIntersections(yCoords) || countLineIntersections(xCoords)
+}
+```
+
+### Rust
+
+> 源码：[3394 Check if Grid can be Cut into Sections.rs](./3394%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-grid-can-be-cut-into-sections/description/
+
+impl Solution {
+    fn check(rectangles: &[Vec<i32>], buffer: &mut Vec<u32>, mut key: impl FnMut(&[i32]) -> (i32, i32)) -> bool {
+        buffer.extend(rectangles.iter().flat_map(|rectangle| {
+            let (start, end) = key(rectangle);
+
+            [start.cast_unsigned() * 2 + 1, end.cast_unsigned() * 2]
+        }));
+
+        buffer.sort_unstable();
+
+        let mut count = 0;
+
+        let mut iter_0 = buffer.iter();
+
+        let mut iter_1 = iter_0.by_ref().filter(|&&state| {
+            if state.is_multiple_of(2) {
+                count -= 1;
+            } else {
+                count += 1;
+            }
+
+            count == 0
+        });
+
+        iter_1.next().is_some() && iter_1.next().is_some() && iter_0.next().is_some()
+    }
+
+    pub fn check_valid_cuts(n: i32, rectangles: Vec<Vec<i32>>) -> bool {
+        _ = n;
+
+        let mut buffer = Vec::new();
+
+        Self::check(&rectangles, &mut buffer, |rectangle| {
+            let [start_x, _, end_x, _] = rectangle.try_into().ok().unwrap();
+
+            (start_x, end_x)
+        }) || {
+            buffer.clear();
+
+            Self::check(&rectangles, &mut buffer, |rectangle| {
+                let [_, start_y, _, end_y] = rectangle.try_into().ok().unwrap();
+
+                (start_y, end_y)
+            })
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3394](https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/description/) · [LeetCode #3394](https://leetcode.com/problems/check-if-grid-can-be-cut-into-sections/description/)。

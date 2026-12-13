@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-valid-split-positions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-valid-split-positions-i/description/) · [源码文件](./4035%20Maximum%20Valid%20Split%20Positions%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-valid-split-positions-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-valid-split-positions-i/description/) | 源码：[JavaScript](./4035%20Maximum%20Valid%20Split%20Positions%20I.js) · [Go](./4035%20Maximum%20Valid%20Split%20Positions%20I.go) · [Rust](./4035%20Maximum%20Valid%20Split%20Positions%20I.rs)
 
 ## 题目描述
 
@@ -191,6 +191,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4035 Maximum Valid Split Positions I.js](./4035%20Maximum%20Valid%20Split%20Positions%20I.js)
 
 ```javascript
@@ -239,9 +241,118 @@ function maxValidSplits(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4035 Maximum Valid Split Positions I.go](./4035%20Maximum%20Valid%20Split%20Positions%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-valid-split-positions-i/description/
+
+func maxValidSplits(nums []int) int {
+	n := len(nums)
+	calc := func(arr []int) int {
+		m := len(arr)
+		pre := make([]int, m)
+		suf := make([]int, m)
+		pre[0] = arr[0]
+		for i := 1; i < m; i++ {
+			pre[i] = gcd(pre[i-1], arr[i])
+		}
+		suf[m-1] = arr[m-1]
+		for i := m - 2; i >= 0; i-- {
+			suf[i] = gcd(suf[i+1], arr[i])
+		}
+		ans := 0
+		for i := 0; i < m-1; i++ {
+			if pre[i] == suf[i+1] {
+				ans++
+			}
+		}
+		return ans
+	}
+	ans := 0
+	for del := -1; del < n; del++ {
+		arr := make([]int, 0, n)
+		for i, x := range nums {
+			if i != del {
+				arr = append(arr, x)
+			}
+		}
+		ans = max(ans, calc(arr))
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[4035 Maximum Valid Split Positions I.rs](./4035%20Maximum%20Valid%20Split%20Positions%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-valid-split-positions-i/description/
+
+impl Solution {
+    fn gcd(mut a: i32, mut b: i32) -> i32 {
+        while b != 0 {
+            let t = a % b;
+            a = b;
+            b = t;
+        }
+        a
+    }
+
+    fn calc(arr: &[i32]) -> i32 {
+        let m = arr.len();
+        if m < 2 {
+            return 0;
+        }
+        let mut pre = vec![0; m];
+        let mut suf = vec![0; m];
+        pre[0] = arr[0];
+        for i in 1..m {
+            pre[i] = Self::gcd(pre[i - 1], arr[i]);
+        }
+        suf[m - 1] = arr[m - 1];
+        for i in (0..m - 1).rev() {
+            suf[i] = Self::gcd(suf[i + 1], arr[i]);
+        }
+        let mut ans = 0;
+        for i in 0..m - 1 {
+            if pre[i] == suf[i + 1] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+
+    pub fn max_valid_splits(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = Self::calc(&nums);
+        let mut arr = Vec::with_capacity(n);
+        for del in 0..n {
+            arr.clear();
+            for (i, &x) in nums.iter().enumerate() {
+                if i != del {
+                    arr.push(x);
+                }
+            }
+            ans = ans.max(Self::calc(&arr));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4035](https://leetcode.cn/problems/maximum-valid-split-positions-i/description/) · [LeetCode #4035](https://leetcode.com/problems/maximum-valid-split-positions-i/description/)。

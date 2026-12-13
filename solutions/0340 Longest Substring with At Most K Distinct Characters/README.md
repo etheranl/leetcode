@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/description/) · [源码文件](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/description/) | 源码：[JavaScript](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.js) · [Go](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.go) · [Rust](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[340 Longest Substring with At Most K Distinct Characters.js](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.js)
 
 ```javascript
@@ -113,9 +115,70 @@ function lengthOfLongestSubstringKDistinct(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[340 Longest Substring with At Most K Distinct Characters.go](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/description/
+
+func lengthOfLongestSubstringKDistinct(s string, k int) int {
+	cnt := map[byte]int{}
+	l := 0
+	for _, c := range s {
+		cnt[byte(c)]++
+		if len(cnt) > k {
+			cnt[s[l]]--
+			if cnt[s[l]] == 0 {
+				delete(cnt, s[l])
+			}
+			l++
+		}
+	}
+	return len(s) - l
+}
+```
+
+### Rust
+
+> 源码：[340 Longest Substring with At Most K Distinct Characters.rs](./340%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn length_of_longest_substring_k_distinct(s: String, k: i32) -> i32 {
+        let k = k as usize;
+        let n = s.len();
+        let mut start = 0;
+        let mut end = 0;
+        let s: Vec<char> = s.chars().collect();
+        let mut count: HashMap<char, usize> = HashMap::new();
+        let mut res = 0;
+        while end < n {
+            *count.entry(s[end]).or_default() += 1;
+            end += 1;
+            while count
+                .values()
+                .fold(0, |acc, &v| acc + if v > 0 { 1 } else { 0 })
+                > k
+            {
+                *count.get_mut(&s[start]).unwrap() -= 1;
+                start += 1;
+            }
+            res = res.max(end - start);
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #340](https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/description/) · [LeetCode #340](https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/description/)。

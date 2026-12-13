@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-depth-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-depth-of-binary-tree/description/) · [源码文件](./104%20Maximum%20Depth%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-depth-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-depth-of-binary-tree/description/) | 源码：[JavaScript](./104%20Maximum%20Depth%20of%20Binary%20Tree.js) · [Go](./104%20Maximum%20Depth%20of%20Binary%20Tree.go) · [Rust](./104%20Maximum%20Depth%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[104 Maximum Depth of Binary Tree.js](./104%20Maximum%20Depth%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -101,9 +103,75 @@ var maxDepth = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[104 Maximum Depth of Binary Tree.go](./104%20Maximum%20Depth%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-depth-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxDepth(root *TreeNode) int {
+	if root == nil {
+		return 0
+	}
+	l, r := maxDepth(root.Left), maxDepth(root.Right)
+	return 1 + max(l, r)
+}
+```
+
+### Rust
+
+> 源码：[104 Maximum Depth of Binary Tree.rs](./104%20Maximum%20Depth%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-depth-of-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        1 + Self::dfs(&node.left).max(Self::dfs(&node.right))
+    }
+
+    pub fn max_depth(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        Self::dfs(&root)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #104](https://leetcode.cn/problems/maximum-depth-of-binary-tree/description/) · [LeetCode #104](https://leetcode.com/problems/maximum-depth-of-binary-tree/description/)。

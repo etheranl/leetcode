@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-weighted-median-node-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-weighted-median-node-in-tree/description/) · [源码文件](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-weighted-median-node-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-weighted-median-node-in-tree/description/) | 源码：[JavaScript](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.js) · [Go](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.go) · [Rust](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.rs)
 
 ## 题目描述
 
@@ -240,6 +240,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3585 Find Weighted Median Node in Tree.js](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.js)
 
 ```javascript
@@ -344,9 +346,191 @@ function findMedian(n, edges, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3585 Find Weighted Median Node in Tree.go](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-weighted-median-node-in-tree/description/
+
+func findMedian(n int, edges [][]int, queries [][]int) []int {
+	m := bits.Len(uint(n))
+	g := make([][][2]int, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], [2]int{v, w})
+		g[v] = append(g[v], [2]int{u, w})
+	}
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, m)
+	}
+	p := make([]int, n)
+	depth := make([]int, n)
+	dist := make([]int, n)
+	q := []int{0}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		f[i][0] = p[i]
+		for j := 1; j < m; j++ {
+			f[i][j] = f[f[i][j-1]][j-1]
+		}
+		for _, nxt := range g[i] {
+			j, w := nxt[0], nxt[1]
+			if j != p[i] {
+				p[j] = i
+				depth[j] = depth[i] + 1
+				dist[j] = dist[i] + w
+				q = append(q, j)
+			}
+		}
+	}
+	ans := make([]int, len(queries))
+	for i, qq := range queries {
+		u, v := qq[0], qq[1]
+		if u == v {
+			ans[i] = u
+			continue
+		}
+		x, y := u, v
+		if depth[x] < depth[y] {
+			x, y = y, x
+		}
+		for j := m - 1; j >= 0; j-- {
+			if depth[x]-depth[y] >= 1<<j {
+				x = f[x][j]
+			}
+		}
+		for j := m - 1; j >= 0; j-- {
+			if f[x][j] != f[y][j] {
+				x, y = f[x][j], f[y][j]
+			}
+		}
+		if x != y {
+			x = p[x]
+		}
+		w := dist[u] + dist[v] - 2*dist[x]
+		if 2*(dist[u]-dist[x]) >= w {
+			cur := u
+			for j := m - 1; j >= 0; j-- {
+				k := f[cur][j]
+				if depth[k] >= depth[x] && 2*(dist[u]-dist[k]) < w {
+					cur = k
+				}
+			}
+			ans[i] = p[cur]
+		} else {
+			cur := v
+			for j := m - 1; j >= 0; j-- {
+				k := f[cur][j]
+				if depth[k] > depth[x] && 2*(dist[u]+dist[k]-2*dist[x]) >= w {
+					cur = k
+				}
+			}
+			ans[i] = cur
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3585 Find Weighted Median Node in Tree.rs](./3585%20Find%20Weighted%20Median%20Node%20in%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-weighted-median-node-in-tree/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn find_median(n: i32, edges: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let m = 32 - (n as u32).leading_zeros() as usize;
+        let mut g = vec![vec![]; n];
+        for e in &edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            let w = e[2] as i64;
+            g[u].push((v, w));
+            g[v].push((u, w));
+        }
+        let mut f = vec![vec![0; m]; n];
+        let mut p = vec![0; n];
+        let mut depth = vec![0; n];
+        let mut dist = vec![0i64; n];
+        let mut q = VecDeque::new();
+        q.push_back(0);
+        while let Some(i) = q.pop_front() {
+            f[i][0] = p[i];
+            for j in 1..m {
+                f[i][j] = f[f[i][j - 1]][j - 1];
+            }
+            for &(j, w) in &g[i] {
+                if j != p[i] {
+                    p[j] = i;
+                    depth[j] = depth[i] + 1;
+                    dist[j] = dist[i] + w;
+                    q.push_back(j);
+                }
+            }
+        }
+        let mut ans = Vec::with_capacity(queries.len());
+        for qq in &queries {
+            let u = qq[0] as usize;
+            let v = qq[1] as usize;
+            if u == v {
+                ans.push(u as i32);
+                continue;
+            }
+            let (mut x, mut y) = (u, v);
+            if depth[x] < depth[y] {
+                std::mem::swap(&mut x, &mut y);
+            }
+            for j in (0..m).rev() {
+                if depth[x] - depth[y] >= (1 << j) {
+                    x = f[x][j];
+                }
+            }
+            for j in (0..m).rev() {
+                if f[x][j] != f[y][j] {
+                    x = f[x][j];
+                    y = f[y][j];
+                }
+            }
+            if x != y {
+                x = p[x];
+            }
+            let w = dist[u] + dist[v] - 2 * dist[x];
+            if 2 * (dist[u] - dist[x]) >= w {
+                let mut cur = u;
+                for j in (0..m).rev() {
+                    let k = f[cur][j];
+                    if depth[k] >= depth[x] && 2 * (dist[u] - dist[k]) < w {
+                        cur = k;
+                    }
+                }
+                ans.push(p[cur] as i32);
+            } else {
+                let mut cur = v;
+                for j in (0..m).rev() {
+                    let k = f[cur][j];
+                    if depth[k] > depth[x] && 2 * (dist[u] + dist[k] - 2 * dist[x]) >= w {
+                        cur = k;
+                    }
+                }
+                ans.push(cur as i32);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3585](https://leetcode.cn/problems/find-weighted-median-node-in-tree/description/) · [LeetCode #3585](https://leetcode.com/problems/find-weighted-median-node-in-tree/description/)。

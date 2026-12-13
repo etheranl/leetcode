@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`深度优先搜索`、`字典树`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-genetic-difference-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-genetic-difference-query/description/) · [源码文件](./1938%20Maximum%20Genetic%20Difference%20Query.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-genetic-difference-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-genetic-difference-query/description/) | 源码：[JavaScript](./1938%20Maximum%20Genetic%20Difference%20Query.js) · [Go](./1938%20Maximum%20Genetic%20Difference%20Query.go) · [Rust](./1938%20Maximum%20Genetic%20Difference%20Query.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1938 Maximum Genetic Difference Query.js](./1938%20Maximum%20Genetic%20Difference%20Query.js)
 
@@ -172,10 +174,228 @@ var maxGeneticDifference = function(parents, queries) {
 };
 ```
 
+### Go
+
+> 源码：[1938 Maximum Genetic Difference Query.go](./1938%20Maximum%20Genetic%20Difference%20Query.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-genetic-difference-query/description/
+
+/* 离线+字典树
+离线，将查询按照 $\textit{node}_i$ 分组。
+根据 $\textit{parents}$ 建树，然后从根开始 DFS，每访问一个节点 $v$，就将其插入 trie 树，然后回答当前节点 $v$ 对应的所有询问，最后在递归结束时将 $v$ 从 trie 中删去。
+*/
+type node struct {
+	son [2]*node
+	cnt int
+}
+type trie struct{ root *node }
+
+func (t *trie) put(v int) *node {
+	o := t.root
+	for i := 17; i >= 0; i-- {
+		b := v >> i & 1
+		if o.son[b] == nil {
+			o.son[b] = &node{}
+		}
+		o = o.son[b]
+		o.cnt++
+	}
+	return o
+}
+
+func (t *trie) del(v int) *node {
+	o := t.root
+	for i := 17; i >= 0; i-- {
+		o = o.son[v>>i&1]
+		o.cnt-- // 删除操作只需要减少 cnt 就行，cnt 为 0 就视作删掉了该节点
+	}
+	return o
+}
+
+func (t *trie) maxXor(v int) (ans int) {
+	o := t.root
+	for i := 17; i >= 0; i-- {
+		b := v >> i & 1
+		if o.son[b^1] != nil && o.son[b^1].cnt > 0 {
+			ans |= 1 << i
+			b ^= 1
+		}
+		o = o.son[b]
+	}
+	return
+}
+
+func maxGeneticDifference(parents []int, queries [][]int) []int {
+	n := len(parents)
+	// 建树
+	g := make([][]int, n)
+	var root int
+	for v, pa := range parents {
+		if pa == -1 {
+			root = v
+		} else {
+			g[pa] = append(g[pa], v)
+		}
+	}
+
+	// 离线，将查询分组
+	type query struct{ val, i int }
+	qs := make([][]query, n)
+	for i, q := range queries {
+		qs[q[0]] = append(qs[q[0]], query{q[1], i})
+	}
+
+	ans := make([]int, len(queries))
+	t := &trie{&node{}}
+	// 遍历整棵树，每访问一个节点就将其插入 trie 树，访问结束时将其从 trie 中删去
+	var dfs func(int)
+	dfs = func(v int) {
+		t.put(v)
+		for _, q := range qs[v] {
+			ans[q.i] = t.maxXor(q.val)
+		}
+		for _, w := range g[v] {
+			dfs(w)
+		}
+		t.del(v)
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1938 Maximum Genetic Difference Query.rs](./1938%20Maximum%20Genetic%20Difference%20Query.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-genetic-difference-query/description/
+
+struct Context<'a> {
+    tree: &'a [Vec<u32>],
+    allocator: Vec<(u32, u32)>,
+    nodes: Box<[u32]>,
+    initial_probe: u32,
+}
+
+impl Solution {
+    fn trie_insert(allocator: &mut Vec<(u32, u32)>, trie: u32, value: u32, probe: u32) -> u32 {
+        let trie = allocator.get(trie as usize);
+
+        let trie = if probe == 1 {
+            if value & probe == 0 {
+                (1, trie.map_or(0, |trie| trie.1))
+            } else {
+                (trie.map_or(0, |trie| trie.0), 1)
+            }
+        } else {
+            let trie = trie.copied().unwrap_or((u32::MAX, u32::MAX));
+
+            if value & probe == 0 {
+                (Self::trie_insert(allocator, trie.0, value, probe >> 1), trie.1)
+            } else {
+                (trie.0, Self::trie_insert(allocator, trie.1, value, probe >> 1))
+            }
+        };
+
+        let result = allocator.len() as u32;
+
+        allocator.push(trie);
+
+        result
+    }
+
+    fn dfs(context: &mut Context, trie: u32, node: u32) {
+        let probe = context.initial_probe;
+        let node = node as usize;
+        let trie = Self::trie_insert(&mut context.allocator, trie, node as _, probe);
+
+        context.nodes[node] = trie;
+
+        for &child in &context.tree[node] {
+            Self::dfs(context, trie, child);
+        }
+    }
+
+    fn find_max_xor(allocator: &[(u32, u32)], trie: u32, value: u32, mut probe: u32) -> u32 {
+        let mut trie = &allocator[trie as usize];
+        let mut result = 0;
+
+        while probe > 1 {
+            let (primary, secondary) = if value & probe == 0 {
+                (trie.1, trie.0)
+            } else {
+                (trie.0, trie.1)
+            };
+
+            trie = allocator.get(primary as usize).map_or_else(
+                || &allocator[secondary as usize],
+                |child| {
+                    result |= probe;
+
+                    child
+                },
+            );
+
+            probe >>= 1;
+        }
+
+        result |= if value & 1 == 0 { trie.1 } else { trie.0 };
+
+        result
+    }
+
+    pub fn max_genetic_difference(parents: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = parents.len();
+        let mut tree = vec![Vec::new(); n].into_boxed_slice();
+        let mut root = 0;
+
+        for (child, parent) in (0..).zip(parents) {
+            if let Some(children) = tree.get_mut(parent as usize) {
+                children.push(child);
+            } else {
+                root = child;
+            }
+        }
+
+        let bits = 32 - (n as u32 - 1).leading_zeros();
+
+        let mut context = Context {
+            tree: &tree,
+            allocator: Vec::new(),
+            nodes: vec![0; n].into_boxed_slice(),
+            initial_probe: 1 << (bits - 1),
+        };
+
+        Self::dfs(&mut context, u32::MAX, root);
+
+        let mask = !((1 << bits) - 1);
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [node, val] = <[_; 2]>::map(query.try_into().ok().unwrap(), i32::cast_unsigned);
+
+                ((val & mask)
+                    | Self::find_max_xor(
+                        &context.allocator,
+                        context.nodes[node as usize],
+                        val,
+                        context.initial_probe,
+                    )) as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1938](https://leetcode.cn/problems/maximum-genetic-difference-query/description/) · [LeetCode #1938](https://leetcode.com/problems/maximum-genetic-difference-query/description/)。

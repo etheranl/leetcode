@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/) · [源码文件](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/) | 源码：[JavaScript](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.js) · [Go](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.go) · [Rust](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1333 Filter Restaurants by Vegan-Friendly, Price and Distance.js](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.js)
 
 ```javascript
@@ -115,9 +117,81 @@ function filterRestaurants(restaurants, veganFriendly, maxPrice, maxDistance) {
 }
 ```
 
+### Go
+
+> 源码：[1333 Filter Restaurants by Vegan-Friendly, Price and Distance.go](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/
+
+func filterRestaurants(restaurants [][]int, veganFriendly int, maxPrice int, maxDistance int) (ans []int) {
+	sort.Slice(restaurants, func(i, j int) bool {
+		a, b := restaurants[i], restaurants[j]
+		if a[1] != b[1] {
+			return a[1] > b[1]
+		}
+		return a[0] > b[0]
+	})
+	for _, r := range restaurants {
+		if r[2] >= veganFriendly && r[3] <= maxPrice && r[4] <= maxDistance {
+			ans = append(ans, r[0])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1333 Filter Restaurants by Vegan-Friendly, Price and Distance.rs](./1333%20Filter%20Restaurants%20by%20Vegan-Friendly%2C%20Price%20and%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    fn unwrap_restaurant(restaurant: &[i32]) -> [i32; 5] {
+        restaurant.try_into().ok().unwrap()
+    }
+
+    pub fn filter_restaurants(
+        restaurants: Vec<Vec<i32>>,
+        vegan_friendly: i32,
+        max_price: i32,
+        max_distance: i32,
+    ) -> Vec<i32> {
+        let mut restaurants = restaurants;
+
+        if vegan_friendly == 0 {
+            restaurants.retain(|restaurant| {
+                let [_, _, _, price, distance]: [_; 5] = Self::unwrap_restaurant(restaurant);
+
+                price <= max_price && distance <= max_distance
+            });
+        } else {
+            restaurants.retain(|restaurant| {
+                let [_, _, vegan_friendly, price, distance]: [_; 5] = Self::unwrap_restaurant(restaurant);
+
+                vegan_friendly != 0 && price <= max_price && distance <= max_distance
+            });
+        }
+
+        restaurants.sort_unstable_by_key(|restaurant| {
+            let [id, rating, _, _, _]: [_; 5] = Self::unwrap_restaurant(restaurant);
+
+            Reverse((rating, id))
+        });
+
+        restaurants.into_iter().map(|restaurant| restaurant[0]).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1333](https://leetcode.cn/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/) · [LeetCode #1333](https://leetcode.com/problems/filter-restaurants-by-vegan-friendly-price-and-distance/description/)。

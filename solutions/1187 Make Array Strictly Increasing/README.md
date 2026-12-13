@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-strictly-increasing/description/) · [源码文件](./1187%20Make%20Array%20Strictly%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-strictly-increasing/description/) | 源码：[JavaScript](./1187%20Make%20Array%20Strictly%20Increasing.js) · [Go](./1187%20Make%20Array%20Strictly%20Increasing.go) · [Rust](./1187%20Make%20Array%20Strictly%20Increasing.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1187 Make Array Strictly Increasing.js](./1187%20Make%20Array%20Strictly%20Increasing.js)
 
 ```javascript
@@ -158,9 +160,95 @@ function makeArrayIncreasing(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[1187 Make Array Strictly Increasing.go](./1187%20Make%20Array%20Strictly%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-strictly-increasing/description/
+
+func makeArrayIncreasing(arr1 []int, arr2 []int) int {
+	sort.Ints(arr2)
+	m := 0
+	for _, x := range arr2 {
+		if m == 0 || x != arr2[m-1] {
+			arr2[m] = x
+			m++
+		}
+	}
+	arr2 = arr2[:m]
+	const inf = 1 << 30
+	arr1 = append([]int{-inf}, arr1...)
+	arr1 = append(arr1, inf)
+	n := len(arr1)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = 0
+	for i := 1; i < n; i++ {
+		if arr1[i-1] < arr1[i] {
+			f[i] = f[i-1]
+		}
+		j := sort.SearchInts(arr2, arr1[i])
+		for k := 1; k <= min(i-1, j); k++ {
+			if arr1[i-k-1] < arr2[j-k] {
+				f[i] = min(f[i], f[i-k-1]+k)
+			}
+		}
+	}
+	if f[n-1] >= inf {
+		return -1
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[1187 Make Array Strictly Increasing.rs](./1187%20Make%20Array%20Strictly%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-strictly-increasing/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn make_array_increasing(arr1: Vec<i32>, arr2: Vec<i32>) -> i32 {
+        let mut arr2 = arr2;
+
+        arr2.sort_unstable();
+        arr2.dedup();
+
+        let mut cache = vec![i32::MAX; arr1.len() + 1];
+
+        cache[0] = i32::MIN;
+
+        (2..).zip(arr1).for_each(|(i, value)| {
+            let mut prev = i32::MAX;
+
+            for slot in &mut cache[..i] {
+                let mut tail = if *slot < value { value } else { i32::MAX };
+
+                tail = tail.min(
+                    arr2.get(arr2.partition_point(|&replace_with| replace_with <= prev))
+                        .copied()
+                        .unwrap_or(i32::MAX),
+                );
+
+                prev = mem::replace(slot, tail);
+            }
+        });
+
+        cache.iter().position(|&tail| tail != i32::MAX).unwrap_or(usize::MAX) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1187](https://leetcode.cn/problems/make-array-strictly-increasing/description/) · [LeetCode #1187](https://leetcode.com/problems/make-array-strictly-increasing/description/)。

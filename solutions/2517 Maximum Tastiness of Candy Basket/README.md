@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-tastiness-of-candy-basket/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-tastiness-of-candy-basket/description/) · [源码文件](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-tastiness-of-candy-basket/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-tastiness-of-candy-basket/description/) | 源码：[JavaScript](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.js) · [Go](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.go) · [Rust](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2517 Maximum Tastiness of Candy Basket.js](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.js)
 
 ```javascript
@@ -139,9 +141,83 @@ function maximumTastiness(price, k) {
 }
 ```
 
+### Go
+
+> 源码：[2517 Maximum Tastiness of Candy Basket.go](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-tastiness-of-candy-basket/description/
+
+func maximumTastiness(price []int, k int) int {
+	sort.Ints(price)
+	return sort.Search(price[len(price)-1], func(x int) bool {
+		cnt, pre := 0, -x
+		for _, cur := range price {
+			if cur-pre >= x {
+				pre = cur
+				cnt++
+			}
+		}
+		return cnt < k
+	}) - 1
+}
+```
+
+### Rust
+
+> 源码：[2517 Maximum Tastiness of Candy Basket.rs](./2517%20Maximum%20Tastiness%20of%20Candy%20Basket.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-tastiness-of-candy-basket/description/
+
+use std::iter::Copied;
+use std::slice::Iter;
+
+impl Solution {
+    fn check(first_price: u32, mut price_iter: Copied<Iter<u32>>, k: u32, candidate: u32) -> bool {
+        let mut prev = first_price;
+
+        (1..k).all(|_| {
+            let target = prev + candidate;
+
+            price_iter.find(|&value| value >= target).is_some_and(|next| {
+                prev = next;
+
+                true
+            })
+        })
+    }
+
+    pub fn maximum_tastiness(price: Vec<i32>, k: i32) -> i32 {
+        let mut price = price.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+
+        price.sort_unstable();
+
+        let mut iter = price.iter().copied();
+        let first_price = iter.next().unwrap();
+        let mut left = 0;
+        let mut right = (price.last().unwrap() - first_price) / (k - 1) + 1;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::check(first_price, iter.clone(), k, middle) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        (left - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2517](https://leetcode.cn/problems/maximum-tastiness-of-candy-basket/description/) · [LeetCode #2517](https://leetcode.com/problems/maximum-tastiness-of-candy-basket/description/)。

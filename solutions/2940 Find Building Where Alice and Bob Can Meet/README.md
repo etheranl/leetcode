@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`树状数组`、`线段树`、`数组`、`二分查找`、`单调栈`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/description/) · [源码文件](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/description/) | 源码：[JavaScript](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.js) · [Go](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.go) · [Rust](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2940 Find Building Where Alice and Bob Can Meet.js](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.js)
 
 ```javascript
@@ -203,9 +205,162 @@ function leftmostBuildingQueries(heights, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2940 Find Building Where Alice and Bob Can Meet.go](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/description/
+
+const inf int = 1 << 30
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) BinaryIndexedTree {
+	c := make([]int, n+1)
+	for i := range c {
+		c[i] = inf
+	}
+	return BinaryIndexedTree{n: n, c: c}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for x <= bit.n {
+		bit.c[x] = min(bit.c[x], v)
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	mi := inf
+	for x > 0 {
+		mi = min(mi, bit.c[x])
+		x -= x & -x
+	}
+	if mi == inf {
+		return -1
+	}
+	return mi
+}
+
+func leftmostBuildingQueries(heights []int, queries [][]int) []int {
+	n, m := len(heights), len(queries)
+	for _, q := range queries {
+		if q[0] > q[1] {
+			q[0], q[1] = q[1], q[0]
+		}
+	}
+	idx := make([]int, m)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return queries[idx[j]][1] < queries[idx[i]][1] })
+	s := make([]int, n)
+	copy(s, heights)
+	sort.Ints(s)
+	ans := make([]int, m)
+	tree := NewBinaryIndexedTree(n)
+	j := n - 1
+	for _, i := range idx {
+		l, r := queries[i][0], queries[i][1]
+		for ; j > r; j-- {
+			k := n - sort.SearchInts(s, heights[j]) + 1
+			tree.update(k, j)
+		}
+		if l == r || heights[l] < heights[r] {
+			ans[i] = r
+		} else {
+			k := n - sort.SearchInts(s, heights[l])
+			ans[i] = tree.query(k)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2940 Find Building Where Alice and Bob Can Meet.rs](./2940%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    const INF: i32 = 1 << 30;
+
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![Self::INF; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, v: i32) {
+        while x <= self.n {
+            self.c[x] = self.c[x].min(v);
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut mi = Self::INF;
+        while x > 0 {
+            mi = mi.min(self.c[x]);
+            x -= x & x.wrapping_neg();
+        }
+        if mi == Self::INF {
+            -1
+        } else {
+            mi
+        }
+    }
+}
+
+impl Solution {
+    pub fn leftmost_building_queries(heights: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = heights.len();
+        let m = queries.len();
+        let qs: Vec<(usize, usize)> = queries
+            .into_iter()
+            .map(|q| (q[0].min(q[1]) as usize, q[0].max(q[1]) as usize))
+            .collect();
+        let mut idx: Vec<usize> = (0..m).collect();
+        idx.sort_unstable_by(|&i, &j| qs[j].1.cmp(&qs[i].1));
+        let mut s = heights.clone();
+        s.sort_unstable();
+        let mut ans = vec![0i32; m];
+        let mut tree = BinaryIndexedTree::new(n);
+        let mut j = n - 1;
+        for i in idx {
+            let (l, r) = qs[i];
+            while j > r {
+                let k = n - s.partition_point(|&v| v < heights[j]) + 1;
+                tree.update(k, j as i32);
+                j -= 1;
+            }
+            if l == r || heights[l] < heights[r] {
+                ans[i] = r as i32;
+            } else {
+                let k = n - s.partition_point(|&v| v < heights[l]);
+                ans[i] = tree.query(k);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2940](https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/description/) · [LeetCode #2940](https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/description/)。

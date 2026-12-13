@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/) · [源码文件](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/) | 源码：[JavaScript](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.js) · [Go](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.go) · [Rust](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1579 Remove Max Number of Edges to Keep Graph Fully Traversable.js](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.js)
 
 ```javascript
@@ -179,10 +181,183 @@ class UnionFind {
 }
 ```
 
+### Go
+
+> 源码：[1579 Remove Max Number of Edges to Keep Graph Fully Traversable.go](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/
+
+type unionFind struct {
+	p, size []int
+	cnt     int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size, n}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a-1), uf.find(b-1)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	uf.cnt--
+	return true
+}
+
+func maxNumEdgesToRemove(n int, edges [][]int) (ans int) {
+	ufa := newUnionFind(n)
+	ufb := newUnionFind(n)
+	for _, e := range edges {
+		t, u, v := e[0], e[1], e[2]
+		if t == 3 {
+			if ufa.union(u, v) {
+				ufb.union(u, v)
+			} else {
+				ans++
+			}
+		}
+	}
+	for _, e := range edges {
+		t, u, v := e[0], e[1], e[2]
+		if t == 1 && !ufa.union(u, v) {
+			ans++
+		}
+		if t == 2 && !ufb.union(u, v) {
+			ans++
+		}
+	}
+	if ufa.cnt == 1 && ufb.cnt == 1 {
+		return
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1579 Remove Max Number of Edges to Keep Graph Fully Traversable.rs](./1579%20Remove%20Max%20Number%20of%20Edges%20to%20Keep%20Graph%20Fully%20Traversable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn find_root(union_find: &mut [(u32, u32)], node: u32) -> u32 {
+        let parent = union_find[node as usize].0;
+
+        if parent == u32::MAX {
+            node
+        } else {
+            let root = Self::find_root(union_find, parent);
+
+            union_find[node as usize].0 = root;
+
+            root
+        }
+    }
+
+    fn union(union_find: &mut [(u32, u32)], left: u32, right: u32) -> bool {
+        let left_root = Self::find_root(union_find, left);
+        let right_root = Self::find_root(union_find, right);
+
+        if left_root == right_root {
+            false
+        } else {
+            match union_find[left_root as usize].1.cmp(&union_find[right_root as usize].1) {
+                Ordering::Less => union_find[left_root as usize].0 = right_root,
+                Ordering::Equal => {
+                    union_find[left_root as usize].1 += 1;
+                    union_find[right_root as usize].0 = left_root;
+                }
+                Ordering::Greater => union_find[right_root as usize].0 = left_root,
+            }
+
+            true
+        }
+    }
+
+    pub fn max_num_edges_to_remove(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let total_edges = edges.len();
+        let mut alice_edges = Vec::new();
+        let mut bob_edges = Vec::new();
+        let mut shared_edges = Vec::new();
+
+        for edge in edges {
+            let [edge_type, from, to] = edge.as_slice().try_into().ok().unwrap();
+
+            let container = match edge_type {
+                1 => &mut alice_edges,
+                2 => &mut bob_edges,
+                _ => &mut shared_edges,
+            };
+
+            container.push((from.cast_unsigned() - 1, to.cast_unsigned() - 1));
+        }
+
+        // Shared edges.
+
+        let mut shared_edge_count = 0;
+
+        let mut alice_union_find = vec![(u32::MAX, 0); n].into_boxed_slice();
+
+        for edge in shared_edges {
+            shared_edge_count += usize::from(Self::union(&mut alice_union_find, edge.0, edge.1));
+        }
+
+        let bob_union_find = alice_union_find.clone();
+
+        // Individual edges.
+
+        let mut individual_edge_count = 0;
+
+        for (edges, mut union_find) in [(alice_edges, alice_union_find), (bob_edges, bob_union_find)] {
+            let mut edge_count = 0;
+
+            for edge in edges {
+                edge_count += usize::from(Self::union(&mut union_find, edge.0, edge.1));
+            }
+
+            if shared_edge_count + edge_count < n - 1 {
+                return -1;
+            }
+
+            individual_edge_count += edge_count;
+        }
+
+        (total_edges - (shared_edge_count + individual_edge_count)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1579](https://leetcode.cn/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/) · [LeetCode #1579](https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/description/)。

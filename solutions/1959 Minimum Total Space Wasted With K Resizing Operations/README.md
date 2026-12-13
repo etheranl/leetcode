@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-total-space-wasted-with-k-resizing-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/description/) · [源码文件](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-total-space-wasted-with-k-resizing-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/description/) | 源码：[JavaScript](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.js) · [Go](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.go) · [Rust](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1959 Minimum Total Space Wasted With K Resizing Operations.js](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.js)
 
 ```javascript
@@ -167,9 +169,90 @@ function minSpaceWastedKResizing(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1959 Minimum Total Space Wasted With K Resizing Operations.go](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/description/
+
+func minSpaceWastedKResizing(nums []int, k int) int {
+	k++
+	n := len(nums)
+	g := make([][]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for i := 0; i < n; i++ {
+		s, mx := 0, 0
+		for j := i; j < n; j++ {
+			s += nums[j]
+			mx = max(mx, nums[j])
+			g[i][j] = mx*(j-i+1) - s
+		}
+	}
+	f := make([][]int, n+1)
+	inf := 0x3f3f3f3f
+	for i := range f {
+		f[i] = make([]int, k+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= k; j++ {
+			for h := 0; h < i; h++ {
+				f[i][j] = min(f[i][j], f[h][j-1]+g[h][i-1])
+			}
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[1959 Minimum Total Space Wasted With K Resizing Operations.rs](./1959%20Minimum%20Total%20Space%20Wasted%20With%20K%20Resizing%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/description/
+
+impl Solution {
+    pub fn min_space_wasted_k_resizing(nums: Vec<i32>, k: i32) -> i32 {
+        let mut k = k + 1;
+        let n = nums.len();
+        let mut g = vec![vec![0; n]; n];
+
+        for i in 0..n {
+            let (mut s, mut mx) = (0, 0);
+            for j in i..n {
+                s += nums[j];
+                mx = mx.max(nums[j]);
+                g[i][j] = mx * (j as i32 - i as i32 + 1) - s;
+            }
+        }
+
+        let inf = 0x3f3f3f3f;
+        let mut f = vec![vec![inf; (k + 1) as usize]; n + 1];
+        f[0][0] = 0;
+
+        for i in 1..=n {
+            for j in 1..=k as usize {
+                for h in 0..i {
+                    f[i][j] = f[i][j].min(f[h][j - 1] + g[h][i - 1]);
+                }
+            }
+        }
+
+        f[n][k as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1959](https://leetcode.cn/problems/minimum-total-space-wasted-with-k-resizing-operations/description/) · [LeetCode #1959](https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-substrings-with-distinct-start/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-substrings-with-distinct-start/description/) · [源码文件](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-substrings-with-distinct-start/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-substrings-with-distinct-start/description/) | 源码：[JavaScript](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.js) · [Go](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.go) · [Rust](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3760 Maximum Substrings With Distinct Start.js](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.js)
 
 ```javascript
@@ -124,9 +126,49 @@ function maxDistinct(s) {
 }
 ```
 
+### Go
+
+> 源码：[3760 Maximum Substrings With Distinct Start.go](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-substrings-with-distinct-start/description/
+
+func maxDistinct(s string) (ans int) {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+		if cnt[c-'a'] == 1 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3760 Maximum Substrings With Distinct Start.rs](./3760%20Maximum%20Substrings%20With%20Distinct%20Start.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-substrings-with-distinct-start/description/
+
+impl Solution {
+    pub fn max_distinct(s: String) -> i32 {
+        let mut seen = 0_u32;
+
+        for c in s.bytes() {
+            seen |= 1 << (c - b'a');
+        }
+
+        seen.count_ones().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3760](https://leetcode.cn/problems/maximum-substrings-with-distinct-start/description/) · [LeetCode #3760](https://leetcode.com/problems/maximum-substrings-with-distinct-start/description/)。

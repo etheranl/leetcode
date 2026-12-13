@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/walking-robot-simulation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walking-robot-simulation-ii/description/) · [源码文件](./2069%20Walking%20Robot%20Simulation%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/walking-robot-simulation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walking-robot-simulation-ii/description/) | 源码：[JavaScript](./2069%20Walking%20Robot%20Simulation%20II.js) · [Go](./2069%20Walking%20Robot%20Simulation%20II.go) · [Rust](./2069%20Walking%20Robot%20Simulation%20II.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2069 Walking Robot Simulation II.js](./2069%20Walking%20Robot%20Simulation%20II.js)
 
 ```javascript
@@ -198,9 +200,165 @@ class Robot {
 }
 ```
 
+### Go
+
+> 源码：[2069 Walking Robot Simulation II.go](./2069%20Walking%20Robot%20Simulation%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/walking-robot-simulation-ii/description/
+
+type Robot struct {
+	mx, my, p, cur int
+	moved          bool
+}
+
+func Constructor(width int, height int) Robot {
+	mx := width - 1
+	my := height - 1
+	return Robot{
+		mx:    mx,
+		my:    my,
+		p:     2*mx + 2*my,
+		cur:   0,
+		moved: false,
+	}
+}
+
+func (this *Robot) Step(num int) {
+	this.moved = true
+	this.cur = (this.cur + num) % this.p
+}
+
+func (this *Robot) GetPos() []int {
+	d := this.cur
+	mx, my := this.mx, this.my
+
+	if 0 <= d && d <= mx {
+		return []int{d, 0}
+	}
+	if mx < d && d <= mx+my {
+		return []int{mx, d - mx}
+	}
+	if mx+my < d && d <= 2*mx+my {
+		return []int{mx - (d - (mx + my)), my}
+	}
+	return []int{0, my - (d - (2*mx + my))}
+}
+
+func (this *Robot) GetDir() string {
+	d := this.cur
+	mx, my := this.mx, this.my
+
+	if !this.moved {
+		return "East"
+	}
+	if 1 <= d && d <= mx {
+		return "East"
+	} else if mx < d && d <= mx+my {
+		return "North"
+	} else if mx+my < d && d <= 2*mx+my {
+		return "West"
+	}
+	return "South"
+}
+
+/**
+ * Your Robot object will be instantiated and called as such:
+ * obj := Constructor(width, height);
+ * obj.Step(num);
+ * param_2 := obj.GetPos();
+ * param_3 := obj.GetDir();
+ */
+```
+
+### Rust
+
+> 源码：[2069 Walking Robot Simulation II.rs](./2069%20Walking%20Robot%20Simulation%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/walking-robot-simulation-ii/description/
+
+use std::num::{NonZeroU16, NonZeroU32};
+
+pub struct Robot {
+    width_minus_1: u16,
+    cycle_length: NonZeroU16,
+    steps: u16,
+}
+
+impl Robot {
+    fn new(width: i32, height: i32) -> Self {
+        let width_minus_1 = width as u16 - 1;
+        let cycle_length = NonZeroU16::new((width as u16 + height as u16) * 2 - 4).unwrap();
+
+        Self {
+            width_minus_1,
+            cycle_length,
+            steps: 0x_8000,
+        }
+    }
+
+    fn step(&mut self, num: i32) {
+        let num = num.cast_unsigned();
+        let steps = u32::from(self.steps & 0x_7fff);
+
+        self.steps = ((steps + num) % NonZeroU32::from(self.cycle_length)) as _;
+    }
+
+    fn get_pos(&self) -> Vec<i32> {
+        let steps = self.steps & 0x_7fff;
+        let half_cycle = self.cycle_length.get() / 2;
+
+        #[expect(clippy::option_if_let_else, reason = "optimal")]
+        let (x, y) = if let Some(second_half) = steps.checked_sub(half_cycle) {
+            if let Some(x) = self.width_minus_1.checked_sub(second_half) {
+                (x, half_cycle - self.width_minus_1)
+            } else {
+                (0, half_cycle - second_half)
+            }
+        } else if let Some(y) = steps.checked_sub(self.width_minus_1) {
+            (self.width_minus_1, y)
+        } else {
+            (steps, 0)
+        };
+
+        vec![i32::from(x), i32::from(y)]
+    }
+
+    fn get_dir(&self) -> String {
+        let direction = if self.steps < 0x_8000 {
+            if self.steps == 0 {
+                "South"
+            } else {
+                let steps = self.steps - 1;
+                let half_cycle = self.cycle_length.get() / 2;
+
+                #[expect(clippy::option_if_let_else, reason = "optimal")]
+                if let Some(second_half) = steps.checked_sub(half_cycle) {
+                    if second_half < self.width_minus_1 {
+                        "West"
+                    } else {
+                        "South"
+                    }
+                } else if steps < self.width_minus_1 {
+                    "East"
+                } else {
+                    "North"
+                }
+            }
+        } else {
+            "East"
+        };
+
+        direction.to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2069](https://leetcode.cn/problems/walking-robot-simulation-ii/description/) · [LeetCode #2069](https://leetcode.com/problems/walking-robot-simulation-ii/description/)。

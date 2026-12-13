@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-inverse-pairs-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-inverse-pairs-array/description/) · [源码文件](./629%20K%20Inverse%20Pairs%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-inverse-pairs-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-inverse-pairs-array/description/) | 源码：[JavaScript](./629%20K%20Inverse%20Pairs%20Array.js) · [Go](./629%20K%20Inverse%20Pairs%20Array.go) · [Rust](./629%20K%20Inverse%20Pairs%20Array.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[629 K Inverse Pairs Array.js](./629%20K%20Inverse%20Pairs%20Array.js)
 
 ```javascript
@@ -139,9 +141,96 @@ function kInversePairs(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[629 K Inverse Pairs Array.go](./629%20K%20Inverse%20Pairs%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-inverse-pairs-array/description/
+
+func kInversePairs(n int, k int) int {
+	f := make([]int, k+1)
+	s := make([]int, k+2)
+	f[0] = 1
+	for i, x := range f {
+		s[i+1] = s[i] + x
+	}
+	const mod = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= k; j++ {
+			f[j] = (s[j+1] - s[max(0, j-(i-1))] + mod) % mod
+		}
+		for j := 1; j <= k+1; j++ {
+			s[j] = (s[j-1] + f[j-1]) % mod
+		}
+	}
+	return f[k]
+}
+```
+
+### Rust
+
+> 源码：[629 K Inverse Pairs Array.rs](./629%20K%20Inverse%20Pairs%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-inverse-pairs-array/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn k_inverse_pairs(n: i32, k: i32) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+        let n = n as usize;
+        let k = k as usize;
+        let mut cache = vec![0_u32; k + 1];
+        let mut temp = vec![0_u32; k + 1];
+
+        cache[0] = 1;
+        temp[0] = 1;
+
+        for length in 2..=n {
+            let max_inversions = length * (length - 1) / 2;
+            let max_calculation_index = max_inversions / 2;
+            let mut sum = 1;
+
+            for (i, (target, num)) in temp
+                .iter_mut()
+                .zip(&cache)
+                .enumerate()
+                .take(max_calculation_index + 1)
+                .skip(1)
+            {
+                sum += num + MODULUS - cache.get(i.wrapping_sub(length)).copied().unwrap_or(0);
+                sum %= MODULUS;
+                *target = sum;
+            }
+
+            if max_calculation_index < k {
+                let (left, right) = temp.split_at_mut(max_calculation_index + 1);
+
+                let left = if max_inversions % 2 == 0 {
+                    &left[..left.len() - 1]
+                } else {
+                    left
+                };
+
+                for (target, source) in right.iter_mut().zip(left.iter().rev()) {
+                    *target = *source;
+                }
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache[k] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #629](https://leetcode.cn/problems/k-inverse-pairs-array/description/) · [LeetCode #629](https://leetcode.com/problems/k-inverse-pairs-array/description/)。

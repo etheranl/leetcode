@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-monotonic-pairs-i/description/) · [源码文件](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-monotonic-pairs-i/description/) | 源码：[JavaScript](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.js) · [Go](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.go) · [Rust](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3250 Find the Count of Monotonic Pairs I.js](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.js)
 
 ```javascript
@@ -157,9 +159,92 @@ function countOfPairs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3250 Find the Count of Monotonic Pairs I.go](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-count-of-monotonic-pairs-i/description/
+
+func countOfPairs(nums []int) (ans int) {
+	const mod int = 1e9 + 7
+	n := len(nums)
+	m := slices.Max(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, m+1)
+	}
+	for j := 0; j <= nums[0]; j++ {
+		f[0][j] = 1
+	}
+	g := make([]int, m+1)
+	for i := 1; i < n; i++ {
+		g[0] = f[i-1][0]
+		for j := 1; j <= m; j++ {
+			g[j] = (g[j-1] + f[i-1][j]) % mod
+		}
+		for j := 0; j <= nums[i]; j++ {
+			k := min(j, j+nums[i-1]-nums[i])
+			if k >= 0 {
+				f[i][j] = g[k]
+			}
+		}
+	}
+	for j := 0; j <= nums[n-1]; j++ {
+		ans = (ans + f[n-1][j]) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3250 Find the Count of Monotonic Pairs I.rs](./3250%20Find%20the%20Count%20of%20Monotonic%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-count-of-monotonic-pairs-i/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn count_of_pairs(nums: Vec<i32>) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut iter = nums.iter();
+        let mut prev = iter.next().copied().unwrap();
+        let mut cache = (1..=prev + 1).collect::<Vec<_>>();
+        let mut temp = Vec::new();
+
+        for &num in iter {
+            let mut sum = 0;
+
+            temp.extend((0..=num).map(|split| {
+                sum += prev
+                    .checked_sub(num - split)
+                    .map_or(0, |max_prev| cache[(split.min(max_prev) as usize).min(cache.len() - 1)]);
+
+                if sum >= MODULUS {
+                    sum -= MODULUS;
+                }
+
+                sum
+            }));
+
+            cache.clear();
+            prev = num;
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache.last().unwrap().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3250](https://leetcode.cn/problems/find-the-count-of-monotonic-pairs-i/description/) · [LeetCode #3250](https://leetcode.com/problems/find-the-count-of-monotonic-pairs-i/description/)。

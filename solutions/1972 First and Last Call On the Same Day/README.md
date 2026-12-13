@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-and-last-call-on-the-same-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-and-last-call-on-the-same-day/description/) · [源码文件](./1972%20First%20and%20Last%20Call%20On%20the%20Same%20Day.sql)
+> [力扣中文题面](https://leetcode.cn/problems/first-and-last-call-on-the-same-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-and-last-call-on-the-same-day/description/) | 源码：[SQL](./1972%20First%20and%20Last%20Call%20On%20the%20Same%20Day.sql)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1972 First and Last Call On the Same Day.sql](./1972%20First%20and%20Last%20Call%20On%20the%20Same%20Day.sql)
 
 ```sql
@@ -130,5 +132,5 @@ WHERE first = last;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1972](https://leetcode.cn/problems/first-and-last-call-on-the-same-day/description/) · [LeetCode #1972](https://leetcode.com/problems/first-and-last-call-on-the-same-day/description/)。

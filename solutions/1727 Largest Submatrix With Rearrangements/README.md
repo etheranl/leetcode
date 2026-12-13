@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-submatrix-with-rearrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-submatrix-with-rearrangements/description/) · [源码文件](./1727%20Largest%20Submatrix%20With%20Rearrangements.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-submatrix-with-rearrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-submatrix-with-rearrangements/description/) | 源码：[JavaScript](./1727%20Largest%20Submatrix%20With%20Rearrangements.js) · [Go](./1727%20Largest%20Submatrix%20With%20Rearrangements.go) · [Rust](./1727%20Largest%20Submatrix%20With%20Rearrangements.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1727 Largest Submatrix With Rearrangements.js](./1727%20Largest%20Submatrix%20With%20Rearrangements.js)
 
 ```javascript
@@ -150,9 +152,70 @@ function largestSubmatrix(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[1727 Largest Submatrix With Rearrangements.go](./1727%20Largest%20Submatrix%20With%20Rearrangements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-submatrix-with-rearrangements/description/
+
+func largestSubmatrix(matrix [][]int) int {
+	m, n := len(matrix), len(matrix[0])
+	for i := 1; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if matrix[i][j] == 1 {
+				matrix[i][j] = matrix[i-1][j] + 1
+			}
+		}
+	}
+	ans := 0
+	for _, row := range matrix {
+		sort.Ints(row)
+		for j, k := n-1, 1; j >= 0 && row[j] > 0; j, k = j-1, k+1 {
+			ans = max(ans, row[j]*k)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1727 Largest Submatrix With Rearrangements.rs](./1727%20Largest%20Submatrix%20With%20Rearrangements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-submatrix-with-rearrangements/description/
+
+impl Solution {
+    pub fn largest_submatrix(mut matrix: Vec<Vec<i32>>) -> i32 {
+        let m: usize = matrix.len();
+        let n: usize = matrix[0].len();
+
+        for i in 1..m {
+            for j in 0..n {
+                if matrix[i][j] != 0 {
+                    matrix[i][j] = matrix[i - 1][j] + 1;
+                }
+            }
+        }
+
+        let mut ans: i32 = 0;
+
+        for row in matrix.iter_mut() {
+            row.sort_unstable_by(|a, b| b.cmp(a));
+            for j in 0..n {
+                ans = ans.max((j as i32 + 1) * row[j]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1727](https://leetcode.cn/problems/largest-submatrix-with-rearrangements/description/) · [LeetCode #1727](https://leetcode.com/problems/largest-submatrix-with-rearrangements/description/)。

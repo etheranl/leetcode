@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-k-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/description/) · [源码文件](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-k-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/description/) | 源码：[JavaScript](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.js) · [Go](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.go) · [Rust](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2111 Minimum Operations to Make the Array K-Increasing.js](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.js)
 
 ```javascript
@@ -153,10 +155,100 @@ var kIncreasing = function(arr, k) {
 };
 ```
 
+### Go
+
+> 源码：[2111 Minimum Operations to Make the Array K-Increasing.go](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/description/
+
+func kIncreasing(arr []int, k int) int {
+	searchRight := func(arr []int, x int) int {
+		left, right := 0, len(arr)
+		for left < right {
+			mid := (left + right) >> 1
+			if arr[mid] > x {
+				right = mid
+			} else {
+				left = mid + 1
+			}
+		}
+		return left
+	}
+
+	lis := func(arr []int) int {
+		var t []int
+		for _, x := range arr {
+			idx := searchRight(t, x)
+			if idx == len(t) {
+				t = append(t, x)
+			} else {
+				t[idx] = x
+			}
+		}
+		return len(arr) - len(t)
+	}
+
+	n := len(arr)
+	ans := 0
+	for i := 0; i < k; i++ {
+		var t []int
+		for j := i; j < n; j += k {
+			t = append(t, arr[j])
+		}
+		ans += lis(t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2111 Minimum Operations to Make the Array K-Increasing.rs](./2111%20Minimum%20Operations%20to%20Make%20the%20Array%20K-Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/description/
+
+use std::num::NonZeroUsize;
+
+impl Solution {
+    pub fn k_increasing(arr: Vec<i32>, k: i32) -> i32 {
+        let k = NonZeroUsize::new(k.cast_unsigned() as _).unwrap();
+        let mut lengths = Vec::new();
+        let mut iter = arr.iter();
+        let mut result = 0;
+
+        for _ in 0..k.get() {
+            let iter_2 = iter.clone().step_by(k.get());
+
+            result += iter_2.len() as u32;
+
+            for &num in iter_2 {
+                let num = num.cast_unsigned();
+                let i = lengths.partition_point(|&x| x <= num);
+
+                if let Some(value) = lengths.get_mut(i) {
+                    *value = num;
+                } else {
+                    lengths.push(num);
+                }
+            }
+
+            result -= lengths.len() as u32;
+            lengths.clear();
+            iter.next();
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2111](https://leetcode.cn/problems/minimum-operations-to-make-the-array-k-increasing/description/) · [LeetCode #2111](https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/description/)。

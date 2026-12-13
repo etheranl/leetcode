@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-the-array/description/) · [源码文件](./3046%20Split%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-the-array/description/) | 源码：[JavaScript](./3046%20Split%20the%20Array.js) · [Go](./3046%20Split%20the%20Array.go) · [Rust](./3046%20Split%20the%20Array.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3046 Split the Array.js](./3046%20Split%20the%20Array.js)
 
 ```javascript
@@ -113,9 +115,48 @@ function isPossibleToSplit(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3046 Split the Array.go](./3046%20Split%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-the-array/description/
+
+func isPossibleToSplit(nums []int) bool {
+	cnt := [101]int{}
+	for _, x := range nums {
+		cnt[x]++
+		if cnt[x] >= 3 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3046 Split the Array.rs](./3046%20Split%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-the-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn is_possible_to_split(nums: Vec<i32>) -> bool {
+        let mut cnt = HashMap::new();
+        for &x in &nums {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        *cnt.values().max().unwrap_or(&0) < 3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3046](https://leetcode.cn/problems/split-the-array/description/) · [LeetCode #3046](https://leetcode.com/problems/split-the-array/description/)。

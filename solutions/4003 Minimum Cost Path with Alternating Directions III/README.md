@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`矩阵`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/description/) · [源码文件](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/description/) | 源码：[JavaScript](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.js) · [Go](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.go) · [Rust](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.rs)
 
 ## 题目描述
 
@@ -172,6 +172,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4003 Minimum Cost Path with Alternating Directions III.js](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.js)
 
 ```javascript
@@ -307,9 +309,147 @@ class _PQ {
 function _minPQ(fn) { return new _PQ((a, b) => fn(a) - fn(b)); }
 ```
 
+### Go
+
+> 源码：[4003 Minimum Cost Path with Alternating Directions III.go](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/description/
+
+const inf int64 = 1 << 60
+
+type tuple struct {
+	d    int64
+	i, j int
+	k    int
+}
+
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].d < h[j].d }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+
+func (h *hp) Push(x any) {
+	*h = append(*h, x.(tuple))
+}
+
+func (h *hp) Pop() any {
+	a := *h
+	v := a[len(a)-1]
+	*h = a[:len(a)-1]
+	return v
+}
+
+func minCost(m int, n int, penalty [][]int) int64 {
+	dist := make([][][]int64, m)
+	for i := range dist {
+		dist[i] = make([][]int64, n)
+		for j := range dist[i] {
+			dist[i][j] = []int64{inf, inf}
+		}
+	}
+	dist[0][0][1] = 1
+
+	pq := hp{{1, 0, 0, 1}}
+	heap.Init(&pq)
+
+	dirs := [][2]int{{-1, 0}, {0, 1}, {0, -1}, {1, 0}}
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(&pq).(tuple)
+		d, i, j, k := cur.d, cur.i, cur.j, cur.k
+
+		if i == m-1 && j == n-1 {
+			return d
+		}
+		if d > dist[i][j][k] {
+			continue
+		}
+
+		p := penalty[i][j]
+
+		nd := d + int64(p)
+		if nd < dist[i][j][k^1] {
+			dist[i][j][k^1] = nd
+			heap.Push(&pq, tuple{nd, i, j, k ^ 1})
+		}
+
+		for idx, dir := range dirs {
+			x, y := i+dir[0], j+dir[1]
+			if 0 <= x && x < m && 0 <= y && y < n {
+				nd = d + int64((x+1)*(y+1)+((idx&1)^k)*p)
+				if nd < dist[x][y][k^1] {
+					dist[x][y][k^1] = nd
+					heap.Push(&pq, tuple{nd, x, y, k ^ 1})
+				}
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[4003 Minimum Cost Path with Alternating Directions III.rs](./4003%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_cost(m: i32, n: i32, penalty: Vec<Vec<i32>>) -> i64 {
+        const INF: i64 = 1 << 60;
+        let (m, n) = (m as usize, n as usize);
+        let mut dist = vec![vec![[INF; 2]; n]; m];
+        dist[0][0][1] = 1;
+
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((1i64, 0usize, 0usize, 1usize)));
+
+        const DIRS: [(isize, isize); 4] = [(-1, 0), (0, 1), (0, -1), (1, 0)];
+
+        while let Some(Reverse((d, i, j, k))) = pq.pop() {
+            if i == m - 1 && j == n - 1 {
+                return d;
+            }
+            if d > dist[i][j][k] {
+                continue;
+            }
+
+            let p = penalty[i][j] as i64;
+            let nd = d + p;
+            if nd < dist[i][j][k ^ 1] {
+                dist[i][j][k ^ 1] = nd;
+                pq.push(Reverse((nd, i, j, k ^ 1)));
+            }
+
+            for (idx, &(di, dj)) in DIRS.iter().enumerate() {
+                let x = i as isize + di;
+                let y = j as isize + dj;
+                if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                    let (xu, yu) = (x as usize, y as usize);
+                    let nd = d + (xu as i64 + 1) * (yu as i64 + 1) + (((idx & 1) ^ k) as i64) * p;
+                    if nd < dist[xu][yu][k ^ 1] {
+                        dist[xu][yu][k ^ 1] = nd;
+                        pq.push(Reverse((nd, xu, yu, k ^ 1)));
+                    }
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4003](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-iii/description/) · [LeetCode #4003](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-iii/description/)。

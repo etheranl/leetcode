@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-team-with-no-conflicts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-team-with-no-conflicts/description/) · [源码文件](./1626%20Best%20Team%20With%20No%20Conflicts.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-team-with-no-conflicts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-team-with-no-conflicts/description/) | 源码：[JavaScript](./1626%20Best%20Team%20With%20No%20Conflicts.js) · [Go](./1626%20Best%20Team%20With%20No%20Conflicts.go) · [Rust](./1626%20Best%20Team%20With%20No%20Conflicts.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1626 Best Team With No Conflicts.js](./1626%20Best%20Team%20With%20No%20Conflicts.js)
 
 ```javascript
@@ -128,9 +130,83 @@ var bestTeamScore = function (scores, ages) {
 };
 ```
 
+### Go
+
+> 源码：[1626 Best Team With No Conflicts.go](./1626%20Best%20Team%20With%20No%20Conflicts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-team-with-no-conflicts/description/
+
+func bestTeamScore(scores []int, ages []int) int {
+	n := len(ages)
+	arr := make([][2]int, n)
+	for i := range ages {
+		arr[i] = [2]int{scores[i], ages[i]}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		a, b := arr[i], arr[j]
+		return a[0] < b[0] || a[0] == b[0] && a[1] < b[1]
+	})
+	f := make([]int, n)
+	for i := range arr {
+		for j := 0; j < i; j++ {
+			if arr[i][1] >= arr[j][1] {
+				f[i] = max(f[i], f[j])
+			}
+		}
+		f[i] += arr[i][0]
+	}
+	return slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[1626 Best Team With No Conflicts.rs](./1626%20Best%20Team%20With%20No%20Conflicts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-team-with-no-conflicts/description/
+
+impl Solution {
+    pub fn best_team_score(scores: Vec<i32>, ages: Vec<i32>) -> i32 {
+        let mut players = scores
+            .iter()
+            .zip(&ages)
+            .map(|(&score, &age)| (age.cast_unsigned(), score.cast_unsigned()))
+            .collect::<Box<_>>();
+
+        players.sort_unstable();
+
+        drop(ages);
+
+        let mut cache = scores; // Reuse already allocated memory.
+        let mut result = 0;
+
+        for (i, &(age, score)) in players.iter().enumerate() {
+            let (target, left_cache) = cache[..=i].split_last_mut().unwrap();
+
+            let total_score = left_cache
+                .iter()
+                .zip(&*players)
+                .filter(|&(_, &(left_age, left_score))| left_age == age || left_score <= score)
+                .map(|(&left_total_score, _)| left_total_score.cast_unsigned())
+                .max()
+                .map_or(score, |left_score| left_score + score);
+
+            *target = total_score as _;
+
+            result = result.max(total_score);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1626](https://leetcode.cn/problems/best-team-with-no-conflicts/description/) · [LeetCode #1626](https://leetcode.com/problems/best-team-with-no-conflicts/description/)。

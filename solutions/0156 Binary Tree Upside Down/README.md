@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-upside-down/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-upside-down/description/) · [源码文件](./156%20Binary%20Tree%20Upside%20Down.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-upside-down/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-upside-down/description/) | 源码：[JavaScript](./156%20Binary%20Tree%20Upside%20Down.js) · [Go](./156%20Binary%20Tree%20Upside%20Down.go) · [Rust](./156%20Binary%20Tree%20Upside%20Down.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[156 Binary Tree Upside Down.js](./156%20Binary%20Tree%20Upside%20Down.js)
 
 ```javascript
@@ -124,9 +126,69 @@ var upsideDownBinaryTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[156 Binary Tree Upside Down.go](./156%20Binary%20Tree%20Upside%20Down.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-upside-down/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func upsideDownBinaryTree(root *TreeNode) *TreeNode {
+	if root == nil || root.Left == nil {
+		return root
+	}
+	newRoot := upsideDownBinaryTree(root.Left)
+	root.Left.Right = root
+	root.Left.Left = root.Right
+	root.Left = nil
+	root.Right = nil
+	return newRoot
+}
+```
+
+### Rust
+
+> 源码：[156 Binary Tree Upside Down.rs](./156%20Binary%20Tree%20Upside%20Down.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-upside-down/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn upside_down_binary_tree(
+        root: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        let root_rc = root?;
+        let left = root_rc.borrow_mut().left.take();
+        let Some(left_rc) = left else {
+            return Some(root_rc);
+        };
+        let right = root_rc.borrow_mut().right.take();
+        let new_root = Self::upside_down_binary_tree(Some(left_rc.clone()));
+        {
+            let mut left_mut = left_rc.borrow_mut();
+            left_mut.left = right;
+            left_mut.right = Some(root_rc);
+        }
+        new_root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #156](https://leetcode.cn/problems/binary-tree-upside-down/description/) · [LeetCode #156](https://leetcode.com/problems/binary-tree-upside-down/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-routes-to-climb-a-rectangular-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-routes-to-climb-a-rectangular-grid/description/) · [源码文件](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-routes-to-climb-a-rectangular-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-routes-to-climb-a-rectangular-grid/description/) | 源码：[JavaScript](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.js) · [Go](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.go) · [Rust](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3797 Count Routes to Climb a Rectangular Grid.js](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.js)
 
 ```javascript
@@ -204,10 +206,169 @@ var numberOfRoutes = function(grid, d) {
 };
 ```
 
+### Go
+
+> 源码：[3797 Count Routes to Climb a Rectangular Grid.go](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-routes-to-climb-a-rectangular-grid/description/
+
+//func numberOfRoutes1(grid []string, d int) int {
+//	const mod = 1_000_000_007
+//	m := len(grid[0])
+//	f := make([]int, m+1)
+//	g := make([]int, m+1)
+//
+//	for i, row := range grid {
+//		s := make([]int, m+1)
+//		for j, ch := range row {
+//			if ch == '#' {
+//				s[j+1] = s[j]
+//			} else if i == 0 { // 第一行（起点）
+//				s[j+1] = s[j] + 1 // 原地不动，算一种方案
+//			} else {
+//				s[j+1] = (s[j] + f[min(j+d, m)] - f[max(j-d+1, 0)] + g[min(j+d, m)] - g[max(j-d+1, 0)]) % mod
+//			}
+//		}
+//		f = s
+//
+//		for j, ch := range row {
+//			if ch == '#' {
+//				g[j+1] = g[j]
+//			} else {
+//				g[j+1] = (g[j] + f[min(j+d+1, m)] - f[j+1] + f[j] - f[max(j-d, 0)]) % mod
+//			}
+//		}
+//	}
+//
+//	return (f[m] + g[m] + mod*2) % mod // +mod*2 保证结果非负
+//}
+func numberOfRoutes1(grid []string, d int) int {
+	const mod = 1_000_000_007
+	m := len(grid[0])
+	sum := make([]int, m+1)
+
+	for i, row := range grid {
+		// 从 i-1 行移动到 i 行的方案数
+		f := make([]int, m)
+		for j, ch := range row {
+			if ch == '#' {
+				continue
+			}
+			if i == 0 { // 第一行（起点）
+				f[j] = 1 // DP 初始值
+			} else {
+				f[j] = sum[min(j+d, m)] - sum[max(j-d+1, 0)]
+			}
+		}
+
+		// f 的前缀和
+		sumF := make([]int, m+1)
+		for j, v := range f {
+			sumF[j+1] = (sumF[j] + v) % mod
+		}
+
+		// 从 i 行移动到 i 行的方案数
+		g := make([]int, m)
+		for j, ch := range row {
+			if ch == '#' {
+				continue
+			}
+			// 不能原地不动，减去 f[j]
+			g[j] = sumF[min(j+d+1, m)] - sumF[max(j-d, 0)] - f[j]
+		}
+
+		// f[j] + g[j] 的前缀和
+		for j, fj := range f {
+			sum[j+1] = (sum[j] + fj + g[j]) % mod
+		}
+	}
+
+	return (sum[m] + mod) % mod // +mod 保证结果非负
+}
+
+func numberOfRoutes(grid []string, d int) int {
+	const mod = 1_000_000_007
+	m := len(grid[0])
+	sumF := make([]int, m+1)
+	sum := make([]int, m+1)
+
+	for i, row := range grid {
+		// f 的前缀和
+		for j, ch := range row {
+			if ch == '#' {
+				sumF[j+1] = sumF[j]
+			} else if i == 0 { // 第一行（起点）
+				sumF[j+1] = sumF[j] + 1 // DP 初始值
+			} else {
+				sumF[j+1] = (sumF[j] + sum[min(j+d, m)] - sum[max(j-d+1, 0)]) % mod
+			}
+		}
+
+		// f[j] + g[j] 的前缀和
+		for j, ch := range row {
+			if ch == '#' {
+				sum[j+1] = sum[j]
+			} else {
+				// -f[j] 和 +f[j] 抵消了
+				sum[j+1] = (sum[j] + sumF[min(j+d+1, m)] - sumF[max(j-d, 0)]) % mod
+			}
+		}
+	}
+
+	return (sum[m] + mod) % mod // +mod 保证结果非负
+}
+```
+
+### Rust
+
+> 源码：[3797 Count Routes to Climb a Rectangular Grid.rs](./3797%20Count%20Routes%20to%20Climb%20a%20Rectangular%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-routes-to-climb-a-rectangular-grid/description/
+
+impl Solution {
+    pub fn number_of_routes(grid: Vec<String>, d: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let m = grid[0].len();
+        let d = d as usize;
+        let mut sum_f = vec![0i64; m + 1];
+        let mut sum = vec![0i64; m + 1];
+
+        for (i, row) in grid.iter().enumerate() {
+            let bytes = row.as_bytes();
+            for (j, &ch) in bytes.iter().enumerate() {
+                if ch == b'#' {
+                    sum_f[j + 1] = sum_f[j];
+                } else if i == 0 {
+                    sum_f[j + 1] = (sum_f[j] + 1) % MOD;
+                } else {
+                    let hi = (j + d).min(m);
+                    let lo = (j + 1).saturating_sub(d);
+                    sum_f[j + 1] = (sum_f[j] + sum[hi] - sum[lo]).rem_euclid(MOD);
+                }
+            }
+            for (j, &ch) in bytes.iter().enumerate() {
+                if ch == b'#' {
+                    sum[j + 1] = sum[j];
+                } else {
+                    let hi = (j + d + 1).min(m);
+                    let lo = j.saturating_sub(d);
+                    sum[j + 1] = (sum[j] + sum_f[hi] - sum_f[lo]).rem_euclid(MOD);
+                }
+            }
+        }
+
+        sum[m].rem_euclid(MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3797](https://leetcode.cn/problems/count-routes-to-climb-a-rectangular-grid/description/) · [LeetCode #3797](https://leetcode.com/problems/count-routes-to-climb-a-rectangular-grid/description/)。

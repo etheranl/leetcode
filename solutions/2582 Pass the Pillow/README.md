@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pass-the-pillow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pass-the-pillow/description/) · [源码文件](./2582%20Pass%20the%20Pillow.js)
+> [力扣中文题面](https://leetcode.cn/problems/pass-the-pillow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pass-the-pillow/description/) | 源码：[JavaScript](./2582%20Pass%20the%20Pillow.js) · [Go](./2582%20Pass%20the%20Pillow.go) · [Rust](./2582%20Pass%20the%20Pillow.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2582 Pass the Pillow.js](./2582%20Pass%20the%20Pillow.js)
 
 ```javascript
@@ -111,9 +113,53 @@ function passThePillow(n, time) {
 }
 ```
 
+### Go
+
+> 源码：[2582 Pass the Pillow.go](./2582%20Pass%20the%20Pillow.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pass-the-pillow/description/
+
+func passThePillow(n int, time int) int {
+	ans, k := 1, 1
+	for ; time > 0; time-- {
+		ans += k
+		if ans == 1 || ans == n {
+			k *= -1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2582 Pass the Pillow.rs](./2582%20Pass%20the%20Pillow.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pass-the-pillow/description/
+
+impl Solution {
+    pub fn pass_the_pillow(n: i32, time: i32) -> i32 {
+        let mut ans = 1;
+        let mut k = 1;
+
+        for i in 1..=time {
+            ans += k;
+
+            if ans == 1 || ans == n {
+                k *= -1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2582](https://leetcode.cn/problems/pass-the-pillow/description/) · [LeetCode #2582](https://leetcode.com/problems/pass-the-pillow/description/)。

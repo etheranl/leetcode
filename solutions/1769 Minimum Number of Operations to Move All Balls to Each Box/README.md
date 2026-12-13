@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/) · [源码文件](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/) | 源码：[JavaScript](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.js) · [Go](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.go) · [Rust](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1769 Minimum Number of Operations to Move All Balls to Each Box.js](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.js)
 
 ```javascript
@@ -113,9 +115,72 @@ function minOperations(boxes) {
 }
 ```
 
+### Go
+
+> 源码：[1769 Minimum Number of Operations to Move All Balls to Each Box.go](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/
+
+func minOperations(boxes string) []int {
+	n := len(boxes)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i, cnt := 1, 0; i < n; i++ {
+		if boxes[i-1] == '1' {
+			cnt++
+		}
+		left[i] = left[i-1] + cnt
+	}
+	for i, cnt := n-2, 0; i >= 0; i-- {
+		if boxes[i+1] == '1' {
+			cnt++
+		}
+		right[i] = right[i+1] + cnt
+	}
+	ans := make([]int, n)
+	for i := range ans {
+		ans[i] = left[i] + right[i]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1769 Minimum Number of Operations to Move All Balls to Each Box.rs](./1769%20Minimum%20Number%20of%20Operations%20to%20Move%20All%20Balls%20to%20Each%20Box.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/
+
+impl Solution {
+    pub fn min_operations(boxes: String) -> Vec<i32> {
+        let s = boxes.as_bytes();
+        let n = s.len();
+        let mut left = vec![0; n];
+        let mut right = vec![0; n];
+        let mut count = 0;
+        for i in 1..n {
+            if s[i - 1] == b'1' {
+                count += 1;
+            }
+            left[i] = left[i - 1] + count;
+        }
+        count = 0;
+        for i in (0..n - 1).rev() {
+            if s[i + 1] == b'1' {
+                count += 1;
+            }
+            right[i] = right[i + 1] + count;
+        }
+        (0..n).into_iter().map(|i| left[i] + right[i]).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1769](https://leetcode.cn/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/) · [LeetCode #1769](https://leetcode.com/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/description/)。

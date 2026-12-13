@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-sub-arrays-with-odd-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sub-arrays-with-odd-sum/description/) · [源码文件](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-sub-arrays-with-odd-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sub-arrays-with-odd-sum/description/) | 源码：[JavaScript](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.js) · [Go](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.go) · [Rust](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1524 Number of Sub-arrays With Odd Sum.js](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.js)
 
 ```javascript
@@ -139,9 +141,52 @@ function numOfSubarrays(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1524 Number of Sub-arrays With Odd Sum.go](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-sub-arrays-with-odd-sum/description/
+
+func numOfSubarrays(arr []int) (ans int) {
+	cnt := [2]int{1, 0}
+	s := 0
+	const mod int = 1e9 + 7
+	for _, x := range arr {
+		s = (s + x) % 2
+		ans = (ans + cnt[s^1]) % mod
+		cnt[s]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1524 Number of Sub-arrays With Odd Sum.rs](./1524%20Number%20of%20Sub-arrays%20With%20Odd%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-sub-arrays-with-odd-sum/description/
+
+impl Solution {
+    pub fn num_of_subarrays(arr: Vec<i32>) -> i32 {
+        let mut cnt = [1, 0];
+        let mut ans = 0;
+        let mut s = 0;
+        const MOD: i32 = 1_000_000_007;
+        for &x in arr.iter() {
+            s = (s + x) % 2;
+            ans = (ans + cnt[(s ^ 1) as usize]) % MOD;
+            cnt[s as usize] += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1524](https://leetcode.cn/problems/number-of-sub-arrays-with-odd-sum/description/) · [LeetCode #1524](https://leetcode.com/problems/number-of-sub-arrays-with-odd-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trionic-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trionic-array-i/description/) · [源码文件](./3637%20Trionic%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/trionic-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trionic-array-i/description/) | 源码：[JavaScript](./3637%20Trionic%20Array%20I.js) · [Go](./3637%20Trionic%20Array%20I.go) · [Rust](./3637%20Trionic%20Array%20I.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3637 Trionic Array I.js](./3637%20Trionic%20Array%20I.js)
 
 ```javascript
@@ -149,9 +151,75 @@ function isTrionic(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3637 Trionic Array I.go](./3637%20Trionic%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trionic-array-i/description/
+
+func isTrionic(nums []int) bool {
+	n := len(nums)
+	p := 0
+	for p < n-2 && nums[p] < nums[p+1] {
+		p++
+	}
+	if p == 0 {
+		return false
+	}
+	q := p
+	for q < n-1 && nums[q] > nums[q+1] {
+		q++
+	}
+	if q == p || q == n-1 {
+		return false
+	}
+	for q < n-1 && nums[q] < nums[q+1] {
+		q++
+	}
+	return q == n-1
+}
+```
+
+### Rust
+
+> 源码：[3637 Trionic Array I.rs](./3637%20Trionic%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trionic-array-i/description/
+
+impl Solution {
+    pub fn is_trionic(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut p = 0usize;
+
+        while p + 2 < n && nums[p] < nums[p + 1] {
+            p += 1;
+        }
+        if p == 0 {
+            return false;
+        }
+
+        let mut q = p;
+        while q + 1 < n && nums[q] > nums[q + 1] {
+            q += 1;
+        }
+        if q == p || q + 1 == n {
+            return false;
+        }
+
+        while q + 1 < n && nums[q] < nums[q + 1] {
+            q += 1;
+        }
+
+        q + 1 == n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3637](https://leetcode.cn/problems/trionic-array-i/description/) · [LeetCode #3637](https://leetcode.com/problems/trionic-array-i/description/)。

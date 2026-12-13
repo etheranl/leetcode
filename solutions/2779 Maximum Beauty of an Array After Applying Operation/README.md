@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-beauty-of-an-array-after-applying-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-beauty-of-an-array-after-applying-operation/description/) · [源码文件](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-beauty-of-an-array-after-applying-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-beauty-of-an-array-after-applying-operation/description/) | 源码：[JavaScript](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.js) · [Go](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.go) · [Rust](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2779 Maximum Beauty of an Array After Applying Operation.js](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.js)
 
 ```javascript
@@ -135,9 +137,61 @@ function maximumBeauty(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2779 Maximum Beauty of an Array After Applying Operation.go](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-beauty-of-an-array-after-applying-operation/description/
+
+func maximumBeauty(nums []int, k int) (ans int) {
+	m := slices.Max(nums)
+	m += k*2 + 2
+	d := make([]int, m)
+	for _, x := range nums {
+		d[x]++
+		d[x+k*2+1]--
+	}
+	s := 0
+	for _, x := range d {
+		s += x
+		if ans < s {
+			ans = s
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2779 Maximum Beauty of an Array After Applying Operation.rs](./2779%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-beauty-of-an-array-after-applying-operation/description/
+
+impl Solution {
+    pub fn maximum_beauty(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+        let diff = k * 2;
+
+        nums.sort_unstable();
+
+        let mut start = 0;
+
+        for num in &nums {
+            start += usize::from(num - nums[start] > diff);
+        }
+
+        (nums.len() - start) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2779](https://leetcode.cn/problems/maximum-beauty-of-an-array-after-applying-operation/description/) · [LeetCode #2779](https://leetcode.com/problems/maximum-beauty-of-an-array-after-applying-operation/description/)。

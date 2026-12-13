@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-lexicographically-largest-string-from-the-box-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-lexicographically-largest-string-from-the-box-i/description/) · [源码文件](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-lexicographically-largest-string-from-the-box-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-lexicographically-largest-string-from-the-box-i/description/) | 源码：[JavaScript](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.js) · [Go](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.go) · [Rust](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3403 Find the Lexicographically Largest String From the Box I.js](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.js)
 
 ```javascript
@@ -135,9 +137,75 @@ function answerString(word, numFriends) {
 }
 ```
 
+### Go
+
+> 源码：[3403 Find the Lexicographically Largest String From the Box I.go](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-lexicographically-largest-string-from-the-box-i/description/
+
+func answerString(word string, numFriends int) (ans string) {
+	if numFriends == 1 {
+		return word
+	}
+	n := len(word)
+	for i := 0; i < n; i++ {
+		t := word[i:min(n, i+n-(numFriends-1))]
+		ans = max(ans, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3403 Find the Lexicographically Largest String From the Box I.rs](./3403%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-lexicographically-largest-string-from-the-box-i/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn answer_string(word: String, num_friends: i32) -> String {
+        let mut word = word;
+        let num_friends = num_friends.cast_unsigned() as usize;
+
+        if num_friends > 1 {
+            let bytes = word.as_bytes();
+            let max_length = bytes.len() - (num_friends - 1);
+            let mut best_start = 0;
+            let mut start = 1;
+            let mut length = 0;
+
+            while let Some(&c) = bytes.get(start + length) {
+                match c.cmp(&bytes[best_start + length]) {
+                    Ordering::Less => {
+                        start += length + 1;
+                        length = 0;
+                    }
+                    Ordering::Equal => length += 1,
+                    Ordering::Greater => {
+                        best_start = start.max(best_start + length + 1);
+                        start = best_start + 1;
+                        length = 0;
+                    }
+                }
+            }
+
+            word.truncate(best_start + max_length);
+            word.replace_range(..best_start, "");
+        }
+
+        word
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3403](https://leetcode.cn/problems/find-the-lexicographically-largest-string-from-the-box-i/description/) · [LeetCode #3403](https://leetcode.com/problems/find-the-lexicographically-largest-string-from-the-box-i/description/)。

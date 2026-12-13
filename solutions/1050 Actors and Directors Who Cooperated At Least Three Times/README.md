@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/actors-and-directors-who-cooperated-at-least-three-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/actors-and-directors-who-cooperated-at-least-three-times/description/) · [源码文件](./1050%20Actors%20and%20Directors%20Who%20Cooperated%20At%20Least%20Three%20Times.sql)
+> [力扣中文题面](https://leetcode.cn/problems/actors-and-directors-who-cooperated-at-least-three-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/actors-and-directors-who-cooperated-at-least-three-times/description/) | 源码：[SQL](./1050%20Actors%20and%20Directors%20Who%20Cooperated%20At%20Least%20Three%20Times.sql)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1050 Actors and Directors Who Cooperated At Least Three Times.sql](./1050%20Actors%20and%20Directors%20Who%20Cooperated%20At%20Least%20Three%20Times.sql)
 
 ```sql
@@ -108,5 +110,5 @@ HAVING COUNT(1) >= 3;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1050](https://leetcode.cn/problems/actors-and-directors-who-cooperated-at-least-three-times/description/) · [LeetCode #1050](https://leetcode.com/problems/actors-and-directors-who-cooperated-at-least-three-times/description/)。

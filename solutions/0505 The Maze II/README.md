@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`数组`、`矩阵`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`、`A* 搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-maze-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze-ii/description/) · [源码文件](./505%20The%20Maze%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-maze-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze-ii/description/) | 源码：[JavaScript](./505%20The%20Maze%20II.js) · [Go](./505%20The%20Maze%20II.go) · [Rust](./505%20The%20Maze%20II.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[505 The Maze II.js](./505%20The%20Maze%20II.js)
 
 ```javascript
@@ -169,9 +171,116 @@ function shortestDistance(maze, start, destination) {
 }
 ```
 
+### Go
+
+> 源码：[505 The Maze II.go](./505%20The%20Maze%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-maze-ii/description/
+
+func shortestDistance(maze [][]int, start []int, destination []int) int {
+	m, n := len(maze), len(maze[0])
+	dist := make([][]int, m)
+	const inf = 1 << 30
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			dist[i][j] = inf
+		}
+	}
+	dist[start[0]][start[1]] = 0
+	q := [][]int{start}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		i, j := p[0], p[1]
+		for d := 0; d < 4; d++ {
+			x, y, k := i, j, dist[i][j]
+			a, b := dirs[d], dirs[d+1]
+			for x+a >= 0 && x+a < m && y+b >= 0 && y+b < n && maze[x+a][y+b] == 0 {
+				x, y, k = x+a, y+b, k+1
+			}
+			if k < dist[x][y] {
+				dist[x][y] = k
+				q = append(q, []int{x, y})
+			}
+		}
+	}
+	di, dj := destination[0], destination[1]
+	if dist[di][dj] == inf {
+		return -1
+	}
+	return dist[di][dj]
+}
+```
+
+### Rust
+
+> 源码：[505 The Maze II.rs](./505%20The%20Maze%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-maze-ii/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_distance(maze: Vec<Vec<i32>>, start: Vec<i32>, destination: Vec<i32>) -> i32 {
+        let n = maze.len();
+        let m = maze[0].len();
+        let r = start[0] as usize;
+        let c = start[1] as usize;
+        let x = destination[0] as usize;
+        let y = destination[1] as usize;
+        let mut dist: Vec<Vec<i32>> = vec![vec![-1; m]; n];
+        let mut queue: VecDeque<(usize, usize, i32)> = VecDeque::new();
+        queue.push_back((r, c, 0));
+        while let Some((i, j, d)) = queue.pop_front() {
+            if dist[i][j] != -1 && d >= dist[i][j] {
+                continue;
+            }
+            dist[i][j] = d;
+            let mut step = 0;
+            let mut di = i;
+            while di > 0 && maze[di - 1][j] == 0 {
+                step += 1;
+                di -= 1;
+            }
+            queue.push_back((di, j, d + step));
+
+            let mut step = 0;
+            let mut dj = j;
+            while dj > 0 && maze[i][dj - 1] == 0 {
+                step += 1;
+                dj -= 1;
+            }
+            queue.push_back((i, dj, d + step));
+
+            let mut step = 0;
+            let mut di = i;
+            while di + 1 < n && maze[di + 1][j] == 0 {
+                step += 1;
+                di += 1;
+            }
+            queue.push_back((di, j, d + step));
+
+            let mut step = 0;
+            let mut dj = j;
+            while dj + 1 < m && maze[i][dj + 1] == 0 {
+                step += 1;
+                dj += 1;
+            }
+            queue.push_back((i, dj, d + step));
+        }
+        dist[x][y]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #505](https://leetcode.cn/problems/the-maze-ii/description/) · [LeetCode #505](https://leetcode.com/problems/the-maze-ii/description/)。

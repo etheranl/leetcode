@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-vertical-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-vertical-order-traversal/description/) · [源码文件](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-vertical-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-vertical-order-traversal/description/) | 源码：[JavaScript](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.js) · [Go](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.go) · [Rust](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[314 Binary Tree Vertical Order Traversal.js](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.js)
 
 ```javascript
@@ -133,9 +135,90 @@ var verticalOrder = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[314 Binary Tree Vertical Order Traversal.go](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-vertical-order-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func verticalOrder(root *TreeNode) [][]int {
+	d := map[int][][]int{}
+	var dfs func(*TreeNode, int, int)
+	dfs = func(root *TreeNode, depth, offset int) {
+		if root == nil {
+			return
+		}
+		d[offset] = append(d[offset], []int{depth, root.Val})
+		dfs(root.Left, depth+1, offset-1)
+		dfs(root.Right, depth+1, offset+1)
+	}
+	dfs(root, 0, 0)
+	idx := []int{}
+	for i := range d {
+		idx = append(idx, i)
+	}
+	sort.Ints(idx)
+	ans := [][]int{}
+	for _, i := range idx {
+		v := d[i]
+		sort.SliceStable(v, func(i, j int) bool { return v[i][0] < v[j][0] })
+		t := []int{}
+		for _, x := range v {
+			t = append(t, x[1])
+		}
+		ans = append(ans, t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[314 Binary Tree Vertical Order Traversal.rs](./314%20Binary%20Tree%20Vertical%20Order%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-vertical-order-traversal/description/
+
+use std::cell::RefCell;
+use std::collections::{BTreeMap, VecDeque};
+use std::rc::Rc;
+
+impl Solution {
+    pub fn vertical_order(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<Vec<i32>> {
+        let Some(root_rc) = root else {
+            return Vec::new();
+        };
+        let mut cols: BTreeMap<i32, Vec<i32>> = BTreeMap::new();
+        let mut q = VecDeque::new();
+        q.push_back((root_rc, 0));
+        while let Some((rc, offset)) = q.pop_front() {
+            let n = rc.borrow();
+            cols.entry(offset).or_default().push(n.val);
+            if let Some(left) = &n.left {
+                q.push_back((left.clone(), offset - 1));
+            }
+            if let Some(right) = &n.right {
+                q.push_back((right.clone(), offset + 1));
+            }
+        }
+        cols.into_values().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #314](https://leetcode.cn/problems/binary-tree-vertical-order-traversal/description/) · [LeetCode #314](https://leetcode.com/problems/binary-tree-vertical-order-traversal/description/)。

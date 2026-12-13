@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adjacent-increasing-subarrays-detection-ii/description/) · [源码文件](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adjacent-increasing-subarrays-detection-ii/description/) | 源码：[JavaScript](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.js) · [Go](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.go) · [Rust](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3350 Adjacent Increasing Subarrays Detection II.js](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.js)
 
 ```javascript
@@ -141,9 +143,55 @@ var maxIncreasingSubarrays = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3350 Adjacent Increasing Subarrays Detection II.go](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/adjacent-increasing-subarrays-detection-ii/description/
+
+func maxIncreasingSubarrays(nums []int) (ans int) {
+	pre, cur := 0, 0
+	for i, x := range nums {
+		cur++
+		if i == len(nums)-1 || x >= nums[i+1] {
+			ans = max(ans, max(cur/2, min(pre, cur)))
+			pre, cur = cur, 0
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3350 Adjacent Increasing Subarrays Detection II.rs](./3350%20Adjacent%20Increasing%20Subarrays%20Detection%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/adjacent-increasing-subarrays-detection-ii/description/
+
+impl Solution {
+    pub fn max_increasing_subarrays(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let (mut ans, mut pre, mut cur) = (0, 0, 0);
+
+        for i in 0..n {
+            cur += 1;
+            if i == n - 1 || nums[i] >= nums[i + 1] {
+                ans = ans.max(cur / 2).max(pre.min(cur));
+                pre = cur;
+                cur = 0;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3350](https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-ii/description/) · [LeetCode #3350](https://leetcode.com/problems/adjacent-increasing-subarrays-detection-ii/description/)。

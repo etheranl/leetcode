@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/date-range-generator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/date-range-generator/description/) · [源码文件](./2777%20Date%20Range%20Generator.js)
+> [力扣中文题面](https://leetcode.cn/problems/date-range-generator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/date-range-generator/description/) | 源码：[JavaScript](./2777%20Date%20Range%20Generator.js)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2777 Date Range Generator.js](./2777%20Date%20Range%20Generator.js)
 
 ```javascript
@@ -115,5 +117,5 @@ function* dateRangeGenerator(start, end, step) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2777](https://leetcode.cn/problems/date-range-generator/description/) · [LeetCode #2777](https://leetcode.com/problems/date-range-generator/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`数组`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alternating-groups-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-groups-iii/description/) · [源码文件](./3245%20Alternating%20Groups%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/alternating-groups-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-groups-iii/description/) | 源码：[JavaScript](./3245%20Alternating%20Groups%20III.js) · [Go](./3245%20Alternating%20Groups%20III.go) · [Rust](./3245%20Alternating%20Groups%20III.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3245 Alternating Groups III.js](./3245%20Alternating%20Groups%20III.js)
 
 ```javascript
@@ -245,10 +247,285 @@ var numberOfAlternatingGroups = function(colors, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3245 Alternating Groups III.go](./3245%20Alternating%20Groups%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alternating-groups-iii/description/
+
+func numberOfAlternatingGroups(colors []int, queries [][]int) []int {
+	n := len(colors)
+	col := make([]int, n)
+	copy(col, colors)
+
+	bit1 := make([]int, n+1)
+	bit2 := make([]int, n+1)
+	setTree := make([]int, n+1)
+	maxBit := 1
+	for (maxBit << 1) <= n {
+		maxBit <<= 1
+	}
+
+	bitAdd := func(tree []int, i, val int) {
+		for i <= n {
+			tree[i] += val
+			i += i & -i
+		}
+	}
+
+	bitSum := func(tree []int, i int) int {
+		s := 0
+		for i > 0 {
+			s += tree[i]
+			i -= i & -i
+		}
+		return s
+	}
+
+	kth := func(k int) int {
+		idx := 0
+		for b := maxBit; b > 0; b >>= 1 {
+			next := idx + b
+			if next <= n && setTree[next] < k {
+				idx = next
+				k -= setTree[next]
+			}
+		}
+		return idx + 1
+	}
+
+	totalBreaks := 0
+	update := func(i, d int) {
+		if d == 1 {
+			bitAdd(setTree, i+1, 1)
+			totalBreaks++
+			if totalBreaks == 1 {
+				bitAdd(bit1, n, 1)
+				bitAdd(bit2, n, n)
+				return
+			}
+		}
+		if totalBreaks != 1 {
+			rank := bitSum(setTree, i+1)
+			var prv, nxt int
+			if rank == 1 {
+				prv = kth(totalBreaks) - 1
+			} else {
+				prv = kth(rank-1) - 1
+			}
+			if rank == totalBreaks {
+				nxt = kth(1) - 1
+			} else {
+				nxt = kth(rank+1) - 1
+			}
+			lOld := (nxt-prv+n-1)%n + 1
+			l1 := (i - prv + n) % n
+			l2 := (nxt - i + n) % n
+			bitAdd(bit1, lOld, -d)
+			bitAdd(bit2, lOld, -d*lOld)
+			bitAdd(bit1, l1, d)
+			bitAdd(bit2, l1, d*l1)
+			bitAdd(bit1, l2, d)
+			bitAdd(bit2, l2, d*l2)
+		}
+		if d == -1 {
+			if totalBreaks == 1 {
+				bitAdd(bit1, n, -1)
+				bitAdd(bit2, n, -n)
+			}
+			bitAdd(setTree, i+1, -1)
+			totalBreaks--
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		if col[i] == col[(i+1)%n] {
+			update(i, 1)
+		}
+	}
+
+	var res []int
+	for _, q := range queries {
+		if q[0] == 1 {
+			l := q[1]
+			if totalBreaks == 0 {
+				res = append(res, n)
+			} else {
+				cnt := bitSum(bit1, n) - bitSum(bit1, l-1)
+				sum := bitSum(bit2, n) - bitSum(bit2, l-1)
+				res = append(res, sum-(l-1)*cnt)
+			}
+		} else {
+			i, c := q[1], q[2]
+			if col[i] == c {
+				continue
+			}
+			col[i] = c
+			prev := (i - 1 + n) % n
+			next := (i + 1) % n
+			if col[i] == col[prev] {
+				update(prev, 1)
+			} else {
+				update(prev, -1)
+			}
+			if col[i] == col[next] {
+				update(i, 1)
+			} else {
+				update(i, -1)
+			}
+		}
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3245 Alternating Groups III.rs](./3245%20Alternating%20Groups%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alternating-groups-iii/description/
+
+impl Solution {
+    pub fn number_of_alternating_groups(mut colors: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = colors.len();
+        let mut max_bit = 1usize;
+        while (max_bit << 1) <= n {
+            max_bit <<= 1;
+        }
+
+        struct FenwickState {
+            n: usize,
+            max_bit: usize,
+            bit1: Vec<i32>,
+            bit2: Vec<i32>,
+            set_tree: Vec<i32>,
+            total_breaks: usize,
+        }
+
+        impl FenwickState {
+            fn add(tree: &mut [i32], mut i: usize, val: i32) {
+                while i < tree.len() {
+                    tree[i] += val;
+                    i += i & i.wrapping_neg();
+                }
+            }
+
+            fn sum(tree: &[i32], mut i: usize) -> i32 {
+                let mut s = 0;
+                while i > 0 {
+                    s += tree[i];
+                    i -= i & i.wrapping_neg();
+                }
+                s
+            }
+
+            fn kth(&self, mut k: i32) -> usize {
+                let mut idx = 0;
+                let mut b = self.max_bit;
+                while b > 0 {
+                    let next = idx + b;
+                    if next <= self.n && self.set_tree[next] < k {
+                        idx = next;
+                        k -= self.set_tree[next];
+                    }
+                    b >>= 1;
+                }
+                idx + 1
+            }
+
+            fn update(&mut self, i: usize, d: i32) {
+                if d == 1 {
+                    Self::add(&mut self.set_tree, i + 1, 1);
+                    self.total_breaks += 1;
+                    if self.total_breaks == 1 {
+                        Self::add(&mut self.bit1, self.n, 1);
+                        Self::add(&mut self.bit2, self.n, self.n as i32);
+                        return;
+                    }
+                }
+                if self.total_breaks != 1 {
+                    let rank = Self::sum(&self.set_tree, i + 1) as usize;
+                    let prv = if rank == 1 {
+                        self.kth(self.total_breaks as i32)
+                    } else {
+                        self.kth((rank - 1) as i32)
+                    } - 1;
+                    let nxt = if rank == self.total_breaks {
+                        self.kth(1)
+                    } else {
+                        self.kth((rank + 1) as i32)
+                    } - 1;
+                    let l_old = (nxt + self.n - prv - 1) % self.n + 1;
+                    let l1 = (i + self.n - prv) % self.n;
+                    let l2 = (nxt + self.n - i) % self.n;
+                    Self::add(&mut self.bit1, l_old, -d);
+                    Self::add(&mut self.bit2, l_old, -d * l_old as i32);
+                    Self::add(&mut self.bit1, l1, d);
+                    Self::add(&mut self.bit2, l1, d * l1 as i32);
+                    Self::add(&mut self.bit1, l2, d);
+                    Self::add(&mut self.bit2, l2, d * l2 as i32);
+                }
+                if d == -1 {
+                    if self.total_breaks == 1 {
+                        Self::add(&mut self.bit1, self.n, -1);
+                        Self::add(&mut self.bit2, self.n, -(self.n as i32));
+                    }
+                    Self::add(&mut self.set_tree, i + 1, -1);
+                    self.total_breaks -= 1;
+                }
+            }
+        }
+
+        let mut st = FenwickState {
+            n,
+            max_bit,
+            bit1: vec![0; n + 1],
+            bit2: vec![0; n + 1],
+            set_tree: vec![0; n + 1],
+            total_breaks: 0,
+        };
+
+        for i in 0..n {
+            if colors[i] == colors[(i + 1) % n] {
+                st.update(i, 1);
+            }
+        }
+
+        let mut res = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let l = q[1] as usize;
+                if st.total_breaks == 0 {
+                    res.push(n as i32);
+                } else {
+                    let cnt = FenwickState::sum(&st.bit1, n) - FenwickState::sum(&st.bit1, l - 1);
+                    let sum = FenwickState::sum(&st.bit2, n) - FenwickState::sum(&st.bit2, l - 1);
+                    res.push(sum - (l as i32 - 1) * cnt);
+                }
+            } else {
+                let i = q[1] as usize;
+                let c = q[2];
+                if colors[i] == c {
+                    continue;
+                }
+                colors[i] = c;
+                let prev = (i + n - 1) % n;
+                let next = (i + 1) % n;
+                st.update(prev, if colors[i] == colors[prev] { 1 } else { -1 });
+                st.update(i, if colors[i] == colors[next] { 1 } else { -1 });
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3245](https://leetcode.cn/problems/alternating-groups-iii/description/) · [LeetCode #3245](https://leetcode.com/problems/alternating-groups-iii/description/)。

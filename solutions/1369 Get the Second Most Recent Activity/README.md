@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/get-the-second-most-recent-activity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-the-second-most-recent-activity/description/) · [源码文件](./1369%20Get%20the%20Second%20Most%20Recent%20Activity.sql)
+> [力扣中文题面](https://leetcode.cn/problems/get-the-second-most-recent-activity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-the-second-most-recent-activity/description/) | 源码：[SQL](./1369%20Get%20the%20Second%20Most%20Recent%20Activity.sql)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1369 Get the Second Most Recent Activity.sql](./1369%20Get%20the%20Second%20Most%20Recent%20Activity.sql)
 
 ```sql
@@ -113,5 +115,5 @@ WHERE a.rk = 2 OR a.cnt = 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1369](https://leetcode.cn/problems/get-the-second-most-recent-activity/description/) · [LeetCode #1369](https://leetcode.com/problems/get-the-second-most-recent-activity/description/)。

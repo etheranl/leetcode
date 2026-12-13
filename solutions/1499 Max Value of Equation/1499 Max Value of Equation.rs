@@ -1,0 +1,47 @@
+// @desc see:https://leetcode.com/problems/max-value-of-equation/description/
+
+use std::collections::VecDeque;
+
+struct Item {
+    x_minus_y: i32,
+    x_plus_k: i32,
+}
+
+impl Solution {
+    pub fn find_max_value_of_equation(points: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut queue = VecDeque::<Item>::new();
+        let mut result = i32::MIN;
+
+        for point in points {
+            let [x, y] = point.try_into().ok().unwrap();
+            let x_plus_y = x + y;
+
+            while let Some(front) = queue.front() {
+                if x <= front.x_plus_k {
+                    result = result.max(x_plus_y - front.x_minus_y);
+
+                    break;
+                }
+
+                queue.pop_front();
+            }
+
+            let item = Item {
+                x_minus_y: x - y,
+                x_plus_k: x + k,
+            };
+
+            while let Some(back) = queue.back() {
+                if item.x_minus_y <= back.x_minus_y {
+                    queue.pop_back();
+                } else {
+                    break;
+                }
+            }
+
+            queue.push_back(item);
+        }
+
+        result
+    }
+}

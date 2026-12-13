@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-of-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-of-bst/description/) · [源码文件](./938%20Range%20Sum%20of%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-of-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-of-bst/description/) | 源码：[JavaScript](./938%20Range%20Sum%20of%20BST.js) · [Go](./938%20Range%20Sum%20of%20BST.go) · [Rust](./938%20Range%20Sum%20of%20BST.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[938 Range Sum of BST.js](./938%20Range%20Sum%20of%20BST.js)
 
 ```javascript
@@ -132,9 +134,145 @@ function rangeSumBST(root, low, high) {
 }
 ```
 
+### Go
+
+> 源码：[938 Range Sum of BST.go](./938%20Range%20Sum%20of%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-of-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func rangeSumBST(root *TreeNode, low int, high int) int {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) (ans int) {
+		if root == nil {
+			return 0
+		}
+		x := root.Val
+		if low <= x && x <= high {
+			ans += x
+		}
+		if x > low {
+			ans += dfs(root.Left)
+		}
+		if x < high {
+			ans += dfs(root.Right)
+		}
+		return
+	}
+	return dfs(root)
+}
+```
+
+### Rust
+
+> 源码：[938 Range Sum of BST.rs](./938%20Range%20Sum%20of%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-of-bst/description/
+
+use std::cell::RefCell;
+use std::cmp::Ordering;
+use std::rc::Rc;
+
+impl Solution {
+    fn sum(node: Option<&RefCell<TreeNode>>, result: &mut i32) {
+        if let Some(node) = node.map(RefCell::borrow) {
+            *result += node.val;
+
+            Self::sum(node.left.as_deref(), result);
+            Self::sum(node.right.as_deref(), result);
+        }
+    }
+
+    fn sum_low(node: Option<&RefCell<TreeNode>>, low: i32, result: &mut i32) {
+        if let Some(node) = node.map(RefCell::borrow) {
+            match low.cmp(&node.val) {
+                Ordering::Less => {
+                    *result += node.val;
+
+                    Self::sum(node.right.as_deref(), result);
+                    Self::sum_low(node.left.as_deref(), low, result);
+                }
+                Ordering::Equal => {
+                    *result += node.val;
+
+                    Self::sum(node.right.as_deref(), result);
+                }
+                Ordering::Greater => Self::sum_low(node.right.as_deref(), low, result),
+            }
+        }
+    }
+
+    fn sum_high(node: Option<&RefCell<TreeNode>>, high: i32, result: &mut i32) {
+        if let Some(node) = node.map(RefCell::borrow) {
+            match high.cmp(&node.val) {
+                Ordering::Less => Self::sum_high(node.left.as_deref(), high, result),
+                Ordering::Equal => {
+                    *result += node.val;
+
+                    Self::sum(node.left.as_deref(), result);
+                }
+                Ordering::Greater => {
+                    *result += node.val;
+
+                    Self::sum(node.left.as_deref(), result);
+                    Self::sum_high(node.right.as_deref(), high, result);
+                }
+            }
+        }
+    }
+
+    fn sum_range(node: Option<&RefCell<TreeNode>>, low: i32, high: i32, result: &mut i32) {
+        if let Some(node) = node.map(RefCell::borrow) {
+            match low.cmp(&node.val) {
+                Ordering::Less => match high.cmp(&node.val) {
+                    Ordering::Less => Self::sum_range(node.left.as_deref(), low, high, result),
+                    Ordering::Equal => {
+                        *result += node.val;
+
+                        Self::sum_low(node.left.as_deref(), low, result);
+                    }
+                    Ordering::Greater => {
+                        *result += node.val;
+
+                        Self::sum_low(node.left.as_deref(), low, result);
+                        Self::sum_high(node.right.as_deref(), high, result);
+                    }
+                },
+                Ordering::Equal => {
+                    *result += node.val;
+
+                    if high > node.val {
+                        Self::sum_high(node.right.as_deref(), high, result);
+                    }
+                }
+                Ordering::Greater => Self::sum_range(node.right.as_deref(), low, high, result),
+            }
+        }
+    }
+
+    pub fn range_sum_bst(root: Option<Rc<RefCell<TreeNode>>>, low: i32, high: i32) -> i32 {
+        let mut result = 0;
+
+        Self::sum_range(root.as_deref(), low, high, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #938](https://leetcode.cn/problems/range-sum-of-bst/description/) · [LeetCode #938](https://leetcode.com/problems/range-sum-of-bst/description/)。

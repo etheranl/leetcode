@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/) · [源码文件](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/) | 源码：[JavaScript](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.js) · [Go](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.go) · [Rust](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1986 Minimum Number of Work Sessions to Finish the Tasks.js](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.js)
 
 ```javascript
@@ -157,9 +159,89 @@ function minSessions(tasks, sessionTime) {
 }
 ```
 
+### Go
+
+> 源码：[1986 Minimum Number of Work Sessions to Finish the Tasks.go](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/
+
+func minSessions(tasks []int, sessionTime int) int {
+	n := len(tasks)
+	ok := make([]bool, 1<<n)
+	f := make([]int, 1<<n)
+	for i := 1; i < 1<<n; i++ {
+		t := 0
+		f[i] = 1 << 30
+		for j, x := range tasks {
+			if i>>j&1 == 1 {
+				t += x
+			}
+		}
+		ok[i] = t <= sessionTime
+	}
+	for i := 1; i < 1<<n; i++ {
+		for j := i; j > 0; j = (j - 1) & i {
+			if ok[j] {
+				f[i] = min(f[i], f[i^j]+1)
+			}
+		}
+	}
+	return f[1<<n-1]
+}
+```
+
+### Rust
+
+> 源码：[1986 Minimum Number of Work Sessions to Finish the Tasks.rs](./1986%20Minimum%20Number%20of%20Work%20Sessions%20to%20Finish%20the%20Tasks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/
+
+impl Solution {
+    pub fn min_sessions(tasks: Vec<i32>, session_time: i32) -> i32 {
+        let session_time = session_time as u8;
+        let total_combinations = 1 << tasks.len();
+        let mut cache = vec![(0_u8, 0_u8); total_combinations].into_boxed_slice();
+
+        cache[0].1 = session_time;
+
+        for combination in 1..total_combinations {
+            let mut bits = combination;
+            let mut best = (u8::MAX, u8::MAX);
+
+            loop {
+                let last_task = bits.trailing_zeros();
+                let last_bit = 1 << last_task;
+                let prev_session = cache[combination ^ last_bit];
+                let task_time = tasks[last_task as usize] as u8;
+                let candidate = prev_session.1 + task_time;
+
+                best = best.min(if candidate <= session_time {
+                    (prev_session.0, candidate)
+                } else {
+                    (prev_session.0 + 1, task_time)
+                });
+
+                bits ^= last_bit;
+
+                if bits == 0 {
+                    break;
+                }
+            }
+
+            cache[combination] = best;
+        }
+
+        i32::from(cache.last().unwrap().0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1986](https://leetcode.cn/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/) · [LeetCode #1986](https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/description/)。

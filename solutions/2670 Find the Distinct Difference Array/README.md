@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-distinct-difference-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-distinct-difference-array/description/) · [源码文件](./2670%20Find%20the%20Distinct%20Difference%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-distinct-difference-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-distinct-difference-array/description/) | 源码：[JavaScript](./2670%20Find%20the%20Distinct%20Difference%20Array.js) · [Go](./2670%20Find%20the%20Distinct%20Difference%20Array.go) · [Rust](./2670%20Find%20the%20Distinct%20Difference%20Array.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2670 Find the Distinct Difference Array.js](./2670%20Find%20the%20Distinct%20Difference%20Array.js)
 
 ```javascript
@@ -127,9 +129,66 @@ function distinctDifferenceArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2670 Find the Distinct Difference Array.go](./2670%20Find%20the%20Distinct%20Difference%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-distinct-difference-array/description/
+
+func distinctDifferenceArray(nums []int) []int {
+	n := len(nums)
+	suf := make([]int, n+1)
+	s := map[int]bool{}
+	for i := n - 1; i >= 0; i-- {
+		s[nums[i]] = true
+		suf[i] = len(s)
+	}
+	ans := make([]int, n)
+	s = map[int]bool{}
+	for i, x := range nums {
+		s[x] = true
+		ans[i] = len(s) - suf[i+1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2670 Find the Distinct Difference Array.rs](./2670%20Find%20the%20Distinct%20Difference%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-distinct-difference-array/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn distinct_difference_array(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut suf = vec![0; n + 1];
+        let mut s = HashSet::new();
+
+        for i in (0..n).rev() {
+            s.insert(nums[i]);
+            suf[i] = s.len();
+        }
+
+        let mut ans = Vec::new();
+        s.clear();
+        for i in 0..n {
+            s.insert(nums[i]);
+            ans.push(s.len() as i32 - suf[i + 1] as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2670](https://leetcode.cn/problems/find-the-distinct-difference-array/description/) · [LeetCode #2670](https://leetcode.com/problems/find-the-distinct-difference-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-generations-to-target-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-generations-to-target-point/description/) · [源码文件](./3923%20Minimum%20Generations%20to%20Target%20Point.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-generations-to-target-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-generations-to-target-point/description/) | 源码：[JavaScript](./3923%20Minimum%20Generations%20to%20Target%20Point.js) · [Go](./3923%20Minimum%20Generations%20to%20Target%20Point.go) · [Rust](./3923%20Minimum%20Generations%20to%20Target%20Point.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3923 Minimum Generations to Target Point.js](./3923%20Minimum%20Generations%20to%20Target%20Point.js)
 
 ```javascript
@@ -211,10 +213,87 @@ var minGenerations = function(points, target) {
 };
 ```
 
+### Go
+
+> 源码：[3923 Minimum Generations to Target Point.go](./3923%20Minimum%20Generations%20to%20Target%20Point.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-generations-to-target-point/description/
+
+import "maps"
+func minGenerations(points [][]int, target []int) int {
+	type point struct{ x, y, z int }
+	tar := point{target[0], target[1], target[2]}
+
+	cur := make(map[point]struct{}, len(points))
+	for _, p := range points {
+		cur[point{p[0], p[1], p[2]}] = struct{}{}
+	}
+
+	for ans := 0; ; ans++ {
+		if _, ok := cur[tar]; ok {
+			return ans
+		}
+
+		nxt := maps.Clone(cur)
+		for p := range cur {
+			for q := range cur {
+				nxt[point{(p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2}] = struct{}{}
+			}
+		}
+
+		if len(nxt) == len(cur) {
+			return -1
+		}
+
+		cur = nxt
+	}
+}
+```
+
+### Rust
+
+> 源码：[3923 Minimum Generations to Target Point.rs](./3923%20Minimum%20Generations%20to%20Target%20Point.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-generations-to-target-point/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_generations(points: Vec<Vec<i32>>, target: Vec<i32>) -> i32 {
+        let tar = [target[0] as i64, target[1] as i64, target[2] as i64];
+        let mut cur: HashSet<[i64; 3]> = points
+            .into_iter()
+            .map(|p| [p[0] as i64, p[1] as i64, p[2] as i64])
+            .collect();
+
+        let mut ans = 0;
+        loop {
+            if cur.contains(&tar) {
+                return ans;
+            }
+            let mut nxt = cur.clone();
+            for &p in &cur {
+                for &q in &cur {
+                    nxt.insert([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]);
+                }
+            }
+            if nxt.len() == cur.len() {
+                return -1;
+            }
+            cur = nxt;
+            ans += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3923](https://leetcode.cn/problems/minimum-generations-to-target-point/description/) · [LeetCode #3923](https://leetcode.com/problems/minimum-generations-to-target-point/description/)。

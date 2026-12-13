@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-city-with-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-city-with-discounts/description/) · [源码文件](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-city-with-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-city-with-discounts/description/) | 源码：[JavaScript](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.js) · [Go](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.go) · [Rust](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2093 Minimum Cost to Reach City With Discounts.js](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.js)
 
 ```javascript
@@ -196,10 +198,135 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2093 Minimum Cost to Reach City With Discounts.go](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-city-with-discounts/description/
+
+import (
+	"container/heap"
+	"math"
+)
+
+type discountEdge struct {
+	to, weight int
+}
+
+type discountState struct {
+	cost, city, used int
+}
+
+type discountHeap []discountState
+
+func (h discountHeap) Len() int            { return len(h) }
+func (h discountHeap) Less(i, j int) bool  { return h[i].cost < h[j].cost }
+func (h discountHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *discountHeap) Push(x interface{}) { *h = append(*h, x.(discountState)) }
+func (h *discountHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func minimumCost(n int, highways [][]int, discounts int) int {
+	graph := make([][]discountEdge, n)
+	for _, h := range highways {
+		a, b, c := h[0], h[1], h[2]
+		graph[a] = append(graph[a], discountEdge{b, c})
+		graph[b] = append(graph[b], discountEdge{a, c})
+	}
+
+	visited := make([][]int, n)
+	for i := 0; i < n; i++ {
+		visited[i] = make([]int, discounts+1)
+		for j := 0; j <= discounts; j++ {
+			visited[i][j] = math.MaxInt
+		}
+	}
+	visited[0][0] = 0
+
+	pq := &discountHeap{{0, 0, 0}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(discountState)
+		if cur.city == n-1 {
+			return cur.cost
+		}
+		if cur.cost > visited[cur.city][cur.used] {
+			continue
+		}
+		for _, e := range graph[cur.city] {
+			if cur.cost+e.weight < visited[e.to][cur.used] {
+				visited[e.to][cur.used] = cur.cost + e.weight
+				heap.Push(pq, discountState{visited[e.to][cur.used], e.to, cur.used})
+			}
+			if cur.used < discounts && cur.cost+e.weight/2 < visited[e.to][cur.used+1] {
+				visited[e.to][cur.used+1] = cur.cost + e.weight/2
+				heap.Push(pq, discountState{visited[e.to][cur.used+1], e.to, cur.used + 1})
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2093 Minimum Cost to Reach City With Discounts.rs](./2093%20Minimum%20Cost%20to%20Reach%20City%20With%20Discounts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-city-with-discounts/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn minimum_cost(n: i32, highways: Vec<Vec<i32>>, discounts: i32) -> i32 {
+        let n = n as usize;
+        let discounts = discounts as usize;
+        let mut graph = vec![Vec::new(); n];
+        for h in &highways {
+            let (a, b, c) = (h[0] as usize, h[1] as usize, h[2]);
+            graph[a].push((b, c));
+            graph[b].push((a, c));
+        }
+        let mut pq = BinaryHeap::new();
+        let mut dist = vec![vec![i32::MAX; discounts + 1]; n];
+        dist[0][0] = 0;
+        pq.push(Reverse((0i32, 0usize, 0usize)));
+        while let Some(Reverse((cost, city, used))) = pq.pop() {
+            if cost > dist[city][used] {
+                continue;
+            }
+            if city == n - 1 {
+                return cost;
+            }
+            for &(next_city, weight) in &graph[city] {
+                if cost + weight < dist[next_city][used] {
+                    dist[next_city][used] = cost + weight;
+                    pq.push(Reverse((cost + weight, next_city, used)));
+                }
+                if used < discounts && cost + weight / 2 < dist[next_city][used + 1] {
+                    dist[next_city][used + 1] = cost + weight / 2;
+                    pq.push(Reverse((cost + weight / 2, next_city, used + 1)));
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2093](https://leetcode.cn/problems/minimum-cost-to-reach-city-with-discounts/description/) · [LeetCode #2093](https://leetcode.com/problems/minimum-cost-to-reach-city-with-discounts/description/)。

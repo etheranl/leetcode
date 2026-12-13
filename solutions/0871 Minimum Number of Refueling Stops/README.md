@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-refueling-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-refueling-stops/description/) · [源码文件](./871%20Minimum%20Number%20of%20Refueling%20Stops.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-refueling-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-refueling-stops/description/) | 源码：[JavaScript](./871%20Minimum%20Number%20of%20Refueling%20Stops.js) · [Go](./871%20Minimum%20Number%20of%20Refueling%20Stops.go) · [Rust](./871%20Minimum%20Number%20of%20Refueling%20Stops.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[871 Minimum Number of Refueling Stops.js](./871%20Minimum%20Number%20of%20Refueling%20Stops.js)
 
 ```javascript
@@ -137,9 +139,90 @@ var minRefuelStops = function(target, startFuel, stations) {
 };
 ```
 
+### Go
+
+> 源码：[871 Minimum Number of Refueling Stops.go](./871%20Minimum%20Number%20of%20Refueling%20Stops.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-refueling-stops/description/
+
+func minRefuelStops(target int, startFuel int, stations [][]int) int {
+	pq := &hp{}
+	ans, pre := 0, 0
+	stations = append(stations, []int{target, 0})
+	for _, station := range stations {
+		pos, fuel := station[0], station[1]
+		dist := pos - pre
+		startFuel -= dist
+		for startFuel < 0 && pq.Len() > 0 {
+			startFuel += heap.Pop(pq).(int)
+			ans++
+		}
+		if startFuel < 0 {
+			return -1
+		}
+		heap.Push(pq, fuel)
+		pre = pos
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[871 Minimum Number of Refueling Stops.rs](./871%20Minimum%20Number%20of%20Refueling%20Stops.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-refueling-stops/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_refuel_stops(target: i32, mut start_fuel: i32, mut stations: Vec<Vec<i32>>) -> i32 {
+        let mut pq = BinaryHeap::new();
+        let mut ans = 0;
+        let mut pre = 0;
+
+        stations.push(vec![target, 0]);
+
+        for station in stations {
+            let pos = station[0];
+            let fuel = station[1];
+            let dist = pos - pre;
+            start_fuel -= dist;
+
+            while start_fuel < 0 && !pq.is_empty() {
+                start_fuel += pq.pop().unwrap();
+                ans += 1;
+            }
+
+            if start_fuel < 0 {
+                return -1;
+            }
+
+            pq.push(fuel);
+            pre = pos;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #871](https://leetcode.cn/problems/minimum-number-of-refueling-stops/description/) · [LeetCode #871](https://leetcode.com/problems/minimum-number-of-refueling-stops/description/)。

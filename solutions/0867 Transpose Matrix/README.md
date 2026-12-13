@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transpose-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transpose-matrix/description/) · [源码文件](./867%20Transpose%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/transpose-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transpose-matrix/description/) | 源码：[JavaScript](./867%20Transpose%20Matrix.js) · [Go](./867%20Transpose%20Matrix.go) · [Rust](./867%20Transpose%20Matrix.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[867 Transpose Matrix.js](./867%20Transpose%20Matrix.js)
 
 ```javascript
@@ -113,9 +115,48 @@ var transpose = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[867 Transpose Matrix.go](./867%20Transpose%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transpose-matrix/description/
+
+func transpose(matrix [][]int) [][]int {
+	m, n := len(matrix), len(matrix[0])
+	ans := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, m)
+		for j := range ans[i] {
+			ans[i][j] = matrix[j][i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[867 Transpose Matrix.rs](./867%20Transpose%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transpose-matrix/description/
+
+impl Solution {
+    pub fn transpose(matrix: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let columns = matrix.first().map_or(0, Vec::len);
+
+        (0..columns)
+            .map(|i| matrix.iter().map(|row| row[i]).collect())
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #867](https://leetcode.cn/problems/transpose-matrix/description/) · [LeetCode #867](https://leetcode.com/problems/transpose-matrix/description/)。

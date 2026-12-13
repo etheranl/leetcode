@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-coloring-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-coloring-game/description/) · [源码文件](./1145%20Binary%20Tree%20Coloring%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-coloring-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-coloring-game/description/) | 源码：[JavaScript](./1145%20Binary%20Tree%20Coloring%20Game.js) · [Go](./1145%20Binary%20Tree%20Coloring%20Game.go) · [Rust](./1145%20Binary%20Tree%20Coloring%20Game.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1145 Binary Tree Coloring Game.js](./1145%20Binary%20Tree%20Coloring%20Game.js)
 
 ```javascript
@@ -137,9 +139,99 @@ var btreeGameWinningMove = function (root, n, x) {
 };
 ```
 
+### Go
+
+> 源码：[1145 Binary Tree Coloring Game.go](./1145%20Binary%20Tree%20Coloring%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-coloring-game/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func btreeGameWinningMove(root *TreeNode, n int, x int) bool {
+	var dfs func(*TreeNode) *TreeNode
+	dfs = func(root *TreeNode) *TreeNode {
+		if root == nil || root.Val == x {
+			return root
+		}
+		node := dfs(root.Left)
+		if node != nil {
+			return node
+		}
+		return dfs(root.Right)
+	}
+
+	var count func(*TreeNode) int
+	count = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		return 1 + count(root.Left) + count(root.Right)
+	}
+
+	node := dfs(root)
+	l, r := count(node.Left), count(node.Right)
+	return max(max(l, r), n-l-r-1) > n/2
+}
+```
+
+### Rust
+
+> 源码：[1145 Binary Tree Coloring Game.rs](./1145%20Binary%20Tree%20Coloring%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-coloring-game/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn count_nodes(node: Option<&RefCell<TreeNode>>) -> u32 {
+        node.map_or(0, |node| {
+            let node = node.borrow();
+
+            1 + Self::count_nodes(node.left.as_deref()) + Self::count_nodes(node.right.as_deref())
+        })
+    }
+
+    fn helper(node: Option<&RefCell<TreeNode>>, x: i32) -> Result<(u32, u32), u32> {
+        node.map_or(Err(0), |node| {
+            let node = node.borrow();
+
+            if node.val == x {
+                let left_count = Self::count_nodes(node.left.as_deref());
+                let right_count = Self::count_nodes(node.right.as_deref());
+
+                Ok((left_count, right_count))
+            } else {
+                Self::helper(node.left.as_deref(), x).or_else(|left_count| {
+                    Self::helper(node.right.as_deref(), x).map_err(|right_count| 1 + left_count + right_count)
+                })
+            }
+        })
+    }
+
+    pub fn btree_game_winning_move(root: Option<Rc<RefCell<TreeNode>>>, n: i32, x: i32) -> bool {
+        let n = n.cast_unsigned();
+        let (left_count, right_count) = Self::helper(root.as_deref(), x).unwrap();
+        let rest = n - (1 + left_count + right_count);
+        let max = left_count.max(right_count).max(rest);
+
+        max > (n - max)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1145](https://leetcode.cn/problems/binary-tree-coloring-game/description/) · [LeetCode #1145](https://leetcode.com/problems/binary-tree-coloring-game/description/)。

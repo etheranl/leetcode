@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉搜索树`、`链表`、`二叉树`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/) · [源码文件](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/) | 源码：[JavaScript](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.js) · [Go](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.go) · [Rust](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[426 Convert Binary Search Tree to Sorted Doubly Linked List.js](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.js)
 
 ```javascript
@@ -128,9 +130,120 @@ var treeToDoublyList = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[426 Convert Binary Search Tree to Sorted Doubly Linked List.go](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Left *Node
+ *     Right *Node
+ * }
+ */
+
+func treeToDoublyList(root *Node) *Node {
+	if root == nil {
+		return root
+	}
+	var prev, head *Node
+
+	var dfs func(root *Node)
+	dfs = func(root *Node) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		if prev != nil {
+			prev.Right = root
+			root.Left = prev
+		} else {
+			head = root
+		}
+		prev = root
+		dfs(root.Right)
+	}
+	dfs(root)
+	prev.Right = head
+	head.Left = prev
+	return head
+}
+```
+
+### Rust
+
+> 源码：[426 Convert Binary Search Tree to Sorted Doubly Linked List.rs](./426%20Convert%20Binary%20Search%20Tree%20to%20Sorted%20Doubly%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Self {
+            val,
+            left: None,
+            right: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn tree_to_doubly_list(
+        root: Option<Rc<RefCell<Node>>>,
+    ) -> Option<Rc<RefCell<Node>>> {
+        fn dfs(
+            node: Option<Rc<RefCell<Node>>>,
+            prev: &mut Option<Rc<RefCell<Node>>>,
+            head: &mut Option<Rc<RefCell<Node>>>,
+        ) {
+            let Some(rc) = node else {
+                return;
+            };
+            let (left, right) = {
+                let n = rc.borrow();
+                (n.left.clone(), n.right.clone())
+            };
+            dfs(left, prev, head);
+            if let Some(p) = prev {
+                p.borrow_mut().right = Some(rc.clone());
+                rc.borrow_mut().left = Some(p.clone());
+            } else {
+                *head = Some(rc.clone());
+            }
+            *prev = Some(rc);
+            dfs(right, prev, head);
+        }
+
+        let mut prev = None;
+        let mut head = None;
+        dfs(root, &mut prev, &mut head);
+        if let (Some(h), Some(p)) = (&head, &prev) {
+            p.borrow_mut().right = Some(h.clone());
+            h.borrow_mut().left = Some(p.clone());
+        }
+        head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #426](https://leetcode.cn/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/) · [LeetCode #426](https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-ascii-delete-sum-for-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/description/) · [源码文件](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-ascii-delete-sum-for-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/description/) | 源码：[JavaScript](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.js) · [Go](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.go) · [Rust](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[712 Minimum ASCII Delete Sum for Two Strings.js](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.js)
 
 ```javascript
@@ -162,9 +164,82 @@ var minimumDeleteSum = function (s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[712 Minimum ASCII Delete Sum for Two Strings.go](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/description/
+
+func minimumDeleteSum(s1 string, s2 string) int {
+	m, n := len(s1), len(s2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i, c := range s1 {
+		f[i+1][0] = f[i][0] + int(c)
+	}
+	for j, c := range s2 {
+		f[0][j+1] = f[0][j] + int(c)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s2[j-1] {
+				f[i][j] = f[i-1][j-1]
+			} else {
+				f[i][j] = min(f[i-1][j]+int(s1[i-1]), f[i][j-1]+int(s2[j-1]))
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[712 Minimum ASCII Delete Sum for Two Strings.rs](./712%20Minimum%20ASCII%20Delete%20Sum%20for%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/description/
+
+impl Solution {
+    pub fn minimum_delete_sum(s1: String, s2: String) -> i32 {
+        let m: usize = s1.len();
+        let n: usize = s2.len();
+        let b1 = s1.as_bytes();
+        let b2 = s2.as_bytes();
+
+        let mut f: Vec<Vec<i32>> = vec![vec![0; n + 1]; m + 1];
+
+        for i in 1..=m {
+            f[i][0] = f[i - 1][0] + b1[i - 1] as i32;
+        }
+        for j in 1..=n {
+            f[0][j] = f[0][j - 1] + b2[j - 1] as i32;
+        }
+
+        for i in 1..=m {
+            for j in 1..=n {
+                if b1[i - 1] == b2[j - 1] {
+                    f[i][j] = f[i - 1][j - 1];
+                } else {
+                    f[i][j] = std::cmp::min(
+                        f[i - 1][j] + b1[i - 1] as i32,
+                        f[i][j - 1] + b2[j - 1] as i32,
+                    );
+                }
+            }
+        }
+
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #712](https://leetcode.cn/problems/minimum-ascii-delete-sum-for-two-strings/description/) · [LeetCode #712](https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/description/)。

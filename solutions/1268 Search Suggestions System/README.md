@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`二分查找`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-suggestions-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-suggestions-system/description/) · [源码文件](./1268%20Search%20Suggestions%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-suggestions-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-suggestions-system/description/) | 源码：[JavaScript](./1268%20Search%20Suggestions%20System.js) · [Go](./1268%20Search%20Suggestions%20System.go) · [Rust](./1268%20Search%20Suggestions%20System.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1268 Search Suggestions System.js](./1268%20Search%20Suggestions%20System.js)
 
 ```javascript
@@ -144,10 +146,176 @@ var suggestedProducts = function(products, searchWord) {
 };
 ```
 
+### Go
+
+> 源码：[1268 Search Suggestions System.go](./1268%20Search%20Suggestions%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-suggestions-system/description/
+
+type Trie struct {
+	children [26]*Trie
+	v        []int
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+func (this *Trie) insert(w string, i int) {
+	node := this
+	for _, c := range w {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+		if len(node.v) < 3 {
+			node.v = append(node.v, i)
+		}
+	}
+}
+
+func (this *Trie) search(w string) [][]int {
+	node := this
+	n := len(w)
+	ans := make([][]int, n)
+	for i, c := range w {
+		c -= 'a'
+		if node.children[c] == nil {
+			break
+		}
+		node = node.children[c]
+		ans[i] = node.v
+	}
+	return ans
+}
+
+func suggestedProducts(products []string, searchWord string) (ans [][]string) {
+	sort.Strings(products)
+	trie := newTrie()
+	for i, w := range products {
+		trie.insert(w, i)
+	}
+	for _, v := range trie.search(searchWord) {
+		t := []string{}
+		for _, i := range v {
+			t = append(t, products[i])
+		}
+		ans = append(ans, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1268 Search Suggestions System.rs](./1268%20Search%20Suggestions%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-suggestions-system/description/
+
+use std::ops::ControlFlow;
+
+struct Node {
+    children: [usize; 26],
+    has_value: bool,
+}
+
+impl Default for Node {
+    fn default() -> Self {
+        Self {
+            children: [usize::MAX; 26],
+            has_value: false,
+        }
+    }
+}
+
+impl Solution {
+    fn dfs(
+        nodes: &[Node],
+        node: &Node,
+        base: &mut Vec<u8>,
+        f: &mut impl FnMut(Vec<u8>) -> ControlFlow<()>,
+    ) -> ControlFlow<()> {
+        if node.has_value {
+            f(base.clone())?;
+        }
+
+        for (c, child) in (b'a'..)
+            .zip(&node.children)
+            .filter_map(|(c, &child)| nodes.get(child).map(|child| (c, child)))
+        {
+            base.push(c);
+            Self::dfs(nodes, child, base, f)?;
+            base.pop();
+        }
+
+        ControlFlow::Continue(())
+    }
+
+    pub fn suggested_products(products: Vec<String>, search_word: String) -> Vec<Vec<String>> {
+        let mut nodes = vec![Node::default()];
+
+        for product in &products {
+            let mut node = 0;
+
+            for c in product.bytes() {
+                let nodes_length = nodes.len();
+                let child = &mut nodes[node].children[usize::from(c) - usize::from(b'a')];
+
+                if *child < nodes_length {
+                    node = *child;
+                } else {
+                    *child = nodes_length;
+                    node = nodes_length;
+                    nodes.push(Node::default());
+                }
+            }
+
+            nodes[node].has_value = true;
+        }
+
+        let mut node = nodes.first().unwrap();
+        let mut buffer = Vec::new();
+        let mut result = Vec::with_capacity(search_word.len());
+
+        for c in search_word.bytes() {
+            if let Some(child) = nodes.get(node.children[usize::from(c) - usize::from(b'a')]) {
+                buffer.push(c);
+
+                let mut suggestions = Vec::with_capacity(3);
+                let length = buffer.len();
+
+                _ = Self::dfs(&nodes, child, &mut buffer, &mut |item| {
+                    suggestions.push(String::from_utf8(item).unwrap());
+
+                    if suggestions.len() < 3 {
+                        ControlFlow::Continue(())
+                    } else {
+                        ControlFlow::Break(())
+                    }
+                });
+
+                result.push(suggestions);
+                buffer.truncate(length);
+                node = child;
+            } else {
+                result.resize_with(search_word.len(), Vec::new);
+
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1268](https://leetcode.cn/problems/search-suggestions-system/description/) · [LeetCode #1268](https://leetcode.com/problems/search-suggestions-system/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-all-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/description/) · [源码文件](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-all-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/description/) | 源码：[JavaScript](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.js) · [Go](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.go) · [Rust](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2602 Minimum Operations to Make All Array Elements Equal.js](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.js)
 
 ```javascript
@@ -163,9 +165,78 @@ function minOperations(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2602 Minimum Operations to Make All Array Elements Equal.go](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/description/
+
+func minOperations(nums []int, queries []int) (ans []int64) {
+	sort.Ints(nums)
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	for _, x := range queries {
+		i := sort.SearchInts(nums, x+1)
+		t := s[n] - s[i] - (n-i)*x
+		i = sort.SearchInts(nums, x)
+		t += x*i - s[i]
+		ans = append(ans, int64(t))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2602 Minimum Operations to Make All Array Elements Equal.rs](./2602%20Minimum%20Operations%20to%20Make%20All%20Array%20Elements%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, queries: Vec<i32>) -> Vec<i64> {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let n = nums.len() as u64;
+
+        nums.sort_unstable();
+
+        let mut sum = 0;
+
+        let sums = nums
+            .iter()
+            .map(|&num| {
+                sum += u64::from(num);
+
+                sum
+            })
+            .collect::<Box<_>>();
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let query = u64::from(query.cast_unsigned());
+                let index = nums.partition_point(|&num| num < query as u32);
+                let left_sum = sums.get(index.wrapping_sub(1)).copied().unwrap_or(0);
+                let index = index as u64;
+                let left_operations = query * index - left_sum;
+                let right_sum = sum - left_sum;
+                let right_operations = right_sum - query * (n - index);
+
+                (left_operations + right_operations) as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2602](https://leetcode.cn/problems/minimum-operations-to-make-all-array-elements-equal/description/) · [LeetCode #2602](https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/description/)。

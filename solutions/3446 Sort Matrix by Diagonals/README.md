@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-matrix-by-diagonals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-matrix-by-diagonals/description/) · [源码文件](./3446%20Sort%20Matrix%20by%20Diagonals.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-matrix-by-diagonals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-matrix-by-diagonals/description/) | 源码：[JavaScript](./3446%20Sort%20Matrix%20by%20Diagonals.js) · [Go](./3446%20Sort%20Matrix%20by%20Diagonals.go) · [Rust](./3446%20Sort%20Matrix%20by%20Diagonals.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3446 Sort Matrix by Diagonals.js](./3446%20Sort%20Matrix%20by%20Diagonals.js)
 
 ```javascript
@@ -166,9 +168,106 @@ var sortMatrix = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[3446 Sort Matrix by Diagonals.go](./3446%20Sort%20Matrix%20by%20Diagonals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-matrix-by-diagonals/description/
+
+func sortMatrix(grid [][]int) [][]int {
+	n := len(grid)
+	for k := n - 2; k >= 0; k-- {
+		i, j := k, 0
+		t := []int{}
+		for ; i < n && j < n; i, j = i+1, j+1 {
+			t = append(t, grid[i][j])
+		}
+		sort.Ints(t)
+		for _, x := range t {
+			i, j = i-1, j-1
+			grid[i][j] = x
+		}
+	}
+	for k := n - 2; k > 0; k-- {
+		i, j := k, n-1
+		t := []int{}
+		for ; i >= 0 && j >= 0; i, j = i-1, j-1 {
+			t = append(t, grid[i][j])
+		}
+		sort.Ints(t)
+		for _, x := range t {
+			i, j = i+1, j+1
+			grid[i][j] = x
+		}
+	}
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[3446 Sort Matrix by Diagonals.rs](./3446%20Sort%20Matrix%20by%20Diagonals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-matrix-by-diagonals/description/
+
+impl Solution {
+    pub fn sort_matrix(mut grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = grid.len();
+        if n <= 1 {
+            return grid;
+        }
+        for k in (0..=n - 2).rev() {
+            let mut i = k;
+            let mut j = 0;
+            let mut t = Vec::new();
+            while i < n && j < n {
+                t.push(grid[i][j]);
+                i += 1;
+                j += 1;
+            }
+            t.sort();
+            let mut i = k;
+            let mut j = 0;
+            while i < n && j < n {
+                grid[i][j] = t.pop().unwrap();
+                i += 1;
+                j += 1;
+            }
+        }
+        for k in (1..=n - 2).rev() {
+            let mut i = k;
+            let mut j = n - 1;
+            let mut t = Vec::new();
+            loop {
+                t.push(grid[i][j]);
+                if i == 0 {
+                    break;
+                }
+                i -= 1;
+                j -= 1;
+            }
+            t.sort();
+            let mut i = k;
+            let mut j = n - 1;
+            loop {
+                grid[i][j] = t.pop().unwrap();
+                if i == 0 {
+                    break;
+                }
+                i -= 1;
+                j -= 1;
+            }
+        }
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3446](https://leetcode.cn/problems/sort-matrix-by-diagonals/description/) · [LeetCode #3446](https://leetcode.com/problems/sort-matrix-by-diagonals/description/)。

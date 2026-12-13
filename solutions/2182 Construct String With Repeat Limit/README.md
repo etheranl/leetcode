@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-repeat-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-repeat-limit/description/) · [源码文件](./2182%20Construct%20String%20With%20Repeat%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-repeat-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-repeat-limit/description/) | 源码：[JavaScript](./2182%20Construct%20String%20With%20Repeat%20Limit.js) · [Go](./2182%20Construct%20String%20With%20Repeat%20Limit.go) · [Rust](./2182%20Construct%20String%20With%20Repeat%20Limit.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2182 Construct String With Repeat Limit.js](./2182%20Construct%20String%20With%20Repeat%20Limit.js)
 
 ```javascript
@@ -142,9 +144,118 @@ function repeatLimitedString(s, repeatLimit) {
 }
 ```
 
+### Go
+
+> 源码：[2182 Construct String With Repeat Limit.go](./2182%20Construct%20String%20With%20Repeat%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-string-with-repeat-limit/description/
+
+func repeatLimitedString(s string, repeatLimit int) string {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	var ans []byte
+	for i, j := 25, 24; i >= 0; i-- {
+		j = min(j, i-1)
+		for {
+			for k := min(cnt[i], repeatLimit); k > 0; k-- {
+				ans = append(ans, byte(i+'a'))
+				cnt[i]--
+			}
+			if cnt[i] == 0 {
+				break
+			}
+			for j >= 0 && cnt[j] == 0 {
+				j--
+			}
+			if j < 0 {
+				break
+			}
+			ans = append(ans, byte(j+'a'))
+			cnt[j]--
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2182 Construct String With Repeat Limit.rs](./2182%20Construct%20String%20With%20Repeat%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-string-with-repeat-limit/description/
+
+use std::iter;
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn repeat_limited_string(s: String, repeat_limit: i32) -> String {
+        let mut s = s.into_bytes();
+        let repeat_limit = NonZeroU32::new(repeat_limit.cast_unsigned()).unwrap();
+        let mut counts = [0_u32; 26];
+
+        for &c in &s {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        s.clear();
+
+        let mut i = 25;
+
+        'outer: while let Some(count) = counts.get(i).copied() {
+            if count == 0 {
+                i = i.wrapping_sub(1);
+
+                continue;
+            }
+
+            let mut cycles = count / repeat_limit;
+            let mut extra = count % repeat_limit;
+
+            if extra == 0 {
+                cycles -= 1;
+                extra = repeat_limit.get();
+            }
+
+            let mut j = i.wrapping_sub(1);
+
+            for _ in 0..cycles {
+                s.extend(iter::repeat_n(b'a' + i as u8, repeat_limit.get() as _));
+
+                loop {
+                    if let Some(count_2) = counts.get_mut(j) {
+                        if *count_2 == 0 {
+                            j = j.wrapping_sub(1);
+                        } else {
+                            *count_2 -= 1;
+
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+
+                s.push(b'a' + j as u8);
+            }
+
+            s.extend(iter::repeat_n(b'a' + i as u8, extra as _));
+
+            i = j;
+        }
+
+        String::from_utf8(s).ok().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2182](https://leetcode.cn/problems/construct-string-with-repeat-limit/description/) · [LeetCode #2182](https://leetcode.com/problems/construct-string-with-repeat-limit/description/)。

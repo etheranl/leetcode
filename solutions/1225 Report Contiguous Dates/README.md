@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/report-contiguous-dates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/report-contiguous-dates/description/) · [源码文件](./1225%20Report%20Contiguous%20Dates.sql)
+> [力扣中文题面](https://leetcode.cn/problems/report-contiguous-dates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/report-contiguous-dates/description/) | 源码：[SQL](./1225%20Report%20Contiguous%20Dates.sql)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1225 Report Contiguous Dates.sql](./1225%20Report%20Contiguous%20Dates.sql)
 
 ```sql
@@ -164,5 +166,5 @@ ORDER BY 2;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1225](https://leetcode.cn/problems/report-contiguous-dates/description/) · [LeetCode #1225](https://leetcode.com/problems/report-contiguous-dates/description/)。

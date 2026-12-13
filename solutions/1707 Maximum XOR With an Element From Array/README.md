@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-with-an-element-from-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-with-an-element-from-array/description/) · [源码文件](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-with-an-element-from-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-with-an-element-from-array/description/) | 源码：[JavaScript](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.js) · [Go](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.go) · [Rust](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1707 Maximum XOR With an Element From Array.js](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.js)
 
 ```javascript
@@ -163,9 +165,194 @@ function maximizeXor(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1707 Maximum XOR With an Element From Array.go](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-with-an-element-from-array/description/
+
+type Trie struct {
+	children [2]*Trie
+}
+
+func NewTrie() *Trie {
+	return &Trie{}
+}
+
+func (t *Trie) insert(x int) {
+	node := t
+	for i := 30; i >= 0; i-- {
+		v := x >> i & 1
+		if node.children[v] == nil {
+			node.children[v] = NewTrie()
+		}
+		node = node.children[v]
+	}
+}
+
+func (t *Trie) search(x int) int {
+	node := t
+	ans := 0
+	for i := 30; i >= 0; i-- {
+		v := x >> i & 1
+		if node.children[v^1] != nil {
+			ans |= 1 << i
+			node = node.children[v^1]
+		} else if node.children[v] != nil {
+			node = node.children[v]
+		} else {
+			return -1
+		}
+	}
+	return ans
+}
+
+func maximizeXor(nums []int, queries [][]int) []int {
+	sort.Ints(nums)
+	n := len(queries)
+	idx := make([]int, n)
+	for i := 0; i < n; i++ {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool {
+		return queries[idx[i]][1] < queries[idx[j]][1]
+	})
+	ans := make([]int, n)
+	trie := NewTrie()
+	j := 0
+	for _, i := range idx {
+		x, m := queries[i][0], queries[i][1]
+		for j < len(nums) && nums[j] <= m {
+			trie.insert(nums[j])
+			j++
+		}
+		ans[i] = trie.search(x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1707 Maximum XOR With an Element From Array.rs](./1707%20Maximum%20XOR%20With%20an%20Element%20From%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-with-an-element-from-array/description/
+
+impl Solution {
+    fn query(nodes: &[(u32, u32)], mut probe: u32, x: u32) -> u32 {
+        let mut result = x & !((probe << 1) - 1);
+        let mut node = nodes[0];
+
+        while probe != 0 {
+            let (primary, secondary) = if x & probe == 0 { (node.1, node.0) } else { node };
+
+            node = if let Some(&next_node) = nodes.get(primary as usize) {
+                result |= probe;
+
+                next_node
+            } else {
+                nodes[secondary as usize]
+            };
+
+            probe >>= 1;
+        }
+
+        // Process last bit.
+
+        result |= u32::from(if x & 1 == 0 { node.1 } else { node.0 } == 0);
+
+        result
+    }
+
+    fn trie_insert(nodes: &mut Vec<(u32, u32)>, mut probe: u32, value: u32) {
+        let mut total_nodes = nodes.len() as u32;
+        let mut node = &mut nodes[0];
+
+        while probe > 1 {
+            let next = if value & probe == 0 { &mut node.0 } else { &mut node.1 };
+
+            node = if *next < total_nodes {
+                let next = *next as usize;
+
+                &mut nodes[next]
+            } else {
+                *next = total_nodes;
+
+                total_nodes += 1;
+
+                nodes.push((u32::MAX, u32::MAX));
+
+                nodes.last_mut().unwrap()
+            };
+
+            probe >>= 1;
+        }
+
+        // We use 0 to represent presence of value.
+
+        if value & 1 == 0 {
+            node.0 = 0;
+        } else {
+            node.1 = 0;
+        }
+    }
+
+    pub fn maximize_xor(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+        nums.dedup();
+
+        let mut result = vec![0; queries.len()];
+
+        let mut queue = result
+            .iter_mut()
+            .zip(queries)
+            .map(|(target, query)| {
+                let [x, limit] = query.try_into().ok().unwrap();
+
+                (limit.cast_unsigned(), x.cast_unsigned(), target)
+            })
+            .collect::<Vec<_>>();
+
+        queue.sort_unstable_by_key(|&(limit, ..)| limit);
+
+        let min_num = nums[0].cast_unsigned();
+        let probe = 1 << u32::saturating_sub(31, nums.last().unwrap().leading_zeros());
+        let mut nodes = vec![(u32::MAX, u32::MAX)];
+        let mut iter = nums.iter();
+
+        for (limit, x, target) in queue {
+            while let Some(&peek) = iter.as_slice().first() {
+                let peek = peek.cast_unsigned();
+
+                if peek <= limit {
+                    Self::trie_insert(&mut nodes, probe, peek);
+
+                    iter.next();
+                } else {
+                    break;
+                }
+            }
+
+            *target = if limit < min_num {
+                -1
+            } else {
+                Self::query(&nodes, probe, x) as _
+            };
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1707](https://leetcode.cn/problems/maximum-xor-with-an-element-from-array/description/) · [LeetCode #1707](https://leetcode.com/problems/maximum-xor-with-an-element-from-array/description/)。

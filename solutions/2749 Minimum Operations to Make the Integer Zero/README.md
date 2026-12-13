@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-integer-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-integer-zero/description/) · [源码文件](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-integer-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-integer-zero/description/) | 源码：[JavaScript](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.js) · [Go](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.go) · [Rust](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2749 Minimum Operations to Make the Integer Zero.js](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.js)
 
 ```javascript
@@ -130,9 +132,55 @@ function makeTheIntegerZero(num1, num2) {
 }
 ```
 
+### Go
+
+> 源码：[2749 Minimum Operations to Make the Integer Zero.go](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-integer-zero/description/
+
+func makeTheIntegerZero(num1 int, num2 int) int {
+	for k := 1; ; k++ {
+		x := num1 - k*num2
+		if x < 0 {
+			break
+		}
+		if bits.OnesCount(uint(x)) <= k && k <= x {
+			return k
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2749 Minimum Operations to Make the Integer Zero.rs](./2749%20Minimum%20Operations%20to%20Make%20the%20Integer%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-integer-zero/description/
+
+impl Solution {
+    pub fn make_the_integer_zero(num1: i32, num2: i32) -> i32 {
+        let num1 = num1 as i64;
+        let num2 = num2 as i64;
+        for k in 1.. {
+            let x = num1 - k * num2;
+            if x < 0 {
+                break;
+            }
+            if (x.count_ones() as i64) <= k && k <= x {
+                return k as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2749](https://leetcode.cn/problems/minimum-operations-to-make-the-integer-zero/description/) · [LeetCode #2749](https://leetcode.com/problems/minimum-operations-to-make-the-integer-zero/description/)。

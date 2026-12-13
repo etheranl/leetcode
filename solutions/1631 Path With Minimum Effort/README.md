@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`二分查找`、`矩阵`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-with-minimum-effort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-minimum-effort/description/) · [源码文件](./1631%20Path%20With%20Minimum%20Effort.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-with-minimum-effort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-minimum-effort/description/) | 源码：[JavaScript](./1631%20Path%20With%20Minimum%20Effort.js) · [Go](./1631%20Path%20With%20Minimum%20Effort.go) · [Rust](./1631%20Path%20With%20Minimum%20Effort.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1631 Path With Minimum Effort.js](./1631%20Path%20With%20Minimum%20Effort.js)
 
 ```javascript
@@ -187,9 +189,192 @@ function minimumEffortPath(heights) {
 }
 ```
 
+### Go
+
+> 源码：[1631 Path With Minimum Effort.go](./1631%20Path%20With%20Minimum%20Effort.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-with-minimum-effort/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func (uf *unionFind) connected(a, b int) bool {
+	return uf.find(a) == uf.find(b)
+}
+
+func minimumEffortPath(heights [][]int) int {
+	m, n := len(heights), len(heights[0])
+	edges := make([][3]int, 0, m*n*2)
+	dirs := [3]int{0, 1, 0}
+	for i, row := range heights {
+		for j, h := range row {
+			for k := 0; k < 2; k++ {
+				x, y := i+dirs[k], j+dirs[k+1]
+				if x >= 0 && x < m && y >= 0 && y < n {
+					edges = append(edges, [3]int{abs(h - heights[x][y]), i*n + j, x*n + y})
+				}
+			}
+		}
+	}
+	sort.Slice(edges, func(i, j int) bool { return edges[i][0] < edges[j][0] })
+	uf := newUnionFind(m * n)
+	for _, e := range edges {
+		uf.union(e[1], e[2])
+		if uf.connected(0, m*n-1) {
+			return e[0]
+		}
+	}
+	return 0
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1631 Path With Minimum Effort.rs](./1631%20Path%20With%20Minimum%20Effort.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-with-minimum-effort/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    distance: u32,
+    node: (u16, u16),
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    pub fn minimum_effort_path(heights: Vec<Vec<i32>>) -> i32 {
+        let rows = heights.len();
+        let columns = heights.first().map_or(0, Vec::len);
+        let target = (rows as u16 - 1, columns as u16 - 1);
+        let mut distances = vec![u32::MAX; columns * rows].into_boxed_slice();
+
+        distances[0] = 0;
+
+        let mut item = Item {
+            distance: 0,
+            node: (0_u16, 0_u16),
+        };
+
+        let mut queue = BinaryHeap::new();
+
+        loop {
+            if item.node == target {
+                return item.distance as _;
+            }
+
+            let node_height = heights[usize::from(item.node.0)][usize::from(item.node.1)].cast_unsigned();
+
+            for neighbor in [
+                (item.node.0.wrapping_sub(1), item.node.1),
+                (item.node.0, item.node.1.wrapping_sub(1)),
+                (item.node.0, item.node.1 + 1),
+                (item.node.0 + 1, item.node.1),
+            ] {
+                if let Some(&neighbor_height) = heights
+                    .get(usize::from(neighbor.0))
+                    .and_then(|row| row.get(usize::from(neighbor.1)))
+                {
+                    let neighbor_height = neighbor_height.cast_unsigned();
+
+                    let height_diff = node_height.abs_diff(neighbor_height);
+
+                    let candidate_distance = item.distance.max(height_diff);
+                    let distance = &mut distances[columns * usize::from(neighbor.0) + usize::from(neighbor.1)];
+
+                    if candidate_distance < *distance {
+                        *distance = candidate_distance;
+
+                        queue.push(Item {
+                            distance: candidate_distance,
+                            node: neighbor,
+                        });
+                    }
+                }
+            }
+
+            loop {
+                let next_item = queue.pop().unwrap();
+
+                if next_item.distance
+                    == distances[columns * usize::from(next_item.node.0) + usize::from(next_item.node.1)]
+                {
+                    item = next_item;
+
+                    break;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1631](https://leetcode.cn/problems/path-with-minimum-effort/description/) · [LeetCode #1631](https://leetcode.com/problems/path-with-minimum-effort/description/)。

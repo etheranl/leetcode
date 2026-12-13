@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-sorted-vowel-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sorted-vowel-strings/description/) · [源码文件](./1641%20Count%20Sorted%20Vowel%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-sorted-vowel-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sorted-vowel-strings/description/) | 源码：[JavaScript](./1641%20Count%20Sorted%20Vowel%20Strings.js) · [Go](./1641%20Count%20Sorted%20Vowel%20Strings.go) · [Rust](./1641%20Count%20Sorted%20Vowel%20Strings.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1641 Count Sorted Vowel Strings.js](./1641%20Count%20Sorted%20Vowel%20Strings.js)
 
 ```javascript
@@ -115,10 +117,55 @@ var countVowelStrings = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1641 Count Sorted Vowel Strings.go](./1641%20Count%20Sorted%20Vowel%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-sorted-vowel-strings/description/
+
+func countVowelStrings(n int) int {
+	f := make([][5]int, n)
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= n {
+			return 1
+		}
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		ans := 0
+		for k := j; k < 5; k++ {
+			ans += dfs(i+1, k)
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[1641 Count Sorted Vowel Strings.rs](./1641%20Count%20Sorted%20Vowel%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-sorted-vowel-strings/description/
+
+impl Solution {
+    pub fn count_vowel_strings(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+
+        ((n + 1) * (n + 2) * (n + 3) * (n + 4) / 24) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1641](https://leetcode.cn/problems/count-sorted-vowel-strings/description/) · [LeetCode #1641](https://leetcode.com/problems/count-sorted-vowel-strings/description/)。

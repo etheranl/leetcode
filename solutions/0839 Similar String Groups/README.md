@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/similar-string-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/similar-string-groups/description/) · [源码文件](./839%20Similar%20String%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/similar-string-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/similar-string-groups/description/) | 源码：[JavaScript](./839%20Similar%20String%20Groups.js) · [Go](./839%20Similar%20String%20Groups.go) · [Rust](./839%20Similar%20String%20Groups.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[839 Similar String Groups.js](./839%20Similar%20String%20Groups.js)
 
 ```javascript
@@ -155,9 +157,145 @@ function numSimilarGroups(strs) {
 }
 ```
 
+### Go
+
+> 源码：[839 Similar String Groups.go](./839%20Similar%20String%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/similar-string-groups/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func numSimilarGroups(strs []string) int {
+	n := len(strs)
+	uf := newUnionFind(n)
+	for i, s := range strs {
+		for j, t := range strs[:i] {
+			diff := 0
+			for k := range s {
+				if s[k] != t[k] {
+					diff++
+				}
+			}
+			if diff <= 2 && uf.union(i, j) {
+				n--
+			}
+		}
+	}
+	return n
+}
+```
+
+### Rust
+
+> 源码：[839 Similar String Groups.rs](./839%20Similar%20String%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/similar-string-groups/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn is_similar(s: &str, goal: &str) -> bool {
+        let mut iter = s.bytes().zip(goal.bytes()).map(|(lhs, rhs)| lhs == rhs);
+
+        while let Some(equal) = iter.next() {
+            if !equal {
+                loop {
+                    if !iter.next().unwrap() {
+                        return iter.all(|equal| equal);
+                    }
+                }
+            }
+        }
+
+        true
+    }
+
+    pub fn num_similar_groups(strs: Vec<String>) -> i32 {
+        let n = strs.len();
+        let mut graph = vec![Vec::new(); n];
+
+        for (i, lhs) in strs[..n - 1].iter().enumerate() {
+            (i + 1..).zip(strs[i + 1..].iter()).for_each(|(j, rhs)| {
+                if Self::is_similar(lhs, rhs) {
+                    graph[i].push(j);
+                    graph[j].push(i);
+                }
+            });
+        }
+
+        let mut result = 0;
+        let mut queue = VecDeque::new();
+        let mut visited = vec![false; n];
+
+        for mut node in 0..n {
+            if let visited_value @ false = &mut visited[node] {
+                *visited_value = true;
+
+                loop {
+                    for &next in &graph[node] {
+                        if let next_visited_value @ false = &mut visited[next] {
+                            *next_visited_value = true;
+
+                            queue.push_back(next);
+                        }
+                    }
+
+                    if let Some(next_node) = queue.pop_front() {
+                        node = next_node;
+                    } else {
+                        break;
+                    }
+                }
+
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #839](https://leetcode.cn/problems/similar-string-groups/description/) · [LeetCode #839](https://leetcode.com/problems/similar-string-groups/description/)。

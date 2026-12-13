@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`字符串`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-compressed-string-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-compressed-string-iterator/description/) · [源码文件](./604%20Design%20Compressed%20String%20Iterator.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-compressed-string-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-compressed-string-iterator/description/) | 源码：[JavaScript](./604%20Design%20Compressed%20String%20Iterator.js) · [Go](./604%20Design%20Compressed%20String%20Iterator.go) · [Rust](./604%20Design%20Compressed%20String%20Iterator.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[604 Design Compressed String Iterator.js](./604%20Design%20Compressed%20String%20Iterator.js)
 
 ```javascript
@@ -141,9 +143,131 @@ class StringIterator {
 }
 ```
 
+### Go
+
+> 源码：[604 Design Compressed String Iterator.go](./604%20Design%20Compressed%20String%20Iterator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-compressed-string-iterator/description/
+
+type pair struct {
+	c byte
+	x int
+}
+
+type StringIterator struct {
+	d []pair
+	p int
+}
+
+func Constructor(compressedString string) StringIterator {
+	n := len(compressedString)
+	i := 0
+	d := []pair{}
+	for i < n {
+		c := compressedString[i]
+		x := 0
+		i++
+		for i < n && compressedString[i] >= '0' && compressedString[i] <= '9' {
+			x = x*10 + int(compressedString[i]-'0')
+			i++
+		}
+		d = append(d, pair{c, x})
+	}
+	return StringIterator{d, 0}
+}
+
+func (this *StringIterator) Next() byte {
+	if !this.HasNext() {
+		return ' '
+	}
+	ans := this.d[this.p].c
+	this.d[this.p].x--
+	if this.d[this.p].x == 0 {
+		this.p++
+	}
+	return ans
+}
+
+func (this *StringIterator) HasNext() bool {
+	return this.p < len(this.d) && this.d[this.p].x > 0
+}
+
+/**
+ * Your StringIterator object will be instantiated and called as such:
+ * obj := Constructor(compressedString);
+ * param_1 := obj.Next();
+ * param_2 := obj.HasNext();
+ */
+```
+
+### Rust
+
+> 源码：[604 Design Compressed String Iterator.rs](./604%20Design%20Compressed%20String%20Iterator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-compressed-string-iterator/description/
+
+struct StringIterator {
+    index: usize,
+    pairs: Vec<Pair>,
+}
+
+#[derive(Debug, PartialEq, Eq, Clone)]
+struct Pair {
+    c: char,
+    m: usize,
+}
+
+impl Pair {
+    fn new(c: char, m: usize) -> Self {
+        Pair { c, m }
+    }
+}
+
+impl StringIterator {
+    fn new(compressed_string: String) -> Self {
+        let s: Vec<char> = compressed_string.chars().collect();
+        let n = s.len();
+        let mut i = 0;
+        let mut pairs: Vec<Pair> = vec![];
+        while i < n {
+            let c = s[i];
+            i += 1;
+            let mut m: usize = 0;
+            while i < n && s[i].is_numeric() {
+                m *= 10;
+                m += (s[i] as u8 - b'0') as usize;
+                i += 1;
+            }
+            pairs.push(Pair::new(c, m));
+        }
+        StringIterator { index: 0, pairs }
+    }
+
+    fn next(&mut self) -> char {
+        if self.index == self.pairs.len() {
+            ' '
+        } else {
+            let c = self.pairs[self.index].c;
+            self.pairs[self.index].m -= 1;
+            if self.pairs[self.index].m == 0 {
+                self.index += 1;
+            }
+            c
+        }
+    }
+
+    fn has_next(&self) -> bool {
+        self.index < self.pairs.len()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #604](https://leetcode.cn/problems/design-compressed-string-iterator/description/) · [LeetCode #604](https://leetcode.com/problems/design-compressed-string-iterator/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted-ii/description/) · [源码文件](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted-ii/description/) | 源码：[JavaScript](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.js) · [Go](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.go) · [Rust](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[955 Delete Columns to Make Sorted II.js](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.js)
 
 ```javascript
@@ -160,9 +162,81 @@ function minDeletionSize(strs) {
 }
 ```
 
+### Go
+
+> 源码：[955 Delete Columns to Make Sorted II.go](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted-ii/description/
+
+func minDeletionSize(strs []string) int {
+	n := len(strs)
+	m := len(strs[0])
+	st := make([]bool, n-1)
+	ans := 0
+	for j := 0; j < m; j++ {
+		mustDel := false
+		for i := 0; i < n-1; i++ {
+			if !st[i] && strs[i][j] > strs[i+1][j] {
+				mustDel = true
+				break
+			}
+		}
+		if mustDel {
+			ans++
+		} else {
+			for i := 0; i < n-1; i++ {
+				if !st[i] && strs[i][j] < strs[i+1][j] {
+					st[i] = true
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[955 Delete Columns to Make Sorted II.rs](./955%20Delete%20Columns%20to%20Make%20Sorted%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted-ii/description/
+
+impl Solution {
+    pub fn min_deletion_size(strs: Vec<String>) -> i32 {
+        let n = strs.len();
+        let m = strs[0].len();
+        let mut st = vec![false; n - 1];
+        let mut ans = 0;
+
+        for j in 0..m {
+            let mut must_del = false;
+            for i in 0..n - 1 {
+                if !st[i] && strs[i].as_bytes()[j] > strs[i + 1].as_bytes()[j] {
+                    must_del = true;
+                    break;
+                }
+            }
+            if must_del {
+                ans += 1;
+            } else {
+                for i in 0..n - 1 {
+                    if !st[i] && strs[i].as_bytes()[j] < strs[i + 1].as_bytes()[j] {
+                        st[i] = true;
+                    }
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #955](https://leetcode.cn/problems/delete-columns-to-make-sorted-ii/description/) · [LeetCode #955](https://leetcode.com/problems/delete-columns-to-make-sorted-ii/description/)。

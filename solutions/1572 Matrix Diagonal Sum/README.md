@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/matrix-diagonal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-diagonal-sum/description/) · [源码文件](./1572%20Matrix%20Diagonal%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/matrix-diagonal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-diagonal-sum/description/) | 源码：[JavaScript](./1572%20Matrix%20Diagonal%20Sum.js) · [Go](./1572%20Matrix%20Diagonal%20Sum.go) · [Rust](./1572%20Matrix%20Diagonal%20Sum.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1572 Matrix Diagonal Sum.js](./1572%20Matrix%20Diagonal%20Sum.js)
 
 ```javascript
@@ -121,9 +123,53 @@ function diagonalSum(mat) {
 }
 ```
 
+### Go
+
+> 源码：[1572 Matrix Diagonal Sum.go](./1572%20Matrix%20Diagonal%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/matrix-diagonal-sum/description/
+
+func diagonalSum(mat [][]int) (ans int) {
+	n := len(mat)
+	for i, row := range mat {
+		ans += row[i]
+		if j := n - i - 1; j != i {
+			ans += row[j]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1572 Matrix Diagonal Sum.rs](./1572%20Matrix%20Diagonal%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/matrix-diagonal-sum/description/
+
+impl Solution {
+    pub fn diagonal_sum(mat: Vec<Vec<i32>>) -> i32 {
+        let n = mat.len();
+        let mut ans = 0;
+
+        for i in 0..n {
+            ans += mat[i][i];
+            let j = n - i - 1;
+            if j != i {
+                ans += mat[i][j];
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1572](https://leetcode.cn/problems/matrix-diagonal-sum/description/) · [LeetCode #1572](https://leetcode.com/problems/matrix-diagonal-sum/description/)。

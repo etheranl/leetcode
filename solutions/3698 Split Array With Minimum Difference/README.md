@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-with-minimum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-minimum-difference/description/) · [源码文件](./3698%20Split%20Array%20With%20Minimum%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-with-minimum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-with-minimum-difference/description/) | 源码：[JavaScript](./3698%20Split%20Array%20With%20Minimum%20Difference.js) · [Go](./3698%20Split%20Array%20With%20Minimum%20Difference.go) · [Rust](./3698%20Split%20Array%20With%20Minimum%20Difference.rs)
 
 ## 题目描述
 
@@ -195,6 +195,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3698 Split Array With Minimum Difference.js](./3698%20Split%20Array%20With%20Minimum%20Difference.js)
 
 ```javascript
@@ -238,9 +240,114 @@ function splitArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3698 Split Array With Minimum Difference.go](./3698%20Split%20Array%20With%20Minimum%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-with-minimum-difference/description/
+
+func splitArray(nums []int) int64 {
+	n := len(nums)
+	s := make([]int64, n)
+	f := make([]bool, n)
+	g := make([]bool, n)
+	for i := range f {
+		f[i] = true
+		g[i] = true
+	}
+
+	s[0] = int64(nums[0])
+	for i := 1; i < n; i++ {
+		s[i] = s[i-1] + int64(nums[i])
+		f[i] = f[i-1]
+		if nums[i] <= nums[i-1] {
+			f[i] = false
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		g[i] = g[i+1]
+		if nums[i] <= nums[i+1] {
+			g[i] = false
+		}
+	}
+
+	const inf = int64(^uint64(0) >> 1)
+	ans := inf
+	for i := 0; i < n-1; i++ {
+		if f[i] && g[i+1] {
+			s1 := s[i]
+			s2 := s[n-1] - s[i]
+			ans = min(ans, abs(s1-s2))
+		}
+	}
+	if ans < inf {
+		return ans
+	}
+	return -1
+}
+
+func abs(x int64) int64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3698 Split Array With Minimum Difference.rs](./3698%20Split%20Array%20With%20Minimum%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-with-minimum-difference/description/
+
+impl Solution {
+    pub fn split_array(nums: Vec<i32>) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut prev_1 = 0_u64;
+        let mut candidate = 0_u64;
+        let mut iter = nums.iter().copied();
+
+        let mut prev_2 = u64::from(loop {
+            if let Some(num) = iter.next() {
+                if (prev_1 as u32) < num {
+                    prev_1 = u64::from(num);
+                    candidate += prev_1;
+                } else {
+                    break num;
+                }
+            } else {
+                return (candidate - prev_1).abs_diff(prev_1).cast_signed();
+            }
+        });
+
+        candidate = candidate.wrapping_sub(prev_2);
+
+        for num in iter {
+            if num < prev_2 as u32 {
+                prev_2 = u64::from(num);
+                candidate = candidate.wrapping_sub(prev_2);
+            } else {
+                return -1;
+            }
+        }
+
+        let mut result = candidate.cast_signed().unsigned_abs();
+
+        if prev_1 != prev_2 {
+            result = result.min(candidate.wrapping_sub(prev_1 * 2).cast_signed().unsigned_abs());
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3698](https://leetcode.cn/problems/split-array-with-minimum-difference/description/) · [LeetCode #3698](https://leetcode.com/problems/split-array-with-minimum-difference/description/)。

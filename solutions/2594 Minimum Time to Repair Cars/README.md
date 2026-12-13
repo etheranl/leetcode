@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-repair-cars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-repair-cars/description/) · [源码文件](./2594%20Minimum%20Time%20to%20Repair%20Cars.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-repair-cars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-repair-cars/description/) | 源码：[JavaScript](./2594%20Minimum%20Time%20to%20Repair%20Cars.js) · [Go](./2594%20Minimum%20Time%20to%20Repair%20Cars.go) · [Rust](./2594%20Minimum%20Time%20to%20Repair%20Cars.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2594 Minimum Time to Repair Cars.js](./2594%20Minimum%20Time%20to%20Repair%20Cars.js)
 
 ```javascript
@@ -135,9 +137,105 @@ function repairCars(ranks, cars) {
 }
 ```
 
+### Go
+
+> 源码：[2594 Minimum Time to Repair Cars.go](./2594%20Minimum%20Time%20to%20Repair%20Cars.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-repair-cars/description/
+
+func repairCars(ranks []int, cars int) int64 {
+	return int64(sort.Search(ranks[0]*cars*cars, func(t int) bool {
+		cnt := 0
+		for _, r := range ranks {
+			cnt += int(math.Sqrt(float64(t / r)))
+		}
+		return cnt >= cars
+	}))
+}
+```
+
+### Rust
+
+> 源码：[2594 Minimum Time to Repair Cars.rs](./2594%20Minimum%20Time%20to%20Repair%20Cars.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-repair-cars/description/
+
+use std::mem;
+use std::num::{NonZeroU32, NonZeroU64};
+
+impl Solution {
+    fn min_max(values: &[NonZeroU32]) -> Option<(NonZeroU32, NonZeroU32)> {
+        values.split_first().map(|(&first, rest)| {
+            let mut min = first;
+            let mut max = first;
+            let (chunks, remainder) = rest.as_chunks::<2>();
+
+            for &[mut x, mut y] in chunks {
+                if y < x {
+                    mem::swap(&mut x, &mut y);
+                }
+
+                if x < min {
+                    min = x;
+                }
+
+                if y > max {
+                    max = y;
+                }
+            }
+
+            if let &[last] = remainder {
+                if last < min {
+                    min = last;
+                } else if last > max {
+                    max = last;
+                }
+            }
+
+            (min, max)
+        })
+    }
+
+    pub fn repair_cars(ranks: Vec<i32>, cars: i32) -> i64 {
+        let n = NonZeroU32::new(ranks.len() as _).unwrap();
+
+        let ranks = ranks
+            .into_iter()
+            .filter_map(|rank| NonZeroU32::new(rank.cast_unsigned()))
+            .collect::<Vec<_>>();
+
+        let cars = cars.cast_unsigned();
+        let (min_rank, max_rank) = Self::min_max(&ranks).unwrap();
+        let factor = u64::from((cars / n) + u32::from(cars % n != 0)).pow(2);
+        let mut left = factor * u64::from(min_rank.get());
+        let mut right = factor * u64::from(max_rank.get());
+
+        while left < right {
+            let middle = u64::midpoint(left, right);
+            let mut count = 0;
+
+            for &rank in &ranks {
+                count += (middle / NonZeroU64::from(rank)).isqrt() as u32;
+            }
+
+            if count < cars {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2594](https://leetcode.cn/problems/minimum-time-to-repair-cars/description/) · [LeetCode #2594](https://leetcode.com/problems/minimum-time-to-repair-cars/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/) · [源码文件](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/) | 源码：[JavaScript](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.js) · [Go](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.go) · [Rust](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3752 Lexicographically Smallest Negated Permutation that Sums to Target.js](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.js)
 
 ```javascript
@@ -138,10 +140,79 @@ var lexSmallestNegatedPerm = function(n, target) {
 };
 ```
 
+### Go
+
+> 源码：[3752 Lexicographically Smallest Negated Permutation that Sums to Target.go](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/
+
+func lexSmallestNegatedPerm(n int, target int64) []int {
+	t := int(target)
+	mx := n * (n + 1) / 2
+	if t > mx || -t > mx || (mx-t)%2 != 0 {
+		return nil
+	}
+	negS := (mx - t) / 2 // 取负号的元素（的绝对值）之和
+
+	ans := make([]int, n)
+	l, r := 0, n-1
+	// 从 1,2,...,n 中选一些数，元素和等于 neg
+	// 为了让取反后字典序尽量小，从大往小选
+	for x := n; x > 0; x-- {
+		if negS >= x {
+			negS -= x
+			ans[l] = -x
+			l++
+		} else {
+			// 大的正数填在末尾
+			ans[r] = x
+			r--
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3752 Lexicographically Smallest Negated Permutation that Sums to Target.rs](./3752%20Lexicographically%20Smallest%20Negated%20Permutation%20that%20Sums%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/
+
+impl Solution {
+    pub fn lex_smallest_negated_perm(n: i32, target: i64) -> Vec<i32> {
+        let n_i64 = n as i64;
+        let mx = n_i64 * (n_i64 + 1) / 2;
+        if target > mx || -target > mx || (mx - target) % 2 != 0 {
+            return Vec::new();
+        }
+        let mut neg_s = (mx - target) / 2;
+        let n_usize = n as usize;
+        let mut ans = vec![0i32; n_usize];
+        let (mut l, mut r) = (0usize, n_usize - 1);
+        for x in (1..=n_i64).rev() {
+            if neg_s >= x {
+                neg_s -= x;
+                ans[l] = -(x as i32);
+                l += 1;
+            } else {
+                ans[r] = x as i32;
+                r = r.saturating_sub(1);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3752](https://leetcode.cn/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/) · [LeetCode #3752](https://leetcode.com/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/description/)。

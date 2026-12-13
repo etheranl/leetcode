@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-lcm-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/description/) · [源码文件](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-lcm-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/description/) | 源码：[JavaScript](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.js) · [Go](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.go) · [Rust](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2470 Number of Subarrays With LCM Equal to K.js](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.js)
 
 ```javascript
@@ -123,10 +125,60 @@ var subarrayLCM = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2470 Number of Subarrays With LCM Equal to K.go](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/description/
+
+func subarrayLCM(nums []int, k int) (ans int) {
+	for i := range nums {
+		a := 1
+		for _, b := range nums[i:] {
+			if k%b != 0 {
+				break
+			}
+			a = lcm(a, b)
+			if a == k {
+				ans++
+			}
+		}
+	}
+	return
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+
+func lcm(a, b int) int {
+	return a / gcd(a, b) * b
+}
+```
+
+### Rust
+
+> 源码：[2470 Number of Subarrays With LCM Equal to K.rs](./2470%20Number%20of%20Subarrays%20With%20LCM%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/description/
+
+impl Solution {
+    pub fn subarray_lcm(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2470](https://leetcode.cn/problems/number-of-subarrays-with-lcm-equal-to-k/description/) · [LeetCode #2470](https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/description/)。

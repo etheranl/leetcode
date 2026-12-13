@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-residue-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-residue-prefixes/description/) · [源码文件](./3803%20Count%20Residue%20Prefixes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-residue-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-residue-prefixes/description/) | 源码：[JavaScript](./3803%20Count%20Residue%20Prefixes.js) · [Go](./3803%20Count%20Residue%20Prefixes.go) · [Rust](./3803%20Count%20Residue%20Prefixes.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3803 Count Residue Prefixes.js](./3803%20Count%20Residue%20Prefixes.js)
 
 ```javascript
@@ -159,9 +161,69 @@ function residuePrefixes(s) {
 }
 ```
 
+### Go
+
+> 源码：[3803 Count Residue Prefixes.go](./3803%20Count%20Residue%20Prefixes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-residue-prefixes/description/
+
+func residuePrefixes(s string) int {
+	st := make(map[rune]struct{})
+	ans := 0
+	for i, c := range s {
+		idx := i + 1
+		st[c] = struct{}{}
+		if len(st) == idx%3 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3803 Count Residue Prefixes.rs](./3803%20Count%20Residue%20Prefixes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-residue-prefixes/description/
+
+impl Solution {
+    pub fn residue_prefixes(s: String) -> i32 {
+        let mut seen = 0_u32;
+        let mut unique_count = 0;
+        let mut expected = 0;
+        let mut result = 0;
+
+        for c in s.bytes() {
+            expected = if expected == 2 { 0 } else { expected + 1 };
+
+            let probe = 1 << (c - b'a');
+
+            if seen & probe == 0 {
+                if unique_count == 2 {
+                    break;
+                }
+
+                seen |= probe;
+                unique_count += 1;
+            }
+
+            if unique_count == expected {
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3803](https://leetcode.cn/problems/count-residue-prefixes/description/) · [LeetCode #3803](https://leetcode.com/problems/count-residue-prefixes/description/)。

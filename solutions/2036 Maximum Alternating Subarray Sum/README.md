@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subarray-sum/description/) · [源码文件](./2036%20Maximum%20Alternating%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subarray-sum/description/) | 源码：[JavaScript](./2036%20Maximum%20Alternating%20Subarray%20Sum.js) · [Go](./2036%20Maximum%20Alternating%20Subarray%20Sum.go) · [Rust](./2036%20Maximum%20Alternating%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2036 Maximum Alternating Subarray Sum.js](./2036%20Maximum%20Alternating%20Subarray%20Sum.js)
 
 ```javascript
@@ -125,9 +127,51 @@ function maximumAlternatingSubarraySum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2036 Maximum Alternating Subarray Sum.go](./2036%20Maximum%20Alternating%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-alternating-subarray-sum/description/
+
+func maximumAlternatingSubarraySum(nums []int) int64 {
+	const inf = 1 << 60
+	ans, f, g := -inf, -inf, -inf
+	for _, x := range nums {
+		f, g = max(g, 0)+x, f-x
+		ans = max(ans, max(f, g))
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2036 Maximum Alternating Subarray Sum.rs](./2036%20Maximum%20Alternating%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-alternating-subarray-sum/description/
+
+impl Solution {
+    pub fn maximum_alternating_subarray_sum(nums: Vec<i32>) -> i64 {
+        const INF: i64 = 1 << 60;
+        let (mut ans, mut f, mut g) = (-INF, -INF, -INF);
+        for x in nums {
+            let x = x as i64;
+            let nf = g.max(0) + x;
+            let ng = f - x;
+            f = nf;
+            g = ng;
+            ans = ans.max(f.max(g));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2036](https://leetcode.cn/problems/maximum-alternating-subarray-sum/description/) · [LeetCode #2036](https://leetcode.com/problems/maximum-alternating-subarray-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/super-washing-machines/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-washing-machines/description/) · [源码文件](./517%20Super%20Washing%20Machines.js)
+> [力扣中文题面](https://leetcode.cn/problems/super-washing-machines/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-washing-machines/description/) | 源码：[JavaScript](./517%20Super%20Washing%20Machines.js) · [Go](./517%20Super%20Washing%20Machines.go) · [Rust](./517%20Super%20Washing%20Machines.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[517 Super Washing Machines.js](./517%20Super%20Washing%20Machines.js)
 
 ```javascript
@@ -147,9 +149,78 @@ var findMinMoves = function (machines) {
 };
 ```
 
+### Go
+
+> 源码：[517 Super Washing Machines.go](./517%20Super%20Washing%20Machines.go)
+
+```go
+// @desc see:https://leetcode.com/problems/super-washing-machines/description/
+
+func findMinMoves(machines []int) (ans int) {
+	n := len(machines)
+	s := 0
+	for _, x := range machines {
+		s += x
+	}
+	if s%n != 0 {
+		return -1
+	}
+	k := s / n
+	s = 0
+	for _, x := range machines {
+		x -= k
+		s += x
+		ans = max(ans, max(abs(s), x))
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[517 Super Washing Machines.rs](./517%20Super%20Washing%20Machines.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/super-washing-machines/description/
+
+impl Solution {
+    pub fn find_min_moves(machines: Vec<i32>) -> i32 {
+        let n = machines.len() as i32;
+        let sum = machines.iter().sum::<i32>();
+
+        if sum % n == 0 {
+            let expected = sum / n;
+            let mut extra = 0;
+
+            machines
+                .into_iter()
+                .map(|num| {
+                    let diff = num - expected;
+
+                    extra += diff;
+
+                    extra.abs().max(diff)
+                })
+                .max()
+                .unwrap()
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #517](https://leetcode.cn/problems/super-washing-machines/description/) · [LeetCode #517](https://leetcode.com/problems/super-washing-machines/description/)。

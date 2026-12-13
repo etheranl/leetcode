@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips-ii/description/) · [源码文件](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips-ii/description/) | 源码：[JavaScript](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.js) · [Go](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.go) · [Rust](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2174 Remove All Ones With Row and Column Flips II.js](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.js)
 
 ```javascript
@@ -163,10 +165,119 @@ var removeOnes = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[2174 Remove All Ones With Row and Column Flips II.go](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips-ii/description/
+
+func removeOnes(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	state := 0
+	for i, row := range grid {
+		for j, v := range row {
+			if v == 1 {
+				state |= 1 << (i*n + j)
+			}
+		}
+	}
+	q := []int{state}
+	vis := map[int]bool{state: true}
+	ans := 0
+	for len(q) > 0 {
+		for k := len(q); k > 0; k-- {
+			state = q[0]
+			if state == 0 {
+				return ans
+			}
+			q = q[1:]
+			for i, row := range grid {
+				for j, v := range row {
+					if v == 0 {
+						continue
+					}
+					nxt := state
+					for r := 0; r < m; r++ {
+						nxt &= ^(1 << (r*n + j))
+					}
+					for c := 0; c < n; c++ {
+						nxt &= ^(1 << (i*n + c))
+					}
+					if !vis[nxt] {
+						vis[nxt] = true
+						q = append(q, nxt)
+					}
+				}
+			}
+		}
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2174 Remove All Ones With Row and Column Flips II.rs](./2174%20Remove%20All%20Ones%20With%20Row%20and%20Column%20Flips%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips-ii/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn remove_ones(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut state = 0usize;
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &v) in row.iter().enumerate() {
+                if v == 1 {
+                    state |= 1 << (i * n + j);
+                }
+            }
+        }
+        let mut q = VecDeque::new();
+        let mut vis = HashSet::new();
+        q.push_back(state);
+        vis.insert(state);
+        let mut ans = 0;
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let cur = q.pop_front().unwrap();
+                if cur == 0 {
+                    return ans;
+                }
+                for i in 0..m {
+                    for j in 0..n {
+                        if (cur >> (i * n + j)) & 1 == 0 {
+                            continue;
+                        }
+                        let mut nxt = cur;
+                        for r in 0..m {
+                            nxt &= !(1 << (r * n + j));
+                        }
+                        for c in 0..n {
+                            nxt &= !(1 << (i * n + c));
+                        }
+                        if vis.insert(nxt) {
+                            q.push_back(nxt);
+                        }
+                    }
+                }
+            }
+            ans += 1;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2174](https://leetcode.cn/problems/remove-all-ones-with-row-and-column-flips-ii/description/) · [LeetCode #2174](https://leetcode.com/problems/remove-all-ones-with-row-and-column-flips-ii/description/)。

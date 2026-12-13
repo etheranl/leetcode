@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-the-minimum-bitwise-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-minimum-bitwise-array-ii/description/) · [源码文件](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-the-minimum-bitwise-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-minimum-bitwise-array-ii/description/) | 源码：[JavaScript](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.js) · [Go](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.go) · [Rust](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3315 Construct the Minimum Bitwise Array II.js](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.js)
 
 ```javascript
@@ -148,9 +150,60 @@ function minBitwiseArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3315 Construct the Minimum Bitwise Array II.go](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-the-minimum-bitwise-array-ii/description/
+
+func minBitwiseArray(nums []int) (ans []int) {
+	for _, x := range nums {
+		if x == 2 {
+			ans = append(ans, -1)
+		} else {
+			for i := 1; i < 32; i++ {
+				if x>>i&1 == 0 {
+					ans = append(ans, x^1<<(i-1))
+					break
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3315 Construct the Minimum Bitwise Array II.rs](./3315%20Construct%20the%20Minimum%20Bitwise%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-the-minimum-bitwise-array-ii/description/
+
+impl Solution {
+    pub fn min_bitwise_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut ans: Vec<i32> = Vec::new();
+        for x in nums {
+            if x == 2 {
+                ans.push(-1);
+            } else {
+                for i in 1..32 {
+                    if (((x >> i) & 1) ^ 1) != 0 {
+                        ans.push(x ^ (1 << (i - 1)));
+                        break;
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3315](https://leetcode.cn/problems/construct-the-minimum-bitwise-array-ii/description/) · [LeetCode #3315](https://leetcode.com/problems/construct-the-minimum-bitwise-array-ii/description/)。

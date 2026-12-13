@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-sum-of-k-selected-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-sum-of-k-selected-elements/description/) · [源码文件](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-sum-of-k-selected-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-sum-of-k-selected-elements/description/) | 源码：[JavaScript](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.js) · [Go](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.go) · [Rust](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3974 Maximum Total Sum of K Selected Elements.js](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.js)
 
 ```javascript
@@ -159,9 +161,54 @@ function maxSum(nums, k, mul) {
 }
 ```
 
+### Go
+
+> 源码：[3974 Maximum Total Sum of K Selected Elements.go](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-sum-of-k-selected-elements/description/
+
+func maxSum(nums []int, k int, mul int) int64 {
+    sort.Ints(nums)
+    n := len(nums)
+    var ans int64 = 0
+
+    for i := n - 1; i >= n-k; i-- {
+        m := max(1, mul)
+        ans += int64(nums[i]) * int64(m)
+        mul--
+    }
+
+    return ans
+}
+```
+
+### Rust
+
+> 源码：[3974 Maximum Total Sum of K Selected Elements.rs](./3974%20Maximum%20Total%20Sum%20of%20K%20Selected%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-sum-of-k-selected-elements/description/
+
+impl Solution {
+    pub fn max_sum(mut nums: Vec<i32>, k: i32, mut mul: i32) -> i64 {
+        nums.sort_unstable();
+        let n = nums.len();
+        let k = k as usize;
+        let mut ans = 0i64;
+        for i in (n - k..n).rev() {
+            let m = mul.max(1) as i64;
+            ans += (nums[i] as i64) * m;
+            mul -= 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3974](https://leetcode.cn/problems/maximum-total-sum-of-k-selected-elements/description/) · [LeetCode #3974](https://leetcode.com/problems/maximum-total-sum-of-k-selected-elements/description/)。

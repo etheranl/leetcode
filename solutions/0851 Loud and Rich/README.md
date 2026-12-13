@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`拓扑排序`、`数组`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/loud-and-rich/description/) · [LeetCode 英文题面](https://leetcode.com/problems/loud-and-rich/description/) · [源码文件](./851%20Loud%20and%20Rich.js)
+> [力扣中文题面](https://leetcode.cn/problems/loud-and-rich/description/) · [LeetCode 英文题面](https://leetcode.com/problems/loud-and-rich/description/) | 源码：[JavaScript](./851%20Loud%20and%20Rich.js) · [Go](./851%20Loud%20and%20Rich.go) · [Rust](./851%20Loud%20and%20Rich.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[851 Loud and Rich.js](./851%20Loud%20and%20Rich.js)
 
 ```javascript
@@ -133,9 +135,97 @@ function loudAndRich(richer, quiet) {
 }
 ```
 
+### Go
+
+> 源码：[851 Loud and Rich.go](./851%20Loud%20and%20Rich.go)
+
+```go
+// @desc see:https://leetcode.com/problems/loud-and-rich/description/
+
+func loudAndRich(richer [][]int, quiet []int) []int {
+	n := len(quiet)
+	g := make([][]int, n)
+	ans := make([]int, n)
+	for i := range g {
+		ans[i] = -1
+	}
+	for _, r := range richer {
+		a, b := r[0], r[1]
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int)
+	dfs = func(i int) {
+		if ans[i] != -1 {
+			return
+		}
+		ans[i] = i
+		for _, j := range g[i] {
+			dfs(j)
+			if quiet[ans[j]] < quiet[ans[i]] {
+				ans[i] = ans[j]
+			}
+		}
+	}
+	for i := range ans {
+		dfs(i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[851 Loud and Rich.rs](./851%20Loud%20and%20Rich.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/loud-and-rich/description/
+
+impl Solution {
+    fn dfs(graph: &[Vec<usize>], quiet: &[i32], node: usize, loudest: &mut [i32]) -> usize {
+        let mut result = loudest[node] as _;
+
+        if result == usize::MAX {
+            result = node;
+
+            for &next in &graph[node] {
+                let next_result = Self::dfs(graph, quiet, next, loudest);
+
+                if quiet[next_result] < quiet[result] {
+                    result = next_result;
+                }
+            }
+
+            loudest[node] = result as _;
+        }
+
+        result
+    }
+
+    pub fn loud_and_rich(richer: Vec<Vec<i32>>, quiet: Vec<i32>) -> Vec<i32> {
+        let n = quiet.len();
+        let mut graph = vec![Vec::new(); n];
+
+        for edge in &richer {
+            let [rich, poor] = edge.as_slice().try_into().unwrap();
+
+            graph[poor as usize].push(rich as usize);
+        }
+
+        let mut result = vec![-1; n];
+
+        for node in 0..n {
+            Self::dfs(&graph, &quiet, node, &mut result);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #851](https://leetcode.cn/problems/loud-and-rich/description/) · [LeetCode #851](https://leetcode.com/problems/loud-and-rich/description/)。

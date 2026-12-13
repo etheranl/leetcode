@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`三分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/peak-index-in-a-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peak-index-in-a-mountain-array/description/) · [源码文件](./852%20Peak%20Index%20in%20a%20Mountain%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/peak-index-in-a-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peak-index-in-a-mountain-array/description/) | 源码：[JavaScript](./852%20Peak%20Index%20in%20a%20Mountain%20Array.js) · [Go](./852%20Peak%20Index%20in%20a%20Mountain%20Array.go) · [Rust](./852%20Peak%20Index%20in%20a%20Mountain%20Array.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[852 Peak Index in a Mountain Array.js](./852%20Peak%20Index%20in%20a%20Mountain%20Array.js)
 
 ```javascript
@@ -107,9 +109,54 @@ var peakIndexInMountainArray = function (arr) {
 };
 ```
 
+### Go
+
+> 源码：[852 Peak Index in a Mountain Array.go](./852%20Peak%20Index%20in%20a%20Mountain%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/peak-index-in-a-mountain-array/description/
+
+func peakIndexInMountainArray(arr []int) int {
+	left, right := 1, len(arr)-2
+	for left < right {
+		mid := (left + right) >> 1
+		if arr[mid] > arr[mid+1] {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[852 Peak Index in a Mountain Array.rs](./852%20Peak%20Index%20in%20a%20Mountain%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/peak-index-in-a-mountain-array/description/
+
+impl Solution {
+    pub fn peak_index_in_mountain_array(arr: Vec<i32>) -> i32 {
+        let mut left = 1;
+        let mut right = arr.len() - 2;
+        while left < right {
+            let mid = left + (right - left) / 2;
+            if arr[mid] > arr[mid + 1] {
+                right = mid;
+            } else {
+                left = left + 1;
+            }
+        }
+        left as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #852](https://leetcode.cn/problems/peak-index-in-a-mountain-array/description/) · [LeetCode #852](https://leetcode.com/problems/peak-index-in-a-mountain-array/description/)。

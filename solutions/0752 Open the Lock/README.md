@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`、`字符串`、`双向搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/open-the-lock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/open-the-lock/description/) · [源码文件](./752%20Open%20the%20Lock.js)
+> [力扣中文题面](https://leetcode.cn/problems/open-the-lock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/open-the-lock/description/) | 源码：[JavaScript](./752%20Open%20the%20Lock.js) · [Go](./752%20Open%20the%20Lock.go) · [Rust](./752%20Open%20the%20Lock.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[752 Open the Lock.js](./752%20Open%20the%20Lock.js)
 
 ```javascript
@@ -154,9 +156,143 @@ function openLock(deadends, target) {
 }
 ```
 
+### Go
+
+> 源码：[752 Open the Lock.go](./752%20Open%20the%20Lock.go)
+
+```go
+// @desc see:https://leetcode.com/problems/open-the-lock/description/
+
+func openLock(deadends []string, target string) int {
+	if target == "0000" {
+		return 0
+	}
+	s := make(map[string]bool)
+	for _, d := range deadends {
+		s[d] = true
+	}
+	if s["0000"] {
+		return -1
+	}
+	q := []string{"0000"}
+	s["0000"] = true
+	ans := 0
+	next := func(t string) []string {
+		s := []byte(t)
+		var res []string
+		for i, b := range s {
+			s[i] = b - 1
+			if s[i] < '0' {
+				s[i] = '9'
+			}
+			res = append(res, string(s))
+			s[i] = b + 1
+			if s[i] > '9' {
+				s[i] = '0'
+			}
+			res = append(res, string(s))
+			s[i] = b
+		}
+		return res
+	}
+	for len(q) > 0 {
+		ans++
+		for n := len(q); n > 0; n-- {
+			p := q[0]
+			q = q[1:]
+			for _, t := range next(p) {
+				if target == t {
+					return ans
+				}
+				if !s[t] {
+					q = append(q, t)
+					s[t] = true
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[752 Open the Lock.rs](./752%20Open%20the%20Lock.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/open-the-lock/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    fn get_nexts(current: u16) -> [u16; 8] {
+        let mut result = [0; 8];
+        let mut base = 1;
+
+        for i in 0..4 {
+            let (next_1, next_2) = match (current / base) % 10 {
+                0 => (current + base, current + base * 9),
+                9 => (current - base * 9, current - base),
+                _ => (current - base, current + base),
+            };
+
+            result[i * 2] = next_1;
+            result[i * 2 + 1] = next_2;
+            base *= 10;
+        }
+
+        result
+    }
+
+    pub fn open_lock(deadends: Vec<String>, target: String) -> i32 {
+        if target == "0000" {
+            0
+        } else {
+            let mut visited = [false; 10000];
+
+            for deadend in deadends {
+                visited[deadend.parse::<usize>().unwrap()] = true;
+            }
+
+            if !mem::replace(&mut visited[0], true) {
+                let target = target.parse::<u16>().unwrap();
+                let mut result = 1;
+                let mut queue = VecDeque::from([0]);
+
+                loop {
+                    for _ in 0..queue.len() {
+                        let current = queue.pop_front().unwrap();
+
+                        for &next in &Self::get_nexts(current) {
+                            if next == target {
+                                return result;
+                            }
+
+                            if !mem::replace(&mut visited[usize::from(next)], true) {
+                                queue.push_back(next);
+                            }
+                        }
+                    }
+
+                    if queue.is_empty() {
+                        break;
+                    }
+
+                    result += 1;
+                }
+            }
+
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #752](https://leetcode.cn/problems/open-the-lock/description/) · [LeetCode #752](https://leetcode.com/problems/open-the-lock/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal/description/) · [源码文件](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal/description/) | 源码：[JavaScript](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.js) · [Go](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.go) · [Rust](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1551 Minimum Operations to Make Array Equal.js](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.js)
 
 ```javascript
@@ -126,9 +128,42 @@ function minOperations(n) {
 }
 ```
 
+### Go
+
+> 源码：[1551 Minimum Operations to Make Array Equal.go](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal/description/
+
+func minOperations(n int) (ans int) {
+	for i := 0; i < n>>1; i++ {
+		ans += n - (i<<1 | 1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1551 Minimum Operations to Make Array Equal.rs](./1551%20Minimum%20Operations%20to%20Make%20Array%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal/description/
+
+impl Solution {
+    pub fn min_operations(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let half = n / 2;
+
+        ((n - half) * half) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1551](https://leetcode.cn/problems/minimum-operations-to-make-array-equal/description/) · [LeetCode #1551](https://leetcode.com/problems/minimum-operations-to-make-array-equal/description/)。

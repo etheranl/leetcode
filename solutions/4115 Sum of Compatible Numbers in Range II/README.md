@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-ii/description/) · [源码文件](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-ii/description/) | 源码：[JavaScript](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.js) · [Go](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.go) · [Rust](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4115 Sum of Compatible Numbers in Range II.js](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.js)
 
 ```javascript
@@ -196,9 +198,128 @@ function sumOfGoodIntegers(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[4115 Sum of Compatible Numbers in Range II.go](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-compatible-numbers-in-range-ii/description/
+
+func sumOfGoodIntegers(n int64, k int64) int {
+	const MOD int64 = 1_000_000_007
+	var num int64
+	var memo [64][2][2]int64
+
+	calc := func(x int64, m int) int64 {
+		num = x
+		for i := range memo {
+			for j := range memo[i] {
+				memo[i][j] = [2]int64{-1, -1}
+			}
+		}
+
+		var dfs func(int, bool) (int64, int64)
+		dfs = func(i int, lim bool) (int64, int64) {
+			if i < 0 {
+				return 1, 0
+			}
+			j := 0
+			if lim {
+				j = 1
+			}
+			if memo[i][j][0] != -1 {
+				return memo[i][j][0], memo[i][j][1]
+			}
+			up := int64(1)
+			if lim {
+				up = num >> i & 1
+			}
+			var cnt, s int64
+			for cur := int64(0); cur <= up; cur++ {
+				if (n>>i&1) == 1 && cur == 1 {
+					continue
+				}
+				cnt1, s1 := dfs(i-1, lim && cur == up)
+				cnt = (cnt + cnt1) % MOD
+				s = (s + s1 + cnt1*((1<<i)%MOD)%MOD*cur) % MOD
+			}
+			memo[i][j] = [2]int64{cnt, s}
+			return cnt, s
+		}
+
+		_, s := dfs(m-1, true)
+		return s
+	}
+
+	lo := max(int64(1), n-k)
+	hi := n + k
+	m := 64 - bits.LeadingZeros64(uint64(hi))
+	right := calc(hi, m)
+	left := calc(lo-1, m)
+	return int((right - left + MOD) % MOD)
+}
+```
+
+### Rust
+
+> 源码：[4115 Sum of Compatible Numbers in Range II.rs](./4115%20Sum%20of%20Compatible%20Numbers%20in%20Range%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-compatible-numbers-in-range-ii/description/
+
+impl Solution {
+    pub fn sum_of_good_integers(n: i64, k: i64) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn dfs(
+            i: isize,
+            lim: bool,
+            num: i64,
+            n: i64,
+            memo: &mut [[[i64; 2]; 2]; 64],
+        ) -> (i64, i64) {
+            if i < 0 {
+                return (1, 0);
+            }
+            let idx = i as usize;
+            let j = usize::from(lim);
+            if memo[idx][j][0] != -1 {
+                return (memo[idx][j][0], memo[idx][j][1]);
+            }
+            let up = if lim { (num >> idx) & 1 } else { 1 };
+            let pow2 = ((1u64 << idx) % (MOD as u64)) as i64;
+            let mut cnt = 0i64;
+            let mut s = 0i64;
+            for cur in 0..=up {
+                if ((n >> idx) & 1) == 1 && cur == 1 {
+                    continue;
+                }
+                let (cnt1, s1) = dfs(i - 1, lim && cur == up, num, n, memo);
+                cnt = (cnt + cnt1) % MOD;
+                s = (s + s1 + cnt1 * pow2 % MOD * cur) % MOD;
+            }
+            memo[idx][j] = [cnt, s];
+            (cnt, s)
+        }
+
+        fn calc(x: i64, m: usize, n: i64) -> i64 {
+            let mut memo = [[[-1i64; 2]; 2]; 64];
+            dfs(m as isize - 1, true, x, n, &mut memo).1
+        }
+
+        let lo = 1i64.max(n - k);
+        let hi = n + k;
+        let m = 64 - (hi as u64).leading_zeros() as usize;
+        let right = calc(hi, m, n);
+        let left = calc(lo - 1, m, n);
+        ((right - left + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4115](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-ii/description/) · [LeetCode #4115](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-ii/description/)。

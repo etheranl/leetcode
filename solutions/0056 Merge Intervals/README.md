@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-intervals/description/) · [源码文件](./56%20Merge%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-intervals/description/) | 源码：[JavaScript](./56%20Merge%20Intervals.js) · [Go](./56%20Merge%20Intervals.go) · [Rust](./56%20Merge%20Intervals.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[56 Merge Intervals.js](./56%20Merge%20Intervals.js)
 
 ```javascript
@@ -133,9 +135,62 @@ var merge = function (intervals) {
 };
 ```
 
+### Go
+
+> 源码：[56 Merge Intervals.go](./56%20Merge%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-intervals/description/
+
+func merge(intervals [][]int) (ans [][]int) {
+	sort.Slice(intervals, func(i, j int) bool {
+		return intervals[i][0] < intervals[j][0]
+	})
+	st, ed := intervals[0][0], intervals[0][1]
+	for _, e := range intervals[1:] {
+		if ed < e[0] {
+			ans = append(ans, []int{st, ed})
+			st, ed = e[0], e[1]
+		} else if ed < e[1] {
+			ed = e[1]
+		}
+	}
+	ans = append(ans, []int{st, ed})
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[56 Merge Intervals.rs](./56%20Merge%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-intervals/description/
+
+impl Solution {
+    pub fn merge(mut intervals: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        intervals.sort_unstable_by(|a, b| a[0].cmp(&b[0]));
+        let n = intervals.len();
+        let mut res = vec![];
+        let mut i = 0;
+        while i < n {
+            let l = intervals[i][0];
+            let mut r = intervals[i][1];
+            i += 1;
+            while i < n && r >= intervals[i][0] {
+                r = r.max(intervals[i][1]);
+                i += 1;
+            }
+            res.push(vec![l, r]);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #56](https://leetcode.cn/problems/merge-intervals/description/) · [LeetCode #56](https://leetcode.com/problems/merge-intervals/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`数学`、`数论`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fancy-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fancy-sequence/description/) · [源码文件](./1622%20Fancy%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/fancy-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fancy-sequence/description/) | 源码：[JavaScript](./1622%20Fancy%20Sequence.js) · [Go](./1622%20Fancy%20Sequence.go) · [Rust](./1622%20Fancy%20Sequence.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1622 Fancy Sequence.js](./1622%20Fancy%20Sequence.js)
 
 ```javascript
@@ -233,9 +235,240 @@ class Fancy {
 }
 ```
 
+### Go
+
+> 源码：[1622 Fancy Sequence.go](./1622%20Fancy%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fancy-sequence/description/
+
+const mod int64 = 1e9 + 7
+
+type node struct {
+	left, right *node
+	l, r, mid   int
+	v, add, mul int64
+}
+
+func newNode(l, r int) *node {
+	return &node{l: l, r: r, mid: (l + r) >> 1, mul: 1}
+}
+
+type segmentTree struct{ root *node }
+
+func newSegmentTree() *segmentTree {
+	return &segmentTree{root: newNode(1, 100001)}
+}
+
+func (t *segmentTree) modify(l, r int, mul, add int64, o *node) {
+	if l > r {
+		return
+	}
+	if o.l >= l && o.r <= r {
+		t.apply(o, mul, add)
+		return
+	}
+	t.pushdown(o)
+	if l <= o.mid {
+		t.modify(l, r, mul, add, o.left)
+	}
+	if r > o.mid {
+		t.modify(l, r, mul, add, o.right)
+	}
+	t.pushup(o)
+}
+
+func (t *segmentTree) query(l, r int, o *node) int64 {
+	if l > r {
+		return 0
+	}
+	if o.l >= l && o.r <= r {
+		return o.v
+	}
+	t.pushdown(o)
+	var v int64
+	if l <= o.mid {
+		v = (v + t.query(l, r, o.left)) % mod
+	}
+	if r > o.mid {
+		v = (v + t.query(l, r, o.right)) % mod
+	}
+	return v
+}
+
+func (t *segmentTree) apply(o *node, mul, add int64) {
+	o.v = (o.v*mul + int64(o.r-o.l+1)*add) % mod
+	o.add = (o.add*mul + add) % mod
+	o.mul = o.mul * mul % mod
+}
+
+func (t *segmentTree) pushup(o *node) {
+	o.v = (o.left.v + o.right.v) % mod
+}
+
+func (t *segmentTree) pushdown(o *node) {
+	if o.left == nil {
+		o.left = newNode(o.l, o.mid)
+	}
+	if o.right == nil {
+		o.right = newNode(o.mid+1, o.r)
+	}
+	if o.add != 0 || o.mul != 1 {
+		t.apply(o.left, o.mul, o.add)
+		t.apply(o.right, o.mul, o.add)
+		o.add, o.mul = 0, 1
+	}
+}
+
+type Fancy struct {
+	n    int
+	tree *segmentTree
+}
+
+func Constructor() Fancy {
+	return Fancy{tree: newSegmentTree()}
+}
+
+func (f *Fancy) Append(val int) {
+	f.n++
+	f.tree.modify(f.n, f.n, 1, int64(val), f.tree.root)
+}
+
+func (f *Fancy) AddAll(inc int) {
+	f.tree.modify(1, f.n, 1, int64(inc), f.tree.root)
+}
+
+func (f *Fancy) MultAll(m int) {
+	f.tree.modify(1, f.n, int64(m), 0, f.tree.root)
+}
+
+func (f *Fancy) GetIndex(idx int) int {
+	if idx >= f.n {
+		return -1
+	}
+	return int(f.tree.query(idx+1, idx+1, f.tree.root))
+}
+```
+
+### Rust
+
+> 源码：[1622 Fancy Sequence.rs](./1622%20Fancy%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fancy-sequence/description/
+
+struct State {
+    val: u32,
+    acc_index: u32,
+    acc_mul: u32,
+    acc_inc: u32,
+}
+
+pub struct Fancy {
+    states: Vec<State>,
+    mul: u32,
+    inc: u32,
+    stack_buffer: Vec<u32>,
+}
+
+impl Fancy {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn new() -> Self {
+        Self {
+            states: Vec::new(),
+            mul: 1,
+            inc: 0,
+            stack_buffer: Vec::new(),
+        }
+    }
+
+    fn append(&mut self, val: i32) {
+        let index = self.states.len() as u32 + 1;
+
+        self.states.push(State {
+            val: val.cast_unsigned(),
+            acc_index: index,
+            acc_mul: self.mul,
+            acc_inc: self.inc,
+        });
+
+        self.mul = 1;
+        self.inc = 0;
+    }
+
+    fn add_all(&mut self, inc: i32) {
+        let modulus = Self::MODULUS as _;
+
+        self.inc += inc.cast_unsigned();
+
+        if self.inc >= modulus {
+            self.inc -= modulus;
+        }
+    }
+
+    fn mult_all(&mut self, m: i32) {
+        let m = u64::from(m.cast_unsigned());
+
+        self.mul = (u64::from(self.mul) * m % Self::MODULUS) as _;
+        self.inc = (u64::from(self.inc) * m % Self::MODULUS) as _;
+    }
+
+    fn get_index(&mut self, idx: i32) -> i32 {
+        let states = self.states.as_mut_slice();
+        let latest_acc_index = states.len() as _;
+        let idx = idx.cast_unsigned() as usize;
+
+        if let Some(value) = states.get(idx).map(|state| u64::from(state.val)) {
+            let mut op_index = idx + 1;
+
+            let result = if let Some(mut state) = states.get_mut(op_index) {
+                let stack = &mut self.stack_buffer;
+                let mut acc_mul;
+                let mut acc_inc;
+
+                'outer: loop {
+                    if state.acc_index < latest_acc_index {
+                        stack.push(op_index as _);
+
+                        op_index = state.acc_index as _;
+                        state = &mut states[op_index];
+                    } else {
+                        loop {
+                            acc_mul = u64::from(state.acc_mul);
+                            acc_inc = u64::from(state.acc_inc);
+
+                            if let Some(top_index) = stack.pop() {
+                                op_index = top_index as _;
+                                state = &mut states[op_index];
+
+                                state.acc_index = latest_acc_index;
+                                state.acc_mul = (u64::from(state.acc_mul) * acc_mul % Self::MODULUS) as _;
+                                state.acc_inc = ((u64::from(state.acc_inc) * acc_mul + acc_inc) % Self::MODULUS) as _;
+                            } else {
+                                break 'outer;
+                            }
+                        }
+                    }
+                }
+
+                (value * acc_mul + acc_inc) % Self::MODULUS
+            } else {
+                value
+            };
+
+            ((result * u64::from(self.mul) + u64::from(self.inc)) % Self::MODULUS) as _
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1622](https://leetcode.cn/problems/fancy-sequence/description/) · [LeetCode #1622](https://leetcode.com/problems/fancy-sequence/description/)。

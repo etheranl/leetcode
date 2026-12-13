@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reach-end-of-array-with-max-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reach-end-of-array-with-max-score/description/) · [源码文件](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/reach-end-of-array-with-max-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reach-end-of-array-with-max-score/description/) | 源码：[JavaScript](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.js) · [Go](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.go) · [Rust](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3282 Reach End of Array With Max Score.js](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.js)
 
 ```javascript
@@ -124,9 +126,53 @@ function findMaximumScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3282 Reach End of Array With Max Score.go](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reach-end-of-array-with-max-score/description/
+
+func findMaximumScore(nums []int) (ans int64) {
+	mx := 0
+	for _, x := range nums[:len(nums)-1] {
+		mx = max(mx, x)
+		ans += int64(mx)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3282 Reach End of Array With Max Score.rs](./3282%20Reach%20End%20of%20Array%20With%20Max%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reach-end-of-array-with-max-score/description/
+
+impl Solution {
+    pub fn find_maximum_score(nums: Vec<i32>) -> i64 {
+        let mut nums = nums;
+        let mut prev = 0;
+
+        nums.pop();
+
+        nums.into_iter()
+            .map(|num| {
+                prev = prev.max(u64::from(num.cast_unsigned()));
+
+                prev
+            })
+            .sum::<u64>()
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3282](https://leetcode.cn/problems/reach-end-of-array-with-max-score/description/) · [LeetCode #3282](https://leetcode.com/problems/reach-end-of-array-with-max-score/description/)。

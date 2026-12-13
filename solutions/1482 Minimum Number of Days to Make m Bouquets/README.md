@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-make-m-bouquets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/description/) · [源码文件](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-days-to-make-m-bouquets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/description/) | 源码：[JavaScript](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.js) · [Go](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.go) · [Rust](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1482 Minimum Number of Days to Make m Bouquets.js](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.js)
 
 ```javascript
@@ -182,9 +184,106 @@ function minDays(bloomDay, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[1482 Minimum Number of Days to Make m Bouquets.go](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/description/
+
+func minDays(bloomDay []int, m int, k int) int {
+	mx := slices.Max(bloomDay)
+	if l := sort.Search(mx+2, func(days int) bool {
+		cnt, cur := 0, 0
+		for _, x := range bloomDay {
+			if x <= days {
+				cur++
+				if cur == k {
+					cnt++
+					cur = 0
+				}
+			} else {
+				cur = 0
+			}
+		}
+		return cnt >= m
+	}); l <= mx {
+		return l
+	}
+	return -1
+
+}
+```
+
+### Rust
+
+> 源码：[1482 Minimum Number of Days to Make m Bouquets.rs](./1482%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    fn inner(bloom_day: &[i32], m: u32, k: NonZeroU32) -> u32 {
+        let check = |middle: u32| {
+            let mut length = 0;
+            let mut bouquets = 0;
+
+            for &day in bloom_day {
+                if day.cast_unsigned() <= middle {
+                    length += 1;
+                } else {
+                    bouquets += length / k;
+
+                    if bouquets >= m {
+                        return true;
+                    }
+
+                    length = 0;
+                }
+            }
+
+            bouquets += length / k;
+            bouquets >= m
+        };
+
+        let mut start = 1;
+        let mut count = u32::MAX - 1;
+
+        loop {
+            let half = count / 2;
+            let middle = start + half;
+
+            if check(middle) {
+                count = half;
+            } else {
+                start = middle + 1;
+                count -= half + 1;
+            }
+
+            if count == 0 {
+                break;
+            }
+        }
+
+        start
+    }
+
+    pub fn min_days(bloom_day: Vec<i32>, m: i32, k: i32) -> i32 {
+        Self::inner(
+            &bloom_day,
+            m.cast_unsigned(),
+            NonZeroU32::new(k.cast_unsigned()).unwrap(),
+        ) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1482](https://leetcode.cn/problems/minimum-number-of-days-to-make-m-bouquets/description/) · [LeetCode #1482](https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`极小化极大`、`数组`、`二分查找`、`矩阵`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/swim-in-rising-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swim-in-rising-water/description/) · [源码文件](./778%20Swim%20in%20Rising%20Water.js)
+> [力扣中文题面](https://leetcode.cn/problems/swim-in-rising-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swim-in-rising-water/description/) | 源码：[JavaScript](./778%20Swim%20in%20Rising%20Water.js) · [Go](./778%20Swim%20in%20Rising%20Water.go) · [Rust](./778%20Swim%20in%20Rising%20Water.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[778 Swim in Rising Water.js](./778%20Swim%20in%20Rising%20Water.js)
 
 ```javascript
@@ -154,9 +156,114 @@ function swimInWater(grid) {
 }
 ```
 
+### Go
+
+> 源码：[778 Swim in Rising Water.go](./778%20Swim%20in%20Rising%20Water.go)
+
+```go
+// @desc see:https://leetcode.com/problems/swim-in-rising-water/description/
+
+func swimInWater(grid [][]int) int {
+	n := len(grid)
+	m := n * n
+	p := make([]int, m)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	hi := make([]int, m)
+	for i := range grid {
+		for j, h := range grid[i] {
+			hi[h] = i*n + j
+		}
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	for t := 0; t < m; t++ {
+		id := hi[t]
+		x, y := id/n, id%n
+		for k := 0; k < 4; k++ {
+			nx, ny := x+dirs[k], y+dirs[k+1]
+			if nx >= 0 && nx < n && ny >= 0 && ny < n && grid[nx][ny] <= t {
+				a := find(x*n + y)
+				b := find(nx*n + ny)
+				p[a] = b
+			}
+		}
+		if find(0) == find(m-1) {
+			return t
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[778 Swim in Rising Water.rs](./778%20Swim%20in%20Rising%20Water.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/swim-in-rising-water/description/
+
+impl Solution {
+    pub fn swim_in_water(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let m = n * n;
+        let mut p: Vec<usize> = (0..m).collect();
+        let mut hi = vec![0usize; m];
+
+        for i in 0..n {
+            for j in 0..n {
+                hi[grid[i][j] as usize] = i * n + j;
+            }
+        }
+
+        fn find(x: usize, p: &mut Vec<usize>) -> usize {
+            if p[x] != x {
+                p[x] = find(p[x], p);
+            }
+            p[x]
+        }
+
+        let dirs = [-1isize, 0, 1, 0, -1];
+
+        for t in 0..m {
+            let id = hi[t];
+            let x = id / n;
+            let y = id % n;
+
+            for k in 0..4 {
+                let nx = x as isize + dirs[k];
+                let ny = y as isize + dirs[k + 1];
+                if nx >= 0 && nx < n as isize && ny >= 0 && ny < n as isize {
+                    let nx = nx as usize;
+                    let ny = ny as usize;
+                    if grid[nx][ny] as usize <= t {
+                        let a = find(x * n + y, &mut p);
+                        let b = find(nx * n + ny, &mut p);
+                        p[a] = b;
+                    }
+                }
+            }
+
+            if find(0, &mut p) == find(m - 1, &mut p) {
+                return t as i32;
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #778](https://leetcode.cn/problems/swim-in-rising-water/description/) · [LeetCode #778](https://leetcode.com/problems/swim-in-rising-water/description/)。

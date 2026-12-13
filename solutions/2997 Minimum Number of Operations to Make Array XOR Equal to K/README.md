@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/) · [源码文件](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/) | 源码：[JavaScript](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.js) · [Go](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.go) · [Rust](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2997 Minimum Number of Operations to Make Array XOR Equal to K.js](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.js)
 
 ```javascript
@@ -118,9 +120,39 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2997 Minimum Number of Operations to Make Array XOR Equal to K.go](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/
+
+func minOperations(nums []int, k int) (ans int) {
+	for _, x := range nums {
+		k ^= x
+	}
+	return bits.OnesCount(uint(k))
+}
+```
+
+### Rust
+
+> 源码：[2997 Minimum Number of Operations to Make Array XOR Equal to K.rs](./2997%20Minimum%20Number%20of%20Operations%20to%20Make%20Array%20XOR%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        nums.iter().fold(k, |xor, num| xor ^ num).count_ones().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2997](https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/) · [LeetCode #2997](https://leetcode.com/problems/minimum-number-of-operations-to-make-array-xor-equal-to-k/description/)。

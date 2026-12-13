@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-number-after-mutating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-after-mutating-substring/description/) · [源码文件](./1946%20Largest%20Number%20After%20Mutating%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-number-after-mutating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-after-mutating-substring/description/) | 源码：[JavaScript](./1946%20Largest%20Number%20After%20Mutating%20Substring.js) · [Go](./1946%20Largest%20Number%20After%20Mutating%20Substring.go) · [Rust](./1946%20Largest%20Number%20After%20Mutating%20Substring.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1946 Largest Number After Mutating Substring.js](./1946%20Largest%20Number%20After%20Mutating%20Substring.js)
 
 ```javascript
@@ -147,9 +149,59 @@ var maximumNumber = function (num, change) {
 };
 ```
 
+### Go
+
+> 源码：[1946 Largest Number After Mutating Substring.go](./1946%20Largest%20Number%20After%20Mutating%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-number-after-mutating-substring/description/
+
+func maximumNumber(num string, change []int) string {
+	s := []byte(num)
+	changed := false
+	for i, c := range num {
+		d := byte('0' + change[c-'0'])
+		if changed && d < s[i] {
+			break
+		}
+		if d > s[i] {
+			s[i] = d
+			changed = true
+		}
+	}
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[1946 Largest Number After Mutating Substring.rs](./1946%20Largest%20Number%20After%20Mutating%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-number-after-mutating-substring/description/
+
+impl Solution {
+    pub fn maximum_number(num: String, change: Vec<i32>) -> String {
+        let mut s: Vec<char> = num.chars().collect();
+        let mut changed = false;
+        for i in 0..s.len() {
+            let d = (change[s[i] as usize - '0' as usize] + '0' as i32) as u8 as char;
+            if changed && d < s[i] {
+                break;
+            }
+            if d > s[i] {
+                changed = true;
+                s[i] = d;
+            }
+        }
+        s.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1946](https://leetcode.cn/problems/largest-number-after-mutating-substring/description/) · [LeetCode #1946](https://leetcode.com/problems/largest-number-after-mutating-substring/description/)。

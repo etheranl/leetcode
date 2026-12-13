@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-initial-strength-to-defeat-all-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-initial-strength-to-defeat-all-monsters/description/) · [源码文件](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-initial-strength-to-defeat-all-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-initial-strength-to-defeat-all-monsters/description/) | 源码：[JavaScript](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.js) · [Go](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.go) · [Rust](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4008 Minimum Initial Strength to Defeat All Monsters.js](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.js)
 
 ```javascript
@@ -184,9 +186,94 @@ function minInitialStrength(monsters, boosts) {
 }
 ```
 
+### Go
+
+> 源码：[4008 Minimum Initial Strength to Defeat All Monsters.go](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-initial-strength-to-defeat-all-monsters/description/
+
+func minInitialStrength(monsters []int, boosts [][]int) int64 {
+	n := len(monsters)
+	d := make([]int64, n+1)
+	for _, b := range boosts {
+		d[b[0]] += int64(b[2])
+		d[b[1]+1] -= int64(b[2])
+	}
+
+	check := func(v int64) bool {
+		var bonus int64
+		for i, a := range monsters {
+			bonus += d[i]
+			if v+bonus < int64(a) {
+				return false
+			}
+			v -= int64(a)
+			if v < 0 {
+				v = 0
+			}
+		}
+		return true
+	}
+
+	var left, right int64 = 0, 1000000000000000
+	for left < right {
+		mid := (left + right) / 2
+		if check(mid) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[4008 Minimum Initial Strength to Defeat All Monsters.rs](./4008%20Minimum%20Initial%20Strength%20to%20Defeat%20All%20Monsters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-initial-strength-to-defeat-all-monsters/description/
+
+impl Solution {
+    pub fn min_initial_strength(monsters: Vec<i32>, boosts: Vec<Vec<i32>>) -> i64 {
+        let n = monsters.len();
+        let mut d = vec![0i64; n + 1];
+        for b in &boosts {
+            d[b[0] as usize] += b[2] as i64;
+            d[b[1] as usize + 1] -= b[2] as i64;
+        }
+
+        let check = |mut v: i64| -> bool {
+            let mut bonus = 0i64;
+            for (i, &a) in monsters.iter().enumerate() {
+                bonus += d[i];
+                if v + bonus < a as i64 {
+                    return false;
+                }
+                v = (v - a as i64).max(0);
+            }
+            true
+        };
+
+        let (mut left, mut right) = (0i64, 1_000_000_000_000_000i64);
+        while left < right {
+            let mid = left + (right - left) / 2;
+            if check(mid) {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4008](https://leetcode.cn/problems/minimum-initial-strength-to-defeat-all-monsters/description/) · [LeetCode #4008](https://leetcode.com/problems/minimum-initial-strength-to-defeat-all-monsters/description/)。

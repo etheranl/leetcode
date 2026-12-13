@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-consecutive-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-consecutive-sequence/description/) · [源码文件](./128%20Longest%20Consecutive%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-consecutive-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-consecutive-sequence/description/) | 源码：[JavaScript](./128%20Longest%20Consecutive%20Sequence.js) · [Go](./128%20Longest%20Consecutive%20Sequence.go) · [Rust](./128%20Longest%20Consecutive%20Sequence.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[128 Longest Consecutive Sequence.js](./128%20Longest%20Consecutive%20Sequence.js)
 
 ```javascript
@@ -114,9 +116,64 @@ var longestConsecutive = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[128 Longest Consecutive Sequence.go](./128%20Longest%20Consecutive%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-consecutive-sequence/description/
+
+func longestConsecutive(nums []int) (ans int) {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	d := map[int]int{}
+	for _, x := range nums {
+		y := x
+		for s[y] {
+			delete(s, y)
+			y++
+		}
+		d[x] = d[y] + y - x
+		ans = max(ans, d[x])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[128 Longest Consecutive Sequence.rs](./128%20Longest%20Consecutive%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-consecutive-sequence/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn longest_consecutive(nums: Vec<i32>) -> i32 {
+        let mut s: HashSet<i32> = nums.iter().cloned().collect();
+        let mut ans = 0;
+        let mut d: HashMap<i32, i32> = HashMap::new();
+        for &x in &nums {
+            let mut y = x;
+            while s.contains(&y) {
+                s.remove(&y);
+                y += 1;
+            }
+            let length = d.get(&(y)).unwrap_or(&0) + y - x;
+            d.insert(x, length);
+            ans = ans.max(length);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #128](https://leetcode.cn/problems/longest-consecutive-sequence/description/) · [LeetCode #128](https://leetcode.com/problems/longest-consecutive-sequence/description/)。

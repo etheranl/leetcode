@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-consistent-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-consistent-subarrays-i/description/) · [源码文件](./4111%20Count%20Consistent%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-consistent-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-consistent-subarrays-i/description/) | 源码：[JavaScript](./4111%20Count%20Consistent%20Subarrays%20I.js) · [Go](./4111%20Count%20Consistent%20Subarrays%20I.go) · [Rust](./4111%20Count%20Consistent%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4111 Count Consistent Subarrays I.js](./4111%20Count%20Consistent%20Subarrays%20I.js)
 
 ```javascript
@@ -189,9 +191,60 @@ function countConsistent(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4111 Count Consistent Subarrays I.go](./4111%20Count%20Consistent%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-consistent-subarrays-i/description/
+
+func countConsistent(nums []int) int {
+	n := len(nums)
+	ans := 0
+	for i, x := range nums {
+		y := x
+		for j := i; j < n; j++ {
+			x &= nums[j]
+			y = min(y, nums[j])
+			if x == y {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4111 Count Consistent Subarrays I.rs](./4111%20Count%20Consistent%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-consistent-subarrays-i/description/
+
+impl Solution {
+    pub fn count_consistent(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0i32;
+        for i in 0..n {
+            let mut x = nums[i];
+            let mut y = x;
+            for &v in &nums[i..] {
+                x &= v;
+                y = y.min(v);
+                if x == y {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4111](https://leetcode.cn/problems/count-consistent-subarrays-i/description/) · [LeetCode #4111](https://leetcode.com/problems/count-consistent-subarrays-i/description/)。

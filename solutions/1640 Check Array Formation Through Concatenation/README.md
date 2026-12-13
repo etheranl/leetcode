@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-array-formation-through-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-array-formation-through-concatenation/description/) · [源码文件](./1640%20Check%20Array%20Formation%20Through%20Concatenation.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-array-formation-through-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-array-formation-through-concatenation/description/) | 源码：[JavaScript](./1640%20Check%20Array%20Formation%20Through%20Concatenation.js) · [Go](./1640%20Check%20Array%20Formation%20Through%20Concatenation.go) · [Rust](./1640%20Check%20Array%20Formation%20Through%20Concatenation.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1640 Check Array Formation Through Concatenation.js](./1640%20Check%20Array%20Formation%20Through%20Concatenation.js)
 
 ```javascript
@@ -124,9 +126,70 @@ var canFormArray = function (arr, pieces) {
 };
 ```
 
+### Go
+
+> 源码：[1640 Check Array Formation Through Concatenation.go](./1640%20Check%20Array%20Formation%20Through%20Concatenation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-array-formation-through-concatenation/description/
+
+func canFormArray(arr []int, pieces [][]int) bool {
+	for i := 0; i < len(arr); {
+		k := 0
+		for k < len(pieces) && pieces[k][0] != arr[i] {
+			k++
+		}
+		if k == len(pieces) {
+			return false
+		}
+		j := 0
+		for j < len(pieces[k]) && arr[i] == pieces[k][j] {
+			i, j = i+1, j+1
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1640 Check Array Formation Through Concatenation.rs](./1640%20Check%20Array%20Formation%20Through%20Concatenation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-array-formation-through-concatenation/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn can_form_array(arr: Vec<i32>, pieces: Vec<Vec<i32>>) -> bool {
+        let n = arr.len();
+        let mut map = HashMap::new();
+        for (i, v) in pieces.iter().enumerate() {
+            map.insert(v[0], i);
+        }
+        let mut i = 0;
+        while i < n {
+            match map.get(&arr[i]) {
+                None => {
+                    return false;
+                }
+                Some(&j) => {
+                    for &item in pieces[j].iter() {
+                        if item != arr[i] {
+                            return false;
+                        }
+                        i += 1;
+                    }
+                }
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1640](https://leetcode.cn/problems/check-array-formation-through-concatenation/description/) · [LeetCode #1640](https://leetcode.com/problems/check-array-formation-through-concatenation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alternating-groups-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-groups-ii/description/) · [源码文件](./3208%20Alternating%20Groups%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/alternating-groups-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alternating-groups-ii/description/) | 源码：[JavaScript](./3208%20Alternating%20Groups%20II.js) · [Go](./3208%20Alternating%20Groups%20II.go) · [Rust](./3208%20Alternating%20Groups%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3208 Alternating Groups II.js](./3208%20Alternating%20Groups%20II.js)
 
 ```javascript
@@ -152,9 +154,65 @@ function numberOfAlternatingGroups(colors, k) {
 }
 ```
 
+### Go
+
+> 源码：[3208 Alternating Groups II.go](./3208%20Alternating%20Groups%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alternating-groups-ii/description/
+
+func numberOfAlternatingGroups(colors []int, k int) (ans int) {
+	n := len(colors)
+	cnt := 0
+	for i := 0; i < n<<1; i++ {
+		if i > 0 && colors[i%n] == colors[(i-1)%n] {
+			cnt = 1
+		} else {
+			cnt++
+		}
+		if i >= n && cnt >= k {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3208 Alternating Groups II.rs](./3208%20Alternating%20Groups%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alternating-groups-ii/description/
+
+impl Solution {
+    pub fn number_of_alternating_groups(colors: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let right = &colors[colors.len() - (k as usize - 1)..];
+        let mut prev = 0;
+        let mut length = 0;
+        let mut result = 0;
+
+        right.iter().chain(&colors).for_each(|&color| {
+            if color == prev {
+                length = 1;
+            } else {
+                length += 1;
+                prev = color;
+            }
+
+            result += i32::from(length >= k);
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3208](https://leetcode.cn/problems/alternating-groups-ii/description/) · [LeetCode #3208](https://leetcode.com/problems/alternating-groups-ii/description/)。

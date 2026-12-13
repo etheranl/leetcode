@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pacific-atlantic-water-flow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pacific-atlantic-water-flow/description/) · [源码文件](./417%20Pacific%20Atlantic%20Water%20Flow.js)
+> [力扣中文题面](https://leetcode.cn/problems/pacific-atlantic-water-flow/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pacific-atlantic-water-flow/description/) | 源码：[JavaScript](./417%20Pacific%20Atlantic%20Water%20Flow.js) · [Go](./417%20Pacific%20Atlantic%20Water%20Flow.go) · [Rust](./417%20Pacific%20Atlantic%20Water%20Flow.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[417 Pacific Atlantic Water Flow.js](./417%20Pacific%20Atlantic%20Water%20Flow.js)
 
 ```javascript
@@ -148,9 +150,136 @@ var pacificAtlantic = function (heights) {
 };
 ```
 
+### Go
+
+> 源码：[417 Pacific Atlantic Water Flow.go](./417%20Pacific%20Atlantic%20Water%20Flow.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pacific-atlantic-water-flow/description/
+
+func pacificAtlantic(heights [][]int) [][]int {
+	m, n := len(heights), len(heights[0])
+	vis1 := make([][]bool, m)
+	vis2 := make([][]bool, m)
+	for i := range vis1 {
+		vis1[i] = make([]bool, n)
+		vis2[i] = make([]bool, n)
+	}
+	q1, q2 := [][2]int{}, [][2]int{}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+
+	for i := 0; i < m; i++ {
+		q1 = append(q1, [2]int{i, 0})
+		vis1[i][0] = true
+		q2 = append(q2, [2]int{i, n - 1})
+		vis2[i][n-1] = true
+	}
+	for j := 0; j < n; j++ {
+		q1 = append(q1, [2]int{0, j})
+		vis1[0][j] = true
+		q2 = append(q2, [2]int{m - 1, j})
+		vis2[m-1][j] = true
+	}
+
+	bfs := func(q [][2]int, vis [][]bool) {
+		for len(q) > 0 {
+			x, y := q[0][0], q[0][1]
+			q = q[1:]
+			for k := 0; k < 4; k++ {
+				nx, ny := x+dirs[k], y+dirs[k+1]
+				if nx >= 0 && nx < m && ny >= 0 && ny < n &&
+					!vis[nx][ny] && heights[nx][ny] >= heights[x][y] {
+					vis[nx][ny] = true
+					q = append(q, [2]int{nx, ny})
+				}
+			}
+		}
+	}
+
+	bfs(q1, vis1)
+	bfs(q2, vis2)
+
+	var ans [][]int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if vis1[i][j] && vis2[i][j] {
+				ans = append(ans, []int{i, j})
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[417 Pacific Atlantic Water Flow.rs](./417%20Pacific%20Atlantic%20Water%20Flow.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pacific-atlantic-water-flow/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn pacific_atlantic(heights: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let (m, n) = (heights.len(), heights[0].len());
+        let mut vis1 = vec![vec![false; n]; m];
+        let mut vis2 = vec![vec![false; n]; m];
+        let mut q1 = VecDeque::new();
+        let mut q2 = VecDeque::new();
+        let dirs = [-1, 0, 1, 0, -1];
+
+        for i in 0..m {
+            q1.push_back((i, 0));
+            vis1[i][0] = true;
+            q2.push_back((i, n - 1));
+            vis2[i][n - 1] = true;
+        }
+        for j in 0..n {
+            q1.push_back((0, j));
+            vis1[0][j] = true;
+            q2.push_back((m - 1, j));
+            vis2[m - 1][j] = true;
+        }
+
+        let bfs = |q: &mut VecDeque<(usize, usize)>, vis: &mut Vec<Vec<bool>>| {
+            while let Some((x, y)) = q.pop_front() {
+                for k in 0..4 {
+                    let nx = x as i32 + dirs[k];
+                    let ny = y as i32 + dirs[k + 1];
+                    if nx >= 0
+                        && nx < m as i32
+                        && ny >= 0
+                        && ny < n as i32
+                        && !vis[nx as usize][ny as usize]
+                        && heights[nx as usize][ny as usize] >= heights[x][y]
+                    {
+                        vis[nx as usize][ny as usize] = true;
+                        q.push_back((nx as usize, ny as usize));
+                    }
+                }
+            }
+        };
+
+        bfs(&mut q1, &mut vis1);
+        bfs(&mut q2, &mut vis2);
+
+        let mut ans = vec![];
+        for i in 0..m {
+            for j in 0..n {
+                if vis1[i][j] && vis2[i][j] {
+                    ans.push(vec![i as i32, j as i32]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #417](https://leetcode.cn/problems/pacific-atlantic-water-flow/description/) · [LeetCode #417](https://leetcode.com/problems/pacific-atlantic-water-flow/description/)。

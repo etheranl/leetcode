@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number-iii/description/) · [源码文件](./248%20Strobogrammatic%20Number%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/strobogrammatic-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strobogrammatic-number-iii/description/) | 源码：[JavaScript](./248%20Strobogrammatic%20Number%20III.js) · [Go](./248%20Strobogrammatic%20Number%20III.go) · [Rust](./248%20Strobogrammatic%20Number%20III.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[248 Strobogrammatic Number III.js](./248%20Strobogrammatic%20Number%20III.js)
 
 ```javascript
@@ -177,9 +179,111 @@ var strobogrammaticInRange = function(low, high) {
 };
 ```
 
+### Go
+
+> 源码：[248 Strobogrammatic Number III.go](./248%20Strobogrammatic%20Number%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strobogrammatic-number-iii/description/
+
+func strobogrammaticInRange(low string, high string) int {
+	n := 0
+	var dfs func(int) []string
+	dfs = func(u int) []string {
+		if u == 0 {
+			return []string{""}
+		}
+		if u == 1 {
+			return []string{"0", "1", "8"}
+		}
+		var ans []string
+		pairs := [][]string{{"1", "1"}, {"8", "8"}, {"6", "9"}, {"9", "6"}}
+		for _, v := range dfs(u - 2) {
+			for _, p := range pairs {
+				ans = append(ans, p[0]+v+p[1])
+			}
+			if u != n {
+				ans = append(ans, "0"+v+"0")
+			}
+		}
+		return ans
+	}
+	a, b := len(low), len(high)
+	l, _ := strconv.Atoi(low)
+	r, _ := strconv.Atoi(high)
+	ans := 0
+	for n = a; n <= b; n++ {
+		for _, s := range dfs(n) {
+			v, _ := strconv.Atoi(s)
+			if l <= v && v <= r {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[248 Strobogrammatic Number III.rs](./248%20Strobogrammatic%20Number%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strobogrammatic-number-iii/description/
+
+impl Solution {
+    pub fn strobogrammatic_in_range(low: String, high: String) -> i32 {
+        let mut res = 0;
+        let low: Vec<char> = low.chars().collect();
+        let high: Vec<char> = high.chars().collect();
+        for size in low.len()..=high.len() {
+            let mut cur = vec!['0'; size];
+            Self::dfs(size, 0, &mut cur, &mut res, &low, &high);
+        }
+        res
+    }
+
+    fn dfs(
+        size: usize,
+        start: usize,
+        cur: &mut Vec<char>,
+        all: &mut i32,
+        low: &[char],
+        high: &[char],
+    ) {
+        if start >= (1 + size) / 2 {
+            if size > 1 && cur[0] == '0' {
+                return;
+            }
+            if size == low.len() && cur.as_slice() < low {
+                return;
+            }
+            if size == high.len() && cur.as_slice() > high {
+                return;
+            }
+            *all += 1;
+        } else {
+            if start == size - 1 - start {
+                for &c in &['0', '1', '8'] {
+                    cur[start] = c;
+                    Self::dfs(size, start + 1, cur, all, low, high);
+                }
+            } else {
+                for &(a, b) in &[('0', '0'), ('1', '1'), ('6', '9'), ('8', '8'), ('9', '6')] {
+                    cur[start] = a;
+                    cur[size - 1 - start] = b;
+                    Self::dfs(size, start + 1, cur, all, low, high);
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #248](https://leetcode.cn/problems/strobogrammatic-number-iii/description/) · [LeetCode #248](https://leetcode.com/problems/strobogrammatic-number-iii/description/)。

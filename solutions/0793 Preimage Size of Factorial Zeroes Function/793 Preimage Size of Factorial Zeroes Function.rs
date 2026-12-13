@@ -1,0 +1,35 @@
+// @desc see:https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    // Number of trailing zeros in (5 * n)!: https://oeis.org/A191610.
+    fn f(mut n: u32) -> u32 {
+        let mut result = 0;
+
+        while n != 0 {
+            result += n;
+            n /= 5;
+        }
+
+        result
+    }
+
+    pub fn preimage_size_fzf(k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut left = (k + 1) * 4 / 5;
+        let mut right = k;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            match Self::f(middle).cmp(&k) {
+                Ordering::Less => left = middle + 1,
+                Ordering::Equal => return 5,
+                Ordering::Greater => right = middle,
+            }
+        }
+
+        if Self::f(left) == k { 5 } else { 0 }
+    }
+}

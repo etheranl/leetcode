@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`拓扑排序`、`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-value-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-value-in-a-grid/description/) · [源码文件](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-value-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-value-in-a-grid/description/) | 源码：[JavaScript](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.js) · [Go](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.go) · [Rust](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2371 Minimize Maximum Value in a Grid.js](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.js)
 
 ```javascript
@@ -130,9 +132,73 @@ function minScore(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2371 Minimize Maximum Value in a Grid.go](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-maximum-value-in-a-grid/description/
+
+func minScore(grid [][]int) [][]int {
+	m, n := len(grid), len(grid[0])
+	nums := [][]int{}
+	for i, row := range grid {
+		for j, v := range row {
+			nums = append(nums, []int{v, i, j})
+		}
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[i][0] < nums[j][0] })
+	rowMax := make([]int, m)
+	colMax := make([]int, n)
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for _, num := range nums {
+		i, j := num[1], num[2]
+		ans[i][j] = max(rowMax[i], colMax[j]) + 1
+		rowMax[i] = ans[i][j]
+		colMax[j] = ans[i][j]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2371 Minimize Maximum Value in a Grid.rs](./2371%20Minimize%20Maximum%20Value%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-maximum-value-in-a-grid/description/
+
+impl Solution {
+    pub fn min_score(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut nums = Vec::with_capacity(m * n);
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &v) in row.iter().enumerate() {
+                nums.push((v, i, j));
+            }
+        }
+        nums.sort_unstable_by_key(|x| x.0);
+        let mut row_max = vec![0i32; m];
+        let mut col_max = vec![0i32; n];
+        let mut ans = vec![vec![0i32; n]; m];
+        for (_, i, j) in nums {
+            let val = row_max[i].max(col_max[j]) + 1;
+            ans[i][j] = val;
+            row_max[i] = val;
+            col_max[j] = val;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2371](https://leetcode.cn/problems/minimize-maximum-value-in-a-grid/description/) · [LeetCode #2371](https://leetcode.com/problems/minimize-maximum-value-in-a-grid/description/)。

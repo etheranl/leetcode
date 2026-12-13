@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-most-frequent-vowel-and-consonant/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-most-frequent-vowel-and-consonant/description/) · [源码文件](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-most-frequent-vowel-and-consonant/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-most-frequent-vowel-and-consonant/description/) | 源码：[JavaScript](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.js) · [Go](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.go) · [Rust](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3541 Find Most Frequent Vowel and Consonant.js](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.js)
 
 ```javascript
@@ -135,9 +137,63 @@ function maxFreqSum(s) {
 }
 ```
 
+### Go
+
+> 源码：[3541 Find Most Frequent Vowel and Consonant.go](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-most-frequent-vowel-and-consonant/description/
+
+func maxFreqSum(s string) int {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	a, b := 0, 0
+	for i := range cnt {
+		c := byte(i + 'a')
+		if c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' {
+			a = max(a, cnt[i])
+		} else {
+			b = max(b, cnt[i])
+		}
+	}
+	return a + b
+}
+```
+
+### Rust
+
+> 源码：[3541 Find Most Frequent Vowel and Consonant.rs](./3541%20Find%20Most%20Frequent%20Vowel%20and%20Consonant.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-most-frequent-vowel-and-consonant/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_freq_sum(s: String) -> i32 {
+        let mut cnt: HashMap<char, i32> = HashMap::new();
+        for c in s.chars() {
+            *cnt.entry(c).or_insert(0) += 1;
+        }
+        let mut a = 0;
+        let mut b = 0;
+        for (c, v) in cnt {
+            if "aeiou".contains(c) {
+                a = a.max(v);
+            } else {
+                b = b.max(v);
+            }
+        }
+        a + b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3541](https://leetcode.cn/problems/find-most-frequent-vowel-and-consonant/description/) · [LeetCode #3541](https://leetcode.com/problems/find-most-frequent-vowel-and-consonant/description/)。

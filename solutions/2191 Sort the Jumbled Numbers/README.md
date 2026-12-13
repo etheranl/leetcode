@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-the-jumbled-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-jumbled-numbers/description/) · [源码文件](./2191%20Sort%20the%20Jumbled%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-the-jumbled-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-jumbled-numbers/description/) | 源码：[JavaScript](./2191%20Sort%20the%20Jumbled%20Numbers.js) · [Go](./2191%20Sort%20the%20Jumbled%20Numbers.go) · [Rust](./2191%20Sort%20the%20Jumbled%20Numbers.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2191 Sort the Jumbled Numbers.js](./2191%20Sort%20the%20Jumbled%20Numbers.js)
 
 ```javascript
@@ -134,9 +136,82 @@ var sortJumbled = function (mapping, nums) {
 };
 ```
 
+### Go
+
+> 源码：[2191 Sort the Jumbled Numbers.go](./2191%20Sort%20the%20Jumbled%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-the-jumbled-numbers/description/
+
+func sortJumbled(mapping []int, nums []int) (ans []int) {
+	n := len(nums)
+	f := func(x int) (y int) {
+		if x == 0 {
+			return mapping[0]
+		}
+		for k := 1; x > 0; x /= 10 {
+			v := mapping[x%10]
+			y = k*v + y
+			k *= 10
+		}
+		return
+	}
+	arr := make([][2]int, n)
+	for i, x := range nums {
+		arr[i] = [2]int{f(x), i}
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i][0] < arr[j][0] || arr[i][0] == arr[j][0] && arr[i][1] < arr[j][1] })
+	for _, p := range arr {
+		ans = append(ans, nums[p[1]])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2191 Sort the Jumbled Numbers.rs](./2191%20Sort%20the%20Jumbled%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-the-jumbled-numbers/description/
+
+impl Solution {
+    pub fn sort_jumbled(mapping: Vec<i32>, nums: Vec<i32>) -> Vec<i32> {
+        let f = |x: i32| -> i32 {
+            if x == 0 {
+                return mapping[0];
+            }
+            let mut y = 0;
+            let mut k = 1;
+            let mut num = x;
+            while num != 0 {
+                let v = mapping[(num % 10) as usize];
+                y = k * v + y;
+                k *= 10;
+                num /= 10;
+            }
+            y
+        };
+
+        let n = nums.len();
+        let mut arr: Vec<(i32, usize)> = Vec::with_capacity(n);
+        for i in 0..n {
+            arr.push((f(nums[i]), i));
+        }
+        arr.sort();
+
+        let mut ans: Vec<i32> = Vec::with_capacity(n);
+        for (_, i) in arr {
+            ans.push(nums[i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2191](https://leetcode.cn/problems/sort-the-jumbled-numbers/description/) · [LeetCode #2191](https://leetcode.com/problems/sort-the-jumbled-numbers/description/)。

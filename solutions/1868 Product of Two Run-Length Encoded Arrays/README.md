@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/product-of-two-run-length-encoded-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/product-of-two-run-length-encoded-arrays/description/) · [源码文件](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/product-of-two-run-length-encoded-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/product-of-two-run-length-encoded-arrays/description/) | 源码：[JavaScript](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.js) · [Go](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.go) · [Rust](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1868 Product of Two Run-Length Encoded Arrays.js](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.js)
 
 ```javascript
@@ -148,10 +150,80 @@ var findRLEArray = function(encoded1, encoded2) {
 };
 ```
 
+### Go
+
+> 源码：[1868 Product of Two Run-Length Encoded Arrays.go](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/product-of-two-run-length-encoded-arrays/description/
+
+func findRLEArray(encoded1 [][]int, encoded2 [][]int) (ans [][]int) {
+	j := 0
+	for _, e := range encoded1 {
+		vi, fi := e[0], e[1]
+		for fi > 0 {
+			f := min(fi, encoded2[j][1])
+			v := vi * encoded2[j][0]
+			if len(ans) > 0 && ans[len(ans)-1][0] == v {
+				ans[len(ans)-1][1] += f
+			} else {
+				ans = append(ans, []int{v, f})
+			}
+			fi -= f
+			encoded2[j][1] -= f
+			if encoded2[j][1] == 0 {
+				j++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1868 Product of Two Run-Length Encoded Arrays.rs](./1868%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/product-of-two-run-length-encoded-arrays/description/
+
+impl Solution {
+    pub fn find_rle_array(encoded1: Vec<Vec<i32>>, encoded2: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut ans: Vec<Vec<i32>> = Vec::new();
+        let mut j = 0usize;
+        let mut rem2 = encoded2[0][1];
+        for e in encoded1 {
+            let vi = e[0];
+            let mut fi = e[1];
+            while fi > 0 {
+                let f = fi.min(rem2);
+                let v = vi * encoded2[j][0];
+                if let Some(last) = ans.last_mut()
+                    && last[0] == v
+                {
+                    last[1] += f;
+                } else {
+                    ans.push(vec![v, f]);
+                }
+                fi -= f;
+                rem2 -= f;
+                if rem2 == 0 {
+                    j += 1;
+                    if j < encoded2.len() {
+                        rem2 = encoded2[j][1];
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1868](https://leetcode.cn/problems/product-of-two-run-length-encoded-arrays/description/) · [LeetCode #1868](https://leetcode.com/problems/product-of-two-run-length-encoded-arrays/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-number-in-infinite-set/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-in-infinite-set/description/) · [源码文件](./2336%20Smallest%20Number%20in%20Infinite%20Set.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-number-in-infinite-set/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-number-in-infinite-set/description/) | 源码：[JavaScript](./2336%20Smallest%20Number%20in%20Infinite%20Set.js) · [Go](./2336%20Smallest%20Number%20in%20Infinite%20Set.go) · [Rust](./2336%20Smallest%20Number%20in%20Infinite%20Set.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2336 Smallest Number in Infinite Set.js](./2336%20Smallest%20Number%20in%20Infinite%20Set.js)
 
 ```javascript
@@ -141,9 +143,80 @@ SmallestInfiniteSet.prototype.addBack = function(num) {
 };
 ```
 
+### Go
+
+> 源码：[2336 Smallest Number in Infinite Set.go](./2336%20Smallest%20Number%20in%20Infinite%20Set.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-number-in-infinite-set/description/
+
+type SmallestInfiniteSet struct {
+	s *treemap.Map
+}
+
+func Constructor() SmallestInfiniteSet {
+	s := treemap.NewWithIntComparator()
+	for i := 1; i <= 1000; i++ {
+		s.Put(i, nil)
+	}
+	return SmallestInfiniteSet{s}
+}
+
+func (this *SmallestInfiniteSet) PopSmallest() int {
+	x, _ := this.s.Min()
+	this.s.Remove(x.(int))
+	return x.(int)
+}
+
+func (this *SmallestInfiniteSet) AddBack(num int) {
+	this.s.Put(num, nil)
+}
+
+/**
+ * Your SmallestInfiniteSet object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.PopSmallest();
+ * obj.AddBack(num);
+ */
+```
+
+### Rust
+
+> 源码：[2336 Smallest Number in Infinite Set.rs](./2336%20Smallest%20Number%20in%20Infinite%20Set.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-number-in-infinite-set/description/
+
+use std::collections::BTreeSet;
+
+struct SmallestInfiniteSet {
+    s: BTreeSet<i32>,
+}
+
+impl SmallestInfiniteSet {
+    fn new() -> Self {
+        let mut set = BTreeSet::new();
+        for i in 1..=1000 {
+            set.insert(i);
+        }
+        SmallestInfiniteSet { s: set }
+    }
+
+    fn pop_smallest(&mut self) -> i32 {
+        let x = *self.s.iter().next().unwrap();
+        self.s.remove(&x);
+        x
+    }
+
+    fn add_back(&mut self, num: i32) {
+        self.s.insert(num);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2336](https://leetcode.cn/problems/smallest-number-in-infinite-set/description/) · [LeetCode #2336](https://leetcode.com/problems/smallest-number-in-infinite-set/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`二分查找`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/avoid-flood-in-the-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/avoid-flood-in-the-city/description/) · [源码文件](./1488%20Avoid%20Flood%20in%20The%20City.js)
+> [力扣中文题面](https://leetcode.cn/problems/avoid-flood-in-the-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/avoid-flood-in-the-city/description/) | 源码：[JavaScript](./1488%20Avoid%20Flood%20in%20The%20City.js) · [Go](./1488%20Avoid%20Flood%20in%20The%20City.go) · [Rust](./1488%20Avoid%20Flood%20in%20The%20City.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1488 Avoid Flood in The City.js](./1488%20Avoid%20Flood%20in%20The%20City.js)
 
 ```javascript
@@ -171,9 +173,84 @@ var avoidFlood = function(rains) {
 };
 ```
 
+### Go
+
+> 源码：[1488 Avoid Flood in The City.go](./1488%20Avoid%20Flood%20in%20The%20City.go)
+
+```go
+// @desc see:https://leetcode.com/problems/avoid-flood-in-the-city/description/
+
+func avoidFlood(rains []int) []int {
+	n := len(rains)
+	ans := make([]int, n)
+	for i := range ans {
+		ans[i] = -1
+	}
+
+	sunny := redblacktree.New[int, struct{}]()
+	rainy := map[int]int{}
+
+	for i, v := range rains {
+		if v > 0 {
+			if last, ok := rainy[v]; ok {
+				node, found := sunny.Ceiling(last + 1)
+				if !found {
+					return []int{}
+				}
+				t := node.Key
+				ans[t] = v
+				sunny.Remove(t)
+			}
+			rainy[v] = i
+		} else {
+			sunny.Put(i, struct{}{})
+			ans[i] = 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1488 Avoid Flood in The City.rs](./1488%20Avoid%20Flood%20in%20The%20City.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/avoid-flood-in-the-city/description/
+
+use std::collections::{BTreeSet, HashMap};
+
+impl Solution {
+    pub fn avoid_flood(rains: Vec<i32>) -> Vec<i32> {
+        let n = rains.len();
+        let mut ans = vec![-1; n];
+        let mut sunny = BTreeSet::new();
+        let mut rainy = HashMap::new();
+
+        for (i, &v) in rains.iter().enumerate() {
+            if v > 0 {
+                if let Some(&last) = rainy.get(&v) {
+                    if let Some(&t) = sunny.range((last + 1) as usize..).next() {
+                        ans[t] = v;
+                        sunny.remove(&t);
+                    } else {
+                        return vec![];
+                    }
+                }
+                rainy.insert(v, i as i32);
+            } else {
+                sunny.insert(i);
+                ans[i] = 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1488](https://leetcode.cn/problems/avoid-flood-in-the-city/description/) · [LeetCode #1488](https://leetcode.com/problems/avoid-flood-in-the-city/description/)。

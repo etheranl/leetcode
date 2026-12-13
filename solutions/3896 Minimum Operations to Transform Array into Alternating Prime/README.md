@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`、`二分查找`、`数论`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-array-into-alternating-prime/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-array-into-alternating-prime/description/) · [源码文件](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-array-into-alternating-prime/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-array-into-alternating-prime/description/) | 源码：[JavaScript](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.js) · [Go](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.go) · [Rust](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3896 Minimum Operations to Transform Array into Alternating Prime.js](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.js)
 
 ```javascript
@@ -198,9 +200,109 @@ function minOperations(nums) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3896 Minimum Operations to Transform Array into Alternating Prime.go](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-array-into-alternating-prime/description/
+
+const MX = 200000
+
+var isPrime = func() []bool {
+	p := make([]bool, MX+1)
+	for i := range p {
+		p[i] = true
+	}
+	p[0], p[1] = false, false
+	for i := 2; i <= MX/i; i++ {
+		if p[i] {
+			for j := i * i; j <= MX; j += i {
+				p[j] = false
+			}
+		}
+	}
+	return p
+}()
+
+var primes = func() []int {
+	var res []int
+	for i := 2; i <= MX; i++ {
+		if isPrime[i] {
+			res = append(res, i)
+		}
+	}
+	return res
+}()
+
+func minOperations(nums []int) (ans int) {
+	for i, x := range nums {
+		if i%2 == 0 {
+			j := sort.SearchInts(primes, x)
+			ans += primes[j] - x
+		} else if isPrime[x] {
+			if x == 2 {
+				ans += 2
+			} else {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3896 Minimum Operations to Transform Array into Alternating Prime.rs](./3896%20Minimum%20Operations%20to%20Transform%20Array%20into%20Alternating%20Prime.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-array-into-alternating-prime/description/
+
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        static SIEVE: OnceLock<(Vec<bool>, Vec<i32>)> = OnceLock::new();
+        let (is_prime, primes) = SIEVE.get_or_init(|| {
+            const MX: usize = 200_000;
+            let mut p = vec![true; MX + 1];
+            p[0] = false;
+            p[1] = false;
+            let mut i = 2;
+            while i * i <= MX {
+                if p[i] {
+                    for j in (i * i..=MX).step_by(i) {
+                        p[j] = false;
+                    }
+                }
+                i += 1;
+            }
+            let pr: Vec<i32> = (2..=MX).filter(|&x| p[x]).map(|x| x as i32).collect();
+            (p, pr)
+        });
+
+        let mut ans = 0;
+        for (i, &x) in nums.iter().enumerate() {
+            if i % 2 == 0 {
+                let j = primes.partition_point(|&p| p < x);
+                ans += primes[j] - x;
+            } else if x >= 0 && (x as usize) < is_prime.len() && is_prime[x as usize] {
+                if x == 2 {
+                    ans += 2;
+                } else {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3896](https://leetcode.cn/problems/minimum-operations-to-transform-array-into-alternating-prime/description/) · [LeetCode #3896](https://leetcode.com/problems/minimum-operations-to-transform-array-into-alternating-prime/description/)。

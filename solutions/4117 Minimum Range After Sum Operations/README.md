@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-range-after-sum-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-range-after-sum-operations/description/) · [源码文件](./4117%20Minimum%20Range%20After%20Sum%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-range-after-sum-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-range-after-sum-operations/description/) | 源码：[JavaScript](./4117%20Minimum%20Range%20After%20Sum%20Operations.js) · [Go](./4117%20Minimum%20Range%20After%20Sum%20Operations.go) · [Rust](./4117%20Minimum%20Range%20After%20Sum%20Operations.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4117 Minimum Range After Sum Operations.js](./4117%20Minimum%20Range%20After%20Sum%20Operations.js)
 
 ```javascript
@@ -144,9 +146,54 @@ function minRange(a, b, c) {
 }
 ```
 
+### Go
+
+> 源码：[4117 Minimum Range After Sum Operations.go](./4117%20Minimum%20Range%20After%20Sum%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-range-after-sum-operations/description/
+
+func minRange(a int, b int, c int) int {
+	nums := []int{a, b, c}
+	sort.Ints(nums)
+	return min(nums[2]-nums[0], nums[1])
+}
+```
+
+### Rust
+
+> 源码：[4117 Minimum Range After Sum Operations.rs](./4117%20Minimum%20Range%20After%20Sum%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-range-after-sum-operations/description/
+
+impl Solution {
+    pub fn min_range(a: i32, b: i32, c: i32) -> i32 {
+        let mut a = a.cast_unsigned();
+        let mut b = b.cast_unsigned();
+        let mut c = c.cast_unsigned();
+
+        if b < a {
+            (a, b) = (b, a);
+        }
+
+        if c < b {
+            if c < a {
+                (a, b, c) = (c, a, b);
+            } else {
+                (b, c) = (c, b);
+            }
+        }
+
+        b.min(c - a).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4117](https://leetcode.cn/problems/minimum-range-after-sum-operations/description/) · [LeetCode #4117](https://leetcode.com/problems/minimum-range-after-sum-operations/description/)。

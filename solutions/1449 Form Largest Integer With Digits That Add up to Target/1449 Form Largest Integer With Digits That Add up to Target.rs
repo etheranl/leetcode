@@ -1,0 +1,46 @@
+// @desc see:https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/description/
+
+impl Solution {
+    pub fn largest_number(cost: Vec<i32>, target: i32) -> String {
+        let cost: &[_; 9] = cost.as_slice().try_into().ok().unwrap();
+        let mut target = target.cast_unsigned() as usize;
+        let mut cache = vec![(0_u16, 0_u16); target + 1].into_boxed_slice();
+
+        cache[0].0 = u16::MAX;
+
+        for current_cost in 1..=target {
+            cache[current_cost] = cost
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &digit_cost)| {
+                    let prev_length = cache.get(current_cost.wrapping_sub(digit_cost.cast_unsigned() as _))?.1;
+
+                    (prev_length != u16::MAX).then_some((i, prev_length))
+                })
+                .max_by_key(|&(_, prev_length)| prev_length)
+                .map_or((u16::MAX, u16::MAX), |(i, length)| (i as _, length + 1));
+        }
+
+        let mut node = cache[target];
+
+        if node.1 == u16::MAX {
+            String::from("0")
+        } else {
+            let mut result = Vec::with_capacity(usize::from(node.1));
+
+            loop {
+                result.push(b'1' + node.0 as u8);
+
+                target -= cost[usize::from(node.0)].cast_unsigned() as usize;
+
+                if target == 0 {
+                    break;
+                }
+
+                node = cache[target];
+            }
+
+            String::from_utf8(result).unwrap()
+        }
+    }
+}

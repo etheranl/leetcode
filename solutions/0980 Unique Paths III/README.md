@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`哈密顿通路`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-paths-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths-iii/description/) · [源码文件](./980%20Unique%20Paths%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-paths-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths-iii/description/) | 源码：[JavaScript](./980%20Unique%20Paths%20III.js) · [Go](./980%20Unique%20Paths%20III.go) · [Rust](./980%20Unique%20Paths%20III.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[980 Unique Paths III.js](./980%20Unique%20Paths%20III.js)
 
 ```javascript
@@ -160,9 +162,126 @@ var uniquePathsIII = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[980 Unique Paths III.go](./980%20Unique%20Paths%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-paths-iii/description/
+
+func uniquePathsIII(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	cnt := 0
+	vis := make([][]bool, m)
+	x, y := 0, 0
+	for i, row := range grid {
+		vis[i] = make([]bool, n)
+		for j, v := range row {
+			if v == 0 {
+				cnt++
+			} else if v == 1 {
+				x, y = i, j
+			}
+		}
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if grid[i][j] == 2 {
+			if k == cnt+1 {
+				return 1
+			}
+			return 0
+		}
+		ans := 0
+		for h := 0; h < 4; h++ {
+			x, y := i+dirs[h], j+dirs[h+1]
+			if x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] && grid[x][y] != -1 {
+				vis[x][y] = true
+				ans += dfs(x, y, k+1)
+				vis[x][y] = false
+			}
+		}
+		return ans
+	}
+	vis[x][y] = true
+	return dfs(x, y, 0)
+}
+```
+
+### Rust
+
+> 源码：[980 Unique Paths III.rs](./980%20Unique%20Paths%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-paths-iii/description/
+
+use std::num::NonZeroU8;
+
+impl Solution {
+    fn helper(state: u32, rows: u8, columns: NonZeroU8, start: u8, end: u8, result: &mut i32) {
+        if start == end {
+            if state == (1 << (columns.get() * rows)) - 1 {
+                *result += 1;
+            }
+        } else {
+            let y = start / columns;
+            let x = start % columns;
+
+            for (valid, next) in [
+                (y != 0, start.wrapping_sub(columns.get())),
+                (x != 0, start.wrapping_sub(1)),
+                (x != columns.get() - 1, start + 1),
+                (y != rows - 1, start + columns.get()),
+            ] {
+                if valid {
+                    let probe = 1 << next;
+
+                    if state & probe == 0 {
+                        Self::helper(state | probe, rows, columns, next, end, result);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn unique_paths_iii(grid: Vec<Vec<i32>>) -> i32 {
+        let rows = grid.len() as _;
+        let columns = NonZeroU8::new(grid.first().map_or(0, Vec::len) as u8).unwrap();
+        let mut state = 0;
+        let mut start = 0;
+        let mut end = 0;
+        let mut i = 0_u8;
+
+        for row in &grid {
+            for &value in row {
+                match value {
+                    -1 => state |= 1 << i,
+                    0 => {}
+                    1 => {
+                        state |= 1 << i;
+                        start = i;
+                    }
+                    _ => end = i,
+                }
+
+                i += 1;
+            }
+        }
+
+        let mut result = 0;
+
+        Self::helper(state, rows, columns, start, end, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #980](https://leetcode.cn/problems/unique-paths-iii/description/) · [LeetCode #980](https://leetcode.com/problems/unique-paths-iii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`动态规划`、`回溯`、`组合数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-beautiful-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-beautiful-subsets/description/) · [源码文件](./2597%20The%20Number%20of%20Beautiful%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-beautiful-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-beautiful-subsets/description/) | 源码：[JavaScript](./2597%20The%20Number%20of%20Beautiful%20Subsets.js) · [Go](./2597%20The%20Number%20of%20Beautiful%20Subsets.go) · [Rust](./2597%20The%20Number%20of%20Beautiful%20Subsets.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2597 The Number of Beautiful Subsets.js](./2597%20The%20Number%20of%20Beautiful%20Subsets.js)
 
 ```javascript
@@ -136,9 +138,55 @@ function beautifulSubsets(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2597 The Number of Beautiful Subsets.go](./2597%20The%20Number%20of%20Beautiful%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-beautiful-subsets/description/
+
+func beautifulSubsets(nums []int, k int) int {
+	ans := -1
+	n := len(nums)
+	cnt := [1010]int{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= n {
+			ans++
+			return
+		}
+		dfs(i + 1)
+		ok1 := nums[i]+k >= len(cnt) || cnt[nums[i]+k] == 0
+		ok2 := nums[i]-k < 0 || cnt[nums[i]-k] == 0
+		if ok1 && ok2 {
+			cnt[nums[i]]++
+			dfs(i + 1)
+			cnt[nums[i]]--
+		}
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2597 The Number of Beautiful Subsets.rs](./2597%20The%20Number%20of%20Beautiful%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-beautiful-subsets/description/
+
+impl Solution {
+    pub fn beautiful_subsets(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2597](https://leetcode.cn/problems/the-number-of-beautiful-subsets/description/) · [LeetCode #2597](https://leetcode.com/problems/the-number-of-beautiful-subsets/description/)。

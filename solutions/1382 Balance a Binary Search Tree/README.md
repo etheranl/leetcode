@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`树`、`深度优先搜索`、`二叉搜索树`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/balance-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balance-a-binary-search-tree/description/) · [源码文件](./1382%20Balance%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/balance-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/balance-a-binary-search-tree/description/) | 源码：[JavaScript](./1382%20Balance%20a%20Binary%20Search%20Tree.js) · [Go](./1382%20Balance%20a%20Binary%20Search%20Tree.go) · [Rust](./1382%20Balance%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1382 Balance a Binary Search Tree.js](./1382%20Balance%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -130,9 +132,120 @@ function balanceBST(root) {
 }
 ```
 
+### Go
+
+> 源码：[1382 Balance a Binary Search Tree.go](./1382%20Balance%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/balance-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func balanceBST(root *TreeNode) *TreeNode {
+	ans := []int{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		ans = append(ans, root.Val)
+		dfs(root.Right)
+	}
+	var build func(i, j int) *TreeNode
+	build = func(i, j int) *TreeNode {
+		if i > j {
+			return nil
+		}
+		mid := (i + j) >> 1
+		left := build(i, mid-1)
+		right := build(mid+1, j)
+		return &TreeNode{Val: ans[mid], Left: left, Right: right}
+	}
+	dfs(root)
+	return build(0, len(ans)-1)
+}
+```
+
+### Rust
+
+> 源码：[1382 Balance a Binary Search Tree.rs](./1382%20Balance%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/balance-a-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::iter;
+use std::rc::Rc;
+
+impl Solution {
+    fn count_nodes(node: Option<&RefCell<TreeNode>>, result: &mut u32) {
+        if let Some(node) = node {
+            *result += 1;
+
+            let node = node.borrow();
+
+            Self::count_nodes(node.left.as_deref(), result);
+            Self::count_nodes(node.right.as_deref(), result);
+        }
+    }
+
+    fn iter_nodes(root: Option<Rc<RefCell<TreeNode>>>) -> impl Iterator<Item = Rc<RefCell<TreeNode>>> {
+        let mut state = root;
+        let mut stack = Vec::new();
+
+        iter::from_fn(move || {
+            while let Some(node) = state.take() {
+                state.clone_from(&RefCell::borrow(&node).left);
+                stack.push(node);
+            }
+
+            stack
+                .pop()
+                .inspect(|node| state.clone_from(&RefCell::borrow(node).right))
+        })
+    }
+
+    fn balance(iter: &mut impl Iterator<Item = Rc<RefCell<TreeNode>>>, count: u32) -> Option<Rc<RefCell<TreeNode>>> {
+        (count != 0).then(|| {
+            let child_nodes = count - 1;
+            let left_child_nodes = child_nodes / 2;
+            let right_child_nodes = child_nodes - left_child_nodes;
+            let left = Self::balance(iter, left_child_nodes);
+            let parent = iter.next().unwrap();
+            let right = Self::balance(iter, right_child_nodes);
+
+            let mut parent_ref = parent.borrow_mut();
+
+            parent_ref.left = left;
+            parent_ref.right = right;
+
+            drop(parent_ref);
+
+            parent
+        })
+    }
+
+    pub fn balance_bst(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut total_nodes = 0;
+
+        Self::count_nodes(root.as_deref(), &mut total_nodes);
+
+        Self::balance(&mut Self::iter_nodes(root), total_nodes)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1382](https://leetcode.cn/problems/balance-a-binary-search-tree/description/) · [LeetCode #1382](https://leetcode.com/problems/balance-a-binary-search-tree/description/)。

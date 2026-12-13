@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/filter-occupied-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-occupied-intervals/description/) · [源码文件](./3975%20Filter%20Occupied%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/filter-occupied-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filter-occupied-intervals/description/) | 源码：[JavaScript](./3975%20Filter%20Occupied%20Intervals.js) · [Go](./3975%20Filter%20Occupied%20Intervals.go) · [Rust](./3975%20Filter%20Occupied%20Intervals.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3975 Filter Occupied Intervals.js](./3975%20Filter%20Occupied%20Intervals.js)
 
 ```javascript
@@ -162,9 +164,103 @@ function filterOccupiedIntervals(occupiedIntervals, freeStart, freeEnd) {
 }
 ```
 
+### Go
+
+> 源码：[3975 Filter Occupied Intervals.go](./3975%20Filter%20Occupied%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/filter-occupied-intervals/description/
+
+func filterOccupiedIntervals(occupiedIntervals [][]int, freeStart int, freeEnd int) [][]int {
+    sort.Slice(occupiedIntervals, func(i, j int) bool {
+        return occupiedIntervals[i][0] < occupiedIntervals[j][0]
+    })
+
+    busy := [][]int{occupiedIntervals[0]}
+
+    for i := 1; i < len(occupiedIntervals); i++ {
+        cur := occupiedIntervals[i]
+        last := &busy[len(busy)-1]
+
+        if (*last)[1]+1 < cur[0] {
+            busy = append(busy, cur)
+        } else {
+            if cur[1] > (*last)[1] {
+                (*last)[1] = cur[1]
+            }
+        }
+    }
+
+    ans := [][]int{}
+
+    for _, it := range busy {
+        s, e := it[0], it[1]
+
+        if e < freeStart || s > freeEnd {
+            ans = append(ans, []int{s, e})
+        } else {
+            if s < freeStart {
+                ans = append(ans, []int{s, freeStart - 1})
+            }
+            if e > freeEnd {
+                ans = append(ans, []int{freeEnd + 1, e})
+            }
+        }
+    }
+
+    return ans
+}
+```
+
+### Rust
+
+> 源码：[3975 Filter Occupied Intervals.rs](./3975%20Filter%20Occupied%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/filter-occupied-intervals/description/
+
+impl Solution {
+    pub fn filter_occupied_intervals(
+        mut occupied_intervals: Vec<Vec<i32>>,
+        free_start: i32,
+        free_end: i32,
+    ) -> Vec<Vec<i32>> {
+        if occupied_intervals.is_empty() {
+            return Vec::new();
+        }
+        occupied_intervals.sort_unstable_by_key(|v| v[0]);
+
+        let mut busy: Vec<[i32; 2]> = vec![[occupied_intervals[0][0], occupied_intervals[0][1]]];
+        for cur in occupied_intervals.into_iter().skip(1) {
+            let last = busy.last_mut().unwrap();
+            if last[1] + 1 < cur[0] {
+                busy.push([cur[0], cur[1]]);
+            } else {
+                last[1] = last[1].max(cur[1]);
+            }
+        }
+
+        let mut ans = Vec::new();
+        for [s, e] in busy {
+            if e < free_start || s > free_end {
+                ans.push(vec![s, e]);
+            } else {
+                if s < free_start {
+                    ans.push(vec![s, free_start - 1]);
+                }
+                if e > free_end {
+                    ans.push(vec![free_end + 1, e]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3975](https://leetcode.cn/problems/filter-occupied-intervals/description/) · [LeetCode #3975](https://leetcode.com/problems/filter-occupied-intervals/description/)。

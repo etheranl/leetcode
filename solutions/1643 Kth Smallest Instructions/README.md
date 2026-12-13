@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-instructions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-instructions/description/) · [源码文件](./1643%20Kth%20Smallest%20Instructions.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-instructions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-instructions/description/) | 源码：[JavaScript](./1643%20Kth%20Smallest%20Instructions.js) · [Go](./1643%20Kth%20Smallest%20Instructions.go) · [Rust](./1643%20Kth%20Smallest%20Instructions.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1643 Kth Smallest Instructions.js](./1643%20Kth%20Smallest%20Instructions.js)
 
 ```javascript
@@ -169,10 +171,120 @@ function calculateCombinations(n, r) {
 }
 ```
 
+### Go
+
+> 源码：[1643 Kth Smallest Instructions.go](./1643%20Kth%20Smallest%20Instructions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-instructions/description/
+
+func kthSmallestPath(destination []int, k int) string {
+	v, h := destination[0], destination[1]
+	n := v + h
+	c := make([][]int, n+1)
+	for i := range c {
+		c[i] = make([]int, h+1)
+		c[i][0] = 1
+	}
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= h; j++ {
+			c[i][j] = c[i-1][j] + c[i-1][j-1]
+		}
+	}
+	ans := []byte{}
+	for i := 0; i < n; i++ {
+		if h == 0 {
+			ans = append(ans, 'V')
+		} else {
+			x := c[v+h-1][h-1]
+			if k > x {
+				ans = append(ans, 'V')
+				k -= x
+				v--
+			} else {
+				ans = append(ans, 'H')
+				h--
+			}
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1643 Kth Smallest Instructions.rs](./1643%20Kth%20Smallest%20Instructions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-instructions/description/
+
+use std::iter;
+
+impl Solution {
+    fn combinations(n: usize) -> Box<[u32]> {
+        let mut result = vec![0; n * n].into_boxed_slice();
+        let mut iter = result.chunks_exact_mut(n);
+        let mut prev_row = iter.next().unwrap();
+
+        prev_row[0] = 1;
+
+        for row in iter {
+            let mut top_left = 0;
+
+            for (value, &mut top) in row.iter_mut().zip(prev_row) {
+                *value = top_left + top;
+                top_left = top;
+            }
+
+            prev_row = row;
+        }
+
+        result
+    }
+
+    pub fn kth_smallest_path(destination: Vec<i32>, k: i32) -> String {
+        let [row, column] = destination.try_into().ok().unwrap();
+        let mut row = row.cast_unsigned() as usize;
+        let mut column = column.cast_unsigned() as usize;
+        let mut k = k.cast_unsigned();
+        let length = row + column;
+        let combinations = Self::combinations(length);
+        let mut result = String::with_capacity(length);
+
+        let (c, count) = loop {
+            let count = combinations[length * (row + column - 1) + row];
+
+            if k <= count {
+                result.push('H');
+                column -= 1;
+
+                if column == 0 {
+                    break ('V', row);
+                }
+            } else {
+                result.push('V');
+                row -= 1;
+
+                if row == 0 {
+                    break ('H', column);
+                }
+
+                k -= count;
+            }
+        };
+
+        result.extend(iter::repeat_n(c, count));
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1643](https://leetcode.cn/problems/kth-smallest-instructions/description/) · [LeetCode #1643](https://leetcode.com/problems/kth-smallest-instructions/description/)。

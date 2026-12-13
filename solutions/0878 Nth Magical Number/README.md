@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`、`容斥原理`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nth-magical-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nth-magical-number/description/) · [源码文件](./878%20Nth%20Magical%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/nth-magical-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nth-magical-number/description/) | 源码：[JavaScript](./878%20Nth%20Magical%20Number.js) · [Go](./878%20Nth%20Magical%20Number.go) · [Rust](./878%20Nth%20Magical%20Number.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[878 Nth Magical Number.js](./878%20Nth%20Magical%20Number.js)
 
 ```javascript
@@ -141,10 +143,90 @@ var nthMagicalNumber = function(n, a, b) {
 };
 ```
 
+### Go
+
+> 源码：[878 Nth Magical Number.go](./878%20Nth%20Magical%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nth-magical-number/description/
+
+func nthMagicalNumber(n int, a int, b int) int {
+	c := a * b / gcd(a, b)
+	const mod int = 1e9 + 7
+	r := (a + b) * n
+	return sort.Search(r, func(x int) bool { return x/a+x/b-x/c >= n }) % mod
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[878 Nth Magical Number.rs](./878%20Nth%20Magical%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nth-magical-number/description/
+
+const MODULUS: u64 = 1_000_000_007;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        loop {
+            if y == 0 {
+                return x;
+            }
+
+            x %= y;
+
+            if x == 0 {
+                return y;
+            }
+
+            y %= x;
+        }
+    }
+
+    fn mul_sub_div(lhs: u64, rhs: u64, subtract: u64, denominator: u64) -> u64 {
+        lhs.checked_mul(rhs).map_or_else(
+            || ((u128::from(lhs) * u128::from(rhs) - u128::from(subtract)) / u128::from(denominator)) as _,
+            |numerator| (numerator - subtract) / denominator,
+        )
+    }
+
+    pub fn nth_magical_number(n: i32, a: i32, b: i32) -> i32 {
+        let (n, a, b) = (n as u64, a as u64, b as u64);
+        let gcd = u64::from(Self::gcd(a as _, b as _));
+        let lcm = a * b / gcd;
+        let top = a * b * lcm;
+        let base = a * lcm + b * lcm - a * b;
+        let mut low = Self::mul_sub_div(top, n - 1, 0, base) + 1;
+        let mut high = Self::mul_sub_div(top, n + 2, 1, base);
+
+        while low < high {
+            let middle = u64::midpoint(low, high);
+
+            if middle / a + middle / b - middle / lcm < n {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+
+        (low % MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #878](https://leetcode.cn/problems/nth-magical-number/description/) · [LeetCode #878](https://leetcode.com/problems/nth-magical-number/description/)。

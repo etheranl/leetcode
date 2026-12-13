@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`多边形`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convex-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convex-polygon/description/) · [源码文件](./469%20Convex%20Polygon.js)
+> [力扣中文题面](https://leetcode.cn/problems/convex-polygon/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convex-polygon/description/) | 源码：[JavaScript](./469%20Convex%20Polygon.js) · [Go](./469%20Convex%20Polygon.go) · [Rust](./469%20Convex%20Polygon.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[469 Convex Polygon.js](./469%20Convex%20Polygon.js)
 
 ```javascript
@@ -128,9 +130,67 @@ var isConvex = function(points) {
 };
 ```
 
+### Go
+
+> 源码：[469 Convex Polygon.go](./469%20Convex%20Polygon.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convex-polygon/description/
+
+func isConvex(points [][]int) bool {
+	n := len(points)
+	pre, cur := 0, 0
+	for i := range points {
+		x1 := points[(i+1)%n][0] - points[i][0]
+		y1 := points[(i+1)%n][1] - points[i][1]
+		x2 := points[(i+2)%n][0] - points[i][0]
+		y2 := points[(i+2)%n][1] - points[i][1]
+		cur = x1*y2 - x2*y1
+		if cur != 0 {
+			if cur*pre < 0 {
+				return false
+			}
+			pre = cur
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[469 Convex Polygon.rs](./469%20Convex%20Polygon.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convex-polygon/description/
+
+impl Solution {
+    pub fn is_convex(points: Vec<Vec<i32>>) -> bool {
+        let n = points.len();
+        let mut positive = 0;
+        let mut negative = 0;
+        for i in 0..n {
+            let sign = Self::cross(&points[i], &points[(i + 1) % n], &points[(i + 2) % n]);
+            if sign >= 0 {
+                positive += 1;
+            }
+            if sign <= 0 {
+                negative += 1;
+            }
+        }
+        positive == n || negative == n
+    }
+
+    fn cross(a: &[i32], b: &[i32], c: &[i32]) -> i32 {
+        (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #469](https://leetcode.cn/problems/convex-polygon/description/) · [LeetCode #469](https://leetcode.com/problems/convex-polygon/description/)。

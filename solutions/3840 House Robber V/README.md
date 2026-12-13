@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/house-robber-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-v/description/) · [源码文件](./3840%20House%20Robber%20V.js)
+> [力扣中文题面](https://leetcode.cn/problems/house-robber-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-v/description/) | 源码：[JavaScript](./3840%20House%20Robber%20V.js) · [Go](./3840%20House%20Robber%20V.go) · [Rust](./3840%20House%20Robber%20V.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3840 House Robber V.js](./3840%20House%20Robber%20V.js)
 
 ```javascript
@@ -171,9 +173,63 @@ function rob(nums, colors) {
 }
 ```
 
+### Go
+
+> 源码：[3840 House Robber V.go](./3840%20House%20Robber%20V.go)
+
+```go
+// @desc see:https://leetcode.com/problems/house-robber-v/description/
+
+func rob(nums []int, colors []int) int64 {
+	n := len(nums)
+	var f int64 = 0
+	var g int64 = int64(nums[0])
+
+	for i := 1; i < n; i++ {
+		if colors[i-1] == colors[i] {
+			f, g = max(f, g), f+int64(nums[i])
+		} else {
+			f, g = max(f, g), max(f, g)+int64(nums[i])
+		}
+	}
+
+	return max(f, g)
+}
+```
+
+### Rust
+
+> 源码：[3840 House Robber V.rs](./3840%20House%20Robber%20V.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/house-robber-v/description/
+
+impl Solution {
+    pub fn rob(nums: Vec<i32>, colors: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut f: i64 = 0;
+        let mut g: i64 = nums[0] as i64;
+
+        for i in 1..n {
+            if colors[i - 1] == colors[i] {
+                let gg = f + nums[i] as i64;
+                f = f.max(g);
+                g = gg;
+            } else {
+                let gg = f.max(g) + nums[i] as i64;
+                f = f.max(g);
+                g = gg;
+            }
+        }
+
+        f.max(g)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3840](https://leetcode.cn/problems/house-robber-v/description/) · [LeetCode #3840](https://leetcode.com/problems/house-robber-v/description/)。

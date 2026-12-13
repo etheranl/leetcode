@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-have-distinct-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-have-distinct-elements/description/) · [源码文件](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-have-distinct-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-have-distinct-elements/description/) | 源码：[JavaScript](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.js) · [Go](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.go) · [Rust](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3779 Minimum Number of Operations to Have Distinct Elements.js](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.js)
 
 ```javascript
@@ -127,9 +129,50 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3779 Minimum Number of Operations to Have Distinct Elements.go](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-have-distinct-elements/description/
+
+func minOperations(nums []int) int {
+	st := make(map[int]struct{})
+	for i := len(nums) - 1; i >= 0; i-- {
+		if _, ok := st[nums[i]]; ok {
+			return i/3 + 1
+		}
+		st[nums[i]] = struct{}{}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3779 Minimum Number of Operations to Have Distinct Elements.rs](./3779%20Minimum%20Number%20of%20Operations%20to%20Have%20Distinct%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-have-distinct-elements/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut st = HashSet::new();
+        for (i, &x) in nums.iter().enumerate().rev() {
+            if !st.insert(x) {
+                return (i / 3 + 1) as i32;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3779](https://leetcode.cn/problems/minimum-number-of-operations-to-have-distinct-elements/description/) · [LeetCode #3779](https://leetcode.com/problems/minimum-number-of-operations-to-have-distinct-elements/description/)。

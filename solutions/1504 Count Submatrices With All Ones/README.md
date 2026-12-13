@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`动态规划`、`矩阵`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-all-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-all-ones/description/) · [源码文件](./1504%20Count%20Submatrices%20With%20All%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-all-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-all-ones/description/) | 源码：[JavaScript](./1504%20Count%20Submatrices%20With%20All%20Ones.js) · [Go](./1504%20Count%20Submatrices%20With%20All%20Ones.go) · [Rust](./1504%20Count%20Submatrices%20With%20All%20Ones.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1504 Count Submatrices With All Ones.js](./1504%20Count%20Submatrices%20With%20All%20Ones.js)
 
 ```javascript
@@ -138,9 +140,86 @@ var numSubmat = function (mat) {
 };
 ```
 
+### Go
+
+> 源码：[1504 Count Submatrices With All Ones.go](./1504%20Count%20Submatrices%20With%20All%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-submatrices-with-all-ones/description/
+
+func numSubmat(mat [][]int) (ans int) {
+	m, n := len(mat), len(mat[0])
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			if mat[i][j] == 1 {
+				if j == 0 {
+					g[i][j] = 1
+				} else {
+					g[i][j] = 1 + g[i][j-1]
+				}
+			}
+		}
+	}
+	for i := range g {
+		for j := range g[i] {
+			col := 1 << 30
+			for k := i; k >= 0 && col > 0; k-- {
+				col = min(col, g[k][j])
+				ans += col
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1504 Count Submatrices With All Ones.rs](./1504%20Count%20Submatrices%20With%20All%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-submatrices-with-all-ones/description/
+
+impl Solution {
+    pub fn num_submat(mat: Vec<Vec<i32>>) -> i32 {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut g = vec![vec![0; n]; m];
+
+        for i in 0..m {
+            for j in 0..n {
+                if mat[i][j] == 1 {
+                    if j == 0 {
+                        g[i][j] = 1;
+                    } else {
+                        g[i][j] = 1 + g[i][j - 1];
+                    }
+                }
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..m {
+            for j in 0..n {
+                let mut col = i32::MAX;
+                let mut k = i as i32;
+                while k >= 0 && col > 0 {
+                    col = col.min(g[k as usize][j]);
+                    ans += col;
+                    k -= 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1504](https://leetcode.cn/problems/count-submatrices-with-all-ones/description/) · [LeetCode #1504](https://leetcode.com/problems/count-submatrices-with-all-ones/description/)。

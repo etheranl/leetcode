@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-to-minimize-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-to-minimize-xor/description/) · [源码文件](./3599%20Partition%20Array%20to%20Minimize%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-to-minimize-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-to-minimize-xor/description/) | 源码：[JavaScript](./3599%20Partition%20Array%20to%20Minimize%20XOR.js) · [Go](./3599%20Partition%20Array%20to%20Minimize%20XOR.go) · [Rust](./3599%20Partition%20Array%20to%20Minimize%20XOR.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3599 Partition Array to Minimize XOR.js](./3599%20Partition%20Array%20to%20Minimize%20XOR.js)
 
 ```javascript
@@ -181,9 +183,77 @@ function minXor(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3599 Partition Array to Minimize XOR.go](./3599%20Partition%20Array%20to%20Minimize%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-to-minimize-xor/description/
+
+func minXor(nums []int, k int) int {
+	n := len(nums)
+	g := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		g[i] = g[i-1] ^ nums[i-1]
+	}
+
+	const inf = math.MaxInt32
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= min(i, k); j++ {
+			for h := j - 1; h < i; h++ {
+				f[i][j] = min(f[i][j], max(f[h][j-1], g[i]^g[h]))
+			}
+		}
+	}
+
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[3599 Partition Array to Minimize XOR.rs](./3599%20Partition%20Array%20to%20Minimize%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-to-minimize-xor/description/
+
+impl Solution {
+    pub fn min_xor(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let k = k as usize;
+        let mut g = vec![0i32; n + 1];
+        for i in 1..=n {
+            g[i] = g[i - 1] ^ nums[i - 1];
+        }
+
+        let mut f = vec![vec![i32::MAX; k + 1]; n + 1];
+        f[0][0] = 0;
+
+        for i in 1..=n {
+            for j in 1..=i.min(k) {
+                for h in (j - 1)..i {
+                    f[i][j] = f[i][j].min(f[h][j - 1].max(g[i] ^ g[h]));
+                }
+            }
+        }
+
+        f[n][k]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3599](https://leetcode.cn/problems/partition-array-to-minimize-xor/description/) · [LeetCode #3599](https://leetcode.com/problems/partition-array-to-minimize-xor/description/)。

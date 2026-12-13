@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-factorization/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-factorization/description/) · [源码文件](./625%20Minimum%20Factorization.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-factorization/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-factorization/description/) | 源码：[JavaScript](./625%20Minimum%20Factorization.js) · [Go](./625%20Minimum%20Factorization.go) · [Rust](./625%20Minimum%20Factorization.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[625 Minimum Factorization.js](./625%20Minimum%20Factorization.js)
 
 ```javascript
@@ -109,10 +111,75 @@ var smallestFactorization = function(num) {
 };
 ```
 
+### Go
+
+> 源码：[625 Minimum Factorization.go](./625%20Minimum%20Factorization.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-factorization/description/
+
+func smallestFactorization(num int) int {
+	if num < 2 {
+		return num
+	}
+	ans, mul := 0, 1
+	for i := 9; i >= 2; i-- {
+		if num%i == 0 {
+			for num%i == 0 {
+				num /= i
+				ans = mul*i + ans
+				mul *= 10
+			}
+		}
+	}
+	if num < 2 && ans <= math.MaxInt32 {
+		return ans
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[625 Minimum Factorization.rs](./625%20Minimum%20Factorization.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-factorization/description/
+
+impl Solution {
+    pub fn smallest_factorization(mut a: i32) -> i32 {
+        let mut res: Vec<i32> = vec![];
+        if a == 1 {
+            return 1;
+        }
+        for i in (2..=9).rev() {
+            while a % i == 0 {
+                res.push(i);
+                a /= i;
+            }
+        }
+        if a != 1 {
+            return 0;
+        }
+        let n = res.len();
+        let mut x: i64 = 0;
+        for i in (0..n).rev() {
+            x = x * 10 + res[i] as i64;
+        }
+        if x > std::i32::MAX as i64 {
+            0
+        } else {
+            x as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #625](https://leetcode.cn/problems/minimum-factorization/description/) · [LeetCode #625](https://leetcode.com/problems/minimum-factorization/description/)。

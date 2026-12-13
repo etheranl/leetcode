@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/course-schedule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule/description/) · [源码文件](./207%20Course%20Schedule.js)
+> [力扣中文题面](https://leetcode.cn/problems/course-schedule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule/description/) | 源码：[JavaScript](./207%20Course%20Schedule.js) · [Go](./207%20Course%20Schedule.go) · [Rust](./207%20Course%20Schedule.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[207 Course Schedule.js](./207%20Course%20Schedule.js)
 
 ```javascript
@@ -123,9 +125,89 @@ var canFinish = function (numCourses, prerequisites) {
 };
 ```
 
+### Go
+
+> 源码：[207 Course Schedule.go](./207%20Course%20Schedule.go)
+
+```go
+// @desc see:https://leetcode.com/problems/course-schedule/description/
+
+func canFinish(numCourses int, prerequisites [][]int) bool {
+	g := make([][]int, numCourses)
+	indeg := make([]int, numCourses)
+	for _, p := range prerequisites {
+		a, b := p[0], p[1]
+		g[b] = append(g[b], a)
+		indeg[a]++
+	}
+	q := []int{}
+	for i, x := range indeg {
+		if x == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		numCourses--
+		for _, j := range g[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+		}
+	}
+	return numCourses == 0
+}
+```
+
+### Rust
+
+> 源码：[207 Course Schedule.rs](./207%20Course%20Schedule.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/course-schedule/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn can_finish(mut num_courses: i32, prerequisites: Vec<Vec<i32>>) -> bool {
+        let mut g: Vec<Vec<i32>> = vec![vec![]; num_courses as usize];
+        let mut indeg: Vec<i32> = vec![0; num_courses as usize];
+
+        for p in prerequisites {
+            let a = p[0] as usize;
+            let b = p[1] as usize;
+            g[b].push(a as i32);
+            indeg[a] += 1;
+        }
+
+        let mut q: VecDeque<usize> = VecDeque::new();
+        for i in 0..num_courses {
+            if indeg[i as usize] == 0 {
+                q.push_back(i as usize);
+            }
+        }
+
+        while let Some(i) = q.pop_front() {
+            num_courses -= 1;
+            for &j in &g[i] {
+                let j = j as usize;
+                indeg[j] -= 1;
+                if indeg[j] == 0 {
+                    q.push_back(j);
+                }
+            }
+        }
+
+        num_courses == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #207](https://leetcode.cn/problems/course-schedule/description/) · [LeetCode #207](https://leetcode.com/problems/course-schedule/description/)。

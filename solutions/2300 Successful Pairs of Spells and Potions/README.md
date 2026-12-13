@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/successful-pairs-of-spells-and-potions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/successful-pairs-of-spells-and-potions/description/) · [源码文件](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.js)
+> [力扣中文题面](https://leetcode.cn/problems/successful-pairs-of-spells-and-potions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/successful-pairs-of-spells-and-potions/description/) | 源码：[JavaScript](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.js) · [Go](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.go) · [Rust](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2300 Successful Pairs of Spells and Potions.js](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.js)
 
 ```javascript
@@ -127,9 +129,51 @@ var successfulPairs = function(spells, potions, success) {
 };
 ```
 
+### Go
+
+> 源码：[2300 Successful Pairs of Spells and Potions.go](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/successful-pairs-of-spells-and-potions/description/
+
+func successfulPairs(spells []int, potions []int, success int64) (ans []int) {
+	sort.Ints(potions)
+	m := len(potions)
+	for _, v := range spells {
+		i := sort.Search(m, func(i int) bool { return int64(potions[i]*v) >= success })
+		ans = append(ans, m-i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2300 Successful Pairs of Spells and Potions.rs](./2300%20Successful%20Pairs%20of%20Spells%20and%20Potions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/successful-pairs-of-spells-and-potions/description/
+
+impl Solution {
+    pub fn successful_pairs(spells: Vec<i32>, mut potions: Vec<i32>, success: i64) -> Vec<i32> {
+        potions.sort();
+        let m = potions.len();
+        let mut ans = Vec::with_capacity(spells.len());
+
+        for &v in &spells {
+            let target = (success + v as i64 - 1) / v as i64;
+            let idx = potions.partition_point(|&p| (p as i64) < target);
+            ans.push((m - idx) as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2300](https://leetcode.cn/problems/successful-pairs-of-spells-and-potions/description/) · [LeetCode #2300](https://leetcode.com/problems/successful-pairs-of-spells-and-potions/description/)。

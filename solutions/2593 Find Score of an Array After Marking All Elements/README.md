@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-score-of-an-array-after-marking-all-elements/description/) · [源码文件](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-score-of-an-array-after-marking-all-elements/description/) | 源码：[JavaScript](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.js) · [Go](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.go) · [Rust](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2593 Find Score of an Array After Marking All Elements.js](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.js)
 
 ```javascript
@@ -196,9 +198,91 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2593 Find Score of an Array After Marking All Elements.go](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-score-of-an-array-after-marking-all-elements/description/
+
+func findScore(nums []int) (ans int64) {
+	h := hp{}
+	for i, x := range nums {
+		heap.Push(&h, pair{x, i})
+	}
+	n := len(nums)
+	vis := make([]bool, n)
+	for len(h) > 0 {
+		p := heap.Pop(&h).(pair)
+		x, i := p.x, p.i
+		ans += int64(x)
+		vis[i] = true
+		for _, j := range []int{i - 1, i + 1} {
+			if j >= 0 && j < n {
+				vis[j] = true
+			}
+		}
+		for len(h) > 0 && vis[h[0].i] {
+			heap.Pop(&h)
+		}
+	}
+	return
+}
+
+type pair struct{ x, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].x < h[j].x || (h[i].x == h[j].x && h[i].i < h[j].i) }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2593 Find Score of an Array After Marking All Elements.rs](./2593%20Find%20Score%20of%20an%20Array%20After%20Marking%20All%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-score-of-an-array-after-marking-all-elements/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn find_score(nums: Vec<i32>) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut indices = (0..nums.len() as u32).collect::<Vec<_>>();
+
+        indices.sort_unstable_by_key(|&index| (nums[index as usize], index));
+
+        let mut result = 0;
+
+        for index in indices {
+            let index = index as usize;
+            let num = mem::take(&mut nums[index]);
+
+            if num != 0 {
+                result += u64::from(num);
+
+                if let Some(left) = nums.get_mut(index.wrapping_sub(1)) {
+                    *left = 0;
+                }
+
+                if let Some(right) = nums.get_mut(index + 1) {
+                    *right = 0;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2593](https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/description/) · [LeetCode #2593](https://leetcode.com/problems/find-score-of-an-array-after-marking-all-elements/description/)。

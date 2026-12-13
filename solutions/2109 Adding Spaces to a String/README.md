@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/adding-spaces-to-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adding-spaces-to-a-string/description/) · [源码文件](./2109%20Adding%20Spaces%20to%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/adding-spaces-to-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/adding-spaces-to-a-string/description/) | 源码：[JavaScript](./2109%20Adding%20Spaces%20to%20a%20String.js) · [Go](./2109%20Adding%20Spaces%20to%20a%20String.go) · [Rust](./2109%20Adding%20Spaces%20to%20a%20String.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2109 Adding Spaces to a String.js](./2109%20Adding%20Spaces%20to%20a%20String.js)
 
 ```javascript
@@ -132,9 +134,57 @@ function addSpaces(s, spaces) {
 }
 ```
 
+### Go
+
+> 源码：[2109 Adding Spaces to a String.go](./2109%20Adding%20Spaces%20to%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/adding-spaces-to-a-string/description/
+
+func addSpaces(s string, spaces []int) string {
+	var ans []byte
+	for i, j := 0, 0; i < len(s); i++ {
+		if j < len(spaces) && i == spaces[j] {
+			ans = append(ans, ' ')
+			j++
+		}
+		ans = append(ans, s[i])
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2109 Adding Spaces to a String.rs](./2109%20Adding%20Spaces%20to%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/adding-spaces-to-a-string/description/
+
+impl Solution {
+    pub fn add_spaces(s: String, indices: Vec<i32>) -> String {
+        let mut result = String::with_capacity(s.len() + indices.len());
+        let mut prev_end = 0;
+
+        for i in indices {
+            let i = i.cast_unsigned() as usize;
+
+            result.push_str(&s[prev_end..i]);
+            result.push(' ');
+            prev_end = i;
+        }
+
+        result.push_str(&s[prev_end..s.len()]);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2109](https://leetcode.cn/problems/adding-spaces-to-a-string/description/) · [LeetCode #2109](https://leetcode.com/problems/adding-spaces-to-a-string/description/)。

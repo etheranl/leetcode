@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`哈希表`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-stack/description/) · [源码文件](./895%20Maximum%20Frequency%20Stack.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-frequency-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-frequency-stack/description/) | 源码：[JavaScript](./895%20Maximum%20Frequency%20Stack.js) · [Go](./895%20Maximum%20Frequency%20Stack.go) · [Rust](./895%20Maximum%20Frequency%20Stack.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[895 Maximum Frequency Stack.js](./895%20Maximum%20Frequency%20Stack.js)
 
 ```javascript
@@ -147,10 +149,111 @@ FreqStack.prototype.pop = function() {
 };
 ```
 
+### Go
+
+> 源码：[895 Maximum Frequency Stack.go](./895%20Maximum%20Frequency%20Stack.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-frequency-stack/description/
+
+type FreqStack struct {
+	cnt map[int]int
+	q   hp
+	ts  int
+}
+
+func Constructor() FreqStack {
+	return FreqStack{map[int]int{}, hp{}, 0}
+}
+
+func (this *FreqStack) Push(val int) {
+	this.cnt[val]++
+	this.ts++
+	heap.Push(&this.q, tuple{this.cnt[val], this.ts, val})
+}
+
+func (this *FreqStack) Pop() int {
+	val := heap.Pop(&this.q).(tuple).val
+	this.cnt[val]--
+	return val
+}
+
+type tuple struct{ cnt, ts, val int }
+type hp []tuple
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	return h[i].cnt > h[j].cnt || h[i].cnt == h[j].cnt && h[i].ts > h[j].ts
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+
+/**
+ * Your FreqStack object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Push(val);
+ * param_2 := obj.Pop();
+ */
+```
+
+### Rust
+
+> 源码：[895 Maximum Frequency Stack.rs](./895%20Maximum%20Frequency%20Stack.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-frequency-stack/description/
+
+use std::collections::HashMap;
+
+pub struct FreqStack {
+    frequencies: HashMap<i32, usize>,
+    stacks: Vec<Vec<i32>>,
+}
+
+impl FreqStack {
+    fn new() -> Self {
+        Self {
+            frequencies: HashMap::new(),
+            stacks: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, val: i32) {
+        let frequency = *self.frequencies.entry(val).and_modify(|count| *count += 1).or_insert(1);
+
+        if let Some(stack) = self.stacks.get_mut(frequency - 1) {
+            stack.push(val);
+        } else {
+            self.stacks.push(vec![val]);
+        }
+    }
+
+    fn pop(&mut self) -> i32 {
+        let frequency_is_one = self.stacks.len() == 1;
+        let stack = self.stacks.last_mut().unwrap();
+        let result = stack.pop().unwrap();
+
+        if stack.is_empty() {
+            self.stacks.pop();
+        }
+
+        if frequency_is_one {
+            self.frequencies.remove(&result);
+        } else {
+            *self.frequencies.get_mut(&result).unwrap() -= 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #895](https://leetcode.cn/problems/maximum-frequency-stack/description/) · [LeetCode #895](https://leetcode.com/problems/maximum-frequency-stack/description/)。

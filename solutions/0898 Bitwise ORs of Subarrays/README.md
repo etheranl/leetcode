@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-ors-of-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-ors-of-subarrays/description/) · [源码文件](./898%20Bitwise%20ORs%20of%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-ors-of-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-ors-of-subarrays/description/) | 源码：[JavaScript](./898%20Bitwise%20ORs%20of%20Subarrays.js) · [Go](./898%20Bitwise%20ORs%20of%20Subarrays.go) · [Rust](./898%20Bitwise%20ORs%20of%20Subarrays.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[898 Bitwise ORs of Subarrays.js](./898%20Bitwise%20ORs%20of%20Subarrays.js)
 
 ```javascript
@@ -138,9 +140,75 @@ function subarrayBitwiseORs(arr) {
 }
 ```
 
+### Go
+
+> 源码：[898 Bitwise ORs of Subarrays.go](./898%20Bitwise%20ORs%20of%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-ors-of-subarrays/description/
+
+func subarrayBitwiseORs(arr []int) int {
+	ans := map[int]bool{}
+	s := map[int]bool{}
+	for _, x := range arr {
+		t := map[int]bool{x: true}
+		for y := range s {
+			t[x|y] = true
+		}
+		for y := range t {
+			ans[y] = true
+		}
+		s = t
+	}
+	return len(ans)
+}
+```
+
+### Rust
+
+> 源码：[898 Bitwise ORs of Subarrays.rs](./898%20Bitwise%20ORs%20of%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-ors-of-subarrays/description/
+
+use std::collections::HashSet;
+use std::mem;
+
+impl Solution {
+    pub fn subarray_bitwise_o_rs(arr: Vec<i32>) -> i32 {
+        let mut result = HashSet::<i32>::new();
+        let mut prev = HashSet::new();
+        let mut current = HashSet::new();
+
+        for &num in &arr {
+            // Calculate subarrays ends with `num`.
+
+            for &x in &prev {
+                current.insert(x | num);
+            }
+
+            current.insert(num);
+
+            // Add current results to `result`.
+
+            result.extend(&current);
+
+            // Next iteration.
+
+            mem::swap(&mut prev, &mut current);
+
+            current.clear();
+        }
+
+        result.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #898](https://leetcode.cn/problems/bitwise-ors-of-subarrays/description/) · [LeetCode #898](https://leetcode.com/problems/bitwise-ors-of-subarrays/description/)。

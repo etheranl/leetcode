@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`矩阵`、`二分图`、`图的匹配`、`最小费用流`、`SSP 算法`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-connect-two-groups-of-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/description/) · [源码文件](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-connect-two-groups-of-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/description/) | 源码：[JavaScript](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.js) · [Go](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.go) · [Rust](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1595 Minimum Cost to Connect Two Groups of Points.js](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.js)
 
 ```javascript
@@ -169,9 +171,77 @@ function connectTwoGroups(cost) {
 }
 ```
 
+### Go
+
+> 源码：[1595 Minimum Cost to Connect Two Groups of Points.go](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/description/
+
+func connectTwoGroups(cost [][]int) int {
+	m, n := len(cost), len(cost[0])
+	const inf = 1 << 30
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, 1<<n)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= m; i++ {
+		for j := 0; j < 1<<n; j++ {
+			for k := 0; k < n; k++ {
+				c := cost[i-1][k]
+				if j>>k&1 == 1 {
+					f[i][j] = min(f[i][j], f[i][j^(1<<k)]+c)
+					f[i][j] = min(f[i][j], f[i-1][j]+c)
+					f[i][j] = min(f[i][j], f[i-1][j^(1<<k)]+c)
+				}
+			}
+		}
+	}
+	return f[m][(1<<n)-1]
+}
+```
+
+### Rust
+
+> 源码：[1595 Minimum Cost to Connect Two Groups of Points.rs](./1595%20Minimum%20Cost%20to%20Connect%20Two%20Groups%20of%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/description/
+
+impl Solution {
+    pub fn connect_two_groups(cost: Vec<Vec<i32>>) -> i32 {
+        let m = cost.len();
+        let n = cost[0].len();
+        let inf = 1 << 30;
+
+        let mut f = vec![vec![inf; 1 << n]; m + 1];
+        f[0][0] = 0;
+
+        for i in 1..=m {
+            for j in 0..(1 << n) {
+                for k in 0..n {
+                    if (j >> k) & 1 == 1 {
+                        let c = cost[i - 1][k];
+                        f[i][j] = f[i][j].min(f[i][j ^ (1 << k)] + c);
+                        f[i][j] = f[i][j].min(f[i - 1][j] + c);
+                        f[i][j] = f[i][j].min(f[i - 1][j ^ (1 << k)] + c);
+                    }
+                }
+            }
+        }
+
+        f[m][(1 << n) - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1595](https://leetcode.cn/problems/minimum-cost-to-connect-two-groups-of-points/description/) · [LeetCode #1595](https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/description/)。

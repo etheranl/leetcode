@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/image-overlap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/image-overlap/description/) · [源码文件](./835%20Image%20Overlap.js)
+> [力扣中文题面](https://leetcode.cn/problems/image-overlap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/image-overlap/description/) | 源码：[JavaScript](./835%20Image%20Overlap.js) · [Go](./835%20Image%20Overlap.go) · [Rust](./835%20Image%20Overlap.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[835 Image Overlap.js](./835%20Image%20Overlap.js)
 
 ```javascript
@@ -136,9 +138,163 @@ function largestOverlap(img1, img2) {
 }
 ```
 
+### Go
+
+> 源码：[835 Image Overlap.go](./835%20Image%20Overlap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/image-overlap/description/
+
+func largestOverlap(img1 [][]int, img2 [][]int) (ans int) {
+	type pair struct{ x, y int }
+	cnt := map[pair]int{}
+	for i, row1 := range img1 {
+		for j, x1 := range row1 {
+			if x1 == 1 {
+				for h, row2 := range img2 {
+					for k, x2 := range row2 {
+						if x2 == 1 {
+							t := pair{i - h, j - k}
+							cnt[t]++
+							ans = max(ans, cnt[t])
+						}
+					}
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[835 Image Overlap.rs](./835%20Image%20Overlap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/image-overlap/description/
+
+use std::iter::Zip;
+use std::slice::Iter;
+
+type Double<T> = (T, T);
+
+impl Solution {
+    fn get_overlaps<'a>(overlap: impl Iterator<Item = impl Iterator<Item = (&'a i32, &'a i32)>>) -> usize {
+        overlap
+            .map(|row| row.map(|(lhs, rhs)| lhs & rhs).sum::<i32>())
+            .sum::<i32>() as _
+    }
+
+    fn zip_left(start: usize) -> impl for<'a> Fn(Double<&'a Vec<i32>>) -> Zip<Iter<'a, i32>, Iter<'a, i32>> {
+        move |(row_1, row_2)| row_1.iter().zip(&row_2[start..])
+    }
+
+    fn zip_right(start: usize) -> impl for<'a> Fn(Double<&'a Vec<i32>>) -> Zip<Iter<'a, i32>, Iter<'a, i32>> {
+        move |(row_1, row_2)| row_1[start..].iter().zip(row_2)
+    }
+
+    fn zip_row((row_1, row_2): Double<&Vec<i32>>) -> Zip<Iter<'_, i32>, Iter<'_, i32>> {
+        row_1.iter().zip(row_2)
+    }
+
+    pub fn largest_overlap(img1: Vec<Vec<i32>>, img2: Vec<Vec<i32>>) -> i32 {
+        let n = img1.len();
+        let mut result = 0;
+
+        let zip_all = || img1.iter().zip(&img2);
+        let zip_top = |start| img1.iter().zip(&img2[start..]);
+        let zip_bottom = |start| img1[start..].iter().zip(&img2);
+
+        // Full.
+
+        result = result.max(Self::get_overlaps(zip_all().map(Self::zip_row)));
+
+        for start in 1..n {
+            let max_area = (n - start) * n;
+
+            // Left.
+
+            if max_area > result {
+                result = result.max(Self::get_overlaps(zip_all().map(Self::zip_left(start))));
+            } else {
+                break;
+            }
+
+            // Right.
+
+            if max_area > result {
+                result = result.max(Self::get_overlaps(zip_all().map(Self::zip_right(start))));
+            } else {
+                break;
+            }
+        }
+
+        for y_start in 1..n {
+            let max_area = n * (n - y_start);
+
+            // Top.
+
+            if max_area > result {
+                result = result.max(Self::get_overlaps(zip_top(y_start).map(Self::zip_row)));
+            } else {
+                break;
+            }
+
+            // Bottom.
+
+            if max_area > result {
+                result = result.max(Self::get_overlaps(zip_bottom(y_start).map(Self::zip_row)));
+            } else {
+                break;
+            }
+
+            for x_start in 1..n {
+                let max_area = (n - x_start) * (n - y_start);
+
+                // Top left.
+
+                if max_area > result {
+                    result = result.max(Self::get_overlaps(zip_top(y_start).map(Self::zip_left(x_start))));
+                } else {
+                    break;
+                }
+
+                // Top right.
+
+                if max_area > result {
+                    result = result.max(Self::get_overlaps(zip_top(y_start).map(Self::zip_right(x_start))));
+                } else {
+                    break;
+                }
+
+                // Bottom left.
+
+                if max_area > result {
+                    result = result.max(Self::get_overlaps(zip_bottom(y_start).map(Self::zip_left(x_start))));
+                } else {
+                    break;
+                }
+
+                // Bottom right.
+
+                if max_area > result {
+                    result = result.max(Self::get_overlaps(zip_bottom(y_start).map(Self::zip_right(x_start))));
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #835](https://leetcode.cn/problems/image-overlap/description/) · [LeetCode #835](https://leetcode.com/problems/image-overlap/description/)。

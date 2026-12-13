@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`二分查找`、`有序集合`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fruits-into-baskets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruits-into-baskets-ii/description/) · [源码文件](./3477%20Fruits%20Into%20Baskets%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/fruits-into-baskets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fruits-into-baskets-ii/description/) | 源码：[JavaScript](./3477%20Fruits%20Into%20Baskets%20II.js) · [Go](./3477%20Fruits%20Into%20Baskets%20II.go) · [Rust](./3477%20Fruits%20Into%20Baskets%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3477 Fruits Into Baskets II.js](./3477%20Fruits%20Into%20Baskets%20II.js)
 
 ```javascript
@@ -151,9 +153,58 @@ function numOfUnplacedFruits(fruits, baskets) {
 }
 ```
 
+### Go
+
+> 源码：[3477 Fruits Into Baskets II.go](./3477%20Fruits%20Into%20Baskets%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fruits-into-baskets-ii/description/
+
+func numOfUnplacedFruits(fruits []int, baskets []int) int {
+	n := len(fruits)
+	ans := n
+	vis := make([]bool, n)
+	for _, x := range fruits {
+		for i, y := range baskets {
+			if y >= x && !vis[i] {
+				vis[i] = true
+				ans--
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3477 Fruits Into Baskets II.rs](./3477%20Fruits%20Into%20Baskets%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fruits-into-baskets-ii/description/
+
+impl Solution {
+    pub fn num_of_unplaced_fruits(fruits: Vec<i32>, baskets: Vec<i32>) -> i32 {
+        let mut baskets = baskets;
+        let mut result = fruits.len() as i32;
+
+        for required in fruits {
+            if let Some(capacity) = baskets.iter_mut().find(|capacity| **capacity >= required) {
+                *capacity = 0;
+                result -= 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3477](https://leetcode.cn/problems/fruits-into-baskets-ii/description/) · [LeetCode #3477](https://leetcode.com/problems/fruits-into-baskets-ii/description/)。

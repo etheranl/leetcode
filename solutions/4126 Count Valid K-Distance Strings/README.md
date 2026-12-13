@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-k-distance-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-k-distance-strings/description/) · [源码文件](./4126%20Count%20Valid%20K-Distance%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-k-distance-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-k-distance-strings/description/) | 源码：[JavaScript](./4126%20Count%20Valid%20K-Distance%20Strings.js) · [Go](./4126%20Count%20Valid%20K-Distance%20Strings.go) · [Rust](./4126%20Count%20Valid%20K-Distance%20Strings.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4126 Count Valid K-Distance Strings.js](./4126%20Count%20Valid%20K-Distance%20Strings.js)
 
 ```javascript
@@ -138,9 +140,84 @@ function pow(x, n) {
 }
 ```
 
+### Go
+
+> 源码：[4126 Count Valid K-Distance Strings.go](./4126%20Count%20Valid%20K-Distance%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-k-distance-strings/description/
+
+const mod = 1_000_000_007
+
+func countValidStrings(n int, k int) int {
+	return pow(26, k) * pow(25, n-k) % mod
+}
+
+func pow(x, n int) int {
+	res := 1
+	for n > 0 {
+		if n&1 == 1 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+		n >>= 1
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[4126 Count Valid K-Distance Strings.rs](./4126%20Count%20Valid%20K-Distance%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-k-distance-strings/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn exp_mod(mut base: u64, mut exponent: u32) -> u64 {
+        let mut result = 1;
+
+        if exponent != 0 {
+            loop {
+                if exponent & 1 != 0 {
+                    result = result * base % Self::MODULUS;
+
+                    if exponent == 1 {
+                        break;
+                    }
+                }
+
+                exponent >>= 1;
+                base = base * base % Self::MODULUS;
+            }
+        }
+
+        result
+    }
+
+    fn count(n: u32) -> u64 {
+        26 * Self::exp_mod(25, n - 1) % Self::MODULUS
+    }
+
+    pub fn count_valid_strings(n: i32, k: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let k = k.cast_unsigned();
+        let base = n / k;
+        let extra = n % k;
+        let count_1 = Self::exp_mod(Self::count(base), k - extra);
+        let count_2 = Self::exp_mod(Self::count(base + 1), extra);
+
+        ((count_1 * count_2) % Self::MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4126](https://leetcode.cn/problems/count-valid-k-distance-strings/description/) · [LeetCode #4126](https://leetcode.com/problems/count-valid-k-distance-strings/description/)。

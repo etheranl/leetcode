@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`字符串`、`后缀数组`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-substrings-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/description/) · [源码文件](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-substrings-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/description/) | 源码：[JavaScript](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.js) · [Go](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.go) · [Rust](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1698 Number of Distinct Substrings in a String.js](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.js)
 
 ```javascript
@@ -101,10 +103,62 @@ var countDistinct = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1698 Number of Distinct Substrings in a String.go](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/description/
+
+func countDistinct(s string) int {
+	ss := map[string]struct{}{}
+	for i := range s {
+		for j := i + 1; j <= len(s); j++ {
+			ss[s[i:j]] = struct{}{}
+		}
+	}
+	return len(ss)
+}
+```
+
+### Rust
+
+> 源码：[1698 Number of Distinct Substrings in a String.rs](./1698%20Number%20of%20Distinct%20Substrings%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/description/
+
+#[derive(Default)]
+struct Trie {
+    children: [Option<Box<Trie>>; 26],
+}
+
+impl Solution {
+    pub fn count_distinct(s: String) -> i32 {
+        let n = s.len();
+        let s: Vec<u8> = s.bytes().collect();
+        let mut root: Trie = Trie::default();
+        let mut res = 0;
+        for i in 0..n {
+            let mut cur = &mut root;
+            for j in i..n {
+                if cur.children[(s[j] - b'a') as usize].is_none() {
+                    cur.children[(s[j] - b'a') as usize] = Some(Box::new(Trie::default()));
+                    res += 1;
+                }
+                cur = cur.children[(s[j] - b'a') as usize].as_mut().unwrap();
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1698](https://leetcode.cn/problems/number-of-distinct-substrings-in-a-string/description/) · [LeetCode #1698](https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/description/)。

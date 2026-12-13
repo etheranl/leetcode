@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-comments-per-post/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-comments-per-post/description/) · [源码文件](./1241%20Number%20of%20Comments%20per%20Post.sql)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-comments-per-post/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-comments-per-post/description/) | 源码：[SQL](./1241%20Number%20of%20Comments%20per%20Post.sql)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1241 Number of Comments per Post.sql](./1241%20Number%20of%20Comments%20per%20Post.sql)
 
 ```sql
@@ -123,5 +125,5 @@ ORDER BY post_id;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1241](https://leetcode.cn/problems/number-of-comments-per-post/description/) · [LeetCode #1241](https://leetcode.com/problems/number-of-comments-per-post/description/)。

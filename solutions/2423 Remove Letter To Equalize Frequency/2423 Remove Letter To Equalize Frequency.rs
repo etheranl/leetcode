@@ -1,0 +1,26 @@
+// @desc see:https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/
+
+impl Solution {
+    pub fn equal_frequency(word: String) -> bool {
+        let mut counts = [0_u8; 26];
+
+        for c in word.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        counts.sort_unstable();
+
+        let start = counts.iter().rposition(|&count| count == 0).map_or(0, |i| i + 1);
+        if counts[start] == 1
+            && counts
+                .get(start + 1)
+                .is_none_or(|&first_count| counts[start + 2..].iter().all(|&count| count == first_count))
+        {
+            return true;
+        }
+
+        let target = *counts.last().unwrap() - 1;
+
+        counts[start..25].iter().all(|&count| count == target)
+    }
+}

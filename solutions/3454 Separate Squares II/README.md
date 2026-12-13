@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`二分查找`、`扫描线`
 >
-> [力扣中文题面](https://leetcode.cn/problems/separate-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-squares-ii/description/) · [源码文件](./3454%20Separate%20Squares%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/separate-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-squares-ii/description/) | 源码：[JavaScript](./3454%20Separate%20Squares%20II.js) · [Go](./3454%20Separate%20Squares%20II.go) · [Rust](./3454%20Separate%20Squares%20II.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3454 Separate Squares II.js](./3454%20Separate%20Squares%20II.js)
 
 ```javascript
@@ -245,9 +247,261 @@ function separateSquares(squares) {
 }
 ```
 
+### Go
+
+> 源码：[3454 Separate Squares II.go](./3454%20Separate%20Squares%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/separate-squares-ii/description/
+
+type Node struct {
+	l, r   int
+	cnt    int
+	length int
+}
+
+type SegmentTree struct {
+	tr   []Node
+	nums []int
+}
+
+func NewSegmentTree(nums []int) *SegmentTree {
+	n := len(nums) - 1
+	tr := make([]Node, n<<2)
+	t := &SegmentTree{tr: tr, nums: nums}
+	t.build(1, 0, n-1)
+	return t
+}
+
+func (t *SegmentTree) build(u, l, r int) {
+	t.tr[u].l = l
+	t.tr[u].r = r
+	if l != r {
+		mid := (l + r) >> 1
+		t.build(u<<1, l, mid)
+		t.build(u<<1|1, mid+1, r)
+	}
+}
+
+func (t *SegmentTree) modify(u, l, r, k int) {
+	if l > r {
+		return
+	}
+	if t.tr[u].l >= l && t.tr[u].r <= r {
+		t.tr[u].cnt += k
+	} else {
+		mid := (t.tr[u].l + t.tr[u].r) >> 1
+		if l <= mid {
+			t.modify(u<<1, l, r, k)
+		}
+		if r > mid {
+			t.modify(u<<1|1, l, r, k)
+		}
+	}
+	t.pushup(u)
+}
+
+func (t *SegmentTree) pushup(u int) {
+	if t.tr[u].cnt > 0 {
+		t.tr[u].length = t.nums[t.tr[u].r+1] - t.nums[t.tr[u].l]
+	} else if t.tr[u].l == t.tr[u].r {
+		t.tr[u].length = 0
+	} else {
+		t.tr[u].length = t.tr[u<<1].length + t.tr[u<<1|1].length
+	}
+}
+
+func (t *SegmentTree) query() int {
+	return t.tr[1].length
+}
+
+func separateSquares(squares [][]int) float64 {
+	pos := make(map[int]bool)
+	xs := make([]int, 0)
+	segs := make([][]int, 0, len(squares)*2)
+	for _, sq := range squares {
+		x1, y1, l := sq[0], sq[1], sq[2]
+		x2, y2 := x1+l, y1+l
+		if !pos[x1] {
+			pos[x1] = true
+			xs = append(xs, x1)
+		}
+		if !pos[x2] {
+			pos[x2] = true
+			xs = append(xs, x2)
+		}
+		segs = append(segs, []int{y1, x1, x2, 1})
+		segs = append(segs, []int{y2, x1, x2, -1})
+	}
+	sort.Slice(segs, func(i, j int) bool { return segs[i][0] < segs[j][0] })
+	sort.Ints(xs)
+	tree := NewSegmentTree(xs)
+	d := make(map[int]int, len(xs))
+	for i, x := range xs {
+		d[x] = i
+	}
+	area := 0.0
+	y0 := 0
+	for _, s := range segs {
+		y, x1, x2, k := s[0], s[1], s[2], s[3]
+		area += float64(y-y0) * float64(tree.query())
+		tree.modify(1, d[x1], d[x2]-1, k)
+		y0 = y
+	}
+	target := area / 2.0
+	area = 0.0
+	y0 = 0
+	for _, s := range segs {
+		y, x1, x2, k := s[0], s[1], s[2], s[3]
+		curLen := tree.query()
+		t := float64(y-y0) * float64(curLen)
+		if area+t >= target {
+			return float64(y0) + (target-area)/float64(curLen)
+		}
+		area += t
+		tree.modify(1, d[x1], d[x2]-1, k)
+		y0 = y
+	}
+	return 0.0
+}
+```
+
+### Rust
+
+> 源码：[3454 Separate Squares II.rs](./3454%20Separate%20Squares%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/separate-squares-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn separate_squares(squares: Vec<Vec<i32>>) -> f64 {
+        #[derive(Clone, Copy)]
+        struct Node {
+            l: usize,
+            r: usize,
+            cnt: i32,
+            length: i64,
+        }
+
+        struct SegmentTree {
+            tr: Vec<Node>,
+            nums: Vec<i64>,
+        }
+
+        impl SegmentTree {
+            fn new(nums: Vec<i64>) -> Self {
+                let n = nums.len() - 1;
+                let mut tree = Self {
+                    tr: vec![
+                        Node {
+                            l: 0,
+                            r: 0,
+                            cnt: 0,
+                            length: 0
+                        };
+                        n * 4
+                    ],
+                    nums,
+                };
+                tree.build(1, 0, n - 1);
+                tree
+            }
+
+            fn build(&mut self, u: usize, l: usize, r: usize) {
+                self.tr[u].l = l;
+                self.tr[u].r = r;
+                if l != r {
+                    let mid = (l + r) >> 1;
+                    self.build(u << 1, l, mid);
+                    self.build(u << 1 | 1, mid + 1, r);
+                }
+            }
+
+            fn modify(&mut self, u: usize, l: usize, r: usize, k: i32) {
+                if l > r {
+                    return;
+                }
+                if self.tr[u].l >= l && self.tr[u].r <= r {
+                    self.tr[u].cnt += k;
+                } else {
+                    let mid = (self.tr[u].l + self.tr[u].r) >> 1;
+                    if l <= mid {
+                        self.modify(u << 1, l, r, k);
+                    }
+                    if r > mid {
+                        self.modify(u << 1 | 1, l, r, k);
+                    }
+                }
+                self.pushup(u);
+            }
+
+            fn pushup(&mut self, u: usize) {
+                if self.tr[u].cnt > 0 {
+                    self.tr[u].length = self.nums[self.tr[u].r + 1] - self.nums[self.tr[u].l];
+                } else if self.tr[u].l == self.tr[u].r {
+                    self.tr[u].length = 0;
+                } else {
+                    self.tr[u].length = self.tr[u << 1].length + self.tr[u << 1 | 1].length;
+                }
+            }
+
+            fn query(&self) -> i64 {
+                self.tr[1].length
+            }
+        }
+
+        let mut xs = Vec::with_capacity(squares.len() * 2);
+        let mut segs = Vec::with_capacity(squares.len() * 2);
+        for sq in &squares {
+            let (x1, y1, l) = (sq[0] as i64, sq[1] as i64, sq[2] as i64);
+            let (x2, y2) = (x1 + l, y1 + l);
+            xs.push(x1);
+            xs.push(x2);
+            segs.push((y1, x1, x2, 1i32));
+            segs.push((y2, x1, x2, -1i32));
+        }
+
+        segs.sort_unstable_by_key(|s| s.0);
+        xs.sort_unstable();
+        xs.dedup();
+
+        let d: HashMap<i64, usize> = xs.iter().enumerate().map(|(i, &x)| (x, i)).collect();
+        let mut tree = SegmentTree::new(xs);
+
+        let mut area = 0.0f64;
+        let mut y0 = 0i64;
+        for &(y, x1, x2, k) in &segs {
+            area += (y - y0) as f64 * tree.query() as f64;
+            tree.modify(1, d[&x1], d[&x2] - 1, k);
+            y0 = y;
+        }
+
+        let target = area / 2.0;
+        area = 0.0;
+        y0 = 0;
+        for &(y, x1, x2, k) in &segs {
+            let cur_len = tree.query() as f64;
+            let t = (y - y0) as f64 * cur_len;
+            if area + t >= target {
+                if cur_len == 0.0 {
+                    return y0 as f64;
+                }
+                return y0 as f64 + (target - area) / cur_len;
+            }
+            area += t;
+            tree.modify(1, d[&x1], d[&x2] - 1, k);
+            y0 = y;
+        }
+        0.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3454](https://leetcode.cn/problems/separate-squares-ii/description/) · [LeetCode #3454](https://leetcode.com/problems/separate-squares-ii/description/)。

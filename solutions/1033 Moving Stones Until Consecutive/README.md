@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/moving-stones-until-consecutive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-stones-until-consecutive/description/) · [源码文件](./1033%20Moving%20Stones%20Until%20Consecutive.js)
+> [力扣中文题面](https://leetcode.cn/problems/moving-stones-until-consecutive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-stones-until-consecutive/description/) | 源码：[JavaScript](./1033%20Moving%20Stones%20Until%20Consecutive.js) · [Go](./1033%20Moving%20Stones%20Until%20Consecutive.go) · [Rust](./1033%20Moving%20Stones%20Until%20Consecutive.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1033 Moving Stones Until Consecutive.js](./1033%20Moving%20Stones%20Until%20Consecutive.js)
 
 ```javascript
@@ -123,9 +125,68 @@ function numMovesStones(a, b, c) {
 }
 ```
 
+### Go
+
+> 源码：[1033 Moving Stones Until Consecutive.go](./1033%20Moving%20Stones%20Until%20Consecutive.go)
+
+```go
+// @desc see:https://leetcode.com/problems/moving-stones-until-consecutive/description/
+
+func numMovesStones(a int, b int, c int) []int {
+	x := min(a, min(b, c))
+	z := max(a, max(b, c))
+	y := a + b + c - x - z
+	mi, mx := 0, 0
+	if z-x > 2 {
+		mi = 2
+		if y-x < 3 || z-y < 3 {
+			mi = 1
+		}
+		mx = z - x - 2
+	}
+	return []int{mi, mx}
+}
+```
+
+### Rust
+
+> 源码：[1033 Moving Stones Until Consecutive.rs](./1033%20Moving%20Stones%20Until%20Consecutive.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/moving-stones-until-consecutive/description/
+
+impl Solution {
+    pub fn num_moves_stones(a: i32, b: i32, c: i32) -> Vec<i32> {
+        let (a, b) = if b < a { (b, a) } else { (a, b) };
+
+        let (a, b, c) = if c < a {
+            (c, a, b)
+        } else if c < b {
+            (a, c, b)
+        } else {
+            (a, b, c)
+        };
+
+        let distance_1 = b - a;
+        let distance_2 = c - b;
+
+        let min_moves = match (distance_1, distance_2) {
+            (1, 1) => 0,
+            (1 | 2, _) | (_, 1 | 2) => 1,
+            _ => 2,
+        };
+
+        let max_moves = distance_1 + distance_2 - 2;
+
+        vec![min_moves, max_moves]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1033](https://leetcode.cn/problems/moving-stones-until-consecutive/description/) · [LeetCode #1033](https://leetcode.com/problems/moving-stones-until-consecutive/description/)。

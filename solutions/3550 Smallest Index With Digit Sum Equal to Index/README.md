@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-index-with-digit-sum-equal-to-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-index-with-digit-sum-equal-to-index/description/) · [源码文件](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-index-with-digit-sum-equal-to-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-index-with-digit-sum-equal-to-index/description/) | 源码：[JavaScript](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.js) · [Go](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.go) · [Rust](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3550 Smallest Index With Digit Sum Equal to Index.js](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.js)
 
 ```javascript
@@ -135,9 +137,54 @@ function smallestIndex(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3550 Smallest Index With Digit Sum Equal to Index.go](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-index-with-digit-sum-equal-to-index/description/
+
+func smallestIndex(nums []int) int {
+	for i, x := range nums {
+		s := 0
+		for ; x > 0; x /= 10 {
+			s += x % 10
+		}
+		if s == i {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3550 Smallest Index With Digit Sum Equal to Index.rs](./3550%20Smallest%20Index%20With%20Digit%20Sum%20Equal%20to%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-index-with-digit-sum-equal-to-index/description/
+
+impl Solution {
+    pub fn smallest_index(nums: Vec<i32>) -> i32 {
+        for (i, mut x) in nums.into_iter().enumerate() {
+            let mut s = 0;
+            while x > 0 {
+                s += x % 10;
+                x /= 10;
+            }
+            if s == i as i32 {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3550](https://leetcode.cn/problems/smallest-index-with-digit-sum-equal-to-index/description/) · [LeetCode #3550](https://leetcode.com/problems/smallest-index-with-digit-sum-equal-to-index/description/)。

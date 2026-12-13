@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rounds-to-complete-all-tasks/description/) · [源码文件](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rounds-to-complete-all-tasks/description/) | 源码：[JavaScript](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.js) · [Go](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.go) · [Rust](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2244 Minimum Rounds to Complete All Tasks.js](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.js)
 
 ```javascript
@@ -114,9 +116,63 @@ function minimumRounds(tasks) {
 }
 ```
 
+### Go
+
+> 源码：[2244 Minimum Rounds to Complete All Tasks.go](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-rounds-to-complete-all-tasks/description/
+
+func minimumRounds(tasks []int) int {
+	cnt := map[int]int{}
+	for _, t := range tasks {
+		cnt[t]++
+	}
+	ans := 0
+	for _, v := range cnt {
+		if v == 1 {
+			return -1
+		}
+		ans += v / 3
+		if v%3 != 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2244 Minimum Rounds to Complete All Tasks.rs](./2244%20Minimum%20Rounds%20to%20Complete%20All%20Tasks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-rounds-to-complete-all-tasks/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_rounds(tasks: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        for &t in tasks.iter() {
+            let count = cnt.entry(t).or_insert(0);
+            *count += 1;
+        }
+        let mut ans = 0;
+        for &v in cnt.values() {
+            if v == 1 {
+                return -1;
+            }
+            ans += v / 3 + (if v % 3 == 0 { 0 } else { 1 });
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2244](https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/description/) · [LeetCode #2244](https://leetcode.com/problems/minimum-rounds-to-complete-all-tasks/description/)。

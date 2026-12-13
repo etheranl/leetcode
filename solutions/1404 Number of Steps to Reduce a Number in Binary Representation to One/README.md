@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/) · [源码文件](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/) | 源码：[JavaScript](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.js) · [Go](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.go) · [Rust](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1404 Number of Steps to Reduce a Number in Binary Representation to One.js](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.js)
 
 ```javascript
@@ -164,9 +166,84 @@ function numSteps(s) {
 }
 ```
 
+### Go
+
+> 源码：[1404 Number of Steps to Reduce a Number in Binary Representation to One.go](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/
+
+func numSteps(s string) int {
+	ans := 0
+	carry := false
+	for i := len(s) - 1; i > 0; i-- {
+		c := s[i]
+		if carry {
+			if c == '0' {
+				c = '1'
+				carry = false
+			} else {
+				c = '0'
+			}
+		}
+		if c == '1' {
+			ans++
+			carry = true
+		}
+		ans++
+	}
+	if carry {
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1404 Number of Steps to Reduce a Number in Binary Representation to One.rs](./1404%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20in%20Binary%20Representation%20to%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/
+
+impl Solution {
+    pub fn num_steps(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let mut ans: i32 = 0;
+        let mut carry = false;
+
+        for i in (1..bytes.len()).rev() {
+            let mut c = bytes[i];
+
+            if carry {
+                if c == b'0' {
+                    c = b'1';
+                    carry = false;
+                } else {
+                    c = b'0';
+                }
+            }
+
+            if c == b'1' {
+                ans += 1;
+                carry = true;
+            }
+
+            ans += 1;
+        }
+
+        if carry {
+            ans += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1404](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/) · [LeetCode #1404](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/description/)。

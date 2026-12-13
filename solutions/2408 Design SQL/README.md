@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-sql/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-sql/description/) · [源码文件](./2408%20Design%20SQL.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-sql/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-sql/description/) | 源码：[JavaScript](./2408%20Design%20SQL.js) · [Go](./2408%20Design%20SQL.go) · [Rust](./2408%20Design%20SQL.rs)
 
 ## 题目描述
 
@@ -213,6 +213,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2408 Design SQL.js](./2408%20Design%20SQL.js)
 
 ```javascript
@@ -302,10 +304,186 @@ SQL.prototype.exp = function(name) {
 };
 ```
 
+### Go
+
+> 源码：[2408 Design SQL.go](./2408%20Design%20SQL.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-sql/description/
+
+type SQL struct {
+	cols   map[string]int
+	rows   map[string]map[int][]string
+	nextId map[string]int
+}
+
+func Constructor(names []string, columns []int) SQL {
+	cols := map[string]int{}
+	rows := map[string]map[int][]string{}
+	nextId := map[string]int{}
+	for i, name := range names {
+		cols[name] = columns[i]
+		rows[name] = map[int][]string{}
+		nextId[name] = 1
+	}
+	return SQL{cols, rows, nextId}
+}
+
+func (this *SQL) Ins(name string, row []string) bool {
+	c, ok := this.cols[name]
+	if !ok || len(row) != c {
+		return false
+	}
+	id := this.nextId[name]
+	this.nextId[name] = id + 1
+	cp := append([]string(nil), row...)
+	this.rows[name][id] = cp
+	return true
+}
+
+func (this *SQL) Rmv(name string, rowId int) {
+	if table, ok := this.rows[name]; ok {
+		delete(table, rowId)
+	}
+}
+
+func (this *SQL) Sel(name string, rowId int, columnId int) string {
+	table, ok := this.rows[name]
+	if !ok {
+		return "<null>"
+	}
+	row, ok := table[rowId]
+	if !ok || columnId < 1 || columnId > len(row) {
+		return "<null>"
+	}
+	return row[columnId-1]
+}
+
+func (this *SQL) Exp(name string) []string {
+	table, ok := this.rows[name]
+	if !ok || len(table) == 0 {
+		return []string{}
+	}
+	ids := make([]int, 0, len(table))
+	for id := range table {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	ans := make([]string, 0, len(ids))
+	for _, id := range ids {
+		s := strconv.Itoa(id)
+		for _, cell := range table[id] {
+			s += "," + cell
+		}
+		ans = append(ans, s)
+	}
+	return ans
+}
+
+/**
+ * Your SQL object will be instantiated and called as such:
+ * obj := Constructor(names, columns);
+ * param_1 := obj.Ins(name,row);
+ * obj.Rmv(name,rowId);
+ * param_3 := obj.Sel(name,rowId,columnId);
+ * param_4 := obj.Exp(name);
+ */
+```
+
+### Rust
+
+> 源码：[2408 Design SQL.rs](./2408%20Design%20SQL.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-sql/description/
+
+use std::collections::HashMap;
+
+struct Table {
+    columns: u32,
+    prev_row_id: u32,
+    rows: HashMap<u32, Vec<String>>,
+}
+
+#[expect(clippy::upper_case_acronyms, reason = "required")]
+pub struct SQL {
+    tables: HashMap<String, Table>,
+}
+
+impl SQL {
+    fn new(names: Vec<String>, columns: Vec<i32>) -> Self {
+        let mut tables = HashMap::with_capacity(names.len());
+
+        tables.extend(names.into_iter().zip(columns.into_iter().map(|columns| Table {
+            columns: columns.cast_unsigned(),
+            prev_row_id: 0,
+            rows: HashMap::new(),
+        })));
+
+        Self { tables }
+    }
+
+    fn ins(&mut self, name: String, row: Vec<String>) -> bool {
+        if let Some(table) = self
+            .tables
+            .get_mut(name.as_str())
+            .filter(|table| row.len() == table.columns as usize)
+        {
+            table.prev_row_id += 1;
+            table.rows.insert(table.prev_row_id, row);
+
+            true
+        } else {
+            false
+        }
+    }
+
+    fn rmv(&mut self, name: String, row_id: i32) {
+        if let Some(table) = self.tables.get_mut(name.as_str()) {
+            table.rows.remove(&row_id.cast_unsigned());
+        }
+    }
+
+    fn sel(&self, name: String, row_id: i32, column_id: i32) -> String {
+        self.tables
+            .get(name.as_str())
+            .and_then(|table| table.rows.get(&row_id.cast_unsigned())?.get((column_id - 1) as usize))
+            .map_or("<null>", String::as_str)
+            .to_string()
+    }
+
+    fn exp(&self, name: String) -> Vec<String> {
+        let mut result = Vec::new();
+
+        if let Some(table) = self.tables.get(name.as_str()) {
+            let mut rows = table.rows.iter().map(|(&id, row)| (id, row)).collect::<Vec<_>>();
+
+            rows.sort_unstable_by_key(|&(id, _)| id);
+
+            result.extend(rows.into_iter().map(|(id, row)| {
+                let mut result = id.to_string();
+
+                result.reserve_exact(row.len() + row.iter().map(String::len).sum::<usize>());
+
+                for value in row {
+                    result.push(',');
+                    result.push_str(value);
+                }
+
+                result
+            }));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2408](https://leetcode.cn/problems/design-sql/description/) · [LeetCode #2408](https://leetcode.com/problems/design-sql/description/)。

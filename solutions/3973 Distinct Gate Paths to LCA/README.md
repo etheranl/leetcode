@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-gate-paths-to-lca/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-gate-paths-to-lca/description/) · [源码文件](./3973%20Distinct%20Gate%20Paths%20to%20LCA.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-gate-paths-to-lca/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-gate-paths-to-lca/description/) | 源码：[JavaScript](./3973%20Distinct%20Gate%20Paths%20to%20LCA.js) · [Go](./3973%20Distinct%20Gate%20Paths%20to%20LCA.go) · [Rust](./3973%20Distinct%20Gate%20Paths%20to%20LCA.rs)
 
 ## 题目描述
 
@@ -243,6 +243,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3973 Distinct Gate Paths to LCA.js](./3973%20Distinct%20Gate%20Paths%20to%20LCA.js)
 
 ```javascript
@@ -354,10 +356,279 @@ var distinctPaths = function(n, parent, gates, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3973 Distinct Gate Paths to LCA.go](./3973%20Distinct%20Gate%20Paths%20to%20LCA.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-gate-paths-to-lca/description/
+
+import "math/bits"
+
+func distinctPaths(n int, parent []int, gates [][]int, queries [][]int) int {
+	const mod = int64(1000000007)
+
+	adj := make([][]int, n)
+	for u := 0; u < n; u++ {
+		if parent[u] != -1 {
+			adj[parent[u]] = append(adj[parent[u]], u)
+		}
+	}
+
+	depth := make([]int, n)
+	stk := []int{0}
+	for len(stk) > 0 {
+		u := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		d := depth[u] + 1
+		for _, v := range adj[u] {
+			depth[v] = d
+			stk = append(stk, v)
+		}
+	}
+
+	logN := 1
+	if n > 1 {
+		logN = bits.Len(uint(n - 1))
+	}
+	totalSize := logN * n
+	par := make([]int, totalSize)
+	for i := range par {
+		par[i] = -1
+	}
+	cBB := make([]int, totalSize)
+	cBR := make([]int, totalSize)
+	cRB := make([]int, totalSize)
+	cRR := make([]int, totalSize)
+
+	for u := 0; u < n; u++ {
+		par[u] = parent[u]
+		g := gates[u]
+		cBB[u] = int(int64(g[1]) % mod)
+		cBR[u] = int(int64(g[2]) % mod)
+		cRB[u] = int(int64(g[2]) % mod)
+		cRR[u] = int(int64(g[0]) % mod)
+	}
+
+	for k := 1; k < logN; k++ {
+		prevOff := (k - 1) * n
+		curOff := k * n
+		for u := 0; u < n; u++ {
+			p := par[prevOff+u]
+			if p == -1 {
+				continue
+			}
+			par[curOff+u] = par[prevOff+p]
+			i1 := prevOff + u
+			i2 := prevOff + p
+			xBB, xBR, xRB, xRR := int64(cBB[i1]), int64(cBR[i1]), int64(cRB[i1]), int64(cRR[i1])
+			yBB, yBR, yRB, yRR := int64(cBB[i2]), int64(cBR[i2]), int64(cRB[i2]), int64(cRR[i2])
+			cBB[curOff+u] = int((xBB*yBB + xBR*yRB) % mod)
+			cBR[curOff+u] = int((xBB*yBR + xBR*yRR) % mod)
+			cRB[curOff+u] = int((xRB*yBB + xRR*yRB) % mod)
+			cRR[curOff+u] = int((xRB*yBR + xRR*yRR) % mod)
+		}
+	}
+
+	lca := func(a, b int) int {
+		if depth[a] < depth[b] {
+			a, b = b, a
+		}
+		d := depth[a] - depth[b]
+		for k := 0; d > 0; k, d = k+1, d>>1 {
+			if d&1 != 0 {
+				a = par[k*n+a]
+			}
+		}
+		if a == b {
+			return a
+		}
+		for k := logN - 1; k >= 0; k-- {
+			off := k * n
+			if par[off+a] != par[off+b] {
+				a = par[off+a]
+				b = par[off+b]
+			}
+		}
+		return par[a]
+	}
+
+	count := func(u, card, t int) int64 {
+		if u == t {
+			return 1
+		}
+		d := depth[u] - depth[t]
+		var b, r int64
+		if card == 0 {
+			b = 1
+		} else {
+			r = 1
+		}
+		for k := 0; d > 0; k, d = k+1, d>>1 {
+			if d&1 == 0 {
+				continue
+			}
+			idx := k*n + u
+			nb := (b*int64(cBB[idx]) + r*int64(cRB[idx])) % mod
+			nr := (b*int64(cBR[idx]) + r*int64(cRR[idx])) % mod
+			b = nb
+			r = nr
+			u = par[idx]
+		}
+		return (b + r) % mod
+	}
+
+	result := 0
+	for _, q := range queries {
+		l := lca(q[0], q[2])
+		ways := int((count(q[0], q[1], l) * count(q[2], q[3], l)) % mod)
+		result ^= ways
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3973 Distinct Gate Paths to LCA.rs](./3973%20Distinct%20Gate%20Paths%20to%20LCA.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-gate-paths-to-lca/description/
+
+impl Solution {
+    pub fn distinct_paths(
+        n: i32,
+        parent: Vec<i32>,
+        gates: Vec<Vec<i32>>,
+        queries: Vec<Vec<i32>>,
+    ) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let mut adj = vec![Vec::new(); n];
+        for (u, &p) in parent.iter().enumerate() {
+            if p != -1 {
+                adj[p as usize].push(u);
+            }
+        }
+
+        let mut depth = vec![0usize; n];
+        let mut stk = vec![0usize];
+        while let Some(u) = stk.pop() {
+            let d = depth[u] + 1;
+            for &v in &adj[u] {
+                depth[v] = d;
+                stk.push(v);
+            }
+        }
+
+        let log = if n <= 1 {
+            1
+        } else {
+            (usize::BITS - (n - 1).leading_zeros()) as usize
+        };
+        let total_size = log * n;
+        let mut par = vec![-1i32; total_size];
+        let mut c_bb = vec![0i64; total_size];
+        let mut c_br = vec![0i64; total_size];
+        let mut c_rb = vec![0i64; total_size];
+        let mut c_rr = vec![0i64; total_size];
+
+        for u in 0..n {
+            par[u] = parent[u];
+            let g = &gates[u];
+            c_bb[u] = (g[1] as i64) % MOD;
+            c_br[u] = (g[2] as i64) % MOD;
+            c_rb[u] = (g[2] as i64) % MOD;
+            c_rr[u] = (g[0] as i64) % MOD;
+        }
+
+        for k in 1..log {
+            let prev_off = (k - 1) * n;
+            let cur_off = k * n;
+            for u in 0..n {
+                let p = par[prev_off + u];
+                if p == -1 {
+                    continue;
+                }
+                let p_us = p as usize;
+                par[cur_off + u] = par[prev_off + p_us];
+                let i1 = prev_off + u;
+                let i2 = prev_off + p_us;
+                let (x_bb, x_br, x_rb, x_rr) = (c_bb[i1], c_br[i1], c_rb[i1], c_rr[i1]);
+                let (y_bb, y_br, y_rb, y_rr) = (c_bb[i2], c_br[i2], c_rb[i2], c_rr[i2]);
+                c_bb[cur_off + u] = (x_bb * y_bb + x_br * y_rb) % MOD;
+                c_br[cur_off + u] = (x_bb * y_br + x_br * y_rr) % MOD;
+                c_rb[cur_off + u] = (x_rb * y_bb + x_rr * y_rb) % MOD;
+                c_rr[cur_off + u] = (x_rb * y_br + x_rr * y_rr) % MOD;
+            }
+        }
+
+        let lca = |mut a: usize, mut b: usize| -> usize {
+            if depth[a] < depth[b] {
+                std::mem::swap(&mut a, &mut b);
+            }
+            let mut d = depth[a] - depth[b];
+            let mut k = 0;
+            while d > 0 {
+                if d & 1 == 1 {
+                    a = par[k * n + a] as usize;
+                }
+                k += 1;
+                d >>= 1;
+            }
+            if a == b {
+                return a;
+            }
+            for k in (0..log).rev() {
+                let off = k * n;
+                if par[off + a] != par[off + b] {
+                    a = par[off + a] as usize;
+                    b = par[off + b] as usize;
+                }
+            }
+            par[a] as usize
+        };
+
+        let count = |mut u: usize, card: i32, t: usize| -> i64 {
+            if u == t {
+                return 1;
+            }
+            let mut d = depth[u] - depth[t];
+            let mut b = if card == 0 { 1i64 } else { 0i64 };
+            let mut r = if card == 1 { 1i64 } else { 0i64 };
+            let mut k = 0;
+            while d > 0 {
+                if d & 1 == 1 {
+                    let idx = k * n + u;
+                    let nb = (b * c_bb[idx] + r * c_rb[idx]) % MOD;
+                    let nr = (b * c_br[idx] + r * c_rr[idx]) % MOD;
+                    b = nb;
+                    r = nr;
+                    u = par[idx] as usize;
+                }
+                k += 1;
+                d >>= 1;
+            }
+            (b + r) % MOD
+        };
+
+        let mut result = 0i32;
+        for q in queries {
+            let u = q[0] as usize;
+            let v = q[2] as usize;
+            let l = lca(u, v);
+            let ways = (count(u, q[1], l) * count(v, q[3], l)) % MOD;
+            result ^= ways as i32;
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3973](https://leetcode.cn/problems/distinct-gate-paths-to-lca/description/) · [LeetCode #3973](https://leetcode.com/problems/distinct-gate-paths-to-lca/description/)。

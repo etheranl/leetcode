@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-unique-subarray-sum-after-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-unique-subarray-sum-after-deletion/description/) · [源码文件](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-unique-subarray-sum-after-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-unique-subarray-sum-after-deletion/description/) | 源码：[JavaScript](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.js) · [Go](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.go) · [Rust](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3487 Maximum Unique Subarray Sum After Deletion.js](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.js)
 
 ```javascript
@@ -143,9 +145,65 @@ function maxSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3487 Maximum Unique Subarray Sum After Deletion.go](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-unique-subarray-sum-after-deletion/description/
+
+func maxSum(nums []int) (ans int) {
+	mx := slices.Max(nums)
+	if mx <= 0 {
+		return mx
+	}
+	s := make(map[int]bool)
+	for _, x := range nums {
+		if x < 0 || s[x] {
+			continue
+		}
+		ans += x
+		s[x] = true
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3487 Maximum Unique Subarray Sum After Deletion.rs](./3487%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-unique-subarray-sum-after-deletion/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn max_sum(nums: Vec<i32>) -> i32 {
+        let mx = *nums.iter().max().unwrap_or(&0);
+        if mx <= 0 {
+            return mx;
+        }
+
+        let mut s = HashSet::new();
+        let mut ans = 0;
+
+        for &x in &nums {
+            if x < 0 || s.contains(&x) {
+                continue;
+            }
+            ans += x;
+            s.insert(x);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3487](https://leetcode.cn/problems/maximum-unique-subarray-sum-after-deletion/description/) · [LeetCode #3487](https://leetcode.com/problems/maximum-unique-subarray-sum-after-deletion/description/)。

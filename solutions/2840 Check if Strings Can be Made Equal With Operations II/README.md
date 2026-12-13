@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/) · [源码文件](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/) | 源码：[JavaScript](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.js) · [Go](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.go) · [Rust](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2840 Check if Strings Can be Made Equal With Operations II.js](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.js)
 
 ```javascript
@@ -128,9 +130,56 @@ function checkStrings(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[2840 Check if Strings Can be Made Equal With Operations II.go](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/
+
+func checkStrings(s1 string, s2 string) bool {
+	cnt := [2][26]int{}
+	for i := 0; i < len(s1); i++ {
+		cnt[i&1][s1[i]-'a']++
+		cnt[i&1][s2[i]-'a']--
+	}
+	for i := 0; i < 26; i++ {
+		if cnt[0][i] != 0 || cnt[1][i] != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2840 Check if Strings Can be Made Equal With Operations II.rs](./2840%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/
+
+impl Solution {
+    pub fn check_strings(s1: String, s2: String) -> bool {
+        let mut cnt: [[i32; 26]; 2] = [[0; 26]; 2];
+        let n = s1.len();
+        let s1 = s1.as_bytes();
+        let s2 = s2.as_bytes();
+
+        for i in 0..n {
+            let idx = (i & 1) as usize;
+            cnt[idx][(s1[i] - b'a') as usize] += 1;
+            cnt[idx][(s2[i] - b'a') as usize] -= 1;
+        }
+
+        cnt.iter().all(|row| row.iter().all(|&x| x == 0))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2840](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/) · [LeetCode #2840](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-ii/description/)。

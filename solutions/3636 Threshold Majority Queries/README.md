@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`分治`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/threshold-majority-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/threshold-majority-queries/description/) · [源码文件](./3636%20Threshold%20Majority%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/threshold-majority-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/threshold-majority-queries/description/) | 源码：[JavaScript](./3636%20Threshold%20Majority%20Queries.js) · [Go](./3636%20Threshold%20Majority%20Queries.go) · [Rust](./3636%20Threshold%20Majority%20Queries.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3636 Threshold Majority Queries.js](./3636%20Threshold%20Majority%20Queries.js)
 
 ```javascript
@@ -275,10 +277,219 @@ var subarrayMajority = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3636 Threshold Majority Queries.go](./3636%20Threshold%20Majority%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/threshold-majority-queries/description/
+
+import (
+	"cmp"
+	"math"
+	"slices"
+	"sort"
+)
+func subarrayMajority(nums []int, queries [][]int) []int {
+	n, m := len(nums), len(queries)
+
+	a := slices.Clone(nums)
+	slices.Sort(a)
+	a = slices.Compact(a)
+	indexToValue := make([]int, n)
+	for i, x := range nums {
+		indexToValue[i] = sort.SearchInts(a, x)
+	}
+
+	cnt := make([]int, len(a)+1)
+	maxCnt, minVal := 0, 0
+	add := func(i int) {
+		v := indexToValue[i]
+		cnt[v]++
+		c := cnt[v]
+		x := nums[i]
+		if c > maxCnt {
+			maxCnt, minVal = c, x
+		} else if c == maxCnt {
+			minVal = min(minVal, x)
+		}
+	}
+
+	ans := make([]int, m)
+	blockSize := int(math.Ceil(float64(n) / math.Sqrt(float64(m*2))))
+	type query struct{ bid, l, r, threshold, qid int } // [l,r) 左闭右开
+	qs := []query{}
+	for i, q := range queries {
+		l, r, threshold := q[0], q[1]+1, q[2] // 左闭右开
+		// 大区间离线（保证 l 和 r 不在同一个块中）
+		if r-l > blockSize {
+			qs = append(qs, query{l / blockSize, l, r, threshold, i})
+			continue
+		}
+		// 小区间暴力
+		for j := l; j < r; j++ {
+			add(j)
+		}
+		if maxCnt >= threshold {
+			ans[i] = minVal
+		} else {
+			ans[i] = -1
+		}
+		// 重置数据
+		for _, v := range indexToValue[l:r] {
+			cnt[v]--
+		}
+		maxCnt = 0
+	}
+
+	slices.SortFunc(qs, func(a, b query) int { return cmp.Or(a.bid-b.bid, a.r-b.r) })
+
+	var r int
+	for i, q := range qs {
+		l0 := (q.bid + 1) * blockSize
+		if i == 0 || q.bid > qs[i-1].bid { // 遍历到一个新的块
+			r = l0 // 右端点移动的起点
+			// 重置数据
+			clear(cnt)
+			maxCnt = 0
+		}
+
+		// 右端点从 r 移动到 q.r（q.r 不计入）
+		for ; r < q.r; r++ {
+			add(r)
+		}
+
+		// 左端点从 l0 移动到 q.l（l0 不计入）
+		tmpMaxCnt, tmpMinVal := maxCnt, minVal
+		for l := q.l; l < l0; l++ {
+			add(l)
+		}
+		if maxCnt >= q.threshold {
+			ans[q.qid] = minVal
+		} else {
+			ans[q.qid] = -1
+		}
+
+		// 回滚
+		maxCnt, minVal = tmpMaxCnt, tmpMinVal
+		for _, v := range indexToValue[q.l:l0] {
+			cnt[v]--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3636 Threshold Majority Queries.rs](./3636%20Threshold%20Majority%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/threshold-majority-queries/description/
+
+impl Solution {
+    pub fn subarray_majority(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let m = queries.len();
+
+        let mut a = nums.clone();
+        a.sort_unstable();
+        a.dedup();
+        let index_to_value: Vec<usize> = nums
+            .iter()
+            .map(|&x| a.binary_search(&x).unwrap())
+            .collect();
+
+        let mut cnt = vec![0i32; a.len() + 1];
+        let mut max_cnt = 0i32;
+        let mut min_val = 0i32;
+
+        let add = |i: usize, cnt: &mut [i32], max_cnt: &mut i32, min_val: &mut i32| {
+            let v = index_to_value[i];
+            cnt[v] += 1;
+            let c = cnt[v];
+            let x = nums[i];
+            if c > *max_cnt {
+                *max_cnt = c;
+                *min_val = x;
+            } else if c == *max_cnt {
+                *min_val = (*min_val).min(x);
+            }
+        };
+
+        let mut ans = vec![0i32; m];
+        let block_size = ((n as f64) / ((m * 2) as f64).sqrt()).ceil().max(1.0) as usize;
+
+        #[derive(Clone, Copy)]
+        struct Query {
+            bid: usize,
+            l: usize,
+            r: usize,
+            threshold: i32,
+            qid: usize,
+        }
+
+        let mut qs = Vec::new();
+        for (i, q) in queries.iter().enumerate() {
+            let l = q[0] as usize;
+            let r = q[1] as usize + 1;
+            let threshold = q[2];
+            if r - l > block_size {
+                qs.push(Query {
+                    bid: l / block_size,
+                    l,
+                    r,
+                    threshold,
+                    qid: i,
+                });
+                continue;
+            }
+            for j in l..r {
+                add(j, &mut cnt, &mut max_cnt, &mut min_val);
+            }
+            ans[i] = if max_cnt >= threshold { min_val } else { -1 };
+            for &v in &index_to_value[l..r] {
+                cnt[v] -= 1;
+            }
+            max_cnt = 0;
+        }
+
+        qs.sort_unstable_by_key(|q| (q.bid, q.r));
+
+        let mut r = 0usize;
+        for i in 0..qs.len() {
+            let q = qs[i];
+            let l0 = (q.bid + 1) * block_size;
+            if i == 0 || q.bid > qs[i - 1].bid {
+                r = l0;
+                cnt.fill(0);
+                max_cnt = 0;
+            }
+            while r < q.r {
+                add(r, &mut cnt, &mut max_cnt, &mut min_val);
+                r += 1;
+            }
+            let (tmp_max_cnt, tmp_min_val) = (max_cnt, min_val);
+            for l in q.l..l0 {
+                add(l, &mut cnt, &mut max_cnt, &mut min_val);
+            }
+            ans[q.qid] = if max_cnt >= q.threshold { min_val } else { -1 };
+            max_cnt = tmp_max_cnt;
+            min_val = tmp_min_val;
+            for &v in &index_to_value[q.l..l0] {
+                cnt[v] -= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3636](https://leetcode.cn/problems/threshold-majority-queries/description/) · [LeetCode #3636](https://leetcode.com/problems/threshold-majority-queries/description/)。

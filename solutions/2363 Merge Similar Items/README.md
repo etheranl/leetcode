@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-similar-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-similar-items/description/) · [源码文件](./2363%20Merge%20Similar%20Items.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-similar-items/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-similar-items/description/) | 源码：[JavaScript](./2363%20Merge%20Similar%20Items.js) · [Go](./2363%20Merge%20Similar%20Items.go) · [Rust](./2363%20Merge%20Similar%20Items.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2363 Merge Similar Items.js](./2363%20Merge%20Similar%20Items.js)
 
 ```javascript
@@ -136,9 +138,63 @@ function mergeSimilarItems(items1, items2) {
 }
 ```
 
+### Go
+
+> 源码：[2363 Merge Similar Items.go](./2363%20Merge%20Similar%20Items.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-similar-items/description/
+
+func mergeSimilarItems(items1 [][]int, items2 [][]int) (ans [][]int) {
+	cnt := [1010]int{}
+	for _, x := range items1 {
+		cnt[x[0]] += x[1]
+	}
+	for _, x := range items2 {
+		cnt[x[0]] += x[1]
+	}
+	for i, x := range cnt {
+		if x > 0 {
+			ans = append(ans, []int{i, x})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2363 Merge Similar Items.rs](./2363%20Merge%20Similar%20Items.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-similar-items/description/
+
+impl Solution {
+    pub fn merge_similar_items(items1: Vec<Vec<i32>>, items2: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut count = [0; 1001];
+        for item in items1.iter() {
+            count[item[0] as usize] += item[1];
+        }
+        for item in items2.iter() {
+            count[item[0] as usize] += item[1];
+        }
+        count
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &v)| {
+                if v == 0 {
+                    return None;
+                }
+                Some(vec![i as i32, v])
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2363](https://leetcode.cn/problems/merge-similar-items/description/) · [LeetCode #2363](https://leetcode.com/problems/merge-similar-items/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/multiply-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multiply-strings/description/) · [源码文件](./43%20Multiply%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/multiply-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multiply-strings/description/) | 源码：[JavaScript](./43%20Multiply%20Strings.js) · [Go](./43%20Multiply%20Strings.go) · [Rust](./43%20Multiply%20Strings.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[43 Multiply Strings.js](./43%20Multiply%20Strings.js)
 
 ```javascript
@@ -129,9 +131,83 @@ var multiply = function (num1, num2) {
 };
 ```
 
+### Go
+
+> 源码：[43 Multiply Strings.go](./43%20Multiply%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/multiply-strings/description/
+
+func multiply(num1 string, num2 string) string {
+	if num1 == "0" || num2 == "0" {
+		return "0"
+	}
+	m, n := len(num1), len(num2)
+	arr := make([]int, m+n)
+	for i := m - 1; i >= 0; i-- {
+		a := int(num1[i] - '0')
+		for j := n - 1; j >= 0; j-- {
+			b := int(num2[j] - '0')
+			arr[i+j+1] += a * b
+		}
+	}
+	for i := len(arr) - 1; i > 0; i-- {
+		arr[i-1] += arr[i] / 10
+		arr[i] %= 10
+	}
+	i := 0
+	if arr[0] == 0 {
+		i = 1
+	}
+	ans := []byte{}
+	for ; i < len(arr); i++ {
+		ans = append(ans, byte('0'+arr[i]))
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[43 Multiply Strings.rs](./43%20Multiply%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/multiply-strings/description/
+
+impl Solution {
+    pub fn multiply(num1: String, num2: String) -> String {
+        if num1 == "0" || num2 == "0" {
+            return String::from("0");
+        }
+        let (num1, num2) = (num1.as_bytes(), num2.as_bytes());
+        let (n, m) = (num1.len(), num2.len());
+        let mut res = vec![];
+        for i in 0..n {
+            let a = num1[n - i - 1] - b'0';
+            let mut sum = 0;
+            let mut j = 0;
+            while j < m || sum != 0 {
+                if i + j == res.len() {
+                    res.push(0);
+                }
+                let b = if j < m { num2[m - 1 - j] - b'0' } else { 0 };
+                sum += a * b + res[i + j];
+                res[i + j] = sum % 10;
+                sum /= 10;
+                j += 1;
+            }
+        }
+        res.into_iter()
+            .rev()
+            .map(|v| char::from(v + b'0'))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #43](https://leetcode.cn/problems/multiply-strings/description/) · [LeetCode #43](https://leetcode.com/problems/multiply-strings/description/)。

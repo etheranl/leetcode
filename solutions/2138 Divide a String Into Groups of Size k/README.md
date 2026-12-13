@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-a-string-into-groups-of-size-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-a-string-into-groups-of-size-k/description/) · [源码文件](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-a-string-into-groups-of-size-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-a-string-into-groups-of-size-k/description/) | 源码：[JavaScript](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.js) · [Go](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.go) · [Rust](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2138 Divide a String Into Groups of Size k.js](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.js)
 
 ```javascript
@@ -125,9 +127,64 @@ function divideString(s, k, fill) {
 }
 ```
 
+### Go
+
+> 源码：[2138 Divide a String Into Groups of Size k.go](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-a-string-into-groups-of-size-k/description/
+
+func divideString(s string, k int, fill byte) (ans []string) {
+	n := len(s)
+	if n%k != 0 {
+		s += strings.Repeat(string(fill), k-n%k)
+	}
+	for i := 0; i < len(s)/k; i++ {
+		ans = append(ans, s[i*k:(i+1)*k])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2138 Divide a String Into Groups of Size k.rs](./2138%20Divide%20a%20String%20Into%20Groups%20of%20Size%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-a-string-into-groups-of-size-k/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn divide_string(s: String, k: i32, fill: char) -> Vec<String> {
+        let n = s.len();
+        let k = k.cast_unsigned() as usize;
+        let mut prev = 0;
+        let mut result = Vec::with_capacity(s.len().div_ceil(k));
+
+        while let Some(s) = s.get(prev..prev + k) {
+            result.push(s.to_string());
+
+            prev += k;
+        }
+
+        if n != prev {
+            let mut group = s[prev..].to_string();
+
+            group.extend(iter::repeat_n(fill, k - (n - prev)));
+
+            result.push(group);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2138](https://leetcode.cn/problems/divide-a-string-into-groups-of-size-k/description/) · [LeetCode #2138](https://leetcode.com/problems/divide-a-string-into-groups-of-size-k/description/)。

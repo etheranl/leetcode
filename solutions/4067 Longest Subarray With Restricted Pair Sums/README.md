@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-restricted-pair-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-restricted-pair-sums/description/) · [源码文件](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-restricted-pair-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-restricted-pair-sums/description/) | 源码：[JavaScript](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.js) · [Go](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.go) · [Rust](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4067 Longest Subarray With Restricted Pair Sums.js](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.js)
 
 ```javascript
@@ -167,9 +169,102 @@ function maxSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4067 Longest Subarray With Restricted Pair Sums.go](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-with-restricted-pair-sums/description/
+
+func maxSubarray(nums []int) int {
+	mx := slices.Max(nums)
+
+	cntS := make([]int, (mx<<1)|1)
+	cntD := make([]int, mx+1)
+
+	ans := 0
+	l := 0
+
+	for r, x := range nums {
+		for cntS[x] > 0 || cntD[x] > 0 {
+			y := nums[l]
+			l++
+
+			for i := l; i < r; i++ {
+				z := nums[i]
+				cntS[y+z]--
+
+				d := y - z
+				if d < 0 {
+					d = -d
+				}
+				cntD[d]--
+			}
+		}
+
+		for i := l; i < r; i++ {
+			y := nums[i]
+			cntS[x+y]++
+
+			d := x - y
+			if d < 0 {
+				d = -d
+			}
+			cntD[d]++
+		}
+
+		ans = max(ans, r-l+1)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4067 Longest Subarray With Restricted Pair Sums.rs](./4067%20Longest%20Subarray%20With%20Restricted%20Pair%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-with-restricted-pair-sums/description/
+
+impl Solution {
+    pub fn max_subarray(nums: Vec<i32>) -> i32 {
+        let mx = *nums.iter().max().unwrap_or(&0) as usize;
+        let mut cnt_s = vec![0i32; (mx << 1) | 1];
+        let mut cnt_d = vec![0i32; mx + 1];
+
+        let mut ans = 0usize;
+        let mut l = 0usize;
+
+        for (r, &x) in nums.iter().enumerate() {
+            let xu = x as usize;
+            while cnt_s[xu] > 0 || cnt_d[xu] > 0 {
+                let y = nums[l] as usize;
+                l += 1;
+                for i in l..r {
+                    let z = nums[i] as usize;
+                    cnt_s[y + z] -= 1;
+                    cnt_d[y.abs_diff(z)] -= 1;
+                }
+            }
+
+            for i in l..r {
+                let y = nums[i] as usize;
+                cnt_s[xu + y] += 1;
+                cnt_d[xu.abs_diff(y)] += 1;
+            }
+
+            ans = ans.max(r - l + 1);
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4067](https://leetcode.cn/problems/longest-subarray-with-restricted-pair-sums/description/) · [LeetCode #4067](https://leetcode.com/problems/longest-subarray-with-restricted-pair-sums/description/)。

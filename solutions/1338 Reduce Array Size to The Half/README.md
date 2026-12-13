@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reduce-array-size-to-the-half/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reduce-array-size-to-the-half/description/) · [源码文件](./1338%20Reduce%20Array%20Size%20to%20The%20Half.js)
+> [力扣中文题面](https://leetcode.cn/problems/reduce-array-size-to-the-half/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reduce-array-size-to-the-half/description/) | 源码：[JavaScript](./1338%20Reduce%20Array%20Size%20to%20The%20Half.js) · [Go](./1338%20Reduce%20Array%20Size%20to%20The%20Half.go) · [Rust](./1338%20Reduce%20Array%20Size%20to%20The%20Half.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1338 Reduce Array Size to The Half.js](./1338%20Reduce%20Array%20Size%20to%20The%20Half.js)
 
 ```javascript
@@ -109,9 +111,87 @@ function minSetSize(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1338 Reduce Array Size to The Half.go](./1338%20Reduce%20Array%20Size%20to%20The%20Half.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reduce-array-size-to-the-half/description/
+
+func minSetSize(arr []int) (ans int) {
+	mx := slices.Max(arr)
+	cnt := make([]int, mx+1)
+	for _, x := range arr {
+		cnt[x]++
+	}
+	sort.Ints(cnt)
+	for i, m := mx, 0; ; i-- {
+		if cnt[i] > 0 {
+			m += cnt[i]
+			ans++
+			if m >= len(arr)/2 {
+				return
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1338 Reduce Array Size to The Half.rs](./1338%20Reduce%20Array%20Size%20to%20The%20Half.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reduce-array-size-to-the-half/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_set_size(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut counts = HashMap::new();
+
+        for value in arr {
+            counts.entry(value).and_modify(|count| *count += 1).or_insert(0);
+        }
+
+        let mut count_counts = vec![0; n];
+
+        for count in counts.into_values() {
+            count_counts[count] += 1;
+        }
+
+        let mut i = n;
+        let mut required = n.div_ceil(2);
+        let mut result = 0;
+
+        loop {
+            let count = i;
+
+            i -= 1;
+
+            let count_count = count_counts[i];
+            let total = count * count_count;
+
+            if total >= required {
+                result += required.div_ceil(count);
+
+                break;
+            }
+
+            required -= total;
+            result += count_count;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1338](https://leetcode.cn/problems/reduce-array-size-to-the-half/description/) · [LeetCode #1338](https://leetcode.com/problems/reduce-array-size-to-the-half/description/)。

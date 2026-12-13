@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-possible-stable-binary-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/description/) · [源码文件](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-possible-stable-binary-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/description/) | 源码：[JavaScript](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.js) · [Go](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.go) · [Rust](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3130 Find All Possible Stable Binary Arrays II.js](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.js)
 
 ```javascript
@@ -175,9 +177,110 @@ function numberOfStableArrays(zero, one, limit) {
 }
 ```
 
+### Go
+
+> 源码：[3130 Find All Possible Stable Binary Arrays II.go](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/description/
+
+func numberOfStableArrays(zero int, one int, limit int) int {
+	const mod int = 1e9 + 7
+	f := make([][][2]int, zero+1)
+	for i := range f {
+		f[i] = make([][2]int, one+1)
+		for j := range f[i] {
+			f[i][j] = [2]int{-1, -1}
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i < 0 || j < 0 {
+			return 0
+		}
+		if i == 0 {
+			if k == 1 && j <= limit {
+				return 1
+			}
+			return 0
+		}
+		if j == 0 {
+			if k == 0 && i <= limit {
+				return 1
+			}
+			return 0
+		}
+		res := &f[i][j][k]
+		if *res != -1 {
+			return *res
+		}
+		if k == 0 {
+			*res = (dfs(i-1, j, 0) + dfs(i-1, j, 1) - dfs(i-limit-1, j, 1) + mod) % mod
+		} else {
+			*res = (dfs(i, j-1, 0) + dfs(i, j-1, 1) - dfs(i, j-limit-1, 0) + mod) % mod
+		}
+		return *res
+	}
+	return (dfs(zero, one, 0) + dfs(zero, one, 1)) % mod
+}
+```
+
+### Rust
+
+> 源码：[3130 Find All Possible Stable Binary Arrays II.rs](./3130%20Find%20All%20Possible%20Stable%20Binary%20Arrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/description/
+
+impl Solution {
+    pub fn number_of_stable_arrays(zero: i32, one: i32, limit: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn dfs(i: i32, j: i32, k: usize, limit: i32, f: &mut Vec<Vec<[i64; 2]>>) -> i64 {
+            if i < 0 || j < 0 {
+                return 0;
+            }
+
+            if i == 0 {
+                return if k == 1 && j <= limit { 1 } else { 0 };
+            }
+
+            if j == 0 {
+                return if k == 0 && i <= limit { 1 } else { 0 };
+            }
+
+            let (iu, ju) = (i as usize, j as usize);
+
+            if f[iu][ju][k] != -1 {
+                return f[iu][ju][k];
+            }
+
+            let res = if k == 0 {
+                (dfs(i - 1, j, 0, limit, f) + dfs(i - 1, j, 1, limit, f)
+                    - dfs(i - limit - 1, j, 1, limit, f)
+                    + MOD)
+                    % MOD
+            } else {
+                (dfs(i, j - 1, 0, limit, f) + dfs(i, j - 1, 1, limit, f)
+                    - dfs(i, j - limit - 1, 0, limit, f)
+                    + MOD)
+                    % MOD
+            };
+
+            f[iu][ju][k] = res;
+            res
+        }
+
+        let mut f = vec![vec![[-1_i64; 2]; (one + 1) as usize]; (zero + 1) as usize];
+
+        ((dfs(zero, one, 0, limit, &mut f) + dfs(zero, one, 1, limit, &mut f)) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3130](https://leetcode.cn/problems/find-all-possible-stable-binary-arrays-ii/description/) · [LeetCode #3130](https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/description/)。

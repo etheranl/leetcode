@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`字符串`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/web-crawler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/web-crawler/description/) · [源码文件](./1236%20Web%20Crawler.js)
+> [力扣中文题面](https://leetcode.cn/problems/web-crawler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/web-crawler/description/) | 源码：[JavaScript](./1236%20Web%20Crawler.js) · [Go](./1236%20Web%20Crawler.go) · [Rust](./1236%20Web%20Crawler.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1236 Web Crawler.js](./1236%20Web%20Crawler.js)
 
 ```javascript
@@ -169,10 +171,97 @@ var crawl = function(startUrl, htmlParser) {
 };
 ```
 
+### Go
+
+> 源码：[1236 Web Crawler.go](./1236%20Web%20Crawler.go)
+
+```go
+// @desc see:https://leetcode.com/problems/web-crawler/description/
+
+/**
+ * // This is HtmlParser's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type HtmlParser struct {
+ *     func GetUrls(url string) []string {}
+ * }
+ */
+
+func crawl(startUrl string, htmlParser HtmlParser) []string {
+	var ans []string
+	vis := make(map[string]bool)
+	var dfs func(url string)
+	host := func(url string) string {
+		return strings.Split(url[7:], "/")[0]
+	}
+	dfs = func(url string) {
+		if vis[url] {
+			return
+		}
+		vis[url] = true
+		ans = append(ans, url)
+		for _, next := range htmlParser.GetUrls(url) {
+			if host(next) == host(url) {
+				dfs(next)
+			}
+		}
+	}
+	dfs(startUrl)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1236 Web Crawler.rs](./1236%20Web%20Crawler.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/web-crawler/description/
+
+use std::collections::HashSet;
+
+pub struct HtmlParser;
+impl HtmlParser {
+    pub fn get_urls(&self, _url: String) -> Vec<String> {
+        Vec::new()
+    }
+}
+
+impl Solution {
+    pub fn crawl(start_url: String, html_parser: &HtmlParser) -> Vec<String> {
+        fn host(url: &str) -> &str {
+            url.get(7..).unwrap_or(url).split('/').next().unwrap_or("")
+        }
+
+        fn dfs(
+            url: String,
+            html_parser: &HtmlParser,
+            vis: &mut HashSet<String>,
+            ans: &mut Vec<String>,
+        ) {
+            if !vis.insert(url.clone()) {
+                return;
+            }
+            let cur_host = host(&url).to_string();
+            ans.push(url.clone());
+            for next in html_parser.get_urls(url) {
+                if host(&next) == cur_host {
+                    dfs(next, html_parser, vis, ans);
+                }
+            }
+        }
+
+        let mut vis = HashSet::new();
+        let mut ans = Vec::new();
+        dfs(start_url, html_parser, &mut vis, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1236](https://leetcode.cn/problems/web-crawler/description/) · [LeetCode #1236](https://leetcode.com/problems/web-crawler/description/)。

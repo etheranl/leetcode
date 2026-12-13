@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-beautiful-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-beautiful-subarrays/description/) · [源码文件](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-beautiful-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-beautiful-subarrays/description/) | 源码：[JavaScript](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.js) · [Go](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.go) · [Rust](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2588 Count the Number of Beautiful Subarrays.js](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.js)
 
 ```javascript
@@ -136,9 +138,53 @@ function beautifulSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2588 Count the Number of Beautiful Subarrays.go](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-beautiful-subarrays/description/
+
+func beautifulSubarrays(nums []int) (ans int64) {
+	cnt := map[int]int{0: 1}
+	mask := 0
+	for _, x := range nums {
+		mask ^= x
+		ans += int64(cnt[mask])
+		cnt[mask]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2588 Count the Number of Beautiful Subarrays.rs](./2588%20Count%20the%20Number%20of%20Beautiful%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-beautiful-subarrays/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn beautiful_subarrays(nums: Vec<i32>) -> i64 {
+        let mut cnt = HashMap::new();
+        cnt.insert(0, 1);
+        let mut ans = 0;
+        let mut mask = 0;
+        for &x in nums.iter() {
+            mask ^= x;
+            ans += *cnt.get(&mask).unwrap_or(&0);
+            *cnt.entry(mask).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2588](https://leetcode.cn/problems/count-the-number-of-beautiful-subarrays/description/) · [LeetCode #2588](https://leetcode.com/problems/count-the-number-of-beautiful-subarrays/description/)。

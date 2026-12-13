@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-spliced-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-spliced-array/description/) · [源码文件](./2321%20Maximum%20Score%20Of%20Spliced%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-spliced-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-spliced-array/description/) | 源码：[JavaScript](./2321%20Maximum%20Score%20Of%20Spliced%20Array.js) · [Go](./2321%20Maximum%20Score%20Of%20Spliced%20Array.go) · [Rust](./2321%20Maximum%20Score%20Of%20Spliced%20Array.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2321 Maximum Score Of Spliced Array.js](./2321%20Maximum%20Score%20Of%20Spliced%20Array.js)
 
 ```javascript
@@ -132,10 +134,80 @@ var maximumsSplicedArray = function(nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[2321 Maximum Score Of Spliced Array.go](./2321%20Maximum%20Score%20Of%20Spliced%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-of-spliced-array/description/
+
+func maximumsSplicedArray(nums1 []int, nums2 []int) int {
+	s1, s2 := 0, 0
+	n := len(nums1)
+	for i, v := range nums1 {
+		s1 += v
+		s2 += nums2[i]
+	}
+	f := func(nums1, nums2 []int) int {
+		t := nums1[0] - nums2[0]
+		mx := t
+		for i := 1; i < n; i++ {
+			v := nums1[i] - nums2[i]
+			if t > 0 {
+				t += v
+			} else {
+				t = v
+			}
+			mx = max(mx, t)
+		}
+		return mx
+	}
+	return max(s2+f(nums1, nums2), s1+f(nums2, nums1))
+}
+```
+
+### Rust
+
+> 源码：[2321 Maximum Score Of Spliced Array.rs](./2321%20Maximum%20Score%20Of%20Spliced%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-of-spliced-array/description/
+
+impl Solution {
+    pub fn maximums_spliced_array(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut sum_1 = 0;
+        let mut sum_2 = 0;
+        let mut diff_sum = 0;
+        let mut max_diff_sum = 0;
+        let mut min_diff_sum = 0;
+        let mut max_sub_array_diff = 0;
+        let mut min_sub_array_diff = 0;
+
+        nums1.into_iter().zip(nums2).for_each(|(num_1, num_2)| {
+            sum_1 += num_1;
+            sum_2 += num_2;
+            diff_sum += num_1 - num_2;
+
+            max_sub_array_diff = max_sub_array_diff.max(diff_sum - min_diff_sum);
+            min_sub_array_diff = min_sub_array_diff.min(diff_sum - max_diff_sum);
+
+            if diff_sum < min_diff_sum {
+                min_diff_sum = diff_sum;
+            } else if diff_sum > max_diff_sum {
+                max_diff_sum = diff_sum;
+            }
+        });
+
+        (sum_1 - min_sub_array_diff).max(sum_2 + max_sub_array_diff)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2321](https://leetcode.cn/problems/maximum-score-of-spliced-array/description/) · [LeetCode #2321](https://leetcode.com/problems/maximum-score-of-spliced-array/description/)。

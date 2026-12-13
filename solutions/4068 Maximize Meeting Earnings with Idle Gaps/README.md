@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-meeting-earnings-with-idle-gaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-meeting-earnings-with-idle-gaps/description/) · [源码文件](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-meeting-earnings-with-idle-gaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-meeting-earnings-with-idle-gaps/description/) | 源码：[JavaScript](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.js) · [Go](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.go) · [Rust](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.rs)
 
 ## 题目描述
 
@@ -173,6 +173,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4068 Maximize Meeting Earnings with Idle Gaps.js](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.js)
 
 ```javascript
@@ -214,9 +216,83 @@ function maxEarnings(meetings) {
 }
 ```
 
+### Go
+
+> 源码：[4068 Maximize Meeting Earnings with Idle Gaps.go](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-meeting-earnings-with-idle-gaps/description/
+
+func maxEarnings(meetings [][]int) int64 {
+	n := len(meetings)
+	sort.Slice(meetings, func(i, j int) bool {
+		return meetings[i][1] < meetings[j][1]
+	})
+
+	preMax := make([]int64, n+1)
+	for i := range preMax {
+		preMax[i] = -1 << 60
+	}
+
+	var ans int64
+
+	for i, meeting := range meetings {
+		start, end, revenue := meeting[0], meeting[1], meeting[2]
+
+		val := int64(revenue)
+		if start >= meetings[0][1] {
+			j := sort.Search(i, func(j int) bool {
+				return meetings[j][1] > start
+			})
+			val += preMax[j] + int64(start)
+		}
+
+		ans = max(ans, val)
+		preMax[i+1] = max(preMax[i], val-int64(end))
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4068 Maximize Meeting Earnings with Idle Gaps.rs](./4068%20Maximize%20Meeting%20Earnings%20with%20Idle%20Gaps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-meeting-earnings-with-idle-gaps/description/
+
+impl Solution {
+    pub fn max_earnings(mut meetings: Vec<Vec<i32>>) -> i64 {
+        let n = meetings.len();
+        meetings.sort_unstable_by_key(|m| m[1]);
+
+        let mut pre_max = vec![-1_i64 << 60; n + 1];
+        let mut ans = 0_i64;
+
+        for i in 0..n {
+            let start = meetings[i][0];
+            let end = meetings[i][1];
+            let revenue = meetings[i][2];
+
+            let mut val = revenue as i64;
+            if start >= meetings[0][1] {
+                let j = meetings[..i].partition_point(|m| m[1] <= start);
+                val += pre_max[j] + start as i64;
+            }
+
+            ans = ans.max(val);
+            pre_max[i + 1] = pre_max[i].max(val - end as i64);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4068](https://leetcode.cn/problems/maximize-meeting-earnings-with-idle-gaps/description/) · [LeetCode #4068](https://leetcode.com/problems/maximize-meeting-earnings-with-idle-gaps/description/)。

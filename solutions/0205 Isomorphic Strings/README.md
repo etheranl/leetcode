@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/isomorphic-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/isomorphic-strings/description/) · [源码文件](./205%20Isomorphic%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/isomorphic-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/isomorphic-strings/description/) | 源码：[JavaScript](./205%20Isomorphic%20Strings.js) · [Go](./205%20Isomorphic%20Strings.go) · [Rust](./205%20Isomorphic%20Strings.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[205 Isomorphic Strings.js](./205%20Isomorphic%20Strings.js)
 
 ```javascript
@@ -134,9 +136,60 @@ var isIsomorphic = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[205 Isomorphic Strings.go](./205%20Isomorphic%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/isomorphic-strings/description/
+
+func isIsomorphic(s string, t string) bool {
+	d1 := [256]int{}
+	d2 := [256]int{}
+	for i := range s {
+		if d1[s[i]] != d2[t[i]] {
+			return false
+		}
+		d1[s[i]] = i + 1
+		d2[t[i]] = i + 1
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[205 Isomorphic Strings.rs](./205%20Isomorphic%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/isomorphic-strings/description/
+
+use std::collections::HashMap;
+impl Solution {
+    fn help(s: &[u8], t: &[u8]) -> bool {
+        let mut map = HashMap::new();
+        for i in 0..s.len() {
+            if map.contains_key(&s[i]) {
+                if map.get(&s[i]).unwrap() != &t[i] {
+                    return false;
+                }
+            } else {
+                map.insert(s[i], t[i]);
+            }
+        }
+        true
+    }
+
+    pub fn is_isomorphic(s: String, t: String) -> bool {
+        let (s, t) = (s.as_bytes(), t.as_bytes());
+        Self::help(s, t) && Self::help(t, s)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #205](https://leetcode.cn/problems/isomorphic-strings/description/) · [LeetCode #205](https://leetcode.com/problems/isomorphic-strings/description/)。

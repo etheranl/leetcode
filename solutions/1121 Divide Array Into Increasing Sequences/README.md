@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-increasing-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-increasing-sequences/description/) · [源码文件](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-increasing-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-increasing-sequences/description/) | 源码：[JavaScript](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.js) · [Go](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.go) · [Rust](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1121 Divide Array Into Increasing Sequences.js](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.js)
 
 ```javascript
@@ -104,10 +106,59 @@ var canDivideIntoSubsequences = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1121 Divide Array Into Increasing Sequences.go](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-array-into-increasing-sequences/description/
+
+func canDivideIntoSubsequences(nums []int, k int) bool {
+	cnt, a := 0, 0
+	for _, b := range nums {
+		cnt++
+		if a != b {
+			cnt = 1
+		}
+		if cnt*k > len(nums) {
+			return false
+		}
+		a = b
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1121 Divide Array Into Increasing Sequences.rs](./1121%20Divide%20Array%20Into%20Increasing%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-array-into-increasing-sequences/description/
+
+impl Solution {
+    pub fn can_divide_into_subsequences(nums: Vec<i32>, k: i32) -> bool {
+        let n = nums.len();
+        let mut cur = 1;
+        let mut groups = 1;
+        for i in 1..n {
+            if nums[i] == nums[i - 1] {
+                cur += 1;
+            } else {
+                cur = 1;
+            }
+            groups = groups.max(cur);
+        }
+        n >= k as usize * groups
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1121](https://leetcode.cn/problems/divide-array-into-increasing-sequences/description/) · [LeetCode #1121](https://leetcode.com/problems/divide-array-into-increasing-sequences/description/)。

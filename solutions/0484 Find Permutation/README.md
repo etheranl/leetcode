@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-permutation/description/) · [源码文件](./484%20Find%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-permutation/description/) | 源码：[JavaScript](./484%20Find%20Permutation.js) · [Go](./484%20Find%20Permutation.go) · [Rust](./484%20Find%20Permutation.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[484 Find Permutation.js](./484%20Find%20Permutation.js)
 
 ```javascript
@@ -125,9 +127,71 @@ var findPermutation = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[484 Find Permutation.go](./484%20Find%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-permutation/description/
+
+func findPermutation(s string) []int {
+	n := len(s)
+	ans := make([]int, n+1)
+	for i := range ans {
+		ans[i] = i + 1
+	}
+	i := 0
+	for i < n {
+		j := i
+		for ; j < n && s[j] == 'D'; j++ {
+		}
+		reverse(ans, i, j)
+		i = max(i+1, j)
+	}
+	return ans
+}
+
+func reverse(arr []int, i, j int) {
+	for ; i < j; i, j = i+1, j-1 {
+		arr[i], arr[j] = arr[j], arr[i]
+	}
+}
+```
+
+### Rust
+
+> 源码：[484 Find Permutation.rs](./484%20Find%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-permutation/description/
+
+impl Solution {
+    pub fn find_permutation(s: String) -> Vec<i32> {
+        let n = s.len();
+        let mut res: Vec<i32> = (1..=(n + 1) as i32).collect();
+        let s: Vec<char> = s.chars().collect();
+        let mut l = 0;
+        while l < n {
+            if s[l] == 'D' {
+                let mut r = l;
+                while r < n && s[r] == 'D' {
+                    r += 1;
+                }
+                res[l..=r].reverse();
+                l = r;
+            } else {
+                l += 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #484](https://leetcode.cn/problems/find-permutation/description/) · [LeetCode #484](https://leetcode.com/problems/find-permutation/description/)。

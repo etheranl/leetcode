@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/) · [源码文件](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/) | 源码：[JavaScript](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.js) · [Go](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.go) · [Rust](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4063 Longest Subarray Divisible by K with At Most One Negation I.js](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.js)
 
 ```javascript
@@ -171,9 +173,86 @@ function longestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4063 Longest Subarray Divisible by K with At Most One Negation I.go](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/
+
+func longestSubarray(nums []int, k int) int {
+	f := func(nums []int) int {
+		d := map[int]int{0: -1}
+		s, res := 0, 0
+		for i, x := range nums {
+			s = (s + x) % k
+			if s < 0 {
+				s += k
+			}
+			if j, ok := d[s]; ok {
+				res = max(res, i-j)
+			} else {
+				d[s] = i
+			}
+		}
+		return res
+	}
+
+	ans := f(nums)
+	for i, x := range nums {
+		nums[i] = -x
+		ans = max(ans, f(nums))
+		nums[i] = x
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4063 Longest Subarray Divisible by K with At Most One Negation I.rs](./4063%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_subarray(mut nums: Vec<i32>, k: i32) -> i32 {
+        let f = |arr: &[i32]| -> i32 {
+            let mut d: HashMap<i32, i32> = HashMap::new();
+            d.insert(0, -1);
+            let mut s = 0_i64;
+            let k64 = k as i64;
+            let mut res = 0;
+            for (i, &x) in arr.iter().enumerate() {
+                s = (s + x as i64).rem_euclid(k64);
+                let rem = s as i32;
+                let idx = i as i32;
+                if let Some(&j) = d.get(&rem) {
+                    res = res.max(idx - j);
+                } else {
+                    d.insert(rem, idx);
+                }
+            }
+            res
+        };
+
+        let mut ans = f(&nums);
+        for i in 0..nums.len() {
+            let x = nums[i];
+            nums[i] = -x;
+            ans = ans.max(f(&nums));
+            nums[i] = x;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4063](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/) · [LeetCode #4063](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-clean-the-classroom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-clean-the-classroom/description/) · [源码文件](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-clean-the-classroom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-clean-the-classroom/description/) | 源码：[JavaScript](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.js) · [Go](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.go) · [Rust](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3568 Minimum Moves to Clean the Classroom.js](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.js)
 
 ```javascript
@@ -244,9 +246,180 @@ function minMoves(classroom, energy) {
 }
 ```
 
+### Go
+
+> 源码：[3568 Minimum Moves to Clean the Classroom.go](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-clean-the-classroom/description/
+
+func minMoves(classroom []string, energy int) int {
+	m, n := len(classroom), len(classroom[0])
+	d := make([][]int, m)
+	for i := range d {
+		d[i] = make([]int, n)
+	}
+	x, y, cnt := 0, 0, 0
+	for i := 0; i < m; i++ {
+		row := classroom[i]
+		for j := 0; j < n; j++ {
+			c := row[j]
+			if c == 'S' {
+				x, y = i, j
+			} else if c == 'L' {
+				d[i][j] = cnt
+				cnt++
+			}
+		}
+	}
+	if cnt == 0 {
+		return 0
+	}
+
+	vis := make([][][][]bool, m)
+	for i := range vis {
+		vis[i] = make([][][]bool, n)
+		for j := range vis[i] {
+			vis[i][j] = make([][]bool, energy+1)
+			for e := range vis[i][j] {
+				vis[i][j][e] = make([]bool, 1<<cnt)
+			}
+		}
+	}
+	type state struct {
+		i, j, curEnergy, mask int
+	}
+	q := []state{{x, y, energy, (1 << cnt) - 1}}
+	vis[x][y][energy][(1<<cnt)-1] = true
+	dirs := []int{-1, 0, 1, 0, -1}
+	ans := 0
+
+	for len(q) > 0 {
+		t := q
+		q = []state{}
+		for _, s := range t {
+			i, j, curEnergy, mask := s.i, s.j, s.curEnergy, s.mask
+			if mask == 0 {
+				return ans
+			}
+			if curEnergy <= 0 {
+				continue
+			}
+			for k := 0; k < 4; k++ {
+				nx, ny := i+dirs[k], j+dirs[k+1]
+				if nx >= 0 && nx < m && ny >= 0 && ny < n && classroom[nx][ny] != 'X' {
+					var nxtEnergy int
+					if classroom[nx][ny] == 'R' {
+						nxtEnergy = energy
+					} else {
+						nxtEnergy = curEnergy - 1
+					}
+					nxtMask := mask
+					if classroom[nx][ny] == 'L' {
+						nxtMask &= ^(1 << d[nx][ny])
+					}
+					if !vis[nx][ny][nxtEnergy][nxtMask] {
+						vis[nx][ny][nxtEnergy][nxtMask] = true
+						q = append(q, state{nx, ny, nxtEnergy, nxtMask})
+					}
+				}
+			}
+		}
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3568 Minimum Moves to Clean the Classroom.rs](./3568%20Minimum%20Moves%20to%20Clean%20the%20Classroom.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-clean-the-classroom/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_moves(classroom: Vec<String>, energy: i32) -> i32 {
+        let m = classroom.len();
+        let n = classroom[0].len();
+        let e = energy as usize;
+        let mut d = vec![vec![0; n]; m];
+        let mut x = 0;
+        let mut y = 0;
+        let mut cnt = 0;
+        for i in 0..m {
+            let row = classroom[i].as_bytes();
+            for j in 0..n {
+                if row[j] == b'S' {
+                    x = i;
+                    y = j;
+                } else if row[j] == b'L' {
+                    d[i][j] = cnt;
+                    cnt += 1;
+                }
+            }
+        }
+        if cnt == 0 {
+            return 0;
+        }
+        let masks = 1usize << cnt;
+        let mut vis = vec![false; m * n * (e + 1) * masks];
+        let id = |i: usize, j: usize, en: usize, mask: usize| {
+            ((i * n + j) * (e + 1) + en) * masks + mask
+        };
+        let full = masks - 1;
+        vis[id(x, y, e, full)] = true;
+        let mut q = VecDeque::from([(x, y, e, full)]);
+        let dirs = [-1, 0, 1, 0, -1];
+        let mut ans = 0;
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let (i, j, cur, mask) = q.pop_front().unwrap();
+                if mask == 0 {
+                    return ans;
+                }
+                if cur == 0 {
+                    continue;
+                }
+                for k in 0..4 {
+                    let nx = i as i32 + dirs[k];
+                    let ny = j as i32 + dirs[k + 1];
+                    if nx < 0 || ny < 0 {
+                        continue;
+                    }
+                    let nx = nx as usize;
+                    let ny = ny as usize;
+                    if nx >= m || ny >= n {
+                        continue;
+                    }
+                    let c = classroom[nx].as_bytes()[ny];
+                    if c == b'X' {
+                        continue;
+                    }
+                    let nxt_e = if c == b'R' { e } else { cur - 1 };
+                    let mut nxt_mask = mask;
+                    if c == b'L' {
+                        nxt_mask &= !(1 << d[nx][ny]);
+                    }
+                    let idx = id(nx, ny, nxt_e, nxt_mask);
+                    if !vis[idx] {
+                        vis[idx] = true;
+                        q.push_back((nx, ny, nxt_e, nxt_mask));
+                    }
+                }
+            }
+            ans += 1;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3568](https://leetcode.cn/problems/minimum-moves-to-clean-the-classroom/description/) · [LeetCode #3568](https://leetcode.com/problems/minimum-moves-to-clean-the-classroom/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-insert-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-insert-position/description/) · [源码文件](./35%20Search%20Insert%20Position.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-insert-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-insert-position/description/) | 源码：[JavaScript](./35%20Search%20Insert%20Position.js) · [Go](./35%20Search%20Insert%20Position.go) · [Rust](./35%20Search%20Insert%20Position.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[35 Search Insert Position.js](./35%20Search%20Insert%20Position.js)
 
 ```javascript
@@ -113,9 +115,54 @@ var searchInsert = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[35 Search Insert Position.go](./35%20Search%20Insert%20Position.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-insert-position/description/
+
+func searchInsert(nums []int, target int) int {
+	l, r := 0, len(nums)
+	for l < r {
+		mid := (l + r) >> 1
+		if nums[mid] >= target {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[35 Search Insert Position.rs](./35%20Search%20Insert%20Position.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-insert-position/description/
+
+impl Solution {
+    pub fn search_insert(nums: Vec<i32>, target: i32) -> i32 {
+        let mut l: usize = 0;
+        let mut r: usize = nums.len();
+        while l < r {
+            let mid = (l + r) >> 1;
+            if nums[mid] >= target {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #35](https://leetcode.cn/problems/search-insert-position/description/) · [LeetCode #35](https://leetcode.com/problems/search-insert-position/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`动态规划`、`回溯`、`位掩码`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-self-divisible-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-self-divisible-permutations/description/) · [源码文件](./2992%20Number%20of%20Self-Divisible%20Permutations.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-self-divisible-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-self-divisible-permutations/description/) | 源码：[JavaScript](./2992%20Number%20of%20Self-Divisible%20Permutations.js) · [Go](./2992%20Number%20of%20Self-Divisible%20Permutations.go) · [Rust](./2992%20Number%20of%20Self-Divisible%20Permutations.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2992 Number of Self-Divisible Permutations.js](./2992%20Number%20of%20Self-Divisible%20Permutations.js)
 
 ```javascript
@@ -165,9 +167,85 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2992 Number of Self-Divisible Permutations.go](./2992%20Number%20of%20Self-Divisible%20Permutations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-self-divisible-permutations/description/
+
+func selfDivisiblePermutationCount(n int) int {
+	f := make([]int, 1<<(n+1))
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(mask int) int {
+		if f[mask] != -1 {
+			return f[mask]
+		}
+		i := bits.OnesCount(uint(mask)) + 1
+		if i > n {
+			return 1
+		}
+		f[mask] = 0
+		for j := 1; j <= n; j++ {
+			if mask>>j&1 == 0 && gcd(i, j) == 1 {
+				f[mask] += dfs(mask | 1<<j)
+			}
+		}
+		return f[mask]
+	}
+	return dfs(0)
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[2992 Number of Self-Divisible Permutations.rs](./2992%20Number%20of%20Self-Divisible%20Permutations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-self-divisible-permutations/description/
+
+impl Solution {
+    pub fn self_divisible_permutation_count(n: i32) -> i32 {
+        fn gcd(mut a: usize, mut b: usize) -> usize {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        let n = n as usize;
+        let mut f = vec![0i32; 1usize << n];
+        f[(1usize << n) - 1] = 1;
+        for mask in (0usize..((1usize << n) - 1)).rev() {
+            let i = mask.count_ones() as usize + 1;
+            let mut sum = 0;
+            for j in 0..n {
+                if (mask >> j) & 1 == 0 && gcd(i, j + 1) == 1 {
+                    sum += f[mask | (1 << j)];
+                }
+            }
+            f[mask] = sum;
+        }
+        f[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2992](https://leetcode.cn/problems/number-of-self-divisible-permutations/description/) · [LeetCode #2992](https://leetcode.com/problems/number-of-self-divisible-permutations/description/)。

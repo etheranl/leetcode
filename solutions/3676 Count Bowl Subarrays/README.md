@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-bowl-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-bowl-subarrays/description/) · [源码文件](./3676%20Count%20Bowl%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-bowl-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-bowl-subarrays/description/) | 源码：[JavaScript](./3676%20Count%20Bowl%20Subarrays.js) · [Go](./3676%20Count%20Bowl%20Subarrays.go) · [Rust](./3676%20Count%20Bowl%20Subarrays.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3676 Count Bowl Subarrays.js](./3676%20Count%20Bowl%20Subarrays.js)
 
 ```javascript
@@ -136,10 +138,107 @@ var bowlSubarrays = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3676 Count Bowl Subarrays.go](./3676%20Count%20Bowl%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-bowl-subarrays/description/
+
+func bowlSubarrays1(nums []int) (ans int64) {
+	st := []int{}
+	for i, x := range nums {
+		for len(st) > 0 && nums[st[len(st)-1]] < x {
+			// j=st[len(st)-1] 右侧严格大于 nums[j] 的数的下标是 i
+			if i-st[len(st)-1] > 1 { // 子数组的长度至少为 3
+				ans++
+			}
+			st = st[:len(st)-1]
+		}
+		// i 左侧大于等于 nums[i] 的数的下标是 st[len(st)-1]
+		if len(st) > 0 && i-st[len(st)-1] > 1 { // 子数组的长度至少为 3
+			ans++
+		}
+		st = append(st, i)
+	}
+	return
+}
+
+func bowlSubarrays(nums []int) (ans int64) {
+	st := nums[:0]
+	for _, x := range nums {
+		for len(st) > 0 && st[len(st)-1] < x {
+			st = st[:len(st)-1]
+			if len(st) > 0 {
+				ans++
+			}
+		}
+		st = append(st, x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3676 Count Bowl Subarrays.rs](./3676%20Count%20Bowl%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-bowl-subarrays/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn bowl_subarrays(nums: Vec<i32>) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let nums = nums.as_mut_slice();
+        let mut result = 0;
+        let mut stack_size = 0_usize;
+        let mut i = 0;
+
+        'outer: while let Some(&num) = nums.get(i) {
+            i += 1;
+
+            let mut top_index = stack_size.wrapping_sub(1);
+
+            if let Some(top) = nums.get(top_index) {
+                match u32::cmp(top, &num) {
+                    Ordering::Less => loop {
+                        stack_size = top_index;
+                        top_index = top_index.wrapping_sub(1);
+
+                        if let Some(top) = nums.get(top_index) {
+                            result += 1;
+
+                            match u32::cmp(top, &num) {
+                                Ordering::Less => {}
+                                Ordering::Equal => continue 'outer,
+                                Ordering::Greater => break,
+                            }
+                        } else {
+                            break;
+                        }
+                    },
+                    Ordering::Equal => continue,
+                    Ordering::Greater => {}
+                }
+            }
+
+            nums[stack_size] = num;
+            stack_size += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3676](https://leetcode.cn/problems/count-bowl-subarrays/description/) · [LeetCode #3676](https://leetcode.com/problems/count-bowl-subarrays/description/)。

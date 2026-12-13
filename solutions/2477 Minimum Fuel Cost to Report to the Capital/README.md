@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-fuel-cost-to-report-to-the-capital/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/description/) · [源码文件](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-fuel-cost-to-report-to-the-capital/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/description/) | 源码：[JavaScript](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.js) · [Go](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.go) · [Rust](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2477 Minimum Fuel Cost to Report to the Capital.js](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.js)
 
 ```javascript
@@ -160,9 +162,76 @@ function minimumFuelCost(roads, seats) {
 }
 ```
 
+### Go
+
+> 源码：[2477 Minimum Fuel Cost to Report to the Capital.go](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/description/
+
+func minimumFuelCost(roads [][]int, seats int) (ans int64) {
+	n := len(roads) + 1
+	g := make([][]int, n)
+	for _, e := range roads {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int, int) int
+	dfs = func(a, fa int) int {
+		sz := 1
+		for _, b := range g[a] {
+			if b != fa {
+				t := dfs(b, a)
+				ans += int64((t + seats - 1) / seats)
+				sz += t
+			}
+		}
+		return sz
+	}
+	dfs(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2477 Minimum Fuel Cost to Report to the Capital.rs](./2477%20Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/description/
+
+impl Solution {
+    pub fn minimum_fuel_cost(roads: Vec<Vec<i32>>, seats: i32) -> i64 {
+        let n = roads.len() + 1;
+        let mut g: Vec<Vec<usize>> = vec![vec![]; n];
+        for road in roads.iter() {
+            let a = road[0] as usize;
+            let b = road[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut ans = 0;
+        fn dfs(a: usize, fa: i32, g: &Vec<Vec<usize>>, ans: &mut i64, seats: i32) -> i32 {
+            let mut sz = 1;
+            for &b in g[a].iter() {
+                if (b as i32) != fa {
+                    let t = dfs(b, a as i32, g, ans, seats);
+                    *ans += ((t + seats - 1) / seats) as i64;
+                    sz += t;
+                }
+            }
+            sz
+        }
+        dfs(0, -1, &g, &mut ans, seats);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2477](https://leetcode.cn/problems/minimum-fuel-cost-to-report-to-the-capital/description/) · [LeetCode #2477](https://leetcode.com/problems/minimum-fuel-cost-to-report-to-the-capital/description/)。

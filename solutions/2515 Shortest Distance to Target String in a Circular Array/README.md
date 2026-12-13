@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-target-string-in-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-target-string-in-a-circular-array/description/) · [源码文件](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-to-target-string-in-a-circular-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-to-target-string-in-a-circular-array/description/) | 源码：[JavaScript](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.js) · [Go](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.go) · [Rust](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2515 Shortest Distance to Target String in a Circular Array.js](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.js)
 
 ```javascript
@@ -131,9 +133,61 @@ function closestTarget(words, target, startIndex) {
 }
 ```
 
+### Go
+
+> 源码：[2515 Shortest Distance to Target String in a Circular Array.go](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-distance-to-target-string-in-a-circular-array/description/
+
+func closestTarget(words []string, target string, startIndex int) int {
+	n := len(words)
+	ans := n
+	for i, w := range words {
+		if w == target {
+			t := i - startIndex
+			if t < 0 {
+				t = -t
+			}
+			ans = min(ans, t, n-t)
+		}
+	}
+	if ans == n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2515 Shortest Distance to Target String in a Circular Array.rs](./2515%20Shortest%20Distance%20to%20Target%20String%20in%20a%20Circular%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-distance-to-target-string-in-a-circular-array/description/
+
+impl Solution {
+    pub fn closest_target(words: Vec<String>, target: String, start_index: i32) -> i32 {
+        let n = words.len() as i32;
+        let mut ans = n;
+        for (i, w) in words.iter().enumerate() {
+            if w == &target {
+                let t = (i as i32 - start_index).abs();
+                ans = ans.min(t.min(n - t));
+            }
+        }
+        if ans == n {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2515](https://leetcode.cn/problems/shortest-distance-to-target-string-in-a-circular-array/description/) · [LeetCode #2515](https://leetcode.com/problems/shortest-distance-to-target-string-in-a-circular-array/description/)。

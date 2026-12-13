@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-collisions-on-a-road/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-collisions-on-a-road/description/) · [源码文件](./2211%20Count%20Collisions%20on%20a%20Road.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-collisions-on-a-road/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-collisions-on-a-road/description/) | 源码：[JavaScript](./2211%20Count%20Collisions%20on%20a%20Road.js) · [Go](./2211%20Count%20Collisions%20on%20a%20Road.go) · [Rust](./2211%20Count%20Collisions%20on%20a%20Road.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2211 Count Collisions on a Road.js](./2211%20Count%20Collisions%20on%20a%20Road.js)
 
 ```javascript
@@ -133,9 +135,37 @@ var countCollisions = function (directions) {
 };
 ```
 
+### Go
+
+> 源码：[2211 Count Collisions on a Road.go](./2211%20Count%20Collisions%20on%20a%20Road.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-collisions-on-a-road/description/
+
+func countCollisions(directions string) int {
+	s := strings.TrimRight(strings.TrimLeft(directions, "L"), "R")
+	return len(s) - strings.Count(s, "S")
+}
+```
+
+### Rust
+
+> 源码：[2211 Count Collisions on a Road.rs](./2211%20Count%20Collisions%20on%20a%20Road.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-collisions-on-a-road/description/
+
+impl Solution {
+    pub fn count_collisions(directions: String) -> i32 {
+        let s = directions.trim_start_matches('L').trim_end_matches('R');
+        (s.len() as i32) - (s.matches('S').count() as i32)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2211](https://leetcode.cn/problems/count-collisions-on-a-road/description/) · [LeetCode #2211](https://leetcode.com/problems/count-collisions-on-a-road/description/)。

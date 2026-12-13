@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hexadecimal-and-hexatrigesimal-conversion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hexadecimal-and-hexatrigesimal-conversion/description/) · [源码文件](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.js)
+> [力扣中文题面](https://leetcode.cn/problems/hexadecimal-and-hexatrigesimal-conversion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hexadecimal-and-hexatrigesimal-conversion/description/) | 源码：[JavaScript](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.js) · [Go](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.go) · [Rust](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3602 Hexadecimal and Hexatrigesimal Conversion.js](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.js)
 
 ```javascript
@@ -133,9 +135,77 @@ function concatHex36(n) {
 }
 ```
 
+### Go
+
+> 源码：[3602 Hexadecimal and Hexatrigesimal Conversion.go](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/hexadecimal-and-hexatrigesimal-conversion/description/
+
+func concatHex36(n int) string {
+	x := n * n
+	y := n * n * n
+	return f(x, 16) + f(y, 36)
+}
+
+func f(x, k int) string {
+	res := []byte{}
+	for x > 0 {
+		v := x % k
+		if v <= 9 {
+			res = append(res, byte('0'+v))
+		} else {
+			res = append(res, byte('A'+v-10))
+		}
+		x /= k
+	}
+	for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
+		res[i], res[j] = res[j], res[i]
+	}
+	return string(res)
+}
+```
+
+### Rust
+
+> 源码：[3602 Hexadecimal and Hexatrigesimal Conversion.rs](./3602%20Hexadecimal%20and%20Hexatrigesimal%20Conversion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/hexadecimal-and-hexatrigesimal-conversion/description/
+
+impl Solution {
+    fn write_integer<const RADIX: u32>(mut n: u32, result: &mut Vec<u8>) {
+        let start = result.len();
+
+        while n != 0 {
+            let digit = (n % RADIX) as u8;
+
+            n /= RADIX;
+
+            result.push(if digit < 10 { b'0' } else { b'A' - 10 } + digit);
+        }
+
+        result[start..].reverse();
+    }
+
+    pub fn concat_hex36(n: i32) -> String {
+        let n = n.cast_unsigned();
+        let n_squared = n * n;
+        let n_cubed = n_squared * n;
+        let mut result = Vec::new();
+
+        Self::write_integer::<16>(n_squared, &mut result);
+        Self::write_integer::<36>(n_cubed, &mut result);
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3602](https://leetcode.cn/problems/hexadecimal-and-hexatrigesimal-conversion/description/) · [LeetCode #3602](https://leetcode.com/problems/hexadecimal-and-hexatrigesimal-conversion/description/)。

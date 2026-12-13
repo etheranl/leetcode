@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-in-a-matrix/description/) · [源码文件](./2679%20Sum%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-in-a-matrix/description/) | 源码：[JavaScript](./2679%20Sum%20in%20a%20Matrix.js) · [Go](./2679%20Sum%20in%20a%20Matrix.go) · [Rust](./2679%20Sum%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2679 Sum in a Matrix.js](./2679%20Sum%20in%20a%20Matrix.js)
 
 ```javascript
@@ -106,9 +108,50 @@ function matrixSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2679 Sum in a Matrix.go](./2679%20Sum%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-in-a-matrix/description/
+
+func matrixSum(nums [][]int) (ans int) {
+	for _, row := range nums {
+		sort.Ints(row)
+	}
+	for i := 0; i < len(nums[0]); i++ {
+		mx := 0
+		for _, row := range nums {
+			mx = max(mx, row[i])
+		}
+		ans += mx
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2679 Sum in a Matrix.rs](./2679%20Sum%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-in-a-matrix/description/
+
+impl Solution {
+    pub fn matrix_sum(mut nums: Vec<Vec<i32>>) -> i32 {
+        for row in &mut nums {
+            row.sort();
+        }
+        (0..nums[0].len())
+            .map(|col| nums.iter().map(|row| row[col]).max().unwrap())
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2679](https://leetcode.cn/problems/sum-in-a-matrix/description/) · [LeetCode #2679](https://leetcode.com/problems/sum-in-a-matrix/description/)。

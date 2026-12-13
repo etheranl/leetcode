@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`交互`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/read-n-characters-given-read4/description/) · [LeetCode 英文题面](https://leetcode.com/problems/read-n-characters-given-read4/description/) · [源码文件](./157%20Read%20N%20Characters%20Given%20Read4.js)
+> [力扣中文题面](https://leetcode.cn/problems/read-n-characters-given-read4/description/) · [LeetCode 英文题面](https://leetcode.com/problems/read-n-characters-given-read4/description/) | 源码：[JavaScript](./157%20Read%20N%20Characters%20Given%20Read4.js) · [Go](./157%20Read%20N%20Characters%20Given%20Read4.go) · [Rust](./157%20Read%20N%20Characters%20Given%20Read4.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[157 Read N Characters Given Read4.js](./157%20Read%20N%20Characters%20Given%20Read4.js)
 
 ```javascript
@@ -163,9 +165,110 @@ var solution = function(read4) {
 };
 ```
 
+### Go
+
+> 源码：[157 Read N Characters Given Read4.go](./157%20Read%20N%20Characters%20Given%20Read4.go)
+
+```go
+// @desc see:https://leetcode.com/problems/read-n-characters-given-read4/description/
+
+/**
+ * The read4 API is already defined for you.
+ *
+ *     read4 := func(buf4 []byte) int
+ *
+ * // Below is an example of how the read4 API can be called.
+ * file := File("abcdefghijk") // File is "abcdefghijk", initially file pointer (fp) points to 'a'
+ * buf4 := make([]byte, 4) // Create buffer with enough space to store characters
+ * read4(buf4) // read4 returns 4. Now buf4 = ['a','b','c','d'], fp points to 'e'
+ */
+var solution = func (read4 func([]byte) int) func([]byte, int) int {
+	cache := make([]byte, 4)
+	cacheIndex := 0
+	cacheSize := 0
+	return func(buf []byte, n int) int {
+		charsRead := 0
+		for charsRead < n {
+			if cacheIndex >= cacheSize {
+				cacheSize = read4(cache)
+				cacheIndex = 0
+				if cacheSize == 0 {
+					break
+				}
+			}
+			buf[charsRead] = cache[cacheIndex]
+			charsRead++
+			cacheIndex++
+		}
+		return charsRead
+	}
+}
+```
+
+### Rust
+
+> 源码：[157 Read N Characters Given Read4.rs](./157%20Read%20N%20Characters%20Given%20Read4.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/read-n-characters-given-read4/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Solution {
+    file: Vec<char>,
+    index: Rc<RefCell<usize>>,
+}
+
+impl Solution {
+    pub fn new(file: String) -> Self {
+        let file = file.chars().collect();
+        let index = Rc::new(RefCell::new(0));
+        Solution { file, index }
+    }
+
+    fn read4(&self, buf4: &mut [char]) -> i32 {
+        for i in 0..4 {
+            if *self.index.borrow() == self.file.len() {
+                return i as i32;
+            }
+            buf4[i] = self.file[*self.index.borrow()];
+            *self.index.borrow_mut() += 1;
+        }
+        4
+    }
+}
+
+impl Solution {
+    pub fn read(&self, buf: &mut [char], n: i32) -> i32 {
+        let n = n as usize;
+        let mut buf4: Vec<char> = vec![' '; 4];
+        let mut i = 0;
+        let mut j = 0;
+        let mut m = 0;
+        while i < n {
+            if m == 0 {
+                j = 0;
+                m = self.read4(&mut buf4);
+                if m == 0 {
+                    break;
+                }
+            } else {
+                buf[i] = buf4[j];
+                i += 1;
+                j += 1;
+                m -= 1;
+            }
+        }
+        i as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #157](https://leetcode.cn/problems/read-n-characters-given-read4/description/) · [LeetCode #157](https://leetcode.com/problems/read-n-characters-given-read4/description/)。

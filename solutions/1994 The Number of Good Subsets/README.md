@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`数学`、`动态规划`、`位掩码`、`计数`、`数论`、`筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-good-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-good-subsets/description/) · [源码文件](./1994%20The%20Number%20of%20Good%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-good-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-good-subsets/description/) | 源码：[JavaScript](./1994%20The%20Number%20of%20Good%20Subsets.js) · [Go](./1994%20The%20Number%20of%20Good%20Subsets.go) · [Rust](./1994%20The%20Number%20of%20Good%20Subsets.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1994 The Number of Good Subsets.js](./1994%20The%20Number%20of%20Good%20Subsets.js)
 
 ```javascript
@@ -175,10 +177,127 @@ var numberOfGoodSubsets = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1994 The Number of Good Subsets.go](./1994%20The%20Number%20of%20Good%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-good-subsets/description/
+
+func numberOfGoodSubsets(nums []int) (ans int) {
+	primes := []int{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}
+	cnt := [31]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	const mod int = 1e9 + 7
+	n := 10
+	f := make([]int, 1<<n)
+	f[0] = 1
+	for i := 0; i < cnt[1]; i++ {
+		f[0] = f[0] * 2 % mod
+	}
+	for x := 2; x < 31; x++ {
+		if cnt[x] == 0 || x%4 == 0 || x%9 == 0 || x%25 == 0 {
+			continue
+		}
+		mask := 0
+		for i, p := range primes {
+			if x%p == 0 {
+				mask |= 1 << i
+			}
+		}
+		for state := 1<<n - 1; state > 0; state-- {
+			if state&mask == mask {
+				f[state] = (f[state] + f[state^mask]*cnt[x]) % mod
+			}
+		}
+	}
+	for i := 1; i < 1<<n; i++ {
+		ans = (ans + f[i]) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1994 The Number of Good Subsets.rs](./1994%20The%20Number%20of%20Good%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-good-subsets/description/
+
+impl Solution {
+    fn get_factors(x: i32, f: impl FnOnce(u16)) {
+        f(match x {
+            1 => 0b_0000000000,
+            2 => 0b_0000000001,
+            3 => 0b_0000000010,
+            5 => 0b_0000000100,
+            6 => 0b_0000000011,
+            7 => 0b_0000001000,
+            10 => 0b_0000000101,
+            11 => 0b_0000010000,
+            13 => 0b_0000100000,
+            14 => 0b_0000001001,
+            15 => 0b_0000000110,
+            17 => 0b_0001000000,
+            19 => 0b_0010000000,
+            21 => 0b_0000001010,
+            22 => 0b_0000010001,
+            23 => 0b_0100000000,
+            26 => 0b_0000100001,
+            29 => 0b_1000000000,
+            30 => 0b_0000000111,
+            _ => return,
+        });
+    }
+
+    fn assign_add(target: &mut u32, value: u32) {
+        *target += value;
+        *target = target.checked_sub(1_000_000_007).unwrap_or(*target);
+    }
+
+    pub fn number_of_good_subsets(nums: Vec<i32>) -> i32 {
+        let mut cache = [0_u32; 1024];
+
+        cache[0] = 1;
+
+        for num in nums {
+            Self::get_factors(num, |factors| {
+                let extra_bits = 1023 ^ factors;
+                let mut state = extra_bits;
+
+                loop {
+                    let extra_count = cache[usize::from(state)];
+
+                    Self::assign_add(&mut cache[usize::from(factors | state)], extra_count);
+
+                    if state == 0 {
+                        break;
+                    }
+
+                    state = (state - 1) & extra_bits;
+                }
+            });
+        }
+
+        let mut result = 0;
+
+        for &count in &cache[1..] {
+            Self::assign_add(&mut result, count);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1994](https://leetcode.cn/problems/the-number-of-good-subsets/description/) · [LeetCode #1994](https://leetcode.com/problems/the-number-of-good-subsets/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`矩阵`、`最小割`、`二分图`、`最大流`、`图的匹配`、`最大匹配`、`Edmonds–Karp 算法`、`Dinic 算法`、`MPM 算法`、`Push-Relabel 算法`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-students-taking-exam/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-students-taking-exam/description/) · [源码文件](./1349%20Maximum%20Students%20Taking%20Exam.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-students-taking-exam/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-students-taking-exam/description/) | 源码：[JavaScript](./1349%20Maximum%20Students%20Taking%20Exam.js) · [Go](./1349%20Maximum%20Students%20Taking%20Exam.go) · [Rust](./1349%20Maximum%20Students%20Taking%20Exam.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1349 Maximum Students Taking Exam.js](./1349%20Maximum%20Students%20Taking%20Exam.js)
 
 ```javascript
@@ -176,9 +178,119 @@ function maxStudents(seats) {
 }
 ```
 
+### Go
+
+> 源码：[1349 Maximum Students Taking Exam.go](./1349%20Maximum%20Students%20Taking%20Exam.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-students-taking-exam/description/
+
+func maxStudents(seats [][]byte) int {
+	m, n := len(seats), len(seats[0])
+	ss := make([]int, m)
+	f := make([][]int, 1<<n)
+	for i, seat := range seats {
+		for j, c := range seat {
+			if c == '.' {
+				ss[i] |= 1 << j
+			}
+		}
+	}
+	for i := range f {
+		f[i] = make([]int, m)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(int, int) int
+	dfs = func(seat, i int) int {
+		if f[seat][i] != -1 {
+			return f[seat][i]
+		}
+		ans := 0
+		for mask := 0; mask < 1<<n; mask++ {
+			if (seat|mask) != seat || (mask&(mask<<1)) != 0 {
+				continue
+			}
+			cnt := bits.OnesCount(uint(mask))
+			if i == m-1 {
+				ans = max(ans, cnt)
+			} else {
+				nxt := ss[i+1] & ^(mask >> 1) & ^(mask << 1)
+				ans = max(ans, cnt+dfs(nxt, i+1))
+			}
+		}
+		f[seat][i] = ans
+		return ans
+	}
+	return dfs(ss[0], 0)
+}
+```
+
+### Rust
+
+> 源码：[1349 Maximum Students Taking Exam.rs](./1349%20Maximum%20Students%20Taking%20Exam.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-students-taking-exam/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_students(seats: Vec<Vec<char>>) -> i32 {
+        static VALID_STATES: [u8; 55] = [
+            0, 1, 2, 4, 5, 8, 9, 10, 16, 17, 18, 20, 21, 32, 33, 34, 36, 37, 40, 41, 42, 64, 65, 66, 68, 69, 72, 73,
+            74, 80, 81, 82, 84, 85, 128, 129, 130, 132, 133, 136, 137, 138, 144, 145, 146, 148, 149, 160, 161, 162,
+            164, 165, 168, 169, 170,
+        ];
+
+        let columns = seats.first().map_or(0, Vec::len);
+        let last_state = 1_u8.checked_shl(columns as _).map_or(u8::MAX, |value| value - 1);
+        let states = &VALID_STATES[..VALID_STATES.partition_point(|&value| value <= last_state)];
+        let mut cache = [0_u8; 171];
+        let mut cache = &mut cache;
+        let mut temp = [0_u8; 171];
+        let mut temp = &mut temp;
+
+        for row in seats {
+            let broken = row
+                .into_iter()
+                .enumerate()
+                .map(|(i, c)| u8::from(c == '#') << i)
+                .sum::<u8>();
+
+            for &state in states {
+                temp[usize::from(state)] = if state & broken == 0 {
+                    let new = state.count_ones() as u8;
+
+                    states
+                        .iter()
+                        .map(|&prev_state| {
+                            if state & ((prev_state << 1) | (prev_state >> 1)) == 0 {
+                                cache[usize::from(prev_state)] + new
+                            } else {
+                                0
+                            }
+                        })
+                        .max()
+                        .unwrap_or(0)
+                } else {
+                    0
+                };
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        i32::from(states.iter().map(|&state| cache[usize::from(state)]).max().unwrap_or(0))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1349](https://leetcode.cn/problems/maximum-students-taking-exam/description/) · [LeetCode #1349](https://leetcode.com/problems/maximum-students-taking-exam/description/)。

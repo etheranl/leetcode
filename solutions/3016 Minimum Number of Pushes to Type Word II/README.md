@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii/description/) · [源码文件](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii/description/) | 源码：[JavaScript](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.js) · [Go](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.go) · [Rust](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3016 Minimum Number of Pushes to Type Word II.js](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.js)
 
 ```javascript
@@ -147,9 +149,70 @@ function minimumPushes(word) {
 }
 ```
 
+### Go
+
+> 源码：[3016 Minimum Number of Pushes to Type Word II.go](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii/description/
+
+func minimumPushes(word string) (ans int) {
+	cnt := make([]int, 26)
+	for _, c := range word {
+		cnt[c-'a']++
+	}
+	sort.Ints(cnt)
+	for i := 0; i < 26; i++ {
+		ans += (i/8 + 1) * cnt[26-i-1]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3016 Minimum Number of Pushes to Type Word II.rs](./3016%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii/description/
+
+use std::ops::ControlFlow;
+
+impl Solution {
+    pub fn minimum_pushes(word: String) -> i32 {
+        let mut counts = [0_u32; 26];
+
+        for c in word.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        drop(word);
+
+        counts.sort_unstable();
+
+        let mut result = 0;
+
+        _ = (8..)
+            .zip(counts.iter().rev().copied())
+            .try_for_each(|(assignment, count)| {
+                if count == 0 {
+                    return ControlFlow::Break(());
+                }
+
+                result += (assignment / 8) * count;
+
+                ControlFlow::Continue(())
+            });
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3016](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/description/) · [LeetCode #3016](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii/description/)。

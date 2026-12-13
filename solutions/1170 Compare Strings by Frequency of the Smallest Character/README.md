@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/description/) · [源码文件](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/description/) | 源码：[JavaScript](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.js) · [Go](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.go) · [Rust](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1170 Compare Strings by Frequency of the Smallest Character.js](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.js)
 
 ```javascript
@@ -128,9 +130,87 @@ function numSmallerByFrequency(queries, words) {
 }
 ```
 
+### Go
+
+> 源码：[1170 Compare Strings by Frequency of the Smallest Character.go](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/description/
+
+func numSmallerByFrequency(queries []string, words []string) (ans []int) {
+	f := func(s string) int {
+		cnt := [26]int{}
+		for _, c := range s {
+			cnt[c-'a']++
+		}
+		for _, x := range cnt {
+			if x > 0 {
+				return x
+			}
+		}
+		return 0
+	}
+	n := len(words)
+	nums := make([]int, n)
+	for i, w := range words {
+		nums[i] = f(w)
+	}
+	sort.Ints(nums)
+	for _, q := range queries {
+		x := f(q)
+		ans = append(ans, n-sort.SearchInts(nums, x+1))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1170 Compare Strings by Frequency of the Smallest Character.rs](./1170%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/description/
+
+use std::cmp::{Ordering, Reverse};
+
+impl Solution {
+    fn f(s: &str) -> u16 {
+        let mut min_char = u8::MAX;
+        let mut count = 0;
+
+        for c in s.bytes() {
+            match c.cmp(&min_char) {
+                Ordering::Less => {
+                    min_char = c;
+                    count = 1;
+                }
+                Ordering::Equal => count += 1,
+                Ordering::Greater => {}
+            }
+        }
+
+        count
+    }
+
+    pub fn num_smaller_by_frequency(queries: Vec<String>, words: Vec<String>) -> Vec<i32> {
+        let mut frequencies = words.iter().map(|s| Self::f(s)).collect::<Vec<_>>();
+
+        drop(words);
+
+        frequencies.sort_unstable_by_key(|&value| Reverse(value));
+
+        queries
+            .iter()
+            .map(|s| frequencies.partition_point(|&value| value > Self::f(s)) as _)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1170](https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/description/) · [LeetCode #1170](https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/description/)。

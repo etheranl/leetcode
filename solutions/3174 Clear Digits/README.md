@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/clear-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clear-digits/description/) · [源码文件](./3174%20Clear%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/clear-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/clear-digits/description/) | 源码：[JavaScript](./3174%20Clear%20Digits.js) · [Go](./3174%20Clear%20Digits.go) · [Rust](./3174%20Clear%20Digits.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3174 Clear Digits.js](./3174%20Clear%20Digits.js)
 
 ```javascript
@@ -129,9 +131,60 @@ function clearDigits(s) {
 }
 ```
 
+### Go
+
+> 源码：[3174 Clear Digits.go](./3174%20Clear%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/clear-digits/description/
+
+func clearDigits(s string) string {
+	stk := []byte{}
+	for i := range s {
+		if s[i] >= '0' && s[i] <= '9' {
+			stk = stk[:len(stk)-1]
+		} else {
+			stk = append(stk, s[i])
+		}
+	}
+	return string(stk)
+}
+```
+
+### Rust
+
+> 源码：[3174 Clear Digits.rs](./3174%20Clear%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/clear-digits/description/
+
+impl Solution {
+    pub fn clear_digits(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut retained = 0;
+
+        for i in 0..s.len() {
+            let c = s[i];
+
+            if c.is_ascii_digit() {
+                retained -= 1;
+            } else {
+                s[retained] = c;
+                retained += 1;
+            }
+        }
+
+        s.truncate(retained);
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3174](https://leetcode.cn/problems/clear-digits/description/) · [LeetCode #3174](https://leetcode.com/problems/clear-digits/description/)。

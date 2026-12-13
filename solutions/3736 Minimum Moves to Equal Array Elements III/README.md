@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-iii/description/) · [源码文件](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-iii/description/) | 源码：[JavaScript](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.js) · [Go](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.go) · [Rust](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3736 Minimum Moves to Equal Array Elements III.js](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.js)
 
 ```javascript
@@ -121,9 +123,46 @@ function minMoves(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3736 Minimum Moves to Equal Array Elements III.go](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements-iii/description/
+
+func minMoves(nums []int) int {
+	mx, s := 0, 0
+	for _, x := range nums {
+		mx = max(mx, x)
+		s += x
+	}
+	return mx*len(nums) - s
+}
+```
+
+### Rust
+
+> 源码：[3736 Minimum Moves to Equal Array Elements III.rs](./3736%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements-iii/description/
+
+impl Solution {
+    pub fn min_moves(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let n = nums.len() as u32;
+        let max = nums.iter().copied().fold(0, u32::max);
+        let sum = nums.iter().sum::<u32>();
+
+        (max * n - sum).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3736](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-iii/description/) · [LeetCode #3736](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-iii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-elements-into-two-arrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-elements-into-two-arrays-i/description/) · [源码文件](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-elements-into-two-arrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-elements-into-two-arrays-i/description/) | 源码：[JavaScript](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.js) · [Go](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.go) · [Rust](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3069 Distribute Elements Into Two Arrays I.js](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.js)
 
 ```javascript
@@ -139,9 +141,55 @@ function resultArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3069 Distribute Elements Into Two Arrays I.go](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-elements-into-two-arrays-i/description/
+
+func resultArray(nums []int) []int {
+	arr1 := []int{nums[0]}
+	arr2 := []int{nums[1]}
+	for _, x := range nums[2:] {
+		if arr1[len(arr1)-1] > arr2[len(arr2)-1] {
+			arr1 = append(arr1, x)
+		} else {
+			arr2 = append(arr2, x)
+		}
+	}
+	return append(arr1, arr2...)
+}
+```
+
+### Rust
+
+> 源码：[3069 Distribute Elements Into Two Arrays I.rs](./3069%20Distribute%20Elements%20Into%20Two%20Arrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-elements-into-two-arrays-i/description/
+
+impl Solution {
+    pub fn result_array(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut arr1 = vec![nums[0]];
+        let mut arr2 = vec![nums[1]];
+        for k in 2..n {
+            if arr1[arr1.len() - 1] > arr2[arr2.len() - 1] {
+                arr1.push(nums[k]);
+            } else {
+                arr2.push(nums[k]);
+            }
+        }
+        arr1.extend(arr2);
+        arr1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3069](https://leetcode.cn/problems/distribute-elements-into-two-arrays-i/description/) · [LeetCode #3069](https://leetcode.com/problems/distribute-elements-into-two-arrays-i/description/)。

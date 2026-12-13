@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`字符串`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encode-and-decode-tinyurl/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-and-decode-tinyurl/description/) · [源码文件](./535%20Encode%20and%20Decode%20TinyURL.js)
+> [力扣中文题面](https://leetcode.cn/problems/encode-and-decode-tinyurl/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-and-decode-tinyurl/description/) | 源码：[JavaScript](./535%20Encode%20and%20Decode%20TinyURL.js) · [Go](./535%20Encode%20and%20Decode%20TinyURL.go) · [Rust](./535%20Encode%20and%20Decode%20TinyURL.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[535 Encode and Decode TinyURL.js](./535%20Encode%20and%20Decode%20TinyURL.js)
 
 ```javascript
@@ -108,9 +110,114 @@ var decode = function (shortUrl) {
 };
 ```
 
+### Go
+
+> 源码：[535 Encode and Decode TinyURL.go](./535%20Encode%20and%20Decode%20TinyURL.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encode-and-decode-tinyurl/description/
+
+type Codec struct {
+	m   map[int]string
+	idx int
+}
+
+func Constructor() Codec {
+	m := map[int]string{}
+	return Codec{m, 0}
+}
+
+// Encodes a URL to a shortened URL.
+func (this *Codec) encode(longUrl string) string {
+	this.idx++
+	this.m[this.idx] = longUrl
+	return "https://tinyurl.com/" + strconv.Itoa(this.idx)
+}
+
+// Decodes a shortened URL to its original URL.
+func (this *Codec) decode(shortUrl string) string {
+	i := strings.LastIndexByte(shortUrl, '/')
+	v, _ := strconv.Atoi(shortUrl[i+1:])
+	return this.m[v]
+}
+
+/**
+ * Your Codec object will be instantiated and called as such:
+ * obj := Constructor();
+ * url := obj.encode(longUrl);
+ * ans := obj.decode(url);
+ */
+```
+
+### Rust
+
+> 源码：[535 Encode and Decode TinyURL.rs](./535%20Encode%20and%20Decode%20TinyURL.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encode-and-decode-tinyurl/description/
+
+use std::collections::HashMap;
+use std::rc::Rc;
+
+const MIN_CHAR: u8 = b'a';
+const MAX_CHAR: u8 = b'z';
+
+pub struct Codec {
+    short_to_long: HashMap<Rc<str>, Rc<str>>,
+    long_to_short: HashMap<Rc<str>, Rc<str>>,
+    prev: Vec<u8>,
+}
+
+impl Codec {
+    fn new() -> Self {
+        Self {
+            short_to_long: HashMap::new(),
+            long_to_short: HashMap::new(),
+            prev: Vec::new(),
+        }
+    }
+
+    fn next(s: &mut Vec<u8>) {
+        for c in s.iter_mut().rev() {
+            if *c == MAX_CHAR {
+                *c = MIN_CHAR;
+            } else {
+                *c += 1;
+
+                return;
+            }
+        }
+
+        s.insert(0, MIN_CHAR);
+    }
+
+    fn encode(&mut self, long_url: String) -> String {
+        if let Some(short_url) = self.long_to_short.get(long_url.as_str()) {
+            short_url.to_string()
+        } else {
+            Self::next(&mut self.prev);
+
+            let result = String::from_utf8(self.prev.clone()).unwrap();
+            let long_url = Rc::<str>::from(long_url);
+            let short_url = Rc::<str>::from(result.as_str());
+
+            self.long_to_short.insert(Rc::clone(&long_url), Rc::clone(&short_url));
+            self.short_to_long.insert(short_url, long_url);
+
+            result
+        }
+    }
+
+    fn decode(&self, short_url: String) -> String {
+        self.short_to_long[short_url.as_str()].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #535](https://leetcode.cn/problems/encode-and-decode-tinyurl/description/) · [LeetCode #535](https://leetcode.com/problems/encode-and-decode-tinyurl/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-digit-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-digit-one/description/) · [源码文件](./233%20Number%20of%20Digit%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-digit-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-digit-one/description/) | 源码：[JavaScript](./233%20Number%20of%20Digit%20One.js) · [Go](./233%20Number%20of%20Digit%20One.go) · [Rust](./233%20Number%20of%20Digit%20One.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[233 Number of Digit One.js](./233%20Number%20of%20Digit%20One.js)
 
 ```javascript
@@ -171,9 +173,91 @@ var countDigitOne = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[233 Number of Digit One.go](./233%20Number%20of%20Digit%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-digit-one/description/
+
+func countDigitOne(n int) int {
+	s := strconv.Itoa(n)
+	m := len(s)
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, m)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, cnt int, limit bool) int
+	dfs = func(i, cnt int, limit bool) int {
+		if i >= m {
+			return cnt
+		}
+		if !limit && f[i][cnt] != -1 {
+			return f[i][cnt]
+		}
+		up := 9
+		if limit {
+			up = int(s[i] - '0')
+		}
+		ans := 0
+		for j := 0; j <= up; j++ {
+			t := 0
+			if j == 1 {
+				t = 1
+			}
+			ans += dfs(i+1, cnt+t, limit && j == up)
+		}
+		if !limit {
+			f[i][cnt] = ans
+		}
+		return ans
+	}
+	return dfs(0, 0, true)
+}
+```
+
+### Rust
+
+> 源码：[233 Number of Digit One.rs](./233%20Number%20of%20Digit%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-digit-one/description/
+
+impl Solution {
+    pub fn count_digit_one(n: i32) -> i32 {
+        let mut n = i64::from(n);
+        let mut result = 0;
+        let mut ten_to_the_power = 1;
+        let mut base = 0;
+        let mut processed = 0;
+
+        while n > 0 {
+            let digit = n % 10;
+
+            match digit {
+                0 => {}
+                1 => result += base + processed + 1,
+                _ => result += base * digit + ten_to_the_power,
+            }
+
+            processed += ten_to_the_power * digit;
+            base = ten_to_the_power + base * 10;
+            ten_to_the_power *= 10;
+            n /= 10;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #233](https://leetcode.cn/problems/number-of-digit-one/description/) · [LeetCode #233](https://leetcode.com/problems/number-of-digit-one/description/)。

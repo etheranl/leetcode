@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-bridge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-bridge/description/) · [源码文件](./934%20Shortest%20Bridge.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-bridge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-bridge/description/) | 源码：[JavaScript](./934%20Shortest%20Bridge.js) · [Go](./934%20Shortest%20Bridge.go) · [Rust](./934%20Shortest%20Bridge.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[934 Shortest Bridge.js](./934%20Shortest%20Bridge.js)
 
 ```javascript
@@ -147,10 +149,146 @@ var shortestBridge = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[934 Shortest Bridge.go](./934%20Shortest%20Bridge.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-bridge/description/
+
+func shortestBridge(grid [][]int) (ans int) {
+	n := len(grid)
+	dirs := []int{-1, 0, 1, 0, -1}
+	type pair struct{ i, j int }
+	q := []pair{}
+	var dfs func(int, int)
+	dfs = func(i, j int) {
+		grid[i][j] = 2
+		q = append(q, pair{i, j})
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 1 {
+				dfs(x, y)
+			}
+		}
+	}
+	for i, x := 0, 1; i < n && x == 1; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				dfs(i, j)
+				x = 0
+				break
+			}
+		}
+	}
+	for {
+		for i := len(q); i > 0; i-- {
+			p := q[0]
+			q = q[1:]
+			for k := 0; k < 4; k++ {
+				x, y := p.i+dirs[k], p.j+dirs[k+1]
+				if x >= 0 && x < n && y >= 0 && y < n {
+					if grid[x][y] == 1 {
+						return
+					}
+					if grid[x][y] == 0 {
+						grid[x][y] = 2
+						q = append(q, pair{x, y})
+					}
+				}
+			}
+		}
+		ans++
+	}
+}
+```
+
+### Rust
+
+> 源码：[934 Shortest Bridge.rs](./934%20Shortest%20Bridge.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-bridge/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn mark_first_island(grid: &mut [Vec<i32>]) -> VecDeque<(usize, usize)> {
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut result = VecDeque::new();
+
+        'outer: for y in 0..rows {
+            for x in 0..columns {
+                if let state @ 1 = &mut grid[y][x] {
+                    *state = 2;
+
+                    let mut position = (y, x);
+                    let mut queue = VecDeque::new();
+
+                    loop {
+                        let (y, x) = position;
+
+                        for &(next_y, next_x) in
+                            &[(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)]
+                        {
+                            match grid.get_mut(next_y).and_then(|row| row.get_mut(next_x)) {
+                                Some(state @ 0) => {
+                                    *state = 3;
+
+                                    result.push_back((next_y, next_x));
+                                }
+                                Some(state @ 1) => {
+                                    *state = 2;
+
+                                    queue.push_back((next_y, next_x));
+                                }
+                                _ => {}
+                            }
+                        }
+
+                        if let Some(next_position) = queue.pop_front() {
+                            position = next_position;
+                        } else {
+                            break 'outer;
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn shortest_bridge(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let mut queue = Self::mark_first_island(&mut grid);
+
+        loop {
+            let (y, x) = queue.pop_front().unwrap();
+            let current_state = grid[y][x];
+
+            for (next_y, next_x) in [(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)] {
+                match grid.get_mut(next_y).and_then(|row| row.get_mut(next_x)) {
+                    Some(state @ 0) => {
+                        *state = current_state + 1;
+
+                        queue.push_back((next_y, next_x));
+                    }
+                    Some(1) => return current_state - 2,
+                    _ => {}
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #934](https://leetcode.cn/problems/shortest-bridge/description/) · [LeetCode #934](https://leetcode.com/problems/shortest-bridge/description/)。

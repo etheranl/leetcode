@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/) · [源码文件](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/) | 源码：[JavaScript](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.js) · [Go](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.go) · [Rust](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1989 Maximum Number of People That Can Be Caught in Tag.js](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.js)
 
 ```javascript
@@ -151,10 +153,71 @@ var catchMaximumAmountofPeople = function(team, dist) {
 };
 ```
 
+### Go
+
+> 源码：[1989 Maximum Number of People That Can Be Caught in Tag.go](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/
+
+func catchMaximumAmountofPeople(team []int, dist int) (ans int) {
+	n := len(team)
+	for i, j := 0, 0; i < n; i++ {
+		if team[i] == 1 {
+			for j < n && (team[j] == 1 || i-j > dist) {
+				j++
+			}
+			if j < n && abs(i-j) <= dist {
+				ans++
+				j++
+			}
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1989 Maximum Number of People That Can Be Caught in Tag.rs](./1989%20Maximum%20Number%20of%20People%20That%20Can%20Be%20Caught%20in%20Tag.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/
+
+impl Solution {
+    pub fn catch_maximum_amountof_people(team: Vec<i32>, dist: i32) -> i32 {
+        let n = team.len();
+        let dist = dist as isize;
+        let mut j = 0usize;
+        let mut ans = 0;
+        for (i, &t) in team.iter().enumerate() {
+            if t == 1 {
+                let ii = i as isize;
+                while j < n && (team[j] == 1 || ii - j as isize > dist) {
+                    j += 1;
+                }
+                if j < n && (ii - j as isize).abs() <= dist {
+                    ans += 1;
+                    j += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1989](https://leetcode.cn/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/) · [LeetCode #1989](https://leetcode.com/problems/maximum-number-of-people-that-can-be-caught-in-tag/description/)。

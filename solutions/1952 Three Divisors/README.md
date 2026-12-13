@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`、`数论`、`筛法`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/three-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-divisors/description/) · [源码文件](./1952%20Three%20Divisors.js)
+> [力扣中文题面](https://leetcode.cn/problems/three-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-divisors/description/) | 源码：[JavaScript](./1952%20Three%20Divisors.js) · [Go](./1952%20Three%20Divisors.go) · [Rust](./1952%20Three%20Divisors.rs)
 
 ## 题目描述
 
@@ -69,6 +69,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1952 Three Divisors.js](./1952%20Three%20Divisors.js)
 
 ```javascript
@@ -91,9 +93,62 @@ var isThree = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1952 Three Divisors.go](./1952%20Three%20Divisors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/three-divisors/description/
+
+func isThree(n int) bool {
+	cnt := 0
+	for i := 2; i < n; i++ {
+		if n%i == 0 {
+			cnt++
+		}
+	}
+	return cnt == 1
+}
+```
+
+### Rust
+
+> 源码：[1952 Three Divisors.rs](./1952%20Three%20Divisors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/three-divisors/description/
+
+impl Solution {
+    fn is_prime(n: u32) -> bool {
+        let middle = n.isqrt();
+
+        // (2..=middle).all(|x| n % x != 0).
+
+        for x in 2..=middle {
+            if n.is_multiple_of(x) {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn is_three(n: i32) -> bool {
+        let n = n.cast_unsigned();
+
+        n > 3 && {
+            let middle = n.isqrt();
+
+            middle * middle == n && Self::is_prime(middle)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1952](https://leetcode.cn/problems/three-divisors/description/) · [LeetCode #1952](https://leetcode.com/problems/three-divisors/description/)。

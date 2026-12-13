@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/watering-plants-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/watering-plants-ii/description/) · [源码文件](./2105%20Watering%20Plants%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/watering-plants-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/watering-plants-ii/description/) | 源码：[JavaScript](./2105%20Watering%20Plants%20II.js) · [Go](./2105%20Watering%20Plants%20II.go) · [Rust](./2105%20Watering%20Plants%20II.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2105 Watering Plants II.js](./2105%20Watering%20Plants%20II.js)
 
 ```javascript
@@ -159,9 +161,79 @@ function minimumRefill(plants, capacityA, capacityB) {
 }
 ```
 
+### Go
+
+> 源码：[2105 Watering Plants II.go](./2105%20Watering%20Plants%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/watering-plants-ii/description/
+
+func minimumRefill(plants []int, capacityA int, capacityB int) (ans int) {
+	a, b := capacityA, capacityB
+	i, j := 0, len(plants)-1
+	for ; i < j; i, j = i+1, j-1 {
+		if a < plants[i] {
+			ans++
+			a = capacityA
+		}
+		a -= plants[i]
+		if b < plants[j] {
+			ans++
+			b = capacityB
+		}
+		b -= plants[j]
+	}
+	if i == j && max(a, b) < plants[i] {
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2105 Watering Plants II.rs](./2105%20Watering%20Plants%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/watering-plants-ii/description/
+
+impl Solution {
+    pub fn minimum_refill(plants: Vec<i32>, capacity_a: i32, capacity_b: i32) -> i32 {
+        let mut a = capacity_a;
+        let mut b = capacity_b;
+        let mut ans = 0;
+        let mut i = 0;
+        let mut j = plants.len() - 1;
+
+        while i < j {
+            if a < plants[i] {
+                ans += 1;
+                a = capacity_a;
+            }
+            a -= plants[i];
+
+            if b < plants[j] {
+                ans += 1;
+                b = capacity_b;
+            }
+            b -= plants[j];
+
+            i += 1;
+            j -= 1;
+        }
+
+        if i == j && a.max(b) < plants[i] {
+            ans += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2105](https://leetcode.cn/problems/watering-plants-ii/description/) · [LeetCode #2105](https://leetcode.com/problems/watering-plants-ii/description/)。

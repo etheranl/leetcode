@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longer-contiguous-segments-of-ones-than-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longer-contiguous-segments-of-ones-than-zeros/description/) · [源码文件](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/longer-contiguous-segments-of-ones-than-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longer-contiguous-segments-of-ones-than-zeros/description/) | 源码：[JavaScript](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.js) · [Go](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.go) · [Rust](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1869 Longer Contiguous Segments of Ones than Zeros.js](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.js)
 
 ```javascript
@@ -126,9 +128,87 @@ var checkZeroOnes = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1869 Longer Contiguous Segments of Ones than Zeros.go](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longer-contiguous-segments-of-ones-than-zeros/description/
+
+func checkZeroOnes(s string) bool {
+	f := func(x rune) int {
+		cnt, mx := 0, 0
+		for _, c := range s {
+			if c == x {
+				cnt++
+				mx = max(mx, cnt)
+			} else {
+				cnt = 0
+			}
+		}
+		return mx
+	}
+	return f('1') > f('0')
+}
+```
+
+### Rust
+
+> 源码：[1869 Longer Contiguous Segments of Ones than Zeros.rs](./1869%20Longer%20Contiguous%20Segments%20of%20Ones%20than%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longer-contiguous-segments-of-ones-than-zeros/description/
+
+impl Solution {
+    pub fn check_zero_ones(s: String) -> bool {
+        let mut iter = s.bytes();
+        let mut longest_zeros = 0_u8;
+        let mut longest_ones = 0_u8;
+        let mut length = 0_u8;
+
+        'outer: loop {
+            if let Some(c) = iter.next() {
+                if c == b'0' {
+                    length += 1;
+                } else {
+                    longest_zeros = longest_zeros.max(length);
+
+                    length = 1;
+
+                    loop {
+                        if let Some(c) = iter.next() {
+                            if c == b'0' {
+                                longest_ones = longest_ones.max(length);
+
+                                length = 1;
+
+                                break;
+                            }
+
+                            length += 1;
+                        } else {
+                            longest_ones = longest_ones.max(length);
+
+                            break 'outer;
+                        }
+                    }
+                }
+            } else {
+                longest_zeros = longest_zeros.max(length);
+
+                break;
+            }
+        }
+
+        longest_ones > longest_zeros
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1869](https://leetcode.cn/problems/longer-contiguous-segments-of-ones-than-zeros/description/) · [LeetCode #1869](https://leetcode.com/problems/longer-contiguous-segments-of-ones-than-zeros/description/)。

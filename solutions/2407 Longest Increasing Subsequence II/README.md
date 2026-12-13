@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`队列`、`数组`、`分治`、`动态规划`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-subsequence-ii/description/) · [源码文件](./2407%20Longest%20Increasing%20Subsequence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-increasing-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-increasing-subsequence-ii/description/) | 源码：[JavaScript](./2407%20Longest%20Increasing%20Subsequence%20II.js) · [Go](./2407%20Longest%20Increasing%20Subsequence%20II.go) · [Rust](./2407%20Longest%20Increasing%20Subsequence%20II.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2407 Longest Increasing Subsequence II.js](./2407%20Longest%20Increasing%20Subsequence%20II.js)
 
 ```javascript
@@ -185,10 +187,109 @@ var lengthOfLIS = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2407 Longest Increasing Subsequence II.go](./2407%20Longest%20Increasing%20Subsequence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-increasing-subsequence-ii/description/
+
+func lengthOfLIS(nums []int, k int) int {
+	mx := slices.Max(nums)
+	tree := newSegmentTree(mx)
+	ans := 1
+	for _, v := range nums {
+		t := tree.query(1, v-k, v-1) + 1
+		ans = max(ans, t)
+		tree.modify(1, v, t)
+	}
+	return ans
+}
+
+type node struct {
+	l int
+	r int
+	v int
+}
+
+type segmentTree struct {
+	tr []*node
+}
+
+func newSegmentTree(n int) *segmentTree {
+	tr := make([]*node, n<<2)
+	for i := range tr {
+		tr[i] = &node{}
+	}
+	t := &segmentTree{tr}
+	t.build(1, 1, n)
+	return t
+}
+
+func (t *segmentTree) build(u, l, r int) {
+	t.tr[u].l, t.tr[u].r = l, r
+	if l == r {
+		return
+	}
+	mid := (l + r) >> 1
+	t.build(u<<1, l, mid)
+	t.build(u<<1|1, mid+1, r)
+	t.pushup(u)
+}
+
+func (t *segmentTree) modify(u, x, v int) {
+	if t.tr[u].l == x && t.tr[u].r == x {
+		t.tr[u].v = v
+		return
+	}
+	mid := (t.tr[u].l + t.tr[u].r) >> 1
+	if x <= mid {
+		t.modify(u<<1, x, v)
+	} else {
+		t.modify(u<<1|1, x, v)
+	}
+	t.pushup(u)
+}
+
+func (t *segmentTree) query(u, l, r int) int {
+	if t.tr[u].l >= l && t.tr[u].r <= r {
+		return t.tr[u].v
+	}
+	mid := (t.tr[u].l + t.tr[u].r) >> 1
+	v := 0
+	if l <= mid {
+		v = t.query(u<<1, l, r)
+	}
+	if r > mid {
+		v = max(v, t.query(u<<1|1, l, r))
+	}
+	return v
+}
+
+func (t *segmentTree) pushup(u int) {
+	t.tr[u].v = max(t.tr[u<<1].v, t.tr[u<<1|1].v)
+}
+```
+
+### Rust
+
+> 源码：[2407 Longest Increasing Subsequence II.rs](./2407%20Longest%20Increasing%20Subsequence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-increasing-subsequence-ii/description/
+
+impl Solution {
+    pub fn length_of_lis(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2407](https://leetcode.cn/problems/longest-increasing-subsequence-ii/description/) · [LeetCode #2407](https://leetcode.com/problems/longest-increasing-subsequence-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`链表`、`分治`、`双向链表`、`树堆`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-most-recently-used-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-most-recently-used-queue/description/) · [源码文件](./1756%20Design%20Most%20Recently%20Used%20Queue.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-most-recently-used-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-most-recently-used-queue/description/) | 源码：[JavaScript](./1756%20Design%20Most%20Recently%20Used%20Queue.js) · [Go](./1756%20Design%20Most%20Recently%20Used%20Queue.go) · [Rust](./1756%20Design%20Most%20Recently%20Used%20Queue.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1756 Design Most Recently Used Queue.js](./1756%20Design%20Most%20Recently%20Used%20Queue.js)
 
 ```javascript
@@ -146,9 +148,152 @@ class MRUQueue {
 }
 ```
 
+### Go
+
+> 源码：[1756 Design Most Recently Used Queue.go](./1756%20Design%20Most%20Recently%20Used%20Queue.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-most-recently-used-queue/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+type MRUQueue struct {
+	q    []int
+	tree *BinaryIndexedTree
+}
+
+func Constructor(n int) MRUQueue {
+	q := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		q[i] = i
+	}
+	return MRUQueue{q, newBinaryIndexedTree(n + 2010)}
+}
+
+func (this *MRUQueue) Fetch(k int) int {
+	l, r := 1, len(this.q)
+	for l < r {
+		mid := (l + r) >> 1
+		if mid-this.tree.query(mid) >= k {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	x := this.q[l]
+	this.q = append(this.q, x)
+	this.tree.update(l, 1)
+	return x
+}
+
+/**
+ * Your MRUQueue object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * param_1 := obj.Fetch(k);
+ */
+```
+
+### Rust
+
+> 源码：[1756 Design Most Recently Used Queue.rs](./1756%20Design%20Most%20Recently%20Used%20Queue.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-most-recently-used-queue/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, delta: i32) {
+        while x <= self.n {
+            self.c[x] += delta;
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= x & x.wrapping_neg();
+        }
+        s
+    }
+}
+
+pub struct MRUQueue {
+    q: Vec<i32>,
+    tree: BinaryIndexedTree,
+}
+
+impl MRUQueue {
+    pub fn new(n: i32) -> Self {
+        let n = n as usize;
+        let mut q = vec![0; n + 1];
+        for i in 1..=n {
+            q[i] = i as i32;
+        }
+        Self {
+            q,
+            tree: BinaryIndexedTree::new(n + 2010),
+        }
+    }
+
+    pub fn fetch(&mut self, k: i32) -> i32 {
+        let mut l = 1usize;
+        let mut r = self.q.len();
+        while l < r {
+            let mid = l + (r - l) / 2;
+            if (mid as i32) - self.tree.query(mid) >= k {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        let x = self.q[l];
+        self.q.push(x);
+        self.tree.update(l, 1);
+        x
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1756](https://leetcode.cn/problems/design-most-recently-used-queue/description/) · [LeetCode #1756](https://leetcode.com/problems/design-most-recently-used-queue/description/)。

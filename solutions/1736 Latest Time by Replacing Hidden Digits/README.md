@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/latest-time-by-replacing-hidden-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/latest-time-by-replacing-hidden-digits/description/) · [源码文件](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/latest-time-by-replacing-hidden-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/latest-time-by-replacing-hidden-digits/description/) | 源码：[JavaScript](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.js) · [Go](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.go) · [Rust](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1736 Latest Time by Replacing Hidden Digits.js](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.js)
 
 ```javascript
@@ -128,9 +130,91 @@ var maximumTime = function (time) {
 };
 ```
 
+### Go
+
+> 源码：[1736 Latest Time by Replacing Hidden Digits.go](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/latest-time-by-replacing-hidden-digits/description/
+
+func maximumTime(time string) string {
+	t := []byte(time)
+	if t[0] == '?' {
+		if t[1] >= '4' && t[1] <= '9' {
+			t[0] = '1'
+		} else {
+			t[0] = '2'
+		}
+	}
+	if t[1] == '?' {
+		if t[0] == '2' {
+			t[1] = '3'
+		} else {
+			t[1] = '9'
+		}
+	}
+	if t[3] == '?' {
+		t[3] = '5'
+	}
+	if t[4] == '?' {
+		t[4] = '9'
+	}
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[1736 Latest Time by Replacing Hidden Digits.rs](./1736%20Latest%20Time%20by%20Replacing%20Hidden%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/latest-time-by-replacing-hidden-digits/description/
+
+impl Solution {
+    pub fn maximum_time(time: String) -> String {
+        let mut time = time.into_bytes();
+        let [h1, h2, _, m1, m2]: &mut [u8; 5] = time.as_mut_slice().try_into().unwrap();
+
+        match h1 {
+            b'0' | b'1' => {
+                if *h2 == b'?' {
+                    *h2 = b'9';
+                }
+            }
+            b'2' => {
+                if *h2 == b'?' {
+                    *h2 = b'3';
+                }
+            }
+            _ => {
+                if *h2 < b'4' {
+                    *h1 = b'2';
+                } else if *h2 <= b'9' {
+                    *h1 = b'1';
+                } else {
+                    *h1 = b'2';
+                    *h2 = b'3';
+                }
+            }
+        }
+
+        if *m1 == b'?' {
+            *m1 = b'5';
+        }
+
+        if *m2 == b'?' {
+            *m2 = b'9';
+        }
+
+        String::from_utf8(time).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1736](https://leetcode.cn/problems/latest-time-by-replacing-hidden-digits/description/) · [LeetCode #1736](https://leetcode.com/problems/latest-time-by-replacing-hidden-digits/description/)。

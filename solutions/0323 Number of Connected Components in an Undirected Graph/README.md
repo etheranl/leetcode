@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-connected-components-in-an-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/) · [源码文件](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-connected-components-in-an-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/) | 源码：[JavaScript](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.js) · [Go](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.go) · [Rust](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[323 Number of Connected Components in an Undirected Graph.js](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.js)
 
 ```javascript
@@ -123,9 +125,95 @@ var countComponents = function (n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[323 Number of Connected Components in an Undirected Graph.go](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/
+
+func countComponents(n int, edges [][]int) (ans int) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	vis := make([]bool, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if vis[i] {
+			return 0
+		}
+		vis[i] = true
+		for _, j := range g[i] {
+			dfs(j)
+		}
+		return 1
+	}
+	for i := range g {
+		ans += dfs(i)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[323 Number of Connected Components in an Undirected Graph.rs](./323%20Number%20of%20Connected%20Components%20in%20an%20Undirected%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if i == j {
+            i
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, i: usize, j: usize) {
+        let i = self.find(i);
+        let j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+            self.n -= 1;
+        }
+    }
+}
+
+impl Solution {
+    pub fn count_components(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut uf = UnionFind::new(n);
+        for edge in edges {
+            let i = edge[0] as usize;
+            let j = edge[1] as usize;
+            uf.union(i, j);
+        }
+        uf.n as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #323](https://leetcode.cn/problems/number-of-connected-components-in-an-undirected-graph/description/) · [LeetCode #323](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/)。

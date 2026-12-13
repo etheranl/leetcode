@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-visible-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-visible-points/description/) · [源码文件](./1610%20Maximum%20Number%20of%20Visible%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-visible-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-visible-points/description/) | 源码：[JavaScript](./1610%20Maximum%20Number%20of%20Visible%20Points.js) · [Go](./1610%20Maximum%20Number%20of%20Visible%20Points.go) · [Rust](./1610%20Maximum%20Number%20of%20Visible%20Points.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1610 Maximum Number of Visible Points.js](./1610%20Maximum%20Number%20of%20Visible%20Points.js)
 
 ```javascript
@@ -139,10 +141,119 @@ var visiblePoints = function(points, angle, location) {
 };
 ```
 
+### Go
+
+> 源码：[1610 Maximum Number of Visible Points.go](./1610%20Maximum%20Number%20of%20Visible%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-visible-points/description/
+
+func visiblePoints(points [][]int, angle int, location []int) int {
+	same := 0
+	v := []float64{}
+	for _, p := range points {
+		if p[0] == location[0] && p[1] == location[1] {
+			same++
+		} else {
+			v = append(v, math.Atan2(float64(p[1]-location[1]), float64(p[0]-location[0])))
+		}
+	}
+	sort.Float64s(v)
+	for _, deg := range v {
+		v = append(v, deg+2*math.Pi)
+	}
+
+	mx := 0
+	t := float64(angle) * math.Pi / 180
+	for i, j := 0, 0; j < len(v); j++ {
+		for i < j && v[j]-v[i] > t {
+			i++
+		}
+		mx = max(mx, j-i+1)
+	}
+	return same + mx
+}
+```
+
+### Rust
+
+> 源码：[1610 Maximum Number of Visible Points.rs](./1610%20Maximum%20Number%20of%20Visible%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-visible-points/description/
+
+use std::f64::consts;
+
+impl Solution {
+    fn parse_point(point: Vec<i32>) -> [i32; 2] {
+        point.as_slice().try_into().ok().unwrap()
+    }
+
+    fn to_angles(points: Vec<Vec<i32>>, location: Vec<i32>) -> (usize, Vec<f64>) {
+        let [center_x, center_y]: [_; 2] = Self::parse_point(location);
+        let mut extra = 0;
+        let mut result = Vec::with_capacity(points.len() * 2);
+
+        result.extend(points.into_iter().filter_map(|point| {
+            let [x, y]: [_; 2] = Self::parse_point(point);
+
+            if x == center_x && y == center_y {
+                extra += 1;
+
+                None
+            } else {
+                Some(f64::from(y - center_y).atan2(f64::from(x - center_x)))
+            }
+        }));
+
+        result.sort_unstable_by(|lhs, rhs| lhs.partial_cmp(rhs).unwrap());
+
+        result.extend_from_within(..);
+
+        let middle = result.len() / 2;
+
+        for angle in &mut result[middle..] {
+            *angle += consts::TAU;
+        }
+
+        (extra, result)
+    }
+
+    pub fn visible_points(points: Vec<Vec<i32>>, angle: i32, location: Vec<i32>) -> i32 {
+        let angle = f64::from(angle).to_radians();
+        let (extra, angles) = Self::to_angles(points, location);
+        let mut result = 0;
+        let mut start = 0;
+        let left_half = &angles[..angles.len() / 2];
+
+        'outer: for (i, &x) in (1..).zip(&angles) {
+            let min_angle = x - angle;
+
+            loop {
+                if let Some(&left_angle) = left_half.get(start) {
+                    if left_angle < min_angle {
+                        start += 1;
+                    } else {
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+
+            result = result.max(i - start);
+        }
+
+        (result + extra) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1610](https://leetcode.cn/problems/maximum-number-of-visible-points/description/) · [LeetCode #1610](https://leetcode.com/problems/maximum-number-of-visible-points/description/)。

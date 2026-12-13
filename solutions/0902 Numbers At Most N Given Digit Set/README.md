@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-at-most-n-given-digit-set/description/) · [源码文件](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.js)
+> [力扣中文题面](https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-at-most-n-given-digit-set/description/) | 源码：[JavaScript](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.js) · [Go](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.go) · [Rust](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.rs)
 
 ## 题目描述
 
@@ -177,6 +177,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[902 Numbers At Most N Given Digit Set.js](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.js)
 
 ```javascript
@@ -219,9 +221,139 @@ function atMostNGivenDigitSet(digits, n) {
 }
 ```
 
+### Go
+
+> 源码：[902 Numbers At Most N Given Digit Set.go](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.go)
+
+```go
+// @desc see:https://leetcode.com/problems/numbers-at-most-n-given-digit-set/description/
+
+func atMostNGivenDigitSet(digits []string, n int) int {
+	s := strconv.Itoa(n)
+	m := len(s)
+	f := make([]int, m)
+	for i := range f {
+		f[i] = -1
+	}
+	nums := map[int]bool{}
+	for _, d := range digits {
+		x, _ := strconv.Atoi(d)
+		nums[x] = true
+	}
+	var dfs func(i int, lead, limit bool) int
+	dfs = func(i int, lead, limit bool) int {
+		if i >= m {
+			if lead {
+				return 0
+			}
+			return 1
+		}
+		if !lead && !limit && f[i] != -1 {
+			return f[i]
+		}
+		up := 9
+		if limit {
+			up = int(s[i] - '0')
+		}
+		ans := 0
+		for j := 0; j <= up; j++ {
+			if j == 0 && lead {
+				ans += dfs(i+1, true, limit && j == up)
+			} else if nums[j] {
+				ans += dfs(i+1, false, limit && j == up)
+			}
+		}
+		if !lead && !limit {
+			f[i] = ans
+		}
+		return ans
+	}
+	return dfs(0, true, true)
+}
+```
+
+### Rust
+
+> 源码：[902 Numbers At Most N Given Digit Set.rs](./902%20Numbers%20At%20Most%20N%20Given%20Digit%20Set.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/numbers-at-most-n-given-digit-set/description/
+
+impl Solution {
+    fn get_mapping(digits: &[String]) -> [u8; 10] {
+        let mut result = [0_u8; 10];
+        let mut iter = digits.iter().map(|digit| usize::from(digit.as_bytes()[0] - b'0'));
+        let mut start = iter.next().unwrap();
+        let mut count = 1;
+
+        for end in iter {
+            for target in &mut result[start..end] {
+                *target = count;
+            }
+
+            start = end;
+            count += 1;
+        }
+
+        for target in &mut result[start..] {
+            *target = count;
+        }
+
+        result
+    }
+
+    fn get_digits(mut num: u32, buffer: &mut [u8; 10]) -> &[u8] {
+        let mut i = 10;
+
+        while num != 0 {
+            i -= 1;
+            buffer[i] = (num % 10) as _;
+            num /= 10;
+        }
+
+        &buffer[i..]
+    }
+
+    pub fn at_most_n_given_digit_set(digits: Vec<String>, n: i32) -> i32 {
+        let base = digits.len() as u32;
+        let mapping = Self::get_mapping(&digits);
+        let mut buffer = [0; 10];
+        let n_digits = Self::get_digits(n.cast_unsigned(), &mut buffer);
+        let mut result = 1;
+        let mut exp = 1;
+
+        for _ in 1..n_digits.len() {
+            exp *= base;
+            result += exp;
+        }
+
+        for &digit in n_digits {
+            let digit = usize::from(digit);
+            let mapped = mapping[digit];
+
+            if mapped == 0 {
+                result -= 1;
+
+                break;
+            } else if mapped == mapping[digit - 1] {
+                result += exp * u32::from(mapped) - 1;
+
+                break;
+            }
+
+            result += exp * u32::from(mapped - 1);
+            exp /= base;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #902](https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/description/) · [LeetCode #902](https://leetcode.com/problems/numbers-at-most-n-given-digit-set/description/)。

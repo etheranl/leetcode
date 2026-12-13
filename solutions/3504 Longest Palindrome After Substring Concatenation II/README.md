@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome-after-substring-concatenation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome-after-substring-concatenation-ii/description/) · [源码文件](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome-after-substring-concatenation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome-after-substring-concatenation-ii/description/) | 源码：[JavaScript](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.js) · [Go](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.go) · [Rust](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3504 Longest Palindrome After Substring Concatenation II.js](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.js)
 
 ```javascript
@@ -200,9 +202,127 @@ function longestPalindrome(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3504 Longest Palindrome After Substring Concatenation II.go](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindrome-after-substring-concatenation-ii/description/
+
+func longestPalindrome(s, t string) int {
+	m, n := len(s), len(t)
+	t = reverse(t)
+
+	g1, g2 := calc(s), calc(t)
+	ans := max(slices.Max(g1), slices.Max(g2))
+
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s[i-1] == t[j-1] {
+				f[i][j] = f[i-1][j-1] + 1
+				a, b := 0, 0
+				if i < m {
+					a = g1[i]
+				}
+				if j < n {
+					b = g2[j]
+				}
+				ans = max(ans, f[i][j]*2+a)
+				ans = max(ans, f[i][j]*2+b)
+			}
+		}
+	}
+	return ans
+}
+
+func calc(s string) []int {
+	n, g := len(s), make([]int, len(s))
+	for i := 0; i < n; i++ {
+		expand(s, g, i, i)
+		expand(s, g, i, i+1)
+	}
+	return g
+}
+
+func expand(s string, g []int, l, r int) {
+	for l >= 0 && r < len(s) && s[l] == s[r] {
+		g[l] = max(g[l], r-l+1)
+		l, r = l-1, r+1
+	}
+}
+
+func reverse(s string) string {
+	r := []rune(s)
+	slices.Reverse(r)
+	return string(r)
+}
+```
+
+### Rust
+
+> 源码：[3504 Longest Palindrome After Substring Concatenation II.rs](./3504%20Longest%20Palindrome%20After%20Substring%20Concatenation%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindrome-after-substring-concatenation-ii/description/
+
+impl Solution {
+    pub fn longest_palindrome(s: String, t: String) -> i32 {
+        fn calc(bytes: &[u8]) -> Vec<usize> {
+            let n = bytes.len();
+            let mut g = vec![0usize; n];
+            let expand = |g: &mut [usize], mut l: isize, mut r: usize| {
+                while l >= 0 && r < n && bytes[l as usize] == bytes[r] {
+                    let lu = l as usize;
+                    g[lu] = g[lu].max(r - lu + 1);
+                    l -= 1;
+                    r += 1;
+                }
+            };
+            for i in 0..n {
+                expand(&mut g, i as isize, i);
+                expand(&mut g, i as isize, i + 1);
+            }
+            g
+        }
+
+        let sb = s.as_bytes();
+        let tb: Vec<u8> = t.bytes().rev().collect();
+        let (m, n) = (sb.len(), tb.len());
+        let g1 = calc(sb);
+        let g2 = calc(&tb);
+
+        let mut ans = g1
+            .iter()
+            .copied()
+            .max()
+            .unwrap_or(0)
+            .max(g2.iter().copied().max().unwrap_or(0));
+
+        let mut f = vec![vec![0usize; n + 1]; m + 1];
+        for i in 1..=m {
+            for j in 1..=n {
+                if sb[i - 1] == tb[j - 1] {
+                    f[i][j] = f[i - 1][j - 1] + 1;
+                    let a = if i < m { g1[i] } else { 0 };
+                    let b = if j < n { g2[j] } else { 0 };
+                    ans = ans.max(f[i][j] * 2 + a.max(b));
+                }
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3504](https://leetcode.cn/problems/longest-palindrome-after-substring-concatenation-ii/description/) · [LeetCode #3504](https://leetcode.com/problems/longest-palindrome-after-substring-concatenation-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-numbers-in-each-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-numbers-in-each-subarray/description/) · [源码文件](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-numbers-in-each-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-numbers-in-each-subarray/description/) | 源码：[JavaScript](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.js) · [Go](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.go) · [Rust](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1852 Distinct Numbers in Each Subarray.js](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.js)
 
 ```javascript
@@ -133,9 +135,68 @@ function distinctNumbers(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1852 Distinct Numbers in Each Subarray.go](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-numbers-in-each-subarray/description/
+
+func distinctNumbers(nums []int, k int) []int {
+	cnt := map[int]int{}
+	for _, x := range nums[:k] {
+		cnt[x]++
+	}
+	ans := []int{len(cnt)}
+	for i := k; i < len(nums); i++ {
+		cnt[nums[i]]++
+		cnt[nums[i-k]]--
+		if cnt[nums[i-k]] == 0 {
+			delete(cnt, nums[i-k])
+		}
+		ans = append(ans, len(cnt))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1852 Distinct Numbers in Each Subarray.rs](./1852%20Distinct%20Numbers%20in%20Each%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-numbers-in-each-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn distinct_numbers(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let k = k as usize;
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for &x in &nums[..k] {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        let mut ans = Vec::with_capacity(nums.len() - k + 1);
+        ans.push(cnt.len() as i32);
+        for i in k..nums.len() {
+            *cnt.entry(nums[i]).or_insert(0) += 1;
+            let out = nums[i - k];
+            if let Some(c) = cnt.get_mut(&out) {
+                *c -= 1;
+                if *c == 0 {
+                    cnt.remove(&out);
+                }
+            }
+            ans.push(cnt.len() as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1852](https://leetcode.cn/problems/distinct-numbers-in-each-subarray/description/) · [LeetCode #1852](https://leetcode.com/problems/distinct-numbers-in-each-subarray/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-auction-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-auction-system/description/) · [源码文件](./3815%20Design%20Auction%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-auction-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-auction-system/description/) | 源码：[JavaScript](./3815%20Design%20Auction%20System.js) · [Go](./3815%20Design%20Auction%20System.go) · [Rust](./3815%20Design%20Auction%20System.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3815 Design Auction System.js](./3815%20Design%20Auction%20System.js)
 
 ```javascript
@@ -238,9 +240,186 @@ AuctionSystem.prototype.getHighestBidder = function(itemId) {
 };
 ```
 
+### Go
+
+> 源码：[3815 Design Auction System.go](./3815%20Design%20Auction%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-auction-system/description/
+
+type bidEntry3815 struct {
+	amount int
+	userId int
+}
+
+type bidHeap3815 []bidEntry3815
+
+func (h *bidHeap3815) less(i, j int) bool {
+	if (*h)[i].amount != (*h)[j].amount {
+		return (*h)[i].amount > (*h)[j].amount
+	}
+	return (*h)[i].userId > (*h)[j].userId
+}
+
+func (h *bidHeap3815) push(v bidEntry3815) {
+	*h = append(*h, v)
+	i := len(*h) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if !h.less(i, p) {
+			break
+		}
+		(*h)[i], (*h)[p] = (*h)[p], (*h)[i]
+		i = p
+	}
+}
+
+func (h *bidHeap3815) pop() bidEntry3815 {
+	s := *h
+	top := s[0]
+	last := s[len(s)-1]
+	s = s[:len(s)-1]
+	n := len(s)
+	if n > 0 {
+		s[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < n && h.less(l, best) {
+				best = l
+			}
+			if r < n && h.less(r, best) {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			s[i], s[best] = s[best], s[i]
+			i = best
+		}
+	}
+	*h = s
+	return top
+}
+
+type auctionItem3815 struct {
+	bids map[int]int
+	heap bidHeap3815
+}
+
+type AuctionSystem struct {
+	items map[int]*auctionItem3815
+}
+
+func Constructor() AuctionSystem {
+	return AuctionSystem{
+		items: make(map[int]*auctionItem3815),
+	}
+}
+
+func (this *AuctionSystem) AddBid(userId int, itemId int, bidAmount int) {
+	entry, ok := this.items[itemId]
+	if !ok {
+		entry = &auctionItem3815{
+			bids: make(map[int]int),
+		}
+		this.items[itemId] = entry
+	}
+	entry.bids[userId] = bidAmount
+	entry.heap.push(bidEntry3815{amount: bidAmount, userId: userId})
+}
+
+func (this *AuctionSystem) UpdateBid(userId int, itemId int, newAmount int) {
+	entry := this.items[itemId]
+	entry.bids[userId] = newAmount
+	entry.heap.push(bidEntry3815{amount: newAmount, userId: userId})
+}
+
+func (this *AuctionSystem) RemoveBid(userId int, itemId int) {
+	entry := this.items[itemId]
+	delete(entry.bids, userId)
+}
+
+func (this *AuctionSystem) GetHighestBidder(itemId int) int {
+	entry, ok := this.items[itemId]
+	if !ok {
+		return -1
+	}
+	for len(entry.heap) > 0 {
+		top := entry.heap[0]
+		if cur, exists := entry.bids[top.userId]; exists && cur == top.amount {
+			return top.userId
+		}
+		entry.heap.pop()
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3815 Design Auction System.rs](./3815%20Design%20Auction%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-auction-system/description/
+
+use std::collections::{BinaryHeap, HashMap};
+
+#[derive(Default)]
+struct ItemBids {
+    bids: HashMap<i32, i32>,
+    heap: BinaryHeap<(i32, i32)>,
+}
+
+struct AuctionSystem {
+    items: HashMap<i32, ItemBids>,
+}
+
+impl AuctionSystem {
+    fn new() -> Self {
+        Self {
+            items: HashMap::new(),
+        }
+    }
+
+    fn add_bid(&mut self, user_id: i32, item_id: i32, bid_amount: i32) {
+        let entry = self.items.entry(item_id).or_default();
+        entry.bids.insert(user_id, bid_amount);
+        entry.heap.push((bid_amount, user_id));
+    }
+
+    fn update_bid(&mut self, user_id: i32, item_id: i32, new_amount: i32) {
+        let entry = self.items.entry(item_id).or_default();
+        entry.bids.insert(user_id, new_amount);
+        entry.heap.push((new_amount, user_id));
+    }
+
+    fn remove_bid(&mut self, user_id: i32, item_id: i32) {
+        if let Some(entry) = self.items.get_mut(&item_id) {
+            entry.bids.remove(&user_id);
+        }
+    }
+
+    fn get_highest_bidder(&mut self, item_id: i32) -> i32 {
+        let Some(entry) = self.items.get_mut(&item_id) else {
+            return -1;
+        };
+        while let Some(&(amount, user_id)) = entry.heap.peek() {
+            if entry.bids.get(&user_id) == Some(&amount) {
+                return user_id;
+            }
+            entry.heap.pop();
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3815](https://leetcode.cn/problems/design-auction-system/description/) · [LeetCode #3815](https://leetcode.com/problems/design-auction-system/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-number-container-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-number-container-system/description/) · [源码文件](./2349%20Design%20a%20Number%20Container%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-number-container-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-number-container-system/description/) | 源码：[JavaScript](./2349%20Design%20a%20Number%20Container%20System.js) · [Go](./2349%20Design%20a%20Number%20Container%20System.go) · [Rust](./2349%20Design%20a%20Number%20Container%20System.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2349 Design a Number Container System.js](./2349%20Design%20a%20Number%20Container%20System.js)
 
@@ -507,9 +509,99 @@ class TreeSet {
 }
 ```
 
+### Go
+
+> 源码：[2349 Design a Number Container System.go](./2349%20Design%20a%20Number%20Container%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-number-container-system/description/
+
+type NumberContainers struct {
+	d map[int]int
+	g map[int]*redblacktree.Tree
+}
+
+func Constructor() NumberContainers {
+	return NumberContainers{map[int]int{}, map[int]*redblacktree.Tree{}}
+}
+
+func (this *NumberContainers) Change(index int, number int) {
+	if oldNumber, ok := this.d[index]; ok {
+		this.g[oldNumber].Remove(index)
+	}
+	this.d[index] = number
+	if _, ok := this.g[number]; !ok {
+		this.g[number] = redblacktree.NewWithIntComparator()
+	}
+	this.g[number].Put(index, nil)
+}
+
+func (this *NumberContainers) Find(number int) int {
+	if ids, ok := this.g[number]; ok && ids.Size() > 0 {
+		return ids.Left().Key.(int)
+	}
+	return -1
+}
+
+/**
+ * Your NumberContainers object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Change(index,number);
+ * param_2 := obj.Find(number);
+ */
+```
+
+### Rust
+
+> 源码：[2349 Design a Number Container System.rs](./2349%20Design%20a%20Number%20Container%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-number-container-system/description/
+
+use std::collections::{BTreeSet, HashMap};
+
+struct NumberContainers {
+    d: HashMap<i32, i32>,
+    g: HashMap<i32, BTreeSet<i32>>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl NumberContainers {
+    fn new() -> Self {
+        Self {
+            d: HashMap::new(),
+            g: HashMap::new(),
+        }
+    }
+
+    fn change(&mut self, index: i32, number: i32) {
+        if let Some(&old_number) = self.d.get(&index) {
+            if let Some(set) = self.g.get_mut(&old_number) {
+                set.remove(&index);
+            }
+        }
+        self.d.insert(index, number);
+        self.g
+            .entry(number)
+            .or_insert_with(BTreeSet::new)
+            .insert(index);
+    }
+
+    fn find(&self, number: i32) -> i32 {
+        match self.g.get(&number) {
+            Some(set) if !set.is_empty() => *set.iter().next().unwrap(),
+            _ => -1,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2349](https://leetcode.cn/problems/design-a-number-container-system/description/) · [LeetCode #2349](https://leetcode.com/problems/design-a-number-container-system/description/)。

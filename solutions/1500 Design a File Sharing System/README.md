@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`数据流`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-file-sharing-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-file-sharing-system/description/) · [源码文件](./1500%20Design%20a%20File%20Sharing%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-file-sharing-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-file-sharing-system/description/) | 源码：[JavaScript](./1500%20Design%20a%20File%20Sharing%20System.js) · [Go](./1500%20Design%20a%20File%20Sharing%20System.go) · [Rust](./1500%20Design%20a%20File%20Sharing%20System.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1500 Design a File Sharing System.js](./1500%20Design%20a%20File%20Sharing%20System.js)
 
 ```javascript
@@ -187,10 +189,163 @@ FileSharing.prototype.request = function(userID, chunkID) {
 };
 ```
 
+### Go
+
+> 源码：[1500 Design a File Sharing System.go](./1500%20Design%20a%20File%20Sharing%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-file-sharing-system/description/
+
+import (
+	"container/heap"
+	"sort"
+)
+
+type intMinHeap []int
+
+func (h intMinHeap) Len() int            { return len(h) }
+func (h intMinHeap) Less(i, j int) bool  { return h[i] < h[j] }
+func (h intMinHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *intMinHeap) Push(x interface{}) { *h = append(*h, x.(int)) }
+func (h *intMinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+type FileSharing struct {
+	chunkToUsers []map[int]struct{}
+	userToChunks map[int]map[int]struct{}
+	availableIds intMinHeap
+	nextId       int
+}
+
+func Constructor(m int) FileSharing {
+	chunkToUsers := make([]map[int]struct{}, m+1)
+	for i := range chunkToUsers {
+		chunkToUsers[i] = make(map[int]struct{})
+	}
+	return FileSharing{
+		chunkToUsers: chunkToUsers,
+		userToChunks: make(map[int]map[int]struct{}),
+		nextId:       1,
+	}
+}
+
+func (this *FileSharing) Join(ownedChunks []int) int {
+	var userId int
+	if len(this.availableIds) > 0 {
+		userId = heap.Pop(&this.availableIds).(int)
+	} else {
+		userId = this.nextId
+		this.nextId++
+	}
+
+	chunks := make(map[int]struct{}, len(ownedChunks))
+	for _, chunk := range ownedChunks {
+		chunks[chunk] = struct{}{}
+		this.chunkToUsers[chunk][userId] = struct{}{}
+	}
+	this.userToChunks[userId] = chunks
+	return userId
+}
+
+func (this *FileSharing) Leave(userID int) {
+	chunks, ok := this.userToChunks[userID]
+	if !ok {
+		return
+	}
+	for chunk := range chunks {
+		delete(this.chunkToUsers[chunk], userID)
+	}
+	delete(this.userToChunks, userID)
+	heap.Push(&this.availableIds, userID)
+}
+
+func (this *FileSharing) Request(userID int, chunkID int) []int {
+	usersSet := this.chunkToUsers[chunkID]
+	usersWithChunk := make([]int, 0, len(usersSet))
+	for uid := range usersSet {
+		usersWithChunk = append(usersWithChunk, uid)
+	}
+	sort.Ints(usersWithChunk)
+
+	if len(usersWithChunk) > 0 {
+		if this.userToChunks[userID] == nil {
+			this.userToChunks[userID] = make(map[int]struct{})
+		}
+		this.userToChunks[userID][chunkID] = struct{}{}
+		this.chunkToUsers[chunkID][userID] = struct{}{}
+	}
+
+	return usersWithChunk
+}
+```
+
+### Rust
+
+> 源码：[1500 Design a File Sharing System.rs](./1500%20Design%20a%20File%20Sharing%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-file-sharing-system/description/
+
+use std::cmp::Reverse;
+use std::collections::BTreeMap;
+use std::collections::BinaryHeap;
+use std::collections::HashSet;
+use std::iter::FromIterator;
+
+struct FileSharing {
+    ids: BinaryHeap<Reverse<i32>>,
+    files: BTreeMap<i32, HashSet<i32>>,
+    m: i32,
+}
+
+impl FileSharing {
+    fn new(m: i32) -> Self {
+        let ids = BinaryHeap::new();
+        let files = BTreeMap::new();
+        FileSharing { ids, files, m }
+    }
+
+    fn join(&mut self, owned_chunks: Vec<i32>) -> i32 {
+        let id: i32 = if let Some(Reverse(min)) = self.ids.pop() {
+            min
+        } else {
+            self.files.len() as i32 + 1
+        };
+        let hs = HashSet::from_iter(owned_chunks);
+        self.files.insert(id, hs);
+        id
+    }
+
+    fn leave(&mut self, user_id: i32) {
+        self.files.remove(&user_id);
+        self.ids.push(Reverse(user_id));
+    }
+
+    fn request(&mut self, user_id: i32, chunk_id: i32) -> Vec<i32> {
+        let mut res = vec![];
+        for (&id, set) in &self.files {
+            if set.contains(&chunk_id) {
+                res.push(id);
+            }
+        }
+        if !res.is_empty() {
+            self.files.get_mut(&user_id).unwrap().insert(chunk_id);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1500](https://leetcode.cn/problems/design-a-file-sharing-system/description/) · [LeetCode #1500](https://leetcode.com/problems/design-a-file-sharing-system/description/)。

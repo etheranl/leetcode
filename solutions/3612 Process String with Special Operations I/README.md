@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/process-string-with-special-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-string-with-special-operations-i/description/) · [源码文件](./3612%20Process%20String%20with%20Special%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/process-string-with-special-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-string-with-special-operations-i/description/) | 源码：[JavaScript](./3612%20Process%20String%20with%20Special%20Operations%20I.js) · [Go](./3612%20Process%20String%20with%20Special%20Operations%20I.go) · [Rust](./3612%20Process%20String%20with%20Special%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -193,6 +193,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3612 Process String with Special Operations I.js](./3612%20Process%20String%20with%20Special%20Operations%20I.js)
 
 ```javascript
@@ -223,9 +225,92 @@ function processStr(s) {
 }
 ```
 
+### Go
+
+> 源码：[3612 Process String with Special Operations I.go](./3612%20Process%20String%20with%20Special%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/process-string-with-special-operations-i/description/
+
+func processStr(s string) string {
+	var result []rune
+	for _, c := range s {
+		if unicode.IsLetter(c) {
+			result = append(result, c)
+		} else if c == '*' {
+			if len(result) > 0 {
+				result = result[:len(result)-1]
+			}
+		} else if c == '#' {
+			result = append(result, result...)
+		} else if c == '%' {
+			slices.Reverse(result)
+		}
+	}
+	return string(result)
+}
+```
+
+### Rust
+
+> 源码：[3612 Process String with Special Operations I.rs](./3612%20Process%20String%20with%20Special%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/process-string-with-special-operations-i/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn process_str(s: String) -> String {
+        let mut queue = VecDeque::<u8>::new();
+        let mut reversed = false;
+
+        for c in s.bytes() {
+            match (c, reversed) {
+                (b'*', false) => {
+                    queue.pop_back();
+                }
+                (b'*', true) => {
+                    queue.pop_front();
+                }
+                (b'#', false) => {
+                    for i in 0..queue.len() {
+                        queue.push_back(queue[i]);
+                    }
+                }
+                (b'#', true) => {
+                    let i = queue.len().wrapping_sub(1);
+
+                    for _ in 0..queue.len() {
+                        queue.push_front(queue[i]);
+                    }
+                }
+                (b'%', _) => reversed = !reversed,
+                (c, false) => queue.push_back(c),
+                (c, true) => queue.push_front(c),
+            }
+        }
+
+        let s = s.into_bytes();
+        let mut result = s;
+
+        result.clear();
+
+        if reversed {
+            result.extend(queue.into_iter().rev());
+        } else {
+            result.extend(queue);
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3612](https://leetcode.cn/problems/process-string-with-special-operations-i/description/) · [LeetCode #3612](https://leetcode.com/problems/process-string-with-special-operations-i/description/)。

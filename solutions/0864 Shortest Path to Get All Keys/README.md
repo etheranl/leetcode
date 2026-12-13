@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-to-get-all-keys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-to-get-all-keys/description/) · [源码文件](./864%20Shortest%20Path%20to%20Get%20All%20Keys.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-to-get-all-keys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-to-get-all-keys/description/) | 源码：[JavaScript](./864%20Shortest%20Path%20to%20Get%20All%20Keys.js) · [Go](./864%20Shortest%20Path%20to%20Get%20All%20Keys.go) · [Rust](./864%20Shortest%20Path%20to%20Get%20All%20Keys.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[864 Shortest Path to Get All Keys.js](./864%20Shortest%20Path%20to%20Get%20All%20Keys.js)
 
 ```javascript
@@ -221,10 +223,153 @@ var shortestPathAllKeys = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[864 Shortest Path to Get All Keys.go](./864%20Shortest%20Path%20to%20Get%20All%20Keys.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-to-get-all-keys/description/
+
+func shortestPathAllKeys(grid []string) int {
+	m, n := len(grid), len(grid[0])
+	var k, si, sj int
+	for i, row := range grid {
+		for j, c := range row {
+			if c >= 'a' && c <= 'z' {
+				k++
+			} else if c == '@' {
+				si, sj = i, j
+			}
+		}
+	}
+	type tuple struct{ i, j, state int }
+	q := []tuple{tuple{si, sj, 0}}
+	vis := map[tuple]bool{tuple{si, sj, 0}: true}
+	dirs := []int{-1, 0, 1, 0, -1}
+	ans := 0
+	for len(q) > 0 {
+		for t := len(q); t > 0; t-- {
+			p := q[0]
+			q = q[1:]
+			i, j, state := p.i, p.j, p.state
+			if state == 1<<k-1 {
+				return ans
+			}
+			for h := 0; h < 4; h++ {
+				x, y := i+dirs[h], j+dirs[h+1]
+				if x >= 0 && x < m && y >= 0 && y < n {
+					c := grid[x][y]
+					if c == '#' || (c >= 'A' && c <= 'Z' && (state>>(c-'A')&1 == 0)) {
+						continue
+					}
+					nxt := state
+					if c >= 'a' && c <= 'z' {
+						nxt |= 1 << (c - 'a')
+					}
+					if !vis[tuple{x, y, nxt}] {
+						vis[tuple{x, y, nxt}] = true
+						q = append(q, tuple{x, y, nxt})
+					}
+				}
+			}
+		}
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[864 Shortest Path to Get All Keys.rs](./864%20Shortest%20Path%20to%20Get%20All%20Keys.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-to-get-all-keys/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn shortest_path_all_keys(grid: Vec<String>) -> i32 {
+        let mut start_row = 0;
+        let mut start_column = 0;
+        let mut remaining = 0;
+
+        for (row, row_data) in (0_u8..).zip(&grid) {
+            for (column, cell) in (0_u8..).zip(row_data.bytes()) {
+                match cell {
+                    b'@' => {
+                        start_row = row;
+                        start_column = column;
+                    }
+                    b'A'..=b'Z' => remaining |= 1 << (cell - b'A'),
+                    _ => {}
+                }
+            }
+        }
+
+        let mut queue = VecDeque::from([(start_row, start_column, remaining)]);
+        let mut visited = HashSet::from([(start_row, start_column, remaining)]);
+        let mut result = 1;
+
+        loop {
+            for _ in 0..queue.len() {
+                let (row, column, remaining) = queue.pop_front().unwrap();
+
+                for (next_row, next_column) in [
+                    (row.wrapping_sub(1), column),
+                    (row, column.wrapping_sub(1)),
+                    (row, column + 1),
+                    (row + 1, column),
+                ] {
+                    if let Some(&next_cell) = grid
+                        .get(usize::from(next_row))
+                        .and_then(|next_row| next_row.as_bytes().get(usize::from(next_column)))
+                    {
+                        let next_remaining = match next_cell {
+                            b'.' | b'@' => remaining,
+                            b'#' => continue,
+                            b'A'..=b'Z' => {
+                                if remaining & (1_u8 << (next_cell - b'A')) == 0 {
+                                    remaining
+                                } else {
+                                    continue;
+                                }
+                            }
+                            _ => {
+                                let next_remaining = remaining & !(1_u8 << (next_cell - b'a'));
+
+                                if next_remaining == 0 {
+                                    return result;
+                                }
+
+                                next_remaining
+                            }
+                        };
+
+                        let next = (next_row, next_column, next_remaining);
+
+                        if visited.insert(next) {
+                            queue.push_back(next);
+                        }
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                return -1;
+            }
+
+            result += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #864](https://leetcode.cn/problems/shortest-path-to-get-all-keys/description/) · [LeetCode #864](https://leetcode.com/problems/shortest-path-to-get-all-keys/description/)。

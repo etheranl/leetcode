@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/change-null-values-in-a-table-to-the-previous-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-null-values-in-a-table-to-the-previous-value/description/) · [源码文件](./2388%20Change%20Null%20Values%20in%20a%20Table%20to%20the%20Previous%20Value.sql)
+> [力扣中文题面](https://leetcode.cn/problems/change-null-values-in-a-table-to-the-previous-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-null-values-in-a-table-to-the-previous-value/description/) | 源码：[SQL](./2388%20Change%20Null%20Values%20in%20a%20Table%20to%20the%20Previous%20Value.sql)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2388 Change Null Values in a Table to the Previous Value.sql](./2388%20Change%20Null%20Values%20in%20a%20Table%20to%20the%20Previous%20Value.sql)
 
 ```sql
@@ -118,5 +120,5 @@ FROM CoffeeShop;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2388](https://leetcode.cn/problems/change-null-values-in-a-table-to-the-previous-value/description/) · [LeetCode #2388](https://leetcode.com/problems/change-null-values-in-a-table-to-the-previous-value/description/)。

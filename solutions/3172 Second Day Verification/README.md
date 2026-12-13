@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/second-day-verification/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-day-verification/description/) · [源码文件](./3172%20Second%20Day%20Verification.sql)
+> [力扣中文题面](https://leetcode.cn/problems/second-day-verification/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-day-verification/description/) | 源码：[SQL](./3172%20Second%20Day%20Verification.sql)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3172 Second Day Verification.sql](./3172%20Second%20Day%20Verification.sql)
 
 ```sql
@@ -152,5 +154,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3172](https://leetcode.cn/problems/second-day-verification/description/) · [LeetCode #3172](https://leetcode.com/problems/second-day-verification/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/relative-ranks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/relative-ranks/description/) · [源码文件](./506%20Relative%20Ranks.js)
+> [力扣中文题面](https://leetcode.cn/problems/relative-ranks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/relative-ranks/description/) | 源码：[JavaScript](./506%20Relative%20Ranks.js) · [Go](./506%20Relative%20Ranks.go) · [Rust](./506%20Relative%20Ranks.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[506 Relative Ranks.js](./506%20Relative%20Ranks.js)
 
 ```javascript
@@ -115,9 +117,70 @@ var findRelativeRanks = function (score) {
 };
 ```
 
+### Go
+
+> 源码：[506 Relative Ranks.go](./506%20Relative%20Ranks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/relative-ranks/description/
+
+func findRelativeRanks(score []int) []string {
+	n := len(score)
+	idx := make([][]int, n)
+	for i := 0; i < n; i++ {
+		idx[i] = []int{score[i], i}
+	}
+	sort.Slice(idx, func(i1, i2 int) bool {
+		return idx[i1][0] > idx[i2][0]
+	})
+	ans := make([]string, n)
+	top3 := []string{"Gold Medal", "Silver Medal", "Bronze Medal"}
+	for i := 0; i < n; i++ {
+		if i < 3 {
+			ans[idx[i][1]] = top3[i]
+		} else {
+			ans[idx[i][1]] = strconv.Itoa(i + 1)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[506 Relative Ranks.rs](./506%20Relative%20Ranks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/relative-ranks/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn find_relative_ranks(score: Vec<i32>) -> Vec<String> {
+        let mut indices = (0..score.len()).collect::<Vec<_>>();
+
+        indices.sort_unstable_by_key(|&i| Reverse(score[i]));
+
+        let mut result = vec![String::new(); score.len()];
+
+        for (rank, index) in (1..).zip(indices) {
+            match rank {
+                1 => result[index].push_str("Gold Medal"),
+                2 => result[index].push_str("Silver Medal"),
+                3 => result[index].push_str("Bronze Medal"),
+                _ => result[index] = rank.to_string(),
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #506](https://leetcode.cn/problems/relative-ranks/description/) · [LeetCode #506](https://leetcode.com/problems/relative-ranks/description/)。

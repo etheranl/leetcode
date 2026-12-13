@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-vowels-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowels-permutation/description/) · [源码文件](./1220%20Count%20Vowels%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-vowels-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowels-permutation/description/) | 源码：[JavaScript](./1220%20Count%20Vowels%20Permutation.js) · [Go](./1220%20Count%20Vowels%20Permutation.go) · [Rust](./1220%20Count%20Vowels%20Permutation.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1220 Count Vowels Permutation.js](./1220%20Count%20Vowels%20Permutation.js)
 
 ```javascript
@@ -187,9 +189,97 @@ var countVowelPermutation = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1220 Count Vowels Permutation.go](./1220%20Count%20Vowels%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-vowels-permutation/description/
+
+func countVowelPermutation(n int) (ans int) {
+	const mod int = 1e9 + 7
+	f := make([]int, 5)
+	for i := range f {
+		f[i] = 1
+	}
+	for i := 1; i < n; i++ {
+		g := make([]int, 5)
+		g[0] = (f[1] + f[2] + f[4]) % mod
+		g[1] = (f[0] + f[2]) % mod
+		g[2] = (f[1] + f[3]) % mod
+		g[3] = f[2] % mod
+		g[4] = (f[2] + f[3]) % mod
+		f = g
+	}
+	for _, x := range f {
+		ans = (ans + x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1220 Count Vowels Permutation.rs](./1220%20Count%20Vowels%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-vowels-permutation/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn matrix_multiply(lhs: &[[u64; 5]; 5], rhs: &[[u64; 5]; 5]) -> [[u64; 5]; 5] {
+        let mut result = [[0; 5]; 5];
+
+        for (target_row, lhs_row) in result.iter_mut().zip(lhs) {
+            for (i, target) in target_row.iter_mut().enumerate() {
+                for (lhs_value, rhs_row) in lhs_row.iter().zip(rhs) {
+                    *target += lhs_value * rhs_row[i];
+                }
+
+                *target %= Self::MODULUS;
+            }
+        }
+
+        result
+    }
+
+    pub fn count_vowel_permutation(n: i32) -> i32 {
+        let base = [
+            [0, 1, 0, 0, 0],
+            [1, 0, 1, 0, 0],
+            [1, 1, 0, 1, 1],
+            [0, 0, 1, 0, 1],
+            [1, 0, 0, 0, 0],
+        ];
+
+        let mut matrix = [
+            [1, 0, 0, 0, 0],
+            [0, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0],
+            [0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1],
+        ];
+
+        let n = n - 1;
+
+        for i in (0..32 - n.leading_zeros()).rev() {
+            matrix = Self::matrix_multiply(&matrix, &matrix);
+
+            if n & (1 << i) != 0 {
+                matrix = Self::matrix_multiply(&matrix, &base);
+            }
+        }
+
+        (matrix.iter().map(|row| row.iter().sum::<u64>()).sum::<u64>() % Self::MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1220](https://leetcode.cn/problems/count-vowels-permutation/description/) · [LeetCode #1220](https://leetcode.com/problems/count-vowels-permutation/description/)。

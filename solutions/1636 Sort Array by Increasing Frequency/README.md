@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-increasing-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-increasing-frequency/description/) · [源码文件](./1636%20Sort%20Array%20by%20Increasing%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-increasing-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-increasing-frequency/description/) | 源码：[JavaScript](./1636%20Sort%20Array%20by%20Increasing%20Frequency.js) · [Go](./1636%20Sort%20Array%20by%20Increasing%20Frequency.go) · [Rust](./1636%20Sort%20Array%20by%20Increasing%20Frequency.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1636 Sort Array by Increasing Frequency.js](./1636%20Sort%20Array%20by%20Increasing%20Frequency.js)
 
 ```javascript
@@ -102,9 +104,55 @@ var frequencySort = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1636 Sort Array by Increasing Frequency.go](./1636%20Sort%20Array%20by%20Increasing%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-array-by-increasing-frequency/description/
+
+func frequencySort(nums []int) []int {
+	cnt := make([]int, 201)
+	for _, v := range nums {
+		cnt[v+100]++
+	}
+	sort.Slice(nums, func(i, j int) bool {
+		a, b := nums[i]+100, nums[j]+100
+		return cnt[a] < cnt[b] || cnt[a] == cnt[b] && a > b
+	})
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[1636 Sort Array by Increasing Frequency.rs](./1636%20Sort%20Array%20by%20Increasing%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-array-by-increasing-frequency/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn frequency_sort(mut nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut map = HashMap::new();
+        for &num in nums.iter() {
+            *map.entry(num).or_insert(0) += 1;
+        }
+        nums.sort_by(|a, b| {
+            if map.get(a) == map.get(b) {
+                return b.cmp(a);
+            }
+            map.get(a).cmp(&map.get(b))
+        });
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1636](https://leetcode.cn/problems/sort-array-by-increasing-frequency/description/) · [LeetCode #1636](https://leetcode.com/problems/sort-array-by-increasing-frequency/description/)。

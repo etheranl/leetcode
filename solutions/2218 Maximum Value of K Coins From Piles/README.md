@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-k-coins-from-piles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/description/) · [源码文件](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-k-coins-from-piles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/description/) | 源码：[JavaScript](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.js) · [Go](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.go) · [Rust](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2218 Maximum Value of K Coins From Piles.js](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.js)
 
 ```javascript
@@ -142,9 +144,84 @@ function maxValueOfCoins(piles, k) {
 }
 ```
 
+### Go
+
+> 源码：[2218 Maximum Value of K Coins From Piles.go](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/description/
+
+func maxValueOfCoins(piles [][]int, k int) int {
+	n := len(piles)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	for i := 1; i <= n; i++ {
+		nums := piles[i-1]
+		s := make([]int, len(nums)+1)
+		for j := 1; j <= len(nums); j++ {
+			s[j] = s[j-1] + nums[j-1]
+		}
+
+		for j := 0; j <= k; j++ {
+			for h, w := range s {
+				if j < h {
+					break
+				}
+				f[i][j] = max(f[i][j], f[i-1][j-h]+w)
+			}
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[2218 Maximum Value of K Coins From Piles.rs](./2218%20Maximum%20Value%20of%20K%20Coins%20From%20Piles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_value_of_coins(piles: Vec<Vec<i32>>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut buffer = vec![0_u32; (k + 1) * 2].into_boxed_slice();
+        let (mut cache, mut temp) = buffer.split_at_mut(k + 1);
+
+        for mut pile in piles {
+            let mut sum = 0;
+
+            pile.iter_mut().take(k + 1).for_each(|value| {
+                sum += *value;
+                *value = sum;
+            });
+
+            (1_usize..).zip(&mut temp[1..]).for_each(|(max_count, target)| {
+                *target = cache[..max_count]
+                    .iter()
+                    .rev()
+                    .zip(&pile)
+                    .fold(cache[max_count], |max, (&prev_max, &value)| {
+                        max.max(prev_max + value.cast_unsigned())
+                    });
+            });
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2218](https://leetcode.cn/problems/maximum-value-of-k-coins-from-piles/description/) · [LeetCode #2218](https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/description/)。

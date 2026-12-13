@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`组合数学`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-infection-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-infection-sequences/description/) · [源码文件](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-infection-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-infection-sequences/description/) | 源码：[JavaScript](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.js) · [Go](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.go) · [Rust](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2954 Count the Number of Infection Sequences.js](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.js)
 
 ```javascript
@@ -178,9 +180,119 @@ function numberOfSequence(n, sick) {
 }
 ```
 
+### Go
+
+> 源码：[2954 Count the Number of Infection Sequences.go](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-infection-sequences/description/
+
+const MX = 1e5
+const MOD = 1e9 + 7
+
+var fac [MX + 1]int
+
+func init() {
+	fac[0] = 1
+	for i := 1; i <= MX; i++ {
+		fac[i] = fac[i-1] * i % MOD
+	}
+}
+
+func qpow(a, n int) int {
+	ans := 1
+	for n > 0 {
+		if n&1 == 1 {
+			ans = (ans * a) % MOD
+		}
+		a = (a * a) % MOD
+		n >>= 1
+	}
+	return ans
+}
+
+func numberOfSequence(n int, sick []int) int {
+	m := len(sick)
+	nums := make([]int, m+1)
+
+	nums[0] = sick[0]
+	nums[m] = n - sick[m-1] - 1
+	for i := 1; i < m; i++ {
+		nums[i] = sick[i] - sick[i-1] - 1
+	}
+
+	s := 0
+	for _, x := range nums {
+		s += x
+	}
+	ans := fac[s]
+	for _, x := range nums {
+		if x > 0 {
+			ans = ans * qpow(fac[x], MOD-2) % MOD
+		}
+	}
+	for i := 1; i < len(nums)-1; i++ {
+		if nums[i] > 1 {
+			ans = ans * qpow(2, nums[i]-1) % MOD
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2954 Count the Number of Infection Sequences.rs](./2954%20Count%20the%20Number%20of%20Infection%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-infection-sequences/description/
+
+impl Solution {
+    pub fn number_of_sequence(n: i32, sick: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        fn qpow(mut a: i64, mut n: i64) -> i64 {
+            let mut ans = 1i64;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        }
+
+        let m = sick.len();
+        let mut nums = vec![0i32; m + 1];
+        nums[0] = sick[0];
+        nums[m] = n - sick[m - 1] - 1;
+        for i in 1..m {
+            nums[i] = sick[i] - sick[i - 1] - 1;
+        }
+        let s: usize = nums.iter().map(|&x| x as usize).sum();
+        let mut fac = vec![1i64; s + 1];
+        for i in 1..=s {
+            fac[i] = fac[i - 1] * i as i64 % MOD;
+        }
+        let mut ans = fac[s];
+        for &x in &nums {
+            if x > 0 {
+                ans = ans * qpow(fac[x as usize], MOD - 2) % MOD;
+            }
+        }
+        for i in 1..(nums.len() - 1) {
+            if nums[i] > 1 {
+                ans = ans * qpow(2, (nums[i] - 1) as i64) % MOD;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2954](https://leetcode.cn/problems/count-the-number-of-infection-sequences/description/) · [LeetCode #2954](https://leetcode.com/problems/count-the-number-of-infection-sequences/description/)。

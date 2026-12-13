@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-with-length-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-with-length-divisible-by-k/description/) · [源码文件](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-with-length-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-with-length-divisible-by-k/description/) | 源码：[JavaScript](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.js) · [Go](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.go) · [Rust](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3381 Maximum Subarray Sum With Length Divisible by K.js](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.js)
 
 ```javascript
@@ -141,9 +143,61 @@ function maxSubarraySum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3381 Maximum Subarray Sum With Length Divisible by K.go](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-with-length-divisible-by-k/description/
+
+func maxSubarraySum(nums []int, k int) int64 {
+	inf := int64(1) << 62
+	f := make([]int64, k)
+	for i := range f {
+		f[i] = inf
+	}
+	f[k-1] = 0
+
+	var s, ans int64
+	ans = -inf
+	for i := 0; i < len(nums); i++ {
+		s += int64(nums[i])
+		ans = max(ans, s-f[i%k])
+		f[i%k] = min(f[i%k], s)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3381 Maximum Subarray Sum With Length Divisible by K.rs](./3381%20Maximum%20Subarray%20Sum%20With%20Length%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-with-length-divisible-by-k/description/
+
+impl Solution {
+    pub fn max_subarray_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let k = k as usize;
+        let inf = 1i64 << 62;
+        let mut f = vec![inf; k];
+        f[k - 1] = 0;
+        let mut s = 0i64;
+        let mut ans = -inf;
+        for (i, &x) in nums.iter().enumerate() {
+            s += x as i64;
+            ans = ans.max(s - f[i % k]);
+            f[i % k] = f[i % k].min(s);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3381](https://leetcode.cn/problems/maximum-subarray-sum-with-length-divisible-by-k/description/) · [LeetCode #3381](https://leetcode.com/problems/maximum-subarray-sum-with-length-divisible-by-k/description/)。

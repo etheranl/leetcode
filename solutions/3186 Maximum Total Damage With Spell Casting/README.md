@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`二分查找`、`动态规划`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-damage-with-spell-casting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-damage-with-spell-casting/description/) · [源码文件](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-damage-with-spell-casting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-damage-with-spell-casting/description/) | 源码：[JavaScript](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.js) · [Go](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.go) · [Rust](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3186 Maximum Total Damage With Spell Casting.js](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.js)
 
 ```javascript
@@ -163,9 +165,94 @@ function maximumTotalDamage(power) {
 }
 ```
 
+### Go
+
+> 源码：[3186 Maximum Total Damage With Spell Casting.go](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-damage-with-spell-casting/description/
+
+func maximumTotalDamage(power []int) int64 {
+	n := len(power)
+	sort.Ints(power)
+	cnt := map[int]int{}
+	nxt := make([]int, n)
+	f := make([]int64, n)
+	for i, x := range power {
+		cnt[x]++
+		nxt[i] = sort.SearchInts(power, x+3)
+	}
+	var dfs func(int) int64
+	dfs = func(i int) int64 {
+		if i >= n {
+			return 0
+		}
+		if f[i] != 0 {
+			return f[i]
+		}
+		a := dfs(i + cnt[power[i]])
+		b := int64(power[i]*cnt[power[i]]) + dfs(nxt[i])
+		f[i] = max(a, b)
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3186 Maximum Total Damage With Spell Casting.rs](./3186%20Maximum%20Total%20Damage%20With%20Spell%20Casting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-damage-with-spell-casting/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn maximum_total_damage(mut power: Vec<i32>) -> i64 {
+        power.sort();
+        let n = power.len();
+        let mut cnt = HashMap::new();
+        let mut nxt = vec![0; n];
+        let mut f = vec![-1_i64; n];
+
+        for i in 0..n {
+            *cnt.entry(power[i]).or_insert(0) += 1;
+            let j = match power[i + 1..].binary_search_by(|&x| x.cmp(&(power[i] + 2 + 1))) {
+                Ok(pos) | Err(pos) => i + 1 + pos,
+            };
+            nxt[i] = j;
+        }
+
+        fn dfs(
+            i: usize,
+            n: usize,
+            power: &Vec<i32>,
+            nxt: &Vec<usize>,
+            f: &mut Vec<i64>,
+            cnt: &HashMap<i32, i32>,
+        ) -> i64 {
+            if i >= n {
+                return 0;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            let c = *cnt.get(&power[i]).unwrap();
+            let a = dfs(i + c as usize, n, power, nxt, f, cnt);
+            let b = power[i] as i64 * c as i64 + dfs(nxt[i], n, power, nxt, f, cnt);
+            f[i] = a.max(b);
+            f[i]
+        }
+
+        dfs(0, n, &power, &nxt, &mut f, &cnt)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3186](https://leetcode.cn/problems/maximum-total-damage-with-spell-casting/description/) · [LeetCode #3186](https://leetcode.com/problems/maximum-total-damage-with-spell-casting/description/)。

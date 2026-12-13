@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-sum-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-less-than-k/description/) · [源码文件](./1099%20Two%20Sum%20Less%20Than%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-sum-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-less-than-k/description/) | 源码：[JavaScript](./1099%20Two%20Sum%20Less%20Than%20K.js) · [Go](./1099%20Two%20Sum%20Less%20Than%20K.go) · [Rust](./1099%20Two%20Sum%20Less%20Than%20K.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1099 Two Sum Less Than K.js](./1099%20Two%20Sum%20Less%20Than%20K.js)
 
 ```javascript
@@ -117,9 +119,58 @@ function twoSumLessThanK(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1099 Two Sum Less Than K.go](./1099%20Two%20Sum%20Less%20Than%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-sum-less-than-k/description/
+
+func twoSumLessThanK(nums []int, k int) int {
+	sort.Ints(nums)
+	ans := -1
+	for i, x := range nums {
+		j := sort.SearchInts(nums[i+1:], k-x) + i
+		if v := nums[i] + nums[j]; i < j && ans < v {
+			ans = v
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1099 Two Sum Less Than K.rs](./1099%20Two%20Sum%20Less%20Than%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-sum-less-than-k/description/
+
+impl Solution {
+    pub fn two_sum_less_than_k(mut a: Vec<i32>, k: i32) -> i32 {
+        a.sort_unstable();
+        let n = a.len();
+        let mut l = 0;
+        let mut r = n - 1;
+        let mut res = -1;
+        while l < r {
+            let sum = a[l] + a[r];
+            if sum < k {
+                res = res.max(sum);
+                l += 1;
+            } else {
+                r -= 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1099](https://leetcode.cn/problems/two-sum-less-than-k/description/) · [LeetCode #1099](https://leetcode.com/problems/two-sum-less-than-k/description/)。

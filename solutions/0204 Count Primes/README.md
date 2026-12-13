@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`、`素性测试`、`筛法`、`素数筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-primes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-primes/description/) · [源码文件](./204%20Count%20Primes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-primes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-primes/description/) | 源码：[JavaScript](./204%20Count%20Primes.js) · [Go](./204%20Count%20Primes.go) · [Rust](./204%20Count%20Primes.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[204 Count Primes.js](./204%20Count%20Primes.js)
 
 ```javascript
@@ -117,9 +119,76 @@ var countPrimes = function (n) {
 console.log(countPrimes(19));
 ```
 
+### Go
+
+> 源码：[204 Count Primes.go](./204%20Count%20Primes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-primes/description/
+
+func countPrimes(n int) int {
+	primes := make([]bool, n)
+	for i := range primes {
+		primes[i] = true
+	}
+	ans := 0
+	for i := 2; i < n; i++ {
+		if primes[i] {
+			ans++
+			for j := i + i; j < n; j += i {
+				primes[j] = false
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[204 Count Primes.rs](./204%20Count%20Primes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-primes/description/
+
+impl Solution {
+    pub fn count_primes(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+
+        if n < 3 {
+            0
+        } else {
+            let mut candidates = vec![false; ((n - 2) / 2) as _];
+
+            for (mut i, num) in (3..=(n - 1).isqrt() as _).step_by(2).enumerate() {
+                if !candidates[i] {
+                    i += num;
+
+                    while let Some(slot) = candidates.get_mut(i) {
+                        *slot = true;
+                        i += num;
+                    }
+                }
+            }
+
+            let mut result = 1;
+
+            for value in candidates {
+                if !value {
+                    result += 1;
+                }
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #204](https://leetcode.cn/problems/count-primes/description/) · [LeetCode #204](https://leetcode.com/problems/count-primes/description/)。

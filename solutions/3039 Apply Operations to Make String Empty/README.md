@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-string-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-string-empty/description/) · [源码文件](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-make-string-empty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-make-string-empty/description/) | 源码：[JavaScript](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.js) · [Go](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.go) · [Rust](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3039 Apply Operations to Make String Empty.js](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.js)
 
 ```javascript
@@ -142,9 +144,75 @@ function lastNonEmptyString(s) {
 }
 ```
 
+### Go
+
+> 源码：[3039 Apply Operations to Make String Empty.go](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-string-empty/description/
+
+func lastNonEmptyString(s string) string {
+	cnt := [26]int{}
+	last := [26]int{}
+	mx := 0
+	for i, c := range s {
+		c -= 'a'
+		cnt[c]++
+		last[c] = i
+		mx = max(mx, cnt[c])
+	}
+	ans := []rune{}
+	for i, c := range s {
+		if cnt[c-'a'] == mx && last[c-'a'] == i {
+			ans = append(ans, c)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3039 Apply Operations to Make String Empty.rs](./3039%20Apply%20Operations%20to%20Make%20String%20Empty.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-make-string-empty/description/
+
+impl Solution {
+    pub fn last_non_empty_string(s: String) -> String {
+        let mut states = [(0_u32, 0_u32); 26];
+
+        (0..).zip(s.bytes()).for_each(|(i, c)| {
+            let state = &mut states[usize::from(c) - usize::from(b'a')];
+
+            state.0 += 1;
+            state.1 = i;
+        });
+
+        let max_count = states.iter().fold(0, |max, &(count, _)| max.max(count));
+        let mut buffer = [(0, 0); 26];
+        let mut length = 0;
+
+        (b'a'..).zip(&states).for_each(|(c, &(count, i))| {
+            if count == max_count {
+                buffer[length] = (i, c);
+                length += 1;
+            }
+        });
+
+        let buffer = &mut buffer[..length];
+
+        buffer.sort_unstable_by_key(|&(i, _)| i);
+
+        buffer.iter().map(|&(_, c)| char::from(c)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3039](https://leetcode.cn/problems/apply-operations-to-make-string-empty/description/) · [LeetCode #3039](https://leetcode.com/problems/apply-operations-to-make-string-empty/description/)。

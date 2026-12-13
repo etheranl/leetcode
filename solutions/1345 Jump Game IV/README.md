@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-iv/description/) · [源码文件](./1345%20Jump%20Game%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-iv/description/) | 源码：[JavaScript](./1345%20Jump%20Game%20IV.js) · [Go](./1345%20Jump%20Game%20IV.go) · [Rust](./1345%20Jump%20Game%20IV.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1345 Jump Game IV.js](./1345%20Jump%20Game%20IV.js)
 
 ```javascript
@@ -141,9 +143,154 @@ function minJumps(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1345 Jump Game IV.go](./1345%20Jump%20Game%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-iv/description/
+
+func minJumps(arr []int) int {
+	g := map[int][]int{}
+	for i, x := range arr {
+		g[x] = append(g[x], i)
+	}
+	n := len(arr)
+	q := []int{0}
+	vis := make([]bool, n)
+	vis[0] = true
+	for ans := 0; ; ans++ {
+		for k := len(q); k > 0; k-- {
+			i := q[0]
+			q = q[1:]
+			if i == n-1 {
+				return ans
+			}
+			for _, j := range g[arr[i]] {
+				if !vis[j] {
+					vis[j] = true
+					q = append(q, j)
+				}
+			}
+			g[arr[i]] = nil
+			for _, j := range []int{i - 1, i + 1} {
+				if 0 <= j && j < n && !vis[j] {
+					vis[j] = true
+					q = append(q, j)
+				}
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1345 Jump Game IV.rs](./1345%20Jump%20Game%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-iv/description/
+
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    fn add_to_graph(graph: &mut HashMap<i32, Vec<usize>>, (index, value): (usize, i32)) {
+        graph
+            .entry(value)
+            .and_modify(|indices| indices.push(index))
+            .or_insert_with(|| vec![index]);
+    }
+
+    pub fn min_jumps(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut result = 0;
+
+        if n != 1 {
+            let target = n - 1;
+            let mut iter = arr.iter().copied().enumerate();
+            let mut graph = HashMap::new();
+            let mut prev = iter.next().unwrap();
+
+            'outer: loop {
+                if let Some(current) = iter.next() {
+                    if current.1 != prev.1 {
+                        Self::add_to_graph(&mut graph, prev);
+                        Self::add_to_graph(&mut graph, current);
+
+                        prev = current;
+
+                        loop {
+                            if let Some(current) = iter.next() {
+                                if current.1 == prev.1 {
+                                    break;
+                                }
+
+                                Self::add_to_graph(&mut graph, current);
+
+                                prev = current;
+                            } else {
+                                break 'outer;
+                            }
+                        }
+                    }
+
+                    prev = current;
+                } else {
+                    Self::add_to_graph(&mut graph, prev);
+
+                    break;
+                }
+            }
+
+            let mut queue = VecDeque::from([0]);
+            let mut visited = vec![false; n];
+
+            visited[0] = true;
+
+            'outer: loop {
+                result += 1;
+
+                for _ in 0..queue.len() {
+                    let current = queue.pop_front().unwrap();
+
+                    if let Some(indices) = graph.remove(&arr[current]) {
+                        for index in indices {
+                            if index == target {
+                                break 'outer;
+                            }
+
+                            if let visited_value @ false = &mut visited[index] {
+                                *visited_value = true;
+
+                                queue.push_back(index);
+                            }
+                        }
+                    }
+
+                    for index in [current.wrapping_sub(1), current + 1] {
+                        if index == target {
+                            break 'outer;
+                        }
+
+                        if let Some(visited_value @ false) = visited.get_mut(index) {
+                            *visited_value = true;
+
+                            queue.push_back(index);
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1345](https://leetcode.cn/problems/jump-game-iv/description/) · [LeetCode #1345](https://leetcode.com/problems/jump-game-iv/description/)。

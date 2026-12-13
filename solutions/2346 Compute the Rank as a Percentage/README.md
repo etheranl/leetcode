@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/compute-the-rank-as-a-percentage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compute-the-rank-as-a-percentage/description/) · [源码文件](./2346%20Compute%20the%20Rank%20as%20a%20Percentage.sql)
+> [力扣中文题面](https://leetcode.cn/problems/compute-the-rank-as-a-percentage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compute-the-rank-as-a-percentage/description/) | 源码：[SQL](./2346%20Compute%20the%20Rank%20as%20a%20Percentage.sql)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2346 Compute the Rank as a Percentage.sql](./2346%20Compute%20the%20Rank%20as%20a%20Percentage.sql)
 
 ```sql
@@ -131,5 +133,5 @@ FROM Students;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2346](https://leetcode.cn/problems/compute-the-rank-as-a-percentage/description/) · [LeetCode #2346](https://leetcode.com/problems/compute-the-rank-as-a-percentage/description/)。

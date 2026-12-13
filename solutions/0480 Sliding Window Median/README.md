@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`树堆`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sliding-window-median/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-window-median/description/) · [源码文件](./480%20Sliding%20Window%20Median.js)
+> [力扣中文题面](https://leetcode.cn/problems/sliding-window-median/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-window-median/description/) | 源码：[JavaScript](./480%20Sliding%20Window%20Median.js) · [Go](./480%20Sliding%20Window%20Median.go) · [Rust](./480%20Sliding%20Window%20Median.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[480 Sliding Window Median.js](./480%20Sliding%20Window%20Median.js)
 
 ```javascript
@@ -237,9 +239,212 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[480 Sliding Window Median.go](./480%20Sliding%20Window%20Median.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sliding-window-median/description/
+
+type MedianFinder struct {
+	small                hp
+	large                hp
+	delayed              map[int]int
+	smallSize, largeSize int
+	k                    int
+}
+
+func Constructor(k int) MedianFinder {
+	return MedianFinder{hp{}, hp{}, map[int]int{}, 0, 0, k}
+}
+
+func (this *MedianFinder) AddNum(num int) {
+	if this.small.Len() == 0 || num <= -this.small.IntSlice[0] {
+		heap.Push(&this.small, -num)
+		this.smallSize++
+	} else {
+		heap.Push(&this.large, num)
+		this.largeSize++
+	}
+	this.rebalance()
+}
+
+func (this *MedianFinder) FindMedian() float64 {
+	if this.k&1 == 1 {
+		return float64(-this.small.IntSlice[0])
+	}
+	return float64(-this.small.IntSlice[0]+this.large.IntSlice[0]) / 2
+}
+
+func (this *MedianFinder) removeNum(num int) {
+	this.delayed[num]++
+	if num <= -this.small.IntSlice[0] {
+		this.smallSize--
+		if num == -this.small.IntSlice[0] {
+			this.prune(&this.small)
+		}
+	} else {
+		this.largeSize--
+		if num == this.large.IntSlice[0] {
+			this.prune(&this.large)
+		}
+	}
+	this.rebalance()
+}
+
+func (this *MedianFinder) prune(pq *hp) {
+	sign := 1
+	if pq == &this.small {
+		sign = -1
+	}
+	for pq.Len() > 0 && this.delayed[sign*pq.IntSlice[0]] > 0 {
+		this.delayed[sign*pq.IntSlice[0]]--
+		if this.delayed[sign*pq.IntSlice[0]] == 0 {
+			delete(this.delayed, sign*pq.IntSlice[0])
+		}
+		heap.Pop(pq)
+	}
+}
+
+func (this *MedianFinder) rebalance() {
+	if this.smallSize > this.largeSize+1 {
+		heap.Push(&this.large, -heap.Pop(&this.small).(int))
+		this.smallSize--
+		this.largeSize++
+		this.prune(&this.small)
+	} else if this.smallSize < this.largeSize {
+		heap.Push(&this.small, -heap.Pop(&this.large).(int))
+		this.smallSize++
+		this.largeSize--
+		this.prune(&this.large)
+	}
+}
+
+func medianSlidingWindow(nums []int, k int) []float64 {
+	finder := Constructor(k)
+	for _, num := range nums[:k] {
+		finder.AddNum(num)
+	}
+	ans := []float64{finder.FindMedian()}
+	for i := k; i < len(nums); i++ {
+		finder.AddNum(nums[i])
+		finder.removeNum(nums[i-k])
+		ans = append(ans, finder.FindMedian())
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[480 Sliding Window Median.rs](./480%20Sliding%20Window%20Median.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sliding-window-median/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+struct Window(BinaryHeap<(i32, Reverse<usize>)>, BinaryHeap<Reverse<(i32, usize)>>);
+
+impl Solution {
+    fn build_window(nums: &[i32]) -> Window {
+        let mut data = nums
+            .iter()
+            .enumerate()
+            .map(|(i, &num)| (num, Reverse(i)))
+            .collect::<Vec<_>>();
+
+        data.sort_unstable();
+
+        let right = data
+            .drain(data.len() / 2..)
+            .map(|(x, Reverse(i))| Reverse((x, i)))
+            .collect::<BinaryHeap<_>>();
+
+        Window(BinaryHeap::from(data), right)
+    }
+
+    fn helper(mut window: Window, nums: &[i32], mut get_median: impl FnMut(&Window) -> f64) -> Vec<f64> {
+        let k = window.0.len() + window.1.len();
+        let mut result = Vec::with_capacity(nums.len() - k + 1);
+
+        result.push(get_median(&window));
+
+        for (i, (&old, &new)) in nums.iter().zip(&nums[k..]).enumerate() {
+            if new >= window.1.peek().unwrap().0.0 {
+                window.1.push(Reverse((new, k + i)));
+
+                if old <= window.1.peek().unwrap().0.0 {
+                    let (x, i) = window.1.pop().unwrap().0;
+
+                    window.0.push((x, Reverse(i)));
+                }
+            } else {
+                window.0.push((new, Reverse(k + i)));
+
+                if old >= window.1.peek().unwrap().0.0 {
+                    let (x, Reverse(i)) = window.0.pop().unwrap();
+
+                    window.1.push(Reverse((x, i)));
+                }
+            }
+
+            while let Some(top) = window.0.peek_mut() {
+                if top.1.0 <= i {
+                    PeekMut::pop(top);
+                } else {
+                    break;
+                }
+            }
+
+            while let Some(top) = window.1.peek_mut() {
+                if top.0.1 <= i {
+                    PeekMut::pop(top);
+                } else {
+                    break;
+                }
+            }
+
+            result.push(get_median(&window));
+        }
+
+        result
+    }
+
+    pub fn median_sliding_window(nums: Vec<i32>, k: i32) -> Vec<f64> {
+        let window = Self::build_window(&nums[..k as _]);
+
+        if k % 2 == 0 {
+            Self::helper(window, &nums, |window| {
+                f64::midpoint(
+                    f64::from(window.0.peek().unwrap().0),
+                    f64::from(window.1.peek().unwrap().0.0),
+                )
+            })
+        } else {
+            Self::helper(window, &nums, |window| f64::from(window.1.peek().unwrap().0.0))
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #480](https://leetcode.cn/problems/sliding-window-median/description/) · [LeetCode #480](https://leetcode.com/problems/sliding-window-median/description/)。

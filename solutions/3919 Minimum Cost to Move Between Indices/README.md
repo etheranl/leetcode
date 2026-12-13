@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-move-between-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-move-between-indices/description/) · [源码文件](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-move-between-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-move-between-indices/description/) | 源码：[JavaScript](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.js) · [Go](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.go) · [Rust](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3919 Minimum Cost to Move Between Indices.js](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.js)
 
 ```javascript
@@ -151,9 +153,88 @@ function minCost(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3919 Minimum Cost to Move Between Indices.go](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-move-between-indices/description/
+
+func minCost(nums []int, queries [][]int) []int {
+	n := len(nums)
+	s1 := make([]int, n)
+	s2 := make([]int, n)
+	for i := 1; i < n; i++ {
+		c1 := 1
+		if i > 1 && nums[i-1]-nums[i-2] <= nums[i]-nums[i-1] {
+			c1 = nums[i] - nums[i-1]
+		}
+		c2 := 1
+		if i < n-1 && nums[i]-nums[i-1] > nums[i+1]-nums[i] {
+			c2 = nums[i] - nums[i-1]
+		}
+		s1[i] = s1[i-1] + c1
+		s2[i] = s2[i-1] + c2
+	}
+	m := len(queries)
+	ans := make([]int, m)
+	for i := 0; i < m; i++ {
+		l := queries[i][0]
+		r := queries[i][1]
+		if l < r {
+			ans[i] = s1[r] - s1[l]
+		} else {
+			ans[i] = s2[l] - s2[r]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3919 Minimum Cost to Move Between Indices.rs](./3919%20Minimum%20Cost%20to%20Move%20Between%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-move-between-indices/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let mut s1 = vec![0_i64; n];
+        let mut s2 = vec![0_i64; n];
+        for i in 1..n {
+            let mut c1 = 1_i64;
+            if i > 1 && nums[i - 1] as i64 - nums[i - 2] as i64 <= nums[i] as i64 - nums[i - 1] as i64 {
+                c1 = nums[i] as i64 - nums[i - 1] as i64;
+            }
+            let mut c2 = 1_i64;
+            if i + 1 < n && nums[i] as i64 - nums[i - 1] as i64 > nums[i + 1] as i64 - nums[i] as i64 {
+                c2 = nums[i] as i64 - nums[i - 1] as i64;
+            }
+            s1[i] = s1[i - 1] + c1;
+            s2[i] = s2[i - 1] + c2;
+        }
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let l = q[0] as usize;
+                let r = q[1] as usize;
+                if l < r {
+                    (s1[r] - s1[l]) as i32
+                } else {
+                    (s2[l] - s2[r]) as i32
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3919](https://leetcode.cn/problems/minimum-cost-to-move-between-indices/description/) · [LeetCode #3919](https://leetcode.com/problems/minimum-cost-to-move-between-indices/description/)。

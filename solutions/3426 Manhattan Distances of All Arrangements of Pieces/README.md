@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/manhattan-distances-of-all-arrangements-of-pieces/description/) · [LeetCode 英文题面](https://leetcode.com/problems/manhattan-distances-of-all-arrangements-of-pieces/description/) · [源码文件](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.js)
+> [力扣中文题面](https://leetcode.cn/problems/manhattan-distances-of-all-arrangements-of-pieces/description/) · [LeetCode 英文题面](https://leetcode.com/problems/manhattan-distances-of-all-arrangements-of-pieces/description/) | 源码：[JavaScript](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.js) · [Go](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.go) · [Rust](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3426 Manhattan Distances of All Arrangements of Pieces.js](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.js)
 
 ```javascript
@@ -155,10 +157,100 @@ var distanceSum = function(m, n, k) {
 };
 ```
 
+### Go
+
+> 源码：[3426 Manhattan Distances of All Arrangements of Pieces.go](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.go)
+
+```go
+// @desc see:https://leetcode.com/problems/manhattan-distances-of-all-arrangements-of-pieces/description/
+
+const mod = 1_000_000_007
+const mx = 100_000
+
+var f [mx]int    // f[i] = i!
+var invF [mx]int // invF[i] = i!^-1
+
+func init() {
+	f[0] = 1
+	for i := 1; i < mx; i++ {
+		f[i] = f[i-1] * i % mod
+	}
+
+	invF[mx-1] = pow(f[mx-1], mod-2)
+	for i := mx - 1; i > 0; i-- {
+		invF[i-1] = invF[i] * i % mod
+	}
+}
+
+func pow(x, n int) int {
+	res := 1
+	for ; n > 0; n /= 2 {
+		if n%2 > 0 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+	}
+	return res
+}
+
+func comb(n, m int) int {
+	return f[n] * invF[m] % mod * invF[n-m] % mod
+}
+
+func distanceSum(m, n, k int) int {
+	return (m * n * (m*(n*n-1) + n*(m*m-1))) / 6 % mod * comb(m*n-2, k-2) % mod
+}
+```
+
+### Rust
+
+> 源码：[3426 Manhattan Distances of All Arrangements of Pieces.rs](./3426%20Manhattan%20Distances%20of%20All%20Arrangements%20of%20Pieces.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/manhattan-distances-of-all-arrangements-of-pieces/description/
+
+impl Solution {
+    pub fn distance_sum(m: i32, n: i32, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn pow_mod(mut x: i64, mut e: i64) -> i64 {
+            let mut res = 1i64;
+            while e > 0 {
+                if e & 1 == 1 {
+                    res = res * x % MOD;
+                }
+                x = x * x % MOD;
+                e >>= 1;
+            }
+            res
+        }
+
+        fn comb(n: i64, r: i64) -> i64 {
+            if r > n {
+                return 0;
+            }
+            let r = r.min(n - r);
+            let (mut num, mut den) = (1i64, 1i64);
+            for i in 0..r {
+                num = num * ((n - i) % MOD) % MOD;
+                den = den * ((i + 1) % MOD) % MOD;
+            }
+            num * pow_mod(den, MOD - 2) % MOD
+        }
+
+        let mm = m as i128;
+        let nn = n as i128;
+        let base = (mm * nn * (mm * (nn * nn - 1) + nn * (mm * mm - 1)) / 6) % (MOD as i128);
+        ((base as i64) * comb(m as i64 * n as i64 - 2, k as i64 - 2) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3426](https://leetcode.cn/problems/manhattan-distances-of-all-arrangements-of-pieces/description/) · [LeetCode #3426](https://leetcode.com/problems/manhattan-distances-of-all-arrangements-of-pieces/description/)。

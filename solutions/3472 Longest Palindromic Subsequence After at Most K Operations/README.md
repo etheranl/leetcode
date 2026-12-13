@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/) · [源码文件](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/) | 源码：[JavaScript](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.js) · [Go](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.go) · [Rust](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3472 Longest Palindromic Subsequence After at Most K Operations.js](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.js)
 
 ```javascript
@@ -170,9 +172,98 @@ function longestPalindromicSubsequence(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3472 Longest Palindromic Subsequence After at Most K Operations.go](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/
+
+func longestPalindromicSubsequence(s string, k int) int {
+	n := len(s)
+	f := make([][][]int, n)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, k+1)
+			for l := range f[i][j] {
+				f[i][j][l] = -1
+			}
+		}
+	}
+	var dfs func(int, int, int) int
+	dfs = func(i, j, k int) int {
+		if i > j {
+			return 0
+		}
+		if i == j {
+			return 1
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		res := max(dfs(i+1, j, k), dfs(i, j-1, k))
+		d := abs(int(s[i]) - int(s[j]))
+		t := min(d, 26-d)
+		if t <= k {
+			res = max(res, 2+dfs(i+1, j-1, k-t))
+		}
+		f[i][j][k] = res
+		return res
+	}
+	return dfs(0, n-1, k)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3472 Longest Palindromic Subsequence After at Most K Operations.rs](./3472%20Longest%20Palindromic%20Subsequence%20After%20at%20Most%20K%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/
+
+impl Solution {
+    pub fn longest_palindromic_subsequence(s: String, k: i32) -> i32 {
+        let b = s.as_bytes();
+        let n = b.len();
+        let k = k as usize;
+        let mut f = vec![vec![vec![-1i32; k + 1]; n]; n];
+
+        fn dfs(i: usize, j: usize, k: usize, b: &[u8], f: &mut [Vec<Vec<i32>>]) -> i32 {
+            if i > j {
+                return 0;
+            }
+            if i == j {
+                return 1;
+            }
+            if f[i][j][k] != -1 {
+                return f[i][j][k];
+            }
+            let mut res = dfs(i + 1, j, k, b, f).max(dfs(i, j - 1, k, b, f));
+            let d = (b[i] as i32 - b[j] as i32).abs() as usize;
+            let t = d.min(26 - d);
+            if t <= k {
+                res = res.max(2 + dfs(i + 1, j - 1, k - t, b, f));
+            }
+            f[i][j][k] = res;
+            res
+        }
+
+        dfs(0, n - 1, k, b, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3472](https://leetcode.cn/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/) · [LeetCode #3472](https://leetcode.com/problems/longest-palindromic-subsequence-after-at-most-k-operations/description/)。

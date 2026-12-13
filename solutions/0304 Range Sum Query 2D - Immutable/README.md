@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-2d-immutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-2d-immutable/description/) · [源码文件](./304%20Range%20Sum%20Query%202D%20-%20Immutable.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-2d-immutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-2d-immutable/description/) | 源码：[JavaScript](./304%20Range%20Sum%20Query%202D%20-%20Immutable.js) · [Go](./304%20Range%20Sum%20Query%202D%20-%20Immutable.go) · [Rust](./304%20Range%20Sum%20Query%202D%20-%20Immutable.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[304 Range Sum Query 2D - Immutable.js](./304%20Range%20Sum%20Query%202D%20-%20Immutable.js)
 
 ```javascript
@@ -148,9 +150,112 @@ NumMatrix.prototype.sumRegion = function (row1, col1, row2, col2) {
 };
 ```
 
+### Go
+
+> 源码：[304 Range Sum Query 2D - Immutable.go](./304%20Range%20Sum%20Query%202D%20-%20Immutable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-query-2d-immutable/description/
+
+type NumMatrix struct {
+	s [][]int
+}
+
+func Constructor(matrix [][]int) NumMatrix {
+	m, n := len(matrix), len(matrix[0])
+	s := make([][]int, m+1)
+	for i := range s {
+		s[i] = make([]int, n+1)
+	}
+	for i, row := range matrix {
+		for j, v := range row {
+			s[i+1][j+1] = s[i+1][j] + s[i][j+1] - s[i][j] + v
+		}
+	}
+	return NumMatrix{s}
+}
+
+func (this *NumMatrix) SumRegion(row1 int, col1 int, row2 int, col2 int) int {
+	return this.s[row2+1][col2+1] - this.s[row2+1][col1] - this.s[row1][col2+1] + this.s[row1][col1]
+}
+
+/**
+ * Your NumMatrix object will be instantiated and called as such:
+ * obj := Constructor(matrix);
+ * param_1 := obj.SumRegion(row1,col1,row2,col2);
+ */
+```
+
+### Rust
+
+> 源码：[304 Range Sum Query 2D - Immutable.rs](./304%20Range%20Sum%20Query%202D%20-%20Immutable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-query-2d-immutable/description/
+
+/**
+ * Your NumMatrix object will be instantiated and called as such:
+ * let obj = NumMatrix::new(matrix);
+ * let ret_1: i32 = obj.sum_region(row1, col1, row2, col2);
+ */
+
+struct NumMatrix {
+    // Of size (N + 1) * (M + 1)
+    prefix_vec: Vec<Vec<i32>>,
+    n: usize,
+    m: usize,
+    is_initialized: bool,
+    ref_vec: Vec<Vec<i32>>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl NumMatrix {
+    fn new(matrix: Vec<Vec<i32>>) -> Self {
+        NumMatrix {
+            prefix_vec: vec![vec![0; matrix[0].len() + 1]; matrix.len() + 1],
+            n: matrix.len(),
+            m: matrix[0].len(),
+            is_initialized: false,
+            ref_vec: matrix,
+        }
+    }
+
+    fn sum_region(&mut self, row1: i32, col1: i32, row2: i32, col2: i32) -> i32 {
+        if !self.is_initialized {
+            self.initialize_prefix_vec();
+        }
+        // Since i32 will let `rustc` complain, just make it happy
+        let row1: usize = row1 as usize;
+        let col1: usize = col1 as usize;
+        let row2: usize = row2 as usize;
+        let col2: usize = col2 as usize;
+        // Return the value in O(1)
+        self.prefix_vec[row2 + 1][col2 + 1]
+            - self.prefix_vec[row2 + 1][col1]
+            - self.prefix_vec[row1][col2 + 1]
+            + self.prefix_vec[row1][col1]
+    }
+
+    fn initialize_prefix_vec(&mut self) {
+        // Initialize the prefix sum vector
+        for i in 0..self.n {
+            for j in 0..self.m {
+                self.prefix_vec[i + 1][j + 1] =
+                    self.prefix_vec[i][j + 1] + self.prefix_vec[i + 1][j] - self.prefix_vec[i][j]
+                        + self.ref_vec[i][j];
+            }
+        }
+        self.is_initialized = true;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #304](https://leetcode.cn/problems/range-sum-query-2d-immutable/description/) · [LeetCode #304](https://leetcode.com/problems/range-sum-query-2d-immutable/description/)。

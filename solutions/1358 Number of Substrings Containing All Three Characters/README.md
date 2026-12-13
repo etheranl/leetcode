@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/description/) · [源码文件](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/description/) | 源码：[JavaScript](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.js) · [Go](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.go) · [Rust](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1358 Number of Substrings Containing All Three Characters.js](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.js)
 
 ```javascript
@@ -112,9 +114,52 @@ function numberOfSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[1358 Number of Substrings Containing All Three Characters.go](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/description/
+
+func numberOfSubstrings(s string) (ans int) {
+	d := [3]int{-1, -1, -1}
+	for i, c := range s {
+		d[c-'a'] = i
+		ans += min(d[0], min(d[1], d[2])) + 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1358 Number of Substrings Containing All Three Characters.rs](./1358%20Number%20of%20Substrings%20Containing%20All%20Three%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/description/
+
+impl Solution {
+    pub fn number_of_substrings(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let mut d = [-1i32; 3];
+        let mut ans: i32 = 0;
+
+        for i in 0..bytes.len() {
+            let c = (bytes[i] - b'a') as usize;
+            d[c] = i as i32;
+
+            let mn = d[0].min(d[1]).min(d[2]);
+            ans += mn + 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1358](https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/description/) · [LeetCode #1358](https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/description/)。

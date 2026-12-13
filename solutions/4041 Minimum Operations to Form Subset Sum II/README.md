@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-form-subset-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-form-subset-sum-ii/description/) · [源码文件](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-form-subset-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-form-subset-sum-ii/description/) | 源码：[JavaScript](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.js) · [Go](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.go) · [Rust](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4041 Minimum Operations to Form Subset Sum II.js](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.js)
 
 ```javascript
@@ -167,9 +169,97 @@ function minOperations(nums, sum) {
 }
 ```
 
+### Go
+
+> 源码：[4041 Minimum Operations to Form Subset Sum II.go](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-form-subset-sum-ii/description/
+
+func minOperations(nums []int, sum int) int {
+	const inf = int(1e9)
+
+	f := make([]int, sum+1)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = 0
+
+	for _, x := range nums {
+		for w := sum; w >= 0; w-- {
+			for i, y := 0, x; y <= w; i, y = i+1, y*2 {
+				f[w] = min(f[w], f[w-y]+i)
+			}
+
+			for i, y := 1, x/2; y > 0; i, y = i+1, y/2 {
+				for j, z := 0, y; z <= w; j, z = j+1, z*2 {
+					f[w] = min(f[w], f[w-z]+i+j)
+				}
+			}
+		}
+	}
+
+	if f[sum] == inf {
+		return -1
+	}
+	return f[sum]
+}
+```
+
+### Rust
+
+> 源码：[4041 Minimum Operations to Form Subset Sum II.rs](./4041%20Minimum%20Operations%20to%20Form%20Subset%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-form-subset-sum-ii/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, sum: i32) -> i32 {
+        const INF: i32 = 1_000_000_000;
+        let sum = sum as usize;
+        let mut f = vec![INF; sum + 1];
+        f[0] = 0;
+
+        for x in nums {
+            let x = x as i64;
+            for w in (0..=sum).rev() {
+                let wi = w as i64;
+                let mut i = 0;
+                let mut y = x;
+                while y <= wi {
+                    f[w] = f[w].min(f[w - y as usize] + i);
+                    i += 1;
+                    y *= 2;
+                }
+
+                let mut i = 1;
+                let mut y = x / 2;
+                while y > 0 {
+                    let mut j = 0;
+                    let mut z = y;
+                    while z <= wi {
+                        f[w] = f[w].min(f[w - z as usize] + i + j);
+                        j += 1;
+                        z *= 2;
+                    }
+                    i += 1;
+                    y /= 2;
+                }
+            }
+        }
+
+        if f[sum] >= INF {
+            -1
+        } else {
+            f[sum]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4041](https://leetcode.cn/problems/minimum-operations-to-form-subset-sum-ii/description/) · [LeetCode #4041](https://leetcode.com/problems/minimum-operations-to-form-subset-sum-ii/description/)。

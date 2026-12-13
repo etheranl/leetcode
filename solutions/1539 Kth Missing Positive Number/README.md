@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-missing-positive-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-missing-positive-number/description/) · [源码文件](./1539%20Kth%20Missing%20Positive%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-missing-positive-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-missing-positive-number/description/) | 源码：[JavaScript](./1539%20Kth%20Missing%20Positive%20Number.js) · [Go](./1539%20Kth%20Missing%20Positive%20Number.go) · [Rust](./1539%20Kth%20Missing%20Positive%20Number.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1539 Kth Missing Positive Number.js](./1539%20Kth%20Missing%20Positive%20Number.js)
 
 ```javascript
@@ -113,10 +115,64 @@ var findKthPositive = function(arr, k) {
 };
 ```
 
+### Go
+
+> 源码：[1539 Kth Missing Positive Number.go](./1539%20Kth%20Missing%20Positive%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-missing-positive-number/description/
+
+func findKthPositive(arr []int, k int) int {
+	if arr[0] > k {
+		return k
+	}
+	left, right := 0, len(arr)
+	for left < right {
+		mid := (left + right) >> 1
+		if arr[mid]-mid-1 >= k {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return arr[left-1] + k - (arr[left-1] - (left - 1) - 1)
+}
+```
+
+### Rust
+
+> 源码：[1539 Kth Missing Positive Number.rs](./1539%20Kth%20Missing%20Positive%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-missing-positive-number/description/
+
+impl Solution {
+    pub fn find_kth_positive(arr: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut left = 0;
+        let mut right = arr.len();
+
+        while left < right {
+            let middle = usize::midpoint(left, right);
+            let missing = arr[middle].cast_unsigned() - (middle as u32 + 1);
+
+            if missing < k {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as i32 + k as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1539](https://leetcode.cn/problems/kth-missing-positive-number/description/) · [LeetCode #1539](https://leetcode.com/problems/kth-missing-positive-number/description/)。

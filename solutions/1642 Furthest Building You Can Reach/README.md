@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/furthest-building-you-can-reach/description/) · [LeetCode 英文题面](https://leetcode.com/problems/furthest-building-you-can-reach/description/) · [源码文件](./1642%20Furthest%20Building%20You%20Can%20Reach.js)
+> [力扣中文题面](https://leetcode.cn/problems/furthest-building-you-can-reach/description/) · [LeetCode 英文题面](https://leetcode.com/problems/furthest-building-you-can-reach/description/) | 源码：[JavaScript](./1642%20Furthest%20Building%20You%20Can%20Reach.js) · [Go](./1642%20Furthest%20Building%20You%20Can%20Reach.go) · [Rust](./1642%20Furthest%20Building%20You%20Can%20Reach.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1642 Furthest Building You Can Reach.js](./1642%20Furthest%20Building%20You%20Can%20Reach.js)
 
 ```javascript
@@ -183,10 +185,90 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1642 Furthest Building You Can Reach.go](./1642%20Furthest%20Building%20You%20Can%20Reach.go)
+
+```go
+// @desc see:https://leetcode.com/problems/furthest-building-you-can-reach/description/
+
+func furthestBuilding(heights []int, bricks int, ladders int) int {
+	q := hp{}
+	n := len(heights)
+	for i, a := range heights[:n-1] {
+		b := heights[i+1]
+		d := b - a
+		if d > 0 {
+			heap.Push(&q, d)
+			if q.Len() > ladders {
+				bricks -= heap.Pop(&q).(int)
+				if bricks < 0 {
+					return i
+				}
+			}
+		}
+	}
+	return n - 1
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[1642 Furthest Building You Can Reach.rs](./1642%20Furthest%20Building%20You%20Can%20Reach.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/furthest-building-you-can-reach/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn furthest_building(heights: Vec<i32>, bricks: i32, ladders: i32) -> i32 {
+        let mut bricks = bricks;
+        let ladders = ladders.cast_unsigned() as usize;
+        let mut ladder_candidates = BinaryHeap::new();
+        let mut prev = i32::MAX;
+        let mut i = -1;
+
+        for height in heights {
+            if height > prev {
+                ladder_candidates.push(Reverse(height - prev));
+
+                if ladder_candidates.len() > ladders {
+                    let Reverse(min_diff) = ladder_candidates.pop().unwrap();
+
+                    if min_diff > bricks {
+                        return i;
+                    }
+
+                    bricks -= min_diff;
+                }
+            }
+
+            prev = height;
+            i += 1;
+        }
+
+        i
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1642](https://leetcode.cn/problems/furthest-building-you-can-reach/description/) · [LeetCode #1642](https://leetcode.com/problems/furthest-building-you-can-reach/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-eaten-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-eaten-apples/description/) · [源码文件](./1705%20Maximum%20Number%20of%20Eaten%20Apples.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-eaten-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-eaten-apples/description/) | 源码：[JavaScript](./1705%20Maximum%20Number%20of%20Eaten%20Apples.js) · [Go](./1705%20Maximum%20Number%20of%20Eaten%20Apples.go) · [Rust](./1705%20Maximum%20Number%20of%20Eaten%20Apples.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1705 Maximum Number of Eaten Apples.js](./1705%20Maximum%20Number%20of%20Eaten%20Apples.js)
 
 ```javascript
@@ -142,10 +144,133 @@ var eatenApples = function(apples, days) {
 };
 ```
 
+### Go
+
+> 源码：[1705 Maximum Number of Eaten Apples.go](./1705%20Maximum%20Number%20of%20Eaten%20Apples.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-eaten-apples/description/
+
+func eatenApples(apples []int, days []int) int {
+	var h hp
+	ans, n := 0, len(apples)
+	for i := 0; i < n || len(h) > 0; i++ {
+		if i < n && apples[i] > 0 {
+			heap.Push(&h, pair{i + days[i] - 1, apples[i]})
+		}
+		for len(h) > 0 && h[0].first < i {
+			heap.Pop(&h)
+		}
+		if len(h) > 0 {
+			h[0].second--
+			if h[0].first == i || h[0].second == 0 {
+				heap.Pop(&h)
+			}
+			ans++
+		}
+	}
+	return ans
+}
+
+type pair struct {
+	first  int
+	second int
+}
+
+type hp []pair
+
+func (a hp) Len() int           { return len(a) }
+func (a hp) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
+func (a hp) Less(i, j int) bool { return a[i].first < a[j].first }
+func (a *hp) Push(x any)        { *a = append(*a, x.(pair)) }
+func (a *hp) Pop() any          { l := len(*a); t := (*a)[l-1]; *a = (*a)[:l-1]; return t }
+```
+
+### Rust
+
+> 源码：[1705 Maximum Number of Eaten Apples.rs](./1705%20Maximum%20Number%20of%20Eaten%20Apples.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-eaten-apples/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+struct Item {
+    deadline: u16,
+    count: u16,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.deadline.cmp(&self.deadline)
+    }
+}
+
+impl Solution {
+    pub fn eaten_apples(apples: Vec<i32>, days: Vec<i32>) -> i32 {
+        let mut queue = BinaryHeap::new();
+        let mut result = 0;
+        let mut i = 0;
+
+        for (count, day) in apples.into_iter().zip(days) {
+            queue.push(Item {
+                deadline: i + day as u16,
+                count: count as _,
+            });
+
+            while let Some(mut top) = queue.peek_mut() {
+                if i < top.deadline {
+                    result += 1;
+
+                    if top.count == 1 {
+                        PeekMut::pop(top);
+                    } else {
+                        top.count -= 1;
+                    }
+
+                    break;
+                }
+
+                PeekMut::pop(top);
+            }
+
+            i += 1;
+        }
+
+        while let Some(top) = queue.pop() {
+            let count = top.count.min(top.deadline - i);
+
+            result += i32::from(count);
+
+            i += count;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1705](https://leetcode.cn/problems/maximum-number-of-eaten-apples/description/) · [LeetCode #1705](https://leetcode.com/problems/maximum-number-of-eaten-apples/description/)。

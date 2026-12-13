@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-comments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-comments/description/) · [源码文件](./722%20Remove%20Comments.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-comments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-comments/description/) | 源码：[JavaScript](./722%20Remove%20Comments.js) · [Go](./722%20Remove%20Comments.go) · [Rust](./722%20Remove%20Comments.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[722 Remove Comments.js](./722%20Remove%20Comments.js)
 
 ```javascript
@@ -194,9 +196,93 @@ function removeComments(source) {
 }
 ```
 
+### Go
+
+> 源码：[722 Remove Comments.go](./722%20Remove%20Comments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-comments/description/
+
+func removeComments(source []string) (ans []string) {
+	t := []byte{}
+	blockComment := false
+	for _, s := range source {
+		m := len(s)
+		for i := 0; i < m; i++ {
+			if blockComment {
+				if i+1 < m && s[i] == '*' && s[i+1] == '/' {
+					blockComment = false
+					i++
+				}
+			} else {
+				if i+1 < m && s[i] == '/' && s[i+1] == '*' {
+					blockComment = true
+					i++
+				} else if i+1 < m && s[i] == '/' && s[i+1] == '/' {
+					break
+				} else {
+					t = append(t, s[i])
+				}
+			}
+		}
+		if !blockComment && len(t) > 0 {
+			ans = append(ans, string(t))
+			t = []byte{}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[722 Remove Comments.rs](./722%20Remove%20Comments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-comments/description/
+
+impl Solution {
+    pub fn remove_comments(source: Vec<String>) -> Vec<String> {
+        let mut ans: Vec<String> = Vec::new();
+        let mut t: Vec<String> = Vec::new();
+        let mut blockComment = false;
+
+        for s in &source {
+            let m = s.len();
+            let mut i = 0;
+            while i < m {
+                if blockComment {
+                    if i + 1 < m && &s[i..i + 2] == "*/" {
+                        blockComment = false;
+                        i += 2;
+                    } else {
+                        i += 1;
+                    }
+                } else {
+                    if i + 1 < m && &s[i..i + 2] == "/*" {
+                        blockComment = true;
+                        i += 2;
+                    } else if i + 1 < m && &s[i..i + 2] == "//" {
+                        break;
+                    } else {
+                        t.push(s.chars().nth(i).unwrap().to_string());
+                        i += 1;
+                    }
+                }
+            }
+            if !blockComment && !t.is_empty() {
+                ans.push(t.join(""));
+                t.clear();
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #722](https://leetcode.cn/problems/remove-comments/description/) · [LeetCode #722](https://leetcode.com/problems/remove-comments/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/) · [源码文件](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/) | 源码：[JavaScript](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.js) · [Go](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.go) · [Rust](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2535 Difference Between Element Sum and Digit Sum of an Array.js](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.js)
 
 ```javascript
@@ -119,9 +121,54 @@ function differenceOfSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2535 Difference Between Element Sum and Digit Sum of an Array.go](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/
+
+func differenceOfSum(nums []int) int {
+	var x, y int
+	for _, v := range nums {
+		x += v
+		for ; v > 0; v /= 10 {
+			y += v % 10
+		}
+	}
+	return x - y
+}
+```
+
+### Rust
+
+> 源码：[2535 Difference Between Element Sum and Digit Sum of an Array.rs](./2535%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/
+
+impl Solution {
+    pub fn difference_of_sum(nums: Vec<i32>) -> i32 {
+        let mut x = 0;
+        let mut y = 0;
+
+        for &v in &nums {
+            x += v;
+            let mut num = v;
+            while num > 0 {
+                y += num % 10;
+                num /= 10;
+            }
+        }
+
+        x - y
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2535](https://leetcode.cn/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/) · [LeetCode #2535](https://leetcode.com/problems/difference-between-element-sum-and-digit-sum-of-an-array/description/)。

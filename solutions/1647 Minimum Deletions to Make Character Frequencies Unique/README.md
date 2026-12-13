@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-character-frequencies-unique/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/description/) · [源码文件](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-character-frequencies-unique/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/description/) | 源码：[JavaScript](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.js) · [Go](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.go) · [Rust](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1647 Minimum Deletions to Make Character Frequencies Unique.js](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.js)
 
 ```javascript
@@ -139,9 +141,68 @@ function minDeletions(s) {
 }
 ```
 
+### Go
+
+> 源码：[1647 Minimum Deletions to Make Character Frequencies Unique.go](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/description/
+
+func minDeletions(s string) (ans int) {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(cnt)))
+	pre := 1 << 30
+	for _, v := range cnt {
+		if pre == 0 {
+			ans += v
+		} else if v >= pre {
+			ans += v - pre + 1
+			pre--
+		} else {
+			pre = v
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1647 Minimum Deletions to Make Character Frequencies Unique.rs](./1647%20Minimum%20Deletions%20to%20Make%20Character%20Frequencies%20Unique.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_deletions(s: String) -> i32 {
+        let mut cnt = vec![0; 26];
+        let mut ans = 0;
+
+        for c in s.chars() {
+            cnt[((c as u8) - ('a' as u8)) as usize] += 1;
+        }
+
+        cnt.sort_by(|&lhs, &rhs| rhs.cmp(&lhs));
+
+        for i in 1..26 {
+            while cnt[i] >= cnt[i - 1] && cnt[i] > 0 {
+                cnt[i] -= 1;
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1647](https://leetcode.cn/problems/minimum-deletions-to-make-character-frequencies-unique/description/) · [LeetCode #1647](https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/description/)。

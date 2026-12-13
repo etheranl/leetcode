@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subtree/description/) · [源码文件](./1120%20Maximum%20Average%20Subtree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subtree/description/) | 源码：[JavaScript](./1120%20Maximum%20Average%20Subtree.js) · [Go](./1120%20Maximum%20Average%20Subtree.go) · [Rust](./1120%20Maximum%20Average%20Subtree.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1120 Maximum Average Subtree.js](./1120%20Maximum%20Average%20Subtree.js)
 
 ```javascript
@@ -141,10 +143,73 @@ var maximumAverageSubtree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1120 Maximum Average Subtree.go](./1120%20Maximum%20Average%20Subtree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-average-subtree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maximumAverageSubtree(root *TreeNode) (ans float64) {
+	var dfs func(*TreeNode) [2]int
+	dfs = func(root *TreeNode) [2]int {
+		if root == nil {
+			return [2]int{}
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		s := root.Val + l[0] + r[0]
+		n := 1 + l[1] + r[1]
+		ans = math.Max(ans, float64(s)/float64(n))
+		return [2]int{s, n}
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1120 Maximum Average Subtree.rs](./1120%20Maximum%20Average%20Subtree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-average-subtree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn maximum_average_subtree(root: Option<Rc<RefCell<TreeNode>>>) -> f64 {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut f64) -> (i64, i64) {
+            let Some(rc) = node else { return (0, 0); };
+            let n = rc.borrow();
+            let (ls, ln) = dfs(&n.left, ans);
+            let (rs, rn) = dfs(&n.right, ans);
+            let sum = n.val as i64 + ls + rs;
+            let cnt = 1 + ln + rn;
+            *ans = ans.max(sum as f64 / cnt as f64);
+            (sum, cnt)
+        }
+
+        let mut ans = 0.0f64;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1120](https://leetcode.cn/problems/maximum-average-subtree/description/) · [LeetCode #1120](https://leetcode.com/problems/maximum-average-subtree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-make-array-sum-at-most-x/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/description/) · [源码文件](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-make-array-sum-at-most-x/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/description/) | 源码：[JavaScript](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.js) · [Go](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.go) · [Rust](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2809 Minimum Time to Make Array Sum At Most x.js](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.js)
 
 ```javascript
@@ -175,9 +177,90 @@ function minimumTime(nums1, nums2, x) {
 }
 ```
 
+### Go
+
+> 源码：[2809 Minimum Time to Make Array Sum At Most x.go](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/description/
+
+func minimumTime(nums1 []int, nums2 []int, x int) int {
+	n := len(nums1)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	type pair struct{ a, b int }
+	nums := make([]pair, n)
+	var s1, s2 int
+	for i := range nums {
+		s1 += nums1[i]
+		s2 += nums2[i]
+		nums[i] = pair{nums1[i], nums2[i]}
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[i].b < nums[j].b })
+	for i := 1; i <= n; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if j > 0 {
+				a, b := nums[i-1].a, nums[i-1].b
+				f[i][j] = max(f[i][j], f[i-1][j-1]+a+b*j)
+			}
+		}
+	}
+	for j := 0; j <= n; j++ {
+		if s1+s2*j-f[n][j] <= x {
+			return j
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2809 Minimum Time to Make Array Sum At Most x.rs](./2809%20Minimum%20Time%20to%20Make%20Array%20Sum%20At%20Most%20x.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/description/
+
+impl Solution {
+    pub fn minimum_time(nums1: Vec<i32>, nums2: Vec<i32>, x: i32) -> i32 {
+        let n = nums1.len();
+        let mut s1 = 0i64;
+        let mut s2 = 0i64;
+        let mut nums: Vec<(i64, i64)> = nums1
+            .into_iter()
+            .zip(nums2)
+            .map(|(a, b)| {
+                let a = a as i64;
+                let b = b as i64;
+                s1 += a;
+                s2 += b;
+                (a, b)
+            })
+            .collect();
+        nums.sort_unstable_by_key(|&(_, b)| b);
+
+        let mut f = vec![0i64; n + 1];
+        for (a, b) in nums {
+            for j in (1..=n).rev() {
+                f[j] = f[j].max(f[j - 1] + a + b * (j as i64));
+            }
+        }
+        for (j, &fj) in f.iter().enumerate() {
+            if s1 + s2 * (j as i64) - fj <= x as i64 {
+                return j as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2809](https://leetcode.cn/problems/minimum-time-to-make-array-sum-at-most-x/description/) · [LeetCode #2809](https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/description/)。

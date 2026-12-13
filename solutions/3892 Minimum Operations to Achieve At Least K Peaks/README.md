@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-achieve-at-least-k-peaks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-achieve-at-least-k-peaks/description/) · [源码文件](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-achieve-at-least-k-peaks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-achieve-at-least-k-peaks/description/) | 源码：[JavaScript](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.js) · [Go](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.go) · [Rust](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3892 Minimum Operations to Achieve At Least K Peaks.js](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.js)
 
 ```javascript
@@ -220,10 +222,163 @@ var minOperations = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3892 Minimum Operations to Achieve At Least K Peaks.go](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-achieve-at-least-k-peaks/description/
+
+import "container/heap"
+
+type peakNode struct {
+	cost int
+	idx  int
+}
+
+type peakHeap []peakNode
+
+func (h peakHeap) Len() int           { return len(h) }
+func (h peakHeap) Less(i, j int) bool { return h[i].cost < h[j].cost }
+func (h peakHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *peakHeap) Push(x any)        { *h = append(*h, x.(peakNode)) }
+func (h *peakHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func minOperations(nums []int, k int) int {
+	n := len(nums)
+	if 2*k > n {
+		return -1
+	}
+	if k == 0 {
+		return 0
+	}
+	removed := make([]bool, n)
+	left := make([]int, n)
+	right := make([]int, n)
+	cost := make([]int, n)
+	h := make(peakHeap, 0, n)
+
+	for i := 0; i < n; i++ {
+		l := (i - 1 + n) % n
+		r := (i + 1) % n
+		left[i] = l
+		right[i] = r
+		mx := nums[l]
+		if nums[r] > mx {
+			mx = nums[r]
+		}
+		if need := mx + 1 - nums[i]; need > 0 {
+			cost[i] = need
+		}
+		h = append(h, peakNode{cost: cost[i], idx: i})
+	}
+	heap.Init(&h)
+
+	result := 0
+	for h.Len() > 0 {
+		top := heap.Pop(&h).(peakNode)
+		i := top.idx
+		if removed[i] {
+			continue
+		}
+		result += top.cost
+		k--
+		if k == 0 {
+			break
+		}
+		l := left[i]
+		r := right[i]
+		cost[i] = cost[l] + cost[r] - cost[i]
+		heap.Push(&h, peakNode{cost: cost[i], idx: i})
+		removed[l] = true
+		removed[r] = true
+		nl := left[l]
+		nr := right[r]
+		left[i] = nl
+		right[i] = nr
+		right[nl] = i
+		left[nr] = i
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3892 Minimum Operations to Achieve At Least K Peaks.rs](./3892%20Minimum%20Operations%20to%20Achieve%20At%20Least%20K%20Peaks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-achieve-at-least-k-peaks/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let mut k = k as usize;
+        if 2 * k > n {
+            return -1;
+        }
+        if k == 0 {
+            return 0;
+        }
+
+        let mut removed = vec![false; n];
+        let mut left = vec![0usize; n];
+        let mut right = vec![0usize; n];
+        let mut cost = vec![0_i64; n];
+        let mut heap = BinaryHeap::with_capacity(n);
+
+        for i in 0..n {
+            let l = (i + n - 1) % n;
+            let r = (i + 1) % n;
+            left[i] = l;
+            right[i] = r;
+            let need = (nums[l].max(nums[r]) as i64) + 1 - nums[i] as i64;
+            cost[i] = need.max(0);
+            heap.push(Reverse((cost[i], i)));
+        }
+
+        let mut result = 0_i64;
+        while let Some(Reverse((c, i))) = heap.pop() {
+            if removed[i] || c != cost[i] {
+                continue;
+            }
+            result += c;
+            k -= 1;
+            if k == 0 {
+                break;
+            }
+            let l = left[i];
+            let r = right[i];
+            cost[i] = cost[l] + cost[r] - cost[i];
+            heap.push(Reverse((cost[i], i)));
+            removed[l] = true;
+            removed[r] = true;
+            let nl = left[l];
+            let nr = right[r];
+            left[i] = nl;
+            right[i] = nr;
+            right[nl] = i;
+            left[nr] = i;
+        }
+
+        result as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3892](https://leetcode.cn/problems/minimum-operations-to-achieve-at-least-k-peaks/description/) · [LeetCode #3892](https://leetcode.com/problems/minimum-operations-to-achieve-at-least-k-peaks/description/)。

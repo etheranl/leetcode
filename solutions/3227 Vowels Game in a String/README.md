@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`、`字符串`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/vowels-game-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowels-game-in-a-string/description/) · [源码文件](./3227%20Vowels%20Game%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/vowels-game-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowels-game-in-a-string/description/) | 源码：[JavaScript](./3227%20Vowels%20Game%20in%20a%20String.js) · [Go](./3227%20Vowels%20Game%20in%20a%20String.go) · [Rust](./3227%20Vowels%20Game%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3227 Vowels Game in a String.js](./3227%20Vowels%20Game%20in%20a%20String.js)
 
 ```javascript
@@ -141,9 +143,47 @@ function doesAliceWin(s) {
 }
 ```
 
+### Go
+
+> 源码：[3227 Vowels Game in a String.go](./3227%20Vowels%20Game%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/vowels-game-in-a-string/description/
+
+func doesAliceWin(s string) bool {
+	vowels := "aeiou"
+	for _, c := range s {
+		if strings.ContainsRune(vowels, c) {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3227 Vowels Game in a String.rs](./3227%20Vowels%20Game%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/vowels-game-in-a-string/description/
+
+impl Solution {
+    pub fn does_alice_win(s: String) -> bool {
+        let vowels = "aeiou";
+        for c in s.chars() {
+            if vowels.contains(c) {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3227](https://leetcode.cn/problems/vowels-game-in-a-string/description/) · [LeetCode #3227](https://leetcode.com/problems/vowels-game-in-a-string/description/)。

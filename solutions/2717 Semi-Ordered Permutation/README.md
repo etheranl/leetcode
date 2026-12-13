@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/semi-ordered-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/semi-ordered-permutation/description/) · [源码文件](./2717%20Semi-Ordered%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/semi-ordered-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/semi-ordered-permutation/description/) | 源码：[JavaScript](./2717%20Semi-Ordered%20Permutation.js) · [Go](./2717%20Semi-Ordered%20Permutation.go) · [Rust](./2717%20Semi-Ordered%20Permutation.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2717 Semi-Ordered Permutation.js](./2717%20Semi-Ordered%20Permutation.js)
 
 ```javascript
@@ -127,9 +129,62 @@ function semiOrderedPermutation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2717 Semi-Ordered Permutation.go](./2717%20Semi-Ordered%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/semi-ordered-permutation/description/
+
+func semiOrderedPermutation(nums []int) int {
+	n := len(nums)
+	var i, j int
+	for k, x := range nums {
+		if x == 1 {
+			i = k
+		}
+		if x == n {
+			j = k
+		}
+	}
+	k := 1
+	if i > j {
+		k = 2
+	}
+	return i + n - j - k
+}
+```
+
+### Rust
+
+> 源码：[2717 Semi-Ordered Permutation.rs](./2717%20Semi-Ordered%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/semi-ordered-permutation/description/
+
+impl Solution {
+    pub fn semi_ordered_permutation(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let (mut i, mut j) = (0, 0);
+
+        for k in 0..n {
+            if nums[k] == 1 {
+                i = k;
+            }
+            if nums[k] == (n as i32) {
+                j = k;
+            }
+        }
+
+        let k = if i < j { 1 } else { 2 };
+        (i + n - j - k) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2717](https://leetcode.cn/problems/semi-ordered-permutation/description/) · [LeetCode #2717](https://leetcode.com/problems/semi-ordered-permutation/description/)。

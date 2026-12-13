@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-days-without-meetings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-days-without-meetings/description/) · [源码文件](./3169%20Count%20Days%20Without%20Meetings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-days-without-meetings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-days-without-meetings/description/) | 源码：[JavaScript](./3169%20Count%20Days%20Without%20Meetings.js) · [Go](./3169%20Count%20Days%20Without%20Meetings.go) · [Rust](./3169%20Count%20Days%20Without%20Meetings.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3169 Count Days Without Meetings.js](./3169%20Count%20Days%20Without%20Meetings.js)
 
 ```javascript
@@ -146,9 +148,58 @@ function countDays(days, meetings) {
 }
 ```
 
+### Go
+
+> 源码：[3169 Count Days Without Meetings.go](./3169%20Count%20Days%20Without%20Meetings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-days-without-meetings/description/
+
+func countDays(days int, meetings [][]int) (ans int) {
+	sort.Slice(meetings, func(i, j int) bool { return meetings[i][0] < meetings[j][0] })
+	last := 0
+	for _, e := range meetings {
+		st, ed := e[0], e[1]
+		if last < st {
+			ans += st - last - 1
+		}
+		last = max(last, ed)
+	}
+	ans += days - last
+	return
+}
+```
+
+### Rust
+
+> 源码：[3169 Count Days Without Meetings.rs](./3169%20Count%20Days%20Without%20Meetings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-days-without-meetings/description/
+
+impl Solution {
+    pub fn count_days(days: i32, mut meetings: Vec<Vec<i32>>) -> i32 {
+        meetings.sort_by_key(|m| m[0]);
+        let mut ans = 0;
+        let mut last = 0;
+
+        for e in meetings {
+            let st = e[0];
+            let ed = e[1];
+            if last < st {
+                ans += st - last - 1;
+            }
+            last = last.max(ed);
+        }
+
+        ans + (days - last)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3169](https://leetcode.cn/problems/count-days-without-meetings/description/) · [LeetCode #3169](https://leetcode.com/problems/count-days-without-meetings/description/)。

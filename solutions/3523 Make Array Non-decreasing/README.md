@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-non-decreasing/description/) · [源码文件](./3523%20Make%20Array%20Non-decreasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-non-decreasing/description/) | 源码：[JavaScript](./3523%20Make%20Array%20Non-decreasing.js) · [Go](./3523%20Make%20Array%20Non-decreasing.go) · [Rust](./3523%20Make%20Array%20Non-decreasing.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3523 Make Array Non-decreasing.js](./3523%20Make%20Array%20Non-decreasing.js)
 
 ```javascript
@@ -117,9 +119,55 @@ function maximumPossibleSize(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3523 Make Array Non-decreasing.go](./3523%20Make%20Array%20Non-decreasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-non-decreasing/description/
+
+func maximumPossibleSize(nums []int) int {
+	ans, mx := 0, 0
+	for _, x := range nums {
+		if mx <= x {
+			ans++
+			mx = x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3523 Make Array Non-decreasing.rs](./3523%20Make%20Array%20Non-decreasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-non-decreasing/description/
+
+impl Solution {
+    pub fn maximum_possible_size(nums: Vec<i32>) -> i32 {
+        let mut prev = 0;
+        let mut result = 0;
+
+        for num in nums {
+            let num = num.cast_unsigned();
+
+            if num >= prev {
+                prev = num;
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3523](https://leetcode.cn/problems/make-array-non-decreasing/description/) · [LeetCode #3523](https://leetcode.com/problems/make-array-non-decreasing/description/)。

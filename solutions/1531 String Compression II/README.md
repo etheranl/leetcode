@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-compression-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression-ii/description/) · [源码文件](./1531%20String%20Compression%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-compression-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression-ii/description/) | 源码：[JavaScript](./1531%20String%20Compression%20II.js) · [Go](./1531%20String%20Compression%20II.go) · [Rust](./1531%20String%20Compression%20II.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1531 String Compression II.js](./1531%20String%20Compression%20II.js)
 
 ```javascript
@@ -134,10 +136,154 @@ var getLengthOfOptimalCompression = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[1531 String Compression II.go](./1531%20String%20Compression%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-compression-ii/description/
+
+var w = [...]int{1: 1, 100: 4}
+
+func init() {
+	for i := 2; i < 10; i++ {
+		w[i] = 2
+	}
+	for i := 10; i < 100; i++ {
+		w[i] = 3
+	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+func getLengthOfOptimalCompression(s string, K int) (ans int) {
+	n := len(s)
+	dp := make([][]int, n+1)
+	for i := range dp {
+		dp[i] = make([]int, K+1)
+		for j := range dp[i] {
+			dp[i][j] = 1e9
+		}
+	}
+	dp[0][0] = 0
+	for i := range s {
+		b := s[i]
+		for k := 0; k <= K; k++ {
+			if k > 0 { // 决策：删除当前字母
+				dp[i+1][k] = min(dp[i+1][k], dp[i][k-1])
+			}
+			diff, same := 0, 0
+			for j := i; j >= 0; j-- {
+				if s[j] != b { // 决策：不删除当前字母，从后往前枚举，把和当前字母不同的全删掉
+					if diff++; diff > k {
+						break
+					}
+				} else {
+					same++
+				}
+				dp[i+1][k] = min(dp[i+1][k], dp[j][k-diff]+w[same])
+			}
+		}
+	}
+	return dp[n][K]
+}
+```
+
+### Rust
+
+> 源码：[1531 String Compression II.rs](./1531%20String%20Compression%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-compression-ii/description/
+
+impl Solution {
+    fn compress(length: u8) -> u8 {
+        if length < 10 {
+            length.min(2)
+        } else if length < 100 {
+            3
+        } else {
+            4
+        }
+    }
+
+    pub fn get_length_of_optimal_compression(s: String, k: i32) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len();
+        let k = k.cast_unsigned() as usize;
+        let columns = k + 1;
+        let mut cache = vec![0; columns * n].into_boxed_slice();
+
+        cache[0] = 1;
+
+        let mut prev_c = s[0];
+        let mut chunk_length = 1;
+
+        for (i, &c) in (1..).zip(&s[1..]) {
+            // `deletions == 0`.
+
+            if c == prev_c {
+                chunk_length += 1;
+            } else {
+                prev_c = c;
+                chunk_length = 1;
+            }
+
+            cache[columns * i] = cache
+                .get(columns.wrapping_mul(i.wrapping_sub(usize::from(chunk_length))))
+                .copied()
+                .unwrap_or(0)
+                + Self::compress(chunk_length);
+
+            // `deletions > 0`.
+
+            for deletions in 1..columns {
+                // Case of deleting `c`.
+
+                let mut min_length = cache[columns * (i - 1) + (deletions - 1)];
+
+                // Cases of keeping `c`.
+
+                let mut chunk_length = 0;
+                let mut available_deletions = deletions;
+
+                for (j, &c2) in s[..=i].iter().enumerate().rev() {
+                    if c2 == c {
+                        chunk_length += 1;
+                    } else if available_deletions == 0 {
+                        break;
+                    } else {
+                        available_deletions -= 1;
+                    }
+
+                    min_length = min_length.min(
+                        cache
+                            .get(columns.wrapping_mul(j.wrapping_sub(1)) + available_deletions)
+                            .copied()
+                            .unwrap_or(0)
+                            + Self::compress(chunk_length),
+                    );
+                }
+
+                cache[columns * i + deletions] = min_length;
+            }
+        }
+
+        i32::from(*cache.last().unwrap())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1531](https://leetcode.cn/problems/string-compression-ii/description/) · [LeetCode #1531](https://leetcode.com/problems/string-compression-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/evaluate-boolean-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-boolean-binary-tree/description/) · [源码文件](./2331%20Evaluate%20Boolean%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/evaluate-boolean-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-boolean-binary-tree/description/) | 源码：[JavaScript](./2331%20Evaluate%20Boolean%20Binary%20Tree.js) · [Go](./2331%20Evaluate%20Boolean%20Binary%20Tree.go) · [Rust](./2331%20Evaluate%20Boolean%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2331 Evaluate Boolean Binary Tree.js](./2331%20Evaluate%20Boolean%20Binary%20Tree.js)
 
 ```javascript
@@ -141,9 +143,84 @@ function evaluateTree(root) {
 }
 ```
 
+### Go
+
+> 源码：[2331 Evaluate Boolean Binary Tree.go](./2331%20Evaluate%20Boolean%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/evaluate-boolean-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func evaluateTree(root *TreeNode) bool {
+	if root.Left == nil {
+		return root.Val == 1
+	}
+	if root.Val == 2 {
+		return evaluateTree(root.Left) || evaluateTree(root.Right)
+	} else {
+		return evaluateTree(root.Left) && evaluateTree(root.Right)
+	}
+}
+```
+
+### Rust
+
+> 源码：[2331 Evaluate Boolean Binary Tree.rs](./2331%20Evaluate%20Boolean%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/evaluate-boolean-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn evaluate_tree(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        match root {
+            Some(node) => {
+                let node = node.borrow();
+                if node.left.is_none() {
+                    return node.val == 1;
+                }
+                if node.val == 2 {
+                    return Self::evaluate_tree(node.left.clone())
+                        || Self::evaluate_tree(node.right.clone());
+                }
+                Self::evaluate_tree(node.left.clone()) && Self::evaluate_tree(node.right.clone())
+            }
+            None => false,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2331](https://leetcode.cn/problems/evaluate-boolean-binary-tree/description/) · [LeetCode #2331](https://leetcode.com/problems/evaluate-boolean-binary-tree/description/)。

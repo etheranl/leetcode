@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-k-free-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-k-free-subsets/description/) · [源码文件](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-k-free-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-k-free-subsets/description/) | 源码：[JavaScript](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.js) · [Go](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.go) · [Rust](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2638 Count the Number of K-Free Subsets.js](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.js)
 
 ```javascript
@@ -142,9 +144,77 @@ function countTheNumOfKFreeSubsets(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2638 Count the Number of K-Free Subsets.go](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-k-free-subsets/description/
+
+func countTheNumOfKFreeSubsets(nums []int, k int) int64 {
+	sort.Ints(nums)
+	g := map[int][]int{}
+	for _, x := range nums {
+		g[x%k] = append(g[x%k], x)
+	}
+	ans := int64(1)
+	for _, arr := range g {
+		m := len(arr)
+		f := make([]int64, m+1)
+		f[0] = 1
+		f[1] = 2
+		for i := 2; i <= m; i++ {
+			if arr[i-1]-arr[i-2] == k {
+				f[i] = f[i-1] + f[i-2]
+			} else {
+				f[i] = f[i-1] * 2
+			}
+		}
+		ans *= f[m]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2638 Count the Number of K-Free Subsets.rs](./2638%20Count%20the%20Number%20of%20K-Free%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-k-free-subsets/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_the_num_of_k_free_subsets(mut nums: Vec<i32>, k: i32) -> i64 {
+        nums.sort_unstable();
+        let mut groups: HashMap<i32, Vec<i32>> = HashMap::new();
+        for x in nums {
+            groups.entry(x % k).or_default().push(x);
+        }
+        let mut ans = 1i64;
+        for arr in groups.values() {
+            let m = arr.len();
+            let mut f = vec![0i64; m + 1];
+            f[0] = 1;
+            f[1] = 2;
+            for i in 2..=m {
+                if arr[i - 1] - arr[i - 2] == k {
+                    f[i] = f[i - 1] + f[i - 2];
+                } else {
+                    f[i] = f[i - 1] * 2;
+                }
+            }
+            ans *= f[m];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2638](https://leetcode.cn/problems/count-the-number-of-k-free-subsets/description/) · [LeetCode #2638](https://leetcode.com/problems/count-the-number-of-k-free-subsets/description/)。

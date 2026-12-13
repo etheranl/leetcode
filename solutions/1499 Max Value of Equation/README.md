@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-value-of-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-value-of-equation/description/) · [源码文件](./1499%20Max%20Value%20of%20Equation.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-value-of-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-value-of-equation/description/) | 源码：[JavaScript](./1499%20Max%20Value%20of%20Equation.js) · [Go](./1499%20Max%20Value%20of%20Equation.go) · [Rust](./1499%20Max%20Value%20of%20Equation.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1499 Max Value of Equation.js](./1499%20Max%20Value%20of%20Equation.js)
 
 ```javascript
@@ -190,9 +192,101 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[1499 Max Value of Equation.go](./1499%20Max%20Value%20of%20Equation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-value-of-equation/description/
+
+func findMaxValueOfEquation(points [][]int, k int) int {
+	ans := -(1 << 30)
+	hp := hp{}
+	for _, p := range points {
+		x, y := p[0], p[1]
+		for hp.Len() > 0 && x-hp[0].x > k {
+			heap.Pop(&hp)
+		}
+		if hp.Len() > 0 {
+			ans = max(ans, x+y+hp[0].v)
+		}
+		heap.Push(&hp, pair{y - x, x})
+	}
+	return ans
+}
+
+type pair struct{ v, x int }
+
+type hp []pair
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.v > b.v
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1499 Max Value of Equation.rs](./1499%20Max%20Value%20of%20Equation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-value-of-equation/description/
+
+use std::collections::VecDeque;
+
+struct Item {
+    x_minus_y: i32,
+    x_plus_k: i32,
+}
+
+impl Solution {
+    pub fn find_max_value_of_equation(points: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut queue = VecDeque::<Item>::new();
+        let mut result = i32::MIN;
+
+        for point in points {
+            let [x, y] = point.try_into().ok().unwrap();
+            let x_plus_y = x + y;
+
+            while let Some(front) = queue.front() {
+                if x <= front.x_plus_k {
+                    result = result.max(x_plus_y - front.x_minus_y);
+
+                    break;
+                }
+
+                queue.pop_front();
+            }
+
+            let item = Item {
+                x_minus_y: x - y,
+                x_plus_k: x + k,
+            };
+
+            while let Some(back) = queue.back() {
+                if item.x_minus_y <= back.x_minus_y {
+                    queue.pop_back();
+                } else {
+                    break;
+                }
+            }
+
+            queue.push_back(item);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1499](https://leetcode.cn/problems/max-value-of-equation/description/) · [LeetCode #1499](https://leetcode.com/problems/max-value-of-equation/description/)。

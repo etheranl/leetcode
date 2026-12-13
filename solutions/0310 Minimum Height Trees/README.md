@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-height-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-height-trees/description/) · [源码文件](./310%20Minimum%20Height%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-height-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-height-trees/description/) | 源码：[JavaScript](./310%20Minimum%20Height%20Trees.js) · [Go](./310%20Minimum%20Height%20Trees.go) · [Rust](./310%20Minimum%20Height%20Trees.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[310 Minimum Height Trees.js](./310%20Minimum%20Height%20Trees.js)
 
 ```javascript
@@ -132,9 +134,113 @@ var findMinHeightTrees = function (n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[310 Minimum Height Trees.go](./310%20Minimum%20Height%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-height-trees/description/
+
+func findMinHeightTrees(n int, edges [][]int) (ans []int) {
+	if n == 1 {
+		return []int{0}
+	}
+	g := make([][]int, n)
+	degree := make([]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+		degree[a]++
+		degree[b]++
+	}
+	q := []int{}
+	for i, d := range degree {
+		if d == 1 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		ans = []int{}
+		for i := len(q); i > 0; i-- {
+			a := q[0]
+			q = q[1:]
+			ans = append(ans, a)
+			for _, b := range g[a] {
+				degree[b]--
+				if degree[b] == 1 {
+					q = append(q, b)
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[310 Minimum Height Trees.rs](./310%20Minimum%20Height%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-height-trees/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn find_min_height_trees(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut graph = vec![Vec::with_capacity(1); n as _];
+        let mut indegrees = vec![0; n as _];
+
+        for edge in edges {
+            let [from, to] = edge.as_slice().try_into().unwrap();
+
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+            indegrees[from as usize] += 1;
+            indegrees[to as usize] += 1;
+        }
+
+        let mut queue = indegrees
+            .iter()
+            .enumerate()
+            .filter(|&(_, &num)| num < 2)
+            .map(|(i, _)| i as _)
+            .collect::<Vec<_>>();
+
+        let mut temp = Vec::new();
+
+        loop {
+            for &node in &queue {
+                for &next in &graph[node as usize] {
+                    let indegree = &mut indegrees[next as usize];
+
+                    *indegree -= 1;
+
+                    if *indegree == 1 {
+                        temp.push(next);
+                    }
+                }
+            }
+
+            if temp.is_empty() {
+                break;
+            }
+
+            queue.clear();
+
+            mem::swap(&mut queue, &mut temp);
+        }
+
+        queue
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #310](https://leetcode.cn/problems/minimum-height-trees/description/) · [LeetCode #310](https://leetcode.com/problems/minimum-height-trees/description/)。

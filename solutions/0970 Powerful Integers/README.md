@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/powerful-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/powerful-integers/description/) · [源码文件](./970%20Powerful%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/powerful-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/powerful-integers/description/) | 源码：[JavaScript](./970%20Powerful%20Integers.js) · [Go](./970%20Powerful%20Integers.go) · [Rust](./970%20Powerful%20Integers.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[970 Powerful Integers.js](./970%20Powerful%20Integers.js)
 
 ```javascript
@@ -125,9 +127,103 @@ var powerfulIntegers = function (x, y, bound) {
 };
 ```
 
+### Go
+
+> 源码：[970 Powerful Integers.go](./970%20Powerful%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/powerful-integers/description/
+
+func powerfulIntegers(x int, y int, bound int) (ans []int) {
+	s := map[int]struct{}{}
+	for a := 1; a <= bound; a *= x {
+		for b := 1; a+b <= bound; b *= y {
+			s[a+b] = struct{}{}
+			if y == 1 {
+				break
+			}
+		}
+		if x == 1 {
+			break
+		}
+	}
+	for x := range s {
+		ans = append(ans, x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[970 Powerful Integers.rs](./970%20Powerful%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/powerful-integers/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    fn x_or_y_is_1(result: &mut Vec<i32>, other: u32, bound: u32) {
+        let mut value = 1;
+
+        while value < bound {
+            result.push((value + 1) as _);
+
+            value *= other;
+        }
+    }
+
+    pub fn powerful_integers(x: i32, y: i32, bound: i32) -> Vec<i32> {
+        let x = x.cast_unsigned();
+        let y = y.cast_unsigned();
+        let bound = bound.cast_unsigned();
+        let mut result = Vec::new();
+
+        if x == 1 {
+            if y == 1 {
+                if bound >= 2 {
+                    result.push(2);
+                }
+            } else {
+                Self::x_or_y_is_1(&mut result, y, bound);
+            }
+        } else if y == 1 {
+            Self::x_or_y_is_1(&mut result, x, bound);
+        } else {
+            let mut set = HashSet::new();
+            let mut x_powers = 1;
+
+            while x_powers < bound {
+                let mut y_powers = 1;
+
+                loop {
+                    let sum = x_powers + y_powers;
+
+                    if sum <= bound {
+                        set.insert(sum);
+
+                        y_powers *= y;
+                    } else {
+                        break;
+                    }
+                }
+
+                x_powers *= x;
+            }
+
+            result.extend(set.into_iter().map(|value| value as i32));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #970](https://leetcode.cn/problems/powerful-integers/description/) · [LeetCode #970](https://leetcode.com/problems/powerful-integers/description/)。

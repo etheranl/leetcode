@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-divisible-triplet-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-divisible-triplet-sums/description/) · [源码文件](./2964%20Number%20of%20Divisible%20Triplet%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-divisible-triplet-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-divisible-triplet-sums/description/) | 源码：[JavaScript](./2964%20Number%20of%20Divisible%20Triplet%20Sums.js) · [Go](./2964%20Number%20of%20Divisible%20Triplet%20Sums.go) · [Rust](./2964%20Number%20of%20Divisible%20Triplet%20Sums.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2964 Number of Divisible Triplet Sums.js](./2964%20Number%20of%20Divisible%20Triplet%20Sums.js)
 
 ```javascript
@@ -108,9 +110,59 @@ function divisibleTripletCount(nums, d) {
 }
 ```
 
+### Go
+
+> 源码：[2964 Number of Divisible Triplet Sums.go](./2964%20Number%20of%20Divisible%20Triplet%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-divisible-triplet-sums/description/
+
+func divisibleTripletCount(nums []int, d int) (ans int) {
+	n := len(nums)
+	cnt := map[int]int{}
+	for j := 0; j < n; j++ {
+		for k := j + 1; k < n; k++ {
+			x := (d - (nums[j]+nums[k])%d) % d
+			ans += cnt[x]
+		}
+		cnt[nums[j]%d]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2964 Number of Divisible Triplet Sums.rs](./2964%20Number%20of%20Divisible%20Triplet%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-divisible-triplet-sums/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn divisible_triplet_count(nums: Vec<i32>, d: i32) -> i32 {
+        let n = nums.len();
+        let d64 = d as i64;
+        let mut cnt: HashMap<i64, i32> = HashMap::new();
+        let mut ans = 0i32;
+        for j in 0..n {
+            for k in (j + 1)..n {
+                let x = (d64 - (nums[j] as i64 + nums[k] as i64) % d64) % d64;
+                if let Some(&c) = cnt.get(&x) {
+                    ans += c;
+                }
+            }
+            *cnt.entry(nums[j] as i64 % d64).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2964](https://leetcode.cn/problems/number-of-divisible-triplet-sums/description/) · [LeetCode #2964](https://leetcode.com/problems/number-of-divisible-triplet-sums/description/)。

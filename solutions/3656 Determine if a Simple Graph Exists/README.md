@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-if-a-simple-graph-exists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-a-simple-graph-exists/description/) · [源码文件](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-if-a-simple-graph-exists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-a-simple-graph-exists/description/) | 源码：[JavaScript](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.js) · [Go](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.go) · [Rust](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3656 Determine if a Simple Graph Exists.js](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.js)
 
 ```javascript
@@ -133,10 +135,111 @@ var simpleGraphExists = function(degrees) {
 };
 ```
 
+### Go
+
+> 源码：[3656 Determine if a Simple Graph Exists.go](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-if-a-simple-graph-exists/description/
+
+import "slices"
+
+func simpleGraphExists(degrees []int) bool {
+	var total int64
+	for _, deg := range degrees {
+		total += int64(deg)
+	}
+	if total%2 != 0 {
+		return false
+	}
+
+	d := slices.Clone(degrees)
+	slices.SortFunc(d, func(a, b int) int {
+		if b < a {
+			return -1
+		}
+		if b > a {
+			return 1
+		}
+		return 0
+	})
+
+	n := len(d)
+	var lhs, suffix2 int64
+	suffix1 := total
+	i := n - 1
+
+	for k := 1; k <= n; k++ {
+		lhs += int64(d[k-1])
+		suffix1 -= int64(d[k-1])
+		for i >= 0 && d[i] < k {
+			suffix2 += int64(d[i])
+			i--
+		}
+		k64 := int64(k)
+		rhs := k64 * (k64 - 1)
+		if i-k+1 > 0 {
+			rhs += int64(i-k+1)*k64 + suffix2
+		} else {
+			rhs += suffix1
+		}
+		if lhs > rhs {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3656 Determine if a Simple Graph Exists.rs](./3656%20Determine%20if%20a%20Simple%20Graph%20Exists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-if-a-simple-graph-exists/description/
+
+impl Solution {
+    pub fn simple_graph_exists(degrees: Vec<i32>) -> bool {
+        let total: i64 = degrees.iter().map(|&x| x as i64).sum();
+        if total % 2 != 0 {
+            return false;
+        }
+        let mut d: Vec<i64> = degrees.into_iter().map(|x| x as i64).collect();
+        d.sort_unstable_by(|a, b| b.cmp(a));
+        let n = d.len();
+        let mut lhs = 0i64;
+        let mut suffix1 = total;
+        let mut suffix2 = 0i64;
+        let mut i = n as isize - 1;
+
+        for k in 1..=n {
+            let k64 = k as i64;
+            lhs += d[k - 1];
+            suffix1 -= d[k - 1];
+            while i >= 0 && d[i as usize] < k64 {
+                suffix2 += d[i as usize];
+                i -= 1;
+            }
+            let rem = i - (k as isize) + 1;
+            let rhs = k64 * (k64 - 1)
+                + if rem > 0 {
+                    rem as i64 * k64 + suffix2
+                } else {
+                    suffix1
+                };
+            if lhs > rhs {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3656](https://leetcode.cn/problems/determine-if-a-simple-graph-exists/description/) · [LeetCode #3656](https://leetcode.com/problems/determine-if-a-simple-graph-exists/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-chairs-in-a-waiting-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-chairs-in-a-waiting-room/description/) · [源码文件](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-chairs-in-a-waiting-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-chairs-in-a-waiting-room/description/) | 源码：[JavaScript](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.js) · [Go](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.go) · [Rust](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.rs)
 
 ## 题目描述
 
@@ -238,6 +238,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3168 Minimum Number of Chairs in a Waiting Room.js](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.js)
 
 ```javascript
@@ -269,9 +271,63 @@ function minimumChairs(s) {
 }
 ```
 
+### Go
+
+> 源码：[3168 Minimum Number of Chairs in a Waiting Room.go](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-chairs-in-a-waiting-room/description/
+
+func minimumChairs(s string) int {
+	cnt, left := 0, 0
+	for _, c := range s {
+		if c == 'E' {
+			if left > 0 {
+				left--
+			} else {
+				cnt++
+			}
+		} else {
+			left++
+		}
+	}
+	return cnt
+}
+```
+
+### Rust
+
+> 源码：[3168 Minimum Number of Chairs in a Waiting Room.rs](./3168%20Minimum%20Number%20of%20Chairs%20in%20a%20Waiting%20Room.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-chairs-in-a-waiting-room/description/
+
+impl Solution {
+    pub fn minimum_chairs(s: String) -> i32 {
+        let mut total = 0;
+        let mut empty = 0;
+
+        for c in s.bytes() {
+            if c == b'E' {
+                if empty == 0 {
+                    total += 1;
+                } else {
+                    empty -= 1;
+                }
+            } else {
+                empty += 1;
+            }
+        }
+
+        total
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3168](https://leetcode.cn/problems/minimum-number-of-chairs-in-a-waiting-room/description/) · [LeetCode #3168](https://leetcode.com/problems/minimum-number-of-chairs-in-a-waiting-room/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`最大公约数`、`数论`、`排序`、`堆（优先队列）`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-divisible/description/) · [源码文件](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-array-divisible/description/) | 源码：[JavaScript](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.js) · [Go](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.go) · [Rust](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2344 Minimum Deletions to Make Array Divisible.js](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.js)
 
 ```javascript
@@ -117,10 +119,104 @@ var minOperations = function(nums, numsDivide) {
 };
 ```
 
+### Go
+
+> 源码：[2344 Minimum Deletions to Make Array Divisible.go](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-divisible/description/
+
+func minOperations(nums []int, numsDivide []int) int {
+	x := 0
+	for _, v := range numsDivide {
+		x = gcd(x, v)
+	}
+	sort.Ints(nums)
+	for i, v := range nums {
+		if x%v == 0 {
+			return i
+		}
+	}
+	return -1
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2344 Minimum Deletions to Make Array Divisible.rs](./2344%20Minimum%20Deletions%20to%20Make%20Array%20Divisible.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-array-divisible/description/
+
+use std::mem;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    fn partition_by(nums: &mut [u32], mut f: impl FnMut(u32) -> bool) -> usize {
+        let mut result = 0;
+        let mut iter = nums.iter_mut();
+
+        'outer: while let Some(left) = iter.next() {
+            if !f(*left) {
+                loop {
+                    if let Some(right) = iter.next_back() {
+                        if f(*right) {
+                            mem::swap(left, right);
+
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+
+            result += 1;
+        }
+
+        result
+    }
+
+    pub fn min_operations(nums: Vec<i32>, nums_divide: Vec<i32>) -> i32 {
+        let vec_i32_to_u32 = |v: Vec<i32>| v.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut nums = vec_i32_to_u32(nums);
+        let nums_divide = vec_i32_to_u32(nums_divide);
+        let mut gcd = 0;
+
+        for num in nums_divide {
+            gcd = Self::gcd(num, gcd);
+        }
+
+        let nums = nums.as_mut_slice();
+        let split = Self::partition_by(nums, |num| gcd % num == 0);
+        let (left, right) = nums.split_at(split);
+
+        left.iter().copied().min().map_or(-1, |min| {
+            right.iter().fold(0, |count, &num| count + i32::from(num < min))
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2344](https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/description/) · [LeetCode #2344](https://leetcode.com/problems/minimum-deletions-to-make-array-divisible/description/)。

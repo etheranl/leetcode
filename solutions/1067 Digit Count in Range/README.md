@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/digit-count-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-count-in-range/description/) · [源码文件](./1067%20Digit%20Count%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/digit-count-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-count-in-range/description/) | 源码：[JavaScript](./1067%20Digit%20Count%20in%20Range.js) · [Go](./1067%20Digit%20Count%20in%20Range.go) · [Rust](./1067%20Digit%20Count%20in%20Range.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1067 Digit Count in Range.js](./1067%20Digit%20Count%20in%20Range.js)
 
 ```javascript
@@ -165,10 +167,132 @@ var digitsCount = function(d, low, high) {
 };
 ```
 
+### Go
+
+> 源码：[1067 Digit Count in Range.go](./1067%20Digit%20Count%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/digit-count-in-range/description/
+
+func digitsCount(d int, low int, high int) int {
+	f := func(n int) int {
+		a := make([]int, 11)
+		dp := make([][]int, 11)
+		for i := range dp {
+			dp[i] = make([]int, 11)
+			for j := range dp[i] {
+				dp[i][j] = -1
+			}
+		}
+		l := 0
+		for n > 0 {
+			l++
+			a[l] = n % 10
+			n /= 10
+		}
+
+		var dfs func(int, int, bool, bool) int
+		dfs = func(pos, cnt int, lead, limit bool) int {
+			if pos <= 0 {
+				return cnt
+			}
+			if !lead && !limit && dp[pos][cnt] != -1 {
+				return dp[pos][cnt]
+			}
+			up := 9
+			if limit {
+				up = a[pos]
+			}
+			ans := 0
+			for i := 0; i <= up; i++ {
+				if i == 0 && lead {
+					ans += dfs(pos-1, cnt, lead, limit && i == up)
+				} else {
+					t := cnt
+					if d == i {
+						t++
+					}
+					ans += dfs(pos-1, t, false, limit && i == up)
+				}
+			}
+			if !lead && !limit {
+				dp[pos][cnt] = ans
+			}
+			return ans
+		}
+
+		return dfs(l, 0, true, true)
+	}
+	return f(high) - f(low-1)
+}
+```
+
+### Rust
+
+> 源码：[1067 Digit Count in Range.rs](./1067%20Digit%20Count%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/digit-count-in-range/description/
+
+impl Solution {
+    pub fn digits_count(d: i32, low: i32, high: i32) -> i32 {
+        Self::count_up_to(high, d) - Self::count_up_to(low - 1, d)
+    }
+
+    fn count_up_to(mut n: i32, d: i32) -> i32 {
+        if n <= 0 {
+            return 0;
+        }
+        let mut digits = [0i32; 12];
+        let mut len = 0usize;
+        while n > 0 {
+            len += 1;
+            digits[len] = n % 10;
+            n /= 10;
+        }
+
+        let mut dp = [[-1i32; 12]; 12];
+
+        fn dfs(
+            pos: usize,
+            cnt: i32,
+            lead: bool,
+            limit: bool,
+            d: i32,
+            digits: &[i32; 12],
+            dp: &mut [[i32; 12]; 12],
+        ) -> i32 {
+            if pos == 0 {
+                return cnt;
+            }
+            if !lead && !limit && dp[pos][cnt as usize] != -1 {
+                return dp[pos][cnt as usize];
+            }
+            let up = if limit { digits[pos] } else { 9 };
+            let mut ans = 0;
+            for i in 0..=up {
+                if i == 0 && lead {
+                    ans += dfs(pos - 1, cnt, true, limit && i == up, d, digits, dp);
+                } else {
+                    let t = cnt + i32::from(i == d);
+                    ans += dfs(pos - 1, t, false, limit && i == up, d, digits, dp);
+                }
+            }
+            if !lead && !limit {
+                dp[pos][cnt as usize] = ans;
+            }
+            ans
+        }
+
+        dfs(len, 0, true, true, d, &digits, &mut dp)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1067](https://leetcode.cn/problems/digit-count-in-range/description/) · [LeetCode #1067](https://leetcode.com/problems/digit-count-in-range/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-possible-ways-for-an-event/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-possible-ways-for-an-event/description/) · [源码文件](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-possible-ways-for-an-event/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-possible-ways-for-an-event/description/) | 源码：[JavaScript](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.js) · [Go](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.go) · [Rust](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3317 Find the Number of Possible Ways for an Event.js](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.js)
 
 ```javascript
@@ -192,9 +194,72 @@ function numberOfWays(n, x, y) {
 }
 ```
 
+### Go
+
+> 源码：[3317 Find the Number of Possible Ways for an Event.go](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-possible-ways-for-an-event/description/
+
+func numberOfWays(n int, x int, y int) int {
+	const mod int = 1e9 + 7
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, x+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= x; j++ {
+			f[i][j] = (f[i-1][j]*j%mod + f[i-1][j-1]*(x-(j-1))%mod) % mod
+		}
+	}
+	ans, p := 0, 1
+	for j := 1; j <= x; j++ {
+		p = p * y % mod
+		ans = (ans + f[n][j]*p%mod) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3317 Find the Number of Possible Ways for an Event.rs](./3317%20Find%20the%20Number%20of%20Possible%20Ways%20for%20an%20Event.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-possible-ways-for-an-event/description/
+
+impl Solution {
+    pub fn number_of_ways(n: i32, x: i32, y: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as usize;
+        let x = x as usize;
+        let y = y as i64;
+
+        let mut f = vec![vec![0i64; x + 1]; n + 1];
+        f[0][0] = 1;
+        for i in 1..=n {
+            for j in 1..=x {
+                f[i][j] = (f[i - 1][j] * j as i64 % MOD
+                    + f[i - 1][j - 1] * (x - (j - 1)) as i64 % MOD)
+                    % MOD;
+            }
+        }
+
+        let mut ans = 0i64;
+        let mut p = 1i64;
+        for j in 1..=x {
+            p = p * y % MOD;
+            ans = (ans + f[n][j] * p % MOD) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3317](https://leetcode.cn/problems/find-the-number-of-possible-ways-for-an-event/description/) · [LeetCode #3317](https://leetcode.com/problems/find-the-number-of-possible-ways-for-an-event/description/)。

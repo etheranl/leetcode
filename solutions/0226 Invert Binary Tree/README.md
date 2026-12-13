@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/invert-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/invert-binary-tree/description/) · [源码文件](./226%20Invert%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/invert-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/invert-binary-tree/description/) | 源码：[JavaScript](./226%20Invert%20Binary%20Tree.js) · [Go](./226%20Invert%20Binary%20Tree.go) · [Rust](./226%20Invert%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[226 Invert Binary Tree.js](./226%20Invert%20Binary%20Tree.js)
 
 ```javascript
@@ -112,9 +114,75 @@ var invertTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[226 Invert Binary Tree.go](./226%20Invert%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/invert-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func invertTree(root *TreeNode) *TreeNode {
+	if root == nil {
+		return root
+	}
+	l, r := invertTree(root.Left), invertTree(root.Right)
+	root.Left, root.Right = r, l
+	return root
+}
+```
+
+### Rust
+
+> 源码：[226 Invert Binary Tree.rs](./226%20Invert%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/invert-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn invert_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        if let Some(node) = root.clone() {
+            let mut node = node.borrow_mut();
+            let left = node.left.take();
+            let right = node.right.take();
+            node.left = Self::invert_tree(right);
+            node.right = Self::invert_tree(left);
+        }
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #226](https://leetcode.cn/problems/invert-binary-tree/description/) · [LeetCode #226](https://leetcode.com/problems/invert-binary-tree/description/)。

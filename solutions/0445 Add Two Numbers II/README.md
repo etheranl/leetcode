@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`链表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-two-numbers-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-two-numbers-ii/description/) · [源码文件](./445%20Add%20Two%20Numbers%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-two-numbers-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-two-numbers-ii/description/) | 源码：[JavaScript](./445%20Add%20Two%20Numbers%20II.js) · [Go](./445%20Add%20Two%20Numbers%20II.go) · [Rust](./445%20Add%20Two%20Numbers%20II.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[445 Add Two Numbers II.js](./445%20Add%20Two%20Numbers%20II.js)
 
 ```javascript
@@ -124,9 +126,115 @@ var addTwoNumbers = function (l1, l2) {
 };
 ```
 
+### Go
+
+> 源码：[445 Add Two Numbers II.go](./445%20Add%20Two%20Numbers%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-two-numbers-ii/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func addTwoNumbers(l1 *ListNode, l2 *ListNode) *ListNode {
+	s1, s2 := arraystack.New(), arraystack.New()
+	for l1 != nil {
+		s1.Push(l1.Val)
+		l1 = l1.Next
+	}
+	for l2 != nil {
+		s2.Push(l2.Val)
+		l2 = l2.Next
+	}
+	carry, dummy := 0, new(ListNode)
+	for !s1.Empty() || !s2.Empty() || carry > 0 {
+		s := carry
+		v, ok := s1.Pop()
+		if ok {
+			s += v.(int)
+		}
+		v, ok = s2.Pop()
+		if ok {
+			s += v.(int)
+		}
+		// node := &ListNode{s % 10, dummy.Next}
+		// dummy.Next = node
+		dummy.Next = &ListNode{s % 10, dummy.Next}
+		carry = s / 10
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[445 Add Two Numbers II.rs](./445%20Add%20Two%20Numbers%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-two-numbers-ii/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    fn reverse(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut pre = None;
+        while let Some(mut node) = head {
+            let next = node.next.take();
+            node.next = pre.take();
+            pre = Some(node);
+            head = next;
+        }
+        pre
+    }
+
+    pub fn add_two_numbers(
+        mut l1: Option<Box<ListNode>>,
+        mut l2: Option<Box<ListNode>>,
+    ) -> Option<Box<ListNode>> {
+        l1 = Self::reverse(l1);
+        l2 = Self::reverse(l2);
+        let mut dummy = Some(Box::new(ListNode::new(0)));
+        let mut cur = &mut dummy;
+        let mut sum = 0;
+        while l1.is_some() || l2.is_some() || sum != 0 {
+            if let Some(node) = l1 {
+                sum += node.val;
+                l1 = node.next;
+            }
+            if let Some(node) = l2 {
+                sum += node.val;
+                l2 = node.next;
+            }
+            cur.as_mut().unwrap().next = Some(Box::new(ListNode::new(sum % 10)));
+            cur = &mut cur.as_mut().unwrap().next;
+            sum /= 10;
+        }
+        Self::reverse(dummy.unwrap().next.take())
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #445](https://leetcode.cn/problems/add-two-numbers-ii/description/) · [LeetCode #445](https://leetcode.com/problems/add-two-numbers-ii/description/)。

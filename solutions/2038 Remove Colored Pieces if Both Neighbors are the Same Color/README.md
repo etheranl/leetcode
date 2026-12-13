@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/) · [源码文件](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/) | 源码：[JavaScript](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.js) · [Go](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.go) · [Rust](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2038 Remove Colored Pieces if Both Neighbors are the Same Color.js](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.js)
 
 ```javascript
@@ -153,9 +155,88 @@ function winnerOfGame(colors) {
 }
 ```
 
+### Go
+
+> 源码：[2038 Remove Colored Pieces if Both Neighbors are the Same Color.go](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/
+
+func winnerOfGame(colors string) bool {
+	n := len(colors)
+	a, b := 0, 0
+	for i, j := 0, 0; i < n; i = j {
+		for j < n && colors[j] == colors[i] {
+			j++
+		}
+		m := j - i - 2
+		if m > 0 {
+			if colors[i] == 'A' {
+				a += m
+			} else {
+				b += m
+			}
+		}
+	}
+	return a > b
+}
+```
+
+### Rust
+
+> 源码：[2038 Remove Colored Pieces if Both Neighbors are the Same Color.rs](./2038%20Remove%20Colored%20Pieces%20if%20Both%20Neighbors%20are%20the%20Same%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/
+
+impl Solution {
+    pub fn winner_of_game(colors: String) -> bool {
+        let mut length = 0_u32;
+        let mut iter = colors.bytes();
+        let mut alice_moves = 0;
+        let mut bob_moves = 0;
+
+        'outer: loop {
+            if let Some(c) = iter.next() {
+                if c == b'A' {
+                    length += 1;
+                } else {
+                    alice_moves += length.saturating_sub(2);
+                    length = 1;
+
+                    loop {
+                        if let Some(c) = iter.next() {
+                            if c == b'A' {
+                                bob_moves += length.saturating_sub(2);
+                                length = 1;
+
+                                break;
+                            }
+
+                            length += 1;
+                        } else {
+                            bob_moves += length.saturating_sub(2);
+
+                            break 'outer;
+                        }
+                    }
+                }
+            } else {
+                alice_moves += length.saturating_sub(2);
+
+                break;
+            }
+        }
+
+        alice_moves > bob_moves
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2038](https://leetcode.cn/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/) · [LeetCode #2038](https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/description/)。

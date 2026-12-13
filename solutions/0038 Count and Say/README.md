@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-and-say/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-and-say/description/) · [源码文件](./38%20Count%20and%20Say.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-and-say/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-and-say/description/) | 源码：[JavaScript](./38%20Count%20and%20Say.js) · [Go](./38%20Count%20and%20Say.go) · [Rust](./38%20Count%20and%20Say.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[38 Count and Say.js](./38%20Count%20and%20Say.js)
 
 ```javascript
@@ -133,9 +135,66 @@ var countAndSay = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[38 Count and Say.go](./38%20Count%20and%20Say.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-and-say/description/
+
+func countAndSay(n int) string {
+	s := "1"
+	for k := 0; k < n-1; k++ {
+		t := &strings.Builder{}
+		i := 0
+		for i < len(s) {
+			j := i
+			for j < len(s) && s[j] == s[i] {
+				j++
+			}
+			t.WriteString(strconv.Itoa(j - i))
+			t.WriteByte(s[i])
+			i = j
+		}
+		s = t.String()
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[38 Count and Say.rs](./38%20Count%20and%20Say.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-and-say/description/
+
+use std::iter::once;
+
+impl Solution {
+    pub fn count_and_say(n: i32) -> String {
+        (1..n)
+            .fold(vec![1], |curr, _| {
+                let mut next = vec![];
+                let mut slow = 0;
+                for fast in 0..=curr.len() {
+                    if fast == curr.len() || curr[slow] != curr[fast] {
+                        next.extend(once((fast - slow) as u8).chain(once(curr[slow])));
+                        slow = fast;
+                    }
+                }
+                next
+            })
+            .into_iter()
+            .map(|digit| (digit + b'0') as char)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #38](https://leetcode.cn/problems/count-and-say/description/) · [LeetCode #38](https://leetcode.com/problems/count-and-say/description/)。

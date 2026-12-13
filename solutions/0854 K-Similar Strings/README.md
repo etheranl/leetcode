@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-similar-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-similar-strings/description/) · [源码文件](./854%20K-Similar%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-similar-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-similar-strings/description/) | 源码：[JavaScript](./854%20K-Similar%20Strings.js) · [Go](./854%20K-Similar%20Strings.go) · [Rust](./854%20K-Similar%20Strings.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[854 K-Similar Strings.js](./854%20K-Similar%20Strings.js)
 
 ```javascript
@@ -133,10 +135,149 @@ function swap(str, i, j) {
 }
 ```
 
+### Go
+
+> 源码：[854 K-Similar Strings.go](./854%20K-Similar%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-similar-strings/description/
+
+func kSimilarity(s1 string, s2 string) int {
+	next := func(s string) []string {
+		i := 0
+		res := []string{}
+		for ; s[i] == s2[i]; i++ {
+		}
+		for j := i + 1; j < len(s1); j++ {
+			if s[j] == s2[i] && s[j] != s2[j] {
+				res = append(res, s[:i]+string(s[j])+s[i+1:j]+string(s[i])+s[j+1:])
+			}
+		}
+		return res
+	}
+
+	q := []string{s1}
+	vis := map[string]bool{s1: true}
+	ans := 0
+	for {
+		for i := len(q); i > 0; i-- {
+			s := q[0]
+			q = q[1:]
+			if s == s2 {
+				return ans
+			}
+			for _, nxt := range next(s) {
+				if !vis[nxt] {
+					vis[nxt] = true
+					q = append(q, nxt)
+				}
+			}
+		}
+		ans++
+	}
+}
+```
+
+### Rust
+
+> 源码：[854 K-Similar Strings.rs](./854%20K-Similar%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-similar-strings/description/
+
+use std::collections::{HashSet, VecDeque};
+use std::hash::{Hash, Hasher};
+
+#[derive(Clone)]
+struct State {
+    buffer: [u8; 20],
+    length: u8,
+}
+
+impl State {
+    fn from_slice(s: &[u8]) -> Self {
+        let mut buffer = [0; 20];
+
+        buffer[..s.len()].copy_from_slice(s);
+
+        Self {
+            buffer,
+            length: s.len() as _,
+        }
+    }
+
+    fn buffer(&self) -> &[u8] {
+        &self.buffer[..usize::from(self.length)]
+    }
+
+    fn buffer_mut(&mut self) -> &mut [u8] {
+        &mut self.buffer[..usize::from(self.length)]
+    }
+}
+
+impl Hash for State {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.buffer().hash(state);
+    }
+}
+
+impl PartialEq for State {
+    fn eq(&self, other: &Self) -> bool {
+        self.buffer() == other.buffer()
+    }
+}
+
+impl Eq for State {}
+
+impl Solution {
+    pub fn k_similarity(s1: String, s2: String) -> i32 {
+        let mut result = 0;
+
+        if s1 != s2 {
+            let mut queue = VecDeque::from([State::from_slice(s1.as_bytes())]);
+            let mut visited = HashSet::new();
+            let target = s2.as_bytes();
+
+            loop {
+                result += 1;
+
+                for _ in 0..queue.len() {
+                    let mut state = queue.pop_front().unwrap();
+                    let buffer = state.buffer_mut();
+                    let i = buffer.iter().zip(target).position(|(lhs, rhs)| lhs != rhs).unwrap();
+                    let expected = target[i];
+
+                    for j in i + 1..buffer.len() {
+                        if buffer[j] == expected {
+                            buffer.swap(i, j);
+
+                            if buffer == target {
+                                return result;
+                            }
+
+                            let next_state = State::from_slice(buffer);
+
+                            if visited.insert(next_state.clone()) {
+                                queue.push_back(next_state);
+                            }
+
+                            buffer.swap(i, j);
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #854](https://leetcode.cn/problems/k-similar-strings/description/) · [LeetCode #854](https://leetcode.com/problems/k-similar-strings/description/)。

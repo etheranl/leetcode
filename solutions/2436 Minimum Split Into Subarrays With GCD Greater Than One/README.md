@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`动态规划`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/) · [源码文件](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/) | 源码：[JavaScript](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.js) · [Go](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.go) · [Rust](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2436 Minimum Split Into Subarrays With GCD Greater Than One.js](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.js)
 
 ```javascript
@@ -132,9 +134,67 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2436 Minimum Split Into Subarrays With GCD Greater Than One.go](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/
+
+func minimumSplits(nums []int) int {
+	ans, g := 1, 0
+	for _, x := range nums {
+		g = gcd(g, x)
+		if g == 1 {
+			ans++
+			g = x
+		}
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2436 Minimum Split Into Subarrays With GCD Greater Than One.rs](./2436%20Minimum%20Split%20Into%20Subarrays%20With%20GCD%20Greater%20Than%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/
+
+impl Solution {
+    pub fn minimum_splits(nums: Vec<i32>) -> i32 {
+        let mut ans = 1;
+        let mut g = 0;
+        for &x in &nums {
+            g = Self::gcd(g, x);
+            if g == 1 {
+                ans += 1;
+                g = x;
+            }
+        }
+        ans
+    }
+
+    fn gcd(a: i32, b: i32) -> i32 {
+        if b == 0 {
+            a
+        } else {
+            Self::gcd(b, a % b)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2436](https://leetcode.cn/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/) · [LeetCode #2436](https://leetcode.com/problems/minimum-split-into-subarrays-with-gcd-greater-than-one/description/)。

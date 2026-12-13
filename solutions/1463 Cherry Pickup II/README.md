@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cherry-pickup-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cherry-pickup-ii/description/) · [源码文件](./1463%20Cherry%20Pickup%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/cherry-pickup-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cherry-pickup-ii/description/) | 源码：[JavaScript](./1463%20Cherry%20Pickup%20II.js) · [Go](./1463%20Cherry%20Pickup%20II.go) · [Rust](./1463%20Cherry%20Pickup%20II.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1463 Cherry Pickup II.js](./1463%20Cherry%20Pickup%20II.js)
 
 ```javascript
@@ -172,9 +174,113 @@ function cherryPickup(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1463 Cherry Pickup II.go](./1463%20Cherry%20Pickup%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cherry-pickup-ii/description/
+
+func cherryPickup(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	f := make([][][]int, m)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, n)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	f[0][0][n-1] = grid[0][0] + grid[0][n-1]
+	for i := 1; i < m; i++ {
+		for j1 := 0; j1 < n; j1++ {
+			for j2 := 0; j2 < n; j2++ {
+				x := grid[i][j1]
+				if j1 != j2 {
+					x += grid[i][j2]
+				}
+				for y1 := j1 - 1; y1 <= j1+1; y1++ {
+					for y2 := j2 - 1; y2 <= j2+1; y2++ {
+						if y1 >= 0 && y1 < n && y2 >= 0 && y2 < n && f[i-1][y1][y2] != -1 {
+							f[i][j1][j2] = max(f[i][j1][j2], f[i-1][y1][y2]+x)
+						}
+					}
+				}
+			}
+		}
+	}
+	for j1 := 0; j1 < n; j1++ {
+		ans = max(ans, slices.Max(f[m-1][j1]))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1463 Cherry Pickup II.rs](./1463%20Cherry%20Pickup%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cherry-pickup-ii/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn cherry_pickup(grid: Vec<Vec<i32>>) -> i32 {
+        let columns = grid.first().map_or(0, Vec::len);
+        let buffer_size = columns * (columns + 1);
+        let mut buffer = vec![i32::MIN; buffer_size].into_boxed_slice();
+        let (mut cache, mut temp) = buffer.split_at_mut(buffer_size / 2);
+        let index = |i: usize, j: usize| i * (columns * 2 - i + 1) / 2 + j - i;
+        let (first_row, rest_rows) = grid.split_first().unwrap();
+
+        cache[columns - 1] = first_row.first().unwrap() + first_row.last().unwrap();
+
+        for row in rest_rows.iter().map(Vec::as_slice) {
+            let mut iter = row.iter().copied().enumerate();
+
+            while let Some((i, i_count)) = iter.next() {
+                // `j == i`.
+
+                let mut count = i32::MIN;
+
+                for top_i in i.saturating_sub(1)..(i + 2).min(columns) {
+                    for top_j in top_i..(i + 2).min(columns) {
+                        count = count.max(cache[index(top_i, top_j)]);
+                    }
+                }
+
+                temp[index(i, i)] = count + i_count;
+
+                // `j > i`.
+
+                for (j, j_count) in iter.clone() {
+                    let mut count = i32::MIN;
+
+                    for top_i in i.saturating_sub(1)..(i + 2).min(columns) {
+                        for top_j in j.saturating_sub(1).max(top_i)..(j + 2).min(columns) {
+                            count = count.max(cache[index(top_i, top_j)]);
+                        }
+                    }
+
+                    temp[index(i, j)] = count + i_count + j_count;
+                }
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache.iter().copied().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1463](https://leetcode.cn/problems/cherry-pickup-ii/description/) · [LeetCode #1463](https://leetcode.com/problems/cherry-pickup-ii/description/)。

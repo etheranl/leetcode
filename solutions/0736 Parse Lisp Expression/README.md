@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/parse-lisp-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parse-lisp-expression/description/) · [源码文件](./736%20Parse%20Lisp%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/parse-lisp-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parse-lisp-expression/description/) | 源码：[JavaScript](./736%20Parse%20Lisp%20Expression.js) · [Go](./736%20Parse%20Lisp%20Expression.go) · [Rust](./736%20Parse%20Lisp%20Expression.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[736 Parse Lisp Expression.js](./736%20Parse%20Lisp%20Expression.js)
 
 ```javascript
@@ -153,10 +155,182 @@ var evaluate = function(expression) {
 };
 ```
 
+### Go
+
+> 源码：[736 Parse Lisp Expression.go](./736%20Parse%20Lisp%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/parse-lisp-expression/description/
+
+func evaluate(expression string) int {
+	i, n := 0, len(expression)
+	scope := map[string][]int{}
+
+	parseVar := func() string {
+		j := i
+		for ; i < n && expression[i] != ' ' && expression[i] != ')'; i++ {
+		}
+		return expression[j:i]
+	}
+
+	parseInt := func() int {
+		sign, v := 1, 0
+		if expression[i] == '-' {
+			sign = -1
+			i++
+		}
+		for ; i < n && expression[i] >= '0' && expression[i] <= '9'; i++ {
+			v = (v * 10) + int(expression[i]-'0')
+		}
+		return sign * v
+	}
+
+	var eval func() int
+	eval = func() int {
+		if expression[i] != '(' {
+			if unicode.IsLower(rune(expression[i])) {
+				t := scope[parseVar()]
+				return t[len(t)-1]
+			}
+			return parseInt()
+		}
+		i++
+		ans := 0
+		if expression[i] == 'l' {
+			i += 4
+			vars := []string{}
+			for {
+				v := parseVar()
+				if expression[i] == ')' {
+					t := scope[v]
+					ans = t[len(t)-1]
+					break
+				}
+				i++
+				vars = append(vars, v)
+				scope[v] = append(scope[v], eval())
+				i++
+				if !unicode.IsLower(rune(expression[i])) {
+					ans = eval()
+					break
+				}
+			}
+			for _, v := range vars {
+				scope[v] = scope[v][:len(scope[v])-1]
+			}
+		} else {
+			add := expression[i] == 'a'
+			if add {
+				i += 4
+			} else {
+				i += 5
+			}
+			a := eval()
+			i++
+			b := eval()
+			if add {
+				ans = a + b
+			} else {
+				ans = a * b
+			}
+		}
+		i++
+		return ans
+	}
+	return eval()
+}
+```
+
+### Rust
+
+> 源码：[736 Parse Lisp Expression.rs](./736%20Parse%20Lisp%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/parse-lisp-expression/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn symbol(input: &str) -> Option<(&str, &str)> {
+        let end = input.find(['(', ')', ' ']).unwrap_or(input.len());
+
+        if end == 0 { None } else { Some(input.split_at(end)) }
+    }
+
+    fn application<'a>(
+        input: &'a str,
+        context: &mut HashMap<&'a str, i32>,
+        bindings_buffer: &mut Vec<(&'a str, Option<i32>)>,
+    ) -> Option<(i32, &'a str)> {
+        let input = input.strip_prefix('(')?;
+        let (key, mut input) = Self::symbol(input).unwrap();
+
+        if matches!(key, "add" | "mult") {
+            let (lhs, input) = Self::expression(&input[1..], context, bindings_buffer).unwrap();
+            let (rhs, input) = Self::expression(&input[1..], context, bindings_buffer).unwrap();
+
+            Some((if key == "add" { lhs + rhs } else { lhs * rhs }, &input[1..]))
+        } else {
+            let buffer_base = bindings_buffer.len();
+
+            let result = loop {
+                let next_input = &input[1..];
+
+                if let Some((symbol, next_input)) = Self::symbol(next_input) {
+                    if let Some((value, next_input)) = Self::expression(&next_input[1..], context, bindings_buffer) {
+                        bindings_buffer.push((symbol, context.insert(symbol, value)));
+                        input = next_input;
+                    } else {
+                        input = next_input;
+
+                        break symbol.parse().unwrap_or_else(|_| context[symbol]);
+                    }
+                } else {
+                    let (value, next_input) = Self::application(next_input, context, bindings_buffer).unwrap();
+
+                    input = next_input;
+
+                    break value;
+                }
+            };
+
+            for (key, value) in bindings_buffer.drain(buffer_base..) {
+                if let Some(value) = value {
+                    context.insert(key, value);
+                } else {
+                    context.remove(key);
+                }
+            }
+
+            Some((result, &input[1..]))
+        }
+    }
+
+    fn expression<'a>(
+        input: &'a str,
+        context: &mut HashMap<&'a str, i32>,
+        bindings_buffer: &mut Vec<(&'a str, Option<i32>)>,
+    ) -> Option<(i32, &'a str)> {
+        if let Some((symbol, input)) = Self::symbol(input) {
+            Some((symbol.parse().unwrap_or_else(|_| context[symbol]), input))
+        } else {
+            Self::application(input, context, bindings_buffer)
+        }
+    }
+
+    pub fn evaluate(expression: String) -> i32 {
+        Self::expression(&expression, &mut HashMap::new(), &mut Vec::new())
+            .unwrap()
+            .0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #736](https://leetcode.cn/problems/parse-lisp-expression/description/) · [LeetCode #736](https://leetcode.com/problems/parse-lisp-expression/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-multiple-of-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-multiple-of-k/description/) · [源码文件](./3718%20Smallest%20Missing%20Multiple%20of%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-multiple-of-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-multiple-of-k/description/) | 源码：[JavaScript](./3718%20Smallest%20Missing%20Multiple%20of%20K.js) · [Go](./3718%20Smallest%20Missing%20Multiple%20of%20K.go) · [Rust](./3718%20Smallest%20Missing%20Multiple%20of%20K.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3718 Smallest Missing Multiple of K.js](./3718%20Smallest%20Missing%20Multiple%20of%20K.js)
 
 ```javascript
@@ -107,9 +109,57 @@ function missingMultiple(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3718 Smallest Missing Multiple of K.go](./3718%20Smallest%20Missing%20Multiple%20of%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-missing-multiple-of-k/description/
+
+func missingMultiple(nums []int, k int) int {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	for i := 1; ; i++ {
+		if x := k * i; !s[x] {
+			return x
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3718 Smallest Missing Multiple of K.rs](./3718%20Smallest%20Missing%20Multiple%20of%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-missing-multiple-of-k/description/
+
+impl Solution {
+    pub fn missing_multiple(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut exists = [false; 201];
+
+        for num in nums {
+            exists[num.cast_unsigned() as usize] = true;
+        }
+
+        let mut candidate = k;
+
+        while matches!(exists.get(candidate), Some(true)) {
+            candidate += k;
+        }
+
+        candidate as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3718](https://leetcode.cn/problems/smallest-missing-multiple-of-k/description/) · [LeetCode #3718](https://leetcode.com/problems/smallest-missing-multiple-of-k/description/)。

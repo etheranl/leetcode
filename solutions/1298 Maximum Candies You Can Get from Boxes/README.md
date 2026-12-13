@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-candies-you-can-get-from-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/description/) · [源码文件](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-candies-you-can-get-from-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/description/) | 源码：[JavaScript](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.js) · [Go](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.go) · [Rust](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.rs)
 
 ## 题目描述
 
@@ -153,6 +153,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1298 Maximum Candies You Can Get from Boxes.js](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.js)
 
 ```javascript
@@ -206,9 +208,112 @@ function maxCandies(status, candies, keys, containedBoxes, initialBoxes) {
 }
 ```
 
+### Go
+
+> 源码：[1298 Maximum Candies You Can Get from Boxes.go](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/description/
+
+func maxCandies(status []int, candies []int, keys [][]int, containedBoxes [][]int, initialBoxes []int) (ans int) {
+	q := []int{}
+	has := make(map[int]bool)
+	took := make(map[int]bool)
+	for _, box := range initialBoxes {
+		has[box] = true
+		if status[box] == 1 {
+			q = append(q, box)
+			took[box] = true
+			ans += candies[box]
+		}
+	}
+	for len(q) > 0 {
+		box := q[0]
+		q = q[1:]
+		for _, k := range keys[box] {
+			if status[k] == 0 {
+				status[k] = 1
+				if has[k] && !took[k] {
+					q = append(q, k)
+					took[k] = true
+					ans += candies[k]
+				}
+			}
+		}
+		for _, b := range containedBoxes[box] {
+			has[b] = true
+			if status[b] == 1 && !took[b] {
+				q = append(q, b)
+				took[b] = true
+				ans += candies[b]
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1298 Maximum Candies You Can Get from Boxes.rs](./1298%20Maximum%20Candies%20You%20Can%20Get%20from%20Boxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn max_candies(
+        mut status: Vec<i32>,
+        candies: Vec<i32>,
+        keys: Vec<Vec<i32>>,
+        contained_boxes: Vec<Vec<i32>>,
+        initial_boxes: Vec<i32>,
+    ) -> i32 {
+        let mut q: VecDeque<i32> = VecDeque::new();
+        let mut has: HashSet<i32> = HashSet::new();
+        let mut took: HashSet<i32> = HashSet::new();
+        let mut ans = 0;
+
+        for &box_ in &initial_boxes {
+            has.insert(box_);
+            if status[box_ as usize] == 1 {
+                q.push_back(box_);
+                took.insert(box_);
+                ans += candies[box_ as usize];
+            }
+        }
+
+        while let Some(box_) = q.pop_front() {
+            for &k in &keys[box_ as usize] {
+                if status[k as usize] == 0 {
+                    status[k as usize] = 1;
+                    if has.contains(&k) && !took.contains(&k) {
+                        q.push_back(k);
+                        took.insert(k);
+                        ans += candies[k as usize];
+                    }
+                }
+            }
+
+            for &b in &contained_boxes[box_ as usize] {
+                has.insert(b);
+                if status[b as usize] == 1 && !took.contains(&b) {
+                    q.push_back(b);
+                    took.insert(b);
+                    ans += candies[b as usize];
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1298](https://leetcode.cn/problems/maximum-candies-you-can-get-from-boxes/description/) · [LeetCode #1298](https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/description/)。

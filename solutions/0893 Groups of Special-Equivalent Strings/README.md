@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/groups-of-special-equivalent-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/groups-of-special-equivalent-strings/description/) · [源码文件](./893%20Groups%20of%20Special-Equivalent%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/groups-of-special-equivalent-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/groups-of-special-equivalent-strings/description/) | 源码：[JavaScript](./893%20Groups%20of%20Special-Equivalent%20Strings.js) · [Go](./893%20Groups%20of%20Special-Equivalent%20Strings.go) · [Rust](./893%20Groups%20of%20Special-Equivalent%20Strings.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[893 Groups of Special-Equivalent Strings.js](./893%20Groups%20of%20Special-Equivalent%20Strings.js)
 
 ```javascript
@@ -120,10 +122,74 @@ var numSpecialEquivGroups = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[893 Groups of Special-Equivalent Strings.go](./893%20Groups%20of%20Special-Equivalent%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/groups-of-special-equivalent-strings/description/
+
+func numSpecialEquivGroups(words []string) int {
+	s := map[string]bool{}
+	for _, word := range words {
+		a, b := []rune{}, []rune{}
+		for i, c := range word {
+			if i&1 == 1 {
+				a = append(a, c)
+			} else {
+				b = append(b, c)
+			}
+		}
+		sort.Slice(a, func(i, j int) bool {
+			return a[i] < a[j]
+		})
+		sort.Slice(b, func(i, j int) bool {
+			return b[i] < b[j]
+		})
+		s[string(a)+string(b)] = true
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[893 Groups of Special-Equivalent Strings.rs](./893%20Groups%20of%20Special-Equivalent%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/groups-of-special-equivalent-strings/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn num_special_equiv_groups(words: Vec<String>) -> i32 {
+        let mut set = HashSet::new();
+
+        for word in &words {
+            let word = word.as_bytes();
+            let mut key = [0_u8; 26];
+
+            for &c in word.iter().step_by(2) {
+                key[usize::from(c) - usize::from(b'a')] += 1;
+            }
+
+            for &c in word[1..].iter().step_by(2) {
+                key[usize::from(c) - usize::from(b'a')] += 16;
+            }
+
+            set.insert(key);
+        }
+
+        set.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #893](https://leetcode.cn/problems/groups-of-special-equivalent-strings/description/) · [LeetCode #893](https://leetcode.com/problems/groups-of-special-equivalent-strings/description/)。

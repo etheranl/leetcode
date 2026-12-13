@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/once-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/once-twice/description/) · [源码文件](./3595%20Once%20Twice.js)
+> [力扣中文题面](https://leetcode.cn/problems/once-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/once-twice/description/) | 源码：[JavaScript](./3595%20Once%20Twice.js) · [Go](./3595%20Once%20Twice.go) · [Rust](./3595%20Once%20Twice.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3595 Once Twice.js](./3595%20Once%20Twice.js)
 
 ```javascript
@@ -132,10 +134,86 @@ var onceTwice = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3595 Once Twice.go](./3595%20Once%20Twice.go)
+
+```go
+// @desc see:https://leetcode.com/problems/once-twice/description/
+
+func onceTwice(nums []int) []int {
+	var dp0 int32 = -1
+	var dp1, dp2 int32
+	for _, num := range nums {
+		x := int32(num)
+		n0 := (x & dp2) | (^x & dp0)
+		n1 := (x & dp0) | (^x & dp1)
+		n2 := (x & dp1) | (^x & dp2)
+		dp0, dp1, dp2 = n0, n1, n2
+	}
+
+	var b0 int32 = -1
+	var b1, b2 int32
+	for _, num := range nums {
+		x := int32(num)
+		if (^x&dp1) != 0 || (x&dp2) != 0 {
+			continue
+		}
+		n0 := (x & b2) | (^x & b0)
+		n1 := (x & b0) | (^x & b1)
+		n2 := (x & b1) | (^x & b2)
+		b0, b1, b2 = n0, n1, n2
+	}
+
+	return []int{int(b1), int((b1 ^ dp1) | dp2)}
+}
+```
+
+### Rust
+
+> 源码：[3595 Once Twice.rs](./3595%20Once%20Twice.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/once-twice/description/
+
+impl Solution {
+    pub fn once_twice(nums: Vec<i32>) -> Vec<i32> {
+        let mut dp0 = !0i32;
+        let mut dp1 = 0i32;
+        let mut dp2 = 0i32;
+        for &x in &nums {
+            let n0 = (x & dp2) | (!x & dp0);
+            let n1 = (x & dp0) | (!x & dp1);
+            let n2 = (x & dp1) | (!x & dp2);
+            dp0 = n0;
+            dp1 = n1;
+            dp2 = n2;
+        }
+
+        let mut b0 = !0i32;
+        let mut b1 = 0i32;
+        let mut b2 = 0i32;
+        for &x in &nums {
+            if (!x & dp1) != 0 || (x & dp2) != 0 {
+                continue;
+            }
+            let n0 = (x & b2) | (!x & b0);
+            let n1 = (x & b0) | (!x & b1);
+            let n2 = (x & b1) | (!x & b2);
+            b0 = n0;
+            b1 = n1;
+            b2 = n2;
+        }
+
+        vec![b1, (b1 ^ dp1) | dp2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3595](https://leetcode.cn/problems/once-twice/description/) · [LeetCode #3595](https://leetcode.com/problems/once-twice/description/)。

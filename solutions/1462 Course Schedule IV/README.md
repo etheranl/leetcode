@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/course-schedule-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-iv/description/) · [源码文件](./1462%20Course%20Schedule%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/course-schedule-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-iv/description/) | 源码：[JavaScript](./1462%20Course%20Schedule%20IV.js) · [Go](./1462%20Course%20Schedule%20IV.go) · [Rust](./1462%20Course%20Schedule%20IV.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1462 Course Schedule IV.js](./1462%20Course%20Schedule%20IV.js)
 
 ```javascript
@@ -151,9 +153,87 @@ function checkIfPrerequisite(n, prerequisites, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1462 Course Schedule IV.go](./1462%20Course%20Schedule%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/course-schedule-iv/description/
+
+func checkIfPrerequisite(n int, prerequisites [][]int, queries [][]int) (ans []bool) {
+	f := make([][]bool, n)
+	for i := range f {
+		f[i] = make([]bool, n)
+	}
+	for _, p := range prerequisites {
+		f[p[0]][p[1]] = true
+	}
+	for k := 0; k < n; k++ {
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				f[i][j] = f[i][j] || (f[i][k] && f[k][j])
+			}
+		}
+	}
+	for _, q := range queries {
+		ans = append(ans, f[q[0]][q[1]])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1462 Course Schedule IV.rs](./1462%20Course%20Schedule%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/course-schedule-iv/description/
+
+impl Solution {
+    fn unwrap_edge(edge: Vec<i32>) -> (usize, usize) {
+        let [from, to] = edge.try_into().ok().unwrap();
+
+        (from.cast_unsigned() as usize, to.cast_unsigned() as usize)
+    }
+
+    pub fn check_if_prerequisite(num_courses: i32, prerequisites: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let n = num_courses.cast_unsigned() as usize;
+        let mut cache = vec![false; n * n].into_boxed_slice();
+
+        for edge in prerequisites {
+            let (from, to) = Self::unwrap_edge(edge);
+
+            cache[n * from + to] = true;
+        }
+
+        for target in cache.iter_mut().step_by(n + 1) {
+            *target = true;
+        }
+
+        for middle in 0..n {
+            for start in 0..n {
+                for end in 0..n {
+                    cache[n * start + end] |= cache[n * start + middle] && cache[n * middle + end];
+                }
+            }
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let (from, to) = Self::unwrap_edge(query);
+
+                cache[n * from + to]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1462](https://leetcode.cn/problems/course-schedule-iv/description/) · [LeetCode #1462](https://leetcode.com/problems/course-schedule-iv/description/)。

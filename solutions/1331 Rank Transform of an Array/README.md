@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rank-transform-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-transform-of-an-array/description/) · [源码文件](./1331%20Rank%20Transform%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/rank-transform-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-transform-of-an-array/description/) | 源码：[JavaScript](./1331%20Rank%20Transform%20of%20an%20Array.js) · [Go](./1331%20Rank%20Transform%20of%20an%20Array.go) · [Rust](./1331%20Rank%20Transform%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1331 Rank Transform of an Array.js](./1331%20Rank%20Transform%20of%20an%20Array.js)
 
 ```javascript
@@ -111,9 +113,54 @@ function arrayRankTransform(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1331 Rank Transform of an Array.go](./1331%20Rank%20Transform%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rank-transform-of-an-array/description/
+
+func arrayRankTransform(arr []int) (ans []int) {
+	t := make([]int, len(arr))
+	copy(t, arr)
+	sort.Ints(t)
+	m := 0
+	for i, x := range t {
+		if i == 0 || x != t[i-1] {
+			t[m] = x
+			m++
+		}
+	}
+	t = t[:m]
+	for _, x := range arr {
+		ans = append(ans, sort.SearchInts(t, x)+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1331 Rank Transform of an Array.rs](./1331%20Rank%20Transform%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rank-transform-of-an-array/description/
+
+impl Solution {
+    pub fn array_rank_transform(arr: Vec<i32>) -> Vec<i32> {
+        let mut q1 = arr.clone();
+        q1.sort_unstable();
+        q1.dedup();
+        arr.iter()
+            .map(|q2| q1.binary_search(q2).unwrap() as i32 + 1)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1331](https://leetcode.cn/problems/rank-transform-of-an-array/description/) · [LeetCode #1331](https://leetcode.com/problems/rank-transform-of-an-array/description/)。

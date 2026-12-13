@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-palindrome-using-same-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-palindrome-using-same-digits/description/) · [源码文件](./1842%20Next%20Palindrome%20Using%20Same%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-palindrome-using-same-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-palindrome-using-same-digits/description/) | 源码：[JavaScript](./1842%20Next%20Palindrome%20Using%20Same%20Digits.js) · [Go](./1842%20Next%20Palindrome%20Using%20Same%20Digits.go) · [Rust](./1842%20Next%20Palindrome%20Using%20Same%20Digits.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1842 Next Palindrome Using Same Digits.js](./1842%20Next%20Palindrome%20Using%20Same%20Digits.js)
 
 ```javascript
@@ -134,9 +136,92 @@ function nextPermutation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1842 Next Palindrome Using Same Digits.go](./1842%20Next%20Palindrome%20Using%20Same%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-palindrome-using-same-digits/description/
+
+func nextPalindrome(num string) string {
+	nums := []byte(num)
+	n := len(nums)
+	if !nextPermutation(nums) {
+		return ""
+	}
+	for i := 0; i < n/2; i++ {
+		nums[n-1-i] = nums[i]
+	}
+	return string(nums)
+}
+
+func nextPermutation(nums []byte) bool {
+	n := len(nums) / 2
+	i := n - 2
+	for i >= 0 && nums[i] >= nums[i+1] {
+		i--
+	}
+	if i < 0 {
+		return false
+	}
+	j := n - 1
+	for j >= 0 && nums[j] <= nums[i] {
+		j--
+	}
+	nums[i], nums[j] = nums[j], nums[i]
+	for i, j = i+1, n-1; i < j; i, j = i+1, j-1 {
+		nums[i], nums[j] = nums[j], nums[i]
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1842 Next Palindrome Using Same Digits.rs](./1842%20Next%20Palindrome%20Using%20Same%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-palindrome-using-same-digits/description/
+
+impl Solution {
+    pub fn next_palindrome(num: String) -> String {
+        fn next_permutation(slice: &mut [u8]) -> bool {
+            let n = slice.len();
+            if n < 2 {
+                return false;
+            }
+            let mut i = n - 2;
+            while slice[i] >= slice[i + 1] {
+                if i == 0 {
+                    return false;
+                }
+                i -= 1;
+            }
+            let mut j = n - 1;
+            while slice[j] <= slice[i] {
+                j -= 1;
+            }
+            slice.swap(i, j);
+            slice[i + 1..].reverse();
+            true
+        }
+
+        let mut bytes = num.into_bytes();
+        let n = bytes.len();
+        if !next_permutation(&mut bytes[..n / 2]) {
+            return String::new();
+        }
+        for i in 0..n / 2 {
+            bytes[n - 1 - i] = bytes[i];
+        }
+        String::from_utf8(bytes).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1842](https://leetcode.cn/problems/next-palindrome-using-same-digits/description/) · [LeetCode #1842](https://leetcode.com/problems/next-palindrome-using-same-digits/description/)。

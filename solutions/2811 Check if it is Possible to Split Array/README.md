@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-possible-to-split-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-possible-to-split-array/description/) · [源码文件](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-possible-to-split-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-possible-to-split-array/description/) | 源码：[JavaScript](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.js) · [Go](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.go) · [Rust](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.rs)
 
 ## 题目描述
 
@@ -149,6 +149,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2811 Check if it is Possible to Split Array.js](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.js)
 
 ```javascript
@@ -190,9 +192,72 @@ function canSplitArray(nums, m) {
 }
 ```
 
+### Go
+
+> 源码：[2811 Check if it is Possible to Split Array.go](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-it-is-possible-to-split-array/description/
+
+func canSplitArray(nums []int, m int) bool {
+	n := len(nums)
+	f := make([][]int, n)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	var dfs func(i, j int) bool
+	dfs = func(i, j int) bool {
+		if i == j {
+			return true
+		}
+		if f[i][j] != 0 {
+			return f[i][j] == 1
+		}
+		for k := i; k < j; k++ {
+			a := k == i || s[k+1]-s[i] >= m
+			b := k == j-1 || s[j+1]-s[k+1] >= m
+			if a && b && dfs(i, k) && dfs(k+1, j) {
+				f[i][j] = 1
+				return true
+			}
+		}
+		f[i][j] = -1
+		return false
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[2811 Check if it is Possible to Split Array.rs](./2811%20Check%20if%20it%20is%20Possible%20to%20Split%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-it-is-possible-to-split-array/description/
+
+impl Solution {
+    pub fn can_split_array(nums: Vec<i32>, m: i32) -> bool {
+        let n = nums.len();
+        if n <= 2 {
+            return true;
+        }
+        for i in 1..n {
+            if nums[i - 1] + nums[i] >= m {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2811](https://leetcode.cn/problems/check-if-it-is-possible-to-split-array/description/) · [LeetCode #2811](https://leetcode.com/problems/check-if-it-is-possible-to-split-array/description/)。

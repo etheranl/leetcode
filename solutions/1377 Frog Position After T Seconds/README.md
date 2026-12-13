@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frog-position-after-t-seconds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frog-position-after-t-seconds/description/) · [源码文件](./1377%20Frog%20Position%20After%20T%20Seconds.js)
+> [力扣中文题面](https://leetcode.cn/problems/frog-position-after-t-seconds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frog-position-after-t-seconds/description/) | 源码：[JavaScript](./1377%20Frog%20Position%20After%20T%20Seconds.js) · [Go](./1377%20Frog%20Position%20After%20T%20Seconds.go) · [Rust](./1377%20Frog%20Position%20After%20T%20Seconds.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1377 Frog Position After T Seconds.js](./1377%20Frog%20Position%20After%20T%20Seconds.js)
 
 ```javascript
@@ -179,9 +181,128 @@ function frogPosition(n, edges, t, target) {
 }
 ```
 
+### Go
+
+> 源码：[1377 Frog Position After T Seconds.go](./1377%20Frog%20Position%20After%20T%20Seconds.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frog-position-after-t-seconds/description/
+
+func frogPosition(n int, edges [][]int, t int, target int) float64 {
+	g := make([][]int, n+1)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	type pair struct {
+		u int
+		p float64
+	}
+	q := []pair{{1, 1}}
+	vis := make([]bool, n+1)
+	vis[1] = true
+	for ; len(q) > 0 && t >= 0; t-- {
+		for k := len(q); k > 0; k-- {
+			u, p := q[0].u, q[0].p
+			q = q[1:]
+			cnt := len(g[u])
+			if u != 1 {
+				cnt--
+			}
+			if u == target {
+				if cnt*t == 0 {
+					return p
+				}
+				return 0
+			}
+			for _, v := range g[u] {
+				if !vis[v] {
+					vis[v] = true
+					q = append(q, pair{v, p / float64(cnt)})
+				}
+			}
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1377 Frog Position After T Seconds.rs](./1377%20Frog%20Position%20After%20T%20Seconds.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frog-position-after-t-seconds/description/
+
+use std::ops::ControlFlow;
+
+struct Context {
+    tree: Vec<Vec<usize>>,
+    target_step: usize,
+    target: usize,
+}
+
+impl Solution {
+    fn dfs(context: &Context, current: usize, parent: usize, probability: f64, step: usize) -> ControlFlow<f64> {
+        if current == context.target {
+            ControlFlow::Break(if step == context.target_step || context.tree[current].len() == 1 {
+                probability
+            } else {
+                0.0
+            })
+        } else {
+            if step < context.target_step {
+                let children = context.tree[current].as_slice();
+
+                if children.len() != 1 {
+                    #[expect(clippy::cast_precision_loss, reason = "optimal")]
+                    let child_probability = probability / (children.len() - 1) as f64;
+
+                    let child_step = step + 1;
+
+                    for &child in &context.tree[current] {
+                        if child != parent {
+                            Self::dfs(context, child, current, child_probability, child_step)?;
+                        }
+                    }
+                }
+            }
+
+            ControlFlow::Continue(())
+        }
+    }
+
+    pub fn frog_position(n: i32, edges: Vec<Vec<i32>>, t: i32, target: i32) -> f64 {
+        let mut context = Context {
+            tree: vec![Vec::new(); n as _],
+            target_step: t as _,
+            target: target as usize - 1,
+        };
+
+        context.tree[0].push(usize::MAX);
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from as usize - 1;
+            let to = to as usize - 1;
+
+            context.tree[from].push(to);
+            context.tree[to].push(from);
+        }
+
+        match Self::dfs(&context, 0, usize::MAX, 1.0, 0) {
+            ControlFlow::Continue(()) => 0.0,
+            ControlFlow::Break(result) => result,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1377](https://leetcode.cn/problems/frog-position-after-t-seconds/description/) · [LeetCode #1377](https://leetcode.com/problems/frog-position-after-t-seconds/description/)。

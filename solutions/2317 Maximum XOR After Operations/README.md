@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-after-operations/description/) · [源码文件](./2317%20Maximum%20XOR%20After%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-after-operations/description/) | 源码：[JavaScript](./2317%20Maximum%20XOR%20After%20Operations.js) · [Go](./2317%20Maximum%20XOR%20After%20Operations.go) · [Rust](./2317%20Maximum%20XOR%20After%20Operations.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2317 Maximum XOR After Operations.js](./2317%20Maximum%20XOR%20After%20Operations.js)
 
 ```javascript
@@ -105,9 +107,39 @@ function maximumXOR(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2317 Maximum XOR After Operations.go](./2317%20Maximum%20XOR%20After%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-after-operations/description/
+
+func maximumXOR(nums []int) (ans int) {
+	for _, x := range nums {
+		ans |= x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2317 Maximum XOR After Operations.rs](./2317%20Maximum%20XOR%20After%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-after-operations/description/
+
+impl Solution {
+    pub fn maximum_xor(nums: Vec<i32>) -> i32 {
+        nums.iter().fold(0, |acc, &num| acc | num)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2317](https://leetcode.cn/problems/maximum-xor-after-operations/description/) · [LeetCode #2317](https://leetcode.com/problems/maximum-xor-after-operations/description/)。

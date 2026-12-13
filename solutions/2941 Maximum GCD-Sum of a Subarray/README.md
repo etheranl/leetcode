@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`二分查找`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-gcd-sum-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gcd-sum-of-a-subarray/description/) · [源码文件](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-gcd-sum-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gcd-sum-of-a-subarray/description/) | 源码：[JavaScript](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.js) · [Go](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.go) · [Rust](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2941 Maximum GCD-Sum of a Subarray.js](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.js)
 
 ```javascript
@@ -128,9 +130,102 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2941 Maximum GCD-Sum of a Subarray.go](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-gcd-sum-of-a-subarray/description/
+
+func maxGcdSum(nums []int, k int) int64 {
+	n := len(nums)
+	s := make([]int64, n+1)
+	s[0] = 0
+	for i, x := range nums {
+		s[i+1] = s[i] + int64(x)
+	}
+	type pair [2]int
+	var f []pair
+	var ans int64
+	for i := 0; i < n; i++ {
+		var g []pair
+		for _, p := range f {
+			j, x := p[0], p[1]
+			y := int(gcd(int(x), nums[i]))
+			if len(g) == 0 || g[len(g)-1][1] != y {
+				g = append(g, pair{j, y})
+			}
+		}
+		f = g
+		f = append(f, pair{i, nums[i]})
+		for _, p := range f {
+			j, x := p[0], p[1]
+			if i-j+1 >= k {
+				ans = max(ans, (s[i+1]-s[j])*int64(x))
+			}
+		}
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2941 Maximum GCD-Sum of a Subarray.rs](./2941%20Maximum%20GCD-Sum%20of%20a%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-gcd-sum-of-a-subarray/description/
+
+impl Solution {
+    pub fn max_gcd_sum(nums: Vec<i32>, k: i32) -> i64 {
+        fn gcd(mut a: i32, mut b: i32) -> i32 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        let n = nums.len();
+        let k = k as usize;
+        let mut s = vec![0i64; n + 1];
+        for i in 0..n {
+            s[i + 1] = s[i] + nums[i] as i64;
+        }
+        let mut f: Vec<(usize, i32)> = Vec::new();
+        let mut ans = 0i64;
+        for (i, &num) in nums.iter().enumerate() {
+            let mut g: Vec<(usize, i32)> = Vec::new();
+            for &(j, x) in &f {
+                let y = gcd(x, num);
+                if g.last().map_or(true, |last| last.1 != y) {
+                    g.push((j, y));
+                }
+            }
+            f = g;
+            f.push((i, num));
+            for &(j, x) in &f {
+                if i + 1 - j >= k {
+                    ans = ans.max((s[i + 1] - s[j]) * x as i64);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2941](https://leetcode.cn/problems/maximum-gcd-sum-of-a-subarray/description/) · [LeetCode #2941](https://leetcode.com/problems/maximum-gcd-sum-of-a-subarray/description/)。

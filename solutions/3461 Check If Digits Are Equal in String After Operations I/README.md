@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`组合数学`、`数论`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-digits-are-equal-in-string-after-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-digits-are-equal-in-string-after-operations-i/description/) · [源码文件](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-digits-are-equal-in-string-after-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-digits-are-equal-in-string-after-operations-i/description/) | 源码：[JavaScript](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.js) · [Go](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.go) · [Rust](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3461 Check If Digits Are Equal in String After Operations I.js](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.js)
 
 ```javascript
@@ -143,9 +145,49 @@ function hasSameDigits(s) {
 }
 ```
 
+### Go
+
+> 源码：[3461 Check If Digits Are Equal in String After Operations I.go](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-digits-are-equal-in-string-after-operations-i/description/
+
+func hasSameDigits(s string) bool {
+	t := []byte(s)
+	n := len(t)
+	for k := n - 1; k > 1; k-- {
+		for i := 0; i < k; i++ {
+			t[i] = (t[i]-'0'+t[i+1]-'0')%10 + '0'
+		}
+	}
+	return t[0] == t[1]
+}
+```
+
+### Rust
+
+> 源码：[3461 Check If Digits Are Equal in String After Operations I.rs](./3461%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-digits-are-equal-in-string-after-operations-i/description/
+
+impl Solution {
+    pub fn has_same_digits(s: String) -> bool {
+        let mut t: Vec<u8> = s.bytes().map(|b| b - b'0').collect();
+        let n = t.len();
+        for k in (2..n).rev() {
+            for i in 0..k {
+                t[i] = (t[i] + t[i + 1]) % 10;
+            }
+        }
+        t[0] == t[1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3461](https://leetcode.cn/problems/check-if-digits-are-equal-in-string-after-operations-i/description/) · [LeetCode #3461](https://leetcode.com/problems/check-if-digits-are-equal-in-string-after-operations-i/description/)。

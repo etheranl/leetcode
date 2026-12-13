@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-buy-pens-and-pencils/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-buy-pens-and-pencils/description/) · [源码文件](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-buy-pens-and-pencils/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-buy-pens-and-pencils/description/) | 源码：[JavaScript](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.js) · [Go](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.go) · [Rust](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2240 Number of Ways to Buy Pens and Pencils.js](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.js)
 
 ```javascript
@@ -103,9 +105,43 @@ function waysToBuyPensPencils(total, cost1, cost2) {
 }
 ```
 
+### Go
+
+> 源码：[2240 Number of Ways to Buy Pens and Pencils.go](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-buy-pens-and-pencils/description/
+
+func waysToBuyPensPencils(total int, cost1 int, cost2 int) (ans int64) {
+	for x := 0; x <= total/cost1; x++ {
+		y := (total-x*cost1)/cost2 + 1
+		ans += int64(y)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2240 Number of Ways to Buy Pens and Pencils.rs](./2240%20Number%20of%20Ways%20to%20Buy%20Pens%20and%20Pencils.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-buy-pens-and-pencils/description/
+
+impl Solution {
+    pub fn ways_to_buy_pens_pencils(total: i32, cost1: i32, cost2: i32) -> i64 {
+        let mut ans: i64 = 0;
+        for pen in 0..=total / cost1 {
+            ans += (((total - pen * cost1) / cost2) as i64) + 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2240](https://leetcode.cn/problems/number-of-ways-to-buy-pens-and-pencils/description/) · [LeetCode #2240](https://leetcode.com/problems/number-of-ways-to-buy-pens-and-pencils/description/)。

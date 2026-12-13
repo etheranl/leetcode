@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-day-where-you-have-been-in-all-the-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-day-where-you-have-been-in-all-the-rooms/description/) · [源码文件](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-day-where-you-have-been-in-all-the-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-day-where-you-have-been-in-all-the-rooms/description/) | 源码：[JavaScript](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.js) · [Go](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.go) · [Rust](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1997 First Day Where You Have Been in All the Rooms.js](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.js)
 
 ```javascript
@@ -144,9 +146,63 @@ function firstDayBeenInAllRooms(nextVisit) {
 }
 ```
 
+### Go
+
+> 源码：[1997 First Day Where You Have Been in All the Rooms.go](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-day-where-you-have-been-in-all-the-rooms/description/
+
+func firstDayBeenInAllRooms(nextVisit []int) int {
+	n := len(nextVisit)
+	f := make([]int, n)
+	const mod = 1e9 + 7
+	for i := 1; i < n; i++ {
+		f[i] = (f[i-1] + 1 + f[i-1] - f[nextVisit[i-1]] + 1 + mod) % mod
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[1997 First Day Where You Have Been in All the Rooms.rs](./1997%20First%20Day%20Where%20You%20Have%20Been%20in%20All%20the%20Rooms.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-day-where-you-have-been-in-all-the-rooms/description/
+
+impl Solution {
+    const MODULUS: u32 = 1_000_000_007;
+
+    pub fn first_day_been_in_all_rooms(next_visit: Vec<i32>) -> i32 {
+        let mut cache = next_visit;
+
+        cache.pop();
+
+        let mut sum = 0;
+
+        for i in 0..cache.len() {
+            let prev = cache[i].cast_unsigned() as usize;
+
+            sum += sum + 2 + Self::MODULUS;
+            sum -= cache.get(prev.wrapping_sub(1)).copied().unwrap_or(0).cast_unsigned();
+
+            sum = sum.checked_sub(Self::MODULUS).unwrap_or(sum);
+            sum = sum.checked_sub(Self::MODULUS).unwrap_or(sum);
+            sum = sum.checked_sub(Self::MODULUS).unwrap_or(sum);
+
+            cache[i] = sum as _;
+        }
+
+        sum as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1997](https://leetcode.cn/problems/first-day-where-you-have-been-in-all-the-rooms/description/) · [LeetCode #1997](https://leetcode.com/problems/first-day-where-you-have-been-in-all-the-rooms/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`二分查找`、`排序`、`单调栈`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-iv/description/) · [源码文件](./2454%20Next%20Greater%20Element%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-iv/description/) | 源码：[JavaScript](./2454%20Next%20Greater%20Element%20IV.js) · [Go](./2454%20Next%20Greater%20Element%20IV.go) · [Rust](./2454%20Next%20Greater%20Element%20IV.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2454 Next Greater Element IV.js](./2454%20Next%20Greater%20Element%20IV.js)
 
@@ -643,9 +645,54 @@ class TreeMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[2454 Next Greater Element IV.go](./2454%20Next%20Greater%20Element%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-element-iv/description/
+
+func secondGreaterElement(nums []int) []int {
+	ans := make([]int, len(nums))
+	for i := range ans {
+		ans[i] = -1
+	}
+	s, t := []int{}, []int{}
+	for i, x := range nums {
+		for len(t) > 0 && nums[t[len(t)-1]] < x {
+			ans[t[len(t)-1]] = x
+			t = t[:len(t)-1]
+		}
+		j := len(s) - 1
+		for j >= 0 && nums[s[j]] < x {
+			j--
+		}
+		t = append(t, s[j+1:]...)
+		s = append(s[:j+1], i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2454 Next Greater Element IV.rs](./2454%20Next%20Greater%20Element%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-element-iv/description/
+
+impl Solution {
+    pub fn second_greater_element(nums: Vec<i32>) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2454](https://leetcode.cn/problems/next-greater-element-iv/description/) · [LeetCode #2454](https://leetcode.com/problems/next-greater-element-iv/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-reach-destination-in-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-reach-destination-in-directed-graph/description/) · [源码文件](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-reach-destination-in-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-reach-destination-in-directed-graph/description/) | 源码：[JavaScript](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.js) · [Go](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.go) · [Rust](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3604 Minimum Time to Reach Destination in Directed Graph.js](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.js)
 
 ```javascript
@@ -218,10 +220,157 @@ var minTime = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[3604 Minimum Time to Reach Destination in Directed Graph.go](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-reach-destination-in-directed-graph/description/
+
+import "math"
+
+type dijkstraItem3604 struct {
+	t, u int
+}
+
+type dijkstraHeap3604 []dijkstraItem3604
+
+func (h *dijkstraHeap3604) push(v dijkstraItem3604) {
+	*h = append(*h, v)
+	i := len(*h) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if (*h)[i].t >= (*h)[p].t {
+			break
+		}
+		(*h)[i], (*h)[p] = (*h)[p], (*h)[i]
+		i = p
+	}
+}
+
+func (h *dijkstraHeap3604) pop() dijkstraItem3604 {
+	s := *h
+	top := s[0]
+	last := s[len(s)-1]
+	s = s[:len(s)-1]
+	n := len(s)
+	if n > 0 {
+		s[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < n && s[l].t < s[best].t {
+				best = l
+			}
+			if r < n && s[r].t < s[best].t {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			s[i], s[best] = s[best], s[i]
+			i = best
+		}
+	}
+	*h = s
+	return top
+}
+
+func minTime(n int, edges [][]int) int {
+	type edge struct {
+		v, s, e int
+	}
+	adj := make([][]edge, n)
+	for _, ed := range edges {
+		adj[ed[0]] = append(adj[ed[0]], edge{ed[1], ed[2], ed[3]})
+	}
+
+	best := make([]int, n)
+	for i := range best {
+		best[i] = math.MaxInt
+	}
+	best[0] = 0
+
+	var h dijkstraHeap3604
+	h.push(dijkstraItem3604{0, 0})
+
+	for len(h) > 0 {
+		cur := h.pop()
+		curr, u := cur.t, cur.u
+		if curr != best[u] {
+			continue
+		}
+		if u == n-1 {
+			return curr
+		}
+		for _, ed := range adj[u] {
+			if curr > ed.e {
+				continue
+			}
+			next := max(curr, ed.s) + 1
+			if next < best[ed.v] {
+				best[ed.v] = next
+				h.push(dijkstraItem3604{next, ed.v})
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3604 Minimum Time to Reach Destination in Directed Graph.rs](./3604%20Minimum%20Time%20to%20Reach%20Destination%20in%20Directed%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-reach-destination-in-directed-graph/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_time(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut adj = vec![Vec::new(); n];
+        for e in &edges {
+            adj[e[0] as usize].push((e[1] as usize, e[2], e[3]));
+        }
+
+        let mut best = vec![i32::MAX; n];
+        best[0] = 0;
+        let mut heap = BinaryHeap::new();
+        heap.push(Reverse((0i32, 0usize)));
+
+        while let Some(Reverse((curr, u))) = heap.pop() {
+            if curr != best[u] {
+                continue;
+            }
+            if u == n - 1 {
+                return curr;
+            }
+            for &(v, s, e) in &adj[u] {
+                if curr > e {
+                    continue;
+                }
+                let next = curr.max(s) + 1;
+                if next < best[v] {
+                    best[v] = next;
+                    heap.push(Reverse((next, v)));
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3604](https://leetcode.cn/problems/minimum-time-to-reach-destination-in-directed-graph/description/) · [LeetCode #3604](https://leetcode.com/problems/minimum-time-to-reach-destination-in-directed-graph/description/)。

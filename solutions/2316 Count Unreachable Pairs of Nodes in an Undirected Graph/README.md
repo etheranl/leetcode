@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/) · [源码文件](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/) | 源码：[JavaScript](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.js) · [Go](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.go) · [Rust](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2316 Count Unreachable Pairs of Nodes in an Undirected Graph.js](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.js)
 
 ```javascript
@@ -136,9 +138,89 @@ function countPairs(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2316 Count Unreachable Pairs of Nodes in an Undirected Graph.go](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/
+
+func countPairs(n int, edges [][]int) (ans int64) {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	vis := make([]bool, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if vis[i] {
+			return 0
+		}
+		vis[i] = true
+		cnt := 1
+		for _, j := range g[i] {
+			cnt += dfs(j)
+		}
+		return cnt
+	}
+	var s int64
+	for i := 0; i < n; i++ {
+		t := int64(dfs(i))
+		ans += s * t
+		s += t
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2316 Count Unreachable Pairs of Nodes in an Undirected Graph.rs](./2316%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/
+
+impl Solution {
+    pub fn count_pairs(n: i32, edges: Vec<Vec<i32>>) -> i64 {
+        let n = n as usize;
+        let mut g = vec![vec![]; n];
+        let mut vis = vec![false; n];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        fn dfs(g: &Vec<Vec<usize>>, vis: &mut Vec<bool>, u: usize) -> i64 {
+            if vis[u] {
+                return 0;
+            }
+            vis[u] = true;
+            let mut cnt = 1;
+            for &v in &g[u] {
+                cnt += dfs(g, vis, v);
+            }
+            cnt
+        }
+
+        let mut ans = 0;
+        let mut s = 0;
+        for u in 0..n {
+            let t = dfs(&g, &mut vis, u);
+            ans += t * s;
+            s += t;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2316](https://leetcode.cn/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/) · [LeetCode #2316](https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/description/)。

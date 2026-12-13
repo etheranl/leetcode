@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/restore-ip-addresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-ip-addresses/description/) · [源码文件](./93%20Restore%20IP%20Addresses.js)
+> [力扣中文题面](https://leetcode.cn/problems/restore-ip-addresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-ip-addresses/description/) | 源码：[JavaScript](./93%20Restore%20IP%20Addresses.js) · [Go](./93%20Restore%20IP%20Addresses.go) · [Rust](./93%20Restore%20IP%20Addresses.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[93 Restore IP Addresses.js](./93%20Restore%20IP%20Addresses.js)
 
 ```javascript
@@ -133,9 +135,89 @@ var restoreIpAddresses = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[93 Restore IP Addresses.go](./93%20Restore%20IP%20Addresses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/restore-ip-addresses/description/
+
+func restoreIpAddresses(s string) (ans []string) {
+	n := len(s)
+	t := []string{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= n && len(t) == 4 {
+			ans = append(ans, strings.Join(t, "."))
+			return
+		}
+		if i >= n || len(t) == 4 {
+			return
+		}
+		x := 0
+		for j := i; j < i+3 && j < n; j++ {
+			x = x*10 + int(s[j]-'0')
+			if x > 255 || (j > i && s[i] == '0') {
+				break
+			}
+			t = append(t, s[i:j+1])
+			dfs(j + 1)
+			t = t[:len(t)-1]
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[93 Restore IP Addresses.rs](./93%20Restore%20IP%20Addresses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/restore-ip-addresses/description/
+
+impl Solution {
+    fn is_component(slice: &str) -> bool {
+        if slice.starts_with('0') {
+            slice.len() == 1
+        } else {
+            slice.parse::<u8>().is_ok()
+        }
+    }
+
+    pub fn restore_ip_addresses(s: String) -> Vec<String> {
+        let mut result = Vec::new();
+
+        for length_1 in 1.max(s.len().saturating_sub(9))..=3.min(s.len().saturating_sub(3)) {
+            let (first, s) = s.split_at(length_1);
+
+            if Self::is_component(first) {
+                for length_2 in 1.max(s.len().saturating_sub(6))..=3.min(s.len().saturating_sub(2)) {
+                    let (second, s) = s.split_at(length_2);
+
+                    if Self::is_component(second) {
+                        for length_3 in 1.max(s.len().saturating_sub(3))..=3.min(s.len().saturating_sub(1)) {
+                            let (third, s) = s.split_at(length_3);
+
+                            if Self::is_component(third) && Self::is_component(s) {
+                                result.push(format!("{first}.{second}.{third}.{s}"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #93](https://leetcode.cn/problems/restore-ip-addresses/description/) · [LeetCode #93](https://leetcode.com/problems/restore-ip-addresses/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/employee-importance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employee-importance/description/) · [源码文件](./690%20Employee%20Importance.js)
+> [力扣中文题面](https://leetcode.cn/problems/employee-importance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employee-importance/description/) | 源码：[JavaScript](./690%20Employee%20Importance.js) · [Go](./690%20Employee%20Importance.go)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[690 Employee Importance.js](./690%20Employee%20Importance.js)
 
 ```javascript
@@ -137,9 +139,42 @@ var GetImportance = function (employees, id) {
 };
 ```
 
+### Go
+
+> 源码：[690 Employee Importance.go](./690%20Employee%20Importance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/employee-importance/description/
+
+/**
+ * Definition for Employee.
+ * type Employee struct {
+ *     Id int
+ *     Importance int
+ *     Subordinates []int
+ * }
+ */
+
+func getImportance(employees []*Employee, id int) int {
+	d := map[int]*Employee{}
+	for _, e := range employees {
+		d[e.Id] = e
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		s := d[i].Importance
+		for _, j := range d[i].Subordinates {
+			s += dfs(j)
+		}
+		return s
+	}
+	return dfs(id)
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #690](https://leetcode.cn/problems/employee-importance/description/) · [LeetCode #690](https://leetcode.com/problems/employee-importance/description/)。

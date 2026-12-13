@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`动态规划`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-longest-increasing-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-longest-increasing-subsequence/description/) · [源码文件](./673%20Number%20of%20Longest%20Increasing%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-longest-increasing-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-longest-increasing-subsequence/description/) | 源码：[JavaScript](./673%20Number%20of%20Longest%20Increasing%20Subsequence.js) · [Go](./673%20Number%20of%20Longest%20Increasing%20Subsequence.go) · [Rust](./673%20Number%20of%20Longest%20Increasing%20Subsequence.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[673 Number of Longest Increasing Subsequence.js](./673%20Number%20of%20Longest%20Increasing%20Subsequence.js)
 
 ```javascript
@@ -133,9 +135,82 @@ function findNumberOfLIS(nums) {
 }
 ```
 
+### Go
+
+> 源码：[673 Number of Longest Increasing Subsequence.go](./673%20Number%20of%20Longest%20Increasing%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-longest-increasing-subsequence/description/
+
+func findNumberOfLIS(nums []int) (ans int) {
+	n, mx := len(nums), 0
+	f := make([]int, n)
+	cnt := make([]int, n)
+	for i := range f {
+		f[i], cnt[i] = 1, 1
+	}
+	for i, x := range nums {
+		for j, y := range nums[:i] {
+			if y < x {
+				if f[i] < f[j]+1 {
+					f[i] = f[j] + 1
+					cnt[i] = cnt[j]
+				} else if f[i] == f[j]+1 {
+					cnt[i] += cnt[j]
+				}
+			}
+		}
+		if mx < f[i] {
+			mx = f[i]
+			ans = cnt[i]
+		} else if mx == f[i] {
+			ans += cnt[i]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[673 Number of Longest Increasing Subsequence.rs](./673%20Number%20of%20Longest%20Increasing%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-longest-increasing-subsequence/description/
+
+impl Solution {
+    pub fn find_number_of_lis(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0;
+        let mut mx = 0;
+        let mut f = vec![1; n];
+        let mut cnt = vec![1; n];
+        for i in 0..n {
+            for j in 0..i {
+                if nums[j] < nums[i] {
+                    if f[i] < f[j] + 1 {
+                        f[i] = f[j] + 1;
+                        cnt[i] = cnt[j];
+                    } else if f[i] == f[j] + 1 {
+                        cnt[i] += cnt[j];
+                    }
+                }
+            }
+            if mx < f[i] {
+                mx = f[i];
+                ans = cnt[i];
+            } else if mx == f[i] {
+                ans += cnt[i];
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #673](https://leetcode.cn/problems/number-of-longest-increasing-subsequence/description/) · [LeetCode #673](https://leetcode.com/problems/number-of-longest-increasing-subsequence/description/)。

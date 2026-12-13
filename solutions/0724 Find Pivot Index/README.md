@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-pivot-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-pivot-index/description/) · [源码文件](./724%20Find%20Pivot%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-pivot-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-pivot-index/description/) | 源码：[JavaScript](./724%20Find%20Pivot%20Index.js) · [Go](./724%20Find%20Pivot%20Index.go) · [Rust](./724%20Find%20Pivot%20Index.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[724 Find Pivot Index.js](./724%20Find%20Pivot%20Index.js)
 
 ```javascript
@@ -149,9 +151,54 @@ var pivotIndex = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[724 Find Pivot Index.go](./724%20Find%20Pivot%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-pivot-index/description/
+
+func pivotIndex(nums []int) int {
+	var left, right int
+	for _, x := range nums {
+		right += x
+	}
+	for i, x := range nums {
+		right -= x
+		if left == right {
+			return i
+		}
+		left += x
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[724 Find Pivot Index.rs](./724%20Find%20Pivot%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-pivot-index/description/
+
+impl Solution {
+    pub fn pivot_index(nums: Vec<i32>) -> i32 {
+        let (mut left, mut right): (i32, i32) = (0, nums.iter().sum());
+        for i in 0..nums.len() {
+            right -= nums[i];
+            if left == right {
+                return i as i32;
+            }
+            left += nums[i];
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #724](https://leetcode.cn/problems/find-pivot-index/description/) · [LeetCode #724](https://leetcode.com/problems/find-pivot-index/description/)。

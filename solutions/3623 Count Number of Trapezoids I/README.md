@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-trapezoids-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-trapezoids-i/description/) · [源码文件](./3623%20Count%20Number%20of%20Trapezoids%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-trapezoids-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-trapezoids-i/description/) | 源码：[JavaScript](./3623%20Count%20Number%20of%20Trapezoids%20I.js) · [Go](./3623%20Count%20Number%20of%20Trapezoids%20I.go) · [Rust](./3623%20Count%20Number%20of%20Trapezoids%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3623 Count Number of Trapezoids I.js](./3623%20Count%20Number%20of%20Trapezoids%20I.js)
 
 ```javascript
@@ -147,9 +149,61 @@ function countTrapezoids(points) {
 }
 ```
 
+### Go
+
+> 源码：[3623 Count Number of Trapezoids I.go](./3623%20Count%20Number%20of%20Trapezoids%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-trapezoids-i/description/
+
+func countTrapezoids(points [][]int) int {
+	const mod = 1_000_000_007
+	cnt := make(map[int]int)
+	for _, p := range points {
+		cnt[p[1]]++
+	}
+
+	var ans, s int64
+	for _, v := range cnt {
+		t := int64(v) * int64(v-1) / 2
+		ans = (ans + s*t) % mod
+		s += t
+	}
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3623 Count Number of Trapezoids I.rs](./3623%20Count%20Number%20of%20Trapezoids%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-trapezoids-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_trapezoids(points: Vec<Vec<i32>>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut cnt: HashMap<i32, i64> = HashMap::new();
+        for p in points {
+            *cnt.entry(p[1]).or_insert(0) += 1;
+        }
+        let mut ans = 0i64;
+        let mut s = 0i64;
+        for &v in cnt.values() {
+            let t = v * (v - 1) / 2 % MOD;
+            ans = (ans + s * t) % MOD;
+            s = (s + t) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3623](https://leetcode.cn/problems/count-number-of-trapezoids-i/description/) · [LeetCode #3623](https://leetcode.com/problems/count-number-of-trapezoids-i/description/)。

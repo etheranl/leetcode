@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-town-judge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-town-judge/description/) · [源码文件](./997%20Find%20the%20Town%20Judge.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-town-judge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-town-judge/description/) | 源码：[JavaScript](./997%20Find%20the%20Town%20Judge.js) · [Go](./997%20Find%20the%20Town%20Judge.go) · [Rust](./997%20Find%20the%20Town%20Judge.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[997 Find the Town Judge.js](./997%20Find%20the%20Town%20Judge.js)
 
 ```javascript
@@ -131,9 +133,63 @@ function findJudge(n, trust) {
 }
 ```
 
+### Go
+
+> 源码：[997 Find the Town Judge.go](./997%20Find%20the%20Town%20Judge.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-town-judge/description/
+
+func findJudge(n int, trust [][]int) int {
+	cnt1 := make([]int, n+1)
+	cnt2 := make([]int, n+1)
+	for _, t := range trust {
+		a, b := t[0], t[1]
+		cnt1[a]++
+		cnt2[b]++
+	}
+	for i := 1; i <= n; i++ {
+		if cnt1[i] == 0 && cnt2[i] == n-1 {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[997 Find the Town Judge.rs](./997%20Find%20the%20Town%20Judge.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-town-judge/description/
+
+impl Solution {
+    pub fn find_judge(n: i32, trust: Vec<Vec<i32>>) -> i32 {
+        let mut cnt1 = vec![0; (n + 1) as usize];
+        let mut cnt2 = vec![0; (n + 1) as usize];
+
+        for t in trust.iter() {
+            let a = t[0] as usize;
+            let b = t[1] as usize;
+            cnt1[a] += 1;
+            cnt2[b] += 1;
+        }
+
+        for i in 1..=n as usize {
+            if cnt1[i] == 0 && cnt2[i] == (n as usize) - 1 {
+                return i as i32;
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #997](https://leetcode.cn/problems/find-the-town-judge/description/) · [LeetCode #997](https://leetcode.com/problems/find-the-town-judge/description/)。

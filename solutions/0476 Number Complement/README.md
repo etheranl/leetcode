@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-complement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-complement/description/) · [源码文件](./476%20Number%20Complement.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-complement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-complement/description/) | 源码：[JavaScript](./476%20Number%20Complement.js) · [Go](./476%20Number%20Complement.go) · [Rust](./476%20Number%20Complement.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[476 Number Complement.js](./476%20Number%20Complement.js)
 
 ```javascript
@@ -124,9 +126,38 @@ var findComplement = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[476 Number Complement.go](./476%20Number%20Complement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-complement/description/
+
+func findComplement(num int) int {
+	return num ^ ((1 << bits.Len(uint(num))) - 1)
+}
+```
+
+### Rust
+
+> 源码：[476 Number Complement.rs](./476%20Number%20Complement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-complement/description/
+
+impl Solution {
+    pub fn find_complement(num: i32) -> i32 {
+        let mask = (1_i32 << (32 - num.leading_zeros())).wrapping_sub(1);
+
+        !num & mask
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #476](https://leetcode.cn/problems/number-complement/description/) · [LeetCode #476](https://leetcode.com/problems/number-complement/description/)。

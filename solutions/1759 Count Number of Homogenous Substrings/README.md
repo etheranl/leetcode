@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-homogenous-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-homogenous-substrings/description/) · [源码文件](./1759%20Count%20Number%20of%20Homogenous%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-homogenous-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-homogenous-substrings/description/) | 源码：[JavaScript](./1759%20Count%20Number%20of%20Homogenous%20Substrings.js) · [Go](./1759%20Count%20Number%20of%20Homogenous%20Substrings.go) · [Rust](./1759%20Count%20Number%20of%20Homogenous%20Substrings.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1759 Count Number of Homogenous Substrings.js](./1759%20Count%20Number%20of%20Homogenous%20Substrings.js)
 
 ```javascript
@@ -119,9 +121,57 @@ function countHomogenous(s) {
 }
 ```
 
+### Go
+
+> 源码：[1759 Count Number of Homogenous Substrings.go](./1759%20Count%20Number%20of%20Homogenous%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-homogenous-substrings/description/
+
+func countHomogenous(s string) (ans int) {
+	n := len(s)
+	const mod int = 1e9 + 7
+	for i, j := 0, 0; i < n; i = j {
+		j = i
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		cnt := j - i
+		ans += (1 + cnt) * cnt / 2
+		ans %= mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1759 Count Number of Homogenous Substrings.rs](./1759%20Count%20Number%20of%20Homogenous%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-homogenous-substrings/description/
+
+impl Solution {
+    pub fn count_homogenous(s: String) -> i32 {
+        const MOD: usize = (1e9 as usize) + 7;
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut ans = 0;
+        let mut i = 0;
+        for j in 0..n {
+            if s[i] != s[j] {
+                i = j;
+            }
+            ans = (ans + j - i + 1) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1759](https://leetcode.cn/problems/count-number-of-homogenous-substrings/description/) · [LeetCode #1759](https://leetcode.com/problems/count-number-of-homogenous-substrings/description/)。

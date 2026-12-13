@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-furthest-houses-with-different-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-furthest-houses-with-different-colors/description/) · [源码文件](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-furthest-houses-with-different-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-furthest-houses-with-different-colors/description/) | 源码：[JavaScript](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.js) · [Go](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.go) · [Rust](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2078 Two Furthest Houses With Different Colors.js](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.js)
 
 ```javascript
@@ -133,9 +135,58 @@ function maxDistance(colors) {
 }
 ```
 
+### Go
+
+> 源码：[2078 Two Furthest Houses With Different Colors.go](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-furthest-houses-with-different-colors/description/
+
+func maxDistance(colors []int) int {
+	n := len(colors)
+	if colors[0] != colors[n-1] {
+		return n - 1
+	}
+	i, j := 1, n-2
+	for colors[i] == colors[0] {
+		i++
+	}
+	for colors[j] == colors[0] {
+		j--
+	}
+	return max(n-i-1, j)
+}
+```
+
+### Rust
+
+> 源码：[2078 Two Furthest Houses With Different Colors.rs](./2078%20Two%20Furthest%20Houses%20With%20Different%20Colors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-furthest-houses-with-different-colors/description/
+
+impl Solution {
+    pub fn max_distance(colors: Vec<i32>) -> i32 {
+        let n = colors.len();
+        if colors[0] != colors[n - 1] {
+            return (n - 1) as i32;
+        }
+        let mut i = 1;
+        while colors[i] == colors[0] {
+            i += 1;
+        }
+        let mut j = n - 2;
+        while colors[j] == colors[0] {
+            j -= 1;
+        }
+        std::cmp::max((n - i - 1) as i32, j as i32)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2078](https://leetcode.cn/problems/two-furthest-houses-with-different-colors/description/) · [LeetCode #2078](https://leetcode.com/problems/two-furthest-houses-with-different-colors/description/)。

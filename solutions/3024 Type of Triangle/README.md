@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`多边形`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/type-of-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/type-of-triangle/description/) · [源码文件](./3024%20Type%20of%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/type-of-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/type-of-triangle/description/) | 源码：[JavaScript](./3024%20Type%20of%20Triangle.js) · [Go](./3024%20Type%20of%20Triangle.go) · [Rust](./3024%20Type%20of%20Triangle.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3024 Type of Triangle.js](./3024%20Type%20of%20Triangle.js)
 
 ```javascript
@@ -129,9 +131,77 @@ function triangleType(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3024 Type of Triangle.go](./3024%20Type%20of%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/type-of-triangle/description/
+
+func triangleType(nums []int) string {
+	sort.Ints(nums)
+	if nums[0]+nums[1] <= nums[2] {
+		return "none"
+	}
+	if nums[0] == nums[2] {
+		return "equilateral"
+	}
+	if nums[0] == nums[1] || nums[1] == nums[2] {
+		return "isosceles"
+	}
+	return "scalene"
+}
+```
+
+### Rust
+
+> 源码：[3024 Type of Triangle.rs](./3024%20Type%20of%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/type-of-triangle/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn triangle_type(nums: Vec<i32>) -> String {
+        const BUFFER: &str = "isoscelescalenequilateral";
+
+        let isosceles = &BUFFER[..9];
+        let scalene = &BUFFER[8..15];
+        let equilateral = &BUFFER[14..];
+        let [mut a, mut b, mut c] = <[_; 3]>::map(nums.try_into().ok().unwrap(), i32::cast_unsigned);
+
+        'block: {
+            let max = if b > a {
+                if c > b { &mut c } else { &mut b }
+            } else if c > a {
+                &mut c
+            } else {
+                break 'block;
+            };
+
+            mem::swap(&mut a, max);
+        }
+
+        String::from(if b + c > a {
+            if a == b {
+                if a == c { equilateral } else { isosceles }
+            } else if a == c || b == c {
+                isosceles
+            } else {
+                scalene
+            }
+        } else {
+            "none"
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3024](https://leetcode.cn/problems/type-of-triangle/description/) · [LeetCode #3024](https://leetcode.com/problems/type-of-triangle/description/)。

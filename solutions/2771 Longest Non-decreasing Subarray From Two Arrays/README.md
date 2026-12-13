@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-non-decreasing-subarray-from-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-non-decreasing-subarray-from-two-arrays/description/) · [源码文件](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-non-decreasing-subarray-from-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-non-decreasing-subarray-from-two-arrays/description/) | 源码：[JavaScript](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.js) · [Go](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.go) · [Rust](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2771 Longest Non-decreasing Subarray From Two Arrays.js](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.js)
 
 ```javascript
@@ -168,9 +170,89 @@ function maxNonDecreasingLength(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2771 Longest Non-decreasing Subarray From Two Arrays.go](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-non-decreasing-subarray-from-two-arrays/description/
+
+func maxNonDecreasingLength(nums1 []int, nums2 []int) int {
+	n := len(nums1)
+	f, g, ans := 1, 1, 1
+	for i := 1; i < n; i++ {
+		ff, gg := 1, 1
+		if nums1[i] >= nums1[i-1] {
+			ff = max(ff, f+1)
+		}
+		if nums1[i] >= nums2[i-1] {
+			ff = max(ff, g+1)
+		}
+		if nums2[i] >= nums1[i-1] {
+			gg = max(gg, f+1)
+		}
+		if nums2[i] >= nums2[i-1] {
+			gg = max(gg, g+1)
+		}
+		f, g = ff, gg
+		ans = max(ans, max(f, g))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2771 Longest Non-decreasing Subarray From Two Arrays.rs](./2771%20Longest%20Non-decreasing%20Subarray%20From%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-non-decreasing-subarray-from-two-arrays/description/
+
+use std::{iter, mem};
+
+impl Solution {
+    pub fn max_non_decreasing_length(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut prev_1 = 0;
+        let mut length_1 = 0;
+        let mut prev_2 = 0;
+        let mut length_2 = 0;
+        let mut result = 0;
+
+        iter::zip(nums1, nums2).for_each(|(num1, num2)| {
+            let (mut x, mut y) = (num1.cast_unsigned(), num2.cast_unsigned());
+
+            if y < x {
+                mem::swap(&mut x, &mut y);
+            }
+
+            let new_length_1 = if x < prev_1 {
+                1
+            } else {
+                (if x < prev_2 { length_1 } else { length_2 }) + 1
+            };
+
+            let new_length_2 = if y < prev_1 {
+                1
+            } else {
+                (if y < prev_2 { length_1 } else { length_2 }) + 1
+            };
+
+            prev_1 = x;
+            length_1 = new_length_1;
+            prev_2 = y;
+            length_2 = new_length_2;
+            result = u32::max(result, length_2);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2771](https://leetcode.cn/problems/longest-non-decreasing-subarray-from-two-arrays/description/) · [LeetCode #2771](https://leetcode.com/problems/longest-non-decreasing-subarray-from-two-arrays/description/)。

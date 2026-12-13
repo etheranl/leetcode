@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/out-of-boundary-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/out-of-boundary-paths/description/) · [源码文件](./576%20Out%20of%20Boundary%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/out-of-boundary-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/out-of-boundary-paths/description/) | 源码：[JavaScript](./576%20Out%20of%20Boundary%20Paths.js) · [Go](./576%20Out%20of%20Boundary%20Paths.go) · [Rust](./576%20Out%20of%20Boundary%20Paths.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[576 Out of Boundary Paths.js](./576%20Out%20of%20Boundary%20Paths.js)
 
 ```javascript
@@ -130,9 +132,103 @@ var findPaths = function (m, n, maxMove, startRow, startColumn) {
 };
 ```
 
+### Go
+
+> 源码：[576 Out of Boundary Paths.go](./576%20Out%20of%20Boundary%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/out-of-boundary-paths/description/
+
+func findPaths(m int, n int, maxMove int, startRow int, startColumn int) int {
+	f := make([][][]int, m)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, maxMove+1)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	const mod int = 1e9 + 7
+	var dfs func(int, int, int) int
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	dfs = func(i, j, k int) int {
+		if i < 0 || i >= m || j < 0 || j >= n {
+			if k >= 0 {
+				return 1
+			}
+			return 0
+		}
+		if k <= 0 {
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		ans := 0
+		for d := 0; d < 4; d++ {
+			x, y := i+dirs[d], j+dirs[d+1]
+			ans = (ans + dfs(x, y, k-1)) % mod
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(startRow, startColumn, maxMove)
+}
+```
+
+### Rust
+
+> 源码：[576 Out of Boundary Paths.rs](./576%20Out%20of%20Boundary%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/out-of-boundary-paths/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn find_paths(m: i32, n: i32, max_move: i32, start_row: i32, start_column: i32) -> i32 {
+        let modulus = 1_000_000_007;
+        let m = m as usize;
+        let n = n as usize;
+        let max_move = max_move as usize;
+        let start_row = start_row as usize;
+        let start_column = start_column as usize;
+        let mut result = 0;
+        let mut cache = vec![0_u32; n * m];
+        let mut temp = vec![0_u32; n * m];
+
+        for current_max_move in (0..max_move).rev() {
+            let border = u32::from(current_max_move == max_move - 1);
+
+            for y in start_row.saturating_sub(current_max_move)..(start_row + current_max_move + 1).min(m) {
+                let x_max_move = current_max_move - start_row.abs_diff(y);
+
+                for x in start_column.saturating_sub(x_max_move)..(start_column + x_max_move + 1).min(n) {
+                    let top = if y == 0 { border } else { cache[n * (y - 1) + x] };
+                    let left = if x == 0 { border } else { cache[n * y + (x - 1)] };
+                    let right = if x == n - 1 { border } else { cache[n * y + (x + 1)] };
+                    let bottom = if y == m - 1 { border } else { cache[n * (y + 1) + x] };
+
+                    temp[n * y + x] = (top + left + right + bottom) % modulus;
+                }
+            }
+
+            result = (result + temp[n * start_row + start_column]) % modulus;
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #576](https://leetcode.cn/problems/out-of-boundary-paths/description/) · [LeetCode #576](https://leetcode.com/problems/out-of-boundary-paths/description/)。

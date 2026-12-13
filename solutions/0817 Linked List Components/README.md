@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-components/description/) · [源码文件](./817%20Linked%20List%20Components.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-components/description/) | 源码：[JavaScript](./817%20Linked%20List%20Components.js) · [Go](./817%20Linked%20List%20Components.go) · [Rust](./817%20Linked%20List%20Components.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[817 Linked List Components.js](./817%20Linked%20List%20Components.js)
 
 ```javascript
@@ -121,9 +123,90 @@ var numComponents = function (head, nums) {
 };
 ```
 
+### Go
+
+> 源码：[817 Linked List Components.go](./817%20Linked%20List%20Components.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-components/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func numComponents(head *ListNode, nums []int) int {
+	s := map[int]bool{}
+	for _, v := range nums {
+		s[v] = true
+	}
+	ans := 0
+	for head != nil {
+		for head != nil && !s[head.Val] {
+			head = head.Next
+		}
+		if head != nil {
+			ans++
+		}
+		for head != nil && s[head.Val] {
+			head = head.Next
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[817 Linked List Components.rs](./817%20Linked%20List%20Components.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/linked-list-components/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+use std::collections::HashSet;
+impl Solution {
+    pub fn num_components(head: Option<Box<ListNode>>, nums: Vec<i32>) -> i32 {
+        let set = nums.into_iter().collect::<HashSet<i32>>();
+        let mut res = 0;
+        let mut in_set = false;
+        let mut cur = &head;
+        while let Some(node) = cur {
+            if set.contains(&node.val) {
+                if !in_set {
+                    in_set = true;
+                    res += 1;
+                }
+            } else {
+                in_set = false;
+            }
+            cur = &node.next;
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #817](https://leetcode.cn/problems/linked-list-components/description/) · [LeetCode #817](https://leetcode.com/problems/linked-list-components/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-zigzag-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zigzag-arrays-ii/description/) · [源码文件](./3700%20Number%20of%20ZigZag%20Arrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-zigzag-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zigzag-arrays-ii/description/) | 源码：[JavaScript](./3700%20Number%20of%20ZigZag%20Arrays%20II.js) · [Go](./3700%20Number%20of%20ZigZag%20Arrays%20II.go) · [Rust](./3700%20Number%20of%20ZigZag%20Arrays%20II.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3700 Number of ZigZag Arrays II.js](./3700%20Number%20of%20ZigZag%20Arrays%20II.js)
 
 ```javascript
@@ -190,9 +192,174 @@ var zigZagArrays = function(n, l, r) {
 };
 ```
 
+### Go
+
+> 源码：[3700 Number of ZigZag Arrays II.go](./3700%20Number%20of%20ZigZag%20Arrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-zigzag-arrays-ii/description/
+
+func zigZagArrays(n int, l int, r int) int {
+	const mod = 1_000_000_007
+	m := r - l + 1
+	size := 2 * m
+	trans := make([][]int, size)
+	for i := range trans {
+		trans[i] = make([]int, size)
+	}
+	for x := 0; x < m; x++ {
+		for y := 0; y < x; y++ {
+			trans[y][m+x] = 1
+		}
+	}
+	for x := 0; x < m; x++ {
+		for y := x + 1; y < m; y++ {
+			trans[m+y][x] = 1
+		}
+	}
+	power := matrixPow(trans, n-1, mod)
+	init := make([]int, size)
+	for i := range init {
+		init[i] = 1
+	}
+	result := mulVec(power, init, mod)
+	ans := 0
+	for _, v := range result {
+		ans = (ans + v) % mod
+	}
+	return ans
+}
+
+func mulVec(mat [][]int, vec []int, mod int) []int {
+	n := len(mat)
+	res := make([]int, n)
+	for i := 0; i < n; i++ {
+		sum := 0
+		for j := 0; j < n; j++ {
+			sum = (sum + mat[i][j]*vec[j]) % mod
+		}
+		res[i] = sum
+	}
+	return res
+}
+
+func mulMat(a, b [][]int, mod int) [][]int {
+	n := len(a)
+	res := make([][]int, n)
+	for i := range res {
+		res[i] = make([]int, n)
+	}
+	for i := 0; i < n; i++ {
+		for k := 0; k < n; k++ {
+			if a[i][k] == 0 {
+				continue
+			}
+			aik := a[i][k]
+			for j := 0; j < n; j++ {
+				if b[k][j] == 0 {
+					continue
+				}
+				res[i][j] = (res[i][j] + aik*b[k][j]) % mod
+			}
+		}
+	}
+	return res
+}
+
+func matrixPow(mat [][]int, exp int, mod int) [][]int {
+	n := len(mat)
+	res := make([][]int, n)
+	for i := range res {
+		res[i] = make([]int, n)
+		res[i][i] = 1
+	}
+	for exp > 0 {
+		if exp&1 == 1 {
+			res = mulMat(res, mat, mod)
+		}
+		mat = mulMat(mat, mat, mod)
+		exp >>= 1
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3700 Number of ZigZag Arrays II.rs](./3700%20Number%20of%20ZigZag%20Arrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-zigzag-arrays-ii/description/
+
+impl Solution {
+    pub fn zig_zag_arrays(n: i32, l: i32, r: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let m = (r - l + 1) as usize;
+        let size = 2 * m;
+        let mut trans = vec![vec![0i64; size]; size];
+
+        for x in 0..m {
+            for y in 0..x {
+                trans[y][m + x] = 1;
+            }
+        }
+        for x in 0..m {
+            for y in (x + 1)..m {
+                trans[m + y][x] = 1;
+            }
+        }
+
+        fn mul_mat(a: &[Vec<i64>], b: &[Vec<i64>]) -> Vec<Vec<i64>> {
+            const MOD: i64 = 1_000_000_007;
+            let n = a.len();
+            let mut res = vec![vec![0i64; n]; n];
+            for i in 0..n {
+                for k in 0..n {
+                    let aik = a[i][k];
+                    if aik == 0 {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if b[k][j] != 0 {
+                            res[i][j] = (res[i][j] + aik * b[k][j]) % MOD;
+                        }
+                    }
+                }
+            }
+            res
+        }
+
+        fn matrix_pow(mut mat: Vec<Vec<i64>>, mut exp: u64) -> Vec<Vec<i64>> {
+            let n = mat.len();
+            let mut res = vec![vec![0i64; n]; n];
+            for i in 0..n {
+                res[i][i] = 1;
+            }
+            while exp > 0 {
+                if exp & 1 == 1 {
+                    res = mul_mat(&res, &mat);
+                }
+                mat = mul_mat(&mat, &mat);
+                exp >>= 1;
+            }
+            res
+        }
+
+        let power = matrix_pow(trans, (n - 1) as u64);
+        let mut ans = 0i64;
+        for row in &power {
+            for &val in row {
+                ans = (ans + val) % MOD;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3700](https://leetcode.cn/problems/number-of-zigzag-arrays-ii/description/) · [LeetCode #3700](https://leetcode.com/problems/number-of-zigzag-arrays-ii/description/)。

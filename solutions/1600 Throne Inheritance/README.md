@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`设计`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/throne-inheritance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/throne-inheritance/description/) · [源码文件](./1600%20Throne%20Inheritance.js)
+> [力扣中文题面](https://leetcode.cn/problems/throne-inheritance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/throne-inheritance/description/) | 源码：[JavaScript](./1600%20Throne%20Inheritance.js) · [Go](./1600%20Throne%20Inheritance.go) · [Rust](./1600%20Throne%20Inheritance.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1600 Throne Inheritance.js](./1600%20Throne%20Inheritance.js)
 
 ```javascript
@@ -171,9 +173,139 @@ class ThroneInheritance {
 }
 ```
 
+### Go
+
+> 源码：[1600 Throne Inheritance.go](./1600%20Throne%20Inheritance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/throne-inheritance/description/
+
+type ThroneInheritance struct {
+	king string
+	dead map[string]bool
+	g    map[string][]string
+}
+
+func Constructor(kingName string) ThroneInheritance {
+	return ThroneInheritance{kingName, map[string]bool{}, map[string][]string{}}
+}
+
+func (this *ThroneInheritance) Birth(parentName string, childName string) {
+	this.g[parentName] = append(this.g[parentName], childName)
+}
+
+func (this *ThroneInheritance) Death(name string) {
+	this.dead[name] = true
+}
+
+func (this *ThroneInheritance) GetInheritanceOrder() (ans []string) {
+	var dfs func(string)
+	dfs = func(x string) {
+		if !this.dead[x] {
+			ans = append(ans, x)
+		}
+		for _, y := range this.g[x] {
+			dfs(y)
+		}
+	}
+	dfs(this.king)
+	return
+}
+
+/**
+ * Your ThroneInheritance object will be instantiated and called as such:
+ * obj := Constructor(kingName);
+ * obj.Birth(parentName,childName);
+ * obj.Death(name);
+ * param_3 := obj.GetInheritanceOrder();
+ */
+```
+
+### Rust
+
+> 源码：[1600 Throne Inheritance.rs](./1600%20Throne%20Inheritance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/throne-inheritance/description/
+
+use std::collections::HashMap;
+use std::convert;
+use std::rc::Rc;
+
+struct Person {
+    name: Rc<str>,
+    children: Vec<usize>,
+    alive: bool,
+}
+
+pub struct ThroneInheritance {
+    string_to_id: HashMap<Rc<str>, usize>,
+    persons: Vec<Person>,
+}
+
+impl ThroneInheritance {
+    fn new(king_name: String) -> Self {
+        let king_name = Rc::from(king_name);
+
+        Self {
+            string_to_id: HashMap::from([(Rc::clone(&king_name), 0)]),
+            persons: vec![Person {
+                name: king_name,
+                children: Vec::new(),
+                alive: true,
+            }],
+        }
+    }
+
+    fn birth(&mut self, parent_name: String, child_name: String) {
+        let parent = self.string_to_id[convert::identity(parent_name).as_str()];
+        let child_name = Rc::from(child_name);
+        let child = self.string_to_id.len();
+
+        self.string_to_id.insert(Rc::clone(&child_name), child);
+
+        self.persons.push(Person {
+            name: child_name,
+            children: Vec::new(),
+            alive: true,
+        });
+
+        self.persons[parent].children.push(child);
+    }
+
+    fn death(&mut self, name: String) {
+        let id = self.string_to_id[convert::identity(name).as_str()];
+        let person = &mut self.persons[id];
+
+        person.alive = false;
+    }
+
+    fn get_inheritance_order(&self) -> Vec<String> {
+        fn dfs(tree: &[Person], result: &mut Vec<String>, node: usize) {
+            let person = &tree[node];
+
+            if person.alive {
+                result.push(person.name.to_string());
+            }
+
+            for &child in &person.children {
+                dfs(tree, result, child);
+            }
+        }
+
+        let mut result = Vec::new();
+
+        dfs(&self.persons, &mut result, 0);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1600](https://leetcode.cn/problems/throne-inheritance/description/) · [LeetCode #1600](https://leetcode.com/problems/throne-inheritance/description/)。

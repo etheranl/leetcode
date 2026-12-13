@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/greatest-sum-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-sum-divisible-by-three/description/) · [源码文件](./1262%20Greatest%20Sum%20Divisible%20by%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/greatest-sum-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-sum-divisible-by-three/description/) | 源码：[JavaScript](./1262%20Greatest%20Sum%20Divisible%20by%20Three.js) · [Go](./1262%20Greatest%20Sum%20Divisible%20by%20Three.go) · [Rust](./1262%20Greatest%20Sum%20Divisible%20by%20Three.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1262 Greatest Sum Divisible by Three.js](./1262%20Greatest%20Sum%20Divisible%20by%20Three.js)
 
 ```javascript
@@ -140,9 +142,70 @@ function maxSumDivThree(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1262 Greatest Sum Divisible by Three.go](./1262%20Greatest%20Sum%20Divisible%20by%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/greatest-sum-divisible-by-three/description/
+
+func maxSumDivThree(nums []int) int {
+	n := len(nums)
+	const inf = 1 << 30
+	f := make([][3]int, n+1)
+	f[0] = [3]int{0, -inf, -inf}
+	for i, x := range nums {
+		i++
+		for j := 0; j < 3; j++ {
+			f[i][j] = max(f[i-1][j], f[i-1][(j-x%3+3)%3]+x)
+		}
+	}
+	return f[n][0]
+}
+```
+
+### Rust
+
+> 源码：[1262 Greatest Sum Divisible by Three.rs](./1262%20Greatest%20Sum%20Divisible%20by%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/greatest-sum-divisible-by-three/description/
+
+impl Solution {
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        if lhs == 0 { 0 } else { lhs + rhs }
+    }
+
+    pub fn max_sum_div_three(nums: Vec<i32>) -> i32 {
+        let mut cache = (0, 0, 0);
+
+        for num in nums {
+            let num = num.cast_unsigned();
+
+            cache = match num % 3 {
+                0 => (cache.0 + num, Self::add(cache.1, num), Self::add(cache.2, num)),
+                1 => (
+                    cache.0.max(Self::add(cache.2, num)),
+                    cache.1.max(cache.0 + num),
+                    cache.2.max(Self::add(cache.1, num)),
+                ),
+                _ => (
+                    cache.0.max(Self::add(cache.1, num)),
+                    cache.1.max(Self::add(cache.2, num)),
+                    cache.2.max(cache.0 + num),
+                ),
+            };
+        }
+
+        cache.0 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1262](https://leetcode.cn/problems/greatest-sum-divisible-by-three/description/) · [LeetCode #1262](https://leetcode.com/problems/greatest-sum-divisible-by-three/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms/description/) · [源码文件](./252%20Meeting%20Rooms.js)
+> [力扣中文题面](https://leetcode.cn/problems/meeting-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-rooms/description/) | 源码：[JavaScript](./252%20Meeting%20Rooms.js) · [Go](./252%20Meeting%20Rooms.go) · [Rust](./252%20Meeting%20Rooms.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[252 Meeting Rooms.js](./252%20Meeting%20Rooms.js)
 
 ```javascript
@@ -99,9 +101,49 @@ function canAttendMeetings(intervals) {
 }
 ```
 
+### Go
+
+> 源码：[252 Meeting Rooms.go](./252%20Meeting%20Rooms.go)
+
+```go
+// @desc see:https://leetcode.com/problems/meeting-rooms/description/
+
+func canAttendMeetings(intervals [][]int) bool {
+	sort.Slice(intervals, func(i, j int) bool {
+		return intervals[i][0] < intervals[j][0]
+	})
+	for i := 1; i < len(intervals); i++ {
+		if intervals[i][0] < intervals[i-1][1] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[252 Meeting Rooms.rs](./252%20Meeting%20Rooms.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/meeting-rooms/description/
+
+impl Solution {
+    pub fn can_attend_meetings(mut intervals: Vec<Vec<i32>>) -> bool {
+        intervals.sort_by(|a, b| a[0].cmp(&b[0]));
+        for i in 1..intervals.len() {
+            if intervals[i - 1][1] > intervals[i][0] {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #252](https://leetcode.cn/problems/meeting-rooms/description/) · [LeetCode #252](https://leetcode.com/problems/meeting-rooms/description/)。

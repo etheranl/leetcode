@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-increasing-triplet-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-increasing-triplet-value/description/) · [源码文件](./3073%20Maximum%20Increasing%20Triplet%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-increasing-triplet-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-increasing-triplet-value/description/) | 源码：[JavaScript](./3073%20Maximum%20Increasing%20Triplet%20Value.js) · [Go](./3073%20Maximum%20Increasing%20Triplet%20Value.go) · [Rust](./3073%20Maximum%20Increasing%20Triplet%20Value.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3073 Maximum Increasing Triplet Value.js](./3073%20Maximum%20Increasing%20Triplet%20Value.js)
 
@@ -500,9 +502,71 @@ class TreeSet {
 }
 ```
 
+### Go
+
+> 源码：[3073 Maximum Increasing Triplet Value.go](./3073%20Maximum%20Increasing%20Triplet%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-increasing-triplet-value/description/
+
+func maximumTripletValue(nums []int) (ans int) {
+	n := len(nums)
+	right := make([]int, n)
+	right[n-1] = nums[n-1]
+	for i := n - 2; i >= 0; i-- {
+		right[i] = max(nums[i], right[i+1])
+	}
+	ts := treemap.NewWithIntComparator()
+	ts.Put(nums[0], nil)
+	for j := 1; j < n-1; j++ {
+		if right[j+1] > nums[j] {
+			val, _ := ts.Floor(nums[j] - 1)
+			if val != nil {
+				ans = max(ans, val.(int)-nums[j]+right[j+1])
+			}
+		}
+		ts.Put(nums[j], nil)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3073 Maximum Increasing Triplet Value.rs](./3073%20Maximum%20Increasing%20Triplet%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-increasing-triplet-value/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn maximum_triplet_value(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut right = vec![0; n];
+        right[n - 1] = nums[n - 1];
+        for i in (0..n - 1).rev() {
+            right[i] = nums[i].max(right[i + 1]);
+        }
+        let mut ts = BTreeSet::new();
+        ts.insert(nums[0]);
+        let mut ans = 0;
+        for j in 1..n - 1 {
+            if right[j + 1] > nums[j] {
+                if let Some(&val) = ts.range(..nums[j]).next_back() {
+                    ans = ans.max(val - nums[j] + right[j + 1]);
+                }
+            }
+            ts.insert(nums[j]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3073](https://leetcode.cn/problems/maximum-increasing-triplet-value/description/) · [LeetCode #3073](https://leetcode.com/problems/maximum-increasing-triplet-value/description/)。

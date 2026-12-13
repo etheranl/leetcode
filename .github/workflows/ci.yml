@@ -18,5 +18,13 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run full verification & template unit tests
+      - name: Run full repository verification & JS template tests
         run: npm test
+
+      - name: Verify Go template builds cleanly
+        run: go build templates/go/templates.go
+
+      - name: Verify Rust template unit tests
+        run: |
+          rustc --edition=2021 --test templates/rust/templates.rs -o /tmp/rs_tpl_test
+          /tmp/rs_tpl_test

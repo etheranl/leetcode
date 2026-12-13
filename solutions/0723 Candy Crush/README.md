@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/candy-crush/description/) · [LeetCode 英文题面](https://leetcode.com/problems/candy-crush/description/) · [源码文件](./723%20Candy%20Crush.js)
+> [力扣中文题面](https://leetcode.cn/problems/candy-crush/description/) · [LeetCode 英文题面](https://leetcode.com/problems/candy-crush/description/) | 源码：[JavaScript](./723%20Candy%20Crush.js) · [Go](./723%20Candy%20Crush.go) · [Rust](./723%20Candy%20Crush.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[723 Candy Crush.js](./723%20Candy%20Crush.js)
 
 ```javascript
@@ -149,9 +151,139 @@ function candyCrush(board) {
 }
 ```
 
+### Go
+
+> 源码：[723 Candy Crush.go](./723%20Candy%20Crush.go)
+
+```go
+// @desc see:https://leetcode.com/problems/candy-crush/description/
+
+func candyCrush(board [][]int) [][]int {
+	m := len(board)
+	n := len(board[0])
+	run := true
+
+	for run {
+		run = false
+		for i := 0; i < m; i++ {
+			for j := 2; j < n; j++ {
+				if board[i][j] != 0 && abs(board[i][j]) == abs(board[i][j-1]) && abs(board[i][j]) == abs(board[i][j-2]) {
+					run = true
+					val := abs(board[i][j])
+					board[i][j] = -val
+					board[i][j-1] = -val
+					board[i][j-2] = -val
+				}
+			}
+		}
+		for j := 0; j < n; j++ {
+			for i := 2; i < m; i++ {
+				if board[i][j] != 0 && abs(board[i][j]) == abs(board[i-1][j]) && abs(board[i][j]) == abs(board[i-2][j]) {
+					run = true
+					val := abs(board[i][j])
+					board[i][j] = -val
+					board[i-1][j] = -val
+					board[i-2][j] = -val
+				}
+			}
+		}
+		if run {
+			for j := 0; j < n; j++ {
+				k := m - 1
+				for i := m - 1; i >= 0; i-- {
+					if board[i][j] > 0 {
+						board[k][j] = board[i][j]
+						k--
+					}
+				}
+				for k >= 0 {
+					board[k][j] = 0
+					k--
+				}
+			}
+		}
+	}
+
+	return board
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[723 Candy Crush.rs](./723%20Candy%20Crush.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/candy-crush/description/
+
+impl Solution {
+    pub fn candy_crush(mut board: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = board.len();
+        let m = board[0].len();
+        let mut found = true;
+        let mut marked = vec![vec![false; m]; n];
+        while found {
+            found = false;
+            for i in 0..n {
+                for j in 0..m {
+                    let val = board[i][j];
+                    if val == 0 {
+                        continue;
+                    }
+                    if j + 2 < m && board[i][j + 1] == val && board[i][j + 2] == val {
+                        found = true;
+                        let mut k = j;
+                        while k < m && board[i][k] == val {
+                            marked[i][k] = true;
+                            k += 1;
+                        }
+                    }
+                    if i + 2 < n && board[i + 1][j] == val && board[i + 2][j] == val {
+                        found = true;
+                        let mut k = i;
+                        while k < n && board[k][j] == val {
+                            marked[k][j] = true;
+                            k += 1;
+                        }
+                    }
+                }
+            }
+
+            for i in 0..n {
+                for j in 0..m {
+                    if marked[i][j] {
+                        marked[i][j] = false;
+                        board[i][j] = 0;
+                    }
+                }
+            }
+            for j in 0..m {
+                let mut k = n;
+                for i in (0..n).rev() {
+                    if board[i][j] > 0 {
+                        let val = board[i][j];
+                        board[i][j] = 0;
+                        board[k - 1][j] = val;
+                        k -= 1;
+                    }
+                }
+            }
+        }
+        board
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #723](https://leetcode.cn/problems/candy-crush/description/) · [LeetCode #723](https://leetcode.com/problems/candy-crush/description/)。

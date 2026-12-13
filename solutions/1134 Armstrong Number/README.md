@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/armstrong-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/armstrong-number/description/) · [源码文件](./1134%20Armstrong%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/armstrong-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/armstrong-number/description/) | 源码：[JavaScript](./1134%20Armstrong%20Number.js) · [Go](./1134%20Armstrong%20Number.go) · [Rust](./1134%20Armstrong%20Number.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1134 Armstrong Number.js](./1134%20Armstrong%20Number.js)
 
 ```javascript
@@ -98,9 +100,54 @@ var isArmstrong = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1134 Armstrong Number.go](./1134%20Armstrong%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/armstrong-number/description/
+
+func isArmstrong(n int) bool {
+	k := 0
+	for x := n; x > 0; x /= 10 {
+		k++
+	}
+	s := 0
+	for x := n; x > 0; x /= 10 {
+		s += int(math.Pow(float64(x%10), float64(k)))
+	}
+	return s == n
+}
+```
+
+### Rust
+
+> 源码：[1134 Armstrong Number.rs](./1134%20Armstrong%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/armstrong-number/description/
+
+impl Solution {
+    pub fn is_armstrong(n: i32) -> bool {
+        let mut x = n;
+        let mut k = 0;
+        let mut digits: Vec<i32> = vec![];
+        while x > 0 {
+            let d = x % 10;
+            digits.push(d);
+            x /= 10;
+            k += 1;
+        }
+        let sum: i32 = digits.iter().map(|x| x.pow(k)).sum();
+        sum == n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1134](https://leetcode.cn/problems/armstrong-number/description/) · [LeetCode #1134](https://leetcode.com/problems/armstrong-number/description/)。

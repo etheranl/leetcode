@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`哈希表`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-unique-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-number/description/) · [源码文件](./1429%20First%20Unique%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-unique-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-number/description/) | 源码：[JavaScript](./1429%20First%20Unique%20Number.js) · [Go](./1429%20First%20Unique%20Number.go) · [Rust](./1429%20First%20Unique%20Number.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1429 First Unique Number.js](./1429%20First%20Unique%20Number.js)
 
 ```javascript
@@ -173,10 +175,103 @@ FirstUnique.prototype.add = function(value) {
 };
 ```
 
+### Go
+
+> 源码：[1429 First Unique Number.go](./1429%20First%20Unique%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-unique-number/description/
+
+type FirstUnique struct {
+	cnt map[int]int
+	q   []int
+}
+
+func Constructor(nums []int) FirstUnique {
+	cnt := map[int]int{}
+	for _, v := range nums {
+		cnt[v]++
+	}
+	return FirstUnique{cnt, nums}
+}
+
+func (this *FirstUnique) ShowFirstUnique() int {
+	for len(this.q) > 0 && this.cnt[this.q[0]] != 1 {
+		this.q = this.q[1:]
+	}
+	if len(this.q) > 0 {
+		return this.q[0]
+	}
+	return -1
+}
+
+func (this *FirstUnique) Add(value int) {
+	this.cnt[value]++
+	this.q = append(this.q, value)
+}
+
+/**
+ * Your FirstUnique object will be instantiated and called as such:
+ * obj := Constructor(nums);
+ * param_1 := obj.ShowFirstUnique();
+ * obj.Add(value);
+ */
+```
+
+### Rust
+
+> 源码：[1429 First Unique Number.rs](./1429%20First%20Unique%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-unique-number/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::collections::HashMap;
+
+type Pair = (Reverse<usize>, i32);
+
+#[derive(Default)]
+struct FirstUnique {
+    counts: HashMap<i32, usize>,
+    queue: BinaryHeap<Pair>,
+    id: usize,
+}
+
+impl FirstUnique {
+    fn new(nums: Vec<i32>) -> Self {
+        let mut res = FirstUnique::default();
+        for x in nums {
+            res.add(x);
+        }
+        res
+    }
+
+    fn add(&mut self, value: i32) {
+        let count = self.counts.entry(value).or_default();
+        *count += 1;
+        self.id += 1;
+        self.queue.push((Reverse(self.id), value));
+    }
+
+    fn show_first_unique(&mut self) -> i32 {
+        while let Some(first) = self.queue.pop() {
+            let value = first.1;
+            if self.counts[&value] == 1 {
+                self.queue.push(first);
+                return value;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1429](https://leetcode.cn/problems/first-unique-number/description/) · [LeetCode #1429](https://leetcode.com/problems/first-unique-number/description/)。

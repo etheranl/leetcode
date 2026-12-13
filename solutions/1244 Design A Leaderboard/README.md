@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-leaderboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-leaderboard/description/) · [源码文件](./1244%20Design%20A%20Leaderboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-leaderboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-leaderboard/description/) | 源码：[JavaScript](./1244%20Design%20A%20Leaderboard.js) · [Go](./1244%20Design%20A%20Leaderboard.go) · [Rust](./1244%20Design%20A%20Leaderboard.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1244 Design A Leaderboard.js](./1244%20Design%20A%20Leaderboard.js)
 
 ```javascript
@@ -154,10 +156,119 @@ Leaderboard.prototype.reset = function(playerId) {
 };
 ```
 
+### Go
+
+> 源码：[1244 Design A Leaderboard.go](./1244%20Design%20A%20Leaderboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-leaderboard/description/
+
+import "sort"
+
+type Leaderboard struct {
+	scores map[int]int
+}
+
+func Constructor() Leaderboard {
+	return Leaderboard{
+		scores: make(map[int]int),
+	}
+}
+
+func (this *Leaderboard) AddScore(playerId int, score int) {
+	this.scores[playerId] += score
+}
+
+func (this *Leaderboard) Top(K int) int {
+	vals := make([]int, 0, len(this.scores))
+	for _, s := range this.scores {
+		vals = append(vals, s)
+	}
+	sort.Slice(vals, func(i, j int) bool {
+		return vals[i] > vals[j]
+	})
+	limit := K
+	if limit > len(vals) {
+		limit = len(vals)
+	}
+	sum := 0
+	for i := 0; i < limit; i++ {
+		sum += vals[i]
+	}
+	return sum
+}
+
+func (this *Leaderboard) Reset(playerId int) {
+	delete(this.scores, playerId)
+}
+```
+
+### Rust
+
+> 源码：[1244 Design A Leaderboard.rs](./1244%20Design%20A%20Leaderboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-leaderboard/description/
+
+use std::collections::BTreeMap;
+
+#[allow(dead_code)]
+struct Leaderboard {
+    /// This also keeps track of the top K players since it's implicitly sorted
+    record_map: BTreeMap<i32, i32>,
+}
+
+impl Leaderboard {
+    #[allow(dead_code)]
+    fn new() -> Self {
+        Self {
+            record_map: BTreeMap::new(),
+        }
+    }
+
+    #[allow(dead_code)]
+    fn add_score(&mut self, player_id: i32, score: i32) {
+        if self.record_map.contains_key(&player_id) {
+            // The player exists, just add the score
+            self.record_map
+                .insert(player_id, self.record_map.get(&player_id).unwrap() + score);
+        } else {
+            // Add the new player to the map
+            self.record_map.insert(player_id, score);
+        }
+    }
+
+    #[allow(dead_code)]
+    fn top(&self, k: i32) -> i32 {
+        let mut cur_vec: Vec<(i32, i32)> = self.record_map.iter().map(|(k, v)| (*k, *v)).collect();
+        cur_vec.sort_by(|lhs, rhs| rhs.1.cmp(&lhs.1));
+        // Iterate reversely for K
+        let mut sum = 0;
+        let mut i = 0;
+        for (_, value) in &cur_vec {
+            if i == k {
+                break;
+            }
+            sum += value;
+            i += 1;
+        }
+
+        sum
+    }
+
+    #[allow(dead_code)]
+    fn reset(&mut self, player_id: i32) {
+        // The player is ensured to exist in the board
+        // Just set the score to 0
+        self.record_map.insert(player_id, 0);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1244](https://leetcode.cn/problems/design-a-leaderboard/description/) · [LeetCode #1244](https://leetcode.com/problems/design-a-leaderboard/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`Manacher 算法`、`哈希函数`、`滚动哈希`、`KMP 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-palindrome/description/) · [源码文件](./214%20Shortest%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-palindrome/description/) | 源码：[JavaScript](./214%20Shortest%20Palindrome.js) · [Go](./214%20Shortest%20Palindrome.go) · [Rust](./214%20Shortest%20Palindrome.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[214 Shortest Palindrome.js](./214%20Shortest%20Palindrome.js)
 
 ```javascript
@@ -105,9 +107,71 @@ var shortestPalindrome = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[214 Shortest Palindrome.go](./214%20Shortest%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-palindrome/description/
+
+func shortestPalindrome(s string) string {
+	n := len(s)
+	base, mod := 131, int(1e9)+7
+	prefix, suffix, mul := 0, 0, 1
+	idx := 0
+	for i, c := range s {
+		t := int(c-'a') + 1
+		prefix = (prefix*base + t) % mod
+		suffix = (suffix + t*mul) % mod
+		mul = (mul * base) % mod
+		if prefix == suffix {
+			idx = i + 1
+		}
+	}
+	if idx == n {
+		return s
+	}
+	x := []byte(s[idx:])
+	for i, j := 0, len(x)-1; i < j; i, j = i+1, j-1 {
+		x[i], x[j] = x[j], x[i]
+	}
+	return string(x) + s
+}
+```
+
+### Rust
+
+> 源码：[214 Shortest Palindrome.rs](./214%20Shortest%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-palindrome/description/
+
+impl Solution {
+    pub fn shortest_palindrome(s: String) -> String {
+        let base = 131;
+        let (mut idx, mut prefix, mut suffix, mut mul) = (0, 0, 0, 1);
+        for (i, c) in s.chars().enumerate() {
+            let t = (c as u64) - ('0' as u64) + 1;
+            prefix = prefix * base + t;
+            suffix = suffix + t * mul;
+            mul *= base;
+            if prefix == suffix {
+                idx = i + 1;
+            }
+        }
+        if idx == s.len() {
+            s
+        } else {
+            let x: String = (&s[idx..]).chars().rev().collect();
+            String::from(x + &s)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #214](https://leetcode.cn/problems/shortest-palindrome/description/) · [LeetCode #214](https://leetcode.com/problems/shortest-palindrome/description/)。

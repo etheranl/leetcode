@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/goal-parser-interpretation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/goal-parser-interpretation/description/) · [源码文件](./1678%20Goal%20Parser%20Interpretation.js)
+> [力扣中文题面](https://leetcode.cn/problems/goal-parser-interpretation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/goal-parser-interpretation/description/) | 源码：[JavaScript](./1678%20Goal%20Parser%20Interpretation.js) · [Go](./1678%20Goal%20Parser%20Interpretation.go) · [Rust](./1678%20Goal%20Parser%20Interpretation.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1678 Goal Parser Interpretation.js](./1678%20Goal%20Parser%20Interpretation.js)
 
 ```javascript
@@ -98,9 +100,37 @@ function interpret(command) {
 }
 ```
 
+### Go
+
+> 源码：[1678 Goal Parser Interpretation.go](./1678%20Goal%20Parser%20Interpretation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/goal-parser-interpretation/description/
+
+func interpret(command string) string {
+	command = strings.ReplaceAll(command, "()", "o")
+	command = strings.ReplaceAll(command, "(al)", "al")
+	return command
+}
+```
+
+### Rust
+
+> 源码：[1678 Goal Parser Interpretation.rs](./1678%20Goal%20Parser%20Interpretation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/goal-parser-interpretation/description/
+
+impl Solution {
+    pub fn interpret(command: String) -> String {
+        command.replace("()", "o").replace("(al)", "al")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1678](https://leetcode.cn/problems/goal-parser-interpretation/description/) · [LeetCode #1678](https://leetcode.com/problems/goal-parser-interpretation/description/)。

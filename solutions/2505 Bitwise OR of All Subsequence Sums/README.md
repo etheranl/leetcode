@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`、`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-all-subsequence-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-all-subsequence-sums/description/) · [源码文件](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-all-subsequence-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-all-subsequence-sums/description/) | 源码：[JavaScript](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.js) · [Go](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.go) · [Rust](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2505 Bitwise OR of All Subsequence Sums.js](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.js)
 
 ```javascript
@@ -118,10 +120,66 @@ var subsequenceSumOr = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2505 Bitwise OR of All Subsequence Sums.go](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-or-of-all-subsequence-sums/description/
+
+func subsequenceSumOr(nums []int) int64 {
+	cnt := make([]int, 64)
+	ans := 0
+	for _, v := range nums {
+		for i := 0; i < 31; i++ {
+			if v>>i&1 == 1 {
+				cnt[i]++
+			}
+		}
+	}
+	for i := 0; i < 63; i++ {
+		if cnt[i] > 0 {
+			ans |= 1 << i
+		}
+		cnt[i+1] += cnt[i] / 2
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2505 Bitwise OR of All Subsequence Sums.rs](./2505%20Bitwise%20OR%20of%20All%20Subsequence%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-or-of-all-subsequence-sums/description/
+
+impl Solution {
+    pub fn subsequence_sum_or(nums: Vec<i32>) -> i64 {
+        let mut cnt = [0i64; 64];
+        let mut ans = 0i64;
+        for v in nums {
+            for i in 0..31 {
+                if (v >> i) & 1 == 1 {
+                    cnt[i] += 1;
+                }
+            }
+        }
+        for i in 0..63 {
+            if cnt[i] > 0 {
+                ans |= 1i64 << i;
+            }
+            cnt[i + 1] += cnt[i] / 2;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2505](https://leetcode.cn/problems/bitwise-or-of-all-subsequence-sums/description/) · [LeetCode #2505](https://leetcode.com/problems/bitwise-or-of-all-subsequence-sums/description/)。

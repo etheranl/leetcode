@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/candy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/candy/description/) · [源码文件](./135%20Candy.js)
+> [力扣中文题面](https://leetcode.cn/problems/candy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/candy/description/) | 源码：[JavaScript](./135%20Candy.js) · [Go](./135%20Candy.go) · [Rust](./135%20Candy.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[135 Candy.js](./135%20Candy.js)
 
 ```javascript
@@ -115,9 +117,77 @@ var candy = function (ratings) {
 };
 ```
 
+### Go
+
+> 源码：[135 Candy.go](./135%20Candy.go)
+
+```go
+// @desc see:https://leetcode.com/problems/candy/description/
+
+func candy(ratings []int) int {
+	n := len(ratings)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = 1
+		right[i] = 1
+	}
+	for i := 1; i < n; i++ {
+		if ratings[i] > ratings[i-1] {
+			left[i] = left[i-1] + 1
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		if ratings[i] > ratings[i+1] {
+			right[i] = right[i+1] + 1
+		}
+	}
+	ans := 0
+	for i, a := range left {
+		b := right[i]
+		ans += max(a, b)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[135 Candy.rs](./135%20Candy.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/candy/description/
+
+impl Solution {
+    pub fn candy(ratings: Vec<i32>) -> i32 {
+        let n = ratings.len();
+        let mut left = vec![1; n];
+        let mut right = vec![1; n];
+
+        for i in 1..n {
+            if ratings[i] > ratings[i - 1] {
+                left[i] = left[i - 1] + 1;
+            }
+        }
+
+        for i in (0..n - 1).rev() {
+            if ratings[i] > ratings[i + 1] {
+                right[i] = right[i + 1] + 1;
+            }
+        }
+
+        ratings
+            .iter()
+            .enumerate()
+            .map(|(i, _)| left[i].max(right[i]) as i32)
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #135](https://leetcode.cn/problems/candy/description/) · [LeetCode #135](https://leetcode.com/problems/candy/description/)。

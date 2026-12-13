@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`分治`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-subarray-i/description/) · [源码文件](./3719%20Longest%20Balanced%20Subarray%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-subarray-i/description/) | 源码：[JavaScript](./3719%20Longest%20Balanced%20Subarray%20I.js) · [Go](./3719%20Longest%20Balanced%20Subarray%20I.go) · [Rust](./3719%20Longest%20Balanced%20Subarray%20I.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3719 Longest Balanced Subarray I.js](./3719%20Longest%20Balanced%20Subarray%20I.js)
 
 ```javascript
@@ -142,9 +144,70 @@ function longestBalanced(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3719 Longest Balanced Subarray I.go](./3719%20Longest%20Balanced%20Subarray%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-balanced-subarray-i/description/
+
+func longestBalanced(nums []int) (ans int) {
+	n := len(nums)
+	for i := 0; i < n; i++ {
+		vis := map[int]bool{}
+		cnt := [2]int{}
+		for j := i; j < n; j++ {
+			if !vis[nums[j]] {
+				vis[nums[j]] = true
+				cnt[nums[j]&1]++
+			}
+			if cnt[0] == cnt[1] {
+				ans = max(ans, j-i+1)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3719 Longest Balanced Subarray I.rs](./3719%20Longest%20Balanced%20Subarray%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-balanced-subarray-i/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn longest_balanced(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans: i32 = 0;
+
+        for i in 0..n {
+            let mut vis: HashSet<i32> = HashSet::new();
+            let mut cnt = [0i32; 2];
+
+            for j in i..n {
+                if !vis.contains(&nums[j]) {
+                    vis.insert(nums[j]);
+                    let idx = (nums[j] & 1) as usize;
+                    cnt[idx] += 1;
+                }
+                if cnt[0] == cnt[1] {
+                    ans = ans.max((j - i + 1) as i32);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3719](https://leetcode.cn/problems/longest-balanced-subarray-i/description/) · [LeetCode #3719](https://leetcode.com/problems/longest-balanced-subarray-i/description/)。

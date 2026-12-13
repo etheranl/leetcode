@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-zero-request-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-zero-request-servers/description/) · [源码文件](./2747%20Count%20Zero%20Request%20Servers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-zero-request-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-zero-request-servers/description/) | 源码：[JavaScript](./2747%20Count%20Zero%20Request%20Servers.js) · [Go](./2747%20Count%20Zero%20Request%20Servers.go) · [Rust](./2747%20Count%20Zero%20Request%20Servers.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2747 Count Zero Request Servers.js](./2747%20Count%20Zero%20Request%20Servers.js)
 
 ```javascript
@@ -147,9 +149,62 @@ function countServers(n, logs, x, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2747 Count Zero Request Servers.go](./2747%20Count%20Zero%20Request%20Servers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-zero-request-servers/description/
+
+func countServers(n int, logs [][]int, x int, queries []int) []int {
+	sort.Slice(logs, func(i, j int) bool { return logs[i][1] < logs[j][1] })
+	m := len(queries)
+	qs := make([][2]int, m)
+	for i, q := range queries {
+		qs[i] = [2]int{q, i}
+	}
+	sort.Slice(qs, func(i, j int) bool { return qs[i][0] < qs[j][0] })
+	cnt := map[int]int{}
+	ans := make([]int, m)
+	j, k := 0, 0
+	for _, q := range qs {
+		r, i := q[0], q[1]
+		l := r - x
+		for k < len(logs) && logs[k][1] <= r {
+			cnt[logs[k][0]]++
+			k++
+		}
+		for j < len(logs) && logs[j][1] < l {
+			cnt[logs[j][0]]--
+			if cnt[logs[j][0]] == 0 {
+				delete(cnt, logs[j][0])
+			}
+			j++
+		}
+		ans[i] = n - len(cnt)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2747 Count Zero Request Servers.rs](./2747%20Count%20Zero%20Request%20Servers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-zero-request-servers/description/
+
+impl Solution {
+    pub fn count_servers(n: i32, logs: Vec<Vec<i32>>, x: i32, queries: Vec<i32>) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2747](https://leetcode.cn/problems/count-zero-request-servers/description/) · [LeetCode #2747](https://leetcode.com/problems/count-zero-request-servers/description/)。

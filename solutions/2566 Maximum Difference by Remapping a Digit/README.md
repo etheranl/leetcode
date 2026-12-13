@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-by-remapping-a-digit/description/) · [源码文件](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-by-remapping-a-digit/description/) | 源码：[JavaScript](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.js) · [Go](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.go) · [Rust](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2566 Maximum Difference by Remapping a Digit.js](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.js)
 
 ```javascript
@@ -130,9 +132,67 @@ var minMaxDifference = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[2566 Maximum Difference by Remapping a Digit.go](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-by-remapping-a-digit/description/
+
+func minMaxDifference(num int) int {
+	s := []byte(strconv.Itoa(num))
+	first := s[0]
+	for i := range s {
+		if s[i] == first {
+			s[i] = '0'
+		}
+	}
+	mi, _ := strconv.Atoi(string(s))
+	t := []byte(strconv.Itoa(num))
+	for i := range t {
+		if t[i] != '9' {
+			second := t[i]
+			for j := i; j < len(t); j++ {
+				if t[j] == second {
+					t[j] = '9'
+				}
+			}
+			mx, _ := strconv.Atoi(string(t))
+			return mx - mi
+		}
+	}
+	return num - mi
+}
+```
+
+### Rust
+
+> 源码：[2566 Maximum Difference by Remapping a Digit.rs](./2566%20Maximum%20Difference%20by%20Remapping%20a%20Digit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-by-remapping-a-digit/description/
+
+impl Solution {
+    pub fn min_max_difference(num: i32) -> i32 {
+        let s = num.to_string();
+        let mi = s
+            .replace(s.chars().next().unwrap(), "0")
+            .parse::<i32>()
+            .unwrap();
+        for c in s.chars() {
+            if c != '9' {
+                let mx = s.replace(c, "9").parse::<i32>().unwrap();
+                return mx - mi;
+            }
+        }
+        num - mi
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2566](https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/description/) · [LeetCode #2566](https://leetcode.com/problems/maximum-difference-by-remapping-a-digit/description/)。

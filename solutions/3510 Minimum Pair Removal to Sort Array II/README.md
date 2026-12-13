@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`链表`、`双向链表`、`有序集合`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-ii/description/) · [源码文件](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-ii/description/) | 源码：[JavaScript](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.js) · [Go](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.go) · [Rust](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3510 Minimum Pair Removal to Sort Array II.js](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.js)
 
 ```javascript
@@ -233,9 +235,152 @@ var minimumPairRemoval = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3510 Minimum Pair Removal to Sort Array II.go](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-pair-removal-to-sort-array-ii/description/
+
+func minimumPairRemoval(nums []int) (ans int) {
+	type pair struct{ s, i int }
+
+	n := len(nums)
+	inv := 0
+
+	sl := redblacktree.NewWith[pair, struct{}](func(a, b pair) int { return cmp.Or(a.s-b.s, a.i-b.i) })
+	idx := redblacktree.New[int, struct{}]()
+	for i := 0; i < n; i++ {
+		idx.Put(i, struct{}{})
+	}
+
+	for i := 0; i < n-1; i++ {
+		if nums[i] > nums[i+1] {
+			inv++
+		}
+		sl.Put(pair{nums[i] + nums[i+1], i}, struct{}{})
+	}
+
+	for inv > 0 {
+		ans++
+
+		it := sl.Iterator()
+		it.First()
+		p := it.Key()
+		sl.Remove(p)
+
+		s, i := p.s, p.i
+
+		jNode, _ := idx.Ceiling(i + 1)
+		j := jNode.Key
+
+		if nums[i] > nums[j] {
+			inv--
+		}
+
+		if hNode, ok := idx.Floor(i - 1); ok {
+			h := hNode.Key
+
+			if nums[h] > nums[i] {
+				inv--
+			}
+			sl.Remove(pair{nums[h] + nums[i], h})
+
+			if nums[h] > s {
+				inv++
+			}
+			sl.Put(pair{nums[h] + s, h}, struct{}{})
+		}
+
+		if kNode, ok := idx.Ceiling(j + 1); ok {
+			k := kNode.Key
+
+			if nums[j] > nums[k] {
+				inv--
+			}
+			sl.Remove(pair{nums[j] + nums[k], j})
+
+			if s > nums[k] {
+				inv++
+			}
+			sl.Put(pair{s + nums[k], i}, struct{}{})
+		}
+
+		nums[i] = s
+		idx.Remove(j)
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3510 Minimum Pair Removal to Sort Array II.rs](./3510%20Minimum%20Pair%20Removal%20to%20Sort%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-pair-removal-to-sort-array-ii/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn minimum_pair_removal(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut vals: Vec<i64> = nums.into_iter().map(|x| x as i64).collect();
+        let mut inv = 0usize;
+        let mut sl: BTreeSet<(i64, usize)> = BTreeSet::new();
+        let mut idx: BTreeSet<usize> = (0..n).collect();
+
+        for i in 0..n.saturating_sub(1) {
+            if vals[i] > vals[i + 1] {
+                inv += 1;
+            }
+            sl.insert((vals[i] + vals[i + 1], i));
+        }
+
+        let mut ans = 0i32;
+        while inv > 0 {
+            ans += 1;
+            let (s, i) = sl.pop_first().unwrap();
+            let j = idx.range((i + 1)..).next().copied().unwrap();
+            if vals[i] > vals[j] {
+                inv -= 1;
+            }
+
+            if let Some(h) = idx.range(..i).next_back().copied() {
+                if vals[h] > vals[i] {
+                    inv -= 1;
+                }
+                sl.remove(&(vals[h] + vals[i], h));
+                if vals[h] > s {
+                    inv += 1;
+                }
+                sl.insert((vals[h] + s, h));
+            }
+
+            if let Some(k) = idx.range((j + 1)..).next().copied() {
+                if vals[j] > vals[k] {
+                    inv -= 1;
+                }
+                sl.remove(&(vals[j] + vals[k], j));
+                if s > vals[k] {
+                    inv += 1;
+                }
+                sl.insert((s + vals[k], i));
+            }
+
+            vals[i] = s;
+            idx.remove(&j);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3510](https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/description/) · [LeetCode #3510](https://leetcode.com/problems/minimum-pair-removal-to-sort-array-ii/description/)。

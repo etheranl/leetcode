@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/group-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-anagrams/description/) · [源码文件](./49%20Group%20Anagrams.js)
+> [力扣中文题面](https://leetcode.cn/problems/group-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-anagrams/description/) | 源码：[JavaScript](./49%20Group%20Anagrams.js) · [Go](./49%20Group%20Anagrams.go) · [Rust](./49%20Group%20Anagrams.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[49 Group Anagrams.js](./49%20Group%20Anagrams.js)
 
 ```javascript
@@ -147,9 +149,54 @@ var groupAnagrams = function (strs) {
 };
 ```
 
+### Go
+
+> 源码：[49 Group Anagrams.go](./49%20Group%20Anagrams.go)
+
+```go
+// @desc see:https://leetcode.com/problems/group-anagrams/description/
+
+func groupAnagrams(strs []string) (ans [][]string) {
+	d := map[string][]string{}
+	for _, s := range strs {
+		t := []byte(s)
+		sort.Slice(t, func(i, j int) bool { return t[i] < t[j] })
+		k := string(t)
+		d[k] = append(d[k], s)
+	}
+	for _, v := range d {
+		ans = append(ans, v)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[49 Group Anagrams.rs](./49%20Group%20Anagrams.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/group-anagrams/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn group_anagrams(strs: Vec<String>) -> Vec<Vec<String>> {
+        let mut d = HashMap::new();
+        for s in strs {
+            let mut t: Vec<char> = s.chars().collect();
+            t.sort_unstable();
+            let k: String = t.into_iter().collect();
+            d.entry(k).or_insert_with(Vec::new).push(s);
+        }
+        d.into_values().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #49](https://leetcode.cn/problems/group-anagrams/description/) · [LeetCode #49](https://leetcode.com/problems/group-anagrams/description/)。

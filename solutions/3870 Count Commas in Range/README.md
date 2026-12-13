@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-commas-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-commas-in-range/description/) · [源码文件](./3870%20Count%20Commas%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-commas-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-commas-in-range/description/) | 源码：[JavaScript](./3870%20Count%20Commas%20in%20Range.js) · [Go](./3870%20Count%20Commas%20in%20Range.go) · [Rust](./3870%20Count%20Commas%20in%20Range.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3870 Count Commas in Range.js](./3870%20Count%20Commas%20in%20Range.js)
 
 ```javascript
@@ -123,9 +125,36 @@ function countCommas(n) {
 }
 ```
 
+### Go
+
+> 源码：[3870 Count Commas in Range.go](./3870%20Count%20Commas%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-commas-in-range/description/
+
+func countCommas(n int) int {
+	return max(0, n-999)
+}
+```
+
+### Rust
+
+> 源码：[3870 Count Commas in Range.rs](./3870%20Count%20Commas%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-commas-in-range/description/
+
+impl Solution {
+    pub fn count_commas(n: i32) -> i32 {
+        if n.cast_unsigned() < 1000 { 0 } else { n - 999 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3870](https://leetcode.cn/problems/count-commas-in-range/description/) · [LeetCode #3870](https://leetcode.com/problems/count-commas-in-range/description/)。

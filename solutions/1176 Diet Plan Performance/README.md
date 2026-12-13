@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/diet-plan-performance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diet-plan-performance/description/) · [源码文件](./1176%20Diet%20Plan%20Performance.js)
+> [力扣中文题面](https://leetcode.cn/problems/diet-plan-performance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/diet-plan-performance/description/) | 源码：[JavaScript](./1176%20Diet%20Plan%20Performance.js) · [Go](./1176%20Diet%20Plan%20Performance.go) · [Rust](./1176%20Diet%20Plan%20Performance.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1176 Diet Plan Performance.js](./1176%20Diet%20Plan%20Performance.js)
 
 ```javascript
@@ -126,9 +128,70 @@ function dietPlanPerformance(calories, k, lower, upper) {
 }
 ```
 
+### Go
+
+> 源码：[1176 Diet Plan Performance.go](./1176%20Diet%20Plan%20Performance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/diet-plan-performance/description/
+
+func dietPlanPerformance(calories []int, k int, lower int, upper int) (ans int) {
+	n := len(calories)
+	s := make([]int, n+1)
+	for i, x := range calories {
+		s[i+1] = s[i] + x
+	}
+	for i := 0; i < n-k+1; i++ {
+		t := s[i+k] - s[i]
+		if t < lower {
+			ans--
+		} else if t > upper {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1176 Diet Plan Performance.rs](./1176%20Diet%20Plan%20Performance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/diet-plan-performance/description/
+
+impl Solution {
+    pub fn update(sum: i32, lower: i32, upper: i32, point: &mut i32) {
+        if sum < lower {
+            *point -= 1;
+        }
+        if sum > upper {
+            *point += 1;
+        }
+    }
+    fn diet_plan_performance(calories: Vec<i32>, k: i32, lower: i32, upper: i32) -> i32 {
+        let mut sum = 0;
+        let mut point = 0;
+        let n = calories.len();
+        let k = k as usize;
+        for i in 0..k {
+            sum += calories[i];
+        }
+        Self::update(sum, lower, upper, &mut point);
+        for i in 0..n - k {
+            sum -= calories[i];
+            sum += calories[i + k];
+            Self::update(sum, lower, upper, &mut point);
+        }
+        point
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1176](https://leetcode.cn/problems/diet-plan-performance/description/) · [LeetCode #1176](https://leetcode.com/problems/diet-plan-performance/description/)。

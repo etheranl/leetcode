@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-digits/description/) · [源码文件](./3536%20Maximum%20Product%20of%20Two%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-digits/description/) | 源码：[JavaScript](./3536%20Maximum%20Product%20of%20Two%20Digits.js) · [Go](./3536%20Maximum%20Product%20of%20Two%20Digits.go) · [Rust](./3536%20Maximum%20Product%20of%20Two%20Digits.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3536 Maximum Product of Two Digits.js](./3536%20Maximum%20Product%20of%20Two%20Digits.js)
 
 ```javascript
@@ -143,9 +145,57 @@ function maxProduct(n) {
 }
 ```
 
+### Go
+
+> 源码：[3536 Maximum Product of Two Digits.go](./3536%20Maximum%20Product%20of%20Two%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-digits/description/
+
+func maxProduct(n int) int {
+	a, b := 0, 0
+	for ; n > 0; n /= 10 {
+		x := n % 10
+		if a < x {
+			b, a = a, x
+		} else if b < x {
+			b = x
+		}
+	}
+	return a * b
+}
+```
+
+### Rust
+
+> 源码：[3536 Maximum Product of Two Digits.rs](./3536%20Maximum%20Product%20of%20Two%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-digits/description/
+
+impl Solution {
+    pub fn max_product(mut n: i32) -> i32 {
+        let (mut a, mut b) = (0, 0);
+
+        while n > 0 {
+            let x = n % 10;
+            if a < x {
+                b = a;
+                a = x;
+            } else if b < x {
+                b = x;
+            }
+            n /= 10;
+        }
+
+        a * b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3536](https://leetcode.cn/problems/maximum-product-of-two-digits/description/) · [LeetCode #3536](https://leetcode.com/problems/maximum-product-of-two-digits/description/)。

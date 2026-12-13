@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`双指针`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-maximum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-maximum-number/description/) · [源码文件](./321%20Create%20Maximum%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-maximum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-maximum-number/description/) | 源码：[JavaScript](./321%20Create%20Maximum%20Number.js) · [Go](./321%20Create%20Maximum%20Number.go) · [Rust](./321%20Create%20Maximum%20Number.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[321 Create Maximum Number.js](./321%20Create%20Maximum%20Number.js)
 
 ```javascript
@@ -138,9 +140,222 @@ var maxNumber = function (nums1, nums2, k) {
 };
 ```
 
+### Go
+
+> 源码：[321 Create Maximum Number.go](./321%20Create%20Maximum%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-maximum-number/description/
+
+func maxNumber(nums1 []int, nums2 []int, k int) []int {
+	m, n := len(nums1), len(nums2)
+	l, r := max(0, k-n), min(k, m)
+	f := func(nums []int, k int) []int {
+		n := len(nums)
+		stk := make([]int, k)
+		top := -1
+		remain := n - k
+		for _, x := range nums {
+			for top >= 0 && stk[top] < x && remain > 0 {
+				top--
+				remain--
+			}
+			if top+1 < k {
+				top++
+				stk[top] = x
+			} else {
+				remain--
+			}
+		}
+		return stk
+	}
+
+	var compare func(nums1, nums2 []int, i, j int) bool
+	compare = func(nums1, nums2 []int, i, j int) bool {
+		if i >= len(nums1) {
+			return false
+		}
+		if j >= len(nums2) {
+			return true
+		}
+		if nums1[i] > nums2[j] {
+			return true
+		}
+		if nums1[i] < nums2[j] {
+			return false
+		}
+		return compare(nums1, nums2, i+1, j+1)
+	}
+
+	merge := func(nums1, nums2 []int) []int {
+		m, n := len(nums1), len(nums2)
+		ans := make([]int, m+n)
+		i, j := 0, 0
+		for k := range ans {
+			if compare(nums1, nums2, i, j) {
+				ans[k] = nums1[i]
+				i++
+			} else {
+				ans[k] = nums2[j]
+				j++
+			}
+		}
+		return ans
+	}
+
+	ans := make([]int, k)
+	for x := l; x <= r; x++ {
+		arr1 := f(nums1, x)
+		arr2 := f(nums2, k-x)
+		arr := merge(arr1, arr2)
+		if compare(arr, ans, 0, 0) {
+			ans = arr
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[321 Create Maximum Number.rs](./321%20Create%20Maximum%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-maximum-number/description/
+
+use std::mem;
+
+impl Solution {
+    fn single_max_numbers(nums: &mut [i32], min_length: usize, max_length: usize) -> Box<[Box<[i32]>]> {
+        let mut result = Vec::with_capacity(max_length - min_length + 1);
+
+        if max_length == 0 {
+            result.push(Box::default());
+        } else {
+            let n = nums.len();
+            let min_remove = n - max_length;
+            let max_remove = n - min_length;
+            let mut stack_top = 0_usize;
+            let mut i = 0_usize;
+
+            loop {
+                let removed = i - stack_top;
+
+                if removed.wrapping_sub(result.len()) == min_remove {
+                    result.push(nums[..stack_top].iter().chain(&nums[i..]).copied().collect());
+                }
+
+                if removed == max_remove {
+                    break;
+                } else if let Some(&num) = nums.get(i) {
+                    let to_remove = min_remove + result.len();
+                    let start = i.saturating_sub(to_remove);
+                    let insertion_point = start + nums[start..stack_top].partition_point(|&v| v >= num);
+
+                    if insertion_point == n - to_remove {
+                        i += 1;
+                    } else if insertion_point == stack_top {
+                        nums[insertion_point] = num;
+                        stack_top = insertion_point + 1;
+                        i += 1;
+                    } else {
+                        stack_top = insertion_point;
+                    }
+                } else {
+                    stack_top -= 1;
+                }
+            }
+        }
+
+        result.into()
+    }
+
+    fn merge(nums_1: &[i32], nums_2: &[i32], result: &mut [i32]) {
+        let mut i = 0;
+
+        if let Some((&left, mut rest_left)) = nums_1.split_first() {
+            if let Some((&right, mut rest_right)) = nums_2.split_first() {
+                let mut left = left;
+                let mut right = right;
+
+                loop {
+                    if (left, rest_left) < (right, rest_right) {
+                        result[i] = right;
+                        i += 1;
+
+                        if let Some((&next_right, next_rest_right)) = rest_right.split_first() {
+                            right = next_right;
+                            rest_right = next_rest_right;
+                        } else {
+                            result[i..].copy_from_slice(&nums_1[nums_1.len() - rest_left.len() - 1..]);
+
+                            break;
+                        }
+                    } else {
+                        result[i] = left;
+                        i += 1;
+
+                        if let Some((&next_left, next_rest_left)) = rest_left.split_first() {
+                            left = next_left;
+                            rest_left = next_rest_left;
+                        } else {
+                            result[i..].copy_from_slice(&nums_2[nums_2.len() - rest_right.len() - 1..]);
+
+                            break;
+                        }
+                    }
+                }
+            } else {
+                result.copy_from_slice(nums_1);
+            }
+        } else {
+            result.copy_from_slice(nums_2);
+        }
+    }
+
+    pub fn max_number(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> Vec<i32> {
+        let (mut nums1, mut nums2) = if nums2.len() < nums1.len() {
+            (nums2, nums1)
+        } else {
+            (nums1, nums2)
+        };
+
+        let k = k as usize;
+
+        let range = if k < nums1.len() {
+            (0, k)
+        } else if k < nums2.len() {
+            (0, nums1.len())
+        } else {
+            (k - nums2.len(), nums1.len())
+        };
+
+        let mut result = vec![0; k];
+        let max_nums_1 = Self::single_max_numbers(&mut nums1, range.0, range.1);
+        let max_nums_2 = Self::single_max_numbers(&mut nums2, k - range.1, k - range.0);
+        let mut merge_buffer = vec![0; k];
+
+        for (max_num_1, max_num_2) in max_nums_1
+            .into_vec()
+            .into_iter()
+            .zip(max_nums_2.into_vec().into_iter().rev())
+        {
+            Self::merge(&max_num_1, &max_num_2, &mut merge_buffer);
+
+            if merge_buffer > result {
+                mem::swap(&mut result, &mut merge_buffer);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #321](https://leetcode.cn/problems/create-maximum-number/description/) · [LeetCode #321](https://leetcode.com/problems/create-maximum-number/description/)。

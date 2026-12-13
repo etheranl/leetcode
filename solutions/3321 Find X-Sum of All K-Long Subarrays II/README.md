@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-ii/description/) · [源码文件](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-ii/description/) | 源码：[JavaScript](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.js) · [Go](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.go) · [Rust](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3321 Find X-Sum of All K-Long Subarrays II.js](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.js)
 
@@ -281,9 +283,169 @@ var findXSum = function(nums, k, x) {
 };
 ```
 
+### Go
+
+> 源码：[3321 Find X-Sum of All K-Long Subarrays II.go](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-ii/description/
+
+func findXSum(nums []int, k int, x int) []int64 {
+	type pair struct{ cnt, v int }
+	cmpFn := func(a, b pair) int { return cmp.Or(a.cnt-b.cnt, a.v-b.v) }
+	l := redblacktree.NewWith[pair, struct{}](cmpFn)
+	r := redblacktree.NewWith[pair, struct{}](cmpFn)
+	cnt := map[int]int{}
+	var s int64
+
+	add := func(v int) {
+		if cnt[v] == 0 {
+			return
+		}
+		p := pair{cnt[v], v}
+		if !l.Empty() && cmpFn(l.Left().Key, p) < 0 {
+			s += int64(p.cnt) * int64(p.v)
+			l.Put(p, struct{}{})
+		} else {
+			r.Put(p, struct{}{})
+		}
+	}
+	remove := func(v int) {
+		if cnt[v] == 0 {
+			return
+		}
+		p := pair{cnt[v], v}
+		if _, ok := l.Get(p); ok {
+			s -= int64(p.cnt) * int64(p.v)
+			l.Remove(p)
+		} else {
+			r.Remove(p)
+		}
+	}
+
+	n := len(nums)
+	ans := make([]int64, 0, n-k+1)
+	for i, v := range nums {
+		remove(v)
+		cnt[v]++
+		add(v)
+		j := i - k + 1
+		if j < 0 {
+			continue
+		}
+		for !r.Empty() && l.Size() < x {
+			p := r.Right().Key
+			s += int64(p.cnt) * int64(p.v)
+			r.Remove(p)
+			l.Put(p, struct{}{})
+		}
+		for l.Size() > x {
+			p := l.Left().Key
+			s -= int64(p.cnt) * int64(p.v)
+			l.Remove(p)
+			r.Put(p, struct{}{})
+		}
+		ans = append(ans, s)
+		remove(nums[j])
+		cnt[nums[j]]--
+		add(nums[j])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3321 Find X-Sum of All K-Long Subarrays II.rs](./3321%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-ii/description/
+
+use std::collections::{BTreeSet, HashMap};
+
+impl Solution {
+    pub fn find_x_sum(nums: Vec<i32>, k: i32, x: i32) -> Vec<i64> {
+        let k = k as usize;
+        let x = x as usize;
+        let mut l: BTreeSet<(i32, i32)> = BTreeSet::new();
+        let mut r: BTreeSet<(i32, i32)> = BTreeSet::new();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut sum = 0i64;
+
+        let add = |v: i32,
+                   cnt: &HashMap<i32, i32>,
+                   l: &mut BTreeSet<(i32, i32)>,
+                   r: &mut BTreeSet<(i32, i32)>,
+                   sum: &mut i64| {
+            let c = *cnt.get(&v).unwrap_or(&0);
+            if c == 0 {
+                return;
+            }
+            let p = (c, v);
+            if let Some(&min_l) = l.first() {
+                if min_l < p {
+                    *sum += (p.0 as i64) * (p.1 as i64);
+                    l.insert(p);
+                    return;
+                }
+            }
+            r.insert(p);
+        };
+
+        let remove = |v: i32,
+                      cnt: &HashMap<i32, i32>,
+                      l: &mut BTreeSet<(i32, i32)>,
+                      r: &mut BTreeSet<(i32, i32)>,
+                      sum: &mut i64| {
+            let c = *cnt.get(&v).unwrap_or(&0);
+            if c == 0 {
+                return;
+            }
+            let p = (c, v);
+            if l.remove(&p) {
+                *sum -= (p.0 as i64) * (p.1 as i64);
+            } else {
+                r.remove(&p);
+            }
+        };
+
+        let n = nums.len();
+        let mut ans = Vec::with_capacity(n - k + 1);
+        for (i, &v) in nums.iter().enumerate() {
+            remove(v, &cnt, &mut l, &mut r, &mut sum);
+            *cnt.entry(v).or_insert(0) += 1;
+            add(v, &cnt, &mut l, &mut r, &mut sum);
+
+            if i + 1 < k {
+                continue;
+            }
+            let j = i + 1 - k;
+
+            while !r.is_empty() && l.len() < x {
+                let p = r.pop_last().unwrap();
+                sum += (p.0 as i64) * (p.1 as i64);
+                l.insert(p);
+            }
+            while l.len() > x {
+                let p = l.pop_first().unwrap();
+                sum -= (p.0 as i64) * (p.1 as i64);
+                r.insert(p);
+            }
+            ans.push(sum);
+
+            let out = nums[j];
+            remove(out, &cnt, &mut l, &mut r, &mut sum);
+            *cnt.entry(out).or_insert(0) -= 1;
+            add(out, &cnt, &mut l, &mut r, &mut sum);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3321](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-ii/description/) · [LeetCode #3321](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-ii/description/)。

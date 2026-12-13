@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-subset-selection-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subset-selection-i/description/) · [源码文件](./4079%20Prime%20Subset%20Selection%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-subset-selection-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-subset-selection-i/description/) | 源码：[JavaScript](./4079%20Prime%20Subset%20Selection%20I.js) · [Go](./4079%20Prime%20Subset%20Selection%20I.go) · [Rust](./4079%20Prime%20Subset%20Selection%20I.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4079 Prime Subset Selection I.js](./4079%20Prime%20Subset%20Selection%20I.js)
 
 ```javascript
@@ -173,9 +175,95 @@ function maxPrimes(n, s) {
 }
 ```
 
+### Go
+
+> 源码：[4079 Prime Subset Selection I.go](./4079%20Prime%20Subset%20Selection%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-subset-selection-i/description/
+
+const mx = 1000000
+
+var primes = func() []int {
+	isPrime := make([]bool, mx+1)
+	for i := 2; i <= mx; i++ {
+		isPrime[i] = true
+	}
+
+	primes := make([]int, 0)
+	for i := 2; i <= mx; i++ {
+		if isPrime[i] {
+			primes = append(primes, i)
+			if i <= mx/i {
+				for j := i * i; j <= mx; j += i {
+					isPrime[j] = false
+				}
+			}
+		}
+	}
+	return primes
+}()
+
+func maxPrimes(n int, s int) []int {
+	ans := make([]int, 0)
+	for _, p := range primes {
+		if p > n || p > s {
+			break
+		}
+		ans = append(ans, p)
+		s -= p
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4079 Prime Subset Selection I.rs](./4079%20Prime%20Subset%20Selection%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-subset-selection-i/description/
+
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn max_primes(n: i32, mut s: i32) -> Vec<i32> {
+        static PRIMES: OnceLock<Vec<i32>> = OnceLock::new();
+        let primes = PRIMES.get_or_init(|| {
+            const MX: usize = 1_000_000;
+            let mut is_prime = vec![true; MX + 1];
+            let mut ps = Vec::new();
+            for i in 2..=MX {
+                if is_prime[i] {
+                    ps.push(i as i32);
+                    if i <= MX / i {
+                        let mut j = i * i;
+                        while j <= MX {
+                            is_prime[j] = false;
+                            j += i;
+                        }
+                    }
+                }
+            }
+            ps
+        });
+
+        let mut ans = Vec::new();
+        for &p in primes {
+            if p > n || p > s {
+                break;
+            }
+            ans.push(p);
+            s -= p;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4079](https://leetcode.cn/problems/prime-subset-selection-i/description/) · [LeetCode #4079](https://leetcode.com/problems/prime-subset-selection-i/description/)。

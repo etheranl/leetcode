@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-shortest-path-with-k-hops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-shortest-path-with-k-hops/description/) · [源码文件](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-shortest-path-with-k-hops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-shortest-path-with-k-hops/description/) | 源码：[JavaScript](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.js) · [Go](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.go) · [Rust](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2714 Find Shortest Path with K Hops.js](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.js)
 
 ```javascript
@@ -217,10 +219,115 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2714 Find Shortest Path with K Hops.go](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-shortest-path-with-k-hops/description/
+
+func shortestPathWithHops(n int, edges [][]int, s int, d int, k int) int {
+	g := make([][][2]int, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], [2]int{v, w})
+		g[v] = append(g[v], [2]int{u, w})
+	}
+	pq := hp{{0, s, 0}}
+	dist := make([][]int, n)
+	for i := range dist {
+		dist[i] = make([]int, k+1)
+		for j := range dist[i] {
+			dist[i][j] = math.MaxInt32
+		}
+	}
+	dist[s][0] = 0
+	for len(pq) > 0 {
+		p := heap.Pop(&pq).(tuple)
+		dis, u, t := p.dis, p.u, p.t
+		for _, e := range g[u] {
+			v, w := e[0], e[1]
+			if t+1 <= k && dist[v][t+1] > dis {
+				dist[v][t+1] = dis
+				heap.Push(&pq, tuple{dis, v, t + 1})
+			}
+			if dist[v][t] > dis+w {
+				dist[v][t] = dis + w
+				heap.Push(&pq, tuple{dis + w, v, t})
+			}
+		}
+	}
+	return slices.Min(dist[d])
+}
+
+type tuple struct{ dis, u, t int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2714 Find Shortest Path with K Hops.rs](./2714%20Find%20Shortest%20Path%20with%20K%20Hops.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-shortest-path-with-k-hops/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn shortest_path_with_hops(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        s: i32,
+        d: i32,
+        k: i32,
+    ) -> i32 {
+        let n = n as usize;
+        let k = k as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2] as i64);
+            g[u].push((v, w));
+            g[v].push((u, w));
+        }
+
+        const INF: i64 = i64::MAX / 4;
+        let mut dist = vec![vec![INF; k + 1]; n];
+        dist[s as usize][0] = 0;
+
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0i64, s as usize, 0usize)));
+
+        while let Some(Reverse((dis, u, t))) = pq.pop() {
+            if dis > dist[u][t] {
+                continue;
+            }
+            for &(v, w) in &g[u] {
+                if t < k && dist[v][t + 1] > dis {
+                    dist[v][t + 1] = dis;
+                    pq.push(Reverse((dis, v, t + 1)));
+                }
+                if dist[v][t] > dis + w {
+                    dist[v][t] = dis + w;
+                    pq.push(Reverse((dis + w, v, t)));
+                }
+            }
+        }
+        *dist[d as usize].iter().min().unwrap() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2714](https://leetcode.cn/problems/find-shortest-path-with-k-hops/description/) · [LeetCode #2714](https://leetcode.com/problems/find-shortest-path-with-k-hops/description/)。

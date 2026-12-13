@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`数论`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/) · [源码文件](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/) | 源码：[JavaScript](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.js) · [Go](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.go) · [Rust](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4032 Longest Subarray With at Most K Distinct Prime Factors.js](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.js)
 
 ```javascript
@@ -184,9 +186,118 @@ function longestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4032 Longest Subarray With at Most K Distinct Prime Factors.go](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/
+
+var primes [100001][]int
+
+func init() {
+	for i := 2; i < 100001; i++ {
+		if len(primes[i]) == 0 {
+			for j := i; j < 100001; j += i {
+				primes[j] = append(primes[j], i)
+			}
+		}
+	}
+}
+
+func longestSubarray(nums []int, k int) int {
+	cnt := map[int]int{}
+
+	ans := 0
+	l := 0
+
+	for r, x := range nums {
+
+		for _, p := range primes[x] {
+			cnt[p]++
+		}
+
+		for len(cnt) > k {
+			for _, p := range primes[nums[l]] {
+				cnt[p]--
+				if cnt[p] == 0 {
+					delete(cnt, p)
+				}
+			}
+			l++
+		}
+
+		ans = max(ans, r-l+1)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4032 Longest Subarray With at Most K Distinct Prime Factors.rs](./4032%20Longest%20Subarray%20With%20at%20Most%20K%20Distinct%20Prime%20Factors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        static PRIMES: OnceLock<Vec<Vec<i32>>> = OnceLock::new();
+
+        let primes = PRIMES.get_or_init(|| {
+            let mut primes = vec![Vec::<i32>::new(); 100001];
+
+            for i in 2..100001 {
+                if primes[i].is_empty() {
+                    let mut j = i;
+                    while j < 100001 {
+                        primes[j].push(i as i32);
+                        j += i;
+                    }
+                }
+            }
+
+            primes
+        });
+
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+
+        let mut ans = 0;
+        let mut l = 0usize;
+
+        for r in 0..nums.len() {
+            for &p in &primes[nums[r] as usize] {
+                *cnt.entry(p).or_insert(0) += 1;
+            }
+
+            while cnt.len() > k as usize {
+                for &p in &primes[nums[l] as usize] {
+                    let v = cnt.get_mut(&p).unwrap();
+                    *v -= 1;
+
+                    if *v == 0 {
+                        cnt.remove(&p);
+                    }
+                }
+
+                l += 1;
+            }
+
+            ans = ans.max(r as i32 - l as i32 + 1);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4032](https://leetcode.cn/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/) · [LeetCode #4032](https://leetcode.com/problems/longest-subarray-with-at-most-k-distinct-prime-factors/description/)。

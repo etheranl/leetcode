@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-possible-day-of-full-bloom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-possible-day-of-full-bloom/description/) · [源码文件](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-possible-day-of-full-bloom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-possible-day-of-full-bloom/description/) | 源码：[JavaScript](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.js) · [Go](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.go) · [Rust](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2136 Earliest Possible Day of Full Bloom.js](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.js)
 
 ```javascript
@@ -139,9 +141,54 @@ function earliestFullBloom(plantTime, growTime) {
 }
 ```
 
+### Go
+
+> 源码：[2136 Earliest Possible Day of Full Bloom.go](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-possible-day-of-full-bloom/description/
+
+func earliestFullBloom(plantTime []int, growTime []int) (ans int) {
+	n := len(plantTime)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return growTime[idx[j]] < growTime[idx[i]] })
+	t := 0
+	for _, i := range idx {
+		t += plantTime[i]
+		ans = max(ans, t+growTime[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2136 Earliest Possible Day of Full Bloom.rs](./2136%20Earliest%20Possible%20Day%20of%20Full%20Bloom.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-possible-day-of-full-bloom/description/
+
+impl Solution {
+    pub fn earliest_full_bloom(plant_time: Vec<i32>, grow_time: Vec<i32>) -> i32 {
+        let mut idx: Vec<usize> = (0..plant_time.len()).collect();
+        idx.sort_by_key(|&i| -&grow_time[i]);
+        let mut ans = 0;
+        let mut t = 0;
+        for &i in &idx {
+            t += plant_time[i];
+            ans = ans.max(t + grow_time[i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2136](https://leetcode.cn/problems/earliest-possible-day-of-full-bloom/description/) · [LeetCode #2136](https://leetcode.com/problems/earliest-possible-day-of-full-bloom/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/exactly-one-consecutive-set-bits-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exactly-one-consecutive-set-bits-pair/description/) · [源码文件](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.js)
+> [力扣中文题面](https://leetcode.cn/problems/exactly-one-consecutive-set-bits-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exactly-one-consecutive-set-bits-pair/description/) | 源码：[JavaScript](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.js) · [Go](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.go) · [Rust](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3950 Exactly One Consecutive Set Bits Pair.js](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.js)
 
 ```javascript
@@ -132,9 +134,47 @@ function consecutiveSetBits(n) {
 }
 ```
 
+### Go
+
+> 源码：[3950 Exactly One Consecutive Set Bits Pair.go](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/exactly-one-consecutive-set-bits-pair/description/
+
+func consecutiveSetBits(n int) bool {
+	vis := false
+	for pre := 0; n > 0; n >>= 1 {
+		cur := n & 1
+		if pre == cur && cur == 1 {
+			if vis {
+				return false
+			}
+			vis = true
+		}
+		pre = cur
+	}
+	return vis
+}
+```
+
+### Rust
+
+> 源码：[3950 Exactly One Consecutive Set Bits Pair.rs](./3950%20Exactly%20One%20Consecutive%20Set%20Bits%20Pair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/exactly-one-consecutive-set-bits-pair/description/
+
+impl Solution {
+    pub fn consecutive_set_bits(n: i32) -> bool {
+        (n & (n >> 1)).cast_unsigned().is_power_of_two()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3950](https://leetcode.cn/problems/exactly-one-consecutive-set-bits-pair/description/) · [LeetCode #3950](https://leetcode.com/problems/exactly-one-consecutive-set-bits-pair/description/)。

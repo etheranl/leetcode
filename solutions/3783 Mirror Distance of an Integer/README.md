@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mirror-distance-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-distance-of-an-integer/description/) · [源码文件](./3783%20Mirror%20Distance%20of%20an%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/mirror-distance-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-distance-of-an-integer/description/) | 源码：[JavaScript](./3783%20Mirror%20Distance%20of%20an%20Integer.js) · [Go](./3783%20Mirror%20Distance%20of%20an%20Integer.go) · [Rust](./3783%20Mirror%20Distance%20of%20an%20Integer.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3783 Mirror Distance of an Integer.js](./3783%20Mirror%20Distance%20of%20an%20Integer.js)
 
 ```javascript
@@ -135,9 +137,61 @@ function mirrorDistance(n) {
 }
 ```
 
+### Go
+
+> 源码：[3783 Mirror Distance of an Integer.go](./3783%20Mirror%20Distance%20of%20an%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mirror-distance-of-an-integer/description/
+
+func mirrorDistance(n int) int {
+	reverse := func(x int) int {
+		y := 0
+		for ; x > 0; x /= 10 {
+			y = y*10 + x%10
+		}
+		return y
+	}
+	return abs(n - reverse(n))
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3783 Mirror Distance of an Integer.rs](./3783%20Mirror%20Distance%20of%20an%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mirror-distance-of-an-integer/description/
+
+impl Solution {
+    pub fn mirror_distance(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let mut x = n;
+        let mut reversed = 0;
+
+        while x != 0 {
+            let digit = x % 10;
+
+            x /= 10;
+            reversed = reversed * 10 + digit;
+        }
+
+        reversed.abs_diff(n).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3783](https://leetcode.cn/problems/mirror-distance-of-an-integer/description/) · [LeetCode #3783](https://leetcode.com/problems/mirror-distance-of-an-integer/description/)。

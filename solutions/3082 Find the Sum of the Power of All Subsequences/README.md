@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-the-power-of-all-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-the-power-of-all-subsequences/description/) · [源码文件](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-sum-of-the-power-of-all-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-sum-of-the-power-of-all-subsequences/description/) | 源码：[JavaScript](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.js) · [Go](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.go) · [Rust](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3082 Find the Sum of the Power of All Subsequences.js](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.js)
 
 ```javascript
@@ -190,9 +192,65 @@ function sumOfPower(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3082 Find the Sum of the Power of All Subsequences.go](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-sum-of-the-power-of-all-subsequences/description/
+
+func sumOfPower(nums []int, k int) int {
+	const mod int = 1e9 + 7
+	n := len(nums)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		for j := 0; j <= k; j++ {
+			f[i][j] = (f[i-1][j] * 2) % mod
+			if j >= nums[i-1] {
+				f[i][j] = (f[i][j] + f[i-1][j-nums[i-1]]) % mod
+			}
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[3082 Find the Sum of the Power of All Subsequences.rs](./3082%20Find%20the%20Sum%20of%20the%20Power%20of%20All%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-sum-of-the-power-of-all-subsequences/description/
+
+impl Solution {
+    pub fn sum_of_power(nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let k = k as usize;
+        let mut f = vec![0i64; k + 1];
+        f[0] = 1;
+        for &x in &nums {
+            let x = x as usize;
+            let mut nf = vec![0i64; k + 1];
+            for j in 0..=k {
+                nf[j] = (f[j] * 2) % MOD;
+                if j >= x {
+                    nf[j] = (nf[j] + f[j - x]) % MOD;
+                }
+            }
+            f = nf;
+        }
+        f[k] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3082](https://leetcode.cn/problems/find-the-sum-of-the-power-of-all-subsequences/description/) · [LeetCode #3082](https://leetcode.com/problems/find-the-sum-of-the-power-of-all-subsequences/description/)。

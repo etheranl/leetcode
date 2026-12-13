@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/) · [源码文件](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/) | 源码：[JavaScript](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.js) · [Go](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.go) · [Rust](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3584 Maximum Product of First and Last Elements of a Subsequence.js](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.js)
 
 ```javascript
@@ -130,9 +132,69 @@ function maximumProduct(nums, m) {
 }
 ```
 
+### Go
+
+> 源码：[3584 Maximum Product of First and Last Elements of a Subsequence.go](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/
+
+func maximumProduct(nums []int, m int) int64 {
+	ans := int64(math.MinInt64)
+	mx := math.MinInt32
+	mi := math.MaxInt32
+
+	for i := m - 1; i < len(nums); i++ {
+		x := nums[i]
+		y := nums[i-m+1]
+		mi = min(mi, y)
+		mx = max(mx, y)
+		ans = max(ans, max(int64(x)*int64(mi), int64(x)*int64(mx)))
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3584 Maximum Product of First and Last Elements of a Subsequence.rs](./3584%20Maximum%20Product%20of%20First%20and%20Last%20Elements%20of%20a%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/
+
+impl Solution {
+    pub fn maximum_product(nums: Vec<i32>, m: i32) -> i64 {
+        let mut iter = nums
+            .iter()
+            .copied()
+            .map(i64::from)
+            .zip(nums[m.cast_unsigned() as usize - 1..].iter().copied().map(i64::from));
+
+        let (left, right) = iter.next().unwrap();
+        let mut min = left;
+        let mut max = min;
+        let mut result = if right < 0 { min } else { max } * right;
+
+        iter.for_each(|(left, right)| {
+            if left < min {
+                min = left;
+            } else if left > max {
+                max = left;
+            }
+
+            result = result.max(right * if right < 0 { min } else { max });
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3584](https://leetcode.cn/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/) · [LeetCode #3584](https://leetcode.com/problems/maximum-product-of-first-and-last-elements-of-a-subsequence/description/)。

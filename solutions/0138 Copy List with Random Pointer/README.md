@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/copy-list-with-random-pointer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/copy-list-with-random-pointer/description/) · [源码文件](./138%20Copy%20List%20with%20Random%20Pointer.js)
+> [力扣中文题面](https://leetcode.cn/problems/copy-list-with-random-pointer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/copy-list-with-random-pointer/description/) | 源码：[JavaScript](./138%20Copy%20List%20with%20Random%20Pointer.js) · [Go](./138%20Copy%20List%20with%20Random%20Pointer.go)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[138 Copy List with Random Pointer.js](./138%20Copy%20List%20with%20Random%20Pointer.js)
 
 ```javascript
@@ -141,9 +143,44 @@ var copyRandomList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[138 Copy List with Random Pointer.go](./138%20Copy%20List%20with%20Random%20Pointer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/copy-list-with-random-pointer/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Next *Node
+ *     Random *Node
+ * }
+ */
+
+func copyRandomList(head *Node) *Node {
+	dummy := &Node{}
+	tail := dummy
+	d := map[*Node]*Node{}
+	for cur := head; cur != nil; cur = cur.Next {
+		node := &Node{Val: cur.Val}
+		d[cur] = node
+		tail.Next = node
+		tail = node
+	}
+	for cur := head; cur != nil; cur = cur.Next {
+		if cur.Random != nil {
+			d[cur].Random = d[cur.Random]
+		}
+	}
+	return dummy.Next
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #138](https://leetcode.cn/problems/copy-list-with-random-pointer/description/) · [LeetCode #138](https://leetcode.com/problems/copy-list-with-random-pointer/description/)。

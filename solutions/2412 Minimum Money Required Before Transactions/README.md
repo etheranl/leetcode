@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-money-required-before-transactions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-money-required-before-transactions/description/) · [源码文件](./2412%20Minimum%20Money%20Required%20Before%20Transactions.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-money-required-before-transactions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-money-required-before-transactions/description/) | 源码：[JavaScript](./2412%20Minimum%20Money%20Required%20Before%20Transactions.js) · [Go](./2412%20Minimum%20Money%20Required%20Before%20Transactions.go) · [Rust](./2412%20Minimum%20Money%20Required%20Before%20Transactions.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2412 Minimum Money Required Before Transactions.js](./2412%20Minimum%20Money%20Required%20Before%20Transactions.js)
 
 ```javascript
@@ -114,9 +116,60 @@ var minimumMoney = function (transactions) {
 };
 ```
 
+### Go
+
+> 源码：[2412 Minimum Money Required Before Transactions.go](./2412%20Minimum%20Money%20Required%20Before%20Transactions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-money-required-before-transactions/description/
+
+func minimumMoney(transactions [][]int) int64 {
+	s, ans := 0, 0
+	for _, e := range transactions {
+		s += max(0, e[0]-e[1])
+	}
+	for _, e := range transactions {
+		if e[0] > e[1] {
+			ans = max(ans, s+e[1])
+		} else {
+			ans = max(ans, s+e[0])
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2412 Minimum Money Required Before Transactions.rs](./2412%20Minimum%20Money%20Required%20Before%20Transactions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-money-required-before-transactions/description/
+
+impl Solution {
+    pub fn minimum_money(transactions: Vec<Vec<i32>>) -> i64 {
+        let mut s: i64 = 0;
+        for transaction in &transactions {
+            let (a, b) = (transaction[0], transaction[1]);
+            s += (a - b).max(0) as i64;
+        }
+        let mut ans = 0;
+        for transaction in &transactions {
+            let (a, b) = (transaction[0], transaction[1]);
+            if a > b {
+                ans = ans.max(s + b as i64);
+            } else {
+                ans = ans.max(s + a as i64);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2412](https://leetcode.cn/problems/minimum-money-required-before-transactions/description/) · [LeetCode #2412](https://leetcode.com/problems/minimum-money-required-before-transactions/description/)。

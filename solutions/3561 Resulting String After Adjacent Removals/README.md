@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/resulting-string-after-adjacent-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/resulting-string-after-adjacent-removals/description/) · [源码文件](./3561%20Resulting%20String%20After%20Adjacent%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/resulting-string-after-adjacent-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/resulting-string-after-adjacent-removals/description/) | 源码：[JavaScript](./3561%20Resulting%20String%20After%20Adjacent%20Removals.js) · [Go](./3561%20Resulting%20String%20After%20Adjacent%20Removals.go) · [Rust](./3561%20Resulting%20String%20After%20Adjacent%20Removals.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3561 Resulting String After Adjacent Removals.js](./3561%20Resulting%20String%20After%20Adjacent%20Removals.js)
 
 ```javascript
@@ -148,9 +150,74 @@ function resultingString(s) {
 }
 ```
 
+### Go
+
+> 源码：[3561 Resulting String After Adjacent Removals.go](./3561%20Resulting%20String%20After%20Adjacent%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/resulting-string-after-adjacent-removals/description/
+
+func resultingString(s string) string {
+	isContiguous := func(a, b rune) bool {
+		x := abs(int(a - b))
+		return x == 1 || x == 25
+	}
+	stk := []rune{}
+	for _, c := range s {
+		if len(stk) > 0 && isContiguous(stk[len(stk)-1], c) {
+			stk = stk[:len(stk)-1]
+		} else {
+			stk = append(stk, c)
+		}
+	}
+	return string(stk)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3561 Resulting String After Adjacent Removals.rs](./3561%20Resulting%20String%20After%20Adjacent%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/resulting-string-after-adjacent-removals/description/
+
+impl Solution {
+    pub fn resulting_string(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut retained = 0_usize;
+        let mut i = 0;
+
+        while let Some(&c) = s.get(i) {
+            i += 1;
+
+            if s.get(retained.wrapping_sub(1))
+                .is_some_and(|&prev| matches!(c.abs_diff(prev), 1 | 25))
+            {
+                retained -= 1;
+            } else {
+                s[retained] = c;
+                retained += 1;
+            }
+        }
+
+        s.truncate(retained);
+
+        String::try_from(s).ok().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3561](https://leetcode.cn/problems/resulting-string-after-adjacent-removals/description/) · [LeetCode #3561](https://leetcode.com/problems/resulting-string-after-adjacent-removals/description/)。

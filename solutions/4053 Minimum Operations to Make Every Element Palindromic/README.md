@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-every-element-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-every-element-palindromic/description/) · [源码文件](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-every-element-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-every-element-palindromic/description/) | 源码：[JavaScript](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.js) · [Go](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.go) · [Rust](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4053 Minimum Operations to Make Every Element Palindromic.js](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.js)
 
 ```javascript
@@ -199,9 +201,105 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4053 Minimum Operations to Make Every Element Palindromic.go](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-every-element-palindromic/description/
+
+var ps [2][]int64
+
+func init() {
+	for i := int64(1); i <= 100000; i++ {
+		s := strconv.FormatInt(i, 10)
+		t1 := reverse(s)
+		t2 := reverse(s[:len(s)-1])
+		x, _ := strconv.ParseInt(s+t1, 10, 64)
+		ps[x&1] = append(ps[x&1], x)
+		y, _ := strconv.ParseInt(s+t2, 10, 64)
+		ps[y&1] = append(ps[y&1], y)
+	}
+	sort.Slice(ps[0], func(a, b int) bool { return ps[0][a] < ps[0][b] })
+	sort.Slice(ps[1], func(a, b int) bool { return ps[1][a] < ps[1][b] })
+}
+
+func reverse(s string) string {
+	b := []byte(s)
+	for i, j := 0, len(b)-1; i < j; i, j = i+1, j-1 {
+		b[i], b[j] = b[j], b[i]
+	}
+	return string(b)
+}
+
+func minOperations(nums []int) int64 {
+	var ans int64
+	for _, x := range nums {
+		p := ps[x&1]
+		i := sort.Search(len(p), func(i int) bool { return p[i] >= int64(x) })
+		t := int64(1 << 62)
+		if i < len(p) {
+			t = p[i] - int64(x)
+		}
+		if i > 0 {
+			t = min(t, int64(x)-p[i-1])
+		}
+		ans += t / 2
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4053 Minimum Operations to Make Every Element Palindromic.rs](./4053%20Minimum%20Operations%20to%20Make%20Every%20Element%20Palindromic.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-every-element-palindromic/description/
+
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i64 {
+        static PALINDROMES: OnceLock<[Vec<i64>; 2]> = OnceLock::new();
+        let ps = PALINDROMES.get_or_init(|| {
+            let mut ps = [Vec::new(), Vec::new()];
+            for i in 1_i64..=100_000 {
+                let s = i.to_string();
+                let t1: String = s.chars().rev().collect();
+                let t2: String = s[..s.len() - 1].chars().rev().collect();
+                let x: i64 = format!("{s}{t1}").parse().unwrap();
+                ps[(x & 1) as usize].push(x);
+                let y: i64 = format!("{s}{t2}").parse().unwrap();
+                ps[(y & 1) as usize].push(y);
+            }
+            ps[0].sort_unstable();
+            ps[1].sort_unstable();
+            ps
+        });
+
+        let mut ans = 0_i64;
+        for x in nums {
+            let x = x as i64;
+            let p = &ps[(x & 1) as usize];
+            let i = p.partition_point(|&v| v < x);
+            let mut t = i64::MAX;
+            if i < p.len() {
+                t = p[i] - x;
+            }
+            if i > 0 {
+                t = t.min(x - p[i - 1]);
+            }
+            ans += t / 2;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4053](https://leetcode.cn/problems/minimum-operations-to-make-every-element-palindromic/description/) · [LeetCode #4053](https://leetcode.com/problems/minimum-operations-to-make-every-element-palindromic/description/)。

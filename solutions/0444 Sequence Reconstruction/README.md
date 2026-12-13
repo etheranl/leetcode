@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sequence-reconstruction/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequence-reconstruction/description/) · [源码文件](./444%20Sequence%20Reconstruction.js)
+> [力扣中文题面](https://leetcode.cn/problems/sequence-reconstruction/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequence-reconstruction/description/) | 源码：[JavaScript](./444%20Sequence%20Reconstruction.js) · [Go](./444%20Sequence%20Reconstruction.go) · [Rust](./444%20Sequence%20Reconstruction.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[444 Sequence Reconstruction.js](./444%20Sequence%20Reconstruction.js)
 
 ```javascript
@@ -155,9 +157,116 @@ function sequenceReconstruction(nums, sequences) {
 }
 ```
 
+### Go
+
+> 源码：[444 Sequence Reconstruction.go](./444%20Sequence%20Reconstruction.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sequence-reconstruction/description/
+
+func sequenceReconstruction(nums []int, sequences [][]int) bool {
+	n := len(nums)
+	indeg := make([]int, n)
+	g := make([][]int, n)
+	for _, seq := range sequences {
+		for i, b := range seq[1:] {
+			a := seq[i] - 1
+			b -= 1
+			g[a] = append(g[a], b)
+			indeg[b]++
+		}
+	}
+	q := []int{}
+	for i, x := range indeg {
+		if x == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) == 1 {
+		i := q[0]
+		q = q[1:]
+		for _, j := range g[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+		}
+	}
+	return len(q) == 0
+}
+```
+
+### Rust
+
+> 源码：[444 Sequence Reconstruction.rs](./444%20Sequence%20Reconstruction.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sequence-reconstruction/description/
+
+use std::collections::HashSet;
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn sequence_reconstruction(org: Vec<i32>, seqs: Vec<Vec<i32>>) -> bool {
+        let n = org.len();
+        let mut indegree = vec![0; n];
+        let mut marked = vec![false; n];
+        let mut graph = vec![HashSet::new(); n];
+        for seq in seqs {
+            let m = seq.len();
+            for i in 0..m {
+                let u = (seq[i] - 1) as usize;
+                if u >= n {
+                    return false;
+                }
+                marked[u] = true;
+                if i + 1 < m {
+                    let v = (seq[i + 1] - 1) as usize;
+                    if v >= n {
+                        return false;
+                    }
+                    if v == u {
+                        return false;
+                    }
+                    if graph[u].insert(v) {
+                        indegree[v] += 1;
+                    }
+                }
+            }
+        }
+        if marked.iter().any(|x| !x) {
+            return false;
+        }
+        let mut queue: VecDeque<usize> = VecDeque::new();
+        let mut stack = vec![];
+        for i in 0..n {
+            if indegree[i] == 0 {
+                queue.push_back(i);
+            }
+        }
+        while !queue.is_empty() {
+            if queue.len() > 1 {
+                return false;
+            }
+            if let Some(u) = queue.pop_front() {
+                stack.push((u + 1) as i32);
+                for &v in &graph[u] {
+                    indegree[v] -= 1;
+                    if indegree[v] == 0 {
+                        queue.push_back(v);
+                    }
+                }
+            }
+        }
+        stack == org
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #444](https://leetcode.cn/problems/sequence-reconstruction/description/) · [LeetCode #444](https://leetcode.com/problems/sequence-reconstruction/description/)。

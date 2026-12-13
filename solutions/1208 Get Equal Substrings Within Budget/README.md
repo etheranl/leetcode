@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/get-equal-substrings-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-equal-substrings-within-budget/description/) · [源码文件](./1208%20Get%20Equal%20Substrings%20Within%20Budget.js)
+> [力扣中文题面](https://leetcode.cn/problems/get-equal-substrings-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-equal-substrings-within-budget/description/) | 源码：[JavaScript](./1208%20Get%20Equal%20Substrings%20Within%20Budget.js) · [Go](./1208%20Get%20Equal%20Substrings%20Within%20Budget.go) · [Rust](./1208%20Get%20Equal%20Substrings%20Within%20Budget.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1208 Get Equal Substrings Within Budget.js](./1208%20Get%20Equal%20Substrings%20Within%20Budget.js)
 
 ```javascript
@@ -153,9 +155,84 @@ function equalSubstring(s, t, maxCost) {
 }
 ```
 
+### Go
+
+> 源码：[1208 Get Equal Substrings Within Budget.go](./1208%20Get%20Equal%20Substrings%20Within%20Budget.go)
+
+```go
+// @desc see:https://leetcode.com/problems/get-equal-substrings-within-budget/description/
+
+func equalSubstring(s string, t string, maxCost int) int {
+	n := len(s)
+	f := make([]int, n+1)
+	for i, a := range s {
+		f[i+1] = f[i] + abs(int(a)-int(t[i]))
+	}
+	check := func(x int) bool {
+		for i := 0; i+x-1 < n; i++ {
+			if f[i+x]-f[i] <= maxCost {
+				return true
+			}
+		}
+		return false
+	}
+	l, r := 0, n
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1208 Get Equal Substrings Within Budget.rs](./1208%20Get%20Equal%20Substrings%20Within%20Budget.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/get-equal-substrings-within-budget/description/
+
+impl Solution {
+    pub fn equal_substring(s: String, t: String, max_cost: i32) -> i32 {
+        let max_cost = max_cost.cast_unsigned();
+
+        let mut iter = s.bytes().zip(t.bytes()).map(|(lhs, rhs)| u32::from(lhs.abs_diff(rhs)));
+
+        let mut start = 0;
+        let mut cost = 0;
+        let mut result = 0_u32;
+
+        for (i, value) in (1..).zip(iter.clone()) {
+            cost += value;
+
+            while cost > max_cost {
+                cost -= iter.next().unwrap();
+                start += 1;
+            }
+
+            result = result.max(i - start);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1208](https://leetcode.cn/problems/get-equal-substrings-within-budget/description/) · [LeetCode #1208](https://leetcode.com/problems/get-equal-substrings-within-budget/description/)。

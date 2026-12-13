@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-prefix-scores-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-prefix-scores-of-strings/description/) · [源码文件](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-prefix-scores-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-prefix-scores-of-strings/description/) | 源码：[JavaScript](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.js) · [Go](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.go) · [Rust](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2416 Sum of Prefix Scores of Strings.js](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.js)
 
 ```javascript
@@ -178,9 +180,127 @@ var sumPrefixScores = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[2416 Sum of Prefix Scores of Strings.go](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-prefix-scores-of-strings/description/
+
+type Trie struct {
+	children [26]*Trie
+	cnt      int
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+func (this *Trie) insert(w string) {
+	node := this
+	for _, c := range w {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+		node.cnt++
+	}
+}
+
+func (this *Trie) search(word string) int {
+	node := this
+	ans := 0
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			return ans
+		}
+		node = node.children[c]
+		ans += node.cnt
+	}
+	return ans
+}
+
+func sumPrefixScores(words []string) []int {
+	trie := newTrie()
+	for _, w := range words {
+		trie.insert(w)
+	}
+	ans := make([]int, len(words))
+	for i, w := range words {
+		ans[i] = trie.search(w)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2416 Sum of Prefix Scores of Strings.rs](./2416%20Sum%20of%20Prefix%20Scores%20of%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-prefix-scores-of-strings/description/
+
+struct Node {
+    count: u32,
+    children: [u32; 26],
+}
+
+impl Solution {
+    pub fn sum_prefix_scores(words: Vec<String>) -> Vec<i32> {
+        let mut allocator = Vec::<Node>::with_capacity(words.len() * 2);
+        let mut allocator_len = 0;
+        let mut root = [u32::MAX; 26];
+
+        for word in &words {
+            let mut node = &mut root;
+
+            for c in word.bytes() {
+                let c = usize::from(c - b'a');
+                let mut child_index = node[c] as usize;
+
+                if child_index < allocator_len {
+                    allocator[child_index].count += 1;
+                } else {
+                    node[c] = allocator_len as _;
+                    child_index = allocator_len;
+
+                    allocator.push(Node {
+                        count: 1,
+                        children: [u32::MAX; 26],
+                    });
+
+                    allocator_len += 1;
+                }
+
+                node = &mut allocator[child_index].children;
+            }
+        }
+
+        words
+            .into_iter()
+            .map(|word| {
+                let mut count = 0;
+                let mut node = &root;
+
+                for c in word.into_bytes() {
+                    let child = &allocator[node[usize::from(c) - usize::from(b'a')] as usize];
+
+                    count += child.count;
+                    node = &child.children;
+                }
+
+                count as _
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2416](https://leetcode.cn/problems/sum-of-prefix-scores-of-strings/description/) · [LeetCode #2416](https://leetcode.com/problems/sum-of-prefix-scores-of-strings/description/)。

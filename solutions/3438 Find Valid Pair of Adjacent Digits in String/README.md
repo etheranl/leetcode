@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-valid-pair-of-adjacent-digits-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-valid-pair-of-adjacent-digits-in-string/description/) · [源码文件](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-valid-pair-of-adjacent-digits-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-valid-pair-of-adjacent-digits-in-string/description/) | 源码：[JavaScript](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.js) · [Go](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.go) · [Rust](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3438 Find Valid Pair of Adjacent Digits in String.js](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.js)
 
 ```javascript
@@ -143,9 +145,67 @@ function findValidPair(s) {
 }
 ```
 
+### Go
+
+> 源码：[3438 Find Valid Pair of Adjacent Digits in String.go](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-valid-pair-of-adjacent-digits-in-string/description/
+
+func findValidPair(s string) string {
+	cnt := [10]int{}
+	for _, c := range s {
+		cnt[c-'0']++
+	}
+	for i := 1; i < len(s); i++ {
+		x, y := int(s[i-1]-'0'), int(s[i]-'0')
+		if x != y && cnt[x] == x && cnt[y] == y {
+			return s[i-1 : i+1]
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[3438 Find Valid Pair of Adjacent Digits in String.rs](./3438%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-valid-pair-of-adjacent-digits-in-string/description/
+
+impl Solution {
+    pub fn find_valid_pair(s: String) -> String {
+        let mut counts = [0_u8; 10];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'0')] += 1;
+        }
+
+        let mut s = s;
+
+        if let Some(i) = s.as_bytes().windows(2).position(|pair| {
+            let [x, y] = pair.try_into().unwrap();
+
+            x != y
+                && x - b'0' == counts[usize::from(x) - usize::from(b'0')]
+                && y - b'0' == counts[usize::from(y) - usize::from(b'0')]
+        }) {
+            s.truncate(i + 2);
+            s.replace_range(..i, "");
+        } else {
+            s.clear();
+        }
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3438](https://leetcode.cn/problems/find-valid-pair-of-adjacent-digits-in-string/description/) · [LeetCode #3438](https://leetcode.com/problems/find-valid-pair-of-adjacent-digits-in-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity-ii/description/) · [源码文件](./737%20Sentence%20Similarity%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity-ii/description/) | 源码：[JavaScript](./737%20Sentence%20Similarity%20II.js) · [Go](./737%20Sentence%20Similarity%20II.go) · [Rust](./737%20Sentence%20Similarity%20II.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[737 Sentence Similarity II.js](./737%20Sentence%20Similarity%20II.js)
 
 ```javascript
@@ -155,10 +157,142 @@ var areSentencesSimilarTwo = function(sentence1, sentence2, similarPairs) {
 };
 ```
 
+### Go
+
+> 源码：[737 Sentence Similarity II.go](./737%20Sentence%20Similarity%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sentence-similarity-ii/description/
+
+var p []int
+
+func areSentencesSimilarTwo(sentence1 []string, sentence2 []string, similarPairs [][]string) bool {
+	if len(sentence1) != len(sentence2) {
+		return false
+	}
+	n := len(similarPairs)
+	p = make([]int, (n<<1)+10)
+	for i := 0; i < len(p); i++ {
+		p[i] = i
+	}
+	words := make(map[string]int)
+	idx := 1
+	for _, e := range similarPairs {
+		a, b := e[0], e[1]
+		if words[a] == 0 {
+			words[a] = idx
+			idx++
+		}
+		if words[b] == 0 {
+			words[b] = idx
+			idx++
+		}
+		p[find(words[a])] = find(words[b])
+	}
+	for i := 0; i < len(sentence1); i++ {
+		if sentence1[i] == sentence2[i] {
+			continue
+		}
+		if words[sentence1[i]] == 0 || words[sentence2[i]] == 0 || find(words[sentence1[i]]) != find(words[sentence2[i]]) {
+			return false
+		}
+	}
+	return true
+}
+
+func find(x int) int {
+	if p[x] != x {
+		p[x] = find(p[x])
+	}
+	return p[x]
+}
+```
+
+### Rust
+
+> 源码：[737 Sentence Similarity II.rs](./737%20Sentence%20Similarity%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sentence-similarity-ii/description/
+
+use std::collections::HashMap;
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if i == j {
+            j
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, i: usize, j: usize) {
+        let i = self.find(i);
+        let j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+            self.n -= 1;
+        }
+    }
+}
+
+impl Solution {
+    pub fn are_sentences_similar_two(
+        words1: Vec<String>,
+        words2: Vec<String>,
+        pairs: Vec<Vec<String>>,
+    ) -> bool {
+        if words1.len() != words2.len() {
+            return false;
+        }
+        let mut id: HashMap<String, usize> = HashMap::new();
+        for w in &words1 {
+            id.insert(w.to_string(), 0);
+        }
+        for w in &words2 {
+            id.insert(w.to_string(), 0);
+        }
+        for pair in &pairs {
+            id.insert(pair[0].to_string(), 0);
+            id.insert(pair[1].to_string(), 0);
+        }
+        for (i, (_, v)) in id.iter_mut().enumerate() {
+            *v = i;
+        }
+        let n = id.len();
+        let mut uf = UnionFind::new(n);
+        for pair in &pairs {
+            uf.union(id[&pair[0]], id[&pair[1]]);
+        }
+        for (w1, w2) in words1.into_iter().zip(words2.into_iter()) {
+            if uf.find(id[&w1]) != uf.find(id[&w2]) {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #737](https://leetcode.cn/problems/sentence-similarity-ii/description/) · [LeetCode #737](https://leetcode.com/problems/sentence-similarity-ii/description/)。

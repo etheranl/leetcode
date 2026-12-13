@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-reward-using-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-reward-using-operations-i/description/) · [源码文件](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-reward-using-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-reward-using-operations-i/description/) | 源码：[JavaScript](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.js) · [Go](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.go) · [Rust](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3180 Maximum Total Reward Using Operations I.js](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.js)
 
 ```javascript
@@ -162,9 +164,98 @@ function maxTotalReward(rewardValues) {
 }
 ```
 
+### Go
+
+> 源码：[3180 Maximum Total Reward Using Operations I.go](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-reward-using-operations-i/description/
+
+func maxTotalReward(rewardValues []int) int {
+	sort.Ints(rewardValues)
+	n := len(rewardValues)
+	f := make([]int, rewardValues[n-1]<<1)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(x int) int {
+		if f[x] != -1 {
+			return f[x]
+		}
+		i := sort.SearchInts(rewardValues, x+1)
+		f[x] = 0
+		for _, v := range rewardValues[i:] {
+			f[x] = max(f[x], v+dfs(x+v))
+		}
+		return f[x]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3180 Maximum Total Reward Using Operations I.rs](./3180%20Maximum%20Total%20Reward%20Using%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-reward-using-operations-i/description/
+
+impl Solution {
+    pub fn max_total_reward(mut reward_values: Vec<i32>) -> i32 {
+        reward_values.sort_unstable();
+        reward_values.dedup();
+        let m = *reward_values.last().unwrap() as usize;
+        let words = (m + 63) / 64;
+        let mut f = vec![0u64; words];
+        f[0] = 1;
+
+        for &val in &reward_values {
+            let v = val as usize;
+            if v == m {
+                break;
+            }
+            let word_shift = v / 64;
+            let bit_shift = v % 64;
+            for i in (0..=word_shift).rev() {
+                let src = if i < word_shift {
+                    f[i]
+                } else if bit_shift > 0 {
+                    f[i] & ((1u64 << bit_shift) - 1)
+                } else {
+                    continue;
+                };
+                if src == 0 {
+                    continue;
+                }
+                let dst = i + word_shift;
+                if dst < words {
+                    f[dst] |= src << bit_shift;
+                }
+                if bit_shift > 0 && dst + 1 < words {
+                    f[dst + 1] |= src >> (64 - bit_shift);
+                }
+            }
+        }
+
+        let rem = m % 64;
+        if rem > 0 {
+            f[words - 1] &= (1u64 << rem) - 1;
+        }
+        for w in (0..words).rev() {
+            if f[w] != 0 {
+                let best = w * 64 + (63 - f[w].leading_zeros() as usize);
+                return (m + best) as i32;
+            }
+        }
+        m as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3180](https://leetcode.cn/problems/maximum-total-reward-using-operations-i/description/) · [LeetCode #3180](https://leetcode.com/problems/maximum-total-reward-using-operations-i/description/)。

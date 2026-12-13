@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`哈希表`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-ride-sharing-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-ride-sharing-system/description/) · [源码文件](./3829%20Design%20Ride%20Sharing%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-ride-sharing-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-ride-sharing-system/description/) | 源码：[JavaScript](./3829%20Design%20Ride%20Sharing%20System.js) · [Go](./3829%20Design%20Ride%20Sharing%20System.go) · [Rust](./3829%20Design%20Ride%20Sharing%20System.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3829 Design Ride Sharing System.js](./3829%20Design%20Ride%20Sharing%20System.js)
 
 ```javascript
@@ -198,9 +200,146 @@ RideSharingSystem.prototype.cancelRider = function(riderId) {
 };
 ```
 
+### Go
+
+> 源码：[3829 Design Ride Sharing System.go](./3829%20Design%20Ride%20Sharing%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-ride-sharing-system/description/
+
+type RideSharingSystem struct {
+	t       int
+	riders  *redblacktree.Tree[int, int]
+	drivers *redblacktree.Tree[int, int]
+	d       map[int]int
+}
+
+func Constructor() RideSharingSystem {
+	return RideSharingSystem{
+		t:       0,
+		riders:  redblacktree.New[int, int](),
+		drivers: redblacktree.New[int, int](),
+		d:       make(map[int]int),
+	}
+}
+
+func (this *RideSharingSystem) AddRider(riderId int) {
+	this.d[riderId] = this.t
+	this.riders.Put(this.t, riderId)
+	this.t++
+}
+
+func (this *RideSharingSystem) AddDriver(driverId int) {
+	this.drivers.Put(this.t, driverId)
+	this.t++
+}
+
+func (this *RideSharingSystem) MatchDriverWithRider() []int {
+	if this.riders.Empty() || this.drivers.Empty() {
+		return []int{-1, -1}
+	}
+
+	driverTime, driverId := this.drivers.Left().Key, this.drivers.Left().Value
+	riderTime, riderId := this.riders.Left().Key, this.riders.Left().Value
+
+	this.drivers.Remove(driverTime)
+	this.riders.Remove(riderTime)
+
+	return []int{driverId, riderId}
+}
+
+func (this *RideSharingSystem) CancelRider(riderId int) {
+	time, exists := this.d[riderId]
+	if !exists {
+		return
+	}
+	this.riders.Remove(time)
+}
+
+/**
+ * Your RideSharingSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.AddRider(riderId);
+ * obj.AddDriver(driverId);
+ * param_3 := obj.MatchDriverWithRider();
+ * obj.CancelRider(riderId);
+ */
+```
+
+### Rust
+
+> 源码：[3829 Design Ride Sharing System.rs](./3829%20Design%20Ride%20Sharing%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-ride-sharing-system/description/
+
+use std::collections::{HashMap, VecDeque};
+
+pub struct RideSharingSystem {
+    drivers: VecDeque<i32>,
+    riders: VecDeque<i32>,
+    riders_offset: u32,
+    rider_id_to_index: HashMap<i32, u32>,
+}
+
+impl RideSharingSystem {
+    fn new() -> Self {
+        Self {
+            drivers: VecDeque::new(),
+            riders: VecDeque::new(),
+            riders_offset: 0,
+            rider_id_to_index: HashMap::new(),
+        }
+    }
+
+    fn add_rider(&mut self, rider_id: i32) {
+        let index = self.riders_offset + self.riders.len() as u32;
+
+        self.riders.push_back(rider_id);
+        self.rider_id_to_index.insert(rider_id, index);
+    }
+
+    fn add_driver(&mut self, driver_id: i32) {
+        self.drivers.push_back(driver_id);
+    }
+
+    fn clean_removed_riders(&mut self) {
+        while self.riders.front().is_some_and(|&rider_id| rider_id == 0) {
+            self.riders.pop_front();
+            self.riders_offset += 1;
+        }
+    }
+
+    fn match_driver_with_rider(&mut self) -> Vec<i32> {
+        if !self.drivers.is_empty()
+            && let Some(rider_id) = self.riders.pop_front()
+        {
+            let driver_id = self.drivers.pop_front().unwrap();
+
+            self.riders_offset += 1;
+            self.rider_id_to_index.remove(&rider_id);
+            self.clean_removed_riders();
+
+            [driver_id, rider_id]
+        } else {
+            [-1, -1]
+        }
+        .into()
+    }
+
+    fn cancel_rider(&mut self, rider_id: i32) {
+        if let Some(index) = self.rider_id_to_index.remove(&rider_id) {
+            self.riders[(index - self.riders_offset) as usize] = 0;
+            self.clean_removed_riders();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3829](https://leetcode.cn/problems/design-ride-sharing-system/description/) · [LeetCode #3829](https://leetcode.com/problems/design-ride-sharing-system/description/)。

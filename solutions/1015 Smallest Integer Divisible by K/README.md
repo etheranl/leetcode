@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`抽屉原理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-integer-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-integer-divisible-by-k/description/) · [源码文件](./1015%20Smallest%20Integer%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-integer-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-integer-divisible-by-k/description/) | 源码：[JavaScript](./1015%20Smallest%20Integer%20Divisible%20by%20K.js) · [Go](./1015%20Smallest%20Integer%20Divisible%20by%20K.go) · [Rust](./1015%20Smallest%20Integer%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1015 Smallest Integer Divisible by K.js](./1015%20Smallest%20Integer%20Divisible%20by%20K.js)
 
 ```javascript
@@ -117,9 +119,49 @@ function smallestRepunitDivByK(k) {
 }
 ```
 
+### Go
+
+> 源码：[1015 Smallest Integer Divisible by K.go](./1015%20Smallest%20Integer%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-integer-divisible-by-k/description/
+
+func smallestRepunitDivByK(k int) int {
+	n := 1 % k
+	for i := 1; i <= k; i++ {
+		if n == 0 {
+			return i
+		}
+		n = (n*10 + 1) % k
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1015 Smallest Integer Divisible by K.rs](./1015%20Smallest%20Integer%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-integer-divisible-by-k/description/
+
+impl Solution {
+    pub fn smallest_repunit_div_by_k(k: i32) -> i32 {
+        let mut n = 1 % k;
+        for i in 1..=k {
+            if n == 0 {
+                return i;
+            }
+            n = (n * 10 + 1) % k;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1015](https://leetcode.cn/problems/smallest-integer-divisible-by-k/description/) · [LeetCode #1015](https://leetcode.com/problems/smallest-integer-divisible-by-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/xor-queries-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-queries-of-a-subarray/description/) · [源码文件](./1310%20XOR%20Queries%20of%20a%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/xor-queries-of-a-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-queries-of-a-subarray/description/) | 源码：[JavaScript](./1310%20XOR%20Queries%20of%20a%20Subarray.js) · [Go](./1310%20XOR%20Queries%20of%20a%20Subarray.go) · [Rust](./1310%20XOR%20Queries%20of%20a%20Subarray.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1310 XOR Queries of a Subarray.js](./1310%20XOR%20Queries%20of%20a%20Subarray.js)
 
 ```javascript
@@ -128,9 +130,60 @@ var xorQueries = function (arr, queries) {
 };
 ```
 
+### Go
+
+> 源码：[1310 XOR Queries of a Subarray.go](./1310%20XOR%20Queries%20of%20a%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/xor-queries-of-a-subarray/description/
+
+func xorQueries(arr []int, queries [][]int) (ans []int) {
+	n := len(arr)
+	s := make([]int, n+1)
+	for i, x := range arr {
+		s[i+1] = s[i] ^ x
+	}
+	for _, q := range queries {
+		l, r := q[0], q[1]
+		ans = append(ans, s[r+1]^s[l])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1310 XOR Queries of a Subarray.rs](./1310%20XOR%20Queries%20of%20a%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/xor-queries-of-a-subarray/description/
+
+impl Solution {
+    pub fn xor_queries(arr: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut arr = arr;
+        let mut acc = 0;
+
+        for value in &mut arr {
+            acc ^= *value;
+            *value = acc;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [left, right] = query.try_into().ok().unwrap();
+
+                arr[right as usize] ^ arr.get((left as usize).wrapping_sub(1)).copied().unwrap_or(0)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1310](https://leetcode.cn/problems/xor-queries-of-a-subarray/description/) · [LeetCode #1310](https://leetcode.com/problems/xor-queries-of-a-subarray/description/)。

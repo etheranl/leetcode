@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decremental-string-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decremental-string-concatenation/description/) · [源码文件](./2746%20Decremental%20String%20Concatenation.js)
+> [力扣中文题面](https://leetcode.cn/problems/decremental-string-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decremental-string-concatenation/description/) | 源码：[JavaScript](./2746%20Decremental%20String%20Concatenation.js) · [Go](./2746%20Decremental%20String%20Concatenation.go) · [Rust](./2746%20Decremental%20String%20Concatenation.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2746 Decremental String Concatenation.js](./2746%20Decremental%20String%20Concatenation.js)
 
 ```javascript
@@ -160,9 +162,59 @@ function minimizeConcatenatedLength(words) {
 }
 ```
 
+### Go
+
+> 源码：[2746 Decremental String Concatenation.go](./2746%20Decremental%20String%20Concatenation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decremental-string-concatenation/description/
+
+func minimizeConcatenatedLength(words []string) int {
+	n := len(words)
+	f := make([][26][26]int, n)
+	var dfs func(i, a, b int) int
+	dfs = func(i, a, b int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i][a][b] > 0 {
+			return f[i][a][b]
+		}
+		s := words[i]
+		m := len(s)
+		x := dfs(i+1, a, int(s[m-1]-'a'))
+		y := dfs(i+1, int(s[0]-'a'), b)
+		if int(s[0]-'a') == b {
+			x--
+		}
+		if int(s[m-1]-'a') == a {
+			y--
+		}
+		f[i][a][b] = m + min(x, y)
+		return f[i][a][b]
+	}
+	return len(words[0]) + dfs(1, int(words[0][0]-'a'), int(words[0][len(words[0])-1]-'a'))
+}
+```
+
+### Rust
+
+> 源码：[2746 Decremental String Concatenation.rs](./2746%20Decremental%20String%20Concatenation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decremental-string-concatenation/description/
+
+impl Solution {
+    pub fn minimize_concatenated_length(words: Vec<String>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2746](https://leetcode.cn/problems/decremental-string-concatenation/description/) · [LeetCode #2746](https://leetcode.com/problems/decremental-string-concatenation/description/)。

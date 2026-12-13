@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`记忆化`、`数学`、`字符串`、`动态规划`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/different-ways-to-add-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/different-ways-to-add-parentheses/description/) · [源码文件](./241%20Different%20Ways%20to%20Add%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/different-ways-to-add-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/different-ways-to-add-parentheses/description/) | 源码：[JavaScript](./241%20Different%20Ways%20to%20Add%20Parentheses.js) · [Go](./241%20Different%20Ways%20to%20Add%20Parentheses.go) · [Rust](./241%20Different%20Ways%20to%20Add%20Parentheses.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[241 Different Ways to Add Parentheses.js](./241%20Different%20Ways%20to%20Add%20Parentheses.js)
 
 ```javascript
@@ -114,9 +116,119 @@ var diffWaysToCompute = function (expression) {
 };
 ```
 
+### Go
+
+> 源码：[241 Different Ways to Add Parentheses.go](./241%20Different%20Ways%20to%20Add%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/different-ways-to-add-parentheses/description/
+
+var memo = map[string][]int{}
+
+func diffWaysToCompute(expression string) []int {
+	return dfs(expression)
+}
+
+func dfs(exp string) []int {
+	if v, ok := memo[exp]; ok {
+		return v
+	}
+	if len(exp) < 3 {
+		v, _ := strconv.Atoi(exp)
+		return []int{v}
+	}
+	ans := []int{}
+	for i, c := range exp {
+		if c == '-' || c == '+' || c == '*' {
+			left, right := dfs(exp[:i]), dfs(exp[i+1:])
+			for _, a := range left {
+				for _, b := range right {
+					if c == '-' {
+						ans = append(ans, a-b)
+					} else if c == '+' {
+						ans = append(ans, a+b)
+					} else {
+						ans = append(ans, a*b)
+					}
+				}
+			}
+		}
+	}
+	memo[exp] = ans
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[241 Different Ways to Add Parentheses.rs](./241%20Different%20Ways%20to%20Add%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/different-ways-to-add-parentheses/description/
+
+use std::iter::Peekable;
+use std::str::Bytes;
+
+impl Solution {
+    fn get_num(iter: &mut Peekable<Bytes>) -> i32 {
+        let mut result = i32::from(iter.next().unwrap() - b'0');
+
+        while let Some(&digit @ b'0'..=b'9') = iter.peek() {
+            result *= 10;
+            result += i32::from(digit - b'0');
+
+            iter.next();
+        }
+
+        result
+    }
+
+    fn helper(nums: &[i32], ops: &[u8], callback: &mut dyn FnMut(i32)) {
+        if ops.is_empty() {
+            callback(nums[0]);
+        } else {
+            for (i, &op) in ops.iter().enumerate() {
+                let (left_nums, right_nums) = nums.split_at(i + 1);
+                let (left_ops, right_ops) = (&ops[..i], &ops[i + 1..]);
+
+                match op {
+                    b'+' => Self::helper(left_nums, left_ops, &mut |lhs| {
+                        Self::helper(right_nums, right_ops, &mut |rhs| callback(lhs + rhs));
+                    }),
+                    b'-' => Self::helper(left_nums, left_ops, &mut |lhs| {
+                        Self::helper(right_nums, right_ops, &mut |rhs| callback(lhs - rhs));
+                    }),
+                    _ => Self::helper(left_nums, left_ops, &mut |lhs| {
+                        Self::helper(right_nums, right_ops, &mut |rhs| callback(lhs * rhs));
+                    }),
+                }
+            }
+        }
+    }
+
+    pub fn diff_ways_to_compute(input: String) -> Vec<i32> {
+        let mut iter = input.bytes().peekable();
+        let mut nums = vec![Self::get_num(&mut iter)];
+        let mut ops = Vec::new();
+
+        while let Some(op) = iter.next() {
+            ops.push(op);
+            nums.push(Self::get_num(&mut iter));
+        }
+
+        let mut result = Vec::new();
+
+        Self::helper(&nums, &ops, &mut |value| result.push(value));
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #241](https://leetcode.cn/problems/different-ways-to-add-parentheses/description/) · [LeetCode #241](https://leetcode.com/problems/different-ways-to-add-parentheses/description/)。

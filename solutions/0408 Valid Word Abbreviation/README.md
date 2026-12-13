@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word-abbreviation/description/) · [源码文件](./408%20Valid%20Word%20Abbreviation.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word-abbreviation/description/) | 源码：[JavaScript](./408%20Valid%20Word%20Abbreviation.js) · [Go](./408%20Valid%20Word%20Abbreviation.go) · [Rust](./408%20Valid%20Word%20Abbreviation.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[408 Valid Word Abbreviation.js](./408%20Valid%20Word%20Abbreviation.js)
 
 ```javascript
@@ -167,9 +169,79 @@ function validWordAbbreviation(word, abbr) {
 }
 ```
 
+### Go
+
+> 源码：[408 Valid Word Abbreviation.go](./408%20Valid%20Word%20Abbreviation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-word-abbreviation/description/
+
+func validWordAbbreviation(word string, abbr string) bool {
+	m, n := len(word), len(abbr)
+	i, j, x := 0, 0, 0
+	for ; i < m && j < n; j++ {
+		if abbr[j] >= '0' && abbr[j] <= '9' {
+			if x == 0 && abbr[j] == '0' {
+				return false
+			}
+			x = x*10 + int(abbr[j]-'0')
+		} else {
+			i += x
+			x = 0
+			if i >= m || word[i] != abbr[j] {
+				return false
+			}
+			i++
+		}
+	}
+	return i+x == m && j == n
+}
+```
+
+### Rust
+
+> 源码：[408 Valid Word Abbreviation.rs](./408%20Valid%20Word%20Abbreviation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-word-abbreviation/description/
+
+impl Solution {
+    pub fn valid_word_abbreviation(word: String, abbr: String) -> bool {
+        let mut i = 0;
+        let mut j = 0;
+        let n = word.len();
+        let m = abbr.len();
+        let word: Vec<char> = word.chars().collect();
+        let abbr: Vec<char> = abbr.chars().collect();
+        while i < n && j < m {
+            if abbr[j].is_alphabetic() {
+                if word[i] != abbr[j] {
+                    return false;
+                }
+                i += 1;
+                j += 1;
+            } else {
+                let mut v = 0;
+                while j < m && abbr[j].is_numeric() {
+                    if v == 0 && abbr[j] == '0' {
+                        return false;
+                    }
+                    v *= 10;
+                    v += (abbr[j] as u8 - b'0') as usize;
+                    j += 1;
+                }
+                i += v;
+            }
+        }
+        i == n && j == m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #408](https://leetcode.cn/problems/valid-word-abbreviation/description/) · [LeetCode #408](https://leetcode.com/problems/valid-word-abbreviation/description/)。

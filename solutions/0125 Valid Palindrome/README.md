@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome/description/) · [源码文件](./125%20Valid%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome/description/) | 源码：[JavaScript](./125%20Valid%20Palindrome.js) · [Go](./125%20Valid%20Palindrome.go) · [Rust](./125%20Valid%20Palindrome.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[125 Valid Palindrome.js](./125%20Valid%20Palindrome.js)
 
 ```javascript
@@ -131,9 +133,77 @@ var isPalindrome = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[125 Valid Palindrome.go](./125%20Valid%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-palindrome/description/
+
+func isPalindrome(s string) bool {
+	i, j := 0, len(s)-1
+	for i < j {
+		if !isalnum(s[i]) {
+			i++
+		} else if !isalnum(s[j]) {
+			j--
+		} else if tolower(s[i]) != tolower(s[j]) {
+			return false
+		} else {
+			i, j = i+1, j-1
+		}
+	}
+	return true
+}
+
+func isalnum(ch byte) bool {
+	return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')
+}
+
+func tolower(ch byte) byte {
+	if ch >= 'A' && ch <= 'Z' {
+		return ch + 32
+	}
+	return ch
+}
+```
+
+### Rust
+
+> 源码：[125 Valid Palindrome.rs](./125%20Valid%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-palindrome/description/
+
+impl Solution {
+    pub fn is_palindrome(s: String) -> bool {
+        let s = s.to_lowercase();
+        let s = s.as_bytes();
+        let n = s.len();
+        let (mut l, mut r) = (0, n - 1);
+        while l < r {
+            while l < r && !s[l].is_ascii_alphanumeric() {
+                l += 1;
+            }
+            while l < r && !s[r].is_ascii_alphanumeric() {
+                r -= 1;
+            }
+            if s[l] != s[r] {
+                return false;
+            }
+            l += 1;
+            if r != 0 {
+                r -= 1;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #125](https://leetcode.cn/problems/valid-palindrome/description/) · [LeetCode #125](https://leetcode.com/problems/valid-palindrome/description/)。

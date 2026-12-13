@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-ii/description/) · [源码文件](./3152%20Special%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-array-ii/description/) | 源码：[JavaScript](./3152%20Special%20Array%20II.js) · [Go](./3152%20Special%20Array%20II.go) · [Rust](./3152%20Special%20Array%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3152 Special Array II.js](./3152%20Special%20Array%20II.js)
 
 ```javascript
@@ -130,9 +132,68 @@ function isArraySpecial(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3152 Special Array II.go](./3152%20Special%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-array-ii/description/
+
+func isArraySpecial(nums []int, queries [][]int) (ans []bool) {
+	n := len(nums)
+	d := make([]int, n)
+	for i := range d {
+		d[i] = i
+	}
+	for i := 1; i < len(nums); i++ {
+		if nums[i]%2 != nums[i-1]%2 {
+			d[i] = d[i-1]
+		}
+	}
+	for _, q := range queries {
+		ans = append(ans, d[q[1]] <= q[0])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3152 Special Array II.rs](./3152%20Special%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-array-ii/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn is_array_special(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut iter = nums.iter_mut();
+        let mut sum = 0;
+        let mut prev = mem::take(iter.next().unwrap());
+
+        iter.for_each(|num| {
+            sum += !(prev ^ *num) & 1;
+            prev = mem::replace(num, sum);
+        });
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [from, to] = query.try_into().ok().unwrap();
+
+                nums[to.cast_unsigned() as usize] == nums[from.cast_unsigned() as usize]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3152](https://leetcode.cn/problems/special-array-ii/description/) · [LeetCode #3152](https://leetcode.com/problems/special-array-ii/description/)。

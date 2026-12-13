@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-students-on-a-single-bench/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-students-on-a-single-bench/description/) · [源码文件](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-students-on-a-single-bench/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-students-on-a-single-bench/description/) | 源码：[JavaScript](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.js) · [Go](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.go) · [Rust](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3450 Maximum Students on a Single Bench.js](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.js)
 
 ```javascript
@@ -160,9 +162,60 @@ function maxStudentsOnBench(students) {
 }
 ```
 
+### Go
+
+> 源码：[3450 Maximum Students on a Single Bench.go](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-students-on-a-single-bench/description/
+
+func maxStudentsOnBench(students [][]int) (ans int) {
+	d := make(map[int]map[int]struct{})
+	for _, e := range students {
+		studentId, benchId := e[0], e[1]
+		if _, exists := d[benchId]; !exists {
+			d[benchId] = make(map[int]struct{})
+		}
+		d[benchId][studentId] = struct{}{}
+	}
+	for _, s := range d {
+		ans = max(ans, len(s))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3450 Maximum Students on a Single Bench.rs](./3450%20Maximum%20Students%20on%20a%20Single%20Bench.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-students-on-a-single-bench/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn max_students_on_bench(students: Vec<Vec<i32>>) -> i32 {
+        let mut d: HashMap<i32, HashSet<i32>> = HashMap::new();
+        for e in students {
+            let student_id = e[0];
+            let bench_id = e[1];
+            d.entry(bench_id)
+                .or_insert_with(HashSet::new)
+                .insert(student_id);
+        }
+        let mut ans = 0;
+        for s in d.values() {
+            ans = ans.max(s.len() as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3450](https://leetcode.cn/problems/maximum-students-on-a-single-bench/description/) · [LeetCode #3450](https://leetcode.com/problems/maximum-students-on-a-single-bench/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/winner-of-the-linked-list-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/winner-of-the-linked-list-game/description/) · [源码文件](./3062%20Winner%20of%20the%20Linked%20List%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/winner-of-the-linked-list-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/winner-of-the-linked-list-game/description/) | 源码：[JavaScript](./3062%20Winner%20of%20the%20Linked%20List%20Game.js) · [Go](./3062%20Winner%20of%20the%20Linked%20List%20Game.go) · [Rust](./3062%20Winner%20of%20the%20Linked%20List%20Game.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3062 Winner of the Linked List Game.js](./3062%20Winner%20of%20the%20Linked%20List%20Game.js)
 
 ```javascript
@@ -153,9 +155,76 @@ function gameResult(head) {
 }
 ```
 
+### Go
+
+> 源码：[3062 Winner of the Linked List Game.go](./3062%20Winner%20of%20the%20Linked%20List%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/winner-of-the-linked-list-game/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func gameResult(head *ListNode) string {
+	var odd, even int
+	for ; head != nil; head = head.Next.Next {
+		a, b := head.Val, head.Next.Val
+		if a < b {
+			odd++
+		}
+		if a > b {
+			even++
+		}
+	}
+	if odd > even {
+		return "Odd"
+	}
+	if odd < even {
+		return "Even"
+	}
+	return "Tie"
+}
+```
+
+### Rust
+
+> 源码：[3062 Winner of the Linked List Game.rs](./3062%20Winner%20of%20the%20Linked%20List%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/winner-of-the-linked-list-game/description/
+
+impl Solution {
+    pub fn game_result(head: Option<Box<ListNode>>) -> String {
+        let mut odd = 0;
+        let mut even = 0;
+        let mut cur = head.as_deref();
+        while let Some(a) = cur {
+            let b = a.next.as_deref().unwrap();
+            if a.val < b.val {
+                odd += 1;
+            } else if a.val > b.val {
+                even += 1;
+            }
+            cur = b.next.as_deref();
+        }
+        if odd > even {
+            "Odd".to_string()
+        } else if odd < even {
+            "Even".to_string()
+        } else {
+            "Tie".to_string()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3062](https://leetcode.cn/problems/winner-of-the-linked-list-game/description/) · [LeetCode #3062](https://leetcode.com/problems/winner-of-the-linked-list-game/description/)。

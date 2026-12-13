@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`、`组合数学`、`最大公约数`、`数论`、`容斥原理`、`欧几里得算法`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ugly-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ugly-number-iii/description/) · [源码文件](./1201%20Ugly%20Number%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/ugly-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ugly-number-iii/description/) | 源码：[JavaScript](./1201%20Ugly%20Number%20III.js) · [Go](./1201%20Ugly%20Number%20III.go) · [Rust](./1201%20Ugly%20Number%20III.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1201 Ugly Number III.js](./1201%20Ugly%20Number%20III.js)
 
 ```javascript
@@ -155,9 +157,98 @@ function lcm(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1201 Ugly Number III.go](./1201%20Ugly%20Number%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ugly-number-iii/description/
+
+func nthUglyNumber(n int, a int, b int, c int) int {
+	ab, bc, ac := lcm(a, b), lcm(b, c), lcm(a, c)
+	abc := lcm(ab, c)
+	var l, r int = 1, 2e9
+	for l < r {
+		mid := (l + r) >> 1
+		if mid/a+mid/b+mid/c-mid/ab-mid/bc-mid/ac+mid/abc >= n {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+
+func lcm(a, b int) int {
+	return a * b / gcd(a, b)
+}
+```
+
+### Rust
+
+> 源码：[1201 Ugly Number III.rs](./1201%20Ugly%20Number%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ugly-number-iii/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    fn gcd(mut x: NonZeroU32, mut y: NonZeroU32) -> NonZeroU32 {
+        while let Some(z) = NonZeroU32::new(x.get() % y) {
+            x = y;
+            y = z;
+        }
+
+        y
+    }
+
+    fn lcm(x: NonZeroU32, y: NonZeroU32) -> NonZeroU32 {
+        x.get()
+            .checked_mul(y.get() / Self::gcd(x, y))
+            .and_then(NonZeroU32::new)
+            .unwrap_or(NonZeroU32::new(u32::MAX).unwrap())
+    }
+
+    pub fn nth_ugly_number(n: i32, a: i32, b: i32, c: i32) -> i32 {
+        let a = NonZeroU32::new(a.cast_unsigned()).unwrap();
+        let b = NonZeroU32::new(b.cast_unsigned()).unwrap();
+        let c = NonZeroU32::new(c.cast_unsigned()).unwrap();
+        let ab = Self::lcm(a, b);
+        let ac = Self::lcm(a, c);
+        let bc = Self::lcm(b, c);
+        let abc = Self::lcm(ab, c);
+
+        let mut left = 1;
+        let mut right = 2_000_000_000;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+            let count = middle / a + middle / b + middle / c - middle / ab - middle / ac - middle / bc + middle / abc;
+
+            if count < n.cast_unsigned() {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1201](https://leetcode.cn/problems/ugly-number-iii/description/) · [LeetCode #1201](https://leetcode.com/problems/ugly-number-iii/description/)。

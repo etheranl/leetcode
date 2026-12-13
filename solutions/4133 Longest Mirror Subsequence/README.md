@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-mirror-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-mirror-subsequence/description/) · [源码文件](./4133%20Longest%20Mirror%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-mirror-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-mirror-subsequence/description/) | 源码：[JavaScript](./4133%20Longest%20Mirror%20Subsequence.js) · [Go](./4133%20Longest%20Mirror%20Subsequence.go) · [Rust](./4133%20Longest%20Mirror%20Subsequence.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4133 Longest Mirror Subsequence.js](./4133%20Longest%20Mirror%20Subsequence.js)
 
 ```javascript
@@ -188,9 +190,139 @@ function longestMirrorSubsequence(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4133 Longest Mirror Subsequence.go](./4133%20Longest%20Mirror%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-mirror-subsequence/description/
+
+func longestMirrorSubsequence(nums []int) int {
+	n := len(nums)
+	mn, mx := nums[0], nums[0]
+	for _, x := range nums {
+		mn = min(mn, x)
+		mx = max(mx, x)
+	}
+
+	v := mx - mn
+	m := n / 2 * v
+	w := m*2 + 1
+	const inf = 1000000000
+
+	prev := make([][]int, n)
+	for i := range prev {
+		prev[i] = make([]int, w)
+		for k := range prev[i] {
+			prev[i][k] = -inf
+		}
+		prev[i][m] = 1
+	}
+
+	var prev2 [][]int
+
+	for length := 2; length <= n; length++ {
+		sz := n - length + 1
+		cur := make([][]int, sz)
+		for i := range cur {
+			cur[i] = make([]int, w)
+			for k := range cur[i] {
+				cur[i][k] = -inf
+			}
+		}
+
+		bound := length / 2 * v
+		lo := m - bound
+		hi := m + bound
+
+		for i := 0; i < sz; i++ {
+			j := i + length - 1
+			delta := nums[i] - nums[j]
+			cur[i][delta+m] = 2
+
+			for k := lo; k <= hi; k++ {
+				cur[i][k] = max(
+					cur[i][k],
+					prev[i][k],
+					prev[i+1][k],
+				)
+
+				kk := k - delta
+				if length >= 3 && kk >= 0 && kk < w {
+					cur[i][k] = max(
+						cur[i][k],
+						prev2[i+1][kk]+2,
+					)
+				}
+			}
+		}
+
+		prev2 = prev
+		prev = cur
+	}
+
+	return prev[0][m]
+}
+```
+
+### Rust
+
+> 源码：[4133 Longest Mirror Subsequence.rs](./4133%20Longest%20Mirror%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-mirror-subsequence/description/
+
+impl Solution {
+    pub fn longest_mirror_subsequence(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mn = *nums.iter().min().unwrap();
+        let mx = *nums.iter().max().unwrap();
+
+        let v = (mx - mn) as usize;
+        let m = (n / 2) * v;
+        let w = m * 2 + 1;
+        const INF: i32 = 1_000_000_000;
+
+        let mut prev = vec![vec![-INF; w]; n];
+        for row in &mut prev {
+            row[m] = 1;
+        }
+        let mut prev2: Vec<Vec<i32>> = Vec::new();
+
+        for length in 2..=n {
+            let sz = n - length + 1;
+            let mut cur = vec![vec![-INF; w]; sz];
+            let bound = (length / 2) * v;
+            let lo = m - bound;
+            let hi = m + bound;
+
+            for i in 0..sz {
+                let j = i + length - 1;
+                let delta = (nums[i] - nums[j]) as isize;
+                cur[i][(m as isize + delta) as usize] = 2;
+
+                for k in lo..=hi {
+                    let mut best = cur[i][k].max(prev[i][k]).max(prev[i + 1][k]);
+                    let kk = k as isize - delta;
+                    if length >= 3 && kk >= 0 && (kk as usize) < w {
+                        best = best.max(prev2[i + 1][kk as usize] + 2);
+                    }
+                    cur[i][k] = best;
+                }
+            }
+
+            prev2 = prev;
+            prev = cur;
+        }
+
+        prev[0][m]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4133](https://leetcode.cn/problems/longest-mirror-subsequence/description/) · [LeetCode #4133](https://leetcode.com/problems/longest-mirror-subsequence/description/)。

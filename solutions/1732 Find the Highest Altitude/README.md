@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-highest-altitude/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-highest-altitude/description/) · [源码文件](./1732%20Find%20the%20Highest%20Altitude.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-highest-altitude/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-highest-altitude/description/) | 源码：[JavaScript](./1732%20Find%20the%20Highest%20Altitude.js) · [Go](./1732%20Find%20the%20Highest%20Altitude.go) · [Rust](./1732%20Find%20the%20Highest%20Altitude.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1732 Find the Highest Altitude.js](./1732%20Find%20the%20Highest%20Altitude.js)
 
 ```javascript
@@ -130,9 +132,48 @@ var largestAltitude = function (gain) {
 };
 ```
 
+### Go
+
+> 源码：[1732 Find the Highest Altitude.go](./1732%20Find%20the%20Highest%20Altitude.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-highest-altitude/description/
+
+func largestAltitude(gain []int) (ans int) {
+	h := 0
+	for _, v := range gain {
+		h += v
+		if ans < h {
+			ans = h
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1732 Find the Highest Altitude.rs](./1732%20Find%20the%20Highest%20Altitude.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-highest-altitude/description/
+
+impl Solution {
+    pub fn largest_altitude(gain: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut h = 0;
+        for v in gain.iter() {
+            h += v;
+            ans = ans.max(h);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1732](https://leetcode.cn/problems/find-the-highest-altitude/description/) · [LeetCode #1732](https://leetcode.com/problems/find-the-highest-altitude/description/)。

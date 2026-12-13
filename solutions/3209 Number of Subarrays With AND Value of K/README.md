@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`线段树`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-and-value-of-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-and-value-of-k/description/) · [源码文件](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-and-value-of-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-and-value-of-k/description/) | 源码：[JavaScript](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.js) · [Go](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.go) · [Rust](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3209 Number of Subarrays With AND Value of K.js](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.js)
 
 ```javascript
@@ -139,9 +141,75 @@ function countSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3209 Number of Subarrays With AND Value of K.go](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-and-value-of-k/description/
+
+func countSubarrays(nums []int, k int) (ans int64) {
+	pre := map[int]int{}
+	for _, x := range nums {
+		cur := map[int]int{}
+		for y, v := range pre {
+			cur[x&y] += v
+		}
+		cur[x]++
+		ans += int64(cur[k])
+		pre = cur
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3209 Number of Subarrays With AND Value of K.rs](./3209%20Number%20of%20Subarrays%20With%20AND%20Value%20of%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-and-value-of-k/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, k: i32) -> i64 {
+        let mut ans = 0i64;
+        let mut pre: Vec<(i32, i64)> = Vec::new();
+        for x in nums {
+            let mut cur: Vec<(i32, i64)> = Vec::with_capacity(pre.len() + 1);
+            for &(y, c) in &pre {
+                let ny = y & x;
+                if let Some(last) = cur.last_mut() {
+                    if last.0 == ny {
+                        last.1 += c;
+                        continue;
+                    }
+                }
+                cur.push((ny, c));
+            }
+            if let Some(last) = cur.last_mut() {
+                if last.0 == x {
+                    last.1 += 1;
+                } else {
+                    cur.push((x, 1));
+                }
+            } else {
+                cur.push((x, 1));
+            }
+            for &(y, c) in &cur {
+                if y == k {
+                    ans += c;
+                }
+            }
+            pre = cur;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3209](https://leetcode.cn/problems/number-of-subarrays-with-and-value-of-k/description/) · [LeetCode #3209](https://leetcode.com/problems/number-of-subarrays-with-and-value-of-k/description/)。

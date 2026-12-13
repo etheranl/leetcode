@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-ascending-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-ascending-subarray-sum/description/) · [源码文件](./1800%20Maximum%20Ascending%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-ascending-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-ascending-subarray-sum/description/) | 源码：[JavaScript](./1800%20Maximum%20Ascending%20Subarray%20Sum.js) · [Go](./1800%20Maximum%20Ascending%20Subarray%20Sum.go) · [Rust](./1800%20Maximum%20Ascending%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1800 Maximum Ascending Subarray Sum.js](./1800%20Maximum%20Ascending%20Subarray%20Sum.js)
 
 ```javascript
@@ -127,9 +129,56 @@ function maxAscendingSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1800 Maximum Ascending Subarray Sum.go](./1800%20Maximum%20Ascending%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-ascending-subarray-sum/description/
+
+func maxAscendingSum(nums []int) int {
+	ans, t := 0, 0
+	for i, v := range nums {
+		if i == 0 || v > nums[i-1] {
+			t += v
+			if ans < t {
+				ans = t
+			}
+		} else {
+			t = v
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1800 Maximum Ascending Subarray Sum.rs](./1800%20Maximum%20Ascending%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-ascending-subarray-sum/description/
+
+impl Solution {
+    pub fn max_ascending_sum(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut res = nums[0];
+        let mut sum = nums[0];
+        for i in 1..n {
+            if nums[i - 1] >= nums[i] {
+                res = res.max(sum);
+                sum = 0;
+            }
+            sum += nums[i];
+        }
+        res.max(sum)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1800](https://leetcode.cn/problems/maximum-ascending-subarray-sum/description/) · [LeetCode #1800](https://leetcode.com/problems/maximum-ascending-subarray-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/surrounded-regions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/surrounded-regions/description/) · [源码文件](./130%20Surrounded%20Regions.js)
+> [力扣中文题面](https://leetcode.cn/problems/surrounded-regions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/surrounded-regions/description/) | 源码：[JavaScript](./130%20Surrounded%20Regions.js) · [Go](./130%20Surrounded%20Regions.go) · [Rust](./130%20Surrounded%20Regions.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[130 Surrounded Regions.js](./130%20Surrounded%20Regions.js)
 
 ```javascript
@@ -144,9 +146,107 @@ var solve = function (board) {
 };
 ```
 
+### Go
+
+> 源码：[130 Surrounded Regions.go](./130%20Surrounded%20Regions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/surrounded-regions/description/
+
+func solve(board [][]byte) {
+	m, n := len(board), len(board[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		if i < 0 || i >= m || j < 0 || j >= n || board[i][j] != 'O' {
+			return
+		}
+		board[i][j] = '.'
+		for k := 0; k < 4; k++ {
+			dfs(i+dirs[k], j+dirs[k+1])
+		}
+	}
+	for i := 0; i < m; i++ {
+		dfs(i, 0)
+		dfs(i, n-1)
+	}
+	for j := 0; j < n; j++ {
+		dfs(0, j)
+		dfs(m-1, j)
+	}
+	for i, row := range board {
+		for j, c := range row {
+			if c == '.' {
+				board[i][j] = 'O'
+			} else if c == 'O' {
+				board[i][j] = 'X'
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[130 Surrounded Regions.rs](./130%20Surrounded%20Regions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/surrounded-regions/description/
+
+impl Solution {
+    pub fn solve(board: &mut Vec<Vec<char>>) {
+        let m = board.len();
+        let n = board[0].len();
+        let dirs = vec![-1, 0, 1, 0, -1];
+
+        fn dfs(
+            board: &mut Vec<Vec<char>>,
+            i: usize,
+            j: usize,
+            dirs: &Vec<i32>,
+            m: usize,
+            n: usize,
+        ) {
+            if i >= 0 && i < m && j >= 0 && j < n && board[i][j] == 'O' {
+                board[i][j] = '.';
+                for k in 0..4 {
+                    dfs(
+                        board,
+                        ((i as i32) + dirs[k]) as usize,
+                        ((j as i32) + dirs[k + 1]) as usize,
+                        dirs,
+                        m,
+                        n,
+                    );
+                }
+            }
+        }
+
+        for i in 0..m {
+            dfs(board, i, 0, &dirs, m, n);
+            dfs(board, i, n - 1, &dirs, m, n);
+        }
+        for j in 0..n {
+            dfs(board, 0, j, &dirs, m, n);
+            dfs(board, m - 1, j, &dirs, m, n);
+        }
+
+        for i in 0..m {
+            for j in 0..n {
+                if board[i][j] == '.' {
+                    board[i][j] = 'O';
+                } else if board[i][j] == 'O' {
+                    board[i][j] = 'X';
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #130](https://leetcode.cn/problems/surrounded-regions/description/) · [LeetCode #130](https://leetcode.com/problems/surrounded-regions/description/)。

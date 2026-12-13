@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/final-value-of-variable-after-performing-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/description/) · [源码文件](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/final-value-of-variable-after-performing-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/description/) | 源码：[JavaScript](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.js) · [Go](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.go) · [Rust](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2011 Final Value of Variable After Performing Operations.js](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.js)
 
 ```javascript
@@ -125,9 +127,46 @@ var finalValueAfterOperations = function (operations) {
 };
 ```
 
+### Go
+
+> 源码：[2011 Final Value of Variable After Performing Operations.go](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/final-value-of-variable-after-performing-operations/description/
+
+func finalValueAfterOperations(operations []string) (ans int) {
+	for _, s := range operations {
+		if s[1] == '+' {
+			ans += 1
+		} else {
+			ans -= 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2011 Final Value of Variable After Performing Operations.rs](./2011%20Final%20Value%20of%20Variable%20After%20Performing%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/final-value-of-variable-after-performing-operations/description/
+
+impl Solution {
+    pub fn final_value_after_operations(operations: Vec<String>) -> i32 {
+        let mut ans = 0;
+        for s in operations.iter() {
+            ans += if s.as_bytes()[1] == b'+' { 1 } else { -1 };
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2011](https://leetcode.cn/problems/final-value-of-variable-after-performing-operations/description/) · [LeetCode #2011](https://leetcode.com/problems/final-value-of-variable-after-performing-operations/description/)。

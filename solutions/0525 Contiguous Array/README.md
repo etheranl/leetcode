@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/contiguous-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contiguous-array/description/) · [源码文件](./525%20Contiguous%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/contiguous-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contiguous-array/description/) | 源码：[JavaScript](./525%20Contiguous%20Array.js) · [Go](./525%20Contiguous%20Array.go) · [Rust](./525%20Contiguous%20Array.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[525 Contiguous Array.js](./525%20Contiguous%20Array.js)
 
 ```javascript
@@ -114,9 +116,69 @@ var findMaxLength = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[525 Contiguous Array.go](./525%20Contiguous%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/contiguous-array/description/
+
+func findMaxLength(nums []int) int {
+	d := map[int]int{0: -1}
+	ans, s := 0, 0
+	for i, x := range nums {
+		if x == 0 {
+			x = -1
+		}
+		s += x
+		if j, ok := d[s]; ok {
+			ans = max(ans, i-j)
+		} else {
+			d[s] = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[525 Contiguous Array.rs](./525%20Contiguous%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/contiguous-array/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn find_max_length(nums: Vec<i32>) -> i32 {
+        let mut sum = 0;
+        let mut indices = HashMap::with_capacity(nums.len());
+        let mut result = 0;
+
+        indices.insert(0, -1);
+
+        for (i, num) in (0..).zip(nums) {
+            sum += if num == 0 { -1 } else { 1 };
+
+            match indices.entry(sum) {
+                Entry::Occupied(entry) => result = result.max(i - entry.get()),
+                Entry::Vacant(entry) => {
+                    entry.insert(i);
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #525](https://leetcode.cn/problems/contiguous-array/description/) · [LeetCode #525](https://leetcode.com/problems/contiguous-array/description/)。

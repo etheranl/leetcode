@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/heaters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/heaters/description/) · [源码文件](./475%20Heaters.js)
+> [力扣中文题面](https://leetcode.cn/problems/heaters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/heaters/description/) | 源码：[JavaScript](./475%20Heaters.js) · [Go](./475%20Heaters.go) · [Rust](./475%20Heaters.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[475 Heaters.js](./475%20Heaters.js)
 
 ```javascript
@@ -113,9 +115,95 @@ var findRadius = function (houses, heaters) {
 };
 ```
 
+### Go
+
+> 源码：[475 Heaters.go](./475%20Heaters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/heaters/description/
+
+func findRadius(houses []int, heaters []int) int {
+	sort.Ints(houses)
+	sort.Ints(heaters)
+	m, n := len(houses), len(heaters)
+
+	check := func(r int) bool {
+		var i, j int
+		for i < m {
+			if j >= n {
+				return false
+			}
+			mi, mx := heaters[j]-r, heaters[j]+r
+			if houses[i] < mi {
+				return false
+			}
+			if houses[i] > mx {
+				j++
+			} else {
+				i++
+			}
+		}
+		return true
+	}
+	left, right := 0, int(1e9)
+	for left < right {
+		mid := (left + right) >> 1
+		if check(mid) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[475 Heaters.rs](./475%20Heaters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/heaters/description/
+
+impl Solution {
+    pub fn find_radius(houses: Vec<i32>, heaters: Vec<i32>) -> i32 {
+        let (mut houses, mut heaters) = (houses, heaters);
+
+        houses.sort_unstable();
+        heaters.sort_unstable();
+
+        let mut result = 0;
+        let mut house_iter = houses.iter().copied();
+        let mut house = house_iter.next().unwrap();
+
+        for (heater, boundary) in heaters
+            .iter()
+            .zip(&heaters[1..])
+            .map(|(&left, &right)| (left, i32::midpoint(left, right)))
+        {
+            while house <= boundary {
+                result = result.max((house - heater).abs());
+
+                if let Some(next_house) = house_iter.next() {
+                    house = next_house;
+                } else {
+                    return result;
+                }
+            }
+        }
+
+        result = result.max((house - heaters.last().unwrap()).abs());
+        result = result.max((houses.last().unwrap() - heaters.last().unwrap()).abs());
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #475](https://leetcode.cn/problems/heaters/description/) · [LeetCode #475](https://leetcode.com/problems/heaters/description/)。

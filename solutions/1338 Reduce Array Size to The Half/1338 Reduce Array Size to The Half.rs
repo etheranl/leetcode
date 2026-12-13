@@ -1,0 +1,44 @@
+// @desc see:https://leetcode.com/problems/reduce-array-size-to-the-half/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_set_size(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut counts = HashMap::new();
+
+        for value in arr {
+            counts.entry(value).and_modify(|count| *count += 1).or_insert(0);
+        }
+
+        let mut count_counts = vec![0; n];
+
+        for count in counts.into_values() {
+            count_counts[count] += 1;
+        }
+
+        let mut i = n;
+        let mut required = n.div_ceil(2);
+        let mut result = 0;
+
+        loop {
+            let count = i;
+
+            i -= 1;
+
+            let count_count = count_counts[i];
+            let total = count * count_count;
+
+            if total >= required {
+                result += required.div_ceil(count);
+
+                break;
+            }
+
+            required -= total;
+            result += count_count;
+        }
+
+        result as _
+    }
+}

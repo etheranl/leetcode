@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`字符串`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-log-storage-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-log-storage-system/description/) · [源码文件](./635%20Design%20Log%20Storage%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-log-storage-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-log-storage-system/description/) | 源码：[JavaScript](./635%20Design%20Log%20Storage%20System.js) · [Go](./635%20Design%20Log%20Storage%20System.go) · [Rust](./635%20Design%20Log%20Storage%20System.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[635 Design Log Storage System.js](./635%20Design%20Log%20Storage%20System.js)
 
 ```javascript
@@ -151,10 +153,119 @@ LogSystem.prototype.retrieve = function(start, end, granularity) {
 };
 ```
 
+### Go
+
+> 源码：[635 Design Log Storage System.go](./635%20Design%20Log%20Storage%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-log-storage-system/description/
+
+type LogSystem struct {
+	logs []pair
+	d    map[string]int
+}
+
+func Constructor() LogSystem {
+	d := map[string]int{
+		"Year":   4,
+		"Month":  7,
+		"Day":    10,
+		"Hour":   13,
+		"Minute": 16,
+		"Second": 19,
+	}
+	return LogSystem{[]pair{}, d}
+}
+
+func (this *LogSystem) Put(id int, timestamp string) {
+	this.logs = append(this.logs, pair{id, timestamp})
+}
+
+func (this *LogSystem) Retrieve(start string, end string, granularity string) (ans []int) {
+	i := this.d[granularity]
+	s, e := start[:i], end[:i]
+	for _, log := range this.logs {
+		t := log.ts[:i]
+		if s <= t && t <= e {
+			ans = append(ans, log.id)
+		}
+	}
+	return
+}
+
+type pair struct {
+	id int
+	ts string
+}
+
+/**
+ * Your LogSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Put(id,timestamp);
+ * param_2 := obj.Retrieve(start,end,granularity);
+ */
+```
+
+### Rust
+
+> 源码：[635 Design Log Storage System.rs](./635%20Design%20Log%20Storage%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-log-storage-system/description/
+
+use std::collections::BTreeMap;
+use std::collections::HashMap;
+
+#[derive(Default)]
+struct LogSystem {
+    min: String,
+    max: String,
+    map: HashMap<String, usize>,
+    logs: BTreeMap<String, i32>,
+}
+
+impl LogSystem {
+    fn new() -> Self {
+        let min = "2000:01:01:00:00:00".to_string();
+        let max = "2017:12:31:23:59:59".to_string();
+        let map: HashMap<String, usize> = [
+            ("Year", 4),
+            ("Month", 7),
+            ("Day", 10),
+            ("Hour", 13),
+            ("Minute", 16),
+            ("Second", 19),
+        ]
+        .iter()
+        .map(|(s, i)| ((*s).to_string(), *i))
+        .collect();
+        let logs: BTreeMap<String, i32> = BTreeMap::new();
+        LogSystem {
+            min,
+            max,
+            map,
+            logs,
+        }
+    }
+
+    fn put(&mut self, id: i32, timestamp: String) {
+        *self.logs.entry(timestamp).or_default() = id;
+    }
+
+    fn retrieve(&self, s: String, e: String, gra: String) -> Vec<i32> {
+        let i = self.map[&gra];
+        let s = "".to_string() + &s[0..i] + &self.min[i..];
+        let e = "".to_string() + &e[0..i] + &self.max[i..];
+        self.logs.range(s..=e).map(|(_, &i)| i).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #635](https://leetcode.cn/problems/design-log-storage-system/description/) · [LeetCode #635](https://leetcode.com/problems/design-log-storage-system/description/)。

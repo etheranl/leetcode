@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-ice-cream-bars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-ice-cream-bars/description/) · [源码文件](./1833%20Maximum%20Ice%20Cream%20Bars.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-ice-cream-bars/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-ice-cream-bars/description/) | 源码：[JavaScript](./1833%20Maximum%20Ice%20Cream%20Bars.js) · [Go](./1833%20Maximum%20Ice%20Cream%20Bars.go) · [Rust](./1833%20Maximum%20Ice%20Cream%20Bars.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1833 Maximum Ice Cream Bars.js](./1833%20Maximum%20Ice%20Cream%20Bars.js)
 
 ```javascript
@@ -125,9 +127,72 @@ var maxIceCream = function (costs, coins) {
 };
 ```
 
+### Go
+
+> 源码：[1833 Maximum Ice Cream Bars.go](./1833%20Maximum%20Ice%20Cream%20Bars.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-ice-cream-bars/description/
+
+func maxIceCream(costs []int, coins int) int {
+	sort.Ints(costs)
+	for i, c := range costs {
+		if coins < c {
+			return i
+		}
+		coins -= c
+	}
+	return len(costs)
+}
+```
+
+### Rust
+
+> 源码：[1833 Maximum Ice Cream Bars.rs](./1833%20Maximum%20Ice%20Cream%20Bars.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-ice-cream-bars/description/
+
+impl Solution {
+    pub fn max_ice_cream(costs: Vec<i32>, coins: i32) -> i32 {
+        let costs = costs.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let iter_costs = || costs.iter().copied();
+        let min = iter_costs().min().unwrap();
+
+        assert_ne!(min, 0);
+
+        let max = iter_costs().max().unwrap();
+        let mut counts = vec![0; (max - min) as usize + 1].into_boxed_slice();
+
+        for cost in costs {
+            counts[(cost - min) as usize] += 1;
+        }
+
+        let mut coins = coins.cast_unsigned();
+        let mut result = 0;
+
+        for (cost, &count) in (min..u32::MAX).zip(&*counts) {
+            let total_cost = cost * count;
+
+            if total_cost < coins {
+                coins -= total_cost;
+                result += count;
+            } else {
+                result += coins / cost;
+
+                break;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1833](https://leetcode.cn/problems/maximum-ice-cream-bars/description/) · [LeetCode #1833](https://leetcode.com/problems/maximum-ice-cream-bars/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/build-an-array-with-stack-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-an-array-with-stack-operations/description/) · [源码文件](./1441%20Build%20an%20Array%20With%20Stack%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/build-an-array-with-stack-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-an-array-with-stack-operations/description/) | 源码：[JavaScript](./1441%20Build%20an%20Array%20With%20Stack%20Operations.js) · [Go](./1441%20Build%20an%20Array%20With%20Stack%20Operations.go) · [Rust](./1441%20Build%20an%20Array%20With%20Stack%20Operations.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1441 Build an Array With Stack Operations.js](./1441%20Build%20an%20Array%20With%20Stack%20Operations.js)
 
 ```javascript
@@ -162,9 +164,54 @@ function buildArray(target, n) {
 }
 ```
 
+### Go
+
+> 源码：[1441 Build an Array With Stack Operations.go](./1441%20Build%20an%20Array%20With%20Stack%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/build-an-array-with-stack-operations/description/
+
+func buildArray(target []int, n int) (ans []string) {
+	cur := 1
+	for _, x := range target {
+		for ; cur < x; cur++ {
+			ans = append(ans, "Push", "Pop")
+		}
+		ans = append(ans, "Push")
+		cur++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1441 Build an Array With Stack Operations.rs](./1441%20Build%20an%20Array%20With%20Stack%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/build-an-array-with-stack-operations/description/
+
+impl Solution {
+    pub fn build_array(target: Vec<i32>, n: i32) -> Vec<String> {
+        let mut ans = Vec::new();
+        let mut cur = 1;
+        for &x in &target {
+            while cur < x {
+                ans.push("Push".to_string());
+                ans.push("Pop".to_string());
+                cur += 1;
+            }
+            ans.push("Push".to_string());
+            cur += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1441](https://leetcode.cn/problems/build-an-array-with-stack-operations/description/) · [LeetCode #1441](https://leetcode.com/problems/build-an-array-with-stack-operations/description/)。

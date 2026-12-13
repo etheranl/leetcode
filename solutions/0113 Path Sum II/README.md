@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`回溯`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-ii/description/) · [源码文件](./113%20Path%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-ii/description/) | 源码：[JavaScript](./113%20Path%20Sum%20II.js) · [Go](./113%20Path%20Sum%20II.go) · [Rust](./113%20Path%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[113 Path Sum II.js](./113%20Path%20Sum%20II.js)
 
 ```javascript
@@ -125,9 +127,108 @@ var pathSum = function (root, targetSum) {
 };
 ```
 
+### Go
+
+> 源码：[113 Path Sum II.go](./113%20Path%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-sum-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func pathSum(root *TreeNode, targetSum int) (ans [][]int) {
+	t := []int{}
+	var dfs func(*TreeNode, int)
+	dfs = func(root *TreeNode, s int) {
+		if root == nil {
+			return
+		}
+		s -= root.Val
+		t = append(t, root.Val)
+		if root.Left == nil && root.Right == nil && s == 0 {
+			ans = append(ans, slices.Clone(t))
+		}
+		dfs(root.Left, s)
+		dfs(root.Right, s)
+		t = t[:len(t)-1]
+	}
+	dfs(root, targetSum)
+	return
+}
+```
+
+### Rust
+
+> 源码：[113 Path Sum II.rs](./113%20Path%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-sum-ii/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        paths: &mut Vec<i32>,
+        mut target_sum: i32,
+        res: &mut Vec<Vec<i32>>,
+    ) {
+        if let Some(node) = root {
+            let mut node = node.borrow_mut();
+            target_sum -= node.val;
+            paths.push(node.val);
+            if node.left.is_none() && node.right.is_none() {
+                if target_sum == 0 {
+                    res.push(paths.clone());
+                }
+            } else {
+                if node.left.is_some() {
+                    Self::dfs(node.left.take(), paths, target_sum, res);
+                }
+                if node.right.is_some() {
+                    Self::dfs(node.right.take(), paths, target_sum, res);
+                }
+            }
+            paths.pop();
+        }
+    }
+
+    pub fn path_sum(root: Option<Rc<RefCell<TreeNode>>>, target_sum: i32) -> Vec<Vec<i32>> {
+        let mut res = vec![];
+        let mut paths = vec![];
+        Self::dfs(root, &mut paths, target_sum, &mut res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #113](https://leetcode.cn/problems/path-sum-ii/description/) · [LeetCode #113](https://leetcode.com/problems/path-sum-ii/description/)。

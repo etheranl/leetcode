@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`字典树`、`数组`、`字符串`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenated-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenated-words/description/) · [源码文件](./472%20Concatenated%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenated-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenated-words/description/) | 源码：[JavaScript](./472%20Concatenated%20Words.js) · [Go](./472%20Concatenated%20Words.go) · [Rust](./472%20Concatenated%20Words.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[472 Concatenated Words.js](./472%20Concatenated%20Words.js)
 
 ```javascript
@@ -127,9 +129,148 @@ var findAllConcatenatedWordsInADict = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[472 Concatenated Words.go](./472%20Concatenated%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenated-words/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+func (this *Trie) insert(word string) {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+	}
+	node.isEnd = true
+}
+
+func findAllConcatenatedWordsInADict(words []string) (ans []string) {
+	sort.Slice(words, func(i, j int) bool { return len(words[i]) < len(words[j]) })
+	trie := newTrie()
+	var dfs func(string) bool
+	dfs = func(w string) bool {
+		if w == "" {
+			return true
+		}
+		node := trie
+		for i, c := range w {
+			c -= 'a'
+			if node.children[c] == nil {
+				return false
+			}
+			node = node.children[c]
+			if node.isEnd && dfs(w[i+1:]) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, w := range words {
+		if dfs(w) {
+			ans = append(ans, w)
+		} else {
+			trie.insert(w)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[472 Concatenated Words.rs](./472%20Concatenated%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenated-words/description/
+
+#[derive(Default)]
+struct Node {
+    has_value: bool,
+    children: [Option<Box<Self>>; 26],
+}
+
+impl Solution {
+    fn trie_contains_word(mut root: &Node, word: &[u8]) -> bool {
+        for c in word {
+            if let Some(child) = root.children[usize::from(c - b'a')].as_deref() {
+                root = child;
+            } else {
+                return false;
+            }
+        }
+
+        root.has_value
+    }
+
+    fn is_concatenated_word(root: &Node, word: &[u8], cache: &mut Vec<bool>) -> bool {
+        if word.len() < 2 {
+            false
+        } else {
+            cache.reserve(word.len() + 1);
+            cache.push(true);
+
+            for end in 1..=word.len() {
+                cache.push(
+                    cache[..end]
+                        .iter()
+                        .enumerate()
+                        .any(|(start, &value)| value && Self::trie_contains_word(root, &word[start..end])),
+                );
+            }
+
+            let result = *cache.last().unwrap();
+
+            cache.clear();
+
+            result
+        }
+    }
+
+    fn trie_insert(mut root: &mut Node, word: &[u8]) {
+        for c in word {
+            root = root.children[usize::from(c - b'a')].get_or_insert_with(Box::default);
+        }
+
+        root.has_value = true;
+    }
+
+    pub fn find_all_concatenated_words_in_a_dict(words: Vec<String>) -> Vec<String> {
+        let mut words = words;
+
+        words.sort_by_key(String::len);
+
+        let mut trie = Node::default();
+        let mut cache = Vec::new();
+
+        words.retain(|word| {
+            let result = Self::is_concatenated_word(&trie, word.as_bytes(), &mut cache);
+
+            Self::trie_insert(&mut trie, word.as_bytes());
+
+            result
+        });
+
+        words
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #472](https://leetcode.cn/problems/concatenated-words/description/) · [LeetCode #472](https://leetcode.com/problems/concatenated-words/description/)。

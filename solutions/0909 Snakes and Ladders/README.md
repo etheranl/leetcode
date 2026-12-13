@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/snakes-and-ladders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snakes-and-ladders/description/) · [源码文件](./909%20Snakes%20and%20Ladders.js)
+> [力扣中文题面](https://leetcode.cn/problems/snakes-and-ladders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/snakes-and-ladders/description/) | 源码：[JavaScript](./909%20Snakes%20and%20Ladders.js) · [Go](./909%20Snakes%20and%20Ladders.go) · [Rust](./909%20Snakes%20and%20Ladders.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[909 Snakes and Ladders.js](./909%20Snakes%20and%20Ladders.js)
 
 ```javascript
@@ -173,9 +175,101 @@ function snakesAndLadders(board) {
 }
 ```
 
+### Go
+
+> 源码：[909 Snakes and Ladders.go](./909%20Snakes%20and%20Ladders.go)
+
+```go
+// @desc see:https://leetcode.com/problems/snakes-and-ladders/description/
+
+func snakesAndLadders(board [][]int) int {
+	n := len(board)
+	q := []int{1}
+	m := n * n
+	vis := make([]bool, m+1)
+	vis[1] = true
+
+	for ans := 0; len(q) > 0; ans++ {
+		for k := len(q); k > 0; k-- {
+			x := q[0]
+			q = q[1:]
+			if x == m {
+				return ans
+			}
+			for y := x + 1; y <= min(x+6, m); y++ {
+				i, j := (y-1)/n, (y-1)%n
+				if i%2 == 1 {
+					j = n - j - 1
+				}
+				i = n - i - 1
+				z := y
+				if board[i][j] != -1 {
+					z = board[i][j]
+				}
+				if !vis[z] {
+					vis[z] = true
+					q = append(q, z)
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[909 Snakes and Ladders.rs](./909%20Snakes%20and%20Ladders.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/snakes-and-ladders/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn snakes_and_ladders(board: Vec<Vec<i32>>) -> i32 {
+        let n = board.len();
+        let m = (n * n) as i32;
+        let mut q = VecDeque::new();
+        q.push_back(1);
+        let mut vis = HashSet::new();
+        vis.insert(1);
+        let mut ans = 0;
+
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let x = q.pop_front().unwrap();
+                if x == m {
+                    return ans;
+                }
+                for y in x + 1..=i32::min(x + 6, m) {
+                    let (mut i, mut j) = ((y - 1) / n as i32, (y - 1) % n as i32);
+                    if i % 2 == 1 {
+                        j = (n as i32 - 1) - j;
+                    }
+                    i = (n as i32 - 1) - i;
+                    let z = if board[i as usize][j as usize] == -1 {
+                        y
+                    } else {
+                        board[i as usize][j as usize]
+                    };
+                    if !vis.contains(&z) {
+                        vis.insert(z);
+                        q.push_back(z);
+                    }
+                }
+            }
+            ans += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #909](https://leetcode.cn/problems/snakes-and-ladders/description/) · [LeetCode #909](https://leetcode.com/problems/snakes-and-ladders/description/)。

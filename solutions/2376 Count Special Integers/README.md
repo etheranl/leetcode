@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-special-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-integers/description/) · [源码文件](./2376%20Count%20Special%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-special-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-integers/description/) | 源码：[JavaScript](./2376%20Count%20Special%20Integers.js) · [Go](./2376%20Count%20Special%20Integers.go) · [Rust](./2376%20Count%20Special%20Integers.rs)
 
 ## 题目描述
 
@@ -169,6 +169,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2376 Count Special Integers.js](./2376%20Count%20Special%20Integers.js)
 
 ```javascript
@@ -214,9 +216,140 @@ function countSpecialNumbers(n) {
 }
 ```
 
+### Go
+
+> 源码：[2376 Count Special Integers.go](./2376%20Count%20Special%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-special-integers/description/
+
+func countSpecialNumbers(n int) int {
+	s := strconv.Itoa(n)
+	m := len(s)
+	f := make([][1 << 10]int, m+1)
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(int, int, bool, bool) int
+	dfs = func(i, mask int, lead, limit bool) int {
+		if i >= m {
+			if lead {
+				return 0
+			}
+			return 1
+		}
+		if !limit && !lead && f[i][mask] != -1 {
+			return f[i][mask]
+		}
+		up := 9
+		if limit {
+			up = int(s[i] - '0')
+		}
+		ans := 0
+		for j := 0; j <= up; j++ {
+			if mask>>j&1 == 1 {
+				continue
+			}
+			if lead && j == 0 {
+				ans += dfs(i+1, mask, true, limit && j == up)
+			} else {
+				ans += dfs(i+1, mask|1<<j, false, limit && j == up)
+			}
+		}
+		if !limit && !lead {
+			f[i][mask] = ans
+		}
+		return ans
+	}
+	return dfs(0, 0, true, true)
+}
+```
+
+### Rust
+
+> 源码：[2376 Count Special Integers.rs](./2376%20Count%20Special%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-special-integers/description/
+
+impl Solution {
+    pub fn count_special_numbers(n: i32) -> i32 {
+        const PERMUTATIONS: [u32; 100] = [
+            1, 0, 0, 0, 0, 0, 0, 0, 0, 0, // A(0, i).
+            1, 1, 0, 0, 0, 0, 0, 0, 0, 0, // A(1, i).
+            1, 2, 2, 0, 0, 0, 0, 0, 0, 0, // A(2, i).
+            1, 3, 6, 6, 0, 0, 0, 0, 0, 0, // A(3, i).
+            1, 4, 12, 24, 24, 0, 0, 0, 0, 0, // A(4, i).
+            1, 5, 20, 60, 120, 120, 0, 0, 0, 0, // A(5, i).
+            1, 6, 30, 120, 360, 720, 720, 0, 0, 0, // A(6, i).
+            1, 7, 42, 210, 840, 2_520, 5_040, 5_040, 0, 0, // A(7, i).
+            1, 8, 56, 336, 1_680, 6_720, 20_160, 40_320, 40_320, 0, // A(8, i).
+            1, 9, 72, 504, 3_024, 15_120, 60_480, 181_440, 362_880, 362_880, // A(9, i).
+        ];
+
+        const COUNTS: [u32; 10] = [
+            9, 90, 738, 5_274, 32_490, 168_570, 712_890, 2_345_850, 5_611_770, 8_877_690,
+        ];
+
+        let n = n.cast_unsigned();
+        let mut digits = [0_u8; 10];
+        let mut i = 10;
+        let mut x = n;
+
+        while x != 0 {
+            let digit = x % 10;
+
+            x /= 10;
+
+            i -= 1;
+            digits[i] = digit as _;
+        }
+
+        let digits = &digits[i..];
+        let n_digits = digits.len();
+
+        (if n_digits < 2 {
+            n
+        } else {
+            let mut iter = digits.iter().copied();
+            let first_digit = iter.next().unwrap();
+            let partial_count = COUNTS[n_digits - 2];
+            let mut index = 89 + n_digits;
+            let mut result = partial_count + PERMUTATIONS[index] * u32::from(first_digit - 1);
+            let mut used_digits = 1_u16 << first_digit;
+
+            loop {
+                if let Some(digit) = iter.next() {
+                    let probe = 1 << digit;
+                    let available_digits = ((1 << digit) - 1) & !used_digits;
+
+                    index -= 11;
+                    result += PERMUTATIONS[index] * available_digits.count_ones();
+
+                    if used_digits & probe == 0 {
+                        used_digits |= probe;
+                    } else {
+                        break;
+                    }
+                } else {
+                    result += 1;
+
+                    break;
+                }
+            }
+
+            result
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2376](https://leetcode.cn/problems/count-special-integers/description/) · [LeetCode #2376](https://leetcode.com/problems/count-special-integers/description/)。

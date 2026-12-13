@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/) · [源码文件](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/) | 源码：[JavaScript](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.js) · [Go](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.go) · [Rust](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2921 Maximum Profitable Triplets With Increasing Prices II.js](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.js)
 
 ```javascript
@@ -156,9 +158,147 @@ function maxProfit(prices, profits) {
 }
 ```
 
+### Go
+
+> 源码：[2921 Maximum Profitable Triplets With Increasing Prices II.go](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) BinaryIndexedTree {
+	c := make([]int, n+1)
+	return BinaryIndexedTree{n: n, c: c}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for x <= bit.n {
+		bit.c[x] = max(bit.c[x], v)
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	mx := 0
+	for x > 0 {
+		mx = max(mx, bit.c[x])
+		x -= x & -x
+	}
+	return mx
+}
+
+func maxProfit(prices []int, profits []int) int {
+	n := len(prices)
+	left := make([]int, n)
+	right := make([]int, n)
+	m := slices.Max(prices)
+
+	tree1 := NewBinaryIndexedTree(m + 1)
+	tree2 := NewBinaryIndexedTree(m + 1)
+
+	for i, x := range prices {
+		left[i] = tree1.query(x - 1)
+		tree1.update(x, profits[i])
+	}
+
+	for i := n - 1; i >= 0; i-- {
+		x := m + 1 - prices[i]
+		right[i] = tree2.query(x - 1)
+		tree2.update(x, profits[i])
+	}
+
+	ans := -1
+
+	for i := 0; i < n; i++ {
+		if left[i] > 0 && right[i] > 0 {
+			ans = max(ans, left[i]+profits[i]+right[i])
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2921 Maximum Profitable Triplets With Increasing Prices II.rs](./2921%20Maximum%20Profitable%20Triplets%20With%20Increasing%20Prices%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> BinaryIndexedTree {
+        BinaryIndexedTree {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, x: usize, v: i32) {
+        let mut x = x;
+        while x <= self.n {
+            self.c[x] = self.c[x].max(v);
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, x: usize) -> i32 {
+        let mut x = x;
+        let mut mx = 0;
+        while x > 0 {
+            mx = mx.max(self.c[x]);
+            x -= x & x.wrapping_neg();
+        }
+        mx
+    }
+}
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>, profits: Vec<i32>) -> i32 {
+        let n = prices.len();
+        let mut left = vec![0; n];
+        let mut right = vec![0; n];
+        let m = prices.iter().cloned().max().unwrap_or(0);
+
+        let mut tree1 = BinaryIndexedTree::new((m as usize) + 1);
+        let mut tree2 = BinaryIndexedTree::new((m as usize) + 1);
+
+        for i in 0..n {
+            let x = prices[i] as usize;
+            left[i] = tree1.query(x - 1);
+            tree1.update(x, profits[i]);
+        }
+
+        for i in (0..n).rev() {
+            let x = (m + 1 - prices[i]) as usize;
+            right[i] = tree2.query(x - 1);
+            tree2.update(x, profits[i]);
+        }
+
+        let mut ans = -1;
+        for i in 0..n {
+            if left[i] > 0 && right[i] > 0 {
+                ans = ans.max(left[i] + profits[i] + right[i]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2921](https://leetcode.cn/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/) · [LeetCode #2921](https://leetcode.com/problems/maximum-profitable-triplets-with-increasing-prices-ii/description/)。

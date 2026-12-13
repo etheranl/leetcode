@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-visited-cell-in-a-directional-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-visited-cell-in-a-directional-grid/description/) · [源码文件](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-visited-cell-in-a-directional-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-visited-cell-in-a-directional-grid/description/) | 源码：[JavaScript](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.js) · [Go](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.go) · [Rust](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4084 Last Visited Cell in a Directional Grid.js](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.js)
 
 ```javascript
@@ -161,9 +163,87 @@ function lastVisitedCell(grid) {
 }
 ```
 
+### Go
+
+> 源码：[4084 Last Visited Cell in a Directional Grid.go](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-visited-cell-in-a-directional-grid/description/
+
+func lastVisitedCell(grid [][]byte) []int {
+	m, n := len(grid), len(grid[0])
+	r, c := 0, 0
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	for {
+		cur := []int{r, c}
+		vis[r][c] = true
+		switch grid[r][c] {
+		case 'L':
+			c--
+		case 'R':
+			c++
+		case 'U':
+			r--
+		case 'D':
+			r++
+		}
+		if r >= 0 && r < m && c >= 0 && c < n && !vis[r][c] {
+			continue
+		}
+		return cur
+	}
+}
+```
+
+### Rust
+
+> 源码：[4084 Last Visited Cell in a Directional Grid.rs](./4084%20Last%20Visited%20Cell%20in%20a%20Directional%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-visited-cell-in-a-directional-grid/description/
+
+impl Solution {
+    pub fn last_visited_cell(grid: Vec<Vec<char>>) -> Vec<i32> {
+        let mut grid = grid;
+        let mut current_row = 0_usize;
+        let mut current_column = 0_usize;
+        let mut cell = &mut grid[0][0];
+
+        loop {
+            let (next_row, next_column) = match cell {
+                'D' => (current_row + 1, current_column),
+                'L' => (current_row, current_column.wrapping_sub(1)),
+                'R' => (current_row, current_column + 1),
+                _ => (current_row.wrapping_sub(1), current_column),
+            };
+
+            *cell = '\0';
+
+            if let Some(next_cell) = grid
+                .get_mut(next_row)
+                .and_then(|row| row.get_mut(next_column))
+                .filter(|next_cell| **next_cell != '\0')
+            {
+                current_row = next_row;
+                current_column = next_column;
+                cell = next_cell;
+            } else {
+                break;
+            }
+        }
+
+        vec![current_row as _, current_column as _]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4084](https://leetcode.cn/problems/last-visited-cell-in-a-directional-grid/description/) · [LeetCode #4084](https://leetcode.com/problems/last-visited-cell-in-a-directional-grid/description/)。

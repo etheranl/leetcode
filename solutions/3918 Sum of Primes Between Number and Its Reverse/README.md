@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-primes-between-number-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-primes-between-number-and-its-reverse/description/) · [源码文件](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-primes-between-number-and-its-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-primes-between-number-and-its-reverse/description/) | 源码：[JavaScript](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.js) · [Go](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.go) · [Rust](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3918 Sum of Primes Between Number and Its Reverse.js](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.js)
 
 ```javascript
@@ -151,9 +153,117 @@ function sumOfPrimesInRange(n) {
 }
 ```
 
+### Go
+
+> 源码：[3918 Sum of Primes Between Number and Its Reverse.go](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-primes-between-number-and-its-reverse/description/
+
+var isPrime [1001]bool
+
+func init() {
+	for i := 0; i <= 1000; i++ {
+		isPrime[i] = true
+	}
+	isPrime[0], isPrime[1] = false, false
+	for i := 2; i*i <= 1000; i++ {
+		if isPrime[i] {
+			for j := i * i; j <= 1000; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+}
+
+func sumOfPrimesInRange(n int) (ans int) {
+	r := 0
+	for x := n; x > 0; x /= 10 {
+		r = r*10 + x%10
+	}
+	low := min(n, r)
+	high := max(n, r)
+	for x := low; x <= high; x++ {
+		if isPrime[x] {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3918 Sum of Primes Between Number and Its Reverse.rs](./3918%20Sum%20of%20Primes%20Between%20Number%20and%20Its%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-primes-between-number-and-its-reverse/description/
+
+use std::mem;
+
+impl Solution {
+    fn reverse(mut n: u16) -> u16 {
+        let mut result = n % 10;
+
+        loop {
+            n /= 10;
+
+            if n == 0 {
+                return result;
+            }
+
+            result = result * 10 + n % 10;
+        }
+    }
+
+    pub fn sum_of_primes_in_range(n: i32) -> i32 {
+        const PRIMES: &[u16; 168] = &[
+            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103,
+            107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223,
+            227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347,
+            349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463,
+            467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607,
+            613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743,
+            751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883,
+            887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997,
+        ];
+
+        const PREFIX_SUMS: &[u32; 168] = &[
+            2, 5, 10, 17, 28, 41, 58, 77, 100, 129, 160, 197, 238, 281, 328, 381, 440, 501, 568, 639, 712, 791, 874,
+            963, 1060, 1161, 1264, 1371, 1480, 1593, 1720, 1851, 1988, 2127, 2276, 2427, 2584, 2747, 2914, 3087, 3266,
+            3447, 3638, 3831, 4028, 4227, 4438, 4661, 4888, 5117, 5350, 5589, 5830, 6081, 6338, 6601, 6870, 7141, 7418,
+            7699, 7982, 8275, 8582, 8893, 9206, 9523, 9854, 10191, 10538, 10887, 11240, 11599, 11966, 12339, 12718,
+            13101, 13490, 13887, 14288, 14697, 15116, 15537, 15968, 16401, 16840, 17283, 17732, 18189, 18650, 19113,
+            19580, 20059, 20546, 21037, 21536, 22039, 22548, 23069, 23592, 24133, 24680, 25237, 25800, 26369, 26940,
+            27517, 28104, 28697, 29296, 29897, 30504, 31117, 31734, 32353, 32984, 33625, 34268, 34915, 35568, 36227,
+            36888, 37561, 38238, 38921, 39612, 40313, 41022, 41741, 42468, 43201, 43940, 44683, 45434, 46191, 46952,
+            47721, 48494, 49281, 50078, 50887, 51698, 52519, 53342, 54169, 54998, 55837, 56690, 57547, 58406, 59269,
+            60146, 61027, 61910, 62797, 63704, 64615, 65534, 66463, 67400, 68341, 69288, 70241, 71208, 72179, 73156,
+            74139, 75130, 76127,
+        ];
+
+        let mut n = n as u16;
+        let mut n_reversed = Self::reverse(n);
+
+        if n_reversed < n {
+            mem::swap(&mut n, &mut n_reversed);
+        }
+
+        let i = PRIMES.partition_point(|&x| x < n);
+        let s = &PRIMES[i..];
+        let j = s.partition_point(|&x| x <= n_reversed);
+
+        (PREFIX_SUMS.get((i + j).wrapping_sub(1)).copied().unwrap_or(0)
+            - PREFIX_SUMS.get(i.wrapping_sub(1)).copied().unwrap_or(0))
+        .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3918](https://leetcode.cn/problems/sum-of-primes-between-number-and-its-reverse/description/) · [LeetCode #3918](https://leetcode.com/problems/sum-of-primes-between-number-and-its-reverse/description/)。

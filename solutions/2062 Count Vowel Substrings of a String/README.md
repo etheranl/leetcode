@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-vowel-substrings-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowel-substrings-of-a-string/description/) · [源码文件](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-vowel-substrings-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-vowel-substrings-of-a-string/description/) | 源码：[JavaScript](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.js) · [Go](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.go) · [Rust](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2062 Count Vowel Substrings of a String.js](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.js)
 
 ```javascript
@@ -140,9 +142,153 @@ function countVowelSubstrings(word) {
 }
 ```
 
+### Go
+
+> 源码：[2062 Count Vowel Substrings of a String.go](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-vowel-substrings-of-a-string/description/
+
+func countVowelSubstrings(word string) int {
+	ans, n := 0, len(word)
+	for i := range word {
+		t := map[byte]bool{}
+		for j := i; j < n; j++ {
+			c := word[j]
+			if !(c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+				break
+			}
+			t[c] = true
+			if len(t) == 5 {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2062 Count Vowel Substrings of a String.rs](./2062%20Count%20Vowel%20Substrings%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-vowel-substrings-of-a-string/description/
+
+impl Solution {
+    pub fn count_vowel_substrings(word: String) -> i32 {
+        let word = word.as_bytes();
+        let mut iter = word.iter().copied().enumerate();
+        let mut result = 0;
+
+        'outer: while let Some((start, c)) = iter.next() {
+            let index = match c {
+                b'a' => 0,
+                b'e' => 1,
+                b'i' => 2,
+                b'o' => 3,
+                b'u' => 4,
+                _ => continue,
+            };
+
+            let mut counts = [0_u8; 5];
+
+            counts[index] = 1;
+
+            let mut required = 4;
+
+            // Not enough vowels.
+
+            loop {
+                if let Some((_, c)) = iter.next() {
+                    let index = match c {
+                        b'a' => 0,
+                        b'e' => 1,
+                        b'i' => 2,
+                        b'o' => 3,
+                        b'u' => 4,
+                        _ => continue 'outer,
+                    };
+
+                    let count = &mut counts[index];
+
+                    if *count == 0 {
+                        required -= 1;
+                    }
+
+                    *count += 1;
+
+                    if required == 0 {
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+
+            // Has enough vowels.
+
+            let mut i = start;
+
+            loop {
+                loop {
+                    let index = match word[i] {
+                        b'a' => 0,
+                        b'e' => 1,
+                        b'i' => 2,
+                        b'o' => 3,
+                        _ => 4,
+                    };
+
+                    i += 1;
+
+                    let count = &mut counts[index];
+
+                    *count -= 1;
+
+                    if *count == 0 {
+                        break;
+                    }
+                }
+
+                let length = i - start;
+
+                loop {
+                    result += length;
+
+                    if let Some((_, c)) = iter.next() {
+                        let index = match c {
+                            b'a' => 0,
+                            b'e' => 1,
+                            b'i' => 2,
+                            b'o' => 3,
+                            b'u' => 4,
+                            _ => continue 'outer,
+                        };
+
+                        let count = &mut counts[index];
+
+                        *count += 1;
+
+                        if *count == 1 {
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2062](https://leetcode.cn/problems/count-vowel-substrings-of-a-string/description/) · [LeetCode #2062](https://leetcode.com/problems/count-vowel-substrings-of-a-string/description/)。

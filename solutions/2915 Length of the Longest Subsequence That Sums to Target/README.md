@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-subsequence-that-sums-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/description/) · [源码文件](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-subsequence-that-sums-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/description/) | 源码：[JavaScript](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.js) · [Go](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.go) · [Rust](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2915 Length of the Longest Subsequence That Sums to Target.js](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.js)
 
 ```javascript
@@ -138,9 +140,86 @@ function lengthOfLongestSubsequence(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2915 Length of the Longest Subsequence That Sums to Target.go](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/description/
+
+func lengthOfLongestSubsequence(nums []int, target int) int {
+	n := len(nums)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, target+1)
+		for j := range f[i] {
+			f[i][j] = -(1 << 30)
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		x := nums[i-1]
+		for j := 0; j <= target; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= x {
+				f[i][j] = max(f[i][j], f[i-1][j-x]+1)
+			}
+		}
+	}
+	if f[n][target] <= 0 {
+		return -1
+	}
+	return f[n][target]
+}
+```
+
+### Rust
+
+> 源码：[2915 Length of the Longest Subsequence That Sums to Target.rs](./2915%20Length%20of%20the%20Longest%20Subsequence%20That%20Sums%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/description/
+
+impl Solution {
+    pub fn length_of_longest_subsequence(nums: Vec<i32>, target: i32) -> i32 {
+        let target = target.cast_unsigned() as usize;
+
+        let mut nums = nums
+            .into_iter()
+            .map(|x| x as u16)
+            .filter(|&x| x <= (target as u16))
+            .collect::<Box<_>>();
+
+        nums.sort_unstable();
+
+        let cache = &mut [i16::MIN; 1001][..=target];
+
+        cache[0] = 0;
+
+        let mut sum = 0;
+
+        nums.iter().for_each(|&num| {
+            let num = num as usize;
+
+            (0..=sum.min(target - num)).rev().for_each(|i| {
+                let cache_i = cache[i];
+                let target = &mut cache[i + num];
+
+                *target = (*target).max(cache_i + 1);
+            });
+
+            sum += num;
+        });
+
+        i32::from(i16::max(*cache.last().unwrap(), -1))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2915](https://leetcode.cn/problems/length-of-the-longest-subsequence-that-sums-to-target/description/) · [LeetCode #2915](https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/description/)。

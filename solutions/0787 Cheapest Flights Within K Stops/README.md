@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`动态规划`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cheapest-flights-within-k-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cheapest-flights-within-k-stops/description/) · [源码文件](./787%20Cheapest%20Flights%20Within%20K%20Stops.js)
+> [力扣中文题面](https://leetcode.cn/problems/cheapest-flights-within-k-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cheapest-flights-within-k-stops/description/) | 源码：[JavaScript](./787%20Cheapest%20Flights%20Within%20K%20Stops.js) · [Go](./787%20Cheapest%20Flights%20Within%20K%20Stops.go) · [Rust](./787%20Cheapest%20Flights%20Within%20K%20Stops.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[787 Cheapest Flights Within K Stops.js](./787%20Cheapest%20Flights%20Within%20K%20Stops.js)
 
 ```javascript
@@ -136,10 +138,105 @@ var findCheapestPrice = function(n, flights, src, dst, k) {
 };
 ```
 
+### Go
+
+> 源码：[787 Cheapest Flights Within K Stops.go](./787%20Cheapest%20Flights%20Within%20K%20Stops.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cheapest-flights-within-k-stops/description/
+
+func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
+	const inf = 0x3f3f3f3f
+	dist := make([]int, n)
+	backup := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[src] = 0
+	for i := 0; i < k+1; i++ {
+		copy(backup, dist)
+		for _, e := range flights {
+			f, t, p := e[0], e[1], e[2]
+			dist[t] = min(dist[t], backup[f]+p)
+		}
+	}
+	if dist[dst] == inf {
+		return -1
+	}
+	return dist[dst]
+}
+```
+
+### Rust
+
+> 源码：[787 Cheapest Flights Within K Stops.rs](./787%20Cheapest%20Flights%20Within%20K%20Stops.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cheapest-flights-within-k-stops/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn find_cheapest_price(n: i32, flights: Vec<Vec<i32>>, src: i32, dst: i32, k: i32) -> i32 {
+        let (n, src, dst, k) = (
+            n.cast_unsigned() as usize,
+            src.cast_unsigned(),
+            dst.cast_unsigned(),
+            k.cast_unsigned(),
+        );
+
+        let mut graph = vec![Vec::new(); n];
+
+        for flight in &flights {
+            let [from, to, price] = flight.as_slice().try_into().unwrap();
+
+            graph[from.cast_unsigned() as usize].push((to.cast_unsigned(), price.cast_unsigned()));
+        }
+
+        let mut queue = VecDeque::from([src]);
+        let mut prices = vec![(u32::MAX, u32::MAX); n];
+        let mut visited = HashSet::new();
+
+        prices[src as usize] = (0, 0);
+
+        for _ in 0..=k {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+                let current_price = prices[node as usize].0;
+
+                for &(next_node, price) in &graph[node as usize] {
+                    let next_price = &mut prices[next_node as usize].1;
+                    let new_price = current_price + price;
+
+                    if new_price < *next_price {
+                        *next_price = new_price;
+
+                        if visited.insert(next_node) {
+                            queue.push_back(next_node);
+                        }
+                    }
+                }
+            }
+
+            visited.clear();
+
+            for &node in &queue {
+                let (current_price, next_price) = &mut prices[node as usize];
+
+                *current_price = *next_price;
+            }
+        }
+
+        prices[dst as usize].0 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #787](https://leetcode.cn/problems/cheapest-flights-within-k-stops/description/) · [LeetCode #787](https://leetcode.com/problems/cheapest-flights-within-k-stops/description/)。

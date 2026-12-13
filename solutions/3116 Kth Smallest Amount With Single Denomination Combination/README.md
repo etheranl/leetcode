@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`二分查找`、`组合数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-amount-with-single-denomination-combination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/description/) · [源码文件](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-amount-with-single-denomination-combination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/description/) | 源码：[JavaScript](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.js) · [Go](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.go) · [Rust](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3116 Kth Smallest Amount With Single Denomination Combination.js](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.js)
 
 ```javascript
@@ -230,9 +232,112 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3116 Kth Smallest Amount With Single Denomination Combination.go](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/description/
+
+func findKthSmallest(coins []int, k int) int64 {
+	var r int = 1e11
+	n := len(coins)
+	ans := sort.Search(r, func(mx int) bool {
+		cnt := 0
+		for i := 1; i < 1<<n; i++ {
+			v := 1
+			for j, x := range coins {
+				if i>>j&1 == 1 {
+					v = lcm(v, x)
+					if v > mx {
+						break
+					}
+				}
+			}
+			m := bits.OnesCount(uint(i))
+			if m%2 == 1 {
+				cnt += mx / v
+			} else {
+				cnt -= mx / v
+			}
+		}
+		return cnt >= k
+	})
+	return int64(ans)
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+
+func lcm(a, b int) int {
+	return a * b / gcd(a, b)
+}
+```
+
+### Rust
+
+> 源码：[3116 Kth Smallest Amount With Single Denomination Combination.rs](./3116%20Kth%20Smallest%20Amount%20With%20Single%20Denomination%20Combination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/description/
+
+impl Solution {
+    pub fn find_kth_smallest(coins: Vec<i32>, k: i32) -> i64 {
+        fn gcd(mut a: i64, mut b: i64) -> i64 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        fn lcm(a: i64, b: i64) -> i64 {
+            a / gcd(a, b) * b
+        }
+
+        let n = coins.len();
+        let k = k as i64;
+        let mut l = 1i64;
+        let mut r = 100_000_000_000i64;
+
+        while l < r {
+            let mid = l + (r - l) / 2;
+            let mut cnt = 0i64;
+            for mask in 1usize..(1 << n) {
+                let mut v = 1i64;
+                for (j, &x) in coins.iter().enumerate() {
+                    if (mask >> j) & 1 == 1 {
+                        v = lcm(v, x as i64);
+                        if v > mid {
+                            break;
+                        }
+                    }
+                }
+                if mask.count_ones() % 2 == 1 {
+                    cnt += mid / v;
+                } else {
+                    cnt -= mid / v;
+                }
+            }
+            if cnt >= k {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3116](https://leetcode.cn/problems/kth-smallest-amount-with-single-denomination-combination/description/) · [LeetCode #3116](https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/description/)。

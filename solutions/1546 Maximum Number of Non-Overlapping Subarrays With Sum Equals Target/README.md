@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/) · [源码文件](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/) | 源码：[JavaScript](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.js) · [Go](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.go) · [Rust](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1546 Maximum Number of Non-Overlapping Subarrays With Sum Equals Target.js](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.js)
 
 ```javascript
@@ -124,9 +126,72 @@ function maxNonOverlapping(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[1546 Maximum Number of Non-Overlapping Subarrays With Sum Equals Target.go](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/
+
+func maxNonOverlapping(nums []int, target int) (ans int) {
+	n := len(nums)
+	for i := 0; i < n; i++ {
+		s := 0
+		vis := map[int]bool{0: true}
+		for ; i < n; i++ {
+			s += nums[i]
+			if vis[s-target] {
+				ans++
+				break
+			}
+			vis[s] = true
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1546 Maximum Number of Non-Overlapping Subarrays With Sum Equals Target.rs](./1546%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn max_non_overlapping(nums: Vec<i32>, target: i32) -> i32 {
+        let mut iter = nums.iter().copied();
+        let mut set = HashSet::new();
+        let mut result = 0;
+
+        'outer: while let Some(mut sum) = iter.next() {
+            set.insert(0);
+
+            while !set.contains(&(sum - target)) {
+                set.insert(sum);
+
+                if let Some(num) = iter.next() {
+                    sum += num;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            result += 1;
+            set.clear();
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1546](https://leetcode.cn/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/) · [LeetCode #1546](https://leetcode.com/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/description/)。

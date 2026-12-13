@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/page-recommendations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/page-recommendations-ii/description/) · [源码文件](./1892%20Page%20Recommendations%20II.sql)
+> [力扣中文题面](https://leetcode.cn/problems/page-recommendations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/page-recommendations-ii/description/) | 源码：[SQL](./1892%20Page%20Recommendations%20II.sql)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1892 Page Recommendations II.sql](./1892%20Page%20Recommendations%20II.sql)
 
 ```sql
@@ -176,5 +178,5 @@ GROUP BY user1_id, page_id;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1892](https://leetcode.cn/problems/page-recommendations-ii/description/) · [LeetCode #1892](https://leetcode.com/problems/page-recommendations-ii/description/)。

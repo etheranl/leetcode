@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-increment-to-make-array-unique/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increment-to-make-array-unique/description/) · [源码文件](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-increment-to-make-array-unique/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increment-to-make-array-unique/description/) | 源码：[JavaScript](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.js) · [Go](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.go) · [Rust](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[945 Minimum Increment to Make Array Unique.js](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.js)
 
 ```javascript
@@ -112,9 +114,58 @@ function minIncrementForUnique(nums) {
 }
 ```
 
+### Go
+
+> 源码：[945 Minimum Increment to Make Array Unique.go](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-increment-to-make-array-unique/description/
+
+func minIncrementForUnique(nums []int) (ans int) {
+	sort.Ints(nums)
+	y := -1
+	for _, x := range nums {
+		y = max(y+1, x)
+		ans += y - x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[945 Minimum Increment to Make Array Unique.rs](./945%20Minimum%20Increment%20to%20Make%20Array%20Unique.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-increment-to-make-array-unique/description/
+
+impl Solution {
+    pub fn min_increment_for_unique(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut result = 0;
+        let mut prev = -1;
+
+        for num in nums {
+            if num <= prev {
+                prev += 1;
+                result += prev - num;
+            } else {
+                prev = num;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #945](https://leetcode.cn/problems/minimum-increment-to-make-array-unique/description/) · [LeetCode #945](https://leetcode.com/problems/minimum-increment-to-make-array-unique/description/)。

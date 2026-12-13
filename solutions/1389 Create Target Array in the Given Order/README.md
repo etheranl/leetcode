@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-target-array-in-the-given-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-target-array-in-the-given-order/description/) · [源码文件](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-target-array-in-the-given-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-target-array-in-the-given-order/description/) | 源码：[JavaScript](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.js) · [Go](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.go) · [Rust](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1389 Create Target Array in the Given Order.js](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.js)
 
 ```javascript
@@ -121,9 +123,47 @@ function createTargetArray(nums, index) {
 }
 ```
 
+### Go
+
+> 源码：[1389 Create Target Array in the Given Order.go](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-target-array-in-the-given-order/description/
+
+func createTargetArray(nums []int, index []int) []int {
+	target := make([]int, len(nums))
+	for i, x := range nums {
+		copy(target[index[i]+1:], target[index[i]:])
+		target[index[i]] = x
+	}
+	return target
+}
+```
+
+### Rust
+
+> 源码：[1389 Create Target Array in the Given Order.rs](./1389%20Create%20Target%20Array%20in%20the%20Given%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-target-array-in-the-given-order/description/
+
+impl Solution {
+    pub fn create_target_array(nums: Vec<i32>, index: Vec<i32>) -> Vec<i32> {
+        let mut result = Vec::with_capacity(nums.len());
+
+        for (num, index) in nums.into_iter().zip(index) {
+            result.insert(index as usize, num);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1389](https://leetcode.cn/problems/create-target-array-in-the-given-order/description/) · [LeetCode #1389](https://leetcode.com/problems/create-target-array-in-the-given-order/description/)。

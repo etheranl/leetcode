@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/user-activities-within-time-bounds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/user-activities-within-time-bounds/description/) · [源码文件](./3060%20User%20Activities%20within%20Time%20Bounds.sql)
+> [力扣中文题面](https://leetcode.cn/problems/user-activities-within-time-bounds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/user-activities-within-time-bounds/description/) | 源码：[SQL](./3060%20User%20Activities%20within%20Time%20Bounds.sql)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3060 User Activities within Time Bounds.sql](./3060%20User%20Activities%20within%20Time%20Bounds.sql)
 
 ```sql
@@ -131,5 +133,5 @@ WHERE session_start <= DATE_ADD(prev_session_end, INTERVAL 12 HOUR);
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3060](https://leetcode.cn/problems/user-activities-within-time-bounds/description/) · [LeetCode #3060](https://leetcode.com/problems/user-activities-within-time-bounds/description/)。

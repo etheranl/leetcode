@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`水塘抽样`、`链表`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-random-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-random-node/description/) · [源码文件](./382%20Linked%20List%20Random%20Node.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-random-node/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-random-node/description/) | 源码：[JavaScript](./382%20Linked%20List%20Random%20Node.js) · [Go](./382%20Linked%20List%20Random%20Node.go) · [Rust](./382%20Linked%20List%20Random%20Node.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[382 Linked List Random Node.js](./382%20Linked%20List%20Random%20Node.js)
 
 ```javascript
@@ -122,9 +124,99 @@ Solution.prototype.getRandom = function () {
 };
 ```
 
+### Go
+
+> 源码：[382 Linked List Random Node.go](./382%20Linked%20List%20Random%20Node.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-random-node/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+type Solution struct {
+	head *ListNode
+}
+
+func Constructor(head *ListNode) Solution {
+	return Solution{head}
+}
+
+func (this *Solution) GetRandom() int {
+	n, ans := 0, 0
+	for node := this.head; node != nil; node = node.Next {
+		n++
+		x := 1 + rand.Intn(n)
+		if n == x {
+			ans = node.Val
+		}
+	}
+	return ans
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(head);
+ * param_1 := obj.GetRandom();
+ */
+```
+
+### Rust
+
+> 源码：[382 Linked List Random Node.rs](./382%20Linked%20List%20Random%20Node.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/linked-list-random-node/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+
+struct Solution {
+    head: Option<Box<ListNode>>,
+    seed: u64,
+}
+
+impl Solution {
+    fn new(head: Option<Box<ListNode>>) -> Self {
+        Self {
+            head,
+            seed: 0x9e3779b97f4a7c15,
+        }
+    }
+
+    fn get_random(&mut self) -> i32 {
+        let mut ans = 0;
+        let mut count = 0u64;
+        let mut x = self.seed;
+        let mut cur = self.head.as_deref();
+        while let Some(node) = cur {
+            count += 1;
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            if x % count == 0 {
+                ans = node.val;
+            }
+            cur = node.next.as_deref();
+        }
+        self.seed = x;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #382](https://leetcode.cn/problems/linked-list-random-node/description/) · [LeetCode #382](https://leetcode.com/problems/linked-list-random-node/description/)。

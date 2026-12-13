@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-operations-for-minimum-travel-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-operations-for-minimum-travel-time/description/) · [源码文件](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-operations-for-minimum-travel-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-operations-for-minimum-travel-time/description/) | 源码：[JavaScript](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.js) · [Go](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.go) · [Rust](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.rs)
 
 ## 题目描述
 
@@ -177,6 +177,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3538 Merge Operations for Minimum Travel Time.js](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.js)
 
 ```javascript
@@ -228,10 +230,137 @@ var minTravelTime = function(l, n, k, position, time) {
 };
 ```
 
+### Go
+
+> 源码：[3538 Merge Operations for Minimum Travel Time.go](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-operations-for-minimum-travel-time/description/
+
+import "math"
+func minTravelTime1(_, n, K int, position, time []int) int {
+	s := make([]int, n)
+	for i, t := range time[:n-1] { // time[n-1] 用不到
+		s[i+1] = s[i] + t // 计算 time 的前缀和
+	}
+
+	memo := make([][][]int, n-1)
+	for i := range memo {
+		memo[i] = make([][]int, K+1)
+		for j := range memo[i] {
+			memo[i][j] = make([]int, K+1)
+		}
+	}
+	var dfs func(int, int, int) int
+	dfs = func(j, sz, leftK int) int {
+		if j == n-1 { // 到达终点
+			if leftK > 0 { // 不合法
+				return math.MaxInt / 2 // 避免下面计算 r 的地方加法溢出
+			}
+			return 0
+		}
+		p := &memo[j][sz][leftK]
+		if *p > 0 {
+			return *p
+		}
+		res := math.MaxInt
+		t := s[j+1] - s[j-sz] // 合并到 time[j] 的时间
+		// 枚举下一个子数组 [j+1, k]
+		for k := j + 1; k < min(n, j+2+leftK); k++ {
+			r := dfs(k, k-j-1, leftK-(k-j-1)) + (position[k]-position[j])*t
+			res = min(res, r)
+		}
+		*p = res
+		return res
+	}
+	return dfs(0, 0, K) // 第一个子数组是 [0, 0]
+}
+
+func minTravelTime(_, n, K int, position, time []int) int {
+	s := make([]int, n)
+	for i, t := range time[:n-1] { // time[n-1] 用不到
+		s[i+1] = s[i] + t // 计算 time 的前缀和
+	}
+
+	f := make([][][]int, n)
+	for j := range f {
+		f[j] = make([][]int, K+1)
+		for sz := range f[j] {
+			f[j][sz] = make([]int, K+1)
+			for leftK := range f[j][sz] {
+				f[j][sz][leftK] = math.MaxInt / 2
+			}
+		}
+	}
+	for sz := range K + 1 {
+		f[n-1][sz][0] = 0
+	}
+
+	for j := n - 2; j >= 0; j-- { // 转移来源 k 比 j 大，所以要倒序
+		for sz := range min(K, j) + 1 {
+			t := s[j+1] - s[j-sz] // 合并到 time[j] 的时间
+			for leftK := range min(K, n-2-j) + 1 {
+				res := math.MaxInt
+				// 枚举下一个子数组 [j+1, k]
+				for k := j + 1; k <= j+1+leftK; k++ {
+					r := f[k][k-j-1][leftK-(k-j-1)] + (position[k]-position[j])*t
+					res = min(res, r)
+				}
+				f[j][sz][leftK] = res
+			}
+		}
+	}
+	return f[0][0][K] // 第一个子数组是 [0, 0]
+}
+```
+
+### Rust
+
+> 源码：[3538 Merge Operations for Minimum Travel Time.rs](./3538%20Merge%20Operations%20for%20Minimum%20Travel%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-operations-for-minimum-travel-time/description/
+
+impl Solution {
+    pub fn min_travel_time(_l: i32, n: i32, k: i32, position: Vec<i32>, time: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let k_limit = k as usize;
+        let mut s = vec![0i64; n];
+        for i in 0..n - 1 {
+            s[i + 1] = s[i] + time[i] as i64;
+        }
+
+        const INF: i64 = i64::MAX / 4;
+        let mut f = vec![vec![vec![INF; k_limit + 1]; k_limit + 1]; n];
+        for sz in 0..=k_limit {
+            f[n - 1][sz][0] = 0;
+        }
+
+        for j in (0..=n - 2).rev() {
+            for sz in 0..=k_limit.min(j) {
+                let t = s[j + 1] - s[j - sz];
+                for left_k in 0..=k_limit.min(n - 2 - j) {
+                    let mut res = INF;
+                    for nxt in (j + 1)..=(j + 1 + left_k) {
+                        let r = f[nxt][nxt - j - 1][left_k - (nxt - j - 1)]
+                            + (position[nxt] - position[j]) as i64 * t;
+                        res = res.min(r);
+                    }
+                    f[j][sz][left_k] = res;
+                }
+            }
+        }
+
+        f[0][0][k_limit] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3538](https://leetcode.cn/problems/merge-operations-for-minimum-travel-time/description/) · [LeetCode #3538](https://leetcode.com/problems/merge-operations-for-minimum-travel-time/description/)。

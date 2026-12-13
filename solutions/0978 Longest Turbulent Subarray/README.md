@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-turbulent-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-turbulent-subarray/description/) · [源码文件](./978%20Longest%20Turbulent%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-turbulent-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-turbulent-subarray/description/) | 源码：[JavaScript](./978%20Longest%20Turbulent%20Subarray.js) · [Go](./978%20Longest%20Turbulent%20Subarray.go) · [Rust](./978%20Longest%20Turbulent%20Subarray.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[978 Longest Turbulent Subarray.js](./978%20Longest%20Turbulent%20Subarray.js)
 
 ```javascript
@@ -135,9 +137,59 @@ function maxTurbulenceSize(arr) {
 }
 ```
 
+### Go
+
+> 源码：[978 Longest Turbulent Subarray.go](./978%20Longest%20Turbulent%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-turbulent-subarray/description/
+
+func maxTurbulenceSize(arr []int) int {
+	ans, f, g := 1, 1, 1
+	for i, x := range arr[1:] {
+		ff, gg := 1, 1
+		if arr[i] < x {
+			ff = g + 1
+		}
+		if arr[i] > x {
+			gg = f + 1
+		}
+		f, g = ff, gg
+		ans = max(ans, max(f, g))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[978 Longest Turbulent Subarray.rs](./978%20Longest%20Turbulent%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-turbulent-subarray/description/
+
+impl Solution {
+    pub fn max_turbulence_size(arr: Vec<i32>) -> i32 {
+        let mut ans = 1;
+        let mut f = 1;
+        let mut g = 1;
+
+        for i in 1..arr.len() {
+            let ff = if arr[i - 1] < arr[i] { g + 1 } else { 1 };
+            let gg = if arr[i - 1] > arr[i] { f + 1 } else { 1 };
+            f = ff;
+            g = gg;
+            ans = ans.max(f.max(g));
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #978](https://leetcode.cn/problems/longest-turbulent-subarray/description/) · [LeetCode #978](https://leetcode.com/problems/longest-turbulent-subarray/description/)。

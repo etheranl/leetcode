@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-triplets-with-even-xor-set-bits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-triplets-with-even-xor-set-bits-ii/description/) · [源码文件](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-triplets-with-even-xor-set-bits-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-triplets-with-even-xor-set-bits-ii/description/) | 源码：[JavaScript](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.js) · [Go](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.go) · [Rust](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3215 Count Triplets with Even XOR Set Bits II.js](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.js)
 
 ```javascript
@@ -155,9 +157,78 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3215 Count Triplets with Even XOR Set Bits II.go](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-triplets-with-even-xor-set-bits-ii/description/
+
+func tripletCount(a []int, b []int, c []int) (ans int64) {
+	cnt1 := [2]int{}
+	cnt2 := [2]int{}
+	cnt3 := [2]int{}
+	for _, x := range a {
+		cnt1[bits.OnesCount(uint(x))%2]++
+	}
+	for _, x := range b {
+		cnt2[bits.OnesCount(uint(x))%2]++
+	}
+	for _, x := range c {
+		cnt3[bits.OnesCount(uint(x))%2]++
+	}
+	for i := 0; i < 2; i++ {
+		for j := 0; j < 2; j++ {
+			for k := 0; k < 2; k++ {
+				if (i+j+k)%2 == 0 {
+					ans += int64(cnt1[i] * cnt2[j] * cnt3[k])
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3215 Count Triplets with Even XOR Set Bits II.rs](./3215%20Count%20Triplets%20with%20Even%20XOR%20Set%20Bits%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-triplets-with-even-xor-set-bits-ii/description/
+
+impl Solution {
+    pub fn triplet_count(a: Vec<i32>, b: Vec<i32>, c: Vec<i32>) -> i64 {
+        let mut cnt1 = [0i64; 2];
+        let mut cnt2 = [0i64; 2];
+        let mut cnt3 = [0i64; 2];
+        for x in a {
+            cnt1[(x.count_ones() as usize) % 2] += 1;
+        }
+        for x in b {
+            cnt2[(x.count_ones() as usize) % 2] += 1;
+        }
+        for x in c {
+            cnt3[(x.count_ones() as usize) % 2] += 1;
+        }
+        let mut ans = 0i64;
+        for i in 0..2 {
+            for j in 0..2 {
+                for k in 0..2 {
+                    if (i + j + k) % 2 == 0 {
+                        ans += cnt1[i] * cnt2[j] * cnt3[k];
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3215](https://leetcode.cn/problems/count-triplets-with-even-xor-set-bits-ii/description/) · [LeetCode #3215](https://leetcode.com/problems/count-triplets-with-even-xor-set-bits-ii/description/)。

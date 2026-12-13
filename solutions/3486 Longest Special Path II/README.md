@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-special-path-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-special-path-ii/description/) · [源码文件](./3486%20Longest%20Special%20Path%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-special-path-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-special-path-ii/description/) | 源码：[JavaScript](./3486%20Longest%20Special%20Path%20II.js) · [Go](./3486%20Longest%20Special%20Path%20II.go) · [Rust](./3486%20Longest%20Special%20Path%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3486 Longest Special Path II.js](./3486%20Longest%20Special%20Path%20II.js)
 
 ```javascript
@@ -182,10 +184,195 @@ var longestSpecialPath = function(edges, nums) {
 };
 ```
 
+### Go
+
+> 源码：[3486 Longest Special Path II.go](./3486%20Longest%20Special%20Path%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-special-path-ii/description/
+
+func longestSpecialPath(edges [][]int, nums []int) []int {
+	n := len(nums)
+	type edge struct {
+		to, w int
+	}
+	adj := make([][]edge, n)
+	for _, e := range edges {
+		u, v, l := e[0], e[1], e[2]
+		adj[u] = append(adj[u], edge{v, l})
+		adj[v] = append(adj[v], edge{u, l})
+	}
+
+	maxVal := 0
+	for _, v := range nums {
+		if v > maxVal {
+			maxVal = v
+		}
+	}
+	lastDepth := make([]int, maxVal+1)
+	for i := range lastDepth {
+		lastDepth[i] = -1
+	}
+	prefix := make([]int, n)
+
+	maxLen := -1
+	minNodes := n + 1
+
+	type frame struct {
+		u, p, d, l0, l1, dist int
+		exit                  bool
+	}
+	stk := []frame{{0, -1, 0, -1, -1, 0, false}}
+
+	for len(stk) > 0 {
+		f := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		if f.exit {
+			lastDepth[nums[f.u]] = f.p
+			continue
+		}
+
+		prefix[f.d] = f.dist
+		val := nums[f.u]
+		prevD := lastDepth[val]
+		lastDepth[val] = f.d
+
+		nl0, nl1 := f.l0, f.l1
+		if prevD > nl0 {
+			nl1 = nl0
+			nl0 = prevD
+		} else if prevD > nl1 {
+			nl1 = prevD
+		}
+
+		length := f.dist - prefix[nl1+1]
+		nodes := f.d - nl1
+		if length > maxLen || (length == maxLen && nodes < minNodes) {
+			maxLen = length
+			minNodes = nodes
+		}
+
+		stk = append(stk, frame{u: f.u, p: prevD, exit: true})
+		for _, e := range adj[f.u] {
+			if e.to == f.p {
+				continue
+			}
+			stk = append(stk, frame{e.to, f.u, f.d + 1, nl0, nl1, f.dist + e.w, false})
+		}
+	}
+
+	return []int{maxLen, minNodes}
+}
+```
+
+### Rust
+
+> 源码：[3486 Longest Special Path II.rs](./3486%20Longest%20Special%20Path%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-special-path-ii/description/
+
+impl Solution {
+    pub fn longest_special_path(edges: Vec<Vec<i32>>, nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut adj = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, e[2]);
+            adj[u].push((v, w));
+            adj[v].push((u, w));
+        }
+
+        let max_val = *nums.iter().max().unwrap_or(&0) as usize;
+        let mut last_depth = vec![-1isize; max_val + 1];
+        let mut prefix = vec![0i32; n];
+
+        let mut max_len = -1i32;
+        let mut min_nodes = i32::MAX;
+
+        enum Frame {
+            Enter {
+                u: usize,
+                p: usize,
+                d: isize,
+                l0: isize,
+                l1: isize,
+                dist: i32,
+            },
+            Exit {
+                val: usize,
+                prev_d: isize,
+            },
+        }
+
+        let mut stk = Vec::with_capacity(2 * n);
+        stk.push(Frame::Enter {
+            u: 0,
+            p: usize::MAX,
+            d: 0,
+            l0: -1,
+            l1: -1,
+            dist: 0,
+        });
+
+        while let Some(frame) = stk.pop() {
+            match frame {
+                Frame::Exit { val, prev_d } => {
+                    last_depth[val] = prev_d;
+                }
+                Frame::Enter {
+                    u,
+                    p,
+                    d,
+                    l0,
+                    l1,
+                    dist,
+                } => {
+                    prefix[d as usize] = dist;
+                    let val = nums[u] as usize;
+                    let prev_d = last_depth[val];
+                    last_depth[val] = d;
+
+                    let (mut nl0, mut nl1) = (l0, l1);
+                    if prev_d > nl0 {
+                        nl1 = nl0;
+                        nl0 = prev_d;
+                    } else if prev_d > nl1 {
+                        nl1 = prev_d;
+                    }
+
+                    let len = dist - prefix[(nl1 + 1) as usize];
+                    let nodes = (d - nl1) as i32;
+                    if len > max_len || (len == max_len && nodes < min_nodes) {
+                        max_len = len;
+                        min_nodes = nodes;
+                    }
+
+                    stk.push(Frame::Exit { val, prev_d });
+                    for &(v, w) in &adj[u] {
+                        if v != p {
+                            stk.push(Frame::Enter {
+                                u: v,
+                                p: u,
+                                d: d + 1,
+                                l0: nl0,
+                                l1: nl1,
+                                dist: dist + w,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        vec![max_len, min_nodes]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3486](https://leetcode.cn/problems/longest-special-path-ii/description/) · [LeetCode #3486](https://leetcode.com/problems/longest-special-path-ii/description/)。

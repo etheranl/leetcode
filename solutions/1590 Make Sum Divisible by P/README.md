@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-sum-divisible-by-p/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-sum-divisible-by-p/description/) · [源码文件](./1590%20Make%20Sum%20Divisible%20by%20P.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-sum-divisible-by-p/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-sum-divisible-by-p/description/) | 源码：[JavaScript](./1590%20Make%20Sum%20Divisible%20by%20P.js) · [Go](./1590%20Make%20Sum%20Divisible%20by%20P.go) · [Rust](./1590%20Make%20Sum%20Divisible%20by%20P.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1590 Make Sum Divisible by P.js](./1590%20Make%20Sum%20Divisible%20by%20P.js)
 
 ```javascript
@@ -156,9 +158,86 @@ var minSubarray = function (nums, p) {
 };
 ```
 
+### Go
+
+> 源码：[1590 Make Sum Divisible by P.go](./1590%20Make%20Sum%20Divisible%20by%20P.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-sum-divisible-by-p/description/
+
+func minSubarray(nums []int, p int) int {
+	k := 0
+	for _, x := range nums {
+		k = (k + x) % p
+	}
+	if k == 0 {
+		return 0
+	}
+	last := map[int]int{0: -1}
+	n := len(nums)
+	ans := n
+	cur := 0
+	for i, x := range nums {
+		cur = (cur + x) % p
+		target := (cur - k + p) % p
+		if j, ok := last[target]; ok {
+			ans = min(ans, i-j)
+		}
+		last[cur] = i
+	}
+	if ans == n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1590 Make Sum Divisible by P.rs](./1590%20Make%20Sum%20Divisible%20by%20P.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-sum-divisible-by-p/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_subarray(nums: Vec<i32>, p: i32) -> i32 {
+        let mut k = 0;
+        for &x in &nums {
+            k = (k + x) % p;
+        }
+        if k == 0 {
+            return 0;
+        }
+
+        let mut last = HashMap::new();
+        last.insert(0, -1);
+        let n = nums.len();
+        let mut ans = n as i32;
+        let mut cur = 0;
+
+        for i in 0..n {
+            cur = (cur + nums[i]) % p;
+            let target = (cur - k + p) % p;
+            if let Some(&prev_idx) = last.get(&target) {
+                ans = ans.min(i as i32 - prev_idx);
+            }
+            last.insert(cur, i as i32);
+        }
+
+        if ans == n as i32 {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1590](https://leetcode.cn/problems/make-sum-divisible-by-p/description/) · [LeetCode #1590](https://leetcode.com/problems/make-sum-divisible-by-p/description/)。

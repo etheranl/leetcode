@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/goat-latin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/goat-latin/description/) · [源码文件](./824%20Goat%20Latin.js)
+> [力扣中文题面](https://leetcode.cn/problems/goat-latin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/goat-latin/description/) | 源码：[JavaScript](./824%20Goat%20Latin.js) · [Go](./824%20Goat%20Latin.go) · [Rust](./824%20Goat%20Latin.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[824 Goat Latin.js](./824%20Goat%20Latin.js)
 
 ```javascript
@@ -117,9 +119,64 @@ function toGoatLatin(sentence) {
 }
 ```
 
+### Go
+
+> 源码：[824 Goat Latin.go](./824%20Goat%20Latin.go)
+
+```go
+// @desc see:https://leetcode.com/problems/goat-latin/description/
+
+import "strings"
+
+func toGoatLatin(sentence string) string {
+	words := strings.Split(sentence, " ")
+	for i, w := range words {
+		switch w[0] {
+		case 'a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U':
+			words[i] = w + "ma" + strings.Repeat("a", i+1)
+		default:
+			words[i] = w[1:] + w[:1] + "ma" + strings.Repeat("a", i+1)
+		}
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[824 Goat Latin.rs](./824%20Goat%20Latin.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/goat-latin/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn to_goat_latin(sentence: String) -> String {
+        let set: HashSet<char> = ['a', 'e', 'i', 'o', 'u'].into_iter().collect();
+        sentence
+            .split_whitespace()
+            .enumerate()
+            .map(|(i, s)| {
+                let first = char::from(s.as_bytes()[0]);
+                let mut res = if set.contains(&first.to_ascii_lowercase()) {
+                    s.to_string()
+                } else {
+                    s[1..].to_string() + &first.to_string()
+                };
+                res.push_str("ma");
+                res.push_str(&"a".repeat(i + 1));
+                res
+            })
+            .into_iter()
+            .collect::<Vec<String>>()
+            .join(" ")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #824](https://leetcode.cn/problems/goat-latin/description/) · [LeetCode #824](https://leetcode.com/problems/goat-latin/description/)。

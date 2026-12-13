@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-digit-appearances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-digit-appearances/description/) · [源码文件](./3895%20Count%20Digit%20Appearances.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-digit-appearances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-digit-appearances/description/) | 源码：[JavaScript](./3895%20Count%20Digit%20Appearances.js) · [Go](./3895%20Count%20Digit%20Appearances.go) · [Rust](./3895%20Count%20Digit%20Appearances.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3895 Count Digit Appearances.js](./3895%20Count%20Digit%20Appearances.js)
 
 ```javascript
@@ -126,9 +128,56 @@ function countDigitOccurrences(nums, digit) {
 }
 ```
 
+### Go
+
+> 源码：[3895 Count Digit Appearances.go](./3895%20Count%20Digit%20Appearances.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-digit-appearances/description/
+
+func countDigitOccurrences(nums []int, digit int) (ans int) {
+	for _, x := range nums {
+		for ; x > 0; x /= 10 {
+			if x%10 == digit {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3895 Count Digit Appearances.rs](./3895%20Count%20Digit%20Appearances.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-digit-appearances/description/
+
+impl Solution {
+    pub fn count_digit_occurrences(nums: Vec<i32>, digit: i32) -> i32 {
+        let mut result = 0;
+
+        for num in nums {
+            let mut num = num.cast_unsigned();
+
+            while num != 0 {
+                let d = num % 10;
+
+                num /= 10;
+                result += i32::from(d == digit.cast_unsigned());
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3895](https://leetcode.cn/problems/count-digit-appearances/description/) · [LeetCode #3895](https://leetcode.com/problems/count-digit-appearances/description/)。

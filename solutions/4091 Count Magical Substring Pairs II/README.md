@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-magical-substring-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-magical-substring-pairs-ii/description/) · [源码文件](./4091%20Count%20Magical%20Substring%20Pairs%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-magical-substring-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-magical-substring-pairs-ii/description/) | 源码：[JavaScript](./4091%20Count%20Magical%20Substring%20Pairs%20II.js) · [Go](./4091%20Count%20Magical%20Substring%20Pairs%20II.go) · [Rust](./4091%20Count%20Magical%20Substring%20Pairs%20II.rs)
 
 ## 题目描述
 
@@ -270,6 +270,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4091 Count Magical Substring Pairs II.js](./4091%20Count%20Magical%20Substring%20Pairs%20II.js)
 
 ```javascript
@@ -320,9 +322,122 @@ function countMagicalPairs(s) {
 }
 ```
 
+### Go
+
+> 源码：[4091 Count Magical Substring Pairs II.go](./4091%20Count%20Magical%20Substring%20Pairs%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-magical-substring-pairs-ii/description/
+
+func calc(s string) [][]int64 {
+	n := len(s)
+	f := make([][]int64, n)
+	for i := range f {
+		f[i] = make([]int64, 27)
+	}
+	for k := 1; k <= 26; k++ {
+		var cnt [26]int
+		l, distinct := 0, 0
+		for r := 0; r < n; r++ {
+			c := s[r] - 'a'
+			if cnt[c] == 0 {
+				distinct++
+			}
+			cnt[c]++
+			for distinct > k {
+				c = s[l] - 'a'
+				cnt[c]--
+				if cnt[c] == 0 {
+					distinct--
+				}
+				l++
+			}
+			f[r][k] = int64(r - l + 1)
+		}
+	}
+	return f
+}
+
+func countMagicalPairs(s string) int64 {
+	n := len(s)
+	left := calc(s)
+	b := []byte(s)
+	for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
+		b[i], b[j] = b[j], b[i]
+	}
+	right := calc(string(b))
+	var ans int64
+	for j := 0; j < n-1; j++ {
+		r := n - 2 - j
+		for k := 1; k <= 26; k++ {
+			ans += (left[j][k] - left[j][k-1]) *
+				(right[r][k] - right[r][k-1])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4091 Count Magical Substring Pairs II.rs](./4091%20Count%20Magical%20Substring%20Pairs%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-magical-substring-pairs-ii/description/
+
+impl Solution {
+    pub fn count_magical_pairs(s: String) -> i64 {
+        fn calc(b: &[u8]) -> Vec<[i64; 27]> {
+            let n = b.len();
+            let mut f = vec![[0i64; 27]; n];
+            for k in 1..=26 {
+                let mut cnt = [0usize; 26];
+                let (mut l, mut distinct) = (0usize, 0usize);
+                for r in 0..n {
+                    let c = (b[r] - b'a') as usize;
+                    if cnt[c] == 0 {
+                        distinct += 1;
+                    }
+                    cnt[c] += 1;
+                    while distinct > k {
+                        let lc = (b[l] - b'a') as usize;
+                        cnt[lc] -= 1;
+                        if cnt[lc] == 0 {
+                            distinct -= 1;
+                        }
+                        l += 1;
+                    }
+                    f[r][k] = (r - l + 1) as i64;
+                }
+            }
+            f
+        }
+
+        let b = s.as_bytes();
+        let n = b.len();
+        if n < 2 {
+            return 0;
+        }
+        let left = calc(b);
+        let mut rev = b.to_vec();
+        rev.reverse();
+        let right = calc(&rev);
+
+        let mut ans = 0i64;
+        for j in 0..n - 1 {
+            let r = n - 2 - j;
+            for k in 1..=26 {
+                ans += (left[j][k] - left[j][k - 1]) * (right[r][k] - right[r][k - 1]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4091](https://leetcode.cn/problems/count-magical-substring-pairs-ii/description/) · [LeetCode #4091](https://leetcode.com/problems/count-magical-substring-pairs-ii/description/)。

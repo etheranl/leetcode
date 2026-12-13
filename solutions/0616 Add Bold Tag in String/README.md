@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`字符串匹配`、`AC 自动机`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-bold-tag-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-bold-tag-in-string/description/) · [源码文件](./616%20Add%20Bold%20Tag%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-bold-tag-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-bold-tag-in-string/description/) | 源码：[JavaScript](./616%20Add%20Bold%20Tag%20in%20String.js) · [Go](./616%20Add%20Bold%20Tag%20in%20String.go) · [Rust](./616%20Add%20Bold%20Tag%20in%20String.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[616 Add Bold Tag in String.js](./616%20Add%20Bold%20Tag%20in%20String.js)
 
 ```javascript
@@ -151,10 +153,132 @@ var addBoldTag = function(s, words) {
 };
 ```
 
+### Go
+
+> 源码：[616 Add Bold Tag in String.go](./616%20Add%20Bold%20Tag%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-bold-tag-in-string/description/
+
+type Trie struct {
+	children [128]*Trie
+	isEnd    bool
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+
+func (this *Trie) insert(word string) {
+	node := this
+	for _, c := range word {
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+	}
+	node.isEnd = true
+}
+
+func addBoldTag(s string, words []string) string {
+	trie := newTrie()
+	for _, w := range words {
+		trie.insert(w)
+	}
+	n := len(s)
+	var pairs [][]int
+	for i := range s {
+		node := trie
+		for j := i; j < n; j++ {
+			if node.children[s[j]] == nil {
+				break
+			}
+			node = node.children[s[j]]
+			if node.isEnd {
+				pairs = append(pairs, []int{i, j})
+			}
+		}
+	}
+	if len(pairs) == 0 {
+		return s
+	}
+	var t [][]int
+	st, ed := pairs[0][0], pairs[0][1]
+	for i := 1; i < len(pairs); i++ {
+		a, b := pairs[i][0], pairs[i][1]
+		if ed+1 < a {
+			t = append(t, []int{st, ed})
+			st, ed = a, b
+		} else {
+			ed = max(ed, b)
+		}
+	}
+	t = append(t, []int{st, ed})
+	var ans strings.Builder
+	i, j := 0, 0
+	for i < n {
+		if j == len(t) {
+			ans.WriteString(s[i:])
+			break
+		}
+		st, ed = t[j][0], t[j][1]
+		if i < st {
+			ans.WriteString(s[i:st])
+		}
+		ans.WriteString("<b>")
+		ans.WriteString(s[st : ed+1])
+		ans.WriteString("</b>")
+		i = ed + 1
+		j++
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[616 Add Bold Tag in String.rs](./616%20Add%20Bold%20Tag%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-bold-tag-in-string/description/
+
+impl Solution {
+    pub fn add_bold_tag(s: String, dict: Vec<String>) -> String {
+        let n = s.len();
+        let mut tag: Vec<bool> = vec![false; n];
+        for p in dict {
+            let mut start = 0;
+            let m = p.len();
+            while let Some(offset) = s[start..].find(&p) {
+                for i in 0..m {
+                    tag[start + offset + i] = true;
+                }
+                start += offset + 1;
+            }
+        }
+        let s: Vec<char> = s.chars().collect();
+        let mut res = "".to_string();
+        let mut in_tag = false;
+        for i in 0..n {
+            if in_tag != tag[i] {
+                res += if in_tag { "</b>" } else { "<b>" };
+                in_tag = !in_tag;
+            }
+            res.push(s[i]);
+        }
+        if in_tag {
+            res += "</b>";
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #616](https://leetcode.cn/problems/add-bold-tag-in-string/description/) · [LeetCode #616](https://leetcode.com/problems/add-bold-tag-in-string/description/)。

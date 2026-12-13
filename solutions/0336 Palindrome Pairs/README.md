@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-pairs/description/) · [源码文件](./336%20Palindrome%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-pairs/description/) | 源码：[JavaScript](./336%20Palindrome%20Pairs.js) · [Go](./336%20Palindrome%20Pairs.go) · [Rust](./336%20Palindrome%20Pairs.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[336 Palindrome Pairs.js](./336%20Palindrome%20Pairs.js)
 
 ```javascript
@@ -132,9 +134,111 @@ var palindromePairs = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[336 Palindrome Pairs.go](./336%20Palindrome%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-pairs/description/
+
+func palindromePairs(words []string) [][]int {
+	d := map[string]int{}
+	for i, w := range words {
+		d[w] = i
+	}
+	var ans [][]int
+	for i, w := range words {
+		for j := 0; j <= len(w); j++ {
+			a, b := w[:j], w[j:]
+			ra, rb := reverse(a), reverse(b)
+			if k, ok := d[ra]; ok && k != i && b == rb {
+				ans = append(ans, []int{i, k})
+			}
+			if j > 0 {
+				if k, ok := d[rb]; ok && k != i && a == ra {
+					ans = append(ans, []int{k, i})
+				}
+			}
+		}
+	}
+	return ans
+}
+
+func reverse(s string) string {
+	b := []byte(s)
+	for i, j := 0, len(b)-1; i < j; i, j = i+1, j-1 {
+		b[i], b[j] = b[j], b[i]
+	}
+	return string(b)
+}
+```
+
+### Rust
+
+> 源码：[336 Palindrome Pairs.rs](./336%20Palindrome%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-pairs/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    fn is_palindrome(s: &[u8]) -> bool {
+        let mut iter = s.iter();
+
+        while let Some(lhs) = iter.next() {
+            if let Some(rhs) = iter.next_back() {
+                if lhs != rhs {
+                    return false;
+                }
+            } else {
+                break;
+            }
+        }
+
+        true
+    }
+
+    pub fn palindrome_pairs(words: Vec<String>) -> Vec<Vec<i32>> {
+        let word_map = words.iter().map(String::as_bytes).zip(0..).collect::<BTreeMap<_, _>>();
+        let mut result = Vec::new();
+
+        for (i, reversed_word) in (0..).zip(words.iter().map(|word| word.bytes().rev().collect::<Box<_>>())) {
+            if let Some(&j) = word_map.get(reversed_word.as_ref())
+                && j > i
+            {
+                result.push(vec![i, j]);
+                result.push(vec![j, i]);
+            }
+
+            for length in 0..reversed_word.len() {
+                let (left, right) = reversed_word.split_at(reversed_word.len() - length);
+
+                if Self::is_palindrome(left)
+                    && let Some(&j) = word_map.get(right)
+                {
+                    result.push(vec![i, j]);
+                }
+
+                let (left, right) = reversed_word.split_at(length);
+
+                if Self::is_palindrome(right)
+                    && let Some(&j) = word_map.get(left)
+                {
+                    result.push(vec![j, i]);
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #336](https://leetcode.cn/problems/palindrome-pairs/description/) · [LeetCode #336](https://leetcode.com/problems/palindrome-pairs/description/)。

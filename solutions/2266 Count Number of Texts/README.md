@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-texts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-texts/description/) · [源码文件](./2266%20Count%20Number%20of%20Texts.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-texts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-texts/description/) | 源码：[JavaScript](./2266%20Count%20Number%20of%20Texts.js) · [Go](./2266%20Count%20Number%20of%20Texts.go) · [Rust](./2266%20Count%20Number%20of%20Texts.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2266 Count Number of Texts.js](./2266%20Count%20Number%20of%20Texts.js)
 
 ```javascript
@@ -187,10 +189,108 @@ var countTexts = function(pressedKeys) {
 };
 ```
 
+### Go
+
+> 源码：[2266 Count Number of Texts.go](./2266%20Count%20Number%20of%20Texts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-texts/description/
+
+const mod int = 1e9 + 7
+const n int = 1e5 + 10
+
+var f = [n]int{1, 1, 2, 4}
+var g = f
+
+func init() {
+	for i := 4; i < n; i++ {
+		f[i] = (f[i-1] + f[i-2] + f[i-3]) % mod
+		g[i] = (g[i-1] + g[i-2] + g[i-3] + g[i-4]) % mod
+	}
+}
+
+func countTexts(pressedKeys string) int {
+	ans := 1
+	for i, j, n := 0, 0, len(pressedKeys); i < n; i++ {
+		c := pressedKeys[i]
+		j = i
+		for j+1 < n && pressedKeys[j+1] == c {
+			j++
+		}
+		cnt := j - i + 1
+		if c == '7' || c == '9' {
+			ans = ans * g[cnt] % mod
+		} else {
+			ans = ans * f[cnt] % mod
+		}
+		i = j
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2266 Count Number of Texts.rs](./2266%20Count%20Number%20of%20Texts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-texts/description/
+
+impl Solution {
+    fn add(target: &mut u32, value: u32) {
+        *target += value;
+        *target = target.checked_sub(1_000_000_007).unwrap_or(*target);
+    }
+
+    pub fn count_texts(pressed_keys: String) -> i32 {
+        let mut cache = [1_u32; 4];
+        let mut head = 0;
+        let mut prev = 0;
+        let mut length_minus_1 = u8::MAX;
+
+        for c in pressed_keys.bytes() {
+            if c == prev {
+                length_minus_1 = length_minus_1.wrapping_add(1).min(3);
+            } else {
+                prev = c;
+                length_minus_1 = 0;
+            }
+
+            let mut count = cache[head & 3];
+
+            'block_0: {
+                'block_1: {
+                    match length_minus_1 {
+                        0 => break 'block_0,
+                        1 => break 'block_1,
+                        2 => {}
+                        _ => {
+                            if matches!(prev, b'7' | b'9') {
+                                Self::add(&mut count, cache[head.wrapping_add(3) & 3]);
+                            }
+                        }
+                    }
+
+                    Self::add(&mut count, cache[head.wrapping_add(2) & 3]);
+                }
+
+                Self::add(&mut count, cache[head.wrapping_add(1) & 3]);
+            }
+
+            head = head.wrapping_sub(1);
+            cache[head & 3] = count;
+        }
+
+        cache[head & 3] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2266](https://leetcode.cn/problems/count-number-of-texts/description/) · [LeetCode #2266](https://leetcode.com/problems/count-number-of-texts/description/)。

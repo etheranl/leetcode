@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-sudoku/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-sudoku/description/) · [源码文件](./36%20Valid%20Sudoku.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-sudoku/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-sudoku/description/) | 源码：[JavaScript](./36%20Valid%20Sudoku.js) · [Go](./36%20Valid%20Sudoku.go) · [Rust](./36%20Valid%20Sudoku.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[36 Valid Sudoku.js](./36%20Valid%20Sudoku.js)
 
 ```javascript
@@ -152,9 +154,71 @@ var isValidSudoku = function (board) {
 };
 ```
 
+### Go
+
+> 源码：[36 Valid Sudoku.go](./36%20Valid%20Sudoku.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-sudoku/description/
+
+func isValidSudoku(board [][]byte) bool {
+	row, col, sub := [9][9]bool{}, [9][9]bool{}, [9][9]bool{}
+	for i := 0; i < 9; i++ {
+		for j := 0; j < 9; j++ {
+			num := board[i][j] - byte('1')
+			if num < 0 || num > 9 {
+				continue
+			}
+			k := i/3*3 + j/3
+			if row[i][num] || col[j][num] || sub[k][num] {
+				return false
+			}
+			row[i][num] = true
+			col[j][num] = true
+			sub[k][num] = true
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[36 Valid Sudoku.rs](./36%20Valid%20Sudoku.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-sudoku/description/
+
+impl Solution {
+    pub fn is_valid_sudoku(board: Vec<Vec<char>>) -> bool {
+        let mut row = vec![vec![false; 9]; 9];
+        let mut col = vec![vec![false; 9]; 9];
+        let mut sub = vec![vec![false; 9]; 9];
+
+        for i in 0..9 {
+            for j in 0..9 {
+                let c = board[i][j];
+                if c == '.' {
+                    continue;
+                }
+                let num = (c as u8 - b'0' - 1) as usize;
+                let k = i / 3 * 3 + j / 3;
+                if row[i][num] || col[j][num] || sub[k][num] {
+                    return false;
+                }
+                row[i][num] = true;
+                col[j][num] = true;
+                sub[k][num] = true;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #36](https://leetcode.cn/problems/valid-sudoku/description/) · [LeetCode #36](https://leetcode.com/problems/valid-sudoku/description/)。

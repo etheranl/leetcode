@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-array-given-subset-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-array-given-subset-sums/description/) · [源码文件](./1982%20Find%20Array%20Given%20Subset%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-array-given-subset-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-array-given-subset-sums/description/) | 源码：[JavaScript](./1982%20Find%20Array%20Given%20Subset%20Sums.js) · [Go](./1982%20Find%20Array%20Given%20Subset%20Sums.go) · [Rust](./1982%20Find%20Array%20Given%20Subset%20Sums.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1982 Find Array Given Subset Sums.js](./1982%20Find%20Array%20Given%20Subset%20Sums.js)
 
 ```javascript
@@ -154,10 +156,127 @@ var recoverArray = function(n, sums) {
 };
 ```
 
+### Go
+
+> 源码：[1982 Find Array Given Subset Sums.go](./1982%20Find%20Array%20Given%20Subset%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-array-given-subset-sums/description/
+
+func recoverArray(n int, sums []int) []int {
+	m := -slices.Min(sums)
+	rbt := redblacktree.NewWithIntComparator()
+	merge := func(key int, value int) {
+		if v, ok := rbt.Get(key); ok {
+			nxt := v.(int) + value
+			if nxt == 0 {
+				rbt.Remove(key)
+			} else {
+				rbt.Put(key, nxt)
+			}
+		} else {
+			rbt.Put(key, value)
+		}
+	}
+	for _, x := range sums {
+		merge(x+m, 1)
+	}
+	ans := make([]int, n)
+	merge(ans[0], -1)
+	ans[0] = rbt.Left().Key.(int)
+	for i := 1; i < n; i++ {
+		for j := 0; j < 1<<i; j++ {
+			if j>>(i-1)&1 == 1 {
+				s := 0
+				for k := 0; k < i; k++ {
+					if j>>k&1 == 1 {
+						s += ans[k]
+					}
+				}
+				merge(s, -1)
+			}
+		}
+		ans[i] = rbt.Left().Key.(int)
+	}
+	for i := 0; i < 1<<n; i++ {
+		s := 0
+		for j := 0; j < n; j++ {
+			if i>>j&1 == 1 {
+				s += ans[j]
+			}
+		}
+		if s == m {
+			for j := 0; j < n; j++ {
+				if i>>j&1 == 1 {
+					ans[j] = -ans[j]
+				}
+			}
+			break
+		}
+	}
+	return ans
+
+}
+```
+
+### Rust
+
+> 源码：[1982 Find Array Given Subset Sums.rs](./1982%20Find%20Array%20Given%20Subset%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-array-given-subset-sums/description/
+
+impl Solution {
+    pub fn recover_array(n: i32, sums: Vec<i32>) -> Vec<i32> {
+        let n = n as u8;
+        let mut sums = sums;
+
+        sums.sort_unstable();
+
+        let mut zero = 0;
+
+        (0..n)
+            .map(|_| {
+                let [min_1, min_2] = sums[..2].try_into().ok().unwrap();
+                let mut diff = min_2 - min_1;
+
+                // +---------------+-------------------+---------+-----------+
+                // | fully matched | partially matched | checked | unchecked |
+                // +---------------+-------------------+---------+-----------+
+
+                let half = sums.len() / 2;
+                let mut fully_matched = 1;
+                let mut i = 2;
+
+                for all_matched in 1..half {
+                    while fully_matched < all_matched && sums[i] - sums[fully_matched] == diff {
+                        fully_matched += 1;
+                        i += 1;
+                    }
+
+                    sums[all_matched] = sums[i];
+                    i += 1;
+                }
+
+                sums.truncate(half);
+
+                if sums.binary_search(&zero).is_err() {
+                    zero -= diff;
+                    diff = -diff;
+                }
+
+                diff
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1982](https://leetcode.cn/problems/find-array-given-subset-sums/description/) · [LeetCode #1982](https://leetcode.com/problems/find-array-given-subset-sums/description/)。

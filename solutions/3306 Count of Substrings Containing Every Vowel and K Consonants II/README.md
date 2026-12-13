@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/) · [源码文件](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/) | 源码：[JavaScript](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.js) · [Go](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.go) · [Rust](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3306 Count of Substrings Containing Every Vowel and K Consonants II.js](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.js)
 
 ```javascript
@@ -184,9 +186,99 @@ function countOfSubstrings(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[3306 Count of Substrings Containing Every Vowel and K Consonants II.go](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/
+
+func countOfSubstrings(word string, k int) int64 {
+	f := func(k int) int64 {
+		var ans int64 = 0
+		l, x := 0, 0
+		cnt := make(map[rune]int)
+		vowel := func(c rune) bool {
+			return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'
+		}
+		for _, c := range word {
+			if vowel(c) {
+				cnt[c]++
+			} else {
+				x++
+			}
+			for x >= k && len(cnt) == 5 {
+				d := rune(word[l])
+				l++
+				if vowel(d) {
+					cnt[d]--
+					if cnt[d] == 0 {
+						delete(cnt, d)
+					}
+				} else {
+					x--
+				}
+			}
+			ans += int64(l)
+		}
+		return ans
+	}
+
+	return f(k) - f(k+1)
+}
+```
+
+### Rust
+
+> 源码：[3306 Count of Substrings Containing Every Vowel and K Consonants II.rs](./3306%20Count%20of%20Substrings%20Containing%20Every%20Vowel%20and%20K%20Consonants%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/
+
+impl Solution {
+    pub fn count_of_substrings(word: String, k: i32) -> i64 {
+        fn f(word: &Vec<char>, k: i32) -> i64 {
+            let mut ans = 0_i64;
+            let mut l = 0;
+            let mut x = 0;
+            let mut cnt = std::collections::HashMap::new();
+
+            let is_vowel = |c: char| matches!(c, 'a' | 'e' | 'i' | 'o' | 'u');
+
+            for (r, &c) in word.iter().enumerate() {
+                if is_vowel(c) {
+                    *cnt.entry(c).or_insert(0) += 1;
+                } else {
+                    x += 1;
+                }
+
+                while x >= k && cnt.len() == 5 {
+                    let d = word[l];
+                    l += 1;
+                    if is_vowel(d) {
+                        let count = cnt.entry(d).or_insert(0);
+                        *count -= 1;
+                        if *count == 0 {
+                            cnt.remove(&d);
+                        }
+                    } else {
+                        x -= 1;
+                    }
+                }
+                ans += l as i64;
+            }
+            ans
+        }
+
+        let chars: Vec<char> = word.chars().collect();
+        f(&chars, k) - f(&chars, k + 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3306](https://leetcode.cn/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/) · [LeetCode #3306](https://leetcode.com/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/description/)。

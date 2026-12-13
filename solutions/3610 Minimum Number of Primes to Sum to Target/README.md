@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-primes-to-sum-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-primes-to-sum-to-target/description/) · [源码文件](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-primes-to-sum-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-primes-to-sum-to-target/description/) | 源码：[JavaScript](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.js) · [Go](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.go) · [Rust](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3610 Minimum Number of Primes to Sum to Target.js](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.js)
 
 ```javascript
@@ -160,9 +162,109 @@ function minNumberOfPrimes(n, m) {
 }
 ```
 
+### Go
+
+> 源码：[3610 Minimum Number of Primes to Sum to Target.go](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-primes-to-sum-to-target/description/
+
+var primes []int
+
+func init() {
+	x := 2
+	M := 1000
+	for len(primes) < M {
+		is_prime := true
+		for _, p := range primes {
+			if p*p > x {
+				break
+			}
+			if x%p == 0 {
+				is_prime = false
+				break
+			}
+		}
+		if is_prime {
+			primes = append(primes, x)
+		}
+		x++
+	}
+}
+
+func minNumberOfPrimes(n int, m int) int {
+	const inf = int(1e9)
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		f[i] = inf
+	}
+	f[0] = 0
+
+	for _, x := range primes[:m] {
+		for i := x; i <= n; i++ {
+			if f[i-x] < inf && f[i-x]+1 < f[i] {
+				f[i] = f[i-x] + 1
+			}
+		}
+	}
+
+	if f[n] < inf {
+		return f[n]
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3610 Minimum Number of Primes to Sum to Target.rs](./3610%20Minimum%20Number%20of%20Primes%20to%20Sum%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-primes-to-sum-to-target/description/
+
+impl Solution {
+    pub fn min_number_of_primes(n: i32, m: i32) -> i32 {
+        let n = n as usize;
+        let m = m as usize;
+        let mut primes = Vec::with_capacity(m);
+        let mut x = 2usize;
+        while primes.len() < m {
+            let mut is_prime = true;
+            for &p in &primes {
+                if p * p > x {
+                    break;
+                }
+                if x % p == 0 {
+                    is_prime = false;
+                    break;
+                }
+            }
+            if is_prime {
+                primes.push(x);
+            }
+            x += 1;
+        }
+
+        const INF: i32 = 1_000_000_000;
+        let mut f = vec![INF; n + 1];
+        f[0] = 0;
+
+        for &p in &primes {
+            for i in p..=n {
+                if f[i - p] < INF && f[i - p] + 1 < f[i] {
+                    f[i] = f[i - p] + 1;
+                }
+            }
+        }
+
+        if f[n] < INF { f[n] } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3610](https://leetcode.cn/problems/minimum-number-of-primes-to-sum-to-target/description/) · [LeetCode #3610](https://leetcode.com/problems/minimum-number-of-primes-to-sum-to-target/description/)。

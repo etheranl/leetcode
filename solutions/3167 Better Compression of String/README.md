@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/better-compression-of-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/better-compression-of-string/description/) · [源码文件](./3167%20Better%20Compression%20of%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/better-compression-of-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/better-compression-of-string/description/) | 源码：[JavaScript](./3167%20Better%20Compression%20of%20String.js) · [Go](./3167%20Better%20Compression%20of%20String.go) · [Rust](./3167%20Better%20Compression%20of%20String.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3167 Better Compression of String.js](./3167%20Better%20Compression%20of%20String.js)
 
 ```javascript
@@ -140,9 +142,79 @@ function betterCompression(compressed) {
 }
 ```
 
+### Go
+
+> 源码：[3167 Better Compression of String.go](./3167%20Better%20Compression%20of%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/better-compression-of-string/description/
+
+func betterCompression(compressed string) string {
+	cnt := map[byte]int{}
+	n := len(compressed)
+	for i := 0; i < n; {
+		c := compressed[i]
+		j := i + 1
+		x := 0
+		for j < n && compressed[j] >= '0' && compressed[j] <= '9' {
+			x = x*10 + int(compressed[j]-'0')
+			j++
+		}
+		cnt[c] += x
+		i = j
+	}
+	ans := strings.Builder{}
+	for c := byte('a'); c <= byte('z'); c++ {
+		if cnt[c] > 0 {
+			ans.WriteByte(c)
+			ans.WriteString(strconv.Itoa(cnt[c]))
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[3167 Better Compression of String.rs](./3167%20Better%20Compression%20of%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/better-compression-of-string/description/
+
+impl Solution {
+    pub fn better_compression(compressed: String) -> String {
+        let bytes = compressed.as_bytes();
+        let n = bytes.len();
+        let mut cnt = [0i64; 26];
+        let mut i = 0;
+
+        while i < n {
+            let c = (bytes[i] - b'a') as usize;
+            let mut j = i + 1;
+            let mut x = 0i64;
+            while j < n && bytes[j].is_ascii_digit() {
+                x = x * 10 + (bytes[j] - b'0') as i64;
+                j += 1;
+            }
+            cnt[c] += x;
+            i = j;
+        }
+
+        let mut ans = String::new();
+        for (idx, &count) in cnt.iter().enumerate() {
+            if count > 0 {
+                ans.push((b'a' + idx as u8) as char);
+                ans.push_str(&count.to_string());
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3167](https://leetcode.cn/problems/better-compression-of-string/description/) · [LeetCode #3167](https://leetcode.com/problems/better-compression-of-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/toggle-light-bulbs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/toggle-light-bulbs/description/) · [源码文件](./3842%20Toggle%20Light%20Bulbs.js)
+> [力扣中文题面](https://leetcode.cn/problems/toggle-light-bulbs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/toggle-light-bulbs/description/) | 源码：[JavaScript](./3842%20Toggle%20Light%20Bulbs.js) · [Go](./3842%20Toggle%20Light%20Bulbs.go) · [Rust](./3842%20Toggle%20Light%20Bulbs.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3842 Toggle Light Bulbs.js](./3842%20Toggle%20Light%20Bulbs.js)
 
 ```javascript
@@ -140,9 +142,58 @@ function toggleLightBulbs(bulbs) {
 }
 ```
 
+### Go
+
+> 源码：[3842 Toggle Light Bulbs.go](./3842%20Toggle%20Light%20Bulbs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/toggle-light-bulbs/description/
+
+func toggleLightBulbs(bulbs []int) []int {
+	st := make([]int, 101)
+	for _, x := range bulbs {
+		st[x] ^= 1
+	}
+	ans := make([]int, 0)
+	for i := 0; i < 101; i++ {
+		if st[i] == 1 {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3842 Toggle Light Bulbs.rs](./3842%20Toggle%20Light%20Bulbs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/toggle-light-bulbs/description/
+
+impl Solution {
+    pub fn toggle_light_bulbs(bulbs: Vec<i32>) -> Vec<i32> {
+        let mut bulbs = bulbs;
+        let mut states = [false; 100];
+
+        for bulb in &mut bulbs {
+            let state = &mut states[bulb.cast_unsigned() as usize - 1];
+
+            *state = !*state;
+        }
+
+        bulbs.clear();
+        bulbs.extend((1..).zip(states).filter_map(|(i, on)| on.then_some(i)));
+
+        bulbs
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3842](https://leetcode.cn/problems/toggle-light-bulbs/description/) · [LeetCode #3842](https://leetcode.com/problems/toggle-light-bulbs/description/)。

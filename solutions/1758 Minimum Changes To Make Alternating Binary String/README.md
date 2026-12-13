@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-changes-to-make-alternating-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/description/) · [源码文件](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-changes-to-make-alternating-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/description/) | 源码：[JavaScript](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.js) · [Go](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.go) · [Rust](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1758 Minimum Changes To Make Alternating Binary String.js](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.js)
 
 ```javascript
@@ -115,9 +117,51 @@ function minOperations(s) {
 }
 ```
 
+### Go
+
+> 源码：[1758 Minimum Changes To Make Alternating Binary String.go](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/description/
+
+func minOperations(s string) int {
+	cnt := 0
+	for i, c := range s {
+		if c != []rune("01")[i&1] {
+			cnt++
+		}
+	}
+	return min(cnt, len(s)-cnt)
+}
+```
+
+### Rust
+
+> 源码：[1758 Minimum Changes To Make Alternating Binary String.rs](./1758%20Minimum%20Changes%20To%20Make%20Alternating%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/description/
+
+impl Solution {
+    pub fn min_operations(s: String) -> i32 {
+        let mut cnt: i32 = 0;
+        let n: i32 = s.len() as i32;
+        let bytes = s.as_bytes();
+
+        for i in 0..n as usize {
+            if bytes[i] != b"01"[i & 1] {
+                cnt += 1;
+            }
+        }
+
+        cnt.min(n - cnt)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1758](https://leetcode.cn/problems/minimum-changes-to-make-alternating-binary-string/description/) · [LeetCode #1758](https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/description/)。

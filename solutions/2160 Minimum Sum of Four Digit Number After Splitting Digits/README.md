@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/) · [源码文件](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/) | 源码：[JavaScript](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.js) · [Go](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.go) · [Rust](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2160 Minimum Sum of Four Digit Number After Splitting Digits.js](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.js)
 
 ```javascript
@@ -99,9 +101,47 @@ function minimumSum(num) {
 }
 ```
 
+### Go
+
+> 源码：[2160 Minimum Sum of Four Digit Number After Splitting Digits.go](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/
+
+func minimumSum(num int) int {
+	var nums []int
+	for num > 0 {
+		nums = append(nums, num%10)
+		num /= 10
+	}
+	sort.Ints(nums)
+	return 10*(nums[0]+nums[1]) + nums[2] + nums[3]
+}
+```
+
+### Rust
+
+> 源码：[2160 Minimum Sum of Four Digit Number After Splitting Digits.rs](./2160%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/
+
+impl Solution {
+    pub fn minimum_sum(mut num: i32) -> i32 {
+        let mut nums = [0; 4];
+        for i in 0..4 {
+            nums[i] = num % 10;
+            num /= 10;
+        }
+        nums.sort();
+        10 * (nums[0] + nums[1]) + nums[2] + nums[3]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2160](https://leetcode.cn/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/) · [LeetCode #2160](https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/description/)。

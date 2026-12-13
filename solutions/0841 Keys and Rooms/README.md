@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/keys-and-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keys-and-rooms/description/) · [源码文件](./841%20Keys%20and%20Rooms.js)
+> [力扣中文题面](https://leetcode.cn/problems/keys-and-rooms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keys-and-rooms/description/) | 源码：[JavaScript](./841%20Keys%20and%20Rooms.js) · [Go](./841%20Keys%20and%20Rooms.go) · [Rust](./841%20Keys%20and%20Rooms.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[841 Keys and Rooms.js](./841%20Keys%20and%20Rooms.js)
 
 ```javascript
@@ -126,9 +128,61 @@ function canVisitAllRooms(rooms) {
 }
 ```
 
+### Go
+
+> 源码：[841 Keys and Rooms.go](./841%20Keys%20and%20Rooms.go)
+
+```go
+// @desc see:https://leetcode.com/problems/keys-and-rooms/description/
+
+func canVisitAllRooms(rooms [][]int) bool {
+	n := len(rooms)
+	cnt := 0
+	vis := make([]bool, n)
+	var dfs func(int)
+	dfs = func(i int) {
+		if vis[i] {
+			return
+		}
+		vis[i] = true
+		cnt++
+		for _, j := range rooms[i] {
+			dfs(j)
+		}
+	}
+	dfs(0)
+	return cnt == n
+}
+```
+
+### Rust
+
+> 源码：[841 Keys and Rooms.rs](./841%20Keys%20and%20Rooms.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/keys-and-rooms/description/
+
+impl Solution {
+    pub fn can_visit_all_rooms(rooms: Vec<Vec<i32>>) -> bool {
+        let n = rooms.len();
+        let mut is_open = vec![false; n];
+        let mut keys = vec![0];
+        while !keys.is_empty() {
+            let i = keys.pop().unwrap();
+            if is_open[i] {
+                continue;
+            }
+            is_open[i] = true;
+            rooms[i].iter().for_each(|&key| keys.push(key as usize));
+        }
+        is_open.iter().all(|&v| v)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #841](https://leetcode.cn/problems/keys-and-rooms/description/) · [LeetCode #841](https://leetcode.com/problems/keys-and-rooms/description/)。

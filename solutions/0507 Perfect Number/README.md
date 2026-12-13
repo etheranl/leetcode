@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/perfect-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-number/description/) · [源码文件](./507%20Perfect%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/perfect-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-number/description/) | 源码：[JavaScript](./507%20Perfect%20Number.js) · [Go](./507%20Perfect%20Number.go) · [Rust](./507%20Perfect%20Number.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[507 Perfect Number.js](./507%20Perfect%20Number.js)
 
 ```javascript
@@ -110,9 +112,48 @@ var checkPerfectNumber = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[507 Perfect Number.go](./507%20Perfect%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/perfect-number/description/
+
+func checkPerfectNumber(num int) bool {
+	if num == 1 {
+		return false
+	}
+	s := 1
+	for i := 2; i <= num/i; i++ {
+		if num%i == 0 {
+			s += i
+			if j := num / i; i != j {
+				s += j
+			}
+		}
+	}
+	return s == num
+}
+```
+
+### Rust
+
+> 源码：[507 Perfect Number.rs](./507%20Perfect%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/perfect-number/description/
+
+impl Solution {
+    pub fn check_perfect_number(num: i32) -> bool {
+        matches!(num, 6 | 28 | 496 | 8128 | 33_550_336)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #507](https://leetcode.cn/problems/perfect-number/description/) · [LeetCode #507](https://leetcode.com/problems/perfect-number/description/)。

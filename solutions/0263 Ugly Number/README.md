@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ugly-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ugly-number/description/) · [源码文件](./263%20Ugly%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/ugly-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ugly-number/description/) | 源码：[JavaScript](./263%20Ugly%20Number.js) · [Go](./263%20Ugly%20Number.go) · [Rust](./263%20Ugly%20Number.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[263 Ugly Number.js](./263%20Ugly%20Number.js)
 
 ```javascript
@@ -90,9 +92,62 @@ var isUgly = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[263 Ugly Number.go](./263%20Ugly%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ugly-number/description/
+
+func isUgly(n int) bool {
+	if n < 1 {
+		return false
+	}
+	for _, x := range []int{2, 3, 5} {
+		for n%x == 0 {
+			n /= x
+		}
+	}
+	return n == 1
+}
+```
+
+### Rust
+
+> 源码：[263 Ugly Number.rs](./263%20Ugly%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ugly-number/description/
+
+impl Solution {
+    pub fn is_ugly(num: i32) -> bool {
+        if num <= 0 {
+            false
+        } else {
+            let mut num = num;
+
+            while num % 2 == 0 {
+                num /= 2;
+            }
+
+            while num % 3 == 0 {
+                num /= 3;
+            }
+
+            while num % 5 == 0 {
+                num /= 5;
+            }
+
+            num == 1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #263](https://leetcode.cn/problems/ugly-number/description/) · [LeetCode #263](https://leetcode.com/problems/ugly-number/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-watch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-watch/description/) · [源码文件](./401%20Binary%20Watch.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-watch/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-watch/description/) | 源码：[JavaScript](./401%20Binary%20Watch.js) · [Go](./401%20Binary%20Watch.go) · [Rust](./401%20Binary%20Watch.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[401 Binary Watch.js](./401%20Binary%20Watch.js)
 
 ```javascript
@@ -128,9 +130,53 @@ var readBinaryWatch = function (turnedOn) {
 };
 ```
 
+### Go
+
+> 源码：[401 Binary Watch.go](./401%20Binary%20Watch.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-watch/description/
+
+func readBinaryWatch(turnedOn int) []string {
+	var ans []string
+	for i := 0; i < 12; i++ {
+		for j := 0; j < 60; j++ {
+			if bits.OnesCount(uint(i))+bits.OnesCount(uint(j)) == turnedOn {
+				ans = append(ans, fmt.Sprintf("%d:%02d", i, j))
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[401 Binary Watch.rs](./401%20Binary%20Watch.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-watch/description/
+
+impl Solution {
+    pub fn read_binary_watch(turned_on: i32) -> Vec<String> {
+        let mut ans: Vec<String> = Vec::new();
+
+        for i in 0u32..12 {
+            for j in 0u32..60 {
+                if (i.count_ones() + j.count_ones()) as i32 == turned_on {
+                    ans.push(format!("{}:{:02}", i, j));
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #401](https://leetcode.cn/problems/binary-watch/description/) · [LeetCode #401](https://leetcode.com/problems/binary-watch/description/)。

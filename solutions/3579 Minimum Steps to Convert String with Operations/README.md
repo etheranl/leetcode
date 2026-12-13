@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-steps-to-convert-string-with-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-steps-to-convert-string-with-operations/description/) · [源码文件](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-steps-to-convert-string-with-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-steps-to-convert-string-with-operations/description/) | 源码：[JavaScript](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.js) · [Go](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.go) · [Rust](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.rs)
 
 ## 题目描述
 
@@ -175,6 +175,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3579 Minimum Steps to Convert String with Operations.js](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.js)
 
 ```javascript
@@ -223,9 +225,113 @@ function minOperations(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[3579 Minimum Steps to Convert String with Operations.go](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-steps-to-convert-string-with-operations/description/
+
+func minOperations(word1 string, word2 string) int {
+	n := len(word1)
+	f := make([]int, n+1)
+	for i := range f {
+		f[i] = math.MaxInt32
+	}
+	f[0] = 0
+
+	calc := func(l, r int, rev bool) int {
+		var cnt [26][26]int
+		res := 0
+
+		for i := l; i <= r; i++ {
+			j := i
+			if rev {
+				j = r - (i - l)
+			}
+			a := word1[j] - 'a'
+			b := word2[i] - 'a'
+
+			if a != b {
+				if cnt[b][a] > 0 {
+					cnt[b][a]--
+				} else {
+					cnt[a][b]++
+					res++
+				}
+			}
+		}
+
+		return res
+	}
+
+	for i := 1; i <= n; i++ {
+		for j := 0; j < i; j++ {
+			a := calc(j, i-1, false)
+			b := 1 + calc(j, i-1, true)
+			t := min(a, b)
+			f[i] = min(f[i], f[j]+t)
+		}
+	}
+
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[3579 Minimum Steps to Convert String with Operations.rs](./3579%20Minimum%20Steps%20to%20Convert%20String%20with%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-steps-to-convert-string-with-operations/description/
+
+impl Solution {
+    pub fn min_operations(word1: String, word2: String) -> i32 {
+        let n = word1.len();
+        let word1 = word1.as_bytes();
+        let word2 = word2.as_bytes();
+        let mut f = vec![i32::MAX; n + 1];
+        f[0] = 0;
+
+        for i in 1..=n {
+            for j in 0..i {
+                let a = Self::calc(word1, word2, j, i - 1, false);
+                let b = 1 + Self::calc(word1, word2, j, i - 1, true);
+                let t = a.min(b);
+                f[i] = f[i].min(f[j] + t);
+            }
+        }
+
+        f[n]
+    }
+
+    fn calc(word1: &[u8], word2: &[u8], l: usize, r: usize, rev: bool) -> i32 {
+        let mut cnt = [[0i32; 26]; 26];
+        let mut res = 0;
+
+        for i in l..=r {
+            let j = if rev { r - (i - l) } else { i };
+            let a = (word1[j] - b'a') as usize;
+            let b = (word2[i] - b'a') as usize;
+
+            if a != b {
+                if cnt[b][a] > 0 {
+                    cnt[b][a] -= 1;
+                } else {
+                    cnt[a][b] += 1;
+                    res += 1;
+                }
+            }
+        }
+
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3579](https://leetcode.cn/problems/minimum-steps-to-convert-string-with-operations/description/) · [LeetCode #3579](https://leetcode.com/problems/minimum-steps-to-convert-string-with-operations/description/)。

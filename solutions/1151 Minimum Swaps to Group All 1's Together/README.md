@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/description/) · [源码文件](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/description/) | 源码：[JavaScript](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.js) · [Go](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.go) · [Rust](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1151 Minimum Swaps to Group All 1's Together.js](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.js)
 
 ```javascript
@@ -114,9 +116,62 @@ function minSwaps(data) {
 }
 ```
 
+### Go
+
+> 源码：[1151 Minimum Swaps to Group All 1's Together.go](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/description/
+
+func minSwaps(data []int) int {
+	k := 0
+	for _, v := range data {
+		k += v
+	}
+	t := 0
+	for _, v := range data[:k] {
+		t += v
+	}
+	mx := t
+	for i := k; i < len(data); i++ {
+		t += data[i]
+		t -= data[i-k]
+		mx = max(mx, t)
+	}
+	return k - mx
+}
+```
+
+### Rust
+
+> 源码：[1151 Minimum Swaps to Group All 1's Together.rs](./1151%20Minimum%20Swaps%20to%20Group%20All%201's%20Together.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/description/
+
+impl Solution {
+    pub fn min_swaps(data: Vec<i32>) -> i32 {
+        let n = data.len();
+        let m = data.iter().sum::<i32>() as usize;
+        let mut sum = 0;
+        let mut max_sum = 0;
+        for i in 0..n {
+            sum += data[i];
+            if i >= m {
+                sum -= data[i - m];
+            }
+            max_sum = max_sum.max(sum);
+        }
+
+        m as i32 - max_sum
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1151](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together/description/) · [LeetCode #1151](https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-coin-collection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coin-collection/description/) · [源码文件](./3466%20Maximum%20Coin%20Collection.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-coin-collection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coin-collection/description/) | 源码：[JavaScript](./3466%20Maximum%20Coin%20Collection.js) · [Go](./3466%20Maximum%20Coin%20Collection.go) · [Rust](./3466%20Maximum%20Coin%20Collection.rs)
 
 ## 题目描述
 
@@ -179,6 +179,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3466 Maximum Coin Collection.js](./3466%20Maximum%20Coin%20Collection.js)
 
 ```javascript
@@ -218,9 +220,103 @@ function maxCoins(lane1, lane2) {
 }
 ```
 
+### Go
+
+> 源码：[3466 Maximum Coin Collection.go](./3466%20Maximum%20Coin%20Collection.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-coin-collection/description/
+
+func maxCoins(lane1 []int, lane2 []int) int64 {
+	n := len(lane1)
+	f := make([][2][3]int64, n)
+	for i := range f {
+		for j := range f[i] {
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	var dfs func(int, int, int) int64
+	dfs = func(i, j, k int) int64 {
+		if i >= n {
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		x := int64(lane1[i])
+		if j == 1 {
+			x = int64(lane2[i])
+		}
+		ans := max(x, dfs(i+1, j, k)+x)
+		if k > 0 {
+			ans = max(ans, dfs(i+1, j^1, k-1)+x)
+			ans = max(ans, dfs(i, j^1, k-1))
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	ans := int64(-1e18)
+	for i := range lane1 {
+		ans = max(ans, dfs(i, 0, 2))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3466 Maximum Coin Collection.rs](./3466%20Maximum%20Coin%20Collection.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-coin-collection/description/
+
+impl Solution {
+    pub fn max_coins(lane1: Vec<i32>, lane2: Vec<i32>) -> i64 {
+        let n = lane1.len();
+        let mut f = vec![[[i64::MIN; 3]; 2]; n];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            lane1: &[i32],
+            lane2: &[i32],
+            f: &mut [[[i64; 3]; 2]],
+        ) -> i64 {
+            if i >= lane1.len() {
+                return 0;
+            }
+            if f[i][j][k] != i64::MIN {
+                return f[i][j][k];
+            }
+            let x = if j == 0 {
+                lane1[i] as i64
+            } else {
+                lane2[i] as i64
+            };
+            let mut ans = x.max(dfs(i + 1, j, k, lane1, lane2, f) + x);
+            if k > 0 {
+                ans = ans.max(dfs(i + 1, j ^ 1, k - 1, lane1, lane2, f) + x);
+                ans = ans.max(dfs(i, j ^ 1, k - 1, lane1, lane2, f));
+            }
+            f[i][j][k] = ans;
+            ans
+        }
+
+        let mut ans = i64::MIN;
+        for i in 0..n {
+            ans = ans.max(dfs(i, 0, 2, &lane1, &lane2, &mut f));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3466](https://leetcode.cn/problems/maximum-coin-collection/description/) · [LeetCode #3466](https://leetcode.com/problems/maximum-coin-collection/description/)。

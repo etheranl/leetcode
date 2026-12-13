@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`枚举`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-ways-to-partition-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/description/) · [源码文件](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-ways-to-partition-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/description/) | 源码：[JavaScript](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.js) · [Go](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.go) · [Rust](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2025 Maximum Number of Ways to Partition an Array.js](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.js)
 
 ```javascript
@@ -164,10 +166,131 @@ var waysToPartition = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2025 Maximum Number of Ways to Partition an Array.go](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/description/
+
+func waysToPartition(nums []int, k int) (ans int) {
+	n := len(nums)
+	s := make([]int, n)
+	s[0] = nums[0]
+	right := map[int]int{}
+	for i := range nums[:n-1] {
+		right[s[i]]++
+		s[i+1] = s[i] + nums[i+1]
+	}
+	if s[n-1]%2 == 0 {
+		ans = right[s[n-1]/2]
+	}
+	left := map[int]int{}
+	for i, x := range nums {
+		d := k - x
+		if (s[n-1]+d)%2 == 0 {
+			t := left[(s[n-1]+d)/2] + right[(s[n-1]-d)/2]
+			if ans < t {
+				ans = t
+			}
+		}
+		left[s[i]]++
+		right[s[i]]--
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2025 Maximum Number of Ways to Partition an Array.rs](./2025%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::{Entry, OccupiedEntry};
+
+impl Solution {
+    fn unwrap_occupied(entry: Entry<i32, u32>) -> OccupiedEntry<i32, u32> {
+        match entry {
+            Entry::Occupied(entry) => entry,
+            Entry::Vacant(_) => unreachable!(),
+        }
+    }
+
+    pub fn ways_to_partition(nums: Vec<i32>, k: i32) -> i32 {
+        let mut right_counts = HashMap::new();
+        let mut sum = 0;
+
+        for &num in &nums {
+            sum += num;
+
+            match right_counts.entry(sum) {
+                Entry::Occupied(entry) => *entry.into_mut() += 1,
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            }
+        }
+
+        let mut result = if sum % 2 == 0 {
+            right_counts.get(&(sum / 2)).copied().unwrap_or(0) - u32::from(sum == 0)
+        } else {
+            0
+        };
+
+        let mut left_counts = HashMap::new();
+        let mut left_sum = 0;
+
+        for &num in &nums {
+            left_sum += num;
+
+            let right_count = Self::unwrap_occupied(right_counts.entry(left_sum));
+
+            if *right_count.get() == 1 {
+                right_count.remove();
+            } else {
+                *right_count.into_mut() -= 1;
+            }
+
+            let diff = k - num;
+            let new_sum = sum + diff;
+
+            if new_sum % 2 == 0 {
+                let left_half = new_sum / 2;
+                let right_half = left_half - diff;
+                let mut score = u32::from(left_sum == right_half);
+
+                if let Some(&left_count) = left_counts.get(&left_half) {
+                    score += left_count;
+                }
+
+                if let Some(&right_count) = right_counts.get(&right_half) {
+                    score += right_count;
+                }
+
+                result = result.max(score - u32::from(new_sum == 0));
+            }
+
+            match left_counts.entry(left_sum) {
+                Entry::Occupied(entry) => *entry.into_mut() += 1,
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2025](https://leetcode.cn/problems/maximum-number-of-ways-to-partition-an-array/description/) · [LeetCode #2025](https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/description/)。

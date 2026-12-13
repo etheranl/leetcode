@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`贪心`、`脑筋急转弯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-prime-differences-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-prime-differences-i/description/) · [源码文件](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-prime-differences-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-prime-differences-i/description/) | 源码：[JavaScript](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.js) · [Go](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.go) · [Rust](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4139 Longest Subsequence With Prime Differences I.js](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.js)
 
 ```javascript
@@ -142,6 +144,32 @@ flowchart TD
 var longestGoodSubsequence = function(nums) {
   return (nums.length + 1) >> 1;
 };
+```
+
+### Go
+
+> 源码：[4139 Longest Subsequence With Prime Differences I.go](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-prime-differences-i/description/
+
+func longestGoodSubsequence(nums []int) int {
+	return (len(nums) + 1) >> 1
+}
+```
+
+### Rust
+
+> 源码：[4139 Longest Subsequence With Prime Differences I.rs](./4139%20Longest%20Subsequence%20With%20Prime%20Differences%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-prime-differences-i/description/
+
+impl Solution {
+    pub fn longest_good_subsequence(nums: Vec<i32>) -> i32 {
+        ((nums.len() + 1) / 2) as i32
+    }
+}
 ```
 
 ---

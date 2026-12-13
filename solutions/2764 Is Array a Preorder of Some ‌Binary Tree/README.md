@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/is-array-a-preorder-of-some-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-array-a-preorder-of-some-binary-tree/description/) · [源码文件](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/is-array-a-preorder-of-some-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-array-a-preorder-of-some-binary-tree/description/) | 源码：[JavaScript](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.js) · [Go](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.go) · [Rust](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2764 Is Array a Preorder of Some ‌Binary Tree.js](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.js)
 
 ```javascript
@@ -131,9 +133,81 @@ function isPreorder(nodes) {
 }
 ```
 
+### Go
+
+> 源码：[2764 Is Array a Preorder of Some ‌Binary Tree.go](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/is-array-a-preorder-of-some-binary-tree/description/
+
+func isPreorder(nodes [][]int) bool {
+	k := 0
+	g := map[int][]int{}
+	for _, node := range nodes {
+		g[node[1]] = append(g[node[1]], node[0])
+	}
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i != nodes[k][0] {
+			return false
+		}
+		k++
+		for _, j := range g[i] {
+			if !dfs(j) {
+				return false
+			}
+		}
+		return true
+	}
+	return dfs(nodes[0][0]) && k == len(nodes)
+}
+```
+
+### Rust
+
+> 源码：[2764 Is Array a Preorder of Some ‌Binary Tree.rs](./2764%20Is%20Array%20a%20Preorder%20of%20Some%20%E2%80%8CBinary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/is-array-a-preorder-of-some-binary-tree/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn is_preorder(nodes: Vec<Vec<i32>>) -> bool {
+        let mut g: HashMap<i32, Vec<i32>> = HashMap::new();
+        for node in &nodes {
+            g.entry(node[1]).or_default().push(node[0]);
+        }
+
+        fn dfs(
+            i: i32,
+            nodes: &[Vec<i32>],
+            g: &HashMap<i32, Vec<i32>>,
+            k: &mut usize,
+        ) -> bool {
+            if *k >= nodes.len() || i != nodes[*k][0] {
+                return false;
+            }
+            *k += 1;
+            if let Some(children) = g.get(&i) {
+                for &j in children {
+                    if !dfs(j, nodes, g, k) {
+                        return false;
+                    }
+                }
+            }
+            true
+        }
+
+        let mut k = 0usize;
+        dfs(nodes[0][0], &nodes, &g, &mut k) && k == nodes.len()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2764](https://leetcode.cn/problems/is-array-a-preorder-of-some-binary-tree/description/) · [LeetCode #2764](https://leetcode.com/problems/is-array-a-preorder-of-some-binary-tree/description/)。

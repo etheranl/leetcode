@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`分治`、`有序集合`、`排序`、`扫描线`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-skyline-problem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-skyline-problem/description/) · [源码文件](./218%20The%20Skyline%20Problem.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-skyline-problem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-skyline-problem/description/) | 源码：[JavaScript](./218%20The%20Skyline%20Problem.js) · [Go](./218%20The%20Skyline%20Problem.go) · [Rust](./218%20The%20Skyline%20Problem.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[218 The Skyline Problem.js](./218%20The%20Skyline%20Problem.js)
 
 ```javascript
@@ -137,9 +139,100 @@ var getSkyline = function (buildings) {
 };
 ```
 
+### Go
+
+> 源码：[218 The Skyline Problem.go](./218%20The%20Skyline%20Problem.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-skyline-problem/description/
+
+type Matrix struct{ left, right, height int }
+type Queue []Matrix
+
+func (q Queue) Len() int           { return len(q) }
+func (q Queue) Top() Matrix        { return q[0] }
+func (q Queue) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+func (q Queue) Less(i, j int) bool { return q[i].height > q[j].height }
+func (q *Queue) Push(x any)        { *q = append(*q, x.(Matrix)) }
+func (q *Queue) Pop() any {
+	old, x := *q, (*q)[len(*q)-1]
+	*q = old[:len(old)-1]
+	return x
+}
+
+func getSkyline(buildings [][]int) [][]int {
+	skys, lines, pq := make([][]int, 0), make([]int, 0), &Queue{}
+	heap.Init(pq)
+	for _, v := range buildings {
+		lines = append(lines, v[0], v[1])
+	}
+	sort.Ints(lines)
+	city, n := 0, len(buildings)
+	for _, line := range lines {
+		for ; city < n && buildings[city][0] <= line && buildings[city][1] > line; city++ {
+			v := Matrix{left: buildings[city][0], right: buildings[city][1], height: buildings[city][2]}
+			heap.Push(pq, v)
+		}
+		for pq.Len() > 0 && pq.Top().right <= line {
+			heap.Pop(pq)
+		}
+		high := 0
+		if pq.Len() != 0 {
+			high = pq.Top().height
+		}
+		if len(skys) > 0 && skys[len(skys)-1][1] == high {
+			continue
+		}
+		skys = append(skys, []int{line, high})
+	}
+	return skys
+}
+```
+
+### Rust
+
+> 源码：[218 The Skyline Problem.rs](./218%20The%20Skyline%20Problem.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-skyline-problem/description/
+
+impl Solution {
+    pub fn get_skyline(buildings: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut skys: Vec<Vec<i32>> = vec![];
+        let mut lines = vec![];
+        for building in buildings.iter() {
+            lines.push(building[0]);
+            lines.push(building[1]);
+        }
+        lines.sort_unstable();
+        let mut pq = std::collections::BinaryHeap::new();
+        let (mut city, n) = (0, buildings.len());
+
+        for line in lines {
+            while city < n && buildings[city][0] <= line && buildings[city][1] > line {
+                pq.push((buildings[city][2], buildings[city][1]));
+                city += 1;
+            }
+            while !pq.is_empty() && pq.peek().unwrap().1 <= line {
+                pq.pop();
+            }
+            let mut high = 0;
+            if !pq.is_empty() {
+                high = pq.peek().unwrap().0;
+            }
+            if !skys.is_empty() && skys.last().unwrap()[1] == high {
+                continue;
+            }
+            skys.push(vec![line, high]);
+        }
+        skys
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #218](https://leetcode.cn/problems/the-skyline-problem/description/) · [LeetCode #218](https://leetcode.com/problems/the-skyline-problem/description/)。

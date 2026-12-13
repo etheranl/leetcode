@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-lines-to-write-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-lines-to-write-string/description/) · [源码文件](./806%20Number%20of%20Lines%20To%20Write%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-lines-to-write-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-lines-to-write-string/description/) | 源码：[JavaScript](./806%20Number%20of%20Lines%20To%20Write%20String.js) · [Go](./806%20Number%20of%20Lines%20To%20Write%20String.go) · [Rust](./806%20Number%20of%20Lines%20To%20Write%20String.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[806 Number of Lines To Write String.js](./806%20Number%20of%20Lines%20To%20Write%20String.js)
 
 ```javascript
@@ -130,9 +132,59 @@ function numberOfLines(widths, s) {
 }
 ```
 
+### Go
+
+> 源码：[806 Number of Lines To Write String.go](./806%20Number%20of%20Lines%20To%20Write%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-lines-to-write-string/description/
+
+func numberOfLines(widths []int, s string) []int {
+	lines, last := 1, 0
+	for _, c := range s {
+		w := widths[c-'a']
+		if last+w <= 100 {
+			last += w
+		} else {
+			lines++
+			last = w
+		}
+	}
+	return []int{lines, last}
+}
+```
+
+### Rust
+
+> 源码：[806 Number of Lines To Write String.rs](./806%20Number%20of%20Lines%20To%20Write%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-lines-to-write-string/description/
+
+impl Solution {
+    pub fn number_of_lines(widths: Vec<i32>, s: String) -> Vec<i32> {
+        let mut lines = 1;
+        let mut last = 0;
+
+        for c in s.chars() {
+            let idx = ((c as u8) - b'a') as usize;
+            let w = widths[idx];
+            if last + w <= 100 {
+                last += w;
+            } else {
+                lines += 1;
+                last = w;
+            }
+        }
+
+        vec![lines, last]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #806](https://leetcode.cn/problems/number-of-lines-to-write-string/description/) · [LeetCode #806](https://leetcode.com/problems/number-of-lines-to-write-string/description/)。

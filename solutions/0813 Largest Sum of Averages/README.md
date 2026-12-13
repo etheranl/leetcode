@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-sum-of-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-sum-of-averages/description/) · [源码文件](./813%20Largest%20Sum%20of%20Averages.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-sum-of-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-sum-of-averages/description/) | 源码：[JavaScript](./813%20Largest%20Sum%20of%20Averages.js) · [Go](./813%20Largest%20Sum%20of%20Averages.go) · [Rust](./813%20Largest%20Sum%20of%20Averages.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[813 Largest Sum of Averages.js](./813%20Largest%20Sum%20of%20Averages.js)
 
 ```javascript
@@ -144,9 +146,97 @@ function largestSumOfAverages(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[813 Largest Sum of Averages.go](./813%20Largest%20Sum%20of%20Averages.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-sum-of-averages/description/
+
+func largestSumOfAverages(nums []int, k int) float64 {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	f := make([][]float64, n)
+	for i := range f {
+		f[i] = make([]float64, k+1)
+	}
+	var dfs func(int, int) float64
+	dfs = func(i, k int) float64 {
+		if i == n {
+			return 0
+		}
+		if f[i][k] > 0 {
+			return f[i][k]
+		}
+		if k == 1 {
+			return float64(s[n]-s[i]) / float64(n-i)
+		}
+		ans := 0.0
+		for j := i + 1; j < n; j++ {
+			ans = math.Max(ans, float64(s[j]-s[i])/float64(j-i)+dfs(j, k-1))
+		}
+		f[i][k] = ans
+		return ans
+	}
+	return dfs(0, k)
+}
+```
+
+### Rust
+
+> 源码：[813 Largest Sum of Averages.rs](./813%20Largest%20Sum%20of%20Averages.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-sum-of-averages/description/
+
+impl Solution {
+    pub fn largest_sum_of_averages(nums: Vec<i32>, k: i32) -> f64 {
+        let n = nums.len() as u32;
+        let k = k.cast_unsigned();
+
+        let cumulative_sums = {
+            let mut sum = 0;
+
+            nums.iter()
+                .map(|&num| {
+                    sum += num;
+
+                    f64::from(sum)
+                })
+                .collect::<Vec<_>>()
+        };
+
+        let get_average = |start, end| {
+            (cumulative_sums[end as usize - 1] - cumulative_sums[start as usize - 1]) / f64::from(end - start)
+        };
+
+        let mut cache = (1..)
+            .zip(&cumulative_sums)
+            .map(|(count, &sum)| sum / f64::from(count))
+            .collect::<Vec<_>>();
+
+        for max_count in 2..=k {
+            for length in (max_count..=n).rev() {
+                cache[length as usize - 1] = (max_count - 1..)
+                    .zip(&cache[max_count as usize - 2..length as usize - 1])
+                    .map(|(start, &max_sum)| max_sum + get_average(start, length))
+                    .max_by(|lhs, rhs| lhs.partial_cmp(rhs).unwrap())
+                    .unwrap();
+            }
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #813](https://leetcode.cn/problems/largest-sum-of-averages/description/) · [LeetCode #813](https://leetcode.com/problems/largest-sum-of-averages/description/)。

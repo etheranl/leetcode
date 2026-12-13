@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`动态规划`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/constrained-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/constrained-subsequence-sum/description/) · [源码文件](./1425%20Constrained%20Subsequence%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/constrained-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/constrained-subsequence-sum/description/) | 源码：[JavaScript](./1425%20Constrained%20Subsequence%20Sum.js) · [Go](./1425%20Constrained%20Subsequence%20Sum.go) · [Rust](./1425%20Constrained%20Subsequence%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1425 Constrained Subsequence Sum.js](./1425%20Constrained%20Subsequence%20Sum.js)
 
 ```javascript
@@ -153,9 +155,179 @@ var constrainedSubsetSum = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1425 Constrained Subsequence Sum.go](./1425%20Constrained%20Subsequence%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/constrained-subsequence-sum/description/
+
+func constrainedSubsetSum(nums []int, k int) int {
+	q := Deque{}
+	q.PushFront(0)
+	n := len(nums)
+	f := make([]int, n)
+	ans := nums[0]
+	for i, x := range nums {
+		for i-q.Front() > k {
+			q.PopFront()
+		}
+		f[i] = max(0, f[q.Front()]) + x
+		ans = max(ans, f[i])
+		for !q.Empty() && f[q.Back()] <= f[i] {
+			q.PopBack()
+		}
+		q.PushBack(i)
+	}
+	return ans
+}
+
+// template
+type Deque struct{ l, r []int }
+
+func (q Deque) Empty() bool {
+	return len(q.l) == 0 && len(q.r) == 0
+}
+
+func (q Deque) Size() int {
+	return len(q.l) + len(q.r)
+}
+
+func (q *Deque) PushFront(v int) {
+	q.l = append(q.l, v)
+}
+
+func (q *Deque) PushBack(v int) {
+	q.r = append(q.r, v)
+}
+
+func (q *Deque) PopFront() (v int) {
+	if len(q.l) > 0 {
+		q.l, v = q.l[:len(q.l)-1], q.l[len(q.l)-1]
+	} else {
+		v, q.r = q.r[0], q.r[1:]
+	}
+	return
+}
+
+func (q *Deque) PopBack() (v int) {
+	if len(q.r) > 0 {
+		q.r, v = q.r[:len(q.r)-1], q.r[len(q.r)-1]
+	} else {
+		v, q.l = q.l[0], q.l[1:]
+	}
+	return
+}
+
+func (q Deque) Front() int {
+	if len(q.l) > 0 {
+		return q.l[len(q.l)-1]
+	}
+	return q.r[0]
+}
+
+func (q Deque) Back() int {
+	if len(q.r) > 0 {
+		return q.r[len(q.r)-1]
+	}
+	return q.l[0]
+}
+
+func (q Deque) Get(i int) int {
+	if i < len(q.l) {
+		return q.l[len(q.l)-1-i]
+	}
+	return q.r[i-len(q.l)]
+}
+```
+
+### Rust
+
+> 源码：[1425 Constrained Subsequence Sum.rs](./1425%20Constrained%20Subsequence%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/constrained-subsequence-sum/description/
+
+use std::collections::VecDeque;
+
+struct Queue {
+    front: (u32, i32),
+    rest: VecDeque<(u32, i32)>,
+}
+
+impl Queue {
+    fn with_capacity(capacity: usize) -> Self {
+        Self {
+            front: (0, i32::MIN),
+            rest: VecDeque::with_capacity(capacity),
+        }
+    }
+
+    fn push_back(&mut self, item: (u32, i32)) {
+        let Self { front, rest } = self;
+
+        loop {
+            if let Some(back) = rest.back() {
+                if back.1 <= item.1 {
+                    rest.pop_back();
+                } else {
+                    break;
+                }
+            } else {
+                if front.1 <= item.1 {
+                    *front = item;
+
+                    return;
+                }
+
+                break;
+            }
+        }
+
+        self.rest.push_back(item);
+    }
+
+    fn slide(&mut self, old_index: u32, item: (u32, i32)) {
+        if self.front.0 == old_index {
+            if let Some(new_front) = self.rest.pop_front() {
+                self.front = new_front;
+            } else {
+                self.front = item;
+
+                return;
+            }
+        }
+
+        self.push_back(item);
+    }
+}
+
+impl Solution {
+    pub fn constrained_subset_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let (left, right) = nums.split_at(k as usize);
+        let mut queue = Queue::with_capacity(left.len() - 1);
+        let mut result = i32::MIN;
+
+        for (i, &num) in (0..).zip(left) {
+            queue.push_back((i, queue.front.1.max(0) + num));
+            result = result.max(queue.front.1);
+        }
+
+        for (old_index, &num) in (0..).zip(right) {
+            queue.slide(old_index, (old_index + k, queue.front.1.max(0) + num));
+            result = result.max(queue.front.1);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1425](https://leetcode.cn/problems/constrained-subsequence-sum/description/) · [LeetCode #1425](https://leetcode.com/problems/constrained-subsequence-sum/description/)。

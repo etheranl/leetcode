@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-original-array-from-doubled-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-original-array-from-doubled-array/description/) · [源码文件](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-original-array-from-doubled-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-original-array-from-doubled-array/description/) | 源码：[JavaScript](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.js) · [Go](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.go) · [Rust](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2007 Find Original Array From Doubled Array.js](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.js)
 
 ```javascript
@@ -138,9 +140,104 @@ function findOriginalArray(changed) {
 }
 ```
 
+### Go
+
+> 源码：[2007 Find Original Array From Doubled Array.go](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-original-array-from-doubled-array/description/
+
+func findOriginalArray(changed []int) (ans []int) {
+	sort.Ints(changed)
+	cnt := make([]int, changed[len(changed)-1]+1)
+	for _, x := range changed {
+		cnt[x]++
+	}
+	for _, x := range changed {
+		if cnt[x] == 0 {
+			continue
+		}
+		cnt[x]--
+		y := x << 1
+		if y >= len(cnt) || cnt[y] <= 0 {
+			return []int{}
+		}
+		cnt[y]--
+		ans = append(ans, x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2007 Find Original Array From Doubled Array.rs](./2007%20Find%20Original%20Array%20From%20Doubled%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-original-array-from-doubled-array/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    fn insert(values: &mut HashMap<i32, u32>, value: i32) {
+        values.entry(value).and_modify(|count| *count += 1).or_insert(1);
+    }
+
+    fn remove(values: &mut HashMap<i32, u32>, value: i32) -> bool {
+        if let Entry::Occupied(entry) = values.entry(value) {
+            if *entry.get() == 1 {
+                entry.remove();
+            } else {
+                *entry.into_mut() -= 1;
+            }
+
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn find_original_array(changed: Vec<i32>) -> Vec<i32> {
+        let mut changed = changed;
+
+        changed.sort_unstable();
+
+        let mut values = HashMap::<i32, u32>::new();
+
+        for &value in &changed {
+            Self::insert(&mut values, value);
+        }
+
+        let mut retained = 0;
+        let mut i = 0;
+
+        while let Some(&x) = changed.get(i) {
+            i += 1;
+
+            if Self::remove(&mut values, x) {
+                if Self::remove(&mut values, x * 2) {
+                    changed[retained] = x;
+                    retained += 1;
+                } else {
+                    retained = 0;
+
+                    break;
+                }
+            }
+        }
+
+        changed.truncate(retained);
+
+        changed
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2007](https://leetcode.cn/problems/find-original-array-from-doubled-array/description/) · [LeetCode #2007](https://leetcode.com/problems/find-original-array-from-doubled-array/description/)。

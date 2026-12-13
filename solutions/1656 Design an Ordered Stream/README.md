@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-an-ordered-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-ordered-stream/description/) · [源码文件](./1656%20Design%20an%20Ordered%20Stream.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-an-ordered-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-ordered-stream/description/) | 源码：[JavaScript](./1656%20Design%20an%20Ordered%20Stream.js) · [Go](./1656%20Design%20an%20Ordered%20Stream.go) · [Rust](./1656%20Design%20an%20Ordered%20Stream.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1656 Design an Ordered Stream.js](./1656%20Design%20an%20Ordered%20Stream.js)
 
 ```javascript
@@ -134,9 +136,77 @@ class OrderedStream {
 }
 ```
 
+### Go
+
+> 源码：[1656 Design an Ordered Stream.go](./1656%20Design%20an%20Ordered%20Stream.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-an-ordered-stream/description/
+
+type OrderedStream struct {
+	ptr  int
+	data []string
+}
+
+func Constructor(n int) OrderedStream {
+	return OrderedStream{
+		ptr:  1,
+		data: make([]string, n+1),
+	}
+}
+
+func (this *OrderedStream) Insert(idKey int, value string) []string {
+	this.data[idKey] = value
+	var ans []string
+	for this.ptr < len(this.data) && this.data[this.ptr] != "" {
+		ans = append(ans, this.data[this.ptr])
+		this.ptr++
+	}
+	return ans
+}
+
+/**
+ * Your OrderedStream object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * param_1 := obj.Insert(idKey,value);
+ */
+```
+
+### Rust
+
+> 源码：[1656 Design an Ordered Stream.rs](./1656%20Design%20an%20Ordered%20Stream.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-an-ordered-stream/description/
+
+struct OrderedStream {
+    ptr: usize,
+    data: Vec<Option<String>>,
+}
+
+impl OrderedStream {
+    fn new(n: i32) -> Self {
+        OrderedStream {
+            ptr: 1,
+            data: vec![None; (n + 1) as usize],
+        }
+    }
+
+    fn insert(&mut self, id_key: i32, value: String) -> Vec<String> {
+        self.data[id_key as usize] = Some(value);
+        let mut ans = Vec::new();
+        while self.ptr < self.data.len() && self.data[self.ptr].is_some() {
+            ans.push(self.data[self.ptr].take().unwrap());
+            self.ptr += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1656](https://leetcode.cn/problems/design-an-ordered-stream/description/) · [LeetCode #1656](https://leetcode.com/problems/design-an-ordered-stream/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zigzag-level-sum-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-level-sum-of-binary-tree/description/) · [源码文件](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/zigzag-level-sum-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zigzag-level-sum-of-binary-tree/description/) | 源码：[JavaScript](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.js) · [Go](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.go) · [Rust](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3902 Zigzag Level Sum of Binary Tree.js](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -164,9 +166,121 @@ function zigzagLevelSum(root) {
 }
 ```
 
+### Go
+
+> 源码：[3902 Zigzag Level Sum of Binary Tree.go](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zigzag-level-sum-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func zigzagLevelSum(root *TreeNode) []int64 {
+	ans := []int64{}
+	q := []*TreeNode{root}
+	left := true
+	for len(q) > 0 {
+		nq := []*TreeNode{}
+		for _, node := range q {
+			if node.Left != nil {
+				nq = append(nq, node.Left)
+			}
+			if node.Right != nil {
+				nq = append(nq, node.Right)
+			}
+		}
+		m := len(q)
+		var s int64 = 0
+		for i := 0; i < m; i++ {
+			var node *TreeNode
+			if left {
+				node = q[i]
+			} else {
+				node = q[m-i-1]
+			}
+			var child *TreeNode
+			if left {
+				child = node.Left
+			} else {
+				child = node.Right
+			}
+			if child == nil {
+				break
+			}
+			s += int64(node.Val)
+		}
+		ans = append(ans, s)
+		left = !left
+		q = nq
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3902 Zigzag Level Sum of Binary Tree.rs](./3902%20Zigzag%20Level%20Sum%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zigzag-level-sum-of-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn zigzag_level_sum(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i64> {
+        let Some(root) = root else {
+            return Vec::new();
+        };
+        let mut ans = Vec::new();
+        let mut q = vec![root];
+        let mut left = true;
+
+        while !q.is_empty() {
+            let mut nq = Vec::new();
+            for node_rc in &q {
+                let node = node_rc.borrow();
+                if let Some(ref l) = node.left {
+                    nq.push(Rc::clone(l));
+                }
+                if let Some(ref r) = node.right {
+                    nq.push(Rc::clone(r));
+                }
+            }
+
+            let m = q.len();
+            let mut s = 0_i64;
+            for i in 0..m {
+                let node_rc = if left { &q[i] } else { &q[m - i - 1] };
+                let node = node_rc.borrow();
+                let has_child = if left {
+                    node.left.is_some()
+                } else {
+                    node.right.is_some()
+                };
+                if !has_child {
+                    break;
+                }
+                s += node.val as i64;
+            }
+            ans.push(s);
+            left = !left;
+            q = nq;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3902](https://leetcode.cn/problems/zigzag-level-sum-of-binary-tree/description/) · [LeetCode #3902](https://leetcode.com/problems/zigzag-level-sum-of-binary-tree/description/)。

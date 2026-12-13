@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-subarray-sum/description/) · [源码文件](./1918%20Kth%20Smallest%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-subarray-sum/description/) | 源码：[JavaScript](./1918%20Kth%20Smallest%20Subarray%20Sum.js) · [Go](./1918%20Kth%20Smallest%20Subarray%20Sum.go) · [Rust](./1918%20Kth%20Smallest%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1918 Kth Smallest Subarray Sum.js](./1918%20Kth%20Smallest%20Subarray%20Sum.js)
 
 ```javascript
@@ -166,9 +168,85 @@ function kthSmallestSubarraySum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1918 Kth Smallest Subarray Sum.go](./1918%20Kth%20Smallest%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-subarray-sum/description/
+
+func kthSmallestSubarraySum(nums []int, k int) int {
+	l, r := 1<<30, 0
+	for _, x := range nums {
+		l = min(l, x)
+		r += x
+	}
+	f := func(s int) (cnt int) {
+		t := 0
+		for i, j := 0, 0; i < len(nums); i++ {
+			t += nums[i]
+			for t > s {
+				t -= nums[j]
+				j++
+			}
+			cnt += i - j + 1
+		}
+		return
+	}
+	for l < r {
+		mid := (l + r) >> 1
+		if f(mid) >= k {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[1918 Kth Smallest Subarray Sum.rs](./1918%20Kth%20Smallest%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-subarray-sum/description/
+
+impl Solution {
+    pub fn kth_smallest_subarray_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let mut l = *nums.iter().min().unwrap();
+        let mut r: i32 = nums.iter().sum();
+
+        let f = |s: i32| -> i32 {
+            let (mut cnt, mut t, mut j) = (0, 0, 0);
+
+            for i in 0..nums.len() {
+                t += nums[i];
+                while t > s {
+                    t -= nums[j];
+                    j += 1;
+                }
+                cnt += i as i32 - j as i32 + 1;
+            }
+            cnt
+        };
+
+        while l < r {
+            let mid = (l + r) / 2;
+            if f(mid) >= k {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1918](https://leetcode.cn/problems/kth-smallest-subarray-sum/description/) · [LeetCode #1918](https://leetcode.com/problems/kth-smallest-subarray-sum/description/)。

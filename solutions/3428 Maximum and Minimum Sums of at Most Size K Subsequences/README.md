@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/) · [源码文件](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/) | 源码：[JavaScript](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.js) · [Go](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.go) · [Rust](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.rs)
 
 ## 题目描述
 
@@ -155,6 +155,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3428 Maximum and Minimum Sums of at Most Size K Subsequences.js](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.js)
 
 ```javascript
@@ -207,10 +209,124 @@ var minMaxSums = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3428 Maximum and Minimum Sums of at Most Size K Subsequences.go](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/
+
+import "slices"
+const mod = 1_000_000_007
+const mx = 100_000
+
+var f [mx]int    // f[i] = i!
+var invF [mx]int // invF[i] = i!^-1
+
+func init() {
+	f[0] = 1
+	for i := 1; i < mx; i++ {
+		f[i] = f[i-1] * i % mod
+	}
+
+	invF[mx-1] = pow(f[mx-1], mod-2)
+	for i := mx - 1; i > 0; i-- {
+		invF[i-1] = invF[i] * i % mod
+	}
+}
+
+func pow(x, n int) int {
+	res := 1
+	for ; n > 0; n /= 2 {
+		if n%2 > 0 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+	}
+	return res
+}
+
+func comb(n, m int) int {
+	if m > n {
+		return 0
+	}
+	return f[n] * invF[m] % mod * invF[n-m] % mod
+}
+
+func minMaxSums(nums []int, k int) (ans int) {
+	slices.Sort(nums)
+	s := 1
+	for i, x := range nums {
+		ans = (ans + s*(x+nums[len(nums)-1-i])) % mod
+		s = (s*2 - comb(i, k-1) + mod) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3428 Maximum and Minimum Sums of at Most Size K Subsequences.rs](./3428%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/
+
+impl Solution {
+    pub fn min_max_sums(nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn pow_mod(mut x: i64, mut e: i64) -> i64 {
+            let mut res = 1i64;
+            while e > 0 {
+                if e & 1 == 1 {
+                    res = res * x % MOD;
+                }
+                x = x * x % MOD;
+                e >>= 1;
+            }
+            res
+        }
+
+        let mut nums = nums;
+        nums.sort_unstable();
+        let n = nums.len();
+        let k = k as usize;
+
+        let mut f = vec![1i64; n + 1];
+        for i in 1..=n {
+            f[i] = f[i - 1] * (i as i64) % MOD;
+        }
+        let mut inv_f = vec![1i64; n + 1];
+        inv_f[n] = pow_mod(f[n], MOD - 2);
+        for i in (1..=n).rev() {
+            inv_f[i - 1] = inv_f[i] * (i as i64) % MOD;
+        }
+
+        let comb = |nn: usize, mm: usize| -> i64 {
+            if mm > nn {
+                0
+            } else {
+                f[nn] * inv_f[mm] % MOD * inv_f[nn - mm] % MOD
+            }
+        };
+
+        let mut ans = 0i64;
+        let mut s = 1i64;
+        for i in 0..n {
+            let pair_sum = (nums[i] as i64 + nums[n - 1 - i] as i64).rem_euclid(MOD);
+            ans = (ans + s * pair_sum) % MOD;
+            s = (s * 2 - comb(i, k - 1) + MOD) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3428](https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/) · [LeetCode #3428](https://leetcode.com/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/description/)。

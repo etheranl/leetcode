@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-array-sum-using-divisible-replacements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-array-sum-using-divisible-replacements/description/) · [源码文件](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-array-sum-using-divisible-replacements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-array-sum-using-divisible-replacements/description/) | 源码：[JavaScript](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.js) · [Go](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.go) · [Rust](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3927 Minimize Array Sum Using Divisible Replacements.js](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.js)
 
 ```javascript
@@ -149,10 +151,75 @@ var minArraySum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3927 Minimize Array Sum Using Divisible Replacements.go](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-array-sum-using-divisible-replacements/description/
+
+func minArraySum(nums []int) int64 {
+	mx := 0
+	for _, x := range nums {
+		if x > mx {
+			mx = x
+		}
+	}
+	lookup := make([]int, mx+1)
+	for _, x := range nums {
+		lookup[x] = x
+	}
+	for i := 1; i <= mx; i++ {
+		if lookup[i] != i {
+			continue
+		}
+		for j := i + i; j <= mx; j += i {
+			if lookup[j] == j {
+				lookup[j] = i
+			}
+		}
+	}
+	var result int64
+	for _, x := range nums {
+		result += int64(lookup[x])
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3927 Minimize Array Sum Using Divisible Replacements.rs](./3927%20Minimize%20Array%20Sum%20Using%20Divisible%20Replacements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-array-sum-using-divisible-replacements/description/
+
+impl Solution {
+    pub fn min_array_sum(nums: Vec<i32>) -> i64 {
+        let mx = nums.iter().copied().max().unwrap_or(0) as usize;
+        let mut lookup = vec![0i32; mx + 1];
+        for &x in &nums {
+            lookup[x as usize] = x;
+        }
+        for i in 1..=mx {
+            if lookup[i] != i as i32 {
+                continue;
+            }
+            for j in (i + i..=mx).step_by(i) {
+                if lookup[j] == j as i32 {
+                    lookup[j] = i as i32;
+                }
+            }
+        }
+        nums.iter().map(|&x| lookup[x as usize] as i64).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3927](https://leetcode.cn/problems/minimize-array-sum-using-divisible-replacements/description/) · [LeetCode #3927](https://leetcode.com/problems/minimize-array-sum-using-divisible-replacements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`链表`、`字符串`、`双向链表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-text-editor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-text-editor/description/) · [源码文件](./2296%20Design%20a%20Text%20Editor.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-text-editor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-text-editor/description/) | 源码：[JavaScript](./2296%20Design%20a%20Text%20Editor.js) · [Go](./2296%20Design%20a%20Text%20Editor.go) · [Rust](./2296%20Design%20a%20Text%20Editor.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2296 Design a Text Editor.js](./2296%20Design%20a%20Text%20Editor.js)
 
 ```javascript
@@ -167,9 +169,123 @@ class TextEditor {
 }
 ```
 
+### Go
+
+> 源码：[2296 Design a Text Editor.go](./2296%20Design%20a%20Text%20Editor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-text-editor/description/
+
+type TextEditor struct {
+	left, right []byte
+}
+
+func Constructor() TextEditor {
+	return TextEditor{}
+}
+
+func (this *TextEditor) AddText(text string) {
+	this.left = append(this.left, text...)
+}
+
+func (this *TextEditor) DeleteText(k int) int {
+	k = min(k, len(this.left))
+	if k < len(this.left) {
+		this.left = this.left[:len(this.left)-k]
+	} else {
+		this.left = []byte{}
+	}
+	return k
+}
+
+func (this *TextEditor) CursorLeft(k int) string {
+	k = min(k, len(this.left))
+	for ; k > 0; k-- {
+		this.right = append(this.right, this.left[len(this.left)-1])
+		this.left = this.left[:len(this.left)-1]
+	}
+	return string(this.left[max(len(this.left)-10, 0):])
+}
+
+func (this *TextEditor) CursorRight(k int) string {
+	k = min(k, len(this.right))
+	for ; k > 0; k-- {
+		this.left = append(this.left, this.right[len(this.right)-1])
+		this.right = this.right[:len(this.right)-1]
+	}
+	return string(this.left[max(len(this.left)-10, 0):])
+}
+
+/**
+ * Your TextEditor object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.AddText(text);
+ * param_2 := obj.DeleteText(k);
+ * param_3 := obj.CursorLeft(k);
+ * param_4 := obj.CursorRight(k);
+ */
+```
+
+### Rust
+
+> 源码：[2296 Design a Text Editor.rs](./2296%20Design%20a%20Text%20Editor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-text-editor/description/
+
+struct TextEditor {
+    left: String,
+    right: String,
+}
+
+impl TextEditor {
+    fn new() -> Self {
+        TextEditor {
+            left: String::new(),
+            right: String::new(),
+        }
+    }
+
+    fn add_text(&mut self, text: String) {
+        self.left.push_str(&text);
+    }
+
+    fn delete_text(&mut self, k: i32) -> i32 {
+        let k = k.min(self.left.len() as i32) as usize;
+        self.left.truncate(self.left.len() - k);
+        k as i32
+    }
+
+    fn cursor_left(&mut self, k: i32) -> String {
+        let k = k.min(self.left.len() as i32) as usize;
+        for _ in 0..k {
+            if let Some(c) = self.left.pop() {
+                self.right.push(c);
+            }
+        }
+        self.get_last_10_chars()
+    }
+
+    fn cursor_right(&mut self, k: i32) -> String {
+        let k = k.min(self.right.len() as i32) as usize;
+        for _ in 0..k {
+            if let Some(c) = self.right.pop() {
+                self.left.push(c);
+            }
+        }
+        self.get_last_10_chars()
+    }
+
+    fn get_last_10_chars(&self) -> String {
+        let len = self.left.len();
+        self.left[len.saturating_sub(10)..].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2296](https://leetcode.cn/problems/design-a-text-editor/description/) · [LeetCode #2296](https://leetcode.com/problems/design-a-text-editor/description/)。

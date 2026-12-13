@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/leaf-similar-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leaf-similar-trees/description/) · [源码文件](./872%20Leaf-Similar%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/leaf-similar-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leaf-similar-trees/description/) | 源码：[JavaScript](./872%20Leaf-Similar%20Trees.js) · [Go](./872%20Leaf-Similar%20Trees.go) · [Rust](./872%20Leaf-Similar%20Trees.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[872 Leaf-Similar Trees.js](./872%20Leaf-Similar%20Trees.js)
 
 ```javascript
@@ -123,9 +125,102 @@ var leafSimilar = function (root1, root2) {
 };
 ```
 
+### Go
+
+> 源码：[872 Leaf-Similar Trees.go](./872%20Leaf-Similar%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/leaf-similar-trees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func leafSimilar(root1 *TreeNode, root2 *TreeNode) bool {
+	l1, l2 := []int{}, []int{}
+	var dfs func(*TreeNode, *[]int)
+	dfs = func(root *TreeNode, nums *[]int) {
+		if root.Left == root.Right {
+			*nums = append(*nums, root.Val)
+			return
+		}
+		if root.Left != nil {
+			dfs(root.Left, nums)
+		}
+		if root.Right != nil {
+			dfs(root.Right, nums)
+		}
+	}
+	dfs(root1, &l1)
+	dfs(root2, &l2)
+	return reflect.DeepEqual(l1, l2)
+}
+```
+
+### Rust
+
+> 源码：[872 Leaf-Similar Trees.rs](./872%20Leaf-Similar%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/leaf-similar-trees/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn leaf_similar(
+        root1: Option<Rc<RefCell<TreeNode>>>,
+        root2: Option<Rc<RefCell<TreeNode>>>,
+    ) -> bool {
+        let mut l1 = Vec::new();
+        let mut l2 = Vec::new();
+        Self::dfs(&root1, &mut l1);
+        Self::dfs(&root2, &mut l2);
+        l1 == l2
+    }
+
+    fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, nums: &mut Vec<i32>) {
+        if let Some(n) = node {
+            let n = n.borrow();
+            if n.left.is_none() && n.right.is_none() {
+                nums.push(n.val);
+                return;
+            }
+            if n.left.is_some() {
+                Self::dfs(&n.left, nums);
+            }
+            if n.right.is_some() {
+                Self::dfs(&n.right, nums);
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #872](https://leetcode.cn/problems/leaf-similar-trees/description/) · [LeetCode #872](https://leetcode.com/problems/leaf-similar-trees/description/)。

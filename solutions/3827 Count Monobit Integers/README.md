@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-monobit-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-monobit-integers/description/) · [源码文件](./3827%20Count%20Monobit%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-monobit-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-monobit-integers/description/) | 源码：[JavaScript](./3827%20Count%20Monobit%20Integers.js) · [Go](./3827%20Count%20Monobit%20Integers.go) · [Rust](./3827%20Count%20Monobit%20Integers.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3827 Count Monobit Integers.js](./3827%20Count%20Monobit%20Integers.js)
 
 ```javascript
@@ -126,9 +128,41 @@ function countMonobit(n) {
 }
 ```
 
+### Go
+
+> 源码：[3827 Count Monobit Integers.go](./3827%20Count%20Monobit%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-monobit-integers/description/
+
+func countMonobit(n int) (ans int) {
+	ans = 1
+	for i, x := 1, 1; x <= n; i++ {
+		ans++
+		x += (1 << i)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3827 Count Monobit Integers.rs](./3827%20Count%20Monobit%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-monobit-integers/description/
+
+impl Solution {
+    pub fn count_monobit(n: i32) -> i32 {
+        32 - (n.cast_unsigned() + 1).leading_zeros().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3827](https://leetcode.cn/problems/count-monobit-integers/description/) · [LeetCode #3827](https://leetcode.com/problems/count-monobit-integers/description/)。

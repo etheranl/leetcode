@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-grid-of-region-average/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-grid-of-region-average/description/) · [源码文件](./3030%20Find%20the%20Grid%20of%20Region%20Average.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-grid-of-region-average/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-grid-of-region-average/description/) | 源码：[JavaScript](./3030%20Find%20the%20Grid%20of%20Region%20Average.js) · [Go](./3030%20Find%20the%20Grid%20of%20Region%20Average.go) · [Rust](./3030%20Find%20the%20Grid%20of%20Region%20Average.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3030 Find the Grid of Region Average.js](./3030%20Find%20the%20Grid%20of%20Region%20Average.js)
 
 ```javascript
@@ -155,9 +157,134 @@ function resultGrid(image, threshold) {
 }
 ```
 
+### Go
+
+> 源码：[3030 Find the Grid of Region Average.go](./3030%20Find%20the%20Grid%20of%20Region%20Average.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-grid-of-region-average/description/
+
+func resultGrid(image [][]int, threshold int) [][]int {
+	n := len(image)
+	m := len(image[0])
+	ans := make([][]int, n)
+	ct := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, m)
+		ct[i] = make([]int, m)
+	}
+	for i := 0; i+2 < n; i++ {
+		for j := 0; j+2 < m; j++ {
+			region := true
+			for k := 0; k < 3; k++ {
+				for l := 0; l < 2; l++ {
+					region = region && abs(image[i+k][j+l]-image[i+k][j+l+1]) <= threshold
+				}
+			}
+			for k := 0; k < 2; k++ {
+				for l := 0; l < 3; l++ {
+					region = region && abs(image[i+k][j+l]-image[i+k+1][j+l]) <= threshold
+				}
+			}
+			if region {
+				tot := 0
+				for k := 0; k < 3; k++ {
+					for l := 0; l < 3; l++ {
+						tot += image[i+k][j+l]
+					}
+				}
+				for k := 0; k < 3; k++ {
+					for l := 0; l < 3; l++ {
+						ct[i+k][j+l]++
+						ans[i+k][j+l] += tot / 9
+					}
+				}
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < m; j++ {
+			if ct[i][j] == 0 {
+				ans[i][j] = image[i][j]
+			} else {
+				ans[i][j] /= ct[i][j]
+			}
+		}
+	}
+	return ans
+}
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3030 Find the Grid of Region Average.rs](./3030%20Find%20the%20Grid%20of%20Region%20Average.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-grid-of-region-average/description/
+
+impl Solution {
+    pub fn result_grid(image: Vec<Vec<i32>>, threshold: i32) -> Vec<Vec<i32>> {
+        let n = image.len();
+        let m = image[0].len();
+        let mut ans = vec![vec![0; m]; n];
+        let mut ct = vec![vec![0; m]; n];
+        for i in 0..n.saturating_sub(2) {
+            for j in 0..m.saturating_sub(2) {
+                let mut region = true;
+                for k in 0..3 {
+                    for l in 0..2 {
+                        if (image[i + k][j + l] - image[i + k][j + l + 1]).abs() > threshold {
+                            region = false;
+                        }
+                    }
+                }
+                for k in 0..2 {
+                    for l in 0..3 {
+                        if (image[i + k][j + l] - image[i + k + 1][j + l]).abs() > threshold {
+                            region = false;
+                        }
+                    }
+                }
+                if region {
+                    let mut tot = 0;
+                    for k in 0..3 {
+                        for l in 0..3 {
+                            tot += image[i + k][j + l];
+                        }
+                    }
+                    let avg = tot / 9;
+                    for k in 0..3 {
+                        for l in 0..3 {
+                            ct[i + k][j + l] += 1;
+                            ans[i + k][j + l] += avg;
+                        }
+                    }
+                }
+            }
+        }
+        for i in 0..n {
+            for j in 0..m {
+                if ct[i][j] == 0 {
+                    ans[i][j] = image[i][j];
+                } else {
+                    ans[i][j] /= ct[i][j];
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3030](https://leetcode.cn/problems/find-the-grid-of-region-average/description/) · [LeetCode #3030](https://leetcode.com/problems/find-the-grid-of-region-average/description/)。

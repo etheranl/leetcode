@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/select-k-disjoint-special-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/select-k-disjoint-special-substrings/description/) · [源码文件](./3458%20Select%20K%20Disjoint%20Special%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/select-k-disjoint-special-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/select-k-disjoint-special-substrings/description/) | 源码：[JavaScript](./3458%20Select%20K%20Disjoint%20Special%20Substrings.js) · [Go](./3458%20Select%20K%20Disjoint%20Special%20Substrings.go) · [Rust](./3458%20Select%20K%20Disjoint%20Special%20Substrings.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3458 Select K Disjoint Special Substrings.js](./3458%20Select%20K%20Disjoint%20Special%20Substrings.js)
 
 ```javascript
@@ -166,10 +168,182 @@ var maxSubstringLength = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[3458 Select K Disjoint Special Substrings.go](./3458%20Select%20K%20Disjoint%20Special%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/select-k-disjoint-special-substrings/description/
+
+import (
+	"slices"
+	"sort"
+)
+func maxSubstringLength(s string, k int) bool {
+	if k == 0 { // 提前返回
+		return true
+	}
+
+	// 记录每种字母的出现位置
+	pos := [26][]int{}
+	for i, b := range s {
+		b -= 'a'
+		pos[b] = append(pos[b], i)
+	}
+
+	// 构建有向图
+	g := [26][]int{}
+	for i, p := range pos {
+		if p == nil {
+			continue
+		}
+		l, r := p[0], p[len(p)-1]
+		for j, q := range pos {
+			if j == i {
+				continue
+			}
+			k := sort.SearchInts(q, l)
+			// [l,r] 包含第 j 个小写字母
+			if k < len(q) && q[k] <= r {
+				g[i] = append(g[i], j)
+			}
+		}
+	}
+
+	// 遍历有向图
+	vis := [26]bool{}
+	var l, r int
+	var dfs func(int)
+	dfs = func(x int) {
+		vis[x] = true
+		p := pos[x]
+		l = min(l, p[0]) // 合并区间
+		r = max(r, p[len(p)-1])
+		for _, y := range g[x] {
+			if !vis[y] {
+				dfs(y)
+			}
+		}
+	}
+
+	intervals := [][2]int{}
+	for i, p := range pos {
+		if p == nil {
+			continue
+		}
+		// 如果要包含第 i 个小写字母，最终得到的区间是什么？
+		vis = [26]bool{}
+		l, r = len(s), 0
+		dfs(i)
+		// 不能选整个 s，即区间 [0,n-1]
+		if l > 0 || r < len(s)-1 {
+			intervals = append(intervals, [2]int{l, r})
+		}
+	}
+
+	return maxNonoverlapIntervals(intervals) >= k
+}
+
+// 435. 无重叠区间
+// 直接计算最多能选多少个区间
+func maxNonoverlapIntervals(intervals [][2]int) (ans int) {
+	slices.SortFunc(intervals, func(a, b [2]int) int { return a[1] - b[1] })
+	preR := 0
+	for _, p := range intervals {
+		if p[0] >= preR {
+			ans++
+			preR = p[1]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3458 Select K Disjoint Special Substrings.rs](./3458%20Select%20K%20Disjoint%20Special%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/select-k-disjoint-special-substrings/description/
+
+impl Solution {
+    pub fn max_substring_length(s: String, k: i32) -> bool {
+        if k == 0 {
+            return true;
+        }
+        let n = s.len();
+        let mut pos: [Vec<usize>; 26] = std::array::from_fn(|_| Vec::new());
+        for (i, &b) in s.as_bytes().iter().enumerate() {
+            pos[(b - b'a') as usize].push(i);
+        }
+
+        let mut g: [Vec<usize>; 26] = std::array::from_fn(|_| Vec::new());
+        for i in 0..26 {
+            if pos[i].is_empty() {
+                continue;
+            }
+            let (l, r) = (pos[i][0], *pos[i].last().unwrap());
+            for j in 0..26 {
+                if j == i || pos[j].is_empty() {
+                    continue;
+                }
+                let idx = pos[j].partition_point(|&x| x < l);
+                if idx < pos[j].len() && pos[j][idx] <= r {
+                    g[i].push(j);
+                }
+            }
+        }
+
+        fn dfs(
+            x: usize,
+            pos: &[Vec<usize>; 26],
+            g: &[Vec<usize>; 26],
+            vis: &mut [bool; 26],
+            l: &mut usize,
+            r: &mut usize,
+        ) {
+            vis[x] = true;
+            *l = (*l).min(pos[x][0]);
+            *r = (*r).max(*pos[x].last().unwrap());
+            for &y in &g[x] {
+                if !vis[y] {
+                    dfs(y, pos, g, vis, l, r);
+                }
+            }
+        }
+
+        let mut intervals = Vec::new();
+        for i in 0..26 {
+            if pos[i].is_empty() {
+                continue;
+            }
+            let mut vis = [false; 26];
+            let (mut l, mut r) = (n, 0usize);
+            dfs(i, &pos, &g, &mut vis, &mut l, &mut r);
+            if l > 0 || r < n - 1 {
+                intervals.push((l, r));
+            }
+        }
+
+        intervals.sort_unstable_by_key(|x| x.1);
+        let mut ans = 0i32;
+        let mut pre_r = -1isize;
+        for (l, r) in intervals {
+            if l as isize > pre_r {
+                ans += 1;
+                pre_r = r as isize;
+            }
+        }
+        ans >= k
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3458](https://leetcode.cn/problems/select-k-disjoint-special-substrings/description/) · [LeetCode #3458](https://leetcode.com/problems/select-k-disjoint-special-substrings/description/)。

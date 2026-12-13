@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-permutations-for-di-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-permutations-for-di-sequence/description/) · [源码文件](./903%20Valid%20Permutations%20for%20DI%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-permutations-for-di-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-permutations-for-di-sequence/description/) | 源码：[JavaScript](./903%20Valid%20Permutations%20for%20DI%20Sequence.js) · [Go](./903%20Valid%20Permutations%20for%20DI%20Sequence.go) · [Rust](./903%20Valid%20Permutations%20for%20DI%20Sequence.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[903 Valid Permutations for DI Sequence.js](./903%20Valid%20Permutations%20for%20DI%20Sequence.js)
 
 ```javascript
@@ -153,9 +155,91 @@ function numPermsDISequence(s) {
 }
 ```
 
+### Go
+
+> 源码：[903 Valid Permutations for DI Sequence.go](./903%20Valid%20Permutations%20for%20DI%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-permutations-for-di-sequence/description/
+
+func numPermsDISequence(s string) (ans int) {
+	const mod = 1e9 + 7
+	n := len(s)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	f[0][0] = 1
+	for i := 1; i <= n; i++ {
+		if s[i-1] == 'D' {
+			for j := 0; j <= i; j++ {
+				for k := j; k < i; k++ {
+					f[i][j] = (f[i][j] + f[i-1][k]) % mod
+				}
+			}
+		} else {
+			for j := 0; j <= i; j++ {
+				for k := 0; k < j; k++ {
+					f[i][j] = (f[i][j] + f[i-1][k]) % mod
+				}
+			}
+		}
+	}
+	for j := 0; j <= n; j++ {
+		ans = (ans + f[n][j]) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[903 Valid Permutations for DI Sequence.rs](./903%20Valid%20Permutations%20for%20DI%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-permutations-for-di-sequence/description/
+
+impl Solution {
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        let result = lhs + rhs;
+
+        result.checked_sub(1_000_000_007).unwrap_or(result)
+    }
+
+    pub fn num_perms_di_sequence(s: String) -> i32 {
+        let mut cache = vec![0_u32; s.len() + 1];
+
+        cache[0] = 1;
+
+        for (i, c) in (2..).zip(s.bytes()) {
+            let mut sum = 0;
+            let cache = &mut cache[..i];
+
+            if c == b'D' {
+                for value in cache.iter_mut().rev() {
+                    sum = Self::add(sum, *value);
+
+                    *value = sum;
+                }
+            } else {
+                for value in cache {
+                    let new_sum = Self::add(sum, *value);
+
+                    *value = sum;
+                    sum = new_sum;
+                }
+            }
+        }
+
+        cache.iter().copied().fold(0, Self::add) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #903](https://leetcode.cn/problems/valid-permutations-for-di-sequence/description/) · [LeetCode #903](https://leetcode.com/problems/valid-permutations-for-di-sequence/description/)。

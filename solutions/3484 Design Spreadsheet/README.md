@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-spreadsheet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-spreadsheet/description/) · [源码文件](./3484%20Design%20Spreadsheet.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-spreadsheet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-spreadsheet/description/) | 源码：[JavaScript](./3484%20Design%20Spreadsheet.js) · [Go](./3484%20Design%20Spreadsheet.go) · [Rust](./3484%20Design%20Spreadsheet.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3484 Design Spreadsheet.js](./3484%20Design%20Spreadsheet.js)
 
 ```javascript
@@ -145,9 +147,95 @@ class Spreadsheet {
 }
 ```
 
+### Go
+
+> 源码：[3484 Design Spreadsheet.go](./3484%20Design%20Spreadsheet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-spreadsheet/description/
+
+type Spreadsheet struct {
+    d map[string]int
+}
+
+func Constructor(rows int) Spreadsheet {
+    return Spreadsheet{d: make(map[string]int)}
+}
+
+func (this *Spreadsheet) SetCell(cell string, value int) {
+    this.d[cell] = value
+}
+
+func (this *Spreadsheet) ResetCell(cell string) {
+    delete(this.d, cell)
+}
+
+func (this *Spreadsheet) GetValue(formula string) int {
+    ans := 0
+    cells := strings.Split(formula[1:], "+")
+    for _, cell := range cells {
+        if val, err := strconv.Atoi(cell); err == nil {
+            ans += val
+        } else {
+            ans += this.d[cell]
+        }
+    }
+    return ans
+}
+
+
+/**
+ * Your Spreadsheet object will be instantiated and called as such:
+ * obj := Constructor(rows);
+ * obj.SetCell(cell,value);
+ * obj.ResetCell(cell);
+ * param_3 := obj.GetValue(formula);
+ */
+```
+
+### Rust
+
+> 源码：[3484 Design Spreadsheet.rs](./3484%20Design%20Spreadsheet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-spreadsheet/description/
+
+use std::collections::HashMap;
+
+struct Spreadsheet {
+    d: HashMap<String, i32>,
+}
+
+impl Spreadsheet {
+    fn new(_rows: i32) -> Self {
+        Spreadsheet { d: HashMap::new() }
+    }
+
+    fn set_cell(&mut self, cell: String, value: i32) {
+        self.d.insert(cell, value);
+    }
+
+    fn reset_cell(&mut self, cell: String) {
+        self.d.remove(&cell);
+    }
+
+    fn get_value(&self, formula: String) -> i32 {
+        let mut ans = 0;
+        for cell in formula[1..].split('+') {
+            if cell.chars().next().unwrap().is_ascii_digit() {
+                ans += cell.parse::<i32>().unwrap();
+            } else {
+                ans += *self.d.get(cell).unwrap_or(&0);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3484](https://leetcode.cn/problems/design-spreadsheet/description/) · [LeetCode #3484](https://leetcode.com/problems/design-spreadsheet/description/)。

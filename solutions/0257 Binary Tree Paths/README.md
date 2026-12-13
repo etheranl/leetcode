@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`字符串`、`回溯`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-paths/description/) · [源码文件](./257%20Binary%20Tree%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-paths/description/) | 源码：[JavaScript](./257%20Binary%20Tree%20Paths.js) · [Go](./257%20Binary%20Tree%20Paths.go) · [Rust](./257%20Binary%20Tree%20Paths.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[257 Binary Tree Paths.js](./257%20Binary%20Tree%20Paths.js)
 
 ```javascript
@@ -111,9 +113,103 @@ var binaryTreePaths = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[257 Binary Tree Paths.go](./257%20Binary%20Tree%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-paths/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func binaryTreePaths(root *TreeNode) (ans []string) {
+	t := []string{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		t = append(t, strconv.Itoa(root.Val))
+		if root.Left == nil && root.Right == nil {
+			ans = append(ans, strings.Join(t, "->"))
+		} else {
+			dfs(root.Left)
+			dfs(root.Right)
+		}
+		t = t[:len(t)-1]
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[257 Binary Tree Paths.rs](./257%20Binary%20Tree%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-paths/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn binary_tree_paths_helper(node: &TreeNode, base: &mut String, result: &mut Vec<String>) {
+        use std::fmt::Write;
+
+        let saved_len = base.len();
+
+        base.push_str("->");
+        write!(base, "{}", node.val).unwrap();
+
+        match (node.left.as_deref(), node.right.as_deref()) {
+            (None, None) => result.push(base.clone()),
+            (None, Some(child)) | (Some(child), None) => {
+                Self::binary_tree_paths_helper(&child.borrow(), base, result);
+            }
+            (Some(left), Some(right)) => {
+                Self::binary_tree_paths_helper(&left.borrow(), base, result);
+                Self::binary_tree_paths_helper(&right.borrow(), base, result);
+            }
+        }
+
+        base.truncate(saved_len);
+    }
+
+    pub fn binary_tree_paths(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<String> {
+        let mut result = Vec::new();
+
+        if let Some(node) = root.as_deref() {
+            let node = node.borrow();
+            let mut base = node.val.to_string();
+
+            match (node.left.as_deref(), node.right.as_deref()) {
+                (None, None) => result.push(base),
+                (None, Some(child)) | (Some(child), None) => {
+                    Self::binary_tree_paths_helper(&child.borrow(), &mut base, &mut result);
+                }
+                (Some(left), Some(right)) => {
+                    Self::binary_tree_paths_helper(&left.borrow(), &mut base, &mut result);
+                    Self::binary_tree_paths_helper(&right.borrow(), &mut base, &mut result);
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #257](https://leetcode.cn/problems/binary-tree-paths/description/) · [LeetCode #257](https://leetcode.com/problems/binary-tree-paths/description/)。

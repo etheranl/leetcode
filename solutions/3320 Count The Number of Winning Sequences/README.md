@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-winning-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-winning-sequences/description/) · [源码文件](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-winning-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-winning-sequences/description/) | 源码：[JavaScript](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.js) · [Go](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.go) · [Rust](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3320 Count The Number of Winning Sequences.js](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.js)
 
 ```javascript
@@ -195,9 +197,142 @@ var countWinningSequences = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3320 Count The Number of Winning Sequences.go](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-winning-sequences/description/
+
+func countWinningSequences(s string) int {
+	const mod int = 1e9 + 7
+	d := [26]int{}
+	d['W'-'A'] = 1
+	d['E'-'A'] = 2
+	n := len(s)
+	f := make([][][4]int, n)
+	for i := range f {
+		f[i] = make([][4]int, n+n+1)
+		for j := range f[i] {
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	calc := func(x, y int) int {
+		if x == y {
+			return 0
+		}
+		if x < y {
+			if x == 0 && y == 2 {
+				return 1
+			}
+			return -1
+		}
+		if x == 2 && y == 0 {
+			return -1
+		}
+		return 1
+	}
+	var dfs func(int, int, int) int
+	dfs = func(i, j, k int) int {
+		if n-i <= j-n {
+			return 0
+		}
+		if i >= n {
+			if j-n < 0 {
+				return 1
+			}
+			return 0
+		}
+		if v := f[i][j][k]; v != -1 {
+			return v
+		}
+		ans := 0
+		for l := 0; l < 3; l++ {
+			if l == k {
+				continue
+			}
+			ans = (ans + dfs(i+1, j+calc(d[s[i]-'A'], l), l)) % mod
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, n, 3)
+}
+```
+
+### Rust
+
+> 源码：[3320 Count The Number of Winning Sequences.rs](./3320%20Count%20The%20Number%20of%20Winning%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-winning-sequences/description/
+
+impl Solution {
+    pub fn count_winning_sequences(s: String) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let s = s.as_bytes();
+        let n = s.len();
+
+        fn code(b: u8) -> usize {
+            match b {
+                b'W' => 1,
+                b'E' => 2,
+                _ => 0,
+            }
+        }
+
+        fn calc(x: usize, y: usize) -> isize {
+            if x == y {
+                0
+            } else if x < y {
+                if x == 0 && y == 2 { 1 } else { -1 }
+            } else if x == 2 && y == 0 {
+                -1
+            } else {
+                1
+            }
+        }
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            s: &[u8],
+            memo: &mut [Vec<[i32; 4]>],
+        ) -> i32 {
+            let n = s.len();
+            if (n - i) as isize <= j as isize - n as isize {
+                return 0;
+            }
+            if i >= n {
+                return if j < n { 1 } else { 0 };
+            }
+            if memo[i][j][k] != -1 {
+                return memo[i][j][k];
+            }
+            let mut ans = 0;
+            for l in 0..3 {
+                if l == k {
+                    continue;
+                }
+                let nj = (j as isize + calc(code(s[i]), l)) as usize;
+                ans = (ans + dfs(i + 1, nj, l, s, memo)) % MOD;
+            }
+            memo[i][j][k] = ans;
+            ans
+        }
+
+        let mut memo = vec![vec![[-1i32; 4]; 2 * n + 1]; n];
+        dfs(0, n, 3, s, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3320](https://leetcode.cn/problems/count-the-number-of-winning-sequences/description/) · [LeetCode #3320](https://leetcode.com/problems/count-the-number-of-winning-sequences/description/)。

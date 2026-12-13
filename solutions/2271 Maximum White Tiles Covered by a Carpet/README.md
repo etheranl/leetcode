@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-white-tiles-covered-by-a-carpet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/description/) · [源码文件](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-white-tiles-covered-by-a-carpet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/description/) | 源码：[JavaScript](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.js) · [Go](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.go) · [Rust](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2271 Maximum White Tiles Covered by a Carpet.js](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.js)
 
 ```javascript
@@ -144,10 +146,93 @@ var maximumWhiteTiles = function(tiles, carpetLen) {
 };
 ```
 
+### Go
+
+> 源码：[2271 Maximum White Tiles Covered by a Carpet.go](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/description/
+
+func maximumWhiteTiles(tiles [][]int, carpetLen int) int {
+	sort.Slice(tiles, func(i, j int) bool { return tiles[i][0] < tiles[j][0] })
+	n := len(tiles)
+	s, ans := 0, 0
+	for i, j := 0, 0; i < n; i++ {
+		for j < n && tiles[j][1]-tiles[i][0]+1 <= carpetLen {
+			s += tiles[j][1] - tiles[j][0] + 1
+			j++
+		}
+		if j < n && tiles[i][0]+carpetLen > tiles[j][0] {
+			ans = max(ans, s+tiles[i][0]+carpetLen-tiles[j][0])
+		} else {
+			ans = max(ans, s)
+		}
+		s -= (tiles[i][1] - tiles[i][0] + 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2271 Maximum White Tiles Covered by a Carpet.rs](./2271%20Maximum%20White%20Tiles%20Covered%20by%20a%20Carpet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/description/
+
+impl Solution {
+    pub fn maximum_white_tiles(tiles: Vec<Vec<i32>>, carpet_len: i32) -> i32 {
+        let mut tiles = tiles
+            .into_iter()
+            .map(|tile| {
+                let [start, end] = <[_; 2]>::map(tile.as_slice().try_into().ok().unwrap(), i32::cast_unsigned);
+
+                (start, end + 1)
+            })
+            .collect::<Vec<_>>();
+
+        let carpet_len = carpet_len.cast_unsigned();
+        let mut start_index = 0;
+        let mut covered = 0;
+        let mut result = 0;
+
+        tiles.sort_unstable_by_key(|&(start, _)| start);
+
+        for &(right_start, right_end) in &tiles {
+            let (mut left_start, mut left_end);
+
+            loop {
+                (left_start, left_end) = tiles[start_index];
+
+                if left_end + carpet_len <= right_end {
+                    covered -= left_end - left_start;
+                    start_index += 1;
+                } else {
+                    break;
+                }
+            }
+
+            covered += right_end - right_start;
+
+            let candidate = covered - right_end.saturating_sub(left_start + carpet_len);
+
+            if candidate == carpet_len {
+                return candidate as _;
+            }
+
+            result = result.max(candidate);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2271](https://leetcode.cn/problems/maximum-white-tiles-covered-by-a-carpet/description/) · [LeetCode #2271](https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/description/)。

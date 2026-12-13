@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pyramid-transition-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pyramid-transition-matrix/description/) · [源码文件](./756%20Pyramid%20Transition%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/pyramid-transition-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pyramid-transition-matrix/description/) | 源码：[JavaScript](./756%20Pyramid%20Transition%20Matrix.js) · [Go](./756%20Pyramid%20Transition%20Matrix.go) · [Rust](./756%20Pyramid%20Transition%20Matrix.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[756 Pyramid Transition Matrix.js](./756%20Pyramid%20Transition%20Matrix.js)
 
 ```javascript
@@ -157,9 +159,133 @@ function pyramidTransition(bottom, allowed) {
 }
 ```
 
+### Go
+
+> 源码：[756 Pyramid Transition Matrix.go](./756%20Pyramid%20Transition%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pyramid-transition-matrix/description/
+
+func pyramidTransition(bottom string, allowed []string) bool {
+	d := make([][]int, 7)
+	for i := 0; i < 7; i++ {
+		d[i] = make([]int, 7)
+	}
+
+	for _, s := range allowed {
+		a := int(s[0] - 'A')
+		b := int(s[1] - 'A')
+		c := int(s[2] - 'A')
+		d[a][b] |= 1 << c
+	}
+
+	f := make(map[string]bool)
+
+	var dfs func(s string, t []byte) bool
+	dfs = func(s string, t []byte) bool {
+		if len(s) == 1 {
+			return true
+		}
+		if len(t)+1 == len(s) {
+			return dfs(string(t), []byte{})
+		}
+
+		key := s + "." + string(t)
+		if v, ok := f[key]; ok {
+			return v
+		}
+
+		i := len(t)
+		a := int(s[i] - 'A')
+		b := int(s[i+1] - 'A')
+		cs := d[a][b]
+
+		for c := 0; c < 7; c++ {
+			if (cs>>c)&1 == 1 {
+				t = append(t, byte('A'+c))
+				if dfs(s, t) {
+					f[key] = true
+					return true
+				}
+				t = t[:len(t)-1]
+			}
+		}
+
+		f[key] = false
+		return false
+	}
+
+	return dfs(bottom, []byte{})
+}
+```
+
+### Rust
+
+> 源码：[756 Pyramid Transition Matrix.rs](./756%20Pyramid%20Transition%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pyramid-transition-matrix/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn pyramid_transition(bottom: String, allowed: Vec<String>) -> bool {
+        let mut d = vec![vec![0; 7]; 7];
+        for s in allowed {
+            let a = (s.as_bytes()[0] - b'A') as usize;
+            let b = (s.as_bytes()[1] - b'A') as usize;
+            let c = (s.as_bytes()[2] - b'A') as usize;
+            d[a][b] |= 1 << c;
+        }
+
+        let mut f = HashMap::<String, bool>::new();
+
+        fn dfs(s: &str, t: &mut Vec<u8>, d: &Vec<Vec<i32>>, f: &mut HashMap<String, bool>) -> bool {
+            if s.len() == 1 {
+                return true;
+            }
+
+            if t.len() + 1 == s.len() {
+                let next = String::from_utf8_lossy(t).to_string();
+                let mut nt = Vec::new();
+                return dfs(&next, &mut nt, d, f);
+            }
+
+            let key = format!("{}.{}", s, String::from_utf8_lossy(t));
+            if let Some(&res) = f.get(&key) {
+                return res;
+            }
+
+            let i = t.len();
+            let a = (s.as_bytes()[i] - b'A') as usize;
+            let b = (s.as_bytes()[i + 1] - b'A') as usize;
+            let mut cs = d[a][b];
+
+            for c in 0..7 {
+                if (cs >> c) & 1 == 1 {
+                    t.push(b'A' + c as u8);
+                    if dfs(s, t, d, f) {
+                        f.insert(key.clone(), true);
+                        t.pop();
+                        return true;
+                    }
+                    t.pop();
+                }
+            }
+
+            f.insert(key, false);
+            false
+        }
+
+        let mut t = Vec::new();
+        dfs(&bottom, &mut t, &d, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #756](https://leetcode.cn/problems/pyramid-transition-matrix/description/) · [LeetCode #756](https://leetcode.com/problems/pyramid-transition-matrix/description/)。

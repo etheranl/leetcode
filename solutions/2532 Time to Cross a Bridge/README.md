@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-to-cross-a-bridge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-to-cross-a-bridge/description/) · [源码文件](./2532%20Time%20to%20Cross%20a%20Bridge.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-to-cross-a-bridge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-to-cross-a-bridge/description/) | 源码：[JavaScript](./2532%20Time%20to%20Cross%20a%20Bridge.js) · [Go](./2532%20Time%20to%20Cross%20a%20Bridge.go) · [Rust](./2532%20Time%20to%20Cross%20a%20Bridge.rs)
 
 ## 题目描述
 
@@ -166,6 +166,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2532 Time to Cross a Bridge.js](./2532%20Time%20to%20Cross%20a%20Bridge.js)
 
 ```javascript
@@ -274,9 +276,104 @@ var findCrossingTime = function(n, k, time) {
 };
 ```
 
+### Go
+
+> 源码：[2532 Time to Cross a Bridge.go](./2532%20Time%20to%20Cross%20a%20Bridge.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-to-cross-a-bridge/description/
+
+func findCrossingTime(n int, k int, time [][]int) int {
+	sort.SliceStable(time, func(i, j int) bool { return time[i][0]+time[i][2] < time[j][0]+time[j][2] })
+	waitInLeft := hp{}
+	waitInRight := hp{}
+	workInLeft := hp2{}
+	workInRight := hp2{}
+	for i := range time {
+		heap.Push(&waitInLeft, i)
+	}
+	cur := 0
+	for {
+		for len(workInLeft) > 0 {
+			if workInLeft[0].t > cur {
+				break
+			}
+			heap.Push(&waitInLeft, heap.Pop(&workInLeft).(pair).i)
+		}
+		for len(workInRight) > 0 {
+			if workInRight[0].t > cur {
+				break
+			}
+			heap.Push(&waitInRight, heap.Pop(&workInRight).(pair).i)
+		}
+		leftToGo := n > 0 && waitInLeft.Len() > 0
+		rightToGo := waitInRight.Len() > 0
+		if !leftToGo && !rightToGo {
+			nxt := 1 << 30
+			if len(workInLeft) > 0 {
+				nxt = min(nxt, workInLeft[0].t)
+			}
+			if len(workInRight) > 0 {
+				nxt = min(nxt, workInRight[0].t)
+			}
+			cur = nxt
+			continue
+		}
+		if rightToGo {
+			i := heap.Pop(&waitInRight).(int)
+			cur += time[i][2]
+			if n == 0 && waitInRight.Len() == 0 && len(workInRight) == 0 {
+				return cur
+			}
+			heap.Push(&workInLeft, pair{cur + time[i][3], i})
+		} else {
+			i := heap.Pop(&waitInLeft).(int)
+			cur += time[i][0]
+			n--
+			heap.Push(&workInRight, pair{cur + time[i][1], i})
+		}
+	}
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+type pair struct{ t, i int }
+type hp2 []pair
+
+func (h hp2) Len() int           { return len(h) }
+func (h hp2) Less(i, j int) bool { return h[i].t < h[j].t }
+func (h hp2) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp2) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp2) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2532 Time to Cross a Bridge.rs](./2532%20Time%20to%20Cross%20a%20Bridge.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-to-cross-a-bridge/description/
+
+impl Solution {
+    pub fn find_crossing_time(n: i32, k: i32, time: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2532](https://leetcode.cn/problems/time-to-cross-a-bridge/description/) · [LeetCode #2532](https://leetcode.com/problems/time-to-cross-a-bridge/description/)。

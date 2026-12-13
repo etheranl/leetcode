@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数学`、`动态规划`、`概率与统计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/airplane-seat-assignment-probability/description/) · [LeetCode 英文题面](https://leetcode.com/problems/airplane-seat-assignment-probability/description/) · [源码文件](./1227%20Airplane%20Seat%20Assignment%20Probability.js)
+> [力扣中文题面](https://leetcode.cn/problems/airplane-seat-assignment-probability/description/) · [LeetCode 英文题面](https://leetcode.com/problems/airplane-seat-assignment-probability/description/) | 源码：[JavaScript](./1227%20Airplane%20Seat%20Assignment%20Probability.js) · [Go](./1227%20Airplane%20Seat%20Assignment%20Probability.go) · [Rust](./1227%20Airplane%20Seat%20Assignment%20Probability.rs)
 
 ## 题目描述
 
@@ -234,6 +234,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1227 Airplane Seat Assignment Probability.js](./1227%20Airplane%20Seat%20Assignment%20Probability.js)
 
 ```javascript
@@ -250,9 +252,38 @@ function nthPersonGetsNthSeat(n) {
 }
 ```
 
+### Go
+
+> 源码：[1227 Airplane Seat Assignment Probability.go](./1227%20Airplane%20Seat%20Assignment%20Probability.go)
+
+```go
+// @desc see:https://leetcode.com/problems/airplane-seat-assignment-probability/description/
+
+func nthPersonGetsNthSeat(n int) float64 {
+	if n == 1 {
+		return 1
+	}
+	return .5
+}
+```
+
+### Rust
+
+> 源码：[1227 Airplane Seat Assignment Probability.rs](./1227%20Airplane%20Seat%20Assignment%20Probability.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/airplane-seat-assignment-probability/description/
+
+impl Solution {
+    pub fn nth_person_gets_nth_seat(n: i32) -> f64 {
+        return if n == 1 { 1.0 } else { 0.5 };
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1227](https://leetcode.cn/problems/airplane-seat-assignment-probability/description/) · [LeetCode #1227](https://leetcode.com/problems/airplane-seat-assignment-probability/description/)。

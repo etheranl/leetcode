@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`水塘抽样`、`哈希表`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/random-pick-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-index/description/) · [源码文件](./398%20Random%20Pick%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/random-pick-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-index/description/) | 源码：[JavaScript](./398%20Random%20Pick%20Index.js) · [Go](./398%20Random%20Pick%20Index.go) · [Rust](./398%20Random%20Pick%20Index.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[398 Random Pick Index.js](./398%20Random%20Pick%20Index.js)
 
 ```javascript
@@ -116,9 +118,87 @@ Solution.prototype.pick = function (target) {
 };
 ```
 
+### Go
+
+> 源码：[398 Random Pick Index.go](./398%20Random%20Pick%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/random-pick-index/description/
+
+type Solution struct {
+	nums []int
+}
+
+func Constructor(nums []int) Solution {
+	return Solution{nums}
+}
+
+func (this *Solution) Pick(target int) int {
+	n, ans := 0, 0
+	for i, v := range this.nums {
+		if v == target {
+			n++
+			x := 1 + rand.Intn(n)
+			if n == x {
+				ans = i
+			}
+		}
+	}
+	return ans
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(nums);
+ * param_1 := obj.Pick(target);
+ */
+```
+
+### Rust
+
+> 源码：[398 Random Pick Index.rs](./398%20Random%20Pick%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/random-pick-index/description/
+
+struct Solution {
+    nums: Vec<i32>,
+    seed: u64,
+}
+
+impl Solution {
+    fn new(nums: Vec<i32>) -> Self {
+        Self {
+            nums,
+            seed: 0x9e3779b97f4a7c15,
+        }
+    }
+
+    fn pick(&mut self, target: i32) -> i32 {
+        let mut ans = -1;
+        let mut count = 0u64;
+        let mut x = self.seed;
+        for (i, &v) in self.nums.iter().enumerate() {
+            if v == target {
+                count += 1;
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                if x % count == 0 {
+                    ans = i as i32;
+                }
+            }
+        }
+        self.seed = x;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #398](https://leetcode.cn/problems/random-pick-index/description/) · [LeetCode #398](https://leetcode.com/problems/random-pick-index/description/)。

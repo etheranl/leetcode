@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-derangement-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-derangement-of-an-array/description/) · [源码文件](./634%20Find%20the%20Derangement%20of%20An%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-derangement-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-derangement-of-an-array/description/) | 源码：[JavaScript](./634%20Find%20the%20Derangement%20of%20An%20Array.js) · [Go](./634%20Find%20the%20Derangement%20of%20An%20Array.go) · [Rust](./634%20Find%20the%20Derangement%20of%20An%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[634 Find the Derangement of An Array.js](./634%20Find%20the%20Derangement%20of%20An%20Array.js)
 
 ```javascript
@@ -133,10 +135,50 @@ var findDerangement = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[634 Find the Derangement of An Array.go](./634%20Find%20the%20Derangement%20of%20An%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-derangement-of-an-array/description/
+
+func findDerangement(n int) int {
+	f := make([]int, n+1)
+	f[0] = 1
+	const mod = 1e9 + 7
+	for i := 2; i <= n; i++ {
+		f[i] = (i - 1) * (f[i-1] + f[i-2]) % mod
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[634 Find the Derangement of An Array.rs](./634%20Find%20the%20Derangement%20of%20An%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-derangement-of-an-array/description/
+
+impl Solution {
+    pub fn find_derangement(n: i32) -> i32 {
+        let n = n as usize;
+        let mut dp = vec![0; n + 1];
+        dp[0] = 1;
+        dp[1] = 0;
+        for i in 2..=n {
+            dp[i] = (i - 1) * (dp[i - 1] + dp[i - 2]) % 1_000_000_007;
+        }
+        dp[n] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #634](https://leetcode.cn/problems/find-the-derangement-of-an-array/description/) · [LeetCode #634](https://leetcode.com/problems/find-the-derangement-of-an-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-best-non-overlapping-events/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-best-non-overlapping-events/description/) · [源码文件](./2054%20Two%20Best%20Non-Overlapping%20Events.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-best-non-overlapping-events/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-best-non-overlapping-events/description/) | 源码：[JavaScript](./2054%20Two%20Best%20Non-Overlapping%20Events.js) · [Go](./2054%20Two%20Best%20Non-Overlapping%20Events.go) · [Rust](./2054%20Two%20Best%20Non-Overlapping%20Events.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2054 Two Best Non-Overlapping Events.js](./2054%20Two%20Best%20Non-Overlapping%20Events.js)
 
 ```javascript
@@ -144,9 +146,92 @@ function maxTwoEvents(events) {
 }
 ```
 
+### Go
+
+> 源码：[2054 Two Best Non-Overlapping Events.go](./2054%20Two%20Best%20Non-Overlapping%20Events.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-best-non-overlapping-events/description/
+
+func maxTwoEvents(events [][]int) int {
+	sort.Slice(events, func(i, j int) bool {
+		return events[i][0] < events[j][0]
+	})
+	n := len(events)
+	f := make([]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		f[i] = max(f[i+1], events[i][2])
+	}
+	ans := 0
+	for _, e := range events {
+		v := e[2]
+		left, right := 0, n
+		for left < right {
+			mid := (left + right) >> 1
+			if events[mid][0] > e[1] {
+				right = mid
+			} else {
+				left = mid + 1
+			}
+		}
+		if left < n {
+			v += f[left]
+		}
+		ans = max(ans, v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2054 Two Best Non-Overlapping Events.rs](./2054%20Two%20Best%20Non-Overlapping%20Events.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-best-non-overlapping-events/description/
+
+impl Solution {
+    pub fn max_two_events(mut events: Vec<Vec<i32>>) -> i32 {
+        events.sort_by(|a, b| a[0].cmp(&b[0]));
+
+        let n: usize = events.len();
+        let mut f: Vec<i32> = vec![0; n + 1];
+
+        for i in (0..n).rev() {
+            f[i] = f[i + 1].max(events[i][2]);
+        }
+
+        let mut ans: i32 = 0;
+
+        for e in &events {
+            let mut v: i32 = e[2];
+
+            let mut left: usize = 0;
+            let mut right: usize = n;
+            while left < right {
+                let mid = (left + right) >> 1;
+                if events[mid][0] > e[1] {
+                    right = mid;
+                } else {
+                    left = mid + 1;
+                }
+            }
+
+            if left < n {
+                v += f[left];
+            }
+
+            ans = ans.max(v);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2054](https://leetcode.cn/problems/two-best-non-overlapping-events/description/) · [LeetCode #2054](https://leetcode.com/problems/two-best-non-overlapping-events/description/)。

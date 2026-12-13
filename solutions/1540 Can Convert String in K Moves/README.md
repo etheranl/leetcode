@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-convert-string-in-k-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-convert-string-in-k-moves/description/) · [源码文件](./1540%20Can%20Convert%20String%20in%20K%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-convert-string-in-k-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-convert-string-in-k-moves/description/) | 源码：[JavaScript](./1540%20Can%20Convert%20String%20in%20K%20Moves.js) · [Go](./1540%20Can%20Convert%20String%20in%20K%20Moves.go) · [Rust](./1540%20Can%20Convert%20String%20in%20K%20Moves.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1540 Can Convert String in K Moves.js](./1540%20Can%20Convert%20String%20in%20K%20Moves.js)
 
 ```javascript
@@ -136,10 +138,76 @@ var canConvertString = function(source, target, maxMoves) {
 };
 ```
 
+### Go
+
+> 源码：[1540 Can Convert String in K Moves.go](./1540%20Can%20Convert%20String%20in%20K%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-convert-string-in-k-moves/description/
+
+func canConvertString(s string, t string, k int) bool {
+	if len(s) != len(t) {
+		return false
+	}
+	cnt := [26]int{}
+	for i := range s {
+		x := (t[i] - s[i] + 26) % 26
+		cnt[x]++
+	}
+	for i := 1; i < 26; i++ {
+		if i+26*(cnt[i]-1) > k {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1540 Can Convert String in K Moves.rs](./1540%20Can%20Convert%20String%20in%20K%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-convert-string-in-k-moves/description/
+
+impl Solution {
+    pub fn can_convert_string(s: String, t: String, k: i32) -> bool {
+        s.len() == t.len() && {
+            let k = k.cast_unsigned();
+
+            let mut steps: [u32; 26] = [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+            ];
+
+            for (from, to) in s.bytes().zip(t.bytes()) {
+                if from != to {
+                    let mut distance = to.wrapping_sub(from);
+
+                    if to < from {
+                        distance = distance.wrapping_add(26);
+                    }
+
+                    let step = &mut steps[usize::from(distance)];
+
+                    if *step > k {
+                        return false;
+                    }
+
+                    *step += 26;
+                }
+            }
+
+            true
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1540](https://leetcode.cn/problems/can-convert-string-in-k-moves/description/) · [LeetCode #1540](https://leetcode.com/problems/can-convert-string-in-k-moves/description/)。

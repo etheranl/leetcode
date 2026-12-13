@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-vertices-to-reach-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-vertices-to-reach-all-nodes/description/) · [源码文件](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-vertices-to-reach-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-vertices-to-reach-all-nodes/description/) | 源码：[JavaScript](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.js) · [Go](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.go) · [Rust](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1557 Minimum Number of Vertices to Reach All Nodes.js](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.js)
 
 ```javascript
@@ -106,9 +108,51 @@ function findSmallestSetOfVertices(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[1557 Minimum Number of Vertices to Reach All Nodes.go](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-vertices-to-reach-all-nodes/description/
+
+func findSmallestSetOfVertices(n int, edges [][]int) (ans []int) {
+	cnt := make([]int, n)
+	for _, e := range edges {
+		cnt[e[1]]++
+	}
+	for i, c := range cnt {
+		if c == 0 {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1557 Minimum Number of Vertices to Reach All Nodes.rs](./1557%20Minimum%20Number%20of%20Vertices%20to%20Reach%20All%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-vertices-to-reach-all-nodes/description/
+
+impl Solution {
+    pub fn find_smallest_set_of_vertices(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut arr = vec![true; n as usize];
+        edges.iter().for_each(|edge| {
+            arr[edge[1] as usize] = false;
+        });
+        arr.iter()
+            .enumerate()
+            .filter_map(|(i, &v)| if v { Some(i as i32) } else { None })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1557](https://leetcode.cn/problems/minimum-number-of-vertices-to-reach-all-nodes/description/) · [LeetCode #1557](https://leetcode.com/problems/minimum-number-of-vertices-to-reach-all-nodes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-largest-string-after-pair-transformations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-largest-string-after-pair-transformations/description/) · [源码文件](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-largest-string-after-pair-transformations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-largest-string-after-pair-transformations/description/) | 源码：[JavaScript](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.js) · [Go](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.go) · [Rust](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4036 Lexicographically Largest String After Pair Transformations.js](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.js)
 
 ```javascript
@@ -150,9 +152,58 @@ function largestString(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4036 Lexicographically Largest String After Pair Transformations.go](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-largest-string-after-pair-transformations/description/
+
+func largestString(nums []int) []string {
+	ans := make([]string, 0, len(nums))
+	for _, x := range nums {
+		s := []byte{}
+		for j := 25; j >= 0; j-- {
+			for t := x >> j; t > 0; t-- {
+				s = append(s, byte('a'+j))
+			}
+			x &= (1 << j) - 1
+		}
+		ans = append(ans, string(s))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4036 Lexicographically Largest String After Pair Transformations.rs](./4036%20Lexicographically%20Largest%20String%20After%20Pair%20Transformations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-largest-string-after-pair-transformations/description/
+
+impl Solution {
+    pub fn largest_string(nums: Vec<i32>) -> Vec<String> {
+        let mut ans = Vec::with_capacity(nums.len());
+        for mut x in nums {
+            let mut s = Vec::new();
+            for j in (0..26).rev() {
+                let t = x >> j;
+                for _ in 0..t {
+                    s.push(b'a' + j as u8);
+                }
+                x &= (1 << j) - 1;
+            }
+            ans.push(String::from_utf8(s).unwrap());
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4036](https://leetcode.cn/problems/lexicographically-largest-string-after-pair-transformations/description/) · [LeetCode #4036](https://leetcode.com/problems/lexicographically-largest-string-after-pair-transformations/description/)。

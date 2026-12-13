@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/description/) · [源码文件](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/description/) | 源码：[JavaScript](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.js) · [Go](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.go) · [Rust](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2458 Height of Binary Tree After Subtree Removal Queries.js](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.js)
 
 ```javascript
@@ -206,9 +208,90 @@ function treeQueries(root, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2458 Height of Binary Tree After Subtree Removal Queries.go](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func treeQueries(root *TreeNode, queries []int) (ans []int) {
+	d := map[*TreeNode]int{}
+	var f func(*TreeNode) int
+	f = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := f(root.Left), f(root.Right)
+		d[root] = 1 + max(l, r)
+		return d[root]
+	}
+	f(root)
+	res := make([]int, len(d)+1)
+	var dfs func(*TreeNode, int, int)
+	dfs = func(root *TreeNode, depth, rest int) {
+		if root == nil {
+			return
+		}
+		depth++
+		res[root.Val] = rest
+		dfs(root.Left, depth, max(rest, depth+d[root.Right]))
+		dfs(root.Right, depth, max(rest, depth+d[root.Left]))
+	}
+	dfs(root, -1, 0)
+	for _, v := range queries {
+		ans = append(ans, res[v])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2458 Height of Binary Tree After Subtree Removal Queries.rs](./2458%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn tree_queries(root: Option<Rc<RefCell<TreeNode>>>, queries: Vec<i32>) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2458](https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/description/) · [LeetCode #2458](https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/description/)。

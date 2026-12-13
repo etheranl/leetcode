@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-iii/description/) · [源码文件](./556%20Next%20Greater%20Element%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-iii/description/) | 源码：[JavaScript](./556%20Next%20Greater%20Element%20III.js) · [Go](./556%20Next%20Greater%20Element%20III.go) · [Rust](./556%20Next%20Greater%20Element%20III.rs)
 
 ## 题目描述
 
@@ -68,6 +68,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[556 Next Greater Element III.js](./556%20Next%20Greater%20Element%20III.js)
 
 ```javascript
@@ -92,9 +94,99 @@ var nextGreaterElement = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[556 Next Greater Element III.go](./556%20Next%20Greater%20Element%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-element-iii/description/
+
+func nextGreaterElement(n int) int {
+	s := []byte(strconv.Itoa(n))
+	n = len(s)
+	i, j := n-2, n-1
+	for ; i >= 0 && s[i] >= s[i+1]; i-- {
+	}
+	if i < 0 {
+		return -1
+	}
+	for ; j >= 0 && s[i] >= s[j]; j-- {
+	}
+	s[i], s[j] = s[j], s[i]
+	for i, j = i+1, n-1; i < j; i, j = i+1, j-1 {
+		s[i], s[j] = s[j], s[i]
+	}
+	ans, _ := strconv.Atoi(string(s))
+	if ans > math.MaxInt32 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[556 Next Greater Element III.rs](./556%20Next%20Greater%20Element%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-element-iii/description/
+
+impl Solution {
+    fn get_digits(mut num: u32, buffer: &mut [u8; 10]) -> &mut [u8] {
+        if num == 0 {
+            &mut buffer[..1]
+        } else {
+            let mut i = 0;
+
+            loop {
+                buffer[i] = (num % 10) as _;
+                num /= 10;
+                i += 1;
+
+                if num == 0 {
+                    break;
+                }
+            }
+
+            &mut buffer[..i]
+        }
+    }
+
+    pub fn next_greater_element(n: i32) -> i32 {
+        let mut buffer = [0_u8; 10];
+        let buffer = Self::get_digits(n.cast_unsigned(), &mut buffer);
+
+        if let Some(t) = buffer.iter().zip(&buffer[1..]).position(|(left, right)| left > right) {
+            let digit_index = t + 1;
+            let digit = buffer[digit_index];
+            let other_index = buffer[..digit_index].partition_point(|&v| v <= digit);
+
+            buffer.swap(digit_index, other_index);
+
+            buffer[..digit_index].reverse();
+
+            let mut result = 0_u32;
+
+            for &digit in buffer.iter().rev() {
+                if let Some(next_result) = result.checked_mul(10).and_then(|x| x.checked_add(u32::from(digit))) {
+                    result = next_result;
+                } else {
+                    return -1;
+                }
+            }
+
+            result.try_into().unwrap_or(-1)
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #556](https://leetcode.cn/problems/next-greater-element-iii/description/) · [LeetCode #556](https://leetcode.com/problems/next-greater-element-iii/description/)。

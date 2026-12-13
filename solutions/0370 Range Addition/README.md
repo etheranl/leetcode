@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-addition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-addition/description/) · [源码文件](./370%20Range%20Addition.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-addition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-addition/description/) | 源码：[JavaScript](./370%20Range%20Addition.js) · [Go](./370%20Range%20Addition.go) · [Rust](./370%20Range%20Addition.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[370 Range Addition.js](./370%20Range%20Addition.js)
 
 ```javascript
@@ -118,9 +120,62 @@ var getModifiedArray = function (length, updates) {
 };
 ```
 
+### Go
+
+> 源码：[370 Range Addition.go](./370%20Range%20Addition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-addition/description/
+
+func getModifiedArray(length int, updates [][]int) []int {
+	d := make([]int, length)
+	for _, e := range updates {
+		l, r, c := e[0], e[1], e[2]
+		d[l] += c
+		if r+1 < length {
+			d[r+1] -= c
+		}
+	}
+	for i := 1; i < length; i++ {
+		d[i] += d[i-1]
+	}
+	return d
+}
+```
+
+### Rust
+
+> 源码：[370 Range Addition.rs](./370%20Range%20Addition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-addition/description/
+
+impl Solution {
+    pub fn get_modified_array(length: i32, updates: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = length as usize;
+        let mut res = vec![0; n];
+        let mut batched = vec![0; n + 1];
+        for update in updates {
+            let start = update[0] as usize;
+            let end = update[1] as usize + 1;
+            let inc = update[2];
+            batched[start] += inc;
+            batched[end] -= inc;
+        }
+        let mut sum = 0;
+        for i in 0..n {
+            sum += batched[i];
+            res[i] = sum;
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #370](https://leetcode.cn/problems/range-addition/description/) · [LeetCode #370](https://leetcode.com/problems/range-addition/description/)。

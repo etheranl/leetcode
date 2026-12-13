@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sender-with-largest-word-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sender-with-largest-word-count/description/) · [源码文件](./2284%20Sender%20With%20Largest%20Word%20Count.js)
+> [力扣中文题面](https://leetcode.cn/problems/sender-with-largest-word-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sender-with-largest-word-count/description/) | 源码：[JavaScript](./2284%20Sender%20With%20Largest%20Word%20Count.js) · [Go](./2284%20Sender%20With%20Largest%20Word%20Count.go) · [Rust](./2284%20Sender%20With%20Largest%20Word%20Count.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2284 Sender With Largest Word Count.js](./2284%20Sender%20With%20Largest%20Word%20Count.js)
 
 ```javascript
@@ -125,9 +127,71 @@ function largestWordCount(messages, senders) {
 }
 ```
 
+### Go
+
+> 源码：[2284 Sender With Largest Word Count.go](./2284%20Sender%20With%20Largest%20Word%20Count.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sender-with-largest-word-count/description/
+
+func largestWordCount(messages []string, senders []string) string {
+	cnt := make(map[string]int)
+	for i, message := range messages {
+		v := strings.Count(message, " ") + 1
+		cnt[senders[i]] += v
+	}
+
+	ans := senders[0]
+	for k, v := range cnt {
+		if cnt[ans] < v || (cnt[ans] == v && ans < k) {
+			ans = k
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2284 Sender With Largest Word Count.rs](./2284%20Sender%20With%20Largest%20Word%20Count.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sender-with-largest-word-count/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn largest_word_count(messages: Vec<String>, senders: Vec<String>) -> String {
+        let mut counts = HashMap::new();
+
+        messages.into_iter().zip(senders).for_each(|(message, sender)| {
+            let count = message.bytes().fold(1, |count, c| count + u32::from(c == b' '));
+
+            drop(message);
+
+            match counts.entry(sender) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += count,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(count);
+                }
+            }
+        });
+
+        counts
+            .into_iter()
+            .map(|(sender, count)| (count, sender))
+            .max()
+            .unwrap()
+            .1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2284](https://leetcode.cn/problems/sender-with-largest-word-count/description/) · [LeetCode #2284](https://leetcode.com/problems/sender-with-largest-word-count/description/)。

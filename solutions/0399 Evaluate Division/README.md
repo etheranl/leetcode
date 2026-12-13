@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`字符串`、`最短路`、`Floyd 算法`、`Bellman–Ford 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/evaluate-division/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-division/description/) · [源码文件](./399%20Evaluate%20Division.js)
+> [力扣中文题面](https://leetcode.cn/problems/evaluate-division/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-division/description/) | 源码：[JavaScript](./399%20Evaluate%20Division.js) · [Go](./399%20Evaluate%20Division.go) · [Rust](./399%20Evaluate%20Division.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[399 Evaluate Division.js](./399%20Evaluate%20Division.js)
 
 ```javascript
@@ -134,9 +136,153 @@ var calcEquation = function (equations, values, queries) {
 };
 ```
 
+### Go
+
+> 源码：[399 Evaluate Division.go](./399%20Evaluate%20Division.go)
+
+```go
+// @desc see:https://leetcode.com/problems/evaluate-division/description/
+
+func calcEquation(equations [][]string, values []float64, queries [][]string) []float64 {
+	p := make(map[string]string)
+	w := make(map[string]float64)
+	for _, e := range equations {
+		a, b := e[0], e[1]
+		p[a], p[b] = a, b
+		w[a], w[b] = 1.0, 1.0
+	}
+
+	var find func(x string) string
+	find = func(x string) string {
+		if p[x] != x {
+			origin := p[x]
+			p[x] = find(p[x])
+			w[x] *= w[origin]
+		}
+		return p[x]
+	}
+
+	for i, v := range values {
+		a, b := equations[i][0], equations[i][1]
+		pa, pb := find(a), find(b)
+		if pa == pb {
+			continue
+		}
+		p[pa] = pb
+		w[pa] = w[b] * v / w[a]
+	}
+	var ans []float64
+	for _, e := range queries {
+		c, d := e[0], e[1]
+		if p[c] == "" || p[d] == "" || find(c) != find(d) {
+			ans = append(ans, -1.0)
+		} else {
+			ans = append(ans, w[c]/w[d])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[399 Evaluate Division.rs](./399%20Evaluate%20Division.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/evaluate-division/description/
+
+use std::collections::HashMap;
+
+#[derive(Debug)]
+pub struct DSUNode {
+    parent: String,
+    weight: f64,
+}
+
+pub struct DisjointSetUnion {
+    nodes: HashMap<String, DSUNode>,
+}
+
+impl DisjointSetUnion {
+    pub fn new(equations: &Vec<Vec<String>>) -> DisjointSetUnion {
+        let mut nodes = HashMap::new();
+        for equation in equations.iter() {
+            for iter in equation.iter() {
+                nodes.insert(
+                    iter.clone(),
+                    DSUNode {
+                        parent: iter.clone(),
+                        weight: 1.0,
+                    },
+                );
+            }
+        }
+        DisjointSetUnion { nodes }
+    }
+
+    pub fn find(&mut self, v: &String) -> String {
+        let origin = self.nodes[v].parent.clone();
+        if origin == *v {
+            return origin;
+        }
+
+        let root = self.find(&origin);
+        self.nodes.get_mut(v).unwrap().parent = root.clone();
+        self.nodes.get_mut(v).unwrap().weight *= self.nodes[&origin].weight;
+        root
+    }
+
+    pub fn union(&mut self, a: &String, b: &String, v: f64) {
+        let pa = self.find(a);
+        let pb = self.find(b);
+        if pa == pb {
+            return;
+        }
+        let (wa, wb) = (self.nodes[a].weight, self.nodes[b].weight);
+        self.nodes.get_mut(&pa).unwrap().parent = pb;
+        self.nodes.get_mut(&pa).unwrap().weight = (wb * v) / wa;
+    }
+
+    pub fn exist(&mut self, k: &String) -> bool {
+        self.nodes.contains_key(k)
+    }
+
+    pub fn calc_value(&mut self, a: &String, b: &String) -> f64 {
+        if !self.exist(a) || !self.exist(b) || self.find(a) != self.find(b) {
+            -1.0
+        } else {
+            let wa = self.nodes[a].weight;
+            let wb = self.nodes[b].weight;
+            wa / wb
+        }
+    }
+}
+
+impl Solution {
+    pub fn calc_equation(
+        equations: Vec<Vec<String>>,
+        values: Vec<f64>,
+        queries: Vec<Vec<String>>,
+    ) -> Vec<f64> {
+        let mut dsu = DisjointSetUnion::new(&equations);
+        for (i, &v) in values.iter().enumerate() {
+            let (a, b) = (&equations[i][0], &equations[i][1]);
+            dsu.union(a, b, v);
+        }
+
+        let mut ans = vec![];
+        for querie in queries {
+            let (c, d) = (&querie[0], &querie[1]);
+            ans.push(dsu.calc_value(c, d));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #399](https://leetcode.cn/problems/evaluate-division/description/) · [LeetCode #399](https://leetcode.com/problems/evaluate-division/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`动态规划`、`前缀和`、`滑动窗口`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-partitions-with-max-min-difference-at-most-k/description/) · [源码文件](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-partitions-with-max-min-difference-at-most-k/description/) | 源码：[JavaScript](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.js) · [Go](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.go) · [Rust](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3578 Count Partitions With Max-Min Difference at Most K.js](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.js)
 
 ```javascript
@@ -162,9 +164,87 @@ var countPartitions = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3578 Count Partitions With Max-Min Difference at Most K.go](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-partitions-with-max-min-difference-at-most-k/description/
+
+func countPartitions(nums []int, k int) int {
+	const mod int = 1e9 + 7
+	sl := redblacktree.New[int, int]()
+	merge := func(st *redblacktree.Tree[int, int], x, v int) {
+		c, _ := st.Get(x)
+		if c+v == 0 {
+			st.Remove(x)
+		} else {
+			st.Put(x, c+v)
+		}
+	}
+	n := len(nums)
+	f := make([]int, n+1)
+	g := make([]int, n+1)
+	f[0], g[0] = 1, 1
+	for l, r := 1, 1; r <= n; r++ {
+		merge(sl, nums[r-1], 1)
+		for sl.Right().Key-sl.Left().Key > k {
+			merge(sl, nums[l-1], -1)
+			l++
+		}
+		f[r] = g[r-1]
+		if l >= 2 {
+			f[r] = (f[r] - g[l-2] + mod) % mod
+		}
+		g[r] = (g[r-1] + f[r]) % mod
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[3578 Count Partitions With Max-Min Difference at Most K.rs](./3578%20Count%20Partitions%20With%20Max-Min%20Difference%20at%20Most%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-partitions-with-max-min-difference-at-most-k/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn count_partitions(nums: Vec<i32>, k: i32) -> i32 {
+        const mod_val: i32 = 1_000_000_007;
+        let n = nums.len();
+        let mut f = vec![0; n + 1];
+        let mut g = vec![0; n + 1];
+        f[0] = 1;
+        g[0] = 1;
+        let mut sl = BTreeMap::new();
+        let mut l = 1;
+        for r in 1..=n {
+            let x = nums[r - 1];
+            *sl.entry(x).or_insert(0) += 1;
+            while sl.keys().last().unwrap() - sl.keys().next().unwrap() > k {
+                let val = nums[l - 1];
+                if let Some(cnt) = sl.get_mut(&val) {
+                    *cnt -= 1;
+                    if *cnt == 0 {
+                        sl.remove(&val);
+                    }
+                }
+                l += 1;
+            }
+            f[r] = (g[r - 1] - if l >= 2 { g[l - 2] } else { 0 } + mod_val) % mod_val;
+            g[r] = (g[r - 1] + f[r]) % mod_val;
+        }
+        f[n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3578](https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/description/) · [LeetCode #3578](https://leetcode.com/problems/count-partitions-with-max-min-difference-at-most-k/description/)。

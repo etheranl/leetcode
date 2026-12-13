@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`双指针`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trapping-rain-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trapping-rain-water/description/) · [源码文件](./42%20Trapping%20Rain%20Water.js)
+> [力扣中文题面](https://leetcode.cn/problems/trapping-rain-water/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trapping-rain-water/description/) | 源码：[JavaScript](./42%20Trapping%20Rain%20Water.js) · [Go](./42%20Trapping%20Rain%20Water.go) · [Rust](./42%20Trapping%20Rain%20Water.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[42 Trapping Rain Water.js](./42%20Trapping%20Rain%20Water.js)
 
 ```javascript
@@ -107,9 +109,67 @@ var trap = function (height) {
 };
 ```
 
+### Go
+
+> 源码：[42 Trapping Rain Water.go](./42%20Trapping%20Rain%20Water.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trapping-rain-water/description/
+
+func trap(height []int) (ans int) {
+	n := len(height)
+	left := make([]int, n)
+	right := make([]int, n)
+	left[0], right[n-1] = height[0], height[n-1]
+	for i := 1; i < n; i++ {
+		left[i] = max(left[i-1], height[i])
+		right[n-i-1] = max(right[n-i], height[n-i-1])
+	}
+	for i, h := range height {
+		ans += min(left[i], right[i]) - h
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[42 Trapping Rain Water.rs](./42%20Trapping%20Rain%20Water.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trapping-rain-water/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn trap(height: Vec<i32>) -> i32 {
+        let n = height.len();
+        let mut left: Vec<i32> = vec![0; n];
+        let mut right: Vec<i32> = vec![0; n];
+
+        left[0] = height[0];
+        right[n - 1] = height[n - 1];
+
+        // Initialize the left & right vector
+        for i in 1..n {
+            left[i] = std::cmp::max(left[i - 1], height[i]);
+            right[n - i - 1] = std::cmp::max(right[n - i], height[n - i - 1]);
+        }
+
+        let mut ans = 0;
+
+        // Calculate the ans
+        for i in 0..n {
+            ans += std::cmp::min(left[i], right[i]) - height[i];
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #42](https://leetcode.cn/problems/trapping-rain-water/description/) · [LeetCode #42](https://leetcode.com/problems/trapping-rain-water/description/)。

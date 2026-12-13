@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`Kosaraju 算法`、`Tarjan 强连通分量算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-eventual-safe-states/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-eventual-safe-states/description/) · [源码文件](./802%20Find%20Eventual%20Safe%20States.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-eventual-safe-states/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-eventual-safe-states/description/) | 源码：[JavaScript](./802%20Find%20Eventual%20Safe%20States.js) · [Go](./802%20Find%20Eventual%20Safe%20States.go) · [Rust](./802%20Find%20Eventual%20Safe%20States.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[802 Find Eventual Safe States.js](./802%20Find%20Eventual%20Safe%20States.js)
 
 ```javascript
@@ -135,9 +137,95 @@ var eventualSafeNodes = function (graph) {
 };
 ```
 
+### Go
+
+> 源码：[802 Find Eventual Safe States.go](./802%20Find%20Eventual%20Safe%20States.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-eventual-safe-states/description/
+
+func eventualSafeNodes(graph [][]int) []int {
+	n := len(graph)
+	indeg := make([]int, n)
+	rg := make([][]int, n)
+	q := []int{}
+	for i, vs := range graph {
+		for _, j := range vs {
+			rg[j] = append(rg[j], i)
+		}
+		indeg[i] = len(vs)
+		if indeg[i] == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		for _, j := range rg[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+		}
+	}
+	ans := []int{}
+	for i, v := range indeg {
+		if v == 0 {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[802 Find Eventual Safe States.rs](./802%20Find%20Eventual%20Safe%20States.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-eventual-safe-states/description/
+
+impl Solution {
+    fn dfs(graph: &[Vec<i32>], node: usize, states: &mut [u8]) -> bool {
+        let state = &mut states[node];
+
+        if *state == 0 {
+            *state = 1;
+
+            for &next in &graph[node] {
+                if Self::dfs(graph, next as _, states) {
+                    return true;
+                }
+            }
+
+            states[node] = 2;
+
+            false
+        } else {
+            *state == 1
+        }
+    }
+
+    pub fn eventual_safe_nodes(graph: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = graph.len();
+        let mut result = Vec::with_capacity(n);
+        let mut states = vec![0; n];
+
+        for node in 0..n {
+            if !Self::dfs(&graph, node, &mut states) {
+                result.push(node as _);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #802](https://leetcode.cn/problems/find-eventual-safe-states/description/) · [LeetCode #802](https://leetcode.com/problems/find-eventual-safe-states/description/)。

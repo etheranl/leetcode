@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/teemo-attacking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/teemo-attacking/description/) · [源码文件](./495%20Teemo%20Attacking.js)
+> [力扣中文题面](https://leetcode.cn/problems/teemo-attacking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/teemo-attacking/description/) | 源码：[JavaScript](./495%20Teemo%20Attacking.js) · [Go](./495%20Teemo%20Attacking.go) · [Rust](./495%20Teemo%20Attacking.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[495 Teemo Attacking.js](./495%20Teemo%20Attacking.js)
 
 ```javascript
@@ -115,9 +117,53 @@ var findPoisonedDuration = function (timeSeries, duration) {
 };
 ```
 
+### Go
+
+> 源码：[495 Teemo Attacking.go](./495%20Teemo%20Attacking.go)
+
+```go
+// @desc see:https://leetcode.com/problems/teemo-attacking/description/
+
+func findPoisonedDuration(timeSeries []int, duration int) (ans int) {
+	ans = duration
+	for i, x := range timeSeries[1:] {
+		ans += min(duration, x-timeSeries[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[495 Teemo Attacking.rs](./495%20Teemo%20Attacking.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/teemo-attacking/description/
+
+impl Solution {
+    pub fn find_poisoned_duration(time_series: Vec<i32>, duration: i32) -> i32 {
+        let mut result = 0;
+        let mut poisoned = i32::MIN;
+        let mut healed = i32::MIN;
+
+        for time_point in time_series {
+            if time_point > healed {
+                result += healed - poisoned;
+                poisoned = time_point;
+            }
+
+            healed = time_point + duration;
+        }
+
+        result + healed - poisoned
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #495](https://leetcode.cn/problems/teemo-attacking/description/) · [LeetCode #495](https://leetcode.com/problems/teemo-attacking/description/)。

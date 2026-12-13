@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-enclaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-enclaves/description/) · [源码文件](./1020%20Number%20of%20Enclaves.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-enclaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-enclaves/description/) | 源码：[JavaScript](./1020%20Number%20of%20Enclaves.js) · [Go](./1020%20Number%20of%20Enclaves.go) · [Rust](./1020%20Number%20of%20Enclaves.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1020 Number of Enclaves.js](./1020%20Number%20of%20Enclaves.js)
 
 ```javascript
@@ -141,9 +143,100 @@ function numEnclaves(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1020 Number of Enclaves.go](./1020%20Number%20of%20Enclaves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-enclaves/description/
+
+func numEnclaves(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		grid[i][j] = 0
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 {
+				dfs(x, y)
+			}
+		}
+	}
+	for j := 0; j < n; j++ {
+		for _, i := range [2]int{0, m - 1} {
+			if grid[i][j] == 1 {
+				dfs(i, j)
+			}
+		}
+	}
+	for i := 0; i < m; i++ {
+		for _, j := range [2]int{0, n - 1} {
+			if grid[i][j] == 1 {
+				dfs(i, j)
+			}
+		}
+	}
+	for _, row := range grid {
+		for _, x := range row {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1020 Number of Enclaves.rs](./1020%20Number%20of%20Enclaves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-enclaves/description/
+
+impl Solution {
+    pub fn num_enclaves(mut grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let dirs = [-1, 0, 1, 0, -1];
+
+        fn dfs(grid: &mut Vec<Vec<i32>>, i: usize, j: usize, dirs: &[i32; 5]) {
+            grid[i][j] = 0;
+            for k in 0..4 {
+                let (x, y) = (i as i32 + dirs[k], j as i32 + dirs[k + 1]);
+                if let Some(row) = grid.get_mut(x as usize) {
+                    if let Some(&mut 1) = row.get_mut(y as usize) {
+                        dfs(grid, x as usize, y as usize, dirs);
+                    }
+                }
+            }
+        }
+
+        for j in 0..n {
+            if grid[0][j] == 1 {
+                dfs(&mut grid, 0, j, &dirs);
+            }
+            if grid[m - 1][j] == 1 {
+                dfs(&mut grid, m - 1, j, &dirs);
+            }
+        }
+
+        for i in 0..m {
+            if grid[i][0] == 1 {
+                dfs(&mut grid, i, 0, &dirs);
+            }
+            if grid[i][n - 1] == 1 {
+                dfs(&mut grid, i, n - 1, &dirs);
+            }
+        }
+
+        grid.into_iter().flatten().filter(|&x| x == 1).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1020](https://leetcode.cn/problems/number-of-enclaves/description/) · [LeetCode #1020](https://leetcode.com/problems/number-of-enclaves/description/)。

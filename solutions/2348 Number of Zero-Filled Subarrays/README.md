@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-zero-filled-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zero-filled-subarrays/description/) · [源码文件](./2348%20Number%20of%20Zero-Filled%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-zero-filled-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-zero-filled-subarrays/description/) | 源码：[JavaScript](./2348%20Number%20of%20Zero-Filled%20Subarrays.js) · [Go](./2348%20Number%20of%20Zero-Filled%20Subarrays.go) · [Rust](./2348%20Number%20of%20Zero-Filled%20Subarrays.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2348 Number of Zero-Filled Subarrays.js](./2348%20Number%20of%20Zero-Filled%20Subarrays.js)
 
 ```javascript
@@ -133,9 +135,54 @@ function zeroFilledSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2348 Number of Zero-Filled Subarrays.go](./2348%20Number%20of%20Zero-Filled%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-zero-filled-subarrays/description/
+
+func zeroFilledSubarray(nums []int) (ans int64) {
+	cnt := 0
+	for _, x := range nums {
+		if x == 0 {
+			cnt++
+			ans += int64(cnt)
+		} else {
+			cnt = 0
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2348 Number of Zero-Filled Subarrays.rs](./2348%20Number%20of%20Zero-Filled%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-zero-filled-subarrays/description/
+
+impl Solution {
+    pub fn zero_filled_subarray(nums: Vec<i32>) -> i64 {
+        let mut ans: i64 = 0;
+        let mut cnt: i64 = 0;
+        for x in nums {
+            if x == 0 {
+                cnt += 1;
+                ans += cnt;
+            } else {
+                cnt = 0;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2348](https://leetcode.cn/problems/number-of-zero-filled-subarrays/description/) · [LeetCode #2348](https://leetcode.com/problems/number-of-zero-filled-subarrays/description/)。

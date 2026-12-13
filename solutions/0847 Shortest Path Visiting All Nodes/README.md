@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`图`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-visiting-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-visiting-all-nodes/description/) · [源码文件](./847%20Shortest%20Path%20Visiting%20All%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-visiting-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-visiting-all-nodes/description/) | 源码：[JavaScript](./847%20Shortest%20Path%20Visiting%20All%20Nodes.js) · [Go](./847%20Shortest%20Path%20Visiting%20All%20Nodes.go) · [Rust](./847%20Shortest%20Path%20Visiting%20All%20Nodes.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[847 Shortest Path Visiting All Nodes.js](./847%20Shortest%20Path%20Visiting%20All%20Nodes.js)
 
 ```javascript
@@ -135,9 +137,88 @@ function shortestPathLength(graph) {
 }
 ```
 
+### Go
+
+> 源码：[847 Shortest Path Visiting All Nodes.go](./847%20Shortest%20Path%20Visiting%20All%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-visiting-all-nodes/description/
+
+func shortestPathLength(graph [][]int) int {
+	n := len(graph)
+	q := [][2]int{}
+	vis := make([][]bool, n)
+	for i := range vis {
+		vis[i] = make([]bool, 1<<n)
+		vis[i][1<<i] = true
+		q = append(q, [2]int{i, 1 << i})
+	}
+	for ans := 0; ; ans++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			i, st := p[0], p[1]
+			if st == (1<<n)-1 {
+				return ans
+			}
+			for _, j := range graph[i] {
+				nst := st | 1<<j
+				if !vis[j][nst] {
+					vis[j][nst] = true
+					q = append(q, [2]int{j, nst})
+				}
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[847 Shortest Path Visiting All Nodes.rs](./847%20Shortest%20Path%20Visiting%20All%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-visiting-all-nodes/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn shortest_path_length(graph: Vec<Vec<i32>>) -> i32 {
+        let n = graph.len();
+        let mut vis = vec![vec![false; 1 << n]; n];
+        let mut q = VecDeque::new();
+
+        // Initialize the queue
+        for i in 0..n {
+            q.push_back(((i, 1 << i), 0));
+            vis[i][1 << i] = true;
+        }
+
+        // Begin BFS
+        while !q.is_empty() {
+            let ((i, st), count) = q.pop_front().unwrap();
+            if st == (1 << n) - 1 {
+                return count;
+            }
+            // If the path has not been visited
+            for j in &graph[i] {
+                let nst = st | (1 << *j);
+                if !vis[*j as usize][nst] {
+                    q.push_back(((*j as usize, nst), count + 1));
+                    vis[*j as usize][nst] = true;
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #847](https://leetcode.cn/problems/shortest-path-visiting-all-nodes/description/) · [LeetCode #847](https://leetcode.com/problems/shortest-path-visiting-all-nodes/description/)。

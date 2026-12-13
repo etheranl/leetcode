@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-whether-two-strings-are-almost-equivalent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-whether-two-strings-are-almost-equivalent/description/) · [源码文件](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-whether-two-strings-are-almost-equivalent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-whether-two-strings-are-almost-equivalent/description/) | 源码：[JavaScript](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.js) · [Go](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.go) · [Rust](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2068 Check Whether Two Strings are Almost Equivalent.js](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.js)
 
 ```javascript
@@ -121,9 +123,58 @@ var checkAlmostEquivalent = function (word1, word2) {
 };
 ```
 
+### Go
+
+> 源码：[2068 Check Whether Two Strings are Almost Equivalent.go](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-whether-two-strings-are-almost-equivalent/description/
+
+func checkAlmostEquivalent(word1 string, word2 string) bool {
+	cnt := [26]int{}
+	for _, c := range word1 {
+		cnt[c-'a']++
+	}
+	for _, c := range word2 {
+		cnt[c-'a']--
+	}
+	for _, x := range cnt {
+		if x > 3 || x < -3 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2068 Check Whether Two Strings are Almost Equivalent.rs](./2068%20Check%20Whether%20Two%20Strings%20are%20Almost%20Equivalent.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-whether-two-strings-are-almost-equivalent/description/
+
+impl Solution {
+    pub fn check_almost_equivalent(word1: String, word2: String) -> bool {
+        let mut counts = [0_i8; 26];
+
+        for c in word1.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        for c in word2.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] -= 1;
+        }
+
+        counts.iter().all(|&count| matches!(count, -3..=3))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2068](https://leetcode.cn/problems/check-whether-two-strings-are-almost-equivalent/description/) · [LeetCode #2068](https://leetcode.com/problems/check-whether-two-strings-are-almost-equivalent/description/)。

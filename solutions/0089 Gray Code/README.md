@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/gray-code/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gray-code/description/) · [源码文件](./89%20Gray%20Code.js)
+> [力扣中文题面](https://leetcode.cn/problems/gray-code/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gray-code/description/) | 源码：[JavaScript](./89%20Gray%20Code.js) · [Go](./89%20Gray%20Code.go) · [Rust](./89%20Gray%20Code.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[89 Gray Code.js](./89%20Gray%20Code.js)
 
 ```javascript
@@ -144,9 +146,39 @@ var grayCode = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[89 Gray Code.go](./89%20Gray%20Code.go)
+
+```go
+// @desc see:https://leetcode.com/problems/gray-code/description/
+
+func grayCode(n int) (ans []int) {
+	for i := 0; i < 1<<n; i++ {
+		ans = append(ans, i^(i>>1))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[89 Gray Code.rs](./89%20Gray%20Code.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/gray-code/description/
+
+impl Solution {
+    pub fn gray_code(n: i32) -> Vec<i32> {
+        (0..1 << n).map(|i| i ^ (i >> 1)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #89](https://leetcode.cn/problems/gray-code/description/) · [LeetCode #89](https://leetcode.com/problems/gray-code/description/)。

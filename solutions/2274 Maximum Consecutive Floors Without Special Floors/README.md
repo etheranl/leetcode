@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-consecutive-floors-without-special-floors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-consecutive-floors-without-special-floors/description/) · [源码文件](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-consecutive-floors-without-special-floors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-consecutive-floors-without-special-floors/description/) | 源码：[JavaScript](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.js) · [Go](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.go) · [Rust](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2274 Maximum Consecutive Floors Without Special Floors.js](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.js)
 
 ```javascript
@@ -109,9 +111,54 @@ function maxConsecutive(bottom, top, special) {
 }
 ```
 
+### Go
+
+> 源码：[2274 Maximum Consecutive Floors Without Special Floors.go](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-consecutive-floors-without-special-floors/description/
+
+func maxConsecutive(bottom int, top int, special []int) int {
+	sort.Ints(special)
+	ans := max(special[0]-bottom, top-special[len(special)-1])
+	for i, x := range special[1:] {
+		ans = max(ans, x-special[i]-1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2274 Maximum Consecutive Floors Without Special Floors.rs](./2274%20Maximum%20Consecutive%20Floors%20Without%20Special%20Floors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-consecutive-floors-without-special-floors/description/
+
+impl Solution {
+    pub fn max_consecutive(bottom: i32, top: i32, special: Vec<i32>) -> i32 {
+        let (bottom, top) = (bottom.cast_unsigned(), top.cast_unsigned());
+        let mut special = special.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        special.sort_unstable();
+
+        let mut prev = bottom - 1;
+        let mut result = 0;
+
+        for floor in special {
+            result = result.max(floor - prev);
+            prev = floor;
+        }
+
+        (result - 1).max(top - prev) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2274](https://leetcode.cn/problems/maximum-consecutive-floors-without-special-floors/description/) · [LeetCode #2274](https://leetcode.com/problems/maximum-consecutive-floors-without-special-floors/description/)。

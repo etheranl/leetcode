@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`回溯`、`组合数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-all-subset-xor-totals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-all-subset-xor-totals/description/) · [源码文件](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-all-subset-xor-totals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-all-subset-xor-totals/description/) | 源码：[JavaScript](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.js) · [Go](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.go) · [Rust](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1863 Sum of All Subset XOR Totals.js](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.js)
 
 ```javascript
@@ -141,9 +143,58 @@ var subsetXORSum = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1863 Sum of All Subset XOR Totals.go](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-all-subset-xor-totals/description/
+
+func subsetXORSum(nums []int) (ans int) {
+	n := len(nums)
+	for i := 0; i < 1<<n; i++ {
+		s := 0
+		for j, x := range nums {
+			if i>>j&1 == 1 {
+				s ^= x
+			}
+		}
+		ans += s
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1863 Sum of All Subset XOR Totals.rs](./1863%20Sum%20of%20All%20Subset%20XOR%20Totals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-all-subset-xor-totals/description/
+
+impl Solution {
+    pub fn subset_xor_sum(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0;
+
+        for i in 0..(1 << n) {
+            let mut s = 0;
+            for j in 0..n {
+                if ((i >> j) & 1) == 1 {
+                    s ^= nums[j];
+                }
+            }
+            ans += s;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1863](https://leetcode.cn/problems/sum-of-all-subset-xor-totals/description/) · [LeetCode #1863](https://leetcode.com/problems/sum-of-all-subset-xor-totals/description/)。

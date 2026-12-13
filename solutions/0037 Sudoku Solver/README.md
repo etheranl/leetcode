@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`回溯`、`矩阵`、`X 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sudoku-solver/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sudoku-solver/description/) · [源码文件](./37%20Sudoku%20Solver.js)
+> [力扣中文题面](https://leetcode.cn/problems/sudoku-solver/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sudoku-solver/description/) | 源码：[JavaScript](./37%20Sudoku%20Solver.js) · [Go](./37%20Sudoku%20Solver.go) · [Rust](./37%20Sudoku%20Solver.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[37 Sudoku Solver.js](./37%20Sudoku%20Solver.js)
 
 ```javascript
@@ -157,9 +159,103 @@ var solveSudoku = function (board) {
 };
 ```
 
+### Go
+
+> 源码：[37 Sudoku Solver.go](./37%20Sudoku%20Solver.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sudoku-solver/description/
+
+func solveSudoku(board [][]byte) {
+	var row, col [9][9]bool
+	var block [3][3][9]bool
+	var t [][2]int
+	ok := false
+	for i := 0; i < 9; i++ {
+		for j := 0; j < 9; j++ {
+			if board[i][j] == '.' {
+				t = append(t, [2]int{i, j})
+			} else {
+				v := int(board[i][j] - '1')
+				row[i][v], col[j][v], block[i/3][j/3][v] = true, true, true
+			}
+		}
+	}
+	var dfs func(int)
+	dfs = func(k int) {
+		if k == len(t) {
+			ok = true
+			return
+		}
+		i, j := t[k][0], t[k][1]
+		for v := 0; v < 9; v++ {
+			if !row[i][v] && !col[j][v] && !block[i/3][j/3][v] {
+				row[i][v], col[j][v], block[i/3][j/3][v] = true, true, true
+				board[i][j] = byte(v + '1')
+				dfs(k + 1)
+				row[i][v], col[j][v], block[i/3][j/3][v] = false, false, false
+			}
+			if ok {
+				return
+			}
+		}
+	}
+	dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[37 Sudoku Solver.rs](./37%20Sudoku%20Solver.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sudoku-solver/description/
+
+impl Solution {
+    fn solve_sudoku_helper(board: &mut [Vec<char>], i: usize) -> Result<(), ()> {
+        if i == 81 {
+            Err(())
+        } else {
+            let row = i / 9;
+            let column = i % 9;
+
+            if board[row][column] == '.' {
+                let block_row = row / 3 * 3;
+                let block_column = column / 3 * 3;
+
+                for num in (b'1'..=b'9').map(char::from) {
+                    if !board[row].contains(&num)
+                        && (0..9).all(|i| board[i][column] != num)
+                        && board[block_row..block_row + 3]
+                            .iter()
+                            .all(|r| !r[block_column..block_column + 3].contains(&num))
+                    {
+                        board[row][column] = num;
+
+                        Self::solve_sudoku_helper(board, i + 1)?;
+                    }
+                }
+
+                board[row][column] = '.';
+
+                Ok(())
+            } else {
+                Self::solve_sudoku_helper(board, i + 1)
+            }
+        }
+    }
+
+    #[expect(clippy::ptr_arg, reason = "required")]
+    pub fn solve_sudoku(board: &mut Vec<Vec<char>>) {
+        Self::solve_sudoku_helper(board, 0).unwrap_err();
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #37](https://leetcode.cn/problems/sudoku-solver/description/) · [LeetCode #37](https://leetcode.com/problems/sudoku-solver/description/)。

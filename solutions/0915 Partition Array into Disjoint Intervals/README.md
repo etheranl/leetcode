@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-disjoint-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-disjoint-intervals/description/) · [源码文件](./915%20Partition%20Array%20into%20Disjoint%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-disjoint-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-disjoint-intervals/description/) | 源码：[JavaScript](./915%20Partition%20Array%20into%20Disjoint%20Intervals.js) · [Go](./915%20Partition%20Array%20into%20Disjoint%20Intervals.go) · [Rust](./915%20Partition%20Array%20into%20Disjoint%20Intervals.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[915 Partition Array into Disjoint Intervals.js](./915%20Partition%20Array%20into%20Disjoint%20Intervals.js)
 
 ```javascript
@@ -119,10 +121,64 @@ var partitionDisjoint = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[915 Partition Array into Disjoint Intervals.go](./915%20Partition%20Array%20into%20Disjoint%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-into-disjoint-intervals/description/
+
+func partitionDisjoint(nums []int) int {
+	n := len(nums)
+	mi := make([]int, n+1)
+	mi[n] = nums[n-1]
+	for i := n - 1; i >= 0; i-- {
+		mi[i] = min(nums[i], mi[i+1])
+	}
+	mx := 0
+	for i := 1; ; i++ {
+		v := nums[i-1]
+		mx = max(mx, v)
+		if mx <= mi[i] {
+			return i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[915 Partition Array into Disjoint Intervals.rs](./915%20Partition%20Array%20into%20Disjoint%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-into-disjoint-intervals/description/
+
+impl Solution {
+    pub fn partition_disjoint(nums: Vec<i32>) -> i32 {
+        let (&first, rest) = nums.split_first().unwrap();
+        let mut result = 1;
+        let mut result_max = first;
+        let mut max = first;
+
+        for (i, &num) in (2..).zip(rest) {
+            if num < result_max {
+                result = i;
+                result_max = max;
+            } else {
+                max = max.max(num);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #915](https://leetcode.cn/problems/partition-array-into-disjoint-intervals/description/) · [LeetCode #915](https://leetcode.com/problems/partition-array-into-disjoint-intervals/description/)。

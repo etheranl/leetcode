@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/) · [源码文件](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/) | 源码：[JavaScript](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.js) · [Go](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.go) · [Rust](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3944 Minimum Operations to Make Array Modulo Alternating II.js](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.js)
 
 ```javascript
@@ -172,10 +174,147 @@ var minOperations = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3944 Minimum Operations to Make Array Modulo Alternating II.go](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/
+
+import "math"
+
+func minOperations(nums []int, k int) int64 {
+	cnt0 := make([]int64, k)
+	cnt1 := make([]int64, k)
+	for i, v := range nums {
+		if i&1 != 0 {
+			cnt1[v%k]++
+		} else {
+			cnt0[v%k]++
+		}
+	}
+
+	half := k / 2
+	isOdd := (k & 1) != 0
+
+	top2Dist := func(cnt []int64) (int64, int, int64) {
+		var total, dist0 int64
+		for i := 0; i < k; i++ {
+			x := cnt[i]
+			total += x
+			d := i
+			if k-i < d {
+				d = k - i
+			}
+			dist0 += x * int64(d)
+		}
+		var c int64
+		for i := 1; i <= half; i++ {
+			c += cnt[i]
+		}
+
+		m1, id1 := dist0, 0
+		var m2 int64 = math.MaxInt64
+		prev := dist0
+		for i := 1; i < k; i++ {
+			midIdx := (i + half) % k
+			cur := prev - c + (total - c)
+			if isOdd {
+				cur -= cnt[midIdx]
+			}
+			c += cnt[midIdx] - cnt[i]
+			if cur < m1 {
+				m2 = m1
+				m1 = cur
+				id1 = i
+			} else if cur < m2 {
+				m2 = cur
+			}
+			prev = cur
+		}
+		return m1, id1, m2
+	}
+
+	a1, ia1, a2 := top2Dist(cnt0)
+	b1, ib1, b2 := top2Dist(cnt1)
+	if ia1 != ib1 {
+		return a1 + b1
+	}
+	if a1+b2 < a2+b1 {
+		return a1 + b2
+	}
+	return a2 + b1
+}
+```
+
+### Rust
+
+> 源码：[3944 Minimum Operations to Make Array Modulo Alternating II.rs](./3944%20Minimum%20Operations%20to%20Make%20Array%20Modulo%20Alternating%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i64 {
+        let k_us = k as usize;
+        let mut cnt0 = vec![0i64; k_us];
+        let mut cnt1 = vec![0i64; k_us];
+        for (i, x) in nums.into_iter().enumerate() {
+            let r = x.rem_euclid(k) as usize;
+            if i & 1 == 1 {
+                cnt1[r] += 1;
+            } else {
+                cnt0[r] += 1;
+            }
+        }
+
+        let half = k_us / 2;
+        let is_odd = (k_us & 1) == 1;
+
+        let top2_dist = |cnt: &[i64]| -> (i64, usize, i64) {
+            let mut total = 0i64;
+            let mut dist0 = 0i64;
+            for (i, &x) in cnt.iter().enumerate() {
+                total += x;
+                dist0 += x * (i.min(k_us - i) as i64);
+            }
+            let mut c: i64 = cnt[1..=half].iter().sum();
+
+            let mut m1 = dist0;
+            let mut id1 = 0usize;
+            let mut m2 = i64::MAX;
+            let mut prev = dist0;
+            for i in 1..k_us {
+                let mid_idx = (i + half) % k_us;
+                let cur = prev - c + (total - c) - if is_odd { cnt[mid_idx] } else { 0 };
+                c += cnt[mid_idx] - cnt[i];
+                if cur < m1 {
+                    m2 = m1;
+                    m1 = cur;
+                    id1 = i;
+                } else if cur < m2 {
+                    m2 = cur;
+                }
+                prev = cur;
+            }
+            (m1, id1, m2)
+        };
+
+        let (a1, ia1, a2) = top2_dist(&cnt0);
+        let (b1, ib1, b2) = top2_dist(&cnt1);
+        if ia1 != ib1 {
+            a1 + b1
+        } else {
+            (a1 + b2).min(a2 + b1)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3944](https://leetcode.cn/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/) · [LeetCode #3944](https://leetcode.com/problems/minimum-operations-to-make-array-modulo-alternating-ii/description/)。

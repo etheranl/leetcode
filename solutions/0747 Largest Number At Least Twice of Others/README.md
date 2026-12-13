@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-number-at-least-twice-of-others/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-at-least-twice-of-others/description/) · [源码文件](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-number-at-least-twice-of-others/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number-at-least-twice-of-others/description/) | 源码：[JavaScript](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.js) · [Go](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.go) · [Rust](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[747 Largest Number At Least Twice of Others.js](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.js)
 
 ```javascript
@@ -110,9 +112,63 @@ var dominantIndex = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[747 Largest Number At Least Twice of Others.go](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-number-at-least-twice-of-others/description/
+
+func dominantIndex(nums []int) int {
+	k := 0
+	for i, x := range nums {
+		if nums[k] < x {
+			k = i
+		}
+	}
+	for i, x := range nums {
+		if k != i && nums[k] < x*2 {
+			return -1
+		}
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[747 Largest Number At Least Twice of Others.rs](./747%20Largest%20Number%20At%20Least%20Twice%20of%20Others.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-number-at-least-twice-of-others/description/
+
+impl Solution {
+    pub fn dominant_index(nums: Vec<i32>) -> i32 {
+        let mut max = -1;
+        let mut max_index = -1;
+        let mut second_max = -1;
+
+        for (i, num) in (0..).zip(nums) {
+            if num > second_max {
+                if num > max {
+                    second_max = max;
+                    max = num;
+                    max_index = i;
+                } else {
+                    second_max = num;
+                }
+            }
+        }
+
+        if max >= second_max * 2 { max_index } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #747](https://leetcode.cn/problems/largest-number-at-least-twice-of-others/description/) · [LeetCode #747](https://leetcode.com/problems/largest-number-at-least-twice-of-others/description/)。

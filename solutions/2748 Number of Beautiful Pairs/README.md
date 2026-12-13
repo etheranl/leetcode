@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-pairs/description/) · [源码文件](./2748%20Number%20of%20Beautiful%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-beautiful-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-beautiful-pairs/description/) | 源码：[JavaScript](./2748%20Number%20of%20Beautiful%20Pairs.js) · [Go](./2748%20Number%20of%20Beautiful%20Pairs.go) · [Rust](./2748%20Number%20of%20Beautiful%20Pairs.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2748 Number of Beautiful Pairs.js](./2748%20Number%20of%20Beautiful%20Pairs.js)
 
 ```javascript
@@ -137,9 +139,78 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2748 Number of Beautiful Pairs.go](./2748%20Number%20of%20Beautiful%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-beautiful-pairs/description/
+
+func countBeautifulPairs(nums []int) (ans int) {
+	cnt := [10]int{}
+	for _, x := range nums {
+		for y := 0; y < 10; y++ {
+			if cnt[y] > 0 && gcd(x%10, y) == 1 {
+				ans += cnt[y]
+			}
+		}
+		for x > 9 {
+			x /= 10
+		}
+		cnt[x]++
+	}
+	return
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2748 Number of Beautiful Pairs.rs](./2748%20Number%20of%20Beautiful%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-beautiful-pairs/description/
+
+impl Solution {
+    pub fn count_beautiful_pairs(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let mut counts = [0; 10];
+
+        (0..).zip(nums).for_each(|(i, num)| {
+            let mut num = num.cast_unsigned();
+            let last = num % 10;
+
+            while num >= 10 {
+                num /= 10;
+            }
+
+            result += match last {
+                1 => i,
+                2 | 4 | 8 => counts[1] + counts[3] + counts[5] + counts[7] + counts[9],
+                3 | 9 => i - counts[3] - counts[6] - counts[9],
+                5 => i - counts[5],
+                6 => counts[1] + counts[5] + counts[7],
+                _ => i - counts[7],
+            };
+
+            counts[num as usize] += 1;
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2748](https://leetcode.cn/problems/number-of-beautiful-pairs/description/) · [LeetCode #2748](https://leetcode.com/problems/number-of-beautiful-pairs/description/)。

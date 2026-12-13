@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-odd-letters-from-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-odd-letters-from-number/description/) · [源码文件](./3581%20Count%20Odd%20Letters%20from%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-odd-letters-from-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-odd-letters-from-number/description/) | 源码：[JavaScript](./3581%20Count%20Odd%20Letters%20from%20Number.js) · [Go](./3581%20Count%20Odd%20Letters%20from%20Number.go) · [Rust](./3581%20Count%20Odd%20Letters%20from%20Number.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3581 Count Odd Letters from Number.js](./3581%20Count%20Odd%20Letters%20from%20Number.js)
 
 ```javascript
@@ -136,9 +138,88 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3581 Count Odd Letters from Number.go](./3581%20Count%20Odd%20Letters%20from%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-odd-letters-from-number/description/
+
+func countOddLetters(n int) int {
+	d := map[int]string{
+		0: "zero",
+		1: "one",
+		2: "two",
+		3: "three",
+		4: "four",
+		5: "five",
+		6: "six",
+		7: "seven",
+		8: "eight",
+		9: "nine",
+	}
+
+	mask := 0
+	for n > 0 {
+		x := n % 10
+		n /= 10
+		for _, c := range d[x] {
+			mask ^= 1 << (c - 'a')
+		}
+	}
+
+	return bits.OnesCount32(uint32(mask))
+}
+```
+
+### Rust
+
+> 源码：[3581 Count Odd Letters from Number.rs](./3581%20Count%20Odd%20Letters%20from%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-odd-letters-from-number/description/
+
+impl Solution {
+    pub fn count_odd_letters(mut n: i32) -> i32 {
+        use std::collections::HashMap;
+
+        let d: HashMap<i32, &str> = [
+            (0, "zero"),
+            (1, "one"),
+            (2, "two"),
+            (3, "three"),
+            (4, "four"),
+            (5, "five"),
+            (6, "six"),
+            (7, "seven"),
+            (8, "eight"),
+            (9, "nine"),
+        ]
+        .iter()
+        .cloned()
+        .collect();
+
+        let mut mask: u32 = 0;
+
+        while n > 0 {
+            let x = n % 10;
+            n /= 10;
+            if let Some(word) = d.get(&x) {
+                for c in word.chars() {
+                    let bit = 1 << (c as u8 - b'a');
+                    mask ^= bit as u32;
+                }
+            }
+        }
+
+        mask.count_ones() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3581](https://leetcode.cn/problems/count-odd-letters-from-number/description/) · [LeetCode #3581](https://leetcode.com/problems/count-odd-letters-from-number/description/)。

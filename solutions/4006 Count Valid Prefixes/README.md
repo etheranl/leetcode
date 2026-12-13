@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-prefixes/description/) · [源码文件](./4006%20Count%20Valid%20Prefixes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-prefixes/description/) | 源码：[JavaScript](./4006%20Count%20Valid%20Prefixes.js) · [Go](./4006%20Count%20Valid%20Prefixes.go) · [Rust](./4006%20Count%20Valid%20Prefixes.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4006 Count Valid Prefixes.js](./4006%20Count%20Valid%20Prefixes.js)
 
 ```javascript
@@ -139,9 +141,61 @@ function countValidPrefixes(s) {
 }
 ```
 
+### Go
+
+> 源码：[4006 Count Valid Prefixes.go](./4006%20Count%20Valid%20Prefixes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-prefixes/description/
+
+func countValidPrefixes(s string) int {
+	ans, t := 0, 0
+	for _, c := range s {
+		if c == '1' {
+			t++
+		} else {
+			t--
+		}
+		if t >= -1 && t <= 1 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4006 Count Valid Prefixes.rs](./4006%20Count%20Valid%20Prefixes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-prefixes/description/
+
+impl Solution {
+    pub fn count_valid_prefixes(s: String) -> i32 {
+        let mut zero_count = 0_u32;
+        let mut one_count = 0_u32;
+        let mut result = 0;
+
+        for c in s.bytes() {
+            if c == b'0' {
+                zero_count += 1;
+            } else {
+                one_count += 1;
+            }
+
+            result += i32::from(zero_count.abs_diff(one_count) < 2);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4006](https://leetcode.cn/problems/count-valid-prefixes/description/) · [LeetCode #4006](https://leetcode.com/problems/count-valid-prefixes/description/)。

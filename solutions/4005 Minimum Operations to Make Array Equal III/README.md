@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-iii/description/) · [源码文件](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-equal-iii/description/) | 源码：[JavaScript](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.js) · [Go](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.go) · [Rust](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4005 Minimum Operations to Make Array Equal III.js](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.js)
 
 ```javascript
@@ -164,10 +166,128 @@ var minOperations = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4005 Minimum Operations to Make Array Equal III.go](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-iii/description/
+
+import "math/bits"
+
+func minOperations(nums []int) int {
+	n := len(nums)
+	buckets := make([]map[int]int, 32)
+	var totals [32]int
+	for _, x := range nums {
+		l := bits.Len(uint(x))
+		if buckets[l] == nil {
+			buckets[l] = make(map[int]int)
+		}
+		buckets[l][x]++
+		totals[l]++
+	}
+	if totals[1] == n {
+		return 0
+	}
+
+	candidates := make([]int, 0)
+	for l := 2; l < 32; l++ {
+		if totals[l] == 0 {
+			continue
+		}
+		total := totals[l]
+		for x, c := range buckets[l] {
+			if c*2 > total {
+				candidates = append(candidates, x)
+				break
+			}
+		}
+	}
+
+	result := n
+	for _, target := range candidates {
+		c := 0
+		for _, x := range nums {
+			if x == target {
+				continue
+			}
+			if x%target == 0 || target%x == 0 {
+				c++
+			} else {
+				c += 2
+			}
+		}
+		if c < result {
+			result = c
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4005 Minimum Operations to Make Array Equal III.rs](./4005%20Minimum%20Operations%20to%20Make%20Array%20Equal%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-equal-iii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut buckets: Vec<HashMap<i32, usize>> = vec![HashMap::new(); 32];
+        let mut totals = [0usize; 32];
+
+        for &x in &nums {
+            let l = (32 - x.leading_zeros()) as usize;
+            *buckets[l].entry(x).or_insert(0) += 1;
+            totals[l] += 1;
+        }
+        if totals[1] == n {
+            return 0;
+        }
+
+        let mut candidates = Vec::new();
+        for l in 2..32 {
+            let total = totals[l];
+            if total == 0 {
+                continue;
+            }
+            for (&x, &c) in &buckets[l] {
+                if c * 2 > total {
+                    candidates.push(x);
+                    break;
+                }
+            }
+        }
+
+        let mut result = n as i32;
+        for target in candidates {
+            let mut c = 0i32;
+            for &x in &nums {
+                if x == target {
+                    continue;
+                }
+                if x % target == 0 || target % x == 0 {
+                    c += 1;
+                } else {
+                    c += 2;
+                }
+            }
+            result = result.min(c);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4005](https://leetcode.cn/problems/minimum-operations-to-make-array-equal-iii/description/) · [LeetCode #4005](https://leetcode.com/problems/minimum-operations-to-make-array-equal-iii/description/)。

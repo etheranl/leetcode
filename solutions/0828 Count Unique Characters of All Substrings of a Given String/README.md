@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/) · [源码文件](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/) | 源码：[JavaScript](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.js) · [Go](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.go) · [Rust](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[828 Count Unique Characters of All Substrings of a Given String.js](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.js)
 
 ```javascript
@@ -136,9 +138,59 @@ function uniqueLetterString(s) {
 }
 ```
 
+### Go
+
+> 源码：[828 Count Unique Characters of All Substrings of a Given String.go](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/
+
+func uniqueLetterString(s string) (ans int) {
+	d := make([][]int, 26)
+	for i := range d {
+		d[i] = []int{-1}
+	}
+	for i, c := range s {
+		d[c-'A'] = append(d[c-'A'], i)
+	}
+	for _, v := range d {
+		v = append(v, len(s))
+		for i := 1; i < len(v)-1; i++ {
+			ans += (v[i] - v[i-1]) * (v[i+1] - v[i])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[828 Count Unique Characters of All Substrings of a Given String.rs](./828%20Count%20Unique%20Characters%20of%20All%20Substrings%20of%20a%20Given%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/
+
+impl Solution {
+    pub fn unique_letter_string(s: String) -> i32 {
+        let mut d: Vec<Vec<i32>> = vec![vec![-1; 1]; 26];
+        for (i, c) in s.chars().enumerate() {
+            d[(c as usize) - ('A' as usize)].push(i as i32);
+        }
+        let mut ans = 0;
+        for v in d.iter_mut() {
+            v.push(s.len() as i32);
+            for i in 1..v.len() - 1 {
+                ans += (v[i] - v[i - 1]) * (v[i + 1] - v[i]);
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #828](https://leetcode.cn/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/) · [LeetCode #828](https://leetcode.com/problems/count-unique-characters-of-all-substrings-of-a-given-string/description/)。

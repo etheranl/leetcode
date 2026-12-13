@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-unfinished-tasks-after-each-shift/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-unfinished-tasks-after-each-shift/description/) · [源码文件](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-unfinished-tasks-after-each-shift/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-unfinished-tasks-after-each-shift/description/) | 源码：[JavaScript](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.js) · [Go](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.go) · [Rust](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4012 Count of Unfinished Tasks After Each Shift.js](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.js)
 
 ```javascript
@@ -196,9 +198,120 @@ function countTasks(tasks, shifts) {
 }
 ```
 
+### Go
+
+> 源码：[4012 Count of Unfinished Tasks After Each Shift.go](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-unfinished-tasks-after-each-shift/description/
+
+func countTasks(tasks []int, shifts []int) []int {
+	m := len(tasks)
+	n := len(shifts)
+
+	s := make([]int64, m+1)
+	for i := 0; i < m; i++ {
+		s[i+1] = s[i] + int64(tasks[i])
+	}
+
+	ans := make([]int, n)
+
+	i := 0
+	var cur int64 = 0
+
+	for j := 0; j < n; j++ {
+		if int64(shifts[j]) < int64(tasks[i])-cur {
+			cur += int64(shifts[j])
+			ans[j] = m - i
+		} else {
+			t := int64(shifts[j]) - (int64(tasks[i]) - cur)
+
+			if t >= s[m]-s[i+1] {
+				i = 0
+				cur = 0
+			} else {
+				l, r := i+1, m
+
+				for l < r {
+					mid := (l + r) >> 1
+					if t < s[mid+1]-s[i+1] {
+						r = mid
+					} else {
+						l = mid + 1
+					}
+				}
+
+				cur = t - (s[l] - s[i+1])
+				i = l
+				ans[j] = m - i
+			}
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4012 Count of Unfinished Tasks After Each Shift.rs](./4012%20Count%20of%20Unfinished%20Tasks%20After%20Each%20Shift.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-unfinished-tasks-after-each-shift/description/
+
+impl Solution {
+    pub fn count_tasks(tasks: Vec<i32>, shifts: Vec<i32>) -> Vec<i32> {
+        let m = tasks.len();
+        let n = shifts.len();
+
+        let mut s = vec![0i64; m + 1];
+        for i in 0..m {
+            s[i + 1] = s[i] + tasks[i] as i64;
+        }
+
+        let mut ans = vec![0i32; n];
+
+        let mut i = 0usize;
+        let mut cur = 0i64;
+
+        for j in 0..n {
+            if (shifts[j] as i64) < tasks[i] as i64 - cur {
+                cur += shifts[j] as i64;
+                ans[j] = (m - i) as i32;
+            } else {
+                let t = shifts[j] as i64 - (tasks[i] as i64 - cur);
+
+                if t >= s[m] - s[i + 1] {
+                    i = 0;
+                    cur = 0;
+                } else {
+                    let mut l = i + 1;
+                    let mut r = m;
+
+                    while l < r {
+                        let mid = (l + r) >> 1;
+                        if t < s[mid + 1] - s[i + 1] {
+                            r = mid;
+                        } else {
+                            l = mid + 1;
+                        }
+                    }
+
+                    cur = t - (s[l] - s[i + 1]);
+                    i = l;
+                    ans[j] = (m - i) as i32;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4012](https://leetcode.cn/problems/count-of-unfinished-tasks-after-each-shift/description/) · [LeetCode #4012](https://leetcode.com/problems/count-of-unfinished-tasks-after-each-shift/description/)。

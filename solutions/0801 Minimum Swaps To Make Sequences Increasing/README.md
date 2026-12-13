@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-make-sequences-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/description/) · [源码文件](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-make-sequences-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/description/) | 源码：[JavaScript](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.js) · [Go](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.go) · [Rust](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[801 Minimum Swaps To Make Sequences Increasing.js](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.js)
 
 ```javascript
@@ -151,9 +153,73 @@ function minSwap(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[801 Minimum Swaps To Make Sequences Increasing.go](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/description/
+
+func minSwap(nums1 []int, nums2 []int) int {
+	a, b, n := 0, 1, len(nums1)
+	for i := 1; i < n; i++ {
+		x, y := a, b
+		if nums1[i-1] >= nums1[i] || nums2[i-1] >= nums2[i] {
+			a, b = y, x+1
+		} else {
+			b = y + 1
+			if nums1[i-1] < nums2[i] && nums2[i-1] < nums1[i] {
+				a = min(a, y)
+				b = min(b, x+1)
+			}
+		}
+	}
+	return min(a, b)
+}
+```
+
+### Rust
+
+> 源码：[801 Minimum Swaps To Make Sequences Increasing.rs](./801%20Minimum%20Swaps%20To%20Make%20Sequences%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/description/
+
+impl Solution {
+    pub fn min_swap(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut min_swap_1 = 0_u32;
+        let mut min_swap_2 = 0_u32;
+        let mut prev_left = i32::MIN;
+        let mut prev_right = i32::MIN;
+
+        for (&left, &right) in nums1.iter().zip(&nums2) {
+            let (new_min_swap_1, new_min_swap_2) = if left > prev_left && right > prev_right {
+                if left > prev_right && right > prev_left {
+                    let new_min_swap_1 = min_swap_1.min(min_swap_2);
+
+                    (new_min_swap_1, new_min_swap_1 + 1)
+                } else {
+                    (min_swap_1, min_swap_2 + 1)
+                }
+            } else {
+                (min_swap_2, min_swap_1 + 1)
+            };
+
+            min_swap_1 = new_min_swap_1;
+            min_swap_2 = new_min_swap_2;
+            prev_left = left;
+            prev_right = right;
+        }
+
+        min_swap_1.min(min_swap_2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #801](https://leetcode.cn/problems/minimum-swaps-to-make-sequences-increasing/description/) · [LeetCode #801](https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/description/)。

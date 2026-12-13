@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-meals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-meals/description/) · [源码文件](./1711%20Count%20Good%20Meals.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-meals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-meals/description/) | 源码：[JavaScript](./1711%20Count%20Good%20Meals.js) · [Go](./1711%20Count%20Good%20Meals.go) · [Rust](./1711%20Count%20Good%20Meals.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1711 Count Good Meals.js](./1711%20Count%20Good%20Meals.js)
 
 ```javascript
@@ -148,10 +150,70 @@ var countPairs = function(deliciousness) {
 };
 ```
 
+### Go
+
+> 源码：[1711 Count Good Meals.go](./1711%20Count%20Good%20Meals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-meals/description/
+
+func countPairs(deliciousness []int) (ans int) {
+	mx := slices.Max(deliciousness) << 1
+	const mod int = 1e9 + 7
+	cnt := map[int]int{}
+	for _, d := range deliciousness {
+		for s := 1; s <= mx; s <<= 1 {
+			ans = (ans + cnt[s-d]) % mod
+		}
+		cnt[d]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1711 Count Good Meals.rs](./1711%20Count%20Good%20Meals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-meals/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_pairs(deliciousness: Vec<i32>) -> i32 {
+        let max = deliciousness.iter().fold(0, |max, &x| u32::max(max, x.cast_unsigned()));
+        let mut result = 0_u32;
+
+        if max != 0 {
+            let max_sum = 1_u32 << (32 - max.leading_zeros());
+            let mut counts = HashMap::new();
+
+            for x in deliciousness {
+                let x = x.cast_unsigned();
+                let mut sum = x.next_power_of_two();
+
+                while sum <= max_sum {
+                    result += counts.get(&(sum - x)).copied().unwrap_or(0);
+                    result = result.checked_sub(1_000_000_007).unwrap_or(result);
+
+                    sum <<= 1;
+                }
+
+                counts.entry(x).and_modify(|count| *count += 1).or_insert(1);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1711](https://leetcode.cn/problems/count-good-meals/description/) · [LeetCode #1711](https://leetcode.com/problems/count-good-meals/description/)。

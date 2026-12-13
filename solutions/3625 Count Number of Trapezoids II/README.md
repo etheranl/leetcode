@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-trapezoids-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-trapezoids-ii/description/) · [源码文件](./3625%20Count%20Number%20of%20Trapezoids%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-trapezoids-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-trapezoids-ii/description/) | 源码：[JavaScript](./3625%20Count%20Number%20of%20Trapezoids%20II.js) · [Go](./3625%20Count%20Number%20of%20Trapezoids%20II.go) · [Rust](./3625%20Count%20Number%20of%20Trapezoids%20II.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3625 Count Number of Trapezoids II.js](./3625%20Count%20Number%20of%20Trapezoids%20II.js)
 
 ```javascript
@@ -185,9 +187,141 @@ function countTrapezoids(points) {
 }
 ```
 
+### Go
+
+> 源码：[3625 Count Number of Trapezoids II.go](./3625%20Count%20Number%20of%20Trapezoids%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-trapezoids-ii/description/
+
+func countTrapezoids(points [][]int) int {
+	n := len(points)
+	cnt1 := make(map[float64]map[float64]int, n*n)
+	cnt2 := make(map[int]map[float64]int, n*n)
+
+	for i := 0; i < n; i++ {
+		x1, y1 := points[i][0], points[i][1]
+		for j := 0; j < i; j++ {
+			x2, y2 := points[j][0], points[j][1]
+			dx, dy := x2-x1, y2-y1
+
+			var k, b float64
+			if dx == 0 {
+				k = 1e9
+				b = float64(x1)
+			} else {
+				k = float64(dy) / float64(dx)
+				b = float64(int64(y1)*int64(dx)-int64(x1)*int64(dy)) / float64(dx)
+			}
+
+			if cnt1[k] == nil {
+				cnt1[k] = make(map[float64]int)
+			}
+			cnt1[k][b]++
+
+			p := (x1+x2+2000)*4001 + (y1 + y2 + 2000)
+			if cnt2[p] == nil {
+				cnt2[p] = make(map[float64]int)
+			}
+			cnt2[p][k]++
+		}
+	}
+
+	ans := 0
+	for _, e := range cnt1 {
+		s := 0
+		for _, t := range e {
+			ans += s * t
+			s += t
+		}
+	}
+	for _, e := range cnt2 {
+		s := 0
+		for _, t := range e {
+			ans -= s * t
+			s += t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3625 Count Number of Trapezoids II.rs](./3625%20Count%20Number%20of%20Trapezoids%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-trapezoids-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_trapezoids(points: Vec<Vec<i32>>) -> i32 {
+        fn gcd(mut a: i64, mut b: i64) -> i64 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        let n = points.len();
+        let mut cnt1: HashMap<(i64, i64), HashMap<i64, i64>> = HashMap::new();
+        let mut cnt2: HashMap<(i32, i32), HashMap<(i64, i64), i64>> = HashMap::new();
+
+        for i in 0..n {
+            let (x1, y1) = (points[i][0] as i64, points[i][1] as i64);
+            for j in 0..i {
+                let (x2, y2) = (points[j][0] as i64, points[j][1] as i64);
+                let mut dx = x2 - x1;
+                let mut dy = y2 - y1;
+                if dx == 0 {
+                    dy = 1;
+                } else if dy == 0 {
+                    dx = 1;
+                } else {
+                    if dx < 0 {
+                        dx = -dx;
+                        dy = -dy;
+                    }
+                    let g = gcd(dx, dy.abs());
+                    dx /= g;
+                    dy /= g;
+                }
+
+                let slope = (dx, dy);
+                let intercept = dy * x1 - dx * y1;
+                *cnt1.entry(slope).or_default().entry(intercept).or_insert(0) += 1;
+
+                let mid = ((x1 + x2) as i32, (y1 + y2) as i32);
+                *cnt2.entry(mid).or_default().entry(slope).or_insert(0) += 1;
+            }
+        }
+
+        let mut ans = 0i64;
+        for e in cnt1.values() {
+            let mut s = 0i64;
+            for &t in e.values() {
+                ans += s * t;
+                s += t;
+            }
+        }
+        for e in cnt2.values() {
+            let mut s = 0i64;
+            for &t in e.values() {
+                ans -= s * t;
+                s += t;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3625](https://leetcode.cn/problems/count-number-of-trapezoids-ii/description/) · [LeetCode #3625](https://leetcode.com/problems/count-number-of-trapezoids-ii/description/)。

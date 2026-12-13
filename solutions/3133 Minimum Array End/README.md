@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-array-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-end/description/) · [源码文件](./3133%20Minimum%20Array%20End.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-array-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-end/description/) | 源码：[JavaScript](./3133%20Minimum%20Array%20End.js) · [Go](./3133%20Minimum%20Array%20End.go) · [Rust](./3133%20Minimum%20Array%20End.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3133 Minimum Array End.js](./3133%20Minimum%20Array%20End.js)
 
 ```javascript
@@ -130,9 +132,59 @@ function minEnd(n, x) {
 }
 ```
 
+### Go
+
+> 源码：[3133 Minimum Array End.go](./3133%20Minimum%20Array%20End.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-array-end/description/
+
+func minEnd(n int, x int) (ans int64) {
+	n--
+	ans = int64(x)
+	for i := 0; i < 31; i++ {
+		if x>>i&1 == 0 {
+			ans |= int64((n & 1) << i)
+			n >>= 1
+		}
+	}
+	ans |= int64(n) << 31
+	return
+}
+```
+
+### Rust
+
+> 源码：[3133 Minimum Array End.rs](./3133%20Minimum%20Array%20End.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-array-end/description/
+
+impl Solution {
+    pub fn min_end(n: i32, x: i32) -> i64 {
+        let mut extra = u64::from(n.cast_unsigned() - 1);
+        let mut result = u64::from(x.cast_unsigned());
+        let mut processed = 0;
+
+        while extra != 0 {
+            processed += (result >> processed).trailing_ones();
+
+            let zeroes = (result >> processed).trailing_zeros();
+
+            result |= (extra & u64::unbounded_shl(1, zeroes).wrapping_sub(1)) << processed;
+            extra = u64::unbounded_shr(extra, zeroes);
+            processed += zeroes;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3133](https://leetcode.cn/problems/minimum-array-end/description/) · [LeetCode #3133](https://leetcode.com/problems/minimum-array-end/description/)。

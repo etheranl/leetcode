@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-starting-and-ending-with-given-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-starting-and-ending-with-given-character/description/) · [源码文件](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-starting-and-ending-with-given-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-starting-and-ending-with-given-character/description/) | 源码：[JavaScript](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.js) · [Go](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.go) · [Rust](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3084 Count Substrings Starting and Ending with Given Character.js](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.js)
 
 ```javascript
@@ -110,9 +112,40 @@ function countSubstrings(s, c) {
 }
 ```
 
+### Go
+
+> 源码：[3084 Count Substrings Starting and Ending with Given Character.go](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-starting-and-ending-with-given-character/description/
+
+func countSubstrings(s string, c byte) int64 {
+	cnt := int64(strings.Count(s, string(c)))
+	return cnt + cnt*(cnt-1)/2
+}
+```
+
+### Rust
+
+> 源码：[3084 Count Substrings Starting and Ending with Given Character.rs](./3084%20Count%20Substrings%20Starting%20and%20Ending%20with%20Given%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-starting-and-ending-with-given-character/description/
+
+impl Solution {
+    pub fn count_substrings(s: String, c: char) -> i64 {
+        let c = c as u8;
+        let count = u64::from(s.bytes().fold(0, |sum, x| sum + u32::from(x == c)));
+
+        (count * (count + 1) / 2).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3084](https://leetcode.cn/problems/count-substrings-starting-and-ending-with-given-character/description/) · [LeetCode #3084](https://leetcode.com/problems/count-substrings-starting-and-ending-with-given-character/description/)。

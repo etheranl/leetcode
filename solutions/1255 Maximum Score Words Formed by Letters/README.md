@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`动态规划`、`回溯`、`位掩码`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-words-formed-by-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-words-formed-by-letters/description/) · [源码文件](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-words-formed-by-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-words-formed-by-letters/description/) | 源码：[JavaScript](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.js) · [Go](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.go) · [Rust](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1255 Maximum Score Words Formed by Letters.js](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.js)
 
 ```javascript
@@ -161,10 +163,110 @@ var maxScoreWords = function(words, letters, score) {
 };
 ```
 
+### Go
+
+> 源码：[1255 Maximum Score Words Formed by Letters.go](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-words-formed-by-letters/description/
+
+func maxScoreWords(words []string, letters []byte, score []int) (ans int) {
+	cnt := [26]int{}
+	for _, c := range letters {
+		cnt[c-'a']++
+	}
+	n := len(words)
+	for i := 0; i < 1<<n; i++ {
+		cur := [26]int{}
+		for j := 0; j < n; j++ {
+			if i>>j&1 == 1 {
+				for _, c := range words[j] {
+					cur[c-'a']++
+				}
+			}
+		}
+		ok := true
+		t := 0
+		for i, v := range cur {
+			if v > cnt[i] {
+				ok = false
+				break
+			}
+			t += v * score[i]
+		}
+		if ok && ans < t {
+			ans = t
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1255 Maximum Score Words Formed by Letters.rs](./1255%20Maximum%20Score%20Words%20Formed%20by%20Letters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-words-formed-by-letters/description/
+
+use std::slice::Iter;
+
+impl Solution {
+    fn helper(scores: &[u8; 26], score: u32, mut words: Iter<String>, letters: &mut [u8; 26], result: &mut u32) {
+        if let Some(word) = words.next().map(String::as_str) {
+            let mut counts = [0; 26];
+
+            for c in word.bytes() {
+                counts[usize::from(c) - usize::from(b'a')] += 1;
+            }
+
+            if letters.iter().zip(counts).all(|(lhs, rhs)| *lhs >= rhs) {
+                for (lhs, rhs) in letters.iter_mut().zip(counts) {
+                    *lhs -= rhs;
+                }
+
+                let new_score = score
+                    + counts
+                        .iter()
+                        .zip(scores)
+                        .map(|(&count, &score)| u32::from(count) * u32::from(score))
+                        .sum::<u32>();
+
+                Self::helper(scores, new_score, words.clone(), letters, result);
+
+                for (lhs, rhs) in letters.iter_mut().zip(counts) {
+                    *lhs += rhs;
+                }
+            }
+
+            Self::helper(scores, score, words, letters, result);
+        } else {
+            *result = (*result).max(score);
+        }
+    }
+
+    pub fn max_score_words(words: Vec<String>, letters: Vec<char>, score: Vec<i32>) -> i32 {
+        let mut new_letters = [0; 26];
+
+        for c in letters {
+            new_letters[c as usize - usize::from(b'a')] += 1;
+        }
+
+        let scores = <[_; 26]>::map(score.try_into().ok().unwrap(), |score| score as u8);
+        let mut result = 0;
+
+        Self::helper(&scores, 0, words.iter(), &mut new_letters, &mut result);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1255](https://leetcode.cn/problems/maximum-score-words-formed-by-letters/description/) · [LeetCode #1255](https://leetcode.com/problems/maximum-score-words-formed-by-letters/description/)。

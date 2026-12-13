@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cherry-pickup/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cherry-pickup/description/) · [源码文件](./741%20Cherry%20Pickup.js)
+> [力扣中文题面](https://leetcode.cn/problems/cherry-pickup/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cherry-pickup/description/) | 源码：[JavaScript](./741%20Cherry%20Pickup.js) · [Go](./741%20Cherry%20Pickup.go) · [Rust](./741%20Cherry%20Pickup.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[741 Cherry Pickup.js](./741%20Cherry%20Pickup.js)
 
 ```javascript
@@ -169,9 +171,150 @@ var cherryPickup = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[741 Cherry Pickup.go](./741%20Cherry%20Pickup.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cherry-pickup/description/
+
+func cherryPickup(grid [][]int) int {
+	n := len(grid)
+	f := make([][][]int, (n<<1)-1)
+	for i := range f {
+		f[i] = make([][]int, n)
+		for j := range f[i] {
+			f[i][j] = make([]int, n)
+		}
+	}
+	f[0][0][0] = grid[0][0]
+	for k := 1; k < (n<<1)-1; k++ {
+		for i1 := 0; i1 < n; i1++ {
+			for i2 := 0; i2 < n; i2++ {
+				f[k][i1][i2] = int(-1e9)
+				j1, j2 := k-i1, k-i2
+				if j1 < 0 || j1 >= n || j2 < 0 || j2 >= n || grid[i1][j1] == -1 || grid[i2][j2] == -1 {
+					continue
+				}
+				t := grid[i1][j1]
+				if i1 != i2 {
+					t += grid[i2][j2]
+				}
+				for x1 := i1 - 1; x1 <= i1; x1++ {
+					for x2 := i2 - 1; x2 <= i2; x2++ {
+						if x1 >= 0 && x2 >= 0 {
+							f[k][i1][i2] = max(f[k][i1][i2], f[k-1][x1][x2]+t)
+						}
+					}
+				}
+			}
+		}
+	}
+	return max(0, f[n*2-2][n-1][n-1])
+}
+```
+
+### Rust
+
+> 源码：[741 Cherry Pickup.rs](./741%20Cherry%20Pickup.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cherry-pickup/description/
+
+impl Solution {
+    pub fn cherry_pickup(grid: Vec<Vec<i32>>) -> i32 {
+        let first = grid[0][0];
+
+        if first == -1 {
+            return 0;
+        }
+
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut cache = vec![0; rows * rows];
+
+        cache[0] = first;
+
+        for step in 1..rows + columns - 1 {
+            let max_y = step.min(rows - 1);
+            let mut connected = false;
+
+            for y_1 in (step.saturating_sub(columns - 1)..=max_y).rev() {
+                let x_1 = step - y_1;
+                let value_1 = grid[y_1][x_1];
+
+                if value_1 == -1 {
+                    for x in &mut cache[rows * y_1 + y_1..=rows * y_1 + max_y] {
+                        *x = -1;
+                    }
+                } else {
+                    // y_1 < y_2.
+
+                    for y_2 in (y_1 + 1..=max_y).rev() {
+                        let x_2 = step - y_2;
+                        let value_2 = grid[y_2][x_2];
+                        let mut max_count = -1;
+
+                        if value_2 != -1 {
+                            for (prev_y_1, prev_y_2) in [
+                                (y_1.wrapping_sub(1), y_2.wrapping_sub(1)),
+                                (y_1.wrapping_sub(1), y_2),
+                                (y_1, y_2.wrapping_sub(1)),
+                                (y_1, y_2),
+                            ] {
+                                if prev_y_1 < rows && prev_y_2 < rows.min(step) {
+                                    max_count = max_count.max(cache[rows * prev_y_1 + prev_y_2]);
+                                }
+                            }
+
+                            if max_count != -1 {
+                                max_count += value_1 + value_2;
+                            }
+                        }
+
+                        cache[rows * y_1 + y_2] = max_count;
+                        connected |= max_count != -1;
+                    }
+
+                    // y_1 == y_2.
+
+                    {
+                        let mut max_count = -1;
+
+                        for (prev_y_1, prev_y_2) in [
+                            (y_1.wrapping_sub(1), y_1.wrapping_sub(1)),
+                            (y_1.wrapping_sub(1), y_1),
+                            (y_1, y_1),
+                        ] {
+                            if prev_y_1 < rows && prev_y_2 < rows.min(step) {
+                                max_count = max_count.max(cache[rows * prev_y_1 + prev_y_2]);
+                            }
+                        }
+
+                        if max_count != -1 {
+                            max_count += value_1;
+                        }
+
+                        cache[rows * y_1 + y_1] = max_count;
+                        connected |= max_count != -1;
+                    }
+                }
+            }
+
+            if !connected {
+                return 0;
+            }
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #741](https://leetcode.cn/problems/cherry-pickup/description/) · [LeetCode #741](https://leetcode.com/problems/cherry-pickup/description/)。

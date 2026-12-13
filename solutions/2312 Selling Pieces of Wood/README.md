@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/selling-pieces-of-wood/description/) · [LeetCode 英文题面](https://leetcode.com/problems/selling-pieces-of-wood/description/) · [源码文件](./2312%20Selling%20Pieces%20of%20Wood.js)
+> [力扣中文题面](https://leetcode.cn/problems/selling-pieces-of-wood/description/) · [LeetCode 英文题面](https://leetcode.com/problems/selling-pieces-of-wood/description/) | 源码：[JavaScript](./2312%20Selling%20Pieces%20of%20Wood.js) · [Go](./2312%20Selling%20Pieces%20of%20Wood.go) · [Rust](./2312%20Selling%20Pieces%20of%20Wood.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2312 Selling Pieces of Wood.js](./2312%20Selling%20Pieces%20of%20Wood.js)
 
 ```javascript
@@ -163,9 +165,97 @@ function sellingWood(m, n, prices) {
 }
 ```
 
+### Go
+
+> 源码：[2312 Selling Pieces of Wood.go](./2312%20Selling%20Pieces%20of%20Wood.go)
+
+```go
+// @desc see:https://leetcode.com/problems/selling-pieces-of-wood/description/
+
+func sellingWood(m int, n int, prices [][]int) int64 {
+	f := make([][]int64, m+1)
+	d := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int64, n+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+		d[i] = make([]int, n+1)
+	}
+	for _, p := range prices {
+		d[p[0]][p[1]] = p[2]
+	}
+	var dfs func(int, int) int64
+	dfs = func(h, w int) int64 {
+		if f[h][w] != -1 {
+			return f[h][w]
+		}
+		ans := int64(d[h][w])
+		for i := 1; i < h/2+1; i++ {
+			ans = max(ans, dfs(i, w)+dfs(h-i, w))
+		}
+		for i := 1; i < w/2+1; i++ {
+			ans = max(ans, dfs(h, i)+dfs(h, w-i))
+		}
+		f[h][w] = ans
+		return ans
+	}
+	return dfs(m, n)
+}
+```
+
+### Rust
+
+> 源码：[2312 Selling Pieces of Wood.rs](./2312%20Selling%20Pieces%20of%20Wood.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/selling-pieces-of-wood/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn selling_wood(m: i32, n: i32, prices: Vec<Vec<i32>>) -> i64 {
+        let m = m.cast_unsigned() as usize;
+        let n = n.cast_unsigned() as usize;
+        let mut cache = vec![0_u64; n * m].into_boxed_slice();
+
+        for price in prices {
+            let [height, width, price] = price.try_into().ok().unwrap();
+
+            cache[n * (height.cast_unsigned() as usize - 1) + width.cast_unsigned() as usize - 1] =
+                u64::from(price.cast_unsigned());
+        }
+
+        let mut row_start = 0;
+
+        for y in 0..m {
+            for x in 0..n {
+                let index = row_start + x;
+                let mut max_price = cache[index];
+
+                iter::zip(cache[x..].iter().step_by(n), cache[x..index].iter().step_by(n).rev())
+                    .take(y.div_ceil(2))
+                    .for_each(|(left, right)| max_price = max_price.max(left + right));
+
+                iter::zip(&cache[row_start..], cache[..index].iter().rev())
+                    .take(x.div_ceil(2))
+                    .for_each(|(left, right)| max_price = max_price.max(left + right));
+
+                cache[index] = max_price;
+            }
+
+            row_start += n;
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2312](https://leetcode.cn/problems/selling-pieces-of-wood/description/) · [LeetCode #2312](https://leetcode.com/problems/selling-pieces-of-wood/description/)。

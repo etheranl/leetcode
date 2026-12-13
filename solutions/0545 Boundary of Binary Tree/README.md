@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/boundary-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/boundary-of-binary-tree/description/) · [源码文件](./545%20Boundary%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/boundary-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/boundary-of-binary-tree/description/) | 源码：[JavaScript](./545%20Boundary%20of%20Binary%20Tree.js) · [Go](./545%20Boundary%20of%20Binary%20Tree.go) · [Rust](./545%20Boundary%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[545 Boundary of Binary Tree.js](./545%20Boundary%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -193,9 +195,152 @@ var boundaryOfBinaryTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[545 Boundary of Binary Tree.go](./545%20Boundary%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/boundary-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func boundaryOfBinaryTree(root *TreeNode) []int {
+	ans := []int{root.Val}
+	if root.Left == root.Right {
+		return ans
+	}
+
+	left, leaves, right := []int{}, []int{}, []int{}
+
+	var dfs func(nums *[]int, root *TreeNode, i int)
+	dfs = func(nums *[]int, root *TreeNode, i int) {
+		if root == nil {
+			return
+		}
+		if i == 0 {
+			if root.Left != root.Right {
+				*nums = append(*nums, root.Val)
+				if root.Left != nil {
+					dfs(nums, root.Left, i)
+				} else {
+					dfs(nums, root.Right, i)
+				}
+			}
+		} else if i == 1 {
+			if root.Left == root.Right {
+				*nums = append(*nums, root.Val)
+			} else {
+				dfs(nums, root.Left, i)
+				dfs(nums, root.Right, i)
+			}
+		} else {
+			if root.Left != root.Right {
+				*nums = append(*nums, root.Val)
+				if root.Right != nil {
+					dfs(nums, root.Right, i)
+				} else {
+					dfs(nums, root.Left, i)
+				}
+			}
+		}
+	}
+
+	dfs(&left, root.Left, 0)
+	dfs(&leaves, root, 1)
+	dfs(&right, root.Right, 2)
+
+	ans = append(ans, left...)
+	ans = append(ans, leaves...)
+	for i := len(right) - 1; i >= 0; i-- {
+		ans = append(ans, right[i])
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[545 Boundary of Binary Tree.rs](./545%20Boundary%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/boundary-of-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn boundary_of_binary_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, kind: u8, out: &mut Vec<i32>) {
+            let Some(rc) = node else {
+                return;
+            };
+            let n = rc.borrow();
+            let is_leaf = n.left.is_none() && n.right.is_none();
+            match kind {
+                0 => {
+                    if !is_leaf {
+                        out.push(n.val);
+                        if n.left.is_some() {
+                            dfs(&n.left, 0, out);
+                        } else {
+                            dfs(&n.right, 0, out);
+                        }
+                    }
+                }
+                1 => {
+                    if is_leaf {
+                        out.push(n.val);
+                    } else {
+                        dfs(&n.left, 1, out);
+                        dfs(&n.right, 1, out);
+                    }
+                }
+                _ => {
+                    if !is_leaf {
+                        out.push(n.val);
+                        if n.right.is_some() {
+                            dfs(&n.right, 2, out);
+                        } else {
+                            dfs(&n.left, 2, out);
+                        }
+                    }
+                }
+            }
+        }
+
+        let Some(root_rc) = root else {
+            return Vec::new();
+        };
+        let r = root_rc.borrow();
+        let mut ans = vec![r.val];
+        if r.left.is_none() && r.right.is_none() {
+            return ans;
+        }
+        let mut left = Vec::new();
+        let mut leaves = Vec::new();
+        let mut right = Vec::new();
+        dfs(&r.left, 0, &mut left);
+        dfs(&Some(root_rc.clone()), 1, &mut leaves);
+        dfs(&r.right, 2, &mut right);
+        ans.extend(left);
+        ans.extend(leaves);
+        ans.extend(right.into_iter().rev());
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #545](https://leetcode.cn/problems/boundary-of-binary-tree/description/) · [LeetCode #545](https://leetcode.com/problems/boundary-of-binary-tree/description/)。

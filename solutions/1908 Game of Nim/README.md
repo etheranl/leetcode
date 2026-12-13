@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`、`数学`、`动态规划`、`博弈`、`Nim 游戏`、`无偏博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/game-of-nim/description/) · [LeetCode 英文题面](https://leetcode.com/problems/game-of-nim/description/) · [源码文件](./1908%20Game%20of%20Nim.js)
+> [力扣中文题面](https://leetcode.cn/problems/game-of-nim/description/) · [LeetCode 英文题面](https://leetcode.com/problems/game-of-nim/description/) | 源码：[JavaScript](./1908%20Game%20of%20Nim.js) · [Go](./1908%20Game%20of%20Nim.go) · [Rust](./1908%20Game%20of%20Nim.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1908 Game of Nim.js](./1908%20Game%20of%20Nim.js)
 
 ```javascript
@@ -157,9 +159,68 @@ function nimGame(piles) {
 }
 ```
 
+### Go
+
+> 源码：[1908 Game of Nim.go](./1908%20Game%20of%20Nim.go)
+
+```go
+// @desc see:https://leetcode.com/problems/game-of-nim/description/
+
+func nimGame(piles []int) bool {
+	memo := map[int]bool{}
+	p := make([]int, 8)
+	p[0] = 1
+	for i := 1; i < 8; i++ {
+		p[i] = p[i-1] * 8
+	}
+	f := func(piles []int) int {
+		st := 0
+		for i, x := range piles {
+			st += x * p[i]
+		}
+		return st
+	}
+	var dfs func(piles []int) bool
+	dfs = func(piles []int) bool {
+		st := f(piles)
+		if v, ok := memo[st]; ok {
+			return v
+		}
+		for i, x := range piles {
+			for j := 1; j <= x; j++ {
+				piles[i] -= j
+				if !dfs(piles) {
+					piles[i] += j
+					memo[st] = true
+					return true
+				}
+				piles[i] += j
+			}
+		}
+		memo[st] = false
+		return false
+	}
+	return dfs(piles)
+}
+```
+
+### Rust
+
+> 源码：[1908 Game of Nim.rs](./1908%20Game%20of%20Nim.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/game-of-nim/description/
+
+impl Solution {
+    pub fn nim_game(piles: Vec<i32>) -> bool {
+        piles.into_iter().fold(0, |acc, x| acc ^ x) != 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1908](https://leetcode.cn/problems/game-of-nim/description/) · [LeetCode #1908](https://leetcode.com/problems/game-of-nim/description/)。

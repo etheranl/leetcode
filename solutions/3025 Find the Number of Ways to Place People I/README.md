@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/description/) · [源码文件](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/description/) | 源码：[JavaScript](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.js) · [Go](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.go) · [Rust](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3025 Find the Number of Ways to Place People I.js](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.js)
 
 ```javascript
@@ -174,9 +176,70 @@ function numberOfPairs(points) {
 }
 ```
 
+### Go
+
+> 源码：[3025 Find the Number of Ways to Place People I.go](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/description/
+
+func numberOfPairs(points [][]int) (ans int) {
+	sort.Slice(points, func(i, j int) bool {
+		return points[i][0] < points[j][0] || points[i][0] == points[j][0] && points[j][1] < points[i][1]
+	})
+	for i, p1 := range points {
+		y1 := p1[1]
+		maxY := math.MinInt32
+		for _, p2 := range points[i+1:] {
+			y2 := p2[1]
+			if maxY < y2 && y2 <= y1 {
+				maxY = y2
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3025 Find the Number of Ways to Place People I.rs](./3025%20Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/description/
+
+impl Solution {
+    pub fn number_of_pairs(mut points: Vec<Vec<i32>>) -> i32 {
+        points.sort_by(|a, b| {
+            if a[0] == b[0] {
+                b[1].cmp(&a[1])
+            } else {
+                a[0].cmp(&b[0])
+            }
+        });
+
+        let n = points.len();
+        let mut ans = 0;
+        for i in 0..n {
+            let y1 = points[i][1];
+            let mut max_y = i32::MIN;
+            for j in (i + 1)..n {
+                let y2 = points[j][1];
+                if max_y < y2 && y2 <= y1 {
+                    max_y = y2;
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3025](https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-i/description/) · [LeetCode #3025](https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/description/)。

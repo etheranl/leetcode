@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字典树`、`数组`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-abbreviation/description/) · [源码文件](./527%20Word%20Abbreviation.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-abbreviation/description/) | 源码：[JavaScript](./527%20Word%20Abbreviation.js) · [Go](./527%20Word%20Abbreviation.go) · [Rust](./527%20Word%20Abbreviation.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[527 Word Abbreviation.js](./527%20Word%20Abbreviation.js)
 
 ```javascript
@@ -160,9 +162,117 @@ function wordsAbbreviation(words) {
 }
 ```
 
+### Go
+
+> 源码：[527 Word Abbreviation.go](./527%20Word%20Abbreviation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-abbreviation/description/
+
+type Trie struct {
+	children [26]*Trie
+	cnt      int
+}
+
+func (t *Trie) insert(w string) {
+	node := t
+	for _, c := range w {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+		node.cnt++
+	}
+}
+
+func (t *Trie) search(w string) int {
+	node := t
+	ans := 0
+	for _, c := range w {
+		ans++
+		idx := c - 'a'
+		node = node.children[idx]
+		if node.cnt == 1 {
+			return ans
+		}
+	}
+	return len(w)
+}
+
+func wordsAbbreviation(words []string) (ans []string) {
+	tries := make(map[[2]int]*Trie)
+	for _, w := range words {
+		key := [2]int{len(w), int(w[len(w)-1] - 'a')}
+		_, exists := tries[key]
+		if !exists {
+			tries[key] = &Trie{}
+		}
+		tries[key].insert(w)
+	}
+
+	for _, w := range words {
+		m := len(w)
+		key := [2]int{m, int(w[m-1] - 'a')}
+		cnt := tries[key].search(w)
+		if cnt+2 >= m {
+			ans = append(ans, w)
+		} else {
+			abbr := w[:cnt] + fmt.Sprintf("%d", m-cnt-1) + w[m-1:]
+			ans = append(ans, abbr)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[527 Word Abbreviation.rs](./527%20Word%20Abbreviation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-abbreviation/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn words_abbreviation(dict: Vec<String>) -> Vec<String> {
+        let mut count: HashMap<(&str, &str, usize), usize> = HashMap::new();
+        for s in &dict {
+            let n = s.len();
+            let suffix = &s[n - 1..];
+            for i in 1..n {
+                let prefix = &s[..i];
+                let k = n - i - 1;
+                *count.entry((prefix, suffix, k)).or_default() += 1;
+            }
+        }
+        let mut res = vec![];
+        for s in &dict {
+            let n = s.len();
+            let suffix = &s[n - 1..];
+            for i in 1..n {
+                let prefix = &s[..i];
+                let k = n - i - 1;
+                if let Some(1) = count.get(&(prefix, suffix, k)) {
+                    if k <= 1 {
+                        res.push(s.to_string());
+                    } else {
+                        res.push(format!("{}{}{}", prefix, k, suffix));
+                    }
+                    break;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #527](https://leetcode.cn/problems/word-abbreviation/description/) · [LeetCode #527](https://leetcode.com/problems/word-abbreviation/description/)。

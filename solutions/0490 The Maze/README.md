@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-maze/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze/description/) · [源码文件](./490%20The%20Maze.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-maze/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze/description/) | 源码：[JavaScript](./490%20The%20Maze.js) · [Go](./490%20The%20Maze.go) · [Rust](./490%20The%20Maze.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[490 The Maze.js](./490%20The%20Maze.js)
 
 ```javascript
@@ -149,9 +151,118 @@ var hasPath = function(maze, start, destination) {
 };
 ```
 
+### Go
+
+> 源码：[490 The Maze.go](./490%20The%20Maze.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-maze/description/
+
+func hasPath(maze [][]int, start []int, destination []int) bool {
+	m, n := len(maze), len(maze[0])
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		if vis[i][j] {
+			return
+		}
+		vis[i][j] = true
+		if i == destination[0] && j == destination[1] {
+			return
+		}
+		dirs := []int{-1, 0, 1, 0, -1}
+		for k := 0; k < 4; k++ {
+			x, y := i, j
+			a, b := dirs[k], dirs[k+1]
+			for x+a >= 0 && x+a < m && y+b >= 0 && y+b < n && maze[x+a][y+b] == 0 {
+				x += a
+				y += b
+			}
+			dfs(x, y)
+		}
+	}
+	dfs(start[0], start[1])
+	return vis[destination[0]][destination[1]]
+}
+```
+
+### Rust
+
+> 源码：[490 The Maze.rs](./490%20The%20Maze.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-maze/description/
+
+impl Solution {
+    pub fn has_path(maze: Vec<Vec<i32>>, start: Vec<i32>, destination: Vec<i32>) -> bool {
+        let n = maze.len();
+        let m = maze[0].len();
+        let r = start[0] as usize;
+        let c = start[1] as usize;
+        let x = destination[0] as usize;
+        let y = destination[1] as usize;
+        let mut visited: Vec<Vec<bool>> = vec![vec![false; m]; n];
+        Self::dfs(r, c, &mut visited, &maze, x, y, n, m);
+        visited[x][y]
+    }
+
+    fn dfs(
+        r: usize,
+        c: usize,
+        visited: &mut Vec<Vec<bool>>,
+        maze: &[Vec<i32>],
+        x: usize,
+        y: usize,
+        n: usize,
+        m: usize,
+    ) {
+        if visited[r][c] || visited[x][y] {
+            return;
+        }
+        visited[r][c] = true;
+        let mut i = r;
+        let mut j = c;
+        while i > 0 && maze[i - 1][j] == 0 {
+            i -= 1;
+        }
+        if !visited[i][j] {
+            Self::dfs(i, j, visited, maze, x, y, n, m);
+        }
+        i = r;
+        j = c;
+        while j > 0 && maze[i][j - 1] == 0 {
+            j -= 1;
+        }
+        if !visited[i][j] {
+            Self::dfs(i, j, visited, maze, x, y, n, m);
+        }
+        i = r;
+        j = c;
+        while i + 1 < n && maze[i + 1][j] == 0 {
+            i += 1;
+        }
+        if !visited[i][j] {
+            Self::dfs(i, j, visited, maze, x, y, n, m);
+        }
+        i = r;
+        j = c;
+        while j + 1 < m && maze[i][j + 1] == 0 {
+            j += 1;
+        }
+        if !visited[i][j] {
+            Self::dfs(i, j, visited, maze, x, y, n, m);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #490](https://leetcode.cn/problems/the-maze/description/) · [LeetCode #490](https://leetcode.com/problems/the-maze/description/)。

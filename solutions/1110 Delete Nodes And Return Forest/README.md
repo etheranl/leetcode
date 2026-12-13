@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-nodes-and-return-forest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-nodes-and-return-forest/description/) · [源码文件](./1110%20Delete%20Nodes%20And%20Return%20Forest.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-nodes-and-return-forest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-nodes-and-return-forest/description/) | 源码：[JavaScript](./1110%20Delete%20Nodes%20And%20Return%20Forest.js) · [Go](./1110%20Delete%20Nodes%20And%20Return%20Forest.go) · [Rust](./1110%20Delete%20Nodes%20And%20Return%20Forest.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1110 Delete Nodes And Return Forest.js](./1110%20Delete%20Nodes%20And%20Return%20Forest.js)
 
 ```javascript
@@ -151,9 +153,122 @@ var delNodes = function (root, to_delete) {
 };
 ```
 
+### Go
+
+> 源码：[1110 Delete Nodes And Return Forest.go](./1110%20Delete%20Nodes%20And%20Return%20Forest.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-nodes-and-return-forest/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func delNodes(root *TreeNode, to_delete []int) (ans []*TreeNode) {
+	s := make([]bool, 1001)
+	for _, x := range to_delete {
+		s[x] = true
+	}
+	var dfs func(*TreeNode) *TreeNode
+	dfs = func(root *TreeNode) *TreeNode {
+		if root == nil {
+			return nil
+		}
+		root.Left = dfs(root.Left)
+		root.Right = dfs(root.Right)
+		if !s[root.Val] {
+			return root
+		}
+		if root.Left != nil {
+			ans = append(ans, root.Left)
+		}
+		if root.Right != nil {
+			ans = append(ans, root.Right)
+		}
+		return nil
+	}
+	if dfs(root) != nil {
+		ans = append(ans, root)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1110 Delete Nodes And Return Forest.rs](./1110%20Delete%20Nodes%20And%20Return%20Forest.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-nodes-and-return-forest/description/
+
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper_non_root(
+        node: &mut Option<Rc<RefCell<TreeNode>>>,
+        to_delete: &mut HashSet<i32>,
+        result: &mut Vec<Option<Rc<RefCell<TreeNode>>>>,
+    ) {
+        if let Some(node_ref) = node.as_deref() {
+            let mut node_ref = node_ref.borrow_mut();
+
+            if to_delete.remove(&node_ref.val) {
+                Self::helper_root(node_ref.left.take(), to_delete, result);
+                Self::helper_root(node_ref.right.take(), to_delete, result);
+
+                drop(node_ref);
+
+                *node = None;
+            } else {
+                Self::helper_non_root(&mut node_ref.left, to_delete, result);
+                Self::helper_non_root(&mut node_ref.right, to_delete, result);
+            }
+        }
+    }
+
+    fn helper_root(
+        node: Option<Rc<RefCell<TreeNode>>>,
+        to_delete: &mut HashSet<i32>,
+        result: &mut Vec<Option<Rc<RefCell<TreeNode>>>>,
+    ) {
+        if let Some(node) = node {
+            let mut node_ref = node.borrow_mut();
+
+            if to_delete.remove(&node_ref.val) {
+                Self::helper_root(node_ref.left.take(), to_delete, result);
+                Self::helper_root(node_ref.right.take(), to_delete, result);
+            } else {
+                Self::helper_non_root(&mut node_ref.left, to_delete, result);
+                Self::helper_non_root(&mut node_ref.right, to_delete, result);
+
+                drop(node_ref);
+
+                result.push(Some(node));
+            }
+        }
+    }
+
+    pub fn del_nodes(root: Option<Rc<RefCell<TreeNode>>>, to_delete: Vec<i32>) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        let mut to_delete = HashSet::from_iter(to_delete);
+        let mut result = Vec::new();
+
+        Self::helper_root(root, &mut to_delete, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1110](https://leetcode.cn/problems/delete-nodes-and-return-forest/description/) · [LeetCode #1110](https://leetcode.com/problems/delete-nodes-and-return-forest/description/)。

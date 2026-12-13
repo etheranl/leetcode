@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-i/description/) · [源码文件](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-i/description/) | 源码：[JavaScript](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.js) · [Go](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.go) · [Rust](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3014 Minimum Number of Pushes to Type Word I.js](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.js)
 
 ```javascript
@@ -133,9 +135,47 @@ function minimumPushes(word) {
 }
 ```
 
+### Go
+
+> 源码：[3014 Minimum Number of Pushes to Type Word I.go](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-i/description/
+
+func minimumPushes(word string) (ans int) {
+	n := len(word)
+	k := 1
+	for i := 0; i < n/8; i++ {
+		ans += k * 8
+		k++
+	}
+	ans += k * (n % 8)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3014 Minimum Number of Pushes to Type Word I.rs](./3014%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-i/description/
+
+impl Solution {
+    pub fn minimum_pushes(word: String) -> i32 {
+        let n = word.len();
+        let quotient = n / 8;
+        let remainder = n % 8;
+
+        (4 * (1 + quotient) * quotient + (quotient + 1) * remainder) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3014](https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-i/description/) · [LeetCode #3014](https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-i/description/)。

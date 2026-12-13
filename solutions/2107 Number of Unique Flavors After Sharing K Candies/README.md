@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-flavors-after-sharing-k-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-flavors-after-sharing-k-candies/description/) · [源码文件](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-flavors-after-sharing-k-candies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-flavors-after-sharing-k-candies/description/) | 源码：[JavaScript](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.js) · [Go](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.go) · [Rust](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2107 Number of Unique Flavors After Sharing K Candies.js](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.js)
 
 ```javascript
@@ -139,9 +141,71 @@ function shareCandies(candies, k) {
 }
 ```
 
+### Go
+
+> 源码：[2107 Number of Unique Flavors After Sharing K Candies.go](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unique-flavors-after-sharing-k-candies/description/
+
+func shareCandies(candies []int, k int) (ans int) {
+	cnt := map[int]int{}
+	for _, c := range candies[k:] {
+		cnt[c]++
+	}
+	ans = len(cnt)
+	for i := k; i < len(candies); i++ {
+		cnt[candies[i-k]]++
+		cnt[candies[i]]--
+		if cnt[candies[i]] == 0 {
+			delete(cnt, candies[i])
+		}
+		ans = max(ans, len(cnt))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2107 Number of Unique Flavors After Sharing K Candies.rs](./2107%20Number%20of%20Unique%20Flavors%20After%20Sharing%20K%20Candies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unique-flavors-after-sharing-k-candies/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn share_candies(candies: Vec<i32>, k: i32) -> i32 {
+        let mut cnt = HashMap::new();
+        let n = candies.len();
+
+        for i in k as usize..n {
+            *cnt.entry(candies[i]).or_insert(0) += 1;
+        }
+
+        let mut ans = cnt.len() as i32;
+
+        for i in k as usize..n {
+            *cnt.entry(candies[i - (k as usize)]).or_insert(0) += 1;
+            if let Some(x) = cnt.get_mut(&candies[i]) {
+                *x -= 1;
+                if *x == 0 {
+                    cnt.remove(&candies[i]);
+                }
+            }
+
+            ans = ans.max(cnt.len() as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2107](https://leetcode.cn/problems/number-of-unique-flavors-after-sharing-k-candies/description/) · [LeetCode #2107](https://leetcode.com/problems/number-of-unique-flavors-after-sharing-k-candies/description/)。

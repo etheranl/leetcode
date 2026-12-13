@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-substrings-with-dominant-ones/description/) · [源码文件](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-substrings-with-dominant-ones/description/) | 源码：[JavaScript](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.js) · [Go](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.go) · [Rust](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.rs)
 
 ## 题目描述
 
@@ -203,6 +203,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3234 Count the Number of Substrings With Dominant Ones.js](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.js)
 
 ```javascript
@@ -241,9 +243,84 @@ function numberOfSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[3234 Count the Number of Substrings With Dominant Ones.go](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-substrings-with-dominant-ones/description/
+
+func numberOfSubstrings(s string) int {
+	n := len(s)
+	nxt := make([]int, n+1)
+	nxt[n] = n
+	for i := n - 1; i >= 0; i-- {
+		nxt[i] = nxt[i+1]
+		if s[i] == '0' {
+			nxt[i] = i
+		}
+	}
+	ans := 0
+	for i := 0; i < n; i++ {
+		cnt0 := 0
+		if s[i] == '0' {
+			cnt0 = 1
+		}
+		j := i
+		for j < n && int64(cnt0*cnt0) <= int64(n) {
+			cnt1 := nxt[j+1] - i - cnt0
+			if cnt1 >= cnt0*cnt0 {
+				ans += min(nxt[j+1]-j, cnt1-cnt0*cnt0+1)
+			}
+			j = nxt[j+1]
+			cnt0++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3234 Count the Number of Substrings With Dominant Ones.rs](./3234%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-substrings-with-dominant-ones/description/
+
+impl Solution {
+    pub fn number_of_substrings(s: String) -> i32 {
+        let n = s.len();
+        let mut nxt = vec![n; n + 1];
+
+        for i in (0..n).rev() {
+            nxt[i] = nxt[i + 1];
+            if &s[i..i + 1] == "0" {
+                nxt[i] = i;
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..n {
+            let mut cnt0 = if &s[i..i + 1] == "0" { 1 } else { 0 };
+            let mut j = i;
+            while j < n && (cnt0 * cnt0) as i64 <= n as i64 {
+                let cnt1 = nxt[j + 1] - i - cnt0;
+                if cnt1 >= (cnt0 * cnt0) {
+                    ans += std::cmp::min(nxt[j + 1] - j, cnt1 - cnt0 * cnt0 + 1);
+                }
+                j = nxt[j + 1];
+                cnt0 += 1;
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3234](https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/description/) · [LeetCode #3234](https://leetcode.com/problems/count-the-number-of-substrings-with-dominant-ones/description/)。

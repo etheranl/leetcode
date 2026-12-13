@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-zeroing-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-zeroing-subtrees/description/) · [源码文件](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-score-after-zeroing-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-after-zeroing-subtrees/description/) | 源码：[JavaScript](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.js) · [Go](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.go) · [Rust](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.rs)
 
 ## 题目描述
 
@@ -168,6 +168,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4112 Maximize Score After Zeroing Subtrees.js](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.js)
 
 ```javascript
@@ -209,9 +211,99 @@ function maxScore(parent, op, score) {
 }
 ```
 
+### Go
+
+> 源码：[4112 Maximize Score After Zeroing Subtrees.go](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-score-after-zeroing-subtrees/description/
+
+func maxScore(parent []int, op []int, score []int) int {
+	n := len(parent)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+	var dfs func(i int) int
+	dfs = func(i int) int {
+		if len(g[i]) == 0 {
+			return score[i]
+		}
+		tot := score[i]
+		mn := int(^uint(0) >> 1)
+		for _, j := range g[i] {
+			t := dfs(j)
+			if t < mn {
+				mn = t
+			}
+			tot += t
+		}
+		if op[i] == 0 {
+			return tot - min(0, mn)
+		}
+		return tot - mn
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[4112 Maximize Score After Zeroing Subtrees.rs](./4112%20Maximize%20Score%20After%20Zeroing%20Subtrees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-score-after-zeroing-subtrees/description/
+
+struct Context {
+    graph: Box<[Vec<u32>]>,
+    op: Vec<i32>,
+    score: Vec<i32>,
+}
+
+impl Solution {
+    fn dfs(context: &Context, node: u32) -> i32 {
+        let node = node as usize;
+        let mut iter = context.graph[node].iter().map(|&child| Self::dfs(context, child));
+        let score = context.score[node];
+
+        iter.next().map_or(score, |mut min_child_max_score| {
+            let mut total_child_max_score = min_child_max_score;
+
+            iter.for_each(|child_max_score| {
+                min_child_max_score = min_child_max_score.min(child_max_score);
+                total_child_max_score += child_max_score;
+            });
+
+            (if context.op[node] == 0 && min_child_max_score >= 0 {
+                total_child_max_score
+            } else {
+                total_child_max_score - min_child_max_score
+            }) + score
+        })
+    }
+
+    pub fn max_score(parent: Vec<i32>, op: Vec<i32>, score: Vec<i32>) -> i32 {
+        let mut context = Context {
+            graph: vec![Vec::<u32>::new(); parent.len()].into_boxed_slice(),
+            op,
+            score,
+        };
+
+        (0..).zip(parent).for_each(|(node, parent)| {
+            if let Some(children) = context.graph.get_mut(parent as usize) {
+                children.push(node);
+            }
+        });
+
+        Self::dfs(&context, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4112](https://leetcode.cn/problems/maximize-score-after-zeroing-subtrees/description/) · [LeetCode #4112](https://leetcode.com/problems/maximize-score-after-zeroing-subtrees/description/)。

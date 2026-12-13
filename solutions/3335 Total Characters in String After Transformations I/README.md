@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`动态规划`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-characters-in-string-after-transformations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-characters-in-string-after-transformations-i/description/) · [源码文件](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-characters-in-string-after-transformations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-characters-in-string-after-transformations-i/description/) | 源码：[JavaScript](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.js) · [Go](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.go) · [Rust](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.rs)
 
 ## 题目描述
 
@@ -169,6 +169,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3335 Total Characters in String After Transformations I.js](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.js)
 
 ```javascript
@@ -204,9 +206,82 @@ function lengthAfterTransformations(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3335 Total Characters in String After Transformations I.go](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-characters-in-string-after-transformations-i/description/
+
+func lengthAfterTransformations(s string, t int) int {
+	const mod = 1_000_000_007
+	f := make([][]int, t+1)
+	for i := range f {
+		f[i] = make([]int, 26)
+	}
+
+	for _, c := range s {
+		f[0][c-'a']++
+	}
+
+	for i := 1; i <= t; i++ {
+		f[i][0] = f[i-1][25] % mod
+		f[i][1] = (f[i-1][0] + f[i-1][25]) % mod
+		for j := 2; j < 26; j++ {
+			f[i][j] = f[i-1][j-1] % mod
+		}
+	}
+
+	ans := 0
+	for j := 0; j < 26; j++ {
+		ans = (ans + f[t][j]) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3335 Total Characters in String After Transformations I.rs](./3335%20Total%20Characters%20in%20String%20After%20Transformations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-characters-in-string-after-transformations-i/description/
+
+impl Solution {
+    fn add(mut lhs: u32, rhs: u32) -> u32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        lhs += rhs;
+
+        lhs.checked_sub(MODULUS).unwrap_or(lhs)
+    }
+
+    pub fn length_after_transformations(s: String, t: i32) -> i32 {
+        let t = t.cast_unsigned() as usize;
+        let mut counts = [0_u32; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let mut cursor = 0_usize;
+
+        for _ in 0..t {
+            let next_cursor = cursor.checked_sub(1).unwrap_or(25);
+
+            counts[cursor] = Self::add(counts[cursor], counts[next_cursor]);
+            cursor = next_cursor;
+        }
+
+        counts.iter().copied().fold(0, Self::add).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3335](https://leetcode.cn/problems/total-characters-in-string-after-transformations-i/description/) · [LeetCode #3335](https://leetcode.com/problems/total-characters-in-string-after-transformations-i/description/)。

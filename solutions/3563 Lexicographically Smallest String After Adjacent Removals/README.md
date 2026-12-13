@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-adjacent-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-adjacent-removals/description/) · [源码文件](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-adjacent-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-adjacent-removals/description/) | 源码：[JavaScript](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.js) · [Go](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.go) · [Rust](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3563 Lexicographically Smallest String After Adjacent Removals.js](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.js)
 
 ```javascript
@@ -162,10 +164,182 @@ var lexicographicallySmallestString = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3563 Lexicographically Smallest String After Adjacent Removals.go](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-adjacent-removals/description/
+
+func isConsecutive(x, y byte) bool {
+	d := abs(int(x) - int(y))
+	return d == 1 || d == 25
+}
+
+func lexicographicallySmallestString(s string) (ans string) {
+	n := len(s)
+	canBeEmpty := make([][]bool, n)
+	for i := range canBeEmpty {
+		canBeEmpty[i] = make([]bool, n)
+	}
+	for i := n - 2; i >= 0; i-- {
+		canBeEmpty[i+1][i] = true // 空串
+		for j := i + 1; j < n; j += 2 {
+			// 性质 2
+			if isConsecutive(s[i], s[j]) && canBeEmpty[i+1][j-1] {
+				canBeEmpty[i][j] = true
+				continue
+			}
+			// 性质 3
+			for k := i + 1; k < j-1; k += 2 {
+				if canBeEmpty[i][k] && canBeEmpty[k+1][j] {
+					canBeEmpty[i][j] = true
+					break
+				}
+			}
+		}
+	}
+
+	f := make([]string, n+1)
+	for i := n - 1; i >= 0; i-- {
+		// 包含 s[i]
+		res := string(s[i]) + f[i+1]
+		// 不包含 s[i]，但 s[i] 不能单独消除，必须和其他字符一起消除
+		for j := i + 1; j < n; j += 2 {
+			if canBeEmpty[i][j] { // 消除 s[i] 到 s[j]
+				res = min(res, f[j+1])
+			}
+		}
+		f[i] = res
+	}
+	return f[0]
+}
+
+func abs(x int) int { if x < 0 { return -x }; return x }
+
+func lexicographicallySmallestString1(s string) string {
+	n := len(s)
+	memoEmpty := make([][]int8, n)
+	for i := range memoEmpty {
+		memoEmpty[i] = make([]int8, n)
+		for j := range memoEmpty[i] {
+			memoEmpty[i][j] = -1
+		}
+	}
+
+	var canBeEmpty func(int, int) int8
+	canBeEmpty = func(i, j int) (res int8) {
+		if i > j { // 空串
+			return 1
+		}
+		p := &memoEmpty[i][j]
+		if *p != -1 {
+			return *p
+		}
+		defer func() { *p = res }()
+
+		// 性质 2
+		if isConsecutive(s[i], s[j]) && canBeEmpty(i+1, j-1) > 0 {
+			return 1
+		}
+		// 性质 3
+		for k := i + 1; k < j; k += 2 {
+			if canBeEmpty(i, k) > 0 && canBeEmpty(k+1, j) > 0 {
+				return 1
+			}
+		}
+		return 0
+	}
+
+	memoDfs := make([]string, n)
+	for i := range memoDfs {
+		memoDfs[i] = "?"
+	}
+	var dfs func(int) string
+	dfs = func(i int) string {
+		if i == n {
+			return ""
+		}
+		p := &memoDfs[i]
+		if *p != "?" {
+			return *p
+		}
+
+		// 包含 s[i]
+		res := string(s[i]) + dfs(i+1)
+		// 不包含 s[i]，但 s[i] 不能单独消除，必须和其他字符一起消除
+		for j := i + 1; j < n; j += 2 {
+			if canBeEmpty(i, j) > 0 { // 消除 s[i] 到 s[j]
+				res = min(res, dfs(j+1))
+			}
+		}
+		*p = res
+		return res
+	}
+
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3563 Lexicographically Smallest String After Adjacent Removals.rs](./3563%20Lexicographically%20Smallest%20String%20After%20Adjacent%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-adjacent-removals/description/
+
+impl Solution {
+    pub fn lexicographically_smallest_string(s: String) -> String {
+        fn is_consecutive(x: u8, y: u8) -> bool {
+            let d = x.abs_diff(y);
+            d == 1 || d == 25
+        }
+
+        let b = s.as_bytes();
+        let n = b.len();
+        let mut can_be_empty = vec![vec![false; n]; n + 1];
+
+        for i in (0..n.saturating_sub(1)).rev() {
+            can_be_empty[i + 1][i] = true;
+            for j in (i + 1..n).step_by(2) {
+                if is_consecutive(b[i], b[j]) && can_be_empty[i + 1][j - 1] {
+                    can_be_empty[i][j] = true;
+                    continue;
+                }
+                let mut k = i + 1;
+                while k + 1 < j {
+                    if can_be_empty[i][k] && can_be_empty[k + 1][j] {
+                        can_be_empty[i][j] = true;
+                        break;
+                    }
+                    k += 2;
+                }
+            }
+        }
+
+        let mut f = vec![String::new(); n + 1];
+        for i in (0..n).rev() {
+            let mut res = String::with_capacity(1 + f[i + 1].len());
+            res.push(b[i] as char);
+            res.push_str(&f[i + 1]);
+            for j in (i + 1..n).step_by(2) {
+                if can_be_empty[i][j] && f[j + 1] < res {
+                    res = f[j + 1].clone();
+                }
+            }
+            f[i] = res;
+        }
+
+        f.swap_remove(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3563](https://leetcode.cn/problems/lexicographically-smallest-string-after-adjacent-removals/description/) · [LeetCode #3563](https://leetcode.com/problems/lexicographically-smallest-string-after-adjacent-removals/description/)。

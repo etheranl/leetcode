@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`字典树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographical-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographical-numbers/description/) · [源码文件](./386%20Lexicographical%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographical-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographical-numbers/description/) | 源码：[JavaScript](./386%20Lexicographical%20Numbers.js) · [Go](./386%20Lexicographical%20Numbers.go) · [Rust](./386%20Lexicographical%20Numbers.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[386 Lexicographical Numbers.js](./386%20Lexicographical%20Numbers.js)
 
 ```javascript
@@ -105,9 +107,60 @@ var lexicalOrder = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[386 Lexicographical Numbers.go](./386%20Lexicographical%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographical-numbers/description/
+
+func lexicalOrder(n int) (ans []int) {
+	v := 1
+	for i := 0; i < n; i++ {
+		ans = append(ans, v)
+		if v*10 <= n {
+			v *= 10
+		} else {
+			for v%10 == 9 || v+1 > n {
+				v /= 10
+			}
+			v++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[386 Lexicographical Numbers.rs](./386%20Lexicographical%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographical-numbers/description/
+
+impl Solution {
+    pub fn lexical_order(n: i32) -> Vec<i32> {
+        let mut ans = Vec::with_capacity(n as usize);
+        let mut v = 1;
+        for _ in 0..n {
+            ans.push(v);
+            if v * 10 <= n {
+                v *= 10;
+            } else {
+                while v % 10 == 9 || v + 1 > n {
+                    v /= 10;
+                }
+                v += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #386](https://leetcode.cn/problems/lexicographical-numbers/description/) · [LeetCode #386](https://leetcode.com/problems/lexicographical-numbers/description/)。

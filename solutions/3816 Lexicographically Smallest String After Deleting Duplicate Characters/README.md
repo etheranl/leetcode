@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`哈希表`、`字符串`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/) · [源码文件](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/) | 源码：[JavaScript](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.js) · [Go](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.go) · [Rust](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3816 Lexicographically Smallest String After Deleting Duplicate Characters.js](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.js)
 
 ```javascript
@@ -155,9 +157,76 @@ function lexSmallestAfterDeletion(s) {
 }
 ```
 
+### Go
+
+> 源码：[3816 Lexicographically Smallest String After Deleting Duplicate Characters.go](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/
+
+func lexSmallestAfterDeletion(s string) string {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	stk := []byte{}
+	for _, c := range s {
+		for len(stk) > 0 && stk[len(stk)-1] > byte(c) && cnt[stk[len(stk)-1]-'a'] > 1 {
+			cnt[stk[len(stk)-1]-'a']--
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, byte(c))
+	}
+	for cnt[stk[len(stk)-1]-'a'] > 1 {
+		cnt[stk[len(stk)-1]-'a']--
+		stk = stk[:len(stk)-1]
+	}
+	return string(stk)
+}
+```
+
+### Rust
+
+> 源码：[3816 Lexicographically Smallest String After Deleting Duplicate Characters.rs](./3816%20Lexicographically%20Smallest%20String%20After%20Deleting%20Duplicate%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/
+
+impl Solution {
+    pub fn lex_smallest_after_deletion(s: String) -> String {
+        let bytes = s.as_bytes();
+        let mut cnt = [0usize; 26];
+        for &b in bytes {
+            cnt[(b - b'a') as usize] += 1;
+        }
+        let mut stk: Vec<u8> = Vec::with_capacity(bytes.len());
+        for &b in bytes {
+            while let Some(&top) = stk.last() {
+                if top > b && cnt[(top - b'a') as usize] > 1 {
+                    cnt[(top - b'a') as usize] -= 1;
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            stk.push(b);
+        }
+        while let Some(&top) = stk.last() {
+            if cnt[(top - b'a') as usize] > 1 {
+                cnt[(top - b'a') as usize] -= 1;
+                stk.pop();
+            } else {
+                break;
+            }
+        }
+        String::from_utf8(stk).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3816](https://leetcode.cn/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/) · [LeetCode #3816](https://leetcode.com/problems/lexicographically-smallest-string-after-deleting-duplicate-characters/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-mountain-array/description/) · [源码文件](./941%20Valid%20Mountain%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-mountain-array/description/) | 源码：[JavaScript](./941%20Valid%20Mountain%20Array.js) · [Go](./941%20Valid%20Mountain%20Array.go) · [Rust](./941%20Valid%20Mountain%20Array.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[941 Valid Mountain Array.js](./941%20Valid%20Mountain%20Array.js)
 
 ```javascript
@@ -128,9 +130,84 @@ function validMountainArray(arr) {
 }
 ```
 
+### Go
+
+> 源码：[941 Valid Mountain Array.go](./941%20Valid%20Mountain%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-mountain-array/description/
+
+func validMountainArray(arr []int) bool {
+	n := len(arr)
+	if n < 3 {
+		return false
+	}
+	i, j := 0, n-1
+	for i+1 < n-1 && arr[i] < arr[i+1] {
+		i++
+	}
+	for j-1 > 0 && arr[j-1] > arr[j] {
+		j--
+	}
+	return i == j
+}
+```
+
+### Rust
+
+> 源码：[941 Valid Mountain Array.rs](./941%20Valid%20Mountain%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-mountain-array/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn valid_mountain_array(arr: Vec<i32>) -> bool {
+        if let [first, second, ref rest @ ..] = *arr {
+            if first < second {
+                let mut prev = second;
+                let mut iter = rest.iter().copied();
+
+                loop {
+                    if let Some(num) = iter.next() {
+                        match num.cmp(&prev) {
+                            Ordering::Less => {
+                                prev = num;
+
+                                break;
+                            }
+                            Ordering::Equal => return false,
+                            Ordering::Greater => prev = num,
+                        }
+                    } else {
+                        return false;
+                    }
+                }
+
+                for num in iter {
+                    if num < prev {
+                        prev = num;
+                    } else {
+                        return false;
+                    }
+                }
+
+                true
+            } else {
+                false
+            }
+        } else {
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #941](https://leetcode.cn/problems/valid-mountain-array/description/) · [LeetCode #941](https://leetcode.com/problems/valid-mountain-array/description/)。

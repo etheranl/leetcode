@@ -1,0 +1,32 @@
+// @desc see:https://leetcode.com/problems/set-intersection-size-at-least-two/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn intersection_size_two(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut intervals = intervals
+            .into_iter()
+            .map(|interval| <(_, _)>::from(<[_; 2]>::try_from(interval).ok().unwrap()))
+            .collect::<Vec<_>>();
+
+        intervals.sort_unstable_by_key(|&(left, right)| (right, Reverse(left)));
+
+        let mut result = 0;
+        let mut prev_1 = i32::MIN;
+        let mut prev_2 = i32::MIN;
+
+        for (left, right) in intervals {
+            if left > prev_2 {
+                result += 2;
+                prev_1 = right - 1;
+                prev_2 = right;
+            } else if left > prev_1 {
+                result += 1;
+                prev_1 = prev_2;
+                prev_2 = right;
+            }
+        }
+
+        result
+    }
+}

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-distance-traveled/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-distance-traveled/description/) · [源码文件](./2739%20Total%20Distance%20Traveled.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-distance-traveled/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-distance-traveled/description/) | 源码：[JavaScript](./2739%20Total%20Distance%20Traveled.js) · [Go](./2739%20Total%20Distance%20Traveled.go) · [Rust](./2739%20Total%20Distance%20Traveled.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2739 Total Distance Traveled.js](./2739%20Total%20Distance%20Traveled.js)
 
 ```javascript
@@ -115,9 +117,59 @@ var distanceTraveled = function (mainTank, additionalTank) {
 };
 ```
 
+### Go
+
+> 源码：[2739 Total Distance Traveled.go](./2739%20Total%20Distance%20Traveled.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-distance-traveled/description/
+
+func distanceTraveled(mainTank int, additionalTank int) (ans int) {
+	cur := 0
+	for mainTank > 0 {
+		cur++
+		ans += 10
+		mainTank--
+		if cur%5 == 0 && additionalTank > 0 {
+			additionalTank--
+			mainTank++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2739 Total Distance Traveled.rs](./2739%20Total%20Distance%20Traveled.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-distance-traveled/description/
+
+impl Solution {
+    pub fn distance_traveled(mut main_tank: i32, mut additional_tank: i32) -> i32 {
+        let mut cur = 0;
+        let mut ans = 0;
+
+        while main_tank > 0 {
+            cur += 1;
+            main_tank -= 1;
+            ans += 10;
+
+            if cur % 5 == 0 && additional_tank > 0 {
+                additional_tank -= 1;
+                main_tank += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2739](https://leetcode.cn/problems/total-distance-traveled/description/) · [LeetCode #2739](https://leetcode.com/problems/total-distance-traveled/description/)。

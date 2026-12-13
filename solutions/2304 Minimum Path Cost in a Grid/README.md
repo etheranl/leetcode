@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-path-cost-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-cost-in-a-grid/description/) · [源码文件](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-path-cost-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-cost-in-a-grid/description/) | 源码：[JavaScript](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.js) · [Go](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.go) · [Rust](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2304 Minimum Path Cost in a Grid.js](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.js)
 
 ```javascript
@@ -145,9 +147,61 @@ function minPathCost(grid, moveCost) {
 }
 ```
 
+### Go
+
+> 源码：[2304 Minimum Path Cost in a Grid.go](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-path-cost-in-a-grid/description/
+
+func minPathCost(grid [][]int, moveCost [][]int) int {
+	m, n := len(grid), len(grid[0])
+	f := grid[0]
+	for i := 1; i < m; i++ {
+		g := make([]int, n)
+		for j := 0; j < n; j++ {
+			g[j] = 1 << 30
+			for k := 0; k < n; k++ {
+				g[j] = min(g[j], f[k]+moveCost[grid[i-1][k]][j]+grid[i][j])
+			}
+		}
+		f = g
+	}
+	return slices.Min(f)
+}
+```
+
+### Rust
+
+> 源码：[2304 Minimum Path Cost in a Grid.rs](./2304%20Minimum%20Path%20Cost%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-path-cost-in-a-grid/description/
+
+impl Solution {
+    pub fn min_path_cost(grid: Vec<Vec<i32>>, move_cost: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut f = grid[0].clone();
+
+        for i in 1..m {
+            let mut g: Vec<i32> = vec![i32::MAX; n];
+            for j in 0..n {
+                for k in 0..n {
+                    g[j] = g[j].min(f[k] + move_cost[grid[i - 1][k] as usize][j] + grid[i][j]);
+                }
+            }
+            f.copy_from_slice(&g);
+        }
+
+        f.iter().cloned().min().unwrap_or(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2304](https://leetcode.cn/problems/minimum-path-cost-in-a-grid/description/) · [LeetCode #2304](https://leetcode.com/problems/minimum-path-cost-in-a-grid/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-xor-path-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-xor-path-in-a-grid/description/) · [源码文件](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-xor-path-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-xor-path-in-a-grid/description/) | 源码：[JavaScript](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.js) · [Go](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.go) · [Rust](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -157,6 +157,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3882 Minimum XOR Path in a Grid.js](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.js)
 
 ```javascript
@@ -206,9 +208,100 @@ function minCost(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3882 Minimum XOR Path in a Grid.go](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-xor-path-in-a-grid/description/
+
+func minCost(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	mx := 0
+	for _, row := range grid {
+		for _, x := range row {
+			if x > mx {
+				mx = x
+			}
+		}
+	}
+	mx = 1 << bits.Len(uint(mx))
+	f := make([][][]bool, m)
+	for i := range f {
+		f[i] = make([][]bool, n)
+		for j := range f[i] {
+			f[i][j] = make([]bool, mx)
+		}
+	}
+	f[0][0][grid[0][0]] = true
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			x := grid[i][j]
+			if i > 0 || j > 0 {
+				for k := 0; k < mx; k++ {
+					if i > 0 && f[i-1][j][k^x] {
+						f[i][j][k] = true
+					}
+					if j > 0 && f[i][j-1][k^x] {
+						f[i][j][k] = true
+					}
+				}
+			}
+		}
+	}
+	for k := 0; ; k++ {
+		if f[m-1][n-1][k] {
+			return k
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3882 Minimum XOR Path in a Grid.rs](./3882%20Minimum%20XOR%20Path%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-xor-path-in-a-grid/description/
+
+impl Solution {
+    pub fn min_cost(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mx_val = grid
+            .iter()
+            .flat_map(|r| r.iter())
+            .copied()
+            .max()
+            .unwrap_or(0) as u32;
+        let mx = 1usize << (32 - mx_val.leading_zeros());
+        let mut prev = vec![vec![false; mx]; n];
+
+        for i in 0..m {
+            let mut curr = vec![vec![false; mx]; n];
+            for j in 0..n {
+                let x = grid[i][j] as usize;
+                if i == 0 && j == 0 {
+                    curr[0][x] = true;
+                } else {
+                    for k in 0..mx {
+                        if (i > 0 && prev[j][k ^ x]) || (j > 0 && curr[j - 1][k ^ x]) {
+                            curr[j][k] = true;
+                        }
+                    }
+                }
+            }
+            prev = curr;
+        }
+
+        prev[n - 1].iter().position(|&v| v).unwrap() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3882](https://leetcode.cn/problems/minimum-xor-path-in-a-grid/description/) · [LeetCode #3882](https://leetcode.com/problems/minimum-xor-path-in-a-grid/description/)。

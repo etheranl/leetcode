@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-even-numbers-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-even-numbers-in-an-array/description/) · [源码文件](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-even-numbers-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-even-numbers-in-an-array/description/) | 源码：[JavaScript](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.js) · [Go](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.go) · [Rust](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3688 Bitwise OR of Even Numbers in an Array.js](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.js)
 
 ```javascript
@@ -123,9 +125,44 @@ function evenNumberBitwiseORs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3688 Bitwise OR of Even Numbers in an Array.go](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-or-of-even-numbers-in-an-array/description/
+
+func evenNumberBitwiseORs(nums []int) (ans int) {
+	for _, x := range nums {
+		if x%2 == 0 {
+			ans |= x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3688 Bitwise OR of Even Numbers in an Array.rs](./3688%20Bitwise%20OR%20of%20Even%20Numbers%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-or-of-even-numbers-in-an-array/description/
+
+impl Solution {
+    pub fn even_number_bitwise_o_rs(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .copied()
+            .filter(|&num| num & 1 == 0)
+            .fold(0, |lhs, rhs| lhs | rhs)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3688](https://leetcode.cn/problems/bitwise-or-of-even-numbers-in-an-array/description/) · [LeetCode #3688](https://leetcode.com/problems/bitwise-or-of-even-numbers-in-an-array/description/)。

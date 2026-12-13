@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-linked-list-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-linked-list-elements/description/) · [源码文件](./203%20Remove%20Linked%20List%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-linked-list-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-linked-list-elements/description/) | 源码：[JavaScript](./203%20Remove%20Linked%20List%20Elements.js) · [Go](./203%20Remove%20Linked%20List%20Elements.go) · [Rust](./203%20Remove%20Linked%20List%20Elements.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[203 Remove Linked List Elements.js](./203%20Remove%20Linked%20List%20Elements.js)
 
 ```javascript
@@ -106,9 +108,71 @@ var removeElements = function (head, val) {
 };
 ```
 
+### Go
+
+> 源码：[203 Remove Linked List Elements.go](./203%20Remove%20Linked%20List%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-linked-list-elements/description/
+
+func removeElements(head *ListNode, val int) *ListNode {
+	dummy := new(ListNode)
+	dummy.Next = head
+	p := dummy
+	for p.Next != nil {
+		if p.Next.Val == val {
+			p.Next = p.Next.Next
+		} else {
+			p = p.Next
+		}
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[203 Remove Linked List Elements.rs](./203%20Remove%20Linked%20List%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-linked-list-elements/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn remove_elements(head: Option<Box<ListNode>>, val: i32) -> Option<Box<ListNode>> {
+        let mut dummy = Box::new(ListNode { val: 0, next: head });
+        let mut cur = &mut dummy;
+        while let Some(mut node) = cur.next.take() {
+            if node.val == val {
+                cur.next = node.next.take();
+            } else {
+                cur.next = Some(node);
+                cur = cur.next.as_mut().unwrap();
+            }
+        }
+        dummy.next.take()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #203](https://leetcode.cn/problems/remove-linked-list-elements/description/) · [LeetCode #203](https://leetcode.com/problems/remove-linked-list-elements/description/)。

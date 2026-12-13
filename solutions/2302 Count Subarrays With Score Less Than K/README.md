@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/) · [源码文件](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/) | 源码：[JavaScript](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.js) · [Go](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.go) · [Rust](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2302 Count Subarrays With Score Less Than K.js](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.js)
 
 ```javascript
@@ -141,9 +143,72 @@ function countSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2302 Count Subarrays With Score Less Than K.go](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/
+
+func countSubarrays(nums []int, k int64) (ans int64) {
+	n := len(nums)
+	s := make([]int64, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + int64(x)
+	}
+	for i := 1; i <= n; i++ {
+		l, r := 0, i
+		for l < r {
+			mid := (l + r + 1) >> 1
+			if (s[i]-s[i-mid])*int64(mid) < k {
+				l = mid
+			} else {
+				r = mid - 1
+			}
+		}
+		ans += int64(l)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2302 Count Subarrays With Score Less Than K.rs](./2302%20Count%20Subarrays%20With%20Score%20Less%20Than%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, k: i64) -> i64 {
+        let n = nums.len();
+        let mut s = vec![0i64; n + 1];
+        for i in 0..n {
+            s[i + 1] = s[i] + nums[i] as i64;
+        }
+        let mut ans = 0i64;
+        for i in 1..=n {
+            let mut l = 0;
+            let mut r = i;
+            while l < r {
+                let mid = (l + r + 1) / 2;
+                let sum = s[i] - s[i - mid];
+                if sum * (mid as i64) < k {
+                    l = mid;
+                } else {
+                    r = mid - 1;
+                }
+            }
+            ans += l as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2302](https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/description/) · [LeetCode #2302](https://leetcode.com/problems/count-subarrays-with-score-less-than-k/description/)。

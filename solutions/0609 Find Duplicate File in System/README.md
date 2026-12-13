@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-duplicate-file-in-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-duplicate-file-in-system/description/) · [源码文件](./609%20Find%20Duplicate%20File%20in%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-duplicate-file-in-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-duplicate-file-in-system/description/) | 源码：[JavaScript](./609%20Find%20Duplicate%20File%20in%20System.js) · [Go](./609%20Find%20Duplicate%20File%20in%20System.go) · [Rust](./609%20Find%20Duplicate%20File%20in%20System.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[609 Find Duplicate File in System.js](./609%20Find%20Duplicate%20File%20in%20System.js)
 
 ```javascript
@@ -143,9 +145,87 @@ function findDuplicate(paths) {
 }
 ```
 
+### Go
+
+> 源码：[609 Find Duplicate File in System.go](./609%20Find%20Duplicate%20File%20in%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-duplicate-file-in-system/description/
+
+func findDuplicate(paths []string) [][]string {
+	d := map[string][]string{}
+	for _, p := range paths {
+		ps := strings.Split(p, " ")
+		for i := 1; i < len(ps); i++ {
+			j := strings.IndexByte(ps[i], '(')
+			content := ps[i][j+1 : len(ps[i])-1]
+			name := ps[0] + "/" + ps[i][:j]
+			d[content] = append(d[content], name)
+		}
+	}
+	ans := [][]string{}
+	for _, e := range d {
+		if len(e) > 1 {
+			ans = append(ans, e)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[609 Find Duplicate File in System.rs](./609%20Find%20Duplicate%20File%20in%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-duplicate-file-in-system/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_duplicate(paths: Vec<String>) -> Vec<Vec<String>> {
+        let mut content_to_path = HashMap::<_, Vec<_>>::new();
+        let mut path_buffer = String::new();
+
+        for path in &paths {
+            let mut path_iter = path.split(' ');
+            let dir = path_iter.next().unwrap();
+
+            path_buffer.push_str(dir);
+            path_buffer.push('/');
+
+            let dir_length = path_buffer.len();
+
+            for file in path_iter {
+                let mut file_iter = file.split(['(', ')']);
+                let file_name = file_iter.next().unwrap();
+                let file_content = file_iter.next().unwrap();
+
+                path_buffer.push_str(file_name);
+
+                content_to_path
+                    .entry(file_content)
+                    .and_modify(|paths| paths.push(path_buffer.clone()))
+                    .or_insert_with(|| vec![path_buffer.clone()]);
+
+                path_buffer.truncate(dir_length);
+            }
+
+            path_buffer.clear();
+        }
+
+        content_to_path
+            .into_values()
+            .filter_map(|value| if value.len() < 2 { None } else { Some(value) })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #609](https://leetcode.cn/problems/find-duplicate-file-in-system/description/) · [LeetCode #609](https://leetcode.com/problems/find-duplicate-file-in-system/description/)。

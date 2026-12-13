@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sieve — 4,141 LeetCode Solutions in Pure JavaScript</title>
-  <meta name="description" content="Sieve: Interactive algorithm workbench for 4,141 LeetCode problems in zero-dependency JavaScript, with bilingual walkthroughs and Mermaid flowcharts." />
+  <title>Sieve — 4,141 LeetCode Solutions in JS, Go & Rust</title>
+  <meta name="description" content="Sieve: Interactive algorithm workbench for 4,141 LeetCode problems in zero-dependency JavaScript, Go, and Rust, with single-language CN/EN switching and Mermaid flowcharts." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -32,7 +32,7 @@
             </span>
             <span class="brand-text">
               <span class="brand-name">Sieve</span>
-              <span class="brand-sub" id="brandSub">纯 JS 算法工坊</span>
+              <span class="brand-sub" id="brandSub">JS · Go · Rust 算法工坊</span>
             </span>
           </a>
         </div>
@@ -88,6 +88,11 @@
       <section class="rail-group">
         <div class="rail-title" id="hDiff"></div>
         <div class="diff-grid" id="diffChips"></div>
+      </section>
+
+      <section class="rail-group">
+        <div class="rail-title" id="hLangFilter"></div>
+        <div class="lang-filter-grid" id="langFilterChips"></div>
       </section>
 
       <section class="rail-group">
@@ -209,7 +214,10 @@
 
       <div id="tab-code" class="tab-pane">
         <div class="pane-bar">
-          <span id="dCodeFile" class="mono muted"></span>
+          <div class="code-lang-bar">
+            <div class="seg-control" id="codeLangSwitch"></div>
+            <span id="dCodeFile" class="mono muted"></span>
+          </div>
           <div class="code-actions">
             <code id="dCliHint" class="cli-chip"></code>
             <button id="copyCodeBtn" class="btn-primary"></button>

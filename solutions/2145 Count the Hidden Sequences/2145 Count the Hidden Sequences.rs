@@ -1,0 +1,46 @@
+// @desc see:https://leetcode.com/problems/count-the-hidden-sequences/description/
+
+impl Solution {
+    pub fn number_of_arrays(differences: Vec<i32>, lower: i32, upper: i32) -> i32 {
+        let iter = differences.iter();
+        let mut iter_2 = iter.clone();
+
+        iter_2.next();
+
+        let mut current = 0;
+        let mut min = 0;
+        let mut max = 0;
+        let (chunks, remainder) = differences.as_chunks::<2>();
+
+        for &[diff_1, diff_2] in chunks {
+            current += diff_1;
+
+            let left = current;
+
+            current += diff_2;
+
+            if current < left {
+                min = min.min(current);
+                max = max.max(left);
+            } else {
+                min = min.min(left);
+                max = max.max(current);
+            }
+        }
+
+        if let &[diff] = remainder {
+            current += diff;
+
+            if current < min {
+                min = current;
+            } else if current > max {
+                max = current;
+            }
+        }
+
+        let actual_range = max - min;
+        let available_range = upper - lower;
+
+        (available_range.cast_unsigned() + 1).saturating_sub(actual_range.cast_unsigned()) as _
+    }
+}

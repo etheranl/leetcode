@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-non-overlapping-intervals/description/) · [源码文件](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-non-overlapping-intervals/description/) | 源码：[JavaScript](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.js) · [Go](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.go) · [Rust](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3414 Maximum Score of Non-overlapping Intervals.js](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.js)
 
 ```javascript
@@ -193,9 +195,131 @@ var maximumWeight = function(intervals) {
 };
 ```
 
+### Go
+
+> 源码：[3414 Maximum Score of Non-overlapping Intervals.go](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-of-non-overlapping-intervals/description/
+
+func maximumWeight(intervals [][]int) []int {
+	n := len(intervals)
+	arr := make([][4]int, n)
+	for i, e := range intervals {
+		arr[i] = [4]int{e[0], e[1], e[2], i}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i][0] != arr[j][0] {
+			return arr[i][0] < arr[j][0]
+		}
+		return arr[i][1] < arr[j][1]
+	})
+	nxt := make([]int, n)
+	for i := 0; i < n; i++ {
+		l, r := i+1, n
+		for l < r {
+			mid := (l + r) >> 1
+			if arr[mid][0] > arr[i][1] {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		nxt[i] = l
+	}
+	f := make([][5]int64, n+1)
+	g := make([][5][]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		for k := 1; k < 5; k++ {
+			s1, a1 := f[i+1][k], g[i+1][k]
+			a2 := append([]int(nil), g[nxt[i]][k-1]...)
+			x := arr[i][3]
+			j := sort.SearchInts(a2, x)
+			a2 = append(a2, 0)
+			copy(a2[j+1:], a2[j:])
+			a2[j] = x
+			s2 := f[nxt[i]][k-1] + int64(arr[i][2])
+			if s2 > s1 || (s2 == s1 && lessInts(a2, a1)) {
+				f[i][k] = s2
+				g[i][k] = a2
+			} else {
+				f[i][k] = s1
+				g[i][k] = a1
+			}
+		}
+	}
+	return g[0][4]
+}
+
+func lessInts(a, b []int) bool {
+	m := min(len(a), len(b))
+	for i := 0; i < m; i++ {
+		if a[i] != b[i] {
+			return a[i] < b[i]
+		}
+	}
+	return len(a) < len(b)
+}
+```
+
+### Rust
+
+> 源码：[3414 Maximum Score of Non-overlapping Intervals.rs](./3414%20Maximum%20Score%20of%20Non-overlapping%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-of-non-overlapping-intervals/description/
+
+impl Solution {
+    pub fn maximum_weight(intervals: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = intervals.len();
+        let mut arr: Vec<[i32; 4]> = intervals
+            .iter()
+            .enumerate()
+            .map(|(i, e)| [e[0], e[1], e[2], i as i32])
+            .collect();
+        arr.sort_unstable();
+        let mut nxt = vec![0; n];
+        for i in 0..n {
+            let mut l = i + 1;
+            let mut r = n;
+            while l < r {
+                let mid = (l + r) >> 1;
+                if arr[mid][0] > arr[i][1] {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            nxt[i] = l;
+        }
+        let mut f = vec![[0i64; 5]; n + 1];
+        let mut g: Vec<[Vec<i32>; 5]> = vec![Default::default(); n + 1];
+        for i in (0..n).rev() {
+            for k in 1..5 {
+                let s1 = f[i + 1][k];
+                let a1 = g[i + 1][k].clone();
+                let mut a2 = g[nxt[i]][k - 1].clone();
+                let x = arr[i][3];
+                let j = a2.partition_point(|&v| v < x);
+                a2.insert(j, x);
+                let s2 = f[nxt[i]][k - 1] + arr[i][2] as i64;
+                if s2 > s1 || (s2 == s1 && a2 < a1) {
+                    f[i][k] = s2;
+                    g[i][k] = a2;
+                } else {
+                    f[i][k] = s1;
+                    g[i][k] = a1;
+                }
+            }
+        }
+        g[0][4].clone()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3414](https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/description/) · [LeetCode #3414](https://leetcode.com/problems/maximum-score-of-non-overlapping-intervals/description/)。

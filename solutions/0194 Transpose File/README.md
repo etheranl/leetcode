@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Shell` | **标签**：`Shell`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transpose-file/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transpose-file/description/) · [源码文件](./194%20Transpose%20File.sh)
+> [力扣中文题面](https://leetcode.cn/problems/transpose-file/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transpose-file/description/) | 源码：[Shell](./194%20Transpose%20File.sh)
 
 ## 题目描述
 
@@ -61,6 +61,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Shell
+
 > 源码：[194 Transpose File.sh](./194%20Transpose%20File.sh)
 
 ```bash
@@ -88,5 +90,5 @@ awk '
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #194](https://leetcode.cn/problems/transpose-file/description/) · [LeetCode #194](https://leetcode.com/problems/transpose-file/description/)。

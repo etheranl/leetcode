@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/description/) · [源码文件](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/description/) | 源码：[JavaScript](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.js) · [Go](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.go) · [Rust](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1353 Maximum Number of Events That Can Be Attended.js](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.js)
 
 ```javascript
@@ -171,9 +173,105 @@ var maxEvents = function(events) {
 };
 ```
 
+### Go
+
+> 源码：[1353 Maximum Number of Events That Can Be Attended.go](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/description/
+
+func maxEvents(events [][]int) (ans int) {
+	g := map[int][]int{}
+	l, r := math.MaxInt32, 0
+	for _, event := range events {
+		s, e := event[0], event[1]
+		g[s] = append(g[s], e)
+		l = min(l, s)
+		r = max(r, e)
+	}
+
+	pq := &hp{}
+	heap.Init(pq)
+	for s := l; s <= r; s++ {
+		for pq.Len() > 0 && pq.IntSlice[0] < s {
+			heap.Pop(pq)
+		}
+		for _, e := range g[s] {
+			heap.Push(pq, e)
+		}
+		if pq.Len() > 0 {
+			heap.Pop(pq)
+			ans++
+		}
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	n := len(h.IntSlice)
+	v := h.IntSlice[n-1]
+	h.IntSlice = h.IntSlice[:n-1]
+	return v
+}
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+```
+
+### Rust
+
+> 源码：[1353 Maximum Number of Events That Can Be Attended.rs](./1353%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn max_events(events: Vec<Vec<i32>>) -> i32 {
+        let mut g: HashMap<i32, Vec<i32>> = HashMap::new();
+        let mut l = i32::MAX;
+        let mut r = 0;
+
+        for event in events {
+            let s = event[0];
+            let e = event[1];
+            g.entry(s).or_default().push(e);
+            l = l.min(s);
+            r = r.max(e);
+        }
+
+        let mut pq = BinaryHeap::new();
+        let mut ans = 0;
+
+        for s in l..=r {
+            while let Some(&Reverse(top)) = pq.peek() {
+                if top < s {
+                    pq.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(ends) = g.get(&s) {
+                for &e in ends {
+                    pq.push(Reverse(e));
+                }
+            }
+            if pq.pop().is_some() {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1353](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/description/) · [LeetCode #1353](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/description/)。

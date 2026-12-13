@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/power-of-four/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-four/description/) · [源码文件](./342%20Power%20of%20Four.js)
+> [力扣中文题面](https://leetcode.cn/problems/power-of-four/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-four/description/) | 源码：[JavaScript](./342%20Power%20of%20Four.js) · [Go](./342%20Power%20of%20Four.go) · [Rust](./342%20Power%20of%20Four.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[342 Power of Four.js](./342%20Power%20of%20Four.js)
 
 ```javascript
@@ -108,9 +110,35 @@ var isPowerOfFour = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[342 Power of Four.go](./342%20Power%20of%20Four.go)
+
+```go
+// @desc see:https://leetcode.com/problems/power-of-four/description/
+
+func isPowerOfFour(n int) bool {
+	return n > 0 && (n&(n-1)) == 0 && (n&0xaaaaaaaa) == 0
+}
+```
+
+### Rust
+
+> 源码：[342 Power of Four.rs](./342%20Power%20of%20Four.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/power-of-four/description/
+
+impl Solution {
+    pub fn is_power_of_four(n: i32) -> bool {
+        n > 0 && (n & (n - 1)) == 0 && (n & 0xaaaaaaaa_u32 as i32) == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #342](https://leetcode.cn/problems/power-of-four/description/) · [LeetCode #342](https://leetcode.com/problems/power-of-four/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/weighted-sum-of-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-sum-of-a-tree/description/) · [源码文件](./4015%20Weighted%20Sum%20of%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/weighted-sum-of-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/weighted-sum-of-a-tree/description/) | 源码：[JavaScript](./4015%20Weighted%20Sum%20of%20a%20Tree.js) · [Go](./4015%20Weighted%20Sum%20of%20a%20Tree.go) · [Rust](./4015%20Weighted%20Sum%20of%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -204,6 +204,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4015 Weighted Sum of a Tree.js](./4015%20Weighted%20Sum%20of%20a%20Tree.js)
 
 ```javascript
@@ -249,9 +251,95 @@ function weightedSum(parent, nums) {
 }
 ```
 
+### Go
+
+> 源码：[4015 Weighted Sum of a Tree.go](./4015%20Weighted%20Sum%20of%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/weighted-sum-of-a-tree/description/
+
+func weightedSum(parent []int, nums []int) int64 {
+	n := len(nums)
+
+	g := make([][]int, n)
+
+	for i := 1; i < n; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+
+	var ans int64
+
+	q := []int{0}
+
+	d := 0
+
+	for len(q) > 0 {
+		d++
+
+		nq := make([]int, 0)
+
+		for _, i := range q {
+			ans += int64(nums[i]) * int64(1-d)
+
+			for _, son := range g[i] {
+				nq = append(nq, son)
+			}
+		}
+
+		q = nq
+	}
+
+	var sum int64
+	for _, x := range nums {
+		sum += int64(x)
+	}
+
+	ans += int64(d) * sum
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4015 Weighted Sum of a Tree.rs](./4015%20Weighted%20Sum%20of%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/weighted-sum-of-a-tree/description/
+
+impl Solution {
+    pub fn weighted_sum(parent: Vec<i32>, nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            g[parent[i] as usize].push(i);
+        }
+
+        let mut ans = 0i64;
+        let mut q = vec![0usize];
+        let mut d = 0i64;
+
+        while !q.is_empty() {
+            d += 1;
+            let mut nq = Vec::new();
+            for &i in &q {
+                ans += nums[i] as i64 * (1 - d);
+                for &son in &g[i] {
+                    nq.push(son);
+                }
+            }
+            q = nq;
+        }
+
+        let sum: i64 = nums.iter().map(|&x| x as i64).sum();
+        ans + d * sum
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4015](https://leetcode.cn/problems/weighted-sum-of-a-tree/description/) · [LeetCode #4015](https://leetcode.com/problems/weighted-sum-of-a-tree/description/)。

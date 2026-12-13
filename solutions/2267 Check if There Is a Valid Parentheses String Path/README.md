@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-valid-parentheses-string-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/description/) · [源码文件](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-valid-parentheses-string-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/description/) | 源码：[JavaScript](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.js) · [Go](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.go) · [Rust](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2267 Check if There Is a Valid Parentheses String Path.js](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.js)
 
 ```javascript
@@ -167,9 +169,99 @@ function hasValidPath(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2267 Check if There Is a Valid Parentheses String Path.go](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/description/
+
+func hasValidPath(grid [][]byte) bool {
+	m, n := len(grid), len(grid[0])
+	if (m+n-1)%2 == 1 || grid[0][0] == ')' || grid[m-1][n-1] == '(' {
+		return false
+	}
+	vis := make([][][]bool, m)
+	for i := range vis {
+		vis[i] = make([][]bool, n)
+		for j := range vis[i] {
+			vis[i][j] = make([]bool, m+n)
+		}
+	}
+	dirs := [3]int{1, 0, 1}
+	var dfs func(i, j, k int) bool
+	dfs = func(i, j, k int) bool {
+		if vis[i][j][k] {
+			return false
+		}
+		vis[i][j][k] = true
+		if grid[i][j] == '(' {
+			k++
+		} else {
+			k--
+		}
+		if k < 0 || k > m-i+n-j {
+			return false
+		}
+		if i == m-1 && j == n-1 {
+			return k == 0
+		}
+		for d := 0; d < 2; d++ {
+			x, y := i+dirs[d], j+dirs[d+1]
+			if x >= 0 && x < m && y >= 0 && y < n && dfs(x, y, k) {
+				return true
+			}
+		}
+		return false
+	}
+	return dfs(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[2267 Check if There Is a Valid Parentheses String Path.rs](./2267%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/description/
+
+impl Solution {
+    pub fn has_valid_path(grid: Vec<Vec<char>>) -> bool {
+        if (grid.len() + grid.first().map_or(0, Vec::len)).is_multiple_of(2) {
+            false
+        } else {
+            let mut state = [0_u128; 100];
+
+            state[0] = 1;
+
+            let mut left = 0;
+
+            for row in grid {
+                left = 0;
+
+                for (top, c) in state.iter_mut().zip(row) {
+                    *top |= left;
+
+                    if c == '(' {
+                        *top <<= 1;
+                    } else {
+                        *top >>= 1;
+                    }
+
+                    left = *top;
+                }
+            }
+
+            left & 1 != 0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2267](https://leetcode.cn/problems/check-if-there-is-a-valid-parentheses-string-path/description/) · [LeetCode #2267](https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/description/)。

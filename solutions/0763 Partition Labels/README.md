@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-labels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-labels/description/) · [源码文件](./763%20Partition%20Labels.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-labels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-labels/description/) | 源码：[JavaScript](./763%20Partition%20Labels.js) · [Go](./763%20Partition%20Labels.go) · [Rust](./763%20Partition%20Labels.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[763 Partition Labels.js](./763%20Partition%20Labels.js)
 
 ```javascript
@@ -136,9 +138,63 @@ var partitionLabels = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[763 Partition Labels.go](./763%20Partition%20Labels.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-labels/description/
+
+func partitionLabels(s string) (ans []int) {
+	last := [26]int{}
+	for i, c := range s {
+		last[c-'a'] = i
+	}
+	var mx, j int
+	for i, c := range s {
+		mx = max(mx, last[c-'a'])
+		if mx == i {
+			ans = append(ans, i-j+1)
+			j = i + 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[763 Partition Labels.rs](./763%20Partition%20Labels.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-labels/description/
+
+impl Solution {
+    pub fn partition_labels(s: String) -> Vec<i32> {
+        let n = s.len();
+        let bytes = s.as_bytes();
+        let mut last = [0; 26];
+        for i in 0..n {
+            last[(bytes[i] - b'a') as usize] = i;
+        }
+        let mut ans = vec![];
+        let mut j = 0;
+        let mut mx = 0;
+        for i in 0..n {
+            mx = mx.max(last[(bytes[i] - b'a') as usize]);
+            if mx == i {
+                ans.push((i - j + 1) as i32);
+                j = i + 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #763](https://leetcode.cn/problems/partition-labels/description/) · [LeetCode #763](https://leetcode.com/problems/partition-labels/description/)。

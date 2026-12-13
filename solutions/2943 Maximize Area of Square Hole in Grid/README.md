@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-area-of-square-hole-in-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/description/) · [源码文件](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-area-of-square-hole-in-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/description/) | 源码：[JavaScript](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.js) · [Go](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.go) · [Rust](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2943 Maximize Area of Square Hole in Grid.js](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.js)
 
 ```javascript
@@ -160,9 +162,67 @@ function maximizeSquareHoleArea(n, m, hBars, vBars) {
 }
 ```
 
+### Go
+
+> 源码：[2943 Maximize Area of Square Hole in Grid.go](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/description/
+
+func maximizeSquareHoleArea(n int, m int, hBars []int, vBars []int) int {
+	f := func(nums []int) int {
+		sort.Ints(nums)
+		ans, cnt := 1, 1
+		for i, x := range nums[1:] {
+			if x == nums[i]+1 {
+				cnt++
+				ans = max(ans, cnt)
+			} else {
+				cnt = 1
+			}
+		}
+		return ans + 1
+	}
+	x := min(f(hBars), f(vBars))
+	return x * x
+}
+```
+
+### Rust
+
+> 源码：[2943 Maximize Area of Square Hole in Grid.rs](./2943%20Maximize%20Area%20of%20Square%20Hole%20in%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/description/
+
+impl Solution {
+    pub fn maximize_square_hole_area(n: i32, m: i32, h_bars: Vec<i32>, v_bars: Vec<i32>) -> i32 {
+        let f = |nums: &mut Vec<i32>| -> i32 {
+            let mut ans = 1;
+            let mut cnt = 1;
+            nums.sort();
+            for i in 1..nums.len() {
+                if nums[i] == nums[i - 1] + 1 {
+                    cnt += 1;
+                    ans = ans.max(cnt);
+                } else {
+                    cnt = 1;
+                }
+            }
+            ans + 1
+        };
+
+        let mut h_bars = h_bars;
+        let mut v_bars = v_bars;
+        let x = f(&mut h_bars).min(f(&mut v_bars));
+        x * x
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2943](https://leetcode.cn/problems/maximize-area-of-square-hole-in-grid/description/) · [LeetCode #2943](https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/description/)。

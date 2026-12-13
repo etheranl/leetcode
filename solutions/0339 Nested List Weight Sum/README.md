@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nested-list-weight-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nested-list-weight-sum/description/) · [源码文件](./339%20Nested%20List%20Weight%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/nested-list-weight-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nested-list-weight-sum/description/) | 源码：[JavaScript](./339%20Nested%20List%20Weight%20Sum.js) · [Go](./339%20Nested%20List%20Weight%20Sum.go) · [Rust](./339%20Nested%20List%20Weight%20Sum.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[339 Nested List Weight Sum.js](./339%20Nested%20List%20Weight%20Sum.js)
 
 ```javascript
@@ -144,9 +146,83 @@ var depthSum = function (nestedList) {
 };
 ```
 
+### Go
+
+> 源码：[339 Nested List Weight Sum.go](./339%20Nested%20List%20Weight%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nested-list-weight-sum/description/
+
+/**
+ * // This is the interface that allows for creating nested lists.
+ * // You should not implement it, or speculate about its implementation
+ * type NestedInteger struct {
+ * }
+ *
+ * // Return true if this NestedInteger holds a single integer, rather than a nested list.
+ * func (n NestedInteger) IsInteger() bool {}
+ *
+ * // Return the single integer that this NestedInteger holds, if it holds a single integer
+ * // The result is undefined if this NestedInteger holds a nested list
+ * // So before calling this method, you should have a check
+ * func (n NestedInteger) GetInteger() int {}
+ *
+ * // Set this NestedInteger to hold a single integer.
+ * func (n *NestedInteger) SetInteger(value int) {}
+ *
+ * // Set this NestedInteger to hold a nested list and adds a nested integer to it.
+ * func (n *NestedInteger) Add(elem NestedInteger) {}
+ *
+ * // Return the nested list that this NestedInteger holds, if it holds a nested list
+ * // The list length is zero if this NestedInteger holds a single integer
+ * // You can access NestedInteger's List elements directly if you want to modify them
+ * func (n NestedInteger) GetList() []*NestedInteger {}
+ */
+func depthSum(nestedList []*NestedInteger) int {
+	var dfs func(list []*NestedInteger, depth int) int
+	dfs = func(list []*NestedInteger, depth int) int {
+		sum := 0
+		for _, item := range list {
+			if item.IsInteger() {
+				sum += item.GetInteger() * depth
+			} else {
+				sum += dfs(item.GetList(), depth+1)
+			}
+		}
+		return sum
+	}
+	return dfs(nestedList, 1)
+}
+```
+
+### Rust
+
+> 源码：[339 Nested List Weight Sum.rs](./339%20Nested%20List%20Weight%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nested-list-weight-sum/description/
+
+impl Solution {
+    pub fn depth_sum_r(nested_list: &NestedInteger, level: i32) -> i32 {
+        match nested_list {
+            NestedInteger::Int(x) => level * x,
+            NestedInteger::List(v) => v
+                .iter()
+                .fold(0, |acc, x| acc + Self::depth_sum_r(x, level + 1)),
+        }
+    }
+    fn depth_sum(nested_list: Vec<NestedInteger>) -> i32 {
+        nested_list
+            .iter()
+            .fold(0, |acc, x| acc + Self::depth_sum_r(x, 1))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #339](https://leetcode.cn/problems/nested-list-weight-sum/description/) · [LeetCode #339](https://leetcode.com/problems/nested-list-weight-sum/description/)。

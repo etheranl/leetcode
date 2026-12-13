@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/description/) · [源码文件](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/description/) | 源码：[JavaScript](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.js) · [Go](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.go) · [Rust](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[297 Serialize and Deserialize Binary Tree.js](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.js)
 
 ```javascript
@@ -158,9 +160,192 @@ var deserialize = function (data) {
 };
 ```
 
+### Go
+
+> 源码：[297 Serialize and Deserialize Binary Tree.go](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+type Codec struct {
+}
+
+func Constructor() Codec {
+	return Codec{}
+}
+
+// Serializes a tree to a single string.
+func (this *Codec) serialize(root *TreeNode) string {
+	if root == nil {
+		return ""
+	}
+	q := []*TreeNode{root}
+	ans := []string{}
+	for len(q) > 0 {
+		node := q[0]
+		q = q[1:]
+		if node != nil {
+			ans = append(ans, strconv.Itoa(node.Val))
+			q = append(q, node.Left)
+			q = append(q, node.Right)
+		} else {
+			ans = append(ans, "#")
+		}
+	}
+	return strings.Join(ans, ",")
+}
+
+// Deserializes your encoded data to tree.
+func (this *Codec) deserialize(data string) *TreeNode {
+	if data == "" {
+		return nil
+	}
+	vals := strings.Split(data, ",")
+	v, _ := strconv.Atoi(vals[0])
+	i := 1
+	root := &TreeNode{Val: v}
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		node := q[0]
+		q = q[1:]
+		if x, err := strconv.Atoi(vals[i]); err == nil {
+			node.Left = &TreeNode{Val: x}
+			q = append(q, node.Left)
+		}
+		i++
+		if x, err := strconv.Atoi(vals[i]); err == nil {
+			node.Right = &TreeNode{Val: x}
+			q = append(q, node.Right)
+		}
+		i++
+	}
+	return root
+}
+
+/**
+ * Your Codec object will be instantiated and called as such:
+ * ser := Constructor();
+ * deser := Constructor();
+ * data := ser.serialize(root);
+ * ans := deser.deserialize(data);
+ */
+```
+
+### Rust
+
+> 源码：[297 Serialize and Deserialize Binary Tree.rs](./297%20Serialize%20and%20Deserialize%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+pub struct Codec;
+
+impl Codec {
+    fn new() -> Self {
+        Self
+    }
+
+    #[expect(clippy::unused_self, reason = "required")]
+    fn serialize(&self, root: Option<Rc<RefCell<TreeNode>>>) -> String {
+        use std::fmt::Write;
+
+        let mut result = String::from("[");
+
+        if let Some(mut node) = root {
+            let mut queue = VecDeque::new();
+            let mut non_null_nodes = 0;
+
+            'outer: loop {
+                let node_ref = node.borrow();
+
+                write!(&mut result, "{}", node_ref.val).unwrap();
+
+                queue.push_back(node_ref.left.clone());
+                queue.push_back(node_ref.right.clone());
+                non_null_nodes += usize::from(node_ref.left.is_some()) + usize::from(node_ref.right.is_some());
+
+                drop(node_ref);
+
+                if non_null_nodes != 0 {
+                    loop {
+                        if let Some(next) = queue.pop_front().unwrap() {
+                            node = next;
+                            non_null_nodes -= 1;
+
+                            result.push(',');
+
+                            continue 'outer;
+                        }
+
+                        result.push_str(",null");
+                    }
+                }
+
+                break;
+            }
+        }
+
+        result.push(']');
+
+        result
+    }
+
+    #[expect(clippy::unused_self, reason = "required")]
+    fn deserialize(&self, data: String) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut iter = data[1..data.len() - 1].split_terminator(',');
+
+        iter.next().map(|val| {
+            let root = Rc::new(RefCell::new(TreeNode::new(val.parse().unwrap())));
+            let mut queue = VecDeque::from([Rc::clone(&root)]);
+
+            while let Some(item) = iter.next() {
+                let target = queue.pop_front().unwrap();
+                let mut target_ref = target.borrow_mut();
+
+                if let Ok(val) = item.parse() {
+                    let left = Rc::new(RefCell::new(TreeNode::new(val)));
+
+                    target_ref.left = Some(Rc::clone(&left));
+
+                    queue.push_back(left);
+                }
+
+                if let Some(item) = iter.next() {
+                    if let Ok(val) = item.parse() {
+                        let right = Rc::new(RefCell::new(TreeNode::new(val)));
+
+                        target_ref.right = Some(Rc::clone(&right));
+
+                        queue.push_back(right);
+                    }
+                } else {
+                    break;
+                }
+            }
+
+            root
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #297](https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/description/) · [LeetCode #297](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`图`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-importance-of-roads/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-importance-of-roads/description/) · [源码文件](./2285%20Maximum%20Total%20Importance%20of%20Roads.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-importance-of-roads/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-importance-of-roads/description/) | 源码：[JavaScript](./2285%20Maximum%20Total%20Importance%20of%20Roads.js) · [Go](./2285%20Maximum%20Total%20Importance%20of%20Roads.go) · [Rust](./2285%20Maximum%20Total%20Importance%20of%20Roads.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2285 Maximum Total Importance of Roads.js](./2285%20Maximum%20Total%20Importance%20of%20Roads.js)
 
 ```javascript
@@ -124,9 +126,56 @@ function maximumImportance(n, roads) {
 }
 ```
 
+### Go
+
+> 源码：[2285 Maximum Total Importance of Roads.go](./2285%20Maximum%20Total%20Importance%20of%20Roads.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-importance-of-roads/description/
+
+func maximumImportance(n int, roads [][]int) (ans int64) {
+	deg := make([]int, n)
+	for _, r := range roads {
+		deg[r[0]]++
+		deg[r[1]]++
+	}
+	sort.Ints(deg)
+	for i, x := range deg {
+		ans += int64(x) * int64(i+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2285 Maximum Total Importance of Roads.rs](./2285%20Maximum%20Total%20Importance%20of%20Roads.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-importance-of-roads/description/
+
+impl Solution {
+    pub fn maximum_importance(n: i32, roads: Vec<Vec<i32>>) -> i64 {
+        let mut degrees = vec![0_u16; n.cast_unsigned() as usize];
+
+        for road in roads {
+            let [from, to] = <[_; 2]>::map(road.try_into().ok().unwrap(), |x| x.cast_unsigned() as usize);
+
+            degrees[from] += 1;
+            degrees[to] += 1;
+        }
+
+        degrees.sort_unstable();
+
+        (1..).zip(degrees).map(|(i, x)| i * i64::from(x)).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2285](https://leetcode.cn/problems/maximum-total-importance-of-roads/description/) · [LeetCode #2285](https://leetcode.com/problems/maximum-total-importance-of-roads/description/)。

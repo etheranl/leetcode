@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`位运算`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-set-bits-in-a-valid-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-set-bits-in-a-valid-integer/description/) · [源码文件](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-set-bits-in-a-valid-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-set-bits-in-a-valid-integer/description/) | 源码：[JavaScript](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.js) · [Go](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.go) · [Rust](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4119 Minimum Set Bits in a Valid Integer.js](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.js)
 
 ```javascript
@@ -221,10 +223,177 @@ var minSetBits = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[4119 Minimum Set Bits in a Valid Integer.go](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-set-bits-in-a-valid-integer/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+func minSetBits1(nums []int, k int) int {
+	w := bits.Len(uint(slices.Max(nums)))
+	cnt := make([]int, w)
+	f := make([]bool, 1<<w)
+	for r, v := range nums {
+		// 1. 入
+		for ; v > 0; v &= v - 1 {
+			cnt[bits.TrailingZeros(uint(v))]++
+		}
+
+		l := r + 1 - k
+		if l < 0 { // 尚未形成第一个窗口
+			continue
+		}
+
+		// 2. 计算 x
+		x := 0
+		for i, c := range cnt {
+			if c == k {
+				x |= 1 << i
+			}
+		}
+		f[x] = true
+
+		// 3. 出
+		for v = nums[l]; v > 0; v &= v - 1 {
+			cnt[bits.TrailingZeros(uint(v))]--
+		}
+	}
+
+	for i := range w {
+		for s := 0; s < 1<<w; s++ {
+			s |= 1 << i // 优化：快速跳到 i 位是 1 的 s
+			f[s] = f[s] || f[s^1<<i]
+		}
+	}
+
+	mx := -1
+	// 先计算 y 的补集的二进制 1 的个数的最大值
+	for z, hasSubset := range f[:1<<w] {
+		if !hasSubset {
+			mx = max(mx, bits.OnesCount(uint(z)))
+		}
+	}
+
+	if mx < 0 {
+		return -1
+	}
+	// 最后用 w 减去 mx，即为 y 的二进制 1 的个数的最小值
+	return w - mx
+}
+
+func minSetBits(nums []int, k int) int {
+	w := bits.Len(uint(slices.Max(nums)))
+	f := make([]bool, 1<<w)
+	bottom := 0
+	rightAnd := -1
+	for r, v := range nums {
+		rightAnd &= v
+		l := r + 1 - k
+		if l < 0 {
+			continue
+		}
+		if bottom < l {
+			// 重新构建一个栈
+			for i := r - 1; i >= l; i-- {
+				nums[i] &= nums[i+1]
+			}
+			bottom = r
+			rightAnd = -1
+		}
+		f[nums[l]&rightAnd] = true
+	}
+
+	for i := range w {
+		for s := 0; s < 1<<w; s++ {
+			s |= 1 << i // 优化：快速跳到 i 位是 1 的 s
+			f[s] = f[s] || f[s^1<<i]
+		}
+	}
+
+	mx := -1
+	// 先计算 y 的补集的二进制 1 的个数的最大值
+	for z, hasSubset := range f[:1<<w] {
+		if !hasSubset {
+			mx = max(mx, bits.OnesCount(uint(z)))
+		}
+	}
+
+	if mx < 0 {
+		return -1
+	}
+	// 最后用 w 减去 mx，即为 y 的二进制 1 的个数的最小值
+	return w - mx
+}
+```
+
+### Rust
+
+> 源码：[4119 Minimum Set Bits in a Valid Integer.rs](./4119%20Minimum%20Set%20Bits%20in%20a%20Valid%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-set-bits-in-a-valid-integer/description/
+
+impl Solution {
+    pub fn min_set_bits(mut nums: Vec<i32>, k: i32) -> i32 {
+        let k = k as usize;
+        let max_val = *nums.iter().max().unwrap_or(&0) as u32;
+        let w = (32 - max_val.leading_zeros()) as usize;
+        let size = 1usize << w;
+        let mut f = vec![false; size];
+        let mut bottom = 0usize;
+        let mut right_and = -1i32;
+
+        for r in 0..nums.len() {
+            right_and &= nums[r];
+            if r + 1 < k {
+                continue;
+            }
+            let l = r + 1 - k;
+            if bottom < l {
+                for i in (l..r).rev() {
+                    nums[i] &= nums[i + 1];
+                }
+                bottom = r;
+                right_and = -1;
+            }
+            f[(nums[l] & right_and) as usize] = true;
+        }
+
+        for i in 0..w {
+            let mut s = 0usize;
+            while s < size {
+                s |= 1 << i;
+                f[s] = f[s] || f[s ^ (1 << i)];
+                s += 1;
+            }
+        }
+
+        let mut mx = -1i32;
+        for (z, &has_subset) in f.iter().enumerate() {
+            if !has_subset {
+                mx = mx.max(z.count_ones() as i32);
+            }
+        }
+
+        if mx < 0 {
+            -1
+        } else {
+            w as i32 - mx
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4119](https://leetcode.cn/problems/minimum-set-bits-in-a-valid-integer/description/) · [LeetCode #4119](https://leetcode.com/problems/minimum-set-bits-in-a-valid-integer/description/)。

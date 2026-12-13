@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`分治`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/) · [源码文件](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/) | 源码：[JavaScript](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.js) · [Go](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.go) · [Rust](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3165 Maximum Sum of Subsequence With Non-adjacent Elements.js](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.js)
 
 ```javascript
@@ -214,9 +216,181 @@ function maximumSumSubsequence(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3165 Maximum Sum of Subsequence With Non-adjacent Elements.go](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/
+
+type Node struct {
+	l, r               int
+	s00, s01, s10, s11 int
+}
+
+func NewNode(l, r int) *Node {
+	return &Node{l: l, r: r, s00: 0, s01: 0, s10: 0, s11: 0}
+}
+
+type SegmentTree struct {
+	tr []*Node
+}
+
+func NewSegmentTree(n int) *SegmentTree {
+	tr := make([]*Node, n*4)
+	tree := &SegmentTree{tr: tr}
+	tree.build(1, 1, n)
+	return tree
+}
+
+func (st *SegmentTree) build(u, l, r int) {
+	st.tr[u] = NewNode(l, r)
+	if l == r {
+		return
+	}
+	mid := (l + r) >> 1
+	st.build(u<<1, l, mid)
+	st.build(u<<1|1, mid+1, r)
+}
+
+func (st *SegmentTree) query(u, l, r int) int {
+	if st.tr[u].l >= l && st.tr[u].r <= r {
+		return st.tr[u].s11
+	}
+	mid := (st.tr[u].l + st.tr[u].r) >> 1
+	ans := 0
+	if r <= mid {
+		ans = st.query(u<<1, l, r)
+	}
+	if l > mid {
+		ans = max(ans, st.query(u<<1|1, l, r))
+	}
+	return ans
+}
+
+func (st *SegmentTree) pushup(u int) {
+	left := st.tr[u<<1]
+	right := st.tr[u<<1|1]
+	st.tr[u].s00 = max(left.s00+right.s10, left.s01+right.s00)
+	st.tr[u].s01 = max(left.s00+right.s11, left.s01+right.s01)
+	st.tr[u].s10 = max(left.s10+right.s10, left.s11+right.s00)
+	st.tr[u].s11 = max(left.s10+right.s11, left.s11+right.s01)
+}
+
+func (st *SegmentTree) modify(u, x, v int) {
+	if st.tr[u].l == st.tr[u].r {
+		st.tr[u].s11 = max(0, v)
+		return
+	}
+	mid := (st.tr[u].l + st.tr[u].r) >> 1
+	if x <= mid {
+		st.modify(u<<1, x, v)
+	} else {
+		st.modify(u<<1|1, x, v)
+	}
+	st.pushup(u)
+}
+
+func maximumSumSubsequence(nums []int, queries [][]int) (ans int) {
+	n := len(nums)
+	tree := NewSegmentTree(n)
+	for i, x := range nums {
+		tree.modify(1, i+1, x)
+	}
+	const mod int = 1e9 + 7
+	for _, q := range queries {
+		tree.modify(1, q[0]+1, q[1])
+		ans = (ans + tree.query(1, 1, n)) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3165 Maximum Sum of Subsequence With Non-adjacent Elements.rs](./3165%20Maximum%20Sum%20of%20Subsequence%20With%20Non-adjacent%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/
+
+#[derive(Clone, Copy, Default)]
+struct SegNode {
+    s00: i64,
+    s01: i64,
+    s10: i64,
+    s11: i64,
+}
+
+struct SegmentTree {
+    n: usize,
+    tr: Vec<SegNode>,
+}
+
+impl SegmentTree {
+    fn new(nums: &[i32]) -> Self {
+        let n = nums.len();
+        let mut st = Self {
+            n,
+            tr: vec![SegNode::default(); n * 4],
+        };
+        st.build(1, 0, n - 1, nums);
+        st
+    }
+
+    fn build(&mut self, u: usize, l: usize, r: usize, nums: &[i32]) {
+        if l == r {
+            self.tr[u].s11 = (nums[l] as i64).max(0);
+            return;
+        }
+        let mid = (l + r) >> 1;
+        self.build(u << 1, l, mid, nums);
+        self.build(u << 1 | 1, mid + 1, r, nums);
+        self.pushup(u);
+    }
+
+    fn pushup(&mut self, u: usize) {
+        let left = self.tr[u << 1];
+        let right = self.tr[u << 1 | 1];
+        self.tr[u] = SegNode {
+            s00: (left.s00 + right.s10).max(left.s01 + right.s00),
+            s01: (left.s00 + right.s11).max(left.s01 + right.s01),
+            s10: (left.s10 + right.s10).max(left.s11 + right.s00),
+            s11: (left.s10 + right.s11).max(left.s11 + right.s01),
+        };
+    }
+
+    fn modify(&mut self, u: usize, l: usize, r: usize, pos: usize, val: i32) {
+        if l == r {
+            self.tr[u].s11 = (val as i64).max(0);
+            return;
+        }
+        let mid = (l + r) >> 1;
+        if pos <= mid {
+            self.modify(u << 1, l, mid, pos, val);
+        } else {
+            self.modify(u << 1 | 1, mid + 1, r, pos, val);
+        }
+        self.pushup(u);
+    }
+}
+
+impl Solution {
+    pub fn maximum_sum_subsequence(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut tree = SegmentTree::new(&nums);
+        let mut ans = 0i64;
+        for q in queries {
+            tree.modify(1, 0, tree.n - 1, q[0] as usize, q[1]);
+            ans = (ans + tree.tr[1].s11) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3165](https://leetcode.cn/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/) · [LeetCode #3165](https://leetcode.com/problems/maximum-sum-of-subsequence-with-non-adjacent-elements/description/)。

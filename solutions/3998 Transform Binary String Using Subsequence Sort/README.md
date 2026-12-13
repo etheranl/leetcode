@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transform-binary-string-using-subsequence-sort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-binary-string-using-subsequence-sort/description/) · [源码文件](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.js)
+> [力扣中文题面](https://leetcode.cn/problems/transform-binary-string-using-subsequence-sort/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-binary-string-using-subsequence-sort/description/) | 源码：[JavaScript](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.js) · [Go](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.go) · [Rust](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.rs)
 
 ## 题目描述
 
@@ -210,6 +210,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3998 Transform Binary String Using Subsequence Sort.js](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.js)
 
 ```javascript
@@ -247,10 +249,203 @@ var transformStr = function(s, strs) {
 };
 ```
 
+### Go
+
+> 源码：[3998 Transform Binary String Using Subsequence Sort.go](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transform-binary-string-using-subsequence-sort/description/
+
+import "strings"
+func transformStr1(s string, strs []string) []bool {
+	total0 := strings.Count(s, "0")
+	ans := make([]bool, len(strs))
+
+next:
+	for idx, str := range strs {
+		cnt0 := strings.Count(str, "0")
+		cntQ := strings.Count(str, "?")
+		// str 中的 '0' 的个数在闭区间 [cnt0, cnt0+cntQ] 中，total0 必须在这个范围内
+		if total0 < cnt0 || total0 > cnt0+cntQ {
+			continue
+		}
+
+		// 把前 total0-cnt0 个 '?' 改成 '0'
+		t := []byte(str)
+		for i, ch := range t {
+			if cnt0 == total0 {
+				break
+			}
+			if ch == '?' {
+				t[i] = '0'
+				cnt0++
+			}
+		}
+
+		// 判断能否把 s 变成 t
+		i, j := 0, 0
+		for range total0 {
+			// 找下一个 s[i] = '0'
+			for s[i] != '0' {
+				i++
+			}
+
+			// 找下一个 t[j] = '0'
+			for t[j] != '0' {
+				j++
+			}
+
+			// s 中的 '0' 无法右移，所以无法把 s 变成 t
+			if i < j {
+				continue next
+			}
+
+			i++
+			j++
+		}
+
+		ans[idx] = true
+	}
+
+	return ans
+}
+
+func transformStr2(s string, strs []string) []bool {
+	total0 := strings.Count(s, "0")
+	ans := make([]bool, len(strs))
+
+next:
+	for idx, t := range strs {
+		cnt0 := strings.Count(t, "0")
+		cntQ := strings.Count(t, "?")
+		// str 中的 '0' 的个数在闭区间 [cnt0, cnt0+cntQ] 中，total0 必须在这个范围内
+		if total0 < cnt0 || total0 > cnt0+cntQ {
+			continue
+		}
+
+		// 判断能否把 s 变成 t
+		i, j := 0, 0
+		for range total0 {
+			// 找下一个 s[i] = '0'
+			for s[i] != '0' {
+				i++
+			}
+
+			// 找下一个 t[j] = '0'
+			for t[j] == '1' || t[j] == '?' && cnt0 == total0 {
+				j++
+			}
+
+			// s 中的 '0' 无法右移，所以无法把 s 变成 t
+			if i < j {
+				continue next
+			}
+
+			if t[j] == '?' {
+				cnt0++
+			}
+
+			i++
+			j++
+		}
+
+		ans[idx] = true
+	}
+
+	return ans
+}
+
+func transformStr(s string, strs []string) []bool {
+	total0 := strings.Count(s, "0")
+	ans := make([]bool, len(strs))
+
+next:
+	for idx, t := range strs {
+		cnt0 := strings.Count(t, "0")
+		cntQ := strings.Count(t, "?")
+		// str 中的 '0' 的个数在闭区间 [cnt0, cnt0+cntQ] 中，total0 必须在这个范围内
+		if total0 < cnt0 || total0 > cnt0+cntQ {
+			continue
+		}
+
+		// 判断能否把 s 变成 t
+		cntS1, cntT1 := 0, 0
+		for i, x := range s {
+			y := t[i]
+			if y == '?' {
+				if cnt0 < total0 {
+					y = '0'
+					cnt0++
+				} else {
+					y = '1'
+				}
+			}
+			cntS1 += int(x - '0')
+			cntT1 += int(y - '0')
+			if cntS1 < cntT1 {
+				continue next
+			}
+		}
+
+		ans[idx] = true
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3998 Transform Binary String Using Subsequence Sort.rs](./3998%20Transform%20Binary%20String%20Using%20Subsequence%20Sort.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transform-binary-string-using-subsequence-sort/description/
+
+impl Solution {
+    pub fn transform_str(s: String, strs: Vec<String>) -> Vec<bool> {
+        let sb = s.as_bytes();
+        let total0 = sb.iter().filter(|&&b| b == b'0').count();
+        let mut ans = vec![false; strs.len()];
+
+        'next: for (idx, t) in strs.iter().enumerate() {
+            let tb = t.as_bytes();
+            let mut cnt0 = tb.iter().filter(|&&b| b == b'0').count();
+            let cnt_q = tb.iter().filter(|&&b| b == b'?').count();
+            if total0 < cnt0 || total0 > cnt0 + cnt_q {
+                continue;
+            }
+
+            let (mut cnt_s1, mut cnt_t1) = (0usize, 0usize);
+            for (&x, &orig_y) in sb.iter().zip(tb.iter()) {
+                let y = if orig_y == b'?' {
+                    if cnt0 < total0 {
+                        cnt0 += 1;
+                        b'0'
+                    } else {
+                        b'1'
+                    }
+                } else {
+                    orig_y
+                };
+                cnt_s1 += (x - b'0') as usize;
+                cnt_t1 += (y - b'0') as usize;
+                if cnt_s1 < cnt_t1 {
+                    continue 'next;
+                }
+            }
+            ans[idx] = true;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3998](https://leetcode.cn/problems/transform-binary-string-using-subsequence-sort/description/) · [LeetCode #3998](https://leetcode.com/problems/transform-binary-string-using-subsequence-sort/description/)。

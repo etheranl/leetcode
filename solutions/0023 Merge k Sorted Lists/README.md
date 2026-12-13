@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`链表`、`分治`、`堆（优先队列）`、`归并排序`、`锦标赛排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-k-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-k-sorted-lists/description/) · [源码文件](./23%20Merge%20k%20Sorted%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-k-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-k-sorted-lists/description/) | 源码：[JavaScript](./23%20Merge%20k%20Sorted%20Lists.js) · [Go](./23%20Merge%20k%20Sorted%20Lists.go) · [Rust](./23%20Merge%20k%20Sorted%20Lists.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[23 Merge k Sorted Lists.js](./23%20Merge%20k%20Sorted%20Lists.js)
 
 ```javascript
@@ -144,9 +146,107 @@ var mergeKLists = function (lists) {
 };
 ```
 
+### Go
+
+> 源码：[23 Merge k Sorted Lists.go](./23%20Merge%20k%20Sorted%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-k-sorted-lists/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func mergeKLists(lists []*ListNode) *ListNode {
+	pq := hp{}
+	for _, head := range lists {
+		if head != nil {
+			pq = append(pq, head)
+		}
+	}
+	heap.Init(&pq)
+	dummy := &ListNode{}
+	cur := dummy
+	for len(pq) > 0 {
+		cur.Next = heap.Pop(&pq).(*ListNode)
+		cur = cur.Next
+		if cur.Next != nil {
+			heap.Push(&pq, cur.Next)
+		}
+	}
+	return dummy.Next
+}
+
+type hp []*ListNode
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].Val < h[j].Val }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(*ListNode)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[23 Merge k Sorted Lists.rs](./23%20Merge%20k%20Sorted%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-k-sorted-lists/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+impl PartialOrd for ListNode {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for ListNode {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.val.cmp(&other.val).reverse()
+    }
+}
+impl Solution {
+    pub fn merge_k_lists(lists: Vec<Option<Box<ListNode>>>) -> Option<Box<ListNode>> {
+        let mut pq = lists
+            .into_iter()
+            .filter_map(|head| head)
+            .collect::<BinaryHeap<_>>();
+        let mut head = None;
+        let mut cur = &mut head;
+        while let Some(node) = pq.pop() {
+            cur = &mut cur.insert(Box::new(ListNode::new(node.val))).next;
+            if let Some(next) = node.next {
+                pq.push(next);
+            }
+        }
+        head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #23](https://leetcode.cn/problems/merge-k-sorted-lists/description/) · [LeetCode #23](https://leetcode.com/problems/merge-k-sorted-lists/description/)。

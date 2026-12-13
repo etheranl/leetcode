@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-xor-of-all-pairings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-xor-of-all-pairings/description/) · [源码文件](./2425%20Bitwise%20XOR%20of%20All%20Pairings.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-xor-of-all-pairings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-xor-of-all-pairings/description/) | 源码：[JavaScript](./2425%20Bitwise%20XOR%20of%20All%20Pairings.js) · [Go](./2425%20Bitwise%20XOR%20of%20All%20Pairings.go) · [Rust](./2425%20Bitwise%20XOR%20of%20All%20Pairings.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2425 Bitwise XOR of All Pairings.js](./2425%20Bitwise%20XOR%20of%20All%20Pairings.js)
 
 ```javascript
@@ -121,9 +123,58 @@ function xorAllNums(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2425 Bitwise XOR of All Pairings.go](./2425%20Bitwise%20XOR%20of%20All%20Pairings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-xor-of-all-pairings/description/
+
+func xorAllNums(nums1 []int, nums2 []int) int {
+	ans := 0
+	if len(nums2)%2 == 1 {
+		for _, v := range nums1 {
+			ans ^= v
+		}
+	}
+	if len(nums1)%2 == 1 {
+		for _, v := range nums2 {
+			ans ^= v
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2425 Bitwise XOR of All Pairings.rs](./2425%20Bitwise%20XOR%20of%20All%20Pairings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-xor-of-all-pairings/description/
+
+impl Solution {
+    fn reduce_xor(init: i32, nums: &[i32]) -> i32 {
+        nums.iter().fold(init, |xor, value| xor ^ value)
+    }
+
+    pub fn xor_all_nums(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let (init, nums) = match (nums1.len().is_multiple_of(2), nums2.len().is_multiple_of(2)) {
+            (false, false) => (Self::reduce_xor(0, &nums1), &nums2),
+            (false, true) => (0, &nums2),
+            (true, false) => (0, &nums1),
+            (true, true) => return 0,
+        };
+
+        Self::reduce_xor(init, nums)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2425](https://leetcode.cn/problems/bitwise-xor-of-all-pairings/description/) · [LeetCode #2425](https://leetcode.com/problems/bitwise-xor-of-all-pairings/description/)。

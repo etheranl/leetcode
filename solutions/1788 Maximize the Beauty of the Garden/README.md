@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-beauty-of-the-garden/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-beauty-of-the-garden/description/) · [源码文件](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-beauty-of-the-garden/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-beauty-of-the-garden/description/) | 源码：[JavaScript](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.js) · [Go](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.go) · [Rust](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1788 Maximize the Beauty of the Garden.js](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.js)
 
 ```javascript
@@ -127,9 +129,62 @@ function maximumBeauty(flowers) {
 }
 ```
 
+### Go
+
+> 源码：[1788 Maximize the Beauty of the Garden.go](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-beauty-of-the-garden/description/
+
+func maximumBeauty(flowers []int) int {
+	n := len(flowers)
+	s := make([]int, n+1)
+	d := map[int]int{}
+	ans := math.MinInt32
+	for i, v := range flowers {
+		if j, ok := d[v]; ok {
+			ans = max(ans, s[i]-s[j+1]+v*2)
+		} else {
+			d[v] = i
+		}
+		s[i+1] = s[i] + max(v, 0)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1788 Maximize the Beauty of the Garden.rs](./1788%20Maximize%20the%20Beauty%20of%20the%20Garden.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-beauty-of-the-garden/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn maximum_beauty(flowers: Vec<i32>) -> i32 {
+        let mut s = vec![0; flowers.len() + 1];
+        let mut d = HashMap::new();
+        let mut ans = i32::MIN;
+
+        for (i, &v) in flowers.iter().enumerate() {
+            if let Some(&j) = d.get(&v) {
+                ans = ans.max(s[i] - s[j + 1] + v * 2);
+            } else {
+                d.insert(v, i);
+            }
+            s[i + 1] = s[i] + v.max(0);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1788](https://leetcode.cn/problems/maximize-the-beauty-of-the-garden/description/) · [LeetCode #1788](https://leetcode.com/problems/maximize-the-beauty-of-the-garden/description/)。

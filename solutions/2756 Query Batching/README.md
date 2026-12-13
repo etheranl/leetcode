@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/query-batching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/query-batching/description/) · [源码文件](./2756%20Query%20Batching.js)
+> [力扣中文题面](https://leetcode.cn/problems/query-batching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/query-batching/description/) | 源码：[JavaScript](./2756%20Query%20Batching.js)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2756 Query Batching.js](./2756%20Query%20Batching.js)
 
 ```javascript
@@ -228,6 +230,6 @@ QueryBatcher.prototype.executeBatch = async function() {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2756](https://leetcode.cn/problems/query-batching/description/) · [LeetCode #2756](https://leetcode.com/problems/query-batching/description/)。

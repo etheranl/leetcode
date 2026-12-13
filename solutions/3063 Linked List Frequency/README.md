@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-frequency/description/) · [源码文件](./3063%20Linked%20List%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-frequency/description/) | 源码：[JavaScript](./3063%20Linked%20List%20Frequency.js) · [Go](./3063%20Linked%20List%20Frequency.go) · [Rust](./3063%20Linked%20List%20Frequency.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3063 Linked List Frequency.js](./3063%20Linked%20List%20Frequency.js)
 
 ```javascript
@@ -114,9 +116,61 @@ function frequenciesOfElements(head) {
 }
 ```
 
+### Go
+
+> 源码：[3063 Linked List Frequency.go](./3063%20Linked%20List%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-frequency/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func frequenciesOfElements(head *ListNode) *ListNode {
+	cnt := map[int]int{}
+	for ; head != nil; head = head.Next {
+		cnt[head.Val]++
+	}
+	dummy := &ListNode{}
+	for _, val := range cnt {
+		dummy.Next = &ListNode{val, dummy.Next}
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[3063 Linked List Frequency.rs](./3063%20Linked%20List%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/linked-list-frequency/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn frequencies_of_elements(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        while let Some(node) = head {
+            *cnt.entry(node.val).or_insert(0) += 1;
+            head = node.next;
+        }
+        let mut res: Option<Box<ListNode>> = None;
+        for val in cnt.into_values() {
+            res = Some(Box::new(ListNode { val, next: res }));
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3063](https://leetcode.cn/problems/linked-list-frequency/description/) · [LeetCode #3063](https://leetcode.com/problems/linked-list-frequency/description/)。

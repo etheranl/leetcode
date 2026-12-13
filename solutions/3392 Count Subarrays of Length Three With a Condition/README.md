@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-of-length-three-with-a-condition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-of-length-three-with-a-condition/description/) · [源码文件](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-of-length-three-with-a-condition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-of-length-three-with-a-condition/description/) | 源码：[JavaScript](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.js) · [Go](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.go) · [Rust](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3392 Count Subarrays of Length Three With a Condition.js](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.js)
 
 ```javascript
@@ -114,9 +116,46 @@ function countSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3392 Count Subarrays of Length Three With a Condition.go](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-of-length-three-with-a-condition/description/
+
+func countSubarrays(nums []int) (ans int) {
+	for i := 1; i+1 < len(nums); i++ {
+		if (nums[i-1]+nums[i+1])*2 == nums[i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3392 Count Subarrays of Length Three With a Condition.rs](./3392%20Count%20Subarrays%20of%20Length%20Three%20With%20a%20Condition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-of-length-three-with-a-condition/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        for i in 1..nums.len() - 1 {
+            if (nums[i - 1] + nums[i + 1]) * 2 == nums[i] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3392](https://leetcode.cn/problems/count-subarrays-of-length-three-with-a-condition/description/) · [LeetCode #3392](https://leetcode.com/problems/count-subarrays-of-length-three-with-a-condition/description/)。

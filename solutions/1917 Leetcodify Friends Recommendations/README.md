@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/leetcodify-friends-recommendations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leetcodify-friends-recommendations/description/) · [源码文件](./1917%20Leetcodify%20Friends%20Recommendations.sql)
+> [力扣中文题面](https://leetcode.cn/problems/leetcodify-friends-recommendations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/leetcodify-friends-recommendations/description/) | 源码：[SQL](./1917%20Leetcodify%20Friends%20Recommendations.sql)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1917 Leetcodify Friends Recommendations.sql](./1917%20Leetcodify%20Friends%20Recommendations.sql)
 
 ```sql
@@ -171,5 +173,5 @@ HAVING COUNT(DISTINCT l1.song_id) >= 3;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1917](https://leetcode.cn/problems/leetcodify-friends-recommendations/description/) · [LeetCode #1917](https://leetcode.com/problems/leetcodify-friends-recommendations/description/)。

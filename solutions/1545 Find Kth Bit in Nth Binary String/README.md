@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-kth-bit-in-nth-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/description/) · [源码文件](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-kth-bit-in-nth-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/description/) | 源码：[JavaScript](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.js) · [Go](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.go) · [Rust](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1545 Find Kth Bit in Nth Binary String.js](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.js)
 
 ```javascript
@@ -156,9 +158,68 @@ var findKthBit = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[1545 Find Kth Bit in Nth Binary String.go](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/description/
+
+func findKthBit(n int, k int) byte {
+	var dfs func(n, k int) int
+	dfs = func(n, k int) int {
+		if k == 1 {
+			return 0
+		}
+		if k&(k-1) == 0 {
+			return 1
+		}
+		m := 1 << n
+		if k*2 < m-1 {
+			return dfs(n-1, k)
+		}
+		return dfs(n-1, m-k) ^ 1
+	}
+	return byte('0' + dfs(n, k))
+}
+```
+
+### Rust
+
+> 源码：[1545 Find Kth Bit in Nth Binary String.rs](./1545%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/description/
+
+impl Solution {
+    pub fn find_kth_bit(n: i32, k: i32) -> char {
+        fn dfs(n: i32, k: i32) -> i32 {
+            if k == 1 {
+                return 0;
+            }
+            if (k & (k - 1)) == 0 {
+                return 1;
+            }
+            let m: i32 = 1 << n;
+            if k * 2 < m - 1 {
+                dfs(n - 1, k)
+            } else {
+                dfs(n - 1, m - k) ^ 1
+            }
+        }
+
+        if dfs(n, k) == 0 {
+            '0'
+        } else {
+            '1'
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1545](https://leetcode.cn/problems/find-kth-bit-in-nth-binary-string/description/) · [LeetCode #1545](https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/description/)。

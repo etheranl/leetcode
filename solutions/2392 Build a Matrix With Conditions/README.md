@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`有向无环图`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/build-a-matrix-with-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-a-matrix-with-conditions/description/) · [源码文件](./2392%20Build%20a%20Matrix%20With%20Conditions.js)
+> [力扣中文题面](https://leetcode.cn/problems/build-a-matrix-with-conditions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-a-matrix-with-conditions/description/) | 源码：[JavaScript](./2392%20Build%20a%20Matrix%20With%20Conditions.js) · [Go](./2392%20Build%20a%20Matrix%20With%20Conditions.go) · [Rust](./2392%20Build%20a%20Matrix%20With%20Conditions.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2392 Build a Matrix With Conditions.js](./2392%20Build%20a%20Matrix%20With%20Conditions.js)
 
 ```javascript
@@ -164,9 +166,156 @@ function buildMatrix(k, rowConditions, colConditions) {
 }
 ```
 
+### Go
+
+> 源码：[2392 Build a Matrix With Conditions.go](./2392%20Build%20a%20Matrix%20With%20Conditions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/build-a-matrix-with-conditions/description/
+
+func buildMatrix(k int, rowConditions [][]int, colConditions [][]int) [][]int {
+	f := func(cond [][]int) []int {
+		g := make([][]int, k+1)
+		indeg := make([]int, k+1)
+		for _, e := range cond {
+			a, b := e[0], e[1]
+			g[a] = append(g[a], b)
+			indeg[b]++
+		}
+		q := []int{}
+		for i, v := range indeg[1:] {
+			if v == 0 {
+				q = append(q, i+1)
+			}
+		}
+		res := []int{}
+		for len(q) > 0 {
+			for n := len(q); n > 0; n-- {
+				i := q[0]
+				q = q[1:]
+				res = append(res, i)
+				for _, j := range g[i] {
+					indeg[j]--
+					if indeg[j] == 0 {
+						q = append(q, j)
+					}
+				}
+			}
+		}
+		if len(res) == k {
+			return res
+		}
+		return []int{}
+	}
+
+	row := f(rowConditions)
+	col := f(colConditions)
+	if len(row) == 0 || len(col) == 0 {
+		return [][]int{}
+	}
+	m := make([]int, k+1)
+	for i, v := range col {
+		m[v] = i
+	}
+	ans := make([][]int, k)
+	for i := range ans {
+		ans[i] = make([]int, k)
+	}
+	for i, v := range row {
+		ans[i][m[v]] = v
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2392 Build a Matrix With Conditions.rs](./2392%20Build%20a%20Matrix%20With%20Conditions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/build-a-matrix-with-conditions/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn topological_sorting(
+        conditions: Vec<Vec<i32>>,
+        graph: &mut [Vec<u16>],
+        states: &mut [u16],
+        queue: &mut VecDeque<u16>,
+    ) -> bool {
+        for condition in conditions {
+            let [num_1, num_2] = condition.try_into().ok().unwrap();
+            let num_1 = num_1.cast_unsigned() as usize - 1;
+            let num_2 = num_2.cast_unsigned() as usize - 1;
+
+            graph[num_1].push(num_2 as _);
+            states[num_2] += 1;
+        }
+
+        let mut order = 0;
+
+        queue.extend((0..).zip(&mut *states).filter_map(|(node, state)| {
+            (*state == 0).then(|| {
+                *state = order;
+                order += 1;
+
+                node
+            })
+        }));
+
+        while let Some(node) = queue.pop_front() {
+            for &next in &graph[usize::from(node)] {
+                let next_state = &mut states[usize::from(next)];
+
+                *next_state -= 1;
+
+                if *next_state == 0 {
+                    *next_state = order;
+                    order += 1;
+
+                    queue.push_back(next);
+                }
+            }
+        }
+
+        order != graph.len() as u16
+    }
+
+    pub fn build_matrix(k: i32, row_conditions: Vec<Vec<i32>>, col_conditions: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let k = k.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); k].into_boxed_slice();
+        let mut states = vec![0; k * 2].into_boxed_slice();
+        let (row_states, column_states) = states.split_at_mut(k);
+        let mut queue = VecDeque::new();
+
+        if Self::topological_sorting(row_conditions, &mut graph, row_states, &mut queue) {
+            return Vec::new();
+        }
+
+        graph.iter_mut().for_each(Vec::clear);
+
+        if Self::topological_sorting(col_conditions, &mut graph, column_states, &mut queue) {
+            return Vec::new();
+        }
+
+        drop(graph);
+
+        let mut result = vec![vec![0; k]; k];
+
+        (1..)
+            .zip(row_states.iter().zip(&*column_states))
+            .for_each(|(num, (&y, &x))| result[usize::from(y)][usize::from(x)] = num);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2392](https://leetcode.cn/problems/build-a-matrix-with-conditions/description/) · [LeetCode #2392](https://leetcode.com/problems/build-a-matrix-with-conditions/description/)。

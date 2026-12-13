@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-bit-changes-to-make-two-integers-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-bit-changes-to-make-two-integers-equal/description/) · [源码文件](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-bit-changes-to-make-two-integers-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-bit-changes-to-make-two-integers-equal/description/) | 源码：[JavaScript](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.js) · [Go](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.go) · [Rust](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3226 Number of Bit Changes to Make Two Integers Equal.js](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.js)
 
 ```javascript
@@ -123,9 +125,42 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3226 Number of Bit Changes to Make Two Integers Equal.go](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-bit-changes-to-make-two-integers-equal/description/
+
+func minChanges(n int, k int) int {
+	if n&k != k {
+		return -1
+	}
+	return bits.OnesCount(uint(n ^ k))
+}
+```
+
+### Rust
+
+> 源码：[3226 Number of Bit Changes to Make Two Integers Equal.rs](./3226%20Number%20of%20Bit%20Changes%20to%20Make%20Two%20Integers%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-bit-changes-to-make-two-integers-equal/description/
+
+impl Solution {
+    pub fn min_changes(n: i32, k: i32) -> i32 {
+        if (n & k) != k {
+            -1
+        } else {
+            (n ^ k).count_ones() as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3226](https://leetcode.cn/problems/number-of-bit-changes-to-make-two-integers-equal/description/) · [LeetCode #3226](https://leetcode.com/problems/number-of-bit-changes-to-make-two-integers-equal/description/)。

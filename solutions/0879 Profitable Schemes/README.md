@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/profitable-schemes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/profitable-schemes/description/) · [源码文件](./879%20Profitable%20Schemes.js)
+> [力扣中文题面](https://leetcode.cn/problems/profitable-schemes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/profitable-schemes/description/) | 源码：[JavaScript](./879%20Profitable%20Schemes.js) · [Go](./879%20Profitable%20Schemes.go) · [Rust](./879%20Profitable%20Schemes.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[879 Profitable Schemes.js](./879%20Profitable%20Schemes.js)
 
 ```javascript
@@ -160,10 +162,97 @@ var profitableSchemes = function(n, minProfit, group, profit) {
 };
 ```
 
+### Go
+
+> 源码：[879 Profitable Schemes.go](./879%20Profitable%20Schemes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/profitable-schemes/description/
+
+func profitableSchemes(n int, minProfit int, group []int, profit []int) int {
+	m := len(group)
+	f := make([][][]int, m)
+	for i := range f {
+		f[i] = make([][]int, n+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, minProfit+1)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	const mod = 1e9 + 7
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i >= m {
+			if k >= minProfit {
+				return 1
+			}
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+		ans := dfs(i+1, j, k)
+		if j+group[i] <= n {
+			ans += dfs(i+1, j+group[i], min(k+profit[i], minProfit))
+		}
+		ans %= mod
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[879 Profitable Schemes.rs](./879%20Profitable%20Schemes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/profitable-schemes/description/
+
+impl Solution {
+    pub fn profitable_schemes(n: i32, min_profit: i32, group: Vec<i32>, profit: Vec<i32>) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let n = n as usize;
+        let min_profit = min_profit as usize;
+        let columns = n + 1;
+        let mut cache = vec![0_u32; columns * (min_profit + 1)];
+
+        for target in &mut cache[..columns] {
+            *target = 1;
+        }
+
+        for (&scheme_profit, &scheme_members) in profit.iter().zip(&group) {
+            let scheme_profit = scheme_profit as usize;
+            let scheme_members = scheme_members as usize;
+
+            for profit in (0..=min_profit).rev() {
+                for members in (scheme_members..=n).rev() {
+                    let extra_count = cache[columns * profit.saturating_sub(scheme_profit) + members - scheme_members];
+                    let count = &mut cache[columns * profit + members];
+
+                    *count += extra_count;
+
+                    if let Some(normalized_count) = count.checked_sub(MODULUS) {
+                        *count = normalized_count;
+                    }
+                }
+            }
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #879](https://leetcode.cn/problems/profitable-schemes/description/) · [LeetCode #879](https://leetcode.com/problems/profitable-schemes/description/)。

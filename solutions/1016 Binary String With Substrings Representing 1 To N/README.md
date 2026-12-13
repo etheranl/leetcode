@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-string-with-substrings-representing-1-to-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/description/) · [源码文件](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-string-with-substrings-representing-1-to-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/description/) | 源码：[JavaScript](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.js) · [Go](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.go) · [Rust](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1016 Binary String With Substrings Representing 1 To N.js](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.js)
 
 ```javascript
@@ -112,9 +114,51 @@ function queryString(s, n) {
 }
 ```
 
+### Go
+
+> 源码：[1016 Binary String With Substrings Representing 1 To N.go](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/description/
+
+func queryString(s string, n int) bool {
+	if n > 1000 {
+		return false
+	}
+	for i := n; i > n/2; i-- {
+		if !strings.Contains(s, strconv.FormatInt(int64(i), 2)) {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1016 Binary String With Substrings Representing 1 To N.rs](./1016%20Binary%20String%20With%20Substrings%20Representing%201%20To%20N.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/description/
+
+impl Solution {
+    pub fn query_string(s: String, n: i32) -> bool {
+        if n > 1000 {
+            return false;
+        }
+        for i in (n / 2 + 1..=n).rev() {
+            if !s.contains(&format!("{:b}", i)) {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1016](https://leetcode.cn/problems/binary-string-with-substrings-representing-1-to-n/description/) · [LeetCode #1016](https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/description/)。

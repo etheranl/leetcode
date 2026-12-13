@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/) · [源码文件](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/) | 源码：[JavaScript](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.js) · [Go](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.go) · [Rust](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3071 Minimum Operations to Write the Letter Y on a Grid.js](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.js)
 
 ```javascript
@@ -142,9 +144,101 @@ function minimumOperationsToWriteY(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3071 Minimum Operations to Write the Letter Y on a Grid.go](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/
+
+func minimumOperationsToWriteY(grid [][]int) int {
+	n := len(grid)
+	cnt1 := [3]int{}
+	cnt2 := [3]int{}
+	for i, row := range grid {
+		for j, x := range row {
+			a := i == j && i <= n/2
+			b := i+j == n-1 && i <= n/2
+			c := j == n/2 && i >= n/2
+			if a || b || c {
+				cnt1[x]++
+			} else {
+				cnt2[x]++
+			}
+		}
+	}
+	ans := n * n
+	for i := 0; i < 3; i++ {
+		for j := 0; j < 3; j++ {
+			if i != j {
+				ans = min(ans, n*n-cnt1[i]-cnt2[j])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3071 Minimum Operations to Write the Letter Y on a Grid.rs](./3071%20Minimum%20Operations%20to%20Write%20the%20Letter%20Y%20on%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/
+
+impl Solution {
+    pub fn minimum_operations_to_write_y(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let mut counts = [0_u32; 2];
+
+        for row in &grid {
+            for &value in row {
+                if let Some(count) = counts.get_mut(value.cast_unsigned() as usize) {
+                    *count += 1;
+                }
+            }
+        }
+
+        let mut y_counts = [0_u32; 2];
+        let (top, bottom) = grid.split_at(n / 2);
+
+        for (y, row) in top.iter().enumerate() {
+            for x in [y, n - 1 - y] {
+                if let Some(count) = y_counts.get_mut(row[x].cast_unsigned() as usize) {
+                    *count += 1;
+                }
+            }
+        }
+
+        for row in bottom {
+            if let Some(count) = y_counts.get_mut(row[n / 2].cast_unsigned() as usize) {
+                *count += 1;
+            }
+        }
+
+        let n_u32 = n as u32;
+        let n_squared = n_u32.pow(2);
+        let [count_0, count_1] = counts;
+        let count_2 = n_squared - count_0 - count_1;
+        let [y_count_0, y_count_1] = y_counts;
+        let y_count_2 = n_u32 + n_u32 / 2 - y_count_0 - y_count_1;
+        let x_count_0 = count_0 - y_count_0;
+        let x_count_1 = count_1 - y_count_1;
+        let x_count_2 = count_2 - y_count_2;
+
+        (n_squared
+            - (x_count_0 + y_count_1.max(y_count_2))
+                .max(x_count_1 + y_count_0.max(y_count_2))
+                .max(x_count_2 + y_count_0.max(y_count_1)))
+        .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3071](https://leetcode.cn/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/) · [LeetCode #3071](https://leetcode.com/problems/minimum-operations-to-write-the-letter-y-on-a-grid/description/)。

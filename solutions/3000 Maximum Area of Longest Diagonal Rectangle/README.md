@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-longest-diagonal-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-longest-diagonal-rectangle/description/) · [源码文件](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-longest-diagonal-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-longest-diagonal-rectangle/description/) | 源码：[JavaScript](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.js) · [Go](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.go) · [Rust](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3000 Maximum Area of Longest Diagonal Rectangle.js](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.js)
 
 ```javascript
@@ -131,9 +133,59 @@ function areaOfMaxDiagonal(dimensions) {
 }
 ```
 
+### Go
+
+> 源码：[3000 Maximum Area of Longest Diagonal Rectangle.go](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-area-of-longest-diagonal-rectangle/description/
+
+func areaOfMaxDiagonal(dimensions [][]int) (ans int) {
+	mx := 0
+	for _, d := range dimensions {
+		l, w := d[0], d[1]
+		t := l*l + w*w
+		if mx < t {
+			mx = t
+			ans = l * w
+		} else if mx == t {
+			ans = max(ans, l*w)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3000 Maximum Area of Longest Diagonal Rectangle.rs](./3000%20Maximum%20Area%20of%20Longest%20Diagonal%20Rectangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-area-of-longest-diagonal-rectangle/description/
+
+impl Solution {
+    pub fn area_of_max_diagonal(dimensions: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        let mut mx = 0;
+        for d in dimensions {
+            let l = d[0];
+            let w = d[1];
+            let t = l * l + w * w;
+            if mx < t {
+                mx = t;
+                ans = l * w;
+            } else if mx == t {
+                ans = ans.max(l * w);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3000](https://leetcode.cn/problems/maximum-area-of-longest-diagonal-rectangle/description/) · [LeetCode #3000](https://leetcode.com/problems/maximum-area-of-longest-diagonal-rectangle/description/)。

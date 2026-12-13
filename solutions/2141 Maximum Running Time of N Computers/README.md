@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-running-time-of-n-computers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-running-time-of-n-computers/description/) · [源码文件](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-running-time-of-n-computers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-running-time-of-n-computers/description/) | 源码：[JavaScript](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.js) · [Go](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.go) · [Rust](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2141 Maximum Running Time of N Computers.js](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.js)
 
 ```javascript
@@ -143,9 +145,71 @@ function maxRunTime(n, batteries) {
 }
 ```
 
+### Go
+
+> 源码：[2141 Maximum Running Time of N Computers.go](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-running-time-of-n-computers/description/
+
+func maxRunTime(n int, batteries []int) int64 {
+	l, r := 0, 0
+	for _, x := range batteries {
+		r += x
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		s := 0
+		for _, x := range batteries {
+			s += min(x, mid)
+		}
+		if s >= n*mid {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return int64(l)
+}
+```
+
+### Rust
+
+> 源码：[2141 Maximum Running Time of N Computers.rs](./2141%20Maximum%20Running%20Time%20of%20N%20Computers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-running-time-of-n-computers/description/
+
+impl Solution {
+    pub fn max_run_time(n: i32, batteries: Vec<i32>) -> i64 {
+        let n = n as i64;
+        let mut l: i64 = 0;
+        let mut r: i64 = batteries.iter().map(|&x| x as i64).sum();
+
+        while l < r {
+            let mid = (l + r + 1) >> 1;
+            let mut s: i64 = 0;
+
+            for &x in &batteries {
+                let v = x as i64;
+                s += if v < mid { v } else { mid };
+            }
+
+            if s >= n * mid {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2141](https://leetcode.cn/problems/maximum-running-time-of-n-computers/description/) · [LeetCode #2141](https://leetcode.com/problems/maximum-running-time-of-n-computers/description/)。

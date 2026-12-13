@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-a-positive-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-a-positive-array/description/) · [源码文件](./3511%20Make%20a%20Positive%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-a-positive-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-a-positive-array/description/) | 源码：[JavaScript](./3511%20Make%20a%20Positive%20Array.js) · [Go](./3511%20Make%20a%20Positive%20Array.go) · [Rust](./3511%20Make%20a%20Positive%20Array.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3511 Make a Positive Array.js](./3511%20Make%20a%20Positive%20Array.js)
 
 ```javascript
@@ -165,9 +167,68 @@ function makeArrayPositive(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3511 Make a Positive Array.go](./3511%20Make%20a%20Positive%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-a-positive-array/description/
+
+func makeArrayPositive(nums []int) (ans int) {
+	l := -1
+	preMx := 0
+	s := 0
+	for r, x := range nums {
+		s += x
+		if r-l > 2 && s <= preMx {
+			ans++
+			l = r
+			preMx = 0
+			s = 0
+		} else if r-l >= 2 {
+			preMx = max(preMx, s-x-nums[r-1])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3511 Make a Positive Array.rs](./3511%20Make%20a%20Positive%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-a-positive-array/description/
+
+impl Solution {
+    pub fn make_array_positive(nums: Vec<i32>) -> i32 {
+        let mut ans = 0i32;
+        let mut l = -1isize;
+        let mut pre_mx = 0i64;
+        let mut s = 0i64;
+
+        for r in 0..nums.len() {
+            let x = nums[r] as i64;
+            s += x;
+            let len = r as isize - l;
+            if len > 2 && s <= pre_mx {
+                ans += 1;
+                l = r as isize;
+                pre_mx = 0;
+                s = 0;
+            } else if len >= 2 {
+                pre_mx = pre_mx.max(s - x - nums[r - 1] as i64);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3511](https://leetcode.cn/problems/make-a-positive-array/description/) · [LeetCode #3511](https://leetcode.com/problems/make-a-positive-array/description/)。

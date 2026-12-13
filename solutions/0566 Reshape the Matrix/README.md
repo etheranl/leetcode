@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reshape-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reshape-the-matrix/description/) · [源码文件](./566%20Reshape%20the%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/reshape-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reshape-the-matrix/description/) | 源码：[JavaScript](./566%20Reshape%20the%20Matrix.js) · [Go](./566%20Reshape%20the%20Matrix.go) · [Rust](./566%20Reshape%20the%20Matrix.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[566 Reshape the Matrix.js](./566%20Reshape%20the%20Matrix.js)
 
 ```javascript
@@ -114,9 +116,71 @@ var matrixReshape = function (mat, r, c) {
 };
 ```
 
+### Go
+
+> 源码：[566 Reshape the Matrix.go](./566%20Reshape%20the%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reshape-the-matrix/description/
+
+func matrixReshape(mat [][]int, r int, c int) [][]int {
+	m, n := len(mat), len(mat[0])
+	if m*n != r*c {
+		return mat
+	}
+	ans := make([][]int, r)
+	for i := range ans {
+		ans[i] = make([]int, c)
+	}
+	for i := 0; i < m*n; i++ {
+		ans[i/c][i%c] = mat[i/n][i%n]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[566 Reshape the Matrix.rs](./566%20Reshape%20the%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reshape-the-matrix/description/
+
+impl Solution {
+    pub fn matrix_reshape(mat: Vec<Vec<i32>>, r: i32, c: i32) -> Vec<Vec<i32>> {
+        let r = r as usize;
+        let c = c as usize;
+        let m = mat.len();
+        let n = mat[0].len();
+        if m * n != r * c {
+            return mat;
+        }
+        let mut i = 0;
+        let mut j = 0;
+        (0..r)
+            .into_iter()
+            .map(|_| {
+                (0..c)
+                    .into_iter()
+                    .map(|_| {
+                        let res = mat[i][j];
+                        j += 1;
+                        if j == n {
+                            j = 0;
+                            i += 1;
+                        }
+                        res
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #566](https://leetcode.cn/problems/reshape-the-matrix/description/) · [LeetCode #566](https://leetcode.com/problems/reshape-the-matrix/description/)。

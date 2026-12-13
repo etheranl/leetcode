@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`、`区间最值查询`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-rectangle-in-histogram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-rectangle-in-histogram/description/) · [源码文件](./84%20Largest%20Rectangle%20in%20Histogram.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-rectangle-in-histogram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-rectangle-in-histogram/description/) | 源码：[JavaScript](./84%20Largest%20Rectangle%20in%20Histogram.js) · [Go](./84%20Largest%20Rectangle%20in%20Histogram.go) · [Rust](./84%20Largest%20Rectangle%20in%20Histogram.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[84 Largest Rectangle in Histogram.js](./84%20Largest%20Rectangle%20in%20Histogram.js)
 
 ```javascript
@@ -132,9 +134,96 @@ var largestRectangleArea = function (heights) {
 };
 ```
 
+### Go
+
+> 源码：[84 Largest Rectangle in Histogram.go](./84%20Largest%20Rectangle%20in%20Histogram.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-rectangle-in-histogram/description/
+
+func largestRectangleArea(heights []int) int {
+	res, n := 0, len(heights)
+	var stk []int
+	left, right := make([]int, n), make([]int, n)
+	for i := range right {
+		right[i] = n
+	}
+	for i, h := range heights {
+		for len(stk) > 0 && heights[stk[len(stk)-1]] >= h {
+			right[stk[len(stk)-1]] = i
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		} else {
+			left[i] = -1
+		}
+		stk = append(stk, i)
+	}
+	for i, h := range heights {
+		res = max(res, h*(right[i]-left[i]-1))
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[84 Largest Rectangle in Histogram.rs](./84%20Largest%20Rectangle%20in%20Histogram.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-rectangle-in-histogram/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn largest_rectangle_area(heights: Vec<i32>) -> i32 {
+        let n = heights.len();
+        let mut left = vec![-1; n];
+        let mut right = vec![-1; n];
+        let mut stack: Vec<(usize, i32)> = Vec::new();
+        let mut ret = -1;
+
+        // Build left vector
+        for (i, h) in heights.iter().enumerate() {
+            while !stack.is_empty() && stack.last().unwrap().1 >= *h {
+                stack.pop();
+            }
+            if stack.is_empty() {
+                left[i] = -1;
+            } else {
+                left[i] = stack.last().unwrap().0 as i32;
+            }
+            stack.push((i, *h));
+        }
+
+        stack.clear();
+
+        // Build right vector
+        for (i, h) in heights.iter().enumerate().rev() {
+            while !stack.is_empty() && stack.last().unwrap().1 >= *h {
+                stack.pop();
+            }
+            if stack.is_empty() {
+                right[i] = n as i32;
+            } else {
+                right[i] = stack.last().unwrap().0 as i32;
+            }
+            stack.push((i, *h));
+        }
+
+        // Calculate the max area
+        for (i, h) in heights.iter().enumerate() {
+            ret = std::cmp::max(ret, (right[i] - left[i] - 1) * *h);
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #84](https://leetcode.cn/problems/largest-rectangle-in-histogram/description/) · [LeetCode #84](https://leetcode.com/problems/largest-rectangle-in-histogram/description/)。

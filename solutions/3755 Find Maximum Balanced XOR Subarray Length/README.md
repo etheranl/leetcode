@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-balanced-xor-subarray-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-balanced-xor-subarray-length/description/) · [源码文件](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-balanced-xor-subarray-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-balanced-xor-subarray-length/description/) | 源码：[JavaScript](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.js) · [Go](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.go) · [Rust](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3755 Find Maximum Balanced XOR Subarray Length.js](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.js)
 
 ```javascript
@@ -136,9 +138,74 @@ var maxBalancedSubarray = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3755 Find Maximum Balanced XOR Subarray Length.go](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-balanced-xor-subarray-length/description/
+
+func maxBalancedSubarray(nums []int) (ans int) {
+	d := map[int64]int{}
+	a := 0
+	b := len(nums)
+	d[int64(b)] = -1
+	for i, x := range nums {
+		a ^= x
+		if x%2 == 0 {
+			b++
+		} else {
+			b--
+		}
+		key := int64(a)<<32 | int64(b)
+		if j, ok := d[key]; ok {
+			ans = max(ans, i-j)
+		} else {
+			d[key] = i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3755 Find Maximum Balanced XOR Subarray Length.rs](./3755%20Find%20Maximum%20Balanced%20XOR%20Subarray%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-balanced-xor-subarray-length/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_balanced_subarray(nums: Vec<i32>) -> i32 {
+        let mut d = HashMap::new();
+        let mut ans = 0;
+        let mut a = 0;
+        let mut b = nums.len() as i32;
+
+        d.insert(b as i64, -1);
+
+        for (i, &num) in nums.iter().enumerate() {
+            a ^= num;
+            b += if num % 2 == 0 { 1 } else { -1 };
+
+            let key = ((a as i64) << 32) | b as i64;
+            if let Some(&idx) = d.get(&key) {
+                ans = ans.max(i as i32 - idx);
+            } else {
+                d.insert(key, i as i32);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3755](https://leetcode.cn/problems/find-maximum-balanced-xor-subarray-length/description/) · [LeetCode #3755](https://leetcode.com/problems/find-maximum-balanced-xor-subarray-length/description/)。

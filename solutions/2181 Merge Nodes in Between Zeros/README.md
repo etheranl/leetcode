@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-nodes-in-between-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-nodes-in-between-zeros/description/) · [源码文件](./2181%20Merge%20Nodes%20in%20Between%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-nodes-in-between-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-nodes-in-between-zeros/description/) | 源码：[JavaScript](./2181%20Merge%20Nodes%20in%20Between%20Zeros.js) · [Go](./2181%20Merge%20Nodes%20in%20Between%20Zeros.go) · [Rust](./2181%20Merge%20Nodes%20in%20Between%20Zeros.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2181 Merge Nodes in Between Zeros.js](./2181%20Merge%20Nodes%20in%20Between%20Zeros.js)
 
 ```javascript
@@ -141,9 +143,86 @@ function mergeNodes(head) {
 }
 ```
 
+### Go
+
+> 源码：[2181 Merge Nodes in Between Zeros.go](./2181%20Merge%20Nodes%20in%20Between%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-nodes-in-between-zeros/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func mergeNodes(head *ListNode) *ListNode {
+	dummy := &ListNode{}
+	tail := dummy
+	s := 0
+	for cur := head.Next; cur != nil; cur = cur.Next {
+		if cur.Val != 0 {
+			s += cur.Val
+		} else {
+			tail.Next = &ListNode{Val: s}
+			tail = tail.Next
+			s = 0
+		}
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[2181 Merge Nodes in Between Zeros.rs](./2181%20Merge%20Nodes%20in%20Between%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-nodes-in-between-zeros/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn merge_nodes(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut dummy = Box::new(ListNode::new(0));
+        let mut tail = &mut dummy;
+        let mut s = 0;
+        let mut cur = head.unwrap().next;
+
+        while let Some(mut node) = cur {
+            if node.val != 0 {
+                s += node.val;
+            } else {
+                tail.next = Some(Box::new(ListNode::new(s)));
+                tail = tail.next.as_mut().unwrap();
+                s = 0;
+            }
+            cur = node.next.take();
+        }
+
+        dummy.next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2181](https://leetcode.cn/problems/merge-nodes-in-between-zeros/description/) · [LeetCode #2181](https://leetcode.com/problems/merge-nodes-in-between-zeros/description/)。

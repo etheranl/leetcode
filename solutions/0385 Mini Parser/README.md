@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`深度优先搜索`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mini-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mini-parser/description/) · [源码文件](./385%20Mini%20Parser.js)
+> [力扣中文题面](https://leetcode.cn/problems/mini-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mini-parser/description/) | 源码：[JavaScript](./385%20Mini%20Parser.js) · [Go](./385%20Mini%20Parser.go) · [Rust](./385%20Mini%20Parser.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[385 Mini Parser.js](./385%20Mini%20Parser.js)
 
 ```javascript
@@ -168,9 +170,135 @@ var deserialize = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[385 Mini Parser.go](./385%20Mini%20Parser.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mini-parser/description/
+
+/**
+ * // This is the interface that allows for creating nested lists.
+ * // You should not implement it, or speculate about its implementation
+ * type NestedInteger struct {
+ * }
+ *
+ * // Return true if this NestedInteger holds a single integer, rather than a nested list.
+ * func (n NestedInteger) IsInteger() bool {}
+ *
+ * // Return the single integer that this NestedInteger holds, if it holds a single integer
+ * // The result is undefined if this NestedInteger holds a nested list
+ * // So before calling this method, you should have a check
+ * func (n NestedInteger) GetInteger() int {}
+ *
+ * // Set this NestedInteger to hold a single integer.
+ * func (n *NestedInteger) SetInteger(value int) {}
+ *
+ * // Set this NestedInteger to hold a nested list and adds a nested integer to it.
+ * func (n *NestedInteger) Add(elem NestedInteger) {}
+ *
+ * // Return the nested list that this NestedInteger holds, if it holds a nested list
+ * // The list length is zero if this NestedInteger holds a single integer
+ * // You can access NestedInteger's List element directly if you want to modify it
+ * func (n NestedInteger) GetList() []*NestedInteger {}
+ */
+func deserialize(s string) *NestedInteger {
+	ans := &NestedInteger{}
+	if s == "" || s == "[]" {
+		return ans
+	}
+	if s[0] != '[' {
+		v, _ := strconv.Atoi(s)
+		ans.SetInteger(v)
+		return ans
+	}
+	depth := 0
+	for i, j := 1, 1; i < len(s); i++ {
+		if depth == 0 && (s[i] == ',' || i == len(s)-1) {
+			(*ans).Add(*deserialize(s[j:i]))
+			j = i + 1
+		} else if s[i] == '[' {
+			depth++
+		} else if s[i] == ']' {
+			depth--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[385 Mini Parser.rs](./385%20Mini%20Parser.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mini-parser/description/
+
+use std::iter::Peekable;
+
+impl Solution {
+    fn integer(iter: &mut Peekable<impl Iterator<Item = u8>>) -> Option<i32> {
+        fn build_integer(iter: &mut Peekable<impl Iterator<Item = u8>>) -> i32 {
+            let mut result = i32::from(iter.next().unwrap() - b'0');
+
+            while let Some(&c @ b'0'..=b'9') = iter.peek() {
+                result = result * 10 + i32::from(c - b'0');
+                iter.next();
+            }
+
+            result
+        }
+
+        match iter.peek() {
+            Some(b'0'..=b'9') => Some(build_integer(iter)),
+            Some(b'-') => {
+                iter.next();
+
+                Some(-build_integer(iter))
+            }
+            _ => None,
+        }
+    }
+
+    fn list(iter: &mut Peekable<impl Iterator<Item = u8>>) -> Vec<NestedInteger> {
+        let mut result = Vec::new();
+
+        if let Some(item) = Self::nested_integer(iter) {
+            result.push(item);
+
+            while iter.peek().copied() == Some(b',') {
+                iter.next();
+                result.push(Self::nested_integer(iter).unwrap());
+            }
+        }
+
+        result
+    }
+
+    fn nested_integer(iter: &mut Peekable<impl Iterator<Item = u8>>) -> Option<NestedInteger> {
+        if iter.peek().copied() == Some(b'[') {
+            iter.next();
+
+            let list = Self::list(iter);
+
+            iter.next();
+
+            Some(NestedInteger::List(list))
+        } else {
+            Self::integer(iter).map(NestedInteger::Int)
+        }
+    }
+
+    pub fn deserialize(s: String) -> NestedInteger {
+        Self::nested_integer(&mut s.bytes().peekable()).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #385](https://leetcode.cn/problems/mini-parser/description/) · [LeetCode #385](https://leetcode.com/problems/mini-parser/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-binary-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-binary-swaps/description/) · [源码文件](./3781%20Maximum%20Score%20After%20Binary%20Swaps.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-binary-swaps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-binary-swaps/description/) | 源码：[JavaScript](./3781%20Maximum%20Score%20After%20Binary%20Swaps.js) · [Go](./3781%20Maximum%20Score%20After%20Binary%20Swaps.go) · [Rust](./3781%20Maximum%20Score%20After%20Binary%20Swaps.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3781 Maximum Score After Binary Swaps.js](./3781%20Maximum%20Score%20After%20Binary%20Swaps.js)
 
 ```javascript
@@ -179,9 +181,67 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3781 Maximum Score After Binary Swaps.go](./3781%20Maximum%20Score%20After%20Binary%20Swaps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-after-binary-swaps/description/
+
+func maximumScore(nums []int, s string) int64 {
+	var ans int64
+	pq := &hp{}
+	heap.Init(pq)
+	for i, x := range nums {
+		pq.push(x)
+		if s[i] == '1' {
+			ans += int64(pq.pop())
+		}
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[3781 Maximum Score After Binary Swaps.rs](./3781%20Maximum%20Score%20After%20Binary%20Swaps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-after-binary-swaps/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>, s: String) -> i64 {
+        let mut pq = BinaryHeap::new();
+        let mut ans = 0i64;
+        for (x, b) in nums.into_iter().zip(s.bytes()) {
+            pq.push(x);
+            if b == b'1' {
+                ans += pq.pop().unwrap() as i64;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3781](https://leetcode.cn/problems/maximum-score-after-binary-swaps/description/) · [LeetCode #3781](https://leetcode.com/problems/maximum-score-after-binary-swaps/description/)。

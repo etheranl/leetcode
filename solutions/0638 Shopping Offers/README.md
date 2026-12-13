@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数组`、`动态规划`、`回溯`、`位掩码`、`背包问题`、`完全背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shopping-offers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shopping-offers/description/) · [源码文件](./638%20Shopping%20Offers.js)
+> [力扣中文题面](https://leetcode.cn/problems/shopping-offers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shopping-offers/description/) | 源码：[JavaScript](./638%20Shopping%20Offers.js) · [Go](./638%20Shopping%20Offers.go) · [Rust](./638%20Shopping%20Offers.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[638 Shopping Offers.js](./638%20Shopping%20Offers.js)
 
 ```javascript
@@ -168,9 +170,127 @@ function shoppingOffers(price, special, needs) {
 }
 ```
 
+### Go
+
+> 源码：[638 Shopping Offers.go](./638%20Shopping%20Offers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shopping-offers/description/
+
+func shoppingOffers(price []int, special [][]int, needs []int) int {
+	const bits = 4
+	n := len(needs)
+	f := make(map[int]int)
+	mask := 0
+	for i, need := range needs {
+		mask |= need << (i * bits)
+	}
+
+	var dfs func(int) int
+	dfs = func(cur int) int {
+		if v, ok := f[cur]; ok {
+			return v
+		}
+		ans := 0
+		for i := 0; i < n; i++ {
+			ans += price[i] * ((cur >> (i * bits)) & 0xf)
+		}
+		for _, offer := range special {
+			nxt := cur
+			ok := true
+			for j := 0; j < n; j++ {
+				if ((cur >> (j * bits)) & 0xf) < offer[j] {
+					ok = false
+					break
+				}
+				nxt -= offer[j] << (j * bits)
+			}
+			if ok {
+				ans = min(ans, offer[n]+dfs(nxt))
+			}
+		}
+		f[cur] = ans
+		return ans
+	}
+
+	return dfs(mask)
+}
+```
+
+### Rust
+
+> 源码：[638 Shopping Offers.rs](./638%20Shopping%20Offers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shopping-offers/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn check_offer(offer: u32, needs: u32) -> bool {
+        offer <= needs
+            && (offer & 0x_000f_0000) <= (needs & 0x_000f_0000)
+            && (offer & 0x_0000_f000) <= (needs & 0x_0000_f000)
+            && (offer & 0x_0000_0f00) <= (needs & 0x_0000_0f00)
+            && (offer & 0x_0000_00f0) <= (needs & 0x_0000_00f0)
+            && (offer & 0x_0000_000f) <= (needs & 0x_0000_000f)
+    }
+
+    fn helper(offers: &[(u32, i32)], needs: u32, cache: &mut HashMap<u32, i32>) -> i32 {
+        if needs == 0 {
+            0
+        } else if let Some(&result) = cache.get(&needs) {
+            result
+        } else {
+            let result = offers
+                .iter()
+                .filter(|&&(offer, _)| Self::check_offer(offer, needs))
+                .map(|&(offer, price)| price + Self::helper(offers, needs - offer, cache))
+                .min()
+                .unwrap();
+
+            cache.insert(needs, result);
+
+            result
+        }
+    }
+
+    pub fn shopping_offers(price: Vec<i32>, special: Vec<Vec<i32>>, needs: Vec<i32>) -> i32 {
+        let mut offers = Vec::with_capacity(price.len() + special.len());
+
+        for (i, &price) in price.iter().enumerate() {
+            offers.push((1 << (4 * i), price));
+        }
+
+        for offer_description in special {
+            let (&price, offer) = offer_description.split_last().unwrap();
+
+            let offer = offer
+                .iter()
+                .enumerate()
+                .map(|(i, &count)| count.cast_unsigned() << (4 * i))
+                .sum();
+
+            offers.push((offer, price));
+        }
+
+        let max_states = needs.iter().product::<i32>() as _;
+
+        let needs = needs
+            .iter()
+            .enumerate()
+            .map(|(i, &count)| count.cast_unsigned() << (4 * i))
+            .sum();
+
+        Self::helper(&offers, needs, &mut HashMap::with_capacity(max_states))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #638](https://leetcode.cn/problems/shopping-offers/description/) · [LeetCode #638](https://leetcode.com/problems/shopping-offers/description/)。

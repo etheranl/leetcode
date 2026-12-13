@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/queue-reconstruction-by-height/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queue-reconstruction-by-height/description/) · [源码文件](./406%20Queue%20Reconstruction%20by%20Height.js)
+> [力扣中文题面](https://leetcode.cn/problems/queue-reconstruction-by-height/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queue-reconstruction-by-height/description/) | 源码：[JavaScript](./406%20Queue%20Reconstruction%20by%20Height.js) · [Go](./406%20Queue%20Reconstruction%20by%20Height.go) · [Rust](./406%20Queue%20Reconstruction%20by%20Height.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[406 Queue Reconstruction by Height.js](./406%20Queue%20Reconstruction%20by%20Height.js)
 
 ```javascript
@@ -106,9 +108,117 @@ var reconstructQueue = function (people) {
 };
 ```
 
+### Go
+
+> 源码：[406 Queue Reconstruction by Height.go](./406%20Queue%20Reconstruction%20by%20Height.go)
+
+```go
+// @desc see:https://leetcode.com/problems/queue-reconstruction-by-height/description/
+
+func reconstructQueue(people [][]int) [][]int {
+	sort.Slice(people, func(i, j int) bool {
+		a, b := people[i], people[j]
+		return a[0] > b[0] || a[0] == b[0] && a[1] < b[1]
+	})
+	var ans [][]int
+	for _, p := range people {
+		i := p[1]
+		ans = append(ans[:i], append([][]int{p}, ans[i:]...)...)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[406 Queue Reconstruction by Height.rs](./406%20Queue%20Reconstruction%20by%20Height.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/queue-reconstruction-by-height/description/
+
+use std::cmp::Reverse;
+use std::mem;
+
+struct Node {
+    length: usize,
+    value: Vec<i32>,
+    left: Option<Box<Self>>,
+    right: Option<Box<Self>>,
+}
+
+impl Solution {
+    fn insert_node(node: &mut Node, index: usize, value: Vec<i32>) {
+        node.length += 1;
+
+        if let Some(left) = node.left.as_deref_mut() {
+            if index < left.length + 1 {
+                Self::insert_node(left, index, value);
+            } else {
+                Self::insert_tree(&mut node.right, index - (left.length + 1), value);
+            }
+        } else if index == 0 {
+            node.left = Some(Box::new(Node {
+                length: 1,
+                value,
+                left: None,
+                right: None,
+            }));
+        } else {
+            Self::insert_tree(&mut node.right, index - 1, value);
+        }
+    }
+
+    fn insert_tree(tree: &mut Option<Box<Node>>, index: usize, value: Vec<i32>) {
+        if let Some(node) = tree.as_deref_mut() {
+            Self::insert_node(node, index, value);
+        } else {
+            *tree = Some(Box::new(Node {
+                length: 1,
+                value,
+                left: None,
+                right: None,
+            }));
+        }
+    }
+
+    fn dfs(tree: Option<Box<Node>>, result: &mut Vec<Vec<i32>>) {
+        if let Some(node) = tree {
+            Self::dfs(node.left, result);
+            result.push(node.value);
+            Self::dfs(node.right, result);
+        }
+    }
+
+    pub fn reconstruct_queue(people: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut people = people;
+
+        people.sort_unstable_by_key(|p| {
+            let [h, k] = p.as_slice().try_into().unwrap();
+
+            (Reverse(h), k)
+        });
+
+        let mut tree = None;
+
+        for p in &mut people {
+            let index = p[1] as _;
+
+            Self::insert_tree(&mut tree, index, mem::take(p));
+        }
+
+        people.clear();
+
+        Self::dfs(tree, &mut people);
+
+        people
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #406](https://leetcode.cn/problems/queue-reconstruction-by-height/description/) · [LeetCode #406](https://leetcode.com/problems/queue-reconstruction-by-height/description/)。

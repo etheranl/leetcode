@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substrings-of-size-three-with-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/description/) · [源码文件](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/substrings-of-size-three-with-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/description/) | 源码：[JavaScript](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.js) · [Go](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.go) · [Rust](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1876 Substrings of Size Three with Distinct Characters.js](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.js)
 
 ```javascript
@@ -128,9 +130,60 @@ function countGoodSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[1876 Substrings of Size Three with Distinct Characters.go](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/description/
+
+func countGoodSubstrings(s string) (ans int) {
+	mask, l := 0, 0
+	for r, c := range s {
+		x := int(c - 'a')
+		for (mask>>x)&1 == 1 {
+			y := int(s[l] - 'a')
+			l++
+			mask ^= 1 << y
+		}
+		mask |= 1 << x
+		if r-l+1 >= 3 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1876 Substrings of Size Three with Distinct Characters.rs](./1876%20Substrings%20of%20Size%20Three%20with%20Distinct%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/description/
+
+impl Solution {
+    pub fn count_good_substrings(s: String) -> i32 {
+        let mut result = 0;
+        let mut iter = s.bytes();
+        let mut first = iter.next().unwrap();
+        let mut second = first;
+
+        for c in iter {
+            result += i32::from(first != second && first != c && second != c);
+            first = second;
+            second = c;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1876](https://leetcode.cn/problems/substrings-of-size-three-with-distinct-characters/description/) · [LeetCode #1876](https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/description/)。

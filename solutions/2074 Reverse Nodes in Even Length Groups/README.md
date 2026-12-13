@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-nodes-in-even-length-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-nodes-in-even-length-groups/description/) · [源码文件](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-nodes-in-even-length-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-nodes-in-even-length-groups/description/) | 源码：[JavaScript](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.js) · [Go](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.go) · [Rust](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2074 Reverse Nodes in Even Length Groups.js](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.js)
 
 ```javascript
@@ -149,9 +151,151 @@ function reverseEvenLengthGroups(head) {
 }
 ```
 
+### Go
+
+> 源码：[2074 Reverse Nodes in Even Length Groups.go](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-nodes-in-even-length-groups/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+
+func reverseEvenLengthGroups(head *ListNode) *ListNode {
+	var nums []int
+	for cur := head; cur != nil; cur = cur.Next {
+		nums = append(nums, cur.Val)
+	}
+
+	n := len(nums)
+	for i, k := 0, 1; i < n; i, k = i+k, k+1 {
+		if n-i < k {
+			k = n - i
+		}
+		if k%2 == 0 {
+			for l, r := i, i+k-1; l < r; l, r = l+1, r-1 {
+				nums[l], nums[r] = nums[r], nums[l]
+			}
+		}
+	}
+
+	cur := head
+	for _, num := range nums {
+		cur.Val = num
+		cur = cur.Next
+	}
+	return head
+}
+```
+
+### Rust
+
+> 源码：[2074 Reverse Nodes in Even Length Groups.rs](./2074%20Reverse%20Nodes%20in%20Even%20Length%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-nodes-in-even-length-groups/description/
+
+use std::mem;
+
+impl Solution {
+    fn reverse(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut result = None;
+
+        while let Some(mut node) = head {
+            head = mem::replace(&mut node.next, result);
+            result = Some(node);
+        }
+
+        result
+    }
+
+    fn append(mut tail: &mut Option<Box<ListNode>>, mut head: Option<Box<ListNode>>) -> &mut Option<Box<ListNode>> {
+        while let Some(mut node) = head {
+            head = node.next.take();
+            tail = &mut tail.insert(node).next;
+        }
+
+        tail
+    }
+
+    pub fn reverse_even_length_groups(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut head = head;
+        let mut result = None;
+        let mut tail = &mut result;
+        let mut group_length = 0_u32;
+        let mut group_head;
+        let mut group_tail;
+        let mut required;
+
+        'outer: loop {
+            // Odd group.
+
+            group_length += 1;
+            group_head = None;
+            group_tail = &mut group_head;
+            required = group_length;
+
+            loop {
+                if let Some(mut node) = head {
+                    head = node.next.take();
+                    group_tail = &mut group_tail.insert(node).next;
+                    required -= 1;
+
+                    if required == 0 {
+                        tail = Self::append(tail, group_head);
+
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+
+            // Even group.
+
+            group_length += 1;
+            group_head = None;
+            required = group_length;
+
+            loop {
+                if let Some(mut node) = head {
+                    head = mem::replace(&mut node.next, group_head);
+                    group_head = Some(node);
+                    required -= 1;
+
+                    if required == 0 {
+                        tail = Self::append(tail, group_head);
+
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+
+        // Last group.
+
+        if required % 2 != 0 {
+            group_head = Self::reverse(group_head);
+        }
+
+        Self::append(tail, group_head);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2074](https://leetcode.cn/problems/reverse-nodes-in-even-length-groups/description/) · [LeetCode #2074](https://leetcode.com/problems/reverse-nodes-in-even-length-groups/description/)。

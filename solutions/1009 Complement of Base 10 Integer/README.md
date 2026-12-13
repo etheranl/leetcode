@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/complement-of-base-10-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complement-of-base-10-integer/description/) · [源码文件](./1009%20Complement%20of%20Base%2010%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/complement-of-base-10-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complement-of-base-10-integer/description/) | 源码：[JavaScript](./1009%20Complement%20of%20Base%2010%20Integer.js) · [Go](./1009%20Complement%20of%20Base%2010%20Integer.go) · [Rust](./1009%20Complement%20of%20Base%2010%20Integer.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1009 Complement of Base 10 Integer.js](./1009%20Complement%20of%20Base%2010%20Integer.js)
 
 ```javascript
@@ -126,9 +128,52 @@ function bitwiseComplement(n) {
 }
 ```
 
+### Go
+
+> 源码：[1009 Complement of Base 10 Integer.go](./1009%20Complement%20of%20Base%2010%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/complement-of-base-10-integer/description/
+
+func bitwiseComplement(n int) (ans int) {
+	if n == 0 {
+		return 1
+	}
+	for i := 0; n != 0; n >>= 1 {
+		ans |= (n&1 ^ 1) << i
+		i++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1009 Complement of Base 10 Integer.rs](./1009%20Complement%20of%20Base%2010%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/complement-of-base-10-integer/description/
+
+impl Solution {
+    pub fn bitwise_complement(mut n: i32) -> i32 {
+        if n == 0 {
+            return 1;
+        }
+        let mut ans = 0;
+        let mut i = 0;
+        while n != 0 {
+            ans |= ((n & 1) ^ 1) << i;
+            n >>= 1;
+            i += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1009](https://leetcode.cn/problems/complement-of-base-10-integer/description/) · [LeetCode #1009](https://leetcode.com/problems/complement-of-base-10-integer/description/)。

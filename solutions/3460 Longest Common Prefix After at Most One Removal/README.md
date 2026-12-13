@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix-after-at-most-one-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix-after-at-most-one-removal/description/) · [源码文件](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix-after-at-most-one-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix-after-at-most-one-removal/description/) | 源码：[JavaScript](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.js) · [Go](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.go) · [Rust](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3460 Longest Common Prefix After at Most One Removal.js](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.js)
 
 ```javascript
@@ -161,9 +163,65 @@ var longestCommonPrefix = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[3460 Longest Common Prefix After at Most One Removal.go](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-prefix-after-at-most-one-removal/description/
+
+func longestCommonPrefix(s string, t string) int {
+	n, m := len(s), len(t)
+	i, j := 0, 0
+	rem := false
+	for i < n && j < m {
+		if s[i] != t[j] {
+			if rem {
+				break
+			}
+			rem = true
+		} else {
+			j++
+		}
+		i++
+	}
+	return j
+}
+```
+
+### Rust
+
+> 源码：[3460 Longest Common Prefix After at Most One Removal.rs](./3460%20Longest%20Common%20Prefix%20After%20at%20Most%20One%20Removal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-prefix-after-at-most-one-removal/description/
+
+impl Solution {
+    pub fn longest_common_prefix(s: String, t: String) -> i32 {
+        let (n, m) = (s.len(), t.len());
+        let (mut i, mut j) = (0, 0);
+        let mut rem = false;
+
+        while i < n && j < m {
+            if s.as_bytes()[i] != t.as_bytes()[j] {
+                if rem {
+                    break;
+                }
+                rem = true;
+            } else {
+                j += 1;
+            }
+            i += 1;
+        }
+
+        j as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3460](https://leetcode.cn/problems/longest-common-prefix-after-at-most-one-removal/description/) · [LeetCode #3460](https://leetcode.com/problems/longest-common-prefix-after-at-most-one-removal/description/)。

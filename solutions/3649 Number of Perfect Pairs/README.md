@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-perfect-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-perfect-pairs/description/) · [源码文件](./3649%20Number%20of%20Perfect%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-perfect-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-perfect-pairs/description/) | 源码：[JavaScript](./3649%20Number%20of%20Perfect%20Pairs.js) · [Go](./3649%20Number%20of%20Perfect%20Pairs.go) · [Rust](./3649%20Number%20of%20Perfect%20Pairs.rs)
 
 ## 题目描述
 
@@ -190,6 +190,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3649 Number of Perfect Pairs.js](./3649%20Number%20of%20Perfect%20Pairs.js)
 
 ```javascript
@@ -219,10 +221,82 @@ var perfectPairs = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3649 Number of Perfect Pairs.go](./3649%20Number%20of%20Perfect%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-perfect-pairs/description/
+
+import "slices"
+func perfectPairs1(nums []int) (ans int64) {
+	slices.SortFunc(nums, func(a, b int) int { return abs(a) - abs(b) })
+	left := 0
+	for i, b := range nums {
+		for abs(nums[left])*2 < abs(b) {
+			left++
+		}
+		ans += int64(i - left)
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func perfectPairs(nums []int) (ans int64) {
+	for i, x := range nums {
+		if x < 0 {
+			nums[i] *= -1
+		}
+	}
+
+	slices.Sort(nums)
+	left := 0
+	for j, b := range nums {
+		for nums[left]*2 < b {
+			left++
+		}
+		// a=nums[i]，其中 i 最小是 left，最大是 j-1，一共有 j-left 个
+		ans += int64(j - left)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3649 Number of Perfect Pairs.rs](./3649%20Number%20of%20Perfect%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-perfect-pairs/description/
+
+impl Solution {
+    pub fn perfect_pairs(nums: Vec<i32>) -> i64 {
+        let mut a: Vec<i64> = nums.into_iter().map(|x| (x as i64).abs()).collect();
+        a.sort_unstable();
+        let mut left = 0usize;
+        let mut ans = 0i64;
+        for (j, &b) in a.iter().enumerate() {
+            while a[left] * 2 < b {
+                left += 1;
+            }
+            ans += (j - left) as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3649](https://leetcode.cn/problems/number-of-perfect-pairs/description/) · [LeetCode #3649](https://leetcode.com/problems/number-of-perfect-pairs/description/)。

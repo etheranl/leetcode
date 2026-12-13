@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`拓扑排序`、`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rank-transform-of-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-transform-of-a-matrix/description/) · [源码文件](./1632%20Rank%20Transform%20of%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/rank-transform-of-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-transform-of-a-matrix/description/) | 源码：[JavaScript](./1632%20Rank%20Transform%20of%20a%20Matrix.js) · [Go](./1632%20Rank%20Transform%20of%20a%20Matrix.go) · [Rust](./1632%20Rank%20Transform%20of%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1632 Rank Transform of a Matrix.js](./1632%20Rank%20Transform%20of%20a%20Matrix.js)
 
@@ -231,10 +233,231 @@ var matrixRankTransform = function(matrix) {
 };
 ```
 
+### Go
+
+> 源码：[1632 Rank Transform of a Matrix.go](./1632%20Rank%20Transform%20of%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rank-transform-of-a-matrix/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa != pb {
+		if uf.size[pa] > uf.size[pb] {
+			uf.p[pb] = pa
+			uf.size[pa] += uf.size[pb]
+		} else {
+			uf.p[pa] = pb
+			uf.size[pb] += uf.size[pa]
+		}
+	}
+}
+
+func (uf *unionFind) reset(x int) {
+	uf.p[x] = x
+	uf.size[x] = 1
+}
+
+func matrixRankTransform(matrix [][]int) [][]int {
+	m, n := len(matrix), len(matrix[0])
+	type pair struct{ i, j int }
+	d := map[int][]pair{}
+	for i, row := range matrix {
+		for j, v := range row {
+			d[v] = append(d[v], pair{i, j})
+		}
+	}
+	rowMax := make([]int, m)
+	colMax := make([]int, n)
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	vs := []int{}
+	for v := range d {
+		vs = append(vs, v)
+	}
+	sort.Ints(vs)
+	uf := newUnionFind(m + n)
+	rank := make([]int, m+n)
+	for _, v := range vs {
+		ps := d[v]
+		for _, p := range ps {
+			uf.union(p.i, p.j+m)
+		}
+		for _, p := range ps {
+			i, j := p.i, p.j
+			rank[uf.find(i)] = max(rank[uf.find(i)], max(rowMax[i], colMax[j]))
+		}
+		for _, p := range ps {
+			i, j := p.i, p.j
+			ans[i][j] = 1 + rank[uf.find(i)]
+			rowMax[i], colMax[j] = ans[i][j], ans[i][j]
+		}
+		for _, p := range ps {
+			uf.reset(p.i)
+			uf.reset(p.j + m)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1632 Rank Transform of a Matrix.rs](./1632%20Rank%20Transform%20of%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rank-transform-of-a-matrix/description/
+
+use std::collections::HashMap;
+
+// See <https://leetcode.com/problems/rank-transform-of-a-matrix/discuss/1391380/C%2B%2BPython-HashMap-and-Sorting-and-Union-Find-Clean-and-Concise>.
+
+impl Solution {
+    fn find_root(union_find: &mut [(u16, u16)], node: u16) -> (u16, u16) {
+        let state = union_find[usize::from(node)];
+
+        if state.0 == 0 {
+            (node, state.1)
+        } else {
+            let result = Self::find_root(union_find, state.0 - 1);
+
+            if state.0 != result.0 + 1 {
+                union_find[usize::from(node)].0 = result.0 + 1;
+            }
+
+            result
+        }
+    }
+
+    fn union(union_find: &mut [(u16, u16)], left: u16, right: u16) {
+        let left_root = Self::find_root(union_find, left);
+        let right_root = Self::find_root(union_find, right);
+
+        if left_root.0 != right_root.0 {
+            let (child, parent) = if left_root.1 < right_root.1 {
+                (left_root.0, right_root.0)
+            } else {
+                if left_root.1 == right_root.1 {
+                    union_find[usize::from(left_root.0)].1 += 1;
+                }
+
+                (right_root.0, left_root.0)
+            };
+
+            union_find[usize::from(child)].0 = parent + 1;
+        }
+    }
+
+    pub fn matrix_rank_transform(matrix: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut matrix = matrix;
+        let rows = matrix.len();
+        let columns = matrix.first().map_or(0, Vec::len);
+
+        // Group cells by values.
+
+        let mut cells_by_values = HashMap::<_, Vec<(u16, u16)>>::new();
+
+        for (y, row) in (0..).zip(&matrix) {
+            for (x, &value) in (0..).zip(row) {
+                cells_by_values
+                    .entry(value)
+                    .and_modify(|coordinates| coordinates.push((y, x)))
+                    .or_insert_with(|| vec![(y, x)]);
+            }
+        }
+
+        // Sort cells by values.
+
+        let mut sorted_cells = Vec::from_iter(cells_by_values);
+
+        sorted_cells.sort_unstable_by_key(|&(key, _)| key);
+
+        // Assign ranks.
+
+        let column_start = rows as u16;
+        let line_count = rows + columns;
+        let mut ranks = vec![0; line_count].into_boxed_slice();
+        let mut union_find = vec![(0, 0); line_count].into_boxed_slice();
+        let mut max_ranks = vec![0; line_count].into_boxed_slice();
+
+        for (_, cells) in sorted_cells {
+            // Group lines.
+
+            for &(y, x) in &cells {
+                Self::union(&mut union_find, y, column_start + x);
+            }
+
+            // Find maximum rank of each group.
+
+            for &(y, x) in &cells {
+                let max_rank = &mut max_ranks[usize::from(Self::find_root(&mut union_find, y).0)];
+
+                for line in [y, column_start + x] {
+                    *max_rank = (*max_rank).max(ranks[usize::from(line)]);
+                }
+            }
+
+            // Assign new ranks.
+
+            for &(y, x) in &cells {
+                let new_rank = max_ranks[usize::from(Self::find_root(&mut union_find, y).0)] + 1;
+
+                for line in [y, column_start + x] {
+                    ranks[usize::from(line)] = new_rank;
+                }
+            }
+
+            // Update matrix.
+
+            for &(y, x) in &cells {
+                matrix[usize::from(y)][usize::from(x)] = ranks[usize::from(y)];
+            }
+
+            // Reset caches.
+
+            for &(y, x) in &cells {
+                for line in [y, column_start + x] {
+                    let line = usize::from(line);
+
+                    union_find[line] = (0, 0);
+                    max_ranks[line] = 0;
+                }
+            }
+        }
+
+        matrix
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1632](https://leetcode.cn/problems/rank-transform-of-a-matrix/description/) · [LeetCode #1632](https://leetcode.com/problems/rank-transform-of-a-matrix/description/)。

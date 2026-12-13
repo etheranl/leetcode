@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-absolute-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-absolute-value/description/) · [源码文件](./3667%20Sort%20Array%20By%20Absolute%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-array-by-absolute-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-array-by-absolute-value/description/) | 源码：[JavaScript](./3667%20Sort%20Array%20By%20Absolute%20Value.js) · [Go](./3667%20Sort%20Array%20By%20Absolute%20Value.go) · [Rust](./3667%20Sort%20Array%20By%20Absolute%20Value.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3667 Sort Array By Absolute Value.js](./3667%20Sort%20Array%20By%20Absolute%20Value.js)
 
 ```javascript
@@ -114,9 +116,46 @@ function sortByAbsoluteValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3667 Sort Array By Absolute Value.go](./3667%20Sort%20Array%20By%20Absolute%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-array-by-absolute-value/description/
+
+func sortByAbsoluteValue(nums []int) []int {
+	slices.SortFunc(nums, func(a, b int) int {
+		return abs(a) - abs(b)
+	})
+	return nums
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3667 Sort Array By Absolute Value.rs](./3667%20Sort%20Array%20By%20Absolute%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-array-by-absolute-value/description/
+
+impl Solution {
+    pub fn sort_by_absolute_value(mut nums: Vec<i32>) -> Vec<i32> {
+        nums.sort_by_key(|&x| x.abs());
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3667](https://leetcode.cn/problems/sort-array-by-absolute-value/description/) · [LeetCode #3667](https://leetcode.com/problems/sort-array-by-absolute-value/description/)。

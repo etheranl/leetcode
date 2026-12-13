@@ -130,10 +130,28 @@ function parseAllSolutions() {
     .sort();
 
   const problems = [];
+  const LANG_EXTS = [
+    ['.js', 'js'],
+    ['.go', 'go'],
+    ['.rs', 'rs'],
+    ['.sql', 'sql'],
+    ['.py', 'py'],
+    ['.sh', 'sh'],
+  ];
   for (const dir of dirs) {
     const dp = path.join(SOL, dir);
     const id = +dir.slice(0, 4);
-    const codeFile = fs.readdirSync(dp).find((f) => /\.(js|sql|py|sh)$/.test(f));
+    const dirFiles = fs.readdirSync(dp);
+    const langs = [];
+    const files = {};
+    for (const [ext, key] of LANG_EXTS) {
+      const cf = dirFiles.find((f) => f.endsWith(ext));
+      if (cf) {
+        langs.push(key);
+        files[key] = cf;
+      }
+    }
+    const codeFile = files.js || files.go || files.rs || files.sql || files.py || files.sh || '';
     const md = fs.readFileSync(path.join(dp, 'README.md'), 'utf8');
 
     const h1 = /^#\s+\[\d+\.\s*([^\]]+)\]\(https:\/\/leetcode(?:\.cn)?\/problems\/([^/]+)\//.exec(md);
@@ -177,6 +195,8 @@ function parseAllSolutions() {
       tags,
       dir,
       file: codeFile,
+      langs,
+      files,
       img: hasImg,
       plans: [],
     });
@@ -210,8 +230,9 @@ function makeTableRow(p, relPrefix) {
   const dirHref = `${relPrefix}${encUrl(p.dir)}/`;
   const titleCell = p.cn && p.cn !== p.en ? `[${p.cn}](${dirHref}) <br><sub>${p.en}${lock}</sub>` : `[${p.en}${lock}](${dirHref})`;
   const tagsCell = p.tags.slice(0, 3).map((t) => `\`${t}\``).join(' ');
-  const ext = path.extname(p.file).slice(1).toUpperCase();
-  return `| ${p.id} | ${titleCell} | ${diffBadge(p.diff)} | ${tagsCell} | [${ext}](${dirHref}${encUrl(p.file)}) · [题解](${dirHref}) |`;
+  const langLabel = { js: 'JS', go: 'Go', rs: 'RS', sql: 'SQL', py: 'Py', sh: 'Sh' };
+  const langLinks = p.langs.map((k) => `[${langLabel[k]}](${dirHref}${encUrl(p.files[k])})`).join(' · ');
+  return `| ${p.id} | ${titleCell} | ${diffBadge(p.diff)} | ${tagsCell} | ${langLinks} |`;
 }
 
 // 1. Generate split problem index pages under docs/index/ (well under GitHub 512KB cap)
@@ -219,11 +240,12 @@ const INDEX_DIR = path.join(DOCS, 'index');
 fs.mkdirSync(INDEX_DIR, { recursive: true });
 for (const old of fs.readdirSync(INDEX_DIR)) if (old.endsWith('.md')) fs.unlinkSync(path.join(INDEX_DIR, old));
 const ranges = [
-  [1, 1000, '0001-1000.md'],
-  [1001, 2000, '1001-2000.md'],
-  [2001, 3000, '2001-3000.md'],
-  [3001, 3600, '3001-3600.md'],
-  [3601, 4142, '3601-4142.md'],
+  [1, 700, '0001-0700.md'],
+  [701, 1400, '0701-1400.md'],
+  [1401, 2100, '1401-2100.md'],
+  [2101, 2800, '2101-2800.md'],
+  [2801, 3500, '2801-3500.md'],
+  [3501, 4142, '3501-4142.md'],
 ];
 const rangeStats = [];
 for (const [lo, hi, fn] of ranges) {
@@ -286,7 +308,7 @@ const TAGS_DIR = path.join(DOCS, 'tags');
 fs.mkdirSync(TAGS_DIR, { recursive: true });
 for (const old of fs.readdirSync(TAGS_DIR)) if (old.endsWith('.md')) fs.unlinkSync(path.join(TAGS_DIR, old));
 const tagOverviewRows = [];
-const MAX_TAG_ROWS = 900;
+const MAX_TAG_ROWS = 650;
 for (const [cnTag, slug, label] of TOP_TAGS) {
   const matched = problems.filter((p) => p.tags.includes(cnTag) || (cnTag === '数据库' && p.cat === 'Database'));
   const easy = matched.filter((p) => p.diff === 'Easy').length;
@@ -372,10 +394,12 @@ const siteData = {
     easy: problems.filter((p) => p.diff === 'Easy').length,
     medium: problems.filter((p) => p.diff === 'Medium').length,
     hard: problems.filter((p) => p.diff === 'Hard').length,
-    js: problems.filter((p) => p.file.endsWith('.js')).length,
-    sql: problems.filter((p) => p.file.endsWith('.sql')).length,
-    py: problems.filter((p) => p.file.endsWith('.py')).length,
-    sh: problems.filter((p) => p.file.endsWith('.sh')).length,
+    js: problems.filter((p) => p.langs.includes('js')).length,
+    go: problems.filter((p) => p.langs.includes('go')).length,
+    rs: problems.filter((p) => p.langs.includes('rs')).length,
+    sql: problems.filter((p) => p.langs.includes('sql')).length,
+    py: problems.filter((p) => p.langs.includes('py')).length,
+    sh: problems.filter((p) => p.langs.includes('sh')).length,
     withImg: problems.filter((p) => p.img).length,
   },
   plans: planStats,
@@ -393,6 +417,7 @@ const siteData = {
     plans: p.plans,
     dir: p.dir,
     file: p.file,
+    langs: p.langs,
   })),
 };
 const siteJson = JSON.stringify(siteData);

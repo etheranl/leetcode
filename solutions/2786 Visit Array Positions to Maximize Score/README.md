@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/visit-array-positions-to-maximize-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/visit-array-positions-to-maximize-score/description/) · [源码文件](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/visit-array-positions-to-maximize-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/visit-array-positions-to-maximize-score/description/) | 源码：[JavaScript](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.js) · [Go](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.go) · [Rust](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2786 Visit Array Positions to Maximize Score.js](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.js)
 
 ```javascript
@@ -131,9 +133,49 @@ function maxScore(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[2786 Visit Array Positions to Maximize Score.go](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/visit-array-positions-to-maximize-score/description/
+
+func maxScore(nums []int, x int) int64 {
+	const inf int = 1 << 40
+	f := [2]int{-inf, -inf}
+	f[nums[0]&1] = nums[0]
+	for _, v := range nums[1:] {
+		f[v&1] = max(f[v&1], f[v&1^1]-x) + v
+	}
+	return int64(max(f[0], f[1]))
+}
+```
+
+### Rust
+
+> 源码：[2786 Visit Array Positions to Maximize Score.rs](./2786%20Visit%20Array%20Positions%20to%20Maximize%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/visit-array-positions-to-maximize-score/description/
+
+impl Solution {
+    pub fn max_score(nums: Vec<i32>, x: i32) -> i64 {
+        const INF: i64 = 1i64 << 40;
+        let mut f = [-INF, -INF];
+        f[(nums[0] & 1) as usize] = nums[0] as i64;
+        let x = x as i64;
+        for &v in &nums[1..] {
+            let p = (v & 1) as usize;
+            f[p] = f[p].max(f[p ^ 1] - x) + v as i64;
+        }
+        f[0].max(f[1])
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2786](https://leetcode.cn/problems/visit-array-positions-to-maximize-score/description/) · [LeetCode #2786](https://leetcode.com/problems/visit-array-positions-to-maximize-score/description/)。

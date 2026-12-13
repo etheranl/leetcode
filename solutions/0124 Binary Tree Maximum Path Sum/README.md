@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-maximum-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-maximum-path-sum/description/) · [源码文件](./124%20Binary%20Tree%20Maximum%20Path%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-maximum-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-maximum-path-sum/description/) | 源码：[JavaScript](./124%20Binary%20Tree%20Maximum%20Path%20Sum.js) · [Go](./124%20Binary%20Tree%20Maximum%20Path%20Sum.go) · [Rust](./124%20Binary%20Tree%20Maximum%20Path%20Sum.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[124 Binary Tree Maximum Path Sum.js](./124%20Binary%20Tree%20Maximum%20Path%20Sum.js)
 
 ```javascript
@@ -144,9 +146,88 @@ var maxPathSum = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[124 Binary Tree Maximum Path Sum.go](./124%20Binary%20Tree%20Maximum%20Path%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-maximum-path-sum/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxPathSum(root *TreeNode) int {
+	ans := -1001
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		left := max(0, dfs(root.Left))
+		right := max(0, dfs(root.Right))
+		ans = max(ans, left+right+root.Val)
+		return max(left, right) + root.Val
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[124 Binary Tree Maximum Path Sum.rs](./124%20Binary%20Tree%20Maximum%20Path%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-maximum-path-sum/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, res: &mut i32) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        let left = (0).max(Self::dfs(&node.left, res));
+        let right = (0).max(Self::dfs(&node.right, res));
+        *res = (node.val + left + right).max(*res);
+        node.val + left.max(right)
+    }
+
+    pub fn max_path_sum(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut res = -1000;
+        Self::dfs(&root, &mut res);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #124](https://leetcode.cn/problems/binary-tree-maximum-path-sum/description/) · [LeetCode #124](https://leetcode.com/problems/binary-tree-maximum-path-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mean-of-array-after-removing-some-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mean-of-array-after-removing-some-elements/description/) · [源码文件](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/mean-of-array-after-removing-some-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mean-of-array-after-removing-some-elements/description/) | 源码：[JavaScript](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.js) · [Go](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.go) · [Rust](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1619 Mean of Array After Removing Some Elements.js](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.js)
 
 ```javascript
@@ -118,9 +120,48 @@ function trimMean(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1619 Mean of Array After Removing Some Elements.go](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mean-of-array-after-removing-some-elements/description/
+
+func trimMean(arr []int) float64 {
+	sort.Ints(arr)
+	n := len(arr)
+	sum := 0.0
+	for i := n / 20; i < n-n/20; i++ {
+		sum += float64(arr[i])
+	}
+	return sum / (float64(n) * 0.9)
+}
+```
+
+### Rust
+
+> 源码：[1619 Mean of Array After Removing Some Elements.rs](./1619%20Mean%20of%20Array%20After%20Removing%20Some%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mean-of-array-after-removing-some-elements/description/
+
+impl Solution {
+    pub fn trim_mean(mut arr: Vec<i32>) -> f64 {
+        arr.sort();
+        let n = arr.len();
+        let count = ((n as f64) * 0.05).floor() as usize;
+        let mut sum = 0;
+        for i in count..n - count {
+            sum += arr[i];
+        }
+        (sum as f64) / ((n as f64) * 0.9)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1619](https://leetcode.cn/problems/mean-of-array-after-removing-some-elements/description/) · [LeetCode #1619](https://leetcode.com/problems/mean-of-array-after-removing-some-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kill-process/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kill-process/description/) · [源码文件](./582%20Kill%20Process.js)
+> [力扣中文题面](https://leetcode.cn/problems/kill-process/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kill-process/description/) | 源码：[JavaScript](./582%20Kill%20Process.js) · [Go](./582%20Kill%20Process.go) · [Rust](./582%20Kill%20Process.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[582 Kill Process.js](./582%20Kill%20Process.js)
 
 ```javascript
@@ -114,9 +116,67 @@ function killProcess(pid, ppid, kill) {
 }
 ```
 
+### Go
+
+> 源码：[582 Kill Process.go](./582%20Kill%20Process.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kill-process/description/
+
+func killProcess(pid []int, ppid []int, kill int) (ans []int) {
+	g := map[int][]int{}
+	for i, p := range ppid {
+		g[p] = append(g[p], pid[i])
+	}
+	var dfs func(int)
+	dfs = func(i int) {
+		ans = append(ans, i)
+		for _, j := range g[i] {
+			dfs(j)
+		}
+	}
+	dfs(kill)
+	return
+}
+```
+
+### Rust
+
+> 源码：[582 Kill Process.rs](./582%20Kill%20Process.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kill-process/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn kill_process(pid: Vec<i32>, ppid: Vec<i32>, kill: i32) -> Vec<i32> {
+        let mut g: HashMap<i32, Vec<i32>> = HashMap::new();
+        let mut ans: Vec<i32> = Vec::new();
+
+        let n = pid.len();
+        for i in 0..n {
+            g.entry(ppid[i]).or_insert(Vec::new()).push(pid[i]);
+        }
+
+        Self::dfs(&mut ans, &g, kill);
+        ans
+    }
+
+    fn dfs(ans: &mut Vec<i32>, g: &HashMap<i32, Vec<i32>>, i: i32) {
+        ans.push(i);
+        if let Some(children) = g.get(&i) {
+            for &j in children {
+                Self::dfs(ans, g, j);
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #582](https://leetcode.cn/problems/kill-process/description/) · [LeetCode #582](https://leetcode.com/problems/kill-process/description/)。

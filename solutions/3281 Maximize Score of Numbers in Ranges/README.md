@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-score-of-numbers-in-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/description/) · [源码文件](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-score-of-numbers-in-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/description/) | 源码：[JavaScript](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.js) · [Go](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.go) · [Rust](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3281 Maximize Score of Numbers in Ranges.js](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.js)
 
 ```javascript
@@ -153,9 +155,92 @@ function maxPossibleScore(start, d) {
 }
 ```
 
+### Go
+
+> 源码：[3281 Maximize Score of Numbers in Ranges.go](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/description/
+
+func maxPossibleScore(start []int, d int) int {
+	check := func(mi int) bool {
+		last := math.MinInt64
+		for _, st := range start {
+			if last+mi > st+d {
+				return false
+			}
+			last = max(st, last+mi)
+		}
+		return true
+	}
+	sort.Ints(start)
+	l, r := 0, start[len(start)-1]+d-start[0]
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3281 Maximize Score of Numbers in Ranges.rs](./3281%20Maximize%20Score%20of%20Numbers%20in%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/description/
+
+impl Solution {
+    fn check(start: &[u32], d: u32, interval: u32) -> bool {
+        let mut iter = start.iter().copied();
+
+        iter.next().is_none_or(|mut prev| {
+            iter.all(|start| {
+                let candidate = prev + interval;
+                let is_valid = candidate <= start + d;
+
+                if is_valid {
+                    prev = start.max(candidate);
+                }
+
+                is_valid
+            })
+        })
+    }
+
+    pub fn max_possible_score(start: Vec<i32>, d: i32) -> i32 {
+        let mut start = start.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        start.sort_unstable();
+
+        let d = d.cast_unsigned();
+        let mut left = 0;
+        let mut right = start.last().unwrap() - start.first().unwrap() + d;
+
+        while left < right {
+            let left_plus_1 = left + 1;
+            let middle = left_plus_1.midpoint(right);
+
+            if Self::check(&start, d, middle) {
+                left = middle;
+            } else {
+                right = middle - 1;
+            }
+        }
+
+        left.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3281](https://leetcode.cn/problems/maximize-score-of-numbers-in-ranges/description/) · [LeetCode #3281](https://leetcode.com/problems/maximize-score-of-numbers-in-ranges/description/)。

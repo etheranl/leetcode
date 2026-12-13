@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-almost-equal-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-almost-equal-pairs-ii/description/) · [源码文件](./3267%20Count%20Almost%20Equal%20Pairs%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-almost-equal-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-almost-equal-pairs-ii/description/) | 源码：[JavaScript](./3267%20Count%20Almost%20Equal%20Pairs%20II.js) · [Go](./3267%20Count%20Almost%20Equal%20Pairs%20II.go) · [Rust](./3267%20Count%20Almost%20Equal%20Pairs%20II.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3267 Count Almost Equal Pairs II.js](./3267%20Count%20Almost%20Equal%20Pairs%20II.js)
 
 ```javascript
@@ -169,9 +171,103 @@ function countPairs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3267 Count Almost Equal Pairs II.go](./3267%20Count%20Almost%20Equal%20Pairs%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-almost-equal-pairs-ii/description/
+
+func countPairs(nums []int) (ans int) {
+	sort.Ints(nums)
+	cnt := make(map[int]int)
+
+	for _, x := range nums {
+		vis := make(map[int]struct{})
+		vis[x] = struct{}{}
+		s := []rune(strconv.Itoa(x))
+
+		for j := 0; j < len(s); j++ {
+			for i := 0; i < j; i++ {
+				s[i], s[j] = s[j], s[i]
+				y, _ := strconv.Atoi(string(s))
+				vis[y] = struct{}{}
+				for q := i + 1; q < len(s); q++ {
+					for p := i + 1; p < q; p++ {
+						s[p], s[q] = s[q], s[p]
+						z, _ := strconv.Atoi(string(s))
+						vis[z] = struct{}{}
+						s[p], s[q] = s[q], s[p]
+					}
+				}
+				s[i], s[j] = s[j], s[i]
+			}
+		}
+
+		for y := range vis {
+			ans += cnt[y]
+		}
+		cnt[x]++
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3267 Count Almost Equal Pairs II.rs](./3267%20Count%20Almost%20Equal%20Pairs%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-almost-equal-pairs-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_pairs(mut nums: Vec<i32>) -> i32 {
+        nums.sort_unstable();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut vis: Vec<i32> = Vec::with_capacity(400);
+        let mut ans = 0;
+
+        for &x in &nums {
+            vis.clear();
+            vis.push(x);
+            let mut s = x.to_string().into_bytes();
+            let m = s.len();
+            for j in 0..m {
+                for i in 0..j {
+                    s.swap(i, j);
+                    let y = s.iter().fold(0i32, |acc, &b| acc * 10 + (b - b'0') as i32);
+                    vis.push(y);
+                    for q in (i + 1)..m {
+                        for p in (i + 1)..q {
+                            s.swap(p, q);
+                            let z = s.iter().fold(0i32, |acc, &b| acc * 10 + (b - b'0') as i32);
+                            vis.push(z);
+                            s.swap(p, q);
+                        }
+                    }
+                    s.swap(i, j);
+                }
+            }
+            vis.sort_unstable();
+            vis.dedup();
+            for &y in &vis {
+                if let Some(&c) = cnt.get(&y) {
+                    ans += c;
+                }
+            }
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3267](https://leetcode.cn/problems/count-almost-equal-pairs-ii/description/) · [LeetCode #3267](https://leetcode.com/problems/count-almost-equal-pairs-ii/description/)。

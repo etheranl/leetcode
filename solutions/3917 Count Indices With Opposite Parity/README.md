@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-indices-with-opposite-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-indices-with-opposite-parity/description/) · [源码文件](./3917%20Count%20Indices%20With%20Opposite%20Parity.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-indices-with-opposite-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-indices-with-opposite-parity/description/) | 源码：[JavaScript](./3917%20Count%20Indices%20With%20Opposite%20Parity.js) · [Go](./3917%20Count%20Indices%20With%20Opposite%20Parity.go) · [Rust](./3917%20Count%20Indices%20With%20Opposite%20Parity.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3917 Count Indices With Opposite Parity.js](./3917%20Count%20Indices%20With%20Opposite%20Parity.js)
 
 ```javascript
@@ -139,9 +141,60 @@ function countOppositeParity(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3917 Count Indices With Opposite Parity.go](./3917%20Count%20Indices%20With%20Opposite%20Parity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-indices-with-opposite-parity/description/
+
+func countOppositeParity(nums []int) []int {
+    cnt := [2]int{}
+    for _, x := range nums {
+        cnt[x&1]++
+    }
+    n := len(nums)
+    ans := make([]int, n)
+    for i, x := range nums {
+        cnt[x&1]--
+        ans[i] = cnt[x&1^1]
+    }
+    return ans
+}
+```
+
+### Rust
+
+> 源码：[3917 Count Indices With Opposite Parity.rs](./3917%20Count%20Indices%20With%20Opposite%20Parity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-indices-with-opposite-parity/description/
+
+impl Solution {
+    pub fn count_opposite_parity(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let mut total_odds = nums.iter().map(|&num| num & 1).sum::<i32>();
+        let mut total_even = nums.len() as i32 - total_odds;
+
+        for num in &mut nums {
+            *num = if *num & 1 == 0 {
+                total_even -= 1;
+                total_odds
+            } else {
+                total_odds -= 1;
+                total_even
+            };
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3917](https://leetcode.cn/problems/count-indices-with-opposite-parity/description/) · [LeetCode #3917](https://leetcode.com/problems/count-indices-with-opposite-parity/description/)。

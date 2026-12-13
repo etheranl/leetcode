@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-trading-stocks-with-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts/description/) · [源码文件](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-trading-stocks-with-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts/description/) | 源码：[JavaScript](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.js) · [Go](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.go) · [Rust](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.rs)
 
 ## 题目描述
 
@@ -218,6 +218,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3562 Maximum Profit from Trading Stocks with Discounts.js](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.js)
 
 ```javascript
@@ -281,9 +283,120 @@ function maxProfit(n, present, future, hierarchy, budget) {
 }
 ```
 
+### Go
+
+> 源码：[3562 Maximum Profit from Trading Stocks with Discounts.go](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts/description/
+
+func maxProfit(n int, present []int, future []int, hierarchy [][]int, budget int) int {
+	g := make([][]int, n+1)
+	for _, e := range hierarchy {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+	}
+
+	var dfs func(u int) [][2]int
+	dfs = func(u int) [][2]int {
+		nxt := make([][2]int, budget+1)
+
+		for _, v := range g[u] {
+			fv := dfs(v)
+			for j := budget; j >= 0; j-- {
+				for jv := 0; jv <= j; jv++ {
+					for pre := 0; pre < 2; pre++ {
+						nxt[j][pre] = max(nxt[j][pre], nxt[j-jv][pre]+fv[jv][pre])
+					}
+				}
+			}
+		}
+
+		f := make([][2]int, budget+1)
+		price := future[u-1]
+
+		for j := 0; j <= budget; j++ {
+			for pre := 0; pre < 2; pre++ {
+				cost := present[u-1] / (pre + 1)
+				if j >= cost {
+					buyProfit := nxt[j-cost][1] + (price - cost)
+					f[j][pre] = max(nxt[j][0], buyProfit)
+				} else {
+					f[j][pre] = nxt[j][0]
+				}
+			}
+		}
+		return f
+	}
+
+	return dfs(1)[budget][0]
+}
+```
+
+### Rust
+
+> 源码：[3562 Maximum Profit from Trading Stocks with Discounts.rs](./3562%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts/description/
+
+impl Solution {
+    pub fn max_profit(
+        n: i32,
+        present: Vec<i32>,
+        future: Vec<i32>,
+        hierarchy: Vec<Vec<i32>>,
+        budget: i32,
+    ) -> i32 {
+        let n = n as usize;
+        let budget = budget as usize;
+        let mut g = vec![Vec::new(); n + 1];
+        for e in &hierarchy {
+            g[e[0] as usize].push(e[1] as usize);
+        }
+
+        fn dfs(
+            u: usize,
+            g: &[Vec<usize>],
+            present: &[i32],
+            future: &[i32],
+            budget: usize,
+        ) -> Vec<[i32; 2]> {
+            let mut nxt = vec![[0i32; 2]; budget + 1];
+            for &v in &g[u] {
+                let fv = dfs(v, g, present, future, budget);
+                for j in (0..=budget).rev() {
+                    for jv in 0..=j {
+                        nxt[j][0] = nxt[j][0].max(nxt[j - jv][0] + fv[jv][0]);
+                        nxt[j][1] = nxt[j][1].max(nxt[j - jv][1] + fv[jv][1]);
+                    }
+                }
+            }
+
+            let mut f = vec![[0i32; 2]; budget + 1];
+            let price = future[u - 1];
+            for j in 0..=budget {
+                for pre in 0..2 {
+                    let cost = present[u - 1] / (pre as i32 + 1);
+                    if j >= cost as usize {
+                        let buy_profit = nxt[j - cost as usize][1] + (price - cost);
+                        f[j][pre] = nxt[j][0].max(buy_profit);
+                    } else {
+                        f[j][pre] = nxt[j][0];
+                    }
+                }
+            }
+            f
+        }
+
+        dfs(1, &g, &present, &future, budget)[budget][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3562](https://leetcode.cn/problems/maximum-profit-from-trading-stocks-with-discounts/description/) · [LeetCode #3562](https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts/description/)。

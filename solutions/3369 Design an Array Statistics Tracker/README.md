@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`哈希表`、`二分查找`、`数据流`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-an-array-statistics-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-array-statistics-tracker/description/) · [源码文件](./3369%20Design%20an%20Array%20Statistics%20Tracker.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-an-array-statistics-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-array-statistics-tracker/description/) | 源码：[JavaScript](./3369%20Design%20an%20Array%20Statistics%20Tracker.js) · [Go](./3369%20Design%20an%20Array%20Statistics%20Tracker.go) · [Rust](./3369%20Design%20an%20Array%20Statistics%20Tracker.rs)
 
 ## 题目描述
 
@@ -153,6 +153,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3369 Design an Array Statistics Tracker.js](./3369%20Design%20an%20Array%20Statistics%20Tracker.js)
 
@@ -323,10 +325,278 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3369 Design an Array Statistics Tracker.go](./3369%20Design%20an%20Array%20Statistics%20Tracker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-an-array-statistics-tracker/description/
+
+import "container/heap"
+
+type freqEntry struct {
+	freq int
+	val  int
+}
+
+type freqMaxHeap []freqEntry
+
+func (h freqMaxHeap) Len() int { return len(h) }
+func (h freqMaxHeap) Less(i, j int) bool {
+	if h[i].freq != h[j].freq {
+		return h[i].freq > h[j].freq
+	}
+	return h[i].val < h[j].val
+}
+func (h freqMaxHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *freqMaxHeap) Push(x any)   { *h = append(*h, x.(freqEntry)) }
+func (h *freqMaxHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+type intMinHeap []int
+
+func (h intMinHeap) Len() int           { return len(h) }
+func (h intMinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h intMinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *intMinHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *intMinHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+type intMaxHeap []int
+
+func (h intMaxHeap) Len() int           { return len(h) }
+func (h intMaxHeap) Less(i, j int) bool { return h[i] > h[j] }
+func (h intMaxHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *intMaxHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *intMaxHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+type StatisticsTracker struct {
+	deque         []int
+	head          int
+	count         map[int]int
+	frequencyHeap freqMaxHeap
+	total         int64
+	smallHeap     intMaxHeap
+	largeHeap     intMinHeap
+	smallRemove   map[int]int
+	largeRemove   map[int]int
+	balance       int
+}
+
+func Constructor() StatisticsTracker {
+	return StatisticsTracker{
+		count:       make(map[int]int),
+		smallRemove: make(map[int]int),
+		largeRemove: make(map[int]int),
+	}
+}
+
+func (this *StatisticsTracker) AddNumber(number int) {
+	this.deque = append(this.deque, number)
+	this.total += int64(number)
+
+	this.count[number]++
+	heap.Push(&this.frequencyHeap, freqEntry{this.count[number], number})
+
+	if len(this.largeHeap) == 0 || number >= this.largeHeap[0] {
+		heap.Push(&this.largeHeap, number)
+		this.balance++
+	} else {
+		heap.Push(&this.smallHeap, number)
+		this.balance--
+	}
+
+	this.keepBalance()
+}
+
+func (this *StatisticsTracker) RemoveFirstAddedNumber() {
+	value := this.deque[this.head]
+	this.head++
+	if this.head > 1024 && this.head*2 >= len(this.deque) {
+		this.deque = append([]int(nil), this.deque[this.head:]...)
+		this.head = 0
+	}
+
+	this.count[value]--
+	if this.count[value] > 0 {
+		heap.Push(&this.frequencyHeap, freqEntry{this.count[value], value})
+	}
+
+	this.total -= int64(value)
+
+	if len(this.largeHeap) > 0 && value >= this.largeHeap[0] {
+		this.largeRemove[value]++
+		this.balance--
+	} else {
+		this.smallRemove[value]++
+		this.balance++
+	}
+
+	this.keepBalance()
+}
+
+func (this *StatisticsTracker) keepBalance() {
+	if this.balance > 1 {
+		heap.Push(&this.smallHeap, heap.Pop(&this.largeHeap).(int))
+		this.balance -= 2
+	}
+	if this.balance < 0 {
+		heap.Push(&this.largeHeap, heap.Pop(&this.smallHeap).(int))
+		this.balance += 2
+	}
+
+	for len(this.smallHeap) > 0 && this.smallRemove[this.smallHeap[0]] > 0 {
+		removed := heap.Pop(&this.smallHeap).(int)
+		this.smallRemove[removed]--
+	}
+
+	for len(this.largeHeap) > 0 && this.largeRemove[this.largeHeap[0]] > 0 {
+		removed := heap.Pop(&this.largeHeap).(int)
+		this.largeRemove[removed]--
+	}
+}
+
+func (this *StatisticsTracker) GetMean() int {
+	return int(this.total / int64(len(this.deque)-this.head))
+}
+
+func (this *StatisticsTracker) GetMedian() int {
+	return this.largeHeap[0]
+}
+
+func (this *StatisticsTracker) GetMode() int {
+	for len(this.frequencyHeap) > 0 {
+		top := this.frequencyHeap[0]
+		if this.count[top.val] == top.freq {
+			return top.val
+		}
+		heap.Pop(&this.frequencyHeap)
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3369 Design an Array Statistics Tracker.rs](./3369%20Design%20an%20Array%20Statistics%20Tracker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-an-array-statistics-tracker/description/
+
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, HashMap, VecDeque};
+
+struct StatisticsTracker {
+    queue: VecDeque<(i32, usize)>,
+    next_id: usize,
+    total: i64,
+    count: HashMap<i32, i32>,
+    freq_set: BTreeSet<(i32, Reverse<i32>)>,
+    small: BTreeSet<(i32, usize)>,
+    large: BTreeSet<(i32, usize)>,
+}
+
+impl StatisticsTracker {
+    fn new() -> Self {
+        Self {
+            queue: VecDeque::new(),
+            next_id: 0,
+            total: 0,
+            count: HashMap::new(),
+            freq_set: BTreeSet::new(),
+            small: BTreeSet::new(),
+            large: BTreeSet::new(),
+        }
+    }
+
+    fn rebalance(&mut self) {
+        while self.large.len() > self.small.len() + 1 {
+            if let Some(x) = self.large.pop_first() {
+                self.small.insert(x);
+            }
+        }
+        while self.small.len() > self.large.len() {
+            if let Some(x) = self.small.pop_last() {
+                self.large.insert(x);
+            }
+        }
+    }
+
+    fn add_number(&mut self, number: i32) {
+        let id = self.next_id;
+        self.next_id += 1;
+        self.queue.push_back((number, id));
+        self.total += number as i64;
+
+        let old_cnt = self.count.get(&number).copied().unwrap_or(0);
+        if old_cnt > 0 {
+            self.freq_set.remove(&(old_cnt, Reverse(number)));
+        }
+        let new_cnt = old_cnt + 1;
+        self.count.insert(number, new_cnt);
+        self.freq_set.insert((new_cnt, Reverse(number)));
+
+        let item = (number, id);
+        if self.large.first().is_none_or(|&top| item >= top) {
+            self.large.insert(item);
+        } else {
+            self.small.insert(item);
+        }
+        self.rebalance();
+    }
+
+    fn remove_first_added_number(&mut self) {
+        let (number, id) = self.queue.pop_front().unwrap();
+        self.total -= number as i64;
+
+        let old_cnt = self.count[&number];
+        self.freq_set.remove(&(old_cnt, Reverse(number)));
+        let new_cnt = old_cnt - 1;
+        if new_cnt > 0 {
+            self.count.insert(number, new_cnt);
+            self.freq_set.insert((new_cnt, Reverse(number)));
+        } else {
+            self.count.remove(&number);
+        }
+
+        let item = (number, id);
+        if !self.large.remove(&item) {
+            self.small.remove(&item);
+        }
+        self.rebalance();
+    }
+
+    fn get_mean(&self) -> i32 {
+        (self.total / self.queue.len() as i64) as i32
+    }
+
+    fn get_median(&self) -> i32 {
+        self.large.first().unwrap().0
+    }
+
+    fn get_mode(&self) -> i32 {
+        self.freq_set.last().unwrap().1.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3369](https://leetcode.cn/problems/design-an-array-statistics-tracker/description/) · [LeetCode #3369](https://leetcode.com/problems/design-an-array-statistics-tracker/description/)。

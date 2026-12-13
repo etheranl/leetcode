@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-a-session-bar-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-a-session-bar-chart/description/) · [源码文件](./1435%20Create%20a%20Session%20Bar%20Chart.sql)
+> [力扣中文题面](https://leetcode.cn/problems/create-a-session-bar-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-a-session-bar-chart/description/) | 源码：[SQL](./1435%20Create%20a%20Session%20Bar%20Chart.sql)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1435 Create a Session Bar Chart.sql](./1435%20Create%20a%20Session%20Bar%20Chart.sql)
 
 ```sql
@@ -109,5 +111,5 @@ SELECT '15 or more' AS bin, COUNT(1) AS total FROM Sessions WHERE 900 <= duratio
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1435](https://leetcode.cn/problems/create-a-session-bar-chart/description/) · [LeetCode #1435](https://leetcode.com/problems/create-a-session-bar-chart/description/)。

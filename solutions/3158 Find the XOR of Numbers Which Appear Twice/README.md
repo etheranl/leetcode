@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-xor-of-numbers-which-appear-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-xor-of-numbers-which-appear-twice/description/) · [源码文件](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-xor-of-numbers-which-appear-twice/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-xor-of-numbers-which-appear-twice/description/) | 源码：[JavaScript](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.js) · [Go](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.go) · [Rust](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3158 Find the XOR of Numbers Which Appear Twice.js](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.js)
 
 ```javascript
@@ -137,9 +139,59 @@ function duplicateNumbersXOR(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3158 Find the XOR of Numbers Which Appear Twice.go](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-xor-of-numbers-which-appear-twice/description/
+
+func duplicateNumbersXOR(nums []int) (ans int) {
+	cnt := [51]int{}
+	for _, x := range nums {
+		cnt[x]++
+		if cnt[x] == 2 {
+			ans ^= x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3158 Find the XOR of Numbers Which Appear Twice.rs](./3158%20Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-xor-of-numbers-which-appear-twice/description/
+
+impl Solution {
+    pub fn duplicate_numbers_xor(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut bits = 0_u64;
+
+        for &num in &nums {
+            bits |= 1 << num;
+        }
+
+        let mut xor = 0;
+
+        while bits != 0 {
+            let num = bits.trailing_zeros();
+
+            xor ^= num;
+            bits ^= 1 << num;
+        }
+
+        nums.iter().fold(xor, |xor, &num| xor ^ num).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3158](https://leetcode.cn/problems/find-the-xor-of-numbers-which-appear-twice/description/) · [LeetCode #3158](https://leetcode.com/problems/find-the-xor-of-numbers-which-appear-twice/description/)。

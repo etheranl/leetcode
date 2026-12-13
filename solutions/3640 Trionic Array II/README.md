@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trionic-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trionic-array-ii/description/) · [源码文件](./3640%20Trionic%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/trionic-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trionic-array-ii/description/) | 源码：[JavaScript](./3640%20Trionic%20Array%20II.js) · [Go](./3640%20Trionic%20Array%20II.go) · [Rust](./3640%20Trionic%20Array%20II.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3640 Trionic Array II.js](./3640%20Trionic%20Array%20II.js)
 
 ```javascript
@@ -195,9 +197,126 @@ function maxSumTrionic(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3640 Trionic Array II.go](./3640%20Trionic%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trionic-array-ii/description/
+
+func maxSumTrionic(nums []int) int64 {
+	n := len(nums)
+	i := 0
+	ans := int64(math.MinInt64)
+	for i < n {
+		l := i
+		for i++; i < n && nums[i-1] < nums[i]; {
+			i++
+		}
+		if i == l+1 {
+			continue
+		}
+
+		p := i - 1
+		s := int64(nums[p-1]) + int64(nums[p])
+		for i < n && nums[i-1] > nums[i] {
+			s += int64(nums[i])
+			i++
+		}
+		if i == p+1 || i == n || nums[i-1] == nums[i] {
+			continue
+		}
+
+		q := i - 1
+		s += int64(nums[i])
+		i++
+		var mx, t int64
+		for i < n && nums[i-1] < nums[i] {
+			t += int64(nums[i])
+			i++
+			mx = max(mx, t)
+		}
+		s += mx
+
+		mx, t = 0, 0
+		for j := p - 2; j >= l; j-- {
+			t += int64(nums[j])
+			mx = max(mx, t)
+		}
+		s += mx
+
+		ans = max(ans, s)
+		i = q
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3640 Trionic Array II.rs](./3640%20Trionic%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trionic-array-ii/description/
+
+impl Solution {
+    pub fn max_sum_trionic(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut i = 0;
+        let mut ans = i64::MIN;
+        while i < n {
+            let l = i;
+            i += 1;
+            while i < n && nums[i - 1] < nums[i] {
+                i += 1;
+            }
+            if i == l + 1 {
+                continue;
+            }
+
+            let p = i - 1;
+            let mut s = nums[p - 1] as i64 + nums[p] as i64;
+            while i < n && nums[i - 1] > nums[i] {
+                s += nums[i] as i64;
+                i += 1;
+            }
+            if i == p + 1 || i == n || nums[i - 1] == nums[i] {
+                continue;
+            }
+
+            let q = i - 1;
+            s += nums[i] as i64;
+            i += 1;
+            let mut mx = 0i64;
+            let mut t = 0i64;
+            while i < n && nums[i - 1] < nums[i] {
+                t += nums[i] as i64;
+                i += 1;
+                mx = mx.max(t);
+            }
+            s += mx;
+
+            mx = 0;
+            t = 0;
+            let mut j = p as isize - 2;
+            while j >= l as isize {
+                t += nums[j as usize] as i64;
+                mx = mx.max(t);
+                j -= 1;
+            }
+            s += mx;
+
+            ans = ans.max(s);
+            i = q;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3640](https://leetcode.cn/problems/trionic-array-ii/description/) · [LeetCode #3640](https://leetcode.com/problems/trionic-array-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number/description/) · [源码文件](./179%20Largest%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-number/description/) | 源码：[JavaScript](./179%20Largest%20Number.js) · [Go](./179%20Largest%20Number.go) · [Rust](./179%20Largest%20Number.rs)
 
 ## 题目描述
 
@@ -65,6 +65,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[179 Largest Number.js](./179%20Largest%20Number.js)
 
 ```javascript
@@ -82,9 +84,94 @@ var largestNumber = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[179 Largest Number.go](./179%20Largest%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-number/description/
+
+func largestNumber(nums []int) string {
+	vs := make([]string, len(nums))
+	for i, v := range nums {
+		vs[i] = strconv.Itoa(v)
+	}
+	sort.Slice(vs, func(i, j int) bool {
+		return vs[i]+vs[j] > vs[j]+vs[i]
+	})
+	if vs[0] == "0" {
+		return "0"
+	}
+	return strings.Join(vs, "")
+}
+```
+
+### Rust
+
+> 源码：[179 Largest Number.rs](./179%20Largest%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-number/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn largest_number(nums: Vec<i32>) -> String {
+        let mut nums_string = nums.iter().map(i32::to_string).collect::<Vec<_>>();
+
+        nums_string.sort_unstable_by(|lhs_str, rhs_str| {
+            let mut lhs_iter = lhs_str.bytes();
+            let mut lhs = lhs_iter.next().unwrap();
+            let mut rhs_iter = rhs_str.bytes();
+            let mut rhs = rhs_iter.next().unwrap();
+
+            loop {
+                let mut c_1 = lhs;
+                let mut it_1 = lhs_iter.clone();
+                let mut c_2 = rhs;
+                let mut it_2 = rhs_iter.clone();
+
+                loop {
+                    match c_2.cmp(&c_1) {
+                        Ordering::Less => return Ordering::Less,
+                        Ordering::Equal => match (it_1.next(), it_2.next()) {
+                            (None, None) => return Ordering::Equal,
+                            (None, Some(new_c_2)) => {
+                                rhs = new_c_2;
+                                rhs_iter = it_2;
+
+                                break;
+                            }
+                            (Some(new_c_1), None) => {
+                                lhs = new_c_1;
+                                lhs_iter = it_1;
+
+                                break;
+                            }
+                            (Some(new_c_1), Some(new_c_2)) => {
+                                c_1 = new_c_1;
+                                c_2 = new_c_2;
+                            }
+                        },
+                        Ordering::Greater => return Ordering::Greater,
+                    }
+                }
+            }
+        });
+
+        if nums_string.first().map(String::as_str) == Some("0") {
+            "0".to_string()
+        } else {
+            nums_string.join("")
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #179](https://leetcode.cn/problems/largest-number/description/) · [LeetCode #179](https://leetcode.com/problems/largest-number/description/)。

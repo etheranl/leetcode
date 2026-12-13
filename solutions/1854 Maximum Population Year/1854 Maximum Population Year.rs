@@ -1,0 +1,31 @@
+// @desc see:https://leetcode.com/problems/maximum-population-year/description/
+
+impl Solution {
+    pub fn maximum_population(logs: Vec<Vec<i32>>) -> i32 {
+        const MIN_YEAR: usize = 1950;
+
+        let mut diffs = [0_i8; 101];
+
+        for log in logs {
+            let [birth, death] = log.try_into().ok().unwrap();
+
+            diffs[birth.cast_unsigned() as usize - MIN_YEAR] += 1;
+            diffs[death.cast_unsigned() as usize - MIN_YEAR] -= 1;
+        }
+
+        let mut max_population = 0;
+        let mut max_population_year = 0;
+        let mut population = 0;
+
+        for (year, diff) in (MIN_YEAR..).zip(diffs) {
+            population += diff;
+
+            if population > max_population {
+                max_population = population;
+                max_population_year = year;
+            }
+        }
+
+        max_population_year as _
+    }
+}

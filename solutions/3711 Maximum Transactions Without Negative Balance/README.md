@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-transactions-without-negative-balance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-transactions-without-negative-balance/description/) · [源码文件](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-transactions-without-negative-balance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-transactions-without-negative-balance/description/) | 源码：[JavaScript](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.js) · [Go](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.go) · [Rust](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3711 Maximum Transactions Without Negative Balance.js](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.js)
 
 ```javascript
@@ -188,9 +190,79 @@ var maxTransactions = function(transactions) {
 };
 ```
 
+### Go
+
+> 源码：[3711 Maximum Transactions Without Negative Balance.go](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-transactions-without-negative-balance/description/
+
+func maxTransactions(transactions []int) int {
+	tm := redblacktree.New[int, int]()
+	ans := len(transactions)
+	var s int64
+
+	for _, x := range transactions {
+		s += int64(x)
+		if cnt, ok := tm.Get(x); ok {
+			tm.Put(x, cnt+1)
+		} else {
+			tm.Put(x, 1)
+		}
+
+		for s < 0 {
+			it := tm.Iterator()
+			it.Begin()
+			it.Next()
+			y := it.Key()
+			s -= int64(y)
+			ans--
+
+			cnt, _ := tm.Get(y)
+			if cnt == 1 {
+				tm.Remove(y)
+			} else {
+				tm.Put(y, cnt-1)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3711 Maximum Transactions Without Negative Balance.rs](./3711%20Maximum%20Transactions%20Without%20Negative%20Balance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-transactions-without-negative-balance/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_transactions(transactions: Vec<i32>) -> i32 {
+        let mut pq = BinaryHeap::new();
+        let mut ans = transactions.len() as i32;
+        let mut s = 0i64;
+        for x in transactions {
+            s += x as i64;
+            pq.push(Reverse(x));
+            while s < 0 {
+                if let Some(Reverse(y)) = pq.pop() {
+                    s -= y as i64;
+                    ans -= 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3711](https://leetcode.cn/problems/maximum-transactions-without-negative-balance/description/) · [LeetCode #3711](https://leetcode.com/problems/maximum-transactions-without-negative-balance/description/)。

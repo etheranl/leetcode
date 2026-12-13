@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-path-score-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-path-score-in-a-grid/description/) · [源码文件](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-path-score-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-path-score-in-a-grid/description/) | 源码：[JavaScript](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.js) · [Go](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.go) · [Rust](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3742 Maximum Path Score in a Grid.js](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.js)
 
 ```javascript
@@ -206,9 +208,116 @@ function maxPathScore(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3742 Maximum Path Score in a Grid.go](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-path-score-in-a-grid/description/
+
+func maxPathScore(grid [][]int, k int) int {
+	m := len(grid)
+	n := len(grid[0])
+	inf := 1 << 30
+
+	f := make([][][]int, m)
+	for i := 0; i < m; i++ {
+		f[i] = make([][]int, n)
+		for j := 0; j < n; j++ {
+			f[i][j] = make([]int, k+1)
+			for t := 0; t <= k; t++ {
+				f[i][j][t] = -1
+			}
+		}
+	}
+
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i < 0 || j < 0 || k < 0 {
+			return -inf
+		}
+		if i == 0 && j == 0 {
+			return 0
+		}
+		if f[i][j][k] != -1 {
+			return f[i][j][k]
+		}
+
+		res := grid[i][j]
+		nk := k
+		if grid[i][j] != 0 {
+			nk--
+		}
+
+		a := dfs(i-1, j, nk)
+		b := dfs(i, j-1, nk)
+		res += max(a, b)
+
+		f[i][j][k] = res
+		return res
+	}
+
+	ans := dfs(m-1, n-1, k)
+	if ans < 0 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3742 Maximum Path Score in a Grid.rs](./3742%20Maximum%20Path%20Score%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-path-score-in-a-grid/description/
+
+impl Solution {
+    pub fn max_path_score(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let k = k as usize;
+        let stride = k + 1;
+        const NEG_INF: i32 = i32::MIN / 2;
+
+        let mut dp = vec![NEG_INF; n * stride];
+        let mut ndp = vec![NEG_INF; n * stride];
+
+        for i in 0..m {
+            ndp.fill(NEG_INF);
+            for j in 0..n {
+                if i == 0 && j == 0 {
+                    ndp[0] = 0;
+                    continue;
+                }
+                let v = grid[i][j];
+                let cost = usize::from(v != 0);
+                let base = j * stride;
+                for t in cost..=k {
+                    let mut best = NEG_INF;
+                    if i > 0 {
+                        best = best.max(dp[base + t - cost]);
+                    }
+                    if j > 0 {
+                        best = best.max(ndp[(j - 1) * stride + t - cost]);
+                    }
+                    if best > NEG_INF / 2 {
+                        ndp[base + t] = best + v;
+                    }
+                }
+            }
+            std::mem::swap(&mut dp, &mut ndp);
+        }
+
+        let ans = *dp[(n - 1) * stride..n * stride].iter().max().unwrap();
+        if ans < 0 { -1 } else { ans }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3742](https://leetcode.cn/problems/maximum-path-score-in-a-grid/description/) · [LeetCode #3742](https://leetcode.com/problems/maximum-path-score-in-a-grid/description/)。

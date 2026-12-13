@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paint-fence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-fence/description/) · [源码文件](./276%20Paint%20Fence.js)
+> [力扣中文题面](https://leetcode.cn/problems/paint-fence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-fence/description/) | 源码：[JavaScript](./276%20Paint%20Fence.js) · [Go](./276%20Paint%20Fence.go) · [Rust](./276%20Paint%20Fence.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[276 Paint Fence.js](./276%20Paint%20Fence.js)
 
 ```javascript
@@ -133,9 +135,60 @@ function numWays(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[276 Paint Fence.go](./276%20Paint%20Fence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paint-fence/description/
+
+func numWays(n int, k int) int {
+	f := make([]int, n)
+	g := make([]int, n)
+	f[0] = k
+	for i := 1; i < n; i++ {
+		f[i] = (f[i-1] + g[i-1]) * (k - 1)
+		g[i] = f[i-1]
+	}
+	return f[n-1] + g[n-1]
+}
+```
+
+### Rust
+
+> 源码：[276 Paint Fence.rs](./276%20Paint%20Fence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paint-fence/description/
+
+impl Solution {
+    pub fn num_ways(n: i32, k: i32) -> i32 {
+        if n == 0 || k == 0 {
+            return 0;
+        }
+        if n == 1 {
+            return k;
+        }
+        if k == 1 {
+            return 1;
+        }
+        let mut same = k;
+        let mut diff = k * (k - 1);
+        for _ in 2..n {
+            let t_same = same;
+            let t_diff = diff;
+            same = t_diff;
+            diff = (t_same + t_diff) * (k - 1);
+        }
+        same + diff
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #276](https://leetcode.cn/problems/paint-fence/description/) · [LeetCode #276](https://leetcode.com/problems/paint-fence/description/)。

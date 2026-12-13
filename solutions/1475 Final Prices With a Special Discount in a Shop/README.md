@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/final-prices-with-a-special-discount-in-a-shop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/description/) · [源码文件](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.js)
+> [力扣中文题面](https://leetcode.cn/problems/final-prices-with-a-special-discount-in-a-shop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/description/) | 源码：[JavaScript](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.js) · [Go](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.go) · [Rust](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1475 Final Prices With a Special Discount in a Shop.js](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.js)
 
 ```javascript
@@ -116,9 +118,57 @@ var finalPrices = function (prices) {
 };
 ```
 
+### Go
+
+> 源码：[1475 Final Prices With a Special Discount in a Shop.go](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.go)
+
+```go
+// @desc see:https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/description/
+
+func finalPrices(prices []int) []int {
+	stk := []int{}
+	for i := len(prices) - 1; i >= 0; i-- {
+		x := prices[i]
+		for len(stk) > 0 && stk[len(stk)-1] > x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			prices[i] -= stk[len(stk)-1]
+		}
+		stk = append(stk, x)
+	}
+	return prices
+}
+```
+
+### Rust
+
+> 源码：[1475 Final Prices With a Special Discount in a Shop.rs](./1475%20Final%20Prices%20With%20a%20Special%20Discount%20in%20a%20Shop.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/description/
+
+impl Solution {
+    pub fn final_prices(mut prices: Vec<i32>) -> Vec<i32> {
+        let mut stk: Vec<i32> = Vec::new();
+        for i in (0..prices.len()).rev() {
+            let x = prices[i];
+            while !stk.is_empty() && x < *stk.last().unwrap() {
+                stk.pop();
+            }
+            if let Some(&top) = stk.last() {
+                prices[i] -= top;
+            }
+            stk.push(x);
+        }
+        prices
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1475](https://leetcode.cn/problems/final-prices-with-a-special-discount-in-a-shop/description/) · [LeetCode #1475](https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/description/)。

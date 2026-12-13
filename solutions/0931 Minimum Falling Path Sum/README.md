@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-falling-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-falling-path-sum/description/) · [源码文件](./931%20Minimum%20Falling%20Path%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-falling-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-falling-path-sum/description/) | 源码：[JavaScript](./931%20Minimum%20Falling%20Path%20Sum.js) · [Go](./931%20Minimum%20Falling%20Path%20Sum.go) · [Rust](./931%20Minimum%20Falling%20Path%20Sum.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[931 Minimum Falling Path Sum.js](./931%20Minimum%20Falling%20Path%20Sum.js)
 
 ```javascript
@@ -127,9 +129,67 @@ function minFallingPathSum(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[931 Minimum Falling Path Sum.go](./931%20Minimum%20Falling%20Path%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-falling-path-sum/description/
+
+func minFallingPathSum(matrix [][]int) int {
+	n := len(matrix)
+	f := make([]int, n)
+	for _, row := range matrix {
+		g := make([]int, n)
+		copy(g, f)
+		for j, x := range row {
+			if j > 0 {
+				g[j] = min(g[j], f[j-1])
+			}
+			if j+1 < n {
+				g[j] = min(g[j], f[j+1])
+			}
+			g[j] += x
+		}
+		f = g
+	}
+	return slices.Min(f)
+}
+```
+
+### Rust
+
+> 源码：[931 Minimum Falling Path Sum.rs](./931%20Minimum%20Falling%20Path%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-falling-path-sum/description/
+
+impl Solution {
+    pub fn min_falling_path_sum(matrix: Vec<Vec<i32>>) -> i32 {
+        let mut matrix = matrix;
+        let (cache, rest) = matrix.split_first_mut().unwrap();
+        let mut cache = cache.as_slice();
+
+        for row in rest {
+            for (i, (target, &middle)) in row.iter_mut().zip(cache).enumerate() {
+                let left = cache.get(i.wrapping_sub(1)).copied().unwrap_or(i32::MAX);
+                let right = cache.get(i + 1).copied().unwrap_or(i32::MAX);
+
+                *target += left.min(middle).min(right);
+            }
+
+            cache = row.as_slice();
+        }
+
+        cache.iter().copied().min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #931](https://leetcode.cn/problems/minimum-falling-path-sum/description/) · [LeetCode #931](https://leetcode.com/problems/minimum-falling-path-sum/description/)。

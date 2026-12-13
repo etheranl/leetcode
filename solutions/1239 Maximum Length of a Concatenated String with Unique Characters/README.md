@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/) · [源码文件](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/) | 源码：[JavaScript](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.js) · [Go](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.go) · [Rust](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1239 Maximum Length of a Concatenated String with Unique Characters.js](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.js)
 
 ```javascript
@@ -157,9 +159,92 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[1239 Maximum Length of a Concatenated String with Unique Characters.go](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/
+
+func maxLength(arr []string) (ans int) {
+	s := []int{0}
+	for _, t := range arr {
+		x := 0
+		for _, c := range t {
+			b := int(c - 'a')
+			if (x>>b)&1 == 1 {
+				x = 0
+				break
+			}
+			x |= 1 << b
+		}
+		if x > 0 {
+			for i := len(s) - 1; i >= 0; i-- {
+				y := s[i]
+				if (x & y) == 0 {
+					s = append(s, x|y)
+					ans = max(ans, bits.OnesCount(uint(x|y)))
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1239 Maximum Length of a Concatenated String with Unique Characters.rs](./1239%20Maximum%20Length%20of%20a%20Concatenated%20String%20with%20Unique%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/
+
+use std::slice::Iter;
+
+impl Solution {
+    fn dfs(state: u32, mut iter: Iter<u32>) -> u32 {
+        if let Some(&word) = iter.next() {
+            let mut result = Self::dfs(state, iter.clone());
+
+            if state & word == 0 {
+                result = result.max(Self::dfs(state | word, iter));
+            }
+
+            result
+        } else {
+            state.count_ones()
+        }
+    }
+
+    pub fn max_length(arr: Vec<String>) -> i32 {
+        let words = arr
+            .into_iter()
+            .filter_map(|word| {
+                let mut state = 0;
+
+                for c in word.into_bytes() {
+                    let probe = 1 << (c - b'a');
+
+                    if state & probe == 0 {
+                        state |= probe;
+                    } else {
+                        return None;
+                    }
+                }
+
+                Some(state)
+            })
+            .collect::<Vec<_>>();
+
+        Self::dfs(0, words.iter()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1239](https://leetcode.cn/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/) · [LeetCode #1239](https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/description/)。

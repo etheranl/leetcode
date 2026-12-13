@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rectangle-overlap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-overlap/description/) · [源码文件](./836%20Rectangle%20Overlap.js)
+> [力扣中文题面](https://leetcode.cn/problems/rectangle-overlap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-overlap/description/) | 源码：[JavaScript](./836%20Rectangle%20Overlap.js) · [Go](./836%20Rectangle%20Overlap.go) · [Rust](./836%20Rectangle%20Overlap.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[836 Rectangle Overlap.js](./836%20Rectangle%20Overlap.js)
 
 ```javascript
@@ -144,9 +146,53 @@ function isRectangleOverlap(rec1, rec2) {
 }
 ```
 
+### Go
+
+> 源码：[836 Rectangle Overlap.go](./836%20Rectangle%20Overlap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rectangle-overlap/description/
+
+func isRectangleOverlap(rec1 []int, rec2 []int) bool {
+	x1, y1, x2, y2 := rec1[0], rec1[1], rec1[2], rec1[3]
+	x3, y3, x4, y4 := rec2[0], rec2[1], rec2[2], rec2[3]
+	return !(y3 >= y2 || y4 <= y1 || x3 >= x2 || x4 <= x1)
+}
+```
+
+### Rust
+
+> 源码：[836 Rectangle Overlap.rs](./836%20Rectangle%20Overlap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rectangle-overlap/description/
+
+impl Solution {
+    fn decode(rec: &[i32]) -> (i32, i32, i32, i32) {
+        <[_; 4]>::try_from(rec).ok().unwrap().into()
+    }
+
+    fn overlaps(start_1: i32, end_1: i32, start_2: i32, end_2: i32) -> bool {
+        if start_2 < start_1 {
+            start_1 < end_2
+        } else {
+            start_2 < end_1
+        }
+    }
+
+    pub fn is_rectangle_overlap(rec1: Vec<i32>, rec2: Vec<i32>) -> bool {
+        let rec1 = Self::decode(&rec1);
+        let rec2 = Self::decode(&rec2);
+
+        Self::overlaps(rec1.0, rec1.2, rec2.0, rec2.2) && Self::overlaps(rec1.1, rec1.3, rec2.1, rec2.3)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #836](https://leetcode.cn/problems/rectangle-overlap/description/) · [LeetCode #836](https://leetcode.com/problems/rectangle-overlap/description/)。

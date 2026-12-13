@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`前缀和`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-iii/description/) · [源码文件](./3362%20Zero%20Array%20Transformation%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-iii/description/) | 源码：[JavaScript](./3362%20Zero%20Array%20Transformation%20III.js) · [Go](./3362%20Zero%20Array%20Transformation%20III.go) · [Rust](./3362%20Zero%20Array%20Transformation%20III.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3362 Zero Array Transformation III.js](./3362%20Zero%20Array%20Transformation%20III.js)
 
 ```javascript
@@ -249,9 +251,101 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3362 Zero Array Transformation III.go](./3362%20Zero%20Array%20Transformation%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zero-array-transformation-iii/description/
+
+func maxRemoval(nums []int, queries [][]int) int {
+	sort.Slice(queries, func(i, j int) bool {
+		return queries[i][0] < queries[j][0]
+	})
+
+	var h hp
+	heap.Init(&h)
+
+	n := len(nums)
+	d := make([]int, n+1)
+	s, j := 0, 0
+
+	for i := 0; i < n; i++ {
+		s += d[i]
+		for j < len(queries) && queries[j][0] <= i {
+			heap.Push(&h, queries[j][1])
+			j++
+		}
+		for s < nums[i] && h.Len() > 0 && h.IntSlice[0] >= i {
+			s++
+			end := heap.Pop(&h).(int)
+			if end+1 < len(d) {
+				d[end+1]--
+			}
+		}
+		if s < nums[i] {
+			return -1
+		}
+	}
+
+	return h.Len()
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[3362 Zero Array Transformation III.rs](./3362%20Zero%20Array%20Transformation%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zero-array-transformation-iii/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_removal(nums: Vec<i32>, mut queries: Vec<Vec<i32>>) -> i32 {
+        queries.sort_unstable_by_key(|q| q[0]);
+        let mut heap = BinaryHeap::new();
+        let n = nums.len();
+        let mut d = vec![0i32; n + 1];
+        let mut s = 0i32;
+        let mut j = 0usize;
+
+        for i in 0..n {
+            s += d[i];
+            while j < queries.len() && queries[j][0] as usize <= i {
+                heap.push(queries[j][1]);
+                j += 1;
+            }
+            while s < nums[i] && heap.peek().is_some_and(|&end| end >= i as i32) {
+                s += 1;
+                let end = heap.pop().unwrap() as usize;
+                if end + 1 < d.len() {
+                    d[end + 1] -= 1;
+                }
+            }
+            if s < nums[i] {
+                return -1;
+            }
+        }
+        heap.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3362](https://leetcode.cn/problems/zero-array-transformation-iii/description/) · [LeetCode #3362](https://leetcode.com/problems/zero-array-transformation-iii/description/)。

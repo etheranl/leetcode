@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/broken-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/broken-calculator/description/) · [源码文件](./991%20Broken%20Calculator.js)
+> [力扣中文题面](https://leetcode.cn/problems/broken-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/broken-calculator/description/) | 源码：[JavaScript](./991%20Broken%20Calculator.js) · [Go](./991%20Broken%20Calculator.go) · [Rust](./991%20Broken%20Calculator.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[991 Broken Calculator.js](./991%20Broken%20Calculator.js)
 
 ```javascript
@@ -116,9 +118,58 @@ function brokenCalc(startValue, target) {
 }
 ```
 
+### Go
+
+> 源码：[991 Broken Calculator.go](./991%20Broken%20Calculator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/broken-calculator/description/
+
+func brokenCalc(startValue int, target int) (ans int) {
+	for startValue < target {
+		if target&1 == 1 {
+			target++
+		} else {
+			target >>= 1
+		}
+		ans++
+	}
+	ans += startValue - target
+	return
+}
+```
+
+### Rust
+
+> 源码：[991 Broken Calculator.rs](./991%20Broken%20Calculator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/broken-calculator/description/
+
+impl Solution {
+    pub fn broken_calc(start_value: i32, target: i32) -> i32 {
+        let mut target = target;
+        let mut result = 0;
+
+        while target > start_value {
+            if target % 2 == 0 {
+                target /= 2;
+                result += 1;
+            } else {
+                target = (target + 1) / 2;
+                result += 2;
+            }
+        }
+
+        result + (start_value - target)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #991](https://leetcode.cn/problems/broken-calculator/description/) · [LeetCode #991](https://leetcode.com/problems/broken-calculator/description/)。

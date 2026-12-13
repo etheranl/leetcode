@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-tilt/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-tilt/description/) · [源码文件](./563%20Binary%20Tree%20Tilt.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-tilt/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-tilt/description/) | 源码：[JavaScript](./563%20Binary%20Tree%20Tilt.js) · [Go](./563%20Binary%20Tree%20Tilt.go) · [Rust](./563%20Binary%20Tree%20Tilt.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[563 Binary Tree Tilt.js](./563%20Binary%20Tree%20Tilt.js)
 
 ```javascript
@@ -136,9 +138,77 @@ var findTilt = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[563 Binary Tree Tilt.go](./563%20Binary%20Tree%20Tilt.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-tilt/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findTilt(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		ans += abs(l - r)
+		return l + r + root.Val
+	}
+	dfs(root)
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[563 Binary Tree Tilt.rs](./563%20Binary%20Tree%20Tilt.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-tilt/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: Option<&RefCell<TreeNode>>) -> (i32, i32) {
+        node.map_or((0, 0), |node| {
+            let node = node.borrow();
+            let (left_sum, left_tilt) = Self::helper(node.left.as_deref());
+            let (right_sum, right_tilt) = Self::helper(node.right.as_deref());
+
+            (
+                left_sum + right_sum + node.val,
+                left_tilt + right_tilt + (right_sum - left_sum).abs(),
+            )
+        })
+    }
+
+    pub fn find_tilt(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        Self::helper(root.as_deref()).1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #563](https://leetcode.cn/problems/binary-tree-tilt/description/) · [LeetCode #563](https://leetcode.com/problems/binary-tree-tilt/description/)。

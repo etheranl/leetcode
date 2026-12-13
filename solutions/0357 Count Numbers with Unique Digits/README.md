@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-unique-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-unique-digits/description/) · [源码文件](./357%20Count%20Numbers%20with%20Unique%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-unique-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-unique-digits/description/) | 源码：[JavaScript](./357%20Count%20Numbers%20with%20Unique%20Digits.js) · [Go](./357%20Count%20Numbers%20with%20Unique%20Digits.go) · [Rust](./357%20Count%20Numbers%20with%20Unique%20Digits.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[357 Count Numbers with Unique Digits.js](./357%20Count%20Numbers%20with%20Unique%20Digits.js)
 
 ```javascript
@@ -180,9 +182,74 @@ var countNumbersWithUniqueDigits = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[357 Count Numbers with Unique Digits.go](./357%20Count%20Numbers%20with%20Unique%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-numbers-with-unique-digits/description/
+
+func countNumbersWithUniqueDigits(n int) int {
+	f := make([][1 << 10]int, n)
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, mask int, lead bool) int
+	dfs = func(i, mask int, lead bool) int {
+		if i < 0 {
+			return 1
+		}
+		if !lead && f[i][mask] != -1 {
+			return f[i][mask]
+		}
+		ans := 0
+		for j := 0; j < 10; j++ {
+			if mask>>j&1 == 1 {
+				continue
+			}
+			if lead && j == 0 {
+				ans += dfs(i-1, mask, true)
+			} else {
+				ans += dfs(i-1, mask|1<<j, false)
+			}
+		}
+		if !lead {
+			f[i][mask] = ans
+		}
+		return ans
+	}
+	return dfs(n-1, 0, true)
+}
+```
+
+### Rust
+
+> 源码：[357 Count Numbers with Unique Digits.rs](./357%20Count%20Numbers%20with%20Unique%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-numbers-with-unique-digits/description/
+
+impl Solution {
+    pub fn count_numbers_with_unique_digits(n: i32) -> i32 {
+        let mut result = 0;
+        let mut permutations = 1;
+
+        for i in (10 - n..10).rev() {
+            result += permutations;
+            permutations *= i;
+        }
+
+        result * 9 + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #357](https://leetcode.cn/problems/count-numbers-with-unique-digits/description/) · [LeetCode #357](https://leetcode.com/problems/count-numbers-with-unique-digits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-non-zero-bitwise-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-non-zero-bitwise-xor/description/) · [源码文件](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subsequence-with-non-zero-bitwise-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subsequence-with-non-zero-bitwise-xor/description/) | 源码：[JavaScript](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.js) · [Go](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.go) · [Rust](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3702 Longest Subsequence With Non-Zero Bitwise XOR.js](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.js)
 
 ```javascript
@@ -124,9 +126,64 @@ function longestSubsequence(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3702 Longest Subsequence With Non-Zero Bitwise XOR.go](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-non-zero-bitwise-xor/description/
+
+func longestSubsequence(nums []int) int {
+	var xor, cnt0 int
+	for _, x := range nums {
+		xor ^= x
+		if x == 0 {
+			cnt0++
+		}
+	}
+	n := len(nums)
+	if xor != 0 {
+		return n
+	}
+	if cnt0 == n {
+		return 0
+	}
+	return n - 1
+}
+```
+
+### Rust
+
+> 源码：[3702 Longest Subsequence With Non-Zero Bitwise XOR.rs](./3702%20Longest%20Subsequence%20With%20Non-Zero%20Bitwise%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subsequence-with-non-zero-bitwise-xor/description/
+
+impl Solution {
+    pub fn longest_subsequence(nums: Vec<i32>) -> i32 {
+        let mut xor = 0;
+        let mut cnt0 = 0;
+        for &x in &nums {
+            xor ^= x;
+            if x == 0 {
+                cnt0 += 1;
+            }
+        }
+        let n = nums.len() as i32;
+        if xor != 0 {
+            n
+        } else if cnt0 == n {
+            0
+        } else {
+            n - 1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3702](https://leetcode.cn/problems/longest-subsequence-with-non-zero-bitwise-xor/description/) · [LeetCode #3702](https://leetcode.com/problems/longest-subsequence-with-non-zero-bitwise-xor/description/)。

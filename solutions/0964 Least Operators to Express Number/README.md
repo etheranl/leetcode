@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/least-operators-to-express-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/least-operators-to-express-number/description/) · [源码文件](./964%20Least%20Operators%20to%20Express%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/least-operators-to-express-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/least-operators-to-express-number/description/) | 源码：[JavaScript](./964%20Least%20Operators%20to%20Express%20Number.js) · [Go](./964%20Least%20Operators%20to%20Express%20Number.go) · [Rust](./964%20Least%20Operators%20to%20Express%20Number.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[964 Least Operators to Express Number.js](./964%20Least%20Operators%20to%20Express%20Number.js)
 
 ```javascript
@@ -153,9 +155,84 @@ function leastOpsExpressTarget(x, target) {
 }
 ```
 
+### Go
+
+> 源码：[964 Least Operators to Express Number.go](./964%20Least%20Operators%20to%20Express%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/least-operators-to-express-number/description/
+
+func leastOpsExpressTarget(x int, target int) int {
+	f := map[int]int{}
+	var dfs func(int) int
+	dfs = func(v int) int {
+		if x > v {
+			return min(v*2-1, 2*(x-v))
+		}
+		if val, ok := f[v]; ok {
+			return val
+		}
+		k := 2
+		y := x * x
+		for y < v {
+			y *= x
+			k++
+		}
+		ans := k - 1 + dfs(v-y/x)
+		if y-v < v {
+			ans = min(ans, k+dfs(y-v))
+		}
+		f[v] = ans
+		return ans
+	}
+	return dfs(target)
+}
+```
+
+### Rust
+
+> 源码：[964 Least Operators to Express Number.rs](./964%20Least%20Operators%20to%20Express%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/least-operators-to-express-number/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn least_ops_express_target(x: i32, target: i32) -> i32 {
+        let x = NonZeroU32::new(x.cast_unsigned()).unwrap();
+        let mut target = target.cast_unsigned();
+        let digit = target % x;
+        let mut plus = 2 * digit;
+        let mut minus = 2 * (x.get() - digit);
+        let mut base = 1;
+
+        loop {
+            target /= x;
+
+            if target == 0 {
+                break;
+            }
+
+            let digit = target % x;
+            let digit_2 = x.get() - digit;
+            let new_plus = (base * digit + plus).min(base * (digit + 1) + minus);
+            let new_minus = (base * digit_2 + plus).min(base * (digit_2 - 1) + minus);
+
+            plus = new_plus;
+            minus = new_minus;
+            base += 1;
+        }
+
+        (plus.min(base + minus) - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #964](https://leetcode.cn/problems/least-operators-to-express-number/description/) · [LeetCode #964](https://leetcode.com/problems/least-operators-to-express-number/description/)。

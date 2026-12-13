@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-outermost-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-outermost-parentheses/description/) · [源码文件](./1021%20Remove%20Outermost%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-outermost-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-outermost-parentheses/description/) | 源码：[JavaScript](./1021%20Remove%20Outermost%20Parentheses.js) · [Go](./1021%20Remove%20Outermost%20Parentheses.go) · [Rust](./1021%20Remove%20Outermost%20Parentheses.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1021 Remove Outermost Parentheses.js](./1021%20Remove%20Outermost%20Parentheses.js)
 
 ```javascript
@@ -133,9 +135,63 @@ function removeOuterParentheses(s) {
 }
 ```
 
+### Go
+
+> 源码：[1021 Remove Outermost Parentheses.go](./1021%20Remove%20Outermost%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-outermost-parentheses/description/
+
+func removeOuterParentheses(s string) string {
+	ans := []rune{}
+	cnt := 0
+	for _, c := range s {
+		if c == '(' {
+			cnt++
+			if cnt > 1 {
+				ans = append(ans, c)
+			}
+		} else {
+			cnt--
+			if cnt > 0 {
+				ans = append(ans, c)
+			}
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1021 Remove Outermost Parentheses.rs](./1021%20Remove%20Outermost%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-outermost-parentheses/description/
+
+impl Solution {
+    pub fn remove_outer_parentheses(s: String) -> String {
+        let mut res = String::new();
+        let mut depth = 0;
+        for c in s.chars() {
+            if c == '(' {
+                depth += 1;
+            }
+            if depth != 1 {
+                res.push(c);
+            }
+            if c == ')' {
+                depth -= 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1021](https://leetcode.cn/problems/remove-outermost-parentheses/description/) · [LeetCode #1021](https://leetcode.com/problems/remove-outermost-parentheses/description/)。

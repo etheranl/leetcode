@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`脑筋急转弯`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-impossible-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-impossible-or/description/) · [源码文件](./2568%20Minimum%20Impossible%20OR.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-impossible-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-impossible-or/description/) | 源码：[JavaScript](./2568%20Minimum%20Impossible%20OR.js) · [Go](./2568%20Minimum%20Impossible%20OR.go) · [Rust](./2568%20Minimum%20Impossible%20OR.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2568 Minimum Impossible OR.js](./2568%20Minimum%20Impossible%20OR.js)
 
 ```javascript
@@ -107,9 +109,52 @@ function minImpossibleOR(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2568 Minimum Impossible OR.go](./2568%20Minimum%20Impossible%20OR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-impossible-or/description/
+
+func minImpossibleOR(nums []int) int {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	for i := 0; ; i++ {
+		if !s[1<<i] {
+			return 1 << i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2568 Minimum Impossible OR.rs](./2568%20Minimum%20Impossible%20OR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-impossible-or/description/
+
+impl Solution {
+    pub fn min_impossible_or(nums: Vec<i32>) -> i32 {
+        let mut bits = 0;
+
+        for num in nums {
+            if num.cast_unsigned().is_power_of_two() {
+                bits |= num;
+            }
+        }
+
+        (!bits).isolate_lowest_one()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2568](https://leetcode.cn/problems/minimum-impossible-or/description/) · [LeetCode #2568](https://leetcode.com/problems/minimum-impossible-or/description/)。

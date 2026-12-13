@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimized-maximum-of-products-distributed-to-any-store/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimized-maximum-of-products-distributed-to-any-store/description/) · [源码文件](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimized-maximum-of-products-distributed-to-any-store/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimized-maximum-of-products-distributed-to-any-store/description/) | 源码：[JavaScript](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.js) · [Go](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.go) · [Rust](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2064 Minimized Maximum of Products Distributed to Any Store.js](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.js)
 
 ```javascript
@@ -137,9 +139,74 @@ function minimizedMaximum(n, quantities) {
 }
 ```
 
+### Go
+
+> 源码：[2064 Minimized Maximum of Products Distributed to Any Store.go](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimized-maximum-of-products-distributed-to-any-store/description/
+
+func minimizedMaximum(n int, quantities []int) int {
+	return 1 + sort.Search(1e5, func(x int) bool {
+		x++
+		cnt := 0
+		for _, v := range quantities {
+			cnt += (v + x - 1) / x
+		}
+		return cnt <= n
+	})
+}
+```
+
+### Rust
+
+> 源码：[2064 Minimized Maximum of Products Distributed to Any Store.rs](./2064%20Minimized%20Maximum%20of%20Products%20Distributed%20to%20Any%20Store.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimized-maximum-of-products-distributed-to-any-store/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    fn check(mut n: u32, quantities: &[i32], limit: NonZeroU32) -> bool {
+        for &quantity in quantities {
+            let required = (quantity.cast_unsigned() + limit.get() - 1) / limit;
+
+            if n < required {
+                return false;
+            }
+
+            n -= required;
+        }
+
+        true
+    }
+
+    pub fn minimized_maximum(n: i32, quantities: Vec<i32>) -> i32 {
+        let n = n.cast_unsigned();
+        let quantities = quantities.as_slice();
+        let mut left = 1;
+        let mut right = quantities.iter().copied().map(i32::cast_unsigned).max().unwrap();
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::check(n, quantities, NonZeroU32::new(middle).unwrap()) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2064](https://leetcode.cn/problems/minimized-maximum-of-products-distributed-to-any-store/description/) · [LeetCode #2064](https://leetcode.com/problems/minimized-maximum-of-products-distributed-to-any-store/description/)。

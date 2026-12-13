@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/) · [源码文件](./1951%20All%20the%20Pairs%20With%20the%20Maximum%20Number%20of%20Common%20Followers.sql)
+> [力扣中文题面](https://leetcode.cn/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/) | 源码：[SQL](./1951%20All%20the%20Pairs%20With%20the%20Maximum%20Number%20of%20Common%20Followers.sql)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1951 All the Pairs With the Maximum Number of Common Followers.sql](./1951%20All%20the%20Pairs%20With%20the%20Maximum%20Number%20of%20Common%20Followers.sql)
 
 ```sql
@@ -122,5 +124,5 @@ WHERE rk = 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1951](https://leetcode.cn/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/) · [LeetCode #1951](https://leetcode.com/problems/all-the-pairs-with-the-maximum-number-of-common-followers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-fertile-pyramids-in-a-land/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-fertile-pyramids-in-a-land/description/) · [源码文件](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-fertile-pyramids-in-a-land/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-fertile-pyramids-in-a-land/description/) | 源码：[JavaScript](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.js) · [Go](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.go) · [Rust](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2088 Count Fertile Pyramids in a Land.js](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.js)
 
 ```javascript
@@ -190,10 +192,94 @@ var countPyramids = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[2088 Count Fertile Pyramids in a Land.go](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-fertile-pyramids-in-a-land/description/
+
+func countPyramids(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	for i := m - 1; i >= 0; i-- {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 0 {
+				f[i][j] = -1
+			} else if i == m-1 || j == 0 || j == n-1 {
+				f[i][j] = 0
+			} else {
+				f[i][j] = min(f[i+1][j-1], min(f[i+1][j], f[i+1][j+1])) + 1
+				ans += f[i][j]
+			}
+		}
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 0 {
+				f[i][j] = -1
+			} else if i == 0 || j == 0 || j == n-1 {
+				f[i][j] = 0
+			} else {
+				f[i][j] = min(f[i-1][j-1], min(f[i-1][j], f[i-1][j+1])) + 1
+				ans += f[i][j]
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2088 Count Fertile Pyramids in a Land.rs](./2088%20Count%20Fertile%20Pyramids%20in%20a%20Land.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-fertile-pyramids-in-a-land/description/
+
+impl Solution {
+    fn helper(grid: &[Vec<i32>], mut start: usize, step: usize, cache: &mut [u16], result: &mut u32) {
+        while let Some(row) = grid.get(start) {
+            start = start.wrapping_add(step);
+
+            let mut prev = 0;
+
+            for (target, &cell) in cache.iter_mut().zip(row) {
+                *target = if cell == 0 { 0 } else { prev.min(*target) + 1 };
+                prev = *target;
+            }
+
+            prev = 0;
+
+            for target in cache.iter_mut().rev() {
+                *target = (*target).min(prev + 1);
+                prev = *target;
+                *result += u32::from(target.saturating_sub(1));
+            }
+        }
+    }
+
+    pub fn count_pyramids(grid: Vec<Vec<i32>>) -> i32 {
+        let mut result = 0;
+        let mut cache = vec![0; grid.first().map_or(0, Vec::len)].into_boxed_slice();
+
+        Self::helper(&grid, 0, 1, &mut cache, &mut result);
+        cache.fill(0);
+        Self::helper(&grid, grid.len().wrapping_sub(1), usize::MAX, &mut cache, &mut result);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2088](https://leetcode.cn/problems/count-fertile-pyramids-in-a-land/description/) · [LeetCode #2088](https://leetcode.com/problems/count-fertile-pyramids-in-a-land/description/)。

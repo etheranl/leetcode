@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-balanced-substring-of-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-balanced-substring-of-a-binary-string/description/) · [源码文件](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-balanced-substring-of-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-balanced-substring-of-a-binary-string/description/) | 源码：[JavaScript](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.js) · [Go](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.go) · [Rust](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2609 Find the Longest Balanced Substring of a Binary String.js](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.js)
 
 ```javascript
@@ -131,9 +133,83 @@ function findTheLongestBalancedSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[2609 Find the Longest Balanced Substring of a Binary String.go](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-longest-balanced-substring-of-a-binary-string/description/
+
+func findTheLongestBalancedSubstring(s string) (ans int) {
+	n := len(s)
+	check := func(i, j int) bool {
+		cnt := 0
+		for k := i; k <= j; k++ {
+			if s[k] == '1' {
+				cnt++
+			} else if cnt > 0 {
+				return false
+			}
+		}
+		return cnt*2 == j-i+1
+	}
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			if check(i, j) {
+				ans = max(ans, j-i+1)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2609 Find the Longest Balanced Substring of a Binary String.rs](./2609%20Find%20the%20Longest%20Balanced%20Substring%20of%20a%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-longest-balanced-substring-of-a-binary-string/description/
+
+impl Solution {
+    pub fn find_the_longest_balanced_substring(s: String) -> i32 {
+        let check = |i: usize, j: usize| -> bool {
+            let mut cnt = 0;
+
+            for k in i..=j {
+                if s.as_bytes()[k] == b'1' {
+                    cnt += 1;
+                } else if cnt > 0 {
+                    return false;
+                }
+            }
+
+            cnt * 2 == j - i + 1
+        };
+
+        let mut ans = 0;
+        let n = s.len();
+        for i in 0..n - 1 {
+            for j in (i + 1..n).rev() {
+                if j - i + 1 < ans {
+                    break;
+                }
+
+                if check(i, j) {
+                    ans = std::cmp::max(ans, j - i + 1);
+                    break;
+                }
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2609](https://leetcode.cn/problems/find-the-longest-balanced-substring-of-a-binary-string/description/) · [LeetCode #2609](https://leetcode.com/problems/find-the-longest-balanced-substring-of-a-binary-string/description/)。

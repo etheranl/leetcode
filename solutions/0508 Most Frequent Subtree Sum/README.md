@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`哈希表`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-frequent-subtree-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-subtree-sum/description/) · [源码文件](./508%20Most%20Frequent%20Subtree%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-frequent-subtree-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-subtree-sum/description/) | 源码：[JavaScript](./508%20Most%20Frequent%20Subtree%20Sum.js) · [Go](./508%20Most%20Frequent%20Subtree%20Sum.go) · [Rust](./508%20Most%20Frequent%20Subtree%20Sum.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[508 Most Frequent Subtree Sum.js](./508%20Most%20Frequent%20Subtree%20Sum.js)
 
 ```javascript
@@ -119,9 +121,102 @@ var findFrequentTreeSum = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[508 Most Frequent Subtree Sum.go](./508%20Most%20Frequent%20Subtree%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-frequent-subtree-sum/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findFrequentTreeSum(root *TreeNode) (ans []int) {
+	cnt := map[int]int{}
+	var mx int
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		s := root.Val + dfs(root.Left) + dfs(root.Right)
+		cnt[s]++
+		mx = max(mx, cnt[s])
+		return s
+	}
+	dfs(root)
+	for k, v := range cnt {
+		if v == mx {
+			ans = append(ans, k)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[508 Most Frequent Subtree Sum.rs](./508%20Most%20Frequent%20Subtree%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-frequent-subtree-sum/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn find_frequent_tree_sum(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        fn dfs(root: Option<Rc<RefCell<TreeNode>>>, cnt: &mut HashMap<i32, i32>) -> i32 {
+            if let Some(node) = root {
+                let l = dfs(node.borrow().left.clone(), cnt);
+                let r = dfs(node.borrow().right.clone(), cnt);
+                let s = l + r + node.borrow().val;
+                *cnt.entry(s).or_insert(0) += 1;
+                s
+            } else {
+                0
+            }
+        }
+
+        let mut cnt = HashMap::new();
+        dfs(root, &mut cnt);
+
+        let mx = cnt.values().cloned().max().unwrap_or(0);
+        cnt.into_iter()
+            .filter(|&(_, v)| v == mx)
+            .map(|(k, _)| k)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #508](https://leetcode.cn/problems/most-frequent-subtree-sum/description/) · [LeetCode #508](https://leetcode.com/problems/most-frequent-subtree-sum/description/)。

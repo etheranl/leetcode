@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-tic-tac-toe/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-tic-tac-toe/description/) · [源码文件](./348%20Design%20Tic-Tac-Toe.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-tic-tac-toe/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-tic-tac-toe/description/) | 源码：[JavaScript](./348%20Design%20Tic-Tac-Toe.js) · [Go](./348%20Design%20Tic-Tac-Toe.go) · [Rust](./348%20Design%20Tic-Tac-Toe.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[348 Design Tic-Tac-Toe.js](./348%20Design%20Tic-Tac-Toe.js)
 
 ```javascript
@@ -157,9 +159,109 @@ class TicTacToe {
 }
 ```
 
+### Go
+
+> 源码：[348 Design Tic-Tac-Toe.go](./348%20Design%20Tic-Tac-Toe.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-tic-tac-toe/description/
+
+type TicTacToe struct {
+	n   int
+	cnt [][]int
+}
+
+func Constructor(n int) TicTacToe {
+	cnt := make([][]int, 2)
+	for i := range cnt {
+		cnt[i] = make([]int, (n<<1)+2)
+	}
+	return TicTacToe{n, cnt}
+}
+
+func (this *TicTacToe) Move(row int, col int, player int) int {
+	cur := this.cnt[player-1]
+	cur[row]++
+	cur[this.n+col]++
+	if row == col {
+		cur[this.n<<1]++
+	}
+	if row+col == this.n-1 {
+		cur[this.n<<1|1]++
+	}
+	if cur[row] == this.n || cur[this.n+col] == this.n || cur[this.n<<1] == this.n || cur[this.n<<1|1] == this.n {
+		return player
+	}
+	return 0
+}
+
+/**
+ * Your TicTacToe object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * param_1 := obj.Move(row,col,player);
+ */
+```
+
+### Rust
+
+> 源码：[348 Design Tic-Tac-Toe.rs](./348%20Design%20Tic-Tac-Toe.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-tic-tac-toe/description/
+
+struct TicTacToe {
+    rows: [Vec<usize>; 2],
+    cols: [Vec<usize>; 2],
+    diagonals: [[usize; 2]; 2],
+    n: usize,
+}
+
+impl TicTacToe {
+    fn new(n: i32) -> Self {
+        let n = n as usize;
+        let rows = [vec![0; n], vec![0; n]];
+        let cols = [vec![0; n], vec![0; n]];
+        let diagonals = [[0, 0], [0, 0]];
+        TicTacToe {
+            rows,
+            cols,
+            diagonals,
+            n,
+        }
+    }
+    fn make_a_move(&mut self, row: i32, col: i32, player: i32) -> i32 {
+        let i = row as usize;
+        let j = col as usize;
+        let p = player as usize - 1;
+        self.rows[p][i] += 1;
+        if self.rows[p][i] == self.n {
+            return (p + 1) as i32;
+        }
+        self.cols[p][j] += 1;
+        if self.cols[p][j] == self.n {
+            return (p + 1) as i32;
+        }
+        if i == j {
+            self.diagonals[p][0] += 1;
+            if self.diagonals[p][0] == self.n {
+                return (p + 1) as i32;
+            }
+        }
+        if i + j == self.n - 1 {
+            self.diagonals[p][1] += 1;
+            if self.diagonals[p][1] == self.n {
+                return (p + 1) as i32;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #348](https://leetcode.cn/problems/design-tic-tac-toe/description/) · [LeetCode #348](https://leetcode.com/problems/design-tic-tac-toe/description/)。

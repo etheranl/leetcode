@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-money-to-maximum-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-money-to-maximum-children/description/) · [源码文件](./2591%20Distribute%20Money%20to%20Maximum%20Children.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-money-to-maximum-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-money-to-maximum-children/description/) | 源码：[JavaScript](./2591%20Distribute%20Money%20to%20Maximum%20Children.js) · [Go](./2591%20Distribute%20Money%20to%20Maximum%20Children.go) · [Rust](./2591%20Distribute%20Money%20to%20Maximum%20Children.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2591 Distribute Money to Maximum Children.js](./2591%20Distribute%20Money%20to%20Maximum%20Children.js)
 
 ```javascript
@@ -129,9 +131,57 @@ function distMoney(money, children) {
 }
 ```
 
+### Go
+
+> 源码：[2591 Distribute Money to Maximum Children.go](./2591%20Distribute%20Money%20to%20Maximum%20Children.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-money-to-maximum-children/description/
+
+func distMoney(money int, children int) int {
+	if money < children {
+		return -1
+	}
+	if money > 8*children {
+		return children - 1
+	}
+	if money == 8*children-4 {
+		return children - 2
+	}
+	// money-8x >= children-x, x <= (money-children)/7
+	return (money - children) / 7
+}
+```
+
+### Rust
+
+> 源码：[2591 Distribute Money to Maximum Children.rs](./2591%20Distribute%20Money%20to%20Maximum%20Children.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-money-to-maximum-children/description/
+
+impl Solution {
+    pub fn dist_money(money: i32, children: i32) -> i32 {
+        if money < children {
+            return -1;
+        }
+
+        if money > children * 8 {
+            return children - 1;
+        }
+
+        if money == children * 8 - 4 {
+            return children - 2;
+        }
+
+        (money - children) / 7
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2591](https://leetcode.cn/problems/distribute-money-to-maximum-children/description/) · [LeetCode #2591](https://leetcode.com/problems/distribute-money-to-maximum-children/description/)。

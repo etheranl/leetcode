@@ -1,0 +1,37 @@
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-queries/description/
+
+impl Solution {
+    pub fn min_difference(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut counts = vec![[0_u32; 100]; nums.len()];
+        let mut count = [0; 100];
+
+        for (target, num) in counts.iter_mut().zip(nums) {
+            count[(num - 1).cast_unsigned() as usize] += 1;
+
+            *target = count;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [left, right] = query.try_into().ok().unwrap();
+                let left_count = counts.get((left - 1).cast_unsigned() as usize).unwrap_or(&[0; 100]);
+                let right_count = &counts[right.cast_unsigned() as usize];
+                let mut result = u32::MAX;
+
+                let mut iter = (0_u32..)
+                    .zip(left_count.iter().zip(right_count))
+                    .filter_map(|(i, (&x, &y))| (x != y).then_some(i));
+
+                let mut prev = iter.next().unwrap();
+
+                for i in iter {
+                    result = result.min(i - prev);
+                    prev = i;
+                }
+
+                result as _
+            })
+            .collect()
+    }
+}

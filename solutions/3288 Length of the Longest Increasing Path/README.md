@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-increasing-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-increasing-path/description/) · [源码文件](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-the-longest-increasing-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-the-longest-increasing-path/description/) | 源码：[JavaScript](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.js) · [Go](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.go) · [Rust](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3288 Length of the Longest Increasing Path.js](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.js)
 
 ```javascript
@@ -141,10 +143,73 @@ var maxPathLength = function(coordinates, k) {
 };
 ```
 
+### Go
+
+> 源码：[3288 Length of the Longest Increasing Path.go](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-the-longest-increasing-path/description/
+
+import (
+	"cmp"
+	"slices"
+	"sort"
+)
+func maxPathLength(coordinates [][]int, k int) int {
+	kx, ky := coordinates[k][0], coordinates[k][1]
+	slices.SortFunc(coordinates, func(a, b []int) int { return cmp.Or(a[0]-b[0], b[1]-a[1]) })
+
+	g := []int{}
+	for _, p := range coordinates {
+		x, y := p[0], p[1]
+		if x < kx && y < ky || x > kx && y > ky {
+			j := sort.SearchInts(g, y)
+			if j < len(g) {
+				g[j] = y
+			} else {
+				g = append(g, y)
+			}
+		}
+	}
+	return len(g) + 1 // 算上 coordinates[k]
+}
+```
+
+### Rust
+
+> 源码：[3288 Length of the Longest Increasing Path.rs](./3288%20Length%20of%20the%20Longest%20Increasing%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-the-longest-increasing-path/description/
+
+impl Solution {
+    pub fn max_path_length(mut coordinates: Vec<Vec<i32>>, k: i32) -> i32 {
+        let k = k as usize;
+        let (kx, ky) = (coordinates[k][0], coordinates[k][1]);
+        coordinates.sort_unstable_by(|a, b| a[0].cmp(&b[0]).then_with(|| b[1].cmp(&a[1])));
+
+        let mut g: Vec<i32> = Vec::new();
+        for p in coordinates {
+            let (x, y) = (p[0], p[1]);
+            if (x < kx && y < ky) || (x > kx && y > ky) {
+                let j = g.partition_point(|&v| v < y);
+                if j < g.len() {
+                    g[j] = y;
+                } else {
+                    g.push(y);
+                }
+            }
+        }
+        (g.len() + 1) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3288](https://leetcode.cn/problems/length-of-the-longest-increasing-path/description/) · [LeetCode #3288](https://leetcode.com/problems/length-of-the-longest-increasing-path/description/)。

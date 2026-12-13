@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-distances/description/) · [源码文件](./2615%20Sum%20of%20Distances.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-distances/description/) | 源码：[JavaScript](./2615%20Sum%20of%20Distances.js) · [Go](./2615%20Sum%20of%20Distances.go) · [Rust](./2615%20Sum%20of%20Distances.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2615 Sum of Distances.js](./2615%20Sum%20of%20Distances.js)
 
 ```javascript
@@ -143,9 +145,80 @@ function distance(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2615 Sum of Distances.go](./2615%20Sum%20of%20Distances.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-distances/description/
+
+func distance(nums []int) []int64 {
+	n := len(nums)
+	ans := make([]int64, n)
+	d := map[int][]int{}
+	for i, x := range nums {
+		d[x] = append(d[x], i)
+	}
+	for _, idx := range d {
+		m := len(idx)
+		left, right := 0, -m*idx[0]
+		for _, i := range idx {
+			right += i
+		}
+		for i := range idx {
+			ans[idx[i]] = int64(left + right)
+			if i+1 < m {
+				left += (idx[i+1] - idx[i]) * (i + 1)
+				right -= (idx[i+1] - idx[i]) * (m - i - 1)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2615 Sum of Distances.rs](./2615%20Sum%20of%20Distances.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-distances/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn distance(nums: Vec<i32>) -> Vec<i64> {
+        let n = nums.len();
+        let mut ans = vec![0i64; n];
+        let mut d: HashMap<i32, Vec<usize>> = HashMap::new();
+        for i in 0..n {
+            d.entry(nums[i]).or_insert(Vec::new()).push(i);
+        }
+        for idx in d.values() {
+            let m = idx.len();
+            let mut left = 0i64;
+            let mut right = 0i64;
+            for &i in idx {
+                right += i as i64;
+            }
+            right -= m as i64 * idx[0] as i64;
+            for i in 0..m {
+                ans[idx[i]] = left + right;
+                if i + 1 < m {
+                    let diff = (idx[i + 1] - idx[i]) as i64;
+                    left += diff * (i + 1) as i64;
+                    right -= diff * (m - i - 1) as i64;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2615](https://leetcode.cn/problems/sum-of-distances/description/) · [LeetCode #2615](https://leetcode.com/problems/sum-of-distances/description/)。

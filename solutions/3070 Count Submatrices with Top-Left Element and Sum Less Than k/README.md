@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/) · [源码文件](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/) | 源码：[JavaScript](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.js) · [Go](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.go) · [Rust](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3070 Count Submatrices with Top-Left Element and Sum Less Than k.js](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.js)
 
 ```javascript
@@ -132,9 +134,59 @@ function countSubmatrices(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3070 Count Submatrices with Top-Left Element and Sum Less Than k.go](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/
+
+func countSubmatrices(grid [][]int, k int) (ans int) {
+	s := make([][]int, len(grid)+1)
+	for i := range s {
+		s[i] = make([]int, len(grid[0])+1)
+	}
+	for i, row := range grid {
+		for j, x := range row {
+			s[i+1][j+1] = s[i+1][j] + s[i][j+1] - s[i][j] + x
+			if s[i+1][j+1] <= k {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3070 Count Submatrices with Top-Left Element and Sum Less Than k.rs](./3070%20Count%20Submatrices%20with%20Top-Left%20Element%20and%20Sum%20Less%20Than%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/
+
+impl Solution {
+    pub fn count_submatrices(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut s = vec![vec![0; n + 1]; m + 1];
+        let mut ans = 0;
+        for i in 1..=m {
+            for j in 1..=n {
+                s[i][j] = s[i - 1][j] + s[i][j - 1] - s[i - 1][j - 1] + grid[i - 1][j - 1];
+                if s[i][j] <= k {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3070](https://leetcode.cn/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/) · [LeetCode #3070](https://leetcode.com/problems/count-submatrices-with-top-left-element-and-sum-less-than-k/description/)。

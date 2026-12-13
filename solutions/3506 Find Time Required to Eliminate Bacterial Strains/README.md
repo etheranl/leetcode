@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-time-required-to-eliminate-bacterial-strains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-time-required-to-eliminate-bacterial-strains/description/) · [源码文件](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-time-required-to-eliminate-bacterial-strains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-time-required-to-eliminate-bacterial-strains/description/) | 源码：[JavaScript](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.js) · [Go](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.go) · [Rust](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3506 Find Time Required to Eliminate Bacterial Strains.js](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.js)
 
 ```javascript
@@ -195,9 +197,65 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3506 Find Time Required to Eliminate Bacterial Strains.go](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-time-required-to-eliminate-bacterial-strains/description/
+
+func minEliminationTime(timeReq []int, splitTime int) int64 {
+	pq := hp{}
+	for _, v := range timeReq {
+		heap.Push(&pq, v)
+	}
+	for pq.Len() > 1 {
+		heap.Pop(&pq)
+		heap.Push(&pq, heap.Pop(&pq).(int)+splitTime)
+	}
+	return int64(pq.IntSlice[0])
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[3506 Find Time Required to Eliminate Bacterial Strains.rs](./3506%20Find%20Time%20Required%20to%20Eliminate%20Bacterial%20Strains.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-time-required-to-eliminate-bacterial-strains/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_elimination_time(time_req: Vec<i32>, split_time: i32) -> i64 {
+        let mut pq = BinaryHeap::new();
+        for x in time_req {
+            pq.push(Reverse(x as i64));
+        }
+        while pq.len() > 1 {
+            pq.pop();
+            let merged = pq.pop().unwrap().0 + split_time as i64;
+            pq.push(Reverse(merged));
+        }
+        pq.pop().unwrap().0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3506](https://leetcode.cn/problems/find-time-required-to-eliminate-bacterial-strains/description/) · [LeetCode #3506](https://leetcode.com/problems/find-time-required-to-eliminate-bacterial-strains/description/)。

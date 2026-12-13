@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimizing-array-after-replacing-pairs-with-their-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimizing-array-after-replacing-pairs-with-their-product/description/) · [源码文件](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimizing-array-after-replacing-pairs-with-their-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimizing-array-after-replacing-pairs-with-their-product/description/) | 源码：[JavaScript](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.js) · [Go](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.go) · [Rust](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2892 Minimizing Array After Replacing Pairs With Their Product.js](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.js)
 
 ```javascript
@@ -129,9 +131,62 @@ function minArrayLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2892 Minimizing Array After Replacing Pairs With Their Product.go](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimizing-array-after-replacing-pairs-with-their-product/description/
+
+func minArrayLength(nums []int, k int) int {
+	ans, y := 1, nums[0]
+	for _, x := range nums[1:] {
+		if x == 0 {
+			return 1
+		}
+		if x*y <= k {
+			y *= x
+		} else {
+			y = x
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2892 Minimizing Array After Replacing Pairs With Their Product.rs](./2892%20Minimizing%20Array%20After%20Replacing%20Pairs%20With%20Their%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimizing-array-after-replacing-pairs-with-their-product/description/
+
+impl Solution {
+    pub fn min_array_length(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 1;
+        let mut y = nums[0] as i128;
+        let k = k as i128;
+        for &x in &nums[1..] {
+            if x == 0 {
+                return 1;
+            }
+            let x = x as i128;
+            if x * y <= k {
+                y *= x;
+            } else {
+                y = x;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2892](https://leetcode.cn/problems/minimizing-array-after-replacing-pairs-with-their-product/description/) · [LeetCode #2892](https://leetcode.com/problems/minimizing-array-after-replacing-pairs-with-their-product/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substring-matching-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-matching-pattern/description/) · [源码文件](./3407%20Substring%20Matching%20Pattern.js)
+> [力扣中文题面](https://leetcode.cn/problems/substring-matching-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-matching-pattern/description/) | 源码：[JavaScript](./3407%20Substring%20Matching%20Pattern.js) · [Go](./3407%20Substring%20Matching%20Pattern.go) · [Rust](./3407%20Substring%20Matching%20Pattern.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3407 Substring Matching Pattern.js](./3407%20Substring%20Matching%20Pattern.js)
 
 ```javascript
@@ -137,9 +139,51 @@ function hasMatch(s, p) {
 }
 ```
 
+### Go
+
+> 源码：[3407 Substring Matching Pattern.go](./3407%20Substring%20Matching%20Pattern.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substring-matching-pattern/description/
+
+func hasMatch(s string, p string) bool {
+	i := 0
+	for _, t := range strings.Split(p, "*") {
+		j := strings.Index(s[i:], t)
+		if j == -1 {
+			return false
+		}
+		i += j + len(t)
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3407 Substring Matching Pattern.rs](./3407%20Substring%20Matching%20Pattern.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substring-matching-pattern/description/
+
+impl Solution {
+    pub fn has_match(s: String, p: String) -> bool {
+        let mut i = 0usize;
+        for t in p.split('*') {
+            if let Some(j) = s[i..].find(t) {
+                i += j + t.len();
+            } else {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3407](https://leetcode.cn/problems/substring-matching-pattern/description/) · [LeetCode #3407](https://leetcode.com/problems/substring-matching-pattern/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`数组`、`链表`、`数据流`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-browser-history/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-browser-history/description/) · [源码文件](./1472%20Design%20Browser%20History.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-browser-history/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-browser-history/description/) | 源码：[JavaScript](./1472%20Design%20Browser%20History.js) · [Go](./1472%20Design%20Browser%20History.go) · [Rust](./1472%20Design%20Browser%20History.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1472 Design Browser History.js](./1472%20Design%20Browser%20History.js)
 
 ```javascript
@@ -139,9 +141,107 @@ class BrowserHistory {
 }
 ```
 
+### Go
+
+> 源码：[1472 Design Browser History.go](./1472%20Design%20Browser%20History.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-browser-history/description/
+
+type BrowserHistory struct {
+	stk1 []string
+	stk2 []string
+}
+
+func Constructor(homepage string) BrowserHistory {
+	t := BrowserHistory{[]string{}, []string{}}
+	t.Visit(homepage)
+	return t
+}
+
+func (this *BrowserHistory) Visit(url string) {
+	this.stk1 = append(this.stk1, url)
+	this.stk2 = []string{}
+}
+
+func (this *BrowserHistory) Back(steps int) string {
+	for i := 0; i < steps && len(this.stk1) > 1; i++ {
+		this.stk2 = append(this.stk2, this.stk1[len(this.stk1)-1])
+		this.stk1 = this.stk1[:len(this.stk1)-1]
+	}
+	return this.stk1[len(this.stk1)-1]
+}
+
+func (this *BrowserHistory) Forward(steps int) string {
+	for i := 0; i < steps && len(this.stk2) > 0; i++ {
+		this.stk1 = append(this.stk1, this.stk2[len(this.stk2)-1])
+		this.stk2 = this.stk2[:len(this.stk2)-1]
+	}
+	return this.stk1[len(this.stk1)-1]
+}
+
+/**
+ * Your BrowserHistory object will be instantiated and called as such:
+ * obj := Constructor(homepage);
+ * obj.Visit(url);
+ * param_2 := obj.Back(steps);
+ * param_3 := obj.Forward(steps);
+ */
+```
+
+### Rust
+
+> 源码：[1472 Design Browser History.rs](./1472%20Design%20Browser%20History.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-browser-history/description/
+
+pub struct BrowserHistory {
+    homepage: Box<str>,
+    history: Vec<String>,
+    cursor: usize,
+}
+
+impl BrowserHistory {
+    fn new(homepage: String) -> Self {
+        Self {
+            homepage: homepage.into_boxed_str(),
+            history: Vec::new(),
+            cursor: 0,
+        }
+    }
+
+    fn visit(&mut self, url: String) {
+        self.history.splice(self.cursor.., [url]);
+        self.cursor += 1;
+    }
+
+    fn go_to(&mut self, cursor: usize) -> String {
+        let result = self
+            .history
+            .get(cursor.wrapping_sub(1))
+            .map_or_else(|| self.homepage.as_ref(), String::as_str)
+            .to_string();
+
+        self.cursor = cursor;
+
+        result
+    }
+
+    fn back(&mut self, steps: i32) -> String {
+        self.go_to(self.cursor.saturating_sub(steps as _))
+    }
+
+    fn forward(&mut self, steps: i32) -> String {
+        self.go_to((self.cursor + steps as usize).min(self.history.len()))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1472](https://leetcode.cn/problems/design-browser-history/description/) · [LeetCode #1472](https://leetcode.com/problems/design-browser-history/description/)。

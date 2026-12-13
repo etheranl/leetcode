@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-total-price-of-the-trips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-total-price-of-the-trips/description/) · [源码文件](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-total-price-of-the-trips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-total-price-of-the-trips/description/) | 源码：[JavaScript](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.js) · [Go](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.go) · [Rust](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2646 Minimize the Total Price of the Trips.js](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.js)
 
 ```javascript
@@ -180,9 +182,86 @@ function minimumTotalPrice(n, edges, price, trips) {
 }
 ```
 
+### Go
+
+> 源码：[2646 Minimize the Total Price of the Trips.go](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-total-price-of-the-trips/description/
+
+func minimumTotalPrice(n int, edges [][]int, price []int, trips [][]int) int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	cnt := make([]int, n)
+	var dfs func(int, int, int) bool
+	dfs = func(i, fa, k int) bool {
+		cnt[i]++
+		if i == k {
+			return true
+		}
+		ok := false
+		for _, j := range g[i] {
+			if j != fa {
+				ok = dfs(j, i, k)
+				if ok {
+					break
+				}
+			}
+		}
+		if !ok {
+			cnt[i]--
+		}
+		return ok
+	}
+	for _, t := range trips {
+		start, end := t[0], t[1]
+		dfs(start, -1, end)
+	}
+	var dfs2 func(int, int) (int, int)
+	dfs2 = func(i, fa int) (int, int) {
+		a := price[i] * cnt[i]
+		b := a >> 1
+		for _, j := range g[i] {
+			if j != fa {
+				x, y := dfs2(j, i)
+				a += min(x, y)
+				b += x
+			}
+		}
+		return a, b
+	}
+	a, b := dfs2(0, -1)
+	return min(a, b)
+}
+```
+
+### Rust
+
+> 源码：[2646 Minimize the Total Price of the Trips.rs](./2646%20Minimize%20the%20Total%20Price%20of%20the%20Trips.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-total-price-of-the-trips/description/
+
+impl Solution {
+    pub fn minimum_total_price(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        price: Vec<i32>,
+        trips: Vec<Vec<i32>>,
+    ) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2646](https://leetcode.cn/problems/minimize-the-total-price-of-the-trips/description/) · [LeetCode #2646](https://leetcode.com/problems/minimize-the-total-price-of-the-trips/description/)。

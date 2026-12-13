@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths-ii/description/) · [源码文件](./63%20Unique%20Paths%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-paths-ii/description/) | 源码：[JavaScript](./63%20Unique%20Paths%20II.js) · [Go](./63%20Unique%20Paths%20II.go) · [Rust](./63%20Unique%20Paths%20II.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[63 Unique Paths II.js](./63%20Unique%20Paths%20II.js)
 
 ```javascript
@@ -132,9 +134,77 @@ var uniquePathsWithObstacles = function (obstacleGrid) {
 };
 ```
 
+### Go
+
+> 源码：[63 Unique Paths II.go](./63%20Unique%20Paths%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-paths-ii/description/
+
+func uniquePathsWithObstacles(obstacleGrid [][]int) int {
+	m, n := len(obstacleGrid), len(obstacleGrid[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= m || j >= n || obstacleGrid[i][j] == 1 {
+			return 0
+		}
+		if i == m-1 && j == n-1 {
+			return 1
+		}
+		if f[i][j] == -1 {
+			f[i][j] = dfs(i+1, j) + dfs(i, j+1)
+		}
+		return f[i][j]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[63 Unique Paths II.rs](./63%20Unique%20Paths%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-paths-ii/description/
+
+impl Solution {
+    pub fn unique_paths_with_obstacles(obstacle_grid: Vec<Vec<i32>>) -> i32 {
+        let m = obstacle_grid.len();
+        let n = obstacle_grid[0].len();
+        let mut f = vec![vec![-1; n]; m];
+        Self::dfs(0, 0, &obstacle_grid, &mut f)
+    }
+
+    fn dfs(i: usize, j: usize, obstacle_grid: &Vec<Vec<i32>>, f: &mut Vec<Vec<i32>>) -> i32 {
+        let m = obstacle_grid.len();
+        let n = obstacle_grid[0].len();
+        if i >= m || j >= n || obstacle_grid[i][j] == 1 {
+            return 0;
+        }
+        if i == m - 1 && j == n - 1 {
+            return 1;
+        }
+        if f[i][j] != -1 {
+            return f[i][j];
+        }
+        let down = Self::dfs(i + 1, j, obstacle_grid, f);
+        let right = Self::dfs(i, j + 1, obstacle_grid, f);
+        f[i][j] = down + right;
+        f[i][j]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #63](https://leetcode.cn/problems/unique-paths-ii/description/) · [LeetCode #63](https://leetcode.com/problems/unique-paths-ii/description/)。

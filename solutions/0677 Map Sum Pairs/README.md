@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/map-sum-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/map-sum-pairs/description/) · [源码文件](./677%20Map%20Sum%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/map-sum-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/map-sum-pairs/description/) | 源码：[JavaScript](./677%20Map%20Sum%20Pairs.js) · [Go](./677%20Map%20Sum%20Pairs.go) · [Rust](./677%20Map%20Sum%20Pairs.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[677 Map Sum Pairs.js](./677%20Map%20Sum%20Pairs.js)
 
 ```javascript
@@ -182,9 +184,140 @@ MapSum.prototype.sum = function (prefix) {
  */
 ```
 
+### Go
+
+> 源码：[677 Map Sum Pairs.go](./677%20Map%20Sum%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/map-sum-pairs/description/
+
+type trie struct {
+	children [26]*trie
+	val      int
+}
+
+func (t *trie) insert(w string, x int) {
+	for _, c := range w {
+		c -= 'a'
+		if t.children[c] == nil {
+			t.children[c] = &trie{}
+		}
+		t = t.children[c]
+		t.val += x
+	}
+}
+
+func (t *trie) search(w string) int {
+	for _, c := range w {
+		c -= 'a'
+		if t.children[c] == nil {
+			return 0
+		}
+		t = t.children[c]
+	}
+	return t.val
+}
+
+type MapSum struct {
+	d map[string]int
+	t *trie
+}
+
+func Constructor() MapSum {
+	return MapSum{make(map[string]int), &trie{}}
+}
+
+func (this *MapSum) Insert(key string, val int) {
+	x := val - this.d[key]
+	this.d[key] = val
+	this.t.insert(key, x)
+}
+
+func (this *MapSum) Sum(prefix string) int {
+	return this.t.search(prefix)
+}
+
+/**
+ * Your MapSum object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Insert(key,val);
+ * param_2 := obj.Sum(prefix);
+ */
+```
+
+### Rust
+
+> 源码：[677 Map Sum Pairs.rs](./677%20Map%20Sum%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/map-sum-pairs/description/
+
+struct Trie {
+    children: Vec<Option<Box<Trie>>>,
+    val: i32,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie {
+            children: (0..26).map(|_| None).collect(),
+            val: 0,
+        }
+    }
+
+    fn insert(&mut self, w: &str, x: i32) {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            if node.children[idx].is_none() {
+                node.children[idx] = Some(Box::new(Trie::new()));
+            }
+            node = node.children[idx].as_mut().unwrap();
+            node.val += x;
+        }
+    }
+
+    fn search(&self, w: &str) -> i32 {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            if node.children[idx].is_none() {
+                return 0;
+            }
+            node = node.children[idx].as_ref().unwrap();
+        }
+        node.val
+    }
+}
+
+struct MapSum {
+    d: std::collections::HashMap<String, i32>,
+    trie: Trie,
+}
+
+impl MapSum {
+    fn new() -> Self {
+        MapSum {
+            d: std::collections::HashMap::new(),
+            trie: Trie::new(),
+        }
+    }
+
+    fn insert(&mut self, key: String, val: i32) {
+        let x = val - self.d.get(&key).unwrap_or(&0);
+        self.d.insert(key.clone(), val);
+        self.trie.insert(&key, x);
+    }
+
+    fn sum(&self, prefix: String) -> i32 {
+        self.trie.search(&prefix)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #677](https://leetcode.cn/problems/map-sum-pairs/description/) · [LeetCode #677](https://leetcode.com/problems/map-sum-pairs/description/)。

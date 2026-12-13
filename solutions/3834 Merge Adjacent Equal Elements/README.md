@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-adjacent-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-adjacent-equal-elements/description/) · [源码文件](./3834%20Merge%20Adjacent%20Equal%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-adjacent-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-adjacent-equal-elements/description/) | 源码：[JavaScript](./3834%20Merge%20Adjacent%20Equal%20Elements.js) · [Go](./3834%20Merge%20Adjacent%20Equal%20Elements.go) · [Rust](./3834%20Merge%20Adjacent%20Equal%20Elements.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3834 Merge Adjacent Equal Elements.js](./3834%20Merge%20Adjacent%20Equal%20Elements.js)
 
 ```javascript
@@ -152,9 +154,59 @@ function mergeAdjacent(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3834 Merge Adjacent Equal Elements.go](./3834%20Merge%20Adjacent%20Equal%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-adjacent-equal-elements/description/
+
+func mergeAdjacent(nums []int) []int64 {
+	stk := []int64{}
+	for _, x := range nums {
+		stk = append(stk, int64(x))
+		for len(stk) > 1 && stk[len(stk)-1] == stk[len(stk)-2] {
+			a := stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			b := stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			stk = append(stk, a+b)
+		}
+	}
+	return stk
+}
+```
+
+### Rust
+
+> 源码：[3834 Merge Adjacent Equal Elements.rs](./3834%20Merge%20Adjacent%20Equal%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-adjacent-equal-elements/description/
+
+impl Solution {
+    pub fn merge_adjacent(nums: Vec<i32>) -> Vec<i64> {
+        let mut result = Vec::new();
+
+        for num in nums {
+            let mut num = i64::from(num);
+
+            while result.pop_if(|last| *last == num).is_some() {
+                num *= 2;
+            }
+
+            result.push(num);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3834](https://leetcode.cn/problems/merge-adjacent-equal-elements/description/) · [LeetCode #3834](https://leetcode.com/problems/merge-adjacent-equal-elements/description/)。

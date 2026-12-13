@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/evaluate-the-bracket-pairs-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/description/) · [源码文件](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/evaluate-the-bracket-pairs-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/description/) | 源码：[JavaScript](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.js) · [Go](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.go) · [Rust](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1807 Evaluate the Bracket Pairs of a String.js](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.js)
 
 ```javascript
@@ -155,9 +157,78 @@ function evaluate(s, knowledge) {
 }
 ```
 
+### Go
+
+> 源码：[1807 Evaluate the Bracket Pairs of a String.go](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/description/
+
+func evaluate(s string, knowledge [][]string) string {
+	d := map[string]string{}
+	for _, v := range knowledge {
+		d[v[0]] = v[1]
+	}
+	var ans strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '(' {
+			j := i + 1
+			for s[j] != ')' {
+				j++
+			}
+			if v, ok := d[s[i+1:j]]; ok {
+				ans.WriteString(v)
+			} else {
+				ans.WriteByte('?')
+			}
+			i = j
+		} else {
+			ans.WriteByte(s[i])
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[1807 Evaluate the Bracket Pairs of a String.rs](./1807%20Evaluate%20the%20Bracket%20Pairs%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn evaluate(s: String, knowledge: Vec<Vec<String>>) -> String {
+        let mut d = HashMap::new();
+        for e in &knowledge {
+            d.insert(e[0].as_str(), e[1].as_str());
+        }
+        let mut ans = String::new();
+        let n = s.len();
+        let mut i = 0;
+        while i < n {
+            if s.as_bytes()[i] == b'(' {
+                let mut j = i + 1;
+                while s.as_bytes()[j] != b')' {
+                    j += 1;
+                }
+                ans.push_str(d.get(&s[i + 1..j]).copied().unwrap_or("?"));
+                i = j;
+            } else {
+                ans.push(s.as_bytes()[i] as char);
+            }
+            i += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1807](https://leetcode.cn/problems/evaluate-the-bracket-pairs-of-a-string/description/) · [LeetCode #1807](https://leetcode.com/problems/evaluate-the-bracket-pairs-of-a-string/description/)。

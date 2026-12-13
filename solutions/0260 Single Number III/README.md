@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number-iii/description/) · [源码文件](./260%20Single%20Number%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-number-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number-iii/description/) | 源码：[JavaScript](./260%20Single%20Number%20III.js) · [Go](./260%20Single%20Number%20III.go) · [Rust](./260%20Single%20Number%20III.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[260 Single Number III.js](./260%20Single%20Number%20III.js)
 
 ```javascript
@@ -125,9 +127,56 @@ var singleNumber = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[260 Single Number III.go](./260%20Single%20Number%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-number-iii/description/
+
+func singleNumber(nums []int) []int {
+	xs := 0
+	for _, x := range nums {
+		xs ^= x
+	}
+	lb := xs & -xs
+	a := 0
+	for _, x := range nums {
+		if x&lb != 0 {
+			a ^= x
+		}
+	}
+	b := xs ^ a
+	return []int{a, b}
+}
+```
+
+### Rust
+
+> 源码：[260 Single Number III.rs](./260%20Single%20Number%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-number-iii/description/
+
+impl Solution {
+    pub fn single_number(nums: Vec<i32>) -> Vec<i32> {
+        let xs = nums.iter().fold(0, |r, v| r ^ v);
+        let lb = xs & -xs;
+        let mut a = 0;
+        for x in &nums {
+            if (x & lb) != 0 {
+                a ^= x;
+            }
+        }
+        let b = xs ^ a;
+        vec![a, b]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #260](https://leetcode.cn/problems/single-number-iii/description/) · [LeetCode #260](https://leetcode.com/problems/single-number-iii/description/)。

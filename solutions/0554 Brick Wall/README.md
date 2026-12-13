@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/brick-wall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brick-wall/description/) · [源码文件](./554%20Brick%20Wall.js)
+> [力扣中文题面](https://leetcode.cn/problems/brick-wall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brick-wall/description/) | 源码：[JavaScript](./554%20Brick%20Wall.js) · [Go](./554%20Brick%20Wall.go) · [Rust](./554%20Brick%20Wall.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[554 Brick Wall.js](./554%20Brick%20Wall.js)
 
 ```javascript
@@ -116,9 +118,63 @@ var leastBricks = function (wall) {
 };
 ```
 
+### Go
+
+> 源码：[554 Brick Wall.go](./554%20Brick%20Wall.go)
+
+```go
+// @desc see:https://leetcode.com/problems/brick-wall/description/
+
+func leastBricks(wall [][]int) int {
+	cnt := map[int]int{}
+	for _, row := range wall {
+		s := 0
+		for _, x := range row[:len(row)-1] {
+			s += x
+			cnt[s]++
+		}
+	}
+	mx := 0
+	for _, x := range cnt {
+		mx = max(mx, x)
+	}
+	return len(wall) - mx
+}
+```
+
+### Rust
+
+> 源码：[554 Brick Wall.rs](./554%20Brick%20Wall.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/brick-wall/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn least_bricks(wall: Vec<Vec<i32>>) -> i32 {
+        let rows = wall.len();
+        let mut counts = HashMap::new();
+
+        for row in wall {
+            let mut x = 0;
+
+            for brick in row.split_last().unwrap().1 {
+                x += brick;
+
+                counts.entry(x).and_modify(|c| *c += 1).or_insert(1);
+            }
+        }
+
+        (rows - counts.values().copied().max().unwrap_or(0)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #554](https://leetcode.cn/problems/brick-wall/description/) · [LeetCode #554](https://leetcode.com/problems/brick-wall/description/)。

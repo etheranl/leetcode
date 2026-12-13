@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/preimage-size-of-factorial-zeroes-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/) · [源码文件](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.js)
+> [力扣中文题面](https://leetcode.cn/problems/preimage-size-of-factorial-zeroes-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/) | 源码：[JavaScript](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.js) · [Go](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.go) · [Rust](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[793 Preimage Size of Factorial Zeroes Function.js](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.js)
 
 ```javascript
@@ -161,10 +163,87 @@ function countTrailingZeroes(n) {
 }
 ```
 
+### Go
+
+> 源码：[793 Preimage Size of Factorial Zeroes Function.go](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.go)
+
+```go
+// @desc see:https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/
+
+func preimageSizeFZF(k int) int {
+	f := func(x int) int {
+		res := 0
+		for x != 0 {
+			x /= 5
+			res += x
+		}
+		return res
+	}
+
+	g := func(k int) int {
+		left, right := 0, k*5
+		for left < right {
+			mid := (left + right) >> 1
+			if f(mid) >= k {
+				right = mid
+			} else {
+				left = mid + 1
+			}
+		}
+		return left
+	}
+
+	return g(k+1) - g(k)
+}
+```
+
+### Rust
+
+> 源码：[793 Preimage Size of Factorial Zeroes Function.rs](./793%20Preimage%20Size%20of%20Factorial%20Zeroes%20Function.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    // Number of trailing zeros in (5 * n)!: https://oeis.org/A191610.
+    fn f(mut n: u32) -> u32 {
+        let mut result = 0;
+
+        while n != 0 {
+            result += n;
+            n /= 5;
+        }
+
+        result
+    }
+
+    pub fn preimage_size_fzf(k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut left = (k + 1) * 4 / 5;
+        let mut right = k;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            match Self::f(middle).cmp(&k) {
+                Ordering::Less => left = middle + 1,
+                Ordering::Equal => return 5,
+                Ordering::Greater => right = middle,
+            }
+        }
+
+        if Self::f(left) == k { 5 } else { 0 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #793](https://leetcode.cn/problems/preimage-size-of-factorial-zeroes-function/description/) · [LeetCode #793](https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/description/)。

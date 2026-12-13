@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-books-you-can-take/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-books-you-can-take/description/) · [源码文件](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-books-you-can-take/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-books-you-can-take/description/) | 源码：[JavaScript](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.js) · [Go](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.go) · [Rust](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2355 Maximum Number of Books You Can Take.js](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.js)
 
 ```javascript
@@ -155,10 +157,102 @@ var maximumBooks = function(books) {
 };
 ```
 
+### Go
+
+> 源码：[2355 Maximum Number of Books You Can Take.go](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-books-you-can-take/description/
+
+func maximumBooks(books []int) int64 {
+	n := len(books)
+	nums := make([]int, n)
+	left := make([]int, n)
+	for i, v := range books {
+		nums[i] = v - i
+		left[i] = -1
+	}
+	stk := []int{}
+	for i, v := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= v {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	dp := make([]int, n)
+	dp[0] = books[0]
+	ans := 0
+	for i, v := range books {
+		j := left[i]
+		cnt := min(v, i-j)
+		u := v - cnt + 1
+		s := (u + v) * cnt / 2
+		dp[i] = s
+		if j != -1 {
+			dp[i] += dp[j]
+		}
+		ans = max(ans, dp[i])
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2355 Maximum Number of Books You Can Take.rs](./2355%20Maximum%20Number%20of%20Books%20You%20Can%20Take.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-books-you-can-take/description/
+
+impl Solution {
+    pub fn maximum_books(books: Vec<i32>) -> i64 {
+        let n = books.len();
+        let nums: Vec<i64> = books
+            .iter()
+            .enumerate()
+            .map(|(i, &v)| v as i64 - i as i64)
+            .collect();
+        let mut left = vec![-1isize; n];
+        let mut stk: Vec<usize> = Vec::new();
+        for (i, &v) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if nums[top] >= v {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                left[i] = top as isize;
+            }
+            stk.push(i);
+        }
+        let mut dp = vec![0i64; n];
+        let mut ans = 0i64;
+        for (i, &v) in books.iter().enumerate() {
+            let v = v as i64;
+            let j = left[i];
+            let cnt = v.min((i as isize - j) as i64);
+            let u = v - cnt + 1;
+            let s = (u + v) * cnt / 2;
+            dp[i] = s;
+            if j != -1 {
+                dp[i] += dp[j as usize];
+            }
+            ans = ans.max(dp[i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2355](https://leetcode.cn/problems/maximum-number-of-books-you-can-take/description/) · [LeetCode #2355](https://leetcode.com/problems/maximum-number-of-books-you-can-take/description/)。

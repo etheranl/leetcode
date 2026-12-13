@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/elimination-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elimination-game/description/) · [源码文件](./390%20Elimination%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/elimination-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elimination-game/description/) | 源码：[JavaScript](./390%20Elimination%20Game.js) · [Go](./390%20Elimination%20Game.go) · [Rust](./390%20Elimination%20Game.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[390 Elimination Game.js](./390%20Elimination%20Game.js)
 
 ```javascript
@@ -109,9 +111,50 @@ var lastRemaining = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[390 Elimination Game.go](./390%20Elimination%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/elimination-game/description/
+
+func lastRemaining(n int) int {
+	a1, an, step := 1, n, 1
+	for i, cnt := 0, n; cnt > 1; cnt, step, i = cnt>>1, step<<1, i+1 {
+		if i%2 == 1 {
+			an -= step
+			if cnt%2 == 1 {
+				a1 += step
+			}
+		} else {
+			a1 += step
+			if cnt%2 == 1 {
+				an -= step
+			}
+		}
+	}
+	return a1
+}
+```
+
+### Rust
+
+> 源码：[390 Elimination Game.rs](./390%20Elimination%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/elimination-game/description/
+
+impl Solution {
+    pub fn last_remaining(n: i32) -> i32 {
+        (((1 << (31 - n.leading_zeros())) - 1) & (n | 0x5555_5555)) + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #390](https://leetcode.cn/problems/elimination-game/description/) · [LeetCode #390](https://leetcode.com/problems/elimination-game/description/)。

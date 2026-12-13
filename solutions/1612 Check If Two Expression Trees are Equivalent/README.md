@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`哈希表`、`二叉树`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-two-expression-trees-are-equivalent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-two-expression-trees-are-equivalent/description/) · [源码文件](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-two-expression-trees-are-equivalent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-two-expression-trees-are-equivalent/description/) | 源码：[JavaScript](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.js) · [Go](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.go) · [Rust](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1612 Check If Two Expression Trees are Equivalent.js](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.js)
 
 ```javascript
@@ -143,9 +145,89 @@ var checkEquivalence = function (root1, root2) {
 };
 ```
 
+### Go
+
+> 源码：[1612 Check If Two Expression Trees are Equivalent.go](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-two-expression-trees-are-equivalent/description/
+
+/**
+ * Definition for a binary tree node.
+ * type Node struct {
+ *     Val byte
+ *     Left *Node
+ *     Right *Node
+ * }
+ */
+
+func checkEquivalence(root1 *Node, root2 *Node) bool {
+	var cnt [26]int
+	var dfs func(root *Node, v int)
+	dfs = func(root *Node, v int) {
+		if root == nil {
+			return
+		}
+		if root.Val != '+' {
+			cnt[root.Val-'a'] += v
+		}
+		dfs(root.Left, v)
+		dfs(root.Right, v)
+	}
+	dfs(root1, 1)
+	dfs(root2, -1)
+	for _, x := range cnt {
+		if x != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1612 Check If Two Expression Trees are Equivalent.rs](./1612%20Check%20If%20Two%20Expression%20Trees%20are%20Equivalent.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-two-expression-trees-are-equivalent/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: char,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+}
+
+impl Solution {
+    pub fn check_equivalence(
+        root1: Option<Rc<RefCell<Node>>>,
+        root2: Option<Rc<RefCell<Node>>>,
+    ) -> bool {
+        fn dfs(node: &Option<Rc<RefCell<Node>>>, delta: i32, cnt: &mut [i32; 26]) {
+            let Some(rc) = node else { return; };
+            let n = rc.borrow();
+            if n.val != '+' {
+                cnt[(n.val as u8 - b'a') as usize] += delta;
+            }
+            dfs(&n.left, delta, cnt);
+            dfs(&n.right, delta, cnt);
+        }
+
+        let mut cnt = [0i32; 26];
+        dfs(&root1, 1, &mut cnt);
+        dfs(&root2, -1, &mut cnt);
+        cnt.iter().all(|&x| x == 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1612](https://leetcode.cn/problems/check-if-two-expression-trees-are-equivalent/description/) · [LeetCode #1612](https://leetcode.com/problems/check-if-two-expression-trees-are-equivalent/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-circular-deque/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-circular-deque/description/) · [源码文件](./641%20Design%20Circular%20Deque.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-circular-deque/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-circular-deque/description/) | 源码：[JavaScript](./641%20Design%20Circular%20Deque.js) · [Go](./641%20Design%20Circular%20Deque.go) · [Rust](./641%20Design%20Circular%20Deque.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[641 Design Circular Deque.js](./641%20Design%20Circular%20Deque.js)
 
 ```javascript
@@ -230,9 +232,213 @@ class MyCircularDeque {
 }
 ```
 
+### Go
+
+> 源码：[641 Design Circular Deque.go](./641%20Design%20Circular%20Deque.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-circular-deque/description/
+
+type MyCircularDeque struct {
+	q        []int
+	size     int
+	front    int
+	capacity int
+}
+
+func Constructor(k int) MyCircularDeque {
+	q := make([]int, k)
+	return MyCircularDeque{q, 0, 0, k}
+}
+
+func (this *MyCircularDeque) InsertFront(value int) bool {
+	if this.IsFull() {
+		return false
+	}
+	if !this.IsEmpty() {
+		this.front = (this.front - 1 + this.capacity) % this.capacity
+	}
+	this.q[this.front] = value
+	this.size++
+	return true
+}
+
+func (this *MyCircularDeque) InsertLast(value int) bool {
+	if this.IsFull() {
+		return false
+	}
+	idx := (this.front + this.size) % this.capacity
+	this.q[idx] = value
+	this.size++
+	return true
+}
+
+func (this *MyCircularDeque) DeleteFront() bool {
+	if this.IsEmpty() {
+		return false
+	}
+	this.front = (this.front + 1) % this.capacity
+	this.size -= 1
+	return true
+}
+
+func (this *MyCircularDeque) DeleteLast() bool {
+	if this.IsEmpty() {
+		return false
+	}
+	this.size -= 1
+	return true
+}
+
+func (this *MyCircularDeque) GetFront() int {
+	if this.IsEmpty() {
+		return -1
+	}
+	return this.q[this.front]
+}
+
+func (this *MyCircularDeque) GetRear() int {
+	if this.IsEmpty() {
+		return -1
+	}
+	return this.q[(this.front+this.size-1)%this.capacity]
+}
+
+func (this *MyCircularDeque) IsEmpty() bool {
+	return this.size == 0
+}
+
+func (this *MyCircularDeque) IsFull() bool {
+	return this.size == this.capacity
+}
+
+/**
+ * Your MyCircularDeque object will be instantiated and called as such:
+ * obj := Constructor(k);
+ * param_1 := obj.InsertFront(value);
+ * param_2 := obj.InsertLast(value);
+ * param_3 := obj.DeleteFront();
+ * param_4 := obj.DeleteLast();
+ * param_5 := obj.GetFront();
+ * param_6 := obj.GetRear();
+ * param_7 := obj.IsEmpty();
+ * param_8 := obj.IsFull();
+ */
+```
+
+### Rust
+
+> 源码：[641 Design Circular Deque.rs](./641%20Design%20Circular%20Deque.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-circular-deque/description/
+
+pub struct MyCircularDeque {
+    buffer: Box<[i32]>,
+    head: usize,
+    tail: usize,
+}
+
+impl MyCircularDeque {
+    fn new(k: i32) -> Self {
+        Self {
+            buffer: vec![0; (k + 1) as _].into_boxed_slice(),
+            head: 0,
+            tail: 0,
+        }
+    }
+
+    fn insert_front(&mut self, value: i32) -> bool {
+        if self.is_full() {
+            false
+        } else {
+            if self.head == 0 {
+                self.head = self.buffer.len() - 1;
+            } else {
+                self.head -= 1;
+            }
+
+            self.buffer[self.head] = value;
+
+            true
+        }
+    }
+
+    fn insert_last(&mut self, value: i32) -> bool {
+        if self.is_full() {
+            false
+        } else {
+            self.buffer[self.tail] = value;
+            self.tail += 1;
+
+            if self.tail == self.buffer.len() {
+                self.tail = 0;
+            }
+
+            true
+        }
+    }
+
+    fn delete_front(&mut self) -> bool {
+        if self.is_empty() {
+            false
+        } else {
+            self.head += 1;
+
+            if self.head == self.buffer.len() {
+                self.head = 0;
+            }
+
+            true
+        }
+    }
+
+    fn delete_last(&mut self) -> bool {
+        if self.is_empty() {
+            false
+        } else {
+            if self.tail == 0 {
+                self.tail = self.buffer.len() - 1;
+            } else {
+                self.tail -= 1;
+            }
+
+            true
+        }
+    }
+
+    fn get_front(&self) -> i32 {
+        if self.is_empty() { -1 } else { self.buffer[self.head] }
+    }
+
+    fn get_rear(&self) -> i32 {
+        if self.is_empty() {
+            -1
+        } else if self.tail == 0 {
+            *self.buffer.last().unwrap()
+        } else {
+            self.buffer[self.tail - 1]
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.head == self.tail
+    }
+
+    fn is_full(&self) -> bool {
+        if self.head == 0 {
+            self.tail + 1 == self.buffer.len()
+        } else {
+            self.tail + 1 == self.head
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #641](https://leetcode.cn/problems/design-circular-deque/description/) · [LeetCode #641](https://leetcode.com/problems/design-circular-deque/description/)。

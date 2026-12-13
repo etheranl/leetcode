@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substring-xor-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-xor-queries/description/) · [源码文件](./2564%20Substring%20XOR%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/substring-xor-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-xor-queries/description/) | 源码：[JavaScript](./2564%20Substring%20XOR%20Queries.js) · [Go](./2564%20Substring%20XOR%20Queries.go) · [Rust](./2564%20Substring%20XOR%20Queries.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2564 Substring XOR Queries.js](./2564%20Substring%20XOR%20Queries.js)
 
 ```javascript
@@ -137,9 +139,98 @@ var substringXorQueries = function(s, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2564 Substring XOR Queries.go](./2564%20Substring%20XOR%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substring-xor-queries/description/
+
+func substringXorQueries(s string, queries [][]int) (ans [][]int) {
+	d := map[int][]int{}
+	for i := range s {
+		x := 0
+		for j := 0; j < 32 && i+j < len(s); j++ {
+			x = x<<1 | int(s[i+j]-'0')
+			if _, ok := d[x]; !ok {
+				d[x] = []int{i, i + j}
+			}
+			if x == 0 {
+				break
+			}
+		}
+	}
+	for _, q := range queries {
+		first, second := q[0], q[1]
+		val := first ^ second
+		if v, ok := d[val]; ok {
+			ans = append(ans, v)
+		} else {
+			ans = append(ans, []int{-1, -1})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2564 Substring XOR Queries.rs](./2564%20Substring%20XOR%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substring-xor-queries/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn build_map(s: &str, length: u32) -> HashMap<u32, u32> {
+        let mut map = HashMap::new();
+        let probe = 1_u32 << (length - 1);
+        let mask = (probe << 1).wrapping_sub(1);
+        let mut queue = 0;
+
+        (0..).zip(s.bytes()).for_each(|(i, c)| {
+            queue = (queue << 1) | u32::from(c & 1);
+
+            if queue & probe != 0 {
+                map.entry(queue & mask).or_insert(i);
+            }
+        });
+
+        map
+    }
+
+    pub fn substring_xor_queries(s: String, queries: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let zero = s.bytes().position(|c| c == b'0');
+        let mut positions = [const { None }; 32];
+
+        queries
+            .into_iter()
+            .map(|query| {
+                Vec::from({
+                    let [first, second] = query.try_into().ok().unwrap();
+                    let target = (first ^ second).cast_unsigned();
+
+                    (if target == 0 {
+                        zero.map(|index| [index as _, index as i32])
+                    } else {
+                        let length = 32 - target.leading_zeros();
+                        let map = positions[length as usize - 1].get_or_insert_with(|| Self::build_map(&s, length));
+
+                        map.get(&target).map(|&end| [(end - (length - 1)) as _, end as _])
+                    })
+                    .unwrap_or([-1, -1])
+                })
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2564](https://leetcode.cn/problems/substring-xor-queries/description/) · [LeetCode #2564](https://leetcode.com/problems/substring-xor-queries/description/)。

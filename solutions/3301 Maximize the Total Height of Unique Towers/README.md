@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-total-height-of-unique-towers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-total-height-of-unique-towers/description/) · [源码文件](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-total-height-of-unique-towers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-total-height-of-unique-towers/description/) | 源码：[JavaScript](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.js) · [Go](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.go) · [Rust](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3301 Maximize the Total Height of Unique Towers.js](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.js)
 
 ```javascript
@@ -147,9 +149,63 @@ function maximumTotalSum(maximumHeight) {
 }
 ```
 
+### Go
+
+> 源码：[3301 Maximize the Total Height of Unique Towers.go](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-total-height-of-unique-towers/description/
+
+func maximumTotalSum(maximumHeight []int) int64 {
+	slices.SortFunc(maximumHeight, func(a, b int) int { return b - a })
+	ans := int64(0)
+	mx := 1 << 30
+	for _, x := range maximumHeight {
+		x = min(x, mx-1)
+		if x <= 0 {
+			return -1
+		}
+		ans += int64(x)
+		mx = x
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3301 Maximize the Total Height of Unique Towers.rs](./3301%20Maximize%20the%20Total%20Height%20of%20Unique%20Towers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-total-height-of-unique-towers/description/
+
+impl Solution {
+    pub fn maximum_total_sum(maximum_height: Vec<i32>) -> i64 {
+        let mut maximum_height = maximum_height.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        maximum_height.sort_unstable();
+
+        let mut result = 0;
+        let mut prev = u32::MAX;
+
+        while let Some(max) = maximum_height.pop() {
+            if prev < 2 {
+                return -1;
+            }
+
+            prev = (prev - 1).min(max);
+            result += u64::from(prev);
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3301](https://leetcode.cn/problems/maximize-the-total-height-of-unique-towers/description/) · [LeetCode #3301](https://leetcode.com/problems/maximize-the-total-height-of-unique-towers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-good-binary-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-binary-strings/description/) · [源码文件](./2533%20Number%20of%20Good%20Binary%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-good-binary-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-binary-strings/description/) | 源码：[JavaScript](./2533%20Number%20of%20Good%20Binary%20Strings.js) · [Go](./2533%20Number%20of%20Good%20Binary%20Strings.go) · [Rust](./2533%20Number%20of%20Good%20Binary%20Strings.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2533 Number of Good Binary Strings.js](./2533%20Number%20of%20Good%20Binary%20Strings.js)
 
 ```javascript
@@ -143,9 +145,75 @@ function goodBinaryStrings(minLength, maxLength, oneGroup, zeroGroup) {
 }
 ```
 
+### Go
+
+> 源码：[2533 Number of Good Binary Strings.go](./2533%20Number%20of%20Good%20Binary%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-good-binary-strings/description/
+
+func goodBinaryStrings(minLength int, maxLength int, oneGroup int, zeroGroup int) (ans int) {
+	const mod int = 1e9 + 7
+	f := make([]int, maxLength+1)
+	f[0] = 1
+	for i := 1; i <= maxLength; i++ {
+		if i-oneGroup >= 0 {
+			f[i] += f[i-oneGroup]
+		}
+		if i-zeroGroup >= 0 {
+			f[i] += f[i-zeroGroup]
+		}
+		f[i] %= mod
+	}
+	for _, v := range f[minLength:] {
+		ans = (ans + v) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2533 Number of Good Binary Strings.rs](./2533%20Number%20of%20Good%20Binary%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-good-binary-strings/description/
+
+impl Solution {
+    pub fn good_binary_strings(
+        min_length: i32,
+        max_length: i32,
+        one_group: i32,
+        zero_group: i32,
+    ) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let min_len = min_length as usize;
+        let max_len = max_length as usize;
+        let one_g = one_group as usize;
+        let zero_g = zero_group as usize;
+        let mut f = vec![0i64; max_len + 1];
+        f[0] = 1;
+        for i in 1..=max_len {
+            if i >= one_g {
+                f[i] += f[i - one_g];
+            }
+            if i >= zero_g {
+                f[i] += f[i - zero_g];
+            }
+            f[i] %= MOD;
+        }
+        let mut ans = 0i64;
+        for &v in &f[min_len..] {
+            ans = (ans + v) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2533](https://leetcode.cn/problems/number-of-good-binary-strings/description/) · [LeetCode #2533](https://leetcode.com/problems/number-of-good-binary-strings/description/)。

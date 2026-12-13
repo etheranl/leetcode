@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-an-hourglass/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-an-hourglass/description/) · [源码文件](./2428%20Maximum%20Sum%20of%20an%20Hourglass.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-an-hourglass/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-an-hourglass/description/) | 源码：[JavaScript](./2428%20Maximum%20Sum%20of%20an%20Hourglass.js) · [Go](./2428%20Maximum%20Sum%20of%20an%20Hourglass.go) · [Rust](./2428%20Maximum%20Sum%20of%20an%20Hourglass.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2428 Maximum Sum of an Hourglass.js](./2428%20Maximum%20Sum%20of%20an%20Hourglass.js)
 
 ```javascript
@@ -110,9 +112,65 @@ function maxSum(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2428 Maximum Sum of an Hourglass.go](./2428%20Maximum%20Sum%20of%20an%20Hourglass.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-an-hourglass/description/
+
+func maxSum(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	for i := 1; i < m-1; i++ {
+		for j := 1; j < n-1; j++ {
+			s := -grid[i][j-1] - grid[i][j+1]
+			for x := i - 1; x <= i+1; x++ {
+				for y := j - 1; y <= j+1; y++ {
+					s += grid[x][y]
+				}
+			}
+			ans = max(ans, s)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2428 Maximum Sum of an Hourglass.rs](./2428%20Maximum%20Sum%20of%20an%20Hourglass.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-an-hourglass/description/
+
+impl Solution {
+    pub fn max_sum(grid: Vec<Vec<i32>>) -> i32 {
+        grid.windows(3).fold(0, |max, rows| {
+            let [row_0, row_1, row_2]: &[_; 3] = rows.try_into().ok().unwrap();
+
+            row_0
+                .windows(3)
+                .zip(row_1.windows(3))
+                .zip(row_2.windows(3))
+                .fold(max, |max, ((top, middle), bottom)| {
+                    let top: &[_; 3] = top.try_into().ok().unwrap();
+                    let middle: &[_; 3] = middle.try_into().ok().unwrap();
+                    let bottom: &[_; 3] = bottom.try_into().ok().unwrap();
+
+                    u32::max(
+                        max,
+                        (top.iter().sum::<i32>() + middle[1] + bottom.iter().sum::<i32>()).cast_unsigned(),
+                    )
+                })
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2428](https://leetcode.cn/problems/maximum-sum-of-an-hourglass/description/) · [LeetCode #2428](https://leetcode.com/problems/maximum-sum-of-an-hourglass/description/)。

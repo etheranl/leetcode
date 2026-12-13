@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`线段树`、`队列`、`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-values-by-dividing-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-values-by-dividing-array/description/) · [源码文件](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-values-by-dividing-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-values-by-dividing-array/description/) | 源码：[JavaScript](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.js) · [Go](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.go) · [Rust](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3117 Minimum Sum of Values by Dividing Array.js](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.js)
 
 ```javascript
@@ -196,9 +198,104 @@ function minimumValueSum(nums, andValues) {
 }
 ```
 
+### Go
+
+> 源码：[3117 Minimum Sum of Values by Dividing Array.go](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sum-of-values-by-dividing-array/description/
+
+func minimumValueSum(nums []int, andValues []int) int {
+	n, m := len(nums), len(andValues)
+	f := map[int]int{}
+	const inf int = 1 << 29
+	var dfs func(i, j, a int) int
+	dfs = func(i, j, a int) int {
+		if n-i < m-j {
+			return inf
+		}
+		if j == m {
+			if i == n {
+				return 0
+			}
+			return inf
+		}
+		a &= nums[i]
+		if a < andValues[j] {
+			return inf
+		}
+		key := i<<36 | j<<32 | a
+		if v, ok := f[key]; ok {
+			return v
+		}
+		ans := dfs(i+1, j, a)
+		if a == andValues[j] {
+			ans = min(ans, dfs(i+1, j+1, -1)+nums[i])
+		}
+		f[key] = ans
+		return ans
+	}
+	if ans := dfs(0, 0, -1); ans < inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3117 Minimum Sum of Values by Dividing Array.rs](./3117%20Minimum%20Sum%20of%20Values%20by%20Dividing%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sum-of-values-by-dividing-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_value_sum(nums: Vec<i32>, and_values: Vec<i32>) -> i32 {
+        const INF: i32 = 1 << 29;
+        let mut memo: HashMap<u64, i32> = HashMap::new();
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            mut a: i32,
+            nums: &[i32],
+            and_values: &[i32],
+            memo: &mut HashMap<u64, i32>,
+        ) -> i32 {
+            let (n, m) = (nums.len(), and_values.len());
+            if n - i < m - j {
+                return INF;
+            }
+            if j == m {
+                return if i == n { 0 } else { INF };
+            }
+            a &= nums[i];
+            if a < and_values[j] {
+                return INF;
+            }
+            let key = ((i as u64) << 36) | ((j as u64) << 32) | (a as u32 as u64);
+            if let Some(&v) = memo.get(&key) {
+                return v;
+            }
+            let mut ans = dfs(i + 1, j, a, nums, and_values, memo);
+            if a == and_values[j] {
+                ans = ans.min(dfs(i + 1, j + 1, -1, nums, and_values, memo) + nums[i]);
+            }
+            memo.insert(key, ans);
+            ans
+        }
+
+        let ans = dfs(0, 0, -1, &nums, &and_values, &mut memo);
+        if ans < INF { ans } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3117](https://leetcode.cn/problems/minimum-sum-of-values-by-dividing-array/description/) · [LeetCode #3117](https://leetcode.com/problems/minimum-sum-of-values-by-dividing-array/description/)。

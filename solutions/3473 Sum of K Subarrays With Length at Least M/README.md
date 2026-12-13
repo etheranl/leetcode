@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-k-subarrays-with-length-at-least-m/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-k-subarrays-with-length-at-least-m/description/) · [源码文件](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-k-subarrays-with-length-at-least-m/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-k-subarrays-with-length-at-least-m/description/) | 源码：[JavaScript](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.js) · [Go](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.go) · [Rust](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3473 Sum of K Subarrays With Length at Least M.js](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.js)
 
 ```javascript
@@ -138,10 +140,98 @@ var maxSum = function(nums, k, m) {
 };
 ```
 
+### Go
+
+> 源码：[3473 Sum of K Subarrays With Length at Least M.go](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-k-subarrays-with-length-at-least-m/description/
+
+func maxSum(nums []int, k int, m int) int {
+	const negInf = -1_000_000_000
+	n := len(nums)
+	prefix := make([]int, n+1)
+	for i := 0; i < n; i++ {
+		prefix[i+1] = prefix[i] + nums[i]
+	}
+
+	dp := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		dp[i] = negInf
+	}
+
+	for i := 1; i <= k; i++ {
+		newDp := make([]int, n+1)
+		for idx := range newDp {
+			newDp[idx] = negInf
+		}
+		mx := negInf
+		start := i*m - 1
+		for j := start; j < n; j++ {
+			if dp[j+1-m] > mx {
+				mx = dp[j+1-m]
+			}
+			best := prefix[j+1] - prefix[j+1-m] + mx
+			if j != start {
+				best = max(best, newDp[j]+nums[j])
+			}
+			newDp[j+1] = best
+		}
+		dp = newDp
+	}
+
+	ans := negInf
+	for i := k * m; i <= n; i++ {
+		if dp[i] > ans {
+			ans = dp[i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3473 Sum of K Subarrays With Length at Least M.rs](./3473%20Sum%20of%20K%20Subarrays%20With%20Length%20at%20Least%20M.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-k-subarrays-with-length-at-least-m/description/
+
+impl Solution {
+    pub fn max_sum(nums: Vec<i32>, k: i32, m: i32) -> i32 {
+        const NEG_INF: i64 = i64::MIN / 4;
+        let n = nums.len();
+        let (k, m) = (k as usize, m as usize);
+        let mut prefix = vec![0i64; n + 1];
+        for i in 0..n {
+            prefix[i + 1] = prefix[i] + nums[i] as i64;
+        }
+
+        let mut dp = vec![NEG_INF; n + 1];
+        dp[0] = 0;
+        for i in 1..=k {
+            let mut new_dp = vec![NEG_INF; n + 1];
+            let mut mx = NEG_INF;
+            let start = i * m - 1;
+            for j in start..n {
+                mx = mx.max(dp[j + 1 - m]);
+                let mut best = prefix[j + 1] - prefix[j + 1 - m] + mx;
+                if j != start {
+                    best = best.max(new_dp[j] + nums[j] as i64);
+                }
+                new_dp[j + 1] = best;
+            }
+            dp = new_dp;
+        }
+        *dp[k * m..=n].iter().max().unwrap() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3473](https://leetcode.cn/problems/sum-of-k-subarrays-with-length-at-least-m/description/) · [LeetCode #3473](https://leetcode.com/problems/sum-of-k-subarrays-with-length-at-least-m/description/)。

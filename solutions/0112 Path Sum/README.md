@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum/description/) · [源码文件](./112%20Path%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum/description/) | 源码：[JavaScript](./112%20Path%20Sum.js) · [Go](./112%20Path%20Sum.go) · [Rust](./112%20Path%20Sum.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[112 Path Sum.js](./112%20Path%20Sum.js)
 
 ```javascript
@@ -117,9 +119,85 @@ var hasPathSum = function (root, targetSum) {
 };
 ```
 
+### Go
+
+> 源码：[112 Path Sum.go](./112%20Path%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-sum/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func hasPathSum(root *TreeNode, targetSum int) bool {
+	var dfs func(*TreeNode, int) bool
+	dfs = func(root *TreeNode, s int) bool {
+		if root == nil {
+			return false
+		}
+		s += root.Val
+		if root.Left == nil && root.Right == nil && s == targetSum {
+			return true
+		}
+		return dfs(root.Left, s) || dfs(root.Right, s)
+	}
+	return dfs(root, 0)
+}
+```
+
+### Rust
+
+> 源码：[112 Path Sum.rs](./112%20Path%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-sum/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn has_path_sum(root: Option<Rc<RefCell<TreeNode>>>, target_sum: i32) -> bool {
+        match root {
+            None => false,
+            Some(node) => {
+                let mut node = node.borrow_mut();
+                if node.left.is_none() && node.right.is_none() {
+                    return target_sum - node.val == 0;
+                }
+                let val = node.val;
+                Self::has_path_sum(node.left.take(), target_sum - val)
+                    || Self::has_path_sum(node.right.take(), target_sum - val)
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #112](https://leetcode.cn/problems/path-sum/description/) · [LeetCode #112](https://leetcode.com/problems/path-sum/description/)。

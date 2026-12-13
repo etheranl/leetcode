@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/group-sold-products-by-the-date/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-sold-products-by-the-date/description/) · [源码文件](./1484%20Group%20Sold%20Products%20By%20The%20Date.sql)
+> [力扣中文题面](https://leetcode.cn/problems/group-sold-products-by-the-date/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-sold-products-by-the-date/description/) | 源码：[SQL](./1484%20Group%20Sold%20Products%20By%20The%20Date.sql)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1484 Group Sold Products By The Date.sql](./1484%20Group%20Sold%20Products%20By%20The%20Date.sql)
 
 ```sql
@@ -104,5 +106,5 @@ ORDER BY sell_date;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1484](https://leetcode.cn/problems/group-sold-products-by-the-date/description/) · [LeetCode #1484](https://leetcode.com/problems/group-sold-products-by-the-date/description/)。

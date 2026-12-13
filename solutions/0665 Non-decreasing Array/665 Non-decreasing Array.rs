@@ -1,0 +1,27 @@
+// @desc see:https://leetcode.com/problems/non-decreasing-array/description/
+
+impl Solution {
+    fn is_sorted(nums: &[i32]) -> bool {
+        nums.iter().zip(&nums[1..]).all(|(lhs, rhs)| lhs <= rhs)
+    }
+    pub fn check_possibility(nums: Vec<i32>) -> bool {
+        if let Some((i, (lhs, rhs))) = nums
+            .iter()
+            .zip(&nums[1..])
+            .enumerate()
+            .find(|(_, (lhs, rhs))| lhs > rhs)
+        {
+            if nums.get(i.wrapping_sub(1)).is_none_or(|x| x <= rhs) {
+                Self::is_sorted(&nums[i + 1..])
+            } else {
+                let suffix = &nums[i + 2..];
+
+                suffix
+                    .first()
+                    .is_none_or(|suffix_first| lhs <= suffix_first && Self::is_sorted(suffix))
+            }
+        } else {
+            true
+        }
+    }
+}

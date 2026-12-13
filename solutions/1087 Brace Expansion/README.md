@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`广度优先搜索`、`字符串`、`回溯`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/brace-expansion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brace-expansion/description/) · [源码文件](./1087%20Brace%20Expansion.js)
+> [力扣中文题面](https://leetcode.cn/problems/brace-expansion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brace-expansion/description/) | 源码：[JavaScript](./1087%20Brace%20Expansion.js) · [Go](./1087%20Brace%20Expansion.go) · [Rust](./1087%20Brace%20Expansion.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1087 Brace Expansion.js](./1087%20Brace%20Expansion.js)
 
 ```javascript
@@ -132,10 +134,111 @@ var expand = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1087 Brace Expansion.go](./1087%20Brace%20Expansion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/brace-expansion/description/
+
+import (
+	"sort"
+	"strings"
+)
+
+func expand(s string) []string {
+	var groups [][]string
+	for i := 0; i < len(s); {
+		if s[i] == '{' {
+			start := i + 1
+			for s[i] != '}' {
+				i++
+			}
+			groups = append(groups, strings.Split(s[start:i], ","))
+			i++
+		} else {
+			groups = append(groups, []string{s[i : i+1]})
+			i++
+		}
+	}
+
+	var result []string
+	var backtrack func(index int, current string)
+	backtrack = func(index int, current string) {
+		if index == len(groups) {
+			result = append(result, current)
+			return
+		}
+		for _, option := range groups[index] {
+			backtrack(index+1, current+option)
+		}
+	}
+
+	backtrack(0, "")
+	sort.Strings(result)
+	return result
+}
+```
+
+### Rust
+
+> 源码：[1087 Brace Expansion.rs](./1087%20Brace%20Expansion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/brace-expansion/description/
+
+impl Solution {
+    pub fn expand(s: String) -> Vec<String> {
+        let mut v: Vec<Vec<char>> = vec![];
+        let mut stack: Vec<char> = vec![];
+        let mut inbrace = false;
+        for c in s.chars() {
+            match c {
+                '{' => {
+                    inbrace = true;
+                }
+                '}' => {
+                    stack.sort_unstable();
+                    v.push(stack);
+                    stack = vec![];
+                    inbrace = false;
+                }
+                ',' => {}
+                _ => {
+                    if inbrace {
+                        stack.push(c);
+                    } else {
+                        v.push(vec![c]);
+                    }
+                }
+            }
+        }
+        let n = v.len();
+        let mut cur = vec![];
+        let mut res = vec![];
+        Self::dfs(0, &mut cur, &mut res, &v, n);
+        res
+    }
+
+    fn dfs(start: usize, cur: &mut Vec<char>, all: &mut Vec<String>, v: &[Vec<char>], n: usize) {
+        if start == n {
+            all.push(cur.iter().copied().collect());
+        } else {
+            for &c in &v[start] {
+                cur.push(c);
+                Self::dfs(start + 1, cur, all, v, n);
+                cur.pop();
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1087](https://leetcode.cn/problems/brace-expansion/description/) · [LeetCode #1087](https://leetcode.com/problems/brace-expansion/description/)。

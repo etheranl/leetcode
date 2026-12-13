@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-confusion-of-an-exam/description/) · [源码文件](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-confusion-of-an-exam/description/) | 源码：[JavaScript](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.js) · [Go](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.go) · [Rust](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2024 Maximize the Confusion of an Exam.js](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.js)
 
 ```javascript
@@ -148,9 +150,67 @@ function maxConsecutiveAnswers(answerKey, k) {
 }
 ```
 
+### Go
+
+> 源码：[2024 Maximize the Confusion of an Exam.go](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-confusion-of-an-exam/description/
+
+func maxConsecutiveAnswers(answerKey string, k int) int {
+	f := func(c byte) int {
+		l, cnt := 0, 0
+		for _, ch := range answerKey {
+			if byte(ch) == c {
+				cnt++
+			}
+			if cnt > k {
+				if answerKey[l] == c {
+					cnt--
+				}
+				l++
+			}
+		}
+		return len(answerKey) - l
+	}
+	return max(f('T'), f('F'))
+}
+```
+
+### Rust
+
+> 源码：[2024 Maximize the Confusion of an Exam.rs](./2024%20Maximize%20the%20Confusion%20of%20an%20Exam.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-confusion-of-an-exam/description/
+
+impl Solution {
+    pub fn max_consecutive_answers(answer_key: String, k: i32) -> i32 {
+        let n = answer_key.len();
+        let k = k as usize;
+        let s: Vec<char> = answer_key.chars().collect();
+
+        let f = |c: char| -> usize {
+            let mut l = 0;
+            let mut cnt = 0;
+            for &ch in &s {
+                cnt += if ch == c { 1 } else { 0 };
+                if cnt > k {
+                    cnt -= if s[l] == c { 1 } else { 0 };
+                    l += 1;
+                }
+            }
+            n - l
+        };
+
+        std::cmp::max(f('T'), f('F')) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2024](https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/description/) · [LeetCode #2024](https://leetcode.com/problems/maximize-the-confusion-of-an-exam/description/)。

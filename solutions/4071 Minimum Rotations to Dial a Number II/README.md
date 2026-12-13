@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-rotations-to-dial-a-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rotations-to-dial-a-number-ii/description/) · [源码文件](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-rotations-to-dial-a-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-rotations-to-dial-a-number-ii/description/) | 源码：[JavaScript](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.js) · [Go](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.go) · [Rust](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.rs)
 
 ## 题目描述
 
@@ -272,6 +272,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4071 Minimum Rotations to Dial a Number II.js](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.js)
 
 ```javascript
@@ -307,9 +309,88 @@ function minRotations(n, s) {
 }
 ```
 
+### Go
+
+> 源码：[4071 Minimum Rotations to Dial a Number II.go](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-rotations-to-dial-a-number-ii/description/
+
+func minRotations(n int, s string) int {
+	total := 0
+	for i := 1; i < n; i++ {
+		diff := int(s[i]) - int(s[i-1])
+		if diff < 0 {
+			diff = -diff
+		}
+		total += min(diff, 10-diff)
+	}
+
+	first := int(s[0] - '0')
+	last := int(s[n-1] - '0')
+	toFirst := min(first, 10-first)
+	ans := total + min(last, 10-last)
+
+	for i := 1; i < n; i++ {
+		pre := int(s[i-1])
+		cur := int(s[i])
+		diff := cur - pre
+		if diff < 0 {
+			diff = -diff
+		}
+		edge := min(diff, 10-diff)
+
+		diff = pre - int(s[n-1])
+		if diff < 0 {
+			diff = -diff
+		}
+		toLast := min(diff, 10-diff)
+
+		ans = min(ans, total-edge+toFirst+toLast)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4071 Minimum Rotations to Dial a Number II.rs](./4071%20Minimum%20Rotations%20to%20Dial%20a%20Number%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-rotations-to-dial-a-number-ii/description/
+
+impl Solution {
+    pub fn min_rotations(n: i32, s: String) -> i32 {
+        let n = n as usize;
+        let b = s.as_bytes();
+        let dist = |x: u8, y: u8| -> i32 {
+            let d = (x as i32 - y as i32).abs();
+            d.min(10 - d)
+        };
+
+        let mut total = 0;
+        for i in 1..n {
+            total += dist(b[i], b[i - 1]);
+        }
+
+        let to_first = dist(b[0], b'0');
+        let mut ans = total + dist(b[n - 1], b'0');
+
+        for i in 1..n {
+            let edge = dist(b[i - 1], b[i]);
+            let to_last = dist(b[i - 1], b[n - 1]);
+            ans = ans.min(total - edge + to_first + to_last);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4071](https://leetcode.cn/problems/minimum-rotations-to-dial-a-number-ii/description/) · [LeetCode #4071](https://leetcode.com/problems/minimum-rotations-to-dial-a-number-ii/description/)。

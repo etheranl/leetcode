@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/arithmetic-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-subarrays/description/) · [源码文件](./1630%20Arithmetic%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/arithmetic-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-subarrays/description/) | 源码：[JavaScript](./1630%20Arithmetic%20Subarrays.js) · [Go](./1630%20Arithmetic%20Subarrays.go) · [Rust](./1630%20Arithmetic%20Subarrays.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1630 Arithmetic Subarrays.js](./1630%20Arithmetic%20Subarrays.js)
 
 ```javascript
@@ -149,9 +151,74 @@ function checkArithmeticSubarrays(nums, l, r) {
 }
 ```
 
+### Go
+
+> 源码：[1630 Arithmetic Subarrays.go](./1630%20Arithmetic%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/arithmetic-subarrays/description/
+
+func checkArithmeticSubarrays(nums []int, l []int, r []int) (ans []bool) {
+	check := func(nums []int, l, r int) bool {
+		s := map[int]struct{}{}
+		n := r - l + 1
+		a1, an := 1<<30, -(1 << 30)
+		for _, x := range nums[l : r+1] {
+			s[x] = struct{}{}
+			if a1 > x {
+				a1 = x
+			}
+			if an < x {
+				an = x
+			}
+		}
+		if (an-a1)%(n-1) != 0 {
+			return false
+		}
+		d := (an - a1) / (n - 1)
+		for i := 1; i < n; i++ {
+			if _, ok := s[a1+(i-1)*d]; !ok {
+				return false
+			}
+		}
+		return true
+	}
+	for i := range l {
+		ans = append(ans, check(nums, l[i], r[i]))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1630 Arithmetic Subarrays.rs](./1630%20Arithmetic%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/arithmetic-subarrays/description/
+
+impl Solution {
+    pub fn check_arithmetic_subarrays(nums: Vec<i32>, l: Vec<i32>, r: Vec<i32>) -> Vec<bool> {
+        let m = l.len();
+        let mut res = vec![true; m];
+        for i in 0..m {
+            let mut arr = nums[l[i] as usize..=r[i] as usize].to_vec();
+            arr.sort();
+            for j in 2..arr.len() {
+                if arr[j - 2] - arr[j - 1] != arr[j - 1] - arr[j] {
+                    res[i] = false;
+                    break;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1630](https://leetcode.cn/problems/arithmetic-subarrays/description/) · [LeetCode #1630](https://leetcode.com/problems/arithmetic-subarrays/description/)。

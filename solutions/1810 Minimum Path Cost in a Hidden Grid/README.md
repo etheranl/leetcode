@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`数组`、`交互`、`矩阵`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-path-cost-in-a-hidden-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-cost-in-a-hidden-grid/description/) · [源码文件](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-path-cost-in-a-hidden-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-cost-in-a-hidden-grid/description/) | 源码：[JavaScript](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.js) · [Go](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.go) · [Rust](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1810 Minimum Path Cost in a Hidden Grid.js](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.js)
 
@@ -276,9 +278,213 @@ class _PQ {
 function _minPQ(fn) { return new _PQ((a, b) => fn(a) - fn(b)); }
 ```
 
+### Go
+
+> 源码：[1810 Minimum Path Cost in a Hidden Grid.go](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-path-cost-in-a-hidden-grid/description/
+
+import (
+	"container/heap"
+	"math"
+)
+
+/**
+ * // This is the GridMaster's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type GridMaster interface {
+ *     CanMove(direction byte) bool
+ *     Move(direction byte) int
+ *     IsTarget() bool
+ * }
+ */
+
+type gridState struct {
+	w, x, y int
+}
+
+type gridMinHeap []gridState
+
+func (h gridMinHeap) Len() int            { return len(h) }
+func (h gridMinHeap) Less(i, j int) bool  { return h[i].w < h[j].w }
+func (h gridMinHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *gridMinHeap) Push(x interface{}) { *h = append(*h, x.(gridState)) }
+func (h *gridMinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func findShortestPath(master GridMaster) int {
+	const m, n = 200, 200
+	const sx, sy = 100, 100
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	moveChar := [4]byte{'U', 'R', 'D', 'L'}
+
+	var g [m][n]int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			g[i][j] = -1
+		}
+	}
+
+	tx, ty := -1, -1
+	var dfs func(x, y int)
+	dfs = func(x, y int) {
+		if master.IsTarget() {
+			tx, ty = x, y
+		}
+		for k := 0; k < 4; k++ {
+			nx, ny := x+dirs[k], y+dirs[k+1]
+			if 0 <= nx && nx < m && 0 <= ny && ny < n && g[nx][ny] == -1 && master.CanMove(moveChar[k]) {
+				g[nx][ny] = master.Move(moveChar[k])
+				dfs(nx, ny)
+				master.Move(moveChar[(k+2)%4])
+			}
+		}
+	}
+
+	g[sx][sy] = 0
+	dfs(sx, sy)
+	if tx == -1 {
+		return -1
+	}
+
+	var dist [m][n]int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			dist[i][j] = math.MaxInt
+		}
+	}
+	dist[sx][sy] = 0
+
+	pq := &gridMinHeap{{0, sx, sy}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(gridState)
+		if cur.x == tx && cur.y == ty {
+			return cur.w
+		}
+		if cur.w > dist[cur.x][cur.y] {
+			continue
+		}
+		for k := 0; k < 4; k++ {
+			nx, ny := cur.x+dirs[k], cur.y+dirs[k+1]
+			if 0 <= nx && nx < m && 0 <= ny && ny < n && g[nx][ny] != -1 {
+				nd := cur.w + g[nx][ny]
+				if nd < dist[nx][ny] {
+					dist[nx][ny] = nd
+					heap.Push(pq, gridState{nd, nx, ny})
+				}
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1810 Minimum Path Cost in a Hidden Grid.rs](./1810%20Minimum%20Path%20Cost%20in%20a%20Hidden%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-path-cost-in-a-hidden-grid/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+pub struct GridMaster;
+
+impl GridMaster {
+    pub fn can_move(&self, _direction: char) -> bool {
+        false
+    }
+    pub fn r#move(&self, _direction: char) -> i32 {
+        0
+    }
+    pub fn is_target(&self) -> bool {
+        false
+    }
+}
+
+impl Solution {
+    pub fn find_shortest_path(master: &GridMaster) -> i32 {
+        const DIRS: [(char, char, i32, i32); 4] = [
+            ('U', 'D', -1, 0),
+            ('R', 'L', 0, 1),
+            ('D', 'U', 1, 0),
+            ('L', 'R', 0, -1),
+        ];
+
+        fn dfs(
+            master: &GridMaster,
+            x: i32,
+            y: i32,
+            costs: &mut HashMap<(i32, i32), i32>,
+            target: &mut Option<(i32, i32)>,
+        ) {
+            if master.is_target() {
+                *target = Some((x, y));
+            }
+            for &(mv, back, dx, dy) in &DIRS {
+                let nx = x + dx;
+                let ny = y + dy;
+                if !costs.contains_key(&(nx, ny)) && master.can_move(mv) {
+                    let cost = master.r#move(mv);
+                    costs.insert((nx, ny), cost);
+                    dfs(master, nx, ny, costs, target);
+                    master.r#move(back);
+                }
+            }
+        }
+
+        let mut costs = HashMap::new();
+        costs.insert((0, 0), 0);
+        let mut target = None;
+        dfs(master, 0, 0, &mut costs, &mut target);
+
+        let Some(goal) = target else {
+            return -1;
+        };
+
+        let mut dist: HashMap<(i32, i32), i32> = HashMap::new();
+        dist.insert((0, 0), 0);
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0, 0, 0)));
+
+        while let Some(Reverse((w, x, y))) = pq.pop() {
+            if (x, y) == goal {
+                return w;
+            }
+            if w > *dist.get(&(x, y)).unwrap_or(&i32::MAX) {
+                continue;
+            }
+            for &(_, _, dx, dy) in &DIRS {
+                let nx = x + dx;
+                let ny = y + dy;
+                if let Some(&c) = costs.get(&(nx, ny)) {
+                    let nd = w + c;
+                    if nd < *dist.get(&(nx, ny)).unwrap_or(&i32::MAX) {
+                        dist.insert((nx, ny), nd);
+                        pq.push(Reverse((nd, nx, ny)));
+                    }
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1810](https://leetcode.cn/problems/minimum-path-cost-in-a-hidden-grid/description/) · [LeetCode #1810](https://leetcode.com/problems/minimum-path-cost-in-a-hidden-grid/description/)。

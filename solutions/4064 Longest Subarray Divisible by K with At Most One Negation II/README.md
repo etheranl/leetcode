@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/) · [源码文件](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/) | 源码：[JavaScript](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.js) · [Go](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.go) · [Rust](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4064 Longest Subarray Divisible by K with At Most One Negation II.js](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.js)
 
 ```javascript
@@ -212,9 +214,130 @@ function longestSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4064 Longest Subarray Divisible by K with At Most One Negation II.go](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/
+
+func longestSubarray(nums []int, k int) int {
+	n := len(nums)
+	p := make([]int, n+1)
+	for i := 0; i < n; i++ {
+		p[i+1] = (p[i] + nums[i]) % k
+		if p[i+1] < 0 {
+			p[i+1] += k
+		}
+	}
+
+	first := make([]int, k)
+	for i := range first {
+		first[i] = -1
+	}
+	for i := 0; i <= n; i++ {
+		if first[p[i]] == -1 {
+			first[p[i]] = i
+		}
+	}
+
+	order := make([]int, 0, k)
+	for q := 0; q < k; q++ {
+		if first[q] != -1 {
+			order = append(order, q)
+		}
+	}
+
+	slices.SortFunc(order, func(a, b int) int {
+		return first[a] - first[b]
+	})
+
+	pos := make([]int, k)
+	best := make([]int, k)
+	for q := 0; q < k; q++ {
+		if first[q] == -1 {
+			best[q] = int(^uint(0) >> 1)
+		} else {
+			best[q] = first[q]
+		}
+	}
+
+	ans := 0
+	for i, x := range nums {
+		a := x % k
+		if a < 0 {
+			a += k
+		}
+
+		for pos[a] < len(order) && first[order[pos[a]]] <= i {
+			q := order[pos[a]]
+			pos[a]++
+			t := (q + 2*a) % k
+			best[t] = min(best[t], first[q])
+		}
+
+		s := p[i+1]
+		if best[s] != int(^uint(0)>>1) {
+			ans = max(ans, i+1-best[s])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4064 Longest Subarray Divisible by K with At Most One Negation II.rs](./4064%20Longest%20Subarray%20Divisible%20by%20K%20with%20At%20Most%20One%20Negation%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let ku = k as usize;
+        let k64 = k as i64;
+        let mut p = vec![0usize; n + 1];
+        for i in 0..n {
+            p[i + 1] = (p[i] as i64 + nums[i] as i64).rem_euclid(k64) as usize;
+        }
+
+        let mut first = vec![usize::MAX; ku];
+        for (i, &rem) in p.iter().enumerate() {
+            if first[rem] == usize::MAX {
+                first[rem] = i;
+            }
+        }
+
+        let mut order: Vec<usize> = (0..ku).filter(|&q| first[q] != usize::MAX).collect();
+        order.sort_unstable_by_key(|&q| first[q]);
+
+        let mut pos = vec![0usize; ku];
+        let mut best = first.clone();
+
+        let mut ans = 0usize;
+        for (i, &x) in nums.iter().enumerate() {
+            let a = (x as i64).rem_euclid(k64) as usize;
+            while pos[a] < order.len() && first[order[pos[a]]] <= i {
+                let q = order[pos[a]];
+                pos[a] += 1;
+                let t = (q + 2 * a) % ku;
+                best[t] = best[t].min(first[q]);
+            }
+            let s = p[i + 1];
+            if best[s] != usize::MAX {
+                ans = ans.max(i + 1 - best[s]);
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4064](https://leetcode.cn/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/) · [LeetCode #4064](https://leetcode.com/problems/longest-subarray-divisible-by-k-with-at-most-one-negation-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-nodes-with-the-highest-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-with-the-highest-score/description/) · [源码文件](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-nodes-with-the-highest-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-with-the-highest-score/description/) | 源码：[JavaScript](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.js) · [Go](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.go) · [Rust](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2049 Count Nodes With the Highest Score.js](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.js)
 
 ```javascript
@@ -182,9 +184,143 @@ function countHighestScoreNodes(parents) {
 }
 ```
 
+### Go
+
+> 源码：[2049 Count Nodes With the Highest Score.go](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-nodes-with-the-highest-score/description/
+
+func countHighestScoreNodes(parents []int) (ans int) {
+	n := len(parents)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[parents[i]] = append(g[parents[i]], i)
+	}
+	mx := 0
+	var dfs func(i, fa int) int
+	dfs = func(i, fa int) int {
+		cnt, score := 1, 1
+		for _, j := range g[i] {
+			if j != fa {
+				t := dfs(j, i)
+				cnt += t
+				score *= t
+			}
+		}
+		if n-cnt > 0 {
+			score *= n - cnt
+		}
+		if mx < score {
+			mx = score
+			ans = 1
+		} else if mx == score {
+			ans++
+		}
+		return cnt
+	}
+	dfs(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2049 Count Nodes With the Highest Score.rs](./2049%20Count%20Nodes%20With%20the%20Highest%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-nodes-with-the-highest-score/description/
+
+use std::cmp::Ordering;
+
+struct Context<'a> {
+    graph: &'a [(u32, u32)],
+    max_score: u64,
+    max_score_count: u32,
+}
+
+impl Context<'_> {
+    fn update_score(&mut self, score: u64) {
+        match score.cmp(&self.max_score) {
+            Ordering::Less => {}
+            Ordering::Equal => self.max_score_count += 1,
+            Ordering::Greater => {
+                self.max_score = score;
+                self.max_score_count = 1;
+            }
+        }
+    }
+}
+
+impl Solution {
+    fn dfs(context: &mut Context, node: u32) -> u32 {
+        let n = context.graph.len() as u32;
+        let (left, right) = context.graph[node as usize];
+        let mut count = 1;
+
+        let score = if left == 0 {
+            u64::from(n - 1)
+        } else {
+            let left_nodes = Self::dfs(context, left);
+
+            count += left_nodes;
+
+            if right == 0 {
+                u64::from(n - 1 - left_nodes) * u64::from(left_nodes)
+            } else {
+                let right_nodes = Self::dfs(context, right);
+
+                count += right_nodes;
+
+                u64::from(n - 1 - left_nodes - right_nodes) * u64::from(left_nodes) * u64::from(right_nodes)
+            }
+        };
+
+        context.update_score(score);
+
+        count
+    }
+
+    pub fn count_highest_score_nodes(parents: Vec<i32>) -> i32 {
+        let mut graph = vec![(0_u32, 0_u32); parents.len()].into_boxed_slice();
+
+        for (node, &parent) in (1..).zip(&parents[1..]) {
+            let parent = &mut graph[parent.cast_unsigned() as usize];
+
+            if parent.0 == 0 {
+                parent.0 = node;
+            } else {
+                parent.1 = node;
+            }
+        }
+
+        drop(parents);
+
+        let mut context = Context {
+            graph: &graph,
+            max_score: 0,
+            max_score_count: 0,
+        };
+
+        let (left, right) = graph[0];
+        let left_count = Self::dfs(&mut context, left);
+        let mut score = u64::from(left_count);
+
+        if right != 0 {
+            score *= u64::from(Self::dfs(&mut context, right));
+        }
+
+        context.update_score(score);
+
+        context.max_score_count as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2049](https://leetcode.cn/problems/count-nodes-with-the-highest-score/description/) · [LeetCode #2049](https://leetcode.com/problems/count-nodes-with-the-highest-score/description/)。

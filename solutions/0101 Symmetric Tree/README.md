@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/symmetric-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/symmetric-tree/description/) · [源码文件](./101%20Symmetric%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/symmetric-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/symmetric-tree/description/) | 源码：[JavaScript](./101%20Symmetric%20Tree.js) · [Go](./101%20Symmetric%20Tree.go) · [Rust](./101%20Symmetric%20Tree.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[101 Symmetric Tree.js](./101%20Symmetric%20Tree.js)
 
 ```javascript
@@ -120,9 +122,90 @@ var isSymmetric = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[101 Symmetric Tree.go](./101%20Symmetric%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/symmetric-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isSymmetric(root *TreeNode) bool {
+	var dfs func(root1, root2 *TreeNode) bool
+	dfs = func(root1, root2 *TreeNode) bool {
+		if root1 == root2 {
+			return true
+		}
+		if root1 == nil || root2 == nil || root1.Val != root2.Val {
+			return false
+		}
+		return dfs(root1.Left, root2.Right) && dfs(root1.Right, root2.Left)
+	}
+	return dfs(root.Left, root.Right)
+}
+```
+
+### Rust
+
+> 源码：[101 Symmetric Tree.rs](./101%20Symmetric%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/symmetric-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn is_symmetric(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        fn dfs(root1: Option<Rc<RefCell<TreeNode>>>, root2: Option<Rc<RefCell<TreeNode>>>) -> bool {
+            match (root1, root2) {
+                (Some(node1), Some(node2)) => {
+                    let node1 = node1.borrow();
+                    let node2 = node2.borrow();
+                    node1.val == node2.val
+                        && dfs(node1.left.clone(), node2.right.clone())
+                        && dfs(node1.right.clone(), node2.left.clone())
+                }
+                (None, None) => true,
+                _ => false,
+            }
+        }
+
+        match root {
+            Some(root) => dfs(root.borrow().left.clone(), root.borrow().right.clone()),
+            None => true,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #101](https://leetcode.cn/problems/symmetric-tree/description/) · [LeetCode #101](https://leetcode.com/problems/symmetric-tree/description/)。

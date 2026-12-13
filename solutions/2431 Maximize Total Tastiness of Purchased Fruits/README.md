@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-total-tastiness-of-purchased-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/description/) · [源码文件](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-total-tastiness-of-purchased-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/description/) | 源码：[JavaScript](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.js) · [Go](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.go) · [Rust](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2431 Maximize Total Tastiness of Purchased Fruits.js](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.js)
 
 ```javascript
@@ -176,10 +178,98 @@ var maxTastiness = function(price, tastiness, maxAmount, maxCoupons) {
 };
 ```
 
+### Go
+
+> 源码：[2431 Maximize Total Tastiness of Purchased Fruits.go](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/description/
+
+func maxTastiness(price []int, tastiness []int, maxAmount int, maxCoupons int) int {
+	n := len(price)
+	f := make([][][]int, n+1)
+	for i := range f {
+		f[i] = make([][]int, maxAmount+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, maxCoupons+1)
+		}
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i == n {
+			return 0
+		}
+		if f[i][j][k] != 0 {
+			return f[i][j][k]
+		}
+		ans := dfs(i+1, j, k)
+		if j >= price[i] {
+			ans = max(ans, dfs(i+1, j-price[i], k)+tastiness[i])
+		}
+		if j >= price[i]/2 && k > 0 {
+			ans = max(ans, dfs(i+1, j-price[i]/2, k-1)+tastiness[i])
+		}
+		f[i][j][k] = ans
+		return ans
+	}
+	return dfs(0, maxAmount, maxCoupons)
+}
+```
+
+### Rust
+
+> 源码：[2431 Maximize Total Tastiness of Purchased Fruits.rs](./2431%20Maximize%20Total%20Tastiness%20of%20Purchased%20Fruits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/description/
+
+impl Solution {
+    pub fn max_tastiness(
+        price: Vec<i32>,
+        tastiness: Vec<i32>,
+        max_amount: i32,
+        max_coupons: i32,
+    ) -> i32 {
+        let n = price.len();
+        let ma = max_amount as usize;
+        let mc = max_coupons as usize;
+        let mut f = vec![vec![vec![-1i32; mc + 1]; ma + 1]; n + 1];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            price: &[i32],
+            tastiness: &[i32],
+            f: &mut [Vec<Vec<i32>>],
+        ) -> i32 {
+            if i == price.len() {
+                return 0;
+            }
+            if f[i][j][k] != -1 {
+                return f[i][j][k];
+            }
+            let mut ans = dfs(i + 1, j, k, price, tastiness, f);
+            let p = price[i] as usize;
+            if j >= p {
+                ans = ans.max(dfs(i + 1, j - p, k, price, tastiness, f) + tastiness[i]);
+            }
+            if j >= p / 2 && k > 0 {
+                ans = ans.max(dfs(i + 1, j - p / 2, k - 1, price, tastiness, f) + tastiness[i]);
+            }
+            f[i][j][k] = ans;
+            ans
+        }
+
+        dfs(0, ma, mc, &price, &tastiness, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2431](https://leetcode.cn/problems/maximize-total-tastiness-of-purchased-fruits/description/) · [LeetCode #2431](https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/description/)。

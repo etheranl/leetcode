@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`回溯`、`背包问题`、`混合背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-dessert-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-dessert-cost/description/) · [源码文件](./1774%20Closest%20Dessert%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-dessert-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-dessert-cost/description/) | 源码：[JavaScript](./1774%20Closest%20Dessert%20Cost.js) · [Go](./1774%20Closest%20Dessert%20Cost.go) · [Rust](./1774%20Closest%20Dessert%20Cost.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1774 Closest Dessert Cost.js](./1774%20Closest%20Dessert%20Cost.js)
 
 ```javascript
@@ -160,9 +162,139 @@ const closestCost = function (baseCosts, toppingCosts, target) {
 };
 ```
 
+### Go
+
+> 源码：[1774 Closest Dessert Cost.go](./1774%20Closest%20Dessert%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-dessert-cost/description/
+
+func closestCost(baseCosts []int, toppingCosts []int, target int) int {
+	arr := []int{}
+	var dfs func(int, int)
+	dfs = func(i, t int) {
+		if i >= len(toppingCosts) {
+			arr = append(arr, t)
+			return
+		}
+		dfs(i+1, t)
+		dfs(i+1, t+toppingCosts[i])
+	}
+	dfs(0, 0)
+	sort.Ints(arr)
+	const inf = 1 << 30
+	ans, d := inf, inf
+	for _, x := range baseCosts {
+		for _, y := range arr {
+			i := sort.SearchInts(arr, target-x-y)
+			for j := i - 1; j < i+1; j++ {
+				if j >= 0 && j < len(arr) {
+					t := abs(x + y + arr[j] - target)
+					if d > t || (d == t && ans > x+y+arr[j]) {
+						d = t
+						ans = x + y + arr[j]
+					}
+				}
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1774 Closest Dessert Cost.rs](./1774%20Closest%20Dessert%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-dessert-cost/description/
+
+use std::slice::Iter;
+
+impl Solution {
+    fn generate_sums_helper(mut iter: Iter<i32>, mut sum: i32, target: &mut Vec<u32>) {
+        while let Some(&value) = iter.next() {
+            Self::generate_sums_helper(iter.clone(), sum, target);
+
+            sum += value;
+
+            Self::generate_sums_helper(iter.clone(), sum, target);
+
+            sum += value;
+        }
+
+        target.push(sum.cast_unsigned());
+    }
+
+    fn generate_sums(values: &[i32]) -> Box<[u32]> {
+        let mut result = Vec::with_capacity(1 << values.len());
+
+        Self::generate_sums_helper(values.iter(), 0, &mut result);
+
+        result.into_boxed_slice()
+    }
+
+    pub fn closest_cost(base_costs: Vec<i32>, topping_costs: Vec<i32>, target: i32) -> i32 {
+        let target = target.cast_unsigned();
+
+        // Note: a better splitting point could be used.
+        let (left, right) = topping_costs.split_at(topping_costs.len() / 2);
+
+        let left_topping_costs = Self::generate_sums(left);
+        let mut right_topping_costs = Self::generate_sums(right);
+
+        right_topping_costs.sort_unstable();
+
+        let mut result = u32::MAX;
+
+        for base_cost in base_costs {
+            for &left_cost in &*left_topping_costs {
+                let current_cost = base_cost.cast_unsigned() + left_cost;
+
+                if let Some(expected_right_cost) = target.checked_sub(current_cost) {
+                    if expected_right_cost == 0 {
+                        return target as _;
+                    }
+
+                    let i = right_topping_costs.partition_point(|&x| x < expected_right_cost);
+
+                    let smaller = right_topping_costs
+                        .get(i.wrapping_sub(1))
+                        .map_or(current_cost, |&right_cost| current_cost + right_cost);
+
+                    if target - smaller <= result.abs_diff(target) {
+                        result = smaller;
+                    }
+
+                    if let Some(&right_cost) = right_topping_costs.get(i) {
+                        let greater = current_cost + right_cost;
+
+                        if greater - target < result.abs_diff(target) {
+                            result = greater;
+                        }
+                    }
+                } else if current_cost - target < result.abs_diff(target) {
+                    result = current_cost;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1774](https://leetcode.cn/problems/closest-dessert-cost/description/) · [LeetCode #1774](https://leetcode.com/problems/closest-dessert-cost/description/)。

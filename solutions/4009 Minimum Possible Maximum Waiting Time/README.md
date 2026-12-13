@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-possible-maximum-waiting-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-possible-maximum-waiting-time/description/) · [源码文件](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-possible-maximum-waiting-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-possible-maximum-waiting-time/description/) | 源码：[JavaScript](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.js) · [Go](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.go) · [Rust](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.rs)
 
 ## 题目描述
 
@@ -182,6 +182,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4009 Minimum Possible Maximum Waiting Time.js](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.js)
 
 ```javascript
@@ -289,10 +291,341 @@ var minMaxWaitingTime = function(demand, fuel) {
 };
 ```
 
+### Go
+
+> 源码：[4009 Minimum Possible Maximum Waiting Time.go](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-possible-maximum-waiting-time/description/
+
+import (
+	"slices"
+	"sort"
+)
+func minMaxWaitingTime11(demand []int, fuel []int) int {
+	type pair struct{ maxNum, bestWaitTime int }
+	type args struct{ i, wait0, wait1, fuel0, fuel1 int }
+	memo := map[args]pair{}
+
+	// 加油机 0 在 wait0 秒后空闲，剩余燃料量 fuel0
+	// 加油机 1 在 wait1 秒后空闲，剩余燃料量 fuel1
+	var dfs func(int, int, int, int, int) pair
+	dfs = func(i, wait0, wait1, fuel0, fuel1 int) pair {
+		if i == len(demand) {
+			return pair{}
+		}
+
+		key := args{i, wait0, wait1, fuel0, fuel1}
+		if p, ok := memo[key]; ok {
+			return p
+		}
+
+		maxNum, bestWaitTime := 0, 0
+		d := demand[i]
+
+		// 选择加油机 0，等 wait0 秒开始加油，加油机 1 的等待时间减少 wait0 秒
+		if d <= fuel0 {
+			p := dfs(i+1, d, max(wait1-wait0, 0), fuel0-d, fuel1)
+			maxNum = p.maxNum + 1
+			bestWaitTime = max(p.bestWaitTime, wait0)
+		}
+
+		// 选择加油机 1，等 wait1 秒开始加油，加油机 0 的等待时间减少 wait1 秒
+		if d <= fuel1 {
+			p := dfs(i+1, max(wait0-wait1, 0), d, fuel0, fuel1-d)
+			num := p.maxNum + 1
+			time := max(p.bestWaitTime, wait1)
+			if num > maxNum || num == maxNum && time < bestWaitTime {
+				maxNum, bestWaitTime = num, time
+			}
+		}
+
+		res := pair{maxNum, bestWaitTime}
+		memo[key] = res
+		return res
+	}
+
+	ans := dfs(0, 0, 0, fuel[0], fuel[1])
+	if ans.maxNum == 0 {
+		return -1
+	}
+	return ans.bestWaitTime
+}
+
+func minMaxWaitingTime(demand []int, fuel []int) int {
+	type pair struct{ maxNum, bestWaitTime int }
+	type args struct{ i, wait1, fuel0, fuel1 int }
+	memo := map[args]pair{}
+
+	var dfs func(int, int, int, int) pair
+	dfs = func(i, wait1, fuel0, fuel1 int) pair {
+		if i == len(demand) {
+			return pair{}
+		}
+
+		key := args{i, wait1, fuel0, fuel1}
+		if p, ok := memo[key]; ok {
+			return p
+		}
+
+		maxNum, bestWaitTime := 0, 0
+		wait0 := 0
+		if i > 0 {
+			wait0 = demand[i-1]
+		}
+		d := demand[i]
+
+		// 跟在车 i-1 后面加油
+		if d <= fuel0 {
+			p := dfs(i+1, max(wait1-wait0, 0), fuel0-d, fuel1)
+			maxNum = p.maxNum + 1
+			bestWaitTime = max(p.bestWaitTime, wait0)
+		}
+
+		// 不跟在车 i-1 后面加油
+		if d <= fuel1 {
+			p := dfs(i+1, max(wait0-wait1, 0), fuel1-d, fuel0) // 注意这里交换了 fuel0 和 fuel1
+			num := p.maxNum + 1
+			time := max(p.bestWaitTime, wait1)
+			if num > maxNum || num == maxNum && time < bestWaitTime {
+				maxNum, bestWaitTime = num, time
+			}
+		}
+
+		res := pair{maxNum, bestWaitTime}
+		memo[key] = res
+		return res
+	}
+
+	ans := dfs(0, 0, fuel[0], fuel[1])
+	if ans.maxNum == 0 {
+		return -1
+	}
+	return ans.bestWaitTime
+}
+
+func minMaxWaitingTime21(demand []int, fuel []int) int {
+	// 1. 求出最多能服务的车辆数 maxCars
+	type fuelArgs struct{ i, fuel0, fuel1 int }
+	memo := map[fuelArgs]int{}
+
+	var calcMaxCars func(int, int, int) int
+	calcMaxCars = func(i, fuel0, fuel1 int) (res int) {
+		if i == len(demand) {
+			return 0
+		}
+
+		args := fuelArgs{i, fuel0, fuel1}
+		if v, ok := memo[args]; ok {
+			return v
+		}
+
+		d := demand[i]
+		if d <= fuel0 {
+			res = calcMaxCars(i+1, fuel0-d, fuel1) + 1
+		}
+		if d <= fuel1 {
+			res = max(res, calcMaxCars(i+1, fuel0, fuel1-d)+1)
+		}
+
+		memo[args] = res
+		return
+	}
+
+	maxCars := calcMaxCars(0, fuel[0], fuel[1])
+	if maxCars == 0 {
+		return -1
+	}
+
+	// 2. 二分最大等待时间
+	ans := sort.Search(slices.Max(demand), func(maxWaitingTime int) bool {
+		// 3. 判断在最大等待时间 <= maxWaitingTime 的约束下，能否服务 maxCars 辆车
+		type state struct{ i, wait0, wait1, fuel0, fuel1 int }
+		vis := map[state]bool{}
+
+		// 加油机 0 在 wait0 秒后空闲，剩余燃料量 fuel0
+		// 加油机 1 在 wait1 秒后空闲，剩余燃料量 fuel1
+		var dfs func(int, int, int, int, int) bool
+		dfs = func(i, wait0, wait1, fuel0, fuel1 int) bool {
+			if i == maxCars {
+				return true
+			}
+
+			st := state{i, wait0, wait1, fuel0, fuel1}
+			if vis[st] {
+				return false
+			}
+			vis[st] = true
+
+			d := demand[i]
+
+			// 选择加油机 0，等 wait0 秒开始加油，加油机 1 的等待时间减少 wait0 秒
+			if wait0 <= maxWaitingTime && d <= fuel0 &&
+				dfs(i+1, d, max(wait1-wait0, 0), fuel0-d, fuel1) {
+				return true
+			}
+
+			// 选择加油机 1，等 wait1 秒开始加油，加油机 0 的等待时间减少 wait1 秒
+			if wait1 <= maxWaitingTime && d <= fuel1 &&
+				dfs(i+1, max(wait0-wait1, 0), d, fuel0, fuel1-d) {
+				return true
+			}
+
+			return false
+		}
+
+		return dfs(0, 0, 0, fuel[0], fuel[1])
+	})
+	return ans
+}
+
+func minMaxWaitingTime22(demand []int, fuel []int) int {
+	// 1. 求出最多能服务的车辆数 maxCars
+	type fuelArgs struct{ i, fuel0, fuel1 int }
+	memo := map[fuelArgs]int{}
+
+	var calcMaxCars func(int, int, int) int
+	calcMaxCars = func(i, fuel0, fuel1 int) (res int) {
+		if i == len(demand) {
+			return 0
+		}
+
+		args := fuelArgs{i, fuel0, fuel1}
+		if v, ok := memo[args]; ok {
+			return v
+		}
+
+		d := demand[i]
+		if d <= fuel0 {
+			res = calcMaxCars(i+1, fuel0-d, fuel1) + 1
+		}
+		if d <= fuel1 {
+			res = max(res, calcMaxCars(i+1, fuel0, fuel1-d)+1)
+		}
+
+		memo[args] = res
+		return
+	}
+
+	maxCars := calcMaxCars(0, fuel[0], fuel[1])
+	if maxCars == 0 {
+		return -1
+	}
+
+	// 2. 二分最大等待时间
+	ans := sort.Search(slices.Max(demand), func(maxWaitingTime int) bool {
+		// 3. 判断在最大等待时间 <= maxWaitingTime 的约束下，能否服务 maxCars 辆车
+		type state struct{ i, wait1, fuel0, fuel1 int }
+		vis := map[state]bool{}
+
+		var dfs func(int, int, int, int) bool
+		dfs = func(i, wait1, fuel0, fuel1 int) bool {
+			if i == maxCars {
+				return true
+			}
+
+			st := state{i, wait1, fuel0, fuel1}
+			if vis[st] {
+				return false
+			}
+			vis[st] = true
+
+			wait0 := 0
+			if i > 0 {
+				wait0 = demand[i-1]
+			}
+			d := demand[i]
+
+			// 跟在车 i-1 后面加油
+			if wait0 <= maxWaitingTime && d <= fuel0 &&
+				dfs(i+1, max(wait1-wait0, 0), fuel0-d, fuel1) {
+				return true
+			}
+
+			// 不跟在车 i-1 后面加油
+			if wait1 <= maxWaitingTime && d <= fuel1 &&
+				dfs(i+1, max(wait0-wait1, 0), fuel1-d, fuel0) { // 注意这里交换了 fuel0 和 fuel1
+				return true
+			}
+
+			return false
+		}
+
+		return dfs(0, 0, fuel[0], fuel[1])
+	})
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4009 Minimum Possible Maximum Waiting Time.rs](./4009%20Minimum%20Possible%20Maximum%20Waiting%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-possible-maximum-waiting-time/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn dfs(
+        i: usize,
+        wait1: i32,
+        fuel0: i32,
+        fuel1: i32,
+        demand: &[i32],
+        memo: &mut HashMap<(usize, i32, i32, i32), (i32, i32)>,
+    ) -> (i32, i32) {
+        if i == demand.len() {
+            return (0, 0);
+        }
+
+        let key = (i, wait1, fuel0, fuel1);
+        if let Some(&res) = memo.get(&key) {
+            return res;
+        }
+
+        let (mut max_num, mut best_wait_time) = (0, 0);
+        let wait0 = if i > 0 { demand[i - 1] } else { 0 };
+        let d = demand[i];
+
+        if d <= fuel0 {
+            let (p_num, p_wait) = Self::dfs(i + 1, (wait1 - wait0).max(0), fuel0 - d, fuel1, demand, memo);
+            max_num = p_num + 1;
+            best_wait_time = p_wait.max(wait0);
+        }
+
+        if d <= fuel1 {
+            let (p_num, p_wait) = Self::dfs(i + 1, (wait0 - wait1).max(0), fuel1 - d, fuel0, demand, memo);
+            let num = p_num + 1;
+            let time = p_wait.max(wait1);
+            if num > max_num || (num == max_num && time < best_wait_time) {
+                max_num = num;
+                best_wait_time = time;
+            }
+        }
+
+        let res = (max_num, best_wait_time);
+        memo.insert(key, res);
+        res
+    }
+
+    pub fn min_max_waiting_time(demand: Vec<i32>, fuel: Vec<i32>) -> i32 {
+        let mut memo = HashMap::new();
+        let (max_num, best_wait_time) = Self::dfs(0, 0, fuel[0], fuel[1], &demand, &mut memo);
+        if max_num == 0 {
+            -1
+        } else {
+            best_wait_time
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4009](https://leetcode.cn/problems/minimum-possible-maximum-waiting-time/description/) · [LeetCode #4009](https://leetcode.com/problems/minimum-possible-maximum-waiting-time/description/)。

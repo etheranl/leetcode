@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/widest-pair-of-indices-with-equal-range-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/widest-pair-of-indices-with-equal-range-sum/description/) · [源码文件](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/widest-pair-of-indices-with-equal-range-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/widest-pair-of-indices-with-equal-range-sum/description/) | 源码：[JavaScript](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.js) · [Go](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.go) · [Rust](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1983 Widest Pair of Indices With Equal Range Sum.js](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.js)
 
 ```javascript
@@ -140,9 +142,59 @@ function widestPairOfIndices(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[1983 Widest Pair of Indices With Equal Range Sum.go](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/widest-pair-of-indices-with-equal-range-sum/description/
+
+func widestPairOfIndices(nums1 []int, nums2 []int) (ans int) {
+	d := map[int]int{0: -1}
+	s := 0
+	for i := range nums1 {
+		s += nums1[i] - nums2[i]
+		if j, ok := d[s]; ok {
+			ans = max(ans, i-j)
+		} else {
+			d[s] = i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1983 Widest Pair of Indices With Equal Range Sum.rs](./1983%20Widest%20Pair%20of%20Indices%20With%20Equal%20Range%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/widest-pair-of-indices-with-equal-range-sum/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn widest_pair_of_indices(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut first_seen: HashMap<i64, isize> = HashMap::new();
+        first_seen.insert(0, -1);
+        let mut s = 0i64;
+        let mut ans = 0i32;
+        for (i, (&a, &b)) in nums1.iter().zip(nums2.iter()).enumerate() {
+            s += (a - b) as i64;
+            if let Some(&j) = first_seen.get(&s) {
+                ans = ans.max((i as isize - j) as i32);
+            } else {
+                first_seen.insert(s, i as isize);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1983](https://leetcode.cn/problems/widest-pair-of-indices-with-equal-range-sum/description/) · [LeetCode #1983](https://leetcode.com/problems/widest-pair-of-indices-with-equal-range-sum/description/)。

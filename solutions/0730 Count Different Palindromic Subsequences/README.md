@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-different-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-different-palindromic-subsequences/description/) · [源码文件](./730%20Count%20Different%20Palindromic%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-different-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-different-palindromic-subsequences/description/) | 源码：[JavaScript](./730%20Count%20Different%20Palindromic%20Subsequences.js) · [Go](./730%20Count%20Different%20Palindromic%20Subsequences.go) · [Rust](./730%20Count%20Different%20Palindromic%20Subsequences.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[730 Count Different Palindromic Subsequences.js](./730%20Count%20Different%20Palindromic%20Subsequences.js)
 
 ```javascript
@@ -135,10 +137,127 @@ var countPalindromicSubsequences = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[730 Count Different Palindromic Subsequences.go](./730%20Count%20Different%20Palindromic%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-different-palindromic-subsequences/description/
+
+func countPalindromicSubsequences(s string) int {
+	mod := int(1e9) + 7
+	n := len(s)
+	dp := make([][][]int, n)
+	for i := range dp {
+		dp[i] = make([][]int, n)
+		for j := range dp[i] {
+			dp[i][j] = make([]int, 4)
+		}
+	}
+	for i, c := range s {
+		dp[i][i][c-'a'] = 1
+	}
+	for l := 2; l <= n; l++ {
+		for i := 0; i+l <= n; i++ {
+			j := i + l - 1
+			for _, c := range [4]byte{'a', 'b', 'c', 'd'} {
+				k := int(c - 'a')
+				if s[i] == c && s[j] == c {
+					dp[i][j][k] = 2 + (dp[i+1][j-1][0]+dp[i+1][j-1][1]+dp[i+1][j-1][2]+dp[i+1][j-1][3])%mod
+				} else if s[i] == c {
+					dp[i][j][k] = dp[i][j-1][k]
+				} else if s[j] == c {
+					dp[i][j][k] = dp[i+1][j][k]
+				} else {
+					dp[i][j][k] = dp[i+1][j-1][k]
+				}
+			}
+		}
+	}
+	ans := 0
+	for _, v := range dp[0][n-1] {
+		ans += v
+	}
+	return ans % mod
+}
+```
+
+### Rust
+
+> 源码：[730 Count Different Palindromic Subsequences.rs](./730%20Count%20Different%20Palindromic%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-different-palindromic-subsequences/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn count_palindromic_subsequences(s: String) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let s = s.into_bytes();
+        let n = s.len();
+
+        if n < 3 {
+            n as _
+        } else {
+            let columns = n - 2;
+            let mut cache = vec![0; columns * columns];
+            let mut window = [VecDeque::new(), VecDeque::new(), VecDeque::new(), VecDeque::new()];
+
+            for length in 3..=n {
+                let (left, right) = s.split_at(length);
+
+                for (i, &c) in left.iter().enumerate() {
+                    window[usize::from(c) - usize::from(b'a')].push_back(i);
+                }
+
+                let mut window_start = 0;
+                let mut iter = (length..).zip(s.iter().zip(right));
+
+                loop {
+                    let mut count = 0;
+
+                    for indices in &window {
+                        if let Some(&first) = indices.front() {
+                            let last = *indices.back().unwrap();
+                            let range = last - first;
+
+                            count += if range < 4 {
+                                range as u64 + 1
+                            } else {
+                                cache[columns * (range - 4) + first + 1] + 2
+                            };
+                        }
+                    }
+
+                    cache[columns * (length - 3) + window_start] = count % MODULUS;
+
+                    if let Some((i, (&old, &new))) = iter.next() {
+                        window[usize::from(old) - usize::from(b'a')].pop_front();
+                        window[usize::from(new) - usize::from(b'a')].push_back(i);
+                        window_start += 1;
+                    } else {
+                        break;
+                    }
+                }
+
+                for indices in &mut window {
+                    indices.clear();
+                }
+            }
+
+            cache[columns * (n - 3)] as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #730](https://leetcode.cn/problems/count-different-palindromic-subsequences/description/) · [LeetCode #730](https://leetcode.com/problems/count-different-palindromic-subsequences/description/)。

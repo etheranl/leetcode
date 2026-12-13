@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/plus-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plus-one/description/) · [源码文件](./66%20Plus%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/plus-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plus-one/description/) | 源码：[JavaScript](./66%20Plus%20One.js) · [Go](./66%20Plus%20One.go) · [Rust](./66%20Plus%20One.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[66 Plus One.js](./66%20Plus%20One.js)
 
 ```javascript
@@ -131,9 +133,52 @@ var plusOne = function (digits) {
 console.log(plusOne([9, 9, 9, 9]));
 ```
 
+### Go
+
+> 源码：[66 Plus One.go](./66%20Plus%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/plus-one/description/
+
+func plusOne(digits []int) []int {
+	n := len(digits)
+	for i := n - 1; i >= 0; i-- {
+		digits[i]++
+		digits[i] %= 10
+		if digits[i] != 0 {
+			return digits
+		}
+	}
+	return append([]int{1}, digits...)
+}
+```
+
+### Rust
+
+> 源码：[66 Plus One.rs](./66%20Plus%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/plus-one/description/
+
+impl Solution {
+    pub fn plus_one(mut digits: Vec<i32>) -> Vec<i32> {
+        let n = digits.len();
+        for i in (0..n).rev() {
+            digits[i] += 1;
+            if 10 > digits[i] {
+                return digits;
+            }
+            digits[i] %= 10;
+        }
+        digits.insert(0, 1);
+        digits
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #66](https://leetcode.cn/problems/plus-one/description/) · [LeetCode #66](https://leetcode.com/problems/plus-one/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-phone-directory/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-phone-directory/description/) · [源码文件](./379%20Design%20Phone%20Directory.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-phone-directory/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-phone-directory/description/) | 源码：[JavaScript](./379%20Design%20Phone%20Directory.js) · [Go](./379%20Design%20Phone%20Directory.go) · [Rust](./379%20Design%20Phone%20Directory.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[379 Design Phone Directory.js](./379%20Design%20Phone%20Directory.js)
 
 ```javascript
@@ -134,9 +136,93 @@ class PhoneDirectory {
 }
 ```
 
+### Go
+
+> 源码：[379 Design Phone Directory.go](./379%20Design%20Phone%20Directory.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-phone-directory/description/
+
+type PhoneDirectory struct {
+	available map[int]bool
+}
+
+func Constructor(maxNumbers int) PhoneDirectory {
+	available := make(map[int]bool)
+	for i := 0; i < maxNumbers; i++ {
+		available[i] = true
+	}
+	return PhoneDirectory{available}
+}
+
+func (this *PhoneDirectory) Get() int {
+	for k := range this.available {
+		delete(this.available, k)
+		return k
+	}
+	return -1
+}
+
+func (this *PhoneDirectory) Check(number int) bool {
+	_, ok := this.available[number]
+	return ok
+}
+
+func (this *PhoneDirectory) Release(number int) {
+	this.available[number] = true
+}
+
+/**
+ * Your PhoneDirectory object will be instantiated and called as such:
+ * obj := Constructor(maxNumbers);
+ * param_1 := obj.Get();
+ * param_2 := obj.Check(number);
+ * obj.Release(number);
+ */
+```
+
+### Rust
+
+> 源码：[379 Design Phone Directory.rs](./379%20Design%20Phone%20Directory.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-phone-directory/description/
+
+use std::collections::HashSet;
+
+struct PhoneDirectory {
+    available: HashSet<i32>,
+}
+
+impl PhoneDirectory {
+    fn new(max_numbers: i32) -> Self {
+        let available = (0..max_numbers).collect();
+        PhoneDirectory { available }
+    }
+
+    fn get(&mut self) -> i32 {
+        if let Some(&x) = self.available.iter().next() {
+            self.available.remove(&x);
+            x
+        } else {
+            -1
+        }
+    }
+
+    fn check(&self, number: i32) -> bool {
+        self.available.contains(&number)
+    }
+
+    fn release(&mut self, number: i32) {
+        self.available.insert(number);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #379](https://leetcode.cn/problems/design-phone-directory/description/) · [LeetCode #379](https://leetcode.com/problems/design-phone-directory/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/description/) · [源码文件](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/description/) | 源码：[JavaScript](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.js) · [Go](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.go) · [Rust](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[698 Partition to K Equal Sum Subsets.js](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.js)
 
 ```javascript
@@ -128,9 +130,116 @@ function canPartitionKSubsets(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[698 Partition to K Equal Sum Subsets.go](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-to-k-equal-sum-subsets/description/
+
+func canPartitionKSubsets(nums []int, k int) bool {
+	s := 0
+	for _, v := range nums {
+		s += v
+	}
+	if s%k != 0 {
+		return false
+	}
+	s /= k
+	cur := make([]int, k)
+	n := len(nums)
+
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i == n {
+			return true
+		}
+		for j := 0; j < k; j++ {
+			if j > 0 && cur[j] == cur[j-1] {
+				continue
+			}
+			cur[j] += nums[i]
+			if cur[j] <= s && dfs(i+1) {
+				return true
+			}
+			cur[j] -= nums[i]
+		}
+		return false
+	}
+
+	sort.Sort(sort.Reverse(sort.IntSlice(nums)))
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[698 Partition to K Equal Sum Subsets.rs](./698%20Partition%20to%20K%20Equal%20Sum%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-to-k-equal-sum-subsets/description/
+
+impl Solution {
+    fn helper(nums: &mut [i32], candidates: usize, current_target: i32, base_target: i32, count: i32) -> bool {
+        if current_target == 0 {
+            if count == 1 {
+                true
+            } else {
+                let (&mut first, rest) = nums.split_first_mut().unwrap();
+                let rest_len = rest.len();
+
+                Self::helper(rest, rest_len, base_target - first, base_target, count - 1)
+            }
+        } else if candidates == 0 {
+            false
+        } else {
+            let (&mut first, rest) = nums.split_first_mut().unwrap();
+
+            if first <= current_target && Self::helper(rest, candidates - 1, current_target - first, base_target, count)
+            {
+                true
+            } else {
+                nums.swap(0, candidates - 1);
+
+                let result = Self::helper(nums, candidates - 1, current_target, base_target, count);
+
+                nums.swap(0, candidates - 1);
+
+                result
+            }
+        }
+    }
+
+    pub fn can_partition_k_subsets(nums: Vec<i32>, k: i32) -> bool {
+        if k == 1 {
+            true
+        } else {
+            let sum = nums.iter().sum::<i32>();
+
+            if sum % k == 0 {
+                let target = sum / k;
+
+                if nums.iter().all(|&x| x <= target) {
+                    let mut nums = nums;
+                    let (&mut first, rest) = nums.split_first_mut().unwrap();
+                    let rest_len = rest.len();
+
+                    Self::helper(rest, rest_len, target - first, target, k - 1)
+                } else {
+                    false
+                }
+            } else {
+                false
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #698](https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/description/) · [LeetCode #698](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/description/)。

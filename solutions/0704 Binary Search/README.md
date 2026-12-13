@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search/description/) · [源码文件](./704%20Binary%20Search.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-search/description/) | 源码：[JavaScript](./704%20Binary%20Search.js) · [Go](./704%20Binary%20Search.go) · [Rust](./704%20Binary%20Search.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[704 Binary Search.js](./704%20Binary%20Search.js)
 
 ```javascript
@@ -126,9 +128,61 @@ var search = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[704 Binary Search.go](./704%20Binary%20Search.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-search/description/
+
+func search(nums []int, target int) int {
+	l, r := 0, len(nums)-1
+	for l < r {
+		mid := (l + r) >> 1
+		if nums[mid] >= target {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	if nums[l] == target {
+		return l
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[704 Binary Search.rs](./704%20Binary%20Search.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-search/description/
+
+impl Solution {
+    pub fn search(nums: Vec<i32>, target: i32) -> i32 {
+        let mut l: usize = 0;
+        let mut r: usize = nums.len() - 1;
+        while l < r {
+            let mid = (l + r) >> 1;
+            if nums[mid] >= target {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if nums[l] == target {
+            l as i32
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #704](https://leetcode.cn/problems/binary-search/description/) · [LeetCode #704](https://leetcode.com/problems/binary-search/description/)。

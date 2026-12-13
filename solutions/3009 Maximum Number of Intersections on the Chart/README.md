@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`几何`、`数组`、`哈希表`、`数学`、`排序`、`扫描线`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-intersections-on-the-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-intersections-on-the-chart/description/) · [源码文件](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-intersections-on-the-chart/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-intersections-on-the-chart/description/) | 源码：[JavaScript](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.js) · [Go](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.go) · [Rust](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3009 Maximum Number of Intersections on the Chart.js](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.js)
 
 ```javascript
@@ -115,10 +117,89 @@ var maxIntersectionCount = function(y) {
 };
 ```
 
+### Go
+
+> 源码：[3009 Maximum Number of Intersections on the Chart.go](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-intersections-on-the-chart/description/
+
+func maxIntersectionCount(y []int) (ans int) {
+	n := len(y)
+	line := map[int]int{}
+	for i := 1; i < n; i++ {
+		start := 2 * y[i-1]
+		end := 2 * y[i]
+		if i != n-1 {
+			if y[i] > y[i-1] {
+				end--
+			} else {
+				end++
+			}
+		}
+		a, b := min(start, end), max(start, end)
+		line[a]++
+		line[b+1]--
+	}
+	keys := make([]int, 0, len(line))
+	for k := range line {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+	intersection := 0
+	for _, k := range keys {
+		intersection += line[k]
+		if ans < intersection {
+			ans = intersection
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3009 Maximum Number of Intersections on the Chart.rs](./3009%20Maximum%20Number%20of%20Intersections%20on%20the%20Chart.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-intersections-on-the-chart/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn max_intersection_count(y: Vec<i32>) -> i32 {
+        let n = y.len();
+        let mut line: BTreeMap<i64, i32> = BTreeMap::new();
+        for i in 1..n {
+            let start = 2 * y[i - 1] as i64;
+            let mut end = 2 * y[i] as i64;
+            if i != n - 1 {
+                if y[i] > y[i - 1] {
+                    end -= 1;
+                } else {
+                    end += 1;
+                }
+            }
+            let a = start.min(end);
+            let b = start.max(end);
+            *line.entry(a).or_insert(0) += 1;
+            *line.entry(b + 1).or_insert(0) -= 1;
+        }
+        let mut ans = 0;
+        let mut intersection = 0;
+        for &delta in line.values() {
+            intersection += delta;
+            ans = ans.max(intersection);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3009](https://leetcode.cn/problems/maximum-number-of-intersections-on-the-chart/description/) · [LeetCode #3009](https://leetcode.com/problems/maximum-number-of-intersections-on-the-chart/description/)。

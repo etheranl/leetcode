@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/description/) · [源码文件](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/description/) | 源码：[JavaScript](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.js) · [Go](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.go) · [Rust](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1160 Find Words That Can Be Formed by Characters.js](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.js)
 
 ```javascript
@@ -127,9 +129,84 @@ function countCharacters(words, chars) {
 }
 ```
 
+### Go
+
+> 源码：[1160 Find Words That Can Be Formed by Characters.go](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/description/
+
+func countCharacters(words []string, chars string) (ans int) {
+	cnt := [26]int{}
+	for _, c := range chars {
+		cnt[c-'a']++
+	}
+	for _, w := range words {
+		wc := [26]int{}
+		ok := true
+		for _, c := range w {
+			c -= 'a'
+			wc[c]++
+			if wc[c] > cnt[c] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans += len(w)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1160 Find Words That Can Be Formed by Characters.rs](./1160%20Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/description/
+
+impl Solution {
+    fn count_chars(s: &str) -> [u16; 26] {
+        let mut result = [0; 26];
+
+        for c in s.bytes() {
+            result[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        result
+    }
+
+    pub fn count_characters(words: Vec<String>, chars: String) -> i32 {
+        let chars = Self::count_chars(&chars);
+        let mut result = 0;
+
+        'outer: for word in &words {
+            let mut available = chars;
+
+            for c in word.bytes() {
+                let count = &mut available[usize::from(c) - usize::from(b'a')];
+
+                if *count == 0 {
+                    continue 'outer;
+                }
+
+                *count -= 1;
+            }
+
+            result += word.len();
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1160](https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/description/) · [LeetCode #1160](https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rings-and-rods/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rings-and-rods/description/) · [源码文件](./2103%20Rings%20and%20Rods.js)
+> [力扣中文题面](https://leetcode.cn/problems/rings-and-rods/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rings-and-rods/description/) | 源码：[JavaScript](./2103%20Rings%20and%20Rods.js) · [Go](./2103%20Rings%20and%20Rods.go) · [Rust](./2103%20Rings%20and%20Rods.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2103 Rings and Rods.js](./2103%20Rings%20and%20Rods.js)
 
 ```javascript
@@ -145,9 +147,62 @@ function countPoints(rings) {
 }
 ```
 
+### Go
+
+> 源码：[2103 Rings and Rods.go](./2103%20Rings%20and%20Rods.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rings-and-rods/description/
+
+func countPoints(rings string) (ans int) {
+	d := ['Z']int{'R': 1, 'G': 2, 'B': 4}
+	mask := [10]int{}
+	for i, n := 0, len(rings); i < n; i += 2 {
+		c := rings[i]
+		j := int(rings[i+1] - '0')
+		mask[j] |= d[c]
+	}
+	for _, x := range mask {
+		if x == 7 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2103 Rings and Rods.rs](./2103%20Rings%20and%20Rods.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rings-and-rods/description/
+
+impl Solution {
+    pub fn count_points(rings: String) -> i32 {
+        let mut d: [i32; 90] = [0; 90];
+        d['R' as usize] = 1;
+        d['G' as usize] = 2;
+        d['B' as usize] = 4;
+
+        let mut mask: [i32; 10] = [0; 10];
+
+        let cs: Vec<char> = rings.chars().collect();
+
+        for i in (0..cs.len()).step_by(2) {
+            let c = cs[i] as usize;
+            let j = (cs[i + 1] as usize) - ('0' as usize);
+            mask[j] |= d[c];
+        }
+
+        mask.iter().filter(|&&x| x == 7).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2103](https://leetcode.cn/problems/rings-and-rods/description/) · [LeetCode #2103](https://leetcode.com/problems/rings-and-rods/description/)。

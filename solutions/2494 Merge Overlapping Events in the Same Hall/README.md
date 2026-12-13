@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-overlapping-events-in-the-same-hall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-overlapping-events-in-the-same-hall/description/) · [源码文件](./2494%20Merge%20Overlapping%20Events%20in%20the%20Same%20Hall.sql)
+> [力扣中文题面](https://leetcode.cn/problems/merge-overlapping-events-in-the-same-hall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-overlapping-events-in-the-same-hall/description/) | 源码：[SQL](./2494%20Merge%20Overlapping%20Events%20in%20the%20Same%20Hall.sql)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2494 Merge Overlapping Events in the Same Hall.sql](./2494%20Merge%20Overlapping%20Events%20in%20the%20Same%20Hall.sql)
 
 ```sql
@@ -145,5 +147,5 @@ GROUP BY hall_id, gid;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2494](https://leetcode.cn/problems/merge-overlapping-events-in-the-same-hall/description/) · [LeetCode #2494](https://leetcode.com/problems/merge-overlapping-events-in-the-same-hall/description/)。

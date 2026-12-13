@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-changes-to-make-k-semi-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/description/) · [源码文件](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-changes-to-make-k-semi-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/description/) | 源码：[JavaScript](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.js) · [Go](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.go) · [Rust](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2911 Minimum Changes to Make K Semi-palindromes.js](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.js)
 
 ```javascript
@@ -177,9 +179,111 @@ function minimumChanges(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2911 Minimum Changes to Make K Semi-palindromes.go](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/description/
+
+func minimumChanges(s string, k int) int {
+	n := len(s)
+	g := make([][]int, n+1)
+	f := make([][]int, n+1)
+	const inf int = 1 << 30
+	for i := range g {
+		g[i] = make([]int, n+1)
+		f[i] = make([]int, k+1)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := i; j <= n; j++ {
+			m := j - i + 1
+			for d := 1; d < m; d++ {
+				if m%d == 0 {
+					cnt := 0
+					for l := 0; l < m; l++ {
+						r := (m/d-1-l/d)*d + l%d
+						if l >= r {
+							break
+						}
+						if s[i-1+l] != s[i-1+r] {
+							cnt++
+						}
+					}
+					g[i][j] = min(g[i][j], cnt)
+				}
+			}
+		}
+	}
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= k; j++ {
+			for h := 0; h < i-1; h++ {
+				f[i][j] = min(f[i][j], f[h][j-1]+g[h+1][i])
+			}
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[2911 Minimum Changes to Make K Semi-palindromes.rs](./2911%20Minimum%20Changes%20to%20Make%20K%20Semi-palindromes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/description/
+
+impl Solution {
+    pub fn minimum_changes(s: String, k: i32) -> i32 {
+        const INF: i32 = 1 << 30;
+        let s = s.as_bytes();
+        let n = s.len();
+        let k = k as usize;
+        let mut g = vec![vec![INF; n + 1]; n + 1];
+        for i in 1..=n {
+            for j in i..=n {
+                let m = j - i + 1;
+                for d in 1..m {
+                    if m % d == 0 {
+                        let mut cnt = 0;
+                        for l in 0..m {
+                            let r = (m / d - 1 - l / d) * d + l % d;
+                            if l >= r {
+                                break;
+                            }
+                            if s[i - 1 + l] != s[i - 1 + r] {
+                                cnt += 1;
+                            }
+                        }
+                        g[i][j] = g[i][j].min(cnt);
+                    }
+                }
+            }
+        }
+        let mut f = vec![vec![INF; k + 1]; n + 1];
+        f[0][0] = 0;
+        for i in 1..=n {
+            for j in 1..=k {
+                for h in 0..i.saturating_sub(1) {
+                    f[i][j] = f[i][j].min(f[h][j - 1] + g[h + 1][i]);
+                }
+            }
+        }
+        f[n][k]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2911](https://leetcode.cn/problems/minimum-changes-to-make-k-semi-palindromes/description/) · [LeetCode #2911](https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/redundant-connection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/redundant-connection-ii/description/) · [源码文件](./685%20Redundant%20Connection%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/redundant-connection-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/redundant-connection-ii/description/) | 源码：[JavaScript](./685%20Redundant%20Connection%20II.js) · [Go](./685%20Redundant%20Connection%20II.go) · [Rust](./685%20Redundant%20Connection%20II.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[685 Redundant Connection II.js](./685%20Redundant%20Connection%20II.js)
 
 ```javascript
@@ -199,9 +201,125 @@ var findRedundantDirectedConnection = function (edges) {
 };
 ```
 
+### Go
+
+> 源码：[685 Redundant Connection II.go](./685%20Redundant%20Connection%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/redundant-connection-ii/description/
+
+func findRedundantDirectedConnection(edges [][]int) []int {
+	n := len(edges)
+	ind := make([]int, n)
+	for _, e := range edges {
+		ind[e[1]-1]++
+	}
+	dup := []int{}
+	for i, e := range edges {
+		if ind[e[1]-1] == 2 {
+			dup = append(dup, i)
+		}
+	}
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	if len(dup) > 0 {
+		for i, e := range edges {
+			if i == dup[1] {
+				continue
+			}
+			pu, pv := find(e[0]-1), find(e[1]-1)
+			if pu == pv {
+				return edges[dup[0]]
+			}
+			p[pu] = pv
+		}
+		return edges[dup[1]]
+	}
+	for _, e := range edges {
+		pu, pv := find(e[0]-1), find(e[1]-1)
+		if pu == pv {
+			return e
+		}
+		p[pu] = pv
+	}
+	return nil
+}
+```
+
+### Rust
+
+> 源码：[685 Redundant Connection II.rs](./685%20Redundant%20Connection%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/redundant-connection-ii/description/
+
+impl Solution {
+    fn get_root(roots: &mut [i32], node: i32) -> i32 {
+        let index = (node - 1) as usize;
+        let parent = roots[index];
+
+        if parent == 0 {
+            node
+        } else {
+            let root = Self::get_root(roots, parent);
+
+            roots[index] = root;
+
+            root
+        }
+    }
+
+    pub fn find_redundant_directed_connection(edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut roots = vec![0; edges.len()];
+        let mut parents = vec![0; edges.len()];
+        let mut first = [0, 0];
+        let mut second = [0, 0];
+        let mut last = [0, 0];
+
+        for edge in edges {
+            let [from, to] = edge.as_slice().try_into().unwrap();
+            let parent = &mut parents[(to - 1) as usize];
+
+            if *parent == 0 {
+                *parent = from;
+
+                let root = Self::get_root(&mut roots, from);
+
+                if root == to {
+                    last = [from, to];
+                } else {
+                    roots[(to - 1) as usize] = from;
+                }
+            } else {
+                first = [*parent, to];
+                second = [from, to];
+            }
+        }
+
+        if first == [0, 0] {
+            last.to_vec()
+        } else if last == [0, 0] {
+            second.to_vec()
+        } else {
+            first.to_vec()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #685](https://leetcode.cn/problems/redundant-connection-ii/description/) · [LeetCode #685](https://leetcode.com/problems/redundant-connection-ii/description/)。

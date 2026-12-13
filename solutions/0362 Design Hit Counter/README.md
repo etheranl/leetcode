@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数组`、`二分查找`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-hit-counter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-hit-counter/description/) · [源码文件](./362%20Design%20Hit%20Counter.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-hit-counter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-hit-counter/description/) | 源码：[JavaScript](./362%20Design%20Hit%20Counter.js) · [Go](./362%20Design%20Hit%20Counter.go) · [Rust](./362%20Design%20Hit%20Counter.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[362 Design Hit Counter.js](./362%20Design%20Hit%20Counter.js)
 
 ```javascript
@@ -130,9 +132,84 @@ class HitCounter {
 }
 ```
 
+### Go
+
+> 源码：[362 Design Hit Counter.go](./362%20Design%20Hit%20Counter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-hit-counter/description/
+
+type HitCounter struct {
+	ts []int
+}
+
+func Constructor() HitCounter {
+	return HitCounter{}
+}
+
+func (this *HitCounter) Hit(timestamp int) {
+	this.ts = append(this.ts, timestamp)
+}
+
+func (this *HitCounter) GetHits(timestamp int) int {
+	return len(this.ts) - sort.SearchInts(this.ts, timestamp-300+1)
+}
+
+/**
+ * Your HitCounter object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Hit(timestamp);
+ * param_2 := obj.GetHits(timestamp);
+ */
+```
+
+### Rust
+
+> 源码：[362 Design Hit Counter.rs](./362%20Design%20Hit%20Counter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-hit-counter/description/
+
+struct HitCounter {
+    ts: Vec<i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl HitCounter {
+    fn new() -> Self {
+        HitCounter { ts: Vec::new() }
+    }
+
+    fn hit(&mut self, timestamp: i32) {
+        self.ts.push(timestamp);
+    }
+
+    fn get_hits(&self, timestamp: i32) -> i32 {
+        let l = self.search(timestamp - 300 + 1);
+        (self.ts.len() - l) as i32
+    }
+
+    fn search(&self, x: i32) -> usize {
+        let (mut l, mut r) = (0, self.ts.len());
+        while l < r {
+            let mid = (l + r) / 2;
+            if self.ts[mid] >= x {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #362](https://leetcode.cn/problems/design-hit-counter/description/) · [LeetCode #362](https://leetcode.com/problems/design-hit-counter/description/)。

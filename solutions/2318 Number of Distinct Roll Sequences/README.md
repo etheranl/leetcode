@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-roll-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-roll-sequences/description/) · [源码文件](./2318%20Number%20of%20Distinct%20Roll%20Sequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-roll-sequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-roll-sequences/description/) | 源码：[JavaScript](./2318%20Number%20of%20Distinct%20Roll%20Sequences.js) · [Go](./2318%20Number%20of%20Distinct%20Roll%20Sequences.go) · [Rust](./2318%20Number%20of%20Distinct%20Roll%20Sequences.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2318 Number of Distinct Roll Sequences.js](./2318%20Number%20of%20Distinct%20Roll%20Sequences.js)
 
 ```javascript
@@ -134,10 +136,222 @@ var distinctSequences = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[2318 Number of Distinct Roll Sequences.go](./2318%20Number%20of%20Distinct%20Roll%20Sequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-distinct-roll-sequences/description/
+
+func distinctSequences(n int) int {
+	if n == 1 {
+		return 6
+	}
+	dp := make([][][]int, n+1)
+	for k := range dp {
+		dp[k] = make([][]int, 6)
+		for i := range dp[k] {
+			dp[k][i] = make([]int, 6)
+		}
+	}
+	for i := 0; i < 6; i++ {
+		for j := 0; j < 6; j++ {
+			if gcd(i+1, j+1) == 1 && i != j {
+				dp[2][i][j] = 1
+			}
+		}
+	}
+	mod := int(1e9) + 7
+	for k := 3; k <= n; k++ {
+		for i := 0; i < 6; i++ {
+			for j := 0; j < 6; j++ {
+				if gcd(i+1, j+1) == 1 && i != j {
+					for h := 0; h < 6; h++ {
+						if gcd(h+1, i+1) == 1 && h != i && h != j {
+							dp[k][i][j] = (dp[k][i][j] + dp[k-1][h][i]) % mod
+						}
+					}
+				}
+			}
+		}
+	}
+	ans := 0
+	for i := 0; i < 6; i++ {
+		for j := 0; j < 6; j++ {
+			ans = (ans + dp[n][i][j]) % mod
+		}
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2318 Number of Distinct Roll Sequences.rs](./2318%20Number%20of%20Distinct%20Roll%20Sequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-distinct-roll-sequences/description/
+
+use std::mem;
+
+#[expect(clippy::struct_field_names, reason = "by-design")]
+struct Cache {
+    seq_12: u32,
+    seq_13: u32,
+    seq_14: u32,
+    seq_15: u32,
+    seq_16: u32,
+    seq_21: u32,
+    seq_23: u32,
+    seq_25: u32,
+    seq_31: u32,
+    seq_32: u32,
+    seq_34: u32,
+    seq_35: u32,
+    seq_41: u32,
+    seq_43: u32,
+    seq_45: u32,
+    seq_51: u32,
+    seq_52: u32,
+    seq_53: u32,
+    seq_54: u32,
+    seq_56: u32,
+    seq_61: u32,
+    seq_65: u32,
+}
+
+impl Cache {
+    fn new(value: u32) -> Self {
+        Self {
+            seq_12: value,
+            seq_13: value,
+            seq_14: value,
+            seq_15: value,
+            seq_16: value,
+            seq_21: value,
+            seq_23: value,
+            seq_25: value,
+            seq_31: value,
+            seq_32: value,
+            seq_34: value,
+            seq_35: value,
+            seq_41: value,
+            seq_43: value,
+            seq_45: value,
+            seq_51: value,
+            seq_52: value,
+            seq_53: value,
+            seq_54: value,
+            seq_56: value,
+            seq_61: value,
+            seq_65: value,
+        }
+    }
+}
+
+impl Solution {
+    const MODULUS: u32 = 1_000_000_007;
+
+    fn add_2(x: u32, y: u32) -> u32 {
+        let candidate = x + y;
+
+        candidate.checked_sub(Self::MODULUS).unwrap_or(candidate)
+    }
+
+    fn add_3(x: u32, y: u32, z: u32) -> u32 {
+        Self::add_2(Self::add_2(x, y), z)
+    }
+
+    fn add_4(x: u32, y: u32, z: u32, w: u32) -> u32 {
+        Self::add_2(Self::add_2(x, y), Self::add_2(z, w))
+    }
+
+    pub fn distinct_sequences(n: i32) -> i32 {
+        // Valid sequences:
+        //
+        // 12, 13, 14, 15, 16, 21, 23, 25, 31, 32, 34, 35, 41, 43, 45, 51, 52, 53, 54, 56, 61, 65.
+
+        let n = n.cast_unsigned();
+
+        if n < 3 {
+            // Lagrange Interpolation.
+
+            return (n * (11 * n).wrapping_sub(1) / 2 + 1) as _;
+        }
+
+        let mut cache = &mut Cache::new(1);
+        let mut temp = &mut Cache::new(0);
+
+        // It’s possible to use matrix multiplication to get a O(log(n)) time algorithm, but the constant factor is too
+        // large for the testing range.
+        for _ in 2..n {
+            *temp = Cache {
+                seq_12: Self::add_4(cache.seq_31, cache.seq_41, cache.seq_51, cache.seq_61),
+                seq_13: Self::add_4(cache.seq_21, cache.seq_41, cache.seq_51, cache.seq_61),
+                seq_14: Self::add_4(cache.seq_21, cache.seq_31, cache.seq_51, cache.seq_61),
+                seq_15: Self::add_4(cache.seq_21, cache.seq_31, cache.seq_41, cache.seq_61),
+                seq_16: Self::add_4(cache.seq_21, cache.seq_31, cache.seq_41, cache.seq_51),
+                seq_21: Self::add_2(cache.seq_32, cache.seq_52),
+                seq_23: Self::add_2(cache.seq_12, cache.seq_52),
+                seq_25: Self::add_2(cache.seq_12, cache.seq_32),
+                seq_31: Self::add_3(cache.seq_23, cache.seq_43, cache.seq_53),
+                seq_32: Self::add_3(cache.seq_13, cache.seq_43, cache.seq_53),
+                seq_34: Self::add_3(cache.seq_13, cache.seq_23, cache.seq_53),
+                seq_35: Self::add_3(cache.seq_13, cache.seq_23, cache.seq_43),
+                seq_41: Self::add_2(cache.seq_34, cache.seq_54),
+                seq_43: Self::add_2(cache.seq_14, cache.seq_54),
+                seq_45: Self::add_2(cache.seq_14, cache.seq_34),
+                seq_51: Self::add_4(cache.seq_25, cache.seq_35, cache.seq_45, cache.seq_65),
+                seq_52: Self::add_4(cache.seq_15, cache.seq_35, cache.seq_45, cache.seq_65),
+                seq_53: Self::add_4(cache.seq_15, cache.seq_25, cache.seq_45, cache.seq_65),
+                seq_54: Self::add_4(cache.seq_15, cache.seq_25, cache.seq_35, cache.seq_65),
+                seq_56: Self::add_4(cache.seq_15, cache.seq_25, cache.seq_35, cache.seq_45),
+                seq_61: cache.seq_56,
+                seq_65: cache.seq_16,
+            };
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        ((u64::from(cache.seq_12)
+            + u64::from(cache.seq_13)
+            + u64::from(cache.seq_14)
+            + u64::from(cache.seq_15)
+            + u64::from(cache.seq_16)
+            + u64::from(cache.seq_21)
+            + u64::from(cache.seq_23)
+            + u64::from(cache.seq_25)
+            + u64::from(cache.seq_31)
+            + u64::from(cache.seq_32)
+            + u64::from(cache.seq_34)
+            + u64::from(cache.seq_35)
+            + u64::from(cache.seq_41)
+            + u64::from(cache.seq_43)
+            + u64::from(cache.seq_45)
+            + u64::from(cache.seq_51)
+            + u64::from(cache.seq_52)
+            + u64::from(cache.seq_53)
+            + u64::from(cache.seq_54)
+            + u64::from(cache.seq_56)
+            + u64::from(cache.seq_61)
+            + u64::from(cache.seq_65))
+            % u64::from(Self::MODULUS)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2318](https://leetcode.cn/problems/number-of-distinct-roll-sequences/description/) · [LeetCode #2318](https://leetcode.com/problems/number-of-distinct-roll-sequences/description/)。

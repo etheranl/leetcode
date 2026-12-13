@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`记忆化`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-the-power-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-the-power-value/description/) · [源码文件](./1387%20Sort%20Integers%20by%20The%20Power%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-the-power-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-the-power-value/description/) | 源码：[JavaScript](./1387%20Sort%20Integers%20by%20The%20Power%20Value.js) · [Go](./1387%20Sort%20Integers%20by%20The%20Power%20Value.go) · [Rust](./1387%20Sort%20Integers%20by%20The%20Power%20Value.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1387 Sort Integers by The Power Value.js](./1387%20Sort%20Integers%20by%20The%20Power%20Value.js)
 
 ```javascript
@@ -133,9 +135,71 @@ function getKth(lo, hi, k) {
 }
 ```
 
+### Go
+
+> 源码：[1387 Sort Integers by The Power Value.go](./1387%20Sort%20Integers%20by%20The%20Power%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-integers-by-the-power-value/description/
+
+func getKth(lo int, hi int, k int) int {
+	f := func(x int) (ans int) {
+		for ; x != 1; ans++ {
+			if x%2 == 0 {
+				x /= 2
+			} else {
+				x = 3*x + 1
+			}
+		}
+		return
+	}
+	nums := make([]int, hi-lo+1)
+	for i := range nums {
+		nums[i] = lo + i
+	}
+	sort.Slice(nums, func(i, j int) bool {
+		fx, fy := f(nums[i]), f(nums[j])
+		if fx != fy {
+			return fx < fy
+		}
+		return nums[i] < nums[j]
+	})
+	return nums[k-1]
+}
+```
+
+### Rust
+
+> 源码：[1387 Sort Integers by The Power Value.rs](./1387%20Sort%20Integers%20by%20The%20Power%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-integers-by-the-power-value/description/
+
+impl Solution {
+    pub fn get_kth(lo: i32, hi: i32, k: i32) -> i32 {
+        let f = |mut x: i32| -> i32 {
+            let mut ans = 0;
+            while x != 1 {
+                if x % 2 == 0 {
+                    x /= 2;
+                } else {
+                    x = 3 * x + 1;
+                }
+                ans += 1;
+            }
+            ans
+        };
+
+        let mut nums: Vec<i32> = (lo..=hi).collect();
+        nums.sort_by(|&x, &y| f(x).cmp(&f(y)));
+        nums[(k - 1) as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1387](https://leetcode.cn/problems/sort-integers-by-the-power-value/description/) · [LeetCode #1387](https://leetcode.com/problems/sort-integers-by-the-power-value/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coupon-code-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coupon-code-validator/description/) · [源码文件](./3606%20Coupon%20Code%20Validator.js)
+> [力扣中文题面](https://leetcode.cn/problems/coupon-code-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coupon-code-validator/description/) | 源码：[JavaScript](./3606%20Coupon%20Code%20Validator.js) · [Go](./3606%20Coupon%20Code%20Validator.go) · [Rust](./3606%20Coupon%20Code%20Validator.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3606 Coupon Code Validator.js](./3606%20Coupon%20Code%20Validator.js)
 
 ```javascript
@@ -180,9 +182,108 @@ function validateCoupons(code, businessLine, isActive) {
 }
 ```
 
+### Go
+
+> 源码：[3606 Coupon Code Validator.go](./3606%20Coupon%20Code%20Validator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coupon-code-validator/description/
+
+func validateCoupons(code []string, businessLine []string, isActive []bool) []string {
+	idx := []int{}
+	bs := map[string]struct{}{
+		"electronics": {},
+		"grocery":     {},
+		"pharmacy":    {},
+		"restaurant":  {},
+	}
+
+	check := func(s string) bool {
+		if len(s) == 0 {
+			return false
+		}
+		for _, c := range s {
+			if !unicode.IsLetter(c) && !unicode.IsDigit(c) && c != '_' {
+				return false
+			}
+		}
+		return true
+	}
+
+	for i := range code {
+		if isActive[i] {
+			if _, ok := bs[businessLine[i]]; ok && check(code[i]) {
+				idx = append(idx, i)
+			}
+		}
+	}
+
+	sort.Slice(idx, func(i, j int) bool {
+		if businessLine[idx[i]] != businessLine[idx[j]] {
+			return businessLine[idx[i]] < businessLine[idx[j]]
+		}
+		return code[idx[i]] < code[idx[j]]
+	})
+
+	ans := make([]string, 0, len(idx))
+	for _, i := range idx {
+		ans = append(ans, code[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3606 Coupon Code Validator.rs](./3606%20Coupon%20Code%20Validator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coupon-code-validator/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn validate_coupons(
+        code: Vec<String>,
+        business_line: Vec<String>,
+        is_active: Vec<bool>,
+    ) -> Vec<String> {
+        fn check(s: &str) -> bool {
+            if s.is_empty() {
+                return false;
+            }
+            s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        }
+
+        let bs: HashSet<&str> = ["electronics", "grocery", "pharmacy", "restaurant"]
+            .iter()
+            .copied()
+            .collect();
+
+        let mut idx: Vec<usize> = Vec::new();
+        for i in 0..code.len() {
+            if is_active[i] && bs.contains(business_line[i].as_str()) && check(&code[i]) {
+                idx.push(i);
+            }
+        }
+
+        idx.sort_by(|&i, &j| {
+            let cmp = business_line[i].cmp(&business_line[j]);
+            if cmp == std::cmp::Ordering::Equal {
+                code[i].cmp(&code[j])
+            } else {
+                cmp
+            }
+        });
+
+        idx.into_iter().map(|i| code[i].clone()).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3606](https://leetcode.cn/problems/coupon-code-validator/description/) · [LeetCode #3606](https://leetcode.com/problems/coupon-code-validator/description/)。

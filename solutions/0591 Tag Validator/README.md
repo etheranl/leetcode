@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tag-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tag-validator/description/) · [源码文件](./591%20Tag%20Validator.js)
+> [力扣中文题面](https://leetcode.cn/problems/tag-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tag-validator/description/) | 源码：[JavaScript](./591%20Tag%20Validator.js) · [Go](./591%20Tag%20Validator.go) · [Rust](./591%20Tag%20Validator.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[591 Tag Validator.js](./591%20Tag%20Validator.js)
 
 ```javascript
@@ -144,9 +146,140 @@ var isValid = function (code) {
 };
 ```
 
+### Go
+
+> 源码：[591 Tag Validator.go](./591%20Tag%20Validator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tag-validator/description/
+
+func isValid(code string) bool {
+	var stk []string
+	for i := 0; i < len(code); i++ {
+		if i > 0 && len(stk) == 0 {
+			return false
+		}
+		if strings.HasPrefix(code[i:], "<![CDATA[") {
+			n := strings.Index(code[i+9:], "]]>")
+			if n == -1 {
+				return false
+			}
+			i += n + 11
+		} else if strings.HasPrefix(code[i:], "</") {
+			if len(stk) == 0 {
+				return false
+			}
+			j := i + 2
+			n := strings.IndexByte(code[j:], '>')
+			if n == -1 {
+				return false
+			}
+			t := code[j : j+n]
+			last := stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			if !check(t) || last != t {
+				return false
+			}
+			i += n + 2
+		} else if strings.HasPrefix(code[i:], "<") {
+			j := i + 1
+			n := strings.IndexByte(code[j:], '>')
+			if n == -1 {
+				return false
+			}
+			t := code[j : j+n]
+			if !check(t) {
+				return false
+			}
+			stk = append(stk, t)
+			i += n + 1
+		}
+	}
+	return len(stk) == 0
+}
+
+func check(tag string) bool {
+	n := len(tag)
+	if n < 1 || n > 9 {
+		return false
+	}
+	for _, c := range tag {
+		if c < 'A' || c > 'Z' {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[591 Tag Validator.rs](./591%20Tag%20Validator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tag-validator/description/
+
+impl Solution {
+    pub fn is_valid(code: String) -> bool {
+        fn check(tag: &str) -> bool {
+            let n = tag.len();
+            n >= 1 && n <= 9 && tag.as_bytes().iter().all(|b| b.is_ascii_uppercase())
+        }
+
+        let mut stk = Vec::new();
+        let mut i = 0;
+        while i < code.len() {
+            if i > 0 && stk.is_empty() {
+                return false;
+            }
+            if code[i..].starts_with("<![CDATA[") {
+                match code[i + 9..].find("]]>") {
+                    Some(n) => {
+                        i += n + 11;
+                    }
+                    None => {
+                        return false;
+                    }
+                };
+            } else if code[i..].starts_with("</") {
+                let j = i + 2;
+                match code[j..].find('>') {
+                    Some(n) => {
+                        let t = &code[j..j + n];
+                        if !check(t) || stk.is_empty() || stk.pop().unwrap() != t {
+                            return false;
+                        }
+                        i += n + 2;
+                    }
+                    None => {
+                        return false;
+                    }
+                };
+            } else if code[i..].starts_with("<") {
+                let j = i + 1;
+                match code[j..].find('>') {
+                    Some(n) => {
+                        let t = &code[j..j + n];
+                        if !check(t) {
+                            return false;
+                        }
+                        stk.push(t);
+                    }
+                    None => {
+                        return false;
+                    }
+                };
+            }
+            i += 1;
+        }
+        stk.is_empty()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #591](https://leetcode.cn/problems/tag-validator/description/) · [LeetCode #591](https://leetcode.com/problems/tag-validator/description/)。

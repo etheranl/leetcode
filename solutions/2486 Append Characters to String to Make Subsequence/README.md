@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/append-characters-to-string-to-make-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/) · [源码文件](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/append-characters-to-string-to-make-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/) | 源码：[JavaScript](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.js) · [Go](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.go) · [Rust](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2486 Append Characters to String to Make Subsequence.js](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.js)
 
 ```javascript
@@ -113,9 +115,51 @@ function appendCharacters(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[2486 Append Characters to String to Make Subsequence.go](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/
+
+func appendCharacters(s string, t string) int {
+	n, j := len(t), 0
+	for _, c := range s {
+		if j < n && byte(c) == t[j] {
+			j++
+		}
+	}
+	return n - j
+}
+```
+
+### Rust
+
+> 源码：[2486 Append Characters to String to Make Subsequence.rs](./2486%20Append%20Characters%20to%20String%20to%20Make%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/
+
+impl Solution {
+    pub fn append_characters(s: String, t: String) -> i32 {
+        let mut s_iter = s.bytes();
+        let mut t_iter = t.bytes();
+
+        while let Some(expected) = t_iter.next() {
+            if s_iter.all(|actual| actual != expected) {
+                return (t_iter.count() + 1) as _;
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2486](https://leetcode.cn/problems/append-characters-to-string-to-make-subsequence/description/) · [LeetCode #2486](https://leetcode.com/problems/append-characters-to-string-to-make-subsequence/description/)。

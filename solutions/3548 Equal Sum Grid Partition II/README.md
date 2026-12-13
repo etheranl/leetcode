@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-sum-grid-partition-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-grid-partition-ii/description/) · [源码文件](./3548%20Equal%20Sum%20Grid%20Partition%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-sum-grid-partition-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-grid-partition-ii/description/) | 源码：[JavaScript](./3548%20Equal%20Sum%20Grid%20Partition%20II.js) · [Go](./3548%20Equal%20Sum%20Grid%20Partition%20II.go) · [Rust](./3548%20Equal%20Sum%20Grid%20Partition%20II.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3548 Equal Sum Grid Partition II.js](./3548%20Equal%20Sum%20Grid%20Partition%20II.js)
 
 ```javascript
@@ -220,9 +222,169 @@ function rotate(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3548 Equal Sum Grid Partition II.go](./3548%20Equal%20Sum%20Grid%20Partition%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-sum-grid-partition-ii/description/
+
+func canPartitionGrid(grid [][]int) bool {
+	return check(grid) || check(rotate(grid))
+}
+
+func check(g [][]int) bool {
+	m, n := len(g), len(g[0])
+	var s1, s2 int64
+
+	cnt1 := map[int64]int{}
+	cnt2 := map[int64]int{}
+
+	for _, row := range g {
+		for _, x := range row {
+			v := int64(x)
+			s2 += v
+			cnt2[v]++
+		}
+	}
+
+	for i := 0; i < m-1; i++ {
+		for _, x := range g[i] {
+			v := int64(x)
+			s1 += v
+			s2 -= v
+			cnt1[v]++
+			cnt2[v]--
+		}
+
+		if s1 == s2 {
+			return true
+		}
+
+		if s1 < s2 {
+			diff := s2 - s1
+			if cnt2[diff] > 0 {
+				if (m-i-1 > 1 && n > 1) ||
+					(i == m-2 && (int64(g[i+1][0]) == diff || int64(g[i+1][n-1]) == diff)) ||
+					(n == 1 && (int64(g[i+1][0]) == diff || int64(g[m-1][0]) == diff)) {
+					return true
+				}
+			}
+		} else {
+			diff := s1 - s2
+			if cnt1[diff] > 0 {
+				if (i+1 > 1 && n > 1) ||
+					(i == 0 && (int64(g[0][0]) == diff || int64(g[0][n-1]) == diff)) ||
+					(n == 1 && (int64(g[0][0]) == diff || int64(g[i][0]) == diff)) {
+					return true
+				}
+			}
+		}
+	}
+
+	return false
+}
+
+func rotate(grid [][]int) [][]int {
+	m, n := len(grid), len(grid[0])
+	t := make([][]int, n)
+	for i := range t {
+		t[i] = make([]int, m)
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			t[j][i] = grid[i][j]
+		}
+	}
+	return t
+}
+```
+
+### Rust
+
+> 源码：[3548 Equal Sum Grid Partition II.rs](./3548%20Equal%20Sum%20Grid%20Partition%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-sum-grid-partition-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn can_partition_grid(grid: Vec<Vec<i32>>) -> bool {
+        fn check(g: &[Vec<i32>]) -> bool {
+            let m = g.len();
+            let n = g[0].len();
+            let mut s1: i64 = 0;
+            let mut s2: i64 = 0;
+            let mut cnt1: HashMap<i64, usize> = HashMap::new();
+            let mut cnt2: HashMap<i64, usize> = HashMap::new();
+
+            for row in g {
+                for &x in row {
+                    let v = x as i64;
+                    s2 += v;
+                    *cnt2.entry(v).or_insert(0) += 1;
+                }
+            }
+
+            for i in 0..m.saturating_sub(1) {
+                for &x in &g[i] {
+                    let v = x as i64;
+                    s1 += v;
+                    s2 -= v;
+                    *cnt1.entry(v).or_insert(0) += 1;
+                    if let Some(c) = cnt2.get_mut(&v) {
+                        *c -= 1;
+                    }
+                }
+
+                if s1 == s2 {
+                    return true;
+                }
+
+                if s1 < s2 {
+                    let diff = s2 - s1;
+                    if cnt2.get(&diff).copied().unwrap_or(0) > 0
+                        && ((m - i - 1 > 1 && n > 1)
+                            || (i == m - 2
+                                && (g[i + 1][0] as i64 == diff || g[i + 1][n - 1] as i64 == diff))
+                            || (n == 1
+                                && (g[i + 1][0] as i64 == diff || g[m - 1][0] as i64 == diff)))
+                    {
+                        return true;
+                    }
+                } else {
+                    let diff = s1 - s2;
+                    if cnt1.get(&diff).copied().unwrap_or(0) > 0
+                        && ((i + 1 > 1 && n > 1)
+                            || (i == 0 && (g[0][0] as i64 == diff || g[0][n - 1] as i64 == diff))
+                            || (n == 1 && (g[0][0] as i64 == diff || g[i][0] as i64 == diff)))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            false
+        }
+
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut t = vec![vec![0; m]; n];
+        for i in 0..m {
+            for j in 0..n {
+                t[j][i] = grid[i][j];
+            }
+        }
+
+        check(&grid) || check(&t)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3548](https://leetcode.cn/problems/equal-sum-grid-partition-ii/description/) · [LeetCode #3548](https://leetcode.com/problems/equal-sum-grid-partition-ii/description/)。

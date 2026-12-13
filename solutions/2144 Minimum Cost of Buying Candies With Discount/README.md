@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-of-buying-candies-with-discount/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-of-buying-candies-with-discount/description/) · [源码文件](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-of-buying-candies-with-discount/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-of-buying-candies-with-discount/description/) | 源码：[JavaScript](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.js) · [Go](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.go) · [Rust](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2144 Minimum Cost of Buying Candies With Discount.js](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.js)
 
 ```javascript
@@ -127,9 +129,56 @@ function minimumCost(cost) {
 }
 ```
 
+### Go
+
+> 源码：[2144 Minimum Cost of Buying Candies With Discount.go](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-of-buying-candies-with-discount/description/
+
+func minimumCost(cost []int) (ans int) {
+	sort.Ints(cost)
+	for i := len(cost) - 1; i >= 0; i -= 3 {
+		ans += cost[i]
+		if i > 0 {
+			ans += cost[i-1]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2144 Minimum Cost of Buying Candies With Discount.rs](./2144%20Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-of-buying-candies-with-discount/description/
+
+impl Solution {
+    pub fn minimum_cost(cost: Vec<i32>) -> i32 {
+        let mut cost = cost;
+
+        cost.sort_unstable_by(|lhs, rhs| rhs.cmp(lhs));
+
+        let mut result = 0;
+        let (chunks, remainder) = cost.as_chunks::<3>();
+
+        for chunk in chunks {
+            result += chunk[0] + chunk[1];
+        }
+
+        result += remainder.iter().sum::<i32>();
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2144](https://leetcode.cn/problems/minimum-cost-of-buying-candies-with-discount/description/) · [LeetCode #2144](https://leetcode.com/problems/minimum-cost-of-buying-candies-with-discount/description/)。

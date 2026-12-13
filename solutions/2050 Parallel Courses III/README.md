@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`动态规划`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/parallel-courses-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parallel-courses-iii/description/) · [源码文件](./2050%20Parallel%20Courses%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/parallel-courses-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parallel-courses-iii/description/) | 源码：[JavaScript](./2050%20Parallel%20Courses%20III.js) · [Go](./2050%20Parallel%20Courses%20III.go) · [Rust](./2050%20Parallel%20Courses%20III.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2050 Parallel Courses III.js](./2050%20Parallel%20Courses%20III.js)
 
 ```javascript
@@ -176,9 +178,129 @@ function minimumTime(n, relations, time) {
 }
 ```
 
+### Go
+
+> 源码：[2050 Parallel Courses III.go](./2050%20Parallel%20Courses%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/parallel-courses-iii/description/
+
+func minimumTime(n int, relations [][]int, time []int) int {
+	g := make([][]int, n)
+	indeg := make([]int, n)
+	for _, e := range relations {
+		a, b := e[0]-1, e[1]-1
+		g[a] = append(g[a], b)
+		indeg[b]++
+	}
+	f := make([]int, n)
+	q := []int{}
+	ans := 0
+	for i, v := range indeg {
+		if v == 0 {
+			q = append(q, i)
+			f[i] = time[i]
+			ans = max(ans, time[i])
+		}
+	}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		for _, j := range g[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+			f[j] = max(f[j], f[i]+time[j])
+			ans = max(ans, f[j])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2050 Parallel Courses III.rs](./2050%20Parallel%20Courses%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/parallel-courses-iii/description/
+
+use std::cell::Cell;
+use std::mem;
+
+impl Solution {
+    pub fn minimum_time(n: i32, relations: Vec<Vec<i32>>, time: Vec<i32>) -> i32 {
+        let _ = n;
+        let states = time
+            .into_iter()
+            .map(|x| Cell::new(x.cast_unsigned()))
+            .collect::<Vec<_>>();
+        let n = states.len();
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for relation in relations {
+            let [prev, next] = relation.try_into().ok().unwrap();
+
+            graph[prev.cast_unsigned() as usize - 1].push(next as u16 - 1);
+        }
+
+        let mut result = 0;
+        let mut stack = Vec::new();
+
+        for node in 0..n {
+            let children = &mut graph[node];
+            let mut state = &states[node];
+
+            if !children.is_empty() {
+                let mut max = 0;
+                let mut iter = mem::take(children).into_iter();
+
+                loop {
+                    loop {
+                        if let Some(child) = iter.next() {
+                            stack.push((state, max, iter));
+
+                            let node = usize::from(child);
+                            let children = &mut graph[node];
+
+                            state = &states[node];
+
+                            if !children.is_empty() {
+                                max = 0;
+                                iter = mem::take(&mut graph[usize::from(child)]).into_iter();
+
+                                continue;
+                            }
+                        } else {
+                            state.set(state.get() + max);
+                        }
+
+                        break;
+                    }
+
+                    if let Some((top_state, top_max, top_iter)) = stack.pop() {
+                        max = top_max.max(state.get());
+                        state = top_state;
+                        iter = top_iter;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            result = result.max(state.get());
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2050](https://leetcode.cn/problems/parallel-courses-iii/description/) · [LeetCode #2050](https://leetcode.com/problems/parallel-courses-iii/description/)。

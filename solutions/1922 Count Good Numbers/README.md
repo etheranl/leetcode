@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-numbers/description/) · [源码文件](./1922%20Count%20Good%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-numbers/description/) | 源码：[JavaScript](./1922%20Count%20Good%20Numbers.js) · [Go](./1922%20Count%20Good%20Numbers.go) · [Rust](./1922%20Count%20Good%20Numbers.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1922 Count Good Numbers.js](./1922%20Count%20Good%20Numbers.js)
 
 ```javascript
@@ -127,9 +129,71 @@ function countGoodNumbers(n) {
 }
 ```
 
+### Go
+
+> 源码：[1922 Count Good Numbers.go](./1922%20Count%20Good%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-numbers/description/
+
+const mod int64 = 1e9 + 7
+
+func countGoodNumbers(n int64) int {
+	return int(myPow(5, (n+1)>>1) * myPow(4, n>>1) % mod)
+}
+
+func myPow(x, n int64) int64 {
+	var res int64 = 1
+	for n != 0 {
+		if (n & 1) == 1 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+		n >>= 1
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[1922 Count Good Numbers.rs](./1922%20Count%20Good%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-numbers/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn exp_mod(mut base: u64, mut exponent: u64) -> u64 {
+        let mut result = 1;
+
+        while exponent != 0 {
+            if exponent & 1 != 0 {
+                result = result * base % Self::MODULUS;
+            }
+
+            base = base * base % Self::MODULUS;
+            exponent >>= 1;
+        }
+
+        result
+    }
+
+    pub fn count_good_numbers(n: i64) -> i32 {
+        let n = n.cast_unsigned();
+        let even_count = Self::exp_mod(5, n.div_ceil(2));
+        let odd_count = Self::exp_mod(4, n / 2);
+
+        ((even_count * odd_count) % Self::MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1922](https://leetcode.cn/problems/count-good-numbers/description/) · [LeetCode #1922](https://leetcode.com/problems/count-good-numbers/description/)。

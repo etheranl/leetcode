@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`组合数学`、`计数`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-anagrams/description/) · [源码文件](./2514%20Count%20Anagrams.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-anagrams/description/) | 源码：[JavaScript](./2514%20Count%20Anagrams.js) · [Go](./2514%20Count%20Anagrams.go) · [Rust](./2514%20Count%20Anagrams.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2514 Count Anagrams.js](./2514%20Count%20Anagrams.js)
 
 ```javascript
@@ -121,9 +123,116 @@ var countAnagrams = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2514 Count Anagrams.go](./2514%20Count%20Anagrams.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-anagrams/description/
+
+const mod int = 1e9 + 7
+
+func countAnagrams(s string) int {
+	ans, mul := 1, 1
+	for _, w := range strings.Split(s, " ") {
+		cnt := [26]int{}
+		for i, c := range w {
+			i++
+			cnt[c-'a']++
+			ans = ans * i % mod
+			mul = mul * cnt[c-'a'] % mod
+		}
+	}
+	return ans * pow(mul, mod-2) % mod
+}
+
+func pow(x, n int) int {
+	res := 1
+	for ; n > 0; n >>= 1 {
+		if n&1 > 0 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[2514 Count Anagrams.rs](./2514%20Count%20Anagrams.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-anagrams/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn mod_inverse(mut base: u64) -> u64 {
+        let mut result = 1;
+        let mut exponent = Self::MODULUS - 2;
+
+        loop {
+            if exponent & 1 != 0 {
+                result = (result * base) % Self::MODULUS;
+
+                if exponent == 1 {
+                    break;
+                }
+            }
+
+            exponent >>= 1;
+            base = (base * base) % Self::MODULUS;
+        }
+
+        result
+    }
+
+    fn count_word_anagrams(factorials: &mut Vec<u32>, counts: &[u32; 26]) -> u64 {
+        let n = counts.iter().sum::<u32>() as usize;
+        let current_factorials_len = factorials.len();
+
+        if current_factorials_len <= n {
+            let mut prev = u64::from(*factorials.last().unwrap());
+
+            factorials.extend((current_factorials_len..=n).map(|i| {
+                prev = (prev * i as u64) % Self::MODULUS;
+
+                prev as u32
+            }));
+        }
+
+        let denominator = counts.iter().fold(1, |denominator, &count| {
+            (denominator * u64::from(factorials[count as usize])) % Self::MODULUS
+        });
+
+        (u64::from(factorials[n]) * Self::mod_inverse(denominator)) % Self::MODULUS
+    }
+
+    pub fn count_anagrams(s: String) -> i32 {
+        let mut counts = [0_u32; 26];
+        let mut factorials = vec![1];
+        let mut result = 1;
+
+        for c in s.into_bytes() {
+            if let Some(count) = counts.get_mut(usize::from(c).wrapping_sub(usize::from(b'a'))) {
+                *count += 1;
+            } else {
+                result = (result * Self::count_word_anagrams(&mut factorials, &counts)) % Self::MODULUS;
+
+                counts.fill(0);
+            }
+        }
+
+        ((result * Self::count_word_anagrams(&mut factorials, &counts)) % Self::MODULUS) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2514](https://leetcode.cn/problems/count-anagrams/description/) · [LeetCode #2514](https://leetcode.com/problems/count-anagrams/description/)。

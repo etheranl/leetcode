@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-groups-of-farmland/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-groups-of-farmland/description/) · [源码文件](./1992%20Find%20All%20Groups%20of%20Farmland.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-groups-of-farmland/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-groups-of-farmland/description/) | 源码：[JavaScript](./1992%20Find%20All%20Groups%20of%20Farmland.js) · [Go](./1992%20Find%20All%20Groups%20of%20Farmland.go) · [Rust](./1992%20Find%20All%20Groups%20of%20Farmland.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1992 Find All Groups of Farmland.js](./1992%20Find%20All%20Groups%20of%20Farmland.js)
 
 ```javascript
@@ -133,10 +135,137 @@ var findFarmland = function(land) {
 };
 ```
 
+### Go
+
+> 源码：[1992 Find All Groups of Farmland.go](./1992%20Find%20All%20Groups%20of%20Farmland.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-groups-of-farmland/description/
+
+func findFarmland(land [][]int) [][]int {
+	m, n := len(land), len(land[0])
+	var ans [][]int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if land[i][j] == 0 || (j > 0 && land[i][j-1] == 1) || (i > 0 && land[i-1][j] == 1) {
+				continue
+			}
+			x, y := i, j
+			for ; x+1 < m && land[x+1][j] == 1; x++ {
+			}
+			for ; y+1 < n && land[x][y+1] == 1; y++ {
+			}
+			ans = append(ans, []int{i, j, x, y})
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1992 Find All Groups of Farmland.rs](./1992%20Find%20All%20Groups%20of%20Farmland.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-groups-of-farmland/description/
+
+impl Solution {
+    pub fn find_farmland(land: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        const IS_BOUNDARY: i32 = 1 << 15;
+        const COLUMN_MASK: i32 = IS_BOUNDARY - 1;
+
+        let mut land = land;
+        let rows = land.len();
+        let mut result = Vec::new();
+        let mut row_iter = land.iter_mut();
+
+        // First row.
+
+        let mut prev_row = row_iter.next().unwrap();
+        let mut iter = prev_row.iter_mut();
+        let mut prev = iter.next().unwrap();
+
+        *prev -= 1;
+
+        for (x, value) in (1..).zip(iter) {
+            *value = if *value == 0 {
+                if *prev != -1 {
+                    *prev |= IS_BOUNDARY;
+                }
+
+                -1
+            } else if *prev == -1 {
+                x
+            } else {
+                *prev
+            };
+
+            prev = value;
+        }
+
+        if *prev != -1 {
+            *prev |= IS_BOUNDARY;
+        }
+
+        for (y, row) in (1..).zip(row_iter) {
+            let mut iter = prev_row.iter_mut().zip(&mut *row);
+            let (top, mut prev) = iter.next().unwrap();
+
+            *prev = if *prev == 0 {
+                if *top != -1 && (*top & IS_BOUNDARY != 0) {
+                    result.push(vec![*top >> 16, *top & COLUMN_MASK, y - 1, 0]);
+                }
+
+                -1
+            } else if *top == -1 {
+                y << 16
+            } else {
+                *top
+            };
+
+            for (x, (top, value)) in (1..).zip(iter) {
+                *value = if *value == 0 {
+                    if *top != -1 && (*top & IS_BOUNDARY != 0) {
+                        result.push(vec![*top >> 16, *top & COLUMN_MASK, y - 1, x]);
+                    }
+
+                    if *prev != -1 {
+                        *prev |= IS_BOUNDARY;
+                    }
+
+                    -1
+                } else if *top == -1 {
+                    if *prev == -1 { (y << 16) | x } else { *prev }
+                } else {
+                    *top
+                };
+
+                prev = value;
+            }
+
+            if *prev != -1 {
+                *prev |= IS_BOUNDARY;
+            }
+
+            prev_row = row;
+        }
+
+        for (x, value) in (0..).zip(prev_row) {
+            if *value != -1 && (*value & IS_BOUNDARY != 0) {
+                result.push(vec![*value >> 16, *value & COLUMN_MASK, rows as i32 - 1, x]);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1992](https://leetcode.cn/problems/find-all-groups-of-farmland/description/) · [LeetCode #1992](https://leetcode.com/problems/find-all-groups-of-farmland/description/)。

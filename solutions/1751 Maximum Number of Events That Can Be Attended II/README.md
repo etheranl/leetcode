@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/description/) · [源码文件](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/description/) | 源码：[JavaScript](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.js) · [Go](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.go) · [Rust](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1751 Maximum Number of Events That Can Be Attended II.js](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.js)
 
 ```javascript
@@ -163,9 +165,85 @@ function maxValue(events, k) {
 }
 ```
 
+### Go
+
+> 源码：[1751 Maximum Number of Events That Can Be Attended II.go](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/description/
+
+func maxValue(events [][]int, k int) int {
+	sort.Slice(events, func(i, j int) bool { return events[i][0] < events[j][0] })
+	n := len(events)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	var dfs func(i, k int) int
+	dfs = func(i, k int) int {
+		if i >= n || k <= 0 {
+			return 0
+		}
+		if f[i][k] > 0 {
+			return f[i][k]
+		}
+		j := sort.Search(n, func(h int) bool { return events[h][0] > events[i][1] })
+		ans := max(dfs(i+1, k), dfs(j, k-1)+events[i][2])
+		f[i][k] = ans
+		return ans
+	}
+	return dfs(0, k)
+}
+```
+
+### Rust
+
+> 源码：[1751 Maximum Number of Events That Can Be Attended II.rs](./1751%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/description/
+
+impl Solution {
+    pub fn max_value(mut events: Vec<Vec<i32>>, k: i32) -> i32 {
+        events.sort_by_key(|e| e[0]);
+        let n = events.len();
+        let mut f = vec![vec![0; (k + 1) as usize]; n];
+
+        fn dfs(i: usize, k: i32, events: &Vec<Vec<i32>>, f: &mut Vec<Vec<i32>>, n: usize) -> i32 {
+            if i >= n || k <= 0 {
+                return 0;
+            }
+            if f[i][k as usize] != 0 {
+                return f[i][k as usize];
+            }
+            let j = search(events, events[i][1], i + 1, n);
+            let ans = dfs(i + 1, k, events, f, n).max(dfs(j, k - 1, events, f, n) + events[i][2]);
+            f[i][k as usize] = ans;
+            ans
+        }
+
+        fn search(events: &Vec<Vec<i32>>, x: i32, lo: usize, n: usize) -> usize {
+            let mut l = lo;
+            let mut r = n;
+            while l < r {
+                let mid = (l + r) / 2;
+                if events[mid][0] > x {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            l
+        }
+
+        dfs(0, k, &events, &mut f, n)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1751](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/description/) · [LeetCode #1751](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/description/)。

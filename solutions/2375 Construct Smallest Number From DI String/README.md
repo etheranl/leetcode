@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-smallest-number-from-di-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-smallest-number-from-di-string/description/) · [源码文件](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-smallest-number-from-di-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-smallest-number-from-di-string/description/) | 源码：[JavaScript](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.js) · [Go](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.go) · [Rust](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2375 Construct Smallest Number From DI String.js](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.js)
 
 ```javascript
@@ -153,9 +155,99 @@ function smallestNumber(pattern) {
 }
 ```
 
+### Go
+
+> 源码：[2375 Construct Smallest Number From DI String.go](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-smallest-number-from-di-string/description/
+
+func smallestNumber(pattern string) string {
+	vis := make([]bool, 10)
+	t := []byte{}
+	ans := ""
+	var dfs func(u int)
+	dfs = func(u int) {
+		if ans != "" {
+			return
+		}
+		if u == len(pattern)+1 {
+			ans = string(t)
+			return
+		}
+		for i := 1; i < 10; i++ {
+			if !vis[i] {
+				if u > 0 && pattern[u-1] == 'I' && int(t[len(t)-1]-'0') >= i {
+					continue
+				}
+				if u > 0 && pattern[u-1] == 'D' && int(t[len(t)-1]-'0') <= i {
+					continue
+				}
+				vis[i] = true
+				t = append(t, byte('0'+i))
+				dfs(u + 1)
+				vis[i] = false
+				t = t[:len(t)-1]
+			}
+		}
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2375 Construct Smallest Number From DI String.rs](./2375%20Construct%20Smallest%20Number%20From%20DI%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-smallest-number-from-di-string/description/
+
+impl Solution {
+    pub fn smallest_number(pattern: String) -> String {
+        let n = pattern.len();
+        let mut result = String::with_capacity(n + 1);
+        let mut prev = b'I';
+        let mut length = 0;
+        let mut c = b'1';
+
+        for direction in pattern.bytes() {
+            if direction == prev {
+                length += 1;
+            } else {
+                if prev == b'I' {
+                    result.extend((c - length..c).map(char::from));
+                    length = 1;
+                } else {
+                    result.extend((c - length..=c).map(char::from).rev());
+                    length = 0;
+                }
+
+                prev = direction;
+            }
+
+            c += 1;
+        }
+
+        drop(pattern);
+
+        let iter = (c - length..=c).map(char::from);
+
+        if prev == b'I' {
+            result.extend(iter);
+        } else {
+            result.extend(iter.rev());
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2375](https://leetcode.cn/problems/construct-smallest-number-from-di-string/description/) · [LeetCode #2375](https://leetcode.com/problems/construct-smallest-number-from-di-string/description/)。

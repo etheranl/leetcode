@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/numbers-with-repeated-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-with-repeated-digits/description/) · [源码文件](./1012%20Numbers%20With%20Repeated%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/numbers-with-repeated-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/numbers-with-repeated-digits/description/) | 源码：[JavaScript](./1012%20Numbers%20With%20Repeated%20Digits.js) · [Go](./1012%20Numbers%20With%20Repeated%20Digits.go) · [Rust](./1012%20Numbers%20With%20Repeated%20Digits.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1012 Numbers With Repeated Digits.js](./1012%20Numbers%20With%20Repeated%20Digits.js)
 
 ```javascript
@@ -194,9 +196,124 @@ function numDupDigitsAtMostN(n) {
 }
 ```
 
+### Go
+
+> 源码：[1012 Numbers With Repeated Digits.go](./1012%20Numbers%20With%20Repeated%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/numbers-with-repeated-digits/description/
+
+func numDupDigitsAtMostN(n int) int {
+	s := []byte(strconv.Itoa(n))
+	m := len(s)
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, 1<<10)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+
+	var dfs func(i, mask int, lead, limit bool) int
+	dfs = func(i, mask int, lead, limit bool) int {
+		if i >= m {
+			if lead {
+				return 0
+			}
+			return 1
+		}
+		if !lead && !limit && f[i][mask] != -1 {
+			return f[i][mask]
+		}
+		up := 9
+		if limit {
+			up = int(s[i] - '0')
+		}
+		ans := 0
+		for j := 0; j <= up; j++ {
+			if lead && j == 0 {
+				ans += dfs(i+1, mask, true, limit && j == up)
+			} else if mask>>j&1 == 0 {
+				ans += dfs(i+1, mask|(1<<j), false, limit && j == up)
+			}
+		}
+		if !lead && !limit {
+			f[i][mask] = ans
+		}
+		return ans
+	}
+	return n - dfs(0, 0, true, true)
+}
+```
+
+### Rust
+
+> 源码：[1012 Numbers With Repeated Digits.rs](./1012%20Numbers%20With%20Repeated%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/numbers-with-repeated-digits/description/
+
+impl Solution {
+    fn get_digits(mut n: u32, buffer: &mut [u8; 10]) -> &[u8] {
+        let mut start = 10;
+
+        while n != 0 {
+            start -= 1;
+            buffer[start] = (n % 10) as _;
+            n /= 10;
+        }
+
+        &buffer[start..]
+    }
+
+    fn arrangements(mut m: u32, n: u32) -> u32 {
+        let mut result = 1;
+
+        for _ in 0..n {
+            result *= m;
+            m -= 1;
+        }
+
+        result
+    }
+
+    pub fn num_dup_digits_at_most_n(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let mut buffer = [0_u8; 10];
+        let digits = Self::get_digits(n, &mut buffer);
+        let digits_length = digits.len() as u32;
+        let mut all_uniques = 1;
+
+        for length in 1..digits_length {
+            all_uniques += 9 * Self::arrangements(9, length - 1);
+        }
+
+        let mut used = [false; 10];
+
+        for (i, &digit) in (1..).zip(digits) {
+            let start = u8::from(i == 1);
+            let selections = (start..digit).filter(|&d| !used[usize::from(d)]).count() as u32;
+
+            all_uniques += selections * Self::arrangements(10 - i, digits_length - i);
+
+            if let used_value @ false = &mut used[usize::from(digit)] {
+                *used_value = true;
+            } else {
+                all_uniques -= 1;
+
+                break;
+            }
+        }
+
+        (n - all_uniques) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1012](https://leetcode.cn/problems/numbers-with-repeated-digits/description/) · [LeetCode #1012](https://leetcode.com/problems/numbers-with-repeated-digits/description/)。

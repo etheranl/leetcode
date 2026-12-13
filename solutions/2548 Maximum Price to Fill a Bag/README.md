@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-price-to-fill-a-bag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-price-to-fill-a-bag/description/) · [源码文件](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-price-to-fill-a-bag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-price-to-fill-a-bag/description/) | 源码：[JavaScript](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.js) · [Go](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.go) · [Rust](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2548 Maximum Price to Fill a Bag.js](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.js)
 
 ```javascript
@@ -119,9 +121,55 @@ function maxPrice(items, capacity) {
 }
 ```
 
+### Go
+
+> 源码：[2548 Maximum Price to Fill a Bag.go](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-price-to-fill-a-bag/description/
+
+func maxPrice(items [][]int, capacity int) (ans float64) {
+	sort.Slice(items, func(i, j int) bool { return items[i][1]*items[j][0] < items[i][0]*items[j][1] })
+	for _, e := range items {
+		p, w := e[0], e[1]
+		v := min(w, capacity)
+		ans += float64(v) / float64(w) * float64(p)
+		capacity -= v
+	}
+	if capacity > 0 {
+		return -1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2548 Maximum Price to Fill a Bag.rs](./2548%20Maximum%20Price%20to%20Fill%20a%20Bag.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-price-to-fill-a-bag/description/
+
+impl Solution {
+    pub fn max_price(mut items: Vec<Vec<i32>>, mut capacity: i32) -> f64 {
+        items.sort_unstable_by(|a, b| {
+            (a[1] as i64 * b[0] as i64).cmp(&(a[0] as i64 * b[1] as i64))
+        });
+        let mut ans = 0.0f64;
+        for e in items {
+            let (p, w) = (e[0], e[1]);
+            let v = w.min(capacity);
+            ans += (v as f64) / (w as f64) * (p as f64);
+            capacity -= v;
+        }
+        if capacity > 0 { -1.0 } else { ans }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2548](https://leetcode.cn/problems/maximum-price-to-fill-a-bag/description/) · [LeetCode #2548](https://leetcode.com/problems/maximum-price-to-fill-a-bag/description/)。

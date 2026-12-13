@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/) · [源码文件](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/) | 源码：[JavaScript](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.js) · [Go](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.go) · [Rust](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2120 Execution of All Suffix Instructions Staying in a Grid.js](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.js)
 
 ```javascript
@@ -153,9 +155,86 @@ function executeInstructions(n, startPos, s) {
 }
 ```
 
+### Go
+
+> 源码：[2120 Execution of All Suffix Instructions Staying in a Grid.go](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/
+
+func executeInstructions(n int, startPos []int, s string) []int {
+	m := len(s)
+	mp := make(map[byte][]int)
+	mp['L'] = []int{0, -1}
+	mp['R'] = []int{0, 1}
+	mp['U'] = []int{-1, 0}
+	mp['D'] = []int{1, 0}
+	ans := make([]int, m)
+	for i := 0; i < m; i++ {
+		x, y := startPos[0], startPos[1]
+		t := 0
+		for j := i; j < m; j++ {
+			a, b := mp[s[j]][0], mp[s[j]][1]
+			if 0 <= x+a && x+a < n && 0 <= y+b && y+b < n {
+				x += a
+				y += b
+				t++
+			} else {
+				break
+			}
+		}
+		ans[i] = t
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2120 Execution of All Suffix Instructions Staying in a Grid.rs](./2120%20Execution%20of%20All%20Suffix%20Instructions%20Staying%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/
+
+impl Solution {
+    pub fn execute_instructions(n: i32, start_pos: Vec<i32>, s: String) -> Vec<i32> {
+        let s = s.as_bytes();
+        let m = s.len();
+        let mut ans = vec![0; m];
+        for i in 0..m {
+            let mut y = start_pos[0];
+            let mut x = start_pos[1];
+            let mut j = i;
+            while j < m {
+                match s[j] {
+                    b'U' => {
+                        y -= 1;
+                    }
+                    b'D' => {
+                        y += 1;
+                    }
+                    b'L' => {
+                        x -= 1;
+                    }
+                    _ => {
+                        x += 1;
+                    }
+                }
+                if y == -1 || y == n || x == -1 || x == n {
+                    break;
+                }
+                j += 1;
+            }
+            ans[i] = (j - i) as i32;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2120](https://leetcode.cn/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/) · [LeetCode #2120](https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/print-words-vertically/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-words-vertically/description/) · [源码文件](./1324%20Print%20Words%20Vertically.js)
+> [力扣中文题面](https://leetcode.cn/problems/print-words-vertically/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-words-vertically/description/) | 源码：[JavaScript](./1324%20Print%20Words%20Vertically.js) · [Go](./1324%20Print%20Words%20Vertically.go) · [Rust](./1324%20Print%20Words%20Vertically.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1324 Print Words Vertically.js](./1324%20Print%20Words%20Vertically.js)
 
 ```javascript
@@ -106,10 +108,69 @@ var printVertically = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1324 Print Words Vertically.go](./1324%20Print%20Words%20Vertically.go)
+
+```go
+// @desc see:https://leetcode.com/problems/print-words-vertically/description/
+
+func printVertically(s string) (ans []string) {
+	words := strings.Split(s, " ")
+	n := 0
+	for _, w := range words {
+		n = max(n, len(w))
+	}
+	for j := 0; j < n; j++ {
+		t := []byte{}
+		for _, w := range words {
+			if j < len(w) {
+				t = append(t, w[j])
+			} else {
+				t = append(t, ' ')
+			}
+		}
+		for len(t) > 0 && t[len(t)-1] == ' ' {
+			t = t[:len(t)-1]
+		}
+		ans = append(ans, string(t))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1324 Print Words Vertically.rs](./1324%20Print%20Words%20Vertically.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/print-words-vertically/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn print_vertically(s: String) -> Vec<String> {
+        let mut result = Vec::new();
+
+        for (i, word) in s.split(' ').enumerate() {
+            result.extend(iter::repeat_with(String::new).take(word.len().saturating_sub(result.len())));
+
+            for (row, c) in result.iter_mut().zip(word.bytes()) {
+                row.extend(iter::repeat_n(' ', i.saturating_sub(row.len())));
+                row.push(char::from(c));
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1324](https://leetcode.cn/problems/print-words-vertically/description/) · [LeetCode #1324](https://leetcode.com/problems/print-words-vertically/description/)。

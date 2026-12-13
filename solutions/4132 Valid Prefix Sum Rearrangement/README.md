@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-prefix-sum-rearrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-prefix-sum-rearrangement/description/) · [源码文件](./4132%20Valid%20Prefix%20Sum%20Rearrangement.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-prefix-sum-rearrangement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-prefix-sum-rearrangement/description/) | 源码：[JavaScript](./4132%20Valid%20Prefix%20Sum%20Rearrangement.js) · [Go](./4132%20Valid%20Prefix%20Sum%20Rearrangement.go) · [Rust](./4132%20Valid%20Prefix%20Sum%20Rearrangement.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4132 Valid Prefix Sum Rearrangement.js](./4132%20Valid%20Prefix%20Sum%20Rearrangement.js)
 
 ```javascript
@@ -159,9 +161,73 @@ function rearrangeArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4132 Valid Prefix Sum Rearrangement.go](./4132%20Valid%20Prefix%20Sum%20Rearrangement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-prefix-sum-rearrangement/description/
+
+func rearrangeArray(nums []int, k int64) []int {
+	sort.Ints(nums)
+	n := len(nums)
+	var s int64
+	for i, x := range nums {
+		s += int64(x)
+		if s < k {
+			continue
+		}
+		if s > k {
+			break
+		}
+		if i == n-1 || nums[0] == nums[n-1] {
+			return []int{}
+		}
+		if nums[i] == nums[n-1] {
+			nums[i], nums[0] = nums[0], nums[i]
+		}
+		nums[i], nums[n-1] = nums[n-1], nums[i]
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[4132 Valid Prefix Sum Rearrangement.rs](./4132%20Valid%20Prefix%20Sum%20Rearrangement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-prefix-sum-rearrangement/description/
+
+impl Solution {
+    pub fn rearrange_array(mut nums: Vec<i32>, k: i64) -> Vec<i32> {
+        nums.sort_unstable();
+        let n = nums.len();
+        let mut s = 0i64;
+        for i in 0..n {
+            s += nums[i] as i64;
+            if s < k {
+                continue;
+            }
+            if s > k {
+                break;
+            }
+            if i == n - 1 || nums[0] == nums[n - 1] {
+                return Vec::new();
+            }
+            if nums[i] == nums[n - 1] {
+                nums.swap(i, 0);
+            }
+            nums.swap(i, n - 1);
+        }
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4132](https://leetcode.cn/problems/valid-prefix-sum-rearrangement/description/) · [LeetCode #4132](https://leetcode.com/problems/valid-prefix-sum-rearrangement/description/)。

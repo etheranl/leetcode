@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`动态规划`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-parenthesis-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-parenthesis-string/description/) · [源码文件](./678%20Valid%20Parenthesis%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-parenthesis-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-parenthesis-string/description/) | 源码：[JavaScript](./678%20Valid%20Parenthesis%20String.js) · [Go](./678%20Valid%20Parenthesis%20String.go) · [Rust](./678%20Valid%20Parenthesis%20String.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[678 Valid Parenthesis String.js](./678%20Valid%20Parenthesis%20String.js)
 
 ```javascript
@@ -141,9 +143,75 @@ var checkValidString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[678 Valid Parenthesis String.go](./678%20Valid%20Parenthesis%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-parenthesis-string/description/
+
+func checkValidString(s string) bool {
+	n := len(s)
+	dp := make([][]bool, n)
+	for i := range dp {
+		dp[i] = make([]bool, n)
+		dp[i][i] = s[i] == '*'
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			a, b := s[i], s[j]
+			dp[i][j] = (a == '(' || a == '*') && (b == '*' || b == ')') && (i+1 == j || dp[i+1][j-1])
+			for k := i; k < j && !dp[i][j]; k++ {
+				dp[i][j] = dp[i][k] && dp[k+1][j]
+			}
+		}
+	}
+	return dp[0][n-1]
+}
+```
+
+### Rust
+
+> 源码：[678 Valid Parenthesis String.rs](./678%20Valid%20Parenthesis%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-parenthesis-string/description/
+
+impl Solution {
+    pub fn check_valid_string(s: String) -> bool {
+        let mut min = 0_u32;
+        let mut max = 0_u32;
+
+        for c in s.bytes() {
+            match c {
+                b'(' => {
+                    min += 1;
+                    max += 1;
+                }
+                b')' => {
+                    if max == 0 {
+                        return false;
+                    }
+
+                    min = min.saturating_sub(1);
+                    max -= 1;
+                }
+                _ => {
+                    min = min.saturating_sub(1);
+                    max += 1;
+                }
+            }
+        }
+
+        min == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #678](https://leetcode.cn/problems/valid-parenthesis-string/description/) · [LeetCode #678](https://leetcode.com/problems/valid-parenthesis-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-in-sliding-submatrix/description/) · [源码文件](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-in-sliding-submatrix/description/) | 源码：[JavaScript](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.js) · [Go](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.go) · [Rust](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3567 Minimum Absolute Difference in Sliding Submatrix.js](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.js)
 
 ```javascript
@@ -173,9 +175,98 @@ function minAbsDiff(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3567 Minimum Absolute Difference in Sliding Submatrix.go](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-in-sliding-submatrix/description/
+
+func minAbsDiff(grid [][]int, k int) [][]int {
+	m, n := len(grid), len(grid[0])
+	ans := make([][]int, m-k+1)
+	for i := range ans {
+		ans[i] = make([]int, n-k+1)
+	}
+	for i := 0; i <= m-k; i++ {
+		for j := 0; j <= n-k; j++ {
+			var nums []int
+			for x := i; x < i+k; x++ {
+				for y := j; y < j+k; y++ {
+					nums = append(nums, grid[x][y])
+				}
+			}
+			sort.Ints(nums)
+			d := math.MaxInt
+			for t := 1; t < len(nums); t++ {
+				if nums[t] != nums[t-1] {
+					diff := abs(nums[t] - nums[t-1])
+					if diff < d {
+						d = diff
+					}
+				}
+			}
+			if d != math.MaxInt {
+				ans[i][j] = d
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3567 Minimum Absolute Difference in Sliding Submatrix.rs](./3567%20Minimum%20Absolute%20Difference%20in%20Sliding%20Submatrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-in-sliding-submatrix/description/
+
+impl Solution {
+    pub fn min_abs_diff(grid: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        let m = grid.len();
+        let n = grid[0].len();
+        let k = k as usize;
+
+        let mut ans = vec![vec![0; n - k + 1]; m - k + 1];
+
+        for i in 0..=m - k {
+            for j in 0..=n - k {
+                let mut nums = Vec::with_capacity(k * k);
+                for x in i..i + k {
+                    for y in j..j + k {
+                        nums.push(grid[x][y]);
+                    }
+                }
+
+                nums.sort_unstable();
+
+                let mut d = i32::MAX;
+                for t in 1..nums.len() {
+                    if nums[t] != nums[t - 1] {
+                        d = d.min((nums[t] - nums[t - 1]).abs());
+                    }
+                }
+
+                ans[i][j] = if d == i32::MAX { 0 } else { d };
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3567](https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/description/) · [LeetCode #3567](https://leetcode.com/problems/minimum-absolute-difference-in-sliding-submatrix/description/)。

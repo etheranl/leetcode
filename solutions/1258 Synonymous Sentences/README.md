@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/synonymous-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/synonymous-sentences/description/) · [源码文件](./1258%20Synonymous%20Sentences.js)
+> [力扣中文题面](https://leetcode.cn/problems/synonymous-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/synonymous-sentences/description/) | 源码：[JavaScript](./1258%20Synonymous%20Sentences.js) · [Go](./1258%20Synonymous%20Sentences.go) · [Rust](./1258%20Synonymous%20Sentences.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1258 Synonymous Sentences.js](./1258%20Synonymous%20Sentences.js)
 
 ```javascript
@@ -166,10 +168,211 @@ var generateSentences = function(synonyms, text) {
 };
 ```
 
+### Go
+
+> 源码：[1258 Synonymous Sentences.go](./1258%20Synonymous%20Sentences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/synonymous-sentences/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa != pb {
+		if uf.size[pa] > uf.size[pb] {
+			uf.p[pb] = pa
+			uf.size[pa] += uf.size[pb]
+		} else {
+			uf.p[pa] = pb
+			uf.size[pb] += uf.size[pa]
+		}
+	}
+}
+
+func generateSentences(synonyms [][]string, text string) (ans []string) {
+	ss := map[string]bool{}
+	for _, pairs := range synonyms {
+		ss[pairs[0]] = true
+		ss[pairs[1]] = true
+	}
+	words := []string{}
+	for w := range ss {
+		words = append(words, w)
+	}
+	d := map[string]int{}
+	for i, w := range words {
+		d[w] = i
+	}
+	uf := newUnionFind(len(words))
+	for _, pairs := range synonyms {
+		uf.union(d[pairs[0]], d[pairs[1]])
+	}
+	g := make([][]int, len(words))
+	for i := range g {
+		g[uf.find(i)] = append(g[uf.find(i)], i)
+	}
+	for i := range g {
+		sort.Slice(g[i], func(a, b int) bool { return words[g[i][a]] < words[g[i][b]] })
+	}
+	t := []string{}
+	sentences := strings.Split(text, " ")
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= len(sentences) {
+			ans = append(ans, strings.Join(t, " "))
+			return
+		}
+		if _, ok := ss[sentences[i]]; !ok {
+			t = append(t, sentences[i])
+			dfs(i + 1)
+			t = t[:len(t)-1]
+			return
+		} else {
+			for _, j := range g[uf.find(d[sentences[i]])] {
+				t = append(t, words[j])
+				dfs(i + 1)
+				t = t[:len(t)-1]
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1258 Synonymous Sentences.rs](./1258%20Synonymous%20Sentences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/synonymous-sentences/description/
+
+use std::collections::BTreeSet;
+use std::collections::HashMap;
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if i == j {
+            j
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, mut i: usize, mut j: usize) {
+        i = self.find(i);
+        j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+        }
+    }
+
+    fn groups(&mut self) -> HashMap<usize, Vec<usize>> {
+        let mut hm: HashMap<usize, Vec<usize>> = HashMap::new();
+        for i in 0..self.n {
+            let j = self.find(i);
+            hm.entry(j).or_default().push(i);
+        }
+        hm
+    }
+}
+
+impl Solution {
+    pub fn generate_sentences(synonyms: Vec<Vec<String>>, text: String) -> Vec<String> {
+        let mut bts: BTreeSet<String> = BTreeSet::new();
+        for ss in &synonyms {
+            bts.insert(ss[0].to_string());
+            bts.insert(ss[1].to_string());
+        }
+        for s in text.split_whitespace() {
+            bts.insert(s.to_string());
+        }
+        let n = bts.len();
+        let mut uf = UnionFind::new(n);
+        let mut words = vec![];
+        let mut ids: HashMap<String, usize> = HashMap::new();
+        for (i, s) in bts.iter().enumerate() {
+            words.push(s.to_string());
+            ids.insert(s.to_string(), i);
+        }
+        for ss in synonyms {
+            uf.union(ids[&ss[0]], ids[&ss[1]]);
+        }
+        let all_groups = uf.groups();
+        let mut groups: Vec<Vec<usize>> = vec![];
+        for s in text.split_whitespace() {
+            let wid = ids[s];
+            let gid = uf.find(wid);
+            let group = all_groups[&gid].to_vec();
+            groups.push(group);
+        }
+        let m = groups.len();
+        let mut res = vec![];
+        let mut cur = vec![];
+        Self::dfs(0, &mut cur, &mut res, &groups, &words, m);
+        res
+    }
+
+    fn dfs(
+        start: usize,
+        cur: &mut Vec<usize>,
+        all: &mut Vec<String>,
+        groups: &[Vec<usize>],
+        words: &[String],
+        m: usize,
+    ) {
+        if start == m {
+            let ss: Vec<String> = cur.iter().map(|&i| words[i].to_string()).collect();
+            all.push(ss.join(" "));
+        } else {
+            for &i in &groups[start] {
+                cur.push(i);
+                Self::dfs(start + 1, cur, all, groups, words, m);
+                cur.pop();
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1258](https://leetcode.cn/problems/synonymous-sentences/description/) · [LeetCode #1258](https://leetcode.com/problems/synonymous-sentences/description/)。

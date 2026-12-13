@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/freedom-trail/description/) · [LeetCode 英文题面](https://leetcode.com/problems/freedom-trail/description/) · [源码文件](./514%20Freedom%20Trail.js)
+> [力扣中文题面](https://leetcode.cn/problems/freedom-trail/description/) · [LeetCode 英文题面](https://leetcode.com/problems/freedom-trail/description/) | 源码：[JavaScript](./514%20Freedom%20Trail.js) · [Go](./514%20Freedom%20Trail.go) · [Rust](./514%20Freedom%20Trail.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[514 Freedom Trail.js](./514%20Freedom%20Trail.js)
 
 ```javascript
@@ -147,9 +149,104 @@ var findRotateSteps = function (ring, key) {
 };
 ```
 
+### Go
+
+> 源码：[514 Freedom Trail.go](./514%20Freedom%20Trail.go)
+
+```go
+// @desc see:https://leetcode.com/problems/freedom-trail/description/
+
+func findRotateSteps(ring string, key string) int {
+	m, n := len(key), len(ring)
+	pos := [26][]int{}
+	for j, c := range ring {
+		pos[c-'a'] = append(pos[c-'a'], j)
+	}
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = 1 << 30
+		}
+	}
+	for _, j := range pos[key[0]-'a'] {
+		f[0][j] = min(j, n-j) + 1
+	}
+	for i := 1; i < m; i++ {
+		for _, j := range pos[key[i]-'a'] {
+			for _, k := range pos[key[i-1]-'a'] {
+				f[i][j] = min(f[i][j], f[i-1][k]+min(abs(j-k), n-abs(j-k))+1)
+			}
+		}
+	}
+	ans := 1 << 30
+	for _, j := range pos[key[m-1]-'a'] {
+		ans = min(ans, f[m-1][j])
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[514 Freedom Trail.rs](./514%20Freedom%20Trail.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/freedom-trail/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn find_rotate_steps(ring: String, key: String) -> i32 {
+        let ring_size = ring.len() as i32;
+        let mut indices = <[Vec<_>; 26]>::default();
+
+        for (i, c) in (0..).zip(ring.into_bytes()) {
+            indices[usize::from(c - b'a')].push(i);
+        }
+
+        let mut cache = vec![(0, 0)];
+        let mut temp = Vec::new();
+
+        for c in key.into_bytes() {
+            temp.extend(indices[usize::from(c - b'a')].iter().map(|&i| {
+                (
+                    i,
+                    cache
+                        .iter()
+                        .map(|&(j, value)| {
+                            let (x, y) = if j < i { (j, i) } else { (i, j) };
+                            let d = y - x;
+
+                            value + d.min(ring_size - d)
+                        })
+                        .min()
+                        .unwrap()
+                        + 1,
+                )
+            }));
+
+            mem::swap(&mut cache, &mut temp);
+
+            temp.clear();
+        }
+
+        cache.into_iter().map(|(_, value)| value).min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #514](https://leetcode.cn/problems/freedom-trail/description/) · [LeetCode #514](https://leetcode.com/problems/freedom-trail/description/)。

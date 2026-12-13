@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`冒泡排序`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-colors/description/) · [源码文件](./75%20Sort%20Colors.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-colors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-colors/description/) | 源码：[JavaScript](./75%20Sort%20Colors.js) · [Go](./75%20Sort%20Colors.go) · [Rust](./75%20Sort%20Colors.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[75 Sort Colors.js](./75%20Sort%20Colors.js)
 
 ```javascript
@@ -154,9 +156,61 @@ function swap(arr, p1, p2) {
 }
 ```
 
+### Go
+
+> 源码：[75 Sort Colors.go](./75%20Sort%20Colors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-colors/description/
+
+func sortColors(nums []int) {
+	i, j, k := -1, len(nums), 0
+	for k < j {
+		if nums[k] == 0 {
+			i++
+			nums[i], nums[k] = nums[k], nums[i]
+			k++
+		} else if nums[k] == 2 {
+			j--
+			nums[j], nums[k] = nums[k], nums[j]
+		} else {
+			k++
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[75 Sort Colors.rs](./75%20Sort%20Colors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-colors/description/
+
+impl Solution {
+    pub fn sort_colors(nums: &mut Vec<i32>) {
+        let mut i = -1;
+        let mut j = nums.len();
+        let mut k = 0;
+        while k < j {
+            if nums[k] == 0 {
+                i += 1;
+                nums.swap(i as usize, k as usize);
+                k += 1;
+            } else if nums[k] == 2 {
+                j -= 1;
+                nums.swap(j, k);
+            } else {
+                k += 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #75](https://leetcode.cn/problems/sort-colors/description/) · [LeetCode #75](https://leetcode.com/problems/sort-colors/description/)。

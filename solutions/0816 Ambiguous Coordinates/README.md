@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ambiguous-coordinates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ambiguous-coordinates/description/) · [源码文件](./816%20Ambiguous%20Coordinates.js)
+> [力扣中文题面](https://leetcode.cn/problems/ambiguous-coordinates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ambiguous-coordinates/description/) | 源码：[JavaScript](./816%20Ambiguous%20Coordinates.js) · [Go](./816%20Ambiguous%20Coordinates.go) · [Rust](./816%20Ambiguous%20Coordinates.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[816 Ambiguous Coordinates.js](./816%20Ambiguous%20Coordinates.js)
 
 ```javascript
@@ -137,9 +139,118 @@ function ambiguousCoordinates(s) {
 }
 ```
 
+### Go
+
+> 源码：[816 Ambiguous Coordinates.go](./816%20Ambiguous%20Coordinates.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ambiguous-coordinates/description/
+
+func ambiguousCoordinates(s string) []string {
+	f := func(i, j int) []string {
+		res := []string{}
+		for k := 1; k <= j-i; k++ {
+			l, r := s[i:i+k], s[i+k:j]
+			ok := (l == "0" || l[0] != '0') && (r == "" || r[len(r)-1] != '0')
+			if ok {
+				t := ""
+				if k < j-i {
+					t = "."
+				}
+				res = append(res, l+t+r)
+			}
+		}
+		return res
+	}
+
+	n := len(s)
+	ans := []string{}
+	for i := 2; i < n-1; i++ {
+		for _, x := range f(1, i) {
+			for _, y := range f(i, n-1) {
+				ans = append(ans, "("+x+", "+y+")")
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[816 Ambiguous Coordinates.rs](./816%20Ambiguous%20Coordinates.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ambiguous-coordinates/description/
+
+impl Solution {
+    fn parse_number(s: &str, mut callback: impl FnMut((&str, &str))) {
+        if s.len() == 1 {
+            callback((s, ""));
+        } else if let Some(suffix) = s.strip_prefix('0') {
+            if !s.ends_with('0') {
+                callback(("0", suffix));
+            }
+        } else if s.ends_with('0') {
+            callback((s, ""));
+        } else {
+            for i in 1..=s.len() {
+                callback(s.split_at(i));
+            }
+        }
+    }
+
+    fn measure_number_length(parts: (&str, &str)) -> usize {
+        let integer_length = parts.0.len();
+
+        if parts.1.is_empty() {
+            integer_length
+        } else {
+            integer_length + 1 + parts.1.len()
+        }
+    }
+
+    fn write_number(target: &mut String, parts: (&str, &str)) {
+        target.push_str(parts.0);
+
+        if !parts.1.is_empty() {
+            target.push('.');
+            target.push_str(parts.1);
+        }
+    }
+
+    pub fn ambiguous_coordinates(s: String) -> Vec<String> {
+        let mut result = Vec::new();
+        let s = &s[1..s.len() - 1];
+
+        for i in 1..s.len() {
+            let (left, right) = s.split_at(i);
+
+            Self::parse_number(left, |x| {
+                Self::parse_number(right, |y| {
+                    let mut item =
+                        String::with_capacity(Self::measure_number_length(x) + Self::measure_number_length(y) + 4);
+
+                    item.push('(');
+                    Self::write_number(&mut item, x);
+                    item.push_str(", ");
+                    Self::write_number(&mut item, y);
+                    item.push(')');
+
+                    result.push(item);
+                });
+            });
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #816](https://leetcode.cn/problems/ambiguous-coordinates/description/) · [LeetCode #816](https://leetcode.com/problems/ambiguous-coordinates/description/)。

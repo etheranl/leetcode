@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`Lyndon 分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-substring-in-lexicographical-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-substring-in-lexicographical-order/description/) · [源码文件](./1163%20Last%20Substring%20in%20Lexicographical%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-substring-in-lexicographical-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-substring-in-lexicographical-order/description/) | 源码：[JavaScript](./1163%20Last%20Substring%20in%20Lexicographical%20Order.js) · [Go](./1163%20Last%20Substring%20in%20Lexicographical%20Order.go) · [Rust](./1163%20Last%20Substring%20in%20Lexicographical%20Order.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1163 Last Substring in Lexicographical Order.js](./1163%20Last%20Substring%20in%20Lexicographical%20Order.js)
 
 ```javascript
@@ -132,9 +134,77 @@ function lastSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[1163 Last Substring in Lexicographical Order.go](./1163%20Last%20Substring%20in%20Lexicographical%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-substring-in-lexicographical-order/description/
+
+func lastSubstring(s string) string {
+	i, n := 0, len(s)
+	for j, k := 1, 0; j+k < n; {
+		if s[i+k] == s[j+k] {
+			k++
+		} else if s[i+k] < s[j+k] {
+			i += k + 1
+			k = 0
+			if i >= j {
+				j = i + 1
+			}
+		} else {
+			j += k + 1
+			k = 0
+		}
+	}
+	return s[i:]
+}
+```
+
+### Rust
+
+> 源码：[1163 Last Substring in Lexicographical Order.rs](./1163%20Last%20Substring%20in%20Lexicographical%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-substring-in-lexicographical-order/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn last_substring(s: String) -> String {
+        let bytes = s.as_bytes();
+        let mut best_start = 0;
+        let mut start = 1;
+        let mut length = 0;
+
+        while let Some(&c) = bytes.get(start + length) {
+            match c.cmp(&bytes[best_start + length]) {
+                Ordering::Less => {
+                    start += length + 1;
+                    length = 0;
+                }
+                Ordering::Equal => length += 1,
+                Ordering::Greater => {
+                    best_start = start.max(best_start + length + 1);
+                    start = best_start + 1;
+                    length = 0;
+                }
+            }
+        }
+
+        let mut result = s;
+
+        result.replace_range(..best_start, "");
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1163](https://leetcode.cn/problems/last-substring-in-lexicographical-order/description/) · [LeetCode #1163](https://leetcode.com/problems/last-substring-in-lexicographical-order/description/)。

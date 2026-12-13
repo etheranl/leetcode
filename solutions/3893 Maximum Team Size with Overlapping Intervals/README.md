@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-team-size-with-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-team-size-with-overlapping-intervals/description/) · [源码文件](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-team-size-with-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-team-size-with-overlapping-intervals/description/) | 源码：[JavaScript](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.js) · [Go](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.go) · [Rust](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3893 Maximum Team Size with Overlapping Intervals.js](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.js)
 
 ```javascript
@@ -174,9 +176,68 @@ function search(arr, x) {
 }
 ```
 
+### Go
+
+> 源码：[3893 Maximum Team Size with Overlapping Intervals.go](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-team-size-with-overlapping-intervals/description/
+
+func maximumTeamSize(startTime []int, endTime []int) int {
+	n := len(startTime)
+	intervals := make([][2]int, n)
+	for i := 0; i < n; i++ {
+		intervals[i] = [2]int{startTime[i], endTime[i]}
+	}
+
+	sort.Ints(startTime)
+	sort.Ints(endTime)
+
+	ans := 0
+	for _, it := range intervals {
+		l, r := it[0], it[1]
+
+		i := sort.Search(len(endTime), func(k int) bool { return endTime[k] > l-1 })
+		j := sort.Search(len(startTime), func(k int) bool { return startTime[k] > r })
+
+		ans = max(ans, j-i)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3893 Maximum Team Size with Overlapping Intervals.rs](./3893%20Maximum%20Team%20Size%20with%20Overlapping%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-team-size-with-overlapping-intervals/description/
+
+impl Solution {
+    pub fn maximum_team_size(mut start_time: Vec<i32>, mut end_time: Vec<i32>) -> i32 {
+        let intervals: Vec<(i32, i32)> = start_time
+            .iter()
+            .copied()
+            .zip(end_time.iter().copied())
+            .collect();
+        start_time.sort_unstable();
+        end_time.sort_unstable();
+
+        let mut ans = 0usize;
+        for (l, r) in intervals {
+            let i = end_time.partition_point(|&x| x < l);
+            let j = start_time.partition_point(|&x| x <= r);
+            ans = ans.max(j.saturating_sub(i));
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3893](https://leetcode.cn/problems/maximum-team-size-with-overlapping-intervals/description/) · [LeetCode #3893](https://leetcode.com/problems/maximum-team-size-with-overlapping-intervals/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-good-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-good-integer/description/) · [源码文件](./3959%20Check%20Good%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-good-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-good-integer/description/) | 源码：[JavaScript](./3959%20Check%20Good%20Integer.js) · [Go](./3959%20Check%20Good%20Integer.go) · [Rust](./3959%20Check%20Good%20Integer.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3959 Check Good Integer.js](./3959%20Check%20Good%20Integer.js)
 
 ```javascript
@@ -122,9 +124,51 @@ function checkGoodInteger(n) {
 }
 ```
 
+### Go
+
+> 源码：[3959 Check Good Integer.go](./3959%20Check%20Good%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-good-integer/description/
+
+func checkGoodInteger(n int) bool {
+    s := 0
+    for ; n > 0; n /= 10 {
+        x := n % 10
+        s += x * (x - 1)
+    }
+    return s >= 50
+}
+```
+
+### Rust
+
+> 源码：[3959 Check Good Integer.rs](./3959%20Check%20Good%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-good-integer/description/
+
+impl Solution {
+    pub fn check_good_integer(n: i32) -> bool {
+        let mut diff = 0;
+        let mut n = n.cast_unsigned();
+
+        while n != 0 {
+            let digit = n % 10;
+
+            n /= 10;
+            diff += digit * digit.wrapping_sub(1);
+        }
+
+        diff >= 50
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3959](https://leetcode.cn/problems/check-good-integer/description/) · [LeetCode #3959](https://leetcode.com/problems/check-good-integer/description/)。

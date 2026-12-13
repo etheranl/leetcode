@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-v/description/) · [源码文件](./1563%20Stone%20Game%20V.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-v/description/) | 源码：[JavaScript](./1563%20Stone%20Game%20V.js) · [Go](./1563%20Stone%20Game%20V.go) · [Rust](./1563%20Stone%20Game%20V.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1563 Stone Game V.js](./1563%20Stone%20Game%20V.js)
 
 ```javascript
@@ -176,9 +178,148 @@ function stoneGameV(stoneValue) {
 }
 ```
 
+### Go
+
+> 源码：[1563 Stone Game V.go](./1563%20Stone%20Game%20V.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-v/description/
+
+func stoneGameV(stoneValue []int) int {
+	n := len(stoneValue)
+	s := make([]int, n+1)
+	for i, x := range stoneValue {
+		s[i+1] = s[i] + x
+	}
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if i >= j {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans, l, r := 0, 0, s[j+1]-s[i]
+		for k := i; k < j; k++ {
+			l += stoneValue[k]
+			r -= stoneValue[k]
+			if l < r {
+				if ans > l*2 {
+					continue
+				}
+				ans = max(ans, dfs(i, k)+l)
+			} else if l > r {
+				if ans > r*2 {
+					break
+				}
+				ans = max(ans, dfs(k+1, j)+r)
+			} else {
+				ans = max(ans, max(dfs(i, k), dfs(k+1, j))+l)
+			}
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[1563 Stone Game V.rs](./1563%20Stone%20Game%20V.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-v/description/
+
+impl Solution {
+    pub fn stone_game_v(stone_value: Vec<i32>) -> i32 {
+        // Calculate sum.
+
+        let mut sums = stone_value;
+        let sums = sums.as_mut_slice();
+        let n = sums.len();
+        let mut cache = vec![(0_u32, 0_u32, 0_u32); n * n].into_boxed_slice();
+
+        let mut sum = 0;
+
+        for (sum_slot, cache_slot) in sums.iter_mut().zip(&mut *cache) {
+            cache_slot.1 = sum_slot.cast_unsigned();
+            cache_slot.2 = sum_slot.cast_unsigned();
+
+            sum += *sum_slot;
+            *sum_slot = sum;
+        }
+
+        // Dynamic programming.
+
+        for length in 2..=n {
+            let mut split = 0;
+
+            for start in 0..=n - length {
+                let end = start + length;
+                let start_sum = sums.get(start.wrapping_sub(1)).copied().unwrap_or(0).cast_unsigned();
+                let end_sum = sums[end - 1].cast_unsigned();
+
+                // Find the split point where.
+
+                let mut split_sum_times_2;
+                let max_split_sum_times_2 = start_sum + end_sum;
+
+                while {
+                    split_sum_times_2 = sums[split].cast_unsigned() * 2;
+
+                    split_sum_times_2 < max_split_sum_times_2
+                } {
+                    split += 1;
+                }
+
+                // Calculate the best score.
+
+                let left_candidate = {
+                    let left_end = split + usize::from(split_sum_times_2 == max_split_sum_times_2);
+
+                    if left_end == start {
+                        0
+                    } else {
+                        cache[n * (left_end - start - 1) + start].1
+                    }
+                };
+
+                let right_candidate = {
+                    let right_start = split + 1;
+
+                    if right_start == end {
+                        0
+                    } else {
+                        cache[n * (end - right_start - 1) + right_start].2
+                    }
+                };
+
+                let score = left_candidate.max(right_candidate);
+                let new_alt_score = score + (end_sum - start_sum);
+                let max_left_alt_score = cache[n * (length - 2) + start].1.max(new_alt_score);
+                let max_right_alt_score = cache[n * (length - 2) + start + 1].2.max(new_alt_score);
+
+                cache[n * (length - 1) + start] = (score, max_left_alt_score, max_right_alt_score);
+            }
+        }
+
+        cache[n * (n - 1)].0 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1563](https://leetcode.cn/problems/stone-game-v/description/) · [LeetCode #1563](https://leetcode.com/problems/stone-game-v/description/)。

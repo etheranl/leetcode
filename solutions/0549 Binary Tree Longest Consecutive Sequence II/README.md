@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-longest-consecutive-sequence-ii/description/) · [源码文件](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-longest-consecutive-sequence-ii/description/) | 源码：[JavaScript](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.js) · [Go](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.go) · [Rust](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[549 Binary Tree Longest Consecutive Sequence II.js](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.js)
 
 ```javascript
@@ -138,9 +140,109 @@ var longestConsecutive = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[549 Binary Tree Longest Consecutive Sequence II.go](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-longest-consecutive-sequence-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func longestConsecutive(root *TreeNode) int {
+	ans := 0
+	var dfs func(root *TreeNode) []int
+	dfs = func(root *TreeNode) []int {
+		if root == nil {
+			return []int{0, 0}
+		}
+		incr, decr := 1, 1
+		left := dfs(root.Left)
+		right := dfs(root.Right)
+		if root.Left != nil {
+			if root.Left.Val+1 == root.Val {
+				incr = left[0] + 1
+			}
+			if root.Left.Val-1 == root.Val {
+				decr = left[1] + 1
+			}
+		}
+		if root.Right != nil {
+			if root.Right.Val+1 == root.Val {
+				incr = max(incr, right[0]+1)
+			}
+			if root.Right.Val-1 == root.Val {
+				decr = max(decr, right[1]+1)
+			}
+		}
+		ans = max(ans, incr+decr-1)
+		return []int{incr, decr}
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[549 Binary Tree Longest Consecutive Sequence II.rs](./549%20Binary%20Tree%20Longest%20Consecutive%20Sequence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-longest-consecutive-sequence-ii/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn longest_consecutive(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut i32) -> (i32, i32) {
+            let Some(rc) = node else {
+                return (0, 0);
+            };
+            let n = rc.borrow();
+            let left = dfs(&n.left, ans);
+            let right = dfs(&n.right, ans);
+            let mut incr = 1;
+            let mut decr = 1;
+            if let Some(l) = &n.left {
+                let l_val = l.borrow().val;
+                if l_val + 1 == n.val {
+                    incr = left.0 + 1;
+                }
+                if l_val - 1 == n.val {
+                    decr = left.1 + 1;
+                }
+            }
+            if let Some(r) = &n.right {
+                let r_val = r.borrow().val;
+                if r_val + 1 == n.val {
+                    incr = incr.max(right.0 + 1);
+                }
+                if r_val - 1 == n.val {
+                    decr = decr.max(right.1 + 1);
+                }
+            }
+            *ans = (*ans).max(incr + decr - 1);
+            (incr, decr)
+        }
+
+        let mut ans = 0;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #549](https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence-ii/description/) · [LeetCode #549](https://leetcode.com/problems/binary-tree-longest-consecutive-sequence-ii/description/)。

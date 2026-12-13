@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/parsing-a-boolean-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parsing-a-boolean-expression/description/) · [源码文件](./1106%20Parsing%20A%20Boolean%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/parsing-a-boolean-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/parsing-a-boolean-expression/description/) | 源码：[JavaScript](./1106%20Parsing%20A%20Boolean%20Expression.js) · [Go](./1106%20Parsing%20A%20Boolean%20Expression.go) · [Rust](./1106%20Parsing%20A%20Boolean%20Expression.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1106 Parsing A Boolean Expression.js](./1106%20Parsing%20A%20Boolean%20Expression.js)
 
 ```javascript
@@ -158,9 +160,91 @@ function parseBoolExpr(expression) {
 }
 ```
 
+### Go
+
+> 源码：[1106 Parsing A Boolean Expression.go](./1106%20Parsing%20A%20Boolean%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/parsing-a-boolean-expression/description/
+
+func parseBoolExpr(expression string) bool {
+	stk := []rune{}
+	for _, c := range expression {
+		if c != '(' && c != ')' && c != ',' {
+			stk = append(stk, c)
+		} else if c == ')' {
+			var t, f int
+			for stk[len(stk)-1] == 't' || stk[len(stk)-1] == 'f' {
+				if stk[len(stk)-1] == 't' {
+					t++
+				} else {
+					f++
+				}
+				stk = stk[:len(stk)-1]
+			}
+			op := stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			c = 'f'
+			if (op == '!' && f > 0) || (op == '&' && f == 0) || (op == '|' && t > 0) {
+				c = 't'
+			}
+			stk = append(stk, c)
+		}
+	}
+	return stk[0] == 't'
+}
+```
+
+### Rust
+
+> 源码：[1106 Parsing A Boolean Expression.rs](./1106%20Parsing%20A%20Boolean%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/parsing-a-boolean-expression/description/
+
+impl Solution {
+    fn dfs(i: &mut usize, expr: &[u8]) -> Vec<bool> {
+        let n = expr.len();
+        let mut res = Vec::new();
+        while *i < n {
+            let c = expr[*i];
+            *i += 1;
+            match c {
+                b')' => {
+                    break;
+                }
+                b't' => {
+                    res.push(true);
+                }
+                b'f' => {
+                    res.push(false);
+                }
+                b'!' => {
+                    res.push(!Self::dfs(i, expr)[0]);
+                }
+                b'&' => {
+                    res.push(Self::dfs(i, expr).iter().all(|v| *v));
+                }
+                b'|' => {
+                    res.push(Self::dfs(i, expr).iter().any(|v| *v));
+                }
+                _ => {}
+            }
+        }
+        res
+    }
+
+    pub fn parse_bool_expr(expression: String) -> bool {
+        let expr = expression.as_bytes();
+        let mut i = 0;
+        Self::dfs(&mut i, expr)[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1106](https://leetcode.cn/problems/parsing-a-boolean-expression/description/) · [LeetCode #1106](https://leetcode.com/problems/parsing-a-boolean-expression/description/)。

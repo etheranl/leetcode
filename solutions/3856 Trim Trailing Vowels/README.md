@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trim-trailing-vowels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trim-trailing-vowels/description/) · [源码文件](./3856%20Trim%20Trailing%20Vowels.js)
+> [力扣中文题面](https://leetcode.cn/problems/trim-trailing-vowels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trim-trailing-vowels/description/) | 源码：[JavaScript](./3856%20Trim%20Trailing%20Vowels.js) · [Go](./3856%20Trim%20Trailing%20Vowels.go) · [Rust](./3856%20Trim%20Trailing%20Vowels.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3856 Trim Trailing Vowels.js](./3856%20Trim%20Trailing%20Vowels.js)
 
 ```javascript
@@ -128,9 +130,45 @@ function trimTrailingVowels(s) {
 }
 ```
 
+### Go
+
+> 源码：[3856 Trim Trailing Vowels.go](./3856%20Trim%20Trailing%20Vowels.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trim-trailing-vowels/description/
+
+func trimTrailingVowels(s string) string {
+	i := len(s) - 1
+	for i >= 0 && strings.IndexByte("aeiou", s[i]) != -1 {
+		i--
+	}
+	return s[:i+1]
+}
+```
+
+### Rust
+
+> 源码：[3856 Trim Trailing Vowels.rs](./3856%20Trim%20Trailing%20Vowels.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trim-trailing-vowels/description/
+
+impl Solution {
+    pub fn trim_trailing_vowels(s: String) -> String {
+        let mut s = s;
+        let n = s.trim_end_matches(['a', 'e', 'i', 'o', 'u']).len();
+
+        s.truncate(n);
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3856](https://leetcode.cn/problems/trim-trailing-vowels/description/) · [LeetCode #3856](https://leetcode.com/problems/trim-trailing-vowels/description/)。

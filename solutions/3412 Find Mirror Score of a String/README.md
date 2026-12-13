@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`哈希表`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-mirror-score-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mirror-score-of-a-string/description/) · [源码文件](./3412%20Find%20Mirror%20Score%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-mirror-score-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mirror-score-of-a-string/description/) | 源码：[JavaScript](./3412%20Find%20Mirror%20Score%20of%20a%20String.js) · [Go](./3412%20Find%20Mirror%20Score%20of%20a%20String.go) · [Rust](./3412%20Find%20Mirror%20Score%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3412 Find Mirror Score of a String.js](./3412%20Find%20Mirror%20Score%20of%20a%20String.js)
 
 ```javascript
@@ -151,9 +153,63 @@ function calculateScore(s) {
 }
 ```
 
+### Go
+
+> 源码：[3412 Find Mirror Score of a String.go](./3412%20Find%20Mirror%20Score%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-mirror-score-of-a-string/description/
+
+func calculateScore(s string) (ans int64) {
+	d := make(map[rune][]int)
+	for i, x := range s {
+		y := 'a' + 'z' - x
+		if ls, ok := d[y]; ok {
+			j := ls[len(ls)-1]
+			d[y] = ls[:len(ls)-1]
+			if len(d[y]) == 0 {
+				delete(d, y)
+			}
+			ans += int64(i - j)
+		} else {
+			d[x] = append(d[x], i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3412 Find Mirror Score of a String.rs](./3412%20Find%20Mirror%20Score%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-mirror-score-of-a-string/description/
+
+impl Solution {
+    pub fn calculate_score(s: String) -> i64 {
+        let mut stacks = [const { Vec::<u32>::new() }; 26];
+        let mut result = 0;
+
+        (0..).zip(s.bytes()).for_each(|(i, c)| {
+            let c = usize::from(c);
+
+            if let Some(j) = stacks[usize::from(25 + b'a') - c].pop() {
+                result += u64::from(i - j);
+            } else {
+                stacks[c - usize::from(b'a')].push(i);
+            }
+        });
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3412](https://leetcode.cn/problems/find-mirror-score-of-a-string/description/) · [LeetCode #3412](https://leetcode.com/problems/find-mirror-score-of-a-string/description/)。

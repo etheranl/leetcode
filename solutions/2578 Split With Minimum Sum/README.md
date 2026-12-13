@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-with-minimum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-with-minimum-sum/description/) · [源码文件](./2578%20Split%20With%20Minimum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-with-minimum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-with-minimum-sum/description/) | 源码：[JavaScript](./2578%20Split%20With%20Minimum%20Sum.js) · [Go](./2578%20Split%20With%20Minimum%20Sum.go) · [Rust](./2578%20Split%20With%20Minimum%20Sum.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2578 Split With Minimum Sum.js](./2578%20Split%20With%20Minimum%20Sum.js)
 
 ```javascript
@@ -130,9 +132,69 @@ function splitNum(num) {
 }
 ```
 
+### Go
+
+> 源码：[2578 Split With Minimum Sum.go](./2578%20Split%20With%20Minimum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-with-minimum-sum/description/
+
+func splitNum(num int) int {
+	cnt := [10]int{}
+	n := 0
+	for ; num > 0; num /= 10 {
+		cnt[num%10]++
+		n++
+	}
+	ans := [2]int{}
+	for i, j := 0, 0; i < n; i++ {
+		for cnt[j] == 0 {
+			j++
+		}
+		cnt[j]--
+		ans[i&1] = ans[i&1]*10 + j
+	}
+	return ans[0] + ans[1]
+}
+```
+
+### Rust
+
+> 源码：[2578 Split With Minimum Sum.rs](./2578%20Split%20With%20Minimum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-with-minimum-sum/description/
+
+impl Solution {
+    pub fn split_num(mut num: i32) -> i32 {
+        let mut cnt = vec![0; 10];
+        let mut n = 0;
+
+        while num != 0 {
+            cnt[(num as usize) % 10] += 1;
+            num /= 10;
+            n += 1;
+        }
+
+        let mut ans = vec![0; 2];
+        let mut j = 0;
+        for i in 0..n {
+            while cnt[j] == 0 {
+                j += 1;
+            }
+            cnt[j] -= 1;
+
+            ans[i & 1] = ans[i & 1] * 10 + (j as i32);
+        }
+
+        ans[0] + ans[1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2578](https://leetcode.cn/problems/split-with-minimum-sum/description/) · [LeetCode #2578](https://leetcode.com/problems/split-with-minimum-sum/description/)。

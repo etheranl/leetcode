@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-elements-in-two-binary-search-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-elements-in-two-binary-search-trees/description/) · [源码文件](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-elements-in-two-binary-search-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-elements-in-two-binary-search-trees/description/) | 源码：[JavaScript](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.js) · [Go](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.go) · [Rust](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1305 All Elements in Two Binary Search Trees.js](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.js)
 
 ```javascript
@@ -135,9 +137,133 @@ function getAllElements(root1, root2) {
 }
 ```
 
+### Go
+
+> 源码：[1305 All Elements in Two Binary Search Trees.go](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-elements-in-two-binary-search-trees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func getAllElements(root1 *TreeNode, root2 *TreeNode) (ans []int) {
+	var dfs func(*TreeNode, *[]int)
+	dfs = func(root *TreeNode, nums *[]int) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left, nums)
+		*nums = append(*nums, root.Val)
+		dfs(root.Right, nums)
+	}
+	a, b := []int{}, []int{}
+	dfs(root1, &a)
+	dfs(root2, &b)
+	i, j := 0, 0
+	m, n := len(a), len(b)
+	for i < m && j < n {
+		if a[i] < b[j] {
+			ans = append(ans, a[i])
+			i++
+		} else {
+			ans = append(ans, b[j])
+			j++
+		}
+	}
+	for ; i < m; i++ {
+		ans = append(ans, a[i])
+	}
+	for ; j < n; j++ {
+		ans = append(ans, b[j])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1305 All Elements in Two Binary Search Trees.rs](./1305%20All%20Elements%20in%20Two%20Binary%20Search%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-elements-in-two-binary-search-trees/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn get_all_elements(
+        root1: Option<Rc<RefCell<TreeNode>>>,
+        root2: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Vec<i32> {
+        let mut a = Vec::new();
+        let mut b = Vec::new();
+
+        Solution::dfs(&root1, &mut a);
+        Solution::dfs(&root2, &mut b);
+
+        let mut ans = Vec::new();
+        let (mut i, mut j) = (0, 0);
+
+        while i < a.len() && j < b.len() {
+            if a[i] <= b[j] {
+                ans.push(a[i]);
+                i += 1;
+            } else {
+                ans.push(b[j]);
+                j += 1;
+            }
+        }
+
+        while i < a.len() {
+            ans.push(a[i]);
+            i += 1;
+        }
+
+        while j < b.len() {
+            ans.push(b[j]);
+            j += 1;
+        }
+
+        ans
+    }
+
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, nums: &mut Vec<i32>) {
+        if let Some(node) = root {
+            let node = node.borrow();
+            Solution::dfs(&node.left, nums);
+            nums.push(node.val);
+            Solution::dfs(&node.right, nums);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1305](https://leetcode.cn/problems/all-elements-in-two-binary-search-trees/description/) · [LeetCode #1305](https://leetcode.com/problems/all-elements-in-two-binary-search-trees/description/)。

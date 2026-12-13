@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`设计`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-an-atm-machine/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-atm-machine/description/) · [源码文件](./2241%20Design%20an%20ATM%20Machine.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-an-atm-machine/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-an-atm-machine/description/) | 源码：[JavaScript](./2241%20Design%20an%20ATM%20Machine.js) · [Go](./2241%20Design%20an%20ATM%20Machine.go) · [Rust](./2241%20Design%20an%20ATM%20Machine.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2241 Design an ATM Machine.js](./2241%20Design%20an%20ATM%20Machine.js)
 
 ```javascript
@@ -147,9 +149,137 @@ class ATM {
 }
 ```
 
+### Go
+
+> 源码：[2241 Design an ATM Machine.go](./2241%20Design%20an%20ATM%20Machine.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-an-atm-machine/description/
+
+var d = [...]int{20, 50, 100, 200, 500}
+
+const m = len(d)
+
+type ATM [m]int
+
+func Constructor() ATM {
+	return ATM{}
+}
+
+func (this *ATM) Deposit(banknotesCount []int) {
+	for i, x := range banknotesCount {
+		this[i] += x
+	}
+}
+
+func (this *ATM) Withdraw(amount int) []int {
+	ans := make([]int, m)
+	for i := m - 1; i >= 0; i-- {
+		ans[i] = min(amount/d[i], this[i])
+		amount -= ans[i] * d[i]
+	}
+	if amount > 0 {
+		return []int{-1}
+	}
+	for i, x := range ans {
+		this[i] -= x
+	}
+	return ans
+}
+
+/**
+ * Your ATM object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Deposit(banknotesCount);
+ * param_2 := obj.Withdraw(amount);
+ */
+```
+
+### Rust
+
+> 源码：[2241 Design an ATM Machine.rs](./2241%20Design%20an%20ATM%20Machine.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-an-atm-machine/description/
+
+#[expect(clippy::struct_field_names, clippy::upper_case_acronyms, reason = "optimal")]
+pub struct ATM {
+    count_20: u32,
+    count_50: u32,
+    count_100: u32,
+    count_200: u32,
+    count_500: u32,
+}
+
+impl ATM {
+    fn new() -> Self {
+        Self {
+            count_20: 0,
+            count_50: 0,
+            count_100: 0,
+            count_200: 0,
+            count_500: 0,
+        }
+    }
+
+    fn deposit(&mut self, banknotes_count: Vec<i32>) {
+        let [count_20, count_50, count_100, count_200, count_500] = banknotes_count.try_into().ok().unwrap();
+
+        self.count_20 += count_20.cast_unsigned();
+        self.count_50 += count_50.cast_unsigned();
+        self.count_100 += count_100.cast_unsigned();
+        self.count_200 += count_200.cast_unsigned();
+        self.count_500 += count_500.cast_unsigned();
+    }
+
+    fn withdraw(&mut self, amount: i32) -> Vec<i32> {
+        let mut amount = amount.cast_unsigned();
+
+        let count_500 = (amount / 500).min(self.count_500);
+
+        amount -= 500 * count_500;
+
+        let count_200 = (amount / 200).min(self.count_200);
+
+        amount -= 200 * count_200;
+
+        let count_100 = (amount / 100).min(self.count_100);
+
+        amount -= 100 * count_100;
+
+        let count_50 = (amount / 50).min(self.count_50);
+
+        amount -= 50 * count_50;
+
+        let count_20 = (amount / 20).min(self.count_20);
+
+        amount -= 20 * count_20;
+
+        if amount == 0 {
+            self.count_20 -= count_20;
+            self.count_50 -= count_50;
+            self.count_100 -= count_100;
+            self.count_200 -= count_200;
+            self.count_500 -= count_500;
+
+            vec![
+                count_20 as _,
+                count_50 as _,
+                count_100 as _,
+                count_200 as _,
+                count_500 as _,
+            ]
+        } else {
+            vec![-1]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2241](https://leetcode.cn/problems/design-an-atm-machine/description/) · [LeetCode #2241](https://leetcode.com/problems/design-an-atm-machine/description/)。

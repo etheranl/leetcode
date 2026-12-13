@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`筛法`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/four-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/four-divisors/description/) · [源码文件](./1390%20Four%20Divisors.js)
+> [力扣中文题面](https://leetcode.cn/problems/four-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/four-divisors/description/) | 源码：[JavaScript](./1390%20Four%20Divisors.js) · [Go](./1390%20Four%20Divisors.go) · [Rust](./1390%20Four%20Divisors.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1390 Four Divisors.js](./1390%20Four%20Divisors.js)
 
 ```javascript
@@ -115,9 +117,80 @@ function sumFourDivisors(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1390 Four Divisors.go](./1390%20Four%20Divisors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/four-divisors/description/
+
+func sumFourDivisors(nums []int) (ans int) {
+	f := func(x int) int {
+		cnt, s := 2, x+1
+		for i := 2; i <= x/i; i++ {
+			if x%i == 0 {
+				cnt++
+				s += i
+				if i*i != x {
+					cnt++
+					s += x / i
+				}
+			}
+		}
+		if cnt == 4 {
+			return s
+		}
+		return 0
+	}
+	for _, x := range nums {
+		ans += f(x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1390 Four Divisors.rs](./1390%20Four%20Divisors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/four-divisors/description/
+
+impl Solution {
+    pub fn sum_four_divisors(nums: Vec<i32>) -> i32 {
+        let f = |x: i32| -> i32 {
+            let mut cnt = 2;
+            let mut s = x + 1;
+            let mut i = 2;
+            while i <= x / i {
+                if x % i == 0 {
+                    cnt += 1;
+                    s += i;
+                    if i * i != x {
+                        cnt += 1;
+                        s += x / i;
+                    }
+                }
+                i += 1;
+            }
+            if cnt == 4 {
+                s
+            } else {
+                0
+            }
+        };
+        let mut ans = 0;
+        for x in nums {
+            ans += f(x);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1390](https://leetcode.cn/problems/four-divisors/description/) · [LeetCode #1390](https://leetcode.com/problems/four-divisors/description/)。

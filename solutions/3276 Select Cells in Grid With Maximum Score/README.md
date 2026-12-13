@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/select-cells-in-grid-with-maximum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/select-cells-in-grid-with-maximum-score/description/) · [源码文件](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/select-cells-in-grid-with-maximum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/select-cells-in-grid-with-maximum-score/description/) | 源码：[JavaScript](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.js) · [Go](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.go) · [Rust](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3276 Select Cells in Grid With Maximum Score.js](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.js)
 
 ```javascript
@@ -153,9 +155,82 @@ function maxScore(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3276 Select Cells in Grid With Maximum Score.go](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/select-cells-in-grid-with-maximum-score/description/
+
+func maxScore(grid [][]int) int {
+	m := len(grid)
+	mx := 0
+	g := [101][11]bool{}
+	for i, row := range grid {
+		for _, x := range row {
+			g[x][i] = true
+			mx = max(mx, x)
+		}
+	}
+	f := make([][]int, mx+1)
+	for i := range f {
+		f[i] = make([]int, 1<<m)
+	}
+	for i := 1; i <= mx; i++ {
+		for j := 0; j < 1<<m; j++ {
+			f[i][j] = f[i-1][j]
+			for k := 0; k < m; k++ {
+				if g[i][k] && (j>>k&1) == 1 {
+					f[i][j] = max(f[i][j], f[i-1][j^1<<k]+i)
+				}
+			}
+		}
+	}
+	return f[mx][1<<m-1]
+}
+```
+
+### Rust
+
+> 源码：[3276 Select Cells in Grid With Maximum Score.rs](./3276%20Select%20Cells%20in%20Grid%20With%20Maximum%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/select-cells-in-grid-with-maximum-score/description/
+
+impl Solution {
+    pub fn max_score(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let mut mx = 0usize;
+        let mut has = [[false; 11]; 101];
+        for (i, row) in grid.iter().enumerate() {
+            for &x in row {
+                let v = x as usize;
+                has[v][i] = true;
+                mx = mx.max(v);
+            }
+        }
+
+        let full = 1usize << m;
+        let mut f = vec![vec![0i32; full]; mx + 1];
+        for i in 1..=mx {
+            for j in 0..full {
+                let mut best = f[i - 1][j];
+                for k in 0..m {
+                    if has[i][k] && ((j >> k) & 1) == 1 {
+                        best = best.max(f[i - 1][j ^ (1 << k)] + i as i32);
+                    }
+                }
+                f[i][j] = best;
+            }
+        }
+        f[mx][full - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3276](https://leetcode.cn/problems/select-cells-in-grid-with-maximum-score/description/) · [LeetCode #3276](https://leetcode.com/problems/select-cells-in-grid-with-maximum-score/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`哈希表`、`字符串`、`双向搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-genetic-mutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-genetic-mutation/description/) · [源码文件](./433%20Minimum%20Genetic%20Mutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-genetic-mutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-genetic-mutation/description/) | 源码：[JavaScript](./433%20Minimum%20Genetic%20Mutation.js) · [Go](./433%20Minimum%20Genetic%20Mutation.go) · [Rust](./433%20Minimum%20Genetic%20Mutation.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[433 Minimum Genetic Mutation.js](./433%20Minimum%20Genetic%20Mutation.js)
 
 ```javascript
@@ -147,9 +149,87 @@ var minMutation = function (startGene, endGene, bank) {
 };
 ```
 
+### Go
+
+> 源码：[433 Minimum Genetic Mutation.go](./433%20Minimum%20Genetic%20Mutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-genetic-mutation/description/
+
+func minMutation(startGene string, endGene string, bank []string) int {
+	type pair struct {
+		s     string
+		depth int
+	}
+	q := []pair{pair{startGene, 0}}
+	vis := map[string]bool{startGene: true}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		if p.s == endGene {
+			return p.depth
+		}
+		for _, next := range bank {
+			diff := 0
+			for i := 0; i < len(startGene); i++ {
+				if p.s[i] != next[i] {
+					diff++
+				}
+			}
+			if diff == 1 && !vis[next] {
+				vis[next] = true
+				q = append(q, pair{next, p.depth + 1})
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[433 Minimum Genetic Mutation.rs](./433%20Minimum%20Genetic%20Mutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-genetic-mutation/description/
+
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn min_mutation(start_gene: String, end_gene: String, bank: Vec<String>) -> i32 {
+        let mut q = VecDeque::new();
+        q.push_back((start_gene.clone(), 0));
+        let mut vis = HashSet::new();
+        vis.insert(start_gene);
+
+        while let Some((gene, depth)) = q.pop_front() {
+            if gene == end_gene {
+                return depth;
+            }
+            for next in &bank {
+                let mut c = 2;
+                for k in 0..8 {
+                    if gene.as_bytes()[k] != next.as_bytes()[k] {
+                        c -= 1;
+                    }
+                    if c == 0 {
+                        break;
+                    }
+                }
+                if c > 0 && !vis.contains(next) {
+                    vis.insert(next.clone());
+                    q.push_back((next.clone(), depth + 1));
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #433](https://leetcode.cn/problems/minimum-genetic-mutation/description/) · [LeetCode #433](https://leetcode.com/problems/minimum-genetic-mutation/description/)。

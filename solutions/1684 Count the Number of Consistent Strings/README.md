@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-consistent-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-consistent-strings/description/) · [源码文件](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-consistent-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-consistent-strings/description/) | 源码：[JavaScript](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.js) · [Go](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.go) · [Rust](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1684 Count the Number of Consistent Strings.js](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.js)
 
 ```javascript
@@ -118,9 +120,66 @@ function countConsistentStrings(allowed, words) {
 }
 ```
 
+### Go
+
+> 源码：[1684 Count the Number of Consistent Strings.go](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-consistent-strings/description/
+
+func countConsistentStrings(allowed string, words []string) (ans int) {
+	s := [26]bool{}
+	for _, c := range allowed {
+		s[c-'a'] = true
+	}
+	check := func(w string) bool {
+		for _, c := range w {
+			if !s[c-'a'] {
+				return false
+			}
+		}
+		return true
+	}
+	for _, w := range words {
+		if check(w) {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1684 Count the Number of Consistent Strings.rs](./1684%20Count%20the%20Number%20of%20Consistent%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-consistent-strings/description/
+
+impl Solution {
+    pub fn count_consistent_strings(allowed: String, words: Vec<String>) -> i32 {
+        let n = words.len();
+        let mut make = [false; 26];
+        for c in allowed.as_bytes() {
+            make[(c - b'a') as usize] = true;
+        }
+        let mut ans = n as i32;
+        for word in words.iter() {
+            for c in word.as_bytes().iter() {
+                if !make[(c - b'a') as usize] {
+                    ans -= 1;
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1684](https://leetcode.cn/problems/count-the-number-of-consistent-strings/description/) · [LeetCode #1684](https://leetcode.com/problems/count-the-number-of-consistent-strings/description/)。

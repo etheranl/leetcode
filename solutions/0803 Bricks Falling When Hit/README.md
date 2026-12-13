@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bricks-falling-when-hit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bricks-falling-when-hit/description/) · [源码文件](./803%20Bricks%20Falling%20When%20Hit.js)
+> [力扣中文题面](https://leetcode.cn/problems/bricks-falling-when-hit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bricks-falling-when-hit/description/) | 源码：[JavaScript](./803%20Bricks%20Falling%20When%20Hit.js) · [Go](./803%20Bricks%20Falling%20When%20Hit.go) · [Rust](./803%20Bricks%20Falling%20When%20Hit.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[803 Bricks Falling When Hit.js](./803%20Bricks%20Falling%20When%20Hit.js)
 
 ```javascript
@@ -169,10 +171,294 @@ var hitBricks = function(grid, hits) {
 };
 ```
 
+### Go
+
+> 源码：[803 Bricks Falling When Hit.go](./803%20Bricks%20Falling%20When%20Hit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bricks-falling-when-hit/description/
+
+func hitBricks(grid [][]int, hits [][]int) []int {
+	m, n := len(grid), len(grid[0])
+	p := make([]int, m*n+1)
+	size := make([]int, len(p))
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	union := func(a, b int) {
+		pa, pb := find(a), find(b)
+		if pa != pb {
+			size[pb] += size[pa]
+			p[pa] = pb
+		}
+	}
+
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = grid[i][j]
+		}
+	}
+	for _, h := range hits {
+		g[h[0]][h[1]] = 0
+	}
+	for j, v := range g[0] {
+		if v == 1 {
+			union(j, m*n)
+		}
+	}
+	for i := 1; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if g[i][j] == 0 {
+				continue
+			}
+			if g[i-1][j] == 1 {
+				union(i*n+j, (i-1)*n+j)
+			}
+			if j > 0 && g[i][j-1] == 1 {
+				union(i*n+j, i*n+j-1)
+			}
+		}
+	}
+	ans := make([]int, len(hits))
+	dirs := []int{-1, 0, 1, 0, -1}
+	for k := len(hits) - 1; k >= 0; k-- {
+		i, j := hits[k][0], hits[k][1]
+		if grid[i][j] == 0 {
+			continue
+		}
+		g[i][j] = 1
+		prev := size[find(m*n)]
+		if i == 0 {
+			union(j, m*n)
+		}
+		for l := 0; l < 4; l++ {
+			x, y := i+dirs[l], j+dirs[l+1]
+			if x >= 0 && x < m && y >= 0 && y < n && g[x][y] == 1 {
+				union(i*n+j, x*n+y)
+			}
+		}
+		curr := size[find(m*n)]
+		ans[k] = max(0, curr-prev-1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[803 Bricks Falling When Hit.rs](./803%20Bricks%20Falling%20When%20Hit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bricks-falling-when-hit/description/
+
+use std::cmp::Ordering;
+use std::mem;
+
+struct Node {
+    parent: u32,
+    rank: u32,
+    size: u32,
+}
+
+struct UnionFind {
+    data: Vec<Node>,
+}
+
+impl UnionFind {
+    fn new(length: u32) -> Self {
+        Self {
+            data: (0..length)
+                .map(|_| Node {
+                    parent: u32::MAX,
+                    rank: 0,
+                    size: 1,
+                })
+                .collect(),
+        }
+    }
+
+    fn find_root(&mut self, x: u32) -> u32 {
+        let parent = self.data[x as usize].parent;
+
+        if parent == u32::MAX {
+            x
+        } else {
+            let result = self.find_root(parent);
+
+            self.data[x as usize].parent = result;
+
+            result
+        }
+    }
+
+    fn get_two_mut<T>(values: &mut [T], x: usize, y: usize) -> Option<(&mut T, &mut T)> {
+        match x.cmp(&y) {
+            Ordering::Less => {
+                let (right, rest) = values[..=y].split_last_mut().unwrap();
+
+                Some((&mut rest[x], right))
+            }
+            Ordering::Equal => None,
+            Ordering::Greater => {
+                let (right, rest) = values[..=x].split_last_mut().unwrap();
+
+                Some((right, &mut rest[y]))
+            }
+        }
+    }
+
+    fn union(&mut self, left: u32, right: u32) {
+        let left_root = self.find_root(left);
+        let right_root = self.find_root(right);
+
+        if let Some((left_root_node, right_root_node)) =
+            Self::get_two_mut(&mut self.data, left_root as usize, right_root as usize)
+        {
+            if left_root_node.rank < right_root_node.rank {
+                left_root_node.parent = right_root;
+                right_root_node.size += left_root_node.size;
+            } else {
+                right_root_node.parent = left_root;
+                left_root_node.size += right_root_node.size;
+
+                if left_root_node.rank == right_root_node.rank {
+                    left_root_node.rank += 1;
+                }
+            }
+        }
+    }
+
+    fn get_root_size(&mut self) -> u32 {
+        let root = self.find_root(0);
+
+        self.data[root as usize].size
+    }
+}
+
+impl Solution {
+    pub fn hit_bricks(grid: Vec<Vec<i32>>, hits: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut grid = grid;
+        let mut hits = hits;
+        let rows = grid.len() as u32;
+        let columns = grid.first().map_or(0, Vec::len) as u32;
+
+        // Remove all bricks.
+
+        for hit in &mut hits {
+            let [y, x] = hit.as_slice().try_into().unwrap();
+
+            if mem::replace(&mut grid[y as usize][x as usize], 0) == 0 {
+                hit.clear();
+            }
+        }
+
+        // Count groups.
+
+        let mut union_find = UnionFind::new(1 + (columns * rows));
+        let mut node = 1;
+
+        // Union first row onto top.
+
+        let (first_row, rest_rows) = grid.split_first().unwrap();
+
+        for &value in first_row {
+            if value != 0 {
+                union_find.union(node, 0);
+            }
+
+            node += 1;
+        }
+
+        // Union rest rows
+
+        for (prev_row, row) in grid.iter().zip(rest_rows) {
+            let mut iter = prev_row.iter().copied().zip(row.iter().copied());
+
+            let (top, value) = iter.next().unwrap();
+
+            if value != 0 && top != 0 {
+                union_find.union(node, node - columns);
+            }
+
+            node += 1;
+
+            let mut prev = value;
+
+            for (top, value) in iter {
+                if value != 0 {
+                    if prev != 0 {
+                        union_find.union(node, node - 1);
+                    }
+
+                    if top != 0 {
+                        union_find.union(node, node - columns);
+                    }
+                }
+
+                prev = value;
+                node += 1;
+            }
+        }
+
+        // Union group back to original grid in reversed order.
+
+        let mut result = vec![0; hits.len()];
+
+        for (target, hit) in result.iter_mut().zip(&hits).rev() {
+            let hit: Result<[_; 2], _> = hit.as_slice().try_into();
+
+            if let Ok([y, x]) = hit {
+                let (y, x) = (y as usize, x as usize);
+                let node = columns * y as u32 + x as u32 + 1;
+                let saved_stable = union_find.get_root_size();
+
+                grid[y][x] = 1;
+
+                if y == 0 {
+                    union_find.union(node, 0);
+                } else if grid[y - 1][x] != 0 {
+                    union_find.union(node, node - columns);
+                }
+
+                if grid[y].get(x.wrapping_sub(1)).copied() == Some(1) {
+                    union_find.union(node, node - 1);
+                }
+
+                if grid[y].get(x + 1).copied() == Some(1) {
+                    union_find.union(node, node + 1);
+                }
+
+                if grid.get(y + 1).map(|row| row[x]) == Some(1) {
+                    union_find.union(node, node + columns);
+                }
+
+                if let Some(value) = (union_find.get_root_size() - saved_stable).checked_sub(1) {
+                    *target = value as _;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #803](https://leetcode.cn/problems/bricks-falling-when-hit/description/) · [LeetCode #803](https://leetcode.com/problems/bricks-falling-when-hit/description/)。

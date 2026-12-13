@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/modify-graph-edge-weights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/modify-graph-edge-weights/description/) · [源码文件](./2699%20Modify%20Graph%20Edge%20Weights.js)
+> [力扣中文题面](https://leetcode.cn/problems/modify-graph-edge-weights/description/) · [LeetCode 英文题面](https://leetcode.com/problems/modify-graph-edge-weights/description/) | 源码：[JavaScript](./2699%20Modify%20Graph%20Edge%20Weights.js) · [Go](./2699%20Modify%20Graph%20Edge%20Weights.go) · [Rust](./2699%20Modify%20Graph%20Edge%20Weights.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2699 Modify Graph Edge Weights.js](./2699%20Modify%20Graph%20Edge%20Weights.js)
 
 ```javascript
@@ -196,9 +198,99 @@ function modifiedGraphEdges(n, edges, source, destination, target) {
 }
 ```
 
+### Go
+
+> 源码：[2699 Modify Graph Edge Weights.go](./2699%20Modify%20Graph%20Edge%20Weights.go)
+
+```go
+// @desc see:https://leetcode.com/problems/modify-graph-edge-weights/description/
+
+func modifiedGraphEdges(n int, edges [][]int, source int, destination int, target int) [][]int {
+	const inf int = 2e9
+	dijkstra := func(edges [][]int) int {
+		g := make([][]int, n)
+		dist := make([]int, n)
+		vis := make([]bool, n)
+		for i := range g {
+			g[i] = make([]int, n)
+			for j := range g[i] {
+				g[i][j] = inf
+			}
+			dist[i] = inf
+		}
+		dist[source] = 0
+		for _, e := range edges {
+			a, b, w := e[0], e[1], e[2]
+			if w == -1 {
+				continue
+			}
+			g[a][b], g[b][a] = w, w
+		}
+		for i := 0; i < n; i++ {
+			k := -1
+			for j := 0; j < n; j++ {
+				if !vis[j] && (k == -1 || dist[j] < dist[k]) {
+					k = j
+				}
+			}
+			vis[k] = true
+			for j := 0; j < n; j++ {
+				dist[j] = min(dist[j], dist[k]+g[k][j])
+			}
+		}
+		return dist[destination]
+	}
+	d := dijkstra(edges)
+	if d < target {
+		return [][]int{}
+	}
+	ok := d == target
+	for _, e := range edges {
+		if e[2] > 0 {
+			continue
+		}
+		if ok {
+			e[2] = inf
+			continue
+		}
+		e[2] = 1
+		d := dijkstra(edges)
+		if d <= target {
+			ok = true
+			e[2] += target - d
+		}
+	}
+	if ok {
+		return edges
+	}
+	return [][]int{}
+}
+```
+
+### Rust
+
+> 源码：[2699 Modify Graph Edge Weights.rs](./2699%20Modify%20Graph%20Edge%20Weights.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/modify-graph-edge-weights/description/
+
+impl Solution {
+    pub fn modified_graph_edges(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        source: i32,
+        destination: i32,
+        target: i32,
+    ) -> Vec<Vec<i32>> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2699](https://leetcode.cn/problems/modify-graph-edge-weights/description/) · [LeetCode #2699](https://leetcode.com/problems/modify-graph-edge-weights/description/)。

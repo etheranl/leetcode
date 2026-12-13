@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-duplicate-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicate-letters/description/) · [源码文件](./316%20Remove%20Duplicate%20Letters.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-duplicate-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicate-letters/description/) | 源码：[JavaScript](./316%20Remove%20Duplicate%20Letters.js) · [Go](./316%20Remove%20Duplicate%20Letters.go) · [Rust](./316%20Remove%20Duplicate%20Letters.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[316 Remove Duplicate Letters.js](./316%20Remove%20Duplicate%20Letters.js)
 
 ```javascript
@@ -113,9 +115,88 @@ var removeDuplicateLetters = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[316 Remove Duplicate Letters.go](./316%20Remove%20Duplicate%20Letters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-duplicate-letters/description/
+
+func removeDuplicateLetters(s string) string {
+	last := make([]int, 26)
+	for i, c := range s {
+		last[c-'a'] = i
+	}
+	stk := []rune{}
+	vis := make([]bool, 128)
+	for i, c := range s {
+		if vis[c] {
+			continue
+		}
+		for len(stk) > 0 && stk[len(stk)-1] > c && last[stk[len(stk)-1]-'a'] > i {
+			vis[stk[len(stk)-1]] = false
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, c)
+		vis[c] = true
+	}
+	return string(stk)
+}
+```
+
+### Rust
+
+> 源码：[316 Remove Duplicate Letters.rs](./316%20Remove%20Duplicate%20Letters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-duplicate-letters/description/
+
+impl Solution {
+    pub fn remove_duplicate_letters(s: String) -> String {
+        let s = s.into_bytes();
+        let mut used = 0_u32;
+        let mut unused = [0; 26];
+        let mut result_length = 0;
+
+        for &c in &s {
+            let count = &mut unused[usize::from(c - b'a')];
+
+            if *count == 0 {
+                result_length += 1;
+            }
+
+            *count += 1;
+        }
+
+        let mut result = Vec::with_capacity(result_length);
+
+        for c in s {
+            if used & (1 << (c - b'a')) == 0 {
+                while let Some(&last) = result.last() {
+                    if c < last && unused[usize::from(last - b'a')] != 0 {
+                        result.pop();
+                        used ^= 1 << (last - b'a');
+                    } else {
+                        break;
+                    }
+                }
+
+                result.push(c);
+                used |= 1 << (c - b'a');
+            }
+
+            unused[usize::from(c - b'a')] -= 1;
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #316](https://leetcode.cn/problems/remove-duplicate-letters/description/) · [LeetCode #316](https://leetcode.com/problems/remove-duplicate-letters/description/)。

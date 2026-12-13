@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/good-indices-in-a-digit-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/good-indices-in-a-digit-string/description/) · [源码文件](./3817%20Good%20Indices%20in%20a%20Digit%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/good-indices-in-a-digit-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/good-indices-in-a-digit-string/description/) | 源码：[JavaScript](./3817%20Good%20Indices%20in%20a%20Digit%20String.js) · [Go](./3817%20Good%20Indices%20in%20a%20Digit%20String.go) · [Rust](./3817%20Good%20Indices%20in%20a%20Digit%20String.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3817 Good Indices in a Digit String.js](./3817%20Good%20Indices%20in%20a%20Digit%20String.js)
 
 ```javascript
@@ -147,9 +149,51 @@ function goodIndices(s) {
 }
 ```
 
+### Go
+
+> 源码：[3817 Good Indices in a Digit String.go](./3817%20Good%20Indices%20in%20a%20Digit%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/good-indices-in-a-digit-string/description/
+
+func goodIndices(s string) (ans []int) {
+	for i := range s {
+		t := strconv.Itoa(i)
+		k := len(t)
+		if s[i+1-k:i+1] == t {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3817 Good Indices in a Digit String.rs](./3817%20Good%20Indices%20in%20a%20Digit%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/good-indices-in-a-digit-string/description/
+
+impl Solution {
+    pub fn good_indices(s: String) -> Vec<i32> {
+        let bytes = s.as_bytes();
+        let mut ans = Vec::new();
+        for i in 0..bytes.len() {
+            let t = i.to_string();
+            let k = t.len();
+            if &bytes[i + 1 - k..=i] == t.as_bytes() {
+                ans.push(i as i32);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3817](https://leetcode.cn/problems/good-indices-in-a-digit-string/description/) · [LeetCode #3817](https://leetcode.com/problems/good-indices-in-a-digit-string/description/)。

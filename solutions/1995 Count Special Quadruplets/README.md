@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-special-quadruplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-quadruplets/description/) · [源码文件](./1995%20Count%20Special%20Quadruplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-special-quadruplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-quadruplets/description/) | 源码：[JavaScript](./1995%20Count%20Special%20Quadruplets.js) · [Go](./1995%20Count%20Special%20Quadruplets.go) · [Rust](./1995%20Count%20Special%20Quadruplets.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1995 Count Special Quadruplets.js](./1995%20Count%20Special%20Quadruplets.js)
 
 ```javascript
@@ -113,10 +115,80 @@ var countQuadruplets = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1995 Count Special Quadruplets.go](./1995%20Count%20Special%20Quadruplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-special-quadruplets/description/
+
+func countQuadruplets(nums []int) int {
+	ans, n := 0, len(nums)
+	for a := 0; a < n-3; a++ {
+		for b := a + 1; b < n-2; b++ {
+			for c := b + 1; c < n-1; c++ {
+				for d := c + 1; d < n; d++ {
+					if nums[a]+nums[b]+nums[c] == nums[d] {
+						ans++
+					}
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1995 Count Special Quadruplets.rs](./1995%20Count%20Special%20Quadruplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-special-quadruplets/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn count_quadruplets(nums: Vec<i32>) -> i32 {
+        let nums = nums.as_slice();
+        let n = nums.len();
+
+        assert!(n > 3);
+
+        let mut sums = HashMap::new();
+
+        sums.insert(nums[0] + nums[1], 1);
+
+        let mut result = 0;
+
+        for c in 2..n - 1 {
+            let num_c = nums[c];
+
+            for &num_d in &nums[c + 1..] {
+                result += sums.get(&(num_d - num_c)).copied().unwrap_or(0);
+            }
+
+            for &num_a in &nums[..c] {
+                match sums.entry(num_a + num_c) {
+                    Entry::Occupied(entry) => *entry.into_mut() += 1,
+                    Entry::Vacant(entry) => {
+                        entry.insert(1);
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1995](https://leetcode.cn/problems/count-special-quadruplets/description/) · [LeetCode #1995](https://leetcode.com/problems/count-special-quadruplets/description/)。

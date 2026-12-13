@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-vowels-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-vowels-from-a-string/description/) · [源码文件](./1119%20Remove%20Vowels%20from%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-vowels-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-vowels-from-a-string/description/) | 源码：[JavaScript](./1119%20Remove%20Vowels%20from%20a%20String.js) · [Go](./1119%20Remove%20Vowels%20from%20a%20String.go) · [Rust](./1119%20Remove%20Vowels%20from%20a%20String.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1119 Remove Vowels from a String.js](./1119%20Remove%20Vowels%20from%20a%20String.js)
 
 ```javascript
@@ -84,9 +86,44 @@ function removeVowels(s) {
 }
 ```
 
+### Go
+
+> 源码：[1119 Remove Vowels from a String.go](./1119%20Remove%20Vowels%20from%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-vowels-from-a-string/description/
+
+func removeVowels(s string) string {
+	ans := []rune{}
+	for _, c := range s {
+		if !(c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+			ans = append(ans, c)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1119 Remove Vowels from a String.rs](./1119%20Remove%20Vowels%20from%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-vowels-from-a-string/description/
+
+impl Solution {
+    pub fn remove_vowels(s: String) -> String {
+        s.chars()
+            .filter(|&c| !matches!(c, 'a' | 'e' | 'i' | 'o' | 'u'))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1119](https://leetcode.cn/problems/remove-vowels-from-a-string/description/) · [LeetCode #1119](https://leetcode.com/problems/remove-vowels-from-a-string/description/)。

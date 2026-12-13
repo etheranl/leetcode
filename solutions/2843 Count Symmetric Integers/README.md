@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-symmetric-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-symmetric-integers/description/) · [源码文件](./2843%20Count%20Symmetric%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-symmetric-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-symmetric-integers/description/) | 源码：[JavaScript](./2843%20Count%20Symmetric%20Integers.js) · [Go](./2843%20Count%20Symmetric%20Integers.go) · [Rust](./2843%20Count%20Symmetric%20Integers.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2843 Count Symmetric Integers.js](./2843%20Count%20Symmetric%20Integers.js)
 
 ```javascript
@@ -114,9 +116,80 @@ function countSymmetricIntegers(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[2843 Count Symmetric Integers.go](./2843%20Count%20Symmetric%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-symmetric-integers/description/
+
+func countSymmetricIntegers(low int, high int) (ans int) {
+	f := func(x int) int {
+		s := strconv.Itoa(x)
+		n := len(s)
+		if n&1 == 1 {
+			return 0
+		}
+		a, b := 0, 0
+		for i := 0; i < n/2; i++ {
+			a += int(s[i] - '0')
+			b += int(s[n/2+i] - '0')
+		}
+		if a == b {
+			return 1
+		}
+		return 0
+	}
+	for x := low; x <= high; x++ {
+		ans += f(x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2843 Count Symmetric Integers.rs](./2843%20Count%20Symmetric%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-symmetric-integers/description/
+
+impl Solution {
+    pub fn count_symmetric_integers(low: i32, high: i32) -> i32 {
+        let mut ans = 0;
+        for x in low..=high {
+            ans += Self::f(x);
+        }
+        ans
+    }
+
+    fn f(x: i32) -> i32 {
+        let s = x.to_string();
+        let n = s.len();
+        if n % 2 == 1 {
+            return 0;
+        }
+        let bytes = s.as_bytes();
+        let mut a = 0;
+        let mut b = 0;
+        for i in 0..n / 2 {
+            a += (bytes[i] - b'0') as i32;
+        }
+        for i in n / 2..n {
+            b += (bytes[i] - b'0') as i32;
+        }
+        if a == b {
+            1
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2843](https://leetcode.cn/problems/count-symmetric-integers/description/) · [LeetCode #2843](https://leetcode.com/problems/count-symmetric-integers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-the-substring-for-balanced-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-the-substring-for-balanced-string/description/) · [源码文件](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-the-substring-for-balanced-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-the-substring-for-balanced-string/description/) | 源码：[JavaScript](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.js) · [Go](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.go) · [Rust](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1234 Replace the Substring for Balanced String.js](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.js)
 
 ```javascript
@@ -159,10 +161,125 @@ var balancedString = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1234 Replace the Substring for Balanced String.go](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-the-substring-for-balanced-string/description/
+
+func balancedString(s string) int {
+	cnt := [4]int{}
+	t := "QWER"
+	n := len(s)
+	for i := range s {
+		cnt[strings.IndexByte(t, s[i])]++
+	}
+	m := n / 4
+	if cnt[0] == m && cnt[1] == m && cnt[2] == m && cnt[3] == m {
+		return 0
+	}
+	ans := n
+	for i, j := 0, 0; i < n; i++ {
+		cnt[strings.IndexByte(t, s[i])]--
+		for j <= i && cnt[0] <= m && cnt[1] <= m && cnt[2] <= m && cnt[3] <= m {
+			ans = min(ans, i-j+1)
+			cnt[strings.IndexByte(t, s[j])]++
+			j++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1234 Replace the Substring for Balanced String.rs](./1234%20Replace%20the%20Substring%20for%20Balanced%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-the-substring-for-balanced-string/description/
+
+impl Solution {
+    pub fn balanced_string(s: String) -> i32 {
+        let s = s.as_bytes();
+        let mut q_count = 0;
+        let mut w_count = 0;
+        let mut e_count = 0;
+        let mut r_count = 0;
+
+        for &c in s {
+            match c {
+                b'Q' => q_count += 1,
+                b'W' => w_count += 1,
+                b'E' => e_count += 1,
+                _ => r_count += 1,
+            }
+        }
+
+        let n = s.len();
+        let limit = n / 4;
+
+        let mut invalid = u8::from(q_count > limit)
+            + u8::from(w_count > limit)
+            + u8::from(e_count > limit)
+            + u8::from(r_count > limit);
+
+        if invalid == 0 {
+            0
+        } else {
+            let mut start = 0;
+            let mut end = 0;
+            let mut result = n;
+
+            for &c in s {
+                let count = match c {
+                    b'Q' => &mut q_count,
+                    b'W' => &mut w_count,
+                    b'E' => &mut e_count,
+                    _ => &mut r_count,
+                };
+
+                *count -= 1;
+
+                if *count == limit {
+                    invalid -= 1;
+                }
+
+                end += 1;
+
+                while invalid == 0 {
+                    result = result.min(end - start);
+
+                    let old = s[start];
+
+                    let count = match old {
+                        b'Q' => &mut q_count,
+                        b'W' => &mut w_count,
+                        b'E' => &mut e_count,
+                        _ => &mut r_count,
+                    };
+
+                    if *count == limit {
+                        invalid += 1;
+                    }
+
+                    *count += 1;
+
+                    start += 1;
+                }
+            }
+
+            result as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1234](https://leetcode.cn/problems/replace-the-substring-for-balanced-string/description/) · [LeetCode #1234](https://leetcode.com/problems/replace-the-substring-for-balanced-string/description/)。

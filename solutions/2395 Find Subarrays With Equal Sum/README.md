@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-subarrays-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subarrays-with-equal-sum/description/) · [源码文件](./2395%20Find%20Subarrays%20With%20Equal%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-subarrays-with-equal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subarrays-with-equal-sum/description/) | 源码：[JavaScript](./2395%20Find%20Subarrays%20With%20Equal%20Sum.js) · [Go](./2395%20Find%20Subarrays%20With%20Equal%20Sum.go) · [Rust](./2395%20Find%20Subarrays%20With%20Equal%20Sum.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2395 Find Subarrays With Equal Sum.js](./2395%20Find%20Subarrays%20With%20Equal%20Sum.js)
 
 ```javascript
@@ -117,9 +119,51 @@ function findSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2395 Find Subarrays With Equal Sum.go](./2395%20Find%20Subarrays%20With%20Equal%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-subarrays-with-equal-sum/description/
+
+func findSubarrays(nums []int) bool {
+	vis := map[int]bool{}
+	for i, b := range nums[1:] {
+		x := nums[i] + b
+		if vis[x] {
+			return true
+		}
+		vis[x] = true
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2395 Find Subarrays With Equal Sum.rs](./2395%20Find%20Subarrays%20With%20Equal%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-subarrays-with-equal-sum/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn find_subarrays(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut set = HashSet::new();
+        for i in 1..n {
+            if !set.insert(nums[i - 1] + nums[i]) {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2395](https://leetcode.cn/problems/find-subarrays-with-equal-sum/description/) · [LeetCode #2395](https://leetcode.com/problems/find-subarrays-with-equal-sum/description/)。

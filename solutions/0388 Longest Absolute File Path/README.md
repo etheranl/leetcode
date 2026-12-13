@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`深度优先搜索`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-absolute-file-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-absolute-file-path/description/) · [源码文件](./388%20Longest%20Absolute%20File%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-absolute-file-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-absolute-file-path/description/) | 源码：[JavaScript](./388%20Longest%20Absolute%20File%20Path.js) · [Go](./388%20Longest%20Absolute%20File%20Path.go) · [Rust](./388%20Longest%20Absolute%20File%20Path.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[388 Longest Absolute File Path.js](./388%20Longest%20Absolute%20File%20Path.js)
 
 ```javascript
@@ -135,9 +137,91 @@ var lengthLongestPath = function (input) {
 };
 ```
 
+### Go
+
+> 源码：[388 Longest Absolute File Path.go](./388%20Longest%20Absolute%20File%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-absolute-file-path/description/
+
+func lengthLongestPath(input string) int {
+	i, n := 0, len(input)
+	ans := 0
+	var stk []int
+	for i < n {
+		ident := 0
+		for ; input[i] == '\t'; i++ {
+			ident++
+		}
+
+		cur, isFile := 0, false
+		for ; i < n && input[i] != '\n'; i++ {
+			cur++
+			if input[i] == '.' {
+				isFile = true
+			}
+		}
+		i++
+
+		// popd
+		for len(stk) > 0 && len(stk) > ident {
+			stk = stk[:len(stk)-1]
+		}
+
+		if len(stk) > 0 {
+			cur += stk[len(stk)-1] + 1
+		}
+
+		// pushd
+		if !isFile {
+			stk = append(stk, cur)
+			continue
+		}
+
+		ans = max(ans, cur)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[388 Longest Absolute File Path.rs](./388%20Longest%20Absolute%20File%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-absolute-file-path/description/
+
+impl Solution {
+    pub fn length_longest_path(input: String) -> i32 {
+        let mut result = 0;
+        let mut lengths = vec![0];
+
+        for line in input.lines() {
+            let name = line.trim_start_matches('\t');
+            let depth = line.len() - name.len();
+
+            if name.contains('.') {
+                result = result.max(lengths[depth] + name.len());
+            } else {
+                let length = lengths[depth] + name.len() + 1;
+
+                if let Some(slot) = lengths.get_mut(depth + 1) {
+                    *slot = length;
+                } else {
+                    lengths.push(length);
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #388](https://leetcode.cn/problems/longest-absolute-file-path/description/) · [LeetCode #388](https://leetcode.com/problems/longest-absolute-file-path/description/)。

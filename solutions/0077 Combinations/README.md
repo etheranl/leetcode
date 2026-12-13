@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/combinations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combinations/description/) · [源码文件](./77%20Combinations.js)
+> [力扣中文题面](https://leetcode.cn/problems/combinations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combinations/description/) | 源码：[JavaScript](./77%20Combinations.js) · [Go](./77%20Combinations.go) · [Rust](./77%20Combinations.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[77 Combinations.js](./77%20Combinations.js)
 
 ```javascript
@@ -147,9 +149,67 @@ var combine = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[77 Combinations.go](./77%20Combinations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/combinations/description/
+
+func combine(n int, k int) (ans [][]int) {
+	t := []int{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if len(t) == k {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		if i > n {
+			return
+		}
+		t = append(t, i)
+		dfs(i + 1)
+		t = t[:len(t)-1]
+		dfs(i + 1)
+	}
+	dfs(1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[77 Combinations.rs](./77%20Combinations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/combinations/description/
+
+impl Solution {
+    fn dfs(i: i32, n: i32, k: i32, t: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
+        if t.len() == (k as usize) {
+            ans.push(t.clone());
+            return;
+        }
+        if i > n {
+            return;
+        }
+        t.push(i);
+        Self::dfs(i + 1, n, k, t, ans);
+        t.pop();
+        Self::dfs(i + 1, n, k, t, ans);
+    }
+
+    pub fn combine(n: i32, k: i32) -> Vec<Vec<i32>> {
+        let mut ans = vec![];
+        Self::dfs(1, n, k, &mut vec![], &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #77](https://leetcode.cn/problems/combinations/description/) · [LeetCode #77](https://leetcode.com/problems/combinations/description/)。

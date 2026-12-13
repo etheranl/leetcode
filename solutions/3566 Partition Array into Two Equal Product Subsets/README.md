@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-two-equal-product-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-two-equal-product-subsets/description/) · [源码文件](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-two-equal-product-subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-two-equal-product-subsets/description/) | 源码：[JavaScript](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.js) · [Go](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.go) · [Rust](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3566 Partition Array into Two Equal Product Subsets.js](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.js)
 
 ```javascript
@@ -132,9 +134,93 @@ function checkEqualPartitions(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3566 Partition Array into Two Equal Product Subsets.go](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-into-two-equal-product-subsets/description/
+
+func checkEqualPartitions(nums []int, target int64) bool {
+	n := len(nums)
+	for i := 0; i < 1<<n; i++ {
+		x, y := int64(1), int64(1)
+		for j, v := range nums {
+			if i>>j&1 == 1 {
+				x *= int64(v)
+			} else {
+				y *= int64(v)
+			}
+			if x > target || y > target {
+				break
+			}
+		}
+		if x == target && y == target {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3566 Partition Array into Two Equal Product Subsets.rs](./3566%20Partition%20Array%20into%20Two%20Equal%20Product%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-into-two-equal-product-subsets/description/
+
+use std::collections::HashSet;
+use std::num::NonZero;
+
+impl Solution {
+    pub fn check_equal_partitions(nums: Vec<i32>, target: i64) -> bool {
+        let target = target.cast_unsigned();
+
+        if nums
+            .iter()
+            .copied()
+            .map(i32::cast_unsigned)
+            .map(u128::from)
+            .product::<u128>()
+            != u128::from(target).pow(2)
+        {
+            return false;
+        }
+
+        let Some(nums) = nums
+            .into_iter()
+            .map(i32::cast_unsigned)
+            .map(|num| NonZero::new(num).filter(|&num| target % NonZero::from(num) == 0))
+            .collect::<Option<Vec<_>>>()
+        else {
+            return false;
+        };
+
+        let mut values = HashSet::<u64>::from([1]);
+        let mut buffer = Vec::new();
+
+        for &num in &nums {
+            let num = NonZero::from(num);
+
+            if values.contains(&(target / num)) {
+                return true;
+            }
+
+            buffer.extend(values.iter().filter_map(|&lhs| lhs.checked_mul(num.get())));
+            values.extend(&buffer);
+            buffer.clear();
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3566](https://leetcode.cn/problems/partition-array-into-two-equal-product-subsets/description/) · [LeetCode #3566](https://leetcode.com/problems/partition-array-into-two-equal-product-subsets/description/)。

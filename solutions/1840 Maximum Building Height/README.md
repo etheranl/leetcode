@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-building-height/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-building-height/description/) · [源码文件](./1840%20Maximum%20Building%20Height.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-building-height/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-building-height/description/) | 源码：[JavaScript](./1840%20Maximum%20Building%20Height.js) · [Go](./1840%20Maximum%20Building%20Height.go) · [Rust](./1840%20Maximum%20Building%20Height.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1840 Maximum Building Height.js](./1840%20Maximum%20Building%20Height.js)
 
 ```javascript
@@ -158,9 +160,87 @@ function maxBuilding(n, restrictions) {
 }
 ```
 
+### Go
+
+> 源码：[1840 Maximum Building Height.go](./1840%20Maximum%20Building%20Height.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-building-height/description/
+
+func maxBuilding(n int, restrictions [][]int) (ans int) {
+	r := restrictions
+	r = append(r, []int{1, 0})
+	sort.Slice(r, func(i, j int) bool { return r[i][0] < r[j][0] })
+	if r[len(r)-1][0] != n {
+		r = append(r, []int{n, n - 1})
+	}
+	m := len(r)
+	for i := 1; i < m; i++ {
+		r[i][1] = min(r[i][1], r[i-1][1]+r[i][0]-r[i-1][0])
+	}
+	for i := m - 2; i > 0; i-- {
+		r[i][1] = min(r[i][1], r[i+1][1]+r[i+1][0]-r[i][0])
+	}
+	for i := 0; i < m-1; i++ {
+		t := (r[i][1] + r[i+1][1] + r[i+1][0] - r[i][0]) / 2
+		ans = max(ans, t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1840 Maximum Building Height.rs](./1840%20Maximum%20Building%20Height.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-building-height/description/
+
+impl Solution {
+    pub fn max_building(n: i32, restrictions: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned();
+
+        let mut restrictions = restrictions
+            .into_iter()
+            .map(|restriction| {
+                let [id, max_height] = restriction.try_into().ok().unwrap();
+
+                (id.cast_unsigned(), max_height.cast_unsigned())
+            })
+            .collect::<Box<_>>();
+
+        restrictions.sort_unstable_by_key(|&(id, _)| id);
+
+        let mut prev = (1, 0);
+
+        for restriction in &mut *restrictions {
+            restriction.1 = restriction.1.min(prev.1 + (restriction.0 - prev.0));
+            prev = *restriction;
+        }
+
+        let mut result = prev.1 + (n - prev.0);
+
+        for restriction in restrictions.iter_mut().rev() {
+            restriction.1 = restriction.1.min(prev.1 + (prev.0 - restriction.0));
+            prev = *restriction;
+        }
+
+        prev = (1, 0);
+
+        for &restriction in &*restrictions {
+            result = result.max((restriction.0 - prev.0 + prev.1 + restriction.1) / 2);
+            prev = restriction;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1840](https://leetcode.cn/problems/maximum-building-height/description/) · [LeetCode #1840](https://leetcode.com/problems/maximum-building-height/description/)。

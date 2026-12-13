@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-last-marked-nodes-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-last-marked-nodes-in-tree/description/) · [源码文件](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-last-marked-nodes-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-last-marked-nodes-in-tree/description/) | 源码：[JavaScript](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.js) · [Go](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.go) · [Rust](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3313 Find the Last Marked Nodes in Tree.js](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.js)
 
 ```javascript
@@ -189,9 +191,120 @@ var lastMarkedNodes = function (edges) {
 };
 ```
 
+### Go
+
+> 源码：[3313 Find the Last Marked Nodes in Tree.go](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-last-marked-nodes-in-tree/description/
+
+func lastMarkedNodes(edges [][]int) (ans []int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	var dfs func(int, int, []int)
+	dfs = func(i, fa int, dist []int) {
+		for _, j := range g[i] {
+			if j != fa {
+				dist[j] = dist[i] + 1
+				dfs(j, i, dist)
+			}
+		}
+	}
+	maxNode := func(dist []int) int {
+		mx := 0
+		for i, d := range dist {
+			if dist[mx] < d {
+				mx = i
+			}
+		}
+		return mx
+	}
+
+	dist1 := make([]int, n)
+	dfs(0, -1, dist1)
+	a := maxNode(dist1)
+
+	dist2 := make([]int, n)
+	dfs(a, -1, dist2)
+	b := maxNode(dist2)
+
+	dist3 := make([]int, n)
+	dfs(b, -1, dist3)
+
+	for i, x := range dist2 {
+		if x > dist3[i] {
+			ans = append(ans, a)
+		} else {
+			ans = append(ans, b)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3313 Find the Last Marked Nodes in Tree.rs](./3313%20Find%20the%20Last%20Marked%20Nodes%20in%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-last-marked-nodes-in-tree/description/
+
+impl Solution {
+    pub fn last_marked_nodes(edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = edges.len() + 1;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        fn bfs(start: usize, g: &[Vec<usize>]) -> Vec<i32> {
+            let mut dist = vec![-1i32; g.len()];
+            let mut stack = vec![start];
+            dist[start] = 0;
+            while let Some(u) = stack.pop() {
+                for &v in &g[u] {
+                    if dist[v] == -1 {
+                        dist[v] = dist[u] + 1;
+                        stack.push(v);
+                    }
+                }
+            }
+            dist
+        }
+
+        fn max_node(dist: &[i32]) -> usize {
+            let mut mx = 0;
+            for (i, &d) in dist.iter().enumerate() {
+                if dist[mx] < d {
+                    mx = i;
+                }
+            }
+            mx
+        }
+
+        let dist1 = bfs(0, &g);
+        let a = max_node(&dist1);
+        let dist2 = bfs(a, &g);
+        let b = max_node(&dist2);
+        let dist3 = bfs(b, &g);
+
+        (0..n)
+            .map(|i| if dist2[i] > dist3[i] { a as i32 } else { b as i32 })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3313](https://leetcode.cn/problems/find-the-last-marked-nodes-in-tree/description/) · [LeetCode #3313](https://leetcode.com/problems/find-the-last-marked-nodes-in-tree/description/)。

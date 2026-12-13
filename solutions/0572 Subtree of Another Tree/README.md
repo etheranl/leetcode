@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`字符串匹配`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subtree-of-another-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-of-another-tree/description/) · [源码文件](./572%20Subtree%20of%20Another%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/subtree-of-another-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtree-of-another-tree/description/) | 源码：[JavaScript](./572%20Subtree%20of%20Another%20Tree.js) · [Go](./572%20Subtree%20of%20Another%20Tree.go) · [Rust](./572%20Subtree%20of%20Another%20Tree.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[572 Subtree of Another Tree.js](./572%20Subtree%20of%20Another%20Tree.js)
 
 ```javascript
@@ -123,9 +125,100 @@ var isSubtree = function (root, subRoot) {
 };
 ```
 
+### Go
+
+> 源码：[572 Subtree of Another Tree.go](./572%20Subtree%20of%20Another%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subtree-of-another-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isSubtree(root *TreeNode, subRoot *TreeNode) bool {
+	var same func(p, q *TreeNode) bool
+	same = func(p, q *TreeNode) bool {
+		if p == nil || q == nil {
+			return p == q
+		}
+		return p.Val == q.Val && same(p.Left, q.Left) && same(p.Right, q.Right)
+	}
+	if root == nil {
+		return false
+	}
+	return same(root, subRoot) || isSubtree(root.Left, subRoot) || isSubtree(root.Right, subRoot)
+}
+```
+
+### Rust
+
+> 源码：[572 Subtree of Another Tree.rs](./572%20Subtree%20of%20Another%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subtree-of-another-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn is_subtree(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        sub_root: Option<Rc<RefCell<TreeNode>>>,
+    ) -> bool {
+        if root.is_none() {
+            return false;
+        }
+        Self::same(&root, &sub_root)
+            || Self::is_subtree(
+                root.as_ref().unwrap().borrow().left.clone(),
+                sub_root.clone(),
+            )
+            || Self::is_subtree(
+                root.as_ref().unwrap().borrow().right.clone(),
+                sub_root.clone(),
+            )
+    }
+
+    fn same(p: &Option<Rc<RefCell<TreeNode>>>, q: &Option<Rc<RefCell<TreeNode>>>) -> bool {
+        match (p, q) {
+            (None, None) => true,
+            (Some(p), Some(q)) => {
+                let p = p.borrow();
+                let q = q.borrow();
+                p.val == q.val && Self::same(&p.left, &q.left) && Self::same(&p.right, &q.right)
+            }
+            _ => false,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #572](https://leetcode.cn/problems/subtree-of-another-tree/description/) · [LeetCode #572](https://leetcode.com/problems/subtree-of-another-tree/description/)。

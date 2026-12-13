@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-squares-of-digits/description/) · [源码文件](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-squares-of-digits/description/) | 源码：[JavaScript](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.js) · [Go](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.go) · [Rust](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3723 Maximize Sum of Squares of Digits.js](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.js)
 
 ```javascript
@@ -152,9 +154,60 @@ var maxSumOfSquares = function (num, sum) {
 };
 ```
 
+### Go
+
+> 源码：[3723 Maximize Sum of Squares of Digits.go](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-sum-of-squares-of-digits/description/
+
+func maxSumOfSquares(num int, sum int) string {
+	if num*9 < sum {
+		return ""
+	}
+
+	k, s := sum/9, sum%9
+	ans := strings.Repeat("9", k)
+	if s > 0 {
+		ans += string('0' + byte(s))
+	}
+	if len(ans) < num {
+		ans += strings.Repeat("0", num-len(ans))
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3723 Maximize Sum of Squares of Digits.rs](./3723%20Maximize%20Sum%20of%20Squares%20of%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-sum-of-squares-of-digits/description/
+
+impl Solution {
+    pub fn max_sum_of_squares(num: i32, sum: i32) -> String {
+        if num * 9 < sum {
+            return String::new();
+        }
+        let k = sum / 9;
+        let s = sum % 9;
+        let mut ans = "9".repeat(k as usize);
+        if s > 0 {
+            ans.push((b'0' + s as u8) as char);
+        }
+        if ans.len() < num as usize {
+            ans.push_str(&"0".repeat(num as usize - ans.len()));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3723](https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/description/) · [LeetCode #3723](https://leetcode.com/problems/maximize-sum-of-squares-of-digits/description/)。

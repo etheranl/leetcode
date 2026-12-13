@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-frequent-ids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-ids/description/) · [源码文件](./3092%20Most%20Frequent%20IDs.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-frequent-ids/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-ids/description/) | 源码：[JavaScript](./3092%20Most%20Frequent%20IDs.js) · [Go](./3092%20Most%20Frequent%20IDs.go) · [Rust](./3092%20Most%20Frequent%20IDs.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3092 Most Frequent IDs.js](./3092%20Most%20Frequent%20IDs.js)
 
 ```javascript
@@ -185,9 +187,88 @@ var mostFrequentIDs = function(nums, freq) {
 };
 ```
 
+### Go
+
+> 源码：[3092 Most Frequent IDs.go](./3092%20Most%20Frequent%20IDs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-frequent-ids/description/
+
+func mostFrequentIDs(nums []int, freq []int) []int64 {
+	n := len(nums)
+	cnt := map[int]int{}
+	lazy := map[int]int{}
+	ans := make([]int64, n)
+	pq := hp{}
+	heap.Init(&pq)
+	for i, x := range nums {
+		f := freq[i]
+		lazy[cnt[x]]++
+		cnt[x] += f
+		heap.Push(&pq, cnt[x])
+		for pq.Len() > 0 && lazy[pq.IntSlice[0]] > 0 {
+			lazy[pq.IntSlice[0]]--
+			heap.Pop(&pq)
+		}
+		if pq.Len() > 0 {
+			ans[i] = int64(pq.IntSlice[0])
+		}
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[3092 Most Frequent IDs.rs](./3092%20Most%20Frequent%20IDs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-frequent-ids/description/
+
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn most_frequent_i_ds(nums: Vec<i32>, freq: Vec<i32>) -> Vec<i64> {
+        let n = nums.len();
+        let mut cnt: HashMap<i32, i64> = HashMap::with_capacity(n);
+        let mut pq: BinaryHeap<(i64, i32)> = BinaryHeap::new();
+        let mut ans = vec![0i64; n];
+
+        for (i, (&x, &f)) in nums.iter().zip(freq.iter()).enumerate() {
+            let new_cnt = {
+                let entry = cnt.entry(x).or_insert(0);
+                *entry += f as i64;
+                *entry
+            };
+            pq.push((new_cnt, x));
+            while let Some(&(c, id)) = pq.peek() {
+                if cnt.get(&id).copied().unwrap_or(0) != c {
+                    pq.pop();
+                } else {
+                    ans[i] = c;
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3092](https://leetcode.cn/problems/most-frequent-ids/description/) · [LeetCode #3092](https://leetcode.com/problems/most-frequent-ids/description/)。

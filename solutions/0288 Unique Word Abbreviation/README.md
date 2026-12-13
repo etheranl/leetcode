@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-word-abbreviation/description/) · [源码文件](./288%20Unique%20Word%20Abbreviation.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-word-abbreviation/description/) | 源码：[JavaScript](./288%20Unique%20Word%20Abbreviation.js) · [Go](./288%20Unique%20Word%20Abbreviation.go) · [Rust](./288%20Unique%20Word%20Abbreviation.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[288 Unique Word Abbreviation.js](./288%20Unique%20Word%20Abbreviation.js)
 
 ```javascript
@@ -144,9 +146,104 @@ class ValidWordAbbr {
 }
 ```
 
+### Go
+
+> 源码：[288 Unique Word Abbreviation.go](./288%20Unique%20Word%20Abbreviation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-word-abbreviation/description/
+
+type ValidWordAbbr struct {
+	d map[string]map[string]bool
+}
+
+func Constructor(dictionary []string) ValidWordAbbr {
+	d := make(map[string]map[string]bool)
+	for _, s := range dictionary {
+		abbr := abbr(s)
+		if _, ok := d[abbr]; !ok {
+			d[abbr] = make(map[string]bool)
+		}
+		d[abbr][s] = true
+	}
+	return ValidWordAbbr{d}
+}
+
+func (this *ValidWordAbbr) IsUnique(word string) bool {
+	ws := this.d[abbr(word)]
+	return ws == nil || (len(ws) == 1 && ws[word])
+}
+
+func abbr(s string) string {
+	n := len(s)
+	if n < 3 {
+		return s
+	}
+	return fmt.Sprintf("%c%d%c", s[0], n-2, s[n-1])
+}
+
+/**
+ * Your ValidWordAbbr object will be instantiated and called as such:
+ * obj := Constructor(dictionary);
+ * param_1 := obj.IsUnique(word);
+ */
+```
+
+### Rust
+
+> 源码：[288 Unique Word Abbreviation.rs](./288%20Unique%20Word%20Abbreviation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-word-abbreviation/description/
+
+use std::collections::hash_map::DefaultHasher;
+use std::collections::HashMap;
+use std::collections::HashSet;
+use std::hash::Hasher;
+
+struct ValidWordAbbr {
+    abbr: HashMap<u64, HashSet<String>>,
+}
+
+impl ValidWordAbbr {
+    fn new(dictionary: Vec<String>) -> Self {
+        let mut abbr: HashMap<u64, HashSet<String>> = HashMap::new();
+        for s in dictionary {
+            let hash = Self::abbr_hash(&s);
+            abbr.entry(hash).or_default().insert(s);
+        }
+        ValidWordAbbr { abbr }
+    }
+
+    fn abbr_hash(s: &str) -> u64 {
+        let s: Vec<u8> = s.bytes().collect();
+        let n = s.len();
+        let mut hasher = DefaultHasher::new();
+        if !s.is_empty() {
+            hasher.write_u8(s[0]);
+            hasher.write_usize(s.len());
+            hasher.write_u8(s[n - 1]);
+            hasher.finish()
+        } else {
+            0
+        }
+    }
+
+    fn is_unique(&self, word: String) -> bool {
+        let hash = Self::abbr_hash(&word);
+        if let Some(set) = self.abbr.get(&hash) {
+            set.contains(&word) && set.len() == 1
+        } else {
+            true
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #288](https://leetcode.cn/problems/unique-word-abbreviation/description/) · [LeetCode #288](https://leetcode.com/problems/unique-word-abbreviation/description/)。

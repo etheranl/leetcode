@@ -56,6 +56,37 @@ function validateMermaid(code) {
   return errs;
 }
 
+function checkGoStructural(code) {
+  if (/^\s*package\s+\w+/m.test(code)) return 'contains package declaration';
+  if (/github\.com\//.test(code)) return 'contains external github.com import';
+  if (!/\bfunc\s/.test(code) && !/\btype\s/.test(code)) return 'no func/type declaration';
+  const stack = [];
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  for (let i = 0, n = code.length; i < n; i++) {
+    const c = code[i], nx = code[i + 1];
+    if (c === '/' && nx === '/') { while (i < n && code[i] !== '\n') i++; continue; }
+    if (c === '/' && nx === '*') { i += 2; while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++; i++; continue; }
+    if (c === '`') { i++; while (i < n && code[i] !== '`') i++; continue; }
+    if (c === '"' || c === "'") {
+      const q = c; i++;
+      while (i < n && code[i] !== q) { if (code[i] === '\\') i += 2; else i++; }
+      continue;
+    }
+    if (c === '(' || c === '[' || c === '{') stack.push(c);
+    else if (c === ')' || c === ']' || c === '}') {
+      if (!stack.length || stack[stack.length - 1] !== pairs[c]) return `mismatched '${c}'`;
+      stack.pop();
+    }
+  }
+  return stack.length ? `unclosed '${stack[stack.length - 1]}'` : null;
+}
+
+function checkRustStructural(code) {
+  if (/\b(?:crate::|super::|rustgym_util|todo!\(|unimplemented!\()/.test(code)) return 'contains external/todo macro';
+  if (!/\bimpl\s+/.test(code) && !/\bstruct\s+/.test(code) && !/\bfn\s+/.test(code)) return 'no impl/struct/fn';
+  return null;
+}
+
 const REQ_HEADERS = [
   '## 题目描述',
   '## 解题思路（中文）',
@@ -70,14 +101,14 @@ const dirs = fs.readdirSync(SOL)
   .sort();
 
 const errors = [];
-const counts = { dirs: dirs.length, js: 0, sql: 0, py: 0, sh: 0, readmes: 0, mermaid: 0, localImgs: 0 };
+const counts = { dirs: dirs.length, js: 0, go: 0, rs: 0, sql: 0, py: 0, sh: 0, readmes: 0, mermaid: 0, localImgs: 0 };
 const pyFiles = [];
 const shFiles = [];
 
 for (const d of dirs) {
   const dp = path.join(SOL, d);
   const files = fs.readdirSync(dp);
-  const codeFiles = files.filter((f) => /\.(js|sql|py|sh)$/.test(f));
+  const codeFiles = files.filter((f) => /\.(js|go|rs|sql|py|sh)$/.test(f));
   if (!codeFiles.length) {
     errors.push(`${d}: missing solution file`);
     continue;
@@ -101,6 +132,14 @@ for (const d of dirs) {
       ) {
         errors.push(`${d}/${cf}: contains external dependency`);
       }
+    } else if (ext === '.go') {
+      counts.go++;
+      const gErr = checkGoStructural(src);
+      if (gErr) errors.push(`${d}/${cf}: Go error: ${gErr}`);
+    } else if (ext === '.rs') {
+      counts.rs++;
+      const rErr = checkRustStructural(src);
+      if (rErr) errors.push(`${d}/${cf}: Rust error: ${rErr}`);
     } else if (ext === '.sql') {
       counts.sql++;
     } else if (ext === '.py') {
@@ -137,22 +176,23 @@ for (const d of dirs) {
       errors.push(`${d}/README.md: broken local image ./images/${fn}`);
     }
   }
-  const cm = /> 源码：\[[^\]]+\]\(\.\/([^)]+)\)/.exec(md);
-  if (!cm || !fs.existsSync(path.join(dp, decodeURIComponent(cm[1])))) {
-    errors.push(`${d}/README.md: broken source file link`);
+  const codeLinks = [...md.matchAll(/> 源码：\[[^\]]+\]\(\.\/([^)]+)\)/g)];
+  if (!codeLinks.length) {
+    errors.push(`${d}/README.md: missing source file link`);
+  } else {
+    for (const cm of codeLinks) {
+      if (!fs.existsSync(path.join(dp, decodeURIComponent(cm[1])))) {
+        errors.push(`${d}/README.md: broken source file link ./${cm[1]}`);
+      }
+    }
   }
 }
 
-// Validate shell scripts with bash -n
 for (const sf of shFiles) {
-  try {
-    execFileSync('bash', ['-n', sf], { stdio: 'pipe' });
-  } catch (e) {
-    errors.push(`${path.relative(ROOT, sf)}: bash syntax error`);
-  }
+  try { execFileSync('bash', ['-n', sf], { stdio: 'pipe' }); }
+  catch { errors.push(`${path.relative(ROOT, sf)}: bash syntax error`); }
 }
 
-// Validate Python scripts with python3 -m py_compile (if python3 is installed)
 if (pyFiles.length) {
   try {
     execFileSync('python3', ['-c', 'import py_compile, sys\nfor f in sys.argv[1:]: py_compile.compile(f, doraise=True)', ...pyFiles], { stdio: 'pipe' });
@@ -161,7 +201,6 @@ if (pyFiles.length) {
   }
 }
 
-// Check GitHub 512KB markdown rendering limit on root READMEs and docs/
 const MAX_MD_BYTES = 480 * 1024;
 const checkSize = (rel) => {
   const fp = path.join(ROOT, rel);

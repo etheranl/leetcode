@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-mutated-array-closest-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/description/) · [源码文件](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-mutated-array-closest-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/description/) | 源码：[JavaScript](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.js) · [Go](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.go) · [Rust](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1300 Sum of Mutated Array Closest to Target.js](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.js)
 
 ```javascript
@@ -131,10 +133,84 @@ var findBestValue = function(arr, target) {
 };
 ```
 
+### Go
+
+> 源码：[1300 Sum of Mutated Array Closest to Target.go](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/description/
+
+func findBestValue(arr []int, target int) (ans int) {
+	sort.Ints(arr)
+	n := len(arr)
+	s := make([]int, n+1)
+	mx := slices.Max(arr)
+	for i, x := range arr {
+		s[i+1] = s[i] + x
+	}
+	diff := 1 << 30
+	for value := 0; value <= mx; value++ {
+		i := sort.SearchInts(arr, value+1)
+		d := abs(s[i] + (n-i)*value - target)
+		if diff > d {
+			diff = d
+			ans = value
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1300 Sum of Mutated Array Closest to Target.rs](./1300%20Sum%20of%20Mutated%20Array%20Closest%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn find_best_value(arr: Vec<i32>, target: i32) -> i32 {
+        let mut queue = arr.into_iter().map(Reverse).collect::<BinaryHeap<_>>();
+        let mut required = target;
+        let mut remaining = queue.len() as i32;
+        let mut prev = 0;
+
+        while let Some(Reverse(value)) = queue.pop() {
+            if value * remaining >= required {
+                let candidate = required / remaining;
+
+                return if (candidate * 2 + 1) * remaining < required * 2 {
+                    candidate + 1
+                } else {
+                    candidate
+                };
+            }
+
+            required -= value;
+            remaining -= 1;
+            prev = value;
+        }
+
+        prev
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1300](https://leetcode.cn/problems/sum-of-mutated-array-closest-to-target/description/) · [LeetCode #1300](https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/description/)。

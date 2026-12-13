@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/verify-preorder-serialization-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/description/) · [源码文件](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/verify-preorder-serialization-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/description/) | 源码：[JavaScript](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.js) · [Go](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.go) · [Rust](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[331 Verify Preorder Serialization of a Binary Tree.js](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -126,9 +128,56 @@ var isValidSerialization = function (preorder) {
 };
 ```
 
+### Go
+
+> 源码：[331 Verify Preorder Serialization of a Binary Tree.go](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/description/
+
+func isValidSerialization(preorder string) bool {
+	stk := []string{}
+	for _, s := range strings.Split(preorder, ",") {
+		stk = append(stk, s)
+		for len(stk) >= 3 && stk[len(stk)-1] == "#" && stk[len(stk)-2] == "#" && stk[len(stk)-3] != "#" {
+			stk = stk[:len(stk)-3]
+			stk = append(stk, "#")
+		}
+	}
+	return len(stk) == 1 && stk[0] == "#"
+}
+```
+
+### Rust
+
+> 源码：[331 Verify Preorder Serialization of a Binary Tree.rs](./331%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/description/
+
+impl Solution {
+    pub fn is_valid_serialization(preorder: String) -> bool {
+        let mut stack = 1;
+
+        for node in preorder.split(',') {
+            if stack == 0 {
+                return false;
+            } else if node == "#" {
+                stack -= 1;
+            } else {
+                stack += 1;
+            }
+        }
+
+        stack == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #331](https://leetcode.cn/problems/verify-preorder-serialization-of-a-binary-tree/description/) · [LeetCode #331](https://leetcode.com/problems/verify-preorder-serialization-of-a-binary-tree/description/)。

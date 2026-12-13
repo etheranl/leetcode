@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-equivalent-string/description/) · [源码文件](./1061%20Lexicographically%20Smallest%20Equivalent%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-equivalent-string/description/) | 源码：[JavaScript](./1061%20Lexicographically%20Smallest%20Equivalent%20String.js) · [Go](./1061%20Lexicographically%20Smallest%20Equivalent%20String.go) · [Rust](./1061%20Lexicographically%20Smallest%20Equivalent%20String.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1061 Lexicographically Smallest Equivalent String.js](./1061%20Lexicographically%20Smallest%20Equivalent%20String.js)
 
 ```javascript
@@ -153,9 +155,88 @@ function smallestEquivalentString(s1, s2, baseStr) {
 }
 ```
 
+### Go
+
+> 源码：[1061 Lexicographically Smallest Equivalent String.go](./1061%20Lexicographically%20Smallest%20Equivalent%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-equivalent-string/description/
+
+func smallestEquivalentString(s1 string, s2 string, baseStr string) string {
+	p := make([]int, 26)
+	for i := 0; i < 26; i++ {
+		p[i] = i
+	}
+
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	for i := 0; i < len(s1); i++ {
+		x := int(s1[i] - 'a')
+		y := int(s2[i] - 'a')
+		px := find(x)
+		py := find(y)
+		if px < py {
+			p[py] = px
+		} else {
+			p[px] = py
+		}
+	}
+
+	var s []byte
+	for i := 0; i < len(baseStr); i++ {
+		s = append(s, byte('a'+find(int(baseStr[i]-'a'))))
+	}
+
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[1061 Lexicographically Smallest Equivalent String.rs](./1061%20Lexicographically%20Smallest%20Equivalent%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-equivalent-string/description/
+
+impl Solution {
+    pub fn smallest_equivalent_string(s1: String, s2: String, base_str: String) -> String {
+        fn find(x: usize, p: &mut Vec<usize>) -> usize {
+            if p[x] != x {
+                p[x] = find(p[x], p);
+            }
+            p[x]
+        }
+
+        let mut p = (0..26).collect::<Vec<_>>();
+        for (a, b) in s1.bytes().zip(s2.bytes()) {
+            let x = (a - b'a') as usize;
+            let y = (b - b'a') as usize;
+            let px = find(x, &mut p);
+            let py = find(y, &mut p);
+            if px < py {
+                p[py] = px;
+            } else {
+                p[px] = py;
+            }
+        }
+
+        base_str
+            .bytes()
+            .map(|c| (b'a' + find((c - b'a') as usize, &mut p) as u8) as char)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1061](https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/) · [LeetCode #1061](https://leetcode.com/problems/lexicographically-smallest-equivalent-string/description/)。

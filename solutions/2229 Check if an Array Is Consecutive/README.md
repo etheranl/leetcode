@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-an-array-is-consecutive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-an-array-is-consecutive/description/) · [源码文件](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-an-array-is-consecutive/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-an-array-is-consecutive/description/) | 源码：[JavaScript](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.js) · [Go](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.go) · [Rust](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2229 Check if an Array Is Consecutive.js](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.js)
 
 ```javascript
@@ -128,9 +130,57 @@ var isConsecutive = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2229 Check if an Array Is Consecutive.go](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-an-array-is-consecutive/description/
+
+func isConsecutive(nums []int) bool {
+	s := map[int]bool{}
+	mi, mx := nums[0], 0
+	for _, x := range nums {
+		if s[x] {
+			return false
+		}
+		s[x] = true
+		mi = min(mi, x)
+		mx = max(mx, x)
+	}
+	return mx-mi+1 == len(nums)
+}
+```
+
+### Rust
+
+> 源码：[2229 Check if an Array Is Consecutive.rs](./2229%20Check%20if%20an%20Array%20Is%20Consecutive.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-an-array-is-consecutive/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn is_consecutive(nums: Vec<i32>) -> bool {
+        let mut s = HashSet::with_capacity(nums.len());
+        let mut mi = nums[0];
+        let mut mx = nums[0];
+        for &x in &nums {
+            if !s.insert(x) {
+                return false;
+            }
+            mi = mi.min(x);
+            mx = mx.max(x);
+        }
+        mx as i64 - mi as i64 + 1 == nums.len() as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2229](https://leetcode.cn/problems/check-if-an-array-is-consecutive/description/) · [LeetCode #2229](https://leetcode.com/problems/check-if-an-array-is-consecutive/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pancake-sorting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pancake-sorting/description/) · [源码文件](./969%20Pancake%20Sorting.js)
+> [力扣中文题面](https://leetcode.cn/problems/pancake-sorting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pancake-sorting/description/) | 源码：[JavaScript](./969%20Pancake%20Sorting.js) · [Go](./969%20Pancake%20Sorting.go) · [Rust](./969%20Pancake%20Sorting.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[969 Pancake Sorting.js](./969%20Pancake%20Sorting.js)
 
 ```javascript
@@ -125,9 +127,72 @@ function reverse(nums, end) {
 }
 ```
 
+### Go
+
+> 源码：[969 Pancake Sorting.go](./969%20Pancake%20Sorting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pancake-sorting/description/
+
+func pancakeSort(arr []int) []int {
+	var ans []int
+	n := len(arr)
+	reverse := func(j int) {
+		for i := 0; i < j; i, j = i+1, j-1 {
+			arr[i], arr[j] = arr[j], arr[i]
+		}
+	}
+	for i := n - 1; i > 0; i-- {
+		j := i
+		for ; j > 0 && arr[j] != i+1; j-- {
+		}
+		if j < i {
+			if j > 0 {
+				ans = append(ans, j+1)
+				reverse(j)
+			}
+			ans = append(ans, i+1)
+			reverse(i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[969 Pancake Sorting.rs](./969%20Pancake%20Sorting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pancake-sorting/description/
+
+impl Solution {
+    pub fn pancake_sort(mut arr: Vec<i32>) -> Vec<i32> {
+        let mut res = vec![];
+        for n in (1..arr.len()).rev() {
+            let mut max_idx = 0;
+            for idx in 0..=n {
+                if arr[max_idx] < arr[idx] {
+                    max_idx = idx;
+                }
+            }
+            if max_idx != n {
+                if max_idx != 0 {
+                    arr[..=max_idx].reverse();
+                    res.push((max_idx as i32) + 1);
+                }
+                arr[..=n].reverse();
+                res.push((n as i32) + 1);
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #969](https://leetcode.cn/problems/pancake-sorting/description/) · [LeetCode #969](https://leetcode.com/problems/pancake-sorting/description/)。

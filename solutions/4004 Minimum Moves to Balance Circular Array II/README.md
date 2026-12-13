@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`数学`、`最小费用流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-balance-circular-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-balance-circular-array-ii/description/) · [源码文件](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-balance-circular-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-balance-circular-array-ii/description/) | 源码：[JavaScript](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.js) · [Go](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.go) · [Rust](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4004 Minimum Moves to Balance Circular Array II.js](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.js)
 
 ```javascript
@@ -258,9 +260,310 @@ function minMoves(balance) {
 }
 ```
 
+### Go
+
+> 源码：[4004 Minimum Moves to Balance Circular Array II.go](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-balance-circular-array-ii/description/
+
+type Edge struct {
+	to   int
+	cap  int
+	cost int
+	rev  int
+}
+
+type MinCostMaxFlow struct {
+	n     int
+	graph [][]Edge
+}
+
+const INF = int(1e9)
+
+func NewMinCostMaxFlow(n int) *MinCostMaxFlow {
+	return &MinCostMaxFlow{
+		n:     n,
+		graph: make([][]Edge, n),
+	}
+}
+
+func (m *MinCostMaxFlow) AddEdge(u, v, cap, cost int) {
+	m.graph[u] = append(m.graph[u], Edge{
+		to:   v,
+		cap:  cap,
+		cost: cost,
+		rev:  len(m.graph[v]),
+	})
+	m.graph[v] = append(m.graph[v], Edge{
+		to:   u,
+		cap:  0,
+		cost: -cost,
+		rev:  len(m.graph[u]) - 1,
+	})
+}
+
+func (m *MinCostMaxFlow) MinCostFlow(source, sink, maxFlow int) int64 {
+	var totalCost int64
+	currentFlow := 0
+
+	for currentFlow < maxFlow {
+		dist := make([]int, m.n)
+		parentNode := make([]int, m.n)
+		parentEdge := make([]int, m.n)
+		inQueue := make([]bool, m.n)
+
+		for i := 0; i < m.n; i++ {
+			dist[i] = INF
+			parentNode[i] = -1
+			parentEdge[i] = -1
+		}
+
+		queue := []int{source}
+		head := 0
+		dist[source] = 0
+		inQueue[source] = true
+
+		for head < len(queue) {
+			u := queue[head]
+			head++
+			inQueue[u] = false
+
+			for i, e := range m.graph[u] {
+				if e.cap > 0 && dist[e.to] > dist[u]+e.cost {
+					dist[e.to] = dist[u] + e.cost
+					parentNode[e.to] = u
+					parentEdge[e.to] = i
+
+					if !inQueue[e.to] {
+						inQueue[e.to] = true
+						queue = append(queue, e.to)
+					}
+				}
+			}
+		}
+
+		if dist[sink] == INF {
+			return -1
+		}
+
+		pushFlow := maxFlow - currentFlow
+
+		for cur := sink; cur != source; cur = parentNode[cur] {
+			e := &m.graph[parentNode[cur]][parentEdge[cur]]
+			if e.cap < pushFlow {
+				pushFlow = e.cap
+			}
+		}
+
+		for cur := sink; cur != source; cur = parentNode[cur] {
+			p := parentNode[cur]
+			idx := parentEdge[cur]
+			rev := m.graph[p][idx].rev
+
+			m.graph[p][idx].cap -= pushFlow
+			m.graph[cur][rev].cap += pushFlow
+		}
+
+		currentFlow += pushFlow
+		totalCost += int64(pushFlow * dist[sink])
+	}
+
+	return totalCost
+}
+
+func minMoves(balance []int) int64 {
+	totalBalance := 0
+	totalDeficit := 0
+
+	for _, x := range balance {
+		totalBalance += x
+		if x < 0 {
+			totalDeficit += -x
+		}
+	}
+
+	if totalBalance < 0 {
+		return -1
+	}
+
+	if totalDeficit == 0 {
+		return 0
+	}
+
+	n := len(balance)
+	source := n
+	sink := n + 1
+
+	mcmf := NewMinCostMaxFlow(n + 2)
+
+	for i, x := range balance {
+		if x > 0 {
+			mcmf.AddEdge(source, i, x, 0)
+		} else if x < 0 {
+			mcmf.AddEdge(i, sink, -x, 0)
+		}
+
+		mcmf.AddEdge(i, (i+1)%n, INF, 1)
+		mcmf.AddEdge(i, (i-1+n)%n, INF, 1)
+	}
+
+	return mcmf.MinCostFlow(source, sink, totalDeficit)
+}
+```
+
+### Rust
+
+> 源码：[4004 Minimum Moves to Balance Circular Array II.rs](./4004%20Minimum%20Moves%20to%20Balance%20Circular%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-balance-circular-array-ii/description/
+
+use std::collections::VecDeque;
+
+#[derive(Clone)]
+struct Edge {
+    to: usize,
+    cap: i64,
+    cost: i64,
+    rev: usize,
+}
+
+struct MinCostMaxFlow {
+    n: usize,
+    graph: Vec<Vec<Edge>>,
+}
+
+impl MinCostMaxFlow {
+    const INF: i64 = 1_000_000_000_000_000;
+
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            graph: vec![Vec::new(); n],
+        }
+    }
+
+    fn add_edge(&mut self, u: usize, v: usize, cap: i64, cost: i64) {
+        let rev_u = self.graph[v].len();
+        let rev_v = self.graph[u].len();
+        self.graph[u].push(Edge {
+            to: v,
+            cap,
+            cost,
+            rev: rev_u,
+        });
+        self.graph[v].push(Edge {
+            to: u,
+            cap: 0,
+            cost: -cost,
+            rev: rev_v,
+        });
+    }
+
+    fn min_cost_flow(&mut self, source: usize, sink: usize, max_flow: i64) -> i64 {
+        let mut total_cost = 0i64;
+        let mut current_flow = 0i64;
+
+        while current_flow < max_flow {
+            let mut dist = vec![Self::INF; self.n];
+            let mut parent_node = vec![usize::MAX; self.n];
+            let mut parent_edge = vec![usize::MAX; self.n];
+            let mut in_queue = vec![false; self.n];
+
+            let mut queue = VecDeque::new();
+            dist[source] = 0;
+            in_queue[source] = true;
+            queue.push_back(source);
+
+            while let Some(u) = queue.pop_front() {
+                in_queue[u] = false;
+                for (i, e) in self.graph[u].iter().enumerate() {
+                    if e.cap > 0 && dist[e.to] > dist[u] + e.cost {
+                        dist[e.to] = dist[u] + e.cost;
+                        parent_node[e.to] = u;
+                        parent_edge[e.to] = i;
+                        if !in_queue[e.to] {
+                            in_queue[e.to] = true;
+                            queue.push_back(e.to);
+                        }
+                    }
+                }
+            }
+
+            if dist[sink] == Self::INF {
+                return -1;
+            }
+
+            let mut push_flow = max_flow - current_flow;
+            let mut cur = sink;
+            while cur != source {
+                let p = parent_node[cur];
+                let idx = parent_edge[cur];
+                push_flow = push_flow.min(self.graph[p][idx].cap);
+                cur = p;
+            }
+
+            let mut cur = sink;
+            while cur != source {
+                let p = parent_node[cur];
+                let idx = parent_edge[cur];
+                let rev = self.graph[p][idx].rev;
+                self.graph[p][idx].cap -= push_flow;
+                self.graph[cur][rev].cap += push_flow;
+                cur = p;
+            }
+
+            current_flow += push_flow;
+            total_cost += push_flow * dist[sink];
+        }
+
+        total_cost
+    }
+}
+
+impl Solution {
+    pub fn min_moves(balance: Vec<i32>) -> i64 {
+        let mut total_balance = 0i64;
+        let mut total_deficit = 0i64;
+
+        for &x in &balance {
+            total_balance += x as i64;
+            if x < 0 {
+                total_deficit += -(x as i64);
+            }
+        }
+
+        if total_balance < 0 {
+            return -1;
+        }
+        if total_deficit == 0 {
+            return 0;
+        }
+
+        let n = balance.len();
+        let source = n;
+        let sink = n + 1;
+        let mut mcmf = MinCostMaxFlow::new(n + 2);
+
+        for (i, &x) in balance.iter().enumerate() {
+            if x > 0 {
+                mcmf.add_edge(source, i, x as i64, 0);
+            } else if x < 0 {
+                mcmf.add_edge(i, sink, -(x as i64), 0);
+            }
+            mcmf.add_edge(i, (i + 1) % n, MinCostMaxFlow::INF, 1);
+            mcmf.add_edge(i, (i + n - 1) % n, MinCostMaxFlow::INF, 1);
+        }
+
+        mcmf.min_cost_flow(source, sink, total_deficit)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4004](https://leetcode.cn/problems/minimum-moves-to-balance-circular-array-ii/description/) · [LeetCode #4004](https://leetcode.com/problems/minimum-moves-to-balance-circular-array-ii/description/)。

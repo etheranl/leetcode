@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`数组`、`二分查找`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-valid-obstacle-course-at-each-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/description/) · [源码文件](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-valid-obstacle-course-at-each-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/description/) | 源码：[JavaScript](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.js) · [Go](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.go) · [Rust](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1964 Find the Longest Valid Obstacle Course at Each Position.js](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.js)
 
 ```javascript
@@ -184,9 +186,85 @@ function longestObstacleCourseAtEachPosition(obstacles) {
 }
 ```
 
+### Go
+
+> 源码：[1964 Find the Longest Valid Obstacle Course at Each Position.go](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n, make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for x <= bit.n {
+		bit.c[x] = max(bit.c[x], v)
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) (s int) {
+	for x > 0 {
+		s = max(s, bit.c[x])
+		x -= x & -x
+	}
+	return
+}
+
+func longestObstacleCourseAtEachPosition(obstacles []int) (ans []int) {
+	nums := slices.Clone(obstacles)
+	sort.Ints(nums)
+	n := len(nums)
+	tree := NewBinaryIndexedTree(n)
+	for k, x := range obstacles {
+		i := sort.SearchInts(nums, x) + 1
+		ans = append(ans, tree.query(i)+1)
+		tree.update(i, ans[k])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1964 Find the Longest Valid Obstacle Course at Each Position.rs](./1964%20Find%20the%20Longest%20Valid%20Obstacle%20Course%20at%20Each%20Position.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/description/
+
+impl Solution {
+    pub fn longest_obstacle_course_at_each_position(obstacles: Vec<i32>) -> Vec<i32> {
+        let mut obstacles = obstacles;
+        let mut lengths = Vec::with_capacity(obstacles.len());
+
+        for height in &mut obstacles {
+            let height_u32 = height.cast_unsigned();
+            let i = lengths.partition_point(|&x| x <= height_u32);
+
+            if let Some(value) = lengths.get_mut(i) {
+                *value = height_u32;
+            } else {
+                lengths.push(height_u32);
+            }
+
+            *height = i as i32 + 1;
+        }
+
+        obstacles
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1964](https://leetcode.cn/problems/find-the-longest-valid-obstacle-course-at-each-position/description/) · [LeetCode #1964](https://leetcode.com/problems/find-the-longest-valid-obstacle-course-at-each-position/description/)。

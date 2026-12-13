@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-palindromic/description/) · [源码文件](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-palindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-palindromic/description/) | 源码：[JavaScript](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.js) · [Go](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.go) · [Rust](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4136 Minimum Operations to Make Array Palindromic.js](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.js)
 
 ```javascript
@@ -169,9 +171,99 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4136 Minimum Operations to Make Array Palindromic.go](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-palindromic/description/
+
+func minOperations(nums []int) int {
+	p := map[int]int{}
+
+	var find func(int) int
+	find = func(x int) int {
+		if _, ok := p[x]; !ok {
+			p[x] = x
+		}
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	ans, n := 0, len(nums)
+	for i := 0; i < n/2; i++ {
+		x, y := nums[i], nums[n-i-1]
+		if x != y {
+			px, py := find(x), find(y)
+			if px != py {
+				p[px] = py
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4136 Minimum Operations to Make Array Palindromic.rs](./4136%20Minimum%20Operations%20to%20Make%20Array%20Palindromic.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-palindromic/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut ids: HashMap<i32, usize> = HashMap::new();
+        let mut parent: Vec<usize> = Vec::new();
+
+        fn find(parent: &mut [usize], mut x: usize) -> usize {
+            while parent[x] != x {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
+            x
+        }
+
+        let mut get_id = |val: i32, parent: &mut Vec<usize>| -> usize {
+            if let Some(&id) = ids.get(&val) {
+                id
+            } else {
+                let id = parent.len();
+                parent.push(id);
+                ids.insert(val, id);
+                id
+            }
+        };
+
+        let mut ans = 0;
+        let n = nums.len();
+        for i in 0..n / 2 {
+            let x = nums[i];
+            let y = nums[n - i - 1];
+            if x != y {
+                let ix = get_id(x, &mut parent);
+                let iy = get_id(y, &mut parent);
+                let px = find(&mut parent, ix);
+                let py = find(&mut parent, iy);
+                if px != py {
+                    parent[px] = py;
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4136](https://leetcode.cn/problems/minimum-operations-to-make-array-palindromic/description/) · [LeetCode #4136](https://leetcode.com/problems/minimum-operations-to-make-array-palindromic/description/)。

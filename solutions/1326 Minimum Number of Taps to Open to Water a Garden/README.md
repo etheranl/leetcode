@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/) · [源码文件](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/) | 源码：[JavaScript](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.js) · [Go](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.go) · [Rust](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1326 Minimum Number of Taps to Open to Water a Garden.js](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.js)
 
 ```javascript
@@ -174,9 +176,78 @@ function minTaps(n, ranges) {
 }
 ```
 
+### Go
+
+> 源码：[1326 Minimum Number of Taps to Open to Water a Garden.go](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/
+
+func minTaps(n int, ranges []int) (ans int) {
+	last := make([]int, n+1)
+	for i, x := range ranges {
+		l, r := max(0, i-x), i+x
+		last[l] = max(last[l], r)
+	}
+	var pre, mx int
+	for i, j := range last[:n] {
+		mx = max(mx, j)
+		if mx <= i {
+			return -1
+		}
+		if pre == i {
+			ans++
+			pre = mx
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1326 Minimum Number of Taps to Open to Water a Garden.rs](./1326%20Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn min_taps(n: i32, ranges: Vec<i32>) -> i32 {
+        let mut last = vec![0; (n + 1) as usize];
+        let mut ans = 0;
+        let mut mx = 0;
+        let mut pre = 0;
+
+        // Initialize the last vector
+        for (i, &r) in ranges.iter().enumerate() {
+            if (i as i32) - r >= 0 {
+                last[((i as i32) - r) as usize] =
+                    std::cmp::max(last[((i as i32) - r) as usize], (i as i32) + r);
+            } else {
+                last[0] = std::cmp::max(last[0], (i as i32) + r);
+            }
+        }
+
+        for i in 0..n as usize {
+            mx = std::cmp::max(mx, last[i]);
+            if mx <= (i as i32) {
+                return -1;
+            }
+            if pre == (i as i32) {
+                ans += 1;
+                pre = mx;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1326](https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/) · [LeetCode #1326](https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/description/)。

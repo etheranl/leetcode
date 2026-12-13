@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/trim-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trim-a-binary-search-tree/description/) · [源码文件](./669%20Trim%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/trim-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trim-a-binary-search-tree/description/) | 源码：[JavaScript](./669%20Trim%20a%20Binary%20Search%20Tree.js) · [Go](./669%20Trim%20a%20Binary%20Search%20Tree.go) · [Rust](./669%20Trim%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[669 Trim a Binary Search Tree.js](./669%20Trim%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -123,9 +125,92 @@ var trimBST = function (root, low, high) {
 };
 ```
 
+### Go
+
+> 源码：[669 Trim a Binary Search Tree.go](./669%20Trim%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/trim-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func trimBST(root *TreeNode, low int, high int) *TreeNode {
+	if root == nil {
+		return root
+	}
+	if root.Val > high {
+		return trimBST(root.Left, low, high)
+	}
+	if root.Val < low {
+		return trimBST(root.Right, low, high)
+	}
+	root.Left = trimBST(root.Left, low, high)
+	root.Right = trimBST(root.Right, low, high)
+	return root
+}
+```
+
+### Rust
+
+> 源码：[669 Trim a Binary Search Tree.rs](./669%20Trim%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/trim-a-binary-search-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn trim_bst(
+        mut root: Option<Rc<RefCell<TreeNode>>>,
+        low: i32,
+        high: i32,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        if root.is_none() {
+            return root;
+        }
+        {
+            let mut node = root.as_mut().unwrap().borrow_mut();
+            if node.val < low {
+                return Self::trim_bst(node.right.take(), low, high);
+            }
+            if node.val > high {
+                return Self::trim_bst(node.left.take(), low, high);
+            }
+            node.left = Self::trim_bst(node.left.take(), low, high);
+            node.right = Self::trim_bst(node.right.take(), low, high);
+        }
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #669](https://leetcode.cn/problems/trim-a-binary-search-tree/description/) · [LeetCode #669](https://leetcode.com/problems/trim-a-binary-search-tree/description/)。

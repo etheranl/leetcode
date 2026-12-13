@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/difference-between-ones-and-zeros-in-row-and-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-ones-and-zeros-in-row-and-column/description/) · [源码文件](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.js)
+> [力扣中文题面](https://leetcode.cn/problems/difference-between-ones-and-zeros-in-row-and-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-ones-and-zeros-in-row-and-column/description/) | 源码：[JavaScript](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.js) · [Go](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.go) · [Rust](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2482 Difference Between Ones and Zeros in Row and Column.js](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.js)
 
 ```javascript
@@ -139,9 +141,69 @@ function onesMinusZeros(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2482 Difference Between Ones and Zeros in Row and Column.go](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.go)
+
+```go
+// @desc see:https://leetcode.com/problems/difference-between-ones-and-zeros-in-row-and-column/description/
+
+func onesMinusZeros(grid [][]int) [][]int {
+	m, n := len(grid), len(grid[0])
+	rows := make([]int, m)
+	cols := make([]int, n)
+	diff := make([][]int, m)
+	for i, row := range grid {
+		diff[i] = make([]int, n)
+		for j, v := range row {
+			rows[i] += v
+			cols[j] += v
+		}
+	}
+	for i, r := range rows {
+		for j, c := range cols {
+			diff[i][j] = r + c - (n - r) - (m - c)
+		}
+	}
+	return diff
+}
+```
+
+### Rust
+
+> 源码：[2482 Difference Between Ones and Zeros in Row and Column.rs](./2482%20Difference%20Between%20Ones%20and%20Zeros%20in%20Row%20and%20Column.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/difference-between-ones-and-zeros-in-row-and-column/description/
+
+impl Solution {
+    pub fn ones_minus_zeros(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut rows = vec![0i32; m];
+        let mut cols = vec![0i32; n];
+        for i in 0..m {
+            for j in 0..n {
+                if grid[i][j] == 1 {
+                    rows[i] += 1;
+                    cols[j] += 1;
+                }
+            }
+        }
+        let mut ans = vec![vec![0; n]; m];
+        for i in 0..m {
+            for j in 0..n {
+                ans[i][j] = rows[i] + cols[j] - (n as i32 - rows[i]) - (m as i32 - cols[j]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2482](https://leetcode.cn/problems/difference-between-ones-and-zeros-in-row-and-column/description/) · [LeetCode #2482](https://leetcode.com/problems/difference-between-ones-and-zeros-in-row-and-column/description/)。

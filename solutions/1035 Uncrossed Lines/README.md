@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/uncrossed-lines/description/) · [LeetCode 英文题面](https://leetcode.com/problems/uncrossed-lines/description/) · [源码文件](./1035%20Uncrossed%20Lines.js)
+> [力扣中文题面](https://leetcode.cn/problems/uncrossed-lines/description/) · [LeetCode 英文题面](https://leetcode.com/problems/uncrossed-lines/description/) | 源码：[JavaScript](./1035%20Uncrossed%20Lines.js) · [Go](./1035%20Uncrossed%20Lines.go) · [Rust](./1035%20Uncrossed%20Lines.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1035 Uncrossed Lines.js](./1035%20Uncrossed%20Lines.js)
 
 ```javascript
@@ -147,9 +149,69 @@ var maxUncrossedLines = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[1035 Uncrossed Lines.go](./1035%20Uncrossed%20Lines.go)
+
+```go
+// @desc see:https://leetcode.com/problems/uncrossed-lines/description/
+
+func maxUncrossedLines(nums1 []int, nums2 []int) int {
+	m, n := len(nums1), len(nums2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if nums1[i-1] == nums2[j-1] {
+				f[i][j] = f[i-1][j-1] + 1
+			} else {
+				f[i][j] = max(f[i-1][j], f[i][j-1])
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[1035 Uncrossed Lines.rs](./1035%20Uncrossed%20Lines.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/uncrossed-lines/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_uncrossed_lines(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut cache = vec![0; nums2.len()];
+
+        for num_1 in nums1 {
+            let mut top_left = 0;
+            let mut left = 0;
+
+            for (target, &num_2) in cache.iter_mut().zip(&nums2) {
+                left = if num_2 == num_1 {
+                    top_left + 1
+                } else {
+                    left.max(*target)
+                };
+
+                top_left = mem::replace(target, left);
+            }
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1035](https://leetcode.cn/problems/uncrossed-lines/description/) · [LeetCode #1035](https://leetcode.com/problems/uncrossed-lines/description/)。

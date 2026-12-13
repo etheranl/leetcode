@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-order-management-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-order-management-system/description/) · [源码文件](./3822%20Design%20Order%20Management%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-order-management-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-order-management-system/description/) | 源码：[JavaScript](./3822%20Design%20Order%20Management%20System.js) · [Go](./3822%20Design%20Order%20Management%20System.go) · [Rust](./3822%20Design%20Order%20Management%20System.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3822 Design Order Management System.js](./3822%20Design%20Order%20Management%20System.js)
 
 ```javascript
@@ -190,9 +192,168 @@ class OrderManagementSystem {
 }
 ```
 
+### Go
+
+> 源码：[3822 Design Order Management System.go](./3822%20Design%20Order%20Management%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-order-management-system/description/
+
+type Key struct {
+	orderType string
+	price     int
+}
+
+type OrderManagementSystem struct {
+	orderTypeMap map[int]string
+	priceMap     map[int]int
+	t            map[Key][]int
+}
+
+func Constructor() OrderManagementSystem {
+	return OrderManagementSystem{
+		orderTypeMap: make(map[int]string),
+		priceMap:     make(map[int]int),
+		t:            make(map[Key][]int),
+	}
+}
+
+func (this *OrderManagementSystem) AddOrder(orderId int, orderType string, price int) {
+	this.orderTypeMap[orderId] = orderType
+	this.priceMap[orderId] = price
+	key := Key{orderType, price}
+	this.t[key] = append(this.t[key], orderId)
+}
+
+func (this *OrderManagementSystem) ModifyOrder(orderId int, newPrice int) {
+	orderType := this.orderTypeMap[orderId]
+	oldPrice := this.priceMap[orderId]
+	this.priceMap[orderId] = newPrice
+
+	oldKey := Key{orderType, oldPrice}
+	oldList := this.t[oldKey]
+	for i, v := range oldList {
+		if v == orderId {
+			this.t[oldKey] = append(oldList[:i], oldList[i+1:]...)
+			break
+		}
+	}
+
+	newKey := Key{orderType, newPrice}
+	this.t[newKey] = append(this.t[newKey], orderId)
+}
+
+func (this *OrderManagementSystem) CancelOrder(orderId int) {
+	orderType := this.orderTypeMap[orderId]
+	price := this.priceMap[orderId]
+
+	delete(this.orderTypeMap, orderId)
+	delete(this.priceMap, orderId)
+
+	key := Key{orderType, price}
+	list := this.t[key]
+	for i, v := range list {
+		if v == orderId {
+			this.t[key] = append(list[:i], list[i+1:]...)
+			break
+		}
+	}
+}
+
+func (this *OrderManagementSystem) GetOrdersAtPrice(orderType string, price int) []int {
+	key := Key{orderType, price}
+	return this.t[key]
+}
+
+/**
+ * Your OrderManagementSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.AddOrder(orderId,orderType,price);
+ * obj.ModifyOrder(orderId,newPrice);
+ * obj.CancelOrder(orderId);
+ * param_4 := obj.GetOrdersAtPrice(orderType,price);
+ */
+```
+
+### Rust
+
+> 源码：[3822 Design Order Management System.rs](./3822%20Design%20Order%20Management%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-order-management-system/description/
+
+use std::collections::HashMap;
+
+struct OrderManagementSystem {
+    orders: HashMap<i32, (String, i32)>,
+    t: HashMap<(String, i32), Vec<i32>>,
+}
+
+impl OrderManagementSystem {
+    fn new() -> Self {
+        Self {
+            orders: HashMap::new(),
+            t: HashMap::new(),
+        }
+    }
+
+    fn add_order(&mut self, order_id: i32, order_type: String, price: i32) {
+        self.orders.insert(order_id, (order_type.clone(), price));
+        self.t
+            .entry((order_type, price))
+            .or_insert_with(Vec::new)
+            .push(order_id);
+    }
+
+    fn modify_order(&mut self, order_id: i32, new_price: i32) {
+        if let Some((order_type, old_price)) = self.orders.get(&order_id).cloned() {
+            self.orders
+                .insert(order_id, (order_type.clone(), new_price));
+
+            if let Some(v) = self.t.get_mut(&(order_type.clone(), old_price)) {
+                if let Some(pos) = v.iter().position(|&x| x == order_id) {
+                    v.remove(pos);
+                }
+            }
+
+            self.t
+                .entry((order_type, new_price))
+                .or_insert_with(Vec::new)
+                .push(order_id);
+        }
+    }
+
+    fn cancel_order(&mut self, order_id: i32) {
+        if let Some((order_type, price)) = self.orders.remove(&order_id) {
+            if let Some(v) = self.t.get_mut(&(order_type, price)) {
+                if let Some(pos) = v.iter().position(|&x| x == order_id) {
+                    v.remove(pos);
+                }
+            }
+        }
+    }
+
+    fn get_orders_at_price(&self, order_type: String, price: i32) -> Vec<i32> {
+        self.t
+            .get(&(order_type, price))
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+/*
+ * Your OrderManagementSystem object will be instantiated and called as such:
+ * let obj = OrderManagementSystem::new();
+ * obj.add_order(orderId, orderType, price);
+ * obj.modify_order(orderId, newPrice);
+ * obj.cancel_order(orderId);
+ * let ret_4: Vec<i32> = obj.get_orders_at_price(orderType, price);
+ */
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3822](https://leetcode.cn/problems/design-order-management-system/description/) · [LeetCode #3822](https://leetcode.com/problems/design-order-management-system/description/)。

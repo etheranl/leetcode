@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`动态规划`、`回溯`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-binary-search-trees-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-binary-search-trees-ii/description/) · [源码文件](./95%20Unique%20Binary%20Search%20Trees%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-binary-search-trees-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-binary-search-trees-ii/description/) | 源码：[JavaScript](./95%20Unique%20Binary%20Search%20Trees%20II.js) · [Go](./95%20Unique%20Binary%20Search%20Trees%20II.go) · [Rust](./95%20Unique%20Binary%20Search%20Trees%20II.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[95 Unique Binary Search Trees II.js](./95%20Unique%20Binary%20Search%20Trees%20II.js)
 
 ```javascript
@@ -120,9 +122,102 @@ var generateTrees = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[95 Unique Binary Search Trees II.go](./95%20Unique%20Binary%20Search%20Trees%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-binary-search-trees-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func generateTrees(n int) []*TreeNode {
+	var dfs func(int, int) []*TreeNode
+	dfs = func(i, j int) []*TreeNode {
+		if i > j {
+			return []*TreeNode{nil}
+		}
+		ans := []*TreeNode{}
+		for v := i; v <= j; v++ {
+			left := dfs(i, v-1)
+			right := dfs(v+1, j)
+			for _, l := range left {
+				for _, r := range right {
+					ans = append(ans, &TreeNode{v, l, r})
+				}
+			}
+		}
+		return ans
+	}
+	return dfs(1, n)
+}
+```
+
+### Rust
+
+> 源码：[95 Unique Binary Search Trees II.rs](./95%20Unique%20Binary%20Search%20Trees%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-binary-search-trees-ii/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn generate_trees(n: i32) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        Self::dfs(1, n)
+    }
+
+    fn dfs(i: i32, j: i32) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        let mut ans = Vec::new();
+        if i > j {
+            ans.push(None);
+            return ans;
+        }
+        for v in i..=j {
+            let left = Self::dfs(i, v - 1);
+            let right = Self::dfs(v + 1, j);
+            for l in &left {
+                for r in &right {
+                    ans.push(Some(Rc::new(RefCell::new(TreeNode {
+                        val: v,
+                        left: l.clone(),
+                        right: r.clone(),
+                    }))));
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #95](https://leetcode.cn/problems/unique-binary-search-trees-ii/description/) · [LeetCode #95](https://leetcode.com/problems/unique-binary-search-trees-ii/description/)。

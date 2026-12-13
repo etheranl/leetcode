@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-chocolate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-chocolate/description/) · [源码文件](./1231%20Divide%20Chocolate.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-chocolate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-chocolate/description/) | 源码：[JavaScript](./1231%20Divide%20Chocolate.js) · [Go](./1231%20Divide%20Chocolate.go) · [Rust](./1231%20Divide%20Chocolate.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1231 Divide Chocolate.js](./1231%20Divide%20Chocolate.js)
 
 ```javascript
@@ -133,9 +135,78 @@ function maximizeSweetness(sweetness, k) {
 }
 ```
 
+### Go
+
+> 源码：[1231 Divide Chocolate.go](./1231%20Divide%20Chocolate.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-chocolate/description/
+
+func maximizeSweetness(sweetness []int, k int) int {
+	l, r := 0, 0
+	for _, v := range sweetness {
+		r += v
+	}
+	check := func(x int) bool {
+		s, cnt := 0, 0
+		for _, v := range sweetness {
+			s += v
+			if s >= x {
+				s = 0
+				cnt++
+			}
+		}
+		return cnt > k
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[1231 Divide Chocolate.rs](./1231%20Divide%20Chocolate.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-chocolate/description/
+
+impl Solution {
+    pub fn maximize_sweetness(sweetness: Vec<i32>, k: i32) -> i32 {
+        let mut left = 1;
+        let mut right = 1_000_000_000;
+        while left < right {
+            let mid = (left + right + 1) / 2;
+            let mut cut = 0;
+            let mut cur = 0;
+            for &x in &sweetness {
+                cur += x;
+                if cur >= mid {
+                    cut += 1;
+                    cur = 0;
+                }
+            }
+            if cut > k {
+                left = mid;
+            } else {
+                right = mid - 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1231](https://leetcode.cn/problems/divide-chocolate/description/) · [LeetCode #1231](https://leetcode.com/problems/divide-chocolate/description/)。

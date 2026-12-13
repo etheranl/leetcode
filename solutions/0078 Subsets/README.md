@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsets/description/) · [源码文件](./78%20Subsets.js)
+> [力扣中文题面](https://leetcode.cn/problems/subsets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsets/description/) | 源码：[JavaScript](./78%20Subsets.js) · [Go](./78%20Subsets.go) · [Rust](./78%20Subsets.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[78 Subsets.js](./78%20Subsets.js)
 
 ```javascript
@@ -110,9 +112,61 @@ var subsets = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[78 Subsets.go](./78%20Subsets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subsets/description/
+
+func subsets(nums []int) (ans [][]int) {
+	t := []int{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i == len(nums) {
+			ans = append(ans, append([]int(nil), t...))
+			return
+		}
+		dfs(i + 1)
+		t = append(t, nums[i])
+		dfs(i + 1)
+		t = t[:len(t)-1]
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[78 Subsets.rs](./78%20Subsets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subsets/description/
+
+impl Solution {
+    fn dfs(i: usize, t: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>, nums: &Vec<i32>) {
+        if i == nums.len() {
+            ans.push(t.clone());
+            return;
+        }
+        Self::dfs(i + 1, t, ans, nums);
+        t.push(nums[i]);
+        Self::dfs(i + 1, t, ans, nums);
+        t.pop();
+    }
+
+    pub fn subsets(nums: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut ans = Vec::new();
+        Self::dfs(0, &mut Vec::new(), &mut ans, &nums);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #78](https://leetcode.cn/problems/subsets/description/) · [LeetCode #78](https://leetcode.com/problems/subsets/description/)。

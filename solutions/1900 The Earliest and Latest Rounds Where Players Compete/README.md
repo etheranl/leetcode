@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/description/) · [源码文件](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/description/) | 源码：[JavaScript](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.js) · [Go](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.go) · [Rust](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1900 The Earliest and Latest Rounds Where Players Compete.js](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.js)
 
 ```javascript
@@ -214,9 +216,101 @@ function decode(val) {
 }
 ```
 
+### Go
+
+> 源码：[1900 The Earliest and Latest Rounds Where Players Compete.go](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/description/
+
+var f [30][30][31]int
+
+func earliestAndLatest(n int, firstPlayer int, secondPlayer int) []int {
+	return dfs(firstPlayer-1, secondPlayer-1, n)
+}
+
+func dfs(l, r, n int) []int {
+	if f[l][r][n] != 0 {
+		return decode(f[l][r][n])
+	}
+	if l+r == n-1 {
+		f[l][r][n] = encode(1, 1)
+		return []int{1, 1}
+	}
+
+	min, max := 1<<30, -1<<31
+	m := n >> 1
+
+	for i := 0; i < (1 << m); i++ {
+		win := make([]bool, n)
+		for j := 0; j < m; j++ {
+			if (i>>j)&1 == 1 {
+				win[j] = true
+			} else {
+				win[n-1-j] = true
+			}
+		}
+		if n&1 == 1 {
+			win[m] = true
+		}
+		win[n-1-l] = false
+		win[n-1-r] = false
+		win[l] = true
+		win[r] = true
+
+		a, b, c := 0, 0, 0
+		for j := 0; j < n; j++ {
+			if j == l {
+				a = c
+			}
+			if j == r {
+				b = c
+			}
+			if win[j] {
+				c++
+			}
+		}
+
+		t := dfs(a, b, c)
+		if t[0]+1 < min {
+			min = t[0] + 1
+		}
+		if t[1]+1 > max {
+			max = t[1] + 1
+		}
+	}
+
+	f[l][r][n] = encode(min, max)
+	return []int{min, max}
+}
+
+func encode(x, y int) int {
+	return (x << 8) | y
+}
+
+func decode(val int) []int {
+	return []int{val >> 8, val & 255}
+}
+```
+
+### Rust
+
+> 源码：[1900 The Earliest and Latest Rounds Where Players Compete.rs](./1900%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/description/
+
+impl Solution {
+    pub fn earliest_and_latest(n: i32, first_player: i32, second_player: i32) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1900](https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/description/) · [LeetCode #1900](https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/description/)。

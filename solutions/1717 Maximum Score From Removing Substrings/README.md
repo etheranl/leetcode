@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-removing-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-removing-substrings/description/) · [源码文件](./1717%20Maximum%20Score%20From%20Removing%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-removing-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-removing-substrings/description/) | 源码：[JavaScript](./1717%20Maximum%20Score%20From%20Removing%20Substrings.js) · [Go](./1717%20Maximum%20Score%20From%20Removing%20Substrings.go) · [Rust](./1717%20Maximum%20Score%20From%20Removing%20Substrings.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1717 Maximum Score From Removing Substrings.js](./1717%20Maximum%20Score%20From%20Removing%20Substrings.js)
 
 ```javascript
@@ -170,9 +172,86 @@ function maximumGain(s, x, y) {
 }
 ```
 
+### Go
+
+> 源码：[1717 Maximum Score From Removing Substrings.go](./1717%20Maximum%20Score%20From%20Removing%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-from-removing-substrings/description/
+
+func maximumGain(s string, x int, y int) (ans int) {
+	a, b := 'a', 'b'
+	if x < y {
+		x, y = y, x
+		a, b = b, a
+	}
+
+	var cnt1, cnt2 int
+	for _, c := range s {
+		if c == a {
+			cnt1++
+		} else if c == b {
+			if cnt1 > 0 {
+				ans += x
+				cnt1--
+			} else {
+				cnt2++
+			}
+		} else {
+			ans += min(cnt1, cnt2) * y
+			cnt1, cnt2 = 0, 0
+		}
+	}
+	ans += min(cnt1, cnt2) * y
+	return
+}
+```
+
+### Rust
+
+> 源码：[1717 Maximum Score From Removing Substrings.rs](./1717%20Maximum%20Score%20From%20Removing%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-from-removing-substrings/description/
+
+impl Solution {
+    pub fn maximum_gain(s: String, mut x: i32, mut y: i32) -> i32 {
+        let (mut a, mut b) = ('a', 'b');
+        if x < y {
+            std::mem::swap(&mut x, &mut y);
+            std::mem::swap(&mut a, &mut b);
+        }
+
+        let mut ans = 0;
+        let mut cnt1 = 0;
+        let mut cnt2 = 0;
+
+        for c in s.chars() {
+            if c == a {
+                cnt1 += 1;
+            } else if c == b {
+                if cnt1 > 0 {
+                    ans += x;
+                    cnt1 -= 1;
+                } else {
+                    cnt2 += 1;
+                }
+            } else {
+                ans += cnt1.min(cnt2) * y;
+                cnt1 = 0;
+                cnt2 = 0;
+            }
+        }
+
+        ans += cnt1.min(cnt2) * y;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1717](https://leetcode.cn/problems/maximum-score-from-removing-substrings/description/) · [LeetCode #1717](https://leetcode.com/problems/maximum-score-from-removing-substrings/description/)。

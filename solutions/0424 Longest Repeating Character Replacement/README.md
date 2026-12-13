@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-repeating-character-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-repeating-character-replacement/description/) · [源码文件](./424%20Longest%20Repeating%20Character%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-repeating-character-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-repeating-character-replacement/description/) | 源码：[JavaScript](./424%20Longest%20Repeating%20Character%20Replacement.js) · [Go](./424%20Longest%20Repeating%20Character%20Replacement.go) · [Rust](./424%20Longest%20Repeating%20Character%20Replacement.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[424 Longest Repeating Character Replacement.js](./424%20Longest%20Repeating%20Character%20Replacement.js)
 
 ```javascript
@@ -121,9 +123,97 @@ var characterReplacement = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[424 Longest Repeating Character Replacement.go](./424%20Longest%20Repeating%20Character%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-repeating-character-replacement/description/
+
+func characterReplacement(s string, k int) int {
+	cnt := [26]int{}
+	l, mx := 0, 0
+	for r, c := range s {
+		cnt[c-'A']++
+		mx = max(mx, cnt[c-'A'])
+		if r-l+1-mx > k {
+			cnt[s[l]-'A']--
+			l++
+		}
+	}
+	return len(s) - l
+}
+```
+
+### Rust
+
+> 源码：[424 Longest Repeating Character Replacement.rs](./424%20Longest%20Repeating%20Character%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-repeating-character-replacement/description/
+
+impl Solution {
+    pub fn character_replacement(s: String, k: i32) -> i32 {
+        let s = s.into_bytes();
+        let k = k as usize;
+
+        if k + 1 < s.len() {
+            let mut letters = [0_u16; 26];
+
+            for &c in &s {
+                letters[usize::from(c - b'A')] += 1;
+            }
+
+            if usize::from(letters.iter().copied().max().unwrap()) + k < s.len() {
+                let mut result = 0;
+
+                for (c, &count) in (b'A'..).zip(&letters) {
+                    if count != 0 {
+                        let mut start = 0;
+                        let mut end = 0;
+                        let mut remaining = k;
+
+                        while remaining != 0 {
+                            if s[end] != c {
+                                remaining -= 1;
+                            }
+
+                            end += 1;
+                        }
+
+                        result = result.max(end);
+
+                        while let Some(&c_2) = s.get(end) {
+                            if c_2 != c {
+                                while s[start] == c {
+                                    start += 1;
+                                }
+
+                                start += 1;
+                            }
+
+                            end += 1;
+
+                            result = result.max(end - start);
+                        }
+                    }
+                }
+
+                result as _
+            } else {
+                s.len() as _
+            }
+        } else {
+            s.len() as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #424](https://leetcode.cn/problems/longest-repeating-character-replacement/description/) · [LeetCode #424](https://leetcode.com/problems/longest-repeating-character-replacement/description/)。

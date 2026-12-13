@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/description/) · [源码文件](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/description/) | 源码：[JavaScript](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.js) · [Go](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.go) · [Rust](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1671 Minimum Number of Removals to Make Mountain Array.js](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.js)
 
 ```javascript
@@ -142,9 +144,85 @@ function minimumMountainRemovals(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1671 Minimum Number of Removals to Make Mountain Array.go](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/description/
+
+func minimumMountainRemovals(nums []int) int {
+	n := len(nums)
+	left, right := make([]int, n), make([]int, n)
+	for i := range left {
+		left[i], right[i] = 1, 1
+	}
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if nums[i] > nums[j] {
+				left[i] = max(left[i], left[j]+1)
+			}
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			if nums[i] > nums[j] {
+				right[i] = max(right[i], right[j]+1)
+			}
+		}
+	}
+	ans := 0
+	for i := range left {
+		if left[i] > 1 && right[i] > 1 {
+			ans = max(ans, left[i]+right[i]-1)
+		}
+	}
+	return n - ans
+}
+```
+
+### Rust
+
+> 源码：[1671 Minimum Number of Removals to Make Mountain Array.rs](./1671%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/description/
+
+impl Solution {
+    pub fn minimum_mountain_removals(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut left = vec![1; n];
+        let mut right = vec![1; n];
+        for i in 1..n {
+            for j in 0..i {
+                if nums[i] > nums[j] {
+                    left[i] = left[i].max(left[j] + 1);
+                }
+            }
+        }
+        for i in (0..n - 1).rev() {
+            for j in i + 1..n {
+                if nums[i] > nums[j] {
+                    right[i] = right[i].max(right[j] + 1);
+                }
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..n {
+            if left[i] > 1 && right[i] > 1 {
+                ans = ans.max(left[i] + right[i] - 1);
+            }
+        }
+
+        (n as i32) - ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1671](https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/description/) · [LeetCode #1671](https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/description/)。

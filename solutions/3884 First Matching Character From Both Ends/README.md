@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-matching-character-from-both-ends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-matching-character-from-both-ends/description/) · [源码文件](./3884%20First%20Matching%20Character%20From%20Both%20Ends.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-matching-character-from-both-ends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-matching-character-from-both-ends/description/) | 源码：[JavaScript](./3884%20First%20Matching%20Character%20From%20Both%20Ends.js) · [Go](./3884%20First%20Matching%20Character%20From%20Both%20Ends.go) · [Rust](./3884%20First%20Matching%20Character%20From%20Both%20Ends.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3884 First Matching Character From Both Ends.js](./3884%20First%20Matching%20Character%20From%20Both%20Ends.js)
 
 ```javascript
@@ -137,9 +139,50 @@ function firstMatchingIndex(s) {
 }
 ```
 
+### Go
+
+> 源码：[3884 First Matching Character From Both Ends.go](./3884%20First%20Matching%20Character%20From%20Both%20Ends.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-matching-character-from-both-ends/description/
+
+func firstMatchingIndex(s string) int {
+	n := len(s)
+	for i := 0; i < n/2+1; i++ {
+		if s[i] == s[n-i-1] {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3884 First Matching Character From Both Ends.rs](./3884%20First%20Matching%20Character%20From%20Both%20Ends.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-matching-character-from-both-ends/description/
+
+impl Solution {
+    pub fn first_matching_index(s: String) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len();
+        let half = n / 2;
+        let (left, right) = s.split_at(half);
+
+        left.iter()
+            .zip(right.iter().rev())
+            .position(|(&x, &y)| x == y)
+            .map_or_else(|| if n.is_multiple_of(2) { -1 } else { half as _ }, |i| i as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3884](https://leetcode.cn/problems/first-matching-character-from-both-ends/description/) · [LeetCode #3884](https://leetcode.com/problems/first-matching-character-from-both-ends/description/)。

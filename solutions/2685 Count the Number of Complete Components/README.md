@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-complete-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-complete-components/description/) · [源码文件](./2685%20Count%20the%20Number%20of%20Complete%20Components.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-complete-components/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-complete-components/description/) | 源码：[JavaScript](./2685%20Count%20the%20Number%20of%20Complete%20Components.js) · [Go](./2685%20Count%20the%20Number%20of%20Complete%20Components.go) · [Rust](./2685%20Count%20the%20Number%20of%20Complete%20Components.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2685 Count the Number of Complete Components.js](./2685%20Count%20the%20Number%20of%20Complete%20Components.js)
 
 ```javascript
@@ -154,10 +156,117 @@ var countCompleteComponents = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2685 Count the Number of Complete Components.go](./2685%20Count%20the%20Number%20of%20Complete%20Components.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-complete-components/description/
+
+func countCompleteComponents(n int, edges [][]int) (ans int) {
+	g := make([][]int, n)
+	vis := make([]bool, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int) (int, int)
+	dfs = func(i int) (int, int) {
+		vis[i] = true
+		x, y := 1, len(g[i])
+		for _, j := range g[i] {
+			if !vis[j] {
+				a, b := dfs(j)
+				x += a
+				y += b
+			}
+		}
+		return x, y
+	}
+	for i := range vis {
+		if !vis[i] {
+			a, b := dfs(i)
+			if a*(a-1) == b {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2685 Count the Number of Complete Components.rs](./2685%20Count%20the%20Number%20of%20Complete%20Components.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-complete-components/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn count_complete_components(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = <[_; 2]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+        }
+
+        let mut seen = vec![false; n].into_boxed_slice();
+        let mut stack = Vec::new();
+        let mut result = 0;
+        let mut group = Vec::new();
+
+        for i in 0..n {
+            if let seen_node @ false = &mut seen[i] {
+                *seen_node = true;
+
+                let mut node = i;
+
+                loop {
+                    for &neighbor in &graph[node] {
+                        if let seen_neighbor @ false = &mut seen[neighbor as usize] {
+                            *seen_neighbor = true;
+
+                            group.push(neighbor);
+                            stack.push(neighbor);
+                        }
+                    }
+
+                    if let Some(next) = stack.pop() {
+                        node = next as _;
+                    } else {
+                        break;
+                    }
+                }
+
+                let expected_neighbors = group.len();
+
+                result += i32::from(
+                    iter::once(i)
+                        .chain(group.iter().copied().map(|node| node as usize))
+                        .all(|node| graph[node].len() == expected_neighbors),
+                );
+
+                group.clear();
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2685](https://leetcode.cn/problems/count-the-number-of-complete-components/description/) · [LeetCode #2685](https://leetcode.com/problems/count-the-number-of-complete-components/description/)。

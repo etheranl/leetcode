@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-harmonious-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-harmonious-subsequence/description/) · [源码文件](./594%20Longest%20Harmonious%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-harmonious-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-harmonious-subsequence/description/) | 源码：[JavaScript](./594%20Longest%20Harmonious%20Subsequence.js) · [Go](./594%20Longest%20Harmonious%20Subsequence.go) · [Rust](./594%20Longest%20Harmonious%20Subsequence.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[594 Longest Harmonious Subsequence.js](./594%20Longest%20Harmonious%20Subsequence.js)
 
 ```javascript
@@ -122,9 +124,56 @@ var findLHS = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[594 Longest Harmonious Subsequence.go](./594%20Longest%20Harmonious%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-harmonious-subsequence/description/
+
+func findLHS(nums []int) (ans int) {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x, c := range cnt {
+		if c1, ok := cnt[x+1]; ok {
+			ans = max(ans, c+c1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[594 Longest Harmonious Subsequence.rs](./594%20Longest%20Harmonious%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-harmonious-subsequence/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_lhs(nums: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        for &x in &nums {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        let mut ans = 0;
+        for (&x, &c) in &cnt {
+            if let Some(&y) = cnt.get(&(x + 1)) {
+                ans = ans.max(c + y);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #594](https://leetcode.cn/problems/longest-harmonious-subsequence/description/) · [LeetCode #594](https://leetcode.com/problems/longest-harmonious-subsequence/description/)。

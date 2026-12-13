@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/) · [源码文件](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/) | 源码：[JavaScript](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.js) · [Go](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.go) · [Rust](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3018 Maximum Number of Removal Queries That Can Be Processed I.js](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.js)
 
 ```javascript
@@ -175,9 +177,105 @@ function maximumProcessableQueries(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3018 Maximum Number of Removal Queries That Can Be Processed I.go](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/
+
+func maximumProcessableQueries(nums []int, queries []int) (ans int) {
+	n := len(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	m := len(queries)
+	for i := 0; i < n; i++ {
+		for j := n - 1; j >= i; j-- {
+			if i > 0 {
+				t := 0
+				if nums[i-1] >= queries[f[i-1][j]] {
+					t = 1
+				}
+				f[i][j] = max(f[i][j], f[i-1][j]+t)
+			}
+			if j+1 < n {
+				t := 0
+				if nums[j+1] >= queries[f[i][j+1]] {
+					t = 1
+				}
+				f[i][j] = max(f[i][j], f[i][j+1]+t)
+			}
+			if f[i][j] == m {
+				return m
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		t := 0
+		if nums[i] >= queries[f[i][i]] {
+			t = 1
+		}
+		ans = max(ans, f[i][i]+t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3018 Maximum Number of Removal Queries That Can Be Processed I.rs](./3018%20Maximum%20Number%20of%20Removal%20Queries%20That%20Can%20Be%20Processed%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/
+
+impl Solution {
+    pub fn maximum_processable_queries(nums: Vec<i32>, queries: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let m = queries.len();
+        let mut f = vec![vec![0; n]; n];
+
+        for i in 0..n {
+            for j in (i..n).rev() {
+                if i > 0 {
+                    let idx = f[i - 1][j] as usize;
+                    if idx < m {
+                        f[i][j] = f[i][j]
+                            .max(f[i - 1][j] + if nums[i - 1] >= queries[idx] { 1 } else { 0 });
+                    }
+                }
+                if j + 1 < n {
+                    let idx = f[i][j + 1] as usize;
+                    if idx < m {
+                        f[i][j] = f[i][j]
+                            .max(f[i][j + 1] + if nums[j + 1] >= queries[idx] { 1 } else { 0 });
+                    }
+                }
+                if f[i][j] as usize == m {
+                    return m as i32;
+                }
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..n {
+            let idx = f[i][i] as usize;
+            if idx < m {
+                ans = ans.max(f[i][i] + if nums[i] >= queries[idx] { 1 } else { 0 });
+            } else {
+                ans = ans.max(f[i][i]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3018](https://leetcode.cn/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/) · [LeetCode #3018](https://leetcode.com/problems/maximum-number-of-removal-queries-that-can-be-processed-i/description/)。

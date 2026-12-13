@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`前缀和`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-biggest-three-rhombus-sums-in-a-grid/description/) · [源码文件](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-biggest-three-rhombus-sums-in-a-grid/description/) | 源码：[JavaScript](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.js) · [Go](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.go) · [Rust](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1878 Get Biggest Three Rhombus Sums in a Grid.js](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.js)
 
@@ -674,9 +676,118 @@ class TreeMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[1878 Get Biggest Three Rhombus Sums in a Grid.go](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/get-biggest-three-rhombus-sums-in-a-grid/description/
+
+func getBiggestThree(grid [][]int) []int {
+	m, n := len(grid), len(grid[0])
+	s1 := make([][]int, m+1)
+	s2 := make([][]int, m+1)
+	for i := range s1 {
+		s1[i] = make([]int, n+2)
+		s2[i] = make([]int, n+2)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			s1[i][j] = s1[i-1][j-1] + grid[i-1][j-1]
+			s2[i][j] = s2[i-1][j+1] + grid[i-1][j-1]
+		}
+	}
+
+	ss := treemap.NewWithIntComparator()
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			l := min(i-1, m-i, j-1, n-j)
+			ss.Put(grid[i-1][j-1], nil)
+			for k := 1; k <= l; k++ {
+				a := s1[i+k][j] - s1[i][j-k]
+				b := s1[i][j+k] - s1[i-k][j]
+				c := s2[i][j-k] - s2[i-k][j]
+				d := s2[i+k][j] - s2[i][j+k]
+				ss.Put(a+b+c+d-grid[i+k-1][j-1]+grid[i-k-1][j-1], nil)
+			}
+			for ss.Size() > 3 {
+				x, _ := ss.Min()
+				ss.Remove(x.(int))
+			}
+		}
+	}
+	ans := make([]int, ss.Size())
+	for i, k := range ss.Keys() {
+		ans[len(ans)-i-1] = k.(int)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1878 Get Biggest Three Rhombus Sums in a Grid.rs](./1878%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/get-biggest-three-rhombus-sums-in-a-grid/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn get_biggest_three(grid: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = grid.len();
+        let n = grid[0].len();
+
+        let mut s1 = vec![vec![0; n + 2]; m + 1];
+        let mut s2 = vec![vec![0; n + 2]; m + 1];
+
+        for i in 1..=m {
+            for j in 1..=n {
+                s1[i][j] = s1[i - 1][j - 1] + grid[i - 1][j - 1];
+                s2[i][j] = s2[i - 1][j + 1] + grid[i - 1][j - 1];
+            }
+        }
+
+        let mut ss = BTreeSet::new();
+
+        for i in 1..=m {
+            for j in 1..=n {
+                let l = (i - 1).min(m - i).min(j - 1).min(n - j);
+
+                ss.insert(grid[i - 1][j - 1]);
+
+                for k in 1..=l {
+                    let a = s1[i + k][j] - s1[i][j - k];
+                    let b = s1[i][j + k] - s1[i - k][j];
+                    let c = s2[i][j - k] - s2[i - k][j];
+                    let d = s2[i + k][j] - s2[i][j + k];
+
+                    let v = a + b + c + d - grid[i + k - 1][j - 1] + grid[i - k - 1][j - 1];
+
+                    ss.insert(v);
+                }
+
+                while ss.len() > 3 {
+                    let first = *ss.iter().next().unwrap();
+                    ss.remove(&first);
+                }
+            }
+        }
+
+        let mut ans = Vec::with_capacity(ss.len());
+        while let Some(&v) = ss.iter().next_back() {
+            ans.push(v);
+            ss.remove(&v);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1878](https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/description/) · [LeetCode #1878](https://leetcode.com/problems/get-biggest-three-rhombus-sums-in-a-grid/description/)。

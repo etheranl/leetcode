@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-divisors/description/) · [源码文件](./1362%20Closest%20Divisors.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-divisors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-divisors/description/) | 源码：[JavaScript](./1362%20Closest%20Divisors.js) · [Go](./1362%20Closest%20Divisors.go) · [Rust](./1362%20Closest%20Divisors.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1362 Closest Divisors.js](./1362%20Closest%20Divisors.js)
 
 ```javascript
@@ -123,10 +125,76 @@ function closestDivisors(num) {
 }
 ```
 
+### Go
+
+> 源码：[1362 Closest Divisors.go](./1362%20Closest%20Divisors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-divisors/description/
+
+func closestDivisors(num int) []int {
+	f := func(x int) []int {
+		for i := int(math.Sqrt(float64(x))); ; i-- {
+			if x%i == 0 {
+				return []int{i, x / i}
+			}
+		}
+	}
+	a, b := f(num+1), f(num+2)
+	if abs(a[0]-a[1]) < abs(b[0]-b[1]) {
+		return a
+	}
+	return b
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1362 Closest Divisors.rs](./1362%20Closest%20Divisors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-divisors/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn closest_divisors(num: i32) -> Vec<i32> {
+        let num = num.cast_unsigned();
+        let num_1 = num + 1;
+        let num_2 = num + 2;
+        let mut lhs = num_2.isqrt();
+
+        loop {
+            let non_zero_lhs = NonZeroU32::new(lhs).unwrap();
+
+            let num = if num_1 % non_zero_lhs == 0 {
+                num_1
+            } else if num_2 % non_zero_lhs == 0 {
+                num_2
+            } else {
+                lhs -= 1;
+
+                continue;
+            };
+
+            return vec![non_zero_lhs.get() as _, (num / non_zero_lhs) as _];
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1362](https://leetcode.cn/problems/closest-divisors/description/) · [LeetCode #1362](https://leetcode.com/problems/closest-divisors/description/)。

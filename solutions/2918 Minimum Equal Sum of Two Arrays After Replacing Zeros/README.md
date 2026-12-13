@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/) · [源码文件](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/) | 源码：[JavaScript](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.js) · [Go](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.go) · [Rust](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2918 Minimum Equal Sum of Two Arrays After Replacing Zeros.js](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.js)
 
 ```javascript
@@ -128,9 +130,81 @@ function minSum(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2918 Minimum Equal Sum of Two Arrays After Replacing Zeros.go](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/
+
+func minSum(nums1 []int, nums2 []int) int64 {
+	s1, s2 := 0, 0
+	hasZero := false
+	for _, x := range nums1 {
+		if x == 0 {
+			hasZero = true
+		}
+		s1 += max(x, 1)
+	}
+	for _, x := range nums2 {
+		s2 += max(x, 1)
+	}
+	if s1 > s2 {
+		return minSum(nums2, nums1)
+	}
+	if s1 == s2 {
+		return int64(s1)
+	}
+	if hasZero {
+		return int64(s2)
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2918 Minimum Equal Sum of Two Arrays After Replacing Zeros.rs](./2918%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/
+
+impl Solution {
+    fn analyze(nums: &[u32]) -> (u64, u64) {
+        let mut zeroes = 0;
+        let mut sum = 0;
+
+        for &num in nums {
+            zeroes += u32::from(num == 0);
+            sum += u64::from(num);
+        }
+
+        if zeroes == 0 {
+            (sum, sum)
+        } else {
+            (sum + u64::from(zeroes), u64::MAX)
+        }
+    }
+
+    pub fn min_sum(nums1: Vec<i32>, nums2: Vec<i32>) -> i64 {
+        let nums1 = nums1.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let nums2 = nums2.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let (min1, max1) = Self::analyze(&nums1);
+        let (min2, max2) = Self::analyze(&nums2);
+
+        (if max1 < min2 || max2 < min1 {
+            u64::MAX
+        } else {
+            min1.max(min2)
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2918](https://leetcode.cn/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/) · [LeetCode #2918](https://leetcode.com/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/description/)。

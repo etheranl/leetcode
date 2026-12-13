@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`二分查找`、`分治`、`动态规划`、`前缀和`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-partition-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-partition-score/description/) · [源码文件](./3826%20Minimum%20Partition%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-partition-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-partition-score/description/) | 源码：[JavaScript](./3826%20Minimum%20Partition%20Score.js) · [Go](./3826%20Minimum%20Partition%20Score.go) · [Rust](./3826%20Minimum%20Partition%20Score.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3826 Minimum Partition Score.js](./3826%20Minimum%20Partition%20Score.js)
 
 ```javascript
@@ -181,10 +183,153 @@ var minPartitionScore = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3826 Minimum Partition Score.go](./3826%20Minimum%20Partition%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-partition-score/description/
+
+import (
+	"math"
+	"math/big"
+)
+type vec struct{ x, y int }
+
+func (a vec) sub(b vec) vec { return vec{a.x - b.x, a.y - b.y} }
+func (a vec) dot(b vec) int { return a.x*b.x + a.y*b.y }
+func (a vec) det(b vec) int { return a.x*b.y - a.y*b.x } // 如果乘法会溢出，用 detCmp
+func (a vec) detCmp(b vec) int {
+	v := new(big.Int).Mul(big.NewInt(int64(a.x)), big.NewInt(int64(b.y)))
+	w := new(big.Int).Mul(big.NewInt(int64(a.y)), big.NewInt(int64(b.x)))
+	return v.Cmp(w)
+}
+
+func minPartitionScore(nums []int, k int) int64 {
+	n := len(nums)
+	sum := make([]int, n+1)
+	for i, x := range nums {
+		sum[i+1] = sum[i] + x
+	}
+
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		f[i] = math.MaxInt / 2
+	}
+
+	for K := 1; K <= k; K++ {
+		s := sum[K-1]
+		q := []vec{{s, f[K-1] + s*s - s}}
+		for i := K; i <= n-(k-K); i++ {
+			s = sum[i]
+			p := vec{-2 * s, 1}
+			for len(q) > 1 && p.dot(q[0]) >= p.dot(q[1]) {
+				q = q[1:]
+			}
+
+			v := vec{s, f[i] + s*s - s}
+			f[i] = p.dot(q[0]) + s*s + s
+
+			// 读者可以把 detCmp 改成 det 感受下这个算法的效率
+			// 目前 det 也能过，可以试试 hack 一下
+			for len(q) > 1 && q[len(q)-1].sub(q[len(q)-2]).detCmp(v.sub(q[len(q)-1])) <= 0 {
+				q = q[:len(q)-1]
+			}
+			q = append(q, v)
+		}
+	}
+
+	return int64(f[n] / 2)
+}
+
+//func main() {
+//	a := make([]int, 1000)
+//	for i := range a {
+//		a[i] = 1e4
+//	}
+//	fmt.Println(minPartitionScore(a, 2))
+//}
+```
+
+### Rust
+
+> 源码：[3826 Minimum Partition Score.rs](./3826%20Minimum%20Partition%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-partition-score/description/
+
+impl Solution {
+    pub fn min_partition_score(nums: Vec<i32>, k: i32) -> i64 {
+        #[derive(Clone, Copy)]
+        struct Vec2 {
+            x: i128,
+            y: i128,
+        }
+        impl Vec2 {
+            fn sub(self, b: Self) -> Self {
+                Self {
+                    x: self.x - b.x,
+                    y: self.y - b.y,
+                }
+            }
+            fn dot(self, b: Self) -> i128 {
+                self.x * b.x + self.y * b.y
+            }
+            fn det(self, b: Self) -> i128 {
+                self.x * b.y - self.y * b.x
+            }
+        }
+
+        let n = nums.len();
+        let k = k as usize;
+        let mut sum = vec![0i128; n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            sum[i + 1] = sum[i] + x as i128;
+        }
+
+        let mut f = vec![1i128 << 100; n + 1];
+        f[0] = 0;
+
+        for kk in 1..=k {
+            let s0 = sum[kk - 1];
+            let mut q = vec![Vec2 {
+                x: s0,
+                y: f[kk - 1] + s0 * s0 - s0,
+            }];
+            let mut head = 0;
+            for i in kk..=(n - (k - kk)) {
+                let s = sum[i];
+                let p = Vec2 { x: -2 * s, y: 1 };
+                while head + 1 < q.len() && p.dot(q[head]) >= p.dot(q[head + 1]) {
+                    head += 1;
+                }
+                let v = Vec2 {
+                    x: s,
+                    y: f[i] + s * s - s,
+                };
+                f[i] = p.dot(q[head]) + s * s + s;
+                while q.len() > head + 1
+                    && q[q.len() - 1]
+                        .sub(q[q.len() - 2])
+                        .det(v.sub(q[q.len() - 1]))
+                        <= 0
+                {
+                    q.pop();
+                }
+                q.push(v);
+            }
+        }
+
+        (f[n] / 2) as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3826](https://leetcode.cn/problems/minimum-partition-score/description/) · [LeetCode #3826](https://leetcode.com/problems/minimum-partition-score/description/)。

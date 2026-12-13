@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/) · [源码文件](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/) | 源码：[JavaScript](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.js) · [Go](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.go) · [Rust](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3825 Longest Strictly Increasing Subsequence With Non-Zero Bitwise AND.js](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.js)
 
 ```javascript
@@ -153,9 +155,76 @@ var longestSubsequence = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3825 Longest Strictly Increasing Subsequence With Non-Zero Bitwise AND.go](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/
+
+func longestSubsequence(nums []int) int {
+	ans := 0
+	m := bits.Len(uint(slices.Max(nums)))
+	for i := 0; i < m; i++ {
+		arr := make([]int, 0)
+		for _, x := range nums {
+			if (x>>i)&1 == 1 {
+				arr = append(arr, x)
+			}
+		}
+		ans = max(ans, lis(arr))
+	}
+	return ans
+}
+
+func lis(arr []int) int {
+	g := make([]int, 0)
+	for _, x := range arr {
+		j := sort.SearchInts(g, x)
+		if j == len(g) {
+			g = append(g, x)
+		} else {
+			g[j] = x
+		}
+	}
+	return len(g)
+}
+```
+
+### Rust
+
+> 源码：[3825 Longest Strictly Increasing Subsequence With Non-Zero Bitwise AND.rs](./3825%20Longest%20Strictly%20Increasing%20Subsequence%20With%20Non-Zero%20Bitwise%20AND.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/
+
+impl Solution {
+    pub fn longest_subsequence(nums: Vec<i32>) -> i32 {
+        let max_val = *nums.iter().max().unwrap_or(&0);
+        let m = 32 - (max_val as u32).leading_zeros();
+        let mut ans = 0usize;
+        for i in 0..m {
+            let mut g = Vec::new();
+            for &x in &nums {
+                if ((x >> i) & 1) == 1 {
+                    let j = g.partition_point(|&v| v < x);
+                    if j == g.len() {
+                        g.push(x);
+                    } else {
+                        g[j] = x;
+                    }
+                }
+            }
+            ans = ans.max(g.len());
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3825](https://leetcode.cn/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/) · [LeetCode #3825](https://leetcode.com/problems/longest-strictly-increasing-subsequence-with-non-zero-bitwise-and/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`链表`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lfu-cache/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lfu-cache/description/) · [源码文件](./460%20LFU%20Cache.js)
+> [力扣中文题面](https://leetcode.cn/problems/lfu-cache/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lfu-cache/description/) | 源码：[JavaScript](./460%20LFU%20Cache.js) · [Go](./460%20LFU%20Cache.go) · [Rust](./460%20LFU%20Cache.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[460 LFU Cache.js](./460%20LFU%20Cache.js)
 
 ```javascript
@@ -191,9 +193,326 @@ LFUCache.prototype.put = function (key, value) {
 };
 ```
 
+### Go
+
+> 源码：[460 LFU Cache.go](./460%20LFU%20Cache.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lfu-cache/description/
+
+type LFUCache struct {
+	cache    map[int]*node
+	freqMap  map[int]*list
+	minFreq  int
+	capacity int
+}
+
+func Constructor(capacity int) LFUCache {
+	return LFUCache{
+		cache:    make(map[int]*node),
+		freqMap:  make(map[int]*list),
+		capacity: capacity,
+	}
+}
+
+func (this *LFUCache) Get(key int) int {
+	if this.capacity == 0 {
+		return -1
+	}
+
+	n, ok := this.cache[key]
+	if !ok {
+		return -1
+	}
+
+	this.incrFreq(n)
+	return n.val
+}
+
+func (this *LFUCache) Put(key int, value int) {
+	if this.capacity == 0 {
+		return
+	}
+
+	n, ok := this.cache[key]
+	if ok {
+		n.val = value
+		this.incrFreq(n)
+		return
+	}
+
+	if len(this.cache) == this.capacity {
+		l := this.freqMap[this.minFreq]
+		delete(this.cache, l.removeBack().key)
+	}
+	n = &node{key: key, val: value, freq: 1}
+	this.addNode(n)
+	this.cache[key] = n
+	this.minFreq = 1
+}
+
+func (this *LFUCache) incrFreq(n *node) {
+	l := this.freqMap[n.freq]
+	l.remove(n)
+	if l.empty() {
+		delete(this.freqMap, n.freq)
+		if n.freq == this.minFreq {
+			this.minFreq++
+		}
+	}
+	n.freq++
+	this.addNode(n)
+}
+
+func (this *LFUCache) addNode(n *node) {
+	l, ok := this.freqMap[n.freq]
+	if !ok {
+		l = newList()
+		this.freqMap[n.freq] = l
+	}
+	l.pushFront(n)
+}
+
+type node struct {
+	key  int
+	val  int
+	freq int
+	prev *node
+	next *node
+}
+
+type list struct {
+	head *node
+	tail *node
+}
+
+func newList() *list {
+	head := new(node)
+	tail := new(node)
+	head.next = tail
+	tail.prev = head
+	return &list{
+		head: head,
+		tail: tail,
+	}
+}
+
+func (l *list) pushFront(n *node) {
+	n.prev = l.head
+	n.next = l.head.next
+	l.head.next.prev = n
+	l.head.next = n
+}
+
+func (l *list) remove(n *node) {
+	n.prev.next = n.next
+	n.next.prev = n.prev
+	n.next = nil
+	n.prev = nil
+}
+
+func (l *list) removeBack() *node {
+	n := l.tail.prev
+	l.remove(n)
+	return n
+}
+
+func (l *list) empty() bool {
+	return l.head.next == l.tail
+}
+```
+
+### Rust
+
+> 源码：[460 LFU Cache.rs](./460%20LFU%20Cache.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lfu-cache/description/
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+struct Node {
+    key: i32,
+    value: i32,
+    freq: i32,
+    prev: Option<Rc<RefCell<Node>>>,
+    next: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    fn new(key: i32, value: i32) -> Self {
+        Self {
+            key,
+            value,
+            freq: 1,
+            prev: None,
+            next: None,
+        }
+    }
+}
+
+struct LinkedList {
+    head: Option<Rc<RefCell<Node>>>,
+    tail: Option<Rc<RefCell<Node>>>,
+}
+
+impl LinkedList {
+    fn new() -> Self {
+        Self {
+            head: None,
+            tail: None,
+        }
+    }
+
+    fn push_front(&mut self, node: &Rc<RefCell<Node>>) {
+        match self.head.take() {
+            Some(head) => {
+                head.borrow_mut().prev = Some(Rc::clone(node));
+                node.borrow_mut().prev = None;
+                node.borrow_mut().next = Some(head);
+                self.head = Some(Rc::clone(node));
+            }
+            None => {
+                node.borrow_mut().prev = None;
+                node.borrow_mut().next = None;
+                self.head = Some(Rc::clone(node));
+                self.tail = Some(Rc::clone(node));
+            }
+        };
+    }
+
+    fn remove(&mut self, node: &Rc<RefCell<Node>>) {
+        match (node.borrow().prev.as_ref(), node.borrow().next.as_ref()) {
+            (None, None) => {
+                self.head = None;
+                self.tail = None;
+            }
+            (None, Some(next)) => {
+                self.head = Some(Rc::clone(next));
+                next.borrow_mut().prev = None;
+            }
+            (Some(prev), None) => {
+                self.tail = Some(Rc::clone(prev));
+                prev.borrow_mut().next = None;
+            }
+            (Some(prev), Some(next)) => {
+                next.borrow_mut().prev = Some(Rc::clone(prev));
+                prev.borrow_mut().next = Some(Rc::clone(next));
+            }
+        };
+    }
+
+    fn pop_back(&mut self) -> Option<Rc<RefCell<Node>>> {
+        match self.tail.take() {
+            Some(tail) => {
+                self.remove(&tail);
+                Some(tail)
+            }
+            None => None,
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.head.is_none()
+    }
+}
+
+struct LFUCache {
+    cache: HashMap<i32, Rc<RefCell<Node>>>,
+    freq_map: HashMap<i32, LinkedList>,
+    min_freq: i32,
+    capacity: usize,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl LFUCache {
+    fn new(capacity: i32) -> Self {
+        Self {
+            cache: HashMap::new(),
+            freq_map: HashMap::new(),
+            min_freq: 0,
+            capacity: capacity as usize,
+        }
+    }
+
+    fn get(&mut self, key: i32) -> i32 {
+        if self.capacity == 0 {
+            return -1;
+        }
+
+        match self.cache.get(&key) {
+            Some(node) => {
+                let node = Rc::clone(node);
+                self.incr_freq(&node);
+                let value = node.borrow().value;
+                value
+            }
+            None => -1,
+        }
+    }
+
+    fn put(&mut self, key: i32, value: i32) {
+        if self.capacity == 0 {
+            return;
+        }
+
+        match self.cache.get(&key) {
+            Some(node) => {
+                let node = Rc::clone(node);
+                node.borrow_mut().value = value;
+                self.incr_freq(&node);
+            }
+            None => {
+                if self.cache.len() == self.capacity {
+                    let list = self.freq_map.get_mut(&self.min_freq).unwrap();
+                    self.cache.remove(&list.pop_back().unwrap().borrow().key);
+                }
+                let node = Rc::new(RefCell::new(Node::new(key, value)));
+                self.add_node(&node);
+                self.cache.insert(key, node);
+                self.min_freq = 1;
+            }
+        };
+    }
+
+    fn incr_freq(&mut self, node: &Rc<RefCell<Node>>) {
+        let freq = node.borrow().freq;
+        let list = self.freq_map.get_mut(&freq).unwrap();
+        list.remove(node);
+        if list.is_empty() {
+            self.freq_map.remove(&freq);
+            if freq == self.min_freq {
+                self.min_freq += 1;
+            }
+        }
+        node.borrow_mut().freq += 1;
+        self.add_node(node);
+    }
+
+    fn add_node(&mut self, node: &Rc<RefCell<Node>>) {
+        let freq = node.borrow().freq;
+        match self.freq_map.get_mut(&freq) {
+            Some(list) => {
+                list.push_front(node);
+            }
+            None => {
+                let mut list = LinkedList::new();
+                list.push_front(node);
+                self.freq_map.insert(node.borrow().freq, list);
+            }
+        };
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #460](https://leetcode.cn/problems/lfu-cache/description/) · [LeetCode #460](https://leetcode.com/problems/lfu-cache/description/)。

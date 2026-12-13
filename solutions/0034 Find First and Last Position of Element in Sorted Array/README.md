@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/) · [源码文件](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/) | 源码：[JavaScript](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.js) · [Go](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.go) · [Rust](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[34 Find First and Last Position of Element in Sorted Array.js](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.js)
 
 ```javascript
@@ -113,9 +115,59 @@ var searchRange = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[34 Find First and Last Position of Element in Sorted Array.go](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/
+
+func searchRange(nums []int, target int) []int {
+	l := sort.SearchInts(nums, target)
+	r := sort.SearchInts(nums, target+1)
+	if l == r {
+		return []int{-1, -1}
+	}
+	return []int{l, r - 1}
+}
+```
+
+### Rust
+
+> 源码：[34 Find First and Last Position of Element in Sorted Array.rs](./34%20Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/
+
+impl Solution {
+    pub fn search_range(nums: Vec<i32>, target: i32) -> Vec<i32> {
+        let n = nums.len();
+        let search = |x| {
+            let mut left = 0;
+            let mut right = n;
+            while left < right {
+                let mid = left + (right - left) / 2;
+                if nums[mid] < x {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+            left
+        };
+        let l = search(target);
+        let r = search(target + 1);
+        if l == r {
+            return vec![-1, -1];
+        }
+        vec![l as i32, (r - 1) as i32]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #34](https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/description/) · [LeetCode #34](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/description/)。

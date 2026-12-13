@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-original-typed-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-typed-string-ii/description/) · [源码文件](./3333%20Find%20the%20Original%20Typed%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-original-typed-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-original-typed-string-ii/description/) | 源码：[JavaScript](./3333%20Find%20the%20Original%20Typed%20String%20II.js) · [Go](./3333%20Find%20the%20Original%20Typed%20String%20II.go) · [Rust](./3333%20Find%20the%20Original%20Typed%20String%20II.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3333 Find the Original Typed String II.js](./3333%20Find%20the%20Original%20Typed%20String%20II.js)
 
 ```javascript
@@ -189,9 +191,128 @@ function possibleStringCount(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[3333 Find the Original Typed String II.go](./3333%20Find%20the%20Original%20Typed%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-original-typed-string-ii/description/
+
+func possibleStringCount(word string, k int) int {
+	const mod = 1_000_000_007
+	nums := []int{}
+	ans := 1
+	cur := 0
+	n := len(word)
+
+	for i := 0; i < n; i++ {
+		cur++
+		if i == n-1 || word[i] != word[i+1] {
+			if cur > 1 {
+				if k > 0 {
+					nums = append(nums, cur-1)
+				}
+				ans = ans * cur % mod
+			}
+			cur = 0
+			k--
+		}
+	}
+
+	if k < 1 {
+		return ans
+	}
+
+	m := len(nums)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, k)
+	}
+	f[0][0] = 1
+
+	for i := 1; i <= m; i++ {
+		x := nums[i-1]
+		s := make([]int, k+1)
+		for j := 0; j < k; j++ {
+			s[j+1] = (s[j] + f[i-1][j]) % mod
+		}
+		for j := 0; j < k; j++ {
+			l := j - x
+			if l < 0 {
+				l = 0
+			}
+			f[i][j] = (s[j+1] - s[l] + mod) % mod
+		}
+	}
+
+	sum := 0
+	for j := 0; j < k; j++ {
+		sum = (sum + f[m][j]) % mod
+	}
+
+	return (ans - sum + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[3333 Find the Original Typed String II.rs](./3333%20Find%20the%20Original%20Typed%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-original-typed-string-ii/description/
+
+impl Solution {
+    pub fn possible_string_count(word: String, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let word = word.as_bytes();
+        let n = word.len();
+        let mut k = k as isize;
+        let mut nums = Vec::new();
+        let mut ans = 1i64;
+        let mut cur = 0usize;
+
+        for i in 0..n {
+            cur += 1;
+            if i == n - 1 || word[i] != word[i + 1] {
+                if cur > 1 {
+                    if k > 0 {
+                        nums.push(cur - 1);
+                    }
+                    ans = ans * (cur as i64) % MOD;
+                }
+                cur = 0;
+                k -= 1;
+            }
+        }
+
+        if k < 1 {
+            return ans as i32;
+        }
+
+        let k = k as usize;
+        let mut f = vec![0i64; k];
+        f[0] = 1;
+        let mut s = vec![0i64; k + 1];
+
+        for x in nums {
+            for j in 0..k {
+                s[j + 1] = (s[j] + f[j]) % MOD;
+            }
+            for j in 0..k {
+                let l = j.saturating_sub(x);
+                f[j] = (s[j + 1] - s[l] + MOD) % MOD;
+            }
+        }
+
+        let sum: i64 = f.iter().fold(0i64, |acc, &v| (acc + v) % MOD);
+        ((ans - sum + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3333](https://leetcode.cn/problems/find-the-original-typed-string-ii/description/) · [LeetCode #3333](https://leetcode.com/problems/find-the-original-typed-string-ii/description/)。

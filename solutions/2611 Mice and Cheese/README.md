@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mice-and-cheese/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mice-and-cheese/description/) · [源码文件](./2611%20Mice%20and%20Cheese.js)
+> [力扣中文题面](https://leetcode.cn/problems/mice-and-cheese/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mice-and-cheese/description/) | 源码：[JavaScript](./2611%20Mice%20and%20Cheese.js) · [Go](./2611%20Mice%20and%20Cheese.go) · [Rust](./2611%20Mice%20and%20Cheese.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2611 Mice and Cheese.js](./2611%20Mice%20and%20Cheese.js)
 
 ```javascript
@@ -136,9 +138,51 @@ function miceAndCheese(reward1, reward2, k) {
 }
 ```
 
+### Go
+
+> 源码：[2611 Mice and Cheese.go](./2611%20Mice%20and%20Cheese.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mice-and-cheese/description/
+
+func miceAndCheese(reward1 []int, reward2 []int, k int) (ans int) {
+	n := len(reward1)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool {
+		i, j = idx[i], idx[j]
+		return reward1[j]-reward2[j] < reward1[i]-reward2[i]
+	})
+	for i := 0; i < k; i++ {
+		ans += reward1[idx[i]]
+	}
+	for i := k; i < n; i++ {
+		ans += reward2[idx[i]]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2611 Mice and Cheese.rs](./2611%20Mice%20and%20Cheese.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mice-and-cheese/description/
+
+impl Solution {
+    pub fn mice_and_cheese(reward1: Vec<i32>, reward2: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2611](https://leetcode.cn/problems/mice-and-cheese/description/) · [LeetCode #2611](https://leetcode.com/problems/mice-and-cheese/description/)。

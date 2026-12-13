@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`数学`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-equalize-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-equalize-subarrays/description/) · [源码文件](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-equalize-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-equalize-subarrays/description/) | 源码：[JavaScript](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.js) · [Go](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.go) · [Rust](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.rs)
 
 ## 题目描述
 
@@ -172,6 +172,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3762 Minimum Operations to Equalize Subarrays.js](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.js)
 
 ```javascript
@@ -288,10 +290,253 @@ var minOperations = function(nums, k, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3762 Minimum Operations to Equalize Subarrays.go](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-equalize-subarrays/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+
+func minOperations(nums []int, k int, queries [][]int) []int64 {
+	n := len(nums)
+	prefix := make([]int, n+1)
+	vals := make([]int, n)
+	for i := 0; i < n; i++ {
+		diff := 0
+		if i > 0 && nums[i]%k != nums[i-1]%k {
+			diff = 1
+		}
+		prefix[i+1] = prefix[i] + diff
+		vals[i] = nums[i] / k
+	}
+
+	sorted := slices.Clone(vals)
+	slices.Sort(sorted)
+	uniq := make([]int, 0, n)
+	for i := 0; i < n; i++ {
+		if i == 0 || sorted[i] != sorted[i-1] {
+			uniq = append(uniq, sorted[i])
+		}
+	}
+	m := len(uniq)
+	valToIdx := make(map[int]int, m)
+	for i, v := range uniq {
+		valToIdx[v] = i
+	}
+
+	depth := 2
+	if m > 1 {
+		depth = bits.Len(uint(m-1)) + 3
+	}
+	maxNodes := n*depth + 2
+	leftChild := make([]int32, maxNodes)
+	rightChild := make([]int32, maxNodes)
+	cnt := make([]int32, maxNodes)
+	total := make([]int64, maxNodes)
+	roots := make([]int32, n+1)
+	var nodeCnt int32 = 1
+
+	copyNode := func(old int32) int32 {
+		nc := nodeCnt
+		nodeCnt++
+		leftChild[nc] = leftChild[old]
+		rightChild[nc] = rightChild[old]
+		cnt[nc] = cnt[old]
+		total[nc] = total[old]
+		return nc
+	}
+
+	for i := 0; i < n; i++ {
+		x := vals[i]
+		targetIdx := valToIdx[x]
+		root := copyNode(roots[i])
+		roots[i+1] = root
+		curr := root
+		l, r := 0, m-1
+		for l < r {
+			cnt[curr]++
+			total[curr] += int64(x)
+			mid := (l + r) >> 1
+			if targetIdx <= mid {
+				nc := copyNode(leftChild[curr])
+				leftChild[curr] = nc
+				curr = nc
+				r = mid
+			} else {
+				nc := copyNode(rightChild[curr])
+				rightChild[curr] = nc
+				curr = nc
+				l = mid + 1
+			}
+		}
+		cnt[curr]++
+		total[curr] += int64(x)
+	}
+
+	query := func(ql, qr int) int64 {
+		a := roots[ql]
+		b := roots[qr+1]
+		length := qr - ql + 1
+		medCnt := (length >> 1) + 1
+		leftCnt := 0
+		var leftTotal int64
+		l, r := 0, m-1
+		for l < r {
+			mid := (l + r) >> 1
+			c := int(cnt[leftChild[b]] - cnt[leftChild[a]])
+			if medCnt <= c {
+				a = leftChild[a]
+				b = leftChild[b]
+				r = mid
+			} else {
+				medCnt -= c
+				leftCnt += c
+				leftTotal += total[leftChild[b]] - total[leftChild[a]]
+				a = rightChild[a]
+				b = rightChild[b]
+				l = mid + 1
+			}
+		}
+		med := int64(uniq[l])
+		subTotal := total[roots[qr+1]] - total[roots[ql]]
+		return (med*int64(leftCnt) - leftTotal) + ((subTotal - leftTotal) - med*int64(length-leftCnt))
+	}
+
+	ans := make([]int64, len(queries))
+	for i, q := range queries {
+		s, t := q[0], q[1]
+		if prefix[t+1]-prefix[s+1] == 0 {
+			ans[i] = query(s, t)
+		} else {
+			ans[i] = -1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3762 Minimum Operations to Equalize Subarrays.rs](./3762%20Minimum%20Operations%20to%20Equalize%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-equalize-subarrays/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32, queries: Vec<Vec<i32>>) -> Vec<i64> {
+        #[derive(Clone, Copy, Default)]
+        struct Node {
+            left: usize,
+            right: usize,
+            cnt: i32,
+            total: i64,
+        }
+
+        fn update(
+            prev: usize,
+            l: usize,
+            r: usize,
+            idx: usize,
+            val: i64,
+            nodes: &mut Vec<Node>,
+        ) -> usize {
+            let cur = nodes.len();
+            let p_node = nodes[prev];
+            nodes.push(Node {
+                left: p_node.left,
+                right: p_node.right,
+                cnt: p_node.cnt + 1,
+                total: p_node.total + val,
+            });
+            if l < r {
+                let mid = (l + r) / 2;
+                if idx <= mid {
+                    let nl = update(p_node.left, l, mid, idx, val, nodes);
+                    nodes[cur].left = nl;
+                } else {
+                    let nr = update(p_node.right, mid + 1, r, idx, val, nodes);
+                    nodes[cur].right = nr;
+                }
+            }
+            cur
+        }
+
+        let n = nums.len();
+        let mut prefix = vec![0i32; n + 1];
+        let mut vals = Vec::with_capacity(n);
+        for i in 0..n {
+            prefix[i + 1] = prefix[i] + i32::from(i > 0 && nums[i] % k != nums[i - 1] % k);
+            vals.push(nums[i] / k);
+        }
+
+        let mut uniq = vals.clone();
+        uniq.sort_unstable();
+        uniq.dedup();
+        let m = uniq.len();
+
+        let depth = if m > 1 { m.ilog2() as usize + 3 } else { 2 };
+        let mut nodes = Vec::with_capacity(n * depth + 2);
+        nodes.push(Node::default());
+
+        let mut roots = vec![0usize; n + 1];
+        for i in 0..n {
+            let idx = uniq.binary_search(&vals[i]).unwrap();
+            roots[i + 1] = update(roots[i], 0, m - 1, idx, vals[i] as i64, &mut nodes);
+        }
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let ql = q[0] as usize;
+                let qr = q[1] as usize;
+                if prefix[qr + 1] - prefix[ql + 1] > 0 {
+                    return -1;
+                }
+                let len = (qr - ql + 1) as i32;
+                let mut med_cnt = (len / 2) + 1;
+                let mut a = roots[ql];
+                let mut b = roots[qr + 1];
+                let all_total = nodes[b].total - nodes[a].total;
+                let mut left_cnt = 0i64;
+                let mut left_total = 0i64;
+                let (mut l, mut r) = (0usize, m - 1);
+                while l < r {
+                    let mid = (l + r) / 2;
+                    let la = nodes[a].left;
+                    let lb = nodes[b].left;
+                    let c = nodes[lb].cnt - nodes[la].cnt;
+                    if med_cnt <= c {
+                        a = la;
+                        b = lb;
+                        r = mid;
+                    } else {
+                        left_cnt += c as i64;
+                        left_total += nodes[lb].total - nodes[la].total;
+                        med_cnt -= c;
+                        a = nodes[a].right;
+                        b = nodes[b].right;
+                        l = mid + 1;
+                    }
+                }
+                let med_val = uniq[l] as i64;
+                let right_cnt = len as i64 - left_cnt;
+                let right_total = all_total - left_total;
+                (left_cnt * med_val - left_total) + (right_total - right_cnt * med_val)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3762](https://leetcode.cn/problems/minimum-operations-to-equalize-subarrays/description/) · [LeetCode #3762](https://leetcode.com/problems/minimum-operations-to-equalize-subarrays/description/)。

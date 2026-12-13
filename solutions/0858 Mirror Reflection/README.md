@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数学`、`最大公约数`、`数论`、`最小公倍数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mirror-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-reflection/description/) · [源码文件](./858%20Mirror%20Reflection.js)
+> [力扣中文题面](https://leetcode.cn/problems/mirror-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-reflection/description/) | 源码：[JavaScript](./858%20Mirror%20Reflection.js) · [Go](./858%20Mirror%20Reflection.go) · [Rust](./858%20Mirror%20Reflection.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[858 Mirror Reflection.js](./858%20Mirror%20Reflection.js)
 
 ```javascript
@@ -105,9 +107,75 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[858 Mirror Reflection.go](./858%20Mirror%20Reflection.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mirror-reflection/description/
+
+func mirrorReflection(p int, q int) int {
+	g := gcd(p, q)
+	p = (p / g) % 2
+	q = (q / g) % 2
+	if p == 1 && q == 1 {
+		return 1
+	}
+	if p == 1 {
+		return 0
+	}
+	return 2
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[858 Mirror Reflection.rs](./858%20Mirror%20Reflection.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mirror-reflection/description/
+
+impl Solution {
+    fn gcd(mut lhs: u32, mut rhs: u32) -> u32 {
+        loop {
+            let remainder_1 = lhs % rhs;
+
+            if remainder_1 == 0 {
+                return rhs;
+            }
+
+            let remainder_2 = rhs % remainder_1;
+
+            if remainder_2 == 0 {
+                return remainder_1;
+            }
+
+            lhs = remainder_1;
+            rhs = remainder_2;
+        }
+    }
+
+    pub fn mirror_reflection(p: i32, q: i32) -> i32 {
+        let (p, q) = (p.cast_unsigned(), q.cast_unsigned());
+        let gcd = Self::gcd(p, q);
+        let (p, q) = (p / gcd, q / gcd);
+
+        if p % 2 == 0 { 2 } else { i32::from(q % 2 != 0) }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #858](https://leetcode.cn/problems/mirror-reflection/description/) · [LeetCode #858](https://leetcode.com/problems/mirror-reflection/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`数组`、`哈希表`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/description/) · [源码文件](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/description/) | 源码：[JavaScript](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.js) · [Go](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.go) · [Rust](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2250 Count Number of Rectangles Containing Each Point.js](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.js)
 
 ```javascript
@@ -139,9 +141,103 @@ function countRectangles(rectangles, points) {
 }
 ```
 
+### Go
+
+> 源码：[2250 Count Number of Rectangles Containing Each Point.go](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/description/
+
+func countRectangles(rectangles [][]int, points [][]int) []int {
+	n := 101
+	d := make([][]int, 101)
+	for _, r := range rectangles {
+		d[r[1]] = append(d[r[1]], r[0])
+	}
+	for _, v := range d {
+		sort.Ints(v)
+	}
+	var ans []int
+	for _, p := range points {
+		x, y := p[0], p[1]
+		cnt := 0
+		for h := y; h < n; h++ {
+			xs := d[h]
+			left, right := 0, len(xs)
+			for left < right {
+				mid := (left + right) >> 1
+				if xs[mid] >= x {
+					right = mid
+				} else {
+					left = mid + 1
+				}
+			}
+			cnt += len(xs) - left
+		}
+		ans = append(ans, cnt)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2250 Count Number of Rectangles Containing Each Point.rs](./2250%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/description/
+
+impl Solution {
+    pub fn count_rectangles(rectangles: Vec<Vec<i32>>, points: Vec<Vec<i32>>) -> Vec<i32> {
+        let parse_point = |point| <[_; 2]>::try_from(point).ok().unwrap().map(i32::cast_unsigned);
+        let mut rectangles = rectangles.into_iter().map(parse_point).collect::<Vec<_>>();
+
+        rectangles.sort_unstable_by_key(|&[w, _]| w);
+
+        let mut cache = Vec::with_capacity(rectangles.len());
+        let mut state = (rectangles[0][0], [0_u16; 100]);
+
+        for [w, h] in rectangles {
+            if w != state.0 {
+                cache.push(state);
+                state = (w, [0; 100]);
+            }
+
+            state.1[h as usize - 1] += 1;
+        }
+
+        cache.push(state);
+
+        let mut prev = &[0; 100];
+
+        for (_, state) in cache.iter_mut().rev() {
+            let mut top = 0;
+
+            for (target, &right) in state.iter_mut().zip(prev).rev() {
+                top += *target;
+                *target = top + right;
+            }
+
+            prev = state;
+        }
+
+        points
+            .into_iter()
+            .map(|point| {
+                let [x, y] = parse_point(point);
+                let i = cache.partition_point(|&(w, _)| w < x);
+
+                i32::from(cache.get(i).map_or(0, |(_, counts)| counts[y as usize - 1]))
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2250](https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/description/) · [LeetCode #2250](https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/description/)。

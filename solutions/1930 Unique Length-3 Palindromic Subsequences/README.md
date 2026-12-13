@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-length-3-palindromic-subsequences/description/) · [源码文件](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-length-3-palindromic-subsequences/description/) | 源码：[JavaScript](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.js) · [Go](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.go) · [Rust](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1930 Unique Length-3 Palindromic Subsequences.js](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.js)
 
 ```javascript
@@ -144,9 +146,63 @@ var countPalindromicSubsequence = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1930 Unique Length-3 Palindromic Subsequences.go](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-length-3-palindromic-subsequences/description/
+
+func countPalindromicSubsequence(s string) (ans int) {
+	for c := 'a'; c <= 'z'; c++ {
+		l, r := strings.Index(s, string(c)), strings.LastIndex(s, string(c))
+		mask := 0
+		for i := l + 1; i < r; i++ {
+			j := int(s[i] - 'a')
+			if mask>>j&1 == 0 {
+				mask |= 1 << j
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1930 Unique Length-3 Palindromic Subsequences.rs](./1930%20Unique%20Length-3%20Palindromic%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-length-3-palindromic-subsequences/description/
+
+impl Solution {
+    pub fn count_palindromic_subsequence(s: String) -> i32 {
+        let s_bytes = s.as_bytes();
+        let mut ans = 0;
+        for c in b'a'..=b'z' {
+            if let (Some(l), Some(r)) = (
+                s_bytes.iter().position(|&ch| ch == c),
+                s_bytes.iter().rposition(|&ch| ch == c),
+            ) {
+                let mut mask = 0u32;
+                for i in (l + 1)..r {
+                    let j = (s_bytes[i] - b'a') as u32;
+                    if (mask >> j & 1) == 0 {
+                        mask |= 1 << j;
+                        ans += 1;
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1930](https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/description/) · [LeetCode #1930](https://leetcode.com/problems/unique-length-3-palindromic-subsequences/description/)。

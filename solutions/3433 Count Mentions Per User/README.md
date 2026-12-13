@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-mentions-per-user/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-mentions-per-user/description/) · [源码文件](./3433%20Count%20Mentions%20Per%20User.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-mentions-per-user/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-mentions-per-user/description/) | 源码：[JavaScript](./3433%20Count%20Mentions%20Per%20User.js) · [Go](./3433%20Count%20Mentions%20Per%20User.go) · [Rust](./3433%20Count%20Mentions%20Per%20User.rs)
 
 ## 题目描述
 
@@ -178,6 +178,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3433 Count Mentions Per User.js](./3433%20Count%20Mentions%20Per%20User.js)
 
 ```javascript
@@ -232,9 +234,127 @@ function countMentions(numberOfUsers, events) {
 }
 ```
 
+### Go
+
+> 源码：[3433 Count Mentions Per User.go](./3433%20Count%20Mentions%20Per%20User.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-mentions-per-user/description/
+
+func countMentions(numberOfUsers int, events [][]string) []int {
+	sort.Slice(events, func(i, j int) bool {
+		x, _ := strconv.Atoi(events[i][1])
+		y, _ := strconv.Atoi(events[j][1])
+		if x == y {
+			return events[i][0][2] < events[j][0][2]
+		}
+		return x < y
+	})
+
+	ans := make([]int, numberOfUsers)
+	onlineT := make([]int, numberOfUsers)
+	lazy := 0
+
+	for _, e := range events {
+		etype := e[0]
+		cur, _ := strconv.Atoi(e[1])
+		s := e[2]
+
+		if etype[0] == 'O' {
+			userID, _ := strconv.Atoi(s)
+			onlineT[userID] = cur + 60
+		} else if s[0] == 'A' {
+			lazy++
+		} else if s[0] == 'H' {
+			for i := 0; i < numberOfUsers; i++ {
+				if onlineT[i] <= cur {
+					ans[i]++
+				}
+			}
+		} else {
+			mentions := strings.Split(s, " ")
+			for _, m := range mentions {
+				userID, _ := strconv.Atoi(m[2:])
+				ans[userID]++
+			}
+		}
+	}
+
+	if lazy > 0 {
+		for i := 0; i < numberOfUsers; i++ {
+			ans[i] += lazy
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3433 Count Mentions Per User.rs](./3433%20Count%20Mentions%20Per%20User.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-mentions-per-user/description/
+
+impl Solution {
+    pub fn count_mentions(number_of_users: i32, mut events: Vec<Vec<String>>) -> Vec<i32> {
+        let n = number_of_users as usize;
+
+        events.sort_by(|a, b| {
+            let x: i32 = a[1].parse().unwrap();
+            let y: i32 = b[1].parse().unwrap();
+            if x == y {
+                a[0].as_bytes()[2].cmp(&b[0].as_bytes()[2])
+            } else {
+                x.cmp(&y)
+            }
+        });
+
+        let mut ans = vec![0_i32; n];
+        let mut online_t = vec![0_i32; n];
+        let mut lazy = 0_i32;
+
+        for e in events {
+            let etype = &e[0];
+            let cur: i32 = e[1].parse().unwrap();
+            let s = &e[2];
+
+            let c0 = etype.as_bytes()[0] as char;
+
+            if c0 == 'O' {
+                let uid: usize = s.parse().unwrap();
+                online_t[uid] = cur + 60;
+            } else if s.as_bytes()[0] as char == 'A' {
+                lazy += 1;
+            } else if s.as_bytes()[0] as char == 'H' {
+                for i in 0..n {
+                    if online_t[i] <= cur {
+                        ans[i] += 1;
+                    }
+                }
+            } else {
+                for a in s.split(' ') {
+                    let uid: usize = a[2..].parse().unwrap();
+                    ans[uid] += 1;
+                }
+            }
+        }
+
+        if lazy > 0 {
+            for i in 0..n {
+                ans[i] += lazy;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3433](https://leetcode.cn/problems/count-mentions-per-user/description/) · [LeetCode #3433](https://leetcode.com/problems/count-mentions-per-user/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-paths-with-the-given-xor-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-paths-with-the-given-xor-value/description/) · [源码文件](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-paths-with-the-given-xor-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-paths-with-the-given-xor-value/description/) | 源码：[JavaScript](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.js) · [Go](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.go) · [Rust](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3393 Count Paths With the Given XOR Value.js](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.js)
 
 ```javascript
@@ -163,10 +165,135 @@ var countPathsWithXorValue = function(grid, k) {
 };
 ```
 
+### Go
+
+> 源码：[3393 Count Paths With the Given XOR Value.go](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-paths-with-the-given-xor-value/description/
+
+func countPathsWithXorValue(grid [][]int, k int) int {
+	const mod = 1_000_000_007
+	u := 0
+	for _, row := range grid {
+		for _, val := range row {
+			u |= val
+		}
+	}
+	if k > u {
+		return 0
+	}
+
+	m, n := len(grid), len(grid[0])
+	f := make([][][]int, m+1)
+	for i := range f {
+		f[i] = make([][]int, n+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, u+1)
+		}
+	}
+	f[1][1][grid[0][0]] = 1
+	for i, row := range grid {
+		for j, val := range row {
+			for x := range u + 1 {
+				f[i+1][j+1][x] += (f[i+1][j][x^val] + f[i][j+1][x^val]) % mod
+			}
+		}
+	}
+	return f[m][n][k]
+}
+
+func countPathsWithXorValue2(grid [][]int, k int) int {
+	const mod = 1_000_000_007
+	u := 0
+	for _, row := range grid {
+		for _, val := range row {
+			u |= val
+		}
+	}
+	if k > u {
+		return 0
+	}
+
+	m, n := len(grid), len(grid[0])
+	memo := make([][][]int, m)
+	for i := range memo {
+		memo[i] = make([][]int, n)
+		for j := range memo[i] {
+			memo[i][j] = make([]int, u+1)
+			for x := range memo[i][j] {
+				memo[i][j][x] = -1
+			}
+		}
+	}
+	var dfs func(int, int, int) int
+	dfs = func(i, j, x int) int {
+		if i < 0 || j < 0 {
+			return 0
+		}
+		val := grid[i][j]
+		if i == 0 && j == 0 {
+			if x == val {
+				return 1
+			}
+			return 0
+		}
+		p := &memo[i][j][x]
+		if *p != -1 {
+			return *p
+		}
+		*p = (dfs(i, j-1, x^val) + dfs(i-1, j, x^val)) % mod
+		return *p
+	}
+	return dfs(m-1, n-1, k)
+}
+```
+
+### Rust
+
+> 源码：[3393 Count Paths With the Given XOR Value.rs](./3393%20Count%20Paths%20With%20the%20Given%20XOR%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-paths-with-the-given-xor-value/description/
+
+use std::array;
+
+impl Solution {
+    pub fn count_paths_with_xor_value(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let k = k.cast_unsigned() as usize;
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut cache = vec![[0_u32; 16]; columns].into_boxed_slice();
+
+        cache[0][0] = 1;
+
+        for row in &grid {
+            let mut left = &[0; 16];
+
+            cache.iter_mut().zip(row).for_each(|(target, &value)| {
+                *target = array::from_fn(|xor| {
+                    let prev_xor = ((xor as i32 ^ value) & 15).cast_unsigned() as usize;
+                    let count = left[prev_xor] + target[prev_xor];
+
+                    if count >= MODULUS { count - MODULUS } else { count }
+                });
+
+                left = &*target;
+            });
+        }
+
+        cache.last().unwrap()[k].cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3393](https://leetcode.cn/problems/count-paths-with-the-given-xor-value/description/) · [LeetCode #3393](https://leetcode.com/problems/count-paths-with-the-given-xor-value/description/)。

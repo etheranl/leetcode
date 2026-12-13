@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-resultant-array-after-removing-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-resultant-array-after-removing-anagrams/description/) · [源码文件](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-resultant-array-after-removing-anagrams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-resultant-array-after-removing-anagrams/description/) | 源码：[JavaScript](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.js) · [Go](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.go) · [Rust](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2273 Find Resultant Array After Removing Anagrams.js](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.js)
 
 ```javascript
@@ -145,9 +147,81 @@ var removeAnagrams = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[2273 Find Resultant Array After Removing Anagrams.go](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-resultant-array-after-removing-anagrams/description/
+
+func removeAnagrams(words []string) []string {
+	ans := []string{words[0]}
+	check := func(s, t string) bool {
+		if len(s) != len(t) {
+			return true
+		}
+		cnt := [26]int{}
+		for _, c := range s {
+			cnt[c-'a']++
+		}
+		for _, c := range t {
+			cnt[c-'a']--
+			if cnt[c-'a'] < 0 {
+				return true
+			}
+		}
+		return false
+	}
+	for i, t := range words[1:] {
+		if check(words[i], t) {
+			ans = append(ans, t)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2273 Find Resultant Array After Removing Anagrams.rs](./2273%20Find%20Resultant%20Array%20After%20Removing%20Anagrams.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-resultant-array-after-removing-anagrams/description/
+
+impl Solution {
+    pub fn remove_anagrams(words: Vec<String>) -> Vec<String> {
+        fn check(s: &str, t: &str) -> bool {
+            if s.len() != t.len() {
+                return true;
+            }
+            let mut cnt = [0; 26];
+            for c in s.bytes() {
+                cnt[(c - b'a') as usize] += 1;
+            }
+            for c in t.bytes() {
+                let idx = (c - b'a') as usize;
+                cnt[idx] -= 1;
+                if cnt[idx] < 0 {
+                    return true;
+                }
+            }
+            false
+        }
+
+        let mut ans = vec![words[0].clone()];
+        for i in 1..words.len() {
+            if check(&words[i - 1], &words[i]) {
+                ans.push(words[i].clone());
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2273](https://leetcode.cn/problems/find-resultant-array-after-removing-anagrams/description/) · [LeetCode #2273](https://leetcode.com/problems/find-resultant-array-after-removing-anagrams/description/)。

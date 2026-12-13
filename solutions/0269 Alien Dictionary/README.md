@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`数组`、`字符串`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alien-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alien-dictionary/description/) · [源码文件](./269%20Alien%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/alien-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alien-dictionary/description/) | 源码：[JavaScript](./269%20Alien%20Dictionary.js) · [Go](./269%20Alien%20Dictionary.go) · [Rust](./269%20Alien%20Dictionary.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[269 Alien Dictionary.js](./269%20Alien%20Dictionary.js)
 
 ```javascript
@@ -164,9 +166,165 @@ var alienOrder = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[269 Alien Dictionary.go](./269%20Alien%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alien-dictionary/description/
+
+func alienOrder(words []string) string {
+	g := [26][26]bool{}
+	s := [26]bool{}
+	cnt := 0
+	n := len(words)
+	for i := 0; i < n-1; i++ {
+		for _, c := range words[i] {
+			if cnt == 26 {
+				break
+			}
+			c -= 'a'
+			if !s[c] {
+				cnt++
+				s[c] = true
+			}
+		}
+		m := len(words[i])
+		for j := 0; j < m; j++ {
+			if j >= len(words[i+1]) {
+				return ""
+			}
+			c1, c2 := words[i][j]-'a', words[i+1][j]-'a'
+			if c1 == c2 {
+				continue
+			}
+			if g[c2][c1] {
+				return ""
+			}
+			g[c1][c2] = true
+			break
+		}
+	}
+	for _, c := range words[n-1] {
+		if cnt == 26 {
+			break
+		}
+		c -= 'a'
+		if !s[c] {
+			cnt++
+			s[c] = true
+		}
+	}
+
+	inDegree := [26]int{}
+	for _, out := range g {
+		for i, v := range out {
+			if v {
+				inDegree[i]++
+			}
+		}
+	}
+	q := []int{}
+	for i, in := range inDegree {
+		if in == 0 && s[i] {
+			q = append(q, i)
+		}
+	}
+	ans := ""
+	for len(q) > 0 {
+		t := q[0]
+		q = q[1:]
+		ans += string(t + 'a')
+		for i, v := range g[t] {
+			if v {
+				inDegree[i]--
+				if inDegree[i] == 0 && s[i] {
+					q = append(q, i)
+				}
+			}
+		}
+	}
+	if len(ans) < cnt {
+		return ""
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[269 Alien Dictionary.rs](./269%20Alien%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alien-dictionary/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn alien_order(words: Vec<String>) -> String {
+        let mut alphabet = vec![false; 256];
+        for s in words.iter() {
+            for b in s.chars() {
+                alphabet[b as usize] = true;
+            }
+        }
+        let k: usize = alphabet.iter().map(|&b| if b { 1 } else { 0 }).sum();
+        let mut edges: Vec<Vec<u8>> = vec![vec![]; 256];
+        for w in words.windows(2) {
+            if w[0] == w[1] {
+                continue;
+            }
+            if w[0].starts_with(&w[1]) {
+                return "".to_string();
+            }
+            if let Some((t, h)) = w[0]
+                .bytes()
+                .zip(w[1].bytes())
+                .skip_while(|(t, h)| t == h)
+                .take(1)
+                .next()
+            {
+                edges[t as usize].push(h);
+            }
+        }
+        let mut indegree: Vec<usize> = vec![0; 256];
+        for i in 0..256 {
+            for &h in &edges[i] {
+                indegree[h as usize] += 1;
+            }
+        }
+        let mut queue: VecDeque<u8> = VecDeque::new();
+        for i in 0..256 {
+            if alphabet[i] && indegree[i] == 0 {
+                queue.push_back(i as u8);
+            }
+        }
+
+        let mut res = "".to_string();
+        while let Some(t) = queue.pop_front() {
+            res.push(t as char);
+            let n = edges[t as usize].len();
+            for i in 0..n {
+                let h = edges[t as usize][i];
+                indegree[h as usize] -= 1;
+                if indegree[h as usize] == 0 {
+                    queue.push_back(h);
+                }
+            }
+        }
+        if k == res.len() {
+            res
+        } else {
+            "".to_string()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #269](https://leetcode.cn/problems/alien-dictionary/description/) · [LeetCode #269](https://leetcode.com/problems/alien-dictionary/description/)。

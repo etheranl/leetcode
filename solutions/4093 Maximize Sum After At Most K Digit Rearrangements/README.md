@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/) · [源码文件](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/) | 源码：[JavaScript](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.js) · [Go](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.go) · [Rust](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4093 Maximize Sum After At Most K Digit Rearrangements.js](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.js)
 
 ```javascript
@@ -146,9 +148,102 @@ function maximizeSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4093 Maximize Sum After At Most K Digit Rearrangements.go](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/
+
+func maximizeSum(nums []int, k int) int64 {
+	f := func(x int) int {
+		cnt := [10]int{}
+		for x > 0 {
+			v := x % 10
+			x /= 10
+			cnt[v]++
+		}
+		y := 0
+		for i := 9; i >= 0; i-- {
+			for j := 0; j < cnt[i]; j++ {
+				y = y*10 + i
+			}
+		}
+		return y
+	}
+	n := len(nums)
+	t := make([]int, n)
+	ids := make([]int, n)
+	for i, x := range nums {
+		t[i] = f(x)
+		ids[i] = i
+	}
+	sort.Slice(ids, func(i, j int) bool {
+		return t[ids[i]]-nums[ids[i]] > t[ids[j]]-nums[ids[j]]
+	})
+	var ans int64
+	for i := 0; i < n; i++ {
+		x := nums[ids[i]]
+		if i < k {
+			ans += int64(t[ids[i]])
+		} else {
+			ans += int64(x)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4093 Maximize Sum After At Most K Digit Rearrangements.rs](./4093%20Maximize%20Sum%20After%20At%20Most%20K%20Digit%20Rearrangements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/
+
+impl Solution {
+    pub fn maximize_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned() as usize;
+        let mut sum = 0;
+
+        for num in &mut nums {
+            let mut digits = [0; 10];
+            let mut i = 0;
+            let mut x = *num;
+
+            while x != 0 {
+                digits[i] = x % 10;
+                x /= 10;
+                i += 1;
+            }
+
+            let digits = &mut digits[..i];
+
+            digits.sort_unstable();
+
+            let max = digits.iter().rev().fold(0, |max, &x| max * 10 + x);
+
+            sum += u64::from(*num);
+            *num = max - *num;
+        }
+
+        let n = nums.len();
+
+        nums.select_nth_unstable(n - k);
+
+        nums[n - k..]
+            .iter()
+            .fold(sum, |sum, &x| sum + u64::from(x))
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4093](https://leetcode.cn/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/) · [LeetCode #4093](https://leetcode.com/problems/maximize-sum-after-at-most-k-digit-rearrangements/description/)。

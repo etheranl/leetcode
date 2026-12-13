@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`数学`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-two-polynomials-represented-as-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-two-polynomials-represented-as-linked-lists/description/) · [源码文件](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-two-polynomials-represented-as-linked-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-two-polynomials-represented-as-linked-lists/description/) | 源码：[JavaScript](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.js) · [Go](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.go) · [Rust](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1634 Add Two Polynomials Represented as Linked Lists.js](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.js)
 
 ```javascript
@@ -163,9 +165,121 @@ var addPoly = function (poly1, poly2) {
 };
 ```
 
+### Go
+
+> 源码：[1634 Add Two Polynomials Represented as Linked Lists.go](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-two-polynomials-represented-as-linked-lists/description/
+
+/**
+ * Definition for polynomial singly-linked list.
+ * type PolyNode struct {
+ *     Coefficient int
+ *     Power int
+ *     Next *PolyNode
+ * }
+ */
+
+func addPoly(poly1 *PolyNode, poly2 *PolyNode) *PolyNode {
+	dummy := &PolyNode{}
+	curr := dummy
+	for poly1 != nil && poly2 != nil {
+		if poly1.Power > poly2.Power {
+			curr.Next = poly1
+			poly1 = poly1.Next
+			curr = curr.Next
+		} else if poly1.Power < poly2.Power {
+			curr.Next = poly2
+			poly2 = poly2.Next
+			curr = curr.Next
+		} else {
+			c := poly1.Coefficient + poly2.Coefficient
+			if c != 0 {
+				curr.Next = &PolyNode{Coefficient: c, Power: poly1.Power}
+				curr = curr.Next
+			}
+			poly1 = poly1.Next
+			poly2 = poly2.Next
+		}
+	}
+	if poly1 != nil {
+		curr.Next = poly1
+	} else {
+		curr.Next = poly2
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[1634 Add Two Polynomials Represented as Linked Lists.rs](./1634%20Add%20Two%20Polynomials%20Represented%20as%20Linked%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-two-polynomials-represented-as-linked-lists/description/
+
+#[derive(PartialEq, Eq, Clone, Debug)]
+pub struct PolyNode {
+    pub coefficient: i32,
+    pub power: i32,
+    pub next: Option<Box<PolyNode>>,
+}
+
+impl PolyNode {
+    #[inline]
+    pub fn new(coefficient: i32, power: i32) -> Self {
+        PolyNode {
+            coefficient,
+            power,
+            next: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn add_poly(
+        mut poly1: Option<Box<PolyNode>>,
+        mut poly2: Option<Box<PolyNode>>,
+    ) -> Option<Box<PolyNode>> {
+        let mut dummy = Box::new(PolyNode::new(0, 0));
+        let mut curr = &mut dummy;
+
+        while poly1.is_some() && poly2.is_some() {
+            let p1_pow = poly1.as_ref().unwrap().power;
+            let p2_pow = poly2.as_ref().unwrap().power;
+            if p1_pow > p2_pow {
+                let mut node = poly1.unwrap();
+                poly1 = node.next.take();
+                curr.next = Some(node);
+                curr = curr.next.as_mut().unwrap();
+            } else if p1_pow < p2_pow {
+                let mut node = poly2.unwrap();
+                poly2 = node.next.take();
+                curr.next = Some(node);
+                curr = curr.next.as_mut().unwrap();
+            } else {
+                let mut n1 = poly1.unwrap();
+                let mut n2 = poly2.unwrap();
+                poly1 = n1.next.take();
+                poly2 = n2.next.take();
+                let c = n1.coefficient + n2.coefficient;
+                if c != 0 {
+                    curr.next = Some(Box::new(PolyNode::new(c, n1.power)));
+                    curr = curr.next.as_mut().unwrap();
+                }
+            }
+        }
+
+        curr.next = if poly1.is_some() { poly1 } else { poly2 };
+        dummy.next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1634](https://leetcode.cn/problems/add-two-polynomials-represented-as-linked-lists/description/) · [LeetCode #1634](https://leetcode.com/problems/add-two-polynomials-represented-as-linked-lists/description/)。

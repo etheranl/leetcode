@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-equal-numbers-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-equal-numbers-blocks/description/) · [源码文件](./2936%20Number%20of%20Equal%20Numbers%20Blocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-equal-numbers-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-equal-numbers-blocks/description/) | 源码：[JavaScript](./2936%20Number%20of%20Equal%20Numbers%20Blocks.js) · [Go](./2936%20Number%20of%20Equal%20Numbers%20Blocks.go) · [Rust](./2936%20Number%20of%20Equal%20Numbers%20Blocks.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2936 Number of Equal Numbers Blocks.js](./2936%20Number%20of%20Equal%20Numbers%20Blocks.js)
 
 ```javascript
@@ -138,9 +140,91 @@ function countBlocks(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2936 Number of Equal Numbers Blocks.go](./2936%20Number%20of%20Equal%20Numbers%20Blocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-equal-numbers-blocks/description/
+
+/**
+ * Definition for BigArray.
+ * type BigArray interface {
+ *     At(index int64) int
+ *     Size() int64
+ * }
+ */
+
+func countBlocks(nums BigArray) int {
+	n := nums.Size()
+	search := func(l int64) int64 {
+		r := n
+		x := nums.At(l)
+		for l < r {
+			mid := l + (r-l)/2
+			if nums.At(mid) != x {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		return l
+	}
+
+	ans := 0
+	for i := int64(0); i < n; ans++ {
+		i = search(i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2936 Number of Equal Numbers Blocks.rs](./2936%20Number%20of%20Equal%20Numbers%20Blocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-equal-numbers-blocks/description/
+
+pub struct BigArray;
+
+impl BigArray {
+    pub fn at(&self, _index: i64) -> i32 {
+        0
+    }
+    pub fn size(&self) -> i64 {
+        0
+    }
+}
+
+impl Solution {
+    pub fn count_blocks(nums: &BigArray) -> i32 {
+        let n = nums.size();
+        let mut ans = 0;
+        let mut i = 0i64;
+        while i < n {
+            let x = nums.at(i);
+            let mut l = i;
+            let mut r = n;
+            while l < r {
+                let mid = l + (r - l) / 2;
+                if nums.at(mid) != x {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            i = l;
+            ans += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2936](https://leetcode.cn/problems/number-of-equal-numbers-blocks/description/) · [LeetCode #2936](https://leetcode.com/problems/number-of-equal-numbers-blocks/description/)。

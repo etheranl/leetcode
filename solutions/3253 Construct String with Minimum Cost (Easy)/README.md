@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/) · [源码文件](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/) | 源码：[JavaScript](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.js) · [Go](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.go) · [Rust](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3253 Construct String with Minimum Cost (Easy).js](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.js)
 
 ```javascript
@@ -182,9 +184,135 @@ function minimumCost(target, words, costs) {
 }
 ```
 
+### Go
+
+> 源码：[3253 Construct String with Minimum Cost (Easy).go](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/
+
+const inf = 1 << 29
+
+type Trie struct {
+	children [26]*Trie
+	cost     int
+}
+
+func NewTrie() *Trie {
+	return &Trie{cost: inf}
+}
+
+func (t *Trie) insert(word string, cost int) {
+	node := t
+	for _, c := range word {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = NewTrie()
+		}
+		node = node.children[idx]
+	}
+	node.cost = min(node.cost, cost)
+}
+
+func minimumCost(target string, words []string, costs []int) int {
+	trie := NewTrie()
+	for i, word := range words {
+		trie.insert(word, costs[i])
+	}
+
+	n := len(target)
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] != 0 {
+			return f[i]
+		}
+		f[i] = inf
+		node := trie
+		for j := i; j < n; j++ {
+			idx := target[j] - 'a'
+			if node.children[idx] == nil {
+				return f[i]
+			}
+			node = node.children[idx]
+			f[i] = min(f[i], node.cost+dfs(j+1))
+		}
+		return f[i]
+	}
+	if ans := dfs(0); ans < inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3253 Construct String with Minimum Cost (Easy).rs](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/
+
+impl Solution {
+    pub fn minimum_cost(target: String, words: Vec<String>, costs: Vec<i32>) -> i32 {
+        const INF: i32 = 1 << 29;
+        struct Node {
+            children: [usize; 26],
+            cost: i32,
+        }
+        impl Node {
+            fn new() -> Self {
+                Self {
+                    children: [usize::MAX; 26],
+                    cost: INF,
+                }
+            }
+        }
+
+        let mut trie = vec![Node::new()];
+        for (word, cost) in words.into_iter().zip(costs) {
+            let mut cur = 0;
+            for b in word.bytes() {
+                let idx = (b - b'a') as usize;
+                if trie[cur].children[idx] == usize::MAX {
+                    let next = trie.len();
+                    trie[cur].children[idx] = next;
+                    trie.push(Node::new());
+                }
+                cur = trie[cur].children[idx];
+            }
+            trie[cur].cost = trie[cur].cost.min(cost);
+        }
+
+        let t = target.as_bytes();
+        let n = t.len();
+        let mut f = vec![INF; n + 1];
+        f[n] = 0;
+        for i in (0..n).rev() {
+            let mut cur = 0;
+            for j in i..n {
+                let idx = (t[j] - b'a') as usize;
+                let next = trie[cur].children[idx];
+                if next == usize::MAX {
+                    break;
+                }
+                cur = next;
+                if trie[cur].cost < INF && f[j + 1] < INF {
+                    f[i] = f[i].min(trie[cur].cost + f[j + 1]);
+                }
+            }
+        }
+        if f[0] < INF { f[0] } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3253](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/) · [LeetCode #3253](https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/)。

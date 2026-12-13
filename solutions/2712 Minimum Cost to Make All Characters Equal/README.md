@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-all-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-all-characters-equal/description/) · [源码文件](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-all-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-all-characters-equal/description/) | 源码：[JavaScript](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.js) · [Go](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.go) · [Rust](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2712 Minimum Cost to Make All Characters Equal.js](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.js)
 
 ```javascript
@@ -123,9 +125,49 @@ function minimumCost(s) {
 }
 ```
 
+### Go
+
+> 源码：[2712 Minimum Cost to Make All Characters Equal.go](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-all-characters-equal/description/
+
+func minimumCost(s string) (ans int64) {
+	n := len(s)
+	for i := 1; i < n; i++ {
+		if s[i] != s[i-1] {
+			ans += int64(min(i, n-i))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2712 Minimum Cost to Make All Characters Equal.rs](./2712%20Minimum%20Cost%20to%20Make%20All%20Characters%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-all-characters-equal/description/
+
+impl Solution {
+    pub fn minimum_cost(s: String) -> i64 {
+        let mut ans = 0;
+        let n = s.len();
+        let s = s.as_bytes();
+        for i in 1..n {
+            if s[i] != s[i - 1] {
+                ans += i.min(n - i);
+            }
+        }
+        ans as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2712](https://leetcode.cn/problems/minimum-cost-to-make-all-characters-equal/description/) · [LeetCode #2712](https://leetcode.com/problems/minimum-cost-to-make-all-characters-equal/description/)。

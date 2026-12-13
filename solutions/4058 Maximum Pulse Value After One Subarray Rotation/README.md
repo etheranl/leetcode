@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-pulse-value-after-one-subarray-rotation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-pulse-value-after-one-subarray-rotation/description/) · [源码文件](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-pulse-value-after-one-subarray-rotation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-pulse-value-after-one-subarray-rotation/description/) | 源码：[JavaScript](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.js) · [Go](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.go) · [Rust](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4058 Maximum Pulse Value After One Subarray Rotation.js](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.js)
 
 ```javascript
@@ -183,10 +185,79 @@ var maxValue = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4058 Maximum Pulse Value After One Subarray Rotation.go](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-pulse-value-after-one-subarray-rotation/description/
+
+func maxValue(nums []int) int64 {
+	var prefix, mn, maxOdd, maxEven int64
+	hasEven := false
+	for i, v := range nums {
+		if i&1 == 0 {
+			prefix += int64(v)
+			if hasEven {
+				if diff := prefix - maxEven; diff < mn {
+					mn = diff
+				}
+			}
+			if !hasEven || prefix > maxEven {
+				maxEven = prefix
+				hasEven = true
+			}
+		} else {
+			prefix -= int64(v)
+			if diff := prefix - maxOdd; diff < mn {
+				mn = diff
+			}
+			if prefix > maxOdd {
+				maxOdd = prefix
+			}
+		}
+	}
+	return prefix - 2*mn
+}
+```
+
+### Rust
+
+> 源码：[4058 Maximum Pulse Value After One Subarray Rotation.rs](./4058%20Maximum%20Pulse%20Value%20After%20One%20Subarray%20Rotation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-pulse-value-after-one-subarray-rotation/description/
+
+impl Solution {
+    pub fn max_value(nums: Vec<i32>) -> i64 {
+        let mut prefix = 0_i64;
+        let mut mn = 0_i64;
+        let mut max_even: Option<i64> = None;
+        let mut max_odd = 0_i64;
+
+        for (i, &x) in nums.iter().enumerate() {
+            if i & 1 == 0 {
+                prefix += x as i64;
+                if let Some(me) = max_even {
+                    mn = mn.min(prefix - me);
+                }
+                max_even = Some(max_even.map_or(prefix, |me| me.max(prefix)));
+            } else {
+                prefix -= x as i64;
+                mn = mn.min(prefix - max_odd);
+                max_odd = max_odd.max(prefix);
+            }
+        }
+
+        prefix - 2 * mn
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4058](https://leetcode.cn/problems/maximum-pulse-value-after-one-subarray-rotation/description/) · [LeetCode #4058](https://leetcode.com/problems/maximum-pulse-value-after-one-subarray-rotation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/destination-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destination-city/description/) · [源码文件](./1436%20Destination%20City.js)
+> [力扣中文题面](https://leetcode.cn/problems/destination-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destination-city/description/) | 源码：[JavaScript](./1436%20Destination%20City.js) · [Go](./1436%20Destination%20City.go) · [Rust](./1436%20Destination%20City.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1436 Destination City.js](./1436%20Destination%20City.js)
 
 ```javascript
@@ -107,9 +109,50 @@ var destCity = function (paths) {
 };
 ```
 
+### Go
+
+> 源码：[1436 Destination City.go](./1436%20Destination%20City.go)
+
+```go
+// @desc see:https://leetcode.com/problems/destination-city/description/
+
+func destCity(paths [][]string) string {
+	s := map[string]bool{}
+	for _, p := range paths {
+		s[p[0]] = true
+	}
+	for _, p := range paths {
+		if !s[p[1]] {
+			return p[1]
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[1436 Destination City.rs](./1436%20Destination%20City.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/destination-city/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn dest_city(paths: Vec<Vec<String>>) -> String {
+        let s = paths
+            .iter()
+            .map(|p| p[0].clone())
+            .collect::<HashSet<String>>();
+        paths.into_iter().find(|p| !s.contains(&p[1])).unwrap()[1].clone()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1436](https://leetcode.cn/problems/destination-city/description/) · [LeetCode #1436](https://leetcode.com/problems/destination-city/description/)。

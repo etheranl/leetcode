@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-element/description/) · [源码文件](./27%20Remove%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-element/description/) | 源码：[JavaScript](./27%20Remove%20Element.js) · [Go](./27%20Remove%20Element.go) · [Rust](./27%20Remove%20Element.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[27 Remove Element.js](./27%20Remove%20Element.js)
 
 ```javascript
@@ -142,9 +144,49 @@ var removeElement = function (nums, val) {
 };
 ```
 
+### Go
+
+> 源码：[27 Remove Element.go](./27%20Remove%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-element/description/
+
+func removeElement(nums []int, val int) int {
+	k := 0
+	for _, x := range nums {
+		if x != val {
+			nums[k] = x
+			k++
+		}
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[27 Remove Element.rs](./27%20Remove%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-element/description/
+
+impl Solution {
+    pub fn remove_element(nums: &mut Vec<i32>, val: i32) -> i32 {
+        let mut k = 0;
+        for i in 0..nums.len() {
+            if nums[i] != val {
+                nums[k] = nums[i];
+                k += 1;
+            }
+        }
+        k as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #27](https://leetcode.cn/problems/remove-element/description/) · [LeetCode #27](https://leetcode.com/problems/remove-element/description/)。

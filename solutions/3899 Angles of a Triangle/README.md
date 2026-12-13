@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/angles-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/angles-of-a-triangle/description/) · [源码文件](./3899%20Angles%20of%20a%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/angles-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/angles-of-a-triangle/description/) | 源码：[JavaScript](./3899%20Angles%20of%20a%20Triangle.js) · [Go](./3899%20Angles%20of%20a%20Triangle.go) · [Rust](./3899%20Angles%20of%20a%20Triangle.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3899 Angles of a Triangle.js](./3899%20Angles%20of%20a%20Triangle.js)
 
 ```javascript
@@ -167,9 +169,66 @@ function internalAngles(sides) {
 }
 ```
 
+### Go
+
+> 源码：[3899 Angles of a Triangle.go](./3899%20Angles%20of%20a%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/angles-of-a-triangle/description/
+
+func internalAngles(sides []int) []float64 {
+	sort.Ints(sides)
+	a, b, c := sides[0], sides[1], sides[2]
+	if a+b <= c {
+		return []float64{}
+	}
+	A := math.Acos(float64(b*b+c*c-a*a)/float64(2*b*c)) * 180 / math.Pi
+	B := math.Acos(float64(a*a+c*c-b*b)/float64(2*a*c)) * 180 / math.Pi
+	C := 180 - A - B
+	return []float64{A, B, C}
+}
+```
+
+### Rust
+
+> 源码：[3899 Angles of a Triangle.rs](./3899%20Angles%20of%20a%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/angles-of-a-triangle/description/
+
+use std::f64::consts;
+
+impl Solution {
+    pub fn internal_angles(sides: Vec<i32>) -> Vec<f64> {
+        const RAD_TO_DEG: f64 = 180.0 * consts::FRAC_1_PI;
+
+        let mut sides = <[_; 3]>::try_from(sides).ok().unwrap().map(i32::cast_unsigned);
+
+        sides.sort_unstable();
+
+        let [x, y, z] = sides;
+        let x_squared = x * x;
+        let y_squared = y * y;
+        let z_squared = z * z;
+        let z_doubled = z * 2;
+
+        if z < x + y {
+            let angle_1 = (f64::from(y_squared + z_squared - x_squared) / f64::from(y * z_doubled)).acos() * RAD_TO_DEG;
+            let angle_2 = (f64::from(x_squared + z_squared - y_squared) / f64::from(x * z_doubled)).acos() * RAD_TO_DEG;
+            let angle_3 = 180.0 - (angle_1 + angle_2);
+
+            vec![angle_1, angle_2, angle_3]
+        } else {
+            Vec::new()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3899](https://leetcode.cn/problems/angles-of-a-triangle/description/) · [LeetCode #3899](https://leetcode.com/problems/angles-of-a-triangle/description/)。

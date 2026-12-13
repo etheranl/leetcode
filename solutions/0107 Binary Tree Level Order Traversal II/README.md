@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-level-order-traversal-ii/description/) · [源码文件](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-level-order-traversal-ii/description/) | 源码：[JavaScript](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.js) · [Go](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.go) · [Rust](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[107 Binary Tree Level Order Traversal II.js](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.js)
 
 ```javascript
@@ -124,9 +126,106 @@ var levelOrderBottom = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[107 Binary Tree Level Order Traversal II.go](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-level-order-traversal-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func levelOrderBottom(root *TreeNode) (ans [][]int) {
+	if root == nil {
+		return
+	}
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		t := []int{}
+		for n := len(q); n > 0; n-- {
+			node := q[0]
+			q = q[1:]
+			t = append(t, node.Val)
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+		ans = append(ans, t)
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[107 Binary Tree Level Order Traversal II.rs](./107%20Binary%20Tree%20Level%20Order%20Traversal%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-level-order-traversal-ii/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+impl Solution {
+    pub fn level_order_bottom(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<Vec<i32>> {
+        let mut ans = Vec::new();
+        if let Some(root_node) = root {
+            let mut q = VecDeque::new();
+            q.push_back(root_node);
+            while !q.is_empty() {
+                let mut t = Vec::new();
+                for _ in 0..q.len() {
+                    if let Some(node) = q.pop_front() {
+                        let node_ref = node.borrow();
+                        t.push(node_ref.val);
+                        if let Some(ref left) = node_ref.left {
+                            q.push_back(Rc::clone(left));
+                        }
+                        if let Some(ref right) = node_ref.right {
+                            q.push_back(Rc::clone(right));
+                        }
+                    }
+                }
+                ans.push(t);
+            }
+        }
+        ans.reverse();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #107](https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/description/) · [LeetCode #107](https://leetcode.com/problems/binary-tree-level-order-traversal-ii/description/)。

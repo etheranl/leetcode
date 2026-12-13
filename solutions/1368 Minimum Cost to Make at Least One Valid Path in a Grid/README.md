@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`、`矩阵`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/) · [源码文件](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/) | 源码：[JavaScript](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.js) · [Go](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.go) · [Rust](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1368 Minimum Cost to Make at Least One Valid Path in a Grid.js](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.js)
 
 ```javascript
@@ -190,9 +192,123 @@ function minCost(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1368 Minimum Cost to Make at Least One Valid Path in a Grid.go](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/
+
+func minCost(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	q := doublylinkedlist.New()
+	q.Add([]int{0, 0, 0})
+	dirs := [][]int{{0, 0}, {0, 1}, {0, -1}, {1, 0}, {-1, 0}}
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	for !q.Empty() {
+		v, _ := q.Get(0)
+		p := v.([]int)
+		q.Remove(0)
+		i, j, d := p[0], p[1], p[2]
+		if i == m-1 && j == n-1 {
+			return d
+		}
+		if vis[i][j] {
+			continue
+		}
+		vis[i][j] = true
+		for k := 1; k <= 4; k++ {
+			x, y := i+dirs[k][0], j+dirs[k][1]
+			if x >= 0 && x < m && y >= 0 && y < n {
+				if grid[i][j] == k {
+					q.Insert(0, []int{x, y, d})
+				} else {
+					q.Add([]int{x, y, d + 1})
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1368 Minimum Cost to Make at Least One Valid Path in a Grid.rs](./1368%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn min_cost(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let target = (grid.len() - 1, grid.first().map_or(0, Vec::len) - 1);
+        let mut result = 0;
+        let mut queue = VecDeque::new();
+        let mut current = (0, 0);
+
+        while let Some(direction) = grid.get_mut(current.0).and_then(|row| row.get_mut(current.1)) {
+            if current == target {
+                return result;
+            }
+
+            queue.push_back(current);
+
+            current = match mem::replace(direction, 0) {
+                1 => (current.0, current.1 + 1),
+                2 => (current.0, current.1.wrapping_sub(1)),
+                3 => (current.0 + 1, current.1),
+                _ => (current.0.wrapping_sub(1), current.1),
+            };
+        }
+
+        loop {
+            result += 1;
+
+            for _ in 0..queue.len() {
+                let current = queue.pop_front().unwrap();
+
+                for mut neighbor in [
+                    (current.0.wrapping_sub(1), current.1),
+                    (current.0, current.1.wrapping_sub(1)),
+                    (current.0, current.1 + 1),
+                    (current.0 + 1, current.1),
+                ] {
+                    while let Some(state) = grid
+                        .get_mut(neighbor.0)
+                        .and_then(|row| row.get_mut(neighbor.1))
+                        .filter(|state| **state != 0)
+                    {
+                        if neighbor == target {
+                            return result;
+                        }
+
+                        queue.push_back(neighbor);
+
+                        neighbor = match mem::replace(state, 0) {
+                            1 => (neighbor.0, neighbor.1 + 1),
+                            2 => (neighbor.0, neighbor.1.wrapping_sub(1)),
+                            3 => (neighbor.0 + 1, neighbor.1),
+                            _ => (neighbor.0.wrapping_sub(1), neighbor.1),
+                        };
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1368](https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/) · [LeetCode #1368](https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/description/)。

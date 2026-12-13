@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/) · [源码文件](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/) | 源码：[JavaScript](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.js) · [Go](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.go) · [Rust](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3319 K-th Largest Perfect Subtree Size in Binary Tree.js](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -178,9 +180,96 @@ function kthLargestPerfectSubtree(root, k) {
 }
 ```
 
+### Go
+
+> 源码：[3319 K-th Largest Perfect Subtree Size in Binary Tree.go](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func kthLargestPerfectSubtree(root *TreeNode, k int) int {
+	nums := []int{}
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		if l < 0 || l != r {
+			return -1
+		}
+		cnt := l + r + 1
+		nums = append(nums, cnt)
+		return cnt
+	}
+	dfs(root)
+	if len(nums) < k {
+		return -1
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(nums)))
+	return nums[k-1]
+}
+```
+
+### Rust
+
+> 源码：[3319 K-th Largest Perfect Subtree Size in Binary Tree.rs](./3319%20K-th%20Largest%20Perfect%20Subtree%20Size%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::cmp::Reverse;
+use std::rc::Rc;
+
+impl Solution {
+    fn check(node: Option<&RefCell<TreeNode>>, depths: &mut Vec<u32>) -> u32 {
+        node.map_or(0, |node| {
+            let node = node.borrow();
+            let left_depth = Self::check(node.left.as_deref(), depths);
+            let right_depth = Self::check(node.right.as_deref(), depths);
+
+            if left_depth == right_depth && left_depth != u32::MAX {
+                let depth = left_depth + 1;
+
+                depths.push(depth);
+
+                depth
+            } else {
+                u32::MAX
+            }
+        })
+    }
+
+    pub fn kth_largest_perfect_subtree(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut sizes = Vec::new();
+
+        Self::check(root.as_deref(), &mut sizes);
+
+        let index = k - 1;
+
+        if index < sizes.len() {
+            (1 << *sizes.select_nth_unstable_by_key(index, |&depth| Reverse(depth)).1) - 1
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3319](https://leetcode.cn/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/) · [LeetCode #3319](https://leetcode.com/problems/k-th-largest-perfect-subtree-size-in-binary-tree/description/)。

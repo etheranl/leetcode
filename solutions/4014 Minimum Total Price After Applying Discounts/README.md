@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-total-price-after-applying-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-price-after-applying-discounts/description/) · [源码文件](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-total-price-after-applying-discounts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-price-after-applying-discounts/description/) | 源码：[JavaScript](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.js) · [Go](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.go) · [Rust](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4014 Minimum Total Price After Applying Discounts.js](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.js)
 
 ```javascript
@@ -169,9 +171,88 @@ function minPrice(prices, discounts) {
 }
 ```
 
+### Go
+
+> 源码：[4014 Minimum Total Price After Applying Discounts.go](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-total-price-after-applying-discounts/description/
+
+func minPrice(prices []int, discounts []int) float64 {
+	sort.Ints(prices)
+	sort.Ints(discounts)
+
+	i := len(prices) - 1
+	j := len(discounts) - 1
+
+	var ans float64
+
+	for i >= 0 && j >= 0 {
+		ans += float64(prices[i]) * float64(100-discounts[j]) / 100.0
+		i--
+		j--
+	}
+
+	for i >= 0 {
+		ans += float64(prices[i])
+		i--
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4014 Minimum Total Price After Applying Discounts.rs](./4014%20Minimum%20Total%20Price%20After%20Applying%20Discounts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-total-price-after-applying-discounts/description/
+
+impl Solution {
+    pub fn min_price(prices: Vec<i32>, discounts: Vec<i32>) -> f64 {
+        let prices = &mut *prices.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let prices_len = prices.len();
+        let discounts = &mut *discounts.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let discounts_len = discounts.len();
+        let rev_cmp = |lhs: &_, rhs: &_| u32::cmp(rhs, lhs);
+
+        let ((left, right), discounts) = if discounts_len < prices_len {
+            prices.select_nth_unstable_by(discounts_len, rev_cmp);
+
+            (prices.split_at_mut(discounts_len), discounts)
+        } else {
+            (
+                (prices, Default::default()),
+                if prices_len < discounts_len {
+                    discounts.select_nth_unstable_by(prices_len, rev_cmp).0
+                } else {
+                    discounts
+                },
+            )
+        };
+
+        left.sort_unstable();
+        discounts.sort_unstable();
+
+        let mut result_100x = right.iter().copied().map(u64::from).sum::<u64>() * 100;
+
+        left.iter()
+            .zip(&*discounts)
+            .for_each(|(&price, &discount)| result_100x += u64::from(price * (100 - discount)));
+
+        #[expect(clippy::cast_precision_loss, reason = "by design")]
+        let result = (result_100x as f64) / 100.0;
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4014](https://leetcode.cn/problems/minimum-total-price-after-applying-discounts/description/) · [LeetCode #4014](https://leetcode.com/problems/minimum-total-price-after-applying-discounts/description/)。

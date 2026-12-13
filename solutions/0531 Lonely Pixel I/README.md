@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lonely-pixel-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lonely-pixel-i/description/) · [源码文件](./531%20Lonely%20Pixel%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/lonely-pixel-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lonely-pixel-i/description/) | 源码：[JavaScript](./531%20Lonely%20Pixel%20I.js) · [Go](./531%20Lonely%20Pixel%20I.go) · [Rust](./531%20Lonely%20Pixel%20I.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[531 Lonely Pixel I.js](./531%20Lonely%20Pixel%20I.js)
 
 ```javascript
@@ -112,9 +114,73 @@ function findLonelyPixel(picture) {
 }
 ```
 
+### Go
+
+> 源码：[531 Lonely Pixel I.go](./531%20Lonely%20Pixel%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lonely-pixel-i/description/
+
+func findLonelyPixel(picture [][]byte) (ans int) {
+	rows := make([]int, len(picture))
+	cols := make([]int, len(picture[0]))
+	for i, row := range picture {
+		for j, x := range row {
+			if x == 'B' {
+				rows[i]++
+				cols[j]++
+			}
+		}
+	}
+	for i, row := range picture {
+		for j, x := range row {
+			if x == 'B' && rows[i] == 1 && cols[j] == 1 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[531 Lonely Pixel I.rs](./531%20Lonely%20Pixel%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lonely-pixel-i/description/
+
+impl Solution {
+    pub fn find_lonely_pixel(pictures: Vec<Vec<char>>) -> i32 {
+        let n = pictures.len();
+        let m = pictures[0].len();
+        let mut rows = vec![0; n];
+        let mut cols = vec![0; m];
+        for i in 0..n {
+            for j in 0..m {
+                if pictures[i][j] == 'B' {
+                    rows[i] += 1;
+                    cols[j] += 1;
+                }
+            }
+        }
+        let mut res = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if pictures[i][j] == 'B' && rows[i] == 1 && cols[j] == 1 {
+                    res += 1;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #531](https://leetcode.cn/problems/lonely-pixel-i/description/) · [LeetCode #531](https://leetcode.com/problems/lonely-pixel-i/description/)。

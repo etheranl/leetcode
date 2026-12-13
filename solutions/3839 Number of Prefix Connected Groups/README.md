@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-prefix-connected-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-prefix-connected-groups/description/) · [源码文件](./3839%20Number%20of%20Prefix%20Connected%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-prefix-connected-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-prefix-connected-groups/description/) | 源码：[JavaScript](./3839%20Number%20of%20Prefix%20Connected%20Groups.js) · [Go](./3839%20Number%20of%20Prefix%20Connected%20Groups.go) · [Rust](./3839%20Number%20of%20Prefix%20Connected%20Groups.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3839 Number of Prefix Connected Groups.js](./3839%20Number%20of%20Prefix%20Connected%20Groups.js)
 
 ```javascript
@@ -174,9 +176,65 @@ function prefixConnected(words, k) {
 }
 ```
 
+### Go
+
+> 源码：[3839 Number of Prefix Connected Groups.go](./3839%20Number%20of%20Prefix%20Connected%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-prefix-connected-groups/description/
+
+func prefixConnected(words []string, k int) int {
+	cnt := make(map[string]int)
+	for _, w := range words {
+		if len(w) >= k {
+			cnt[w[:k]]++
+		}
+	}
+	ans := 0
+	for _, v := range cnt {
+		if v > 1 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3839 Number of Prefix Connected Groups.rs](./3839%20Number%20of%20Prefix%20Connected%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-prefix-connected-groups/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn prefix_connected(words: Vec<String>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut counts = HashMap::new();
+
+        for word in &words {
+            if let Some(prefix) = word.as_bytes().get(..k) {
+                match counts.entry(prefix) {
+                    Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() = true,
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert(false);
+                    }
+                }
+            }
+        }
+
+        counts.values().copied().map(i32::from).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3839](https://leetcode.cn/problems/number-of-prefix-connected-groups/description/) · [LeetCode #3839](https://leetcode.com/problems/number-of-prefix-connected-groups/description/)。

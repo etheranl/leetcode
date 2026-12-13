@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/) · [源码文件](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/) | 源码：[JavaScript](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.js) · [Go](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.go) · [Rust](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2996 Smallest Missing Integer Greater Than Sequential Prefix Sum.js](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.js)
 
 ```javascript
@@ -115,9 +117,69 @@ var missingInteger = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2996 Smallest Missing Integer Greater Than Sequential Prefix Sum.go](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/
+
+func missingInteger(nums []int) int {
+	s := nums[0]
+	for j := 1; j < len(nums) && nums[j] == nums[j-1]+1; j++ {
+		s += nums[j]
+	}
+
+	const m = 51
+	st := make([]bool, m)
+	for _, x := range nums {
+		st[x] = true
+	}
+
+	for s < m && st[s] {
+		s++
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[2996 Smallest Missing Integer Greater Than Sequential Prefix Sum.rs](./2996%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/
+
+impl Solution {
+    pub fn missing_integer(nums: Vec<i32>) -> i32 {
+        let mut s = nums[0];
+
+        for j in 1..nums.len() {
+            if nums[j] != nums[j - 1] + 1 {
+                break;
+            }
+            s += nums[j];
+        }
+
+        const M: usize = 51;
+        let mut st = [false; M];
+
+        for &x in &nums {
+            st[x as usize] = true;
+        }
+
+        while s < M as i32 && st[s as usize] {
+            s += 1;
+        }
+
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2996](https://leetcode.cn/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/) · [LeetCode #2996](https://leetcode.com/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/description/)。

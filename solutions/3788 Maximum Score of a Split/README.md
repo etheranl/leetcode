@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-split/description/) · [源码文件](./3788%20Maximum%20Score%20of%20a%20Split.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-split/description/) | 源码：[JavaScript](./3788%20Maximum%20Score%20of%20a%20Split.js) · [Go](./3788%20Maximum%20Score%20of%20a%20Split.go) · [Rust](./3788%20Maximum%20Score%20of%20a%20Split.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3788 Maximum Score of a Split.js](./3788%20Maximum%20Score%20of%20a%20Split.js)
 
 ```javascript
@@ -141,9 +143,59 @@ function maximumScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3788 Maximum Score of a Split.go](./3788%20Maximum%20Score%20of%20a%20Split.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-split/description/
+
+func maximumScore(nums []int) int64 {
+	n := len(nums)
+	suf := make([]int64, n)
+	suf[n-1] = int64(nums[n-1])
+	for i := n - 2; i >= 0; i-- {
+		suf[i] = min(int64(nums[i]), suf[i+1])
+	}
+	var pre int64 = 0
+	var ans int64 = math.MinInt64
+	for i := 0; i < n-1; i++ {
+		pre += int64(nums[i])
+		ans = max(ans, pre-suf[i+1])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3788 Maximum Score of a Split.rs](./3788%20Maximum%20Score%20of%20a%20Split.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-split/description/
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut suf = vec![0i64; n];
+        suf[n - 1] = nums[n - 1] as i64;
+        for i in (0..n - 1).rev() {
+            suf[i] = suf[i + 1].min(nums[i] as i64);
+        }
+        let mut pre = 0i64;
+        let mut ans = i64::MIN;
+        for i in 0..n - 1 {
+            pre += nums[i] as i64;
+            ans = ans.max(pre - suf[i + 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3788](https://leetcode.cn/problems/maximum-score-of-a-split/description/) · [LeetCode #3788](https://leetcode.com/problems/maximum-score-of-a-split/description/)。

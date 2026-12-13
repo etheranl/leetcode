@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-movie-rental-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-movie-rental-system/description/) · [源码文件](./1912%20Design%20Movie%20Rental%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-movie-rental-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-movie-rental-system/description/) | 源码：[JavaScript](./1912%20Design%20Movie%20Rental%20System.js) · [Go](./1912%20Design%20Movie%20Rental%20System.go) · [Rust](./1912%20Design%20Movie%20Rental%20System.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1912 Design Movie Rental System.js](./1912%20Design%20Movie%20Rental%20System.js)
 
@@ -301,10 +303,208 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1912 Design Movie Rental System.go](./1912%20Design%20Movie%20Rental%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-movie-rental-system/description/
+
+type MovieRentingSystem struct {
+	available map[int]*treeset.Set // movie -> (price, shop)
+	priceMap  map[int64]int
+	rented    *treeset.Set // (price, shop, movie)
+}
+
+func Constructor(n int, entries [][]int) MovieRentingSystem {
+	// comparator for (price, shop)
+	cmpAvail := func(a, b any) int {
+		x := a.([2]int)
+		y := b.([2]int)
+		if x[0] != y[0] {
+			return x[0] - y[0]
+		}
+		return x[1] - y[1]
+	}
+	// comparator for (price, shop, movie)
+	cmpRented := func(a, b any) int {
+		x := a.([3]int)
+		y := b.([3]int)
+		if x[0] != y[0] {
+			return x[0] - y[0]
+		}
+		if x[1] != y[1] {
+			return x[1] - y[1]
+		}
+		return x[2] - y[2]
+	}
+
+	mrs := MovieRentingSystem{
+		available: make(map[int]*treeset.Set),
+		priceMap:  make(map[int64]int),
+		rented:    treeset.NewWith(cmpRented),
+	}
+
+	for _, e := range entries {
+		shop, movie, price := e[0], e[1], e[2]
+		if _, ok := mrs.available[movie]; !ok {
+			mrs.available[movie] = treeset.NewWith(cmpAvail)
+		}
+		mrs.available[movie].Add([2]int{price, shop})
+		mrs.priceMap[f(shop, movie)] = price
+	}
+
+	return mrs
+}
+
+func (this *MovieRentingSystem) Search(movie int) []int {
+	res := []int{}
+	if _, ok := this.available[movie]; !ok {
+		return res
+	}
+	it := this.available[movie].Iterator()
+	it.Begin()
+	cnt := 0
+	for it.Next() && cnt < 5 {
+		pair := it.Value().([2]int)
+		res = append(res, pair[1])
+		cnt++
+	}
+	return res
+}
+
+func (this *MovieRentingSystem) Rent(shop int, movie int) {
+	price := this.priceMap[f(shop, movie)]
+	this.available[movie].Remove([2]int{price, shop})
+	this.rented.Add([3]int{price, shop, movie})
+}
+
+func (this *MovieRentingSystem) Drop(shop int, movie int) {
+	price := this.priceMap[f(shop, movie)]
+	this.rented.Remove([3]int{price, shop, movie})
+	this.available[movie].Add([2]int{price, shop})
+}
+
+func (this *MovieRentingSystem) Report() [][]int {
+	res := [][]int{}
+	it := this.rented.Iterator()
+	it.Begin()
+	cnt := 0
+	for it.Next() && cnt < 5 {
+		t := it.Value().([3]int)
+		res = append(res, []int{t[1], t[2]})
+		cnt++
+	}
+	return res
+}
+
+func f(shop, movie int) int64 {
+	return (int64(shop) << 30) | int64(movie)
+}
+
+/**
+ * Your MovieRentingSystem object will be instantiated and called as such:
+ * obj := Constructor(n, entries);
+ * param_1 := obj.Search(movie);
+ * obj.Rent(shop,movie);
+ * obj.Drop(shop,movie);
+ * param_4 := obj.Report();
+ */
+```
+
+### Rust
+
+> 源码：[1912 Design Movie Rental System.rs](./1912%20Design%20Movie%20Rental%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-movie-rental-system/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{BTreeSet, HashMap};
+
+struct MovieState {
+    unrented: BTreeSet<(u32, u32)>,
+    prices: HashMap<u32, u32>,
+}
+
+pub struct MovieRentingSystem {
+    unrented: HashMap<u32, MovieState>,
+    rented: BTreeSet<(u32, u32, u32)>,
+}
+
+impl MovieRentingSystem {
+    fn new(n: i32, entries: Vec<Vec<i32>>) -> Self {
+        let _ = n;
+        let mut unrented = HashMap::<u32, MovieState>::new();
+
+        for entry in entries {
+            let [shop, movie, price] = <[_; 3]>::map(entry.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            match unrented.entry(movie) {
+                Entry::Occupied(entry) => {
+                    let state = entry.into_mut();
+
+                    state.unrented.insert((price, shop));
+                    state.prices.insert(shop, price);
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(MovieState {
+                        unrented: BTreeSet::from([(price, shop)]),
+                        prices: HashMap::from([(shop, price)]),
+                    });
+                }
+            }
+        }
+
+        Self {
+            unrented,
+            rented: BTreeSet::new(),
+        }
+    }
+
+    fn search(&self, movie: i32) -> Vec<i32> {
+        let mut result = Vec::new();
+
+        if let Some(state) = self.unrented.get(&movie.cast_unsigned()) {
+            result.extend(state.unrented.iter().take(5).map(|&(_, shop)| shop as i32));
+        }
+
+        result
+    }
+
+    fn rent(&mut self, shop: i32, movie: i32) {
+        let (shop, movie) = (shop.cast_unsigned(), movie.cast_unsigned());
+        let state = self.unrented.get_mut(&movie).unwrap();
+        let price = state.prices[&shop];
+
+        state.unrented.remove(&(price, shop));
+        self.rented.insert((price, shop, movie));
+    }
+
+    fn drop(&mut self, shop: i32, movie: i32) {
+        let (shop, movie) = (shop.cast_unsigned(), movie.cast_unsigned());
+        let state = self.unrented.get_mut(&movie).unwrap();
+        let price = state.prices[&shop];
+
+        state.unrented.insert((price, shop));
+        self.rented.remove(&(price, shop, movie));
+    }
+
+    fn report(&self) -> Vec<Vec<i32>> {
+        self.rented
+            .iter()
+            .take(5)
+            .map(|&(_, shop, movie)| vec![shop as _, movie as _])
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1912](https://leetcode.cn/problems/design-movie-rental-system/description/) · [LeetCode #1912](https://leetcode.com/problems/design-movie-rental-system/description/)。

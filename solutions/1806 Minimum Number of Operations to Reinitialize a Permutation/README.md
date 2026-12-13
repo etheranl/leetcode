@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/) · [源码文件](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/) | 源码：[JavaScript](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.js) · [Go](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.go) · [Rust](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1806 Minimum Number of Operations to Reinitialize a Permutation.js](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.js)
 
 ```javascript
@@ -148,10 +150,68 @@ var reinitializePermutation = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1806 Minimum Number of Operations to Reinitialize a Permutation.go](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/
+
+func reinitializePermutation(n int) (ans int) {
+	for i := 1; ; {
+		ans++
+		if i < (n >> 1) {
+			i <<= 1
+		} else {
+			i = (i-(n>>1))<<1 | 1
+		}
+		if i == 1 {
+			return ans
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1806 Minimum Number of Operations to Reinitialize a Permutation.rs](./1806%20Minimum%20Number%20of%20Operations%20to%20Reinitialize%20a%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/
+
+impl Solution {
+    pub fn reinitialize_permutation(n: i32) -> i32 {
+        let n = n as u16;
+
+        if n == 2 {
+            1
+        } else {
+            let modulus = n - 1;
+            let mut result = 2;
+            let mut i = 4_u16;
+
+            loop {
+                i = i.checked_sub(modulus).unwrap_or(i);
+
+                if i == 1 {
+                    break;
+                }
+
+                result += 1;
+                i *= 2;
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1806](https://leetcode.cn/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/) · [LeetCode #1806](https://leetcode.com/problems/minimum-number-of-operations-to-reinitialize-a-permutation/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`数组`、`哈希表`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) · [源码文件](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) | 源码：[JavaScript](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.js) · [Go](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.go) · [Rust](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[105 Construct Binary Tree from Preorder and Inorder Traversal.js](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.js)
 
 ```javascript
@@ -138,9 +140,101 @@ var buildTree = function (preorder, inorder) {
 };
 ```
 
+### Go
+
+> 源码：[105 Construct Binary Tree from Preorder and Inorder Traversal.go](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func buildTree(preorder []int, inorder []int) *TreeNode {
+	d := map[int]int{}
+	for i, x := range inorder {
+		d[x] = i
+	}
+	var dfs func(i, j, n int) *TreeNode
+	dfs = func(i, j, n int) *TreeNode {
+		if n <= 0 {
+			return nil
+		}
+		v := preorder[i]
+		k := d[v]
+		l := dfs(i+1, j, k-j)
+		r := dfs(i+1+k-j, k+1, n-1-(k-j))
+		return &TreeNode{v, l, r}
+	}
+	return dfs(0, 0, len(preorder))
+}
+```
+
+### Rust
+
+> 源码：[105 Construct Binary Tree from Preorder and Inorder Traversal.rs](./105%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+impl Solution {
+    pub fn build_tree(preorder: Vec<i32>, inorder: Vec<i32>) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut d = HashMap::new();
+        for (i, &x) in inorder.iter().enumerate() {
+            d.insert(x, i);
+        }
+        Self::dfs(&preorder, &d, 0, 0, preorder.len())
+    }
+
+    pub fn dfs(
+        preorder: &Vec<i32>,
+        d: &HashMap<i32, usize>,
+        i: usize,
+        j: usize,
+        n: usize,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        if n <= 0 {
+            return None;
+        }
+        let v = preorder[i];
+        let k = d[&v];
+        let mut root = TreeNode::new(v);
+        root.left = Self::dfs(preorder, d, i + 1, j, k - j);
+        root.right = Self::dfs(preorder, d, i + k - j + 1, k + 1, n - k + j - 1);
+        Some(Rc::new(RefCell::new(root)))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #105](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) · [LeetCode #105](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/)。

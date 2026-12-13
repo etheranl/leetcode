@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-day-where-you-can-still-cross/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-day-where-you-can-still-cross/description/) · [源码文件](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-day-where-you-can-still-cross/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-day-where-you-can-still-cross/description/) | 源码：[JavaScript](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.js) · [Go](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.go) · [Rust](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1970 Last Day Where You Can Still Cross.js](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.js)
 
 ```javascript
@@ -180,9 +182,127 @@ function latestDayToCross(row, col, cells) {
 }
 ```
 
+### Go
+
+> 源码：[1970 Last Day Where You Can Still Cross.go](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-day-where-you-can-still-cross/description/
+
+func latestDayToCross(row int, col int, cells [][]int) int {
+	l, r := 1, len(cells)
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	check := func(k int) bool {
+		g := make([][]int, row)
+		for i := range g {
+			g[i] = make([]int, col)
+		}
+		for i := 0; i < k; i++ {
+			g[cells[i][0]-1][cells[i][1]-1] = 1
+		}
+		q := [][2]int{}
+		for j := 0; j < col; j++ {
+			if g[0][j] == 0 {
+				g[0][j] = 1
+				q = append(q, [2]int{0, j})
+			}
+		}
+		for len(q) > 0 {
+			x, y := q[0][0], q[0][1]
+			q = q[1:]
+			if x == row-1 {
+				return true
+			}
+			for i := 0; i < 4; i++ {
+				nx, ny := x+dirs[i], y+dirs[i+1]
+				if nx >= 0 && nx < row && ny >= 0 && ny < col && g[nx][ny] == 0 {
+					g[nx][ny] = 1
+					q = append(q, [2]int{nx, ny})
+				}
+			}
+		}
+		return false
+	}
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[1970 Last Day Where You Can Still Cross.rs](./1970%20Last%20Day%20Where%20You%20Can%20Still%20Cross.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-day-where-you-can-still-cross/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn latest_day_to_cross(row: i32, col: i32, cells: Vec<Vec<i32>>) -> i32 {
+        let mut l: i32 = 1;
+        let mut r: i32 = cells.len() as i32;
+        let m = row as usize;
+        let n = col as usize;
+
+        let check = |k: i32, cells: &Vec<Vec<i32>>| -> bool {
+            let mut g = vec![vec![0i32; n]; m];
+            for i in 0..k as usize {
+                let x = (cells[i][0] - 1) as usize;
+                let y = (cells[i][1] - 1) as usize;
+                g[x][y] = 1;
+            }
+            let dirs = [-1, 0, 1, 0, -1];
+            let mut q: VecDeque<(usize, usize)> = VecDeque::new();
+            for j in 0..n {
+                if g[0][j] == 0 {
+                    q.push_back((0, j));
+                    g[0][j] = 1;
+                }
+            }
+            while let Some((x, y)) = q.pop_front() {
+                if x == m - 1 {
+                    return true;
+                }
+                for i in 0..4 {
+                    let nx = x as i32 + dirs[i];
+                    let ny = y as i32 + dirs[i + 1];
+                    if nx >= 0
+                        && nx < m as i32
+                        && ny >= 0
+                        && ny < n as i32
+                        && g[nx as usize][ny as usize] == 0
+                    {
+                        q.push_back((nx as usize, ny as usize));
+                        g[nx as usize][ny as usize] = 1;
+                    }
+                }
+            }
+            false
+        };
+
+        while l < r {
+            let mid = (l + r + 1) >> 1;
+            if check(mid, &cells) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1970](https://leetcode.cn/problems/last-day-where-you-can-still-cross/description/) · [LeetCode #1970](https://leetcode.com/problems/last-day-where-you-can-still-cross/description/)。

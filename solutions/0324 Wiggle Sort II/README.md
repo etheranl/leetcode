@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`分治`、`快速选择`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/wiggle-sort-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-sort-ii/description/) · [源码文件](./324%20Wiggle%20Sort%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/wiggle-sort-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/wiggle-sort-ii/description/) | 源码：[JavaScript](./324%20Wiggle%20Sort%20II.js) · [Go](./324%20Wiggle%20Sort%20II.go) · [Rust](./324%20Wiggle%20Sort%20II.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[324 Wiggle Sort II.js](./324%20Wiggle%20Sort%20II.js)
 
 ```javascript
@@ -96,9 +98,59 @@ var wiggleSort = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[324 Wiggle Sort II.go](./324%20Wiggle%20Sort%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/wiggle-sort-ii/description/
+
+func wiggleSort(nums []int) {
+	n := len(nums)
+	arr := make([]int, n)
+	copy(arr, nums)
+	sort.Ints(arr)
+	i, j := (n-1)>>1, n-1
+	for k := 0; k < n; k++ {
+		if k%2 == 0 {
+			nums[k] = arr[i]
+			i--
+		} else {
+			nums[k] = arr[j]
+			j--
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[324 Wiggle Sort II.rs](./324%20Wiggle%20Sort%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/wiggle-sort-ii/description/
+
+impl Solution {
+    pub fn wiggle_sort(nums: &mut Vec<i32>) {
+        let n = nums.len();
+        let mut arr = nums.clone();
+        arr.sort_unstable();
+        let mid = (n - 1) >> 1;
+        for (k, slot) in nums.iter_mut().enumerate() {
+            if k % 2 == 0 {
+                *slot = arr[mid - k / 2];
+            } else {
+                *slot = arr[n - 1 - k / 2];
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #324](https://leetcode.cn/problems/wiggle-sort-ii/description/) · [LeetCode #324](https://leetcode.com/problems/wiggle-sort-ii/description/)。

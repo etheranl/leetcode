@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`冒泡排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sorting-the-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorting-the-sentence/description/) · [源码文件](./1859%20Sorting%20the%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/sorting-the-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorting-the-sentence/description/) | 源码：[JavaScript](./1859%20Sorting%20the%20Sentence.js) · [Go](./1859%20Sorting%20the%20Sentence.go) · [Rust](./1859%20Sorting%20the%20Sentence.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1859 Sorting the Sentence.js](./1859%20Sorting%20the%20Sentence.js)
 
 ```javascript
@@ -107,9 +109,64 @@ var sortSentence = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1859 Sorting the Sentence.go](./1859%20Sorting%20the%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sorting-the-sentence/description/
+
+func sortSentence(s string) string {
+	ws := strings.Split(s, " ")
+	ans := make([]string, len(ws))
+	for _, w := range ws {
+		ans[w[len(w)-1]-'1'] = w[:len(w)-1]
+	}
+	return strings.Join(ans, " ")
+}
+```
+
+### Rust
+
+> 源码：[1859 Sorting the Sentence.rs](./1859%20Sorting%20the%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sorting-the-sentence/description/
+
+impl Solution {
+    pub fn sort_sentence(s: String) -> String {
+        let mut words = [""; 9];
+
+        for word in s.split(' ') {
+            let cut = word.len() - 1;
+            let index = usize::from(word.as_bytes()[cut]) - usize::from(b'0') - 1;
+            let word = &word[..cut];
+
+            words[index] = word;
+        }
+
+        let mut result = String::with_capacity(s.len());
+
+        result.push_str(words[0]);
+
+        for &word in &words[1..] {
+            if word.is_empty() {
+                break;
+            }
+
+            result.push(' ');
+            result.push_str(word);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1859](https://leetcode.cn/problems/sorting-the-sentence/description/) · [LeetCode #1859](https://leetcode.com/problems/sorting-the-sentence/description/)。

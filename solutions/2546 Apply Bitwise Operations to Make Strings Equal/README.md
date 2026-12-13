@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-bitwise-operations-to-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-bitwise-operations-to-make-strings-equal/description/) · [源码文件](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-bitwise-operations-to-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-bitwise-operations-to-make-strings-equal/description/) | 源码：[JavaScript](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.js) · [Go](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.go) · [Rust](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2546 Apply Bitwise Operations to Make Strings Equal.js](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.js)
 
 ```javascript
@@ -105,9 +107,35 @@ function makeStringsEqual(s, target) {
 }
 ```
 
+### Go
+
+> 源码：[2546 Apply Bitwise Operations to Make Strings Equal.go](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-bitwise-operations-to-make-strings-equal/description/
+
+func makeStringsEqual(s string, target string) bool {
+	return strings.Contains(s, "1") == strings.Contains(target, "1")
+}
+```
+
+### Rust
+
+> 源码：[2546 Apply Bitwise Operations to Make Strings Equal.rs](./2546%20Apply%20Bitwise%20Operations%20to%20Make%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-bitwise-operations-to-make-strings-equal/description/
+
+impl Solution {
+    pub fn make_strings_equal(s: String, target: String) -> bool {
+        s.contains('1') == target.contains('1')
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2546](https://leetcode.cn/problems/apply-bitwise-operations-to-make-strings-equal/description/) · [LeetCode #2546](https://leetcode.com/problems/apply-bitwise-operations-to-make-strings-equal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`数组`、`动态规划`、`枚举`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-increasing-quadruplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-increasing-quadruplets/description/) · [源码文件](./2552%20Count%20Increasing%20Quadruplets.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-increasing-quadruplets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-increasing-quadruplets/description/) | 源码：[JavaScript](./2552%20Count%20Increasing%20Quadruplets.js) · [Go](./2552%20Count%20Increasing%20Quadruplets.go) · [Rust](./2552%20Count%20Increasing%20Quadruplets.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2552 Count Increasing Quadruplets.js](./2552%20Count%20Increasing%20Quadruplets.js)
 
 ```javascript
@@ -134,9 +136,75 @@ var countQuadruplets = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2552 Count Increasing Quadruplets.go](./2552%20Count%20Increasing%20Quadruplets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-increasing-quadruplets/description/
+
+func countQuadruplets(nums []int) int64 {
+	n := len(nums)
+	f := make([][]int, n)
+	g := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		g[i] = make([]int, n)
+	}
+	for j := 1; j < n-2; j++ {
+		cnt := 0
+		for l := j + 1; l < n; l++ {
+			if nums[l] > nums[j] {
+				cnt++
+			}
+		}
+		for k := j + 1; k < n-1; k++ {
+			if nums[j] > nums[k] {
+				f[j][k] = cnt
+			} else {
+				cnt--
+			}
+		}
+	}
+	ans := 0
+	for k := 2; k < n-1; k++ {
+		cnt := 0
+		for i := 0; i < k; i++ {
+			if nums[i] < nums[k] {
+				cnt++
+			}
+		}
+		for j := k - 1; j > 0; j-- {
+			if nums[j] > nums[k] {
+				g[j][k] = cnt
+				ans += f[j][k] * g[j][k]
+			} else {
+				cnt--
+			}
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2552 Count Increasing Quadruplets.rs](./2552%20Count%20Increasing%20Quadruplets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-increasing-quadruplets/description/
+
+impl Solution {
+    pub fn count_quadruplets(nums: Vec<i32>) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2552](https://leetcode.cn/problems/count-increasing-quadruplets/description/) · [LeetCode #2552](https://leetcode.com/problems/count-increasing-quadruplets/description/)。

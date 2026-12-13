@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/move-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-zeroes/description/) · [源码文件](./283%20Move%20Zeroes.js)
+> [力扣中文题面](https://leetcode.cn/problems/move-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-zeroes/description/) | 源码：[JavaScript](./283%20Move%20Zeroes.js) · [Go](./283%20Move%20Zeroes.go) · [Rust](./283%20Move%20Zeroes.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[283 Move Zeroes.js](./283%20Move%20Zeroes.js)
 
 ```javascript
@@ -121,9 +123,48 @@ var moveZeroes = function (nums) {
 moveZeroes([0, 0, 1])
 ```
 
+### Go
+
+> 源码：[283 Move Zeroes.go](./283%20Move%20Zeroes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/move-zeroes/description/
+
+func moveZeroes(nums []int) {
+	k := 0
+	for i, x := range nums {
+		if x != 0 {
+			nums[i], nums[k] = nums[k], nums[i]
+			k++
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[283 Move Zeroes.rs](./283%20Move%20Zeroes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/move-zeroes/description/
+
+impl Solution {
+    pub fn move_zeroes(nums: &mut Vec<i32>) {
+        let mut k = 0;
+        let n = nums.len();
+        for i in 0..n {
+            if nums[i] != 0 {
+                nums.swap(i, k);
+                k += 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #283](https://leetcode.cn/problems/move-zeroes/description/) · [LeetCode #283](https://leetcode.com/problems/move-zeroes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-islands-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-islands-ii/description/) · [源码文件](./305%20Number%20of%20Islands%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-islands-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-islands-ii/description/) | 源码：[JavaScript](./305%20Number%20of%20Islands%20II.js) · [Go](./305%20Number%20of%20Islands%20II.go) · [Rust](./305%20Number%20of%20Islands%20II.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[305 Number of Islands II.js](./305%20Number%20of%20Islands%20II.js)
 
 ```javascript
@@ -176,9 +178,171 @@ function numIslands2(m, n, positions) {
 }
 ```
 
+### Go
+
+> 源码：[305 Number of Islands II.go](./305%20Number%20of%20Islands%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-islands-ii/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func numIslands2(m int, n int, positions [][]int) (ans []int) {
+	uf := newUnionFind(m * n)
+	grid := make([][]int, m)
+	for i := range grid {
+		grid[i] = make([]int, n)
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	cnt := 0
+	for _, p := range positions {
+		i, j := p[0], p[1]
+		if grid[i][j] == 1 {
+			ans = append(ans, cnt)
+			continue
+		}
+		grid[i][j] = 1
+		cnt++
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 && uf.union(i*n+j, x*n+y) {
+				cnt--
+			}
+		}
+		ans = append(ans, cnt)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[305 Number of Islands II.rs](./305%20Number%20of%20Islands%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-islands-ii/description/
+
+struct UnionFind {
+    parent: Vec<usize>,
+    n: usize,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let parent = (0..n).collect();
+        UnionFind { parent, n }
+    }
+    fn find(&mut self, i: usize) -> usize {
+        let j = self.parent[i];
+        if i == j {
+            i
+        } else {
+            let k = self.find(j);
+            self.parent[i] = k;
+            k
+        }
+    }
+
+    fn union(&mut self, i: usize, j: usize) -> bool {
+        let i = self.find(i);
+        let j = self.find(j);
+        if i != j {
+            self.parent[i] = j;
+            self.n -= 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+impl Solution {
+    pub fn num_islands2(m: i32, n: i32, positions: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = m as usize;
+        let n = n as usize;
+        let mut uf = UnionFind::new(m * n);
+        let mut grid = vec![vec![0; n]; m];
+        let mut group = 0;
+        let mut res = vec![];
+        for position in positions {
+            let r = position[0] as usize;
+            let c = position[1] as usize;
+            let i = r * n + c;
+            if grid[r][c] == 1 {
+                res.push(group);
+                continue;
+            }
+            grid[r][c] = 1;
+            group += 1;
+            if r > 0 && grid[r - 1][c] == 1 {
+                let j = (r - 1) * n + c;
+                if uf.union(i, j) {
+                    group -= 1;
+                }
+            }
+            if c > 0 && grid[r][c - 1] == 1 {
+                let j = r * n + c - 1;
+                if uf.union(i, j) {
+                    group -= 1;
+                }
+            }
+            if r + 1 < m && grid[r + 1][c] == 1 {
+                let j = (r + 1) * n + c;
+                if uf.union(i, j) {
+                    group -= 1;
+                }
+            }
+            if c + 1 < n && grid[r][c + 1] == 1 {
+                let j = r * n + c + 1;
+                if uf.union(i, j) {
+                    group -= 1;
+                }
+            }
+            res.push(group);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #305](https://leetcode.cn/problems/number-of-islands-ii/description/) · [LeetCode #305](https://leetcode.com/problems/number-of-islands-ii/description/)。

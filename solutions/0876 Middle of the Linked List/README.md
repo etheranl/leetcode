@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/middle-of-the-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/middle-of-the-linked-list/description/) · [源码文件](./876%20Middle%20of%20the%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/middle-of-the-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/middle-of-the-linked-list/description/) | 源码：[JavaScript](./876%20Middle%20of%20the%20Linked%20List.js) · [Go](./876%20Middle%20of%20the%20Linked%20List.go) · [Rust](./876%20Middle%20of%20the%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[876 Middle of the Linked List.js](./876%20Middle%20of%20the%20Linked%20List.js)
 
 ```javascript
@@ -110,9 +112,68 @@ function middleNode(head) {
 }
 ```
 
+### Go
+
+> 源码：[876 Middle of the Linked List.go](./876%20Middle%20of%20the%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/middle-of-the-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func middleNode(head *ListNode) *ListNode {
+	slow, fast := head, head
+	for fast != nil && fast.Next != nil {
+		slow, fast = slow.Next, fast.Next.Next
+	}
+	return slow
+}
+```
+
+### Rust
+
+> 源码：[876 Middle of the Linked List.rs](./876%20Middle%20of%20the%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/middle-of-the-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn middle_node(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut slow = &head;
+        let mut fast = &head;
+        while fast.is_some() && fast.as_ref().unwrap().next.is_some() {
+            slow = &slow.as_ref().unwrap().next;
+            fast = &fast.as_ref().unwrap().next.as_ref().unwrap().next;
+        }
+        slow.clone()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #876](https://leetcode.cn/problems/middle-of-the-linked-list/description/) · [LeetCode #876](https://leetcode.com/problems/middle-of-the-linked-list/description/)。

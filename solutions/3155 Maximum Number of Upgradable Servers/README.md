@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-upgradable-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-upgradable-servers/description/) · [源码文件](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-upgradable-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-upgradable-servers/description/) | 源码：[JavaScript](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.js) · [Go](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.go) · [Rust](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3155 Maximum Number of Upgradable Servers.js](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.js)
 
 ```javascript
@@ -119,9 +121,53 @@ function maxUpgrades(count, upgrade, sell, money) {
 }
 ```
 
+### Go
+
+> 源码：[3155 Maximum Number of Upgradable Servers.go](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-upgradable-servers/description/
+
+func maxUpgrades(count []int, upgrade []int, sell []int, money []int) (ans []int) {
+	for i, cnt := range count {
+		ans = append(ans, min(cnt, (cnt*sell[i]+money[i])/(upgrade[i]+sell[i])))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3155 Maximum Number of Upgradable Servers.rs](./3155%20Maximum%20Number%20of%20Upgradable%20Servers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-upgradable-servers/description/
+
+impl Solution {
+    pub fn max_upgrades(
+        count: Vec<i32>,
+        upgrade: Vec<i32>,
+        sell: Vec<i32>,
+        money: Vec<i32>,
+    ) -> Vec<i32> {
+        count
+            .into_iter()
+            .enumerate()
+            .map(|(i, cnt)| {
+                let c = cnt as i64;
+                let s = sell[i] as i64;
+                let u = upgrade[i] as i64;
+                let m = money[i] as i64;
+                c.min((c * s + m) / (u + s)) as i32
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3155](https://leetcode.cn/problems/maximum-number-of-upgradable-servers/description/) · [LeetCode #3155](https://leetcode.com/problems/maximum-number-of-upgradable-servers/description/)。

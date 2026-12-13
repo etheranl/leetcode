@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-arrange-a-binary-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/description/) · [源码文件](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-arrange-a-binary-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/description/) | 源码：[JavaScript](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.js) · [Go](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.go) · [Rust](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1536 Minimum Swaps to Arrange a Binary Grid.js](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.js)
 
 ```javascript
@@ -140,9 +142,96 @@ function minSwaps(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1536 Minimum Swaps to Arrange a Binary Grid.go](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/description/
+
+func minSwaps(grid [][]int) (ans int) {
+	n := len(grid)
+	pos := make([]int, n)
+	for i := range pos {
+		pos[i] = -1
+	}
+	for i := 0; i < n; i++ {
+		for j := n - 1; j >= 0; j-- {
+			if grid[i][j] == 1 {
+				pos[i] = j
+				break
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		k := -1
+		for j := i; j < n; j++ {
+			if pos[j] <= i {
+				ans += j - i
+				k = j
+				break
+			}
+		}
+		if k == -1 {
+			return -1
+		}
+		for ; k > i; k-- {
+			pos[k], pos[k-1] = pos[k-1], pos[k]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1536 Minimum Swaps to Arrange a Binary Grid.rs](./1536%20Minimum%20Swaps%20to%20Arrange%20a%20Binary%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/description/
+
+impl Solution {
+    pub fn min_swaps(grid: Vec<Vec<i32>>) -> i32 {
+        let mut values = grid
+            .into_iter()
+            .map(|row| {
+                let mut iter = row.iter().copied();
+                let mut count = 0_u8;
+
+                while iter.next_back() == Some(0) {
+                    count += 1;
+                }
+
+                count
+            })
+            .collect::<Box<_>>();
+
+        let n = values.len();
+        let mut min = n as u8;
+        let mut result = 0;
+
+        for i in 0..n {
+            let window = &mut values[i..];
+
+            min -= 1;
+
+            if let Some(j) = window.iter().position(|&value| value >= min) {
+                result += j;
+                window[..=j].rotate_right(1);
+            } else {
+                return -1;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1536](https://leetcode.cn/problems/minimum-swaps-to-arrange-a-binary-grid/description/) · [LeetCode #1536](https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/description/)。

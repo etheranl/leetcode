@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-1d-array-into-2d-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-1d-array-into-2d-array/description/) · [源码文件](./2022%20Convert%201D%20Array%20Into%202D%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-1d-array-into-2d-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-1d-array-into-2d-array/description/) | 源码：[JavaScript](./2022%20Convert%201D%20Array%20Into%202D%20Array.js) · [Go](./2022%20Convert%201D%20Array%20Into%202D%20Array.go) · [Rust](./2022%20Convert%201D%20Array%20Into%202D%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2022 Convert 1D Array Into 2D Array.js](./2022%20Convert%201D%20Array%20Into%202D%20Array.js)
 
 ```javascript
@@ -132,9 +134,51 @@ var construct2DArray = function (original, m, n) {
 };
 ```
 
+### Go
+
+> 源码：[2022 Convert 1D Array Into 2D Array.go](./2022%20Convert%201D%20Array%20Into%202D%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-1d-array-into-2d-array/description/
+
+func construct2DArray(original []int, m int, n int) (ans [][]int) {
+	if m*n != len(original) {
+		return [][]int{}
+	}
+	for i := 0; i < m*n; i += n {
+		ans = append(ans, original[i:i+n])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2022 Convert 1D Array Into 2D Array.rs](./2022%20Convert%201D%20Array%20Into%202D%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-1d-array-into-2d-array/description/
+
+impl Solution {
+    pub fn construct2_d_array(original: Vec<i32>, m: i32, n: i32) -> Vec<Vec<i32>> {
+        let m = m.cast_unsigned() as usize;
+        let n = n.cast_unsigned() as usize;
+
+        let mut result = Vec::new();
+
+        if m * n == original.len() {
+            result.extend(original.chunks_exact(n).map(Vec::from));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2022](https://leetcode.cn/problems/convert-1d-array-into-2d-array/description/) · [LeetCode #2022](https://leetcode.com/problems/convert-1d-array-into-2d-array/description/)。

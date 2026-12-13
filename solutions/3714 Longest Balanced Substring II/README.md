@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-ii/description/) · [源码文件](./3714%20Longest%20Balanced%20Substring%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-ii/description/) | 源码：[JavaScript](./3714%20Longest%20Balanced%20Substring%20II.js) · [Go](./3714%20Longest%20Balanced%20Substring%20II.go) · [Rust](./3714%20Longest%20Balanced%20Substring%20II.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3714 Longest Balanced Substring II.js](./3714%20Longest%20Balanced%20Substring%20II.js)
 
 ```javascript
@@ -206,9 +208,202 @@ function key(x, y) {
 }
 ```
 
+### Go
+
+> 源码：[3714 Longest Balanced Substring II.go](./3714%20Longest%20Balanced%20Substring%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-ii/description/
+
+func longestBalanced(s string) int {
+	x := calc1(s)
+	y := max(calc2(s, 'a', 'b'), calc2(s, 'b', 'c'), calc2(s, 'a', 'c'))
+	z := calc3(s)
+	return max(x, max(y, z))
+}
+
+func calc1(s string) int {
+	res := 0
+	n := len(s)
+	i := 0
+	for i < n {
+		j := i + 1
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		if j-i > res {
+			res = j - i
+		}
+		i = j
+	}
+	return res
+}
+
+func calc2(s string, a, b byte) int {
+	res := 0
+	n := len(s)
+	i := 0
+	for i < n {
+		for i < n && s[i] != a && s[i] != b {
+			i++
+		}
+		pos := map[int]int{0: i - 1}
+		d := 0
+		for i < n && (s[i] == a || s[i] == b) {
+			if s[i] == a {
+				d++
+			} else {
+				d--
+			}
+			if prev, ok := pos[d]; ok {
+				if i-prev > res {
+					res = i - prev
+				}
+			} else {
+				pos[d] = i
+			}
+			i++
+		}
+	}
+	return res
+}
+
+type key struct {
+	x, y int
+}
+
+func calc3(s string) int {
+	pos := make(map[key]int)
+	pos[key{0, 0}] = -1
+
+	cnt := [3]int{}
+	res := 0
+
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		cnt[c-'a']++
+		x := cnt[0] - cnt[1]
+		y := cnt[1] - cnt[2]
+		k := key{x, y}
+
+		if j, ok := pos[k]; ok {
+			if i-j > res {
+				res = i - j
+			}
+		} else {
+			pos[k] = i
+		}
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3714 Longest Balanced Substring II.rs](./3714%20Longest%20Balanced%20Substring%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_balanced(s: String) -> i32 {
+        let x = Self::calc1(&s);
+        let y = Self::calc2(&s, 'a', 'b')
+            .max(Self::calc2(&s, 'b', 'c'))
+            .max(Self::calc2(&s, 'a', 'c'));
+        let z = Self::calc3(&s);
+        x.max(y).max(z)
+    }
+
+    fn calc1(s: &str) -> i32 {
+        let bytes = s.as_bytes();
+        let mut res = 0i32;
+        let mut i = 0usize;
+        let n = bytes.len();
+
+        while i < n {
+            let mut j = i + 1;
+            while j < n && bytes[j] == bytes[i] {
+                j += 1;
+            }
+            res = res.max((j - i) as i32);
+            i = j;
+        }
+        res
+    }
+
+    fn calc2(s: &str, a: char, b: char) -> i32 {
+        let bytes = s.as_bytes();
+        let a = a as u8;
+        let b = b as u8;
+
+        let mut res = 0i32;
+        let mut i = 0usize;
+        let n = bytes.len();
+
+        while i < n {
+            while i < n && bytes[i] != a && bytes[i] != b {
+                i += 1;
+            }
+
+            let mut pos: HashMap<i32, i32> = HashMap::new();
+            pos.insert(0, i as i32 - 1);
+
+            let mut d = 0i32;
+            while i < n && (bytes[i] == a || bytes[i] == b) {
+                if bytes[i] == a {
+                    d += 1;
+                } else {
+                    d -= 1;
+                }
+
+                if let Some(&pre) = pos.get(&d) {
+                    res = res.max(i as i32 - pre);
+                } else {
+                    pos.insert(d, i as i32);
+                }
+                i += 1;
+            }
+        }
+
+        res
+    }
+
+    fn f(x: i32, y: i32) -> i64 {
+        (((x + 100000) as i64) << 20) | ((y + 100000) as i64)
+    }
+
+    fn calc3(s: &str) -> i32 {
+        let mut pos: HashMap<i64, i32> = HashMap::new();
+        pos.insert(Self::f(0, 0), -1);
+
+        let mut cnt = [0i32; 3];
+        let mut res = 0i32;
+
+        for (i, c) in s.bytes().enumerate() {
+            cnt[(c - b'a') as usize] += 1;
+
+            let x = cnt[0] - cnt[1];
+            let y = cnt[1] - cnt[2];
+            let k = Self::f(x, y);
+
+            if let Some(&pre) = pos.get(&k) {
+                res = res.max(i as i32 - pre);
+            } else {
+                pos.insert(k, i as i32);
+            }
+        }
+
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3714](https://leetcode.cn/problems/longest-balanced-substring-ii/description/) · [LeetCode #3714](https://leetcode.com/problems/longest-balanced-substring-ii/description/)。

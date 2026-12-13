@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/majority-frequency-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/majority-frequency-characters/description/) · [源码文件](./3692%20Majority%20Frequency%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/majority-frequency-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/majority-frequency-characters/description/) | 源码：[JavaScript](./3692%20Majority%20Frequency%20Characters.js) · [Go](./3692%20Majority%20Frequency%20Characters.go) · [Rust](./3692%20Majority%20Frequency%20Characters.rs)
 
 ## 题目描述
 
@@ -195,6 +195,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3692 Majority Frequency Characters.js](./3692%20Majority%20Frequency%20Characters.js)
 
 ```javascript
@@ -234,9 +236,76 @@ function majorityFrequencyGroup(s) {
 }
 ```
 
+### Go
+
+> 源码：[3692 Majority Frequency Characters.go](./3692%20Majority%20Frequency%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/majority-frequency-characters/description/
+
+func majorityFrequencyGroup(s string) string {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+
+	f := make(map[int][]byte)
+	for i, v := range cnt {
+		if v > 0 {
+			f[v] = append(f[v], byte('a'+i))
+		}
+	}
+
+	mx, mv := 0, 0
+	var ans []byte
+	for v, cs := range f {
+		if len(cs) > mx || (len(cs) == mx && v > mv) {
+			mx = len(cs)
+			mv = v
+			ans = cs
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3692 Majority Frequency Characters.rs](./3692%20Majority%20Frequency%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/majority-frequency-characters/description/
+
+impl Solution {
+    pub fn majority_frequency_group(s: String) -> String {
+        let mut counts = [0_u8; 26];
+
+        for c in s.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let mut groups = [const { String::new() }; 100];
+
+        (b'a'..).zip(&counts).for_each(|(c, &count)| {
+            if let Some(group) = groups.get_mut(usize::from(count).wrapping_sub(1)) {
+                group.push(char::from(c));
+            }
+        });
+
+        groups.into_iter().fold(
+            String::new(),
+            |result, group| {
+                if group.len() < result.len() { result } else { group }
+            },
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3692](https://leetcode.cn/problems/majority-frequency-characters/description/) · [LeetCode #3692](https://leetcode.com/problems/majority-frequency-characters/description/)。

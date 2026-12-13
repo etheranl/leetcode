@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/) · [源码文件](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/) | 源码：[JavaScript](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.js) · [Go](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.go) · [Rust](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.rs)
 
 ## 题目描述
 
@@ -240,6 +240,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3911 K-th Smallest Remaining Even Integer in Subarray Queries.js](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.js)
 
 ```javascript
@@ -279,10 +281,117 @@ var kthRemainingInteger = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3911 K-th Smallest Remaining Even Integer in Subarray Queries.go](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/
+
+import "sort"
+func kthRemainingInteger1(nums []int, queries [][]int) []int {
+	// 记录所有偶数的下标
+	evenPos := []int{}
+	for i, x := range nums {
+		if x%2 == 0 {
+			evenPos = append(evenPos, i)
+		}
+	}
+
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		// 找到询问对应的 evenPos 的子数组
+		l := sort.SearchInts(evenPos, q[0])
+		r := sort.SearchInts(evenPos, q[1]+1)
+		pos := evenPos[l:r]
+		k := q[2]
+
+		// 二分答案是第几个正偶数
+		// 二分下界：至少是第 k 个正偶数
+		// 二分上界：至多是第 k+len(pos) 个正偶数
+		left, right := k, k+len(pos)
+		res := left + sort.Search(right-left, func(x int) bool {
+			x += left
+			// 计算子数组中的 <= x*2 的偶数个数
+			j := sort.Search(len(pos), func(j int) bool { return nums[pos[j]] > x*2 })
+			return x-j >= k
+		})
+		ans[i] = res * 2 // 答案是第 res 个正偶数
+	}
+	return ans
+}
+
+func kthRemainingInteger(nums []int, queries [][]int) []int {
+	// 记录所有偶数的下标
+	evenPos := []int{}
+	for i, x := range nums {
+		if x%2 == 0 {
+			evenPos = append(evenPos, i)
+		}
+	}
+
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		// 找到询问对应的 evenPos 的子数组
+		l := sort.SearchInts(evenPos, q[0])
+		r := sort.SearchInts(evenPos, q[1]+1)
+		pos := evenPos[l:r]
+		k := q[2]
+
+		// 推导过程见 1539 题解
+		j := sort.Search(len(pos), func(j int) bool {
+			return nums[pos[j]]/2-1-j >= k
+		})
+		ans[i] = (j + k) * 2
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3911 K-th Smallest Remaining Even Integer in Subarray Queries.rs](./3911%20K-th%20Smallest%20Remaining%20Even%20Integer%20in%20Subarray%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/
+
+impl Solution {
+    pub fn kth_remaining_integer(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let even_pos: Vec<usize> = nums
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &x)| if x % 2 == 0 { Some(i) } else { None })
+            .collect();
+
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let l = even_pos.partition_point(|&idx| idx < q[0] as usize);
+            let r = even_pos.partition_point(|&idx| idx <= q[1] as usize);
+            let pos = &even_pos[l..r];
+            let k = q[2] as i64;
+
+            let mut lo = 0usize;
+            let mut hi = pos.len();
+            while lo < hi {
+                let mid = lo + (hi - lo) / 2;
+                if (nums[pos[mid]] as i64) / 2 - 1 - (mid as i64) >= k {
+                    hi = mid;
+                } else {
+                    lo = mid + 1;
+                }
+            }
+            ans.push(((lo as i64 + k) * 2) as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3911](https://leetcode.cn/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/) · [LeetCode #3911](https://leetcode.com/problems/k-th-smallest-remaining-even-integer-in-subarray-queries/description/)。

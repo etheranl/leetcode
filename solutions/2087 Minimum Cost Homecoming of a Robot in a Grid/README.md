@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/) · [源码文件](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/) | 源码：[JavaScript](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.js) · [Go](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.go) · [Rust](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2087 Minimum Cost Homecoming of a Robot in a Grid.js](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.js)
 
 ```javascript
@@ -139,9 +141,86 @@ function minCost(startPos, homePos, rowCosts, colCosts) {
 }
 ```
 
+### Go
+
+> 源码：[2087 Minimum Cost Homecoming of a Robot in a Grid.go](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/
+
+func minCost(startPos []int, homePos []int, rowCosts []int, colCosts []int) int {
+	x0, y0 := startPos[0], startPos[1]
+	x1, y1 := homePos[0], homePos[1]
+	calc := func(nums []int, i int, j int) int {
+		res := 0
+		for k := i; k <= j; k++ {
+			res += nums[k]
+		}
+		return res
+	}
+	dx := 0
+	if x0 < x1 {
+		dx = calc(rowCosts, x0+1, x1)
+	} else {
+		dx = calc(rowCosts, x1, x0-1)
+	}
+	dy := 0
+	if y0 < y1 {
+		dy = calc(colCosts, y0+1, y1)
+	} else {
+		dy = calc(colCosts, y1, y0-1)
+	}
+	return dx + dy
+}
+```
+
+### Rust
+
+> 源码：[2087 Minimum Cost Homecoming of a Robot in a Grid.rs](./2087%20Minimum%20Cost%20Homecoming%20of%20a%20Robot%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/
+
+impl Solution {
+    pub fn min_cost(
+        start_pos: Vec<i32>,
+        home_pos: Vec<i32>,
+        row_costs: Vec<i32>,
+        col_costs: Vec<i32>,
+    ) -> i32 {
+        let calc = |nums: &Vec<i32>, i: i32, j: i32| -> i32 {
+            let mut res = 0;
+            for k in i..=j {
+                res += nums[k as usize];
+            }
+            res
+        };
+
+        let x0 = start_pos[0];
+        let y0 = start_pos[1];
+        let x1 = home_pos[0];
+        let y1 = home_pos[1];
+
+        let dx = if x0 < x1 {
+            calc(&row_costs, x0 + 1, x1)
+        } else {
+            calc(&row_costs, x1, x0 - 1)
+        };
+
+        let dy = if y0 < y1 {
+            calc(&col_costs, y0 + 1, y1)
+        } else {
+            calc(&col_costs, y1, y0 - 1)
+        };
+
+        dx + dy
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2087](https://leetcode.cn/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/) · [LeetCode #2087](https://leetcode.com/problems/minimum-cost-homecoming-of-a-robot-in-a-grid/description/)。

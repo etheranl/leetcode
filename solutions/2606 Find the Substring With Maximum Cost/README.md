@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-substring-with-maximum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-substring-with-maximum-cost/description/) · [源码文件](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-substring-with-maximum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-substring-with-maximum-cost/description/) | 源码：[JavaScript](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.js) · [Go](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.go) · [Rust](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2606 Find the Substring With Maximum Cost.js](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.js)
 
 ```javascript
@@ -140,9 +142,70 @@ function maximumCostSubstring(s, chars, vals) {
 }
 ```
 
+### Go
+
+> 源码：[2606 Find the Substring With Maximum Cost.go](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-substring-with-maximum-cost/description/
+
+func maximumCostSubstring(s string, chars string, vals []int) (ans int) {
+	d := [26]int{}
+	for i := range d {
+		d[i] = i + 1
+	}
+	for i, c := range chars {
+		d[c-'a'] = vals[i]
+	}
+	tot, mi := 0, 0
+	for _, c := range s {
+		v := d[c-'a']
+		tot += v
+		ans = max(ans, tot-mi)
+		mi = min(mi, tot)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2606 Find the Substring With Maximum Cost.rs](./2606%20Find%20the%20Substring%20With%20Maximum%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-substring-with-maximum-cost/description/
+
+use std::array;
+
+impl Solution {
+    pub fn maximum_cost_substring(s: String, chars: String, vals: Vec<i32>) -> i32 {
+        let mut map = array::from_fn::<_, 26, _>(|i| i as i32 + 1);
+
+        chars
+            .into_bytes()
+            .into_iter()
+            .zip(vals)
+            .for_each(|(c, val)| map[usize::from(c) - usize::from(b'a')] = val);
+
+        let mut result = 0;
+        let mut min_sum = 0;
+        let mut sum = 0;
+
+        for c in s.bytes() {
+            sum += map[usize::from(c) - usize::from(b'a')];
+            min_sum = min_sum.min(sum);
+            result = result.max((sum - min_sum).cast_unsigned());
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2606](https://leetcode.cn/problems/find-the-substring-with-maximum-cost/description/) · [LeetCode #2606](https://leetcode.com/problems/find-the-substring-with-maximum-cost/description/)。

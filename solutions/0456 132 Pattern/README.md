@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`二分查找`、`有序集合`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/132-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/132-pattern/description/) · [源码文件](./456%20132%20Pattern.js)
+> [力扣中文题面](https://leetcode.cn/problems/132-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/132-pattern/description/) | 源码：[JavaScript](./456%20132%20Pattern.js) · [Go](./456%20132%20Pattern.go) · [Rust](./456%20132%20Pattern.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[456 132 Pattern.js](./456%20132%20Pattern.js)
 
 ```javascript
@@ -119,9 +121,59 @@ var find132pattern = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[456 132 Pattern.go](./456%20132%20Pattern.go)
+
+```go
+// @desc see:https://leetcode.com/problems/132-pattern/description/
+
+func find132pattern(nums []int) bool {
+	vk := -(1 << 30)
+	stk := []int{}
+	for i := len(nums) - 1; i >= 0; i-- {
+		if nums[i] < vk {
+			return true
+		}
+		for len(stk) > 0 && stk[len(stk)-1] < nums[i] {
+			vk = stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, nums[i])
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[456 132 Pattern.rs](./456%20132%20Pattern.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/132-pattern/description/
+
+impl Solution {
+    pub fn find132pattern(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut vk = i32::MIN;
+        let mut stk = vec![];
+        for i in (0..n).rev() {
+            if nums[i] < vk {
+                return true;
+            }
+            while !stk.is_empty() && stk.last().unwrap() < &nums[i] {
+                vk = stk.pop().unwrap();
+            }
+            stk.push(nums[i]);
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #456](https://leetcode.cn/problems/132-pattern/description/) · [LeetCode #456](https://leetcode.com/problems/132-pattern/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/description/) · [源码文件](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/description/) | 源码：[JavaScript](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.js) · [Go](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.go) · [Rust](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2040 Kth Smallest Product of Two Sorted Arrays.js](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.js)
 
 ```javascript
@@ -190,9 +192,138 @@ function kthSmallestProduct(nums1, nums2, k) {
 }
 ```
 
+### Go
+
+> 源码：[2040 Kth Smallest Product of Two Sorted Arrays.go](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/description/
+
+func kthSmallestProduct(nums1 []int, nums2 []int, k int64) int64 {
+	m := len(nums1)
+	n := len(nums2)
+	a := max(abs(nums1[0]), abs(nums1[m-1]))
+	b := max(abs(nums2[0]), abs(nums2[n-1]))
+	r := int64(a) * int64(b)
+	l := -r
+
+	count := func(p int64) int64 {
+		var cnt int64
+		for _, x := range nums1 {
+			if x > 0 {
+				l, r := 0, n
+				for l < r {
+					mid := (l + r) >> 1
+					if int64(x)*int64(nums2[mid]) > p {
+						r = mid
+					} else {
+						l = mid + 1
+					}
+				}
+				cnt += int64(l)
+			} else if x < 0 {
+				l, r := 0, n
+				for l < r {
+					mid := (l + r) >> 1
+					if int64(x)*int64(nums2[mid]) <= p {
+						r = mid
+					} else {
+						l = mid + 1
+					}
+				}
+				cnt += int64(n - l)
+			} else if p >= 0 {
+				cnt += int64(n)
+			}
+		}
+		return cnt
+	}
+
+	for l < r {
+		mid := (l + r) >> 1
+		if count(mid) >= k {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2040 Kth Smallest Product of Two Sorted Arrays.rs](./2040%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/description/
+
+impl Solution {
+    pub fn kth_smallest_product(nums1: Vec<i32>, nums2: Vec<i32>, k: i64) -> i64 {
+        let m = nums1.len();
+        let n = nums2.len();
+        let a = nums1[0].abs().max(nums1[m - 1].abs()) as i64;
+        let b = nums2[0].abs().max(nums2[n - 1].abs()) as i64;
+        let mut l = -a * b;
+        let mut r = a * b;
+
+        let count = |p: i64| -> i64 {
+            let mut cnt = 0i64;
+            for &x in &nums1 {
+                if x > 0 {
+                    let mut left = 0;
+                    let mut right = n;
+                    while left < right {
+                        let mid = (left + right) / 2;
+                        if (x as i64) * (nums2[mid] as i64) > p {
+                            right = mid;
+                        } else {
+                            left = mid + 1;
+                        }
+                    }
+                    cnt += left as i64;
+                } else if x < 0 {
+                    let mut left = 0;
+                    let mut right = n;
+                    while left < right {
+                        let mid = (left + right) / 2;
+                        if (x as i64) * (nums2[mid] as i64) <= p {
+                            right = mid;
+                        } else {
+                            left = mid + 1;
+                        }
+                    }
+                    cnt += (n - left) as i64;
+                } else if p >= 0 {
+                    cnt += n as i64;
+                }
+            }
+            cnt
+        };
+
+        while l < r {
+            let mid = l + (r - l) / 2;
+            if count(mid) >= k {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2040](https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/description/) · [LeetCode #2040](https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/description/)。

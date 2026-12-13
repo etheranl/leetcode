@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-th-digit-in-infinite-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-digit-in-infinite-string/description/) · [源码文件](./4022%20K-th%20Digit%20in%20Infinite%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-th-digit-in-infinite-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-th-digit-in-infinite-string/description/) | 源码：[JavaScript](./4022%20K-th%20Digit%20in%20Infinite%20String.js) · [Go](./4022%20K-th%20Digit%20in%20Infinite%20String.go) · [Rust](./4022%20K-th%20Digit%20in%20Infinite%20String.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4022 K-th Digit in Infinite String.js](./4022%20K-th%20Digit%20in%20Infinite%20String.js)
 
 ```javascript
@@ -166,9 +168,103 @@ function kthDigit(k) {
 }
 ```
 
+### Go
+
+> 源码：[4022 K-th Digit in Infinite String.go](./4022%20K-th%20Digit%20in%20Infinite%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-th-digit-in-infinite-string/description/
+
+func kthDigit(k int64) int {
+	if k <= 9 {
+		return int(k)
+	}
+
+	k -= 9
+	var d int64 = 2
+	var start int64 = 1
+	var size int64
+
+	for {
+		cnt := int64(9) * int64(math.Pow10(int(d-2)))
+		size = 10 * d
+
+		if k <= cnt*size {
+			break
+		}
+
+		k -= cnt * size
+		d++
+		start *= 10
+	}
+
+	b := start + (k-1)/size
+	pos := (k - 1) % size
+
+	i := pos / d
+
+	var num int64
+	if b%2 == 0 {
+		num = 10*b + i
+	} else {
+		num = 10*b + 9 - i
+	}
+
+	s := strconv.FormatInt(num, 10)
+
+	return int(s[pos%d] - '0')
+}
+```
+
+### Rust
+
+> 源码：[4022 K-th Digit in Infinite String.rs](./4022%20K-th%20Digit%20in%20Infinite%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-th-digit-in-infinite-string/description/
+
+impl Solution {
+    pub fn kth_digit(k: i64) -> i32 {
+        if k <= 9 {
+            return k as i32;
+        }
+
+        let mut k = k - 9;
+        let mut d: i64 = 2;
+        let mut start: i64 = 1;
+        let mut cnt: i64 = 9;
+        let mut size: i64;
+
+        loop {
+            size = 10 * d;
+            if (k as i128) <= (cnt as i128) * (size as i128) {
+                break;
+            }
+            k -= cnt * size;
+            d += 1;
+            start *= 10;
+            cnt *= 10;
+        }
+
+        let b = start + (k - 1) / size;
+        let pos = (k - 1) % size;
+        let i = pos / d;
+
+        let num = if b % 2 == 0 {
+            10 * b + i
+        } else {
+            10 * b + 9 - i
+        };
+
+        let s = num.to_string();
+        (s.as_bytes()[(pos % d) as usize] - b'0') as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4022](https://leetcode.cn/problems/k-th-digit-in-infinite-string/description/) · [LeetCode #4022](https://leetcode.com/problems/k-th-digit-in-infinite-string/description/)。

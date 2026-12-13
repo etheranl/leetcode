@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-subsequence/description/) · [源码文件](./1027%20Longest%20Arithmetic%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-subsequence/description/) | 源码：[JavaScript](./1027%20Longest%20Arithmetic%20Subsequence.js) · [Go](./1027%20Longest%20Arithmetic%20Subsequence.go) · [Rust](./1027%20Longest%20Arithmetic%20Subsequence.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1027 Longest Arithmetic Subsequence.js](./1027%20Longest%20Arithmetic%20Subsequence.js)
 
 ```javascript
@@ -148,9 +150,66 @@ function longestArithSeqLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1027 Longest Arithmetic Subsequence.go](./1027%20Longest%20Arithmetic%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-arithmetic-subsequence/description/
+
+func longestArithSeqLength(nums []int) int {
+	n := len(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, 1001)
+	}
+	ans := 0
+	for i := 1; i < n; i++ {
+		for k := 0; k < i; k++ {
+			j := nums[i] - nums[k] + 500
+			f[i][j] = max(f[i][j], f[k][j]+1)
+			ans = max(ans, f[i][j])
+		}
+	}
+	return ans + 1
+}
+```
+
+### Rust
+
+> 源码：[1027 Longest Arithmetic Subsequence.rs](./1027%20Longest%20Arithmetic%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-arithmetic-subsequence/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_arith_seq_length(nums: Vec<i32>) -> i32 {
+        let mut cache = HashMap::<i32, HashMap<i32, u32>>::new();
+        let mut buffer = Vec::new();
+
+        for num in nums {
+            for (&end, sequences) in &cache {
+                let diff = num - end;
+
+                buffer.push((diff, sequences.get(&diff).map_or(2, |&length| length + 1)));
+            }
+
+            cache.entry(num).or_default().extend(buffer.iter().copied());
+
+            buffer.clear();
+        }
+
+        cache.values().flat_map(HashMap::values).copied().max().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1027](https://leetcode.cn/problems/longest-arithmetic-subsequence/description/) · [LeetCode #1027](https://leetcode.com/problems/longest-arithmetic-subsequence/description/)。

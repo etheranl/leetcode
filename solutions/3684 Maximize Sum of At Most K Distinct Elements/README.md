@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-at-most-k-distinct-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-at-most-k-distinct-elements/description/) · [源码文件](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-at-most-k-distinct-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-at-most-k-distinct-elements/description/) | 源码：[JavaScript](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.js) · [Go](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.go) · [Rust](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3684 Maximize Sum of At Most K Distinct Elements.js](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.js)
 
 ```javascript
@@ -138,9 +140,65 @@ function maxKDistinct(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3684 Maximize Sum of At Most K Distinct Elements.go](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-sum-of-at-most-k-distinct-elements/description/
+
+func maxKDistinct(nums []int, k int) (ans []int) {
+	slices.Sort(nums)
+	n := len(nums)
+	for i := n - 1; i >= 0; i-- {
+		if i+1 < n && nums[i] == nums[i+1] {
+			continue
+		}
+		ans = append(ans, nums[i])
+		if k--; k == 0 {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3684 Maximize Sum of At Most K Distinct Elements.rs](./3684%20Maximize%20Sum%20of%20At%20Most%20K%20Distinct%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-sum-of-at-most-k-distinct-elements/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn max_k_distinct(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let k = k.cast_unsigned() as usize;
+        let set = nums.iter().copied().collect::<HashSet<_>>();
+
+        nums.clear();
+        nums.extend(set);
+
+        let compare = |lhs: &_, rhs: &_| i32::cmp(rhs, lhs);
+
+        if k < nums.len() {
+            nums.select_nth_unstable_by(k, compare);
+            nums.truncate(k);
+        }
+
+        nums.sort_unstable_by(compare);
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3684](https://leetcode.cn/problems/maximize-sum-of-at-most-k-distinct-elements/description/) · [LeetCode #3684](https://leetcode.com/problems/maximize-sum-of-at-most-k-distinct-elements/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`k 短路`、`最短路`、`Dijkstra 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/second-minimum-time-to-reach-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-minimum-time-to-reach-destination/description/) · [源码文件](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.js)
+> [力扣中文题面](https://leetcode.cn/problems/second-minimum-time-to-reach-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/second-minimum-time-to-reach-destination/description/) | 源码：[JavaScript](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.js) · [Go](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.go) · [Rust](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2045 Second Minimum Time to Reach Destination.js](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.js)
 
 ```javascript
@@ -170,10 +172,143 @@ var secondMinimum = function(n, edges, time, change) {
 };
 ```
 
+### Go
+
+> 源码：[2045 Second Minimum Time to Reach Destination.go](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/second-minimum-time-to-reach-destination/description/
+
+/* BFS 求次短路，附详细注释
+ */
+func secondMinimum(n int, edges [][]int, time, change int) int {
+	g := make([][]int, n)
+	for _, e := range edges { // 建图
+		v, w := e[0]-1, e[1]-1
+		g[v] = append(g[v], w)
+		g[w] = append(g[w], v)
+	}
+
+	// 传入当前时间 d，返回到达下一个节点的时间
+	next := func(d int) int {
+		if times := d / change; times%2 == 1 { // 如果红绿灯切换次数为奇数，则现在是红灯
+			return (times+1)*change + time // 等绿灯再出发
+		}
+		return d + time // 绿灯，直接出发
+	}
+
+	dis := make([][2]int, n) // 距离数组同时存 [最短路, 次短路]
+	for i := 1; i < n; i++ {
+		dis[i] = [2]int{1e9, 1e9}
+	}
+	dis[0] = [2]int{}
+	type pair struct{ v, d int }
+	q := []pair{{}}
+	for len(q) > 0 { // BFS 求最短路和次短路
+		p := q[0] // 取队首
+		q = q[1:]
+		for _, w := range g[p.v] {
+			d := next(p.d) // 到达节点 w 的时间
+			if d < dis[w][0] { // 比最短路小，就更新最短路
+				q = append(q, pair{w, d})
+				dis[w][0], d = d, dis[w][0] // 将 d 替换为原来的最短路，用于下面更新次短路
+			}
+			if dis[w][0] < d && d < dis[w][1] { // d 比最短路大又比次短路小，就更新次短路
+				q = append(q, pair{w, d})
+				dis[w][1] = d
+			}
+		}
+	}
+	if dis[n-1][1] < 1e9 {
+		return dis[n-1][1]
+	}
+	return next(next(dis[n-1][0])) // 没有次短路，就在最短路的基础上额外往返一次
+}
+```
+
+### Rust
+
+> 源码：[2045 Second Minimum Time to Reach Destination.rs](./2045%20Second%20Minimum%20Time%20to%20Reach%20Destination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/second-minimum-time-to-reach-destination/description/
+
+use std::collections::VecDeque;
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn second_minimum(n: i32, edges: Vec<Vec<i32>>, time: i32, change: i32) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let time = time.cast_unsigned();
+        let change = change.cast_unsigned();
+        let cycle = NonZeroU32::new(change * 2).unwrap();
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = <[_; 2]>::map(edge.try_into().ok().unwrap(), |x| x as u16 - 1);
+
+            graph[usize::from(from)].push(to);
+            graph[usize::from(to)].push(from);
+        }
+
+        let target = n as u16 - 1;
+        let mut states = vec![0_u16; n].into_boxed_slice();
+        let mut queue = VecDeque::from([0]);
+        let mut step = 2;
+
+        states[0] = 1;
+
+        'outer: loop {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for &neighbor in &graph[usize::from(node)] {
+                    let state = &mut states[usize::from(neighbor)];
+
+                    if *state == u16::MAX || *state == step {
+                        continue;
+                    }
+
+                    *state = if *state == 0 {
+                        step
+                    } else {
+                        if neighbor == target {
+                            break 'outer;
+                        }
+
+                        u16::MAX
+                    };
+
+                    queue.push_back(neighbor);
+                }
+            }
+
+            step += 1;
+        }
+
+        let mut now = 0;
+
+        for _ in 1..step {
+            let remainder = now % cycle;
+
+            if remainder >= change {
+                now += cycle.get() - remainder;
+            }
+
+            now += time;
+        }
+
+        now as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2045](https://leetcode.cn/problems/second-minimum-time-to-reach-destination/description/) · [LeetCode #2045](https://leetcode.com/problems/second-minimum-time-to-reach-destination/description/)。

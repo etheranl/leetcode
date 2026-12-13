@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-transformed-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-transformed-array/description/) · [源码文件](./360%20Sort%20Transformed%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-transformed-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-transformed-array/description/) | 源码：[JavaScript](./360%20Sort%20Transformed%20Array.js) · [Go](./360%20Sort%20Transformed%20Array.go) · [Rust](./360%20Sort%20Transformed%20Array.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[360 Sort Transformed Array.js](./360%20Sort%20Transformed%20Array.js)
 
 ```javascript
@@ -131,9 +133,124 @@ var sortTransformedArray = function (nums, a, b, c) {
 };
 ```
 
+### Go
+
+> 源码：[360 Sort Transformed Array.go](./360%20Sort%20Transformed%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-transformed-array/description/
+
+func sortTransformedArray(nums []int, a int, b int, c int) []int {
+	f := func(x int) int {
+		return a*x*x + b*x + c
+	}
+
+	n := len(nums)
+	ans := make([]int, n)
+	i, j := 0, n-1
+
+	for k := 0; k < n; k++ {
+		y1, y2 := f(nums[i]), f(nums[j])
+		if a > 0 {
+			if y1 > y2 {
+				ans[n-k-1] = y1
+				i++
+			} else {
+				ans[n-k-1] = y2
+				j--
+			}
+		} else {
+			if y1 > y2 {
+				ans[k] = y2
+				j--
+			} else {
+				ans[k] = y1
+				i++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[360 Sort Transformed Array.rs](./360%20Sort%20Transformed%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-transformed-array/description/
+
+use std::cmp::Ordering::*;
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn sort_transformed_array(nums: Vec<i32>, a: i32, b: i32, c: i32) -> Vec<i32> {
+        match a.cmp(&0) {
+            Equal => {
+                if b >= 0 {
+                    let res: Vec<i32> = nums.into_iter().map(|x| Self::f(x, a, b, c)).collect();
+                    res
+                } else {
+                    let mut res: Vec<i32> = nums.into_iter().map(|x| Self::f(x, a, b, c)).collect();
+                    res.reverse();
+                    res
+                }
+            }
+            Greater => {
+                let mut queue = VecDeque::from(nums);
+                let mut res = vec![];
+                while queue.len() > 1 {
+                    let front = queue.front().unwrap();
+                    let back = queue.back().unwrap();
+                    let front = Self::f(*front, a, b, c);
+                    let back = Self::f(*back, a, b, c);
+                    if front > back {
+                        queue.pop_front();
+                        res.push(front);
+                    } else {
+                        queue.pop_back();
+                        res.push(back);
+                    }
+                }
+                let last = queue.pop_front().unwrap();
+                let last = Self::f(last, a, b, c);
+                res.push(last);
+                res.reverse();
+                res
+            }
+            Less => {
+                let mut queue = VecDeque::from(nums);
+                let mut res = vec![];
+                while queue.len() > 1 {
+                    let front = queue.front().unwrap();
+                    let back = queue.back().unwrap();
+                    let front = Self::f(*front, a, b, c);
+                    let back = Self::f(*back, a, b, c);
+                    if front < back {
+                        queue.pop_front();
+                        res.push(front);
+                    } else {
+                        queue.pop_back();
+                        res.push(back);
+                    }
+                }
+                let last = queue.pop_front().unwrap();
+                let last = Self::f(last, a, b, c);
+                res.push(last);
+                res
+            }
+        }
+    }
+    fn f(x: i32, a: i32, b: i32, c: i32) -> i32 {
+        a * x * x + b * x + c
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #360](https://leetcode.cn/problems/sort-transformed-array/description/) · [LeetCode #360](https://leetcode.com/problems/sort-transformed-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/letter-tile-possibilities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-tile-possibilities/description/) · [源码文件](./1079%20Letter%20Tile%20Possibilities.js)
+> [力扣中文题面](https://leetcode.cn/problems/letter-tile-possibilities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-tile-possibilities/description/) | 源码：[JavaScript](./1079%20Letter%20Tile%20Possibilities.js) · [Go](./1079%20Letter%20Tile%20Possibilities.go) · [Rust](./1079%20Letter%20Tile%20Possibilities.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1079 Letter Tile Possibilities.js](./1079%20Letter%20Tile%20Possibilities.js)
 
 ```javascript
@@ -122,9 +124,76 @@ function numTilePossibilities(tiles) {
 }
 ```
 
+### Go
+
+> 源码：[1079 Letter Tile Possibilities.go](./1079%20Letter%20Tile%20Possibilities.go)
+
+```go
+// @desc see:https://leetcode.com/problems/letter-tile-possibilities/description/
+
+func numTilePossibilities(tiles string) int {
+	cnt := [26]int{}
+	for _, c := range tiles {
+		cnt[c-'A']++
+	}
+	var dfs func(cnt [26]int) int
+	dfs = func(cnt [26]int) (res int) {
+		for i, x := range cnt {
+			if x > 0 {
+				res++
+				cnt[i]--
+				res += dfs(cnt)
+				cnt[i]++
+			}
+		}
+		return
+	}
+	return dfs(cnt)
+}
+```
+
+### Rust
+
+> 源码：[1079 Letter Tile Possibilities.rs](./1079%20Letter%20Tile%20Possibilities.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/letter-tile-possibilities/description/
+
+impl Solution {
+    fn helper(counts: &mut [u32; 26], result: &mut u32) {
+        *result += 1;
+
+        for i in 0..counts.len() {
+            let count = &mut counts[i];
+
+            if *count != 0 {
+                *count -= 1;
+                Self::helper(counts, result);
+                counts[i] += 1;
+            }
+        }
+    }
+
+    pub fn num_tile_possibilities(tiles: String) -> i32 {
+        let mut counts = [0_u32; 26];
+
+        for c in tiles.into_bytes() {
+            counts[usize::from(c) - usize::from(b'A')] += 1;
+        }
+
+        let mut result = 0;
+
+        Self::helper(&mut counts, &mut result);
+
+        (result - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1079](https://leetcode.cn/problems/letter-tile-possibilities/description/) · [LeetCode #1079](https://leetcode.com/problems/letter-tile-possibilities/description/)。

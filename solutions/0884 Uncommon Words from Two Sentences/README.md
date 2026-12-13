@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/uncommon-words-from-two-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/uncommon-words-from-two-sentences/description/) · [源码文件](./884%20Uncommon%20Words%20from%20Two%20Sentences.js)
+> [力扣中文题面](https://leetcode.cn/problems/uncommon-words-from-two-sentences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/uncommon-words-from-two-sentences/description/) | 源码：[JavaScript](./884%20Uncommon%20Words%20from%20Two%20Sentences.js) · [Go](./884%20Uncommon%20Words%20from%20Two%20Sentences.go) · [Rust](./884%20Uncommon%20Words%20from%20Two%20Sentences.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[884 Uncommon Words from Two Sentences.js](./884%20Uncommon%20Words%20from%20Two%20Sentences.js)
 
 ```javascript
@@ -115,9 +117,62 @@ var uncommonFromSentences = function (s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[884 Uncommon Words from Two Sentences.go](./884%20Uncommon%20Words%20from%20Two%20Sentences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/uncommon-words-from-two-sentences/description/
+
+func uncommonFromSentences(s1 string, s2 string) (ans []string) {
+	cnt := map[string]int{}
+	for _, s := range strings.Split(s1, " ") {
+		cnt[s]++
+	}
+	for _, s := range strings.Split(s2, " ") {
+		cnt[s]++
+	}
+	for s, v := range cnt {
+		if v == 1 {
+			ans = append(ans, s)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[884 Uncommon Words from Two Sentences.rs](./884%20Uncommon%20Words%20from%20Two%20Sentences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/uncommon-words-from-two-sentences/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn uncommon_from_sentences(s1: String, s2: String) -> Vec<String> {
+        let mut map = HashMap::new();
+        for s in s1.split(' ') {
+            map.insert(s, !map.contains_key(s));
+        }
+        for s in s2.split(' ') {
+            map.insert(s, !map.contains_key(s));
+        }
+        let mut res = Vec::new();
+        for (k, v) in map {
+            if v {
+                res.push(String::from(k));
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #884](https://leetcode.cn/problems/uncommon-words-from-two-sentences/description/) · [LeetCode #884](https://leetcode.com/problems/uncommon-words-from-two-sentences/description/)。

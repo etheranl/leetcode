@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sensors-to-cover-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sensors-to-cover-grid/description/) · [源码文件](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sensors-to-cover-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sensors-to-cover-grid/description/) | 源码：[JavaScript](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.js) · [Go](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.go) · [Rust](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3648 Minimum Sensors to Cover Grid.js](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.js)
 
 ```javascript
@@ -106,10 +108,44 @@ var minSensors = function(n, m, k) {
 };
 ```
 
+### Go
+
+> 源码：[3648 Minimum Sensors to Cover Grid.go](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sensors-to-cover-grid/description/
+
+func minSensors(n, m, k int) int {
+	size := k*2 + 1
+	return ((n-1)/size + 1) * ((m-1)/size + 1)
+}
+```
+
+### Rust
+
+> 源码：[3648 Minimum Sensors to Cover Grid.rs](./3648%20Minimum%20Sensors%20to%20Cover%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sensors-to-cover-grid/description/
+
+impl Solution {
+    pub fn min_sensors(n: i32, m: i32, k: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let m = m.cast_unsigned();
+        let k = k.cast_unsigned();
+        let size = 2 * k + 1;
+
+        (n.div_ceil(size) * m.div_ceil(size)).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3648](https://leetcode.cn/problems/minimum-sensors-to-cover-grid/description/) · [LeetCode #3648](https://leetcode.com/problems/minimum-sensors-to-cover-grid/description/)。

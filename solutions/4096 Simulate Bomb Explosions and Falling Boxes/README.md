@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/simulate-bomb-explosions-and-falling-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simulate-bomb-explosions-and-falling-boxes/description/) · [源码文件](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/simulate-bomb-explosions-and-falling-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simulate-bomb-explosions-and-falling-boxes/description/) | 源码：[JavaScript](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.js) · [Go](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.go) · [Rust](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.rs)
 
 ## 题目描述
 
@@ -181,6 +181,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4096 Simulate Bomb Explosions and Falling Boxes.js](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.js)
 
 ```javascript
@@ -238,10 +240,152 @@ var finalGrid = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[4096 Simulate Bomb Explosions and Falling Boxes.go](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/simulate-bomb-explosions-and-falling-boxes/description/
+
+func finalGrid(grid [][]byte) [][]byte {
+	m, n := len(grid), len(grid[0])
+	dirs := [4][2]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
+	nbrs := [8][2]int{{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}}
+	var bombs [][2]int
+	for r := 0; r < m; r++ {
+		for c := 0; c < n; c++ {
+			if grid[r][c] == '*' {
+				bombs = append(bombs, [2]int{r, c})
+			}
+		}
+	}
+
+	for {
+		changed := false
+		var exploded []int
+		for i, b := range bombs {
+			r, c := b[0], b[1]
+			for _, d := range dirs {
+				nr, nc := r+d[0], c+d[1]
+				if nr >= 0 && nr < m && nc >= 0 && nc < n && grid[nr][nc] == '#' {
+					exploded = append(exploded, i)
+					break
+				}
+			}
+		}
+		for _, idx := range exploded {
+			r, c := bombs[idx][0], bombs[idx][1]
+			for _, d := range nbrs {
+				nr, nc := r+d[0], c+d[1]
+				if nr >= 0 && nr < m && nc >= 0 && nc < n && grid[nr][nc] == '#' {
+					grid[nr][nc] = '-'
+					changed = true
+				}
+			}
+		}
+		for c := 0; c < n; c++ {
+			for r := m - 2; r >= 0; r-- {
+				if grid[r][c] == '#' && grid[r+1][c] == '-' {
+					grid[r][c] = '-'
+					grid[r+1][c] = '#'
+					changed = true
+				}
+			}
+		}
+		if !changed {
+			break
+		}
+	}
+	return grid
+}
+```
+
+### Rust
+
+> 源码：[4096 Simulate Bomb Explosions and Falling Boxes.rs](./4096%20Simulate%20Bomb%20Explosions%20and%20Falling%20Boxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/simulate-bomb-explosions-and-falling-boxes/description/
+
+impl Solution {
+    pub fn final_grid(mut grid: Vec<Vec<char>>) -> Vec<Vec<char>> {
+        let m = grid.len();
+        let n = grid[0].len();
+        const DIRS: [(isize, isize); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+        const NBRS: [(isize, isize); 8] = [
+            (-1, -1), (-1, 0), (-1, 1),
+            (0, -1),           (0, 1),
+            (1, -1),  (1, 0),  (1, 1),
+        ];
+
+        let mut bombs = Vec::new();
+        for (r, row) in grid.iter().enumerate() {
+            for (c, &ch) in row.iter().enumerate() {
+                if ch == '*' {
+                    bombs.push((r, c));
+                }
+            }
+        }
+
+        loop {
+            let mut changed = false;
+            let mut exploded = Vec::new();
+            for &(r, c) in &bombs {
+                for &(dr, dc) in &DIRS {
+                    let nr = r as isize + dr;
+                    let nc = c as isize + dc;
+                    if nr >= 0
+                        && nr < m as isize
+                        && nc >= 0
+                        && nc < n as isize
+                        && grid[nr as usize][nc as usize] == '#'
+                    {
+                        exploded.push((r, c));
+                        break;
+                    }
+                }
+            }
+
+            for (r, c) in exploded {
+                for &(dr, dc) in &NBRS {
+                    let nr = r as isize + dr;
+                    let nc = c as isize + dc;
+                    if nr >= 0
+                        && nr < m as isize
+                        && nc >= 0
+                        && nc < n as isize
+                        && grid[nr as usize][nc as usize] == '#'
+                    {
+                        grid[nr as usize][nc as usize] = '-';
+                        changed = true;
+                    }
+                }
+            }
+
+            for c in 0..n {
+                for r in (0..m.saturating_sub(1)).rev() {
+                    if grid[r][c] == '#' && grid[r + 1][c] == '-' {
+                        grid[r][c] = '-';
+                        grid[r + 1][c] = '#';
+                        changed = true;
+                    }
+                }
+            }
+
+            if !changed {
+                break;
+            }
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4096](https://leetcode.cn/problems/simulate-bomb-explosions-and-falling-boxes/description/) · [LeetCode #4096](https://leetcode.com/problems/simulate-bomb-explosions-and-falling-boxes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-nearest-right-node-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nearest-right-node-in-binary-tree/description/) · [源码文件](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-nearest-right-node-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-nearest-right-node-in-binary-tree/description/) | 源码：[JavaScript](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.js) · [Go](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.go) · [Rust](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1602 Find Nearest Right Node in Binary Tree.js](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -143,9 +145,91 @@ var findNearestRightNode = function (root, u) {
 };
 ```
 
+### Go
+
+> 源码：[1602 Find Nearest Right Node in Binary Tree.go](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-nearest-right-node-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findNearestRightNode(root *TreeNode, u *TreeNode) *TreeNode {
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		for i := len(q); i > 0; i-- {
+			root = q[0]
+			q = q[1:]
+			if root == u {
+				if i > 1 {
+					return q[0]
+				}
+				return nil
+			}
+			if root.Left != nil {
+				q = append(q, root.Left)
+			}
+			if root.Right != nil {
+				q = append(q, root.Right)
+			}
+		}
+	}
+	return nil
+}
+```
+
+### Rust
+
+> 源码：[1602 Find Nearest Right Node in Binary Tree.rs](./1602%20Find%20Nearest%20Right%20Node%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-nearest-right-node-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn find_nearest_right_node(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        u: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        let (Some(root_rc), Some(u_rc)) = (root, u) else {
+            return None;
+        };
+        let mut q = VecDeque::new();
+        q.push_back(root_rc);
+
+        while !q.is_empty() {
+            let size = q.len();
+            for i in 0..size {
+                let node = q.pop_front().unwrap();
+                if Rc::ptr_eq(&node, &u_rc) {
+                    return if i + 1 < size { q.pop_front() } else { None };
+                }
+                let borrowed = node.borrow();
+                if let Some(left) = &borrowed.left {
+                    q.push_back(Rc::clone(left));
+                }
+                if let Some(right) = &borrowed.right {
+                    q.push_back(Rc::clone(right));
+                }
+            }
+        }
+        None
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1602](https://leetcode.cn/problems/find-nearest-right-node-in-binary-tree/description/) · [LeetCode #1602](https://leetcode.com/problems/find-nearest-right-node-in-binary-tree/description/)。

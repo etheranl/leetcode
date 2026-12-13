@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindromic-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-subarray-sum/description/) · [源码文件](./3985%20Palindromic%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindromic-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-subarray-sum/description/) | 源码：[JavaScript](./3985%20Palindromic%20Subarray%20Sum.js) · [Go](./3985%20Palindromic%20Subarray%20Sum.go) · [Rust](./3985%20Palindromic%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3985 Palindromic Subarray Sum.js](./3985%20Palindromic%20Subarray%20Sum.js)
 
 ```javascript
@@ -168,10 +170,117 @@ var getSum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3985 Palindromic Subarray Sum.go](./3985%20Palindromic%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindromic-subarray-sum/description/
+
+import "math"
+
+func getSum(nums []int) int64 {
+	const (
+		bos = math.MinInt64
+		sep = math.MinInt64 + 1
+		eos = math.MinInt64 + 2
+	)
+	n := len(nums)
+	prefix := make([]int64, n+1)
+	T := make([]int64, 2*n+3)
+	T[0] = bos
+	T[1] = sep
+	for i := 0; i < n; i++ {
+		prefix[i+1] = prefix[i] + int64(nums[i])
+		T[2*i+2] = int64(nums[i])
+		T[2*i+3] = sep
+	}
+	T[2*n+2] = eos
+
+	m := len(T)
+	P := make([]int, m)
+	C, R := 0, 0
+	var ans int64
+	for i := 1; i < m-1; i++ {
+		if R > i {
+			mirror := 2*C - i
+			if R-i < P[mirror] {
+				P[i] = R - i
+			} else {
+				P[i] = P[mirror]
+			}
+		}
+		for T[i+1+P[i]] == T[i-1-P[i]] {
+			P[i]++
+		}
+		if i+P[i] > R {
+			C = i
+			R = i + P[i]
+		}
+		s := prefix[(i+P[i])>>1] - prefix[(i-P[i])>>1]
+		if s > ans {
+			ans = s
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3985 Palindromic Subarray Sum.rs](./3985%20Palindromic%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindromic-subarray-sum/description/
+
+impl Solution {
+    pub fn get_sum(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut prefix = vec![0i64; n + 1];
+        let m = 2 * n + 3;
+        let mut t = vec![0i64; m];
+        const SENT_L: i64 = i64::MIN;
+        const SENT_SEP: i64 = i64::MIN + 1;
+        const SENT_R: i64 = i64::MIN + 2;
+        t[0] = SENT_L;
+        t[1] = SENT_SEP;
+        for i in 0..n {
+            prefix[i + 1] = prefix[i] + nums[i] as i64;
+            t[2 * i + 2] = nums[i] as i64;
+            t[2 * i + 3] = SENT_SEP;
+        }
+        t[2 * n + 2] = SENT_R;
+
+        let mut p = vec![0usize; m];
+        let mut c = 0usize;
+        let mut r = 0usize;
+        let mut ans = 0i64;
+        for i in 1..m - 1 {
+            if r > i {
+                let mirror = 2 * c - i;
+                p[i] = (r - i).min(p[mirror]);
+            }
+            while t[i + 1 + p[i]] == t[i - 1 - p[i]] {
+                p[i] += 1;
+            }
+            if i + p[i] > r {
+                c = i;
+                r = i + p[i];
+            }
+            let s = prefix[(i + p[i]) >> 1] - prefix[(i - p[i]) >> 1];
+            if s > ans {
+                ans = s;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3985](https://leetcode.cn/problems/palindromic-subarray-sum/description/) · [LeetCode #3985](https://leetcode.com/problems/palindromic-subarray-sum/description/)。

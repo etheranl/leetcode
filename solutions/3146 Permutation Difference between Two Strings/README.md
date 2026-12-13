@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutation-difference-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-difference-between-two-strings/description/) · [源码文件](./3146%20Permutation%20Difference%20between%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutation-difference-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-difference-between-two-strings/description/) | 源码：[JavaScript](./3146%20Permutation%20Difference%20between%20Two%20Strings.js) · [Go](./3146%20Permutation%20Difference%20between%20Two%20Strings.go) · [Rust](./3146%20Permutation%20Difference%20between%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3146 Permutation Difference between Two Strings.js](./3146%20Permutation%20Difference%20between%20Two%20Strings.js)
 
 ```javascript
@@ -132,9 +134,62 @@ function findPermutationDifference(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3146 Permutation Difference between Two Strings.go](./3146%20Permutation%20Difference%20between%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutation-difference-between-two-strings/description/
+
+func findPermutationDifference(s string, t string) (ans int) {
+	d := [26]int{}
+	for i, c := range s {
+		d[c-'a'] = i
+	}
+	for i, c := range t {
+		ans += max(d[c-'a']-i, i-d[c-'a'])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3146 Permutation Difference between Two Strings.rs](./3146%20Permutation%20Difference%20between%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutation-difference-between-two-strings/description/
+
+impl Solution {
+    fn get_indices(s: &str) -> [u8; 26] {
+        let mut result = [0; 26];
+
+        (1..)
+            .zip(s.bytes())
+            .for_each(|(i, c)| result[usize::from(c) - usize::from(b'a')] = i);
+
+        result
+    }
+
+    pub fn find_permutation_difference(s: String, t: String) -> i32 {
+        let s_indices = Self::get_indices(&s);
+        let t_indices = Self::get_indices(&t);
+
+        drop((s, t));
+
+        s_indices
+            .iter()
+            .zip(&t_indices)
+            .map(|(&i, &j)| i32::from(j.abs_diff(i)))
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3146](https://leetcode.cn/problems/permutation-difference-between-two-strings/description/) · [LeetCode #3146](https://leetcode.com/problems/permutation-difference-between-two-strings/description/)。

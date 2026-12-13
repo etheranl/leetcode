@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-edge-reversals/description/) · [源码文件](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-edge-reversals/description/) | 源码：[JavaScript](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.js) · [Go](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.go) · [Rust](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3650 Minimum Cost Path with Edge Reversals.js](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.js)
 
 ```javascript
@@ -233,9 +235,161 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3650 Minimum Cost Path with Edge Reversals.go](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-edge-reversals/description/
+
+func minCost(n int, edges [][]int) int {
+	g := make([][][2]int, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		g[u] = append(g[u], [2]int{v, w})
+		g[v] = append(g[v], [2]int{u, w * 2})
+	}
+
+	inf := math.MaxInt / 2
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[0] = 0
+
+	pq := &hp{}
+	heap.Init(pq)
+	heap.Push(pq, pair{0, 0})
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(pair)
+		d, u := cur.x, cur.i
+		if d > dist[u] {
+			continue
+		}
+		if u == n-1 {
+			return d
+		}
+		for _, ne := range g[u] {
+			v, w := ne[0], ne[1]
+			if nd := d + w; nd < dist[v] {
+				dist[v] = nd
+				heap.Push(pq, pair{nd, v})
+			}
+		}
+	}
+	return -1
+}
+
+type pair struct{ x, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].x < h[j].x }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(x any)        { *h = append(*h, x.(pair)) }
+func (h *hp) Pop() (x any) {
+	a := *h
+	x = a[len(a)-1]
+	*h = a[:len(a)-1]
+	return
+}
+```
+
+### Rust
+
+> 源码：[3650 Minimum Cost Path with Edge Reversals.rs](./3650%20Minimum%20Cost%20Path%20with%20Edge%20Reversals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-edge-reversals/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    distance: u32,
+    node: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    pub fn min_cost(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to, weight] = <[_; 3]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[from as usize].push((to, weight));
+            graph[to as usize].push((from, weight * 2));
+        }
+
+        let target = n as u32 - 1;
+        let mut distances = vec![u32::MAX; n].into_boxed_slice();
+
+        distances[0] = 0;
+
+        let mut queue = BinaryHeap::new();
+        let mut item = Item { distance: 0, node: 0 };
+
+        loop {
+            if item.node == target {
+                return item.distance.cast_signed();
+            }
+
+            for &(neighbor, weight) in &graph[item.node as usize] {
+                let candidate_distance = item.distance + weight;
+                let distance = &mut distances[neighbor as usize];
+
+                if candidate_distance < *distance {
+                    *distance = candidate_distance;
+
+                    queue.push(Item {
+                        distance: candidate_distance,
+                        node: neighbor,
+                    });
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance == distances[next_item.node as usize] {
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    return -1;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3650](https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/description/) · [LeetCode #3650](https://leetcode.com/problems/minimum-cost-path-with-edge-reversals/description/)。

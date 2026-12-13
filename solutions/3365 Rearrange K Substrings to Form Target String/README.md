@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-k-substrings-to-form-target-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-k-substrings-to-form-target-string/description/) · [源码文件](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-k-substrings-to-form-target-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-k-substrings-to-form-target-string/description/) | 源码：[JavaScript](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.js) · [Go](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.go) · [Rust](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3365 Rearrange K Substrings to Form Target String.js](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.js)
 
 ```javascript
@@ -162,9 +164,75 @@ function isPossibleToRearrange(s, t, k) {
 }
 ```
 
+### Go
+
+> 源码：[3365 Rearrange K Substrings to Form Target String.go](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-k-substrings-to-form-target-string/description/
+
+func isPossibleToRearrange(s string, t string, k int) bool {
+	n := len(s)
+	m := n / k
+	cnt := map[string]int{}
+	for i := 0; i < n; i += m {
+		cnt[s[i:i+m]]++
+		cnt[t[i:i+m]]--
+	}
+	for _, v := range cnt {
+		if v != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3365 Rearrange K Substrings to Form Target String.rs](./3365%20Rearrange%20K%20Substrings%20to%20Form%20Target%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-k-substrings-to-form-target-string/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn is_possible_to_rearrange(s: String, t: String, k: i32) -> bool {
+        let n = s.len() / k.cast_unsigned() as usize;
+        let mut counts = HashMap::new();
+
+        for chunk in s.as_bytes().chunks_exact(n) {
+            match counts.entry(chunk) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(0);
+                }
+            }
+        }
+
+        for chunk in t.as_bytes().chunks_exact(n) {
+            let Entry::Occupied(occupied_entry) = counts.entry(chunk) else {
+                return false;
+            };
+
+            if *occupied_entry.get() == 0 {
+                occupied_entry.remove();
+            } else {
+                *occupied_entry.into_mut() -= 1;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3365](https://leetcode.cn/problems/rearrange-k-substrings-to-form-target-string/description/) · [LeetCode #3365](https://leetcode.com/problems/rearrange-k-substrings-to-form-target-string/description/)。

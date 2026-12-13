@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-for-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-for-each-query/description/) · [源码文件](./1829%20Maximum%20XOR%20for%20Each%20Query.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-for-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-for-each-query/description/) | 源码：[JavaScript](./1829%20Maximum%20XOR%20for%20Each%20Query.js) · [Go](./1829%20Maximum%20XOR%20for%20Each%20Query.go) · [Rust](./1829%20Maximum%20XOR%20for%20Each%20Query.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1829 Maximum XOR for Each Query.js](./1829%20Maximum%20XOR%20for%20Each%20Query.js)
 
 ```javascript
@@ -144,9 +146,61 @@ var getMaximumXor = function (nums, maximumBit) {
 };
 ```
 
+### Go
+
+> 源码：[1829 Maximum XOR for Each Query.go](./1829%20Maximum%20XOR%20for%20Each%20Query.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-for-each-query/description/
+
+func getMaximumXor(nums []int, maximumBit int) (ans []int) {
+	xs := 0
+	for _, x := range nums {
+		xs ^= x
+	}
+	for i := range nums {
+		x := nums[len(nums)-i-1]
+		k := 0
+		for j := maximumBit - 1; j >= 0; j-- {
+			if xs>>j&1 == 0 {
+				k |= 1 << j
+			}
+		}
+		ans = append(ans, k)
+		xs ^= x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1829 Maximum XOR for Each Query.rs](./1829%20Maximum%20XOR%20for%20Each%20Query.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-for-each-query/description/
+
+impl Solution {
+    pub fn get_maximum_xor(nums: Vec<i32>, maximum_bit: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let mut value = (1 << maximum_bit) - 1;
+
+        for num in &mut nums {
+            value ^= *num;
+            *num = value;
+        }
+
+        nums.reverse();
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1829](https://leetcode.cn/problems/maximum-xor-for-each-query/description/) · [LeetCode #1829](https://leetcode.com/problems/maximum-xor-for-each-query/description/)。

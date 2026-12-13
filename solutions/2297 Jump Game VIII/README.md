@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`图`、`数组`、`动态规划`、`最短路`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-viii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-viii/description/) · [源码文件](./2297%20Jump%20Game%20VIII.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-viii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-viii/description/) | 源码：[JavaScript](./2297%20Jump%20Game%20VIII.js) · [Go](./2297%20Jump%20Game%20VIII.go) · [Rust](./2297%20Jump%20Game%20VIII.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2297 Jump Game VIII.js](./2297%20Jump%20Game%20VIII.js)
 
 ```javascript
@@ -142,9 +144,106 @@ function minCost(nums, costs) {
 }
 ```
 
+### Go
+
+> 源码：[2297 Jump Game VIII.go](./2297%20Jump%20Game%20VIII.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-viii/description/
+
+func minCost(nums []int, costs []int) int64 {
+	n := len(nums)
+	g := make([][]int, n)
+	stk := []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] < nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			g[i] = append(g[i], stk[len(stk)-1])
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] >= nums[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			g[i] = append(g[i], stk[len(stk)-1])
+		}
+		stk = append(stk, i)
+	}
+	f := make([]int64, n)
+	for i := 1; i < n; i++ {
+		f[i] = math.MaxInt64
+	}
+	for i := 0; i < n; i++ {
+		for _, j := range g[i] {
+			f[j] = min(f[j], f[i]+int64(costs[j]))
+		}
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[2297 Jump Game VIII.rs](./2297%20Jump%20Game%20VIII.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-viii/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>, costs: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut g = vec![Vec::new(); n];
+        let mut stk: Vec<usize> = Vec::new();
+        for i in (0..n).rev() {
+            while let Some(&top) = stk.last() {
+                if nums[top] < nums[i] {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                g[i].push(top);
+            }
+            stk.push(i);
+        }
+        stk.clear();
+        for i in (0..n).rev() {
+            while let Some(&top) = stk.last() {
+                if nums[top] >= nums[i] {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                g[i].push(top);
+            }
+            stk.push(i);
+        }
+        let mut f = vec![i64::MAX; n];
+        f[0] = 0;
+        for i in 0..n {
+            if f[i] == i64::MAX {
+                continue;
+            }
+            for &j in &g[i] {
+                f[j] = f[j].min(f[i] + costs[j] as i64);
+            }
+        }
+        f[n - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2297](https://leetcode.cn/problems/jump-game-viii/description/) · [LeetCode #2297](https://leetcode.com/problems/jump-game-viii/description/)。

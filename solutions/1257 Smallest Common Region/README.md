@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`哈希表`、`字符串`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-common-region/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-common-region/description/) · [源码文件](./1257%20Smallest%20Common%20Region.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-common-region/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-common-region/description/) | 源码：[JavaScript](./1257%20Smallest%20Common%20Region.js) · [Go](./1257%20Smallest%20Common%20Region.go) · [Rust](./1257%20Smallest%20Common%20Region.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1257 Smallest Common Region.js](./1257%20Smallest%20Common%20Region.js)
 
 ```javascript
@@ -121,9 +123,84 @@ function findSmallestRegion(regions, region1, region2) {
 }
 ```
 
+### Go
+
+> 源码：[1257 Smallest Common Region.go](./1257%20Smallest%20Common%20Region.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-common-region/description/
+
+func findSmallestRegion(regions [][]string, region1 string, region2 string) string {
+	g := make(map[string]string)
+
+	for _, r := range regions {
+		x := r[0]
+		for _, y := range r[1:] {
+			g[y] = x
+		}
+	}
+
+	s := make(map[string]bool)
+	for x := region1; x != ""; x = g[x] {
+		s[x] = true
+	}
+
+	x := region2
+	for g[x] != "" && !s[x] {
+		x = g[x]
+	}
+
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1257 Smallest Common Region.rs](./1257%20Smallest%20Common%20Region.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-common-region/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn find_smallest_region(
+        regions: Vec<Vec<String>>,
+        region1: String,
+        region2: String,
+    ) -> String {
+        let mut g: HashMap<String, String> = HashMap::new();
+
+        for r in &regions {
+            let x = &r[0];
+            for y in &r[1..] {
+                g.insert(y.clone(), x.clone());
+            }
+        }
+
+        let mut s: HashSet<String> = HashSet::new();
+        let mut x = Some(region1);
+        while let Some(region) = x {
+            s.insert(region.clone());
+            x = g.get(&region).cloned();
+        }
+
+        let mut x = Some(region2);
+        while let Some(region) = x {
+            if s.contains(&region) {
+                return region;
+            }
+            x = g.get(&region).cloned();
+        }
+
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1257](https://leetcode.cn/problems/smallest-common-region/description/) · [LeetCode #1257](https://leetcode.com/problems/smallest-common-region/description/)。

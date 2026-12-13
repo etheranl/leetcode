@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finish-time-of-tasks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finish-time-of-tasks-i/description/) · [源码文件](./3965%20Finish%20Time%20of%20Tasks%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/finish-time-of-tasks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finish-time-of-tasks-i/description/) | 源码：[JavaScript](./3965%20Finish%20Time%20of%20Tasks%20I.js) · [Go](./3965%20Finish%20Time%20of%20Tasks%20I.go) · [Rust](./3965%20Finish%20Time%20of%20Tasks%20I.rs)
 
 ## 题目描述
 
@@ -188,6 +188,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3965 Finish Time of Tasks I.js](./3965%20Finish%20Time%20of%20Tasks%20I.js)
 
 ```javascript
@@ -226,9 +228,83 @@ function finishTime(n, edges, baseTime) {
 }
 ```
 
+### Go
+
+> 源码：[3965 Finish Time of Tasks I.go](./3965%20Finish%20Time%20of%20Tasks%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finish-time-of-tasks-i/description/
+
+func finishTime(n int, edges [][]int, baseTime []int) int64 {
+	g := make([][]int, n)
+
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], e[1])
+	}
+
+	var dfs func(int) int64
+
+	dfs = func(i int) int64 {
+		if len(g[i]) == 0 {
+			return int64(baseTime[i])
+		}
+
+		var INF int64 = 1 << 62
+		var earliest int64 = INF
+		var latest int64 = -INF
+
+		for _, j := range g[i] {
+			a := dfs(j)
+			earliest = min(earliest, a)
+			latest = max(latest, a)
+		}
+
+		ownDuration := (latest - earliest) + int64(baseTime[i])
+		return latest + ownDuration
+	}
+
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3965 Finish Time of Tasks I.rs](./3965%20Finish%20Time%20of%20Tasks%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finish-time-of-tasks-i/description/
+
+impl Solution {
+    pub fn finish_time(n: i32, edges: Vec<Vec<i32>>, base_time: Vec<i32>) -> i64 {
+        let n_us = n as usize;
+        let mut g = vec![Vec::new(); n_us];
+        for e in edges {
+            g[e[0] as usize].push(e[1] as usize);
+        }
+
+        fn dfs(i: usize, g: &[Vec<usize>], base_time: &[i32]) -> i64 {
+            if g[i].is_empty() {
+                return base_time[i] as i64;
+            }
+            let mut earliest = i64::MAX;
+            let mut latest = i64::MIN;
+            for &j in &g[i] {
+                let a = dfs(j, g, base_time);
+                earliest = earliest.min(a);
+                latest = latest.max(a);
+            }
+            let own_duration = (latest - earliest) + base_time[i] as i64;
+            latest + own_duration
+        }
+
+        dfs(0, &g, &base_time)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3965](https://leetcode.cn/problems/finish-time-of-tasks-i/description/) · [LeetCode #3965](https://leetcode.com/problems/finish-time-of-tasks-i/description/)。

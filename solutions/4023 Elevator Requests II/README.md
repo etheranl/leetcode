@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-ii/description/) · [源码文件](./4023%20Elevator%20Requests%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/elevator-requests-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/elevator-requests-ii/description/) | 源码：[JavaScript](./4023%20Elevator%20Requests%20II.js) · [Go](./4023%20Elevator%20Requests%20II.go) · [Rust](./4023%20Elevator%20Requests%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4023 Elevator Requests II.js](./4023%20Elevator%20Requests%20II.js)
 
 ```javascript
@@ -183,10 +185,138 @@ var elevatorRequests = function(n, start, requests) {
 };
 ```
 
+### Go
+
+> 源码：[4023 Elevator Requests II.go](./4023%20Elevator%20Requests%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/elevator-requests-ii/description/
+
+import (
+	"math"
+	"slices"
+)
+
+func elevatorRequests(n int, start int, requests []int) int64 {
+	arr := slices.Clone(requests)
+	if !slices.Contains(arr, start) {
+		arr = append(arr, start)
+	}
+	slices.Sort(arr)
+	m := len(arr)
+	k := slices.Index(arr, start)
+
+	const inf int64 = math.MaxInt64 / 4
+	dp0 := make([]int64, m)
+	dp1 := make([]int64, m)
+	ndp0 := make([]int64, m)
+	ndp1 := make([]int64, m)
+	for i := range dp0 {
+		dp0[i] = inf
+		dp1[i] = inf
+	}
+	dp0[k] = 0
+	dp1[k] = 0
+
+	for l := 1; l < m; l++ {
+		for i := range ndp0 {
+			ndp0[i] = inf
+			ndp1[i] = inf
+		}
+		rem := int64(m - l)
+		lo := max(0, k-l+1)
+		hi := min(m-l, k)
+		for i := lo; i <= hi; i++ {
+			j := i + l - 1
+			c0, c1 := dp0[i], dp1[i]
+			if i-1 >= 0 {
+				v0 := c0 + int64(arr[i]-arr[i-1])*rem
+				v1 := c1 + int64(arr[j]-arr[i-1])*rem
+				if best := min(v0, v1); best < ndp0[i-1] {
+					ndp0[i-1] = best
+				}
+			}
+			if j+1 < m {
+				v0 := c0 + int64(arr[j+1]-arr[i])*rem
+				v1 := c1 + int64(arr[j+1]-arr[j])*rem
+				if best := min(v0, v1); best < ndp1[i] {
+					ndp1[i] = best
+				}
+			}
+		}
+		dp0, ndp0 = ndp0, dp0
+		dp1, ndp1 = ndp1, dp1
+	}
+	return min(dp0[0], dp1[0])
+}
+```
+
+### Rust
+
+> 源码：[4023 Elevator Requests II.rs](./4023%20Elevator%20Requests%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/elevator-requests-ii/description/
+
+impl Solution {
+    pub fn elevator_requests(n: i32, start: i32, requests: Vec<i32>) -> i64 {
+        let _ = n;
+        let mut arr = requests;
+        if !arr.contains(&start) {
+            arr.push(start);
+        }
+        arr.sort_unstable();
+        let m = arr.len();
+        let k = arr.iter().position(|&x| x == start).unwrap();
+
+        const INF: i64 = i64::MAX / 4;
+        let mut dp0 = vec![INF; m];
+        let mut dp1 = vec![INF; m];
+        let mut ndp0 = vec![INF; m];
+        let mut ndp1 = vec![INF; m];
+        dp0[k] = 0;
+        dp1[k] = 0;
+
+        for l in 1..m {
+            ndp0.fill(INF);
+            ndp1.fill(INF);
+            let rem = (m - l) as i64;
+            let lo = (k + 1).saturating_sub(l);
+            let hi = (m - l).min(k);
+            for i in lo..=hi {
+                let j = i + l - 1;
+                let c0 = dp0[i];
+                let c1 = dp1[i];
+                if i > 0 {
+                    let v0 = c0 + (arr[i] - arr[i - 1]) as i64 * rem;
+                    let v1 = c1 + (arr[j] - arr[i - 1]) as i64 * rem;
+                    let best = v0.min(v1);
+                    if best < ndp0[i - 1] {
+                        ndp0[i - 1] = best;
+                    }
+                }
+                if j + 1 < m {
+                    let v0 = c0 + (arr[j + 1] - arr[i]) as i64 * rem;
+                    let v1 = c1 + (arr[j + 1] - arr[j]) as i64 * rem;
+                    let best = v0.min(v1);
+                    if best < ndp1[i] {
+                        ndp1[i] = best;
+                    }
+                }
+            }
+            std::mem::swap(&mut dp0, &mut ndp0);
+            std::mem::swap(&mut dp1, &mut ndp1);
+        }
+
+        dp0[0].min(dp1[0])
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4023](https://leetcode.cn/problems/elevator-requests-ii/description/) · [LeetCode #4023](https://leetcode.com/problems/elevator-requests-ii/description/)。

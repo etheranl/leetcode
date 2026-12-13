@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/) · [源码文件](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/) | 源码：[JavaScript](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.js) · [Go](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.go) · [Rust](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1474 Delete N Nodes After M Nodes of a Linked List.js](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.js)
 
 ```javascript
@@ -134,9 +136,82 @@ function deleteNodes(head, m, n) {
 }
 ```
 
+### Go
+
+> 源码：[1474 Delete N Nodes After M Nodes of a Linked List.go](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func deleteNodes(head *ListNode, m int, n int) *ListNode {
+	pre := head
+	for pre != nil {
+		for i := 0; i < m-1 && pre != nil; i++ {
+			pre = pre.Next
+		}
+		if pre == nil {
+			return head
+		}
+		cur := pre
+		for i := 0; i < n && cur != nil; i++ {
+			cur = cur.Next
+		}
+		pre.Next = nil
+		if cur != nil {
+			pre.Next = cur.Next
+		}
+		pre = pre.Next
+	}
+	return head
+}
+```
+
+### Rust
+
+> 源码：[1474 Delete N Nodes After M Nodes of a Linked List.rs](./1474%20Delete%20N%20Nodes%20After%20M%20Nodes%20of%20a%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/
+
+impl Solution {
+    pub fn delete_nodes(mut head: Option<Box<ListNode>>, m: i32, n: i32) -> Option<Box<ListNode>> {
+        let mut cur = &mut head;
+        while cur.is_some() {
+            for _ in 0..m - 1 {
+                if let Some(node) = cur {
+                    cur = &mut node.next;
+                } else {
+                    break;
+                }
+            }
+            let Some(node) = cur else { break; };
+            let mut tail = node.next.take();
+            for _ in 0..n {
+                if let Some(t) = tail {
+                    tail = t.next;
+                } else {
+                    break;
+                }
+            }
+            node.next = tail;
+            cur = &mut node.next;
+        }
+        head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1474](https://leetcode.cn/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/) · [LeetCode #1474](https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/description/)。

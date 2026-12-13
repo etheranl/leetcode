@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/) · [源码文件](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/) | 源码：[JavaScript](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.js) · [Go](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.go) · [Rust](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1466 Reorder Routes to Make All Paths Lead to the City Zero.js](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.js)
 
 ```javascript
@@ -138,9 +140,66 @@ function minReorder(n, connections) {
 }
 ```
 
+### Go
+
+> 源码：[1466 Reorder Routes to Make All Paths Lead to the City Zero.go](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/
+
+func minReorder(n int, connections [][]int) int {
+	g := make([][][2]int, n)
+	for _, e := range connections {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], [2]int{b, 1})
+		g[b] = append(g[b], [2]int{a, 0})
+	}
+	var dfs func(int, int) int
+	dfs = func(a, fa int) (ans int) {
+		for _, e := range g[a] {
+			if b, c := e[0], e[1]; b != fa {
+				ans += c + dfs(b, a)
+			}
+		}
+		return
+	}
+	return dfs(0, -1)
+}
+```
+
+### Rust
+
+> 源码：[1466 Reorder Routes to Make All Paths Lead to the City Zero.rs](./1466%20Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/
+
+impl Solution {
+    pub fn min_reorder(n: i32, connections: Vec<Vec<i32>>) -> i32 {
+        let mut g: Vec<Vec<(i32, i32)>> = vec![vec![]; n as usize];
+        for e in connections.iter() {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push((b as i32, 1));
+            g[b].push((a as i32, 0));
+        }
+        fn dfs(a: usize, fa: i32, g: &Vec<Vec<(i32, i32)>>) -> i32 {
+            let mut ans = 0;
+            for &(b, c) in g[a].iter() {
+                if b != fa {
+                    ans += c + dfs(b as usize, a as i32, g);
+                }
+            }
+            ans
+        }
+        dfs(0, -1, &g)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1466](https://leetcode.cn/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/) · [LeetCode #1466](https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/description/)。

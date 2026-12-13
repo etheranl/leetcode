@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/evaluate-reverse-polish-notation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-reverse-polish-notation/description/) · [源码文件](./150%20Evaluate%20Reverse%20Polish%20Notation.js)
+> [力扣中文题面](https://leetcode.cn/problems/evaluate-reverse-polish-notation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-reverse-polish-notation/description/) | 源码：[JavaScript](./150%20Evaluate%20Reverse%20Polish%20Notation.js) · [Go](./150%20Evaluate%20Reverse%20Polish%20Notation.go) · [Rust](./150%20Evaluate%20Reverse%20Polish%20Notation.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[150 Evaluate Reverse Polish Notation.js](./150%20Evaluate%20Reverse%20Polish%20Notation.js)
 
 ```javascript
@@ -139,9 +141,76 @@ var evalRPN = function (tokens) {
 };
 ```
 
+### Go
+
+> 源码：[150 Evaluate Reverse Polish Notation.go](./150%20Evaluate%20Reverse%20Polish%20Notation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/evaluate-reverse-polish-notation/description/
+
+import "strconv"
+
+func evalRPN(tokens []string) int {
+	stack := make([]int, 0, len(tokens))
+	for _, token := range tokens {
+		switch token {
+		case "+", "-", "*", "/":
+			b := stack[len(stack)-1]
+			a := stack[len(stack)-2]
+			stack = stack[:len(stack)-2]
+			switch token {
+			case "+":
+				stack = append(stack, a+b)
+			case "-":
+				stack = append(stack, a-b)
+			case "*":
+				stack = append(stack, a*b)
+			case "/":
+				stack = append(stack, a/b)
+			}
+		default:
+			v, _ := strconv.Atoi(token)
+			stack = append(stack, v)
+		}
+	}
+	return stack[0]
+}
+```
+
+### Rust
+
+> 源码：[150 Evaluate Reverse Polish Notation.rs](./150%20Evaluate%20Reverse%20Polish%20Notation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/evaluate-reverse-polish-notation/description/
+
+impl Solution {
+    pub fn eval_rpn(tokens: Vec<String>) -> i32 {
+        let mut stack = vec![];
+        for token in tokens {
+            match token.parse() {
+                Ok(num) => stack.push(num),
+                Err(_) => {
+                    let a = stack.pop().unwrap();
+                    let b = stack.pop().unwrap();
+                    stack.push(match token.as_str() {
+                        "+" => b + a,
+                        "-" => b - a,
+                        "*" => b * a,
+                        "/" => b / a,
+                        _ => 0,
+                    });
+                }
+            }
+        }
+        stack[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #150](https://leetcode.cn/problems/evaluate-reverse-polish-notation/description/) · [LeetCode #150](https://leetcode.com/problems/evaluate-reverse-polish-notation/description/)。

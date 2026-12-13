@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-subarray/description/) · [源码文件](./152%20Maximum%20Product%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-subarray/description/) | 源码：[JavaScript](./152%20Maximum%20Product%20Subarray.js) · [Go](./152%20Maximum%20Product%20Subarray.go) · [Rust](./152%20Maximum%20Product%20Subarray.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[152 Maximum Product Subarray.js](./152%20Maximum%20Product%20Subarray.js)
 
 ```javascript
@@ -102,9 +104,51 @@ var maxProduct = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[152 Maximum Product Subarray.go](./152%20Maximum%20Product%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-subarray/description/
+
+func maxProduct(nums []int) int {
+	f, g, ans := nums[0], nums[0], nums[0]
+	for _, x := range nums[1:] {
+		ff, gg := f, g
+		f = max(x, max(ff*x, gg*x))
+		g = min(x, min(ff*x, gg*x))
+		ans = max(ans, f)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[152 Maximum Product Subarray.rs](./152%20Maximum%20Product%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-subarray/description/
+
+impl Solution {
+    pub fn max_product(nums: Vec<i32>) -> i32 {
+        let mut f = nums[0];
+        let mut g = nums[0];
+        let mut ans = nums[0];
+        for &x in nums.iter().skip(1) {
+            let (ff, gg) = (f, g);
+            f = x.max(x * ff).max(x * gg);
+            g = x.min(x * ff).min(x * gg);
+            ans = ans.max(f);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #152](https://leetcode.cn/problems/maximum-product-subarray/description/) · [LeetCode #152](https://leetcode.com/problems/maximum-product-subarray/description/)。

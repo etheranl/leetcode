@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`数学`、`位掩码`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-moves-to-kill-all-pawns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns/description/) · [源码文件](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-moves-to-kill-all-pawns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns/description/) | 源码：[JavaScript](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.js) · [Go](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.go) · [Rust](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3283 Maximum Number of Moves to Kill All Pawns.js](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.js)
 
 ```javascript
@@ -231,9 +233,193 @@ var maxMoves = function(kx, ky, positions) {
 };
 ```
 
+### Go
+
+> 源码：[3283 Maximum Number of Moves to Kill All Pawns.go](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns/description/
+
+func maxMoves(kx int, ky int, positions [][]int) int {
+	n := len(positions)
+	const m = 50
+	dx := []int{1, 1, 2, 2, -1, -1, -2, -2}
+	dy := []int{2, -2, 1, -1, 2, -2, 1, -1}
+	dist := make([][][]int, n+1)
+	for i := range dist {
+		dist[i] = make([][]int, m)
+		for j := range dist[i] {
+			dist[i][j] = make([]int, m)
+			for k := range dist[i][j] {
+				dist[i][j][k] = -1
+			}
+		}
+	}
+
+	for i := 0; i <= n; i++ {
+		x := kx
+		y := ky
+		if i < n {
+			x = positions[i][0]
+			y = positions[i][1]
+		}
+		q := [][2]int{[2]int{x, y}}
+		dist[i][x][y] = 0
+
+		for step := 1; len(q) > 0; step++ {
+			for k := len(q); k > 0; k-- {
+				p := q[0]
+				q = q[1:]
+				x1, y1 := p[0], p[1]
+				for j := 0; j < 8; j++ {
+					x2 := x1 + dx[j]
+					y2 := y1 + dy[j]
+					if x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == -1 {
+						dist[i][x2][y2] = step
+						q = append(q, [2]int{x2, y2})
+					}
+				}
+			}
+		}
+	}
+	f := make([][][]int, n+1)
+	for i := range f {
+		f[i] = make([][]int, 1<<n)
+		for j := range f[i] {
+			f[i][j] = make([]int, 2)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	var dfs func(last, state, k int) int
+	dfs = func(last, state, k int) int {
+		if state == 0 {
+			return 0
+		}
+		if f[last][state][k] != -1 {
+			return f[last][state][k]
+		}
+
+		var res int
+		if k == 0 {
+			res = math.MaxInt32
+		}
+
+		for i, p := range positions {
+			x, y := p[0], p[1]
+			if (state>>i)&1 == 1 {
+				t := dfs(i, state^(1<<i), k^1) + dist[last][x][y]
+				if k == 1 {
+					res = max(res, t)
+				} else {
+					res = min(res, t)
+				}
+			}
+		}
+		f[last][state][k] = res
+		return res
+	}
+
+	return dfs(n, (1<<n)-1, 1)
+}
+```
+
+### Rust
+
+> 源码：[3283 Maximum Number of Moves to Kill All Pawns.rs](./3283%20Maximum%20Number%20of%20Moves%20to%20Kill%20All%20Pawns.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_moves(kx: i32, ky: i32, positions: Vec<Vec<i32>>) -> i32 {
+        const M: usize = 50;
+        const DIRS: [(isize, isize); 8] = [
+            (1, 2),
+            (1, -2),
+            (2, 1),
+            (2, -1),
+            (-1, 2),
+            (-1, -2),
+            (-2, 1),
+            (-2, -1),
+        ];
+
+        let n = positions.len();
+        let mut dist = vec![vec![vec![-1i32; M]; M]; n + 1];
+
+        for i in 0..=n {
+            let (sx, sy) = if i < n {
+                (positions[i][0] as usize, positions[i][1] as usize)
+            } else {
+                (kx as usize, ky as usize)
+            };
+            let mut q = VecDeque::new();
+            q.push_back((sx, sy));
+            dist[i][sx][sy] = 0;
+
+            let mut step = 1;
+            while !q.is_empty() {
+                for _ in 0..q.len() {
+                    let (x1, y1) = q.pop_front().unwrap();
+                    for &(dx, dy) in &DIRS {
+                        let x2 = x1 as isize + dx;
+                        let y2 = y1 as isize + dy;
+                        if x2 >= 0 && x2 < M as isize && y2 >= 0 && y2 < M as isize {
+                            let (nx, ny) = (x2 as usize, y2 as usize);
+                            if dist[i][nx][ny] == -1 {
+                                dist[i][nx][ny] = step;
+                                q.push_back((nx, ny));
+                            }
+                        }
+                    }
+                }
+                step += 1;
+            }
+        }
+
+        fn dfs(
+            last: usize,
+            state: usize,
+            turn: usize,
+            positions: &[Vec<i32>],
+            dist: &[Vec<Vec<i32>>],
+            memo: &mut [Vec<[i32; 2]>],
+        ) -> i32 {
+            if state == 0 {
+                return 0;
+            }
+            if memo[last][state][turn] != -1 {
+                return memo[last][state][turn];
+            }
+            let mut res = if turn == 0 { i32::MAX } else { 0 };
+            for (i, p) in positions.iter().enumerate() {
+                if ((state >> i) & 1) == 1 {
+                    let t = dfs(i, state ^ (1 << i), turn ^ 1, positions, dist, memo)
+                        + dist[last][p[0] as usize][p[1] as usize];
+                    if turn == 1 {
+                        res = res.max(t);
+                    } else {
+                        res = res.min(t);
+                    }
+                }
+            }
+            memo[last][state][turn] = res;
+            res
+        }
+
+        let mut memo = vec![vec![[-1i32; 2]; 1 << n]; n + 1];
+        dfs(n, (1 << n) - 1, 1, &positions, &dist, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3283](https://leetcode.cn/problems/maximum-number-of-moves-to-kill-all-pawns/description/) · [LeetCode #3283](https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns/description/)。

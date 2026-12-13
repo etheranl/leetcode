@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-items-with-the-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-items-with-the-maximum-sum/description/) · [源码文件](./2600%20K%20Items%20With%20the%20Maximum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-items-with-the-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-items-with-the-maximum-sum/description/) | 源码：[JavaScript](./2600%20K%20Items%20With%20the%20Maximum%20Sum.js) · [Go](./2600%20K%20Items%20With%20the%20Maximum%20Sum.go) · [Rust](./2600%20K%20Items%20With%20the%20Maximum%20Sum.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2600 K Items With the Maximum Sum.js](./2600%20K%20Items%20With%20the%20Maximum%20Sum.js)
 
 ```javascript
@@ -130,9 +132,54 @@ function kItemsWithMaximumSum(numOnes, numZeros, numNegOnes, k) {
 }
 ```
 
+### Go
+
+> 源码：[2600 K Items With the Maximum Sum.go](./2600%20K%20Items%20With%20the%20Maximum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-items-with-the-maximum-sum/description/
+
+func kItemsWithMaximumSum(numOnes int, numZeros int, numNegOnes int, k int) int {
+	if numOnes >= k {
+		return k
+	}
+	if numZeros >= k-numOnes {
+		return numOnes
+	}
+	return numOnes - (k - numOnes - numZeros)
+}
+```
+
+### Rust
+
+> 源码：[2600 K Items With the Maximum Sum.rs](./2600%20K%20Items%20With%20the%20Maximum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-items-with-the-maximum-sum/description/
+
+impl Solution {
+    pub fn k_items_with_maximum_sum(
+        num_ones: i32,
+        num_zeros: i32,
+        num_neg_ones: i32,
+        k: i32,
+    ) -> i32 {
+        if num_ones > k {
+            return k;
+        }
+
+        if num_ones + num_zeros > k {
+            return num_ones;
+        }
+
+        num_ones - (k - num_ones - num_zeros)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2600](https://leetcode.cn/problems/k-items-with-the-maximum-sum/description/) · [LeetCode #2600](https://leetcode.com/problems/k-items-with-the-maximum-sum/description/)。

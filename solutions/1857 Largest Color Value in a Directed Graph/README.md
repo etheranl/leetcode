@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`记忆化`、`哈希表`、`字符串`、`动态规划`、`计数`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-color-value-in-a-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-color-value-in-a-directed-graph/description/) · [源码文件](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-color-value-in-a-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-color-value-in-a-directed-graph/description/) | 源码：[JavaScript](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.js) · [Go](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.go) · [Rust](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1857 Largest Color Value in a Directed Graph.js](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.js)
 
 ```javascript
@@ -162,9 +164,169 @@ function largestPathValue(colors, edges) {
 }
 ```
 
+### Go
+
+> 源码：[1857 Largest Color Value in a Directed Graph.go](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-color-value-in-a-directed-graph/description/
+
+func largestPathValue(colors string, edges [][]int) int {
+	n := len(colors)
+	g := make([][]int, n)
+	indeg := make([]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		indeg[b]++
+	}
+	q := []int{}
+	dp := make([][]int, n)
+	for i := range dp {
+		dp[i] = make([]int, 26)
+	}
+	for i, v := range indeg {
+		if v == 0 {
+			q = append(q, i)
+			c := colors[i] - 'a'
+			dp[i][c]++
+		}
+	}
+	cnt := 0
+	ans := 1
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		cnt++
+		for _, j := range g[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+			c := int(colors[j] - 'a')
+			for k := 0; k < 26; k++ {
+				t := 0
+				if c == k {
+					t = 1
+				}
+				dp[j][k] = max(dp[j][k], dp[i][k]+t)
+				ans = max(ans, dp[j][k])
+			}
+		}
+	}
+	if cnt == n {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1857 Largest Color Value in a Directed Graph.rs](./1857%20Largest%20Color%20Value%20in%20a%20Directed%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-color-value-in-a-directed-graph/description/
+
+use std::iter;
+
+enum State {
+    NotVisited,
+    Visiting,
+    Visited([u32; 26]),
+}
+
+struct Context<'a> {
+    graph: &'a [(usize, Vec<u32>)],
+    states: &'a mut [State],
+}
+
+impl Solution {
+    fn unwrap_visited(state: &State) -> &[u32; 26] {
+        if let State::Visited(result) = state {
+            result
+        } else {
+            unreachable!()
+        }
+    }
+
+    fn dfs(context: &mut Context, node: usize) -> bool {
+        let (color, children) = &context.graph[node];
+        let color = *color;
+        let mut max_counts = [0; 26];
+
+        for &child in children {
+            let child = child as usize;
+
+            let child_counts = match &mut context.states[child] {
+                state @ State::NotVisited => {
+                    *state = State::Visiting;
+
+                    if Self::dfs(context, child) {
+                        return true;
+                    }
+
+                    Self::unwrap_visited(&context.states[child])
+                }
+                State::Visiting => return true,
+                State::Visited(counts) => counts,
+            };
+
+            for (count, &max_count) in max_counts.iter_mut().zip(child_counts) {
+                *count = (*count).max(max_count);
+            }
+        }
+
+        max_counts[color] += 1;
+
+        context.states[node] = State::Visited(max_counts);
+
+        false
+    }
+
+    pub fn largest_path_value(colors: String, edges: Vec<Vec<i32>>) -> i32 {
+        let n = colors.len();
+
+        let mut graph = colors
+            .into_bytes()
+            .into_iter()
+            .map(|color| (usize::from(color - b'a'), Vec::new()))
+            .collect::<Box<_>>();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+
+            graph[from.cast_unsigned() as usize].1.push(to.cast_unsigned());
+        }
+
+        let mut states = iter::repeat_with(|| State::NotVisited).take(n).collect::<Box<_>>();
+
+        let mut context = Context {
+            graph: &graph,
+            states: &mut states,
+        };
+
+        let mut result = 0;
+
+        for node in 0..n {
+            if Self::dfs(&mut context, node) {
+                return -1;
+            }
+
+            for &count in Self::unwrap_visited(&context.states[node]) {
+                result = result.max(count);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1857](https://leetcode.cn/problems/largest-color-value-in-a-directed-graph/description/) · [LeetCode #1857](https://leetcode.com/problems/largest-color-value-in-a-directed-graph/description/)。

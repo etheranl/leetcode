@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`字符串`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/build-binary-expression-tree-from-infix-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-binary-expression-tree-from-infix-expression/description/) · [源码文件](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.js)
+> [力扣中文题面](https://leetcode.cn/problems/build-binary-expression-tree-from-infix-expression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/build-binary-expression-tree-from-infix-expression/description/) | 源码：[JavaScript](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.js) · [Go](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.go) · [Rust](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1597 Build Binary Expression Tree From Infix Expression.js](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.js)
 
 ```javascript
@@ -164,10 +166,152 @@ var expTree = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1597 Build Binary Expression Tree From Infix Expression.go](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/build-binary-expression-tree-from-infix-expression/description/
+
+/**
+ * Definition for a binary tree node.
+ * type Node struct {
+ *     Val byte
+ *     Left *Node
+ *     Right *Node
+ * }
+ */
+
+func expTree(s string) *Node {
+	precedence := map[byte]int{'+': 1, '-': 1, '*': 2, '/': 2}
+	var opStack []byte
+	var nodeStack []*Node
+
+	processOperator := func() {
+		op := opStack[len(opStack)-1]
+		opStack = opStack[:len(opStack)-1]
+		right := nodeStack[len(nodeStack)-1]
+		left := nodeStack[len(nodeStack)-2]
+		nodeStack = nodeStack[:len(nodeStack)-2]
+		nodeStack = append(nodeStack, &Node{Val: op, Left: left, Right: right})
+	}
+
+	for i := 0; i < len(s); i++ {
+		ch := s[i]
+		if ch >= '0' && ch <= '9' {
+			nodeStack = append(nodeStack, &Node{Val: ch})
+		} else if ch == '(' {
+			opStack = append(opStack, ch)
+		} else if ch == ')' {
+			for len(opStack) > 0 && opStack[len(opStack)-1] != '(' {
+				processOperator()
+			}
+			opStack = opStack[:len(opStack)-1]
+		} else if prec, ok := precedence[ch]; ok {
+			for len(opStack) > 0 && opStack[len(opStack)-1] != '(' && precedence[opStack[len(opStack)-1]] >= prec {
+				processOperator()
+			}
+			opStack = append(opStack, ch)
+		}
+	}
+
+	for len(opStack) > 0 {
+		processOperator()
+	}
+
+	return nodeStack[0]
+}
+```
+
+### Rust
+
+> 源码：[1597 Build Binary Expression Tree From Infix Expression.rs](./1597%20Build%20Binary%20Expression%20Tree%20From%20Infix%20Expression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/build-binary-expression-tree-from-infix-expression/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: char,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: char) -> Self {
+        Node {
+            val,
+            left: None,
+            right: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn exp_tree(s: String) -> Option<Rc<RefCell<Node>>> {
+        fn prec(op: char) -> i32 {
+            match op {
+                '+' | '-' => 1,
+                '*' | '/' => 2,
+                _ => 0,
+            }
+        }
+
+        fn process_operator(
+            op_stack: &mut Vec<char>,
+            node_stack: &mut Vec<Option<Rc<RefCell<Node>>>>,
+        ) {
+            let op = op_stack.pop().unwrap();
+            let right = node_stack.pop().unwrap();
+            let left = node_stack.pop().unwrap();
+            node_stack.push(Some(Rc::new(RefCell::new(Node { val: op, left, right }))));
+        }
+
+        let mut op_stack = Vec::new();
+        let mut node_stack = Vec::new();
+
+        for ch in s.chars() {
+            match ch {
+                '0'..='9' => {
+                    node_stack.push(Some(Rc::new(RefCell::new(Node::new(ch)))));
+                }
+                '(' => op_stack.push(ch),
+                ')' => {
+                    while op_stack.last().is_some_and(|&c| c != '(') {
+                        process_operator(&mut op_stack, &mut node_stack);
+                    }
+                    op_stack.pop();
+                }
+                '+' | '-' | '*' | '/' => {
+                    while op_stack
+                        .last()
+                        .is_some_and(|&c| c != '(' && prec(c) >= prec(ch))
+                    {
+                        process_operator(&mut op_stack, &mut node_stack);
+                    }
+                    op_stack.push(ch);
+                }
+                _ => {}
+            }
+        }
+
+        while !op_stack.is_empty() {
+            process_operator(&mut op_stack, &mut node_stack);
+        }
+
+        node_stack.pop().flatten()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1597](https://leetcode.cn/problems/build-binary-expression-tree-from-infix-expression/description/) · [LeetCode #1597](https://leetcode.com/problems/build-binary-expression-tree-from-infix-expression/description/)。

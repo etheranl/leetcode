@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-prefix-divisible-by-5/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-prefix-divisible-by-5/description/) · [源码文件](./1018%20Binary%20Prefix%20Divisible%20By%205.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-prefix-divisible-by-5/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-prefix-divisible-by-5/description/) | 源码：[JavaScript](./1018%20Binary%20Prefix%20Divisible%20By%205.js) · [Go](./1018%20Binary%20Prefix%20Divisible%20By%205.go) · [Rust](./1018%20Binary%20Prefix%20Divisible%20By%205.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1018 Binary Prefix Divisible By 5.js](./1018%20Binary%20Prefix%20Divisible%20By%205.js)
 
 ```javascript
@@ -111,9 +113,50 @@ function prefixesDivBy5(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1018 Binary Prefix Divisible By 5.go](./1018%20Binary%20Prefix%20Divisible%20By%205.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-prefix-divisible-by-5/description/
+
+func prefixesDivBy5(nums []int) (ans []bool) {
+	x := 0
+	for _, v := range nums {
+		x = (x<<1 | v) % 5
+		ans = append(ans, x == 0)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1018 Binary Prefix Divisible By 5.rs](./1018%20Binary%20Prefix%20Divisible%20By%205.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-prefix-divisible-by-5/description/
+
+impl Solution {
+    pub fn prefixes_div_by5(nums: Vec<i32>) -> Vec<bool> {
+        let mut value = 0_u32;
+
+        nums.into_iter()
+            .map(|x| {
+                value = value * 2 + x.cast_unsigned();
+                value = value.checked_sub(5).unwrap_or(value);
+
+                value == 0
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1018](https://leetcode.cn/problems/binary-prefix-divisible-by-5/description/) · [LeetCode #1018](https://leetcode.com/problems/binary-prefix-divisible-by-5/description/)。

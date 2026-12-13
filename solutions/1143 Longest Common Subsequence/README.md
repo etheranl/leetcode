@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`最长公共子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subsequence/description/) · [源码文件](./1143%20Longest%20Common%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subsequence/description/) | 源码：[JavaScript](./1143%20Longest%20Common%20Subsequence.js) · [Go](./1143%20Longest%20Common%20Subsequence.go) · [Rust](./1143%20Longest%20Common%20Subsequence.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1143 Longest Common Subsequence.js](./1143%20Longest%20Common%20Subsequence.js)
 
 ```javascript
@@ -141,9 +143,61 @@ var longestCommonSubsequence = function (text1, text2) {
 };
 ```
 
+### Go
+
+> 源码：[1143 Longest Common Subsequence.go](./1143%20Longest%20Common%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-subsequence/description/
+
+func longestCommonSubsequence(text1 string, text2 string) int {
+	m, n := len(text1), len(text2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if text1[i-1] == text2[j-1] {
+				f[i][j] = f[i-1][j-1] + 1
+			} else {
+				f[i][j] = max(f[i-1][j], f[i][j-1])
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[1143 Longest Common Subsequence.rs](./1143%20Longest%20Common%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-subsequence/description/
+
+impl Solution {
+    pub fn longest_common_subsequence(text1: String, text2: String) -> i32 {
+        let (m, n) = (text1.len(), text2.len());
+        let (text1, text2) = (text1.as_bytes(), text2.as_bytes());
+        let mut f = vec![vec![0; n + 1]; m + 1];
+        for i in 1..=m {
+            for j in 1..=n {
+                f[i][j] = if text1[i - 1] == text2[j - 1] {
+                    f[i - 1][j - 1] + 1
+                } else {
+                    f[i - 1][j].max(f[i][j - 1])
+                };
+            }
+        }
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1143](https://leetcode.cn/problems/longest-common-subsequence/description/) · [LeetCode #1143](https://leetcode.com/problems/longest-common-subsequence/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shift-distance-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shift-distance-between-two-strings/description/) · [源码文件](./3361%20Shift%20Distance%20Between%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/shift-distance-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shift-distance-between-two-strings/description/) | 源码：[JavaScript](./3361%20Shift%20Distance%20Between%20Two%20Strings.js) · [Go](./3361%20Shift%20Distance%20Between%20Two%20Strings.go) · [Rust](./3361%20Shift%20Distance%20Between%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3361 Shift Distance Between Two Strings.js](./3361%20Shift%20Distance%20Between%20Two%20Strings.js)
 
 ```javascript
@@ -141,9 +143,80 @@ function shiftDistance(s, t, nextCost, previousCost) {
 }
 ```
 
+### Go
+
+> 源码：[3361 Shift Distance Between Two Strings.go](./3361%20Shift%20Distance%20Between%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shift-distance-between-two-strings/description/
+
+func shiftDistance(s string, t string, nextCost []int, previousCost []int) (ans int64) {
+	m := 26
+	s1 := make([]int64, (m<<1)+1)
+	s2 := make([]int64, (m<<1)+1)
+	for i := 0; i < (m << 1); i++ {
+		s1[i+1] = s1[i] + int64(nextCost[i%m])
+		s2[i+1] = s2[i] + int64(previousCost[(i+1)%m])
+	}
+	for i := 0; i < len(s); i++ {
+		x := int(s[i] - 'a')
+		y := int(t[i] - 'a')
+		z := y
+		if y < x {
+			z += m
+		}
+		c1 := s1[z] - s1[x]
+		z = x
+		if x < y {
+			z += m
+		}
+		c2 := s2[z] - s2[y]
+		ans += min(c1, c2)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3361 Shift Distance Between Two Strings.rs](./3361%20Shift%20Distance%20Between%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shift-distance-between-two-strings/description/
+
+impl Solution {
+    pub fn shift_distance(
+        s: String,
+        t: String,
+        next_cost: Vec<i32>,
+        previous_cost: Vec<i32>,
+    ) -> i64 {
+        const M: usize = 26;
+        let mut s1 = [0i64; M * 2 + 1];
+        let mut s2 = [0i64; M * 2 + 1];
+        for i in 0..(M * 2) {
+            s1[i + 1] = s1[i] + next_cost[i % M] as i64;
+            s2[i + 1] = s2[i] + previous_cost[(i + 1) % M] as i64;
+        }
+
+        let mut ans = 0i64;
+        for (sb, tb) in s.bytes().zip(t.bytes()) {
+            let x = (sb - b'a') as usize;
+            let y = (tb - b'a') as usize;
+            let z1 = if y < x { y + M } else { y };
+            let c1 = s1[z1] - s1[x];
+            let z2 = if x < y { x + M } else { x };
+            let c2 = s2[z2] - s2[y];
+            ans += c1.min(c2);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3361](https://leetcode.cn/problems/shift-distance-between-two-strings/description/) · [LeetCode #3361](https://leetcode.com/problems/shift-distance-between-two-strings/description/)。

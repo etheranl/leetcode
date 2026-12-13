@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-first-palindromic-string-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-first-palindromic-string-in-the-array/description/) · [源码文件](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-first-palindromic-string-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-first-palindromic-string-in-the-array/description/) | 源码：[JavaScript](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.js) · [Go](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.go) · [Rust](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2108 Find First Palindromic String in the Array.js](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.js)
 
 ```javascript
@@ -111,9 +113,51 @@ function firstPalindrome(words) {
 }
 ```
 
+### Go
+
+> 源码：[2108 Find First Palindromic String in the Array.go](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-first-palindromic-string-in-the-array/description/
+
+func firstPalindrome(words []string) string {
+	for _, w := range words {
+		ok := true
+		for i, j := 0, len(w)-1; i < j && ok; i, j = i+1, j-1 {
+			if w[i] != w[j] {
+				ok = false
+			}
+		}
+		if ok {
+			return w
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2108 Find First Palindromic String in the Array.rs](./2108%20Find%20First%20Palindromic%20String%20in%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-first-palindromic-string-in-the-array/description/
+
+impl Solution {
+    pub fn first_palindrome(words: Vec<String>) -> String {
+        for w in words {
+            if w == w.chars().rev().collect::<String>() {
+                return w;
+            }
+        }
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2108](https://leetcode.cn/problems/find-first-palindromic-string-in-the-array/description/) · [LeetCode #2108](https://leetcode.com/problems/find-first-palindromic-string-in-the-array/description/)。

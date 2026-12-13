@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarrays-with-xor-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-with-xor-at-least-k/description/) · [源码文件](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarrays-with-xor-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-with-xor-at-least-k/description/) | 源码：[JavaScript](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.js) · [Go](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.go) · [Rust](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3632 Subarrays with XOR at Least K.js](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.js)
 
 ```javascript
@@ -152,10 +154,181 @@ var countXorSubarrays = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3632 Subarrays with XOR at Least K.go](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarrays-with-xor-at-least-k/description/
+
+import "math/bits"
+
+func countXorSubarrays(nums []int, k int) int64 {
+	n := len(nums)
+	mx := max(k, 1)
+	for _, v := range nums {
+		if v > mx {
+			mx = v
+		}
+	}
+	bitLen := bits.Len(uint(mx))
+	maxNodes := 1 + (n+1)*bitLen
+	left := make([]int32, maxNodes)
+	right := make([]int32, maxNodes)
+	cnt := make([]int32, maxNodes)
+	var nodeCount int32 = 1
+
+	add := func(num int) {
+		var curr int32
+		for i := bitLen - 1; i >= 0; i-- {
+			if ((num >> i) & 1) == 0 {
+				if left[curr] == 0 {
+					left[curr] = nodeCount
+					nodeCount++
+				}
+				curr = left[curr]
+			} else {
+				if right[curr] == 0 {
+					right[curr] = nodeCount
+					nodeCount++
+				}
+				curr = right[curr]
+			}
+			cnt[curr]++
+		}
+	}
+
+	query := func(prefix int) int64 {
+		var res int64
+		var curr int32
+		reachedEnd := true
+		for i := bitLen - 1; i >= 0; i-- {
+			t := (k >> i) & 1
+			x := (prefix >> i) & 1
+			if t == 0 {
+				var alt int32
+				if (x ^ 1) == 0 {
+					alt = left[curr]
+				} else {
+					alt = right[curr]
+				}
+				if alt != 0 {
+					res += int64(cnt[alt])
+				}
+			}
+			if (t ^ x) == 0 {
+				curr = left[curr]
+			} else {
+				curr = right[curr]
+			}
+			if curr == 0 {
+				reachedEnd = false
+				break
+			}
+		}
+		if reachedEnd {
+			res += int64(cnt[curr])
+		}
+		return res
+	}
+
+	var result int64
+	prefix := 0
+	add(0)
+	for _, v := range nums {
+		prefix ^= v
+		result += query(prefix)
+		add(prefix)
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3632 Subarrays with XOR at Least K.rs](./3632%20Subarrays%20with%20XOR%20at%20Least%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarrays-with-xor-at-least-k/description/
+
+impl Solution {
+    pub fn count_xor_subarrays(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let mx = k.max(1).max(*nums.iter().max().unwrap_or(&0)) as u32;
+        let bit_len = (32 - mx.leading_zeros()) as usize;
+        let max_nodes = 1 + (n + 1) * bit_len;
+
+        let mut left = vec![0usize; max_nodes];
+        let mut right = vec![0usize; max_nodes];
+        let mut cnt = vec![0i64; max_nodes];
+        let mut node_count = 1usize;
+
+        let add = |num: i32,
+                   left: &mut [usize],
+                   right: &mut [usize],
+                   cnt: &mut [i64],
+                   node_count: &mut usize| {
+            let mut curr = 0usize;
+            for i in (0..bit_len).rev() {
+                if ((num >> i) & 1) == 0 {
+                    if left[curr] == 0 {
+                        left[curr] = *node_count;
+                        *node_count += 1;
+                    }
+                    curr = left[curr];
+                } else {
+                    if right[curr] == 0 {
+                        right[curr] = *node_count;
+                        *node_count += 1;
+                    }
+                    curr = right[curr];
+                }
+                cnt[curr] += 1;
+            }
+        };
+
+        let query = |prefix: i32, left: &[usize], right: &[usize], cnt: &[i64]| -> i64 {
+            let mut res = 0i64;
+            let mut curr = 0usize;
+            let mut reached_end = true;
+            for i in (0..bit_len).rev() {
+                let t = (k >> i) & 1;
+                let x = (prefix >> i) & 1;
+                if t == 0 {
+                    let alt = if (x ^ 1) == 0 { left[curr] } else { right[curr] };
+                    if alt != 0 {
+                        res += cnt[alt];
+                    }
+                }
+                curr = if (t ^ x) == 0 { left[curr] } else { right[curr] };
+                if curr == 0 {
+                    reached_end = false;
+                    break;
+                }
+            }
+            if reached_end {
+                res += cnt[curr];
+            }
+            res
+        };
+
+        let mut result = 0i64;
+        let mut prefix = 0i32;
+        add(0, &mut left, &mut right, &mut cnt, &mut node_count);
+        for x in nums {
+            prefix ^= x;
+            result += query(prefix, &left, &right, &cnt);
+            add(prefix, &mut left, &mut right, &mut cnt, &mut node_count);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3632](https://leetcode.cn/problems/subarrays-with-xor-at-least-k/description/) · [LeetCode #3632](https://leetcode.com/problems/subarrays-with-xor-at-least-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-trie-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-trie-prefix-tree/description/) · [源码文件](./208%20Implement%20Trie%20%28Prefix%20Tree%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-trie-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-trie-prefix-tree/description/) | 源码：[JavaScript](./208%20Implement%20Trie%20%28Prefix%20Tree%29.js) · [Go](./208%20Implement%20Trie%20%28Prefix%20Tree%29.go) · [Rust](./208%20Implement%20Trie%20%28Prefix%20Tree%29.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[208 Implement Trie (Prefix Tree).js](./208%20Implement%20Trie%20%28Prefix%20Tree%29.js)
 
 ```javascript
@@ -186,9 +188,170 @@ Trie.prototype.startsWith = function (prefix) {
 };
 ```
 
+### Go
+
+> 源码：[208 Implement Trie (Prefix Tree).go](./208%20Implement%20Trie%20%28Prefix%20Tree%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-trie-prefix-tree/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func Constructor() Trie {
+	return Trie{}
+}
+
+func (this *Trie) Insert(word string) {
+	node := this
+	for _, c := range word {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+	}
+	node.isEnd = true
+}
+
+func (this *Trie) Search(word string) bool {
+	node := this.SearchPrefix(word)
+	return node != nil && node.isEnd
+}
+
+func (this *Trie) StartsWith(prefix string) bool {
+	node := this.SearchPrefix(prefix)
+	return node != nil
+}
+
+func (this *Trie) SearchPrefix(s string) *Trie {
+	node := this
+	for _, c := range s {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			return nil
+		}
+		node = node.children[idx]
+	}
+	return node
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Insert(word);
+ * param_2 := obj.Search(word);
+ * param_3 := obj.StartsWith(prefix);
+ */
+```
+
+### Rust
+
+> 源码：[208 Implement Trie (Prefix Tree).rs](./208%20Implement%20Trie%20%28Prefix%20Tree%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-trie-prefix-tree/description/
+
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
+struct TrieNode {
+    pub val: Option<char>,
+    pub flag: bool,
+    pub child: HashMap<char, Rc<RefCell<TrieNode>>>,
+}
+
+impl TrieNode {
+    fn new() -> Self {
+        Self {
+            val: None,
+            flag: false,
+            child: HashMap::new(),
+        }
+    }
+
+    fn new_with_val(val: char) -> Self {
+        Self {
+            val: Some(val),
+            flag: false,
+            child: HashMap::new(),
+        }
+    }
+}
+
+struct Trie {
+    root: Rc<RefCell<TrieNode>>,
+}
+
+/// Your Trie object will be instantiated and called as such:
+/// let obj = Trie::new();
+/// obj.insert(word);
+/// let ret_2: bool = obj.search(word);
+/// let ret_3: bool = obj.starts_with(prefix);
+impl Trie {
+    fn new() -> Self {
+        Self {
+            root: Rc::new(RefCell::new(TrieNode::new())),
+        }
+    }
+
+    fn insert(&self, word: String) {
+        let char_vec: Vec<char> = word.chars().collect();
+        // Get the clone of current root node
+        let mut root = Rc::clone(&self.root);
+        for c in &char_vec {
+            if !root.borrow().child.contains_key(c) {
+                // We need to manually create the entry
+                root.borrow_mut()
+                    .child
+                    .insert(*c, Rc::new(RefCell::new(TrieNode::new())));
+            }
+            // Get the child node
+            let root_clone = Rc::clone(root.borrow().child.get(c).unwrap());
+            root = root_clone;
+        }
+        {
+            root.borrow_mut().flag = true;
+        }
+    }
+
+    fn search(&self, word: String) -> bool {
+        let char_vec: Vec<char> = word.chars().collect();
+        // Get the clone of current root node
+        let mut root = Rc::clone(&self.root);
+        for c in &char_vec {
+            if !root.borrow().child.contains_key(c) {
+                return false;
+            }
+            // Get the child node
+            let root_clone = Rc::clone(root.borrow().child.get(c).unwrap());
+            root = root_clone;
+        }
+        let flag = root.borrow().flag;
+        flag
+    }
+
+    fn starts_with(&self, prefix: String) -> bool {
+        let char_vec: Vec<char> = prefix.chars().collect();
+        // Get the clone of current root node
+        let mut root = Rc::clone(&self.root);
+        for c in &char_vec {
+            if !root.borrow().child.contains_key(c) {
+                return false;
+            }
+            // Get the child node
+            let root_clone = Rc::clone(root.borrow().child.get(c).unwrap());
+            root = root_clone;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #208](https://leetcode.cn/problems/implement-trie-prefix-tree/description/) · [LeetCode #208](https://leetcode.com/problems/implement-trie-prefix-tree/description/)。

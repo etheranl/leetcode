@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-letter-to-equalize-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/) · [源码文件](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-letter-to-equalize-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/) | 源码：[JavaScript](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.js) · [Go](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.go) · [Rust](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2423 Remove Letter To Equalize Frequency.js](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.js)
 
 ```javascript
@@ -138,9 +140,80 @@ function equalFrequency(word) {
 }
 ```
 
+### Go
+
+> 源码：[2423 Remove Letter To Equalize Frequency.go](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/
+
+func equalFrequency(word string) bool {
+	cnt := [26]int{}
+	for _, c := range word {
+		cnt[c-'a']++
+	}
+	for i := range cnt {
+		if cnt[i] > 0 {
+			cnt[i]--
+			x := 0
+			ok := true
+			for _, v := range cnt {
+				if v == 0 {
+					continue
+				}
+				if x > 0 && v != x {
+					ok = false
+					break
+				}
+				x = v
+			}
+			if ok {
+				return true
+			}
+			cnt[i]++
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2423 Remove Letter To Equalize Frequency.rs](./2423%20Remove%20Letter%20To%20Equalize%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/
+
+impl Solution {
+    pub fn equal_frequency(word: String) -> bool {
+        let mut counts = [0_u8; 26];
+
+        for c in word.into_bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        counts.sort_unstable();
+
+        let start = counts.iter().rposition(|&count| count == 0).map_or(0, |i| i + 1);
+        if counts[start] == 1
+            && counts
+                .get(start + 1)
+                .is_none_or(|&first_count| counts[start + 2..].iter().all(|&count| count == first_count))
+        {
+            return true;
+        }
+
+        let target = *counts.last().unwrap() - 1;
+
+        counts[start..25].iter().all(|&count| count == target)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2423](https://leetcode.cn/problems/remove-letter-to-equalize-frequency/description/) · [LeetCode #2423](https://leetcode.com/problems/remove-letter-to-equalize-frequency/description/)。

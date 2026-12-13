@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-special-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-subsequences/description/) · [源码文件](./3404%20Count%20Special%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-special-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-special-subsequences/description/) | 源码：[JavaScript](./3404%20Count%20Special%20Subsequences.js) · [Go](./3404%20Count%20Special%20Subsequences.go) · [Rust](./3404%20Count%20Special%20Subsequences.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3404 Count Special Subsequences.js](./3404%20Count%20Special%20Subsequences.js)
 
 ```javascript
@@ -179,9 +181,110 @@ function numberOfSubsequences(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3404 Count Special Subsequences.go](./3404%20Count%20Special%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-special-subsequences/description/
+
+func numberOfSubsequences(nums []int) (ans int64) {
+	n := len(nums)
+	cnt := make(map[int]int)
+	gcd := func(a, b int) int {
+		for b != 0 {
+			a, b = b, a%b
+		}
+		return a
+	}
+	for r := 4; r < n-2; r++ {
+		c := nums[r]
+		for s := r + 2; s < n; s++ {
+			d := nums[s]
+			g := gcd(c, d)
+			key := ((d / g) << 12) | (c / g)
+			cnt[key]++
+		}
+	}
+	for q := 2; q < n-4; q++ {
+		b := nums[q]
+		for p := 0; p < q-1; p++ {
+			a := nums[p]
+			g := gcd(a, b)
+			key := ((a / g) << 12) | (b / g)
+			ans += int64(cnt[key])
+		}
+		c := nums[q+2]
+		for s := q + 4; s < n; s++ {
+			d := nums[s]
+			g := gcd(c, d)
+			key := ((d / g) << 12) | (c / g)
+			cnt[key]--
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3404 Count Special Subsequences.rs](./3404%20Count%20Special%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-special-subsequences/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn number_of_subsequences(nums: Vec<i32>) -> i64 {
+        fn gcd(mut a: i32, mut b: i32) -> i32 {
+            while b != 0 {
+                let r = a % b;
+                a = b;
+                b = r;
+            }
+            a
+        }
+
+        let n = nums.len();
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for r in 4..n.saturating_sub(2) {
+            let c = nums[r];
+            for s in (r + 2)..n {
+                let d = nums[s];
+                let g = gcd(c, d);
+                let key = ((d / g) << 12) | (c / g);
+                *cnt.entry(key).or_insert(0) += 1;
+            }
+        }
+
+        let mut ans = 0i64;
+        for q in 2..n.saturating_sub(4) {
+            let b = nums[q];
+            for p in 0..(q - 1) {
+                let a = nums[p];
+                let g = gcd(a, b);
+                let key = ((a / g) << 12) | (b / g);
+                ans += cnt.get(&key).copied().unwrap_or(0) as i64;
+            }
+            let c = nums[q + 2];
+            for s in (q + 4)..n {
+                let d = nums[s];
+                let g = gcd(c, d);
+                let key = ((d / g) << 12) | (c / g);
+                if let Some(v) = cnt.get_mut(&key) {
+                    *v -= 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3404](https://leetcode.cn/problems/count-special-subsequences/description/) · [LeetCode #3404](https://leetcode.com/problems/count-special-subsequences/description/)。

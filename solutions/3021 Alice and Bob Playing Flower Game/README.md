@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alice-and-bob-playing-flower-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alice-and-bob-playing-flower-game/description/) · [源码文件](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/alice-and-bob-playing-flower-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alice-and-bob-playing-flower-game/description/) | 源码：[JavaScript](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.js) · [Go](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.go) · [Rust](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3021 Alice and Bob Playing Flower Game.js](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.js)
 
 ```javascript
@@ -141,9 +143,41 @@ var flowerGame = function (n, m) {
 };
 ```
 
+### Go
+
+> 源码：[3021 Alice and Bob Playing Flower Game.go](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alice-and-bob-playing-flower-game/description/
+
+func flowerGame(n int, m int) int64 {
+	a1, b1 := (n+1)/2, (m+1)/2
+	a2, b2 := n/2, m/2
+	return int64(a1*b2 + a2*b1)
+}
+```
+
+### Rust
+
+> 源码：[3021 Alice and Bob Playing Flower Game.rs](./3021%20Alice%20and%20Bob%20Playing%20Flower%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alice-and-bob-playing-flower-game/description/
+
+impl Solution {
+    pub fn flower_game(n: i32, m: i32) -> i64 {
+        let a1 = ((n + 1) / 2) as i64;
+        let b1 = ((m + 1) / 2) as i64;
+        let a2 = (n / 2) as i64;
+        let b2 = (m / 2) as i64;
+        a1 * b2 + a2 * b1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3021](https://leetcode.cn/problems/alice-and-bob-playing-flower-game/description/) · [LeetCode #3021](https://leetcode.com/problems/alice-and-bob-playing-flower-game/description/)。

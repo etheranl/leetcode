@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`队列`、`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-minimum-powered-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-minimum-powered-city/description/) · [源码文件](./2528%20Maximize%20the%20Minimum%20Powered%20City.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-minimum-powered-city/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-minimum-powered-city/description/) | 源码：[JavaScript](./2528%20Maximize%20the%20Minimum%20Powered%20City.js) · [Go](./2528%20Maximize%20the%20Minimum%20Powered%20City.go) · [Rust](./2528%20Maximize%20the%20Minimum%20Powered%20City.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2528 Maximize the Minimum Powered City.js](./2528%20Maximize%20the%20Minimum%20Powered%20City.js)
 
 ```javascript
@@ -185,9 +187,122 @@ function maxPower(stations, r, k) {
 }
 ```
 
+### Go
+
+> 源码：[2528 Maximize the Minimum Powered City.go](./2528%20Maximize%20the%20Minimum%20Powered%20City.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-minimum-powered-city/description/
+
+func maxPower(stations []int, r int, k int) int64 {
+	n := len(stations)
+	d := make([]int, n+1)
+	s := make([]int, n+1)
+	for i, v := range stations {
+		left, right := max(0, i-r), min(i+r, n-1)
+		d[left] += v
+		d[right+1] -= v
+	}
+	s[0] = d[0]
+	for i := 1; i < n+1; i++ {
+		s[i] = s[i-1] + d[i]
+	}
+	check := func(x, k int) bool {
+		d := make([]int, n+1)
+		t := 0
+		for i := range stations {
+			t += d[i]
+			dist := x - (s[i] + t)
+			if dist > 0 {
+				if k < dist {
+					return false
+				}
+				k -= dist
+				j := min(i+r, n-1)
+				left, right := max(0, j-r), min(j+r, n-1)
+				d[left] += dist
+				d[right+1] -= dist
+				t += dist
+			}
+		}
+		return true
+	}
+	left, right := 0, 1<<40
+	for left < right {
+		mid := (left + right + 1) >> 1
+		if check(mid, k) {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	return int64(left)
+}
+```
+
+### Rust
+
+> 源码：[2528 Maximize the Minimum Powered City.rs](./2528%20Maximize%20the%20Minimum%20Powered%20City.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-minimum-powered-city/description/
+
+impl Solution {
+    pub fn max_power(stations: Vec<i32>, r: i32, k: i32) -> i64 {
+        let n = stations.len();
+        let mut d = vec![0i64; n + 2];
+        for i in 0..n {
+            let left = i.saturating_sub(r as usize);
+            let right = (i + r as usize).min(n - 1);
+            d[left] += stations[i] as i64;
+            d[right + 1] -= stations[i] as i64;
+        }
+
+        let mut s = vec![0i64; n + 1];
+        s[0] = d[0];
+        for i in 1..=n {
+            s[i] = s[i - 1] + d[i];
+        }
+
+        let check = |x: i64, mut k: i64| -> bool {
+            let mut d = vec![0i64; n + 2];
+            let mut t = 0i64;
+            for i in 0..n {
+                t += d[i];
+                let dist = x - (s[i] + t);
+                if dist > 0 {
+                    if k < dist {
+                        return false;
+                    }
+                    k -= dist;
+                    let j = (i + r as usize).min(n - 1);
+                    let left = j.saturating_sub(r as usize);
+                    let right = (j + r as usize).min(n - 1);
+                    d[left] += dist;
+                    d[right + 1] -= dist;
+                    t += dist;
+                }
+            }
+            true
+        };
+
+        let (mut left, mut right) = (0i64, 1_000_000_000_000i64);
+        while left < right {
+            let mid = (left + right + 1) >> 1;
+            if check(mid, k as i64) {
+                left = mid;
+            } else {
+                right = mid - 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2528](https://leetcode.cn/problems/maximize-the-minimum-powered-city/description/) · [LeetCode #2528](https://leetcode.com/problems/maximize-the-minimum-powered-city/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/optimal-division/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimal-division/description/) · [源码文件](./553%20Optimal%20Division.js)
+> [力扣中文题面](https://leetcode.cn/problems/optimal-division/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimal-division/description/) | 源码：[JavaScript](./553%20Optimal%20Division.js) · [Go](./553%20Optimal%20Division.go) · [Rust](./553%20Optimal%20Division.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[553 Optimal Division.js](./553%20Optimal%20Division.js)
 
 ```javascript
@@ -106,9 +108,64 @@ var optimalDivision = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[553 Optimal Division.go](./553%20Optimal%20Division.go)
+
+```go
+// @desc see:https://leetcode.com/problems/optimal-division/description/
+
+func optimalDivision(nums []int) string {
+	n := len(nums)
+	if n == 1 {
+		return strconv.Itoa(nums[0])
+	}
+	if n == 2 {
+		return fmt.Sprintf("%d/%d", nums[0], nums[1])
+	}
+	ans := &strings.Builder{}
+	ans.WriteString(fmt.Sprintf("%d/(", nums[0]))
+	for _, num := range nums[1 : n-1] {
+		ans.WriteString(strconv.Itoa(num))
+		ans.WriteByte('/')
+	}
+	ans.WriteString(fmt.Sprintf("%d)", nums[n-1]))
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[553 Optimal Division.rs](./553%20Optimal%20Division.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/optimal-division/description/
+
+impl Solution {
+    pub fn optimal_division(nums: Vec<i32>) -> String {
+        let n = nums.len();
+        match n {
+            1 => nums[0].to_string(),
+            2 => nums[0].to_string() + "/" + &nums[1].to_string(),
+            _ => {
+                let mut res = nums[0].to_string();
+                res.push_str("/(");
+                for i in 1..n {
+                    res.push_str(&nums[i].to_string());
+                    res.push('/');
+                }
+                res.pop();
+                res.push(')');
+                res
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #553](https://leetcode.cn/problems/optimal-division/description/) · [LeetCode #553](https://leetcode.com/problems/optimal-division/description/)。

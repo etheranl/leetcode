@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-diff-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-diff-pairs-in-an-array/description/) · [源码文件](./532%20K-diff%20Pairs%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-diff-pairs-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-diff-pairs-in-an-array/description/) | 源码：[JavaScript](./532%20K-diff%20Pairs%20in%20an%20Array.js) · [Go](./532%20K-diff%20Pairs%20in%20an%20Array.go) · [Rust](./532%20K-diff%20Pairs%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[532 K-diff Pairs in an Array.js](./532%20K-diff%20Pairs%20in%20an%20Array.js)
 
 ```javascript
@@ -128,9 +130,61 @@ var findPairs = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[532 K-diff Pairs in an Array.go](./532%20K-diff%20Pairs%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-diff-pairs-in-an-array/description/
+
+func findPairs(nums []int, k int) int {
+	ans := make(map[int]struct{})
+	vis := make(map[int]struct{})
+
+	for _, x := range nums {
+		if _, ok := vis[x-k]; ok {
+			ans[x-k] = struct{}{}
+		}
+		if _, ok := vis[x+k]; ok {
+			ans[x] = struct{}{}
+		}
+		vis[x] = struct{}{}
+	}
+	return len(ans)
+}
+```
+
+### Rust
+
+> 源码：[532 K-diff Pairs in an Array.rs](./532%20K-diff%20Pairs%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-diff-pairs-in-an-array/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn find_pairs(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = HashSet::new();
+        let mut vis = HashSet::new();
+
+        for &x in &nums {
+            if vis.contains(&(x - k)) {
+                ans.insert(x - k);
+            }
+            if vis.contains(&(x + k)) {
+                ans.insert(x);
+            }
+            vis.insert(x);
+        }
+        ans.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #532](https://leetcode.cn/problems/k-diff-pairs-in-an-array/description/) · [LeetCode #532](https://leetcode.com/problems/k-diff-pairs-in-an-array/description/)。

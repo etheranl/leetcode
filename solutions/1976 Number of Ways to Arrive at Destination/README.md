@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`动态规划`、`最短路`、`Dijkstra 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/) · [源码文件](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/) | 源码：[JavaScript](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.js) · [Go](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.go) · [Rust](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1976 Number of Ways to Arrive at Destination.js](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.js)
 
 ```javascript
@@ -166,9 +168,171 @@ function countPaths(n, roads) {
 }
 ```
 
+### Go
+
+> 源码：[1976 Number of Ways to Arrive at Destination.go](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/
+
+func countPaths(n int, roads [][]int) int {
+	const inf = math.MaxInt64 / 2
+	const mod = int(1e9 + 7)
+
+	g := make([][]int, n)
+	dist := make([]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = inf
+			dist[i] = inf
+		}
+	}
+
+	for _, r := range roads {
+		u, v, t := r[0], r[1], r[2]
+		g[u][v] = t
+		g[v][u] = t
+	}
+
+	f := make([]int, n)
+	vis := make([]bool, n)
+	f[0] = 1
+	g[0][0] = 0
+	dist[0] = 0
+
+	for i := 0; i < n; i++ {
+		t := -1
+		for j := 0; j < n; j++ {
+			if !vis[j] && (t == -1 || dist[j] < dist[t]) {
+				t = j
+			}
+		}
+		vis[t] = true
+		for j := 0; j < n; j++ {
+			if j == t {
+				continue
+			}
+			ne := dist[t] + g[t][j]
+			if dist[j] > ne {
+				dist[j] = ne
+				f[j] = f[t]
+			} else if dist[j] == ne {
+				f[j] = (f[j] + f[t]) % mod
+			}
+		}
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[1976 Number of Ways to Arrive at Destination.rs](./1976%20Number%20of%20Ways%20to%20Arrive%20at%20Destination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Node {
+    distance: u64,
+    node: u8,
+}
+
+impl PartialEq for Node {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Node {}
+
+impl PartialOrd for Node {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Node {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.cmp(&self.distance)
+    }
+}
+
+impl Solution {
+    pub fn count_paths(n: i32, roads: Vec<Vec<i32>>) -> i32 {
+        let n = n as u8;
+        let mut graph = vec![Vec::new(); usize::from(n)].into_boxed_slice();
+        let mut states = vec![(u64::MAX, 0_u32); usize::from(n)].into_boxed_slice();
+
+        for road in roads {
+            let [from, to, time] = road.try_into().ok().unwrap();
+            let from = from as u8 as usize;
+            let to = to as u8 as usize;
+            let time = time.cast_unsigned();
+
+            graph[from].push((to as u8, time));
+            graph[to].push((from as u8, time));
+        }
+
+        states[usize::from(n) - 1] = (0, 1);
+
+        let mut queue = BinaryHeap::new();
+
+        let mut node = Node {
+            distance: 0,
+            node: n - 1,
+        };
+
+        let mut node_ways = 1;
+
+        while node.node != 0 {
+            for &(neighbor, time) in &graph[usize::from(node.node)] {
+                let candidate_distance = node.distance + u64::from(time);
+                let state = &mut states[usize::from(neighbor)];
+
+                match candidate_distance.cmp(&state.0) {
+                    Ordering::Less => {
+                        *state = (candidate_distance, node_ways);
+
+                        queue.push(Node {
+                            distance: candidate_distance,
+                            node: neighbor,
+                        });
+                    }
+                    Ordering::Equal => {
+                        let ways = state.1 + node_ways;
+
+                        state.1 = ways.checked_sub(1_000_000_007).unwrap_or(ways);
+                    }
+                    Ordering::Greater => {}
+                }
+            }
+
+            loop {
+                let next = queue.pop().unwrap();
+                let state = states[usize::from(next.node)];
+
+                if next.distance == state.0 {
+                    node = next;
+                    node_ways = state.1;
+
+                    break;
+                }
+            }
+        }
+
+        states.first().unwrap().1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1976](https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/description/) · [LeetCode #1976](https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/)。

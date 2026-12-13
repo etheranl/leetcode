@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reformat-date/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-date/description/) · [源码文件](./1507%20Reformat%20Date.js)
+> [力扣中文题面](https://leetcode.cn/problems/reformat-date/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-date/description/) | 源码：[JavaScript](./1507%20Reformat%20Date.js) · [Go](./1507%20Reformat%20Date.go) · [Rust](./1507%20Reformat%20Date.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1507 Reformat Date.js](./1507%20Reformat%20Date.js)
 
 ```javascript
@@ -106,9 +108,78 @@ function reformatDate(date) {
 }
 ```
 
+### Go
+
+> 源码：[1507 Reformat Date.go](./1507%20Reformat%20Date.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reformat-date/description/
+
+func reformatDate(date string) string {
+	s := strings.Split(date, " ")
+	day, _ := strconv.Atoi(s[0][:len(s[0])-2])
+	months := " JanFebMarAprMayJunJulAugSepOctNovDec"
+	month := strings.Index(months, s[1])/3 + 1
+	year, _ := strconv.Atoi(s[2])
+	return fmt.Sprintf("%d-%02d-%02d", year, month, day)
+}
+```
+
+### Rust
+
+> 源码：[1507 Reformat Date.rs](./1507%20Reformat%20Date.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reformat-date/description/
+
+impl Solution {
+    fn parse_month(m1: u8, m2: u8) -> [u8; 2] {
+        match m2 {
+            b'b' => *b"02",
+            b'c' => *b"12",
+            b'g' => *b"08",
+            b'l' => *b"07",
+            b'n' => match m1 {
+                b'a' => *b"01",
+                _ => *b"06",
+            },
+            b'p' => *b"09",
+            b'r' => match m1 {
+                b'a' => *b"03",
+                _ => *b"04",
+            },
+            b't' => *b"10",
+            b'v' => *b"11",
+            _ => *b"05",
+        }
+    }
+
+    pub fn reformat_date(date: String) -> String {
+        let mut date = date.into_bytes();
+        let s = date.as_slice();
+
+        let ([y0, y1, y2, y3], [m1, m2], [d0, d1]) = if let [d, _, _, _, _, m1, m2, _, y0, y1, y2, y3] = *s {
+            ([y0, y1, y2, y3], [m1, m2], [b'0', d])
+        } else {
+            let [d0, d1, _, _, _, _, m1, m2, _, y0, y1, y2, y3] = s.try_into().unwrap();
+
+            ([y0, y1, y2, y3], [m1, m2], [d0, d1])
+        };
+
+        let [m0, m1] = Self::parse_month(m1, m2);
+
+        date.clear();
+        date.extend([y0, y1, y2, y3, b'-', m0, m1, b'-', d0, d1]);
+
+        String::from_utf8(date).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1507](https://leetcode.cn/problems/reformat-date/description/) · [LeetCode #1507](https://leetcode.com/problems/reformat-date/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-subsequences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-subsequences-ii/description/) · [源码文件](./940%20Distinct%20Subsequences%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-subsequences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-subsequences-ii/description/) | 源码：[JavaScript](./940%20Distinct%20Subsequences%20II.js) · [Go](./940%20Distinct%20Subsequences%20II.go) · [Rust](./940%20Distinct%20Subsequences%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[940 Distinct Subsequences II.js](./940%20Distinct%20Subsequences%20II.js)
 
 ```javascript
@@ -117,9 +119,57 @@ function distinctSubseqII(s) {
 }
 ```
 
+### Go
+
+> 源码：[940 Distinct Subsequences II.go](./940%20Distinct%20Subsequences%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-subsequences-ii/description/
+
+func distinctSubseqII(s string) int {
+	const mod int = 1e9 + 7
+	f := [26]int{}
+	for _, c := range s {
+		x := 1
+		for _, v := range f {
+			x = (x + v) % mod
+		}
+		f[c-'a'] = x
+	}
+	ans := 0
+	for _, v := range f {
+		ans = (ans + v) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[940 Distinct Subsequences II.rs](./940%20Distinct%20Subsequences%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-subsequences-ii/description/
+
+impl Solution {
+    pub fn distinct_subseq_ii(s: String) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let mut f = [0; 26];
+        for u in s.bytes() {
+            let mut x = 1;
+            for &v in &f {
+                x = (x + v) % MOD;
+            }
+            f[(u - b'a') as usize] = x;
+        }
+        f.iter().fold(0, |acc, &v| (acc + v) % MOD)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #940](https://leetcode.cn/problems/distinct-subsequences-ii/description/) · [LeetCode #940](https://leetcode.com/problems/distinct-subsequences-ii/description/)。

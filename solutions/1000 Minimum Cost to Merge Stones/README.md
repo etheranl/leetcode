@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-merge-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-merge-stones/description/) · [源码文件](./1000%20Minimum%20Cost%20to%20Merge%20Stones.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-merge-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-merge-stones/description/) | 源码：[JavaScript](./1000%20Minimum%20Cost%20to%20Merge%20Stones.js) · [Go](./1000%20Minimum%20Cost%20to%20Merge%20Stones.go) · [Rust](./1000%20Minimum%20Cost%20to%20Merge%20Stones.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1000 Minimum Cost to Merge Stones.js](./1000%20Minimum%20Cost%20to%20Merge%20Stones.js)
 
 ```javascript
@@ -162,10 +164,109 @@ var mergeStones = function(stones, k) {
 };
 ```
 
+### Go
+
+> 源码：[1000 Minimum Cost to Merge Stones.go](./1000%20Minimum%20Cost%20to%20Merge%20Stones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-merge-stones/description/
+
+func mergeStones(stones []int, K int) int {
+	n := len(stones)
+	if (n-1)%(K-1) != 0 {
+		return -1
+	}
+	s := make([]int, n+1)
+	for i, x := range stones {
+		s[i+1] = s[i] + x
+	}
+	f := make([][][]int, n+1)
+	for i := range f {
+		f[i] = make([][]int, n+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, K+1)
+			for k := range f[i][j] {
+				f[i][j][k] = 1 << 20
+			}
+		}
+	}
+	for i := 1; i <= n; i++ {
+		f[i][i][1] = 0
+	}
+	for l := 2; l <= n; l++ {
+		for i := 1; i <= n-l+1; i++ {
+			j := i + l - 1
+			for k := 2; k <= K; k++ {
+				for h := i; h < j; h++ {
+					f[i][j][k] = min(f[i][j][k], f[i][h][k-1]+f[h+1][j][1])
+				}
+			}
+			f[i][j][1] = f[i][j][K] + s[j] - s[i-1]
+		}
+	}
+	return f[1][n][1]
+}
+```
+
+### Rust
+
+> 源码：[1000 Minimum Cost to Merge Stones.rs](./1000%20Minimum%20Cost%20to%20Merge%20Stones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-merge-stones/description/
+
+// See <https://leetcode.com/problems/minimum-cost-to-merge-stones/discuss/247567/JavaC%2B%2BPython-DP>.
+
+use std::num::NonZeroUsize;
+
+impl Solution {
+    pub fn merge_stones(stones: Vec<i32>, k: i32) -> i32 {
+        let n = stones.len();
+        let k = k.cast_unsigned() as usize;
+        let k_minus_1 = NonZeroUsize::new(k - 1).unwrap();
+
+        if (n - 1) % k_minus_1 == 0 {
+            let mut sums = stones;
+            let mut sum = 0;
+
+            for target in &mut sums {
+                sum += *target;
+                *target = sum;
+            }
+
+            let mut cache = vec![0; n * n];
+
+            for length in k..=n {
+                for start in 0..=n - length {
+                    let mut result = u32::MAX;
+
+                    for split in (1..length).step_by(k_minus_1.get()) {
+                        result = result
+                            .min(cache[n * (split - 1) + start] + cache[n * (length - split - 1) + start + split]);
+                    }
+
+                    if (length - 1) % k_minus_1 == 0 {
+                        result += (sums[start + length - 1] - sums.get(start.wrapping_sub(1)).copied().unwrap_or(0))
+                            .cast_unsigned();
+                    }
+
+                    cache[n * (length - 1) + start] = result;
+                }
+            }
+
+            cache[n * (n - 1)] as _
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1000](https://leetcode.cn/problems/minimum-cost-to-merge-stones/description/) · [LeetCode #1000](https://leetcode.com/problems/minimum-cost-to-merge-stones/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-to-the-target-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-to-the-target-element/description/) · [源码文件](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-to-the-target-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-to-the-target-element/description/) | 源码：[JavaScript](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.js) · [Go](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.go) · [Rust](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1848 Minimum Distance to the Target Element.js](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.js)
 
 ```javascript
@@ -116,9 +118,53 @@ function getMinDistance(nums, target, start) {
 }
 ```
 
+### Go
+
+> 源码：[1848 Minimum Distance to the Target Element.go](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-distance-to-the-target-element/description/
+
+func getMinDistance(nums []int, target int, start int) int {
+	ans := 1 << 30
+	for i, x := range nums {
+		if t := abs(i - start); x == target && t < ans {
+			ans = t
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1848 Minimum Distance to the Target Element.rs](./1848%20Minimum%20Distance%20to%20the%20Target%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-distance-to-the-target-element/description/
+
+impl Solution {
+    pub fn get_min_distance(nums: Vec<i32>, target: i32, start: i32) -> i32 {
+        nums.iter()
+            .enumerate()
+            .filter(|&(_, &x)| x == target)
+            .map(|(i, _)| ((i as i32) - start).abs())
+            .min()
+            .unwrap_or_default()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1848](https://leetcode.cn/problems/minimum-distance-to-the-target-element/description/) · [LeetCode #1848](https://leetcode.com/problems/minimum-distance-to-the-target-element/description/)。

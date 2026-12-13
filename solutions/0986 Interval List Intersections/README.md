@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`扫描线`
 >
-> [力扣中文题面](https://leetcode.cn/problems/interval-list-intersections/description/) · [LeetCode 英文题面](https://leetcode.com/problems/interval-list-intersections/description/) · [源码文件](./986%20Interval%20List%20Intersections.js)
+> [力扣中文题面](https://leetcode.cn/problems/interval-list-intersections/description/) · [LeetCode 英文题面](https://leetcode.com/problems/interval-list-intersections/description/) | 源码：[JavaScript](./986%20Interval%20List%20Intersections.js) · [Go](./986%20Interval%20List%20Intersections.go) · [Rust](./986%20Interval%20List%20Intersections.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[986 Interval List Intersections.js](./986%20Interval%20List%20Intersections.js)
 
 ```javascript
@@ -128,9 +130,68 @@ function intervalIntersection(firstList, secondList) {
 }
 ```
 
+### Go
+
+> 源码：[986 Interval List Intersections.go](./986%20Interval%20List%20Intersections.go)
+
+```go
+// @desc see:https://leetcode.com/problems/interval-list-intersections/description/
+
+func intervalIntersection(firstList [][]int, secondList [][]int) [][]int {
+	m, n := len(firstList), len(secondList)
+	var ans [][]int
+	for i, j := 0, 0; i < m && j < n; {
+		l := max(firstList[i][0], secondList[j][0])
+		r := min(firstList[i][1], secondList[j][1])
+		if l <= r {
+			ans = append(ans, []int{l, r})
+		}
+		if firstList[i][1] < secondList[j][1] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[986 Interval List Intersections.rs](./986%20Interval%20List%20Intersections.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/interval-list-intersections/description/
+
+impl Solution {
+    pub fn interval_intersection(
+        first_list: Vec<Vec<i32>>,
+        second_list: Vec<Vec<i32>>,
+    ) -> Vec<Vec<i32>> {
+        let n = first_list.len();
+        let m = second_list.len();
+        let mut res = Vec::new();
+        let (mut i, mut j) = (0, 0);
+        while i < n && j < m {
+            let start = first_list[i][0].max(second_list[j][0]);
+            let end = first_list[i][1].min(second_list[j][1]);
+            if start <= end {
+                res.push(vec![start, end]);
+            }
+            if first_list[i][1] < second_list[j][1] {
+                i += 1;
+            } else {
+                j += 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #986](https://leetcode.cn/problems/interval-list-intersections/description/) · [LeetCode #986](https://leetcode.com/problems/interval-list-intersections/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/) · [源码文件](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/) | 源码：[JavaScript](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.js) · [Go](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.go) · [Rust](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1794 Count Pairs of Equal Substrings With Minimum Difference.js](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.js)
 
 ```javascript
@@ -123,9 +125,96 @@ function countQuadruples(firstString, secondString) {
 }
 ```
 
+### Go
+
+> 源码：[1794 Count Pairs of Equal Substrings With Minimum Difference.go](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/
+
+func countQuadruples(firstString string, secondString string) (ans int) {
+	last := [26]int{}
+	for i, c := range secondString {
+		last[c-'a'] = i + 1
+	}
+	mi := 1 << 30
+	for i, c := range firstString {
+		j := last[c-'a']
+		if j > 0 {
+			t := i - j
+			if mi > t {
+				mi = t
+				ans = 1
+			} else if mi == t {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1794 Count Pairs of Equal Substrings With Minimum Difference.rs](./1794%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/
+
+impl Solution {
+    pub fn count_quadruples(first_string: String, second_string: String) -> i32 {
+        let first_string: Vec<u8> = first_string.bytes().collect();
+        let second_string: Vec<u8> = second_string.bytes().collect();
+        let n = first_string.len();
+        let m = second_string.len();
+        let mut min = std::i32::MAX;
+        for j in 0..26 {
+            let left = first_string
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &b)| {
+                    if b == b'a' + j as u8 {
+                        Some(i as i32)
+                    } else {
+                        None
+                    }
+                })
+                .min();
+            let right = second_string
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &b)| {
+                    if b == b'a' + j as u8 {
+                        Some(i as i32)
+                    } else {
+                        None
+                    }
+                })
+                .max();
+            if let (Some(l), Some(r)) = (left, right) {
+                min = min.min(l - r);
+            }
+        }
+        let mut res = 0;
+        for i in 0..n {
+            let a = first_string[i];
+            let j = i as i32 - min;
+            if j < m as i32 && j >= 0 {
+                let b = second_string[j as usize];
+                if a == b {
+                    res += 1;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1794](https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/) · [LeetCode #1794](https://leetcode.com/problems/count-pairs-of-equal-substrings-with-minimum-difference/description/)。

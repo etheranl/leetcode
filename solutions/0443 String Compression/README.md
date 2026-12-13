@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-compression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression/description/) · [源码文件](./443%20String%20Compression.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-compression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-compression/description/) | 源码：[JavaScript](./443%20String%20Compression.js) · [Go](./443%20String%20Compression.go) · [Rust](./443%20String%20Compression.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[443 String Compression.js](./443%20String%20Compression.js)
 
 ```javascript
@@ -125,9 +127,70 @@ var compress = function (chars) {
 };
 ```
 
+### Go
+
+> 源码：[443 String Compression.go](./443%20String%20Compression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-compression/description/
+
+func compress(chars []byte) int {
+	i, k, n := 0, 0, len(chars)
+	for i < n {
+		j := i + 1
+		for j < n && chars[j] == chars[i] {
+			j++
+		}
+		chars[k] = chars[i]
+		k++
+		if j-i > 1 {
+			cnt := strconv.Itoa(j - i)
+			for _, c := range cnt {
+				chars[k] = byte(c)
+				k++
+			}
+		}
+		i = j
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[443 String Compression.rs](./443%20String%20Compression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-compression/description/
+
+impl Solution {
+    pub fn compress(chars: &mut Vec<char>) -> i32 {
+        let (mut i, mut k, n) = (0, 0, chars.len());
+        while i < n {
+            let mut j = i + 1;
+            while j < n && chars[j] == chars[i] {
+                j += 1;
+            }
+            chars[k] = chars[i];
+            k += 1;
+
+            if j - i > 1 {
+                let cnt = (j - i).to_string();
+                for c in cnt.chars() {
+                    chars[k] = c;
+                    k += 1;
+                }
+            }
+            i = j;
+        }
+        k as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #443](https://leetcode.cn/problems/string-compression/description/) · [LeetCode #443](https://leetcode.com/problems/string-compression/description/)。

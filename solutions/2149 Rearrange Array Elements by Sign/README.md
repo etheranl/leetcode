@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-elements-by-sign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-elements-by-sign/description/) · [源码文件](./2149%20Rearrange%20Array%20Elements%20by%20Sign.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-elements-by-sign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-elements-by-sign/description/) | 源码：[JavaScript](./2149%20Rearrange%20Array%20Elements%20by%20Sign.js) · [Go](./2149%20Rearrange%20Array%20Elements%20by%20Sign.go) · [Rust](./2149%20Rearrange%20Array%20Elements%20by%20Sign.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2149 Rearrange Array Elements by Sign.js](./2149%20Rearrange%20Array%20Elements%20by%20Sign.js)
 
 ```javascript
@@ -142,9 +144,62 @@ function rearrangeArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2149 Rearrange Array Elements by Sign.go](./2149%20Rearrange%20Array%20Elements%20by%20Sign.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-array-elements-by-sign/description/
+
+func rearrangeArray(nums []int) []int {
+	ans := make([]int, len(nums))
+	i, j := 0, 1
+	for _, x := range nums {
+		if x > 0 {
+			ans[i] = x
+			i += 2
+		} else {
+			ans[j] = x
+			j += 2
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2149 Rearrange Array Elements by Sign.rs](./2149%20Rearrange%20Array%20Elements%20by%20Sign.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-array-elements-by-sign/description/
+
+impl Solution {
+    pub fn rearrange_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut result = vec![0; nums.len()];
+        let mut positive_index = 0;
+        let mut negative_index = 1;
+
+        for num in nums {
+            let index = if num < 0 {
+                &mut negative_index
+            } else {
+                &mut positive_index
+            };
+
+            result[*index] = num;
+            *index += 2;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2149](https://leetcode.cn/problems/rearrange-array-elements-by-sign/description/) · [LeetCode #2149](https://leetcode.com/problems/rearrange-array-elements-by-sign/description/)。

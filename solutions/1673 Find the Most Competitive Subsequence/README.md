@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-most-competitive-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-most-competitive-subsequence/description/) · [源码文件](./1673%20Find%20the%20Most%20Competitive%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-most-competitive-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-most-competitive-subsequence/description/) | 源码：[JavaScript](./1673%20Find%20the%20Most%20Competitive%20Subsequence.js) · [Go](./1673%20Find%20the%20Most%20Competitive%20Subsequence.go) · [Rust](./1673%20Find%20the%20Most%20Competitive%20Subsequence.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1673 Find the Most Competitive Subsequence.js](./1673%20Find%20the%20Most%20Competitive%20Subsequence.js)
 
 ```javascript
@@ -116,9 +118,76 @@ function mostCompetitive(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1673 Find the Most Competitive Subsequence.go](./1673%20Find%20the%20Most%20Competitive%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-most-competitive-subsequence/description/
+
+func mostCompetitive(nums []int, k int) []int {
+	stk := []int{}
+	n := len(nums)
+	for i, v := range nums {
+		for len(stk) > 0 && stk[len(stk)-1] > v && len(stk)+n-i > k {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) < k {
+			stk = append(stk, v)
+		}
+	}
+	return stk
+}
+```
+
+### Rust
+
+> 源码：[1673 Find the Most Competitive Subsequence.rs](./1673%20Find%20the%20Most%20Competitive%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-most-competitive-subsequence/description/
+
+impl Solution {
+    pub fn most_competitive(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let k = k.cast_unsigned() as usize;
+        let buffer = nums.as_mut_slice();
+        let n = buffer.len();
+        let mut i = 0;
+        let mut stack_length = 0;
+
+        while let Some(&value) = buffer.get(i) {
+            while i - stack_length < n - k {
+                if let Some(&top) = buffer.get(stack_length.wrapping_sub(1)) {
+                    if value < top {
+                        stack_length -= 1;
+                    } else {
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+
+            if stack_length < k {
+                buffer[stack_length] = value;
+                stack_length += 1;
+            }
+
+            i += 1;
+        }
+
+        nums.truncate(k);
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1673](https://leetcode.cn/problems/find-the-most-competitive-subsequence/description/) · [LeetCode #1673](https://leetcode.com/problems/find-the-most-competitive-subsequence/description/)。

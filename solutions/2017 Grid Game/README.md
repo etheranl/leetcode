@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/grid-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-game/description/) · [源码文件](./2017%20Grid%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/grid-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-game/description/) | 源码：[JavaScript](./2017%20Grid%20Game.js) · [Go](./2017%20Grid%20Game.go) · [Rust](./2017%20Grid%20Game.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2017 Grid Game.js](./2017%20Grid%20Game.js)
 
 ```javascript
@@ -142,9 +144,60 @@ function gridGame(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2017 Grid Game.go](./2017%20Grid%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/grid-game/description/
+
+func gridGame(grid [][]int) int64 {
+	ans := math.MaxInt64
+	s1, s2 := 0, 0
+	for _, v := range grid[0] {
+		s1 += v
+	}
+	for j, v := range grid[0] {
+		s1 -= v
+		ans = min(ans, max(s1, s2))
+		s2 += grid[1][j]
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2017 Grid Game.rs](./2017%20Grid%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/grid-game/description/
+
+impl Solution {
+    pub fn grid_game(grid: Vec<Vec<i32>>) -> i64 {
+        let [first_row, second_row]: &[_; 2] = grid.as_slice().try_into().ok().unwrap();
+        let first_row_sum = first_row
+            .iter()
+            .fold(0_u64, |sum, &x| sum + u64::from(x.cast_unsigned()));
+        let mut result = u64::MAX;
+        let mut top_sum = 0_u64;
+        let mut bottom_sum = 0_u64;
+
+        for (&top, &bottom) in first_row.iter().zip(second_row) {
+            top_sum += u64::from(top.cast_unsigned());
+            result = result.min(bottom_sum.max(first_row_sum - top_sum));
+            bottom_sum += u64::from(bottom.cast_unsigned());
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2017](https://leetcode.cn/problems/grid-game/description/) · [LeetCode #2017](https://leetcode.com/problems/grid-game/description/)。

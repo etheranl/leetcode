@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-takes-to-reach-destination-without-drowning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-takes-to-reach-destination-without-drowning/description/) · [源码文件](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-takes-to-reach-destination-without-drowning/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-takes-to-reach-destination-without-drowning/description/) | 源码：[JavaScript](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.js) · [Go](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.go) · [Rust](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2814 Minimum Time Takes to Reach Destination Without Drowning.js](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.js)
 
 ```javascript
@@ -204,9 +206,169 @@ function minimumSeconds(land) {
 }
 ```
 
+### Go
+
+> 源码：[2814 Minimum Time Takes to Reach Destination Without Drowning.go](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-takes-to-reach-destination-without-drowning/description/
+
+func minimumSeconds(land [][]string) int {
+	m, n := len(land), len(land[0])
+	vis := make([][]bool, m)
+	g := make([][]int, m)
+	q := [][2]int{}
+	var si, sj int
+	for i, row := range land {
+		vis[i] = make([]bool, n)
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = 1 << 30
+		}
+		for j, c := range row {
+			if c == "*" {
+				q = append(q, [2]int{i, j})
+			} else if c == "S" {
+				si, sj = i, j
+			}
+		}
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for t := 0; len(q) > 0; t++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			i, j := p[0], p[1]
+			g[i][j] = t
+			for d := 0; d < 4; d++ {
+				x, y := i+dirs[d], j+dirs[d+1]
+				if x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] {
+					empty := land[x][y] == "."
+					start := land[x][y] == "S"
+					if empty || start {
+						vis[x][y] = true
+						q = append(q, [2]int{x, y})
+					}
+				}
+			}
+		}
+	}
+	q = append(q, [2]int{si, sj})
+	vis = make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	vis[si][sj] = true
+	for t := 0; len(q) > 0; t++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			i, j := p[0], p[1]
+			if land[i][j] == "D" {
+				return t
+			}
+			for d := 0; d < 4; d++ {
+				x, y := i+dirs[d], j+dirs[d+1]
+				if x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] && g[x][y] > t+1 {
+					empty := land[x][y] == "."
+					dest := land[x][y] == "D"
+					if empty || dest {
+						vis[x][y] = true
+						q = append(q, [2]int{x, y})
+					}
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2814 Minimum Time Takes to Reach Destination Without Drowning.rs](./2814%20Minimum%20Time%20Takes%20to%20Reach%20Destination%20Without%20Drowning.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-takes-to-reach-destination-without-drowning/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn minimum_seconds(land: Vec<Vec<String>>) -> i32 {
+        let m = land.len();
+        let n = land[0].len();
+        let mut vis = vec![vec![false; n]; m];
+        let mut g = vec![vec![i32::MAX; n]; m];
+        let mut q = VecDeque::new();
+        let mut si = 0;
+        let mut sj = 0;
+        for (i, row) in land.iter().enumerate() {
+            for (j, c) in row.iter().enumerate() {
+                if c == "*" {
+                    q.push_back((i, j));
+                    vis[i][j] = true;
+                } else if c == "S" {
+                    si = i;
+                    sj = j;
+                }
+            }
+        }
+        let dirs = [-1isize, 0, 1, 0, -1];
+        let mut t = 0;
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let (i, j) = q.pop_front().unwrap();
+                g[i][j] = t;
+                for d in 0..4 {
+                    let x = i as isize + dirs[d];
+                    let y = j as isize + dirs[d + 1];
+                    if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                        let (x, y) = (x as usize, y as usize);
+                        if !vis[x][y] && (land[x][y] == "." || land[x][y] == "S") {
+                            vis[x][y] = true;
+                            q.push_back((x, y));
+                        }
+                    }
+                }
+            }
+            t += 1;
+        }
+
+        vis.iter_mut().for_each(|row| row.fill(false));
+        vis[si][sj] = true;
+        q.push_back((si, sj));
+        t = 0;
+        while !q.is_empty() {
+            for _ in 0..q.len() {
+                let (i, j) = q.pop_front().unwrap();
+                if land[i][j] == "D" {
+                    return t;
+                }
+                for d in 0..4 {
+                    let x = i as isize + dirs[d];
+                    let y = j as isize + dirs[d + 1];
+                    if x >= 0 && x < m as isize && y >= 0 && y < n as isize {
+                        let (x, y) = (x as usize, y as usize);
+                        if !vis[x][y]
+                            && g[x][y] > t + 1
+                            && (land[x][y] == "." || land[x][y] == "D")
+                        {
+                            vis[x][y] = true;
+                            q.push_back((x, y));
+                        }
+                    }
+                }
+            }
+            t += 1;
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2814](https://leetcode.cn/problems/minimum-time-takes-to-reach-destination-without-drowning/description/) · [LeetCode #2814](https://leetcode.com/problems/minimum-time-takes-to-reach-destination-without-drowning/description/)。

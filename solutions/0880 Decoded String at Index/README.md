@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decoded-string-at-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decoded-string-at-index/description/) · [源码文件](./880%20Decoded%20String%20at%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/decoded-string-at-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decoded-string-at-index/description/) | 源码：[JavaScript](./880%20Decoded%20String%20at%20Index.js) · [Go](./880%20Decoded%20String%20at%20Index.go) · [Rust](./880%20Decoded%20String%20at%20Index.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[880 Decoded String at Index.js](./880%20Decoded%20String%20at%20Index.js)
 
 ```javascript
@@ -141,9 +143,83 @@ function decodeAtIndex(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[880 Decoded String at Index.go](./880%20Decoded%20String%20at%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decoded-string-at-index/description/
+
+func decodeAtIndex(s string, k int) string {
+	m := 0
+	for _, c := range s {
+		if c >= '0' && c <= '9' {
+			m *= int(c - '0')
+		} else {
+			m++
+		}
+	}
+	for i := len(s) - 1; ; i-- {
+		k %= m
+		if k == 0 && s[i] >= 'a' && s[i] <= 'z' {
+			return string(s[i])
+		}
+		if s[i] >= '0' && s[i] <= '9' {
+			m /= int(s[i] - '0')
+		} else {
+			m--
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[880 Decoded String at Index.rs](./880%20Decoded%20String%20at%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decoded-string-at-index/description/
+
+impl Solution {
+    pub fn decode_at_index(s: String, k: i32) -> String {
+        let s = s.as_bytes();
+        let mut k = (k - 1) as u64;
+        let mut cursor = 0;
+        let mut tape_length = 0;
+
+        while k != 0 {
+            let c = s[cursor];
+
+            if c.is_ascii_digit() {
+                let extra_length = tape_length * u64::from(c - b'1');
+
+                if k < extra_length {
+                    k %= tape_length;
+                    cursor = 0;
+                    tape_length = 0;
+                } else {
+                    k -= extra_length;
+                    cursor += 1;
+                    tape_length += extra_length;
+                }
+            } else {
+                k -= 1;
+                cursor += 1;
+                tape_length += 1;
+            }
+        }
+
+        let result = s[cursor];
+
+        char::from(if result.is_ascii_digit() { s[0] } else { result }).to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #880](https://leetcode.cn/problems/decoded-string-at-index/description/) · [LeetCode #880](https://leetcode.com/problems/decoded-string-at-index/description/)。

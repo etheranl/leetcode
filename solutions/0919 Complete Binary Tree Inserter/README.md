@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`设计`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/complete-binary-tree-inserter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complete-binary-tree-inserter/description/) · [源码文件](./919%20Complete%20Binary%20Tree%20Inserter.js)
+> [力扣中文题面](https://leetcode.cn/problems/complete-binary-tree-inserter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/complete-binary-tree-inserter/description/) | 源码：[JavaScript](./919%20Complete%20Binary%20Tree%20Inserter.js) · [Go](./919%20Complete%20Binary%20Tree%20Inserter.go) · [Rust](./919%20Complete%20Binary%20Tree%20Inserter.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[919 Complete Binary Tree Inserter.js](./919%20Complete%20Binary%20Tree%20Inserter.js)
 
 ```javascript
@@ -166,9 +168,154 @@ CBTInserter.prototype.get_root = function () {
  */
 ```
 
+### Go
+
+> 源码：[919 Complete Binary Tree Inserter.go](./919%20Complete%20Binary%20Tree%20Inserter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/complete-binary-tree-inserter/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+type CBTInserter struct {
+	tree []*TreeNode
+}
+
+func Constructor(root *TreeNode) CBTInserter {
+	q := []*TreeNode{root}
+	tree := []*TreeNode{}
+	for len(q) > 0 {
+		for i := len(q); i > 0; i-- {
+			node := q[0]
+			q = q[1:]
+			tree = append(tree, node)
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+	}
+	return CBTInserter{tree}
+}
+
+func (this *CBTInserter) Insert(val int) int {
+	p := this.tree[(len(this.tree)-1)/2]
+	node := &TreeNode{val, nil, nil}
+	this.tree = append(this.tree, node)
+	if p.Left == nil {
+		p.Left = node
+	} else {
+		p.Right = node
+	}
+	return p.Val
+}
+
+func (this *CBTInserter) Get_root() *TreeNode {
+	return this.tree[0]
+}
+
+/**
+ * Your CBTInserter object will be instantiated and called as such:
+ * obj := Constructor(root);
+ * param_1 := obj.Insert(val);
+ * param_2 := obj.Get_root();
+ */
+```
+
+### Rust
+
+> 源码：[919 Complete Binary Tree Inserter.rs](./919%20Complete%20Binary%20Tree%20Inserter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/complete-binary-tree-inserter/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+pub struct CBTInserter {
+    root: Rc<RefCell<TreeNode>>,
+    slots: VecDeque<Rc<RefCell<TreeNode>>>,
+}
+
+impl CBTInserter {
+    fn new(root: Option<Rc<RefCell<TreeNode>>>) -> Self {
+        let root = root.unwrap();
+        let mut slots = VecDeque::from([Rc::clone(&root)]);
+
+        loop {
+            let node = slots.front().unwrap();
+            let node = node.borrow();
+            let left = node.left.clone();
+            let right = node.right.clone();
+
+            drop(node);
+
+            if let Some(left) = left {
+                slots.push_back(left);
+            } else {
+                break;
+            }
+
+            if let Some(right) = right {
+                slots.push_back(right);
+            } else {
+                break;
+            }
+
+            slots.pop_front();
+        }
+
+        Self { root, slots }
+    }
+
+    fn insert(&mut self, val: i32) -> i32 {
+        let node = Rc::new(RefCell::new(TreeNode {
+            val,
+            left: None,
+            right: None,
+        }));
+
+        let parent = self.slots.front().unwrap();
+        let mut parent_ref = parent.borrow_mut();
+        let result = parent_ref.val;
+
+        if parent_ref.left.is_none() {
+            parent_ref.left = Some(Rc::clone(&node));
+
+            drop(parent_ref);
+        } else {
+            parent_ref.right = Some(Rc::clone(&node));
+
+            drop(parent_ref);
+
+            self.slots.pop_front();
+        }
+
+        self.slots.push_back(node);
+
+        result
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "required")]
+    fn get_root(&self) -> Option<Rc<RefCell<TreeNode>>> {
+        Some(Rc::clone(&self.root))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #919](https://leetcode.cn/problems/complete-binary-tree-inserter/description/) · [LeetCode #919](https://leetcode.com/problems/complete-binary-tree-inserter/description/)。

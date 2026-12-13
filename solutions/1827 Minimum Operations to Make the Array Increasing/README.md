@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-increasing/description/) · [源码文件](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-increasing/description/) | 源码：[JavaScript](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.js) · [Go](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.go) · [Rust](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1827 Minimum Operations to Make the Array Increasing.js](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.js)
 
 ```javascript
@@ -118,9 +120,46 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1827 Minimum Operations to Make the Array Increasing.go](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-increasing/description/
+
+func minOperations(nums []int) (ans int) {
+	mx := 0
+	for _, v := range nums {
+		ans += max(0, mx+1-v)
+		mx = max(mx+1, v)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1827 Minimum Operations to Make the Array Increasing.rs](./1827%20Minimum%20Operations%20to%20Make%20the%20Array%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-increasing/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut max = 0;
+        for &v in nums.iter() {
+            ans += (0).max(max + 1 - v);
+            max = v.max(max + 1);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1827](https://leetcode.cn/problems/minimum-operations-to-make-the-array-increasing/description/) · [LeetCode #1827](https://leetcode.com/problems/minimum-operations-to-make-the-array-increasing/description/)。

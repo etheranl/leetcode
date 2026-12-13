@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-time-for-given-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-time-for-given-digits/description/) · [源码文件](./949%20Largest%20Time%20for%20Given%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-time-for-given-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-time-for-given-digits/description/) | 源码：[JavaScript](./949%20Largest%20Time%20for%20Given%20Digits.js) · [Go](./949%20Largest%20Time%20for%20Given%20Digits.go) · [Rust](./949%20Largest%20Time%20for%20Given%20Digits.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[949 Largest Time for Given Digits.js](./949%20Largest%20Time%20for%20Given%20Digits.js)
 
 ```javascript
@@ -132,10 +134,92 @@ var largestTimeFromDigits = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[949 Largest Time for Given Digits.go](./949%20Largest%20Time%20for%20Given%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-time-for-given-digits/description/
+
+func largestTimeFromDigits(arr []int) string {
+	ans := -1
+	for i := 0; i < 4; i++ {
+		for j := 0; j < 4; j++ {
+			for k := 0; k < 4; k++ {
+				if i != j && j != k && i != k {
+					h := arr[i]*10 + arr[j]
+					m := arr[k]*10 + arr[6-i-j-k]
+					if h < 24 && m < 60 {
+						ans = max(ans, h*60+m)
+					}
+				}
+			}
+		}
+	}
+	if ans < 0 {
+		return ""
+	}
+	return fmt.Sprintf("%02d:%02d", ans/60, ans%60)
+}
+```
+
+### Rust
+
+> 源码：[949 Largest Time for Given Digits.rs](./949%20Largest%20Time%20for%20Given%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-time-for-given-digits/description/
+
+impl Solution {
+    pub fn largest_time_from_digits(arr: Vec<i32>) -> String {
+        let [a, b, c, d] = arr.try_into().unwrap();
+        let mut arr = [a as u8, b as u8, c as u8, d as u8];
+
+        arr.sort_unstable();
+
+        let [a, b, c, d] = arr;
+
+        for (h1, rest) in [
+            (d, [(c, [[b, a], [a, b]]), (b, [[c, a], [a, c]]), (a, [[c, b], [b, c]])]),
+            (c, [(d, [[b, a], [a, b]]), (b, [[d, a], [a, d]]), (a, [[d, b], [b, d]])]),
+            (b, [(d, [[c, a], [a, c]]), (c, [[d, a], [a, d]]), (a, [[d, c], [c, d]])]),
+            (a, [(d, [[c, b], [b, c]]), (c, [[d, b], [b, d]]), (b, [[d, c], [c, d]])]),
+        ] {
+            match h1 {
+                0 | 1 => {
+                    for (h2, rest) in rest {
+                        for [m1, m2] in rest {
+                            if m1 < 6 {
+                                return format!("{h1}{h2}:{m1}{m2}");
+                            }
+                        }
+                    }
+                }
+                2 => {
+                    for (h2, rest) in rest {
+                        if h2 < 4 {
+                            for [m1, m2] in rest {
+                                if m1 < 6 {
+                                    return format!("{h1}{h2}:{m1}{m2}");
+                                }
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #949](https://leetcode.cn/problems/largest-time-for-given-digits/description/) · [LeetCode #949](https://leetcode.com/problems/largest-time-for-given-digits/description/)。

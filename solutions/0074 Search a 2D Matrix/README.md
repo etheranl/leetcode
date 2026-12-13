@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-a-2d-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-a-2d-matrix/description/) · [源码文件](./74%20Search%20a%202D%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-a-2d-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-a-2d-matrix/description/) | 源码：[JavaScript](./74%20Search%20a%202D%20Matrix.js) · [Go](./74%20Search%20a%202D%20Matrix.go) · [Rust](./74%20Search%20a%202D%20Matrix.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[74 Search a 2D Matrix.js](./74%20Search%20a%202D%20Matrix.js)
 
 ```javascript
@@ -114,9 +116,60 @@ var searchMatrix = function (matrix, target) {
 };
 ```
 
+### Go
+
+> 源码：[74 Search a 2D Matrix.go](./74%20Search%20a%202D%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-a-2d-matrix/description/
+
+func searchMatrix(matrix [][]int, target int) bool {
+	m, n := len(matrix), len(matrix[0])
+	left, right := 0, m*n-1
+	for left < right {
+		mid := (left + right) >> 1
+		x, y := mid/n, mid%n
+		if matrix[x][y] >= target {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return matrix[left/n][left%n] == target
+}
+```
+
+### Rust
+
+> 源码：[74 Search a 2D Matrix.rs](./74%20Search%20a%202D%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-a-2d-matrix/description/
+
+impl Solution {
+    pub fn search_matrix(matrix: Vec<Vec<i32>>, target: i32) -> bool {
+        let m = matrix.len();
+        let n = matrix[0].len();
+        let mut left = 0;
+        let mut right = m * n - 1;
+        while left < right {
+            let mid = (left + right) >> 1;
+            let x = mid / n;
+            let y = mid % n;
+            if matrix[x][y] >= target {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        matrix[left / n][left % n] == target
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #74](https://leetcode.cn/problems/search-a-2d-matrix/description/) · [LeetCode #74](https://leetcode.com/problems/search-a-2d-matrix/description/)。

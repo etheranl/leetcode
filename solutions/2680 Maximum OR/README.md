@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-or/description/) · [源码文件](./2680%20Maximum%20OR.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-or/description/) | 源码：[JavaScript](./2680%20Maximum%20OR.js) · [Go](./2680%20Maximum%20OR.go) · [Rust](./2680%20Maximum%20OR.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2680 Maximum OR.js](./2680%20Maximum%20OR.js)
 
 ```javascript
@@ -120,9 +122,60 @@ function maximumOr(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2680 Maximum OR.go](./2680%20Maximum%20OR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-or/description/
+
+func maximumOr(nums []int, k int) int64 {
+	n := len(nums)
+	suf := make([]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		suf[i] = suf[i+1] | nums[i]
+	}
+	ans, pre := 0, 0
+	for i, x := range nums {
+		ans = max(ans, pre|(nums[i]<<k)|suf[i+1])
+		pre |= x
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2680 Maximum OR.rs](./2680%20Maximum%20OR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-or/description/
+
+impl Solution {
+    pub fn maximum_or(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let mut suf = vec![0; n + 1];
+
+        for i in (0..n).rev() {
+            suf[i] = suf[i + 1] | (nums[i] as i64);
+        }
+
+        let mut ans = 0i64;
+        let mut pre = 0i64;
+        let k64 = k as i64;
+        for i in 0..n {
+            ans = ans.max(pre | ((nums[i] as i64) << k64) | suf[i + 1]);
+            pre |= nums[i] as i64;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2680](https://leetcode.cn/problems/maximum-or/description/) · [LeetCode #2680](https://leetcode.com/problems/maximum-or/description/)。

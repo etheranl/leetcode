@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-teleportations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-teleportations/description/) · [源码文件](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-teleportations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-teleportations/description/) | 源码：[JavaScript](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.js) · [Go](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.go) · [Rust](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.rs)
 
 ## 题目描述
 
@@ -229,6 +229,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3651 Minimum Cost Path with Teleportations.js](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.js)
 
 ```javascript
@@ -303,9 +305,160 @@ function minCost(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3651 Minimum Cost Path with Teleportations.go](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-teleportations/description/
+
+func minCost(grid [][]int, k int) int {
+	m, n := len(grid), len(grid[0])
+	inf := int(^uint(0)>>1) / 4
+
+	f := make([][][]int, k+1)
+	for t := 0; t <= k; t++ {
+		f[t] = make([][]int, m)
+		for i := 0; i < m; i++ {
+			f[t][i] = make([]int, n)
+			for j := 0; j < n; j++ {
+				f[t][i][j] = inf
+			}
+		}
+	}
+
+	f[0][0][0] = 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if i > 0 {
+				f[0][i][j] = min(f[0][i][j], f[0][i-1][j]+grid[i][j])
+			}
+			if j > 0 {
+				f[0][i][j] = min(f[0][i][j], f[0][i][j-1]+grid[i][j])
+			}
+		}
+	}
+
+	g := make(map[int][][]int)
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			x := grid[i][j]
+			g[x] = append(g[x], []int{i, j})
+		}
+	}
+
+	keys := make([]int, 0, len(g))
+	for key := range g {
+		keys = append(keys, key)
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(keys)))
+
+	for t := 1; t <= k; t++ {
+		mn := inf
+		for _, key := range keys {
+			pos := g[key]
+			for _, p := range pos {
+				mn = min(mn, f[t-1][p[0]][p[1]])
+			}
+			for _, p := range pos {
+				f[t][p[0]][p[1]] = mn
+			}
+		}
+		for i := 0; i < m; i++ {
+			for j := 0; j < n; j++ {
+				if i > 0 {
+					f[t][i][j] = min(f[t][i][j], f[t][i-1][j]+grid[i][j])
+				}
+				if j > 0 {
+					f[t][i][j] = min(f[t][i][j], f[t][i][j-1]+grid[i][j])
+				}
+			}
+		}
+	}
+
+	ans := inf
+	for t := 0; t <= k; t++ {
+		ans = min(ans, f[t][m-1][n-1])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3651 Minimum Cost Path with Teleportations.rs](./3651%20Minimum%20Cost%20Path%20with%20Teleportations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-teleportations/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_cost(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let k = k as usize;
+        let inf: i32 = i32::MAX / 2;
+
+        let mut f = vec![vec![vec![inf; n]; m]; k + 1];
+
+        f[0][0][0] = 0;
+        for i in 0..m {
+            for j in 0..n {
+                if i > 0 {
+                    f[0][i][j] = f[0][i][j].min(f[0][i - 1][j] + grid[i][j]);
+                }
+                if j > 0 {
+                    f[0][i][j] = f[0][i][j].min(f[0][i][j - 1] + grid[i][j]);
+                }
+            }
+        }
+
+        let mut g: HashMap<i32, Vec<(usize, usize)>> = HashMap::new();
+        for i in 0..m {
+            for j in 0..n {
+                g.entry(grid[i][j]).or_default().push((i, j));
+            }
+        }
+
+        let mut keys: Vec<i32> = g.keys().cloned().collect();
+        keys.sort_by(|a, b| b.cmp(a));
+
+        for t in 1..=k {
+            let mut mn = inf;
+            for &key in &keys {
+                let pos = &g[&key];
+                for &(i, j) in pos {
+                    mn = mn.min(f[t - 1][i][j]);
+                }
+                for &(i, j) in pos {
+                    f[t][i][j] = mn;
+                }
+            }
+            for i in 0..m {
+                for j in 0..n {
+                    if i > 0 {
+                        f[t][i][j] = f[t][i][j].min(f[t][i - 1][j] + grid[i][j]);
+                    }
+                    if j > 0 {
+                        f[t][i][j] = f[t][i][j].min(f[t][i][j - 1] + grid[i][j]);
+                    }
+                }
+            }
+        }
+
+        let mut ans = inf;
+        for t in 0..=k {
+            ans = ans.min(f[t][m - 1][n - 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3651](https://leetcode.cn/problems/minimum-cost-path-with-teleportations/description/) · [LeetCode #3651](https://leetcode.com/problems/minimum-cost-path-with-teleportations/description/)。

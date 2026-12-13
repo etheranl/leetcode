@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/building-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/building-boxes/description/) · [源码文件](./1739%20Building%20Boxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/building-boxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/building-boxes/description/) | 源码：[JavaScript](./1739%20Building%20Boxes.js) · [Go](./1739%20Building%20Boxes.go) · [Rust](./1739%20Building%20Boxes.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1739 Building Boxes.js](./1739%20Building%20Boxes.js)
 
 ```javascript
@@ -138,10 +140,74 @@ var minimumBoxes = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1739 Building Boxes.go](./1739%20Building%20Boxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/building-boxes/description/
+
+func minimumBoxes(n int) int {
+	s, k := 0, 1
+	for s+k*(k+1)/2 <= n {
+		s += k * (k + 1) / 2
+		k++
+	}
+	k--
+	ans := k * (k + 1) / 2
+	k = 1
+	for s < n {
+		ans++
+		s += k
+		k++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1739 Building Boxes.rs](./1739%20Building%20Boxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/building-boxes/description/
+
+// See <https://leetcode.com/problems/building-boxes/discuss/1288308/C%2B%2B-O(1)-~0ms-no-loop-math-solution-with-detailed-explanation>.
+
+impl Solution {
+    pub fn minimum_boxes(n: i32) -> i32 {
+        let mut n = u64::from(n.cast_unsigned());
+
+        #[expect(clippy::cast_precision_loss, reason = "optimal")]
+        let mut h = ((n * 6) as f64).cbrt() as u64;
+
+        let mut full_box_count = h * (h + 1) * (h + 2) / 6;
+
+        if full_box_count > n {
+            h -= 1;
+            full_box_count = h * (h + 1) * (h + 2) / 6;
+        }
+
+        let base_count = h * (h + 1) / 2;
+
+        n -= full_box_count;
+
+        let mut extra_count = (n * 2).isqrt();
+
+        if extra_count * (extra_count + 1) / 2 < n {
+            extra_count += 1;
+        }
+
+        (base_count + extra_count) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1739](https://leetcode.cn/problems/building-boxes/description/) · [LeetCode #1739](https://leetcode.com/problems/building-boxes/description/)。

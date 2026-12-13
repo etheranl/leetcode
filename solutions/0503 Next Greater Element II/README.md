@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-ii/description/) · [源码文件](./503%20Next%20Greater%20Element%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-element-ii/description/) | 源码：[JavaScript](./503%20Next%20Greater%20Element%20II.js) · [Go](./503%20Next%20Greater%20Element%20II.go) · [Rust](./503%20Next%20Greater%20Element%20II.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[503 Next Greater Element II.js](./503%20Next%20Greater%20Element%20II.js)
 
 ```javascript
@@ -114,9 +116,82 @@ var nextGreaterElements = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[503 Next Greater Element II.go](./503%20Next%20Greater%20Element%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-element-ii/description/
+
+func nextGreaterElements(nums []int) []int {
+	n := len(nums)
+	ans := make([]int, n)
+	for i := range ans {
+		ans[i] = -1
+	}
+	stk := []int{}
+	for i := n*2 - 1; i >= 0; i-- {
+		j := i % n
+		for len(stk) > 0 && stk[len(stk)-1] <= nums[j] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			ans[j] = stk[len(stk)-1]
+		}
+		stk = append(stk, nums[j])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[503 Next Greater Element II.rs](./503%20Next%20Greater%20Element%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-element-ii/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn next_greater_elements(nums: Vec<i32>) -> Vec<i32> {
+        let mut stack = Vec::with_capacity(nums.len());
+
+        for &num in nums.iter().rev() {
+            while stack.last().is_some_and(|&top| top <= num) {
+                stack.pop();
+            }
+
+            stack.push(num);
+        }
+
+        let mut nums = nums;
+
+        for num in nums.iter_mut().rev() {
+            let greater = loop {
+                if let Some(&top) = stack.last() {
+                    if top <= *num {
+                        stack.pop();
+                    } else {
+                        break top;
+                    }
+                } else {
+                    break -1;
+                }
+            };
+
+            stack.push(mem::replace(num, greater));
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #503](https://leetcode.cn/problems/next-greater-element-ii/description/) · [LeetCode #503](https://leetcode.com/problems/next-greater-element-ii/description/)。

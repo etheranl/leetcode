@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-days-spent-together/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-days-spent-together/description/) · [源码文件](./2409%20Count%20Days%20Spent%20Together.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-days-spent-together/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-days-spent-together/description/) | 源码：[JavaScript](./2409%20Count%20Days%20Spent%20Together.js) · [Go](./2409%20Count%20Days%20Spent%20Together.go) · [Rust](./2409%20Count%20Days%20Spent%20Together.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2409 Count Days Spent Together.js](./2409%20Count%20Days%20Spent%20Together.js)
 
 ```javascript
@@ -125,9 +127,57 @@ function countDaysTogether(arriveAlice, leaveAlice, arriveBob, leaveBob) {
 }
 ```
 
+### Go
+
+> 源码：[2409 Count Days Spent Together.go](./2409%20Count%20Days%20Spent%20Together.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-days-spent-together/description/
+
+var f = [12]int{0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334}
+
+func countDaysTogether(arriveAlice string, leaveAlice string, arriveBob string, leaveBob string) int {
+	start := arriveAlice
+	if arriveBob > start {
+		start = arriveBob
+	}
+	end := leaveAlice
+	if leaveBob < end {
+		end = leaveBob
+	}
+	d1 := f[int(start[0]-'0')*10+int(start[1]-'0')-1] + int(start[3]-'0')*10 + int(start[4]-'0')
+	d2 := f[int(end[0]-'0')*10+int(end[1]-'0')-1] + int(end[3]-'0')*10 + int(end[4]-'0')
+	return max(d2-d1+1, 0)
+}
+```
+
+### Rust
+
+> 源码：[2409 Count Days Spent Together.rs](./2409%20Count%20Days%20Spent%20Together.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-days-spent-together/description/
+
+impl Solution {
+    pub fn count_days_together(
+        arrive_alice: String,
+        leave_alice: String,
+        arrive_bob: String,
+        leave_bob: String,
+    ) -> i32 {
+        let f = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let start = arrive_alice.max(arrive_bob);
+        let end = leave_alice.min(leave_bob);
+        let d1 = f[start[..2].parse::<usize>().unwrap() - 1] + start[3..].parse::<i32>().unwrap();
+        let d2 = f[end[..2].parse::<usize>().unwrap() - 1] + end[3..].parse::<i32>().unwrap();
+        (d2 - d1 + 1).max(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2409](https://leetcode.cn/problems/count-days-spent-together/description/) · [LeetCode #2409](https://leetcode.com/problems/count-days-spent-together/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/) · [源码文件](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/) | 源码：[JavaScript](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.js) · [Go](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.go) · [Rust](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1560 Most Visited Sector in a Circular Track.js](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.js)
 
 ```javascript
@@ -129,9 +131,62 @@ function mostVisited(n, rounds) {
 }
 ```
 
+### Go
+
+> 源码：[1560 Most Visited Sector in a Circular Track.go](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/
+
+func mostVisited(n int, rounds []int) []int {
+	m := len(rounds) - 1
+	var ans []int
+	if rounds[0] <= rounds[m] {
+		for i := rounds[0]; i <= rounds[m]; i++ {
+			ans = append(ans, i)
+		}
+	} else {
+		for i := 1; i <= rounds[m]; i++ {
+			ans = append(ans, i)
+		}
+		for i := rounds[0]; i <= n; i++ {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1560 Most Visited Sector in a Circular Track.rs](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/
+
+impl Solution {
+    pub fn most_visited(n: i32, rounds: Vec<i32>) -> Vec<i32> {
+        let start = *rounds.first().unwrap();
+        let end = *rounds.last().unwrap();
+        let mut result = rounds;
+
+        result.clear();
+
+        if start <= end {
+            result.extend(start..=end);
+        } else {
+            result.extend((1..=end).chain(start..=n));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1560](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/) · [LeetCode #1560](https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/)。

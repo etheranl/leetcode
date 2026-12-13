@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pascals-triangle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pascals-triangle-ii/description/) · [源码文件](./119%20Pascal's%20Triangle%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/pascals-triangle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pascals-triangle-ii/description/) | 源码：[JavaScript](./119%20Pascal's%20Triangle%20II.js) · [Go](./119%20Pascal's%20Triangle%20II.go) · [Rust](./119%20Pascal's%20Triangle%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[119 Pascal's Triangle II.js](./119%20Pascal's%20Triangle%20II.js)
 
 ```javascript
@@ -114,9 +116,51 @@ var getRow = function (rowIndex) {
 };
 ```
 
+### Go
+
+> 源码：[119 Pascal's Triangle II.go](./119%20Pascal's%20Triangle%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pascals-triangle-ii/description/
+
+func getRow(rowIndex int) []int {
+	f := make([]int, rowIndex+1)
+	for i := range f {
+		f[i] = 1
+	}
+	for i := 2; i < rowIndex+1; i++ {
+		for j := i - 1; j > 0; j-- {
+			f[j] += f[j-1]
+		}
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[119 Pascal's Triangle II.rs](./119%20Pascal's%20Triangle%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pascals-triangle-ii/description/
+
+impl Solution {
+    pub fn get_row(row_index: i32) -> Vec<i32> {
+        let n = (row_index + 1) as usize;
+        let mut f = vec![1; n];
+        for i in 2..n {
+            for j in (1..i).rev() {
+                f[j] += f[j - 1];
+            }
+        }
+        f
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #119](https://leetcode.cn/problems/pascals-triangle-ii/description/) · [LeetCode #119](https://leetcode.com/problems/pascals-triangle-ii/description/)。

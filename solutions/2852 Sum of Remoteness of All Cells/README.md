@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-remoteness-of-all-cells/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-remoteness-of-all-cells/description/) · [源码文件](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-remoteness-of-all-cells/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-remoteness-of-all-cells/description/) | 源码：[JavaScript](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.js) · [Go](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.go) · [Rust](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2852 Sum of Remoteness of All Cells.js](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.js)
 
 ```javascript
@@ -158,9 +160,103 @@ function sumRemoteness(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2852 Sum of Remoteness of All Cells.go](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-remoteness-of-all-cells/description/
+
+func sumRemoteness(grid [][]int) (ans int64) {
+	n := len(grid)
+	cnt := 0
+	for _, row := range grid {
+		for _, x := range row {
+			if x > 0 {
+				cnt++
+			}
+		}
+	}
+	var dfs func(i, j int) (int, int)
+	dfs = func(i, j int) (int, int) {
+		s, t := grid[i][j], 1
+		grid[i][j] = 0
+		dirs := [5]int{-1, 0, 1, 0, -1}
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < n && y >= 0 && y < n && grid[x][y] > 0 {
+				ss, tt := dfs(x, y)
+				s += ss
+				t += tt
+			}
+		}
+		return s, t
+	}
+	for i := range grid {
+		for j := range grid[i] {
+			if grid[i][j] > 0 {
+				s, t := dfs(i, j)
+				ans += int64(cnt-t) * int64(s)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2852 Sum of Remoteness of All Cells.rs](./2852%20Sum%20of%20Remoteness%20of%20All%20Cells.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-remoteness-of-all-cells/description/
+
+impl Solution {
+    pub fn sum_remoteness(mut grid: Vec<Vec<i32>>) -> i64 {
+        fn dfs(i: usize, j: usize, grid: &mut [Vec<i32>]) -> (i64, i64) {
+            let n = grid.len();
+            let mut s = grid[i][j] as i64;
+            let mut t = 1i64;
+            grid[i][j] = 0;
+            let dirs = [-1isize, 0, 1, 0, -1];
+            for k in 0..4 {
+                let x = i as isize + dirs[k];
+                let y = j as isize + dirs[k + 1];
+                if x >= 0 && x < n as isize && y >= 0 && y < n as isize {
+                    let (x, y) = (x as usize, y as usize);
+                    if grid[x][y] > 0 {
+                        let (ss, tt) = dfs(x, y, grid);
+                        s += ss;
+                        t += tt;
+                    }
+                }
+            }
+            (s, t)
+        }
+
+        let n = grid.len();
+        let cnt: i64 = grid
+            .iter()
+            .flat_map(|row| row.iter())
+            .filter(|&&x| x > 0)
+            .count() as i64;
+        let mut ans = 0i64;
+        for i in 0..n {
+            for j in 0..n {
+                if grid[i][j] > 0 {
+                    let (s, t) = dfs(i, j, &mut grid);
+                    ans += (cnt - t) * s;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2852](https://leetcode.cn/problems/sum-of-remoteness-of-all-cells/description/) · [LeetCode #2852](https://leetcode.com/problems/sum-of-remoteness-of-all-cells/description/)。

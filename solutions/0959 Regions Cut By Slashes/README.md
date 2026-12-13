@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`矩阵`、`平面图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/regions-cut-by-slashes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/regions-cut-by-slashes/description/) · [源码文件](./959%20Regions%20Cut%20By%20Slashes.js)
+> [力扣中文题面](https://leetcode.cn/problems/regions-cut-by-slashes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/regions-cut-by-slashes/description/) | 源码：[JavaScript](./959%20Regions%20Cut%20By%20Slashes.js) · [Go](./959%20Regions%20Cut%20By%20Slashes.go) · [Rust](./959%20Regions%20Cut%20By%20Slashes.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[959 Regions Cut By Slashes.js](./959%20Regions%20Cut%20By%20Slashes.js)
 
 ```javascript
@@ -147,9 +149,180 @@ function regionsBySlashes(grid) {
 }
 ```
 
+### Go
+
+> 源码：[959 Regions Cut By Slashes.go](./959%20Regions%20Cut%20By%20Slashes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/regions-cut-by-slashes/description/
+
+func regionsBySlashes(grid []string) int {
+	n := len(grid)
+	size := n * n * 4
+	p := make([]int, size)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	union := func(a, b int) {
+		pa, pb := find(a), find(b)
+		if pa == pb {
+			return
+		}
+		p[pa] = pb
+		size--
+	}
+	for i, row := range grid {
+		for j, v := range row {
+			k := i*n + j
+			if i < n-1 {
+				union(4*k+2, (k+n)*4)
+			}
+			if j < n-1 {
+				union(4*k+1, (k+1)*4+3)
+			}
+			if v == '/' {
+				union(4*k, 4*k+3)
+				union(4*k+1, 4*k+2)
+			} else if v == '\\' {
+				union(4*k, 4*k+1)
+				union(4*k+2, 4*k+3)
+			} else {
+				union(4*k, 4*k+1)
+				union(4*k+1, 4*k+2)
+				union(4*k+2, 4*k+3)
+			}
+		}
+	}
+	return size
+}
+```
+
+### Rust
+
+> 源码：[959 Regions Cut By Slashes.rs](./959%20Regions%20Cut%20By%20Slashes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/regions-cut-by-slashes/description/
+
+use std::collections::VecDeque;
+
+struct Neighbor {
+    position: (usize, usize),
+    grid_position: (usize, usize),
+    separator: u8,
+}
+
+impl Solution {
+    fn neighbors((y, x): (usize, usize)) -> [Neighbor; 4] {
+        if y % 2 == 0 {
+            [
+                Neighbor {
+                    position: (y.wrapping_sub(1), x),
+                    grid_position: ((y / 2).wrapping_sub(1), x),
+                    separator: b'/',
+                },
+                Neighbor {
+                    position: (y.wrapping_sub(1), x + 1),
+                    grid_position: ((y / 2).wrapping_sub(1), x),
+                    separator: b'\\',
+                },
+                Neighbor {
+                    position: (y + 1, x),
+                    grid_position: (y / 2, x),
+                    separator: b'\\',
+                },
+                Neighbor {
+                    position: (y + 1, x + 1),
+                    grid_position: (y / 2, x),
+                    separator: b'/',
+                },
+            ]
+        } else {
+            [
+                Neighbor {
+                    position: (y.wrapping_sub(1), x.wrapping_sub(1)),
+                    grid_position: (y / 2, x.wrapping_sub(1)),
+                    separator: b'/',
+                },
+                Neighbor {
+                    position: (y.wrapping_sub(1), x),
+                    grid_position: (y / 2, x),
+                    separator: b'\\',
+                },
+                Neighbor {
+                    position: (y + 1, x.wrapping_sub(1)),
+                    grid_position: (y / 2, x.wrapping_sub(1)),
+                    separator: b'\\',
+                },
+                Neighbor {
+                    position: (y + 1, x),
+                    grid_position: (y / 2, x),
+                    separator: b'/',
+                },
+            ]
+        }
+    }
+
+    pub fn regions_by_slashes(grid: Vec<String>) -> i32 {
+        let n = grid.len();
+        let columns = n + 1;
+        let mut visited = vec![false; columns * (n * 2 + 1)];
+        let mut queue = VecDeque::new();
+        let mut result = 0;
+
+        for y in 0..=n * 2 {
+            for x in 0..n + y % 2 {
+                if let value @ false = &mut visited[columns * y + x] {
+                    *value = true;
+                    result += 1;
+
+                    let mut node = (y, x);
+
+                    loop {
+                        for Neighbor {
+                            position,
+                            grid_position,
+                            separator,
+                        } in Self::neighbors(node)
+                        {
+                            if grid.get(grid_position.0).is_some_and(|row| {
+                                row.as_bytes()
+                                    .get(grid_position.1)
+                                    .is_some_and(|&cell| cell != separator)
+                            }) && let value @ false = &mut visited[columns * position.0 + position.1]
+                            {
+                                *value = true;
+
+                                queue.push_back(position);
+                            }
+                        }
+
+                        if let Some(next_node) = queue.pop_front() {
+                            node = next_node;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #959](https://leetcode.cn/problems/regions-cut-by-slashes/description/) · [LeetCode #959](https://leetcode.com/problems/regions-cut-by-slashes/description/)。

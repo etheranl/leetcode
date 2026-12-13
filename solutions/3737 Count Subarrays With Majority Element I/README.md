@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`分治`、`计数`、`前缀和`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-majority-element-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-majority-element-i/description/) · [源码文件](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-majority-element-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-majority-element-i/description/) | 源码：[JavaScript](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.js) · [Go](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.go) · [Rust](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3737 Count Subarrays With Majority Element I.js](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.js)
 
 ```javascript
@@ -146,9 +148,60 @@ function countMajoritySubarrays(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3737 Count Subarrays With Majority Element I.go](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-majority-element-i/description/
+
+func countMajoritySubarrays(nums []int, target int) (ans int) {
+	n := len(nums)
+	for i := range nums {
+		cnt := 0
+		for j := i; j < n; j++ {
+			if nums[j] == target {
+				cnt++
+			}
+			if k := j - i + 1; cnt*2 > k {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3737 Count Subarrays With Majority Element I.rs](./3737%20Count%20Subarrays%20With%20Majority%20Element%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-majority-element-i/description/
+
+impl Solution {
+    pub fn count_majority_subarrays(nums: Vec<i32>, target: i32) -> i32 {
+        let n = nums.len();
+        let mut ans = 0;
+        for i in 0..n {
+            let mut cnt = 0;
+            for j in i..n {
+                if nums[j] == target {
+                    cnt += 1;
+                }
+                if cnt * 2 > j - i + 1 {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3737](https://leetcode.cn/problems/count-subarrays-with-majority-element-i/description/) · [LeetCode #3737](https://leetcode.com/problems/count-subarrays-with-majority-element-i/description/)。

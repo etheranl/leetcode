@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-moves-to-seat-everyone/description/) · [源码文件](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-moves-to-seat-everyone/description/) | 源码：[JavaScript](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.js) · [Go](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.go) · [Rust](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2037 Minimum Number of Moves to Seat Everyone.js](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.js)
 
 ```javascript
@@ -127,9 +129,55 @@ function minMovesToSeat(seats, students) {
 }
 ```
 
+### Go
+
+> 源码：[2037 Minimum Number of Moves to Seat Everyone.go](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-moves-to-seat-everyone/description/
+
+func minMovesToSeat(seats []int, students []int) (ans int) {
+	sort.Ints(seats)
+	sort.Ints(students)
+	for i, a := range seats {
+		b := students[i]
+		ans += abs(a - b)
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2037 Minimum Number of Moves to Seat Everyone.rs](./2037%20Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-moves-to-seat-everyone/description/
+
+impl Solution {
+    pub fn min_moves_to_seat(mut seats: Vec<i32>, mut students: Vec<i32>) -> i32 {
+        seats.sort();
+        students.sort();
+        let n = seats.len();
+        let mut ans = 0;
+        for i in 0..n {
+            ans += (seats[i] - students[i]).abs();
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2037](https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/description/) · [LeetCode #2037](https://leetcode.com/problems/minimum-number-of-moves-to-seat-everyone/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/) · [源码文件](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/) | 源码：[JavaScript](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.js) · [Go](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.go) · [Rust](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1047 Remove All Adjacent Duplicates In String.js](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.js)
 
 ```javascript
@@ -109,9 +111,51 @@ var removeDuplicates = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1047 Remove All Adjacent Duplicates In String.go](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/
+
+func removeDuplicates(s string) string {
+	stk := []rune{}
+	for _, c := range s {
+		if len(stk) > 0 && stk[len(stk)-1] == c {
+			stk = stk[:len(stk)-1]
+		} else {
+			stk = append(stk, c)
+		}
+	}
+	return string(stk)
+}
+```
+
+### Rust
+
+> 源码：[1047 Remove All Adjacent Duplicates In String.rs](./1047%20Remove%20All%20Adjacent%20Duplicates%20In%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/
+
+impl Solution {
+    pub fn remove_duplicates(s: String) -> String {
+        let mut stack = Vec::new();
+        for c in s.chars() {
+            if !stack.is_empty() && *stack.last().unwrap() == c {
+                stack.pop();
+            } else {
+                stack.push(c);
+            }
+        }
+        stack.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1047](https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/description/) · [LeetCode #1047](https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/)。

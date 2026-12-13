@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`、`扫描线`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-interval-to-include-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-interval-to-include-each-query/description/) · [源码文件](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-interval-to-include-each-query/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-interval-to-include-each-query/description/) | 源码：[JavaScript](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.js) · [Go](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.go) · [Rust](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1851 Minimum Interval to Include Each Query.js](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.js)
 
 ```javascript
@@ -203,9 +205,107 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1851 Minimum Interval to Include Each Query.go](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-interval-to-include-each-query/description/
+
+func minInterval(intervals [][]int, queries []int) []int {
+	n, m := len(intervals), len(queries)
+	sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })
+	qs := make([][2]int, m)
+	ans := make([]int, m)
+	for i := range qs {
+		qs[i] = [2]int{queries[i], i}
+		ans[i] = -1
+	}
+	sort.Slice(qs, func(i, j int) bool { return qs[i][0] < qs[j][0] })
+	pq := hp{}
+	i := 0
+	for _, q := range qs {
+		x, j := q[0], q[1]
+		for i < n && intervals[i][0] <= x {
+			a, b := intervals[i][0], intervals[i][1]
+			heap.Push(&pq, pair{b - a + 1, b})
+			i++
+		}
+		for len(pq) > 0 && pq[0].r < x {
+			heap.Pop(&pq)
+		}
+		if len(pq) > 0 {
+			ans[j] = pq[0].v
+		}
+	}
+	return ans
+}
+
+type pair struct{ v, r int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1851 Minimum Interval to Include Each Query.rs](./1851%20Minimum%20Interval%20to%20Include%20Each%20Query.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-interval-to-include-each-query/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_interval(intervals: Vec<Vec<i32>>, queries: Vec<i32>) -> Vec<i32> {
+        let mut intervals = intervals;
+        intervals.sort_by_key(|v| v[0]);
+
+        let mut sorted_queries: Vec<(i32, usize)> = queries
+            .into_iter()
+            .enumerate()
+            .map(|(i, x)| (x, i))
+            .collect();
+        sorted_queries.sort_by_key(|&(x, _)| x);
+
+        let mut ans = vec![-1; sorted_queries.len()];
+        let mut heap: BinaryHeap<Reverse<(i32, i32)>> = BinaryHeap::new();
+        let mut i = 0usize;
+
+        for (x, idx) in sorted_queries {
+            while i < intervals.len() && intervals[i][0] <= x {
+                let l = intervals[i][0];
+                let r = intervals[i][1];
+                heap.push(Reverse((r - l + 1, r)));
+                i += 1;
+            }
+
+            while let Some(&Reverse((_, r))) = heap.peek() {
+                if r < x {
+                    heap.pop();
+                } else {
+                    break;
+                }
+            }
+
+            if let Some(&Reverse((len, _))) = heap.peek() {
+                ans[idx] = len;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1851](https://leetcode.cn/problems/minimum-interval-to-include-each-query/description/) · [LeetCode #1851](https://leetcode.com/problems/minimum-interval-to-include-each-query/description/)。

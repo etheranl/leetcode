@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`动态规划`、`位掩码`、`排序`、`中途相遇`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-subsequence-sum/description/) · [源码文件](./1755%20Closest%20Subsequence%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-subsequence-sum/description/) | 源码：[JavaScript](./1755%20Closest%20Subsequence%20Sum.js) · [Go](./1755%20Closest%20Subsequence%20Sum.go) · [Rust](./1755%20Closest%20Subsequence%20Sum.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1755 Closest Subsequence Sum.js](./1755%20Closest%20Subsequence%20Sum.js)
 
 ```javascript
@@ -147,10 +149,120 @@ var minAbsDifference = function(nums, goal) {
 };
 ```
 
+### Go
+
+> 源码：[1755 Closest Subsequence Sum.go](./1755%20Closest%20Subsequence%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-subsequence-sum/description/
+
+func minAbsDifference(nums []int, goal int) int {
+	n := len(nums)
+	lsum := make([]int, 0)
+	rsum := make([]int, 0)
+
+	dfs(nums[:n/2], &lsum, 0, 0)
+	dfs(nums[n/2:], &rsum, 0, 0)
+
+	sort.Ints(rsum)
+	res := math.MaxInt32
+
+	for _, x := range lsum {
+		t := goal - x
+		l, r := 0, len(rsum)
+		for l < r {
+			m := int(uint(l+r) >> 1)
+			if rsum[m] < t {
+				l = m + 1
+			} else {
+				r = m
+			}
+		}
+		if l < len(rsum) {
+			res = min(res, abs(t-rsum[l]))
+		}
+		if l > 0 {
+			res = min(res, abs(t-rsum[l-1]))
+		}
+	}
+
+	return res
+}
+
+func dfs(nums []int, sum *[]int, i, cur int) {
+	if i == len(nums) {
+		*sum = append(*sum, cur)
+		return
+	}
+
+	dfs(nums, sum, i+1, cur)
+	dfs(nums, sum, i+1, cur+nums[i])
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1755 Closest Subsequence Sum.rs](./1755%20Closest%20Subsequence%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-subsequence-sum/description/
+
+use std::slice::Iter;
+
+impl Solution {
+    fn get_sums_helper(result: &mut Vec<i32>, mut sum: i32, mut iter: Iter<i32>) {
+        while let Some(next) = iter.next() {
+            Self::get_sums_helper(result, sum, iter.clone());
+
+            sum += next;
+        }
+
+        result.push(sum);
+    }
+
+    fn get_sums(nums: &[i32]) -> Box<[i32]> {
+        let mut result = Vec::with_capacity(1 << nums.len());
+
+        Self::get_sums_helper(&mut result, 0, nums.iter());
+
+        result.into_boxed_slice()
+    }
+
+    pub fn min_abs_difference(nums: Vec<i32>, goal: i32) -> i32 {
+        let (left, right) = nums.split_at(nums.len() / 2);
+        let left_sums = Self::get_sums(left);
+        let mut right_sums = Self::get_sums(right);
+
+        right_sums.sort_unstable();
+
+        let mut result = u32::MAX;
+
+        for left_sum in &*left_sums {
+            let target = goal - left_sum;
+            let split = right_sums.partition_point(|&x| x < target);
+            let diff_1 = right_sums.get(split.wrapping_sub(1)).map_or(-1, |&x| target - x);
+            let diff_2 = right_sums.get(split).map_or(-1, |&x| x - target);
+
+            result = result.min(u32::min(diff_1.cast_unsigned(), diff_2.cast_unsigned()));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1755](https://leetcode.cn/problems/closest-subsequence-sum/description/) · [LeetCode #1755](https://leetcode.com/problems/closest-subsequence-sum/description/)。

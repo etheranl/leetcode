@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-fair-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-fair-integer/description/) · [源码文件](./2417%20Closest%20Fair%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-fair-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-fair-integer/description/) | 源码：[JavaScript](./2417%20Closest%20Fair%20Integer.js) · [Go](./2417%20Closest%20Fair%20Integer.go) · [Rust](./2417%20Closest%20Fair%20Integer.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2417 Closest Fair Integer.js](./2417%20Closest%20Fair%20Integer.js)
 
 ```javascript
@@ -129,10 +131,85 @@ var closestFair = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[2417 Closest Fair Integer.go](./2417%20Closest%20Fair%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-fair-integer/description/
+
+func closestFair(n int) int {
+	a, b := 0, 0
+	t, k := n, 0
+	for t > 0 {
+		if (t%10)%2 == 1 {
+			a++
+		} else {
+			b++
+		}
+		k++
+		t /= 10
+	}
+	if a == b {
+		return n
+	}
+	if k%2 == 1 {
+		x := int(math.Pow(10, float64(k)))
+		y := 0
+		for i := 0; i < k>>1; i++ {
+			y = y*10 + 1
+		}
+		return x + y
+	}
+	return closestFair(n + 1)
+}
+```
+
+### Rust
+
+> 源码：[2417 Closest Fair Integer.rs](./2417%20Closest%20Fair%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-fair-integer/description/
+
+impl Solution {
+    pub fn closest_fair(n: i32) -> i32 {
+        let mut cur = n;
+        loop {
+            let mut a = 0;
+            let mut b = 0;
+            let mut t = cur;
+            let mut k = 0u32;
+            while t > 0 {
+                if (t % 10) % 2 == 1 {
+                    a += 1;
+                } else {
+                    b += 1;
+                }
+                k += 1;
+                t /= 10;
+            }
+            if a == b {
+                return cur;
+            }
+            if k % 2 == 1 {
+                let x = 10i32.pow(k);
+                let mut y = 0;
+                for _ in 0..(k >> 1) {
+                    y = y * 10 + 1;
+                }
+                return x + y;
+            }
+            cur += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2417](https://leetcode.cn/problems/closest-fair-integer/description/) · [LeetCode #2417](https://leetcode.com/problems/closest-fair-integer/description/)。

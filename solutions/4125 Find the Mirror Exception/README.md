@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-mirror-exception/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-mirror-exception/description/) · [源码文件](./4125%20Find%20the%20Mirror%20Exception.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-mirror-exception/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-mirror-exception/description/) | 源码：[JavaScript](./4125%20Find%20the%20Mirror%20Exception.js) · [Go](./4125%20Find%20the%20Mirror%20Exception.go) · [Rust](./4125%20Find%20the%20Mirror%20Exception.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4125 Find the Mirror Exception.js](./4125%20Find%20the%20Mirror%20Exception.js)
 
 ```javascript
@@ -138,9 +140,74 @@ function findMirrorException(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4125 Find the Mirror Exception.go](./4125%20Find%20the%20Mirror%20Exception.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-mirror-exception/description/
+
+func findMirrorException(nums []int) int {
+	st := make(map[int]bool)
+	for _, x := range nums {
+		st[x] = true
+	}
+	for _, x := range nums {
+		y, t := 0, x
+		for t > 0 {
+			y = y*10 + t%10
+			t /= 10
+		}
+		if !st[y] {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[4125 Find the Mirror Exception.rs](./4125%20Find%20the%20Mirror%20Exception.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-mirror-exception/description/
+
+impl Solution {
+    fn reverse(mut x: u32) -> u32 {
+        let mut result = 0;
+
+        while x != 0 {
+            result = result * 10 + x % 10;
+            x /= 10;
+        }
+
+        result
+    }
+
+    pub fn find_mirror_exception(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut seen = [false; 100];
+
+        for &num in &nums {
+            seen[num as usize - 1] = true;
+        }
+
+        for &num in &nums {
+            if !seen[Self::reverse(num) as usize - 1] {
+                return num.cast_signed();
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4125](https://leetcode.cn/problems/find-the-mirror-exception/description/) · [LeetCode #4125](https://leetcode.com/problems/find-the-mirror-exception/description/)。

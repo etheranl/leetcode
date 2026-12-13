@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-greater-multiple-made-of-two-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/description/) · [源码文件](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-greater-multiple-made-of-two-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/description/) | 源码：[JavaScript](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.js) · [Go](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.go) · [Rust](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1999 Smallest Greater Multiple Made of Two Digits.js](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.js)
 
 ```javascript
@@ -134,10 +136,83 @@ var findInteger = function(k, digit1, digit2) {
 };
 ```
 
+### Go
+
+> 源码：[1999 Smallest Greater Multiple Made of Two Digits.go](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/description/
+
+func findInteger(k int, digit1 int, digit2 int) int {
+	if digit1 == 0 && digit2 == 0 {
+		return -1
+	}
+	if digit1 > digit2 {
+		digit1, digit2 = digit2, digit1
+	}
+	q := []int{0}
+	for {
+		x := q[0]
+		q = q[1:]
+		if x > math.MaxInt32 {
+			return -1
+		}
+		if x > k && x%k == 0 {
+			return x
+		}
+		q = append(q, x*10+digit1)
+		if digit1 != digit2 {
+			q = append(q, x*10+digit2)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1999 Smallest Greater Multiple Made of Two Digits.rs](./1999%20Smallest%20Greater%20Multiple%20Made%20of%20Two%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn find_integer(k: i32, mut digit1: i32, mut digit2: i32) -> i32 {
+        if digit1 == 0 && digit2 == 0 {
+            return -1;
+        }
+        if digit1 > digit2 {
+            std::mem::swap(&mut digit1, &mut digit2);
+        }
+        let k64 = k as i64;
+        let max_val = i32::MAX as i64;
+        let mut q = VecDeque::new();
+        q.push_back(0i64);
+        while let Some(x) = q.pop_front() {
+            if x > k64 && x % k64 == 0 {
+                return x as i32;
+            }
+            let nx1 = x * 10 + digit1 as i64;
+            if nx1 > 0 && nx1 <= max_val {
+                q.push_back(nx1);
+            }
+            if digit1 != digit2 {
+                let nx2 = x * 10 + digit2 as i64;
+                if nx2 > 0 && nx2 <= max_val {
+                    q.push_back(nx2);
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1999](https://leetcode.cn/problems/smallest-greater-multiple-made-of-two-digits/description/) · [LeetCode #1999](https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/description/)。

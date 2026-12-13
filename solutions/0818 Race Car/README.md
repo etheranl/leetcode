@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`、`A* 搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/race-car/description/) · [LeetCode 英文题面](https://leetcode.com/problems/race-car/description/) · [源码文件](./818%20Race%20Car.js)
+> [力扣中文题面](https://leetcode.cn/problems/race-car/description/) · [LeetCode 英文题面](https://leetcode.com/problems/race-car/description/) | 源码：[JavaScript](./818%20Race%20Car.js) · [Go](./818%20Race%20Car.go) · [Rust](./818%20Race%20Car.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[818 Race Car.js](./818%20Race%20Car.js)
 
 ```javascript
@@ -140,10 +142,77 @@ var racecar = function(target) {
 };
 ```
 
+### Go
+
+> 源码：[818 Race Car.go](./818%20Race%20Car.go)
+
+```go
+// @desc see:https://leetcode.com/problems/race-car/description/
+
+func racecar(target int) int {
+	dp := make([]int, target+1)
+	for i := 1; i <= target; i++ {
+		k := bits.Len(uint(i))
+		if i == (1<<k)-1 {
+			dp[i] = k
+			continue
+		}
+		dp[i] = dp[(1<<k)-1-i] + k + 1
+		for j := 0; j < k; j++ {
+			dp[i] = min(dp[i], dp[i-(1<<(k-1))+(1<<j)]+k-1+j+2)
+		}
+	}
+	return dp[target]
+}
+```
+
+### Rust
+
+> 源码：[818 Race Car.rs](./818%20Race%20Car.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/race-car/description/
+
+use std::cmp::Ordering;
+use std::collections::{HashSet, VecDeque};
+
+impl Solution {
+    pub fn racecar(target: i32) -> i32 {
+        let mut steps = 1;
+        let mut visited = HashSet::new();
+        let mut queue = VecDeque::from([(target, -1)]);
+
+        loop {
+            for _ in 0..queue.len() {
+                let (position, speed) = queue.pop_front().unwrap();
+
+                for (next_position, next_speed) in [
+                    (position + speed, speed * 2),
+                    (position, if speed > 0 { -1 } else { 1 }),
+                ] {
+                    let (next_position, next_speed) = match next_position.cmp(&0) {
+                        Ordering::Less => (-next_position, -next_speed),
+                        Ordering::Equal => return steps,
+                        Ordering::Greater => (next_position, next_speed),
+                    };
+
+                    if visited.insert((next_position, next_speed)) {
+                        queue.push_back((next_position, next_speed));
+                    }
+                }
+            }
+
+            steps += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #818](https://leetcode.cn/problems/race-car/description/) · [LeetCode #818](https://leetcode.com/problems/race-car/description/)。

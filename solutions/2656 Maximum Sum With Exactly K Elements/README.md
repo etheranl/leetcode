@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-with-exactly-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-with-exactly-k-elements/description/) · [源码文件](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-with-exactly-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-with-exactly-k-elements/description/) | 源码：[JavaScript](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.js) · [Go](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.go) · [Rust](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2656 Maximum Sum With Exactly K Elements.js](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.js)
 
 ```javascript
@@ -112,9 +114,44 @@ function maximizeSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2656 Maximum Sum With Exactly K Elements.go](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-with-exactly-k-elements/description/
+
+func maximizeSum(nums []int, k int) int {
+	x := slices.Max(nums)
+	return k*x + k*(k-1)/2
+}
+```
+
+### Rust
+
+> 源码：[2656 Maximum Sum With Exactly K Elements.rs](./2656%20Maximum%20Sum%20With%20Exactly%20K%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-with-exactly-k-elements/description/
+
+impl Solution {
+    pub fn maximize_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let mut mx = 0;
+
+        for &n in &nums {
+            if n > mx {
+                mx = n;
+            }
+        }
+
+        ((0 + k - 1) * k) / 2 + k * mx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2656](https://leetcode.cn/problems/maximum-sum-with-exactly-k-elements/description/) · [LeetCode #2656](https://leetcode.com/problems/maximum-sum-with-exactly-k-elements/description/)。

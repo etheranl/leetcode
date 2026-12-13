@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/basic-calculator-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator-ii/description/) · [源码文件](./227%20Basic%20Calculator%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/basic-calculator-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator-ii/description/) | 源码：[JavaScript](./227%20Basic%20Calculator%20II.js) · [Go](./227%20Basic%20Calculator%20II.go) · [Rust](./227%20Basic%20Calculator%20II.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[227 Basic Calculator II.js](./227%20Basic%20Calculator%20II.js)
 
 ```javascript
@@ -138,9 +140,120 @@ var calculate = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[227 Basic Calculator II.go](./227%20Basic%20Calculator%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/basic-calculator-ii/description/
+
+func calculate(s string) int {
+	sign := '+'
+	stk := []int{}
+	v := 0
+	for i, c := range s {
+		digit := '0' <= c && c <= '9'
+		if digit {
+			v = v*10 + int(c-'0')
+		}
+		if i == len(s)-1 || !digit && c != ' ' {
+			switch sign {
+			case '+':
+				stk = append(stk, v)
+			case '-':
+				stk = append(stk, -v)
+			case '*':
+				stk[len(stk)-1] *= v
+			case '/':
+				stk[len(stk)-1] /= v
+			}
+			sign = c
+			v = 0
+		}
+	}
+	ans := 0
+	for _, v := range stk {
+		ans += v
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[227 Basic Calculator II.rs](./227%20Basic%20Calculator%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/basic-calculator-ii/description/
+
+use std::iter::Peekable;
+use std::mem;
+
+impl Solution {
+    fn whitespaces(iter: &mut Peekable<impl Iterator<Item = u8>>) {
+        while iter.peek().copied() == Some(b' ') {
+            iter.next();
+        }
+    }
+
+    fn op(iter: &mut Peekable<impl Iterator<Item = u8>>) -> Option<u8> {
+        Self::whitespaces(iter);
+
+        iter.next()
+    }
+
+    fn number(iter: &mut Peekable<impl Iterator<Item = u8>>) -> i32 {
+        Self::whitespaces(iter);
+
+        let mut num = i32::from(iter.next().unwrap() - b'0');
+
+        while let Some(&c @ b'0'..=b'9') = iter.peek() {
+            num *= 10;
+            num += i32::from(c - b'0');
+
+            iter.next();
+        }
+
+        num
+    }
+
+    pub fn calculate(s: String) -> i32 {
+        let mut iter = s.bytes().peekable();
+        let mut first = Self::number(&mut iter);
+
+        let (mut op, mut second) = loop {
+            match Self::op(&mut iter) {
+                Some(op @ (b'+' | b'-')) => break (op, Self::number(&mut iter)),
+                Some(b'*') => first *= Self::number(&mut iter),
+                Some(b'/') => first /= Self::number(&mut iter),
+                _ => return first,
+            }
+        };
+
+        loop {
+            match Self::op(&mut iter) {
+                Some(op_2 @ (b'+' | b'-')) => {
+                    if mem::replace(&mut op, op_2) == b'+' {
+                        first += mem::replace(&mut second, Self::number(&mut iter));
+                    } else {
+                        first -= mem::replace(&mut second, Self::number(&mut iter));
+                    }
+                }
+                Some(b'*') => second *= Self::number(&mut iter),
+                Some(b'/') => second /= Self::number(&mut iter),
+                _ => break,
+            }
+        }
+
+        if op == b'+' { first + second } else { first - second }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #227](https://leetcode.cn/problems/basic-calculator-ii/description/) · [LeetCode #227](https://leetcode.com/problems/basic-calculator-ii/description/)。

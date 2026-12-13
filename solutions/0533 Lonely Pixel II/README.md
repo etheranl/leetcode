@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lonely-pixel-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lonely-pixel-ii/description/) · [源码文件](./533%20Lonely%20Pixel%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/lonely-pixel-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lonely-pixel-ii/description/) | 源码：[JavaScript](./533%20Lonely%20Pixel%20II.js) · [Go](./533%20Lonely%20Pixel%20II.go) · [Rust](./533%20Lonely%20Pixel%20II.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[533 Lonely Pixel II.js](./533%20Lonely%20Pixel%20II.js)
 
 ```javascript
@@ -147,9 +149,88 @@ function findBlackPixel(picture, target) {
 }
 ```
 
+### Go
+
+> 源码：[533 Lonely Pixel II.go](./533%20Lonely%20Pixel%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lonely-pixel-ii/description/
+
+func findBlackPixel(picture [][]byte, target int) (ans int) {
+	m := len(picture)
+	n := len(picture[0])
+	g := make([][]int, n)
+	rows := make([]int, m)
+	for i, row := range picture {
+		for j, x := range row {
+			if x == 'B' {
+				rows[i]++
+				g[j] = append(g[j], i)
+			}
+		}
+	}
+	for j := 0; j < n; j++ {
+		if len(g[j]) == 0 || rows[g[j][0]] != target {
+			continue
+		}
+		i1 := g[j][0]
+		ok := 0
+		if len(g[j]) == rows[i1] {
+			ok = target
+			for _, i2 := range g[j] {
+				if !bytes.Equal(picture[i1], picture[i2]) {
+					ok = 0
+					break
+				}
+			}
+		}
+		ans += ok
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[533 Lonely Pixel II.rs](./533%20Lonely%20Pixel%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lonely-pixel-ii/description/
+
+impl Solution {
+    pub fn find_black_pixel(picture: Vec<Vec<char>>, n: i32) -> i32 {
+        let k = n as usize;
+        let n = picture.len();
+        let m = picture[0].len();
+        let mut rows: Vec<Vec<usize>> = vec![vec![]; n];
+        let mut cols: Vec<Vec<usize>> = vec![vec![]; m];
+        for i in 0..n {
+            for j in 0..m {
+                if picture[i][j] == 'B' {
+                    rows[i].push(j);
+                    cols[j].push(i);
+                }
+            }
+        }
+        let mut res = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if picture[i][j] == 'B' && rows[i].len() == k && cols[j].len() == k {
+                    if cols[j].iter().all(|&r| rows[r] == rows[i]) {
+                        res += 1;
+                    }
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #533](https://leetcode.cn/problems/lonely-pixel-ii/description/) · [LeetCode #533](https://leetcode.com/problems/lonely-pixel-ii/description/)。

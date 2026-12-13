@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-close-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-close-characters/description/) · [源码文件](./3853%20Merge%20Close%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-close-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-close-characters/description/) | 源码：[JavaScript](./3853%20Merge%20Close%20Characters.js) · [Go](./3853%20Merge%20Close%20Characters.go) · [Rust](./3853%20Merge%20Close%20Characters.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3853 Merge Close Characters.js](./3853%20Merge%20Close%20Characters.js)
 
 ```javascript
@@ -157,9 +159,59 @@ function mergeCharacters(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3853 Merge Close Characters.go](./3853%20Merge%20Close%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-close-characters/description/
+
+func mergeCharacters(s string, k int) string {
+	last := make(map[byte]int)
+	var ans []byte
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		cur := len(ans)
+		if lastIdx, ok := last[c]; ok && cur-lastIdx <= k {
+			continue
+		}
+		ans = append(ans, c)
+		last[c] = cur
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3853 Merge Close Characters.rs](./3853%20Merge%20Close%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-close-characters/description/
+
+impl Solution {
+    pub fn merge_characters(s: String, k: i32) -> String {
+        let k = k as usize;
+        let mut last = [None::<usize>; 256];
+        let mut ans = Vec::with_capacity(s.len());
+        for &c in s.as_bytes() {
+            let cur = ans.len();
+            if let Some(prev) = last[c as usize] {
+                if cur - prev <= k {
+                    continue;
+                }
+            }
+            ans.push(c);
+            last[c as usize] = Some(cur);
+        }
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3853](https://leetcode.cn/problems/merge-close-characters/description/) · [LeetCode #3853](https://leetcode.com/problems/merge-close-characters/description/)。

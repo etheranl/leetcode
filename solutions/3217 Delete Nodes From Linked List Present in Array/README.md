@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-nodes-from-linked-list-present-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/description/) · [源码文件](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-nodes-from-linked-list-present-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/description/) | 源码：[JavaScript](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.js) · [Go](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.go) · [Rust](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3217 Delete Nodes From Linked List Present in Array.js](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.js)
 
 ```javascript
@@ -151,9 +153,85 @@ function modifiedList(nums, head) {
 }
 ```
 
+### Go
+
+> 源码：[3217 Delete Nodes From Linked List Present in Array.go](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func modifiedList(nums []int, head *ListNode) *ListNode {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	dummy := &ListNode{Next: head}
+	for pre := dummy; pre.Next != nil; {
+		if s[pre.Next.Val] {
+			pre.Next = pre.Next.Next
+		} else {
+			pre = pre.Next
+		}
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[3217 Delete Nodes From Linked List Present in Array.rs](./3217%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn modified_list(nums: Vec<i32>, head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let s: HashSet<i32> = nums.into_iter().collect();
+        let mut dummy = Box::new(ListNode { val: 0, next: head });
+        let mut pre = &mut dummy;
+
+        while let Some(ref mut node) = pre.next {
+            if s.contains(&node.val) {
+                pre.next = node.next.take();
+            } else {
+                pre = pre.next.as_mut().unwrap();
+            }
+        }
+
+        dummy.next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3217](https://leetcode.cn/problems/delete-nodes-from-linked-list-present-in-array/description/) · [LeetCode #3217](https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/description/)。

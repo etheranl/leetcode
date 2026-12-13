@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-and-replace-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-and-replace-pattern/description/) · [源码文件](./890%20Find%20and%20Replace%20Pattern.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-and-replace-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-and-replace-pattern/description/) | 源码：[JavaScript](./890%20Find%20and%20Replace%20Pattern.js) · [Go](./890%20Find%20and%20Replace%20Pattern.go) · [Rust](./890%20Find%20and%20Replace%20Pattern.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[890 Find and Replace Pattern.js](./890%20Find%20and%20Replace%20Pattern.js)
 
 ```javascript
@@ -103,9 +105,70 @@ function findAndReplacePattern(words, pattern) {
 }
 ```
 
+### Go
+
+> 源码：[890 Find and Replace Pattern.go](./890%20Find%20and%20Replace%20Pattern.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-and-replace-pattern/description/
+
+func findAndReplacePattern(words []string, pattern string) []string {
+	match := func(s, t string) bool {
+		m1, m2 := make([]int, 128), make([]int, 128)
+		for i := 0; i < len(s); i++ {
+			if m1[s[i]] != m2[t[i]] {
+				return false
+			}
+			m1[s[i]] = i + 1
+			m2[t[i]] = i + 1
+		}
+		return true
+	}
+	var ans []string
+	for _, word := range words {
+		if match(word, pattern) {
+			ans = append(ans, word)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[890 Find and Replace Pattern.rs](./890%20Find%20and%20Replace%20Pattern.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-and-replace-pattern/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn find_and_replace_pattern(words: Vec<String>, pattern: String) -> Vec<String> {
+        let pattern = pattern.as_bytes();
+        let n = pattern.len();
+        words
+            .into_iter()
+            .filter(|word| {
+                let word = word.as_bytes();
+                let mut map1 = HashMap::new();
+                let mut map2 = HashMap::new();
+                for i in 0..n {
+                    if map1.get(&word[i]).unwrap_or(&n) != map2.get(&pattern[i]).unwrap_or(&n) {
+                        return false;
+                    }
+                    map1.insert(word[i], i);
+                    map2.insert(pattern[i], i);
+                }
+                true
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #890](https://leetcode.cn/problems/find-and-replace-pattern/description/) · [LeetCode #890](https://leetcode.com/problems/find-and-replace-pattern/description/)。

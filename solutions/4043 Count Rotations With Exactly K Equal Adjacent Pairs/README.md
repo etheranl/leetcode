@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/) · [源码文件](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/) | 源码：[JavaScript](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.js) · [Go](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.go) · [Rust](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4043 Count Rotations With Exactly K Equal Adjacent Pairs.js](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.js)
 
 ```javascript
@@ -160,9 +162,82 @@ function countRotations(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[4043 Count Rotations With Exactly K Equal Adjacent Pairs.go](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/
+
+func countRotations(s string, k int) int {
+	n := len(s)
+	score := 0
+
+	for i := 0; i < n-1; i++ {
+		if s[i] == s[i+1] {
+			score++
+		}
+	}
+
+	ans := 0
+	if score == k {
+		ans++
+	}
+
+	for i := n; i < n*2-1; i++ {
+		if s[i%n] == s[(i-1)%n] {
+			score++
+		}
+		if s[i%n] == s[(i+1)%n] {
+			score--
+		}
+		if score == k {
+			ans++
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4043 Count Rotations With Exactly K Equal Adjacent Pairs.rs](./4043%20Count%20Rotations%20With%20Exactly%20K%20Equal%20Adjacent%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/
+
+impl Solution {
+    pub fn count_rotations(s: String, k: i32) -> i32 {
+        let mut iter = s.bytes();
+        let first = iter.next().unwrap();
+        let mut prev = first;
+        let mut same = 0;
+
+        for c in iter {
+            same += i32::from(c == prev);
+            prev = c;
+        }
+
+        same += i32::from(first == prev);
+
+        let boundaries = s.len() as i32 - same;
+
+        if k == same - 1 {
+            same
+        } else if k == same {
+            boundaries
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4043](https://leetcode.cn/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/) · [LeetCode #4043](https://leetcode.com/problems/count-rotations-with-exactly-k-equal-adjacent-pairs/description/)。

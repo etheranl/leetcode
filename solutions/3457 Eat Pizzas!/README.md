@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/eat-pizzas/description/) · [LeetCode 英文题面](https://leetcode.com/problems/eat-pizzas/description/) · [源码文件](./3457%20Eat%20Pizzas!.js)
+> [力扣中文题面](https://leetcode.cn/problems/eat-pizzas/description/) · [LeetCode 英文题面](https://leetcode.com/problems/eat-pizzas/description/) | 源码：[JavaScript](./3457%20Eat%20Pizzas!.js) · [Go](./3457%20Eat%20Pizzas!.go) · [Rust](./3457%20Eat%20Pizzas!.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3457 Eat Pizzas!.js](./3457%20Eat%20Pizzas!.js)
 
 ```javascript
@@ -149,9 +151,71 @@ function maxWeight(pizzas) {
 }
 ```
 
+### Go
+
+> 源码：[3457 Eat Pizzas!.go](./3457%20Eat%20Pizzas!.go)
+
+```go
+// @desc see:https://leetcode.com/problems/eat-pizzas/description/
+
+func maxWeight(pizzas []int) (ans int64) {
+	n := len(pizzas)
+	days := n / 4
+	sort.Ints(pizzas)
+	odd := (days + 1) / 2
+	even := days - odd
+	for i := n - odd; i < n; i++ {
+		ans += int64(pizzas[i])
+	}
+	for i := n - odd - 2; even > 0; even-- {
+		ans += int64(pizzas[i])
+		i -= 2
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3457 Eat Pizzas!.rs](./3457%20Eat%20Pizzas!.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/eat-pizzas/description/
+
+impl Solution {
+    pub fn max_weight(pizzas: Vec<i32>) -> i64 {
+        let mut pizzas = pizzas.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let n = pizzas.len();
+        let days = n / 4;
+        let even_days = days / 2;
+        let odd_days = days - even_days;
+        let size_1 = even_days * 2;
+        let size_2 = odd_days;
+        let split = n - size_1 - size_2;
+
+        pizzas.select_nth_unstable(split);
+
+        let right = &mut pizzas[split..];
+
+        right.select_nth_unstable(size_1);
+
+        let (right_left, right_right) = right.split_at_mut(size_1);
+
+        right_left.sort_unstable();
+
+        right_left
+            .iter()
+            .step_by(2)
+            .chain(&*right_right)
+            .fold(0, |sum, &pizza| sum + i64::from(pizza))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3457](https://leetcode.cn/problems/eat-pizzas/description/) · [LeetCode #3457](https://leetcode.com/problems/eat-pizzas/description/)。

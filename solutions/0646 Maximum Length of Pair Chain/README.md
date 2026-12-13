@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`排序`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-pair-chain/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-pair-chain/description/) · [源码文件](./646%20Maximum%20Length%20of%20Pair%20Chain.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-pair-chain/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-pair-chain/description/) | 源码：[JavaScript](./646%20Maximum%20Length%20of%20Pair%20Chain.js) · [Go](./646%20Maximum%20Length%20of%20Pair%20Chain.go) · [Rust](./646%20Maximum%20Length%20of%20Pair%20Chain.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[646 Maximum Length of Pair Chain.js](./646%20Maximum%20Length%20of%20Pair%20Chain.js)
 
 ```javascript
@@ -119,9 +121,53 @@ function findLongestChain(pairs) {
 }
 ```
 
+### Go
+
+> 源码：[646 Maximum Length of Pair Chain.go](./646%20Maximum%20Length%20of%20Pair%20Chain.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-length-of-pair-chain/description/
+
+func findLongestChain(pairs [][]int) (ans int) {
+	sort.Slice(pairs, func(i, j int) bool { return pairs[i][1] < pairs[j][1] })
+	pre := math.MinInt
+	for _, p := range pairs {
+		if pre < p[0] {
+			ans++
+			pre = p[1]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[646 Maximum Length of Pair Chain.rs](./646%20Maximum%20Length%20of%20Pair%20Chain.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-length-of-pair-chain/description/
+
+impl Solution {
+    pub fn find_longest_chain(mut pairs: Vec<Vec<i32>>) -> i32 {
+        pairs.sort_by_key(|pair| pair[1]);
+        let mut ans = 0;
+        let mut pre = i32::MIN;
+        for pair in pairs {
+            let (a, b) = (pair[0], pair[1]);
+            if pre < a {
+                ans += 1;
+                pre = b;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #646](https://leetcode.cn/problems/maximum-length-of-pair-chain/description/) · [LeetCode #646](https://leetcode.com/problems/maximum-length-of-pair-chain/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/inorder-successor-in-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inorder-successor-in-bst/description/) · [源码文件](./285%20Inorder%20Successor%20in%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/inorder-successor-in-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inorder-successor-in-bst/description/) | 源码：[JavaScript](./285%20Inorder%20Successor%20in%20BST.js) · [Go](./285%20Inorder%20Successor%20in%20BST.go) · [Rust](./285%20Inorder%20Successor%20in%20BST.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[285 Inorder Successor in BST.js](./285%20Inorder%20Successor%20in%20BST.js)
 
 ```javascript
@@ -133,9 +135,73 @@ var inorderSuccessor = function (root, p) {
 };
 ```
 
+### Go
+
+> 源码：[285 Inorder Successor in BST.go](./285%20Inorder%20Successor%20in%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/inorder-successor-in-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func inorderSuccessor(root *TreeNode, p *TreeNode) (ans *TreeNode) {
+	for root != nil {
+		if root.Val > p.Val {
+			ans = root
+			root = root.Left
+		} else {
+			root = root.Right
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[285 Inorder Successor in BST.rs](./285%20Inorder%20Successor%20in%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/inorder-successor-in-bst/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn inorder_successor(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        p: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        let p_val = p?.borrow().val;
+        let mut ans = None;
+        let mut curr = root;
+        while let Some(rc) = curr {
+            let (val, left, right) = {
+                let n = rc.borrow();
+                (n.val, n.left.clone(), n.right.clone())
+            };
+            if val > p_val {
+                ans = Some(rc);
+                curr = left;
+            } else {
+                curr = right;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #285](https://leetcode.cn/problems/inorder-successor-in-bst/description/) · [LeetCode #285](https://leetcode.com/problems/inorder-successor-in-bst/description/)。

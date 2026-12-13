@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-fish-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/description/) · [源码文件](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-fish-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/description/) | 源码：[JavaScript](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.js) · [Go](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.go) · [Rust](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2658 Maximum Number of Fish in a Grid.js](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.js)
 
 ```javascript
@@ -156,9 +158,104 @@ function findMaxFish(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2658 Maximum Number of Fish in a Grid.go](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/description/
+
+func findMaxFish(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		cnt := grid[i][j]
+		grid[i][j] = 0
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] > 0 {
+				cnt += dfs(x, y)
+			}
+		}
+		return cnt
+	}
+	for i := range grid {
+		for j := range grid[i] {
+			if grid[i][j] > 0 {
+				ans = max(ans, dfs(i, j))
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2658 Maximum Number of Fish in a Grid.rs](./2658%20Maximum%20Number%20of%20Fish%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn find_max_fish(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut result = 0_u32;
+        let mut queue = VecDeque::new();
+
+        for row in 0..rows {
+            for column in 0..columns {
+                let state = &mut grid[row][column];
+
+                if *state != 0 {
+                    let mut count = mem::take(state).cast_unsigned();
+                    let mut row = row;
+                    let mut column = column;
+
+                    loop {
+                        for (next_row, next_column) in [
+                            (row.wrapping_sub(1), column),
+                            (row, column.wrapping_sub(1)),
+                            (row, column + 1),
+                            (row + 1, column),
+                        ] {
+                            if let Some(next_state) = grid.get_mut(next_row).and_then(|row| row.get_mut(next_column))
+                                && *next_state != 0
+                            {
+                                count += mem::take(next_state).cast_unsigned();
+
+                                queue.push_back(((next_row as u8) << 4) | next_column as u8);
+                            }
+                        }
+
+                        if let Some(next) = queue.pop_front() {
+                            row = usize::from(next >> 4);
+                            column = usize::from(next & 0b_1111);
+                        } else {
+                            break;
+                        }
+                    }
+
+                    result = result.max(count);
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2658](https://leetcode.cn/problems/maximum-number-of-fish-in-a-grid/description/) · [LeetCode #2658](https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/description/)。

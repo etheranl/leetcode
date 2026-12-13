@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/description/) · [源码文件](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/description/) | 源码：[JavaScript](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.js) · [Go](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.go) · [Rust](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3029 Minimum Time to Revert Word to Initial State I.js](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.js)
 
 ```javascript
@@ -141,9 +143,49 @@ function minimumTimeToInitialState(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[3029 Minimum Time to Revert Word to Initial State I.go](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/description/
+
+func minimumTimeToInitialState(word string, k int) int {
+	n := len(word)
+	for i := k; i < n; i += k {
+		if word[i:] == word[:n-i] {
+			return i / k
+		}
+	}
+	return (n + k - 1) / k
+}
+```
+
+### Rust
+
+> 源码：[3029 Minimum Time to Revert Word to Initial State I.rs](./3029%20Minimum%20Time%20to%20Revert%20Word%20to%20Initial%20State%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/description/
+
+impl Solution {
+    pub fn minimum_time_to_initial_state(word: String, k: i32) -> i32 {
+        let n = word.len();
+        let k = k as usize;
+        let b = word.as_bytes();
+        for i in (k..n).step_by(k) {
+            if b[i..] == b[..n - i] {
+                return (i / k) as i32;
+            }
+        }
+        ((n + k - 1) / k) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3029](https://leetcode.cn/problems/minimum-time-to-revert-word-to-initial-state-i/description/) · [LeetCode #3029](https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/description/)。

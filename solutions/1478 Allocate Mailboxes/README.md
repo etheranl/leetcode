@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/allocate-mailboxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/allocate-mailboxes/description/) · [源码文件](./1478%20Allocate%20Mailboxes.js)
+> [力扣中文题面](https://leetcode.cn/problems/allocate-mailboxes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/allocate-mailboxes/description/) | 源码：[JavaScript](./1478%20Allocate%20Mailboxes.js) · [Go](./1478%20Allocate%20Mailboxes.go) · [Rust](./1478%20Allocate%20Mailboxes.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1478 Allocate Mailboxes.js](./1478%20Allocate%20Mailboxes.js)
 
 ```javascript
@@ -164,9 +166,102 @@ function minDistance(houses, k) {
 }
 ```
 
+### Go
+
+> 源码：[1478 Allocate Mailboxes.go](./1478%20Allocate%20Mailboxes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/allocate-mailboxes/description/
+
+func minDistance(houses []int, k int) int {
+	sort.Ints(houses)
+	n := len(houses)
+	g := make([][]int, n)
+	f := make([][]int, n)
+	const inf = 1 << 30
+	for i := range g {
+		g[i] = make([]int, n)
+		f[i] = make([]int, k+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			g[i][j] = g[i+1][j-1] + houses[j] - houses[i]
+		}
+	}
+	for i := 0; i < n; i++ {
+		f[i][1] = g[0][i]
+		for j := 2; j <= k && j <= i+1; j++ {
+			for p := 0; p < i; p++ {
+				f[i][j] = min(f[i][j], f[p][j-1]+g[p+1][i])
+			}
+		}
+	}
+	return f[n-1][k]
+}
+```
+
+### Rust
+
+> 源码：[1478 Allocate Mailboxes.rs](./1478%20Allocate%20Mailboxes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/allocate-mailboxes/description/
+
+// See <https://leetcode.com/problems/allocate-mailboxes/solutions/685403/java-c-python-dp-solution/>.
+
+impl Solution {
+    pub fn min_distance(houses: Vec<i32>, k: i32) -> i32 {
+        let mut houses = houses.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        houses.sort_unstable();
+
+        let n = houses.len();
+        let k = k.cast_unsigned() as usize;
+        let mut sum = 0;
+
+        let sums = houses
+            .iter()
+            .map(|&position| {
+                sum += position;
+
+                sum
+            })
+            .collect::<Box<_>>();
+
+        let distance = |start: usize, end: usize| {
+            let get = |i| sums.get(i).copied().unwrap_or(0);
+            let middle_1 = usize::midpoint(start, end).wrapping_sub(1);
+            let middle_2 = usize::midpoint(start, end - 1);
+
+            (get(end - 1) - get(middle_2)) - (get(middle_1) - get(start.wrapping_sub(1)))
+        };
+
+        let mut cache = (1..=n).map(|end| distance(0, end)).collect::<Box<_>>();
+
+        for mail_boxes in 2..=k {
+            for end in (mail_boxes..=n).rev() {
+                let mut best = u32::MAX;
+
+                for start in mail_boxes - 1..end {
+                    best = best.min(cache[start - 1] + distance(start, end));
+                }
+
+                cache[end - 1] = best;
+            }
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1478](https://leetcode.cn/problems/allocate-mailboxes/description/) · [LeetCode #1478](https://leetcode.com/problems/allocate-mailboxes/description/)。

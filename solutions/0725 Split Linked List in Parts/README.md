@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-linked-list-in-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-linked-list-in-parts/description/) · [源码文件](./725%20Split%20Linked%20List%20in%20Parts.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-linked-list-in-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-linked-list-in-parts/description/) | 源码：[JavaScript](./725%20Split%20Linked%20List%20in%20Parts.js) · [Go](./725%20Split%20Linked%20List%20in%20Parts.go) · [Rust](./725%20Split%20Linked%20List%20in%20Parts.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[725 Split Linked List in Parts.js](./725%20Split%20Linked%20List%20in%20Parts.js)
 
 ```javascript
@@ -135,9 +137,95 @@ function splitListToParts(head, k) {
 }
 ```
 
+### Go
+
+> 源码：[725 Split Linked List in Parts.go](./725%20Split%20Linked%20List%20in%20Parts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-linked-list-in-parts/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func splitListToParts(head *ListNode, k int) []*ListNode {
+	n := 0
+	for cur := head; cur != nil; cur = cur.Next {
+		n++
+	}
+
+	cnt := n / k
+	mod := n % k
+	ans := make([]*ListNode, k)
+	cur := head
+
+	for i := 0; i < k && cur != nil; i++ {
+		ans[i] = cur
+		m := cnt
+		if i < mod {
+			m++
+		}
+		for j := 1; j < m; j++ {
+			cur = cur.Next
+		}
+		next := cur.Next
+		cur.Next = nil
+		cur = next
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[725 Split Linked List in Parts.rs](./725%20Split%20Linked%20List%20in%20Parts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-linked-list-in-parts/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn split_list_to_parts(head: Option<Box<ListNode>>, k: i32) -> Vec<Option<Box<ListNode>>> {
+        let k = k as usize;
+        let length = iter::successors(head.as_deref(), |node| node.next.as_deref()).count();
+        let min_length = length / k;
+        let max_length_count = length % k;
+        let max_length = min_length + 1;
+        let min_length_count = k - max_length_count;
+        let mut result = Vec::with_capacity(k);
+        let mut node = head;
+
+        for (length, count) in [(max_length, max_length_count), (min_length, min_length_count)] {
+            for _ in 0..count {
+                let mut sub_list = None;
+                let mut tail = &mut sub_list;
+
+                for _ in 0..length {
+                    let mut current = node.unwrap();
+
+                    node = current.next.take();
+
+                    tail = &mut tail.insert(current).next;
+                }
+
+                result.push(sub_list);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #725](https://leetcode.cn/problems/split-linked-list-in-parts/description/) · [LeetCode #725](https://leetcode.com/problems/split-linked-list-in-parts/description/)。

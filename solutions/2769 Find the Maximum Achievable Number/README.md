@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-achievable-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-achievable-number/description/) · [源码文件](./2769%20Find%20the%20Maximum%20Achievable%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-achievable-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-achievable-number/description/) | 源码：[JavaScript](./2769%20Find%20the%20Maximum%20Achievable%20Number.js) · [Go](./2769%20Find%20the%20Maximum%20Achievable%20Number.go) · [Rust](./2769%20Find%20the%20Maximum%20Achievable%20Number.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2769 Find the Maximum Achievable Number.js](./2769%20Find%20the%20Maximum%20Achievable%20Number.js)
 
 ```javascript
@@ -113,9 +115,36 @@ function theMaximumAchievableX(num, t) {
 }
 ```
 
+### Go
+
+> 源码：[2769 Find the Maximum Achievable Number.go](./2769%20Find%20the%20Maximum%20Achievable%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-achievable-number/description/
+
+func theMaximumAchievableX(num int, t int) int {
+	return num + t*2
+}
+```
+
+### Rust
+
+> 源码：[2769 Find the Maximum Achievable Number.rs](./2769%20Find%20the%20Maximum%20Achievable%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-achievable-number/description/
+
+impl Solution {
+    pub fn the_maximum_achievable_x(num: i32, t: i32) -> i32 {
+        num + 2 * t
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2769](https://leetcode.cn/problems/find-the-maximum-achievable-number/description/) · [LeetCode #2769](https://leetcode.com/problems/find-the-maximum-achievable-number/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-sightseeing-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-sightseeing-pair/description/) · [源码文件](./1014%20Best%20Sightseeing%20Pair.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-sightseeing-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-sightseeing-pair/description/) | 源码：[JavaScript](./1014%20Best%20Sightseeing%20Pair.js) · [Go](./1014%20Best%20Sightseeing%20Pair.go) · [Rust](./1014%20Best%20Sightseeing%20Pair.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1014 Best Sightseeing Pair.js](./1014%20Best%20Sightseeing%20Pair.js)
 
 ```javascript
@@ -108,9 +110,46 @@ function maxScoreSightseeingPair(values) {
 }
 ```
 
+### Go
+
+> 源码：[1014 Best Sightseeing Pair.go](./1014%20Best%20Sightseeing%20Pair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-sightseeing-pair/description/
+
+func maxScoreSightseeingPair(values []int) (ans int) {
+	mx := 0
+	for j, x := range values {
+		ans = max(ans, mx+x-j)
+		mx = max(mx, x+j)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1014 Best Sightseeing Pair.rs](./1014%20Best%20Sightseeing%20Pair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-sightseeing-pair/description/
+
+impl Solution {
+    pub fn max_score_sightseeing_pair(values: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut mx = 0;
+        for (j, &x) in values.iter().enumerate() {
+            ans = ans.max(mx + x - j as i32);
+            mx = mx.max(x + j as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1014](https://leetcode.cn/problems/best-sightseeing-pair/description/) · [LeetCode #1014](https://leetcode.com/problems/best-sightseeing-pair/description/)。

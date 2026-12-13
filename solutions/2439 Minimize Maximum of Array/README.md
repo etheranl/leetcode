@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-of-array/description/) · [源码文件](./2439%20Minimize%20Maximum%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-of-array/description/) | 源码：[JavaScript](./2439%20Minimize%20Maximum%20of%20Array.js) · [Go](./2439%20Minimize%20Maximum%20of%20Array.go) · [Rust](./2439%20Minimize%20Maximum%20of%20Array.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2439 Minimize Maximum of Array.js](./2439%20Minimize%20Maximum%20of%20Array.js)
 
 ```javascript
@@ -142,10 +144,64 @@ var minimizeArrayValue = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2439 Minimize Maximum of Array.go](./2439%20Minimize%20Maximum%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-maximum-of-array/description/
+
+func minimizeArrayValue(nums []int) int {
+	check := func(mx int) bool {
+		d := 0
+		for i := len(nums) - 1; i > 0; i-- {
+			d = max(0, nums[i]+d-mx)
+		}
+		return nums[0]+d <= mx
+	}
+
+	left, right := 0, slices.Max(nums)
+	for left < right {
+		mid := (left + right) >> 1
+		if check(mid) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[2439 Minimize Maximum of Array.rs](./2439%20Minimize%20Maximum%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-maximum-of-array/description/
+
+impl Solution {
+    pub fn minimize_array_value(nums: Vec<i32>) -> i32 {
+        let mut sum = 0;
+        let mut result = 0_u32;
+        let mut count = 0;
+
+        for num in nums {
+            sum += u64::from(num.cast_unsigned());
+            count += 1;
+            result = result.max(sum.div_ceil(count) as _);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2439](https://leetcode.cn/problems/minimize-maximum-of-array/description/) · [LeetCode #2439](https://leetcode.com/problems/minimize-maximum-of-array/description/)。

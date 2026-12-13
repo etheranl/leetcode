@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-weight-in-two-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-weight-in-two-bags/description/) · [源码文件](./3647%20Maximum%20Weight%20in%20Two%20Bags.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-weight-in-two-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-weight-in-two-bags/description/) | 源码：[JavaScript](./3647%20Maximum%20Weight%20in%20Two%20Bags.js) · [Go](./3647%20Maximum%20Weight%20in%20Two%20Bags.go) · [Rust](./3647%20Maximum%20Weight%20in%20Two%20Bags.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3647 Maximum Weight in Two Bags.js](./3647%20Maximum%20Weight%20in%20Two%20Bags.js)
 
 ```javascript
@@ -173,9 +175,67 @@ function maxWeight(weights, w1, w2) {
 }
 ```
 
+### Go
+
+> 源码：[3647 Maximum Weight in Two Bags.go](./3647%20Maximum%20Weight%20in%20Two%20Bags.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-weight-in-two-bags/description/
+
+func maxWeight(weights []int, w1 int, w2 int) int {
+	f := make([][]int, w1+1)
+	for i := range f {
+		f[i] = make([]int, w2+1)
+	}
+	for _, x := range weights {
+		for j := w1; j >= 0; j-- {
+			for k := w2; k >= 0; k-- {
+				if x <= j {
+					f[j][k] = max(f[j][k], f[j-x][k]+x)
+				}
+				if x <= k {
+					f[j][k] = max(f[j][k], f[j][k-x]+x)
+				}
+			}
+		}
+	}
+	return f[w1][w2]
+}
+```
+
+### Rust
+
+> 源码：[3647 Maximum Weight in Two Bags.rs](./3647%20Maximum%20Weight%20in%20Two%20Bags.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-weight-in-two-bags/description/
+
+impl Solution {
+    pub fn max_weight(weights: Vec<i32>, w1: i32, w2: i32) -> i32 {
+        let w1 = w1 as usize;
+        let w2 = w2 as usize;
+        let mut f = vec![vec![0; w2 + 1]; w1 + 1];
+        for &x in &weights {
+            let x = x as usize;
+            for j in (0..=w1).rev() {
+                for k in (0..=w2).rev() {
+                    if x <= j {
+                        f[j][k] = f[j][k].max(f[j - x][k] + x as i32);
+                    }
+                    if x <= k {
+                        f[j][k] = f[j][k].max(f[j][k - x] + x as i32);
+                    }
+                }
+            }
+        }
+        f[w1][w2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3647](https://leetcode.cn/problems/maximum-weight-in-two-bags/description/) · [LeetCode #3647](https://leetcode.com/problems/maximum-weight-in-two-bags/description/)。

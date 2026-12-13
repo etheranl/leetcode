@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-sum-with-threshold-constraints/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-sum-with-threshold-constraints/description/) · [源码文件](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-sum-with-threshold-constraints/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-sum-with-threshold-constraints/description/) | 源码：[JavaScript](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.js) · [Go](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.go) · [Rust](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3763 Maximum Total Sum with Threshold Constraints.js](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.js)
 
 ```javascript
@@ -199,9 +201,100 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3763 Maximum Total Sum with Threshold Constraints.go](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-sum-with-threshold-constraints/description/
+
+func maxSum(nums []int, threshold []int) int64 {
+	n := len(nums)
+	idx := make([]int, n)
+	for i := 0; i < n; i++ {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(a, b int) bool {
+		return threshold[idx[a]] < threshold[idx[b]]
+	})
+
+	tree := redblacktree.NewWithIntComparator()
+	var ans int64
+	i := 0
+
+	for step := 1; ; step++ {
+		for i < n && threshold[idx[i]] <= step {
+			val := nums[idx[i]]
+			if cnt, found := tree.Get(val); found {
+				tree.Put(val, cnt.(int)+1)
+			} else {
+				tree.Put(val, 1)
+			}
+			i++
+		}
+		if tree.Empty() {
+			break
+		}
+
+		node := tree.Right()
+		key := node.Key.(int)
+		cnt := node.Value.(int)
+
+		ans += int64(key)
+		if cnt == 1 {
+			tree.Remove(key)
+		} else {
+			tree.Put(key, cnt-1)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3763 Maximum Total Sum with Threshold Constraints.rs](./3763%20Maximum%20Total%20Sum%20with%20Threshold%20Constraints.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-sum-with-threshold-constraints/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_sum(nums: Vec<i32>, threshold: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut idx: Vec<usize> = (0..n).collect();
+        idx.sort_by_key(|&i| threshold[i]);
+
+        let mut pq = BinaryHeap::new();
+        let mut ans: i64 = 0;
+        let mut i = 0;
+        let mut step = 1;
+
+        loop {
+            while i < n && threshold[idx[i]] <= step {
+                pq.push(nums[idx[i]]);
+                i += 1;
+            }
+            match pq.pop() {
+                Some(x) => {
+                    ans += x as i64;
+                    step += 1;
+                }
+                None => break,
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3763](https://leetcode.cn/problems/maximum-total-sum-with-threshold-constraints/description/) · [LeetCode #3763](https://leetcode.com/problems/maximum-total-sum-with-threshold-constraints/description/)。

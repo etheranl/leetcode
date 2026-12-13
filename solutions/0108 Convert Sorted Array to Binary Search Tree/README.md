@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`数组`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/description/) · [源码文件](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/description/) | 源码：[JavaScript](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.js) · [Go](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.go) · [Rust](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[108 Convert Sorted Array to Binary Search Tree.js](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -129,9 +131,84 @@ var sortedArrayToBST = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[108 Convert Sorted Array to Binary Search Tree.go](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func sortedArrayToBST(nums []int) *TreeNode {
+	var dfs func(int, int) *TreeNode
+	dfs = func(l, r int) *TreeNode {
+		if l > r {
+			return nil
+		}
+		mid := (l + r) >> 1
+		return &TreeNode{nums[mid], dfs(l, mid-1), dfs(mid+1, r)}
+	}
+	return dfs(0, len(nums)-1)
+}
+```
+
+### Rust
+
+> 源码：[108 Convert Sorted Array to Binary Search Tree.rs](./108%20Convert%20Sorted%20Array%20to%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn sorted_array_to_bst(nums: Vec<i32>) -> Option<Rc<RefCell<TreeNode>>> {
+        fn dfs(nums: &Vec<i32>, l: usize, r: usize) -> Option<Rc<RefCell<TreeNode>>> {
+            if l > r {
+                return None;
+            }
+            let mid = (l + r) / 2;
+            if mid >= nums.len() {
+                return None;
+            }
+            let mut node = Rc::new(RefCell::new(TreeNode::new(nums[mid])));
+            node.borrow_mut().left = dfs(nums, l, mid - 1);
+            node.borrow_mut().right = dfs(nums, mid + 1, r);
+            Some(node)
+        }
+        dfs(&nums, 0, nums.len() - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #108](https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/description/) · [LeetCode #108](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/description/)。

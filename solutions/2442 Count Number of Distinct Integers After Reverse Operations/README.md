@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-distinct-integers-after-reverse-operations/description/) · [源码文件](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-distinct-integers-after-reverse-operations/description/) | 源码：[JavaScript](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.js) · [Go](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.go) · [Rust](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2442 Count Number of Distinct Integers After Reverse Operations.js](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.js)
 
 ```javascript
@@ -102,9 +104,61 @@ function countDistinctIntegers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2442 Count Number of Distinct Integers After Reverse Operations.go](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-distinct-integers-after-reverse-operations/description/
+
+func countDistinctIntegers(nums []int) int {
+	s := map[int]struct{}{}
+	for _, x := range nums {
+		s[x] = struct{}{}
+	}
+	for _, x := range nums {
+		y := 0
+		for x > 0 {
+			y = y*10 + x%10
+			x /= 10
+		}
+		s[y] = struct{}{}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[2442 Count Number of Distinct Integers After Reverse Operations.rs](./2442%20Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-distinct-integers-after-reverse-operations/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn count_distinct_integers(nums: Vec<i32>) -> i32 {
+        let mut set = HashSet::new();
+        for i in 0..nums.len() {
+            let mut num = nums[i];
+            set.insert(num);
+            set.insert({
+                let mut item = 0;
+                while num > 0 {
+                    item = item * 10 + (num % 10);
+                    num /= 10;
+                }
+                item
+            });
+        }
+        set.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2442](https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/description/) · [LeetCode #2442](https://leetcode.com/problems/count-number-of-distinct-integers-after-reverse-operations/description/)。

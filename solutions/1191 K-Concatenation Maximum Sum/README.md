@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-concatenation-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-concatenation-maximum-sum/description/) · [源码文件](./1191%20K-Concatenation%20Maximum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-concatenation-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-concatenation-maximum-sum/description/) | 源码：[JavaScript](./1191%20K-Concatenation%20Maximum%20Sum.js) · [Go](./1191%20K-Concatenation%20Maximum%20Sum.go) · [Rust](./1191%20K-Concatenation%20Maximum%20Sum.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1191 K-Concatenation Maximum Sum.js](./1191%20K-Concatenation%20Maximum%20Sum.js)
 
 ```javascript
@@ -151,10 +153,79 @@ function helper(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1191 K-Concatenation Maximum Sum.go](./1191%20K-Concatenation%20Maximum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-concatenation-maximum-sum/description/
+
+func kConcatenationMaxSum(arr []int, k int) int {
+	var s, mxPre, miPre, mxSub int
+	for _, x := range arr {
+		s += x
+		mxPre = max(mxPre, s)
+		miPre = min(miPre, s)
+		mxSub = max(mxSub, s-miPre)
+	}
+	const mod = 1e9 + 7
+	ans := mxSub
+	if k == 1 {
+		return ans % mod
+	}
+	mxSuf := s - miPre
+	ans = max(ans, mxSuf+mxPre)
+	if s > 0 {
+		ans = max(ans, mxSuf+(k-2)*s+mxPre)
+	}
+	return ans % mod
+}
+```
+
+### Rust
+
+> 源码：[1191 K-Concatenation Maximum Sum.rs](./1191%20K-Concatenation%20Maximum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-concatenation-maximum-sum/description/
+
+impl Solution {
+    pub fn k_concatenation_max_sum(arr: Vec<i32>, k: i32) -> i32 {
+        let mut sum = 0;
+        let mut min_sum = 0;
+        let mut max_sum = 0;
+        let mut max_subarray_sum = 0_u32;
+
+        for value in arr {
+            sum += value;
+            min_sum = min_sum.min(sum);
+            max_sum = max_sum.max(sum);
+            max_subarray_sum = max_subarray_sum.max((sum - min_sum).cast_unsigned());
+        }
+
+        let result = if k == 1 {
+            max_subarray_sum
+        } else {
+            let base_sum = (max_sum - min_sum).cast_unsigned();
+
+            if sum <= 0 {
+                max_subarray_sum.max(base_sum.wrapping_add(sum.cast_unsigned()))
+            } else {
+                ((u64::from(base_sum) + u64::from(sum.cast_unsigned()) * (u64::from(k.cast_unsigned()) - 1))
+                    % 1_000_000_007) as _
+            }
+        };
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1191](https://leetcode.cn/problems/k-concatenation-maximum-sum/description/) · [LeetCode #1191](https://leetcode.com/problems/k-concatenation-maximum-sum/description/)。

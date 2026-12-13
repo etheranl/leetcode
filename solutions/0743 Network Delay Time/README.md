@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/network-delay-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/network-delay-time/description/) · [源码文件](./743%20Network%20Delay%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/network-delay-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/network-delay-time/description/) | 源码：[JavaScript](./743%20Network%20Delay%20Time.js) · [Go](./743%20Network%20Delay%20Time.go) · [Rust](./743%20Network%20Delay%20Time.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[743 Network Delay Time.js](./743%20Network%20Delay%20Time.js)
 
 ```javascript
@@ -150,9 +152,147 @@ function networkDelayTime(times, n, k) {
 }
 ```
 
+### Go
+
+> 源码：[743 Network Delay Time.go](./743%20Network%20Delay%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/network-delay-time/description/
+
+func networkDelayTime(times [][]int, n int, k int) int {
+	const inf = 1 << 29
+	g := make([][]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+	}
+	for _, e := range times {
+		g[e[0]-1][e[1]-1] = e[2]
+	}
+
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	dist[k-1] = 0
+
+	vis := make([]bool, n)
+	for i := 0; i < n; i++ {
+		t := -1
+		for j := 0; j < n; j++ {
+			if !vis[j] && (t == -1 || dist[t] > dist[j]) {
+				t = j
+			}
+		}
+		vis[t] = true
+		for j := 0; j < n; j++ {
+			dist[j] = min(dist[j], dist[t]+g[t][j])
+		}
+	}
+
+	if ans := slices.Max(dist); ans != inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[743 Network Delay Time.rs](./743%20Network%20Delay%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/network-delay-time/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    node: usize,
+    distance: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        Ord::cmp(self, other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(Ord::cmp(self, other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        Ord::cmp(&other.distance, &self.distance)
+    }
+}
+
+impl Solution {
+    fn relax(queue: &mut BinaryHeap<Item>, distances: &mut [u32], node: usize, distance: u32) {
+        let current_distance = &mut distances[node];
+
+        if distance < *current_distance {
+            *current_distance = distance;
+
+            queue.push(Item { node, distance });
+        }
+    }
+
+    pub fn network_delay_time(times: Vec<Vec<i32>>, n: i32, k: i32) -> i32 {
+        let n = n.cast_unsigned() as _;
+        let mut graph = vec![Vec::new(); n];
+
+        for edge in times {
+            let [from, to, weight] = edge.as_slice().try_into().unwrap();
+
+            graph[(from - 1).cast_unsigned() as usize]
+                .push(((to - 1).cast_unsigned() as usize, weight.cast_unsigned()));
+        }
+
+        let mut item = Item {
+            node: (k - 1).cast_unsigned() as _,
+            distance: 0,
+        };
+
+        let mut queue = BinaryHeap::new();
+        let mut distances = vec![u32::MAX; n];
+
+        distances[item.node] = 0;
+
+        'outer: loop {
+            for &(next_node, weight) in &graph[item.node] {
+                Self::relax(&mut queue, &mut distances, next_node, item.distance + weight);
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance == distances[next_item.node] {
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+
+        distances.iter().copied().max().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #743](https://leetcode.cn/problems/network-delay-time/description/) · [LeetCode #743](https://leetcode.com/problems/network-delay-time/description/)。

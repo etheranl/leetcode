@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/) · [源码文件](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/) | 源码：[JavaScript](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.js) · [Go](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.go) · [Rust](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2342 Max Sum of a Pair With Equal Sum of Digits.js](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.js)
 
 ```javascript
@@ -123,9 +125,63 @@ function maximumSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2342 Max Sum of a Pair With Equal Sum of Digits.go](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/
+
+func maximumSum(nums []int) int {
+	d := [100]int{}
+	ans := -1
+	for _, v := range nums {
+		x := 0
+		for y := v; y > 0; y /= 10 {
+			x += y % 10
+		}
+		if d[x] > 0 {
+			ans = max(ans, d[x]+v)
+		}
+		d[x] = max(d[x], v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2342 Max Sum of a Pair With Equal Sum of Digits.rs](./2342%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/
+
+impl Solution {
+    pub fn maximum_sum(nums: Vec<i32>) -> i32 {
+        let mut d = vec![0; 100];
+        let mut ans = -1;
+
+        for &v in nums.iter() {
+            let mut x: usize = 0;
+            let mut y = v;
+            while y > 0 {
+                x += (y % 10) as usize;
+                y /= 10;
+            }
+            if d[x] > 0 {
+                ans = ans.max(d[x] + v);
+            }
+            d[x] = d[x].max(v);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2342](https://leetcode.cn/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/) · [LeetCode #2342](https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/description/)。

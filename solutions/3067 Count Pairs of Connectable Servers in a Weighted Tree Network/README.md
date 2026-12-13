@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/) · [源码文件](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/) | 源码：[JavaScript](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.js) · [Go](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.go) · [Rust](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3067 Count Pairs of Connectable Servers in a Weighted Tree Network.js](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.js)
 
 ```javascript
@@ -163,9 +165,94 @@ function countPairsOfConnectableServers(edges, signalSpeed) {
 }
 ```
 
+### Go
+
+> 源码：[3067 Count Pairs of Connectable Servers in a Weighted Tree Network.go](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/
+
+func countPairsOfConnectableServers(edges [][]int, signalSpeed int) []int {
+	n := len(edges) + 1
+	type pair struct{ x, w int }
+	g := make([][]pair, n)
+	for _, e := range edges {
+		a, b, w := e[0], e[1], e[2]
+		g[a] = append(g[a], pair{b, w})
+		g[b] = append(g[b], pair{a, w})
+	}
+	var dfs func(a, fa, ws int) int
+	dfs = func(a, fa, ws int) int {
+		cnt := 0
+		if ws%signalSpeed == 0 {
+			cnt++
+		}
+		for _, e := range g[a] {
+			b, w := e.x, e.w
+			if b != fa {
+				cnt += dfs(b, a, ws+w)
+			}
+		}
+		return cnt
+	}
+	ans := make([]int, n)
+	for a := 0; a < n; a++ {
+		s := 0
+		for _, e := range g[a] {
+			b, w := e.x, e.w
+			t := dfs(b, a, w)
+			ans[a] += s * t
+			s += t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3067 Count Pairs of Connectable Servers in a Weighted Tree Network.rs](./3067%20Count%20Pairs%20of%20Connectable%20Servers%20in%20a%20Weighted%20Tree%20Network.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/
+
+impl Solution {
+    pub fn count_pairs_of_connectable_servers(edges: Vec<Vec<i32>>, signal_speed: i32) -> Vec<i32> {
+        let n = edges.len() + 1;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            let w = e[2];
+            g[a].push((b, w));
+            g[b].push((a, w));
+        }
+        fn dfs(a: usize, fa: usize, ws: i32, speed: i32, g: &[Vec<(usize, i32)>]) -> i32 {
+            let mut cnt = if ws % speed == 0 { 1 } else { 0 };
+            for &(b, w) in &g[a] {
+                if b != fa {
+                    cnt += dfs(b, a, ws + w, speed, g);
+                }
+            }
+            cnt
+        }
+        let mut ans = vec![0; n];
+        for a in 0..n {
+            let mut s = 0;
+            for &(b, w) in &g[a] {
+                let t = dfs(b, a, w, signal_speed, &g);
+                ans[a] += s * t;
+                s += t;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3067](https://leetcode.cn/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/) · [LeetCode #3067](https://leetcode.com/problems/count-pairs-of-connectable-servers-in-a-weighted-tree-network/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-node-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-node-sequence/description/) · [源码文件](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-of-a-node-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-of-a-node-sequence/description/) | 源码：[JavaScript](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.js) · [Go](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.go) · [Rust](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2242 Maximum Score of a Node Sequence.js](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.js)
 
 ```javascript
@@ -144,10 +146,127 @@ var maximumScore = function(scores, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2242 Maximum Score of a Node Sequence.go](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-node-sequence/description/
+
+func numberOfRightTriangles(grid [][]int) (ans int64) {
+	n := len(grid[0])
+	colSum := make([]int, n)
+	for j := 0; j < n; j++ {
+		for _, row := range grid {
+			colSum[j] += row[j]
+		}
+	}
+	for _, row := range grid {
+		rowSum := -1
+		for _, x := range row {
+			rowSum += x
+		}
+		for j, x := range row {
+			if x == 1 {
+				ans += int64(rowSum * (colSum[j] - 1))
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2242 Maximum Score of a Node Sequence.rs](./2242%20Maximum%20Score%20of%20a%20Node%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-of-a-node-sequence/description/
+
+impl Solution {
+    fn insert_neighbor((scores, neighbors): &mut ([u32; 3], [u16; 3]), score: u32, neighbor: u16) {
+        if score > scores[2] {
+            let mut i = 2;
+
+            while i != 0 {
+                let next_i = i - 1;
+
+                if score > scores[next_i] {
+                    scores[i] = scores[next_i];
+                    neighbors[i] = neighbors[next_i];
+                    i = next_i;
+                } else {
+                    break;
+                }
+            }
+
+            scores[i] = score;
+            neighbors[i] = neighbor;
+        }
+    }
+
+    pub fn maximum_score(scores: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        let n = scores.len();
+        let mut nodes = vec![([0_u32; 3], [0_u16; 3]); n].into_boxed_slice();
+
+        let edges = edges
+            .into_iter()
+            .map(|edge| {
+                let [from, to] =
+                    <[_; 2]>::map(edge.as_slice().try_into().ok().unwrap(), |x| x.cast_unsigned() as usize);
+
+                Self::insert_neighbor(&mut nodes[from], scores[to].cast_unsigned(), to as _);
+                Self::insert_neighbor(&mut nodes[to], scores[from].cast_unsigned(), from as _);
+
+                (from as u16, to as u16)
+            })
+            .collect::<Box<_>>();
+
+        let mut result = -1;
+
+        for &(from, to) in &*edges {
+            let (from_usize, to_usize) = (usize::from(from), usize::from(to));
+            let middle_score = scores[from_usize] + scores[to_usize];
+            let (from_node, to_node) = (&nodes[from_usize], &nodes[to_usize]);
+
+            for i in 0..3 {
+                let from_neighbor_score = from_node.0[i] as i32;
+
+                if from_neighbor_score == 0 {
+                    break;
+                }
+
+                let from_neighbor = from_node.1[i];
+
+                if from_neighbor != from && from_neighbor != to {
+                    for j in 0..3 {
+                        let to_neighbor_score = to_node.0[j] as i32;
+
+                        if to_neighbor_score == 0 {
+                            break;
+                        }
+
+                        let to_neighbor = to_node.1[j];
+
+                        if to_neighbor != to && to_neighbor != from && to_neighbor != from_neighbor {
+                            result = result.max(middle_score + from_neighbor_score + to_neighbor_score);
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2242](https://leetcode.cn/problems/maximum-score-of-a-node-sequence/description/) · [LeetCode #2242](https://leetcode.com/problems/maximum-score-of-a-node-sequence/description/)。

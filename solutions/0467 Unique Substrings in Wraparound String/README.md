@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-substrings-in-wraparound-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-substrings-in-wraparound-string/description/) · [源码文件](./467%20Unique%20Substrings%20in%20Wraparound%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-substrings-in-wraparound-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-substrings-in-wraparound-string/description/) | 源码：[JavaScript](./467%20Unique%20Substrings%20in%20Wraparound%20String.js) · [Go](./467%20Unique%20Substrings%20in%20Wraparound%20String.go) · [Rust](./467%20Unique%20Substrings%20in%20Wraparound%20String.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[467 Unique Substrings in Wraparound String.js](./467%20Unique%20Substrings%20in%20Wraparound%20String.js)
 
 ```javascript
@@ -129,9 +131,63 @@ var findSubstringInWraproundString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[467 Unique Substrings in Wraparound String.go](./467%20Unique%20Substrings%20in%20Wraparound%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-substrings-in-wraparound-string/description/
+
+func findSubstringInWraproundString(s string) (ans int) {
+	f := [26]int{}
+	k := 0
+	for i := range s {
+		if i > 0 && (s[i]-s[i-1]+26)%26 == 1 {
+			k++
+		} else {
+			k = 1
+		}
+		f[s[i]-'a'] = max(f[s[i]-'a'], k)
+	}
+	for _, x := range f {
+		ans += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[467 Unique Substrings in Wraparound String.rs](./467%20Unique%20Substrings%20in%20Wraparound%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-substrings-in-wraparound-string/description/
+
+impl Solution {
+    pub fn find_substring_in_wrapround_string(s: String) -> i32 {
+        let idx = |c: u8| -> usize { (c - b'a') as usize };
+        let mut f = vec![0; 26];
+        let n = s.len();
+        let s = s.as_bytes();
+        let mut k = 0;
+        for i in 0..n {
+            let j = idx(s[i]);
+            if i > 0 && ((j as i32) - (idx(s[i - 1]) as i32) + 26) % 26 == 1 {
+                k += 1;
+            } else {
+                k = 1;
+            }
+            f[j] = f[j].max(k);
+        }
+
+        f.iter().sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #467](https://leetcode.cn/problems/unique-substrings-in-wraparound-string/description/) · [LeetCode #467](https://leetcode.com/problems/unique-substrings-in-wraparound-string/description/)。

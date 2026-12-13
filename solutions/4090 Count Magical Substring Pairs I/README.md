@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-magical-substring-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-magical-substring-pairs-i/description/) · [源码文件](./4090%20Count%20Magical%20Substring%20Pairs%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-magical-substring-pairs-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-magical-substring-pairs-i/description/) | 源码：[JavaScript](./4090%20Count%20Magical%20Substring%20Pairs%20I.js) · [Go](./4090%20Count%20Magical%20Substring%20Pairs%20I.go) · [Rust](./4090%20Count%20Magical%20Substring%20Pairs%20I.rs)
 
 ## 题目描述
 
@@ -273,6 +273,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4090 Count Magical Substring Pairs I.js](./4090%20Count%20Magical%20Substring%20Pairs%20I.js)
 
 ```javascript
@@ -306,9 +308,79 @@ function countMagicalPairs(s) {
 }
 ```
 
+### Go
+
+> 源码：[4090 Count Magical Substring Pairs I.go](./4090%20Count%20Magical%20Substring%20Pairs%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-magical-substring-pairs-i/description/
+
+func countMagicalPairs(s string) int {
+	n := len(s)
+	ans := 0
+	for j := 0; j < n-1; j++ {
+		cnt1 := map[byte]int{}
+		cnt := [27]int{}
+		for i := j; i >= 0; i-- {
+			cnt1[s[i]]++
+			cnt[len(cnt1)]++
+		}
+		cnt2 := map[byte]int{}
+		for k := j + 1; k < n; k++ {
+			cnt2[s[k]]++
+			ans += cnt[len(cnt2)]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4090 Count Magical Substring Pairs I.rs](./4090%20Count%20Magical%20Substring%20Pairs%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-magical-substring-pairs-i/description/
+
+impl Solution {
+    pub fn count_magical_pairs(s: String) -> i32 {
+        let b = s.as_bytes();
+        let n = b.len();
+        let mut ans = 0i32;
+
+        for j in 0..n.saturating_sub(1) {
+            let mut seen1 = [false; 256];
+            let mut d1 = 0usize;
+            let mut cnt = [0i32; 257];
+            for i in (0..=j).rev() {
+                let c = b[i] as usize;
+                if !seen1[c] {
+                    seen1[c] = true;
+                    d1 += 1;
+                }
+                cnt[d1] += 1;
+            }
+
+            let mut seen2 = [false; 256];
+            let mut d2 = 0usize;
+            for k in (j + 1)..n {
+                let c = b[k] as usize;
+                if !seen2[c] {
+                    seen2[c] = true;
+                    d2 += 1;
+                }
+                ans += cnt[d2];
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4090](https://leetcode.cn/problems/count-magical-substring-pairs-i/description/) · [LeetCode #4090](https://leetcode.com/problems/count-magical-substring-pairs-i/description/)。

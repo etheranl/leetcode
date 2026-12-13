@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-divisible-by-last-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-divisible-by-last-digit/description/) · [源码文件](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-divisible-by-last-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-divisible-by-last-digit/description/) | 源码：[JavaScript](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.js) · [Go](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.go) · [Rust](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3448 Count Substrings Divisible By Last Digit.js](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.js)
 
 ```javascript
@@ -193,10 +195,185 @@ var countSubstrings = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3448 Count Substrings Divisible By Last Digit.go](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-divisible-by-last-digit/description/
+
+func countSubstrings(s string) int64 {
+	n := len(s)
+	var result int64
+
+	// digits 1, 2, 5
+	for i := 0; i < n; i++ {
+		d := int(s[i] - '0')
+		if d == 1 || d == 2 || d == 5 {
+			result += int64(i + 1)
+		}
+	}
+
+	// digits 3, 6
+	cnt3 := [3]int64{1, 0, 0}
+	rem := 0
+	for i := 0; i < n; i++ {
+		d := int(s[i] - '0')
+		rem = (rem + d) % 3
+		if d == 3 || d == 6 {
+			result += cnt3[rem]
+		}
+		cnt3[rem]++
+	}
+
+	// digit 9
+	var cnt9 [9]int64
+	cnt9[0] = 1
+	rem = 0
+	for i := 0; i < n; i++ {
+		d := int(s[i] - '0')
+		rem = (rem + d) % 9
+		if d == 9 {
+			result += cnt9[rem]
+		}
+		cnt9[rem]++
+	}
+
+	// digit 4
+	for i := 0; i < n; i++ {
+		if s[i] == '4' {
+			result++
+			if i >= 1 && (int(s[i-1]-'0')*10+4)%4 == 0 {
+				result += int64(i)
+			}
+		}
+	}
+
+	// digit 8
+	for i := 0; i < n; i++ {
+		if s[i] == '8' {
+			result++
+			if i >= 1 {
+				v2 := int(s[i-1]-'0')*10 + 8
+				if v2%8 == 0 {
+					result++
+				}
+				if i >= 2 && (int(s[i-2]-'0')*100+v2)%8 == 0 {
+					result += int64(i - 1)
+				}
+			}
+		}
+	}
+
+	// digit 7
+	var cnt7 [7]int64
+	base := 1
+	rem = 0
+	for i := n - 1; i >= 0; i-- {
+		d := int(s[i] - '0')
+		rem = (rem + base*d) % 7
+		result += cnt7[rem]
+		if d == 7 {
+			result++
+			cnt7[rem]++
+		}
+		base = (base * 10) % 7
+	}
+
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3448 Count Substrings Divisible By Last Digit.rs](./3448%20Count%20Substrings%20Divisible%20By%20Last%20Digit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-divisible-by-last-digit/description/
+
+impl Solution {
+    pub fn count_substrings(s: String) -> i64 {
+        let b = s.as_bytes();
+        let n = b.len();
+        let mut result = 0i64;
+
+        for (i, &ch) in b.iter().enumerate() {
+            let d = ch - b'0';
+            if d == 1 || d == 2 || d == 5 {
+                result += (i + 1) as i64;
+            }
+        }
+
+        let mut cnt3 = [1i64, 0, 0];
+        let mut rem = 0usize;
+        for &ch in b {
+            let d = (ch - b'0') as usize;
+            rem = (rem + d) % 3;
+            if d == 3 || d == 6 {
+                result += cnt3[rem];
+            }
+            cnt3[rem] += 1;
+        }
+
+        let mut cnt9 = [0i64; 9];
+        cnt9[0] = 1;
+        rem = 0;
+        for &ch in b {
+            let d = (ch - b'0') as usize;
+            rem = (rem + d) % 9;
+            if d == 9 {
+                result += cnt9[rem];
+            }
+            cnt9[rem] += 1;
+        }
+
+        for i in 0..n {
+            if b[i] == b'4' {
+                result += 1;
+                if i >= 1 && ((b[i - 1] - b'0') * 10 + 4) % 4 == 0 {
+                    result += i as i64;
+                }
+            }
+        }
+
+        for i in 0..n {
+            if b[i] == b'8' {
+                result += 1;
+                if i >= 1 {
+                    let v2 = (b[i - 1] - b'0') as i32 * 10 + 8;
+                    if v2 % 8 == 0 {
+                        result += 1;
+                    }
+                    if i >= 2 && ((b[i - 2] - b'0') as i32 * 100 + v2) % 8 == 0 {
+                        result += (i - 1) as i64;
+                    }
+                }
+            }
+        }
+
+        let mut cnt7 = [0i64; 7];
+        let mut base = 1usize;
+        rem = 0;
+        for &ch in b.iter().rev() {
+            let d = (ch - b'0') as usize;
+            rem = (rem + base * d) % 7;
+            result += cnt7[rem];
+            if d == 7 {
+                result += 1;
+                cnt7[rem] += 1;
+            }
+            base = (base * 10) % 7;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3448](https://leetcode.cn/problems/count-substrings-divisible-by-last-digit/description/) · [LeetCode #3448](https://leetcode.com/problems/count-substrings-divisible-by-last-digit/description/)。

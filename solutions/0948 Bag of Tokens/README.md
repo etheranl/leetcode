@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bag-of-tokens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bag-of-tokens/description/) · [源码文件](./948%20Bag%20of%20Tokens.js)
+> [力扣中文题面](https://leetcode.cn/problems/bag-of-tokens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bag-of-tokens/description/) | 源码：[JavaScript](./948%20Bag%20of%20Tokens.js) · [Go](./948%20Bag%20of%20Tokens.go) · [Rust](./948%20Bag%20of%20Tokens.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[948 Bag of Tokens.js](./948%20Bag%20of%20Tokens.js)
 
 ```javascript
@@ -143,9 +145,76 @@ function bagOfTokensScore(tokens, power) {
 }
 ```
 
+### Go
+
+> 源码：[948 Bag of Tokens.go](./948%20Bag%20of%20Tokens.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bag-of-tokens/description/
+
+func bagOfTokensScore(tokens []int, power int) (ans int) {
+	sort.Ints(tokens)
+	i, j := 0, len(tokens)-1
+	score := 0
+	for i <= j {
+		if power >= tokens[i] {
+			power -= tokens[i]
+			i++
+			score++
+			ans = max(ans, score)
+		} else if score > 0 {
+			power += tokens[j]
+			j--
+			score--
+		} else {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[948 Bag of Tokens.rs](./948%20Bag%20of%20Tokens.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bag-of-tokens/description/
+
+impl Solution {
+    pub fn bag_of_tokens_score(tokens: Vec<i32>, power: i32) -> i32 {
+        let mut tokens = tokens;
+        let mut power = power.cast_unsigned();
+
+        tokens.sort_unstable();
+
+        let mut iter = tokens.into_iter();
+        let mut score = 0_u32;
+
+        while let Some(left_value) = iter.next() {
+            if let Some(next_power) = power.checked_sub(left_value.cast_unsigned()) {
+                power = next_power;
+                score += 1;
+            } else if score != 0 {
+                if let Some(right_value) = iter.next_back() {
+                    power += (right_value - left_value).cast_unsigned();
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+
+        score as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #948](https://leetcode.cn/problems/bag-of-tokens/description/) · [LeetCode #948](https://leetcode.com/problems/bag-of-tokens/description/)。

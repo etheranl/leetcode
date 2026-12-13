@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/description/) · [源码文件](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/description/) | 源码：[JavaScript](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.js) · [Go](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.go) · [Rust](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[421 Maximum XOR of Two Numbers in an Array.js](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.js)
 
 ```javascript
@@ -116,9 +118,118 @@ var findMaximumXOR = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[421 Maximum XOR of Two Numbers in an Array.go](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/description/
+
+type Trie struct {
+	children [2]*Trie
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+
+func (t *Trie) insert(x int) {
+	node := t
+	for i := 30; i >= 0; i-- {
+		v := x >> i & 1
+		if node.children[v] == nil {
+			node.children[v] = newTrie()
+		}
+		node = node.children[v]
+	}
+}
+
+func (t *Trie) search(x int) int {
+	node := t
+	ans := 0
+	for i := 30; i >= 0; i-- {
+		v := x >> i & 1
+		if node.children[v^1] != nil {
+			ans |= 1 << i
+			node = node.children[v^1]
+		} else {
+			node = node.children[v]
+		}
+	}
+	return ans
+}
+
+func findMaximumXOR(nums []int) (ans int) {
+	trie := newTrie()
+	for _, x := range nums {
+		trie.insert(x)
+		ans = max(ans, trie.search(x))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[421 Maximum XOR of Two Numbers in an Array.rs](./421%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/description/
+
+struct Trie {
+    children: [Option<Box<Trie>>; 2],
+}
+
+impl Trie {
+    fn new() -> Trie {
+        Trie {
+            children: [None, None],
+        }
+    }
+
+    fn insert(&mut self, x: i32) {
+        let mut node = self;
+        for i in (0..=30).rev() {
+            let v = ((x >> i) & 1) as usize;
+            if node.children[v].is_none() {
+                node.children[v] = Some(Box::new(Trie::new()));
+            }
+            node = node.children[v].as_mut().unwrap();
+        }
+    }
+
+    fn search(&self, x: i32) -> i32 {
+        let mut node = self;
+        let mut ans = 0;
+        for i in (0..=30).rev() {
+            let v = ((x >> i) & 1) as usize;
+            if let Some(child) = &node.children[v ^ 1] {
+                ans |= 1 << i;
+                node = child.as_ref();
+            } else {
+                node = node.children[v].as_ref().unwrap();
+            }
+        }
+        ans
+    }
+}
+
+impl Solution {
+    pub fn find_maximum_xor(nums: Vec<i32>) -> i32 {
+        let mut trie = Trie::new();
+        let mut ans = 0;
+        for &x in nums.iter() {
+            trie.insert(x);
+            ans = ans.max(trie.search(x));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #421](https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/description/) · [LeetCode #421](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/description/)。

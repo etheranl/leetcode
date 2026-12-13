@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`分治`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/) · [源码文件](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/) | 源码：[JavaScript](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.js) · [Go](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.go) · [Rust](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[395 Longest Substring with At Least K Repeating Characters.js](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.js)
 
 ```javascript
@@ -108,9 +110,94 @@ var longestSubstring = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[395 Longest Substring with At Least K Repeating Characters.go](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/
+
+func longestSubstring(s string, k int) int {
+	var dfs func(l, r int) int
+	dfs = func(l, r int) int {
+		cnt := [26]int{}
+		for i := l; i <= r; i++ {
+			cnt[s[i]-'a']++
+		}
+		var split byte
+		for i, v := range cnt {
+			if v > 0 && v < k {
+				split = byte(i + 'a')
+				break
+			}
+		}
+		if split == 0 {
+			return r - l + 1
+		}
+		i := l
+		ans := 0
+		for i <= r {
+			for i <= r && s[i] == split {
+				i++
+			}
+			if i > r {
+				break
+			}
+			j := i
+			for j <= r && s[j] != split {
+				j++
+			}
+			t := dfs(i, j-1)
+			ans = max(ans, t)
+			i = j
+		}
+		return ans
+	}
+	return dfs(0, len(s)-1)
+}
+```
+
+### Rust
+
+> 源码：[395 Longest Substring with At Least K Repeating Characters.rs](./395%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/
+
+impl Solution {
+    fn helper(s: &[u8], k: i32) -> usize {
+        let mut counts = [0; 26];
+
+        for c in s {
+            counts[usize::from(c - b'a')] += 1;
+        }
+
+        let mut iter = s.split(|c| counts[usize::from(c - b'a')] < k);
+        let first = iter.next().unwrap();
+
+        if first.len() == s.len() {
+            first.len()
+        } else {
+            let mut result = Self::helper(first, k);
+
+            for item in iter {
+                result = result.max(Self::helper(item, k));
+            }
+
+            result
+        }
+    }
+
+    pub fn longest_substring(s: String, k: i32) -> i32 {
+        Self::helper(s.as_bytes(), k) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #395](https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/description/) · [LeetCode #395](https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/description/)。

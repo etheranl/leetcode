@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-words/description/) · [源码文件](./648%20Replace%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-words/description/) | 源码：[JavaScript](./648%20Replace%20Words.js) · [Go](./648%20Replace%20Words.go) · [Rust](./648%20Replace%20Words.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[648 Replace Words.js](./648%20Replace%20Words.js)
 
 ```javascript
@@ -150,9 +152,123 @@ function replaceWords(dictionary, sentence) {
 }
 ```
 
+### Go
+
+> 源码：[648 Replace Words.go](./648%20Replace%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-words/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func (t *Trie) insert(w string) {
+	node := t
+	for _, c := range w {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+	}
+	node.isEnd = true
+}
+
+func (t *Trie) search(w string) string {
+	node := t
+	for i, c := range w {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			return w
+		}
+		node = node.children[idx]
+		if node.isEnd {
+			return w[:i+1]
+		}
+	}
+	return w
+}
+
+func replaceWords(dictionary []string, sentence string) string {
+	trie := &Trie{}
+	for _, w := range dictionary {
+		trie.insert(w)
+	}
+
+	words := strings.Split(sentence, " ")
+	for i, w := range words {
+		words[i] = trie.search(w)
+	}
+	return strings.Join(words, " ")
+}
+```
+
+### Rust
+
+> 源码：[648 Replace Words.rs](./648%20Replace%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-words/description/
+
+struct Trie {
+    children: Vec<Option<Box<Trie>>>,
+    is_end: bool,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Self {
+            children: (0..26).map(|_| None).collect(),
+            is_end: false,
+        }
+    }
+
+    fn insert(&mut self, w: String) {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as u8 - b'a') as usize;
+            node = node.children[idx].get_or_insert(Box::new(Trie::new()));
+        }
+        node.is_end = true;
+    }
+
+    fn search(&self, w: &str) -> String {
+        let mut node = self;
+        for (i, c) in w.chars().enumerate() {
+            let idx = (c as u8 - b'a') as usize;
+            if node.children[idx].is_none() {
+                return w.to_string();
+            }
+            node = node.children[idx].as_ref().unwrap();
+            if node.is_end {
+                return w[..i + 1].to_string();
+            }
+        }
+        w.to_string()
+    }
+}
+
+impl Solution {
+    pub fn replace_words(dictionary: Vec<String>, sentence: String) -> String {
+        let mut trie = Trie::new();
+        for w in dictionary {
+            trie.insert(w);
+        }
+
+        sentence
+            .split_whitespace()
+            .map(|w| trie.search(w))
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #648](https://leetcode.cn/problems/replace-words/description/) · [LeetCode #648](https://leetcode.com/problems/replace-words/description/)。

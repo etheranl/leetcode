@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-equal-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-equal-frequency/description/) · [源码文件](./1224%20Maximum%20Equal%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-equal-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-equal-frequency/description/) | 源码：[JavaScript](./1224%20Maximum%20Equal%20Frequency.js) · [Go](./1224%20Maximum%20Equal%20Frequency.go) · [Rust](./1224%20Maximum%20Equal%20Frequency.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1224 Maximum Equal Frequency.js](./1224%20Maximum%20Equal%20Frequency.js)
 
 ```javascript
@@ -148,9 +150,88 @@ function maxEqualFreq(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1224 Maximum Equal Frequency.go](./1224%20Maximum%20Equal%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-equal-frequency/description/
+
+func maxEqualFreq(nums []int) int {
+	cnt := map[int]int{}
+	ccnt := map[int]int{}
+	ans, mx := 0, 0
+	for i, v := range nums {
+		i++
+		if cnt[v] > 0 {
+			ccnt[cnt[v]]--
+		}
+		cnt[v]++
+		mx = max(mx, cnt[v])
+		ccnt[cnt[v]]++
+		if mx == 1 {
+			ans = i
+		} else if ccnt[mx]*mx+ccnt[mx-1]*(mx-1) == i && ccnt[mx] == 1 {
+			ans = i
+		} else if ccnt[mx]*mx+1 == i && ccnt[1] == 1 {
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1224 Maximum Equal Frequency.rs](./1224%20Maximum%20Equal%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-equal-frequency/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn add_and_get(lhs: &mut u32, rhs: u32) -> u32 {
+        *lhs = u32::wrapping_add(*lhs, rhs);
+
+        *lhs
+    }
+
+    pub fn max_equal_freq(nums: Vec<i32>) -> i32 {
+        let mut counts = HashMap::<_, u32>::new();
+        let mut count_counts = vec![0_u32; nums.len() + 1];
+        let mut count_count_count = 0;
+        let mut result = 0;
+
+        for (candidate, num) in (1..).zip(nums) {
+            if count_count_count < 2 {
+                result = candidate;
+            }
+
+            let count = *counts.entry(num).and_modify(|count| *count += 1).or_insert(1) as usize;
+
+            if Self::add_and_get(&mut count_counts[count - 1], u32::MAX) == 0 {
+                count_count_count -= 1;
+            }
+
+            if Self::add_and_get(&mut count_counts[count], 1) == 1 {
+                count_count_count += 1;
+            }
+
+            if count_count_count == 2 && (count_counts[1] == 1 || count_counts.get(count + 1).copied() == Some(1)) {
+                result = candidate;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1224](https://leetcode.cn/problems/maximum-equal-frequency/description/) · [LeetCode #1224](https://leetcode.com/problems/maximum-equal-frequency/description/)。

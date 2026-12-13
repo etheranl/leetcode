@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/verbal-arithmetic-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verbal-arithmetic-puzzle/description/) · [源码文件](./1307%20Verbal%20Arithmetic%20Puzzle.js)
+> [力扣中文题面](https://leetcode.cn/problems/verbal-arithmetic-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/verbal-arithmetic-puzzle/description/) | 源码：[JavaScript](./1307%20Verbal%20Arithmetic%20Puzzle.js) · [Go](./1307%20Verbal%20Arithmetic%20Puzzle.go) · [Rust](./1307%20Verbal%20Arithmetic%20Puzzle.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1307 Verbal Arithmetic Puzzle.js](./1307%20Verbal%20Arithmetic%20Puzzle.js)
 
 ```javascript
@@ -159,10 +161,184 @@ var isSolvable = function(words, result) {
 };
 ```
 
+### Go
+
+> 源码：[1307 Verbal Arithmetic Puzzle.go](./1307%20Verbal%20Arithmetic%20Puzzle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/verbal-arithmetic-puzzle/description/
+
+func isSolvable(words []string, result string) bool {
+	words = append(words, result)
+	totalRows := len(words)
+	totalCols := 0
+	for _, w := range words {
+		if len(w) > totalCols {
+			totalCols = len(w)
+		}
+	}
+	letToDig := map[byte]int{}
+	digToLet := [10]byte{}
+	for i := range digToLet {
+		digToLet[i] = '-'
+	}
+	var isAnyMapping func(row, col, bal int) bool
+	isAnyMapping = func(row, col, bal int) bool {
+		if col == totalCols {
+			return bal == 0
+		}
+		if row == totalRows {
+			return bal%10 == 0 && isAnyMapping(0, col+1, bal/10)
+		}
+		w := words[row]
+		if col >= len(w) {
+			return isAnyMapping(row+1, col, bal)
+		}
+		letter := w[len(w)-1-col]
+		sign := 1
+		if row == totalRows-1 {
+			sign = -1
+		}
+		if d, ok := letToDig[letter]; ok && (d != 0 || (d == 0 && len(w) == 1) || col != len(w)-1) {
+			return isAnyMapping(row+1, col, bal+sign*d)
+		}
+		for i := 0; i < 10; i++ {
+			if digToLet[i] == '-' && (i != 0 || (i == 0 && len(w) == 1) || col != len(w)-1) {
+				digToLet[i] = letter
+				letToDig[letter] = i
+				if isAnyMapping(row+1, col, bal+sign*letToDig[letter]) {
+					return true
+				}
+				digToLet[i] = '-'
+				delete(letToDig, letter)
+			}
+		}
+		return false
+	}
+	return isAnyMapping(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[1307 Verbal Arithmetic Puzzle.rs](./1307%20Verbal%20Arithmetic%20Puzzle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/verbal-arithmetic-puzzle/description/
+
+#[derive(Default)]
+struct Ids {
+    ids: [usize; 26],
+    length: usize,
+}
+
+impl Ids {
+    fn get(&mut self, c: u8) -> usize {
+        let id = &mut self.ids[usize::from(c) - usize::from(b'A')];
+
+        if *id == 0 {
+            self.length += 1;
+            *id = self.length;
+        }
+
+        *id - 1
+    }
+}
+
+struct Context {
+    factors: [i32; 10],
+    not_zero: u16,
+    required: usize,
+}
+
+impl Solution {
+    fn permutations(context: &Context, used: u16, used_count: usize, sum: i32) -> bool {
+        if used_count < context.required {
+            let mut available = used ^ ((1 << 10) - 1);
+
+            if context.not_zero & (1 << used_count) != 0 {
+                available &= !1;
+            }
+
+            let factor = context.factors[used_count];
+
+            while available != 0 {
+                let digit = available.trailing_zeros();
+
+                if Self::permutations(
+                    context,
+                    used | (1 << digit),
+                    used_count + 1,
+                    sum + factor * (digit as i32),
+                ) {
+                    return true;
+                }
+
+                available &= available - 1;
+            }
+
+            false
+        } else {
+            sum == 0
+        }
+    }
+
+    pub fn is_solvable(words: Vec<String>, result: String) -> bool {
+        let mut not_zero = 0;
+        let mut factors = [0; 10];
+        let mut ids = Ids::default();
+
+        // Process `words`.
+
+        for word in words {
+            if let [first, _, ..] = *word.as_bytes() {
+                not_zero |= 1 << ids.get(first);
+            }
+
+            let mut base = 1;
+
+            for c in word.bytes().rev() {
+                factors[ids.get(c)] += base;
+                base *= 10;
+            }
+        }
+
+        // Process `result`.
+
+        if let [first, _, ..] = *result.as_bytes() {
+            not_zero |= 1 << ids.get(first);
+        }
+
+        let mut base = 1;
+
+        for c in result.bytes().rev() {
+            factors[ids.get(c)] -= base;
+            base *= 10;
+        }
+
+        drop(result);
+
+        // Search all permutations.
+
+        Self::permutations(
+            &Context {
+                factors,
+                not_zero,
+                required: ids.length,
+            },
+            0,
+            0,
+            0,
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1307](https://leetcode.cn/problems/verbal-arithmetic-puzzle/description/) · [LeetCode #1307](https://leetcode.com/problems/verbal-arithmetic-puzzle/description/)。

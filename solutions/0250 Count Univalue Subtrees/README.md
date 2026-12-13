@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-univalue-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-univalue-subtrees/description/) · [源码文件](./250%20Count%20Univalue%20Subtrees.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-univalue-subtrees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-univalue-subtrees/description/) | 源码：[JavaScript](./250%20Count%20Univalue%20Subtrees.js) · [Go](./250%20Count%20Univalue%20Subtrees.go) · [Rust](./250%20Count%20Univalue%20Subtrees.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[250 Count Univalue Subtrees.js](./250%20Count%20Univalue%20Subtrees.js)
 
 ```javascript
@@ -132,9 +134,88 @@ var countUnivalSubtrees = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[250 Count Univalue Subtrees.go](./250%20Count%20Univalue%20Subtrees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-univalue-subtrees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func countUnivalSubtrees(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode) bool
+	dfs = func(root *TreeNode) bool {
+		if root == nil {
+			return true
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		if !l || !r {
+			return false
+		}
+		if root.Left != nil && root.Left.Val != root.Val {
+			return false
+		}
+		if root.Right != nil && root.Right.Val != root.Val {
+			return false
+		}
+		ans++
+		return true
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[250 Count Univalue Subtrees.rs](./250%20Count%20Univalue%20Subtrees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-univalue-subtrees/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn count_unival_subtrees(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, ans: &mut i32) -> bool {
+            let Some(rc) = node else {
+                return true;
+            };
+            let n = rc.borrow();
+            let left_ok = dfs(&n.left, ans);
+            let right_ok = dfs(&n.right, ans);
+            if !left_ok || !right_ok {
+                return false;
+            }
+            if n.left.as_ref().is_some_and(|l| l.borrow().val != n.val) {
+                return false;
+            }
+            if n.right.as_ref().is_some_and(|r| r.borrow().val != n.val) {
+                return false;
+            }
+            *ans += 1;
+            true
+        }
+
+        let mut ans = 0;
+        dfs(&root, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #250](https://leetcode.cn/problems/count-univalue-subtrees/description/) · [LeetCode #250](https://leetcode.com/problems/count-univalue-subtrees/description/)。

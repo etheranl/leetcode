@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-size-subarray-in-infinite-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-size-subarray-in-infinite-array/description/) · [源码文件](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-size-subarray-in-infinite-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-size-subarray-in-infinite-array/description/) | 源码：[JavaScript](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.js) · [Go](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.go) · [Rust](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2875 Minimum Size Subarray in Infinite Array.js](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.js)
 
 ```javascript
@@ -144,9 +146,95 @@ function minSizeSubarray(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2875 Minimum Size Subarray in Infinite Array.go](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-size-subarray-in-infinite-array/description/
+
+func minSizeSubarray(nums []int, target int) int {
+	s := 0
+	for _, x := range nums {
+		s += x
+	}
+	n := len(nums)
+	a := 0
+	if target > s {
+		a = n * (target / s)
+		target -= target / s * s
+	}
+	if target == s {
+		return n
+	}
+	pos := map[int]int{0: -1}
+	pre := 0
+	b := 1 << 30
+	for i, x := range nums {
+		pre += x
+		if j, ok := pos[pre-target]; ok {
+			b = min(b, i-j)
+		}
+		if j, ok := pos[pre-(s-target)]; ok {
+			b = min(b, n-(i-j))
+		}
+		pos[pre] = i
+	}
+	if b == 1<<30 {
+		return -1
+	}
+	return a + b
+}
+```
+
+### Rust
+
+> 源码：[2875 Minimum Size Subarray in Infinite Array.rs](./2875%20Minimum%20Size%20Subarray%20in%20Infinite%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-size-subarray-in-infinite-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_size_subarray(nums: Vec<i32>, target: i32) -> i32 {
+        let s: i64 = nums.iter().map(|&x| x as i64).sum();
+        let n = nums.len() as i64;
+        let mut target = target as i64;
+        let mut a = 0i64;
+        if target > s {
+            a = n * (target / s);
+            target -= (target / s) * s;
+        }
+        if target == s {
+            return n as i32;
+        }
+        let mut pos = HashMap::from([(0i64, -1i64)]);
+        let mut pre = 0i64;
+        let mut b = i64::MAX;
+        for (i, &x) in nums.iter().enumerate() {
+            let i = i as i64;
+            pre += x as i64;
+            if let Some(&j) = pos.get(&(pre - target)) {
+                b = b.min(i - j);
+            }
+            if let Some(&j) = pos.get(&(pre - (s - target))) {
+                b = b.min(n - (i - j));
+            }
+            pos.insert(pre, i);
+        }
+        if b == i64::MAX {
+            -1
+        } else {
+            (a + b) as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2875](https://leetcode.cn/problems/minimum-size-subarray-in-infinite-array/description/) · [LeetCode #2875](https://leetcode.com/problems/minimum-size-subarray-in-infinite-array/description/)。

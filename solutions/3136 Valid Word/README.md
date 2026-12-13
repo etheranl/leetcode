@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word/description/) · [源码文件](./3136%20Valid%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-word/description/) | 源码：[JavaScript](./3136%20Valid%20Word.js) · [Go](./3136%20Valid%20Word.go) · [Rust](./3136%20Valid%20Word.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3136 Valid Word.js](./3136%20Valid%20Word.js)
 
 ```javascript
@@ -171,9 +173,77 @@ function isValid(word) {
 }
 ```
 
+### Go
+
+> 源码：[3136 Valid Word.go](./3136%20Valid%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-word/description/
+
+func isValid(word string) bool {
+	if len(word) < 3 {
+		return false
+	}
+	hasVowel := false
+	hasConsonant := false
+	vs := make([]bool, 26)
+	for _, c := range "aeiou" {
+		vs[c-'a'] = true
+	}
+	for _, c := range word {
+		if unicode.IsLetter(c) {
+			if vs[unicode.ToLower(c)-'a'] {
+				hasVowel = true
+			} else {
+				hasConsonant = true
+			}
+		} else if !unicode.IsDigit(c) {
+			return false
+		}
+	}
+	return hasVowel && hasConsonant
+}
+```
+
+### Rust
+
+> 源码：[3136 Valid Word.rs](./3136%20Valid%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-word/description/
+
+impl Solution {
+    pub fn is_valid(word: String) -> bool {
+        if word.len() < 3 {
+            return false;
+        }
+
+        let mut has_vowel = false;
+        let mut has_consonant = false;
+        let vowels = ['a', 'e', 'i', 'o', 'u'];
+
+        for c in word.chars() {
+            if !c.is_alphanumeric() {
+                return false;
+            }
+            if c.is_alphabetic() {
+                let lower_c = c.to_ascii_lowercase();
+                if vowels.contains(&lower_c) {
+                    has_vowel = true;
+                } else {
+                    has_consonant = true;
+                }
+            }
+        }
+
+        has_vowel && has_consonant
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3136](https://leetcode.cn/problems/valid-word/description/) · [LeetCode #3136](https://leetcode.com/problems/valid-word/description/)。

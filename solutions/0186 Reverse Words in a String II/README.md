@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string-ii/description/) · [源码文件](./186%20Reverse%20Words%20in%20a%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-words-in-a-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-in-a-string-ii/description/) | 源码：[JavaScript](./186%20Reverse%20Words%20in%20a%20String%20II.js) · [Go](./186%20Reverse%20Words%20in%20a%20String%20II.go) · [Rust](./186%20Reverse%20Words%20in%20a%20String%20II.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[186 Reverse Words in a String II.js](./186%20Reverse%20Words%20in%20a%20String%20II.js)
 
 ```javascript
@@ -113,9 +115,53 @@ function reverseWords(s) {
 }
 ```
 
+### Go
+
+> 源码：[186 Reverse Words in a String II.go](./186%20Reverse%20Words%20in%20a%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string-ii/description/
+
+func reverseWords(s []byte) {
+	reverse := func(i, j int) {
+		for ; i < j; i, j = i+1, j-1 {
+			s[i], s[j] = s[j], s[i]
+		}
+	}
+	i, n := 0, len(s)
+	for j, c := range s {
+		if c == ' ' {
+			reverse(i, j-1)
+			i = j + 1
+		} else if j == n-1 {
+			reverse(i, j)
+		}
+	}
+	reverse(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[186 Reverse Words in a String II.rs](./186%20Reverse%20Words%20in%20a%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-words-in-a-string-ii/description/
+
+impl Solution {
+    pub fn reverse_words(s: &mut Vec<char>) {
+        s.reverse();
+        for word in s.split_mut(|&c| c == ' ') {
+            word.reverse();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #186](https://leetcode.cn/problems/reverse-words-in-a-string-ii/description/) · [LeetCode #186](https://leetcode.com/problems/reverse-words-in-a-string-ii/description/)。

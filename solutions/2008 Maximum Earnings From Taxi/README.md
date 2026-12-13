@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-earnings-from-taxi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-earnings-from-taxi/description/) · [源码文件](./2008%20Maximum%20Earnings%20From%20Taxi.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-earnings-from-taxi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-earnings-from-taxi/description/) | 源码：[JavaScript](./2008%20Maximum%20Earnings%20From%20Taxi.js) · [Go](./2008%20Maximum%20Earnings%20From%20Taxi.go) · [Rust](./2008%20Maximum%20Earnings%20From%20Taxi.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2008 Maximum Earnings From Taxi.js](./2008%20Maximum%20Earnings%20From%20Taxi.js)
 
 ```javascript
@@ -163,9 +165,77 @@ function maxTaxiEarnings(n, rides) {
 }
 ```
 
+### Go
+
+> 源码：[2008 Maximum Earnings From Taxi.go](./2008%20Maximum%20Earnings%20From%20Taxi.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-earnings-from-taxi/description/
+
+func maxTaxiEarnings(n int, rides [][]int) int64 {
+	sort.Slice(rides, func(i, j int) bool { return rides[i][0] < rides[j][0] })
+	m := len(rides)
+	f := make([]int64, m)
+	var dfs func(int) int64
+	dfs = func(i int) int64 {
+		if i >= m {
+			return 0
+		}
+		if f[i] == 0 {
+			st, ed, tip := rides[i][0], rides[i][1], rides[i][2]
+			j := sort.Search(m, func(j int) bool { return rides[j][0] >= ed })
+			f[i] = max(dfs(i+1), int64(ed-st+tip)+dfs(j))
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2008 Maximum Earnings From Taxi.rs](./2008%20Maximum%20Earnings%20From%20Taxi.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-earnings-from-taxi/description/
+
+impl Solution {
+    pub fn max_taxi_earnings(n: i32, rides: Vec<Vec<i32>>) -> i64 {
+        let n = n.cast_unsigned() as usize;
+
+        let mut rides = rides
+            .into_iter()
+            .map(|ride| {
+                let [start, end, tip] = ride.try_into().ok().unwrap();
+
+                (end.cast_unsigned() - 1, start.cast_unsigned() - 1, tip.cast_unsigned())
+            })
+            .collect::<Vec<_>>();
+
+        rides.sort_unstable_by_key(|&(end, _, _)| end);
+
+        let mut cache = vec![0_u64; n].into_boxed_slice();
+        let mut prev_position = 0;
+        let mut prev_earning = 0_u64;
+
+        for (end, start, tip) in rides {
+            if end != prev_position {
+                cache[prev_position as usize..end as usize].fill(prev_earning);
+            }
+
+            prev_earning = prev_earning.max(cache[start as usize] + u64::from(end - start + tip));
+            prev_position = end;
+        }
+
+        prev_earning as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2008](https://leetcode.cn/problems/maximum-earnings-from-taxi/description/) · [LeetCode #2008](https://leetcode.com/problems/maximum-earnings-from-taxi/description/)。

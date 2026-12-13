@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-operations-to-obtain-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-operations-to-obtain-zero/description/) · [源码文件](./2169%20Count%20Operations%20to%20Obtain%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-operations-to-obtain-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-operations-to-obtain-zero/description/) | 源码：[JavaScript](./2169%20Count%20Operations%20to%20Obtain%20Zero.js) · [Go](./2169%20Count%20Operations%20to%20Obtain%20Zero.go) · [Rust](./2169%20Count%20Operations%20to%20Obtain%20Zero.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2169 Count Operations to Obtain Zero.js](./2169%20Count%20Operations%20to%20Obtain%20Zero.js)
 
 ```javascript
@@ -134,9 +136,51 @@ var countOperations = function (num1, num2) {
 };
 ```
 
+### Go
+
+> 源码：[2169 Count Operations to Obtain Zero.go](./2169%20Count%20Operations%20to%20Obtain%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-operations-to-obtain-zero/description/
+
+func countOperations(num1 int, num2 int) (ans int) {
+	for ; num1 != 0 && num2 != 0; ans++ {
+		if num1 >= num2 {
+			num1 -= num2
+		} else {
+			num2 -= num1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2169 Count Operations to Obtain Zero.rs](./2169%20Count%20Operations%20to%20Obtain%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-operations-to-obtain-zero/description/
+
+impl Solution {
+    pub fn count_operations(mut num1: i32, mut num2: i32) -> i32 {
+        let mut ans = 0;
+        while num1 != 0 && num2 != 0 {
+            ans += 1;
+            if num1 >= num2 {
+                num1 -= num2;
+            } else {
+                num2 -= num1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2169](https://leetcode.cn/problems/count-operations-to-obtain-zero/description/) · [LeetCode #2169](https://leetcode.com/problems/count-operations-to-obtain-zero/description/)。

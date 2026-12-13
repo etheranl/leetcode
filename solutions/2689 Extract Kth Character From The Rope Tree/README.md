@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/extract-kth-character-from-the-rope-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/extract-kth-character-from-the-rope-tree/description/) · [源码文件](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/extract-kth-character-from-the-rope-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/extract-kth-character-from-the-rope-tree/description/) | 源码：[JavaScript](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.js) · [Go](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.go) · [Rust](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2689 Extract Kth Character From The Rope Tree.js](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.js)
 
 ```javascript
@@ -161,10 +163,92 @@ var getKthCharacter = function(root, k) {
 };
 ```
 
+### Go
+
+> 源码：[2689 Extract Kth Character From The Rope Tree.go](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/extract-kth-character-from-the-rope-tree/description/
+
+/**
+ * Definition for a rope tree node.
+ * type RopeTreeNode struct {
+ * 	   len   int
+ * 	   val   string
+ * 	   left  *RopeTreeNode
+ * 	   right *RopeTreeNode
+ * }
+ */
+func getKthCharacter(root *RopeTreeNode, k int) byte {
+	var dfs func(root *RopeTreeNode) string
+	dfs = func(root *RopeTreeNode) string {
+		if root == nil {
+			return ""
+		}
+		if root.len == 0 {
+			return root.val
+		}
+		left, right := dfs(root.left), dfs(root.right)
+		return left + right
+	}
+	return dfs(root)[k-1]
+}
+```
+
+### Rust
+
+> 源码：[2689 Extract Kth Character From The Rope Tree.rs](./2689%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/extract-kth-character-from-the-rope-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct RopeTreeNode {
+    pub len: i32,
+    pub val: String,
+    pub left: Option<Rc<RefCell<RopeTreeNode>>>,
+    pub right: Option<Rc<RefCell<RopeTreeNode>>>,
+}
+
+impl RopeTreeNode {
+    #[inline]
+    pub fn new(len: i32, val: String) -> Self {
+        RopeTreeNode {
+            len,
+            val,
+            left: None,
+            right: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn get_kth_character(root: Option<Rc<RefCell<RopeTreeNode>>>, k: i32) -> char {
+        fn dfs(node: &Option<Rc<RefCell<RopeTreeNode>>>) -> String {
+            let Some(rc) = node else {
+                return String::new();
+            };
+            let n = rc.borrow();
+            if n.len == 0 {
+                return n.val.clone();
+            }
+            let mut s = dfs(&n.left);
+            s.push_str(&dfs(&n.right));
+            s
+        }
+        let s = dfs(&root);
+        s.as_bytes()[(k - 1) as usize] as char
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2689](https://leetcode.cn/problems/extract-kth-character-from-the-rope-tree/description/) · [LeetCode #2689](https://leetcode.com/problems/extract-kth-character-from-the-rope-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-for-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-for-maximum-sum/description/) · [源码文件](./1043%20Partition%20Array%20for%20Maximum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-for-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-for-maximum-sum/description/) | 源码：[JavaScript](./1043%20Partition%20Array%20for%20Maximum%20Sum.js) · [Go](./1043%20Partition%20Array%20for%20Maximum%20Sum.go) · [Rust](./1043%20Partition%20Array%20for%20Maximum%20Sum.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1043 Partition Array for Maximum Sum.js](./1043%20Partition%20Array%20for%20Maximum%20Sum.js)
 
 ```javascript
@@ -136,9 +138,95 @@ function maxSumAfterPartitioning(arr, k) {
 }
 ```
 
+### Go
+
+> 源码：[1043 Partition Array for Maximum Sum.go](./1043%20Partition%20Array%20for%20Maximum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-for-maximum-sum/description/
+
+func maxSumAfterPartitioning(arr []int, k int) int {
+	n := len(arr)
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		mx := 0
+		for j := i; j > max(0, i-k); j-- {
+			mx = max(mx, arr[j-1])
+			f[i] = max(f[i], f[j-1]+mx*(i-j+1))
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[1043 Partition Array for Maximum Sum.rs](./1043%20Partition%20Array%20for%20Maximum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-for-maximum-sum/description/
+
+struct Cache {
+    data: Box<[u32]>,
+    mask: usize,
+    length: usize,
+}
+
+impl Cache {
+    fn new(min_capacity: usize) -> Self {
+        let capacity = min_capacity.next_power_of_two();
+
+        Self {
+            data: vec![0; capacity].into_boxed_slice(),
+            mask: capacity - 1,
+            length: 0,
+        }
+    }
+
+    fn push(&mut self, value: u32) {
+        self.data[self.length & self.mask] = value;
+        self.length += 1;
+    }
+
+    fn get(&self, index: usize) -> u32 {
+        self.data[index & self.mask]
+    }
+
+    fn last(&self) -> u32 {
+        self.get(self.length - 1)
+    }
+}
+
+impl Solution {
+    pub fn max_sum_after_partitioning(arr: Vec<i32>, k: i32) -> i32 {
+        let k = k as usize;
+        let mut cache = Cache::new(k);
+
+        for i in 1..=arr.len() {
+            let mut subarray_length = 0;
+            let mut max_subarray = 0;
+            let mut max = 0;
+
+            for &num in arr[i.saturating_sub(k)..i].iter().rev() {
+                let num = num.cast_unsigned();
+
+                subarray_length += 1;
+                max_subarray = max_subarray.max(num);
+                max = max.max(cache.get((i - 1).wrapping_sub(subarray_length)) + max_subarray * subarray_length as u32);
+            }
+
+            cache.push(max);
+        }
+
+        cache.last() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1043](https://leetcode.cn/problems/partition-array-for-maximum-sum/description/) · [LeetCode #1043](https://leetcode.com/problems/partition-array-for-maximum-sum/description/)。

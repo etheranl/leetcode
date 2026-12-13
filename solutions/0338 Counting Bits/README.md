@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/counting-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-bits/description/) · [源码文件](./338%20Counting%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/counting-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/counting-bits/description/) | 源码：[JavaScript](./338%20Counting%20Bits.js) · [Go](./338%20Counting%20Bits.go) · [Rust](./338%20Counting%20Bits.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[338 Counting Bits.js](./338%20Counting%20Bits.js)
 
 ```javascript
@@ -110,9 +112,47 @@ var countBits = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[338 Counting Bits.go](./338%20Counting%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/counting-bits/description/
+
+func countBits(n int) []int {
+	ans := make([]int, n+1)
+	for i := 0; i <= n; i++ {
+		ans[i] = bits.OnesCount(uint(i))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[338 Counting Bits.rs](./338%20Counting%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/counting-bits/description/
+
+impl Solution {
+    pub fn count_bits(num: i32) -> Vec<i32> {
+        let num = (num + 1) as _;
+        let mut result = vec![0; num];
+
+        for i in 1..num {
+            result[i] = result[i & (i - 1)] + 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #338](https://leetcode.cn/problems/counting-bits/description/) · [LeetCode #338](https://leetcode.com/problems/counting-bits/description/)。

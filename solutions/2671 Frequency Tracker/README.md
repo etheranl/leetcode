@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frequency-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-tracker/description/) · [源码文件](./2671%20Frequency%20Tracker.js)
+> [力扣中文题面](https://leetcode.cn/problems/frequency-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-tracker/description/) | 源码：[JavaScript](./2671%20Frequency%20Tracker.js) · [Go](./2671%20Frequency%20Tracker.go) · [Rust](./2671%20Frequency%20Tracker.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2671 Frequency Tracker.js](./2671%20Frequency%20Tracker.js)
 
 ```javascript
@@ -165,9 +167,107 @@ class FrequencyTracker {
 }
 ```
 
+### Go
+
+> 源码：[2671 Frequency Tracker.go](./2671%20Frequency%20Tracker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frequency-tracker/description/
+
+type FrequencyTracker struct {
+	cnt  map[int]int
+	freq map[int]int
+}
+
+func Constructor() FrequencyTracker {
+	return FrequencyTracker{map[int]int{}, map[int]int{}}
+}
+
+func (this *FrequencyTracker) Add(number int) {
+	this.freq[this.cnt[number]]--
+	this.cnt[number]++
+	this.freq[this.cnt[number]]++
+}
+
+func (this *FrequencyTracker) DeleteOne(number int) {
+	if this.cnt[number] > 0 {
+		this.freq[this.cnt[number]]--
+		this.cnt[number]--
+		this.freq[this.cnt[number]]++
+	}
+}
+
+func (this *FrequencyTracker) HasFrequency(frequency int) bool {
+	return this.freq[frequency] > 0
+}
+
+/**
+ * Your FrequencyTracker object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Add(number);
+ * obj.DeleteOne(number);
+ * param_3 := obj.HasFrequency(frequency);
+ */
+```
+
+### Rust
+
+> 源码：[2671 Frequency Tracker.rs](./2671%20Frequency%20Tracker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frequency-tracker/description/
+
+use std::collections::HashMap;
+
+struct FrequencyTracker {
+    cnt: HashMap<i32, i32>,
+    freq: HashMap<i32, i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl FrequencyTracker {
+    fn new() -> Self {
+        FrequencyTracker {
+            cnt: HashMap::new(),
+            freq: HashMap::new(),
+        }
+    }
+
+    fn add(&mut self, number: i32) {
+        let count = self.cnt.entry(number).or_insert(0);
+        let prev_freq = self.freq.entry(*count).or_insert(0);
+        *prev_freq -= 1;
+        *count += 1;
+        let new_freq = self.freq.entry(*count).or_insert(0);
+        *new_freq += 1;
+    }
+
+    fn delete_one(&mut self, number: i32) {
+        if let Some(count) = self.cnt.get_mut(&number) {
+            if *count > 0 {
+                if let Some(prev_freq) = self.freq.get_mut(count) {
+                    *prev_freq -= 1;
+                }
+                *count -= 1;
+                if let Some(new_freq) = self.freq.get_mut(count) {
+                    *new_freq += 1;
+                }
+            }
+        }
+    }
+
+    fn has_frequency(&self, frequency: i32) -> bool {
+        self.freq.get(&frequency).map_or(false, |&freq| freq > 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2671](https://leetcode.cn/problems/frequency-tracker/description/) · [LeetCode #2671](https://leetcode.com/problems/frequency-tracker/description/)。

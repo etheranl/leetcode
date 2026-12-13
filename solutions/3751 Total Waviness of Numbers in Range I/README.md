@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-waviness-of-numbers-in-range-i/description/) · [源码文件](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-waviness-of-numbers-in-range-i/description/) | 源码：[JavaScript](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.js) · [Go](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.go) · [Rust](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3751 Total Waviness of Numbers in Range I.js](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.js)
 
 ```javascript
@@ -160,9 +162,80 @@ function f(x) {
 }
 ```
 
+### Go
+
+> 源码：[3751 Total Waviness of Numbers in Range I.go](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-waviness-of-numbers-in-range-i/description/
+
+func totalWaviness(num1 int, num2 int) (ans int) {
+	for x := num1; x <= num2; x++ {
+		ans += f(x)
+	}
+	return
+}
+
+func f(x int) int {
+	nums := make([]int, 0, 20)
+	for x > 0 {
+		nums = append(nums, x%10)
+		x /= 10
+	}
+	m := len(nums)
+	if m < 3 {
+		return 0
+	}
+	s := 0
+	for i := 1; i < m-1; i++ {
+		if (nums[i] > nums[i-1] && nums[i] > nums[i+1]) ||
+			(nums[i] < nums[i-1] && nums[i] < nums[i+1]) {
+			s++
+		}
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[3751 Total Waviness of Numbers in Range I.rs](./3751%20Total%20Waviness%20of%20Numbers%20in%20Range%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-waviness-of-numbers-in-range-i/description/
+
+impl Solution {
+    pub fn total_waviness(num1: i32, num2: i32) -> i32 {
+        fn waviness(mut x: i32) -> i32 {
+            let mut digits = [0i32; 12];
+            let mut m = 0;
+            while x > 0 {
+                digits[m] = x % 10;
+                x /= 10;
+                m += 1;
+            }
+            if m < 3 {
+                return 0;
+            }
+            let mut s = 0;
+            for i in 1..m - 1 {
+                if (digits[i] > digits[i - 1] && digits[i] > digits[i + 1])
+                    || (digits[i] < digits[i - 1] && digits[i] < digits[i + 1])
+                {
+                    s += 1;
+                }
+            }
+            s
+        }
+
+        (num1..=num2).map(waviness).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3751](https://leetcode.cn/problems/total-waviness-of-numbers-in-range-i/description/) · [LeetCode #3751](https://leetcode.com/problems/total-waviness-of-numbers-in-range-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-into-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-into-a-binary-search-tree/description/) · [源码文件](./701%20Insert%20into%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-into-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-into-a-binary-search-tree/description/) | 源码：[JavaScript](./701%20Insert%20into%20a%20Binary%20Search%20Tree.js) · [Go](./701%20Insert%20into%20a%20Binary%20Search%20Tree.go) · [Rust](./701%20Insert%20into%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[701 Insert into a Binary Search Tree.js](./701%20Insert%20into%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -135,9 +137,85 @@ function insertIntoBST(root, val) {
 }
 ```
 
+### Go
+
+> 源码：[701 Insert into a Binary Search Tree.go](./701%20Insert%20into%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-into-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func insertIntoBST(root *TreeNode, val int) *TreeNode {
+	if root == nil {
+		return &TreeNode{Val: val}
+	}
+	if root.Val > val {
+		root.Left = insertIntoBST(root.Left, val)
+	} else {
+		root.Right = insertIntoBST(root.Right, val)
+	}
+	return root
+}
+```
+
+### Rust
+
+> 源码：[701 Insert into a Binary Search Tree.rs](./701%20Insert%20into%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-into-a-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn insert_into_bst(root: Option<Rc<RefCell<TreeNode>>>, val: i32) -> Option<Rc<RefCell<TreeNode>>> {
+        let new_node = Some(Rc::new(RefCell::new(TreeNode::new(val))));
+
+        if let Some(mut node) = root.clone() {
+            loop {
+                let mut node_ref = node.borrow_mut();
+
+                if val < node_ref.val {
+                    if let Some(left) = node_ref.left.clone() {
+                        drop(node_ref);
+
+                        node = left;
+                    } else {
+                        node_ref.left = new_node;
+
+                        break;
+                    }
+                } else if let Some(right) = node_ref.right.clone() {
+                    drop(node_ref);
+
+                    node = right;
+                } else {
+                    node_ref.right = new_node;
+
+                    break;
+                }
+            }
+
+            root
+        } else {
+            new_node
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #701](https://leetcode.cn/problems/insert-into-a-binary-search-tree/description/) · [LeetCode #701](https://leetcode.com/problems/insert-into-a-binary-search-tree/description/)。

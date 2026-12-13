@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/process-tasks-using-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-tasks-using-servers/description/) · [源码文件](./1882%20Process%20Tasks%20Using%20Servers.js)
+> [力扣中文题面](https://leetcode.cn/problems/process-tasks-using-servers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-tasks-using-servers/description/) | 源码：[JavaScript](./1882%20Process%20Tasks%20Using%20Servers.js) · [Go](./1882%20Process%20Tasks%20Using%20Servers.go) · [Rust](./1882%20Process%20Tasks%20Using%20Servers.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1882 Process Tasks Using Servers.js](./1882%20Process%20Tasks%20Using%20Servers.js)
 
 ```javascript
@@ -221,9 +223,115 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1882 Process Tasks Using Servers.go](./1882%20Process%20Tasks%20Using%20Servers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/process-tasks-using-servers/description/
+
+func assignTasks(servers []int, tasks []int) (ans []int) {
+	idle := hp{}
+	busy := hp2{}
+	for i, x := range servers {
+		heap.Push(&idle, pair{x, i})
+	}
+	for j, t := range tasks {
+		for len(busy) > 0 && busy[0].w <= j {
+			p := heap.Pop(&busy).(tuple)
+			heap.Push(&idle, pair{p.s, p.i})
+		}
+		if idle.Len() > 0 {
+			p := heap.Pop(&idle).(pair)
+			ans = append(ans, p.i)
+			heap.Push(&busy, tuple{j + t, p.s, p.i})
+		} else {
+			p := heap.Pop(&busy).(tuple)
+			ans = append(ans, p.i)
+			heap.Push(&busy, tuple{p.w + t, p.s, p.i})
+		}
+	}
+	return
+}
+
+type pair struct {
+	s int
+	i int
+}
+
+type hp []pair
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.s < b.s || a.s == b.s && a.i < b.i
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+
+type tuple struct {
+	w int
+	s int
+	i int
+}
+
+type hp2 []tuple
+
+func (h hp2) Len() int { return len(h) }
+func (h hp2) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.w < b.w || a.w == b.w && (a.s < b.s || a.s == b.s && a.i < b.i)
+}
+func (h hp2) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp2) Push(v any)   { *h = append(*h, v.(tuple)) }
+func (h *hp2) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1882 Process Tasks Using Servers.rs](./1882%20Process%20Tasks%20Using%20Servers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/process-tasks-using-servers/description/
+
+impl Solution {
+    pub fn assign_tasks(servers: Vec<i32>, tasks: Vec<i32>) -> Vec<i32> {
+        use std::cmp::Reverse;
+        use std::collections::BinaryHeap;
+
+        let mut idle: BinaryHeap<Reverse<(i32, usize)>> = BinaryHeap::new();
+        for (i, &x) in servers.iter().enumerate() {
+            idle.push(Reverse((x, i)));
+        }
+        let mut busy: BinaryHeap<Reverse<(i64, i32, usize)>> = BinaryHeap::new();
+        let mut ans = vec![0; tasks.len()];
+        for (j, &t) in tasks.iter().enumerate() {
+            let t = i64::from(t);
+            while let Some(&Reverse((w, s, i))) = busy.peek() {
+                if w > j as i64 {
+                    break;
+                }
+                busy.pop();
+                idle.push(Reverse((s, i)));
+            }
+            if let Some(Reverse((s, i))) = idle.pop() {
+                ans[j] = i as i32;
+                busy.push(Reverse((j as i64 + t, s, i)));
+            } else {
+                let Reverse((w, s, i)) = busy.pop().unwrap();
+                ans[j] = i as i32;
+                busy.push(Reverse((w + t, s, i)));
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1882](https://leetcode.cn/problems/process-tasks-using-servers/description/) · [LeetCode #1882](https://leetcode.com/problems/process-tasks-using-servers/description/)。

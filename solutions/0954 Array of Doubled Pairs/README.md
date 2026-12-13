@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-of-doubled-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-of-doubled-pairs/description/) · [源码文件](./954%20Array%20of%20Doubled%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-of-doubled-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-of-doubled-pairs/description/) | 源码：[JavaScript](./954%20Array%20of%20Doubled%20Pairs.js) · [Go](./954%20Array%20of%20Doubled%20Pairs.go) · [Rust](./954%20Array%20of%20Doubled%20Pairs.rs)
 
 ## 题目描述
 
@@ -73,6 +73,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[954 Array of Doubled Pairs.js](./954%20Array%20of%20Doubled%20Pairs.js)
 
 ```javascript
@@ -103,10 +105,152 @@ var canReorderDoubled = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[954 Array of Doubled Pairs.go](./954%20Array%20of%20Doubled%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/array-of-doubled-pairs/description/
+
+func canReorderDoubled(arr []int) bool {
+	freq := make(map[int]int)
+	for _, v := range arr {
+		freq[v]++
+	}
+	if freq[0]%2 != 0 {
+		return false
+	}
+	var keys []int
+	for k := range freq {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		return abs(keys[i]) < abs(keys[j])
+	})
+	for _, k := range keys {
+		if freq[k*2] < freq[k] {
+			return false
+		}
+		freq[k*2] -= freq[k]
+	}
+	return true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[954 Array of Doubled Pairs.rs](./954%20Array%20of%20Doubled%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/array-of-doubled-pairs/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    fn partition(nums: &mut [i32], pivot: i32) -> (usize, usize) {
+        // | less | garbage | unknown | greater |
+        //         ^         ^         ^
+        //         i         j         k
+
+        let mut i = 0;
+        let mut j = 0;
+        let mut k = nums.len();
+
+        while j < k {
+            let num = nums[j];
+
+            match num.cmp(&pivot) {
+                Ordering::Less => {
+                    nums[i] = num;
+                    i += 1;
+                    j += 1;
+                }
+                Ordering::Equal => j += 1,
+                Ordering::Greater => {
+                    k -= 1;
+                    nums.swap(j, k);
+                }
+            }
+        }
+
+        nums[i..j].fill(pivot);
+
+        (i, k)
+    }
+
+    fn remove(counts: &mut HashMap<i32, u32>, key: i32) -> bool {
+        match counts.entry(key) {
+            Entry::Occupied(entry) => {
+                if *entry.get() == 0 {
+                    entry.remove();
+                } else {
+                    *entry.into_mut() -= 1;
+                }
+
+                true
+            }
+            Entry::Vacant(_) => false,
+        }
+    }
+
+    fn helper(nums: &mut [i32], counts: &mut HashMap<i32, u32>) -> bool {
+        nums.sort_unstable();
+
+        for &num in &*nums {
+            counts.entry(num).and_modify(|count| *count += 1).or_insert(0);
+        }
+
+        for &num in &*nums {
+            if Self::remove(counts, num) && !Self::remove(counts, num * 2) {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn can_reorder_doubled(arr: Vec<i32>) -> bool {
+        let mut arr = arr;
+        let (i, j) = Self::partition(&mut arr, 0);
+
+        if i % 2 == 0 && (j - i) % 2 == 0 && (arr.len() - j).is_multiple_of(2) {
+            let (left, rest) = arr.split_at_mut(i);
+            let right = &mut rest[j - i..];
+
+            for num in &mut *left {
+                *num = -*num;
+            }
+
+            let mut counts = HashMap::<_, u32>::with_capacity(left.len().max(right.len()));
+
+            if !Self::helper(left, &mut counts) {
+                return false;
+            }
+
+            counts.clear();
+
+            Self::helper(right, &mut counts)
+        } else {
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #954](https://leetcode.cn/problems/array-of-doubled-pairs/description/) · [LeetCode #954](https://leetcode.com/problems/array-of-doubled-pairs/description/)。

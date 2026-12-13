@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divisible-and-non-divisible-sums-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/description/) · [源码文件](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/divisible-and-non-divisible-sums-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/description/) | 源码：[JavaScript](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.js) · [Go](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.go) · [Rust](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2894 Divisible and Non-divisible Sums Difference.js](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.js)
 
 ```javascript
@@ -126,9 +128,50 @@ function differenceOfSums(n, m) {
 }
 ```
 
+### Go
+
+> 源码：[2894 Divisible and Non-divisible Sums Difference.go](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/description/
+
+func differenceOfSums(n int, m int) (ans int) {
+	for i := 1; i <= n; i++ {
+		if i%m == 0 {
+			ans -= i
+		} else {
+			ans += i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2894 Divisible and Non-divisible Sums Difference.rs](./2894%20Divisible%20and%20Non-divisible%20Sums%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/description/
+
+impl Solution {
+    pub fn difference_of_sums(n: i32, m: i32) -> i32 {
+        let mut ans = 0;
+        for i in 1..=n {
+            if i % m != 0 {
+                ans += i;
+            } else {
+                ans -= i;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2894](https://leetcode.cn/problems/divisible-and-non-divisible-sums-difference/description/) · [LeetCode #2894](https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/description/)。

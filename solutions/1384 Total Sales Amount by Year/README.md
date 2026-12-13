@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-sales-amount-by-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sales-amount-by-year/description/) · [源码文件](./1384%20Total%20Sales%20Amount%20by%20Year.sql)
+> [力扣中文题面](https://leetcode.cn/problems/total-sales-amount-by-year/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-sales-amount-by-year/description/) | 源码：[SQL](./1384%20Total%20Sales%20Amount%20by%20Year.sql)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1384 Total Sales Amount by Year.sql](./1384%20Total%20Sales%20Amount%20by%20Year.sql)
 
 ```sql
@@ -153,5 +155,5 @@ ORDER BY s.product_id, y.YEAR;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1384](https://leetcode.cn/problems/total-sales-amount-by-year/description/) · [LeetCode #1384](https://leetcode.com/problems/total-sales-amount-by-year/description/)。

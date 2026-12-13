@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-champion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-champion-ii/description/) · [源码文件](./2924%20Find%20Champion%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-champion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-champion-ii/description/) | 源码：[JavaScript](./2924%20Find%20Champion%20II.js) · [Go](./2924%20Find%20Champion%20II.go) · [Rust](./2924%20Find%20Champion%20II.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2924 Find Champion II.js](./2924%20Find%20Champion%20II.js)
 
 ```javascript
@@ -130,9 +132,60 @@ function findChampion(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2924 Find Champion II.go](./2924%20Find%20Champion%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-champion-ii/description/
+
+func findChampion(n int, edges [][]int) int {
+	indeg := make([]int, n)
+	for _, e := range edges {
+		indeg[e[1]]++
+	}
+	ans, cnt := -1, 0
+	for i, x := range indeg {
+		if x == 0 {
+			cnt++
+			ans = i
+		}
+	}
+	if cnt == 1 {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2924 Find Champion II.rs](./2924%20Find%20Champion%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-champion-ii/description/
+
+impl Solution {
+    pub fn find_champion(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let mut lost = vec![false; n.cast_unsigned() as usize].into_boxed_slice();
+
+        for edge in edges {
+            lost[edge[1].cast_unsigned() as usize] = true;
+        }
+
+        if lost.iter().filter(|&&lost| !lost).count() == 1 {
+            lost.iter().position(|&lost| !lost).unwrap() as _
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2924](https://leetcode.cn/problems/find-champion-ii/description/) · [LeetCode #2924](https://leetcode.com/problems/find-champion-ii/description/)。

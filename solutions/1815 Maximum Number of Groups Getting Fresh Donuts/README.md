@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-getting-fresh-donuts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/description/) · [源码文件](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-getting-fresh-donuts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/description/) | 源码：[JavaScript](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.js) · [Go](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.go) · [Rust](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1815 Maximum Number of Groups Getting Fresh Donuts.js](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.js)
 
 ```javascript
@@ -152,10 +154,158 @@ var maxHappyGroups = function(batchSize, groups) {
 };
 ```
 
+### Go
+
+> 源码：[1815 Maximum Number of Groups Getting Fresh Donuts.go](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/description/
+
+func maxHappyGroups(batchSize int, groups []int) (ans int) {
+	state := 0
+	for _, v := range groups {
+		i := v % batchSize
+		if i == 0 {
+			ans++
+		} else {
+			state += 1 << (i * 5)
+		}
+	}
+	f := map[int]int{}
+	var dfs func(int, int) int
+	dfs = func(state, mod int) int {
+		if v, ok := f[state]; ok {
+			return v
+		}
+		res := 0
+		x := 0
+		if mod == 0 {
+			x = 1
+		}
+		for i := 1; i < batchSize; i++ {
+			if state>>(i*5)&31 != 0 {
+				t := dfs(state-1<<(i*5), (mod+i)%batchSize)
+				res = max(res, t+x)
+			}
+		}
+		f[state] = res
+		return res
+	}
+	ans += dfs(state, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1815 Maximum Number of Groups Getting Fresh Donuts.rs](./1815%20Maximum%20Number%20of%20Groups%20Getting%20Fresh%20Donuts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/description/
+
+use std::num::{NonZeroU16, NonZeroU32};
+
+impl Solution {
+    pub fn max_happy_groups(batch_size: i32, groups: Vec<i32>) -> i32 {
+        let batch_size = NonZeroU16::new(batch_size as _).unwrap();
+
+        assert!(batch_size.get() <= 9);
+
+        let (greedy_result, group_states) = {
+            let mut greedy_result = 0;
+            let mut group_states = [0_u8; 8];
+
+            for group in groups {
+                let group = group.cast_unsigned() % NonZeroU32::from(batch_size);
+
+                if group == 0 {
+                    greedy_result += 1;
+                } else {
+                    group_states[group as usize - 1] += 1;
+                }
+            }
+
+            let mut iter = group_states[..usize::from(batch_size.get()) - 1].iter_mut();
+
+            while let Some(left_count) = iter.next() {
+                if let Some(right_count) = iter.next_back() {
+                    let immediate_result = (*left_count).min(*right_count);
+
+                    greedy_result += immediate_result;
+                    *left_count -= immediate_result;
+                    *right_count -= immediate_result;
+                } else {
+                    greedy_result += *left_count / 2;
+                    *left_count %= 2;
+
+                    break;
+                }
+            }
+
+            (
+                greedy_result,
+                group_states.map(|count| NonZeroU16::new(u16::from(count) + 1).unwrap()),
+            )
+        };
+
+        let (total_states, bases) = {
+            let mut total_states = 1;
+
+            let bases = group_states.map(|count| {
+                let result = total_states;
+
+                total_states *= count.get();
+
+                NonZeroU16::new(result).unwrap()
+            });
+
+            (total_states, bases)
+        };
+
+        let mut cache = vec![0_u8; usize::from(total_states)].into_boxed_slice();
+
+        for state in 1..total_states {
+            let total_count = {
+                let mut total_count = 0;
+                let mut x = state;
+
+                for (group_size, &count) in (1..).zip(&group_states[..usize::from(batch_size.get()) - 1]) {
+                    total_count += group_size * (x % count);
+                    x /= count;
+                }
+
+                (total_count % batch_size) as u8
+            };
+
+            let max_count = {
+                let mut max_count = 0;
+                let mut state_iter = state;
+
+                for (last_group, (&count, &base)) in (1..batch_size.get() as u8).zip(group_states.iter().zip(&bases)) {
+                    if state_iter % count != 0 {
+                        max_count =
+                            max_count.max(cache[usize::from(state - base.get())] + u8::from(last_group == total_count));
+                    }
+
+                    state_iter /= count;
+                }
+
+                max_count
+            };
+
+            cache[usize::from(state)] = max_count;
+        }
+
+        u32::from(greedy_result + *cache.last().unwrap()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1815](https://leetcode.cn/problems/maximum-number-of-groups-getting-fresh-donuts/description/) · [LeetCode #1815](https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotate-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-array/description/) · [源码文件](./189%20Rotate%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotate-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-array/description/) | 源码：[JavaScript](./189%20Rotate%20Array.js) · [Go](./189%20Rotate%20Array.go) · [Rust](./189%20Rotate%20Array.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[189 Rotate Array.js](./189%20Rotate%20Array.js)
 
 ```javascript
@@ -136,9 +138,48 @@ var rotate = function (nums, k) {
 rotate([1, 2, 3, 4, 5, 6, 7], 3)
 ```
 
+### Go
+
+> 源码：[189 Rotate Array.go](./189%20Rotate%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotate-array/description/
+
+func rotate(nums []int, k int) {
+	n := len(nums)
+	k %= n
+	reverse := func(i, j int) {
+		for ; i < j; i, j = i+1, j-1 {
+			nums[i], nums[j] = nums[j], nums[i]
+		}
+	}
+	reverse(0, n-1)
+	reverse(0, k-1)
+	reverse(k, n-1)
+}
+```
+
+### Rust
+
+> 源码：[189 Rotate Array.rs](./189%20Rotate%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotate-array/description/
+
+impl Solution {
+    pub fn rotate(nums: &mut Vec<i32>, k: i32) {
+        let n = nums.len();
+        let k = (k as usize) % n;
+        nums.reverse();
+        nums[..k].reverse();
+        nums[k..].reverse();
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #189](https://leetcode.cn/problems/rotate-array/description/) · [LeetCode #189](https://leetcode.com/problems/rotate-array/description/)。

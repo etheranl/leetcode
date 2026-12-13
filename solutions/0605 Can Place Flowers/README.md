@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-place-flowers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-place-flowers/description/) · [源码文件](./605%20Can%20Place%20Flowers.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-place-flowers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-place-flowers/description/) | 源码：[JavaScript](./605%20Can%20Place%20Flowers.js) · [Go](./605%20Can%20Place%20Flowers.go) · [Rust](./605%20Can%20Place%20Flowers.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[605 Can Place Flowers.js](./605%20Can%20Place%20Flowers.js)
 
 ```javascript
@@ -106,9 +108,60 @@ function canPlaceFlowers(flowerbed, n) {
 }
 ```
 
+### Go
+
+> 源码：[605 Can Place Flowers.go](./605%20Can%20Place%20Flowers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-place-flowers/description/
+
+func canPlaceFlowers(flowerbed []int, n int) bool {
+	m := len(flowerbed)
+	for i, v := range flowerbed {
+		l, r := 0, 0
+		if i > 0 {
+			l = flowerbed[i-1]
+		}
+		if i < m-1 {
+			r = flowerbed[i+1]
+		}
+		if l+v+r == 0 {
+			flowerbed[i] = 1
+			n--
+		}
+	}
+	return n <= 0
+}
+```
+
+### Rust
+
+> 源码：[605 Can Place Flowers.rs](./605%20Can%20Place%20Flowers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-place-flowers/description/
+
+impl Solution {
+    pub fn can_place_flowers(flowerbed: Vec<i32>, n: i32) -> bool {
+        let (mut flowers, mut cnt) = (vec![0], 0);
+        flowers.append(&mut flowerbed.clone());
+        flowers.push(0);
+
+        for i in 1..flowers.len() - 1 {
+            let (l, r) = (flowers[i - 1], flowers[i + 1]);
+            if l + flowers[i] + r == 0 {
+                flowers[i] = 1;
+                cnt += 1;
+            }
+        }
+        cnt >= n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #605](https://leetcode.cn/problems/can-place-flowers/description/) · [LeetCode #605](https://leetcode.com/problems/can-place-flowers/description/)。

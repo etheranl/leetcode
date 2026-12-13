@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/description/) · [源码文件](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/description/) | 源码：[JavaScript](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.js) · [Go](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.go) · [Rust](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[153 Find Minimum in Rotated Sorted Array.js](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.js)
 
 ```javascript
@@ -126,9 +128,53 @@ var findMin = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[153 Find Minimum in Rotated Sorted Array.go](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/description/
+
+func findMin(nums []int) int {
+	l, r := 0, len(nums)-1
+	for l < r {
+		mid := (l + r) >> 1
+		if nums[mid] > nums[len(nums)-1] {
+			l = mid + 1
+		} else {
+			r = mid
+		}
+	}
+	return nums[l]
+}
+```
+
+### Rust
+
+> 源码：[153 Find Minimum in Rotated Sorted Array.rs](./153%20Find%20Minimum%20in%20Rotated%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/description/
+
+impl Solution {
+    pub fn find_min(nums: Vec<i32>) -> i32 {
+        let (mut l, mut r) = (0, nums.len() - 1);
+        while l < r {
+            let mid = (l + r) >> 1;
+            if nums[mid] > nums[nums.len() - 1] {
+                l = mid + 1;
+            } else {
+                r = mid;
+            }
+        }
+        nums[l]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #153](https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/description/) · [LeetCode #153](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/description/)。

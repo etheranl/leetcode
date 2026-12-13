@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-median-of-the-uniqueness-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-median-of-the-uniqueness-array/description/) · [源码文件](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-median-of-the-uniqueness-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-median-of-the-uniqueness-array/description/) | 源码：[JavaScript](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.js) · [Go](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.go) · [Rust](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3134 Find the Median of the Uniqueness Array.js](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.js)
 
 ```javascript
@@ -184,9 +186,92 @@ function medianOfUniquenessArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3134 Find the Median of the Uniqueness Array.go](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-median-of-the-uniqueness-array/description/
+
+func medianOfUniquenessArray(nums []int) int {
+	n := len(nums)
+	m := (1 + n) * n / 2
+	return sort.Search(n, func(mx int) bool {
+		cnt := map[int]int{}
+		l, k := 0, 0
+		for r, x := range nums {
+			cnt[x]++
+			for len(cnt) > mx {
+				y := nums[l]
+				cnt[y]--
+				if cnt[y] == 0 {
+					delete(cnt, y)
+				}
+				l++
+			}
+			k += r - l + 1
+			if k >= (m+1)/2 {
+				return true
+			}
+		}
+		return false
+	})
+}
+```
+
+### Rust
+
+> 源码：[3134 Find the Median of the Uniqueness Array.rs](./3134%20Find%20the%20Median%20of%20the%20Uniqueness%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-median-of-the-uniqueness-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn median_of_uniqueness_array(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i64;
+        let target = (n * (n + 1) / 2 + 1) / 2;
+
+        let mut l = 1usize;
+        let mut r = nums.len();
+        while l < r {
+            let mid = l + (r - l) / 2;
+            let mut cnt: HashMap<i32, i32> = HashMap::new();
+            let mut left = 0usize;
+            let mut k = 0i64;
+            let mut ok = false;
+            for (right, &x) in nums.iter().enumerate() {
+                *cnt.entry(x).or_insert(0) += 1;
+                while cnt.len() > mid {
+                    let y = nums[left];
+                    let e = cnt.get_mut(&y).unwrap();
+                    *e -= 1;
+                    if *e == 0 {
+                        cnt.remove(&y);
+                    }
+                    left += 1;
+                }
+                k += (right - left + 1) as i64;
+                if k >= target {
+                    ok = true;
+                    break;
+                }
+            }
+            if ok {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3134](https://leetcode.cn/problems/find-the-median-of-the-uniqueness-array/description/) · [LeetCode #3134](https://leetcode.com/problems/find-the-median-of-the-uniqueness-array/description/)。

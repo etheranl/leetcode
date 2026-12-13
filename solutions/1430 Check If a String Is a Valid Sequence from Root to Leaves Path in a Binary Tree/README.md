@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/) · [源码文件](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/) | 源码：[JavaScript](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.js) · [Go](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.go) · [Rust](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1430 Check If a String Is a Valid Sequence from Root to Leaves Path in a Binary Tree.js](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -134,10 +136,70 @@ var isValidSequence = function(root, arr) {
 };
 ```
 
+### Go
+
+> 源码：[1430 Check If a String Is a Valid Sequence from Root to Leaves Path in a Binary Tree.go](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isValidSequence(root *TreeNode, arr []int) bool {
+	var dfs func(root *TreeNode, u int) bool
+	dfs = func(root *TreeNode, u int) bool {
+		if root == nil || root.Val != arr[u] {
+			return false
+		}
+		if u == len(arr)-1 {
+			return root.Left == nil && root.Right == nil
+		}
+		return dfs(root.Left, u+1) || dfs(root.Right, u+1)
+	}
+	return dfs(root, 0)
+}
+```
+
+### Rust
+
+> 源码：[1430 Check If a String Is a Valid Sequence from Root to Leaves Path in a Binary Tree.rs](./1430%20Check%20If%20a%20String%20Is%20a%20Valid%20Sequence%20from%20Root%20to%20Leaves%20Path%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn is_valid_sequence(root: Option<Rc<RefCell<TreeNode>>>, arr: Vec<i32>) -> bool {
+        fn dfs(node: &Option<Rc<RefCell<TreeNode>>>, arr: &[i32], u: usize) -> bool {
+            let Some(rc) = node else { return false; };
+            let n = rc.borrow();
+            if u >= arr.len() || n.val != arr[u] {
+                return false;
+            }
+            if u == arr.len() - 1 {
+                return n.left.is_none() && n.right.is_none();
+            }
+            dfs(&n.left, arr, u + 1) || dfs(&n.right, arr, u + 1)
+        }
+
+        dfs(&root, &arr, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1430](https://leetcode.cn/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/) · [LeetCode #1430](https://leetcode.com/problems/check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree/description/)。

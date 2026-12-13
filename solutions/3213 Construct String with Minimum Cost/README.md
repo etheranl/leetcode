@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`、`后缀数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-minimum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-minimum-cost/description/) · [源码文件](./3213%20Construct%20String%20with%20Minimum%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-minimum-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-minimum-cost/description/) | 源码：[JavaScript](./3213%20Construct%20String%20with%20Minimum%20Cost.js) · [Go](./3213%20Construct%20String%20with%20Minimum%20Cost.go) · [Rust](./3213%20Construct%20String%20with%20Minimum%20Cost.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3213 Construct String with Minimum Cost.js](./3213%20Construct%20String%20with%20Minimum%20Cost.js)
 
 ```javascript
@@ -191,9 +193,178 @@ function minimumCost(target, words, costs) {
 }
 ```
 
+### Go
+
+> 源码：[3213 Construct String with Minimum Cost.go](./3213%20Construct%20String%20with%20Minimum%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-string-with-minimum-cost/description/
+
+type Hashing struct {
+	p   []int64
+	h   []int64
+	mod int64
+}
+
+func NewHashing(word string, base, mod int64) *Hashing {
+	n := len(word)
+	p := make([]int64, n+1)
+	h := make([]int64, n+1)
+	p[0] = 1
+	for i := 1; i <= n; i++ {
+		p[i] = p[i-1] * base % mod
+		h[i] = (h[i-1]*base + int64(word[i-1])) % mod
+	}
+	return &Hashing{p, h, mod}
+}
+
+func (hs *Hashing) query(l, r int) int64 {
+	return (hs.h[r] - hs.h[l-1]*hs.p[r-l+1]%hs.mod + hs.mod) % hs.mod
+}
+
+func minimumCost(target string, words []string, costs []int) int {
+	const base = 13331
+	const mod = 998244353
+	const inf = math.MaxInt32 / 2
+
+	n := len(target)
+	hashing := NewHashing(target, base, mod)
+
+	f := make([]int, n+1)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = 0
+
+	ss := make(map[int]struct{})
+	for _, w := range words {
+		ss[len(w)] = struct{}{}
+	}
+	lengths := make([]int, 0, len(ss))
+	for length := range ss {
+		lengths = append(lengths, length)
+	}
+	sort.Ints(lengths)
+
+	d := make(map[int64]int)
+	for i, w := range words {
+		var x int64
+		for _, c := range w {
+			x = (x*base + int64(c)) % mod
+		}
+		if existingCost, exists := d[x]; exists {
+			if costs[i] < existingCost {
+				d[x] = costs[i]
+			}
+		} else {
+			d[x] = costs[i]
+		}
+	}
+
+	for i := 1; i <= n; i++ {
+		for _, j := range lengths {
+			if j > i {
+				break
+			}
+			x := hashing.query(i-j+1, i)
+			if cost, ok := d[x]; ok {
+				f[i] = min(f[i], f[i-j]+cost)
+			}
+		}
+	}
+
+	if f[n] >= inf {
+		return -1
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[3213 Construct String with Minimum Cost.rs](./3213%20Construct%20String%20with%20Minimum%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-string-with-minimum-cost/description/
+
+use std::cmp::min;
+use std::collections::{BTreeSet, HashMap};
+
+struct Hashing {
+    p: Vec<i64>,
+    h: Vec<i64>,
+    mod_val: i64,
+}
+
+impl Hashing {
+    fn new(word: &str, base: i64, mod_val: i64) -> Self {
+        let n = word.len();
+        let mut p = vec![0; n + 1];
+        let mut h = vec![0; n + 1];
+        p[0] = 1;
+        let chars: Vec<u8> = word.bytes().collect();
+        for i in 1..=n {
+            p[i] = p[i - 1] * base % mod_val;
+            h[i] = (h[i - 1] * base + chars[i - 1] as i64) % mod_val;
+        }
+        Hashing { p, h, mod_val }
+    }
+
+    fn query(&self, l: usize, r: usize) -> i64 {
+        (self.h[r] - self.h[l - 1] * self.p[r - l + 1] % self.mod_val + self.mod_val) % self.mod_val
+    }
+}
+
+impl Solution {
+    pub fn minimum_cost(target: String, words: Vec<String>, costs: Vec<i32>) -> i32 {
+        let base = 13331i64;
+        let mod_val = 998244353i64;
+        let inf = i32::MAX / 2;
+        let n = target.len();
+        let hashing = Hashing::new(&target, base, mod_val);
+
+        let mut f = vec![inf; n + 1];
+        f[0] = 0;
+
+        let mut ss = BTreeSet::new();
+        for w in &words {
+            ss.insert(w.len());
+        }
+
+        let mut d = HashMap::new();
+        for i in 0..words.len() {
+            let mut x = 0i64;
+            for c in words[i].bytes() {
+                x = (x * base + c as i64) % mod_val;
+            }
+            let entry = d.entry(x).or_insert(inf);
+            *entry = min(*entry, costs[i]);
+        }
+
+        for i in 1..=n {
+            for &j in &ss {
+                if j > i {
+                    break;
+                }
+                let x = hashing.query(i - j + 1, i);
+                if let Some(&cost) = d.get(&x) {
+                    f[i] = min(f[i], f[i - j] + cost);
+                }
+            }
+        }
+
+        if f[n] >= inf {
+            -1
+        } else {
+            f[n]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3213](https://leetcode.cn/problems/construct-string-with-minimum-cost/description/) · [LeetCode #3213](https://leetcode.com/problems/construct-string-with-minimum-cost/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-tree-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-tree-ii/description/) · [源码文件](./998%20Maximum%20Binary%20Tree%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-tree-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-tree-ii/description/) | 源码：[JavaScript](./998%20Maximum%20Binary%20Tree%20II.js) · [Go](./998%20Maximum%20Binary%20Tree%20II.go) · [Rust](./998%20Maximum%20Binary%20Tree%20II.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[998 Maximum Binary Tree II.js](./998%20Maximum%20Binary%20Tree%20II.js)
 
 ```javascript
@@ -137,9 +139,81 @@ function insertIntoMaxTree(root, val) {
 }
 ```
 
+### Go
+
+> 源码：[998 Maximum Binary Tree II.go](./998%20Maximum%20Binary%20Tree%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-binary-tree-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func insertIntoMaxTree(root *TreeNode, val int) *TreeNode {
+	if root == nil || root.Val < val {
+		return &TreeNode{val, root, nil}
+	}
+	root.Right = insertIntoMaxTree(root.Right, val)
+	return root
+}
+```
+
+### Rust
+
+> 源码：[998 Maximum Binary Tree II.rs](./998%20Maximum%20Binary%20Tree%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-binary-tree-ii/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn insert_into_max_tree(
+        mut root: Option<Rc<RefCell<TreeNode>>>,
+        val: i32,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        if root.is_none() || root.as_ref().unwrap().as_ref().borrow().val < val {
+            return Some(Rc::new(RefCell::new(TreeNode {
+                val,
+                left: root.take(),
+                right: None,
+            })));
+        }
+        {
+            let mut root = root.as_ref().unwrap().as_ref().borrow_mut();
+            root.right = Self::insert_into_max_tree(root.right.take(), val);
+        }
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #998](https://leetcode.cn/problems/maximum-binary-tree-ii/description/) · [LeetCode #998](https://leetcode.com/problems/maximum-binary-tree-ii/description/)。

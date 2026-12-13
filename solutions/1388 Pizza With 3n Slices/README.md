@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pizza-with-3n-slices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pizza-with-3n-slices/description/) · [源码文件](./1388%20Pizza%20With%203n%20Slices.js)
+> [力扣中文题面](https://leetcode.cn/problems/pizza-with-3n-slices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pizza-with-3n-slices/description/) | 源码：[JavaScript](./1388%20Pizza%20With%203n%20Slices.js) · [Go](./1388%20Pizza%20With%203n%20Slices.go) · [Rust](./1388%20Pizza%20With%203n%20Slices.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1388 Pizza With 3n Slices.js](./1388%20Pizza%20With%203n%20Slices.js)
 
 ```javascript
@@ -163,9 +165,94 @@ function maxSizeSlices(slices) {
 }
 ```
 
+### Go
+
+> 源码：[1388 Pizza With 3n Slices.go](./1388%20Pizza%20With%203n%20Slices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pizza-with-3n-slices/description/
+
+func maxSizeSlices(slices []int) int {
+	n := len(slices) / 3
+	g := func(nums []int) int {
+		m := len(nums)
+		f := make([][]int, m+1)
+		for i := range f {
+			f[i] = make([]int, n+1)
+		}
+		for i := 1; i <= m; i++ {
+			for j := 1; j <= n; j++ {
+				f[i][j] = max(f[i-1][j], nums[i-1])
+				if i >= 2 {
+					f[i][j] = max(f[i][j], f[i-2][j-1]+nums[i-1])
+				}
+			}
+		}
+		return f[m][n]
+	}
+	a, b := g(slices[:len(slices)-1]), g(slices[1:])
+	return max(a, b)
+}
+```
+
+### Rust
+
+> 源码：[1388 Pizza With 3n Slices.rs](./1388%20Pizza%20With%203n%20Slices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pizza-with-3n-slices/description/
+
+impl Solution {
+    fn helper<'a>(
+        slices: &[i32],
+        mut cache_1: &'a mut [u32],
+        mut cache_2: &'a mut [u32],
+        mut temp: &'a mut [u32],
+    ) -> u32 {
+        let (&first, rest) = slices.split_first().unwrap();
+
+        cache_2[1] = first.cast_unsigned();
+
+        for &num in rest {
+            let num = num.cast_unsigned();
+
+            for (target, (&prev_1, &prev_2)) in temp[1..].iter_mut().zip(cache_1.iter().zip(&cache_2[1..])) {
+                *target = (prev_1 + num).max(prev_2);
+            }
+
+            let new_temp = cache_1;
+
+            cache_1 = cache_2;
+            cache_2 = temp;
+            temp = new_temp;
+        }
+
+        cache_2[(slices.len() + 1) / 3]
+    }
+
+    pub fn max_size_slices(slices: Vec<i32>) -> i32 {
+        let n = slices.len();
+        let total_deletions = n / 3;
+        let mut buffer = vec![0; n + 3];
+        let (cache_1, rest) = buffer.split_at_mut(total_deletions + 1);
+        let (cache_2, temp) = rest.split_at_mut(total_deletions + 1);
+        let candidate_1 = Self::helper(&slices[1..], cache_1, cache_2, temp);
+
+        cache_1.fill(0);
+        cache_2.fill(0);
+        temp.fill(0);
+
+        let candidate_2 = Self::helper(&slices[..n - 1], cache_1, cache_2, temp);
+
+        candidate_1.max(candidate_2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1388](https://leetcode.cn/problems/pizza-with-3n-slices/description/) · [LeetCode #1388](https://leetcode.com/problems/pizza-with-3n-slices/description/)。

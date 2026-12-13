@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-interval/description/) · [源码文件](./57%20Insert%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-interval/description/) | 源码：[JavaScript](./57%20Insert%20Interval.js) · [Go](./57%20Insert%20Interval.go) · [Rust](./57%20Insert%20Interval.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[57 Insert Interval.js](./57%20Insert%20Interval.js)
 
 ```javascript
@@ -116,9 +118,68 @@ var insert = function (intervals, newInterval) {
 };
 ```
 
+### Go
+
+> 源码：[57 Insert Interval.go](./57%20Insert%20Interval.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-interval/description/
+
+func insert(intervals [][]int, newInterval []int) [][]int {
+	merge := func(intervals [][]int) (ans [][]int) {
+		sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })
+		ans = append(ans, intervals[0])
+		for _, e := range intervals[1:] {
+			if ans[len(ans)-1][1] < e[0] {
+				ans = append(ans, e)
+			} else {
+				ans[len(ans)-1][1] = max(ans[len(ans)-1][1], e[1])
+			}
+		}
+		return
+	}
+	intervals = append(intervals, newInterval)
+	return merge(intervals)
+}
+```
+
+### Rust
+
+> 源码：[57 Insert Interval.rs](./57%20Insert%20Interval.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-interval/description/
+
+impl Solution {
+    pub fn insert(intervals: Vec<Vec<i32>>, new_interval: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut merged_intervals = intervals.clone();
+        merged_intervals.push(vec![new_interval[0], new_interval[1]]);
+        // sort by elem[0]
+        merged_intervals.sort_by_key(|elem| elem[0]);
+        // merge interval
+        let mut result = vec![];
+
+        for interval in merged_intervals {
+            if result.is_empty() {
+                result.push(interval);
+                continue;
+            }
+
+            let last_elem = result.last_mut().unwrap();
+            if interval[0] > last_elem[1] {
+                result.push(interval);
+            } else {
+                last_elem[1] = last_elem[1].max(interval[1]);
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #57](https://leetcode.cn/problems/insert-interval/description/) · [LeetCode #57](https://leetcode.com/problems/insert-interval/description/)。

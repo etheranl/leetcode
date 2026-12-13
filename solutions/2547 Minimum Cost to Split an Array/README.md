@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-split-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-split-an-array/description/) · [源码文件](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-split-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-split-an-array/description/) | 源码：[JavaScript](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.js) · [Go](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.go) · [Rust](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2547 Minimum Cost to Split an Array.js](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.js)
 
 ```javascript
@@ -170,9 +172,61 @@ function minCost(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2547 Minimum Cost to Split an Array.go](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-split-an-array/description/
+
+func minCost(nums []int, k int) int {
+	n := len(nums)
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		ans, one := 1<<30, 0
+		cnt := make([]int, n)
+		for j := i; j < n; j++ {
+			cnt[nums[j]]++
+			x := cnt[nums[j]]
+			if x == 1 {
+				one++
+			} else if x == 2 {
+				one--
+			}
+			ans = min(ans, k+j-i+1-one+dfs(j+1))
+		}
+		f[i] = ans
+		return ans
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2547 Minimum Cost to Split an Array.rs](./2547%20Minimum%20Cost%20to%20Split%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-split-an-array/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2547](https://leetcode.cn/problems/minimum-cost-to-split-an-array/description/) · [LeetCode #2547](https://leetcode.com/problems/minimum-cost-to-split-an-array/description/)。

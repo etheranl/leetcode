@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subsequences-with-odd-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subsequences-with-odd-sum/description/) · [源码文件](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subsequences-with-odd-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subsequences-with-odd-sum/description/) | 源码：[JavaScript](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.js) · [Go](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.go) · [Rust](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3247 Number of Subsequences with Odd Sum.js](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.js)
 
 ```javascript
@@ -173,9 +175,57 @@ function subsequenceCount(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3247 Number of Subsequences with Odd Sum.go](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subsequences-with-odd-sum/description/
+
+func subsequenceCount(nums []int) int {
+	mod := int(1e9 + 7)
+	f := [2]int{}
+	for _, x := range nums {
+		g := [2]int{}
+		if x%2 == 1 {
+			g[0] = (f[0] + f[1]) % mod
+			g[1] = (f[0] + f[1] + 1) % mod
+		} else {
+			g[0] = (f[0] + f[0] + 1) % mod
+			g[1] = (f[1] + f[1]) % mod
+		}
+		f = g
+	}
+	return f[1]
+}
+```
+
+### Rust
+
+> 源码：[3247 Number of Subsequences with Odd Sum.rs](./3247%20Number%20of%20Subsequences%20with%20Odd%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subsequences-with-odd-sum/description/
+
+impl Solution {
+    pub fn subsequence_count(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let (mut even, mut odd) = (0i64, 0i64);
+        for x in nums {
+            if x & 1 == 1 {
+                (even, odd) = ((even + odd) % MOD, (even + odd + 1) % MOD);
+            } else {
+                (even, odd) = ((even + even + 1) % MOD, (odd + odd) % MOD);
+            }
+        }
+        odd as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3247](https://leetcode.cn/problems/number-of-subsequences-with-odd-sum/description/) · [LeetCode #3247](https://leetcode.com/problems/number-of-subsequences-with-odd-sum/description/)。

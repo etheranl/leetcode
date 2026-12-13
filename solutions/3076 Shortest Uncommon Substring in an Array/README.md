@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-uncommon-substring-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/description/) · [源码文件](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-uncommon-substring-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/description/) | 源码：[JavaScript](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.js) · [Go](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.go) · [Rust](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3076 Shortest Uncommon Substring in an Array.js](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.js)
 
 ```javascript
@@ -143,9 +145,77 @@ function shortestSubstrings(arr) {
 }
 ```
 
+### Go
+
+> 源码：[3076 Shortest Uncommon Substring in an Array.go](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/description/
+
+func shortestSubstrings(arr []string) []string {
+	ans := make([]string, len(arr))
+	for i, s := range arr {
+		m := len(s)
+		for j := 1; j <= m && len(ans[i]) == 0; j++ {
+			for l := 0; l <= m-j; l++ {
+				sub := s[l : l+j]
+				if len(ans[i]) == 0 || ans[i] > sub {
+					ok := true
+					for k, t := range arr {
+						if k != i && strings.Contains(t, sub) {
+							ok = false
+							break
+						}
+					}
+					if ok {
+						ans[i] = sub
+					}
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3076 Shortest Uncommon Substring in an Array.rs](./3076%20Shortest%20Uncommon%20Substring%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/description/
+
+impl Solution {
+    pub fn shortest_substrings(arr: Vec<String>) -> Vec<String> {
+        let mut ans = vec![String::new(); arr.len()];
+        for (i, s) in arr.iter().enumerate() {
+            let m = s.len();
+            for len in 1..=m {
+                if !ans[i].is_empty() {
+                    break;
+                }
+                for l in 0..=m - len {
+                    let sub = &s[l..l + len];
+                    if ans[i].is_empty() || ans[i].as_str() > sub {
+                        let ok = arr
+                            .iter()
+                            .enumerate()
+                            .all(|(k, t)| k == i || !t.contains(sub));
+                        if ok {
+                            ans[i] = sub.to_string();
+                        }
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3076](https://leetcode.cn/problems/shortest-uncommon-substring-in-an-array/description/) · [LeetCode #3076](https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/description/)。

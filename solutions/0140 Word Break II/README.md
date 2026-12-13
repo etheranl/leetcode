@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`记忆化`、`数组`、`哈希表`、`字符串`、`动态规划`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-break-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-break-ii/description/) · [源码文件](./140%20Word%20Break%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-break-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-break-ii/description/) | 源码：[JavaScript](./140%20Word%20Break%20II.js) · [Go](./140%20Word%20Break%20II.go) · [Rust](./140%20Word%20Break%20II.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[140 Word Break II.js](./140%20Word%20Break%20II.js)
 
 ```javascript
@@ -109,9 +111,159 @@ var wordBreak = function (s, wordDict) {
 };
 ```
 
+### Go
+
+> 源码：[140 Word Break II.go](./140%20Word%20Break%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-break-ii/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+func (this *Trie) insert(word string) {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+	}
+	node.isEnd = true
+}
+func (this *Trie) search(word string) bool {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			return false
+		}
+		node = node.children[c]
+	}
+	return node.isEnd
+}
+
+func wordBreak(s string, wordDict []string) []string {
+	trie := newTrie()
+	for _, w := range wordDict {
+		trie.insert(w)
+	}
+	var dfs func(string) [][]string
+	dfs = func(s string) [][]string {
+		res := [][]string{}
+		if len(s) == 0 {
+			res = append(res, []string{})
+			return res
+		}
+		for i := 1; i <= len(s); i++ {
+			if trie.search(s[:i]) {
+				for _, v := range dfs(s[i:]) {
+					v = append([]string{s[:i]}, v...)
+					res = append(res, v)
+				}
+			}
+		}
+		return res
+	}
+	res := dfs(s)
+	ans := []string{}
+	for _, v := range res {
+		ans = append(ans, strings.Join(v, " "))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[140 Word Break II.rs](./140%20Word%20Break%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-break-ii/description/
+
+use std::str;
+
+#[derive(Default)]
+struct Node {
+    children: [Option<Box<Self>>; 26],
+    has_value: bool,
+}
+
+impl Solution {
+    fn word_break_helper(s: &[u8], graph: &[Vec<usize>], i: usize, base: &mut Vec<usize>, result: &mut Vec<String>) {
+        if i == s.len() {
+            let mut item = String::with_capacity(s.len() + base.len() - 1);
+
+            item.push_str(str::from_utf8(&s[..base[0]]).unwrap());
+
+            for (start, end) in base.iter().zip(&base[1..]) {
+                item.push(' ');
+                item.push_str(str::from_utf8(&s[*start..*end]).unwrap());
+            }
+
+            result.push(item);
+        } else {
+            for &next in &graph[i] {
+                base.push(next);
+
+                Self::word_break_helper(s, graph, next, base, result);
+
+                base.pop();
+            }
+        }
+    }
+
+    pub fn word_break(s: String, word_dict: Vec<String>) -> Vec<String> {
+        let s = s.into_bytes();
+        let mut root = Node::default();
+
+        for word in word_dict {
+            let mut node = &mut root;
+
+            for c in word.bytes() {
+                node = node.children[usize::from(c - b'a')].get_or_insert_with(Box::default);
+            }
+
+            node.has_value = true;
+        }
+
+        let mut graph = vec![Vec::new(); s.len()];
+
+        for i in (0..s.len()).rev() {
+            let mut trie_node = &root;
+
+            for (j, c) in s.iter().enumerate().skip(i) {
+                if let Some(child) = trie_node.children[usize::from(c - b'a')].as_deref() {
+                    if child.has_value && graph.get(j + 1).is_none_or(|next| !next.is_empty()) {
+                        graph[i].push(j + 1);
+                    }
+
+                    trie_node = child;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        let mut result = Vec::new();
+
+        Self::word_break_helper(&s, &graph, 0, &mut Vec::new(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #140](https://leetcode.cn/problems/word-break-ii/description/) · [LeetCode #140](https://leetcode.com/problems/word-break-ii/description/)。

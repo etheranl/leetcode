@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`分治`、`快速选择`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-closest-points-to-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-closest-points-to-origin/description/) · [源码文件](./973%20K%20Closest%20Points%20to%20Origin.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-closest-points-to-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-closest-points-to-origin/description/) | 源码：[JavaScript](./973%20K%20Closest%20Points%20to%20Origin.js) · [Go](./973%20K%20Closest%20Points%20to%20Origin.go) · [Rust](./973%20K%20Closest%20Points%20to%20Origin.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[973 K Closest Points to Origin.js](./973%20K%20Closest%20Points%20to%20Origin.js)
 
 ```javascript
@@ -99,9 +101,43 @@ function kClosest(points, k) {
 }
 ```
 
+### Go
+
+> 源码：[973 K Closest Points to Origin.go](./973%20K%20Closest%20Points%20to%20Origin.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-closest-points-to-origin/description/
+
+func kClosest(points [][]int, k int) [][]int {
+	sort.Slice(points, func(i, j int) bool {
+		return math.Hypot(float64(points[i][0]), float64(points[i][1])) < math.Hypot(float64(points[j][0]), float64(points[j][1]))
+	})
+	return points[:k]
+}
+```
+
+### Rust
+
+> 源码：[973 K Closest Points to Origin.rs](./973%20K%20Closest%20Points%20to%20Origin.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-closest-points-to-origin/description/
+
+impl Solution {
+    pub fn k_closest(mut points: Vec<Vec<i32>>, k: i32) -> Vec<Vec<i32>> {
+        points.sort_by(|a, b| {
+            let dist_a = f64::hypot(a[0] as f64, a[1] as f64);
+            let dist_b = f64::hypot(b[0] as f64, b[1] as f64);
+            dist_a.partial_cmp(&dist_b).unwrap()
+        });
+        points.into_iter().take(k as usize).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #973](https://leetcode.cn/problems/k-closest-points-to-origin/description/) · [LeetCode #973](https://leetcode.com/problems/k-closest-points-to-origin/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-nodes-distance-k-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/description/) · [源码文件](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-nodes-distance-k-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/description/) | 源码：[JavaScript](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.js) · [Go](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.go) · [Rust](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[863 All Nodes Distance K in Binary Tree.js](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -148,9 +150,156 @@ function distanceK(root, target, k) {
 }
 ```
 
+### Go
+
+> 源码：[863 All Nodes Distance K in Binary Tree.go](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/description/
+
+func distanceK(root *TreeNode, target *TreeNode, k int) []int {
+	g := make(map[*TreeNode]*TreeNode)
+	ans := []int{}
+
+	var dfs func(node, fa *TreeNode)
+	dfs = func(node, fa *TreeNode) {
+		if node == nil {
+			return
+		}
+		g[node] = fa
+		dfs(node.Left, node)
+		dfs(node.Right, node)
+	}
+
+	var dfs2 func(node, fa *TreeNode, k int)
+	dfs2 = func(node, fa *TreeNode, k int) {
+		if node == nil {
+			return
+		}
+		if k == 0 {
+			ans = append(ans, node.Val)
+			return
+		}
+		for _, nxt := range []*TreeNode{node.Left, node.Right, g[node]} {
+			if nxt != fa {
+				dfs2(nxt, node, k-1)
+			}
+		}
+	}
+
+	dfs(root, nil)
+	dfs2(target, nil, k)
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[863 All Nodes Distance K in Binary Tree.rs](./863%20All%20Nodes%20Distance%20K%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::{HashMap, VecDeque};
+use std::rc::Rc;
+
+enum Direction {
+    Void,
+    Left,
+    Right,
+    Parent,
+}
+
+impl Solution {
+    fn get_parents(
+        node: &Rc<RefCell<TreeNode>>,
+        parents: &mut HashMap<*const RefCell<TreeNode>, (Rc<RefCell<TreeNode>>, Direction)>,
+    ) {
+        let node_ref = node.borrow();
+
+        if let Some(left) = &node_ref.left {
+            parents.insert(Rc::as_ptr(left), (Rc::clone(node), Direction::Left));
+
+            Self::get_parents(left, parents);
+        }
+
+        if let Some(right) = &node_ref.right {
+            parents.insert(Rc::as_ptr(right), (Rc::clone(node), Direction::Right));
+
+            Self::get_parents(right, parents);
+        }
+    }
+
+    pub fn distance_k(root: Option<Rc<RefCell<TreeNode>>>, target: Option<Rc<RefCell<TreeNode>>>, k: i32) -> Vec<i32> {
+        let root = root.unwrap();
+        let target = target.unwrap();
+        let mut parents = HashMap::new();
+
+        Self::get_parents(&root, &mut parents);
+
+        let mut queue = VecDeque::from([(target, Direction::Void)]);
+
+        for _ in 0..k {
+            for _ in 0..queue.len() {
+                let (node, direction) = queue.pop_front().unwrap();
+                let node_ref = node.borrow();
+
+                match direction {
+                    Direction::Void => {
+                        if let Some(parent) = parents.remove(&Rc::as_ptr(&node)) {
+                            queue.push_back(parent);
+                        }
+
+                        if let Some(left) = node_ref.left.clone() {
+                            queue.push_back((left, Direction::Parent));
+                        }
+
+                        if let Some(right) = node_ref.right.clone() {
+                            queue.push_back((right, Direction::Parent));
+                        }
+                    }
+                    Direction::Left => {
+                        if let Some(parent) = parents.remove(&Rc::as_ptr(&node)) {
+                            queue.push_back(parent);
+                        }
+
+                        if let Some(right) = node_ref.right.clone() {
+                            queue.push_back((right, Direction::Parent));
+                        }
+                    }
+                    Direction::Right => {
+                        if let Some(parent) = parents.remove(&Rc::as_ptr(&node)) {
+                            queue.push_back(parent);
+                        }
+
+                        if let Some(left) = node_ref.left.clone() {
+                            queue.push_back((left, Direction::Parent));
+                        }
+                    }
+                    Direction::Parent => {
+                        if let Some(left) = node_ref.left.clone() {
+                            queue.push_back((left, Direction::Parent));
+                        }
+
+                        if let Some(right) = node_ref.right.clone() {
+                            queue.push_back((right, Direction::Parent));
+                        }
+                    }
+                }
+            }
+        }
+
+        queue.into_iter().map(|(node, _)| node.borrow().val).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #863](https://leetcode.cn/problems/all-nodes-distance-k-in-binary-tree/description/) · [LeetCode #863](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/description/)。

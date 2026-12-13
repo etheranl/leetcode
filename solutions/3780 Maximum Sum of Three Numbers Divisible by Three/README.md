@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-three-numbers-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-three-numbers-divisible-by-three/description/) · [源码文件](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-three-numbers-divisible-by-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-three-numbers-divisible-by-three/description/) | 源码：[JavaScript](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.js) · [Go](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.go) · [Rust](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3780 Maximum Sum of Three Numbers Divisible by Three.js](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.js)
 
 ```javascript
@@ -141,9 +143,80 @@ function maximumSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3780 Maximum Sum of Three Numbers Divisible by Three.go](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-three-numbers-divisible-by-three/description/
+
+func maximumSum(nums []int) int {
+	sort.Ints(nums)
+	g := make([][]int, 3)
+	for _, x := range nums {
+		g[x%3] = append(g[x%3], x)
+	}
+	ans := 0
+	for a := 0; a < 3; a++ {
+		if len(g[a]) > 0 {
+			x := g[a][len(g[a])-1]
+			g[a] = g[a][:len(g[a])-1]
+			for b := 0; b < 3; b++ {
+				if len(g[b]) > 0 {
+					y := g[b][len(g[b])-1]
+					g[b] = g[b][:len(g[b])-1]
+					c := (3 - (a+b)%3) % 3
+					if len(g[c]) > 0 {
+						z := g[c][len(g[c])-1]
+						ans = max(ans, x+y+z)
+					}
+					g[b] = append(g[b], y)
+				}
+			}
+			g[a] = append(g[a], x)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3780 Maximum Sum of Three Numbers Divisible by Three.rs](./3780%20Maximum%20Sum%20of%20Three%20Numbers%20Divisible%20by%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-three-numbers-divisible-by-three/description/
+
+impl Solution {
+    pub fn maximum_sum(mut nums: Vec<i32>) -> i32 {
+        nums.sort_unstable();
+        let mut g: [Vec<i32>; 3] = Default::default();
+        for x in nums {
+            g[x.rem_euclid(3) as usize].push(x);
+        }
+        let mut ans = 0;
+        for a in 0..3 {
+            if let Some(x) = g[a].pop() {
+                for b in 0..3 {
+                    if let Some(y) = g[b].pop() {
+                        let c = (3 - (a + b) % 3) % 3;
+                        if let Some(&z) = g[c].last() {
+                            ans = ans.max(x + y + z);
+                        }
+                        g[b].push(y);
+                    }
+                }
+                g[a].push(x);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3780](https://leetcode.cn/problems/maximum-sum-of-three-numbers-divisible-by-three/description/) · [LeetCode #3780](https://leetcode.com/problems/maximum-sum-of-three-numbers-divisible-by-three/description/)。

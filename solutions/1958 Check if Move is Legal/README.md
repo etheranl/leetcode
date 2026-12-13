@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-move-is-legal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-move-is-legal/description/) · [源码文件](./1958%20Check%20if%20Move%20is%20Legal.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-move-is-legal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-move-is-legal/description/) | 源码：[JavaScript](./1958%20Check%20if%20Move%20is%20Legal.js) · [Go](./1958%20Check%20if%20Move%20is%20Legal.go) · [Rust](./1958%20Check%20if%20Move%20is%20Legal.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1958 Check if Move is Legal.js](./1958%20Check%20if%20Move%20is%20Legal.js)
 
 ```javascript
@@ -142,9 +144,102 @@ function checkMove(board, rMove, cMove, color) {
 }
 ```
 
+### Go
+
+> 源码：[1958 Check if Move is Legal.go](./1958%20Check%20if%20Move%20is%20Legal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-move-is-legal/description/
+
+func checkMove(board [][]byte, rMove int, cMove int, color byte) bool {
+	for a := -1; a <= 1; a++ {
+		for b := -1; b <= 1; b++ {
+			if a == 0 && b == 0 {
+				continue
+			}
+			i, j := rMove, cMove
+			cnt := 0
+			for 0 <= i+a && i+a < 8 && 0 <= j+b && j+b < 8 {
+				i += a
+				j += b
+				cnt++
+				if cnt > 1 && board[i][j] == color {
+					return true
+				}
+				if board[i][j] == color || board[i][j] == '.' {
+					break
+				}
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1958 Check if Move is Legal.rs](./1958%20Check%20if%20Move%20is%20Legal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-move-is-legal/description/
+
+use std::iter;
+
+impl Solution {
+    fn is_legal(board: &[u8; 64], mut location: (u8, u8), step: (u8, u8), middle: u8, end: u8) -> bool {
+        let mut iter = iter::from_fn(|| {
+            location = (location.0.wrapping_add(step.0), location.1.wrapping_add(step.1));
+
+            (location.0 < 8 && location.1 < 8).then(|| board[usize::from(location.0 * 8 + location.1)])
+        });
+
+        if iter.next() == Some(middle) {
+            for value in iter {
+                if value == end {
+                    return true;
+                } else if value != middle {
+                    break;
+                }
+            }
+        }
+
+        false
+    }
+
+    pub fn check_move(board: Vec<Vec<char>>, r_move: i32, c_move: i32, color: char) -> bool {
+        let mut board_2 = [0_u8; 64];
+
+        for (target, cell) in board_2.iter_mut().zip(board.into_iter().flatten()) {
+            *target = cell as _;
+        }
+
+        let location = (r_move as _, c_move as _);
+        let (middle, end) = if color == 'B' { (b'W', b'B') } else { (b'B', b'W') };
+
+        for step in [
+            (u8::MAX, u8::MAX),
+            (u8::MAX, 0),
+            (u8::MAX, 1),
+            (0, u8::MAX),
+            (0, 1),
+            (1, u8::MAX),
+            (1, 0),
+            (1, 1),
+        ] {
+            if Self::is_legal(&board_2, location, step, middle, end) {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1958](https://leetcode.cn/problems/check-if-move-is-legal/description/) · [LeetCode #1958](https://leetcode.com/problems/check-if-move-is-legal/description/)。

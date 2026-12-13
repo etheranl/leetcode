@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/) · [源码文件](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/) | 源码：[JavaScript](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.js) · [Go](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.go) · [Rust](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1864 Minimum Number of Swaps to Make the Binary String Alternating.js](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.js)
 
 ```javascript
@@ -143,9 +145,83 @@ var minSwaps = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1864 Minimum Number of Swaps to Make the Binary String Alternating.go](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/
+
+func minSwaps(s string) int {
+	n0 := strings.Count(s, "0")
+	n1 := len(s) - n0
+	if abs(n0-n1) > 1 {
+		return -1
+	}
+	calc := func(c int) int {
+		cnt := 0
+		for i, ch := range s {
+			x := int(ch - '0')
+			if i&1^c != x {
+				cnt++
+			}
+		}
+		return cnt / 2
+	}
+	if n0 == n1 {
+		return min(calc(0), calc(1))
+	}
+	if n0 > n1 {
+		return calc(0)
+	}
+	return calc(1)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1864 Minimum Number of Swaps to Make the Binary String Alternating.rs](./1864%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20Binary%20String%20Alternating.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/
+
+impl Solution {
+    fn fold_count(count: u16, c: u8) -> u16 {
+        count + u16::from(c) - u16::from(b'0')
+    }
+
+    pub fn min_swaps(s: String) -> i32 {
+        let n = s.len() as u16;
+        let ones = s.bytes().fold(0, Self::fold_count);
+        let zeros = n - ones;
+        let diff_plus_1 = (ones + 1).wrapping_sub(zeros);
+
+        if diff_plus_1 < 3 {
+            let even_ones = s.bytes().step_by(2).fold(0, Self::fold_count);
+
+            i32::from(match diff_plus_1 {
+                0 => even_ones,
+                1 => even_ones.min(n.div_ceil(2) - even_ones),
+                _ => n.div_ceil(2) - even_ones,
+            })
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1864](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/) · [LeetCode #1864](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-binary-string-alternating/description/)。

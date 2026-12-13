@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-bags-with-full-capacity-of-rocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-bags-with-full-capacity-of-rocks/description/) · [源码文件](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-bags-with-full-capacity-of-rocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-bags-with-full-capacity-of-rocks/description/) | 源码：[JavaScript](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.js) · [Go](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.go) · [Rust](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2279 Maximum Bags With Full Capacity of Rocks.js](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.js)
 
 ```javascript
@@ -124,9 +126,55 @@ function maximumBags(capacity, rocks, additionalRocks) {
 }
 ```
 
+### Go
+
+> 源码：[2279 Maximum Bags With Full Capacity of Rocks.go](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-bags-with-full-capacity-of-rocks/description/
+
+func maximumBags(capacity []int, rocks []int, additionalRocks int) int {
+	for i, x := range rocks {
+		capacity[i] -= x
+	}
+	sort.Ints(capacity)
+	for i, x := range capacity {
+		additionalRocks -= x
+		if additionalRocks < 0 {
+			return i
+		}
+	}
+	return len(capacity)
+}
+```
+
+### Rust
+
+> 源码：[2279 Maximum Bags With Full Capacity of Rocks.rs](./2279%20Maximum%20Bags%20With%20Full%20Capacity%20of%20Rocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-bags-with-full-capacity-of-rocks/description/
+
+impl Solution {
+    pub fn maximum_bags(mut capacity: Vec<i32>, rocks: Vec<i32>, mut additional_rocks: i32) -> i32 {
+        for i in 0..rocks.len() {
+            capacity[i] -= rocks[i];
+        }
+        capacity.sort();
+        for i in 0..capacity.len() {
+            additional_rocks -= capacity[i];
+            if additional_rocks < 0 {
+                return i as i32;
+            }
+        }
+        capacity.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2279](https://leetcode.cn/problems/maximum-bags-with-full-capacity-of-rocks/description/) · [LeetCode #2279](https://leetcode.com/problems/maximum-bags-with-full-capacity-of-rocks/description/)。

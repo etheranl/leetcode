@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-elements-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-elements-equal-to-zero/description/) · [源码文件](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-elements-equal-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-elements-equal-to-zero/description/) | 源码：[JavaScript](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.js) · [Go](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.go) · [Rust](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3354 Make Array Elements Equal to Zero.js](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.js)
 
 ```javascript
@@ -162,9 +164,67 @@ function countValidSelections(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3354 Make Array Elements Equal to Zero.go](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-elements-equal-to-zero/description/
+
+func countValidSelections(nums []int) (ans int) {
+	l, s := 0, 0
+	for _, x := range nums {
+		s += x
+	}
+	for _, x := range nums {
+		if x != 0 {
+			l += x
+		} else if l*2 == s {
+			ans += 2
+		} else if abs(l*2-s) <= 1 {
+			ans++
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3354 Make Array Elements Equal to Zero.rs](./3354%20Make%20Array%20Elements%20Equal%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-elements-equal-to-zero/description/
+
+impl Solution {
+    pub fn count_valid_selections(nums: Vec<i32>) -> i32 {
+        let s: i32 = nums.iter().sum();
+        let mut ans = 0;
+        let mut l = 0;
+        for &x in &nums {
+            if x != 0 {
+                l += x;
+            } else if l * 2 == s {
+                ans += 2;
+            } else if (l * 2 - s).abs() <= 1 {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3354](https://leetcode.cn/problems/make-array-elements-equal-to-zero/description/) · [LeetCode #3354](https://leetcode.com/problems/make-array-elements-equal-to-zero/description/)。

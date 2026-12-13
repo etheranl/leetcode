@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-after-insertion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-after-insertion/description/) · [源码文件](./1881%20Maximum%20Value%20after%20Insertion.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-after-insertion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-after-insertion/description/) | 源码：[JavaScript](./1881%20Maximum%20Value%20after%20Insertion.js) · [Go](./1881%20Maximum%20Value%20after%20Insertion.go) · [Rust](./1881%20Maximum%20Value%20after%20Insertion.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1881 Maximum Value after Insertion.js](./1881%20Maximum%20Value%20after%20Insertion.js)
 
 ```javascript
@@ -117,9 +119,63 @@ var maxValue = function (n, x) {
 };
 ```
 
+### Go
+
+> 源码：[1881 Maximum Value after Insertion.go](./1881%20Maximum%20Value%20after%20Insertion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-after-insertion/description/
+
+func maxValue(n string, x int) string {
+	i := 0
+	y := byte('0' + x)
+	if n[0] == '-' {
+		i++
+		for i < len(n) && n[i] <= y {
+			i++
+		}
+	} else {
+		for i < len(n) && n[i] >= y {
+			i++
+		}
+	}
+	return n[:i] + string(y) + n[i:]
+}
+```
+
+### Rust
+
+> 源码：[1881 Maximum Value after Insertion.rs](./1881%20Maximum%20Value%20after%20Insertion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-after-insertion/description/
+
+impl Solution {
+    pub fn max_value(n: String, x: i32) -> String {
+        let s = n.as_bytes();
+        let mut i = 0;
+        if n.starts_with('-') {
+            i += 1;
+            while i < s.len() && (s[i] - b'0') as i32 <= x {
+                i += 1;
+            }
+        } else {
+            while i < s.len() && (s[i] - b'0') as i32 >= x {
+                i += 1;
+            }
+        }
+        let mut ans = String::new();
+        ans.push_str(&n[0..i]);
+        ans.push_str(&x.to_string());
+        ans.push_str(&n[i..]);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1881](https://leetcode.cn/problems/maximum-value-after-insertion/description/) · [LeetCode #1881](https://leetcode.com/problems/maximum-value-after-insertion/description/)。

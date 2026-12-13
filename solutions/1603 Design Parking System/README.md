@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`计数`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-parking-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-parking-system/description/) · [源码文件](./1603%20Design%20Parking%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-parking-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-parking-system/description/) | 源码：[JavaScript](./1603%20Design%20Parking%20System.js) · [Go](./1603%20Design%20Parking%20System.go) · [Rust](./1603%20Design%20Parking%20System.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1603 Design Parking System.js](./1603%20Design%20Parking%20System.js)
 
 ```javascript
@@ -128,9 +130,67 @@ class ParkingSystem {
 }
 ```
 
+### Go
+
+> 源码：[1603 Design Parking System.go](./1603%20Design%20Parking%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-parking-system/description/
+
+type ParkingSystem struct {
+	cnt []int
+}
+
+func Constructor(big int, medium int, small int) ParkingSystem {
+	return ParkingSystem{[]int{0, big, medium, small}}
+}
+
+func (this *ParkingSystem) AddCar(carType int) bool {
+	if this.cnt[carType] == 0 {
+		return false
+	}
+	this.cnt[carType]--
+	return true
+}
+
+/**
+ * Your ParkingSystem object will be instantiated and called as such:
+ * obj := Constructor(big, medium, small);
+ * param_1 := obj.AddCar(carType);
+ */
+```
+
+### Rust
+
+> 源码：[1603 Design Parking System.rs](./1603%20Design%20Parking%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-parking-system/description/
+
+struct ParkingSystem {
+    cnt: [i32; 4],
+}
+
+impl ParkingSystem {
+    fn new(big: i32, medium: i32, small: i32) -> Self {
+        ParkingSystem {
+            cnt: [0, big, medium, small],
+        }
+    }
+
+    fn add_car(&mut self, car_type: i32) -> bool {
+        if self.cnt[car_type as usize] == 0 {
+            return false;
+        }
+        self.cnt[car_type as usize] -= 1;
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1603](https://leetcode.cn/problems/design-parking-system/description/) · [LeetCode #1603](https://leetcode.com/problems/design-parking-system/description/)。

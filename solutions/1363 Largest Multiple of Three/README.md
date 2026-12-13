@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-multiple-of-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-multiple-of-three/description/) · [源码文件](./1363%20Largest%20Multiple%20of%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-multiple-of-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-multiple-of-three/description/) | 源码：[JavaScript](./1363%20Largest%20Multiple%20of%20Three.js) · [Go](./1363%20Largest%20Multiple%20of%20Three.go) · [Rust](./1363%20Largest%20Multiple%20of%20Three.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1363 Largest Multiple of Three.js](./1363%20Largest%20Multiple%20of%20Three.js)
 
 ```javascript
@@ -151,9 +153,147 @@ function largestMultipleOfThree(digits) {
 }
 ```
 
+### Go
+
+> 源码：[1363 Largest Multiple of Three.go](./1363%20Largest%20Multiple%20of%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-multiple-of-three/description/
+
+func largestMultipleOfThree(digits []int) string {
+	sort.Ints(digits)
+	n := len(digits)
+	const inf = 1 << 30
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, 3)
+		for j := range f[i] {
+			f[i][j] = -inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 3; j++ {
+			f[i][j] = max(f[i-1][j], f[i-1][(j-digits[i-1]%3+3)%3]+1)
+		}
+	}
+	if f[n][0] <= 0 {
+		return ""
+	}
+	ans := []byte{}
+	for i, j := n, 0; i > 0; i-- {
+		k := (j - digits[i-1]%3 + 3) % 3
+		if f[i][j] == f[i-1][k]+1 {
+			ans = append(ans, byte('0'+digits[i-1]))
+			j = k
+		}
+	}
+	i := 0
+	for i < len(ans)-1 && ans[i] == '0' {
+		i++
+	}
+	return string(ans[i:])
+}
+```
+
+### Rust
+
+> 源码：[1363 Largest Multiple of Three.rs](./1363%20Largest%20Multiple%20of%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-multiple-of-three/description/
+
+use std::iter;
+
+impl Solution {
+    fn helper(nums: Vec<i32>) -> String {
+        let mut min_0 = u32::MAX;
+        let mut min_1 = (u32::MAX, u32::MAX);
+        let mut min_2 = (u32::MAX, u32::MAX);
+        let mut sum = 0;
+        let mut counts = [0; 10];
+
+        for &value in &nums {
+            let value = value.cast_unsigned();
+            let remainder = value as u8 % 3;
+
+            match remainder {
+                0 => min_0 = min_0.min(value),
+                1 => {
+                    min_1 = if value <= min_1.0 {
+                        (value, min_1.0)
+                    } else {
+                        (min_1.0, min_1.1.min(value))
+                    }
+                }
+                _ => {
+                    min_2 = if value <= min_2.0 {
+                        (value, min_2.0)
+                    } else {
+                        (min_2.0, min_2.1.min(value))
+                    }
+                }
+            }
+
+            counts[value as usize] += 1;
+            sum += u32::from(remainder);
+        }
+
+        let mut result = String::new();
+
+        let removed = match sum % 3 {
+            0 => 0,
+            1 => {
+                if min_1.0 == u32::MAX {
+                    counts[min_2.0 as usize] -= 1;
+                    counts[min_2.1 as usize] -= 1;
+
+                    2
+                } else {
+                    counts[min_1.0 as usize] -= 1;
+
+                    1
+                }
+            }
+            _ => {
+                if min_2.0 == u32::MAX {
+                    counts[min_1.0 as usize] -= 1;
+                    counts[min_1.1 as usize] -= 1;
+
+                    2
+                } else {
+                    counts[min_2.0 as usize] -= 1;
+
+                    1
+                }
+            }
+        };
+
+        if removed != nums.len() {
+            if counts[1..].iter().all(|&count| count == 0) {
+                result.push('0');
+            } else {
+                result.reserve(nums.len() - removed);
+
+                for (c, count) in (b'0'..=b'9').zip(counts).rev() {
+                    result.extend(iter::repeat_n(c, count).map(char::from));
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn largest_multiple_of_three(digits: Vec<i32>) -> String {
+        Self::helper(digits)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1363](https://leetcode.cn/problems/largest-multiple-of-three/description/) · [LeetCode #1363](https://leetcode.com/problems/largest-multiple-of-three/description/)。

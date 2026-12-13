@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hash-divided-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hash-divided-string/description/) · [源码文件](./3271%20Hash%20Divided%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/hash-divided-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hash-divided-string/description/) | 源码：[JavaScript](./3271%20Hash%20Divided%20String.js) · [Go](./3271%20Hash%20Divided%20String.go) · [Rust](./3271%20Hash%20Divided%20String.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3271 Hash Divided String.js](./3271%20Hash%20Divided%20String.js)
 
 ```javascript
@@ -138,9 +140,72 @@ function stringHash(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3271 Hash Divided String.go](./3271%20Hash%20Divided%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/hash-divided-string/description/
+
+func stringHash(s string, k int) string {
+	n := len(s)
+	ans := make([]byte, 0, n/k)
+
+	for i := 0; i < n; i += k {
+		t := 0
+		for j := i; j < i+k; j++ {
+			t += int(s[j] - 'a')
+		}
+		hashedChar := t % 26
+		ans = append(ans, 'a'+byte(hashedChar))
+	}
+
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3271 Hash Divided String.rs](./3271%20Hash%20Divided%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/hash-divided-string/description/
+
+impl Solution {
+    pub fn string_hash(s: String, k: i32) -> String {
+        let mut s = s.into_bytes();
+        let mut restart = k;
+        let mut sum = b'a';
+
+        s.retain_mut(|target| {
+            sum += *target - b'a';
+
+            if sum > b'z' {
+                sum -= 26;
+            }
+
+            restart -= 1;
+
+            if restart == 0 {
+                *target = sum;
+                restart = k;
+                sum = b'a';
+
+                true
+            } else {
+                false
+            }
+        });
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3271](https://leetcode.cn/problems/hash-divided-string/description/) · [LeetCode #3271](https://leetcode.com/problems/hash-divided-string/description/)。

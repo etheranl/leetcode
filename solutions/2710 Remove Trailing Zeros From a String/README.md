@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-trailing-zeros-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-trailing-zeros-from-a-string/description/) · [源码文件](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-trailing-zeros-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-trailing-zeros-from-a-string/description/) | 源码：[JavaScript](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.js) · [Go](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.go) · [Rust](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2710 Remove Trailing Zeros From a String.js](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.js)
 
 ```javascript
@@ -96,9 +98,45 @@ function removeTrailingZeros(num) {
 }
 ```
 
+### Go
+
+> 源码：[2710 Remove Trailing Zeros From a String.go](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-trailing-zeros-from-a-string/description/
+
+func removeTrailingZeros(num string) string {
+	i := len(num) - 1
+	for num[i] == '0' {
+		i--
+	}
+	return num[:i+1]
+}
+```
+
+### Rust
+
+> 源码：[2710 Remove Trailing Zeros From a String.rs](./2710%20Remove%20Trailing%20Zeros%20From%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-trailing-zeros-from-a-string/description/
+
+impl Solution {
+    pub fn remove_trailing_zeros(num: String) -> String {
+        let mut i = num.len() - 1;
+
+        while num.chars().nth(i) == Some('0') {
+            i -= 1;
+        }
+
+        num[..i + 1].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2710](https://leetcode.cn/problems/remove-trailing-zeros-from-a-string/description/) · [LeetCode #2710](https://leetcode.com/problems/remove-trailing-zeros-from-a-string/description/)。

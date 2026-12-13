@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-xor-triplets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-xor-triplets-ii/description/) · [源码文件](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-xor-triplets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-xor-triplets-ii/description/) | 源码：[JavaScript](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.js) · [Go](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.go) · [Rust](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3514 Number of Unique XOR Triplets II.js](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.js)
 
 ```javascript
@@ -140,9 +142,76 @@ function uniqueXorTriplets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3514 Number of Unique XOR Triplets II.go](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unique-xor-triplets-ii/description/
+
+func uniqueXorTriplets(nums []int) int {
+	mx := slices.Max(nums) << 1
+
+	st := make([]bool, mx)
+	for _, a := range nums {
+		for _, b := range nums {
+			st[a^b] = true
+		}
+	}
+
+	s := make([]int, mx)
+	for ab := 0; ab < mx; ab++ {
+		if st[ab] {
+			for _, c := range nums {
+				s[ab^c] = 1
+			}
+		}
+	}
+
+	ans := 0
+	for _, v := range s {
+		ans += v
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3514 Number of Unique XOR Triplets II.rs](./3514%20Number%20of%20Unique%20XOR%20Triplets%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unique-xor-triplets-ii/description/
+
+impl Solution {
+    pub fn unique_xor_triplets(nums: Vec<i32>) -> i32 {
+        let max_v = *nums.iter().max().unwrap_or(&0) as usize;
+        let mx = (max_v + 1).next_power_of_two();
+
+        let mut st = vec![false; mx];
+        for &a in &nums {
+            for &b in &nums {
+                st[(a ^ b) as usize] = true;
+            }
+        }
+
+        let mut s = vec![0i32; mx];
+        for ab in 0..mx {
+            if st[ab] {
+                for &c in &nums {
+                    s[ab ^ (c as usize)] = 1;
+                }
+            }
+        }
+
+        s.into_iter().sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3514](https://leetcode.cn/problems/number-of-unique-xor-triplets-ii/description/) · [LeetCode #3514](https://leetcode.com/problems/number-of-unique-xor-triplets-ii/description/)。

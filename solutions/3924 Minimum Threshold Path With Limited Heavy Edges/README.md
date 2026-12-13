@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-threshold-path-with-limited-heavy-edges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-threshold-path-with-limited-heavy-edges/description/) · [源码文件](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-threshold-path-with-limited-heavy-edges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-threshold-path-with-limited-heavy-edges/description/) | 源码：[JavaScript](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.js) · [Go](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.go) · [Rust](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3924 Minimum Threshold Path With Limited Heavy Edges.js](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.js)
 
 ```javascript
@@ -206,10 +208,228 @@ var minimumThreshold = function(n, edges, source, target, k) {
 };
 ```
 
+### Go
+
+> 源码：[3924 Minimum Threshold Path With Limited Heavy Edges.go](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-threshold-path-with-limited-heavy-edges/description/
+
+import (
+	"container/heap"
+	"math"
+	"sort"
+)
+func minimumThreshold(n int, edges [][]int, source int, target int, k int) int {
+	type edge struct{ to, wt int }
+	g := make([][]edge, n)
+	maxWt := 0
+	for _, e := range edges {
+		x, y, wt := e[0], e[1], e[2]
+		g[x] = append(g[x], edge{y, wt})
+		g[y] = append(g[y], edge{x, wt})
+		maxWt = max(maxWt, wt)
+	}
+
+	dis := make([]int, n)
+	ans := sort.Search(maxWt+1, func(threshold int) bool {
+		for i := range dis {
+			dis[i] = math.MaxInt
+		}
+		dis[source] = 0
+
+		type pair struct{ x, d int }
+		ql, qr := []pair{{source, dis[source]}}, []pair{} // 模拟双端队列
+
+		for len(ql) > 0 || len(qr) > 0 {
+			var p pair
+			if len(ql) > 0 {
+				ql, p = ql[:len(ql)-1], ql[len(ql)-1] // 队首出
+			} else {
+				p, qr = qr[0], qr[1:] // 队尾出
+			}
+
+			x := p.x
+			if x == target {
+				return true
+			}
+
+			if p.d > dis[x] {
+				continue
+			}
+
+			for _, e := range g[x] {
+				y := e.to
+				wt := 0
+				if e.wt > threshold {
+					wt = 1
+				}
+				newDis := p.d + wt
+				if newDis < dis[y] {
+					dis[y] = newDis
+					if wt == 0 {
+						ql = append(ql, pair{y, newDis}) // 加到队首
+					} else if newDis <= k {
+						qr = append(qr, pair{y, newDis}) // 加到队尾
+					}
+				}
+			}
+		}
+
+		return false
+	})
+
+	if ans > maxWt { // 图不连通
+		return -1
+	}
+	return ans
+}
+
+func minimumThreshold2(n int, edges [][]int, source int, target int, k int) int {
+	type edge struct{ to, wt int }
+	g := make([][]edge, n)
+	maxWt := 0
+	for _, e := range edges {
+		x, y, wt := e[0], e[1], e[2]
+		g[x] = append(g[x], edge{y, wt})
+		g[y] = append(g[y], edge{x, wt})
+		maxWt = max(maxWt, wt)
+	}
+
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, k+1)
+		for j := range f[i] {
+			f[i][j] = math.MaxInt
+		}
+	}
+
+	h := hp{}
+	add := func(x, heavy, threshold int) {
+		if threshold < f[x][heavy] {
+			f[x][heavy] = threshold
+			heap.Push(&h, tuple{threshold, x, heavy})
+		}
+	}
+
+	add(source, 0, 0)
+	for len(h) > 0 {
+		top := heap.Pop(&h).(tuple)
+		threshold, x, heavy := top.threshold, top.x, top.heavy
+		if x == target {
+			return threshold
+		}
+		if threshold > f[x][heavy] {
+			continue
+		}
+		for _, e := range g[x] {
+			y, wt := e.to, e.wt
+			add(y, heavy, max(threshold, wt)) // wt 作为轻边
+			if heavy < k && wt > threshold {
+				add(y, heavy+1, threshold) // wt 作为重边
+			}
+		}
+	}
+	return -1
+}
+
+type tuple struct{ threshold, x, heavy int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].threshold < h[j].threshold }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() (v any)      { a := *h; *h, v = a[:len(a)-1], a[len(a)-1]; return }
+```
+
+### Rust
+
+> 源码：[3924 Minimum Threshold Path With Limited Heavy Edges.rs](./3924%20Minimum%20Threshold%20Path%20With%20Limited%20Heavy%20Edges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-threshold-path-with-limited-heavy-edges/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn minimum_threshold(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        source: i32,
+        target: i32,
+        k: i32,
+    ) -> i32 {
+        let n = n as usize;
+        let source = source as usize;
+        let target = target as usize;
+        let mut g = vec![Vec::new(); n];
+        let mut max_wt = 0;
+        for e in edges {
+            let (x, y, wt) = (e[0] as usize, e[1] as usize, e[2]);
+            g[x].push((y, wt));
+            g[y].push((x, wt));
+            if wt > max_wt {
+                max_wt = wt;
+            }
+        }
+
+        let mut dis = vec![i32::MAX; n];
+        let mut lo = 0;
+        let mut hi = max_wt + 1;
+        let mut dq = VecDeque::new();
+
+        while lo < hi {
+            let threshold = lo + (hi - lo) / 2;
+            dis.fill(i32::MAX);
+            dis[source] = 0;
+            dq.clear();
+            dq.push_back((source, 0));
+
+            let mut ok = false;
+            while let Some((x, d)) = dq.pop_front() {
+                if x == target {
+                    ok = true;
+                    break;
+                }
+                if d > dis[x] {
+                    continue;
+                }
+                for &(y, e_wt) in &g[x] {
+                    let wt = i32::from(e_wt > threshold);
+                    let new_dis = d + wt;
+                    if new_dis < dis[y] && new_dis <= k {
+                        dis[y] = new_dis;
+                        if wt == 0 {
+                            dq.push_front((y, new_dis));
+                        } else {
+                            dq.push_back((y, new_dis));
+                        }
+                    }
+                }
+            }
+
+            if ok {
+                hi = threshold;
+            } else {
+                lo = threshold + 1;
+            }
+        }
+
+        if lo > max_wt {
+            -1
+        } else {
+            lo
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3924](https://leetcode.cn/problems/minimum-threshold-path-with-limited-heavy-edges/description/) · [LeetCode #3924](https://leetcode.com/problems/minimum-threshold-path-with-limited-heavy-edges/description/)。

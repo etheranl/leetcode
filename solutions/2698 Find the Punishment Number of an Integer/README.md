@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-punishment-number-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-punishment-number-of-an-integer/description/) · [源码文件](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-punishment-number-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-punishment-number-of-an-integer/description/) | 源码：[JavaScript](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.js) · [Go](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.go) · [Rust](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2698 Find the Punishment Number of an Integer.js](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.js)
 
 ```javascript
@@ -139,9 +141,73 @@ function punishmentNumber(n) {
 }
 ```
 
+### Go
+
+> 源码：[2698 Find the Punishment Number of an Integer.go](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-punishment-number-of-an-integer/description/
+
+func punishmentNumber(n int) (ans int) {
+	var check func(string, int, int) bool
+	check = func(s string, i, x int) bool {
+		m := len(s)
+		if i >= m {
+			return x == 0
+		}
+		y := 0
+		for j := i; j < m; j++ {
+			y = y*10 + int(s[j]-'0')
+			if y > x {
+				break
+			}
+			if check(s, j+1, x-y) {
+				return true
+			}
+		}
+		return false
+	}
+	for i := 1; i <= n; i++ {
+		x := i * i
+		s := strconv.Itoa(x)
+		if check(s, 0, i) {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2698 Find the Punishment Number of an Integer.rs](./2698%20Find%20the%20Punishment%20Number%20of%20an%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-punishment-number-of-an-integer/description/
+
+impl Solution {
+    pub fn punishment_number(n: i32) -> i32 {
+        // A038206 - 1, See <https://oeis.org/A038206>.
+        const A038206_M1: &[u16; 28] = &[
+            8, 9, 35, 44, 54, 81, 90, 98, 99, 234, 296, 368, 369, 378, 413, 656, 674, 702, 755, 791, 908, 917, 944,
+            963, 989, 990, 998, 999,
+        ];
+
+        const RESULTS: &[u32; 29] = &[
+            1, 82, 182, 1_478, 3_503, 6_528, 13_252, 21_533, 31_334, 41_334, 96_559, 184_768, 320_929, 457_829,
+            601_470, 772_866, 1_204_515, 1_660_140, 2_154_349, 2_725_885, 3_353_149, 4_179_430, 5_022_154, 5_915_179,
+            6_844_475, 7_824_575, 8_806_656, 9_804_657, 10_804_657,
+        ];
+
+        RESULTS[A038206_M1.partition_point(|&x| x < n as u16)].cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2698](https://leetcode.cn/problems/find-the-punishment-number-of-an-integer/description/) · [LeetCode #2698](https://leetcode.com/problems/find-the-punishment-number-of-an-integer/description/)。

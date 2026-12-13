@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-subarray-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-subarray-elements-equal/description/) · [源码文件](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-subarray-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-subarray-elements-equal/description/) | 源码：[JavaScript](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.js) · [Go](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.go) · [Rust](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[3422 Minimum Operations to Make Subarray Elements Equal.js](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.js)
 
@@ -230,10 +232,133 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3422 Minimum Operations to Make Subarray Elements Equal.go](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-subarray-elements-equal/description/
+
+func minOperations(nums []int, k int) int64 {
+	l := redblacktree.New[int, int]()
+	r := redblacktree.New[int, int]()
+	merge := func(st *redblacktree.Tree[int, int], x, v int) {
+		c, _ := st.Get(x)
+		if c+v == 0 {
+			st.Remove(x)
+		} else {
+			st.Put(x, c+v)
+		}
+	}
+	var s1, s2, sz1, sz2 int
+	ans := math.MaxInt64
+	for i, x := range nums {
+		merge(l, x, 1)
+		s1 += x
+		y := l.Right().Key
+		merge(l, y, -1)
+		s1 -= y
+		merge(r, y, 1)
+		s2 += y
+		sz2++
+		if sz2-sz1 > 1 {
+			y = r.Left().Key
+			merge(r, y, -1)
+			s2 -= y
+			sz2--
+			merge(l, y, 1)
+			s1 += y
+			sz1++
+		}
+		if j := i - k + 1; j >= 0 {
+			ans = min(ans, s2-r.Left().Key*sz2+r.Left().Key*sz1-s1)
+			if _, ok := r.Get(nums[j]); ok {
+				merge(r, nums[j], -1)
+				s2 -= nums[j]
+				sz2--
+			} else {
+				merge(l, nums[j], -1)
+				s1 -= nums[j]
+				sz1--
+			}
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3422 Minimum Operations to Make Subarray Elements Equal.rs](./3422%20Minimum%20Operations%20to%20Make%20Subarray%20Elements%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-subarray-elements-equal/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i64 {
+        fn add(st: &mut BTreeMap<i32, usize>, x: i32, delta: isize) {
+            let entry = st.entry(x).or_insert(0);
+            let next = (*entry as isize) + delta;
+            if next <= 0 {
+                st.remove(&x);
+            } else {
+                *entry = next as usize;
+            }
+        }
+
+        let k = k as usize;
+        let mut l: BTreeMap<i32, usize> = BTreeMap::new();
+        let mut r: BTreeMap<i32, usize> = BTreeMap::new();
+        let (mut s1, mut s2, mut sz1, mut sz2) = (0i64, 0i64, 0i64, 0i64);
+        let mut ans = i64::MAX;
+
+        for (i, &x) in nums.iter().enumerate() {
+            add(&mut l, x, 1);
+            s1 += x as i64;
+            let y = *l.keys().next_back().unwrap();
+            add(&mut l, y, -1);
+            s1 -= y as i64;
+            add(&mut r, y, 1);
+            s2 += y as i64;
+            sz2 += 1;
+
+            if sz2 - sz1 > 1 {
+                let y = *r.keys().next().unwrap();
+                add(&mut r, y, -1);
+                s2 -= y as i64;
+                sz2 -= 1;
+                add(&mut l, y, 1);
+                s1 += y as i64;
+                sz1 += 1;
+            }
+
+            if i + 1 >= k {
+                let j = i + 1 - k;
+                let med = *r.keys().next().unwrap() as i64;
+                ans = ans.min(s2 - med * sz2 + med * sz1 - s1);
+                let out = nums[j];
+                if r.contains_key(&out) {
+                    add(&mut r, out, -1);
+                    s2 -= out as i64;
+                    sz2 -= 1;
+                } else {
+                    add(&mut l, out, -1);
+                    s1 -= out as i64;
+                    sz1 -= 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3422](https://leetcode.cn/problems/minimum-operations-to-make-subarray-elements-equal/description/) · [LeetCode #3422](https://leetcode.com/problems/minimum-operations-to-make-subarray-elements-equal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/put-marbles-in-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-marbles-in-bags/description/) · [源码文件](./2551%20Put%20Marbles%20in%20Bags.js)
+> [力扣中文题面](https://leetcode.cn/problems/put-marbles-in-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-marbles-in-bags/description/) | 源码：[JavaScript](./2551%20Put%20Marbles%20in%20Bags.js) · [Go](./2551%20Put%20Marbles%20in%20Bags.go) · [Rust](./2551%20Put%20Marbles%20in%20Bags.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2551 Put Marbles in Bags.js](./2551%20Put%20Marbles%20in%20Bags.js)
 
 ```javascript
@@ -121,9 +123,45 @@ function putMarbles(weights, k) {
 }
 ```
 
+### Go
+
+> 源码：[2551 Put Marbles in Bags.go](./2551%20Put%20Marbles%20in%20Bags.go)
+
+```go
+// @desc see:https://leetcode.com/problems/put-marbles-in-bags/description/
+
+func putMarbles(weights []int, k int) (ans int64) {
+	n := len(weights)
+	arr := make([]int, n-1)
+	for i, w := range weights[:n-1] {
+		arr[i] = w + weights[i+1]
+	}
+	sort.Ints(arr)
+	for i := 0; i < k-1; i++ {
+		ans += int64(arr[n-2-i] - arr[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2551 Put Marbles in Bags.rs](./2551%20Put%20Marbles%20in%20Bags.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/put-marbles-in-bags/description/
+
+impl Solution {
+    pub fn put_marbles(weights: Vec<i32>, k: i32) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2551](https://leetcode.cn/problems/put-marbles-in-bags/description/) · [LeetCode #2551](https://leetcode.com/problems/put-marbles-in-bags/description/)。

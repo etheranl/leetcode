@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rectangle-area/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-area/description/) · [源码文件](./223%20Rectangle%20Area.js)
+> [力扣中文题面](https://leetcode.cn/problems/rectangle-area/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-area/description/) | 源码：[JavaScript](./223%20Rectangle%20Area.js) · [Go](./223%20Rectangle%20Area.go) · [Rust](./223%20Rectangle%20Area.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[223 Rectangle Area.js](./223%20Rectangle%20Area.js)
 
 ```javascript
@@ -110,9 +112,55 @@ var computeArea = function (ax1, ay1, ax2, ay2, bx1, by1, bx2, by2) {
 };
 ```
 
+### Go
+
+> 源码：[223 Rectangle Area.go](./223%20Rectangle%20Area.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rectangle-area/description/
+
+func computeArea(ax1 int, ay1 int, ax2 int, ay2 int, bx1 int, by1 int, bx2 int, by2 int) int {
+	a := (ax2 - ax1) * (ay2 - ay1)
+	b := (bx2 - bx1) * (by2 - by1)
+	width := min(ax2, bx2) - max(ax1, bx1)
+	height := min(ay2, by2) - max(ay1, by1)
+	return a + b - max(height, 0)*max(width, 0)
+}
+```
+
+### Rust
+
+> 源码：[223 Rectangle Area.rs](./223%20Rectangle%20Area.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rectangle-area/description/
+
+impl Solution {
+    #[expect(clippy::many_single_char_names, clippy::too_many_arguments, reason = "required")]
+    pub fn compute_area(a: i32, b: i32, c: i32, d: i32, e: i32, f: i32, g: i32, h: i32) -> i32 {
+        let left = a.max(e);
+        let right = c.min(g);
+
+        if left < right {
+            let bottom = b.max(f);
+            let top = d.min(h);
+
+            if bottom < top {
+                (c - a) * (d - b) + (g - e) * (h - f) - (right - left) * (top - bottom)
+            } else {
+                (c - a) * (d - b) + (g - e) * (h - f)
+            }
+        } else {
+            (c - a) * (d - b) + (g - e) * (h - f)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #223](https://leetcode.cn/problems/rectangle-area/description/) · [LeetCode #223](https://leetcode.com/problems/rectangle-area/description/)。

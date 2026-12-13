@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`广度优先搜索`、`哈希表`、`字符串`、`回溯`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/brace-expansion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brace-expansion-ii/description/) · [源码文件](./1096%20Brace%20Expansion%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/brace-expansion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/brace-expansion-ii/description/) | 源码：[JavaScript](./1096%20Brace%20Expansion%20II.js) · [Go](./1096%20Brace%20Expansion%20II.go) · [Rust](./1096%20Brace%20Expansion%20II.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1096 Brace Expansion II.js](./1096%20Brace%20Expansion%20II.js)
 
 ```javascript
@@ -157,9 +159,71 @@ function braceExpansionII(expression) {
 }
 ```
 
+### Go
+
+> 源码：[1096 Brace Expansion II.go](./1096%20Brace%20Expansion%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/brace-expansion-ii/description/
+
+func braceExpansionII(expression string) []string {
+	s := map[string]struct{}{}
+	var dfs func(string)
+	dfs = func(exp string) {
+		j := strings.Index(exp, "}")
+		if j == -1 {
+			s[exp] = struct{}{}
+			return
+		}
+		i := strings.LastIndex(exp[:j], "{")
+		a, c := exp[:i], exp[j+1:]
+		for _, b := range strings.Split(exp[i+1:j], ",") {
+			dfs(a + b + c)
+		}
+	}
+	dfs(expression)
+	ans := make([]string, 0, len(s))
+	for k := range s {
+		ans = append(ans, k)
+	}
+	sort.Strings(ans)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1096 Brace Expansion II.rs](./1096%20Brace%20Expansion%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/brace-expansion-ii/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn brace_expansion_ii(expression: String) -> Vec<String> {
+        fn dfs(exp: String, s: &mut BTreeSet<String>) {
+            let Some(j) = exp.find('}') else {
+                s.insert(exp);
+                return;
+            };
+            let i = exp[..j].rfind('{').unwrap();
+            let a = &exp[..i];
+            let c = &exp[j + 1..];
+            for b in exp[i + 1..j].split(',') {
+                dfs(format!("{}{}{}", a, b, c), s);
+            }
+        }
+        let mut s = BTreeSet::new();
+        dfs(expression, &mut s);
+        s.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1096](https://leetcode.cn/problems/brace-expansion-ii/description/) · [LeetCode #1096](https://leetcode.com/problems/brace-expansion-ii/description/)。

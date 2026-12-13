@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`分治`、`前缀和`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-majority-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-majority-element-ii/description/) · [源码文件](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-majority-element-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-majority-element-ii/description/) | 源码：[JavaScript](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.js) · [Go](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.go) · [Rust](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3739 Count Subarrays With Majority Element II.js](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.js)
 
 ```javascript
@@ -163,9 +165,118 @@ function countMajoritySubarrays(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3739 Count Subarrays With Majority Element II.go](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-majority-element-ii/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{
+		n: n,
+		c: make([]int, n+1),
+	}
+}
+
+func (t *BinaryIndexedTree) update(x, delta int) {
+	for x <= t.n {
+		t.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (t *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += t.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func countMajoritySubarrays(nums []int, target int) int64 {
+	n := len(nums)
+	tree := NewBinaryIndexedTree(2*n + 1)
+	s := n + 1
+	tree.update(s, 1)
+	var ans int64
+	for _, x := range nums {
+		if x == target {
+			s++
+		} else {
+			s--
+		}
+		ans += int64(tree.query(s - 1))
+		tree.update(s, 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3739 Count Subarrays With Majority Element II.rs](./3739%20Count%20Subarrays%20With%20Majority%20Element%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-majority-element-ii/description/
+
+impl Solution {
+    pub fn count_majority_subarrays(nums: Vec<i32>, target: i32) -> i64 {
+        struct Fenwick {
+            n: usize,
+            c: Vec<i64>,
+        }
+        impl Fenwick {
+            fn new(n: usize) -> Self {
+                Self {
+                    n,
+                    c: vec![0; n + 1],
+                }
+            }
+            fn update(&mut self, mut x: usize, delta: i64) {
+                while x <= self.n {
+                    self.c[x] += delta;
+                    x += x & x.wrapping_neg();
+                }
+            }
+            fn query(&self, mut x: usize) -> i64 {
+                let mut s = 0;
+                while x > 0 {
+                    s += self.c[x];
+                    x -= x & x.wrapping_neg();
+                }
+                s
+            }
+        }
+
+        let n = nums.len();
+        let mut tree = Fenwick::new(2 * n + 1);
+        let mut s = n + 1;
+        tree.update(s, 1);
+        let mut ans = 0i64;
+        for x in nums {
+            if x == target {
+                s += 1;
+            } else {
+                s -= 1;
+            }
+            ans += tree.query(s - 1);
+            tree.update(s, 1);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3739](https://leetcode.cn/problems/count-subarrays-with-majority-element-ii/description/) · [LeetCode #3739](https://leetcode.com/problems/count-subarrays-with-majority-element-ii/description/)。

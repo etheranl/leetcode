@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`数组`、`欧拉路径`、`欧拉回路`、`半欧拉图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-arrangement-of-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-arrangement-of-pairs/description/) · [源码文件](./2097%20Valid%20Arrangement%20of%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-arrangement-of-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-arrangement-of-pairs/description/) | 源码：[JavaScript](./2097%20Valid%20Arrangement%20of%20Pairs.js) · [Go](./2097%20Valid%20Arrangement%20of%20Pairs.go) · [Rust](./2097%20Valid%20Arrangement%20of%20Pairs.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2097 Valid Arrangement of Pairs.js](./2097%20Valid%20Arrangement%20of%20Pairs.js)
 
 ```javascript
@@ -162,9 +164,112 @@ function validArrangement(pairs) {
 }
 ```
 
+### Go
+
+> 源码：[2097 Valid Arrangement of Pairs.go](./2097%20Valid%20Arrangement%20of%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-arrangement-of-pairs/description/
+
+func validArrangement(pairs [][]int) [][]int {
+	g := map[int][]int{}
+	indeg := map[int]int{}
+
+	for _, p := range pairs {
+		u, v := p[0], p[1]
+		g[u] = append(g[u], v)
+		indeg[v]++
+	}
+
+	start := pairs[0][0]
+	for u, vs := range g {
+		if len(vs) == indeg[u]+1 {
+			start = u
+			break
+		}
+	}
+
+	ans := [][]int{}
+	var dfs func(int)
+	dfs = func(u int) {
+		for len(g[u]) > 0 {
+			vs := g[u]
+			v := vs[len(vs)-1]
+			g[u] = vs[:len(vs)-1]
+			dfs(v)
+			ans = append(ans, []int{u, v})
+		}
+	}
+
+	dfs(start)
+
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2097 Valid Arrangement of Pairs.rs](./2097%20Valid%20Arrangement%20of%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-arrangement-of-pairs/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::slice::IterMut;
+
+impl Solution {
+    fn dfs(graph: &mut HashMap<i32, (u32, Vec<i32>)>, node: i32, result: &mut IterMut<Vec<i32>>) {
+        while let Some(child) = graph.get_mut(&node).and_then(|(_, nexts)| nexts.pop()) {
+            Self::dfs(graph, child, result);
+
+            result.next_back().unwrap().copy_from_slice(&[node, child]);
+        }
+
+        graph.remove(&node);
+    }
+
+    pub fn valid_arrangement(pairs: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut pairs = pairs;
+        let mut graph = HashMap::<_, (u32, Vec<_>)>::new();
+
+        for pair in &pairs {
+            let [from, to] = pair.as_slice().try_into().ok().unwrap();
+
+            match graph.entry(from) {
+                Entry::Occupied(entry) => entry.into_mut().1.push(to),
+                Entry::Vacant(entry) => {
+                    entry.insert((0, vec![to]));
+                }
+            }
+
+            match graph.entry(to) {
+                Entry::Occupied(entry) => entry.into_mut().0 += 1,
+                Entry::Vacant(entry) => {
+                    entry.insert((1, Vec::new()));
+                }
+            }
+        }
+
+        let start = graph
+            .iter()
+            .find_map(|(&node, (in_degree, nexts))| (nexts.len() as u32 > *in_degree).then_some(node))
+            .unwrap_or_else(|| pairs[0][0]);
+
+        Self::dfs(&mut graph, start, &mut pairs.iter_mut());
+
+        pairs
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2097](https://leetcode.cn/problems/valid-arrangement-of-pairs/description/) · [LeetCode #2097](https://leetcode.com/problems/valid-arrangement-of-pairs/description/)。

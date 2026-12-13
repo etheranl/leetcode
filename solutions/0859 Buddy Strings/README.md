@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/buddy-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/buddy-strings/description/) · [源码文件](./859%20Buddy%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/buddy-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/buddy-strings/description/) | 源码：[JavaScript](./859%20Buddy%20Strings.js) · [Go](./859%20Buddy%20Strings.go) · [Rust](./859%20Buddy%20Strings.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[859 Buddy Strings.js](./859%20Buddy%20Strings.js)
 
 ```javascript
@@ -133,9 +135,85 @@ function buddyStrings(s, goal) {
 }
 ```
 
+### Go
+
+> 源码：[859 Buddy Strings.go](./859%20Buddy%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/buddy-strings/description/
+
+func buddyStrings(s string, goal string) bool {
+	m, n := len(s), len(goal)
+	if m != n {
+		return false
+	}
+	diff := 0
+	cnt1 := make([]int, 26)
+	cnt2 := make([]int, 26)
+	for i := 0; i < n; i++ {
+		cnt1[s[i]-'a']++
+		cnt2[goal[i]-'a']++
+		if s[i] != goal[i] {
+			diff++
+		}
+	}
+	f := false
+	for i := 0; i < 26; i++ {
+		if cnt1[i] != cnt2[i] {
+			return false
+		}
+		if cnt1[i] > 1 {
+			f = true
+		}
+	}
+	return diff == 2 || (diff == 0 && f)
+}
+```
+
+### Rust
+
+> 源码：[859 Buddy Strings.rs](./859%20Buddy%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/buddy-strings/description/
+
+impl Solution {
+    pub fn buddy_strings(s: String, goal: String) -> bool {
+        if s.len() == goal.len() {
+            let mut iter = s.bytes().zip(goal.bytes());
+
+            while let Some((lhs_1, rhs_1)) = iter.next() {
+                if lhs_1 != rhs_1 {
+                    while let Some((lhs_2, rhs_2)) = iter.next() {
+                        if lhs_2 != rhs_2 {
+                            return lhs_1 == rhs_2 && lhs_2 == rhs_1 && iter.all(|(lhs, rhs)| lhs == rhs);
+                        }
+                    }
+
+                    return false;
+                }
+            }
+
+            let mut count = [false; 26];
+
+            for c in s.bytes() {
+                if let value @ false = &mut count[usize::from(c) - usize::from(b'a')] {
+                    *value = true;
+                } else {
+                    return true;
+                }
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #859](https://leetcode.cn/problems/buddy-strings/description/) · [LeetCode #859](https://leetcode.com/problems/buddy-strings/description/)。

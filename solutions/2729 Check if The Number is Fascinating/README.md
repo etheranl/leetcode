@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-the-number-is-fascinating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-number-is-fascinating/description/) · [源码文件](./2729%20Check%20if%20The%20Number%20is%20Fascinating.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-the-number-is-fascinating/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-the-number-is-fascinating/description/) | 源码：[JavaScript](./2729%20Check%20if%20The%20Number%20is%20Fascinating.js) · [Go](./2729%20Check%20if%20The%20Number%20is%20Fascinating.go) · [Rust](./2729%20Check%20if%20The%20Number%20is%20Fascinating.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2729 Check if The Number is Fascinating.js](./2729%20Check%20if%20The%20Number%20is%20Fascinating.js)
 
 ```javascript
@@ -99,9 +101,54 @@ function isFascinating(n) {
 }
 ```
 
+### Go
+
+> 源码：[2729 Check if The Number is Fascinating.go](./2729%20Check%20if%20The%20Number%20is%20Fascinating.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-the-number-is-fascinating/description/
+
+func isFascinating(n int) bool {
+	s := strconv.Itoa(n) + strconv.Itoa(n*2) + strconv.Itoa(n*3)
+	cnt := [10]int{}
+	for _, c := range s {
+		cnt[c-'0']++
+		if cnt[c-'0'] > 1 {
+			return false
+		}
+	}
+	return cnt[0] == 0 && len(s) == 9
+}
+```
+
+### Rust
+
+> 源码：[2729 Check if The Number is Fascinating.rs](./2729%20Check%20if%20The%20Number%20is%20Fascinating.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-the-number-is-fascinating/description/
+
+impl Solution {
+    pub fn is_fascinating(n: i32) -> bool {
+        let s = format!("{}{}{}", n, n * 2, n * 3);
+
+        let mut cnt = vec![0; 10];
+        for c in s.chars() {
+            let t = (c as usize) - ('0' as usize);
+            cnt[t] += 1;
+            if cnt[t] > 1 {
+                return false;
+            }
+        }
+
+        cnt[0] == 0 && s.len() == 9
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2729](https://leetcode.cn/problems/check-if-the-number-is-fascinating/description/) · [LeetCode #2729](https://leetcode.com/problems/check-if-the-number-is-fascinating/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-triangle-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-triangle-number/description/) · [源码文件](./611%20Valid%20Triangle%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-triangle-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-triangle-number/description/) | 源码：[JavaScript](./611%20Valid%20Triangle%20Number.js) · [Go](./611%20Valid%20Triangle%20Number.go) · [Rust](./611%20Valid%20Triangle%20Number.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[611 Valid Triangle Number.js](./611%20Valid%20Triangle%20Number.js)
 
 ```javascript
@@ -132,9 +134,68 @@ var triangleNumber = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[611 Valid Triangle Number.go](./611%20Valid%20Triangle%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-triangle-number/description/
+
+func triangleNumber(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	ans := 0
+	for i := 0; i < n-2; i++ {
+		for j := i + 1; j < n-1; j++ {
+			sum := nums[i] + nums[j]
+			k := sort.SearchInts(nums[j+1:], sum) + j + 1 - 1
+			if k > j {
+				ans += k - j
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[611 Valid Triangle Number.rs](./611%20Valid%20Triangle%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-triangle-number/description/
+
+impl Solution {
+    pub fn triangle_number(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        let n = nums.len();
+        let mut ans = 0;
+        for i in 0..n.saturating_sub(2) {
+            for j in i + 1..n.saturating_sub(1) {
+                let sum = nums[i] + nums[j];
+                let mut left = j + 1;
+                let mut right = n;
+                while left < right {
+                    let mid = (left + right) / 2;
+                    if nums[mid] < sum {
+                        left = mid + 1;
+                    } else {
+                        right = mid;
+                    }
+                }
+                if left > j + 1 {
+                    ans += (left - 1 - j) as i32;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #611](https://leetcode.cn/problems/valid-triangle-number/description/) · [LeetCode #611](https://leetcode.com/problems/valid-triangle-number/description/)。

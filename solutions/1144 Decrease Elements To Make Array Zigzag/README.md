@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decrease-elements-to-make-array-zigzag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrease-elements-to-make-array-zigzag/description/) · [源码文件](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.js)
+> [力扣中文题面](https://leetcode.cn/problems/decrease-elements-to-make-array-zigzag/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrease-elements-to-make-array-zigzag/description/) | 源码：[JavaScript](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.js) · [Go](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.go) · [Rust](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1144 Decrease Elements To Make Array Zigzag.js](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.js)
 
 ```javascript
@@ -110,9 +112,86 @@ function movesToMakeZigzag(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1144 Decrease Elements To Make Array Zigzag.go](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decrease-elements-to-make-array-zigzag/description/
+
+func movesToMakeZigzag(nums []int) int {
+	ans := [2]int{}
+	n := len(nums)
+	for i := 0; i < 2; i++ {
+		for j := i; j < n; j += 2 {
+			d := 0
+			if j > 0 {
+				d = max(d, nums[j]-nums[j-1]+1)
+			}
+			if j < n-1 {
+				d = max(d, nums[j]-nums[j+1]+1)
+			}
+			ans[i] += d
+		}
+	}
+	return min(ans[0], ans[1])
+}
+```
+
+### Rust
+
+> 源码：[1144 Decrease Elements To Make Array Zigzag.rs](./1144%20Decrease%20Elements%20To%20Make%20Array%20Zigzag.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decrease-elements-to-make-array-zigzag/description/
+
+impl Solution {
+    fn update_candidate(upper_bound: i32, middle: i32, target: &mut i32) {
+        if middle >= upper_bound {
+            *target += middle - (upper_bound - 1);
+        }
+    }
+
+    pub fn moves_to_make_zigzag(nums: Vec<i32>) -> i32 {
+        let mut candidate_1 = 0;
+        let mut candidate_2 = 0;
+        let mut iter = nums.into_iter();
+        let mut left = i32::MAX;
+        let mut middle = iter.next().unwrap();
+
+        loop {
+            if let Some(right) = iter.next() {
+                Self::update_candidate(left.min(right), middle, &mut candidate_1);
+
+                left = middle;
+                middle = right;
+            } else {
+                Self::update_candidate(left, middle, &mut candidate_1);
+
+                break;
+            }
+
+            if let Some(right) = iter.next() {
+                Self::update_candidate(left.min(right), middle, &mut candidate_2);
+
+                left = middle;
+                middle = right;
+            } else {
+                Self::update_candidate(left, middle, &mut candidate_2);
+
+                break;
+            }
+        }
+
+        candidate_1.min(candidate_2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1144](https://leetcode.cn/problems/decrease-elements-to-make-array-zigzag/description/) · [LeetCode #1144](https://leetcode.com/problems/decrease-elements-to-make-array-zigzag/description/)。

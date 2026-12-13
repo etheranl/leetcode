@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-vii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-vii/description/) · [源码文件](./1690%20Stone%20Game%20VII.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-vii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-vii/description/) | 源码：[JavaScript](./1690%20Stone%20Game%20VII.js) · [Go](./1690%20Stone%20Game%20VII.go) · [Rust](./1690%20Stone%20Game%20VII.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1690 Stone Game VII.js](./1690%20Stone%20Game%20VII.js)
 
 ```javascript
@@ -142,9 +144,75 @@ function stoneGameVII(stones) {
 }
 ```
 
+### Go
+
+> 源码：[1690 Stone Game VII.go](./1690%20Stone%20Game%20VII.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-vii/description/
+
+func stoneGameVII(stones []int) int {
+	n := len(stones)
+	s := make([]int, n+1)
+	f := make([][]int, n)
+	for i, x := range stones {
+		s[i+1] = s[i] + x
+		f[i] = make([]int, n)
+	}
+	var dfs func(int, int) int
+	dfs = func(i, j int) int {
+		if i > j {
+			return 0
+		}
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		a := s[j+1] - s[i+1] - dfs(i+1, j)
+		b := s[j] - s[i] - dfs(i, j-1)
+		f[i][j] = max(a, b)
+		return f[i][j]
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[1690 Stone Game VII.rs](./1690%20Stone%20Game%20VII.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-vii/description/
+
+impl Solution {
+    pub fn stone_game_vii(stones: Vec<i32>) -> i32 {
+        let mut stones = stones;
+        let n = stones.len();
+        let mut cache = vec![0; n].into_boxed_slice();
+        let mut sum = 0;
+
+        for stone in &mut stones {
+            sum += *stone;
+            *stone = sum;
+        }
+
+        for length in 2..=n {
+            for start in 0..=n - length {
+                let left_sum = stones[start + length - 2] - stones.get(start.wrapping_sub(1)).copied().unwrap_or(0);
+                let right_sum = stones[start + length - 1] - stones[start];
+
+                cache[start] = (left_sum - cache[start]).max(right_sum - cache[start + 1]);
+            }
+        }
+
+        cache[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1690](https://leetcode.cn/problems/stone-game-vii/description/) · [LeetCode #1690](https://leetcode.com/problems/stone-game-vii/description/)。

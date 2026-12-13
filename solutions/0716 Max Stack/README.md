@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`链表`、`双向链表`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-stack/description/) · [源码文件](./716%20Max%20Stack.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-stack/description/) | 源码：[JavaScript](./716%20Max%20Stack.js) · [Go](./716%20Max%20Stack.go) · [Rust](./716%20Max%20Stack.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[716 Max Stack.js](./716%20Max%20Stack.js)
 
@@ -235,10 +237,159 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[716 Max Stack.go](./716%20Max%20Stack.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-stack/description/
+
+import "container/heap"
+
+type maxStackNode struct {
+	val int
+	id  int
+}
+
+type maxStackHeap []maxStackNode
+
+func (h maxStackHeap) Len() int { return len(h) }
+func (h maxStackHeap) Less(i, j int) bool {
+	if h[i].val != h[j].val {
+		return h[i].val > h[j].val
+	}
+	return h[i].id > h[j].id
+}
+func (h maxStackHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *maxStackHeap) Push(x interface{}) { *h = append(*h, x.(maxStackNode)) }
+func (h *maxStackHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	item := old[n-1]
+	*h = old[:n-1]
+	return item
+}
+
+type MaxStack struct {
+	stack   []maxStackNode
+	maxHeap maxStackHeap
+	nodeId  int
+	deleted map[int]bool
+}
+
+func Constructor() MaxStack {
+	return MaxStack{
+		deleted: make(map[int]bool),
+	}
+}
+
+func (this *MaxStack) cleanStack() {
+	for len(this.stack) > 0 && this.deleted[this.stack[len(this.stack)-1].id] {
+		this.stack = this.stack[:len(this.stack)-1]
+	}
+}
+
+func (this *MaxStack) cleanMaxHeap() {
+	for len(this.maxHeap) > 0 && this.deleted[this.maxHeap[0].id] {
+		heap.Pop(&this.maxHeap)
+	}
+}
+
+func (this *MaxStack) Push(x int) {
+	node := maxStackNode{val: x, id: this.nodeId}
+	this.nodeId++
+	this.stack = append(this.stack, node)
+	heap.Push(&this.maxHeap, node)
+}
+
+func (this *MaxStack) Pop() int {
+	this.cleanStack()
+	node := this.stack[len(this.stack)-1]
+	this.stack = this.stack[:len(this.stack)-1]
+	this.deleted[node.id] = true
+	return node.val
+}
+
+func (this *MaxStack) Top() int {
+	this.cleanStack()
+	return this.stack[len(this.stack)-1].val
+}
+
+func (this *MaxStack) PeekMax() int {
+	this.cleanMaxHeap()
+	return this.maxHeap[0].val
+}
+
+func (this *MaxStack) PopMax() int {
+	this.cleanMaxHeap()
+	node := heap.Pop(&this.maxHeap).(maxStackNode)
+	this.deleted[node.id] = true
+	return node.val
+}
+```
+
+### Rust
+
+> 源码：[716 Max Stack.rs](./716%20Max%20Stack.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-stack/description/
+
+use std::i32;
+
+#[derive(Default)]
+struct MaxStack {
+    vec: Vec<i32>,
+}
+
+impl MaxStack {
+    fn new() -> Self {
+        MaxStack { vec: vec![] }
+    }
+
+    fn push(&mut self, x: i32) {
+        self.vec.push(x);
+    }
+
+    fn pop(&mut self) -> i32 {
+        self.vec.pop().unwrap()
+    }
+
+    fn top(&self) -> i32 {
+        *self.vec.last().unwrap()
+    }
+
+    fn peek_max(&self) -> i32 {
+        let mut max = self.top();
+        for &x in &self.vec {
+            max = i32::max(max, x);
+        }
+        max
+    }
+
+    fn pop_max(&mut self) -> i32 {
+        let mut index = self.vec.len() - 1;
+        let mut max = self.top();
+        let n = self.vec.len();
+        for i in 0..n {
+            let j = n - 1 - i;
+            let x = self.vec[j];
+            if x > max {
+                max = x;
+                index = j;
+            }
+        }
+        self.vec.remove(index);
+        max
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #716](https://leetcode.cn/problems/max-stack/description/) · [LeetCode #716](https://leetcode.com/problems/max-stack/description/)。

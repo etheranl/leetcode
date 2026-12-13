@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-node-to-path-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-node-to-path-in-tree/description/) · [源码文件](./2277%20Closest%20Node%20to%20Path%20in%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-node-to-path-in-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-node-to-path-in-tree/description/) | 源码：[JavaScript](./2277%20Closest%20Node%20to%20Path%20in%20Tree.js) · [Go](./2277%20Closest%20Node%20to%20Path%20in%20Tree.go) · [Rust](./2277%20Closest%20Node%20to%20Path%20in%20Tree.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2277 Closest Node to Path in Tree.js](./2277%20Closest%20Node%20to%20Path%20in%20Tree.js)
 
 ```javascript
@@ -170,10 +172,159 @@ var closestNode = function(n, edges, query) {
 };
 ```
 
+### Go
+
+> 源码：[2277 Closest Node to Path in Tree.go](./2277%20Closest%20Node%20to%20Path%20in%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-node-to-path-in-tree/description/
+
+func closestNode(n int, edges [][]int, query [][]int) []int {
+	graph := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		graph[a] = append(graph[a], b)
+		graph[b] = append(graph[b], a)
+	}
+
+	depths := make([]int, n)
+	binaryParents := make([][16]int, n)
+	var parents []int
+
+	var dfs func(node, depth int)
+	dfs = func(node, depth int) {
+		depths[node] = depth
+		for bit := 0; bit < 16; bit++ {
+			if (1 << bit) <= len(parents) {
+				binaryParents[node][bit] = parents[len(parents)-(1<<bit)]
+			}
+		}
+		parents = append(parents, node)
+		for _, next := range graph[node] {
+			if len(parents) >= 2 && next == parents[len(parents)-2] {
+				continue
+			}
+			dfs(next, depth+1)
+		}
+		parents = parents[:len(parents)-1]
+	}
+
+	dfs(0, 0)
+
+	getKthParent := func(node, k int) int {
+		for bit := 0; k > 0; bit++ {
+			if k&(1<<bit) != 0 {
+				node = binaryParents[node][bit]
+				k &^= 1 << bit
+			}
+		}
+		return node
+	}
+
+	lca := func(a, b int) int {
+		if depths[a] > depths[b] {
+			a, b = b, a
+		}
+		b = getKthParent(b, depths[b]-depths[a])
+		if a == b {
+			return a
+		}
+		for i := 15; i >= 0; i-- {
+			if binaryParents[a][i] != binaryParents[b][i] {
+				a = binaryParents[a][i]
+				b = binaryParents[b][i]
+			}
+		}
+		return binaryParents[a][0]
+	}
+
+	ans := make([]int, len(query))
+	for i, q := range query {
+		a, b, target := q[0], q[1], q[2]
+		cands := [3]int{lca(a, b), lca(a, target), lca(b, target)}
+		deepest := cands[0]
+		for _, c := range cands[1:] {
+			if depths[c] > depths[deepest] {
+				deepest = c
+			}
+		}
+		ans[i] = deepest
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2277 Closest Node to Path in Tree.rs](./2277%20Closest%20Node%20to%20Path%20in%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-node-to-path-in-tree/description/
+
+impl Solution {
+    pub fn closest_node(n: i32, edges: Vec<Vec<i32>>, query: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in &edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+        }
+        const LOG: usize = 16;
+        let mut depths = vec![0usize; n];
+        let mut up = vec![[0usize; LOG]; n];
+        let mut stack = vec![(0usize, 0usize)];
+        while let Some((u, p)) = stack.pop() {
+            up[u][0] = p;
+            for bit in 1..LOG {
+                up[u][bit] = up[up[u][bit - 1]][bit - 1];
+            }
+            for &v in &g[u] {
+                if v != p {
+                    depths[v] = depths[u] + 1;
+                    stack.push((v, u));
+                }
+            }
+        }
+
+        let lca = |mut a: usize, mut b: usize| -> usize {
+            if depths[a] < depths[b] {
+                std::mem::swap(&mut a, &mut b);
+            }
+            let diff = depths[a] - depths[b];
+            for bit in 0..LOG {
+                if (diff >> bit) & 1 == 1 {
+                    a = up[a][bit];
+                }
+            }
+            if a == b {
+                return a;
+            }
+            for bit in (0..LOG).rev() {
+                if up[a][bit] != up[b][bit] {
+                    a = up[a][bit];
+                    b = up[b][bit];
+                }
+            }
+            up[a][0]
+        };
+
+        query
+            .into_iter()
+            .map(|item| {
+                let (a, b, q) = (item[0] as usize, item[1] as usize, item[2] as usize);
+                let candidates = [lca(a, b), lca(a, q), lca(b, q)];
+                *candidates.iter().max_by_key(|&&c| depths[c]).unwrap() as i32
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2277](https://leetcode.cn/problems/closest-node-to-path-in-tree/description/) · [LeetCode #2277](https://leetcode.com/problems/closest-node-to-path-in-tree/description/)。

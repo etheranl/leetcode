@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/even-number-of-knight-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/even-number-of-knight-moves/description/) · [源码文件](./3996%20Even%20Number%20of%20Knight%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/even-number-of-knight-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/even-number-of-knight-moves/description/) | 源码：[JavaScript](./3996%20Even%20Number%20of%20Knight%20Moves.js) · [Go](./3996%20Even%20Number%20of%20Knight%20Moves.go) · [Rust](./3996%20Even%20Number%20of%20Knight%20Moves.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3996 Even Number of Knight Moves.js](./3996%20Even%20Number%20of%20Knight%20Moves.js)
 
 ```javascript
@@ -123,9 +125,36 @@ function canReach(start, target) {
 }
 ```
 
+### Go
+
+> 源码：[3996 Even Number of Knight Moves.go](./3996%20Even%20Number%20of%20Knight%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/even-number-of-knight-moves/description/
+
+func canReach(start []int, target []int) bool {
+	return (start[0]+start[1])%2 == (target[0]+target[1])%2
+}
+```
+
+### Rust
+
+> 源码：[3996 Even Number of Knight Moves.rs](./3996%20Even%20Number%20of%20Knight%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/even-number-of-knight-moves/description/
+
+impl Solution {
+    pub fn can_reach(start: Vec<i32>, target: Vec<i32>) -> bool {
+        start.iter().zip(target).map(|(lhs, rhs)| lhs - rhs).sum::<i32>() & 1 == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3996](https://leetcode.cn/problems/even-number-of-knight-moves/description/) · [LeetCode #3996](https://leetcode.com/problems/even-number-of-knight-moves/description/)。

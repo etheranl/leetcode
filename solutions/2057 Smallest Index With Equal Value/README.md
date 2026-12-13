@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-index-with-equal-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-index-with-equal-value/description/) · [源码文件](./2057%20Smallest%20Index%20With%20Equal%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-index-with-equal-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-index-with-equal-value/description/) | 源码：[JavaScript](./2057%20Smallest%20Index%20With%20Equal%20Value.js) · [Go](./2057%20Smallest%20Index%20With%20Equal%20Value.go) · [Rust](./2057%20Smallest%20Index%20With%20Equal%20Value.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2057 Smallest Index With Equal Value.js](./2057%20Smallest%20Index%20With%20Equal%20Value.js)
 
 ```javascript
@@ -125,9 +127,45 @@ function smallestEqual(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2057 Smallest Index With Equal Value.go](./2057%20Smallest%20Index%20With%20Equal%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-index-with-equal-value/description/
+
+func smallestEqual(nums []int) int {
+	for i, x := range nums {
+		if i%10 == x {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2057 Smallest Index With Equal Value.rs](./2057%20Smallest%20Index%20With%20Equal%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-index-with-equal-value/description/
+
+impl Solution {
+    pub fn smallest_equal(nums: Vec<i32>) -> i32 {
+        for (i, &x) in nums.iter().enumerate() {
+            if i % 10 == x as usize {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2057](https://leetcode.cn/problems/smallest-index-with-equal-value/description/) · [LeetCode #2057](https://leetcode.com/problems/smallest-index-with-equal-value/description/)。

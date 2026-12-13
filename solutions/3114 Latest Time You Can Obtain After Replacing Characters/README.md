@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/latest-time-you-can-obtain-after-replacing-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/latest-time-you-can-obtain-after-replacing-characters/description/) · [源码文件](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/latest-time-you-can-obtain-after-replacing-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/latest-time-you-can-obtain-after-replacing-characters/description/) | 源码：[JavaScript](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.js) · [Go](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.go) · [Rust](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3114 Latest Time You Can Obtain After Replacing Characters.js](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.js)
 
 ```javascript
@@ -123,9 +125,72 @@ function findLatestTime(s) {
 }
 ```
 
+### Go
+
+> 源码：[3114 Latest Time You Can Obtain After Replacing Characters.go](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/latest-time-you-can-obtain-after-replacing-characters/description/
+
+func findLatestTime(s string) string {
+	for h := 11; ; h-- {
+		for m := 59; m >= 0; m-- {
+			t := fmt.Sprintf("%02d:%02d", h, m)
+			ok := true
+			for i := 0; i < len(s); i++ {
+				if s[i] != '?' && s[i] != t[i] {
+					ok = false
+					break
+				}
+			}
+			if ok {
+				return t
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3114 Latest Time You Can Obtain After Replacing Characters.rs](./3114%20Latest%20Time%20You%20Can%20Obtain%20After%20Replacing%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/latest-time-you-can-obtain-after-replacing-characters/description/
+
+impl Solution {
+    pub fn find_latest_time(s: String) -> String {
+        let mut s = s.into_bytes();
+        let [h0, h1, _, m0, m1] = <&mut [_; 5]>::try_from(s.as_mut_slice()).ok().unwrap();
+
+        if *h0 == b'?' {
+            if *h1 == b'?' {
+                *h0 = b'1';
+                *h1 = b'1';
+            } else {
+                *h0 = b'0' + u8::from(*h1 < b'2');
+            }
+        } else if *h1 == b'?' {
+            *h1 = b'9' - (*h0 - b'0') * 8;
+        }
+
+        if m0 == &b'?' {
+            *m0 = b'5';
+        }
+
+        if m1 == &b'?' {
+            *m1 = b'9';
+        }
+
+        String::from_utf8(s).ok().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3114](https://leetcode.cn/problems/latest-time-you-can-obtain-after-replacing-characters/description/) · [LeetCode #3114](https://leetcode.com/problems/latest-time-you-can-obtain-after-replacing-characters/description/)。

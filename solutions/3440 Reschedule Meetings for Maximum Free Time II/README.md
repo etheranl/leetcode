@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/description/) · [源码文件](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/description/) | 源码：[JavaScript](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.js) · [Go](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.go) · [Rust](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.rs)
 
 ## 题目描述
 
@@ -203,6 +203,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3440 Reschedule Meetings for Maximum Free Time II.js](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.js)
 
 ```javascript
@@ -244,9 +246,103 @@ function maxFreeTime(eventTime, startTime, endTime) {
 }
 ```
 
+### Go
+
+> 源码：[3440 Reschedule Meetings for Maximum Free Time II.go](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/description/
+
+func maxFreeTime(eventTime int, startTime []int, endTime []int) int {
+	n := len(startTime)
+	pre := make([]int, n)
+	suf := make([]int, n)
+
+	pre[0] = startTime[0]
+	suf[n-1] = eventTime - endTime[n-1]
+
+	for i := 1; i < n; i++ {
+		pre[i] = max(pre[i-1], startTime[i]-endTime[i-1])
+	}
+
+	for i := n - 2; i >= 0; i-- {
+		suf[i] = max(suf[i+1], startTime[i+1]-endTime[i])
+	}
+
+	ans := 0
+	for i := 0; i < n; i++ {
+		l := 0
+		if i > 0 {
+			l = endTime[i-1]
+		}
+		r := eventTime
+		if i < n-1 {
+			r = startTime[i+1]
+		}
+		w := endTime[i] - startTime[i]
+		ans = max(ans, r-l-w)
+
+		if i > 0 && pre[i-1] >= w {
+			ans = max(ans, r-l)
+		} else if i+1 < n && suf[i+1] >= w {
+			ans = max(ans, r-l)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3440 Reschedule Meetings for Maximum Free Time II.rs](./3440%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/description/
+
+impl Solution {
+    pub fn max_free_time(event_time: i32, start_time: Vec<i32>, end_time: Vec<i32>) -> i32 {
+        let n = start_time.len();
+        let mut pre = vec![0; n];
+        let mut suf = vec![0; n];
+
+        pre[0] = start_time[0];
+        suf[n - 1] = event_time - end_time[n - 1];
+
+        for i in 1..n {
+            pre[i] = pre[i - 1].max(start_time[i] - end_time[i - 1]);
+        }
+
+        for i in (0..n - 1).rev() {
+            suf[i] = suf[i + 1].max(start_time[i + 1] - end_time[i]);
+        }
+
+        let mut ans = 0;
+        for i in 0..n {
+            let l = if i == 0 { 0 } else { end_time[i - 1] };
+            let r = if i == n - 1 {
+                event_time
+            } else {
+                start_time[i + 1]
+            };
+            let w = end_time[i] - start_time[i];
+            ans = ans.max(r - l - w);
+
+            if i > 0 && pre[i - 1] >= w {
+                ans = ans.max(r - l);
+            } else if i + 1 < n && suf[i + 1] >= w {
+                ans = ans.max(r - l);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3440](https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-ii/description/) · [LeetCode #3440](https://leetcode.com/problems/reschedule-meetings-for-maximum-free-time-ii/description/)。

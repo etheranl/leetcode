@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-achievable-transfer-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/description/) · [源码文件](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-achievable-transfer-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/description/) | 源码：[JavaScript](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.js) · [Go](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.go) · [Rust](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1601 Maximum Number of Achievable Transfer Requests.js](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.js)
 
 ```javascript
@@ -159,9 +161,77 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[1601 Maximum Number of Achievable Transfer Requests.go](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/description/
+
+func maximumRequests(n int, requests [][]int) (ans int) {
+	m := len(requests)
+	check := func(mask int) bool {
+		cnt := make([]int, n)
+		for i, r := range requests {
+			if mask>>i&1 == 1 {
+				f, t := r[0], r[1]
+				cnt[f]--
+				cnt[t]++
+			}
+		}
+		for _, v := range cnt {
+			if v != 0 {
+				return false
+			}
+		}
+		return true
+	}
+	for mask := 0; mask < 1<<m; mask++ {
+		cnt := bits.OnesCount(uint(mask))
+		if ans < cnt && check(mask) {
+			ans = cnt
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1601 Maximum Number of Achievable Transfer Requests.rs](./1601%20Maximum%20Number%20of%20Achievable%20Transfer%20Requests.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/description/
+
+impl Solution {
+    pub fn maximum_requests(n: i32, requests: Vec<Vec<i32>>) -> i32 {
+        let mut dp = vec![0; n as usize];
+        let i = 0;
+        Self::dfs_helper(&mut dp, n as usize, &requests, i)
+    }
+
+    fn dfs_helper(dp: &mut Vec<i32>, _n: usize, requests: &Vec<Vec<i32>>, i: usize) -> i32 {
+        if i == requests.len() {
+            return if dp.iter().all(|&x| x == 0) {
+                0
+            } else {
+                i32::MIN
+            };
+        }
+        dp[requests[i][0] as usize] -= 1;
+        dp[requests[i][1] as usize] += 1;
+        let take = 1 + Self::dfs_helper(dp, _n, requests, i + 1);
+        dp[requests[i][0] as usize] += 1;
+        dp[requests[i][1] as usize] -= 1;
+        take.max(Self::dfs_helper(dp, _n, requests, i + 1))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1601](https://leetcode.cn/problems/maximum-number-of-achievable-transfer-requests/description/) · [LeetCode #1601](https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/description/)。

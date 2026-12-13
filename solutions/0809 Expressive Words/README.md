@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/expressive-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/expressive-words/description/) · [源码文件](./809%20Expressive%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/expressive-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/expressive-words/description/) | 源码：[JavaScript](./809%20Expressive%20Words.js) · [Go](./809%20Expressive%20Words.go) · [Rust](./809%20Expressive%20Words.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[809 Expressive Words.js](./809%20Expressive%20Words.js)
 
 ```javascript
@@ -155,10 +157,127 @@ function verify(s, word) {
 }
 ```
 
+### Go
+
+> 源码：[809 Expressive Words.go](./809%20Expressive%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/expressive-words/description/
+
+func expressiveWords(s string, words []string) (ans int) {
+	check := func(s, t string) bool {
+		m, n := len(s), len(t)
+		if n > m {
+			return false
+		}
+		i, j := 0, 0
+		for i < m && j < n {
+			if s[i] != t[j] {
+				return false
+			}
+			k := i
+			for k < m && s[k] == s[i] {
+				k++
+			}
+			c1 := k - i
+			i, k = k, j
+			for k < n && t[k] == t[j] {
+				k++
+			}
+			c2 := k - j
+			j = k
+			if c1 < c2 || (c1 != c2 && c1 < 3) {
+				return false
+			}
+		}
+		return i == m && j == n
+	}
+	for _, t := range words {
+		if check(s, t) {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[809 Expressive Words.rs](./809%20Expressive%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/expressive-words/description/
+
+use std::{iter, mem};
+
+impl Solution {
+    fn iter_groups(s: &[u8]) -> impl Iterator<Item = (u8, u8)> + '_ {
+        let mut base_iter = s.iter();
+        let mut prev = *base_iter.next().unwrap();
+        let mut length = 1;
+
+        iter::from_fn(move || {
+            if length == 0 {
+                None
+            } else {
+                loop {
+                    if let Some(&c) = base_iter.next() {
+                        if c == prev {
+                            length += 1;
+                        } else {
+                            return Some((mem::replace(&mut prev, c), mem::replace(&mut length, 1)));
+                        }
+                    } else {
+                        return Some((prev, mem::replace(&mut length, 0)));
+                    }
+                }
+            }
+        })
+    }
+
+    pub fn expressive_words(s: String, words: Vec<String>) -> i32 {
+        let s_groups = Self::iter_groups(s.as_bytes()).collect::<Vec<_>>();
+        let mut result = 0;
+
+        for word in &words {
+            let mut base_iter = s_groups.iter();
+            let mut word_iter = Self::iter_groups(word.as_bytes());
+
+            loop {
+                match (base_iter.next(), word_iter.next()) {
+                    (None, None) => {
+                        result += 1;
+
+                        break;
+                    }
+                    (None, Some(_)) | (Some(_), None) => break,
+                    (Some(&(base_letter, base_count)), Some((word_letter, word_count))) => {
+                        if base_letter != word_letter {
+                            break;
+                        }
+
+                        if base_count < 3 {
+                            if base_count != word_count {
+                                break;
+                            }
+                        } else if base_count < word_count {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #809](https://leetcode.cn/problems/expressive-words/description/) · [LeetCode #809](https://leetcode.com/problems/expressive-words/description/)。

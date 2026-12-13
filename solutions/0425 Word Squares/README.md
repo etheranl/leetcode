@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-squares/description/) · [源码文件](./425%20Word%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-squares/description/) | 源码：[JavaScript](./425%20Word%20Squares.js) · [Go](./425%20Word%20Squares.go) · [Rust](./425%20Word%20Squares.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[425 Word Squares.js](./425%20Word%20Squares.js)
 
 ```javascript
@@ -144,9 +146,135 @@ var wordSquares = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[425 Word Squares.go](./425%20Word%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-squares/description/
+
+type Trie struct {
+	children [26]*Trie
+	v        []int
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+func (this *Trie) insert(word string, i int) {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = newTrie()
+		}
+		node = node.children[c]
+		node.v = append(node.v, i)
+	}
+}
+func (this *Trie) search(word string) []int {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			return []int{}
+		}
+		node = node.children[c]
+	}
+	return node.v
+}
+
+func wordSquares(words []string) [][]string {
+	trie := newTrie()
+	for i, w := range words {
+		trie.insert(w, i)
+	}
+	ans := [][]string{}
+	var dfs func([]string)
+	dfs = func(t []string) {
+		if len(t) == len(words[0]) {
+			cp := make([]string, len(t))
+			copy(cp, t)
+			ans = append(ans, cp)
+			return
+		}
+		idx := len(t)
+		pref := []byte{}
+		for _, v := range t {
+			pref = append(pref, v[idx])
+		}
+		indexes := trie.search(string(pref))
+		for _, i := range indexes {
+			t = append(t, words[i])
+			dfs(t)
+			t = t[:len(t)-1]
+		}
+	}
+	for _, w := range words {
+		dfs([]string{w})
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[425 Word Squares.rs](./425%20Word%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-squares/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn word_squares(words: Vec<String>) -> Vec<Vec<String>> {
+        let n = words.len();
+        let m = words[0].len();
+        let words: Vec<Vec<char>> = words.into_iter().map(|s| s.chars().collect()).collect();
+        let mut indexes: HashMap<Vec<char>, Vec<&[char]>> = HashMap::new();
+        for word in words.iter() {
+            for end in 0..=m {
+                indexes.entry(word[..end].to_vec()).or_default().push(word);
+            }
+        }
+        let mut cur = vec![];
+        let mut res = vec![];
+        Self::dfs(0, &mut cur, &mut res, &indexes, m, n);
+        res
+    }
+
+    fn dfs<'a>(
+        start: usize,
+        cur: &mut Vec<&'a [char]>,
+        res: &mut Vec<Vec<String>>,
+        indexes: &HashMap<Vec<char>, Vec<&'a [char]>>,
+        m: usize,
+        n: usize,
+    ) {
+        if start == m {
+            let square = (0..m).map(|i| cur[i].iter().collect()).collect();
+            res.push(square);
+        } else {
+            let mut prefix = vec![];
+            for i in 0..start {
+                prefix.push(cur[i][start]);
+            }
+            if let Some(candidates) = indexes.get(&prefix) {
+                for word in candidates {
+                    cur.push(word);
+                    Self::dfs(start + 1, cur, res, indexes, m, n);
+                    cur.pop();
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #425](https://leetcode.cn/problems/word-squares/description/) · [LeetCode #425](https://leetcode.com/problems/word-squares/description/)。

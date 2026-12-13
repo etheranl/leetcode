@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-almost-palindromic-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-almost-palindromic-substring/description/) · [源码文件](./3844%20Longest%20Almost-Palindromic%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-almost-palindromic-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-almost-palindromic-substring/description/) | 源码：[JavaScript](./3844%20Longest%20Almost-Palindromic%20Substring.js) · [Go](./3844%20Longest%20Almost-Palindromic%20Substring.go) · [Rust](./3844%20Longest%20Almost-Palindromic%20Substring.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3844 Longest Almost-Palindromic Substring.js](./3844%20Longest%20Almost-Palindromic%20Substring.js)
 
 ```javascript
@@ -183,9 +185,86 @@ function almostPalindromic(s) {
 }
 ```
 
+### Go
+
+> 源码：[3844 Longest Almost-Palindromic Substring.go](./3844%20Longest%20Almost-Palindromic%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-almost-palindromic-substring/description/
+
+func almostPalindromic(s string) int {
+	n := len(s)
+
+	f := func(l, r int) int {
+		for l >= 0 && r < n && s[l] == s[r] {
+			l--
+			r++
+		}
+
+		l1, r1 := l-1, r
+		l2, r2 := l, r+1
+
+		for l1 >= 0 && r1 < n && s[l1] == s[r1] {
+			l1--
+			r1++
+		}
+		for l2 >= 0 && r2 < n && s[l2] == s[r2] {
+			l2--
+			r2++
+		}
+		return min(n, max(r1-l1-1, r2-l2-1))
+	}
+
+	ans := 0
+	for i := 0; i < n; i++ {
+		ans = max(ans, f(i, i), f(i, i+1))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3844 Longest Almost-Palindromic Substring.rs](./3844%20Longest%20Almost-Palindromic%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-almost-palindromic-substring/description/
+
+impl Solution {
+    pub fn almost_palindromic(s: String) -> i32 {
+        let b = s.as_bytes();
+        let n = b.len() as isize;
+
+        let expand = |mut l: isize, mut r: isize| -> isize {
+            while l >= 0 && r < n && b[l as usize] == b[r as usize] {
+                l -= 1;
+                r += 1;
+            }
+            let (mut l1, mut r1) = (l - 1, r);
+            while l1 >= 0 && r1 < n && b[l1 as usize] == b[r1 as usize] {
+                l1 -= 1;
+                r1 += 1;
+            }
+            let (mut l2, mut r2) = (l, r + 1);
+            while l2 >= 0 && r2 < n && b[l2 as usize] == b[r2 as usize] {
+                l2 -= 1;
+                r2 += 1;
+            }
+            n.min((r1 - l1 - 1).max(r2 - l2 - 1))
+        };
+
+        let mut ans = 0;
+        for i in 0..n {
+            ans = ans.max(expand(i, i)).max(expand(i, i + 1));
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3844](https://leetcode.cn/problems/longest-almost-palindromic-substring/description/) · [LeetCode #3844](https://leetcode.com/problems/longest-almost-palindromic-substring/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-paths-with-max-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-paths-with-max-score/description/) · [源码文件](./1301%20Number%20of%20Paths%20with%20Max%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-paths-with-max-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-paths-with-max-score/description/) | 源码：[JavaScript](./1301%20Number%20of%20Paths%20with%20Max%20Score.js) · [Go](./1301%20Number%20of%20Paths%20with%20Max%20Score.go) · [Rust](./1301%20Number%20of%20Paths%20with%20Max%20Score.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1301 Number of Paths with Max Score.js](./1301%20Number%20of%20Paths%20with%20Max%20Score.js)
 
 ```javascript
@@ -150,10 +152,126 @@ var pathsWithMaxScore = function(board) {
 };
 ```
 
+### Go
+
+> 源码：[1301 Number of Paths with Max Score.go](./1301%20Number%20of%20Paths%20with%20Max%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-paths-with-max-score/description/
+
+func pathsWithMaxScore(board []string) []int {
+	n := len(board)
+	f := make([][]int, n)
+	g := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		g[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	f[n-1][n-1] = 0
+	g[n-1][n-1] = 1
+	const mod = 1e9 + 7
+
+	update := func(i, j, x, y int) {
+		if x >= n || y >= n || f[x][y] == -1 || board[i][j] == 'X' || board[i][j] == 'S' {
+			return
+		}
+		if f[x][y] > f[i][j] {
+			f[i][j] = f[x][y]
+			g[i][j] = g[x][y]
+		} else if f[x][y] == f[i][j] {
+			g[i][j] = (g[i][j] + g[x][y]) % mod
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			update(i, j, i+1, j)
+			update(i, j, i, j+1)
+			update(i, j, i+1, j+1)
+			if f[i][j] != -1 && board[i][j] >= '0' && board[i][j] <= '9' {
+				f[i][j] += int(board[i][j] - '0')
+			}
+		}
+	}
+	ans := make([]int, 2)
+	if f[0][0] != -1 {
+		ans[0], ans[1] = f[0][0], g[0][0]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1301 Number of Paths with Max Score.rs](./1301%20Number%20of%20Paths%20with%20Max%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-paths-with-max-score/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn paths_with_max_score(board: Vec<String>) -> Vec<i32> {
+        let rows = board.len();
+        let columns = board.first().map_or(0, String::len);
+        let mut cache = vec![(0_u32, 0_u32); columns * rows];
+
+        cache[0] = (0, 1);
+
+        for (y, row) in board.into_iter().enumerate() {
+            for (x, c) in row.into_bytes().into_iter().enumerate() {
+                let digit = match c {
+                    b'S' => 0,
+                    b'E' | b'X' => continue,
+                    _ => c - b'0',
+                };
+
+                let mut result = (0, 0);
+
+                for (prev_y, prev_x) in [
+                    (y.wrapping_sub(1), x.wrapping_sub(1)),
+                    (y.wrapping_sub(1), x),
+                    (y, x.wrapping_sub(1)),
+                ] {
+                    if prev_y < rows && prev_x < columns {
+                        let (prev_max_sum, prev_paths) = cache[columns * prev_y + prev_x];
+
+                        match prev_max_sum.cmp(&result.0) {
+                            Ordering::Less => {}
+                            Ordering::Equal => {
+                                let paths = result.1 + prev_paths;
+
+                                result.1 = paths.checked_sub(1_000_000_007).unwrap_or(paths);
+                            }
+                            Ordering::Greater => result = (prev_max_sum, prev_paths),
+                        }
+                    }
+                }
+
+                result.0 += u32::from(digit);
+
+                cache[columns * y + x] = result;
+            }
+        }
+
+        let mut result = *cache.last().unwrap();
+
+        if result.1 == 0 {
+            result.0 = 0;
+        }
+
+        vec![result.0 as _, result.1 as _]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1301](https://leetcode.cn/problems/number-of-paths-with-max-score/description/) · [LeetCode #1301](https://leetcode.com/problems/number-of-paths-with-max-score/description/)。

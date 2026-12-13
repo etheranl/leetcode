@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/car-fleet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-fleet/description/) · [源码文件](./853%20Car%20Fleet.js)
+> [力扣中文题面](https://leetcode.cn/problems/car-fleet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-fleet/description/) | 源码：[JavaScript](./853%20Car%20Fleet.js) · [Go](./853%20Car%20Fleet.go) · [Rust](./853%20Car%20Fleet.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[853 Car Fleet.js](./853%20Car%20Fleet.js)
 
 ```javascript
@@ -146,9 +148,76 @@ function carFleet(target, position, speed) {
 }
 ```
 
+### Go
+
+> 源码：[853 Car Fleet.go](./853%20Car%20Fleet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/car-fleet/description/
+
+func carFleet(target int, position []int, speed []int) (ans int) {
+	n := len(position)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+	sort.Slice(idx, func(i, j int) bool { return position[idx[j]] < position[idx[i]] })
+	var pre float64
+	for _, i := range idx {
+		t := float64(target-position[i]) / float64(speed[i])
+		if t > pre {
+			ans++
+			pre = t
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[853 Car Fleet.rs](./853%20Car%20Fleet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/car-fleet/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn car_fleet(target: i32, position: Vec<i32>, speed: Vec<i32>) -> i32 {
+        let target = target.cast_unsigned();
+
+        let mut cars = position
+            .into_iter()
+            .zip(speed)
+            .map(|(p, s)| (p.cast_unsigned(), s.cast_unsigned()))
+            .collect::<Vec<_>>();
+
+        cars.sort_unstable_by_key(|&(p, _)| Reverse(p));
+
+        let mut result = 0;
+        let mut prev_reach_time = (0, 1);
+
+        for (p, s) in cars {
+            let reach_time = (target - p, s);
+
+            if u64::from(reach_time.0) * u64::from(prev_reach_time.1)
+                > u64::from(prev_reach_time.0) * u64::from(reach_time.1)
+            {
+                result += 1;
+                prev_reach_time = reach_time;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #853](https://leetcode.cn/problems/car-fleet/description/) · [LeetCode #853](https://leetcode.com/problems/car-fleet/description/)。

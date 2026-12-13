@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/description/) · [源码文件](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/description/) | 源码：[JavaScript](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.js) · [Go](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.go) · [Rust](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[452 Minimum Number of Arrows to Burst Balloons.js](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.js)
 
 ```javascript
@@ -125,9 +127,63 @@ var findMinArrowShots = function (points) {
 };
 ```
 
+### Go
+
+> 源码：[452 Minimum Number of Arrows to Burst Balloons.go](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/description/
+
+func findMinArrowShots(points [][]int) (ans int) {
+	sort.Slice(points, func(i, j int) bool { return points[i][1] < points[j][1] })
+	last := -(1 << 60)
+	for _, p := range points {
+		a, b := p[0], p[1]
+		if a > last {
+			ans++
+			last = b
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[452 Minimum Number of Arrows to Burst Balloons.rs](./452%20Minimum%20Number%20of%20Arrows%20to%20Burst%20Balloons.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/description/
+
+impl Solution {
+    pub fn find_min_arrow_shots(points: Vec<Vec<i32>>) -> i32 {
+        let mut points = points;
+
+        points.sort_unstable_by_key(|point| point[1]);
+
+        points.split_first().map_or(0, |(first, rest)| {
+            let mut result = 1;
+            let mut prev = first[1];
+
+            for point in rest {
+                let [start, end] = point.as_slice().try_into().unwrap();
+
+                if start > prev {
+                    result += 1;
+                    prev = end;
+                }
+            }
+
+            result
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #452](https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/description/) · [LeetCode #452](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/description/)。

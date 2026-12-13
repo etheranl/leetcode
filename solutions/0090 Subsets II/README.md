@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subsets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsets-ii/description/) · [源码文件](./90%20Subsets%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/subsets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsets-ii/description/) | 源码：[JavaScript](./90%20Subsets%20II.js) · [Go](./90%20Subsets%20II.go) · [Rust](./90%20Subsets%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[90 Subsets II.js](./90%20Subsets%20II.js)
 
 ```javascript
@@ -132,9 +134,74 @@ var subsetsWithDup = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[90 Subsets II.go](./90%20Subsets%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subsets-ii/description/
+
+func subsetsWithDup(nums []int) (ans [][]int) {
+	slices.Sort(nums)
+	n := len(nums)
+	t := []int{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= n {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		t = append(t, nums[i])
+		dfs(i + 1)
+		t = t[:len(t)-1]
+		for i+1 < n && nums[i+1] == nums[i] {
+			i++
+		}
+		dfs(i + 1)
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[90 Subsets II.rs](./90%20Subsets%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subsets-ii/description/
+
+impl Solution {
+    pub fn subsets_with_dup(nums: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut nums = nums;
+        nums.sort();
+        let mut ans = Vec::new();
+        let mut t = Vec::new();
+
+        fn dfs(i: usize, nums: &Vec<i32>, t: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
+            if i >= nums.len() {
+                ans.push(t.clone());
+                return;
+            }
+            t.push(nums[i]);
+            dfs(i + 1, nums, t, ans);
+            t.pop();
+            let mut i = i;
+            while i + 1 < nums.len() && nums[i + 1] == nums[i] {
+                i += 1;
+            }
+            dfs(i + 1, nums, t, ans);
+        }
+
+        dfs(0, &nums, &mut t, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #90](https://leetcode.cn/problems/subsets-ii/description/) · [LeetCode #90](https://leetcode.com/problems/subsets-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/) · [源码文件](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/) | 源码：[JavaScript](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.js) · [Go](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.go) · [Rust](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1933 Check if String Is Decomposable Into Value-Equal Substrings.js](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.js)
 
 ```javascript
@@ -130,9 +132,87 @@ function isDecomposable(s) {
 }
 ```
 
+### Go
+
+> 源码：[1933 Check if String Is Decomposable Into Value-Equal Substrings.go](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/
+
+func isDecomposable(s string) bool {
+	i, n := 0, len(s)
+	cnt2 := 0
+	for i < n {
+		j := i
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		if (j-i)%3 == 1 {
+			return false
+		}
+		if (j-i)%3 == 2 {
+			cnt2++
+			if cnt2 > 1 {
+				return false
+			}
+		}
+		i = j
+	}
+	return cnt2 == 1
+}
+```
+
+### Rust
+
+> 源码：[1933 Check if String Is Decomposable Into Value-Equal Substrings.rs](./1933%20Check%20if%20String%20Is%20Decomposable%20Into%20Value-Equal%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/
+
+impl Solution {
+    pub fn is_decomposable(s: String) -> bool {
+        let mut count = 0;
+        let mut prev = ' ';
+        let mut two = false;
+        for c in s.chars() {
+            dbg!(c);
+            dbg!(count);
+            if c == prev {
+                count += 1;
+            } else {
+                if count % 3 == 1 {
+                    return false;
+                }
+                if count % 3 == 2 {
+                    if two {
+                        return false;
+                    } else {
+                        two = true;
+                    }
+                }
+                count = 1;
+                prev = c;
+            }
+        }
+        if count % 3 == 1 {
+            return false;
+        }
+        if count % 3 == 2 {
+            if two {
+                return false;
+            } else {
+                two = true;
+            }
+        }
+        two
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1933](https://leetcode.cn/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/) · [LeetCode #1933](https://leetcode.com/problems/check-if-string-is-decomposable-into-value-equal-substrings/description/)。

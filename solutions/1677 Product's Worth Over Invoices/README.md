@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/products-worth-over-invoices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/products-worth-over-invoices/description/) · [源码文件](./1677%20Product's%20Worth%20Over%20Invoices.sql)
+> [力扣中文题面](https://leetcode.cn/problems/products-worth-over-invoices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/products-worth-over-invoices/description/) | 源码：[SQL](./1677%20Product's%20Worth%20Over%20Invoices.sql)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1677 Product's Worth Over Invoices.sql](./1677%20Product's%20Worth%20Over%20Invoices.sql)
 
 ```sql
@@ -138,5 +140,5 @@ ORDER BY name;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1677](https://leetcode.cn/problems/products-worth-over-invoices/description/) · [LeetCode #1677](https://leetcode.com/problems/products-worth-over-invoices/description/)。

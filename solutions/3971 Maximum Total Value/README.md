@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-value/description/) · [源码文件](./3971%20Maximum%20Total%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-value/description/) | 源码：[JavaScript](./3971%20Maximum%20Total%20Value.js) · [Go](./3971%20Maximum%20Total%20Value.go) · [Rust](./3971%20Maximum%20Total%20Value.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3971 Maximum Total Value.js](./3971%20Maximum%20Total%20Value.js)
 
 ```javascript
@@ -194,10 +196,148 @@ var maxTotalValue = function(value, decay, m) {
 };
 ```
 
+### Go
+
+> 源码：[3971 Maximum Total Value.go](./3971%20Maximum%20Total%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-value/description/
+
+func maxTotalValue(value []int, decay []int, m int) int {
+	n := len(value)
+	mx := 0
+	for _, v := range value {
+		if v > mx {
+			mx = v
+		}
+	}
+
+	m64 := int64(m)
+	countAtLeast := func(x int) int64 {
+		var cnt int64
+		for i := 0; i < n; i++ {
+			if value[i] >= x {
+				cnt += int64((value[i]-x)/decay[i] + 1)
+				if cnt > m64 {
+					return cnt
+				}
+			}
+		}
+		return cnt
+	}
+
+	const mod = int64(1000000007)
+	sumAtLeast := func(x int) (int64, int64) {
+		var sum, cnt int64
+		for i := 0; i < n; i++ {
+			if value[i] >= x {
+				t := int64((value[i]-x)/decay[i] + 1)
+				cnt += t
+				first := int64(value[i])
+				last := first - int64(decay[i])*(t-1)
+				a, b := first+last, t
+				if a&1 == 0 {
+					a /= 2
+				} else {
+					b /= 2
+				}
+				term := ((a % mod) * (b % mod)) % mod
+				sum = (sum + term) % mod
+			}
+		}
+		return sum, cnt
+	}
+
+	if countAtLeast(1) <= m64 {
+		s, _ := sumAtLeast(1)
+		return int(s)
+	}
+
+	left, right := 2, mx
+	for left <= right {
+		mid := left + (right-left)/2
+		if countAtLeast(mid) <= m64 {
+			right = mid - 1
+		} else {
+			left = mid + 1
+		}
+	}
+	sum, cnt := sumAtLeast(left)
+	rem := (m64 - cnt) % mod
+	ans := (sum + (rem*int64(left-1))%mod) % mod
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3971 Maximum Total Value.rs](./3971%20Maximum%20Total%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-value/description/
+
+impl Solution {
+    pub fn max_total_value(value: Vec<i32>, decay: Vec<i32>, m: i32) -> i32 {
+        const MOD: i128 = 1_000_000_007;
+        let n = value.len();
+        let m64 = m as i64;
+        let mx = *value.iter().max().unwrap_or(&0) as i64;
+
+        let count_at_least = |x: i64| -> i64 {
+            let mut cnt = 0i64;
+            for i in 0..n {
+                let v = value[i] as i64;
+                if v >= x {
+                    cnt += (v - x) / decay[i] as i64 + 1;
+                    if cnt > m64 {
+                        return cnt;
+                    }
+                }
+            }
+            cnt
+        };
+
+        let sum_at_least = |x: i64| -> (i128, i64) {
+            let mut sum = 0i128;
+            let mut cnt = 0i64;
+            for i in 0..n {
+                let v = value[i] as i64;
+                if v >= x {
+                    let d = decay[i] as i64;
+                    let t = (v - x) / d + 1;
+                    cnt += t;
+                    let first = v as i128;
+                    let last = first - (d as i128) * (t as i128 - 1);
+                    sum = (sum + ((first + last) * (t as i128)) / 2) % MOD;
+                }
+            }
+            (sum, cnt)
+        };
+
+        if count_at_least(1) <= m64 {
+            return sum_at_least(1).0 as i32;
+        }
+
+        let mut left = 2i64;
+        let mut right = mx;
+        while left <= right {
+            let mid = left + (right - left) / 2;
+            if count_at_least(mid) <= m64 {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+        let (sum, cnt) = sum_at_least(left);
+        ((sum + (m64 - cnt) as i128 * (left - 1) as i128) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3971](https://leetcode.cn/problems/maximum-total-value/description/) · [LeetCode #3971](https://leetcode.com/problems/maximum-total-value/description/)。

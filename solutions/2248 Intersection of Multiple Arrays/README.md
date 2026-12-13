@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/intersection-of-multiple-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-multiple-arrays/description/) · [源码文件](./2248%20Intersection%20of%20Multiple%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/intersection-of-multiple-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-multiple-arrays/description/) | 源码：[JavaScript](./2248%20Intersection%20of%20Multiple%20Arrays.js) · [Go](./2248%20Intersection%20of%20Multiple%20Arrays.go) · [Rust](./2248%20Intersection%20of%20Multiple%20Arrays.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2248 Intersection of Multiple Arrays.js](./2248%20Intersection%20of%20Multiple%20Arrays.js)
 
 ```javascript
@@ -110,9 +112,59 @@ function intersection(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2248 Intersection of Multiple Arrays.go](./2248%20Intersection%20of%20Multiple%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/intersection-of-multiple-arrays/description/
+
+func intersection(nums [][]int) (ans []int) {
+	cnt := [1001]int{}
+	for _, arr := range nums {
+		for _, x := range arr {
+			cnt[x]++
+		}
+	}
+	for x, v := range cnt {
+		if v == len(nums) {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2248 Intersection of Multiple Arrays.rs](./2248%20Intersection%20of%20Multiple%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/intersection-of-multiple-arrays/description/
+
+impl Solution {
+    pub fn intersection(nums: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len() as u16;
+        let mut counts = [0_u16; 1000];
+
+        for nums in nums {
+            for num in nums {
+                counts[num.cast_unsigned() as usize - 1] += 1;
+            }
+        }
+
+        (1_u32..)
+            .zip(&counts)
+            .filter_map(|(i, &count)| (count == n).then_some(i as _))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2248](https://leetcode.cn/problems/intersection-of-multiple-arrays/description/) · [LeetCode #2248](https://leetcode.com/problems/intersection-of-multiple-arrays/description/)。

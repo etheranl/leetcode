@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-square-sum-triples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-square-sum-triples/description/) · [源码文件](./1925%20Count%20Square%20Sum%20Triples.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-square-sum-triples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-square-sum-triples/description/) | 源码：[JavaScript](./1925%20Count%20Square%20Sum%20Triples.js) · [Go](./1925%20Count%20Square%20Sum%20Triples.go) · [Rust](./1925%20Count%20Square%20Sum%20Triples.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1925 Count Square Sum Triples.js](./1925%20Count%20Square%20Sum%20Triples.js)
 
 ```javascript
@@ -109,9 +111,67 @@ function countTriples(n) {
 }
 ```
 
+### Go
+
+> 源码：[1925 Count Square Sum Triples.go](./1925%20Count%20Square%20Sum%20Triples.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-square-sum-triples/description/
+
+func countTriples(n int) (ans int) {
+	for a := 1; a < n; a++ {
+		for b := 1; b < n; b++ {
+			x := a*a + b*b
+			c := int(math.Sqrt(float64(x)))
+			if c <= n && c*c == x {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1925 Count Square Sum Triples.rs](./1925%20Count%20Square%20Sum%20Triples.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-square-sum-triples/description/
+
+impl Solution {
+    pub fn count_triples(n: i32) -> i32 {
+        let n = u16::from(n as u8);
+        let mut result = 0;
+
+        for c in 5..=n {
+            let c_squared = c * c;
+            let half_c_squared = c_squared / 2;
+
+            for a in 1_u16.. {
+                let a_squared = a * a;
+
+                if a_squared <= half_c_squared {
+                    let b_squared = c_squared - a_squared;
+
+                    if b_squared.isqrt().pow(2) == b_squared {
+                        result += 2;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1925](https://leetcode.cn/problems/count-square-sum-triples/description/) · [LeetCode #1925](https://leetcode.com/problems/count-square-sum-triples/description/)。

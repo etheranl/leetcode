@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decrypt-string-from-alphabet-to-integer-mapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/description/) · [源码文件](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.js)
+> [力扣中文题面](https://leetcode.cn/problems/decrypt-string-from-alphabet-to-integer-mapping/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/description/) | 源码：[JavaScript](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.js) · [Go](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.go) · [Rust](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1309 Decrypt String from Alphabet to Integer Mapping.js](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.js)
 
 ```javascript
@@ -118,9 +120,62 @@ function freqAlphabets(s) {
 }
 ```
 
+### Go
+
+> 源码：[1309 Decrypt String from Alphabet to Integer Mapping.go](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/description/
+
+func freqAlphabets(s string) string {
+	var ans []byte
+	for i, n := 0, len(s); i < n; {
+		if i+2 < n && s[i+2] == '#' {
+			num := (int(s[i])-'0')*10 + int(s[i+1]) - '0'
+			ans = append(ans, byte(num+int('a')-1))
+			i += 3
+		} else {
+			num := int(s[i]) - '0'
+			ans = append(ans, byte(num+int('a')-1))
+			i += 1
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1309 Decrypt String from Alphabet to Integer Mapping.rs](./1309%20Decrypt%20String%20from%20Alphabet%20to%20Integer%20Mapping.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/description/
+
+impl Solution {
+    pub fn freq_alphabets(s: String) -> String {
+        let s = s.as_bytes();
+        let mut ans = String::new();
+        let mut i = 0;
+        let n = s.len();
+        while i < n {
+            if i + 2 < n && s[i + 2] == b'#' {
+                let num = (s[i] - b'0') * 10 + (s[i + 1] - b'0');
+                ans.push((96 + num) as char);
+                i += 3;
+            } else {
+                let num = s[i] - b'0';
+                ans.push((96 + num) as char);
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1309](https://leetcode.cn/problems/decrypt-string-from-alphabet-to-integer-mapping/description/) · [LeetCode #1309](https://leetcode.com/problems/decrypt-string-from-alphabet-to-integer-mapping/description/)。

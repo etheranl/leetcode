@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`双指针`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-square-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-square-numbers/description/) · [源码文件](./633%20Sum%20of%20Square%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-square-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-square-numbers/description/) | 源码：[JavaScript](./633%20Sum%20of%20Square%20Numbers.js) · [Go](./633%20Sum%20of%20Square%20Numbers.go) · [Rust](./633%20Sum%20of%20Square%20Numbers.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[633 Sum of Square Numbers.js](./633%20Sum%20of%20Square%20Numbers.js)
 
 ```javascript
@@ -110,9 +112,65 @@ function judgeSquareSum(c) {
 }
 ```
 
+### Go
+
+> 源码：[633 Sum of Square Numbers.go](./633%20Sum%20of%20Square%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-square-numbers/description/
+
+func judgeSquareSum(c int) bool {
+	a, b := 0, int(math.Sqrt(float64(c)))
+	for a <= b {
+		s := a*a + b*b
+		if s == c {
+			return true
+		}
+		if s < c {
+			a++
+		} else {
+			b--
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[633 Sum of Square Numbers.rs](./633%20Sum%20of%20Square%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-square-numbers/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn judge_square_sum(c: i32) -> bool {
+        let mut a: i64 = 0;
+        let mut b: i64 = (c as f64).sqrt() as i64;
+        while a <= b {
+            let s = a * a + b * b;
+            match s.cmp(&(c as i64)) {
+                Ordering::Equal => {
+                    return true;
+                }
+                Ordering::Less => {
+                    a += 1;
+                }
+                Ordering::Greater => {
+                    b -= 1;
+                }
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #633](https://leetcode.cn/problems/sum-of-square-numbers/description/) · [LeetCode #633](https://leetcode.com/problems/sum-of-square-numbers/description/)。

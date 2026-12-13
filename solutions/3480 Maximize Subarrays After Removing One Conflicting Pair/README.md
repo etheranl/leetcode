@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`枚举`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/) · [源码文件](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/) | 源码：[JavaScript](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.js) · [Go](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.go) · [Rust](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3480 Maximize Subarrays After Removing One Conflicting Pair.js](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.js)
 
 ```javascript
@@ -164,9 +166,96 @@ function maxSubarrays(n, conflictingPairs) {
 }
 ```
 
+### Go
+
+> 源码：[3480 Maximize Subarrays After Removing One Conflicting Pair.go](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/
+
+func maxSubarrays(n int, conflictingPairs [][]int) (ans int64) {
+	g := make([][]int, n+1)
+	for _, pair := range conflictingPairs {
+		a, b := pair[0], pair[1]
+		if a > b {
+			a, b = b, a
+		}
+		g[a] = append(g[a], b)
+	}
+
+	cnt := make([]int64, n+2)
+	var add int64
+	b1, b2 := n+1, n+1
+
+	for a := n; a > 0; a-- {
+		for _, b := range g[a] {
+			if b < b1 {
+				b2 = b1
+				b1 = b
+			} else if b < b2 {
+				b2 = b
+			}
+		}
+		ans += int64(b1 - a)
+		cnt[b1] += int64(b2 - b1)
+		if cnt[b1] > add {
+			add = cnt[b1]
+		}
+	}
+
+	ans += add
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3480 Maximize Subarrays After Removing One Conflicting Pair.rs](./3480%20Maximize%20Subarrays%20After%20Removing%20One%20Conflicting%20Pair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/
+
+impl Solution {
+    pub fn max_subarrays(n: i32, conflicting_pairs: Vec<Vec<i32>>) -> i64 {
+        let mut g: Vec<Vec<i32>> = vec![vec![]; (n + 1) as usize];
+        for pair in conflicting_pairs {
+            let mut a = pair[0];
+            let mut b = pair[1];
+            if a > b {
+                std::mem::swap(&mut a, &mut b);
+            }
+            g[a as usize].push(b);
+        }
+
+        let mut cnt: Vec<i64> = vec![0; (n + 2) as usize];
+        let mut ans = 0i64;
+        let mut add = 0i64;
+        let mut b1 = n + 1;
+        let mut b2 = n + 1;
+
+        for a in (1..=n).rev() {
+            for &b in &g[a as usize] {
+                if b < b1 {
+                    b2 = b1;
+                    b1 = b;
+                } else if b < b2 {
+                    b2 = b;
+                }
+            }
+            ans += (b1 - a) as i64;
+            cnt[b1 as usize] += (b2 - b1) as i64;
+            add = std::cmp::max(add, cnt[b1 as usize]);
+        }
+
+        ans += add;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3480](https://leetcode.cn/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/) · [LeetCode #3480](https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/description/)。

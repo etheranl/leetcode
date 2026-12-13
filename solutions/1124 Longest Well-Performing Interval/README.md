@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`哈希表`、`前缀和`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-well-performing-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-well-performing-interval/description/) · [源码文件](./1124%20Longest%20Well-Performing%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-well-performing-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-well-performing-interval/description/) | 源码：[JavaScript](./1124%20Longest%20Well-Performing%20Interval.js) · [Go](./1124%20Longest%20Well-Performing%20Interval.go) · [Rust](./1124%20Longest%20Well-Performing%20Interval.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1124 Longest Well-Performing Interval.js](./1124%20Longest%20Well-Performing%20Interval.js)
 
 ```javascript
@@ -136,10 +138,104 @@ var longestWPI = function(hours) {
 };
 ```
 
+### Go
+
+> 源码：[1124 Longest Well-Performing Interval.go](./1124%20Longest%20Well-Performing%20Interval.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-well-performing-interval/description/
+
+func longestWPI(hours []int) (ans int) {
+	s := 0
+	pos := map[int]int{}
+	for i, x := range hours {
+		if x > 8 {
+			s++
+		} else {
+			s--
+		}
+		if s > 0 {
+			ans = i + 1
+		} else if j, ok := pos[s-1]; ok {
+			ans = max(ans, i-j)
+		}
+		if _, ok := pos[s]; !ok {
+			pos[s] = i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1124 Longest Well-Performing Interval.rs](./1124%20Longest%20Well-Performing%20Interval.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-well-performing-interval/description/
+
+impl Solution {
+    pub fn longest_wpi(hours: Vec<i32>) -> i32 {
+        let mut sums = hours;
+        let mut sum = 0;
+
+        for target in &mut sums {
+            sum += if *target <= 8 { -1 } else { 1 };
+            *target = sum;
+        }
+
+        let mut stack = Vec::new();
+        let mut max_sum = i32::MIN;
+        let mut result = 0;
+        let mut i = sums.len() as i32;
+
+        for &sum in sums.iter().rev() {
+            i -= 1;
+
+            if sum > max_sum {
+                if sum > 0 {
+                    result = i + 1;
+
+                    break;
+                }
+
+                max_sum = sum;
+                stack.push((i, sum));
+            }
+        }
+
+        let mut min_sum = i32::MAX;
+
+        'outer: for (i, &sum) in (0..).zip(&sums) {
+            if sum < min_sum {
+                min_sum = sum;
+
+                loop {
+                    if let Some(&(j, top)) = stack.last() {
+                        if top > sum {
+                            result = result.max(j - i);
+
+                            stack.pop();
+                        } else {
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1124](https://leetcode.cn/problems/longest-well-performing-interval/description/) · [LeetCode #1124](https://leetcode.com/problems/longest-well-performing-interval/description/)。

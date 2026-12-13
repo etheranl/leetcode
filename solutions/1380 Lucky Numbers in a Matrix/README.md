@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lucky-numbers-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/) · [源码文件](./1380%20Lucky%20Numbers%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/lucky-numbers-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/) | 源码：[JavaScript](./1380%20Lucky%20Numbers%20in%20a%20Matrix.js) · [Go](./1380%20Lucky%20Numbers%20in%20a%20Matrix.go) · [Rust](./1380%20Lucky%20Numbers%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1380 Lucky Numbers in a Matrix.js](./1380%20Lucky%20Numbers%20in%20a%20Matrix.js)
 
 ```javascript
@@ -130,9 +132,73 @@ var luckyNumbers = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[1380 Lucky Numbers in a Matrix.go](./1380%20Lucky%20Numbers%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/
+
+func luckyNumbers(matrix [][]int) (ans []int) {
+	m, n := len(matrix), len(matrix[0])
+	rows, cols := make([]int, m), make([]int, n)
+	for i := range rows {
+		rows[i] = 1 << 30
+	}
+	for i, row := range matrix {
+		for j, x := range row {
+			rows[i] = min(rows[i], x)
+			cols[j] = max(cols[j], x)
+		}
+	}
+	for i, row := range matrix {
+		for j, x := range row {
+			if rows[i] == cols[j] {
+				ans = append(ans, x)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1380 Lucky Numbers in a Matrix.rs](./1380%20Lucky%20Numbers%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/
+
+impl Solution {
+    pub fn lucky_numbers(matrix: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = matrix.len();
+        let n = matrix[0].len();
+        let mut res = vec![];
+        let mut col = vec![0; n];
+        for j in 0..n {
+            for i in 0..m {
+                col[j] = col[j].max(matrix[i][j]);
+            }
+        }
+        for x in 0..m {
+            let mut i = 0;
+            for y in 1..n {
+                if matrix[x][y] < matrix[x][i] {
+                    i = y;
+                }
+            }
+            if matrix[x][i] == col[i] {
+                res.push(col[i]);
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1380](https://leetcode.cn/problems/lucky-numbers-in-a-matrix/description/) · [LeetCode #1380](https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/)。

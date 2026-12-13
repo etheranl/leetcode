@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`二分查找`、`枚举`、`有序集合`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-for-k-virus-variants-to-spread/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-for-k-virus-variants-to-spread/description/) · [源码文件](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-for-k-virus-variants-to-spread/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-for-k-virus-variants-to-spread/description/) | 源码：[JavaScript](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.js) · [Go](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.go) · [Rust](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1956 Minimum Time For K Virus Variants to Spread.js](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.js)
 
 ```javascript
@@ -144,10 +146,105 @@ var minDayskVariants = function(points, k) {
 };
 ```
 
+### Go
+
+> 源码：[1956 Minimum Time For K Virus Variants to Spread.go](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-for-k-virus-variants-to-spread/description/
+
+func minDayskVariants(points [][]int, k int) int {
+	abs := func(v int) int {
+		if v < 0 {
+			return -v
+		}
+		return v
+	}
+
+	check := func(day int) bool {
+		for x := 1; x <= 100; x++ {
+			for y := 1; y <= 100; y++ {
+				count := 0
+				for _, p := range points {
+					if abs(x-p[0])+abs(y-p[1]) <= day {
+						count++
+					}
+				}
+				if count >= k {
+					return true
+				}
+			}
+		}
+		return false
+	}
+
+	left, right := 0, 200
+	for left < right {
+		mid := (left + right) / 2
+		if check(mid) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[1956 Minimum Time For K Virus Variants to Spread.rs](./1956%20Minimum%20Time%20For%20K%20Virus%20Variants%20to%20Spread.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-for-k-virus-variants-to-spread/description/
+
+impl Solution {
+    pub fn min_daysk_variants(points: Vec<Vec<i32>>, k: i32) -> i32 {
+        let (mut min_x, mut max_x) = (i32::MAX, i32::MIN);
+        let (mut min_y, mut max_y) = (i32::MAX, i32::MIN);
+        for p in &points {
+            min_x = min_x.min(p[0]);
+            max_x = max_x.max(p[0]);
+            min_y = min_y.min(p[1]);
+            max_y = max_y.max(p[1]);
+        }
+
+        let check = |day: i32| -> bool {
+            for x in min_x..=max_x {
+                for y in min_y..=max_y {
+                    let mut count = 0;
+                    for p in &points {
+                        if (x - p[0]).abs() + (y - p[1]).abs() <= day {
+                            count += 1;
+                            if count >= k {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            false
+        };
+
+        let mut left = 0;
+        let mut right = (max_x - min_x) + (max_y - min_y);
+        while left < right {
+            let mid = left + (right - left) / 2;
+            if check(mid) {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1956](https://leetcode.cn/problems/minimum-time-for-k-virus-variants-to-spread/description/) · [LeetCode #1956](https://leetcode.com/problems/minimum-time-for-k-virus-variants-to-spread/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`前缀和`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-intervals-into-minimum-number-of-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/description/) · [源码文件](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-intervals-into-minimum-number-of-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/description/) | 源码：[JavaScript](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.js) · [Go](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.go) · [Rust](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2406 Divide Intervals Into Minimum Number of Groups.js](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.js)
 
 ```javascript
@@ -131,9 +133,74 @@ var minGroups = function(intervals) {
 };
 ```
 
+### Go
+
+> 源码：[2406 Divide Intervals Into Minimum Number of Groups.go](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/description/
+
+func minGroups(intervals [][]int) int {
+	sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })
+	q := hp{}
+	for _, e := range intervals {
+		if q.Len() > 0 && q.IntSlice[0] < e[0] {
+			heap.Pop(&q)
+		}
+		heap.Push(&q, e[1])
+	}
+	return q.Len()
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[2406 Divide Intervals Into Minimum Number of Groups.rs](./2406%20Divide%20Intervals%20Into%20Minimum%20Number%20of%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/description/
+
+impl Solution {
+    pub fn min_groups(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut intervals = intervals
+            .into_iter()
+            .flat_map(|interval| {
+                let [left, right] = interval.try_into().ok().unwrap();
+
+                [(left.cast_unsigned()) << 2, ((right.cast_unsigned()) << 2) | 2]
+            })
+            .collect::<Box<_>>();
+
+        intervals.sort_unstable();
+
+        let mut max_overlapped = 0;
+        let mut overlapped = 0;
+
+        for position in &*intervals {
+            overlapped += 1;
+            overlapped -= position & 2;
+            max_overlapped = u32::max(max_overlapped, overlapped);
+        }
+
+        max_overlapped as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2406](https://leetcode.cn/problems/divide-intervals-into-minimum-number-of-groups/description/) · [LeetCode #2406](https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/description/)。

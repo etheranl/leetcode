@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/non-negative-integers-without-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/description/) · [源码文件](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/non-negative-integers-without-consecutive-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/description/) | 源码：[JavaScript](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.js) · [Go](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.go) · [Rust](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[600 Non-negative Integers without Consecutive Ones.js](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.js)
 
 ```javascript
@@ -186,9 +188,81 @@ var findIntegers = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[600 Non-negative Integers without Consecutive Ones.go](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/description/
+
+func findIntegers(n int) int {
+	m := bits.Len(uint(n))
+	f := make([][2]int, m)
+	for i := range f {
+		f[i] = [2]int{-1, -1}
+	}
+	var dfs func(i, pre int, limit bool) int
+	dfs = func(i, pre int, limit bool) int {
+		if i < 0 {
+			return 1
+		}
+		if !limit && f[i][pre] != -1 {
+			return f[i][pre]
+		}
+		up := 1
+		if limit {
+			up = n >> i & 1
+		}
+		ans := 0
+		for j := 0; j <= up; j++ {
+			if j == 1 && pre == 1 {
+				continue
+			}
+			ans += dfs(i-1, j, limit && j == up)
+		}
+		if !limit {
+			f[i][pre] = ans
+		}
+		return ans
+	}
+	return dfs(m-1, 0, true)
+}
+```
+
+### Rust
+
+> 源码：[600 Non-negative Integers without Consecutive Ones.rs](./600%20Non-negative%20Integers%20without%20Consecutive%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/description/
+
+impl Solution {
+    pub fn find_integers(n: i32) -> i32 {
+        let fibonacci = [
+            1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1_597, 2_584, 4_181, 6_765, 10_946, 17_711,
+            28_657, 46_368, 75_025, 121_393, 196_418, 317_811, 514_229, 832_040, 1_346_269, 2_178_309,
+        ];
+
+        let keep_bits = (n & (n >> 1)).leading_zeros();
+        let fill_bits = 32 - keep_bits;
+        let n = (n & !((1 << fill_bits) - 1)) | i32::checked_shr(0x_5555_5555, keep_bits).unwrap_or(0);
+        let mut result = 1;
+
+        for i in 0..32 - n.leading_zeros() {
+            if n & (1 << i) != 0 {
+                result += fibonacci[i as usize];
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #600](https://leetcode.cn/problems/non-negative-integers-without-consecutive-ones/description/) · [LeetCode #600](https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/description/)。

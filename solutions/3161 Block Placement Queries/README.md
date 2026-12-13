@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/block-placement-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/block-placement-queries/description/) · [源码文件](./3161%20Block%20Placement%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/block-placement-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/block-placement-queries/description/) | 源码：[JavaScript](./3161%20Block%20Placement%20Queries.js) · [Go](./3161%20Block%20Placement%20Queries.go) · [Rust](./3161%20Block%20Placement%20Queries.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3161 Block Placement Queries.js](./3161%20Block%20Placement%20Queries.js)
 
 ```javascript
@@ -215,9 +217,166 @@ var getResults = function(queries) {
 };
 ```
 
+### Go
+
+> 源码：[3161 Block Placement Queries.go](./3161%20Block%20Placement%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/block-placement-queries/description/
+
+func getResults(queries [][]int) []bool {
+	m := 0
+	for _, q := range queries {
+		m = max(m, q[1])
+	}
+	st := redblacktree.New[int, struct{}]()
+	st.Put(0, struct{}{})
+	st.Put(m+1, struct{}{})
+	for _, q := range queries {
+		if q[0] == 1 {
+			st.Put(q[1], struct{}{})
+		}
+	}
+	tree := newBinaryIndexedTree(m + 1)
+	it := st.Iterator()
+	it.Next()
+	pre := it.Key()
+	for it.Next() {
+		x := it.Key()
+		tree.update(x, x-pre)
+		pre = x
+	}
+	ans := []bool{}
+	for i := len(queries) - 1; i >= 0; i-- {
+		q := queries[i]
+		x := q[1]
+		if q[0] == 1 {
+			nxt, _ := st.Ceiling(x + 1)
+			p, _ := st.Floor(x - 1)
+			st.Remove(x)
+			tree.update(nxt.Key, nxt.Key-p.Key)
+		} else {
+			node, _ := st.Floor(x)
+			p := node.Key
+			ans = append(ans, tree.query(p) >= q[2] || x-p >= q[2])
+		}
+	}
+	slices.Reverse(ans)
+	return ans
+}
+
+type binaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *binaryIndexedTree {
+	return &binaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (t *binaryIndexedTree) update(x, v int) {
+	for x <= t.n {
+		t.c[x] = max(t.c[x], v)
+		x += x & -x
+	}
+}
+
+func (t *binaryIndexedTree) query(x int) int {
+	mx := 0
+	for x > 0 {
+		mx = max(mx, t.c[x])
+		x -= x & -x
+	}
+	return mx
+}
+```
+
+### Rust
+
+> 源码：[3161 Block Placement Queries.rs](./3161%20Block%20Placement%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/block-placement-queries/description/
+
+use std::collections::BTreeSet;
+
+struct MaxBit {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl MaxBit {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, v: i32) {
+        while x <= self.n {
+            self.c[x] = self.c[x].max(v);
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut mx = 0;
+        while x > 0 {
+            mx = mx.max(self.c[x]);
+            x -= x & x.wrapping_neg();
+        }
+        mx
+    }
+}
+
+impl Solution {
+    pub fn get_results(queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let mut m = 0;
+        for q in &queries {
+            m = m.max(q[1]);
+        }
+
+        let mut st = BTreeSet::new();
+        st.insert(0);
+        st.insert(m + 1);
+        for q in &queries {
+            if q[0] == 1 {
+                st.insert(q[1]);
+            }
+        }
+
+        let mut tree = MaxBit::new((m + 1) as usize);
+        let mut pre = 0;
+        for &x in &st {
+            if x > 0 {
+                tree.update(x as usize, x - pre);
+                pre = x;
+            }
+        }
+
+        let mut ans = Vec::new();
+        for q in queries.iter().rev() {
+            let x = q[1];
+            if q[0] == 1 {
+                let nxt = *st.range((x + 1)..).next().unwrap();
+                let p = *st.range(..x).next_back().unwrap();
+                st.remove(&x);
+                tree.update(nxt as usize, nxt - p);
+            } else {
+                let p = *st.range(..=x).next_back().unwrap();
+                ans.push(tree.query(p as usize) >= q[2] || x - p >= q[2]);
+            }
+        }
+        ans.reverse();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3161](https://leetcode.cn/problems/block-placement-queries/description/) · [LeetCode #3161](https://leetcode.com/problems/block-placement-queries/description/)。

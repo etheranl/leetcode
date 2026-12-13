@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/falling-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/falling-squares/description/) · [源码文件](./699%20Falling%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/falling-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/falling-squares/description/) | 源码：[JavaScript](./699%20Falling%20Squares.js) · [Go](./699%20Falling%20Squares.go) · [Rust](./699%20Falling%20Squares.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[699 Falling Squares.js](./699%20Falling%20Squares.js)
 
 ```javascript
@@ -227,9 +229,195 @@ function fallingSquares(positions) {
 }
 ```
 
+### Go
+
+> 源码：[699 Falling Squares.go](./699%20Falling%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/falling-squares/description/
+
+type node struct {
+	left      *node
+	right     *node
+	l, mid, r int
+	v, add    int
+}
+
+func newNode(l, r int) *node {
+	return &node{
+		l:   l,
+		r:   r,
+		mid: (l + r) >> 1,
+	}
+}
+
+type segmentTree struct {
+	root *node
+}
+
+func newSegmentTree() *segmentTree {
+	return &segmentTree{
+		root: newNode(1, 1e9),
+	}
+}
+
+func (t *segmentTree) modify(l, r, v int, n *node) {
+	if l > r {
+		return
+	}
+	if n.l >= l && n.r <= r {
+		n.v = v
+		n.add = v
+		return
+	}
+	t.pushdown(n)
+	if l <= n.mid {
+		t.modify(l, r, v, n.left)
+	}
+	if r > n.mid {
+		t.modify(l, r, v, n.right)
+	}
+	t.pushup(n)
+}
+
+func (t *segmentTree) query(l, r int, n *node) int {
+	if l > r {
+		return 0
+	}
+	if n.l >= l && n.r <= r {
+		return n.v
+	}
+	t.pushdown(n)
+	v := 0
+	if l <= n.mid {
+		v = max(v, t.query(l, r, n.left))
+	}
+	if r > n.mid {
+		v = max(v, t.query(l, r, n.right))
+	}
+	return v
+}
+
+func (t *segmentTree) pushup(n *node) {
+	n.v = max(n.left.v, n.right.v)
+}
+
+func (t *segmentTree) pushdown(n *node) {
+	if n.left == nil {
+		n.left = newNode(n.l, n.mid)
+	}
+	if n.right == nil {
+		n.right = newNode(n.mid+1, n.r)
+	}
+	if n.add != 0 {
+		n.left.add = n.add
+		n.right.add = n.add
+		n.left.v = n.add
+		n.right.v = n.add
+		n.add = 0
+	}
+}
+
+func fallingSquares(positions [][]int) []int {
+	ans := make([]int, len(positions))
+	t := newSegmentTree()
+	mx := 0
+	for i, p := range positions {
+		l, w, r := p[0], p[1], p[0]+p[1]-1
+		h := t.query(l, r, t.root) + w
+		mx = max(mx, h)
+		ans[i] = mx
+		t.modify(l, r, h, t.root)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[699 Falling Squares.rs](./699%20Falling%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/falling-squares/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn falling_squares(positions: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut result = Vec::with_capacity(positions.len());
+        let mut skyline = BTreeMap::new();
+        let mut max_height = 0;
+        let mut to_remove = Vec::new();
+
+        for position in positions {
+            let [left, length] = position.as_slice().try_into().unwrap();
+            let right = left + length;
+            let mut iter = skyline.range(..=right).map(|(&x, &h)| (x, h)).rev();
+
+            let height = if let Some((last_x, last_height)) = iter.next() {
+                if last_x > left {
+                    let mut base = 0;
+
+                    for (x, h) in iter {
+                        base = base.max(h);
+
+                        if x <= left {
+                            break;
+                        }
+
+                        to_remove.push(x);
+                    }
+
+                    for x in &to_remove {
+                        skyline.remove(x);
+                    }
+
+                    to_remove.clear();
+
+                    if last_x == right {
+                        let height = base + length;
+
+                        skyline.insert(left, height);
+
+                        height
+                    } else {
+                        let height = base.max(last_height) + length;
+
+                        skyline.remove(&last_x);
+                        skyline.insert(left, height);
+                        skyline.insert(right, last_height);
+
+                        height
+                    }
+                } else {
+                    let height = last_height + length;
+
+                    skyline.insert(left, height);
+                    skyline.insert(right, last_height);
+
+                    height
+                }
+            } else {
+                skyline.insert(left, length);
+                skyline.insert(right, 0);
+
+                length
+            };
+
+            max_height = max_height.max(height);
+
+            result.push(max_height);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #699](https://leetcode.cn/problems/falling-squares/description/) · [LeetCode #699](https://leetcode.com/problems/falling-squares/description/)。

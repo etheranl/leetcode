@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/4sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4sum/description/) · [源码文件](./18%204Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/4sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4sum/description/) | 源码：[JavaScript](./18%204Sum.js) · [Go](./18%204Sum.go) · [Rust](./18%204Sum.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[18 4Sum.js](./18%204Sum.js)
 
 ```javascript
@@ -140,9 +142,176 @@ var fourSum = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[18 4Sum.go](./18%204Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/4sum/description/
+
+func fourSum(nums []int, target int) (ans [][]int) {
+	n := len(nums)
+	if n < 4 {
+		return
+	}
+	sort.Ints(nums)
+	for i := 0; i < n-3; i++ {
+		if i > 0 && nums[i] == nums[i-1] {
+			continue
+		}
+		for j := i + 1; j < n-2; j++ {
+			if j > i+1 && nums[j] == nums[j-1] {
+				continue
+			}
+			k, l := j+1, n-1
+			for k < l {
+				x := nums[i] + nums[j] + nums[k] + nums[l]
+				if x < target {
+					k++
+				} else if x > target {
+					l--
+				} else {
+					ans = append(ans, []int{nums[i], nums[j], nums[k], nums[l]})
+					k++
+					l--
+					for k < l && nums[k] == nums[k-1] {
+						k++
+					}
+					for k < l && nums[l] == nums[l+1] {
+						l--
+					}
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[18 4Sum.rs](./18%204Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/4sum/description/
+
+use std::cmp::Ordering;
+
+fn partition<T, F: FnMut(&T) -> bool>(values: &mut [T], mut f: F) -> (&mut [T], &mut [T]) {
+    let mut pivot = 0;
+
+    for i in 0..values.len() {
+        if f(&values[i]) {
+            values.swap(i, pivot);
+
+            pivot += 1;
+        }
+    }
+
+    values.split_at_mut(pivot)
+}
+
+impl Solution {
+    fn partition_and_sort(mut nums: Vec<i32>, max_first_value: i32) -> (Vec<i32>, usize) {
+        let (left, right) = partition(nums.as_mut(), |x| *x <= max_first_value);
+        let pivot = left.len();
+
+        left.sort_unstable();
+        right.sort_unstable();
+
+        (nums, pivot)
+    }
+
+    pub fn four_sum(nums: Vec<i32>, target: i32) -> Vec<Vec<i32>> {
+        let mut result = Vec::new();
+
+        // Must have at least 4 elements.
+
+        if nums.len() > 3 {
+            let (nums, pivot) = Self::partition_and_sort(nums, target / 4);
+
+            for i in 0..pivot.min(nums.len() - 3) {
+                let first_value = nums[i];
+
+                if i == 0 || first_value != nums[i - 1] {
+                    // Do three sum of target `target - first_value` from `i + 1` to `nums.len()`.
+
+                    let nums = &nums[i + 1..];
+                    let target = target - first_value;
+
+                    let pivot = nums.partition_point({
+                        let k = target / 3;
+
+                        move |x| *x <= k
+                    });
+
+                    for j in 0..pivot.min(nums.len() - 2) {
+                        let second_value = nums[j];
+
+                        if j == 0 || second_value != nums[j - 1] {
+                            // Do two sum of target `target - second_value` from `j + 1` to `nums.len()`.
+
+                            let nums = &nums[j + 1..];
+                            let target = target - second_value;
+
+                            let mut left = 0;
+                            let mut right = nums.len() - 1;
+
+                            'two_sum_loop: loop {
+                                let left_value = nums[left];
+                                let right_value = nums[right];
+
+                                match (left_value + right_value).cmp(&target) {
+                                    Ordering::Less => {
+                                        left += 1;
+                                    }
+                                    Ordering::Equal => {
+                                        result.push(vec![first_value, second_value, left_value, right_value]);
+
+                                        loop {
+                                            left += 1;
+
+                                            if left == right {
+                                                break 'two_sum_loop;
+                                            } else if nums[left] != left_value {
+                                                break;
+                                            }
+                                        }
+
+                                        loop {
+                                            right -= 1;
+
+                                            if left == right {
+                                                break 'two_sum_loop;
+                                            } else if nums[right] != right_value {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    Ordering::Greater => {
+                                        right -= 1;
+                                    }
+                                }
+
+                                if left >= right {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #18](https://leetcode.cn/problems/4sum/description/) · [LeetCode #18](https://leetcode.com/problems/4sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-sum-arrays-with-minimum-number-of-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/description/) · [源码文件](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-sum-arrays-with-minimum-number-of-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/description/) | 源码：[JavaScript](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.js) · [Go](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.go) · [Rust](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1775 Equal Sum Arrays With Minimum Number of Operations.js](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.js)
 
 ```javascript
@@ -161,10 +163,127 @@ var minOperations = function(nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[1775 Equal Sum Arrays With Minimum Number of Operations.go](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/description/
+
+func minOperations(nums1 []int, nums2 []int) int {
+	s1, s2 := sum(nums1), sum(nums2)
+	if s1 == s2 {
+		return 0
+	}
+	if s1 > s2 {
+		return minOperations(nums2, nums1)
+	}
+	d := s2 - s1
+	arr := []int{}
+	for _, v := range nums1 {
+		arr = append(arr, 6-v)
+	}
+	for _, v := range nums2 {
+		arr = append(arr, v-1)
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(arr)))
+	for i, v := range arr {
+		d -= v
+		if d <= 0 {
+			return i + 1
+		}
+	}
+	return -1
+}
+
+func sum(nums []int) (s int) {
+	for _, v := range nums {
+		s += v
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1775 Equal Sum Arrays With Minimum Number of Operations.rs](./1775%20Equal%20Sum%20Arrays%20With%20Minimum%20Number%20of%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/description/
+
+use std::mem;
+
+impl Solution {
+    fn count_nums(nums: Vec<i32>) -> [u32; 6] {
+        let mut result = [0; 6];
+
+        for num in nums {
+            result[num.cast_unsigned() as usize - 1] += 1;
+        }
+
+        result
+    }
+
+    fn calculate_sum(counts: &[u32; 6]) -> u32 {
+        let mut result = 0;
+        let mut i = 0;
+
+        for count in counts {
+            i += 1;
+            result += i * count;
+        }
+
+        result
+    }
+
+    pub fn min_operations(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut counts_1 = Self::count_nums(nums1);
+        let sums_1 = Self::calculate_sum(&counts_1);
+        let mut counts_2 = Self::count_nums(nums2);
+        let sums_2 = Self::calculate_sum(&counts_2);
+
+        let mut diff = if sums_2 < sums_1 {
+            mem::swap(&mut counts_1, &mut counts_2);
+
+            sums_1 - sums_2
+        } else {
+            sums_2 - sums_1
+        };
+
+        let mut iter = counts_1.iter().zip(counts_2.iter().rev()).map(|(lhs, rhs)| lhs + rhs);
+        let mut gain = 6;
+        let mut result = 0;
+
+        while diff != 0 {
+            if let Some(count) = iter.next() {
+                gain -= 1;
+
+                if let Some(required) = (diff + gain - 1).checked_div(gain) {
+                    if count < required {
+                        result += count;
+
+                        diff -= gain * count;
+                    } else {
+                        result += required;
+
+                        break;
+                    }
+                }
+            } else {
+                return -1;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1775](https://leetcode.cn/problems/equal-sum-arrays-with-minimum-number-of-operations/description/) · [LeetCode #1775](https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`数论`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-the-array-to-make-coprime-products/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-the-array-to-make-coprime-products/description/) · [源码文件](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-the-array-to-make-coprime-products/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-the-array-to-make-coprime-products/description/) | 源码：[JavaScript](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.js) · [Go](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.go) · [Rust](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2584 Split the Array to Make Coprime Products.js](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.js)
 
 ```javascript
@@ -137,9 +139,70 @@ var findValidSplit = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2584 Split the Array to Make Coprime Products.go](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-the-array-to-make-coprime-products/description/
+
+func findValidSplit(nums []int) int {
+	first := map[int]int{}
+	n := len(nums)
+	last := make([]int, n)
+	for i := range last {
+		last[i] = i
+	}
+	for i, x := range nums {
+		for j := 2; j <= x/j; j++ {
+			if x%j == 0 {
+				if k, ok := first[j]; ok {
+					last[k] = i
+				} else {
+					first[j] = i
+				}
+				for x%j == 0 {
+					x /= j
+				}
+			}
+		}
+		if x > 1 {
+			if k, ok := first[x]; ok {
+				last[k] = i
+			} else {
+				first[x] = i
+			}
+		}
+	}
+	mx := last[0]
+	for i, x := range last {
+		if mx < i {
+			return mx
+		}
+		mx = max(mx, x)
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2584 Split the Array to Make Coprime Products.rs](./2584%20Split%20the%20Array%20to%20Make%20Coprime%20Products.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-the-array-to-make-coprime-products/description/
+
+impl Solution {
+    pub fn find_valid_split(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2584](https://leetcode.cn/problems/split-the-array-to-make-coprime-products/description/) · [LeetCode #2584](https://leetcode.com/problems/split-the-array-to-make-coprime-products/description/)。

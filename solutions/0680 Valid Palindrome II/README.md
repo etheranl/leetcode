@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome-ii/description/) · [源码文件](./680%20Valid%20Palindrome%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-palindrome-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-palindrome-ii/description/) | 源码：[JavaScript](./680%20Valid%20Palindrome%20II.js) · [Go](./680%20Valid%20Palindrome%20II.go) · [Rust](./680%20Valid%20Palindrome%20II.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[680 Valid Palindrome II.js](./680%20Valid%20Palindrome%20II.js)
 
 ```javascript
@@ -119,9 +121,74 @@ var validPalindrome = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[680 Valid Palindrome II.go](./680%20Valid%20Palindrome%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-palindrome-ii/description/
+
+func validPalindrome(s string) bool {
+	check := func(i, j int) bool {
+		for ; i < j; i, j = i+1, j-1 {
+			if s[i] != s[j] {
+				return false
+			}
+		}
+		return true
+	}
+	for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {
+		if s[i] != s[j] {
+			return check(i+1, j) || check(i, j-1)
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[680 Valid Palindrome II.rs](./680%20Valid%20Palindrome%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-palindrome-ii/description/
+
+impl Solution {
+    fn is_palindrome(mut iter: impl DoubleEndedIterator<Item = impl Eq>) -> bool {
+        while let (Some(left), Some(right)) = (iter.next(), iter.next_back()) {
+            if left != right {
+                return false;
+            }
+        }
+
+        true
+    }
+
+    pub fn valid_palindrome(s: String) -> bool {
+        let mut iter = s.bytes();
+
+        while let (Some(left), Some(right)) = (iter.next(), iter.next_back()) {
+            if left != right {
+                let mut iter_2 = iter.clone();
+
+                if let Some(left_2) = iter.next() {
+                    return (left_2 == right && Self::is_palindrome(iter))
+                        || (iter_2.next_back() == Some(left) && Self::is_palindrome(iter_2));
+                }
+
+                break;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #680](https://leetcode.cn/problems/valid-palindrome-ii/description/) · [LeetCode #680](https://leetcode.com/problems/valid-palindrome-ii/description/)。

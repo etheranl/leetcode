@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/champagne-tower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/champagne-tower/description/) · [源码文件](./799%20Champagne%20Tower.js)
+> [力扣中文题面](https://leetcode.cn/problems/champagne-tower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/champagne-tower/description/) | 源码：[JavaScript](./799%20Champagne%20Tower.js) · [Go](./799%20Champagne%20Tower.go) · [Rust](./799%20Champagne%20Tower.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[799 Champagne Tower.js](./799%20Champagne%20Tower.js)
 
 ```javascript
@@ -137,9 +139,59 @@ function champagneTower(poured, query_row, query_glass) {
 }
 ```
 
+### Go
+
+> 源码：[799 Champagne Tower.go](./799%20Champagne%20Tower.go)
+
+```go
+// @desc see:https://leetcode.com/problems/champagne-tower/description/
+
+func champagneTower(poured int, query_row int, query_glass int) float64 {
+	f := [101][101]float64{}
+	f[0][0] = float64(poured)
+	for i := 0; i <= query_row; i++ {
+		for j := 0; j <= i; j++ {
+			if f[i][j] > 1 {
+				half := (f[i][j] - 1) / 2.0
+				f[i][j] = 1
+				f[i+1][j] += half
+				f[i+1][j+1] += half
+			}
+		}
+	}
+	return f[query_row][query_glass]
+}
+```
+
+### Rust
+
+> 源码：[799 Champagne Tower.rs](./799%20Champagne%20Tower.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/champagne-tower/description/
+
+impl Solution {
+    pub fn champagne_tower(poured: i32, query_row: i32, query_glass: i32) -> f64 {
+        let mut f = vec![vec![0.0; 101]; 101];
+        f[0][0] = poured as f64;
+        for i in 0..=query_row as usize {
+            for j in 0..=i {
+                if f[i][j] > 1.0 {
+                    let half = (f[i][j] - 1.0) / 2.0;
+                    f[i][j] = 1.0;
+                    f[i + 1][j] += half;
+                    f[i + 1][j + 1] += half;
+                }
+            }
+        }
+        f[query_row as usize][query_glass as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #799](https://leetcode.cn/problems/champagne-tower/description/) · [LeetCode #799](https://leetcode.com/problems/champagne-tower/description/)。

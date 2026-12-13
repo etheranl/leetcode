@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/description/) · [源码文件](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/description/) | 源码：[JavaScript](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.js) · [Go](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.go) · [Rust](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3318 Find X-Sum of All K-Long Subarrays I.js](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.js)
 
 ```javascript
@@ -170,10 +172,85 @@ var findXSum = function(nums, k, x) {
 };
 ```
 
+### Go
+
+> 源码：[3318 Find X-Sum of All K-Long Subarrays I.go](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/description/
+
+import "sort"
+
+func findXSum(nums []int, k int, x int) []int {
+	n := len(nums)
+	result := make([]int, 0, n-k+1)
+
+	type pair struct {
+		val, cnt int
+	}
+
+	helper := func(sub []int) int {
+		freq := make(map[int]int)
+		for _, num := range sub {
+			freq[num]++
+		}
+		elements := make([]pair, 0, len(freq))
+		for val, cnt := range freq {
+			elements = append(elements, pair{val, cnt})
+		}
+		sort.Slice(elements, func(i, j int) bool {
+			if elements[i].cnt != elements[j].cnt {
+				return elements[i].cnt > elements[j].cnt
+			}
+			return elements[i].val > elements[j].val
+		})
+		limit := min(x, len(elements))
+		sum := 0
+		for i := 0; i < limit; i++ {
+			sum += elements[i].val * elements[i].cnt
+		}
+		return sum
+	}
+
+	for i := 0; i <= n-k; i++ {
+		result = append(result, helper(nums[i:i+k]))
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3318 Find X-Sum of All K-Long Subarrays I.rs](./3318%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn find_x_sum(nums: Vec<i32>, k: i32, x: i32) -> Vec<i32> {
+        let k = k as usize;
+        let x = x as usize;
+        nums.windows(k)
+            .map(|sub| {
+                let mut freq: HashMap<i32, i32> = HashMap::new();
+                for &v in sub {
+                    *freq.entry(v).or_insert(0) += 1;
+                }
+                let mut elems: Vec<(i32, i32)> = freq.into_iter().map(|(v, c)| (c, v)).collect();
+                elems.sort_unstable_by(|a, b| b.cmp(a));
+                elems.into_iter().take(x).map(|(c, v)| c * v).sum()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3318](https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-i/description/) · [LeetCode #3318](https://leetcode.com/problems/find-x-sum-of-all-k-long-subarrays-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-pick-k-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-pick-k-ones/description/) · [源码文件](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-pick-k-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-pick-k-ones/description/) | 源码：[JavaScript](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.js) · [Go](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.go) · [Rust](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3086 Minimum Moves to Pick K Ones.js](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.js)
 
 ```javascript
@@ -194,9 +196,139 @@ function minimumMoves(nums, k, maxChanges) {
 }
 ```
 
+### Go
+
+> 源码：[3086 Minimum Moves to Pick K Ones.go](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-pick-k-ones/description/
+
+func minimumMoves(nums []int, k int, maxChanges int) int64 {
+	n := len(nums)
+	cnt := make([]int, n+1)
+	s := make([]int, n+1)
+
+	for i := 1; i <= n; i++ {
+		cnt[i] = cnt[i-1] + nums[i-1]
+		s[i] = s[i-1] + i*nums[i-1]
+	}
+
+	ans := math.MaxInt64
+
+	for i := 1; i <= n; i++ {
+		t := 0
+		need := k - nums[i-1]
+
+		for _, j := range []int{i - 1, i + 1} {
+			if need > 0 && 1 <= j && j <= n && nums[j-1] == 1 {
+				need--
+				t++
+			}
+		}
+
+		c := min(need, maxChanges)
+		need -= c
+		t += c * 2
+
+		if need <= 0 {
+			ans = min(ans, t)
+			continue
+		}
+
+		l, r := 2, max(i-1, n-i)
+
+		for l <= r {
+			mid := (l + r) >> 1
+			l1, r1 := max(1, i-mid), max(0, i-2)
+			l2, r2 := min(n+1, i+2), min(n, i+mid)
+
+			c1 := cnt[r1] - cnt[l1-1]
+			c2 := cnt[r2] - cnt[l2-1]
+
+			if c1+c2 >= need {
+				t1 := c1*i - (s[r1] - s[l1-1])
+				t2 := s[r2] - s[l2-1] - c2*i
+				ans = min(ans, t+t1+t2)
+				r = mid - 1
+			} else {
+				l = mid + 1
+			}
+		}
+	}
+
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3086 Minimum Moves to Pick K Ones.rs](./3086%20Minimum%20Moves%20to%20Pick%20K%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-pick-k-ones/description/
+
+impl Solution {
+    pub fn minimum_moves(nums: Vec<i32>, k: i32, max_changes: i32) -> i64 {
+        let n = nums.len();
+        let mut cnt = vec![0i64; n + 1];
+        let mut s = vec![0i64; n + 1];
+        for i in 1..=n {
+            let v = nums[i - 1] as i64;
+            cnt[i] = cnt[i - 1] + v;
+            s[i] = s[i - 1] + (i as i64) * v;
+        }
+        let mut ans = i64::MAX;
+        for i in 1..=n {
+            let mut t = 0i64;
+            let mut need = k as i64 - nums[i - 1] as i64;
+            for j in [i.wrapping_sub(1), i + 1] {
+                if need > 0 && 1 <= j && j <= n && nums[j - 1] == 1 {
+                    need -= 1;
+                    t += 1;
+                }
+            }
+            let c = need.min(max_changes as i64);
+            need -= c;
+            t += c * 2;
+            if need <= 0 {
+                ans = ans.min(t);
+                continue;
+            }
+            let mut l = 2usize;
+            let mut r = (i - 1).max(n - i);
+            while l <= r {
+                let mid = l + (r - l) / 2;
+                let l1 = 1usize.max(i.saturating_sub(mid));
+                let r1 = i.saturating_sub(2);
+                let l2 = (n + 1).min(i + 2);
+                let r2 = n.min(i + mid);
+                let c1 = cnt[r1] - cnt[l1 - 1];
+                let c2 = cnt[r2] - cnt[l2 - 1];
+                if c1 + c2 >= need {
+                    r = mid - 1;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            let l1 = 1usize.max(i.saturating_sub(l));
+            let r1 = i.saturating_sub(2);
+            let l2 = (n + 1).min(i + 2);
+            let r2 = n.min(i + l);
+            let c1 = cnt[r1] - cnt[l1 - 1];
+            let c2 = cnt[r2] - cnt[l2 - 1];
+            let t1 = c1 * (i as i64) - (s[r1] - s[l1 - 1]);
+            let t2 = (s[r2] - s[l2 - 1]) - c2 * (i as i64);
+            let extra = (c1 + c2 - need) * (l as i64);
+            ans = ans.min(t + t1 + t2 - extra);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3086](https://leetcode.cn/problems/minimum-moves-to-pick-k-ones/description/) · [LeetCode #3086](https://leetcode.com/problems/minimum-moves-to-pick-k-ones/description/)。

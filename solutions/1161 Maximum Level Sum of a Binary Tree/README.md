@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-level-sum-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/description/) · [源码文件](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-level-sum-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/description/) | 源码：[JavaScript](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.js) · [Go](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.go) · [Rust](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1161 Maximum Level Sum of a Binary Tree.js](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -132,9 +134,121 @@ function maxLevelSum(root) {
 }
 ```
 
+### Go
+
+> 源码：[1161 Maximum Level Sum of a Binary Tree.go](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxLevelSum(root *TreeNode) int {
+	q := []*TreeNode{root}
+	mx := -0x3f3f3f3f
+	i := 0
+	ans := 0
+	for len(q) > 0 {
+		i++
+		s := 0
+		for n := len(q); n > 0; n-- {
+			root = q[0]
+			q = q[1:]
+			s += root.Val
+			if root.Left != nil {
+				q = append(q, root.Left)
+			}
+			if root.Right != nil {
+				q = append(q, root.Right)
+			}
+		}
+		if mx < s {
+			mx = s
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1161 Maximum Level Sum of a Binary Tree.rs](./1161%20Maximum%20Level%20Sum%20of%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn max_level_sum(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut q = VecDeque::new();
+        if let Some(r) = root {
+            q.push_back(r);
+        }
+
+        let mut i = 0;
+        let mut mx = i32::MIN;
+        let mut ans = 0;
+
+        while !q.is_empty() {
+            i += 1;
+            let mut s = 0;
+            let sz = q.len();
+
+            for _ in 0..sz {
+                let node = q.pop_front().unwrap();
+                let node = node.borrow();
+
+                s += node.val;
+
+                if let Some(left) = node.left.clone() {
+                    q.push_back(left);
+                }
+                if let Some(right) = node.right.clone() {
+                    q.push_back(right);
+                }
+            }
+
+            if s > mx {
+                mx = s;
+                ans = i;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1161](https://leetcode.cn/problems/maximum-level-sum-of-a-binary-tree/description/) · [LeetCode #1161](https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/description/)。

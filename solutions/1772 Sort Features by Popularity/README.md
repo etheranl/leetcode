@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-features-by-popularity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-features-by-popularity/description/) · [源码文件](./1772%20Sort%20Features%20by%20Popularity.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-features-by-popularity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-features-by-popularity/description/) | 源码：[JavaScript](./1772%20Sort%20Features%20by%20Popularity.js) · [Go](./1772%20Sort%20Features%20by%20Popularity.go) · [Rust](./1772%20Sort%20Features%20by%20Popularity.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1772 Sort Features by Popularity.js](./1772%20Sort%20Features%20by%20Popularity.js)
 
 ```javascript
@@ -122,9 +124,62 @@ function sortFeatures(features, responses) {
 }
 ```
 
+### Go
+
+> 源码：[1772 Sort Features by Popularity.go](./1772%20Sort%20Features%20by%20Popularity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-features-by-popularity/description/
+
+func sortFeatures(features []string, responses []string) []string {
+	cnt := map[string]int{}
+	for _, s := range responses {
+		vis := map[string]bool{}
+		for _, w := range strings.Split(s, " ") {
+			if !vis[w] {
+				cnt[w]++
+				vis[w] = true
+			}
+		}
+	}
+	sort.SliceStable(features, func(i, j int) bool { return cnt[features[i]] > cnt[features[j]] })
+	return features
+}
+```
+
+### Rust
+
+> 源码：[1772 Sort Features by Popularity.rs](./1772%20Sort%20Features%20by%20Popularity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-features-by-popularity/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn sort_features(mut features: Vec<String>, responses: Vec<String>) -> Vec<String> {
+        let mut cnt: HashMap<&str, usize> = HashMap::new();
+        for resp in &responses {
+            let mut seen = HashSet::new();
+            for word in resp.split(' ') {
+                if seen.insert(word) {
+                    *cnt.entry(word).or_insert(0) += 1;
+                }
+            }
+        }
+        features.sort_by(|a, b| {
+            let ca = cnt.get(a.as_str()).copied().unwrap_or(0);
+            let cb = cnt.get(b.as_str()).copied().unwrap_or(0);
+            cb.cmp(&ca)
+        });
+        features
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1772](https://leetcode.cn/problems/sort-features-by-popularity/description/) · [LeetCode #1772](https://leetcode.com/problems/sort-features-by-popularity/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-two-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-two-integers/description/) · [源码文件](./29%20Divide%20Two%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-two-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-two-integers/description/) | 源码：[JavaScript](./29%20Divide%20Two%20Integers.js) · [Go](./29%20Divide%20Two%20Integers.go) · [Rust](./29%20Divide%20Two%20Integers.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[29 Divide Two Integers.js](./29%20Divide%20Two%20Integers.js)
 
 ```javascript
@@ -123,9 +125,102 @@ var divide = function (dividend, divisor) {
 };
 ```
 
+### Go
+
+> 源码：[29 Divide Two Integers.go](./29%20Divide%20Two%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-two-integers/description/
+
+func divide(a int, b int) int {
+	if b == 1 {
+		return a
+	}
+	if a == math.MinInt32 && b == -1 {
+		return math.MaxInt32
+	}
+
+	sign := (a > 0 && b > 0) || (a < 0 && b < 0)
+	if a > 0 {
+		a = -a
+	}
+	if b > 0 {
+		b = -b
+	}
+	ans := 0
+
+	for a <= b {
+		x := b
+		cnt := 1
+		for x >= (math.MinInt32>>1) && a <= (x<<1) {
+			x <<= 1
+			cnt <<= 1
+		}
+		ans += cnt
+		a -= x
+	}
+
+	if sign {
+		return ans
+	}
+	return -ans
+}
+```
+
+### Rust
+
+> 源码：[29 Divide Two Integers.rs](./29%20Divide%20Two%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-two-integers/description/
+
+use std::iter;
+
+impl Solution {
+    fn divide_negative(mut dividend: i32, divisor: i32) -> i32 {
+        let mut result = 0;
+
+        while dividend <= divisor {
+            dividend -= divisor;
+            result -= 1;
+
+            for (x, i) in iter::successors(divisor.checked_add(divisor).map(|x| (x, -2)), |(x, i)| {
+                x.checked_add(*x).map(|x| (x, i + i))
+            }) {
+                if dividend <= x {
+                    dividend -= x;
+                    result += i;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn divide(dividend: i32, divisor: i32) -> i32 {
+        if dividend == i32::MIN && divisor == -1 {
+            i32::MAX
+        } else if dividend < 0 {
+            if divisor < 0 {
+                -Self::divide_negative(dividend, divisor)
+            } else {
+                Self::divide_negative(dividend, -divisor)
+            }
+        } else if divisor < 0 {
+            Self::divide_negative(-dividend, divisor)
+        } else {
+            -Self::divide_negative(-dividend, -divisor)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #29](https://leetcode.cn/problems/divide-two-integers/description/) · [LeetCode #29](https://leetcode.com/problems/divide-two-integers/description/)。

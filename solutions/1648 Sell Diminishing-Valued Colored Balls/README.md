@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sell-diminishing-valued-colored-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sell-diminishing-valued-colored-balls/description/) · [源码文件](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.js)
+> [力扣中文题面](https://leetcode.cn/problems/sell-diminishing-valued-colored-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sell-diminishing-valued-colored-balls/description/) | 源码：[JavaScript](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.js) · [Go](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.go) · [Rust](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1648 Sell Diminishing-Valued Colored Balls.js](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.js)
 
 ```javascript
@@ -158,10 +160,140 @@ var maxProfit = function(inventory, orders) {
 };
 ```
 
+### Go
+
+> 源码：[1648 Sell Diminishing-Valued Colored Balls.go](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sell-diminishing-valued-colored-balls/description/
+
+func maxProfit(inventory []int, orders int) int {
+	var mod int = 1e9 + 7
+	i, n, ans := 0, len(inventory), 0
+	sort.Ints(inventory)
+	for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
+		inventory[i], inventory[j] = inventory[j], inventory[i]
+	}
+	for orders > 0 {
+		for i < n && inventory[i] >= inventory[0] {
+			i++
+		}
+		nxt := 0
+		if i < n {
+			nxt = inventory[i]
+		}
+		cnt := i
+		x := inventory[0] - nxt
+		tot := cnt * x
+		if tot > orders {
+			decr := orders / cnt
+			a1, an := inventory[0]-decr+1, inventory[0]
+			ans += (a1 + an) * decr / 2 * cnt
+			ans += (a1 - 1) * (orders % cnt)
+		} else {
+			a1, an := nxt+1, inventory[0]
+			ans += (a1 + an) * x / 2 * cnt
+			inventory[0] = nxt
+		}
+		orders -= tot
+		ans %= mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1648 Sell Diminishing-Valued Colored Balls.rs](./1648%20Sell%20Diminishing-Valued%20Colored%20Balls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sell-diminishing-valued-colored-balls/description/
+
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap};
+
+struct Item {
+    count: u32,
+    count_count: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.count.cmp(&other.count)
+    }
+}
+
+impl Solution {
+    fn sum(min_value: u32, max_value: u32) -> u64 {
+        u64::from(min_value + max_value) * u64::from(max_value + 1 - min_value) / 2
+    }
+
+    pub fn max_profit(inventory: Vec<i32>, orders: i32) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let mut orders = orders.cast_unsigned();
+        let mut count_counts = HashMap::<u32, u32>::with_capacity(inventory.len());
+
+        for count in inventory {
+            *count_counts.entry(count.cast_unsigned()).or_default() += 1;
+        }
+
+        let mut queue = count_counts
+            .into_iter()
+            .map(|(count, count_count)| Item { count, count_count })
+            .collect::<BinaryHeap<_>>();
+
+        let mut result = 0_u64;
+        let mut max_item_1 = queue.pop().unwrap();
+
+        while let Some(mut max_item_2) = queue.pop() {
+            let available = u64::from(max_item_1.count - max_item_2.count) * u64::from(max_item_1.count_count);
+
+            if available < u64::from(orders) {
+                result += Self::sum(max_item_2.count + 1, max_item_1.count) * u64::from(max_item_1.count_count);
+                result %= MODULUS;
+
+                orders -= available as u32;
+                max_item_2.count_count += max_item_1.count_count;
+
+                max_item_1 = max_item_2;
+            } else {
+                break;
+            }
+        }
+
+        let full_cycles = orders / max_item_1.count_count;
+        let remainder = orders % max_item_1.count_count;
+        let min_value = max_item_1.count - full_cycles;
+
+        result += Self::sum(min_value + 1, max_item_1.count) * u64::from(max_item_1.count_count);
+        result += u64::from(min_value) * u64::from(remainder);
+        result %= MODULUS;
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1648](https://leetcode.cn/problems/sell-diminishing-valued-colored-balls/description/) · [LeetCode #1648](https://leetcode.com/problems/sell-diminishing-valued-colored-balls/description/)。

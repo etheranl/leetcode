@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/limit-occurrences-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/limit-occurrences-in-sorted-array/description/) · [源码文件](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/limit-occurrences-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/limit-occurrences-in-sorted-array/description/) | 源码：[JavaScript](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.js) · [Go](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.go) · [Rust](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3940 Limit Occurrences in Sorted Array.js](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.js)
 
 ```javascript
@@ -164,9 +166,71 @@ function limitOccurrences(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3940 Limit Occurrences in Sorted Array.go](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/limit-occurrences-in-sorted-array/description/
+
+func limitOccurrences(nums []int, k int) []int {
+	n := len(nums)
+	cnt, l := 1, 1
+
+	for r := 1; r < n; r++ {
+		if nums[r] != nums[r-1] {
+			cnt = 1
+		} else {
+			cnt++
+		}
+
+		if cnt <= k {
+			nums[l] = nums[r]
+			l++
+		}
+	}
+
+	return nums[:l]
+}
+```
+
+### Rust
+
+> 源码：[3940 Limit Occurrences in Sorted Array.rs](./3940%20Limit%20Occurrences%20in%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/limit-occurrences-in-sorted-array/description/
+
+impl Solution {
+    pub fn limit_occurrences(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut nums = nums;
+        let mut prev = 0;
+        let mut x = 0;
+
+        nums.retain(|&num| {
+            if num == prev {
+                if x == 1 {
+                    return false;
+                }
+
+                x -= 1;
+            } else {
+                prev = num;
+                x = k;
+            }
+
+            true
+        });
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3940](https://leetcode.cn/problems/limit-occurrences-in-sorted-array/description/) · [LeetCode #3940](https://leetcode.com/problems/limit-occurrences-in-sorted-array/description/)。

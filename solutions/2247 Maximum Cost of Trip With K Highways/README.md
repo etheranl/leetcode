@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`图`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-cost-of-trip-with-k-highways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-cost-of-trip-with-k-highways/description/) · [源码文件](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-cost-of-trip-with-k-highways/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-cost-of-trip-with-k-highways/description/) | 源码：[JavaScript](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.js) · [Go](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.go) · [Rust](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2247 Maximum Cost of Trip With K Highways.js](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.js)
 
 ```javascript
@@ -179,9 +181,103 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2247 Maximum Cost of Trip With K Highways.go](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-cost-of-trip-with-k-highways/description/
+
+func maximumCost(n int, highways [][]int, k int) int {
+	if k >= n {
+		return -1
+	}
+	g := make([][][2]int, n)
+	for _, h := range highways {
+		a, b, cost := h[0], h[1], h[2]
+		g[a] = append(g[a], [2]int{b, cost})
+		g[b] = append(g[b], [2]int{a, cost})
+	}
+	f := make([][]int, 1<<n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -(1 << 30)
+		}
+	}
+	for i := 0; i < n; i++ {
+		f[1<<i][i] = 0
+	}
+	ans := -1
+	for i := 0; i < 1<<n; i++ {
+		for j := 0; j < n; j++ {
+			if i>>j&1 == 1 {
+				for _, e := range g[j] {
+					h, cost := e[0], e[1]
+					if i>>h&1 == 1 {
+						f[i][j] = max(f[i][j], f[i^(1<<j)][h]+cost)
+					}
+				}
+			}
+			if bits.OnesCount(uint(i)) == k+1 {
+				ans = max(ans, f[i][j])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2247 Maximum Cost of Trip With K Highways.rs](./2247%20Maximum%20Cost%20of%20Trip%20With%20K%20Highways.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-cost-of-trip-with-k-highways/description/
+
+impl Solution {
+    pub fn maximum_cost(n: i32, highways: Vec<Vec<i32>>, k: i32) -> i32 {
+        let n = n as usize;
+        let k = k as usize;
+        if k >= n {
+            return -1;
+        }
+        let mut g = vec![Vec::new(); n];
+        for h in &highways {
+            let (a, b, cost) = (h[0] as usize, h[1] as usize, h[2]);
+            g[a].push((b, cost));
+            g[b].push((a, cost));
+        }
+        const NEG_INF: i32 = i32::MIN / 2;
+        let mut f = vec![vec![NEG_INF; n]; 1 << n];
+        for i in 0..n {
+            f[1 << i][i] = 0;
+        }
+        let mut ans = -1;
+        for i in 0usize..(1 << n) {
+            let ones = i.count_ones() as usize;
+            for j in 0..n {
+                if (i >> j) & 1 == 1 {
+                    let prev_mask = i ^ (1 << j);
+                    for &(h, cost) in &g[j] {
+                        if (i >> h) & 1 == 1 {
+                            f[i][j] = f[i][j].max(f[prev_mask][h] + cost);
+                        }
+                    }
+                }
+                if ones == k + 1 {
+                    ans = ans.max(f[i][j]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2247](https://leetcode.cn/problems/maximum-cost-of-trip-with-k-highways/description/) · [LeetCode #2247](https://leetcode.com/problems/maximum-cost-of-trip-with-k-highways/description/)。

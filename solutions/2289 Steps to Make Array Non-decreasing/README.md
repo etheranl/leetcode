@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`链表`、`动态规划`、`单调栈`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/steps-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/steps-to-make-array-non-decreasing/description/) · [源码文件](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/steps-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/steps-to-make-array-non-decreasing/description/) | 源码：[JavaScript](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.js) · [Go](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.go) · [Rust](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2289 Steps to Make Array Non-decreasing.js](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.js)
 
 ```javascript
@@ -109,9 +111,76 @@ function totalSteps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2289 Steps to Make Array Non-decreasing.go](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/steps-to-make-array-non-decreasing/description/
+
+func totalSteps(nums []int) int {
+	stk := []int{}
+	ans, n := 0, len(nums)
+	dp := make([]int, n)
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && nums[i] > nums[stk[len(stk)-1]] {
+			dp[i] = max(dp[i]+1, dp[stk[len(stk)-1]])
+			stk = stk[:len(stk)-1]
+			ans = max(ans, dp[i])
+		}
+		stk = append(stk, i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2289 Steps to Make Array Non-decreasing.rs](./2289%20Steps%20to%20Make%20Array%20Non-decreasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/steps-to-make-array-non-decreasing/description/
+
+impl Solution {
+    pub fn total_steps(nums: Vec<i32>) -> i32 {
+        let mut stack = Vec::new();
+        let mut top = (0_u32, 0_u32);
+        let mut result = 0;
+
+        for num in nums {
+            let num = num.cast_unsigned();
+            let mut max_steps = 0;
+
+            loop {
+                if num < top.0 {
+                    stack.push(top);
+                    top = (num, max_steps + 1);
+                    result = result.max(top.1);
+
+                    break;
+                }
+
+                max_steps = max_steps.max(top.1);
+
+                if let Some(new_top) = stack.pop() {
+                    top = new_top;
+                } else {
+                    top.0 = num;
+
+                    break;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2289](https://leetcode.cn/problems/steps-to-make-array-non-decreasing/description/) · [LeetCode #2289](https://leetcode.com/problems/steps-to-make-array-non-decreasing/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-unique-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-unique-binary-string/description/) · [源码文件](./1980%20Find%20Unique%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-unique-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-unique-binary-string/description/) | 源码：[JavaScript](./1980%20Find%20Unique%20Binary%20String.js) · [Go](./1980%20Find%20Unique%20Binary%20String.go) · [Rust](./1980%20Find%20Unique%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1980 Find Unique Binary String.js](./1980%20Find%20Unique%20Binary%20String.js)
 
 ```javascript
@@ -122,9 +124,50 @@ var findDifferentBinaryString = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1980 Find Unique Binary String.go](./1980%20Find%20Unique%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-unique-binary-string/description/
+
+func findDifferentBinaryString(nums []string) string {
+	mask := 0
+	for _, x := range nums {
+		mask |= 1 << strings.Count(x, "1")
+	}
+	for i := 0; ; i++ {
+		if mask>>i&1 == 0 {
+			return strings.Repeat("1", i) + strings.Repeat("0", len(nums)-i)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1980 Find Unique Binary String.rs](./1980%20Find%20Unique%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-unique-binary-string/description/
+
+impl Solution {
+    pub fn find_different_binary_string(nums: Vec<String>) -> String {
+        String::from_utf8(
+            nums.into_iter()
+                .enumerate()
+                .map(|(i, s)| b'0' + b'1' - s.as_bytes()[i])
+                .collect(),
+        )
+        .unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1980](https://leetcode.cn/problems/find-unique-binary-string/description/) · [LeetCode #1980](https://leetcode.com/problems/find-unique-binary-string/description/)。

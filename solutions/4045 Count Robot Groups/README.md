@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-robot-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-robot-groups/description/) · [源码文件](./4045%20Count%20Robot%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-robot-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-robot-groups/description/) | 源码：[JavaScript](./4045%20Count%20Robot%20Groups.js) · [Go](./4045%20Count%20Robot%20Groups.go) · [Rust](./4045%20Count%20Robot%20Groups.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4045 Count Robot Groups.js](./4045%20Count%20Robot%20Groups.js)
 
 ```javascript
@@ -153,10 +155,70 @@ var countGroups = function(position, speed, distance) {
 };
 ```
 
+### Go
+
+> 源码：[4045 Count Robot Groups.go](./4045%20Count%20Robot%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-robot-groups/description/
+
+func countGroups1(position, speed []int, distance int) int {
+	st := speed[:0] // 原地栈
+	for i, p := range position {
+		// 找到这一组的最右侧机器人
+		if i == len(position)-1 || position[i+1]-p > distance {
+			v := speed[i]
+			for len(st) > 0 && st[len(st)-1] > v {
+				st = st[:len(st)-1] // 栈顶机器人速度更快，一段时间后与机器人 i 合并
+			}
+			st = append(st, v)
+		}
+	}
+	return len(st)
+}
+
+func countGroups(position, speed []int, distance int) int {
+	n := len(speed)
+	mn := speed[n-1]
+	ans := 1
+	for i := n - 2; i >= 0; i-- {
+		if speed[i] <= mn && position[i+1]-position[i] > distance {
+			mn = speed[i]
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4045 Count Robot Groups.rs](./4045%20Count%20Robot%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-robot-groups/description/
+
+impl Solution {
+    pub fn count_groups(position: Vec<i32>, speed: Vec<i32>, distance: i32) -> i32 {
+        let n = speed.len();
+        let mut mn = speed[n - 1];
+        let mut ans = 1;
+        for i in (0..n - 1).rev() {
+            if speed[i] <= mn && position[i + 1] - position[i] > distance {
+                mn = speed[i];
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4045](https://leetcode.cn/problems/count-robot-groups/description/) · [LeetCode #4045](https://leetcode.com/problems/count-robot-groups/description/)。

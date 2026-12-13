@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Shell` | **标签**：`Shell`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-frequency/description/) · [源码文件](./192%20Word%20Frequency.sh)
+> [力扣中文题面](https://leetcode.cn/problems/word-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-frequency/description/) | 源码：[Shell](./192%20Word%20Frequency.sh)
 
 ## 题目描述
 
@@ -71,6 +71,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Shell
+
 > 源码：[192 Word Frequency.sh](./192%20Word%20Frequency.sh)
 
 ```bash
@@ -84,5 +86,5 @@ cat words.txt | tr -s ' ' '\n' | sort | uniq -c | sort -nr | awk '{print $2, $1}
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #192](https://leetcode.cn/problems/word-frequency/description/) · [LeetCode #192](https://leetcode.com/problems/word-frequency/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-queue-using-stacks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-queue-using-stacks/description/) · [源码文件](./232%20Implement%20Queue%20using%20Stacks.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-queue-using-stacks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-queue-using-stacks/description/) | 源码：[JavaScript](./232%20Implement%20Queue%20using%20Stacks.js) · [Go](./232%20Implement%20Queue%20using%20Stacks.go) · [Rust](./232%20Implement%20Queue%20using%20Stacks.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[232 Implement Queue using Stacks.js](./232%20Implement%20Queue%20using%20Stacks.js)
 
 ```javascript
@@ -164,9 +166,114 @@ MyQueue.prototype.empty = function () {
 };
 ```
 
+### Go
+
+> 源码：[232 Implement Queue using Stacks.go](./232%20Implement%20Queue%20using%20Stacks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-queue-using-stacks/description/
+
+type MyQueue struct {
+	stk1 []int
+	stk2 []int
+}
+
+func Constructor() MyQueue {
+	return MyQueue{[]int{}, []int{}}
+}
+
+func (this *MyQueue) Push(x int) {
+	this.stk1 = append(this.stk1, x)
+}
+
+func (this *MyQueue) Pop() int {
+	this.move()
+	ans := this.stk2[len(this.stk2)-1]
+	this.stk2 = this.stk2[:len(this.stk2)-1]
+	return ans
+}
+
+func (this *MyQueue) Peek() int {
+	this.move()
+	return this.stk2[len(this.stk2)-1]
+}
+
+func (this *MyQueue) Empty() bool {
+	return len(this.stk1) == 0 && len(this.stk2) == 0
+}
+
+func (this *MyQueue) move() {
+	if len(this.stk2) == 0 {
+		for len(this.stk1) > 0 {
+			this.stk2 = append(this.stk2, this.stk1[len(this.stk1)-1])
+			this.stk1 = this.stk1[:len(this.stk1)-1]
+		}
+	}
+}
+
+/**
+ * Your MyQueue object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Push(x);
+ * param_2 := obj.Pop();
+ * param_3 := obj.Peek();
+ * param_4 := obj.Empty();
+ */
+```
+
+### Rust
+
+> 源码：[232 Implement Queue using Stacks.rs](./232%20Implement%20Queue%20using%20Stacks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-queue-using-stacks/description/
+
+use std::collections::VecDeque;
+
+struct MyQueue {
+    stk1: Vec<i32>,
+    stk2: Vec<i32>,
+}
+
+impl MyQueue {
+    fn new() -> Self {
+        MyQueue {
+            stk1: Vec::new(),
+            stk2: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, x: i32) {
+        self.stk1.push(x);
+    }
+
+    fn pop(&mut self) -> i32 {
+        self.move_elements();
+        self.stk2.pop().unwrap()
+    }
+
+    fn peek(&mut self) -> i32 {
+        self.move_elements();
+        *self.stk2.last().unwrap()
+    }
+
+    fn empty(&self) -> bool {
+        self.stk1.is_empty() && self.stk2.is_empty()
+    }
+
+    fn move_elements(&mut self) {
+        if self.stk2.is_empty() {
+            while let Some(element) = self.stk1.pop() {
+                self.stk2.push(element);
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #232](https://leetcode.cn/problems/implement-queue-using-stacks/description/) · [LeetCode #232](https://leetcode.com/problems/implement-queue-using-stacks/description/)。

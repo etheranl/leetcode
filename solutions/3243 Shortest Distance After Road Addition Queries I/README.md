@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-after-road-addition-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-after-road-addition-queries-i/description/) · [源码文件](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-distance-after-road-addition-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-distance-after-road-addition-queries-i/description/) | 源码：[JavaScript](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.js) · [Go](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.go) · [Rust](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3243 Shortest Distance After Road Addition Queries I.js](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.js)
 
 ```javascript
@@ -170,9 +172,122 @@ function shortestDistanceAfterQueries(n, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3243 Shortest Distance After Road Addition Queries I.go](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-distance-after-road-addition-queries-i/description/
+
+func shortestDistanceAfterQueries(n int, queries [][]int) []int {
+	g := make([][]int, n)
+	for i := range g {
+		g[i] = append(g[i], i+1)
+	}
+	bfs := func(i int) int {
+		q := []int{i}
+		vis := make([]bool, n)
+		vis[i] = true
+		for d := 0; ; d++ {
+			for k := len(q); k > 0; k-- {
+				u := q[0]
+				if u == n-1 {
+					return d
+				}
+				q = q[1:]
+				for _, v := range g[u] {
+					if !vis[v] {
+						vis[v] = true
+						q = append(q, v)
+					}
+				}
+			}
+		}
+	}
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		g[q[0]] = append(g[q[0]], q[1])
+		ans[i] = bfs(0)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3243 Shortest Distance After Road Addition Queries I.rs](./3243%20Shortest%20Distance%20After%20Road%20Addition%20Queries%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-distance-after-road-addition-queries-i/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn shortest_distance_after_queries(n: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+        let mut distances = (0..n as u16).collect::<Box<_>>();
+        let mut queue = VecDeque::new();
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [from, to] = query.try_into().ok().unwrap();
+                let from = from.cast_unsigned() as usize;
+                let to = to.cast_unsigned() as usize;
+
+                graph[from].push(to as u16);
+
+                let mut candidate = distances[from] + 1;
+                let to_distance = &mut distances[to];
+
+                if candidate < *to_distance {
+                    *to_distance = candidate;
+
+                    queue.push_back(to as u16);
+
+                    loop {
+                        candidate += 1;
+
+                        for _ in 0..queue.len() {
+                            let node = usize::from(queue.pop_front().unwrap());
+
+                            for &next in &graph[node] {
+                                let next_distance = &mut distances[usize::from(next)];
+
+                                if candidate < *next_distance {
+                                    *next_distance = candidate;
+                                    queue.push_back(next);
+                                }
+                            }
+
+                            let next = node + 1;
+
+                            if let Some(next_distance) = distances.get_mut(next)
+                                && candidate < *next_distance
+                            {
+                                *next_distance = candidate;
+                                queue.push_back(next as u16);
+                            }
+                        }
+
+                        if queue.is_empty() {
+                            break;
+                        }
+                    }
+                }
+
+                i32::from(*distances.last().unwrap())
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3243](https://leetcode.cn/problems/shortest-distance-after-road-addition-queries-i/description/) · [LeetCode #3243](https://leetcode.com/problems/shortest-distance-after-road-addition-queries-i/description/)。

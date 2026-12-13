@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/task-scheduler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/task-scheduler/description/) · [源码文件](./621%20Task%20Scheduler.js)
+> [力扣中文题面](https://leetcode.cn/problems/task-scheduler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/task-scheduler/description/) | 源码：[JavaScript](./621%20Task%20Scheduler.js) · [Go](./621%20Task%20Scheduler.go) · [Rust](./621%20Task%20Scheduler.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[621 Task Scheduler.js](./621%20Task%20Scheduler.js)
 
 ```javascript
@@ -130,10 +132,97 @@ var leastInterval = function(tasks, n) {
 };
 ```
 
+### Go
+
+> 源码：[621 Task Scheduler.go](./621%20Task%20Scheduler.go)
+
+```go
+// @desc see:https://leetcode.com/problems/task-scheduler/description/
+
+func leastInterval(tasks []byte, n int) int {
+	cnt := make([]int, 26)
+	x := 0
+	for _, c := range tasks {
+		c -= 'A'
+		cnt[c]++
+		x = max(x, cnt[c])
+	}
+	s := 0
+	for _, v := range cnt {
+		if v == x {
+			s++
+		}
+	}
+	return max(len(tasks), (x-1)*(n+1)+s)
+}
+```
+
+### Rust
+
+> 源码：[621 Task Scheduler.rs](./621%20Task%20Scheduler.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/task-scheduler/description/
+
+use std::collections::{BinaryHeap, VecDeque};
+
+impl Solution {
+    pub fn least_interval(tasks: Vec<char>, n: i32) -> i32 {
+        let n = n + 1;
+        let mut counts = [0; 26];
+
+        for task in tasks {
+            counts[usize::from(task as u8 - b'A')] += 1;
+        }
+
+        let mut ready_queue = counts
+            .iter()
+            .copied()
+            .filter(|&count| count != 0)
+            .collect::<BinaryHeap<_>>();
+
+        let mut pending_queue = VecDeque::<(i32, i32)>::new();
+        let mut time = 0;
+
+        loop {
+            let count = if let Some(&(task_time, count)) = pending_queue.front() {
+                let min_time = task_time + n;
+
+                if time == min_time {
+                    pending_queue.pop_front();
+                    ready_queue.push(count);
+                    ready_queue.pop().unwrap()
+                } else {
+                    ready_queue.pop().unwrap_or_else(|| {
+                        time = min_time;
+                        pending_queue.pop_front();
+
+                        count
+                    })
+                }
+            } else if let Some(count) = ready_queue.pop() {
+                count
+            } else {
+                break;
+            };
+
+            if count != 1 {
+                pending_queue.push_back((time, count - 1));
+            }
+
+            time += 1;
+        }
+
+        time
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #621](https://leetcode.cn/problems/task-scheduler/description/) · [LeetCode #621](https://leetcode.com/problems/task-scheduler/description/)。

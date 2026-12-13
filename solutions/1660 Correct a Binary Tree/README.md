@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/correct-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/correct-a-binary-tree/description/) · [源码文件](./1660%20Correct%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/correct-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/correct-a-binary-tree/description/) | 源码：[JavaScript](./1660%20Correct%20a%20Binary%20Tree.js) · [Go](./1660%20Correct%20a%20Binary%20Tree.go) · [Rust](./1660%20Correct%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1660 Correct a Binary Tree.js](./1660%20Correct%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -145,9 +147,85 @@ var correctBinaryTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[1660 Correct a Binary Tree.go](./1660%20Correct%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/correct-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+func correctBinaryTree(root *TreeNode) *TreeNode {
+	vis := make(map[*TreeNode]bool)
+	var dfs func(*TreeNode) *TreeNode
+	dfs = func(node *TreeNode) *TreeNode {
+		if node == nil || vis[node.Right] {
+			return nil
+		}
+		vis[node] = true
+		node.Right = dfs(node.Right)
+		node.Left = dfs(node.Left)
+		return node
+	}
+	return dfs(root)
+}
+```
+
+### Rust
+
+> 源码：[1660 Correct a Binary Tree.rs](./1660%20Correct%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/correct-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn correct_binary_tree(
+        root: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        fn dfs(
+            node: Option<Rc<RefCell<TreeNode>>>,
+            vis: &mut HashSet<usize>,
+        ) -> Option<Rc<RefCell<TreeNode>>> {
+            let rc = node?;
+            let right = rc.borrow().right.clone();
+            if let Some(ref r) = right
+                && vis.contains(&(Rc::as_ptr(r) as usize))
+            {
+                return None;
+            }
+            vis.insert(Rc::as_ptr(&rc) as usize);
+            let new_right = dfs(right, vis);
+            let left = rc.borrow().left.clone();
+            let new_left = dfs(left, vis);
+            {
+                let mut b = rc.borrow_mut();
+                b.right = new_right;
+                b.left = new_left;
+            }
+            Some(rc)
+        }
+
+        let mut vis = HashSet::new();
+        dfs(root, &mut vis)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1660](https://leetcode.cn/problems/correct-a-binary-tree/description/) · [LeetCode #1660](https://leetcode.com/problems/correct-a-binary-tree/description/)。

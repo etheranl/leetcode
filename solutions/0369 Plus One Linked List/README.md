@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/plus-one-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plus-one-linked-list/description/) · [源码文件](./369%20Plus%20One%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/plus-one-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/plus-one-linked-list/description/) | 源码：[JavaScript](./369%20Plus%20One%20Linked%20List.js) · [Go](./369%20Plus%20One%20Linked%20List.go) · [Rust](./369%20Plus%20One%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[369 Plus One Linked List.js](./369%20Plus%20One%20Linked%20List.js)
 
 ```javascript
@@ -113,9 +115,93 @@ function plusOne(head) {
 }
 ```
 
+### Go
+
+> 源码：[369 Plus One Linked List.go](./369%20Plus%20One%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/plus-one-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func plusOne(head *ListNode) *ListNode {
+	dummy := &ListNode{0, head}
+	target := dummy
+	for head != nil {
+		if head.Val != 9 {
+			target = head
+		}
+		head = head.Next
+	}
+	target.Val++
+	for target = target.Next; target != nil; target = target.Next {
+		target.Val = 0
+	}
+	if dummy.Val == 1 {
+		return dummy
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[369 Plus One Linked List.rs](./369%20Plus%20One%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/plus-one-linked-list/description/
+
+impl Solution {
+    pub fn plus_one(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut last_not_nine = None;
+        let mut idx = 0usize;
+        let mut cur = head.as_deref();
+        while let Some(node) = cur {
+            if node.val != 9 {
+                last_not_nine = Some(idx);
+            }
+            idx += 1;
+            cur = node.next.as_deref();
+        }
+
+        let mut zero_from = match last_not_nine {
+            Some(target_idx) => {
+                let mut cur_mut = head.as_deref_mut();
+                for _ in 0..target_idx {
+                    cur_mut = cur_mut.and_then(|n| n.next.as_deref_mut());
+                }
+                if let Some(target) = cur_mut {
+                    target.val += 1;
+                    target.next.as_deref_mut()
+                } else {
+                    None
+                }
+            }
+            None => {
+                let mut carry = Box::new(ListNode { val: 1, next: head });
+                head = Some(carry);
+                head.as_deref_mut().and_then(|n| n.next.as_deref_mut())
+            }
+        };
+
+        while let Some(node) = zero_from {
+            node.val = 0;
+            zero_from = node.next.as_deref_mut();
+        }
+        head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #369](https://leetcode.cn/problems/plus-one-linked-list/description/) · [LeetCode #369](https://leetcode.com/problems/plus-one-linked-list/description/)。

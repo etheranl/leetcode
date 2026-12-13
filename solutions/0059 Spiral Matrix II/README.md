@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-ii/description/) · [源码文件](./59%20Spiral%20Matrix%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-ii/description/) | 源码：[JavaScript](./59%20Spiral%20Matrix%20II.js) · [Go](./59%20Spiral%20Matrix%20II.go) · [Rust](./59%20Spiral%20Matrix%20II.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[59 Spiral Matrix II.js](./59%20Spiral%20Matrix%20II.js)
 
 ```javascript
@@ -115,9 +117,62 @@ var generateMatrix = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[59 Spiral Matrix II.go](./59%20Spiral%20Matrix%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/spiral-matrix-ii/description/
+
+func generateMatrix(n int) [][]int {
+	ans := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	dirs := [5]int{0, 1, 0, -1, 0}
+	i, j, k := 0, 0, 0
+	for v := 1; v <= n*n; v++ {
+		ans[i][j] = v
+		x, y := i+dirs[k], j+dirs[k+1]
+		if x < 0 || x >= n || y < 0 || y >= n || ans[x][y] != 0 {
+			k = (k + 1) % 4
+		}
+		i += dirs[k]
+		j += dirs[k+1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[59 Spiral Matrix II.rs](./59%20Spiral%20Matrix%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/spiral-matrix-ii/description/
+
+impl Solution {
+    pub fn generate_matrix(n: i32) -> Vec<Vec<i32>> {
+        let mut ans = vec![vec![0; n as usize]; n as usize];
+        let dirs = [0, 1, 0, -1, 0];
+        let (mut i, mut j, mut k) = (0, 0, 0);
+        for v in 1..=n * n {
+            ans[i as usize][j as usize] = v;
+            let (x, y) = (i + dirs[k], j + dirs[k + 1]);
+            if x < 0 || x >= n || y < 0 || y >= n || ans[x as usize][y as usize] != 0 {
+                k = (k + 1) % 4;
+            }
+            i += dirs[k];
+            j += dirs[k + 1];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #59](https://leetcode.cn/problems/spiral-matrix-ii/description/) · [LeetCode #59](https://leetcode.com/problems/spiral-matrix-ii/description/)。

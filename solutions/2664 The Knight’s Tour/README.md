@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-knights-tour/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-knights-tour/description/) · [源码文件](./2664%20The%20Knight%E2%80%99s%20Tour.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-knights-tour/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-knights-tour/description/) | 源码：[JavaScript](./2664%20The%20Knight%E2%80%99s%20Tour.js) · [Go](./2664%20The%20Knight%E2%80%99s%20Tour.go) · [Rust](./2664%20The%20Knight%E2%80%99s%20Tour.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2664 The Knight’s Tour.js](./2664%20The%20Knight%E2%80%99s%20Tour.js)
 
 ```javascript
@@ -145,9 +147,97 @@ function tourOfKnight(m, n, r, c) {
 }
 ```
 
+### Go
+
+> 源码：[2664 The Knight’s Tour.go](./2664%20The%20Knight%E2%80%99s%20Tour.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-knights-tour/description/
+
+func tourOfKnight(m int, n int, r int, c int) [][]int {
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = -1
+		}
+	}
+	g[r][c] = 0
+	ok := false
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		if g[i][j] == m*n-1 {
+			ok = true
+			return
+		}
+		dirs := []int{-2, -1, 2, 1, -2, 1, 2, -1, -2}
+		for k := 0; k < 8; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && g[x][y] == -1 {
+				g[x][y] = g[i][j] + 1
+				dfs(x, y)
+				if ok {
+					return
+				}
+				g[x][y] = -1
+			}
+		}
+	}
+	dfs(r, c)
+	return g
+}
+```
+
+### Rust
+
+> 源码：[2664 The Knight’s Tour.rs](./2664%20The%20Knight%E2%80%99s%20Tour.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-knights-tour/description/
+
+impl Solution {
+    pub fn tour_of_knight(m: i32, n: i32, r: i32, c: i32) -> Vec<Vec<i32>> {
+        let mut g: Vec<Vec<i32>> = vec![vec![-1; n as usize]; m as usize];
+        g[r as usize][c as usize] = 0;
+        let dirs: [i32; 9] = [-2, -1, 2, 1, -2, 1, 2, -1, -2];
+        let mut ok = false;
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            g: &mut Vec<Vec<i32>>,
+            m: i32,
+            n: i32,
+            dirs: &[i32; 9],
+            ok: &mut bool,
+        ) {
+            if g[i][j] == m * n - 1 {
+                *ok = true;
+                return;
+            }
+            for k in 0..8 {
+                let x = ((i as i32) + dirs[k]) as usize;
+                let y = ((j as i32) + dirs[k + 1]) as usize;
+                if x < (m as usize) && y < (n as usize) && g[x][y] == -1 {
+                    g[x][y] = g[i][j] + 1;
+                    dfs(x, y, g, m, n, dirs, ok);
+                    if *ok {
+                        return;
+                    }
+                    g[x][y] = -1;
+                }
+            }
+        }
+
+        dfs(r as usize, c as usize, &mut g, m, n, &dirs, &mut ok);
+        g
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2664](https://leetcode.cn/problems/the-knights-tour/description/) · [LeetCode #2664](https://leetcode.com/problems/the-knights-tour/description/)。

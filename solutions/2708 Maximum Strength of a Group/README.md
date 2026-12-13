@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`动态规划`、`回溯`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-strength-of-a-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strength-of-a-group/description/) · [源码文件](./2708%20Maximum%20Strength%20of%20a%20Group.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-strength-of-a-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strength-of-a-group/description/) | 源码：[JavaScript](./2708%20Maximum%20Strength%20of%20a%20Group.js) · [Go](./2708%20Maximum%20Strength%20of%20a%20Group.go) · [Rust](./2708%20Maximum%20Strength%20of%20a%20Group.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2708 Maximum Strength of a Group.js](./2708%20Maximum%20Strength%20of%20a%20Group.js)
 
 ```javascript
@@ -109,9 +111,46 @@ function maxStrength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2708 Maximum Strength of a Group.go](./2708%20Maximum%20Strength%20of%20a%20Group.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-strength-of-a-group/description/
+
+func maxStrength(nums []int) int64 {
+	ans := int64(-1e14)
+	for i := 1; i < 1<<len(nums); i++ {
+		var t int64 = 1
+		for j, x := range nums {
+			if i>>j&1 == 1 {
+				t *= int64(x)
+			}
+		}
+		ans = max(ans, t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2708 Maximum Strength of a Group.rs](./2708%20Maximum%20Strength%20of%20a%20Group.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-strength-of-a-group/description/
+
+impl Solution {
+    pub fn max_strength(nums: Vec<i32>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2708](https://leetcode.cn/problems/maximum-strength-of-a-group/description/) · [LeetCode #2708](https://leetcode.com/problems/maximum-strength-of-a-group/description/)。

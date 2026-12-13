@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/) · [源码文件](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/) | 源码：[JavaScript](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.js) · [Go](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.go) · [Rust](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.rs)
 
 ## 题目描述
 
@@ -166,6 +166,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3296 Minimum Number of Seconds to Make Mountain Height Zero.js](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.js)
 
 ```javascript
@@ -203,9 +205,67 @@ var minNumberOfSeconds = function (mountainHeight, workerTimes) {
 };
 ```
 
+### Go
+
+> 源码：[3296 Minimum Number of Seconds to Make Mountain Height Zero.go](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/
+
+func minNumberOfSeconds(mountainHeight int, workerTimes []int) int64 {
+	return int64(sort.Search(1e16, func(t int) bool {
+		var h int64
+		for _, wt := range workerTimes {
+			h += int64(math.Sqrt(float64(t)*2.0/float64(wt)+0.25) - 0.5)
+		}
+		return h >= int64(mountainHeight)
+	}))
+}
+```
+
+### Rust
+
+> 源码：[3296 Minimum Number of Seconds to Make Mountain Height Zero.rs](./3296%20Minimum%20Number%20of%20Seconds%20to%20Make%20Mountain%20Height%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/
+
+impl Solution {
+    pub fn min_number_of_seconds(mountain_height: i32, worker_times: Vec<i32>) -> i64 {
+        let mut l: i64 = 1;
+        let mut r: i64 = 10_i64.pow(16);
+
+        let check = |t: i64| -> bool {
+            let mut h: i64 = 0;
+            for &wt in &worker_times {
+                let wt = wt as f64;
+                let t_f = t as f64;
+                let val = ((t_f * 2.0 / wt + 0.25).sqrt() - 0.5).floor() as i64;
+                h += val;
+                if h >= mountain_height as i64 {
+                    return true;
+                }
+            }
+            h >= mountain_height as i64
+        };
+
+        while l < r {
+            let mid = (l + r) >> 1;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3296](https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/) · [LeetCode #3296](https://leetcode.com/problems/minimum-number-of-seconds-to-make-mountain-height-zero/description/)。

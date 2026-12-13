@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/missing-number-in-arithmetic-progression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-number-in-arithmetic-progression/description/) · [源码文件](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.js)
+> [力扣中文题面](https://leetcode.cn/problems/missing-number-in-arithmetic-progression/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-number-in-arithmetic-progression/description/) | 源码：[JavaScript](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.js) · [Go](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.go) · [Rust](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1228 Missing Number In Arithmetic Progression.js](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.js)
 
 ```javascript
@@ -97,9 +99,50 @@ function missingNumber(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1228 Missing Number In Arithmetic Progression.go](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.go)
+
+```go
+// @desc see:https://leetcode.com/problems/missing-number-in-arithmetic-progression/description/
+
+func missingNumber(arr []int) int {
+	n := len(arr)
+	x := (arr[0] + arr[n-1]) * (n + 1) / 2
+	y := 0
+	for _, v := range arr {
+		y += v
+	}
+	return x - y
+}
+```
+
+### Rust
+
+> 源码：[1228 Missing Number In Arithmetic Progression.rs](./1228%20Missing%20Number%20In%20Arithmetic%20Progression.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/missing-number-in-arithmetic-progression/description/
+
+impl Solution {
+    pub fn missing_number(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let delta = (arr[n - 1] - arr[0]) / n as i32;
+        for i in 1..n {
+            let v = arr[0] + delta * i as i32;
+            if arr[i] != v {
+                return v;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1228](https://leetcode.cn/problems/missing-number-in-arithmetic-progression/description/) · [LeetCode #1228](https://leetcode.com/problems/missing-number-in-arithmetic-progression/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/process-restricted-friend-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-restricted-friend-requests/description/) · [源码文件](./2076%20Process%20Restricted%20Friend%20Requests.js)
+> [力扣中文题面](https://leetcode.cn/problems/process-restricted-friend-requests/description/) · [LeetCode 英文题面](https://leetcode.com/problems/process-restricted-friend-requests/description/) | 源码：[JavaScript](./2076%20Process%20Restricted%20Friend%20Requests.js) · [Go](./2076%20Process%20Restricted%20Friend%20Requests.go) · [Rust](./2076%20Process%20Restricted%20Friend%20Requests.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2076 Process Restricted Friend Requests.js](./2076%20Process%20Restricted%20Friend%20Requests.js)
 
 ```javascript
@@ -168,9 +170,214 @@ function friendRequests(n, restrictions, requests) {
 }
 ```
 
+### Go
+
+> 源码：[2076 Process Restricted Friend Requests.go](./2076%20Process%20Restricted%20Friend%20Requests.go)
+
+```go
+// @desc see:https://leetcode.com/problems/process-restricted-friend-requests/description/
+
+func friendRequests(n int, restrictions [][]int, requests [][]int) (ans []bool) {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, req := range requests {
+		pu, pv := find(req[0]), find(req[1])
+		if pu == pv {
+			ans = append(ans, true)
+		} else {
+			ok := true
+			for _, r := range restrictions {
+				px, py := find(r[0]), find(r[1])
+				if px == pu && py == pv || px == pv && py == pu {
+					ok = false
+					break
+				}
+			}
+			ans = append(ans, ok)
+			if ok {
+				p[pv] = pu
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2076 Process Restricted Friend Requests.rs](./2076%20Process%20Restricted%20Friend%20Requests.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/process-restricted-friend-requests/description/
+
+use std::cell::Cell;
+use std::cmp::Ordering;
+use std::{mem, ptr};
+
+type State = (Cell<u16>, Cell<u16>);
+
+impl Solution {
+    fn get_node(union_find: &[State], state: &State) -> u16 {
+        ((ptr::from_ref(state) as usize - union_find.as_ptr() as usize) / size_of::<State>()) as _
+    }
+
+    fn find_root<'a>(union_find: &'a [State], state: &'a State) -> &'a State {
+        let parent = state.0.get();
+
+        union_find.get(parent as usize).map_or(state, |parent_state| {
+            let root = Self::find_root(union_find, parent_state);
+
+            state.0.set(Self::get_node(union_find, root));
+
+            root
+        })
+    }
+
+    fn union<'a>(union_find: &'a [State], left_root: &'a State, right_root: &'a State) -> (&'a State, &'a State) {
+        let left_rank = left_root.1.get();
+        let right_rank = right_root.1.get();
+
+        let (child, parent) = if left_rank < right_rank {
+            (left_root, right_root)
+        } else {
+            if left_rank == right_rank {
+                left_root.1.set(left_rank + 1);
+            }
+
+            (right_root, left_root)
+        };
+
+        child.0.set(Self::get_node(union_find, parent));
+
+        (child, parent)
+    }
+
+    fn ptr_cmp(lhs: *const State, rhs: *const State) -> Ordering {
+        lhs.cmp(&rhs)
+    }
+
+    fn merge<'a>(left: &[&'a State], right: &[&'a State], buffer: &mut Vec<&'a State>) {
+        let mut left_iter = left.iter().copied();
+        let mut right_iter = right.iter().copied();
+
+        'outer: while let Some(mut left) = left_iter.next() {
+            for right in right_iter.by_ref() {
+                loop {
+                    match Self::ptr_cmp(left, right) {
+                        Ordering::Less => {
+                            buffer.push(left);
+
+                            if let Some(next_left) = left_iter.next() {
+                                left = next_left;
+                            } else {
+                                buffer.push(right);
+
+                                break 'outer;
+                            }
+                        }
+                        Ordering::Equal => {
+                            buffer.push(left);
+
+                            continue 'outer;
+                        }
+                        Ordering::Greater => {
+                            buffer.push(right);
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            buffer.push(left);
+            right_iter = left_iter;
+
+            break;
+        }
+
+        buffer.extend(right_iter);
+    }
+
+    pub fn friend_requests(n: i32, restrictions: Vec<Vec<i32>>, requests: Vec<Vec<i32>>) -> Vec<bool> {
+        let n = n.cast_unsigned() as usize;
+        let union_find = vec![(Cell::new(u16::MAX), Cell::new(0)); n].into_boxed_slice();
+        let mut root_restrictions = vec![Vec::new(); n].into_boxed_slice();
+        let parse = |value: Vec<_>| <[_; 2]>::map(value.try_into().ok().unwrap(), |x: i32| x.cast_unsigned() as usize);
+
+        for restriction in restrictions {
+            let [left, right] = parse(restriction);
+            let left_node = &union_find[left];
+            let right_node = &union_find[right];
+
+            for (node, other) in [(left, right_node), (right, left_node)] {
+                root_restrictions[node].push(other);
+            }
+        }
+
+        root_restrictions.iter_mut().for_each(|restrictions| {
+            restrictions.sort_unstable_by_key(|&node| ptr::from_ref(node));
+            restrictions.dedup_by_key(|&mut node| ptr::from_ref(node));
+        });
+
+        let mut buffer = Vec::new();
+
+        requests
+            .into_iter()
+            .map(|request| {
+                let [left, right] = parse(request);
+                let left_node = &union_find[left];
+                let right_node = &union_find[right];
+                let left_root = Self::find_root(&union_find, left_node);
+                let right_root = Self::find_root(&union_find, right_node);
+
+                ptr::eq(left_root, right_root) || {
+                    let success = root_restrictions[usize::from(Self::get_node(&union_find, left_root))]
+                        .iter()
+                        .all(|restriction| !ptr::eq(Self::find_root(&union_find, restriction), right_root));
+
+                    if success {
+                        let (child, parent) = Self::union(&union_find, left_root, right_root);
+                        let child_index = usize::from(Self::get_node(&union_find, child));
+                        let parent_index = usize::from(Self::get_node(&union_find, parent));
+
+                        Self::merge(
+                            &root_restrictions[child_index],
+                            &root_restrictions[parent_index],
+                            &mut buffer,
+                        );
+
+                        mem::swap(&mut root_restrictions[parent_index], &mut buffer);
+
+                        let child_restrictions = &mut root_restrictions[child_index];
+
+                        if child_restrictions.capacity() > buffer.capacity() {
+                            mem::swap(child_restrictions, &mut buffer);
+                        }
+
+                        buffer.clear();
+                    }
+
+                    success
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2076](https://leetcode.cn/problems/process-restricted-friend-requests/description/) · [LeetCode #2076](https://leetcode.com/problems/process-restricted-friend-requests/description/)。

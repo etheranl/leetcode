@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/separate-squares-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-squares-i/description/) · [源码文件](./3453%20Separate%20Squares%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/separate-squares-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-squares-i/description/) | 源码：[JavaScript](./3453%20Separate%20Squares%20I.js) · [Go](./3453%20Separate%20Squares%20I.go) · [Rust](./3453%20Separate%20Squares%20I.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3453 Separate Squares I.js](./3453%20Separate%20Squares%20I.js)
 
 ```javascript
@@ -158,9 +160,96 @@ function separateSquares(squares) {
 }
 ```
 
+### Go
+
+> 源码：[3453 Separate Squares I.go](./3453%20Separate%20Squares%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/separate-squares-i/description/
+
+func separateSquares(squares [][]int) float64 {
+	s := 0.0
+	check := func(y1 float64) bool {
+		t := 0.0
+		for _, a := range squares {
+			y := a[1]
+			l := a[2]
+			if float64(y) < y1 {
+				h := min(float64(l), y1-float64(y))
+				t += float64(l) * h
+			}
+		}
+		return t >= s/2.0
+	}
+	l, r := 0.0, 0.0
+	for _, a := range squares {
+		s += float64(a[2] * a[2])
+		r = max(r, float64(a[1]+a[2]))
+	}
+
+	const eps = 1e-5
+	for r-l > eps {
+		mid := (l + r) / 2.0
+		if check(mid) {
+			r = mid
+		} else {
+			l = mid
+		}
+	}
+	return r
+}
+```
+
+### Rust
+
+> 源码：[3453 Separate Squares I.rs](./3453%20Separate%20Squares%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/separate-squares-i/description/
+
+impl Solution {
+    pub fn separate_squares(squares: Vec<Vec<i32>>) -> f64 {
+        let mut s: f64 = 0.0;
+
+        let mut l: f64 = 0.0;
+        let mut r: f64 = 0.0;
+
+        for a in squares.iter() {
+            let len = a[2] as f64;
+            s += len * len;
+            r = r.max((a[1] + a[2]) as f64);
+        }
+
+        let check = |y1: f64| -> bool {
+            let mut t: f64 = 0.0;
+            for a in squares.iter() {
+                let y = a[1] as f64;
+                let l = a[2] as f64;
+                if y < y1 {
+                    let h = l.min(y1 - y);
+                    t += l * h;
+                }
+            }
+            t >= s / 2.0
+        };
+
+        const EPS: f64 = 1e-5;
+        while r - l > EPS {
+            let mid = (l + r) / 2.0;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid;
+            }
+        }
+        r
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3453](https://leetcode.cn/problems/separate-squares-i/description/) · [LeetCode #3453](https://leetcode.com/problems/separate-squares-i/description/)。

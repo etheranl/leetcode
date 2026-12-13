@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-addition-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-addition-ii/description/) · [源码文件](./598%20Range%20Addition%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-addition-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-addition-ii/description/) | 源码：[JavaScript](./598%20Range%20Addition%20II.js) · [Go](./598%20Range%20Addition%20II.go) · [Rust](./598%20Range%20Addition%20II.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[598 Range Addition II.js](./598%20Range%20Addition%20II.js)
 
 ```javascript
@@ -117,9 +119,43 @@ var maxCount = function (m, n, ops) {
 };
 ```
 
+### Go
+
+> 源码：[598 Range Addition II.go](./598%20Range%20Addition%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-addition-ii/description/
+
+func maxCount(m int, n int, ops [][]int) int {
+	for _, op := range ops {
+		m = min(m, op[0])
+		n = min(n, op[1])
+	}
+	return m * n
+}
+```
+
+### Rust
+
+> 源码：[598 Range Addition II.rs](./598%20Range%20Addition%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-addition-ii/description/
+
+impl Solution {
+    pub fn max_count(mut m: i32, mut n: i32, ops: Vec<Vec<i32>>) -> i32 {
+        for op in ops {
+            m = m.min(op[0]);
+            n = n.min(op[1]);
+        }
+        m * n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #598](https://leetcode.cn/problems/range-addition-ii/description/) · [LeetCode #598](https://leetcode.com/problems/range-addition-ii/description/)。

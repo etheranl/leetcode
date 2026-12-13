@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/description/) · [源码文件](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/description/) | 源码：[JavaScript](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.js) · [Go](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.go) · [Rust](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.rs)
 
 ## 题目描述
 
@@ -74,6 +74,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2168 Unique Substrings With Equal Digit Frequency.js](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.js)
 
 ```javascript
@@ -111,10 +113,98 @@ var equalDigitFrequency = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2168 Unique Substrings With Equal Digit Frequency.go](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/description/
+
+func equalDigitFrequency(s string) int {
+	n := len(s)
+	presum := make([][]int, n+1)
+	for i := range presum {
+		presum[i] = make([]int, 10)
+	}
+	for i, c := range s {
+		presum[i+1][c-'0']++
+		for j := 0; j < 10; j++ {
+			presum[i+1][j] += presum[i][j]
+		}
+	}
+	check := func(i, j int) bool {
+		v := make(map[int]bool)
+		for k := 0; k < 10; k++ {
+			cnt := presum[j+1][k] - presum[i][k]
+			if cnt > 0 {
+				v[cnt] = true
+			}
+			if len(v) > 1 {
+				return false
+			}
+		}
+		return true
+	}
+	vis := make(map[string]bool)
+	for i := 0; i < n; i++ {
+		for j := i; j < n; j++ {
+			if check(i, j) {
+				vis[s[i:j+1]] = true
+			}
+		}
+	}
+	return len(vis)
+}
+```
+
+### Rust
+
+> 源码：[2168 Unique Substrings With Equal Digit Frequency.rs](./2168%20Unique%20Substrings%20With%20Equal%20Digit%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn equal_digit_frequency(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut presum = vec![[0i32; 10]; n + 1];
+        for (i, &c) in bytes.iter().enumerate() {
+            presum[i + 1] = presum[i];
+            presum[i + 1][(c - b'0') as usize] += 1;
+        }
+        let mut vis: HashSet<&[u8]> = HashSet::new();
+        for i in 0..n {
+            for j in i..n {
+                let mut target = 0;
+                let mut ok = true;
+                for k in 0..10 {
+                    let cnt = presum[j + 1][k] - presum[i][k];
+                    if cnt > 0 {
+                        if target == 0 {
+                            target = cnt;
+                        } else if target != cnt {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    vis.insert(&bytes[i..=j]);
+                }
+            }
+        }
+        vis.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2168](https://leetcode.cn/problems/unique-substrings-with-equal-digit-frequency/description/) · [LeetCode #2168](https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/description/)。

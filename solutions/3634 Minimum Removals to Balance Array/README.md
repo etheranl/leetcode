@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-removals-to-balance-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-removals-to-balance-array/description/) · [源码文件](./3634%20Minimum%20Removals%20to%20Balance%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-removals-to-balance-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-removals-to-balance-array/description/) | 源码：[JavaScript](./3634%20Minimum%20Removals%20to%20Balance%20Array.js) · [Go](./3634%20Minimum%20Removals%20to%20Balance%20Array.go) · [Rust](./3634%20Minimum%20Removals%20to%20Balance%20Array.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3634 Minimum Removals to Balance Array.js](./3634%20Minimum%20Removals%20to%20Balance%20Array.js)
 
 ```javascript
@@ -149,9 +151,59 @@ function minRemoval(nums, k) {
 function _sortedIndexBy(a, x, fn) { const t = fn(x); let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (fn(a[m]) < t) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3634 Minimum Removals to Balance Array.go](./3634%20Minimum%20Removals%20to%20Balance%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-removals-to-balance-array/description/
+
+func minRemoval(nums []int, k int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	cnt := 0
+	for i := 0; i < n; i++ {
+		j := n
+		if int64(nums[i])*int64(k) <= int64(nums[n-1]) {
+			target := int64(nums[i])*int64(k) + 1
+			j = sort.Search(n, func(x int) bool {
+				return int64(nums[x]) >= target
+			})
+		}
+		cnt = max(cnt, j-i)
+	}
+	return n - cnt
+}
+```
+
+### Rust
+
+> 源码：[3634 Minimum Removals to Balance Array.rs](./3634%20Minimum%20Removals%20to%20Balance%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-removals-to-balance-array/description/
+
+impl Solution {
+    pub fn min_removal(mut nums: Vec<i32>, k: i32) -> i32 {
+        nums.sort();
+        let mut cnt = 0;
+        let n = nums.len();
+        for i in 0..n {
+            let mut j = n;
+            let target = nums[i] as i64 * k as i64;
+            if target <= nums[n - 1] as i64 {
+                j = nums.partition_point(|&x| x as i64 <= target);
+            }
+            cnt = cnt.max(j - i);
+        }
+        (n - cnt) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3634](https://leetcode.cn/problems/minimum-removals-to-balance-array/description/) · [LeetCode #3634](https://leetcode.com/problems/minimum-removals-to-balance-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sentence-screen-fitting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-screen-fitting/description/) · [源码文件](./418%20Sentence%20Screen%20Fitting.js)
+> [力扣中文题面](https://leetcode.cn/problems/sentence-screen-fitting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-screen-fitting/description/) | 源码：[JavaScript](./418%20Sentence%20Screen%20Fitting.js) · [Go](./418%20Sentence%20Screen%20Fitting.go) · [Rust](./418%20Sentence%20Screen%20Fitting.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[418 Sentence Screen Fitting.js](./418%20Sentence%20Screen%20Fitting.js)
 
 ```javascript
@@ -139,9 +141,83 @@ function wordsTyping(sentence, rows, cols) {
 }
 ```
 
+### Go
+
+> 源码：[418 Sentence Screen Fitting.go](./418%20Sentence%20Screen%20Fitting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sentence-screen-fitting/description/
+
+func wordsTyping(sentence []string, rows int, cols int) int {
+	s := strings.Join(sentence, " ") + " "
+	m := len(s)
+	cur := 0
+	for i := 0; i < rows; i++ {
+		cur += cols
+		if s[cur%m] == ' ' {
+			cur++
+		} else {
+			for cur > 0 && s[(cur-1)%m] != ' ' {
+				cur--
+			}
+		}
+	}
+	return cur / m
+}
+```
+
+### Rust
+
+> 源码：[418 Sentence Screen Fitting.rs](./418%20Sentence%20Screen%20Fitting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sentence-screen-fitting/description/
+
+impl Solution {
+    pub fn words_typing(sentence: Vec<String>, rows: i32, cols: i32) -> i32 {
+        let size: Vec<usize> = sentence.into_iter().map(|s| s.len()).collect();
+        let n = size.len();
+        let sum: usize = size.iter().sum::<usize>() + n;
+        let mut i = 0;
+        let rows = rows as usize;
+        let cols = cols as usize;
+        let mut res = 0;
+        for _ in 0..rows {
+            if size[i] <= cols {
+                let m = cols / sum;
+                res += m;
+                let mut start = m * sum;
+                if start + size[i] <= cols {
+                    start += size[i];
+                    i += 1;
+                    if i == n {
+                        i = 0;
+                        res += 1;
+                    }
+                } else {
+                    continue;
+                }
+                while start + size[i] < cols {
+                    start += size[i] + 1;
+                    i += 1;
+                    if i == n {
+                        i = 0;
+                        res += 1;
+                    }
+                }
+            } else {
+                break;
+            }
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #418](https://leetcode.cn/problems/sentence-screen-fitting/description/) · [LeetCode #418](https://leetcode.com/problems/sentence-screen-fitting/description/)。

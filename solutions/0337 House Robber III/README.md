@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/house-robber-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-iii/description/) · [源码文件](./337%20House%20Robber%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/house-robber-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/house-robber-iii/description/) | 源码：[JavaScript](./337%20House%20Robber%20III.js) · [Go](./337%20House%20Robber%20III.go) · [Rust](./337%20House%20Robber%20III.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[337 House Robber III.js](./337%20House%20Robber%20III.js)
 
 ```javascript
@@ -123,9 +125,71 @@ var rob = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[337 House Robber III.go](./337%20House%20Robber%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/house-robber-iii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func rob(root *TreeNode) int {
+	var dfs func(*TreeNode) (int, int)
+	dfs = func(root *TreeNode) (int, int) {
+		if root == nil {
+			return 0, 0
+		}
+		la, lb := dfs(root.Left)
+		ra, rb := dfs(root.Right)
+		return root.Val + lb + rb, max(la, lb) + max(ra, rb)
+	}
+	a, b := dfs(root)
+	return max(a, b)
+}
+```
+
+### Rust
+
+> 源码：[337 House Robber III.rs](./337%20House%20Robber%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/house-robber-iii/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn rob_helper(root: Option<&RefCell<TreeNode>>) -> (i32, i32) {
+        root.map(RefCell::borrow).map_or((0, 0), |root| {
+            let (rob_root_1, rob_children_1) = Self::rob_helper(root.left.as_deref());
+            let (rob_root_2, rob_children_2) = Self::rob_helper(root.right.as_deref());
+
+            (
+                root.val + rob_children_1 + rob_children_2,
+                rob_root_1.max(rob_children_1) + rob_root_2.max(rob_children_2),
+            )
+        })
+    }
+
+    pub fn rob(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let (rob_root, rob_children) = Self::rob_helper(root.as_deref());
+
+        rob_root.max(rob_children)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #337](https://leetcode.cn/problems/house-robber-iii/description/) · [LeetCode #337](https://leetcode.com/problems/house-robber-iii/description/)。

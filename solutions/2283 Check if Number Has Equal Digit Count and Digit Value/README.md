@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-number-has-equal-digit-count-and-digit-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-number-has-equal-digit-count-and-digit-value/description/) · [源码文件](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-number-has-equal-digit-count-and-digit-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-number-has-equal-digit-count-and-digit-value/description/) | 源码：[JavaScript](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.js) · [Go](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.go) · [Rust](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2283 Check if Number Has Equal Digit Count and Digit Value.js](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.js)
 
 ```javascript
@@ -114,9 +116,55 @@ function digitCount(num) {
 }
 ```
 
+### Go
+
+> 源码：[2283 Check if Number Has Equal Digit Count and Digit Value.go](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-number-has-equal-digit-count-and-digit-value/description/
+
+func digitCount(num string) bool {
+	cnt := [10]int{}
+	for _, c := range num {
+		cnt[c-'0']++
+	}
+	for i, c := range num {
+		if int(c-'0') != cnt[i] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2283 Check if Number Has Equal Digit Count and Digit Value.rs](./2283%20Check%20if%20Number%20Has%20Equal%20Digit%20Count%20and%20Digit%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-number-has-equal-digit-count-and-digit-value/description/
+
+impl Solution {
+    pub fn digit_count(num: String) -> bool {
+        let mut cnt = vec![0; 10];
+        for c in num.chars() {
+            let x = c.to_digit(10).unwrap() as usize;
+            cnt[x] += 1;
+        }
+        for (i, c) in num.chars().enumerate() {
+            let x = c.to_digit(10).unwrap() as usize;
+            if cnt[i] != x {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2283](https://leetcode.cn/problems/check-if-number-has-equal-digit-count-and-digit-value/description/) · [LeetCode #2283](https://leetcode.com/problems/check-if-number-has-equal-digit-count-and-digit-value/description/)。

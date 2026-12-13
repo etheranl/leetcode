@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`字符串`、`二分查找`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tweet-counts-per-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tweet-counts-per-frequency/description/) · [源码文件](./1348%20Tweet%20Counts%20Per%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/tweet-counts-per-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tweet-counts-per-frequency/description/) | 源码：[JavaScript](./1348%20Tweet%20Counts%20Per%20Frequency.js) · [Go](./1348%20Tweet%20Counts%20Per%20Frequency.go) · [Rust](./1348%20Tweet%20Counts%20Per%20Frequency.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1348 Tweet Counts Per Frequency.js](./1348%20Tweet%20Counts%20Per%20Frequency.js)
 
 ```javascript
@@ -156,10 +158,117 @@ TweetCounts.prototype.getTweetCountsPerFrequency = function(freq, tweetName, sta
 };
 ```
 
+### Go
+
+> 源码：[1348 Tweet Counts Per Frequency.go](./1348%20Tweet%20Counts%20Per%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tweet-counts-per-frequency/description/
+
+type TweetCounts struct {
+	tweets map[string][]int
+}
+
+func Constructor() TweetCounts {
+	return TweetCounts{
+		tweets: make(map[string][]int),
+	}
+}
+
+func (this *TweetCounts) RecordTweet(tweetName string, time int) {
+	this.tweets[tweetName] = append(this.tweets[tweetName], time)
+}
+
+func (this *TweetCounts) GetTweetCountsPerFrequency(freq string, tweetName string, startTime int, endTime int) []int {
+	interval := 86400
+	if freq == "minute" {
+		interval = 60
+	} else if freq == "hour" {
+		interval = 3600
+	}
+
+	count := (endTime-startTime)/interval + 1
+	result := make([]int, count)
+	for _, t := range this.tweets[tweetName] {
+		if t >= startTime && t <= endTime {
+			result[(t-startTime)/interval]++
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[1348 Tweet Counts Per Frequency.rs](./1348%20Tweet%20Counts%20Per%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tweet-counts-per-frequency/description/
+
+use std::collections::{BTreeMap, HashMap};
+use std::num::NonZeroU32;
+
+pub struct TweetCounts {
+    tweets: HashMap<Box<str>, BTreeMap<u32, u32>>,
+}
+
+impl TweetCounts {
+    fn new() -> Self {
+        Self { tweets: HashMap::new() }
+    }
+
+    fn record_tweet(&mut self, tweet_name: String, time: i32) {
+        let time = time.cast_unsigned();
+
+        self.tweets
+            .entry(tweet_name.into_boxed_str())
+            .and_modify(|timeline| {
+                timeline.entry(time).and_modify(|count| *count += 1).or_insert(1);
+            })
+            .or_insert_with(|| BTreeMap::from([(time, 1)]));
+    }
+
+    fn get_tweet_counts_per_frequency(
+        &self,
+        freq: String,
+        tweet_name: String,
+        start_time: i32,
+        end_time: i32,
+    ) -> Vec<i32> {
+        let start_time = start_time.cast_unsigned();
+        let end_time = end_time.cast_unsigned();
+
+        let interval = NonZeroU32::new(match freq.as_str() {
+            "day" => 86_400,
+            "hour" => 3_600,
+            _ => 60,
+        })
+        .unwrap();
+
+        drop(freq);
+
+        let timeline = self.tweets.get(tweet_name.as_str());
+
+        drop(tweet_name);
+
+        let mut result = vec![0; ((end_time - start_time + interval.get()) / interval) as _];
+
+        if let Some(timeline) = timeline {
+            for (&time, &count) in timeline.range(start_time..=end_time) {
+                result[((time - start_time) / interval) as usize] += count as i32;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1348](https://leetcode.cn/problems/tweet-counts-per-frequency/description/) · [LeetCode #1348](https://leetcode.com/problems/tweet-counts-per-frequency/description/)。

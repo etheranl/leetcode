@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/) · [源码文件](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/) | 源码：[JavaScript](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.js) · [Go](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.go) · [Rust](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2910 Minimum Number of Groups to Create a Valid Assignment.js](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.js)
 
 ```javascript
@@ -129,9 +131,87 @@ function minGroupsForValidAssignment(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2910 Minimum Number of Groups to Create a Valid Assignment.go](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/
+
+func minGroupsForValidAssignment(nums []int) int {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	k := len(nums)
+	for _, v := range cnt {
+		k = min(k, v)
+	}
+	for ; ; k-- {
+		ans := 0
+		for _, v := range cnt {
+			if v/k < v%k {
+				ans = 0
+				break
+			}
+			ans += (v + k) / (k + 1)
+		}
+		if ans > 0 {
+			return ans
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2910 Minimum Number of Groups to Create a Valid Assignment.rs](./2910%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_groups_for_valid_assignment(nums: Vec<i32>) -> i32 {
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+
+        for x in nums.iter() {
+            let count = cnt.entry(*x).or_insert(0);
+            *count += 1;
+        }
+
+        let mut k = i32::MAX;
+
+        for &v in cnt.values() {
+            k = k.min(v);
+        }
+
+        for k in (1..=k).rev() {
+            let mut ans = 0;
+
+            for &v in cnt.values() {
+                if v / k < v % k {
+                    ans = 0;
+                    break;
+                }
+
+                ans += (v + k) / (k + 1);
+            }
+
+            if ans > 0 {
+                return ans;
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2910](https://leetcode.cn/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/) · [LeetCode #2910](https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/description/)。

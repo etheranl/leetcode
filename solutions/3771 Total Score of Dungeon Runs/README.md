@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-score-of-dungeon-runs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-score-of-dungeon-runs/description/) · [源码文件](./3771%20Total%20Score%20of%20Dungeon%20Runs.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-score-of-dungeon-runs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-score-of-dungeon-runs/description/) | 源码：[JavaScript](./3771%20Total%20Score%20of%20Dungeon%20Runs.js) · [Go](./3771%20Total%20Score%20of%20Dungeon%20Runs.go) · [Rust](./3771%20Total%20Score%20of%20Dungeon%20Runs.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3771 Total Score of Dungeon Runs.js](./3771%20Total%20Score%20of%20Dungeon%20Runs.js)
 
 ```javascript
@@ -146,10 +148,72 @@ var totalScore = function(hp, damage, requirement) {
 };
 ```
 
+### Go
+
+> 源码：[3771 Total Score of Dungeon Runs.go](./3771%20Total%20Score%20of%20Dungeon%20Runs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-score-of-dungeon-runs/description/
+
+import "sort"
+func totalScore1(hp int, damage []int, requirement []int) (ans int64) {
+	sum := make([]int, len(damage)+1)
+	for i, req := range requirement {
+		sum[i+1] = sum[i] + damage[i]
+		low := sum[i+1] + req - hp
+		j := sort.SearchInts(sum[:i+1], low)
+		ans += int64(i - j + 1)
+	}
+	return
+}
+
+func totalScore(hp int, damage, requirement []int) int64 {
+	n := len(damage)
+	sum := make([]int, n+1)
+	ans := n * (n + 1) / 2
+	for i, req := range requirement {
+		sum[i+1] = sum[i] + damage[i]
+		low := sum[i+1] + req - hp
+		if low > 0 {
+			ans -= sort.SearchInts(sum[:i+1], low)
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3771 Total Score of Dungeon Runs.rs](./3771%20Total%20Score%20of%20Dungeon%20Runs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-score-of-dungeon-runs/description/
+
+impl Solution {
+    pub fn total_score(hp: i32, damage: Vec<i32>, requirement: Vec<i32>) -> i64 {
+        let n = damage.len();
+        let hp = hp as i64;
+        let mut sum = Vec::with_capacity(n + 1);
+        sum.push(0i64);
+        let mut ans = (n as i64) * (n as i64 + 1) / 2;
+        for i in 0..n {
+            let cur = sum[i] + damage[i] as i64;
+            sum.push(cur);
+            let low = cur + requirement[i] as i64 - hp;
+            if low > 0 {
+                ans -= sum[..=i].partition_point(|&x| x < low) as i64;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3771](https://leetcode.cn/problems/total-score-of-dungeon-runs/description/) · [LeetCode #3771](https://leetcode.com/problems/total-score-of-dungeon-runs/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-by-prime-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-by-prime-indices/description/) · [源码文件](./3618%20Split%20Array%20by%20Prime%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-by-prime-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-by-prime-indices/description/) | 源码：[JavaScript](./3618%20Split%20Array%20by%20Prime%20Indices.js) · [Go](./3618%20Split%20Array%20by%20Prime%20Indices.go) · [Rust](./3618%20Split%20Array%20by%20Prime%20Indices.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3618 Split Array by Prime Indices.js](./3618%20Split%20Array%20by%20Prime%20Indices.js)
 
 ```javascript
@@ -147,9 +149,86 @@ function splitArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3618 Split Array by Prime Indices.go](./3618%20Split%20Array%20by%20Prime%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-by-prime-indices/description/
+
+const M = 100000 + 10
+
+var primes [M]bool
+
+func init() {
+	for i := 0; i < M; i++ {
+		primes[i] = true
+	}
+	primes[0], primes[1] = false, false
+
+	for i := 2; i < M; i++ {
+		if primes[i] {
+			for j := i + i; j < M; j += i {
+				primes[j] = false
+			}
+		}
+	}
+}
+
+func splitArray(nums []int) (ans int64) {
+	for i, num := range nums {
+		if primes[i] {
+			ans += int64(num)
+		} else {
+			ans -= int64(num)
+		}
+	}
+	return max(ans, -ans)
+}
+```
+
+### Rust
+
+> 源码：[3618 Split Array by Prime Indices.rs](./3618%20Split%20Array%20by%20Prime%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-by-prime-indices/description/
+
+impl Solution {
+    pub fn split_array(nums: Vec<i32>) -> i64 {
+        let mut nums = nums;
+        let mut diff = i64::from(nums[..nums.len().min(2)].iter().sum::<i32>());
+
+        if let Some(&third) = nums.get(2) {
+            diff -= i64::from(third);
+
+            for factor in 2..=(nums.len() - 1).isqrt() {
+                nums[factor * factor..].iter_mut().step_by(factor).for_each(|num| {
+                    if *num != i32::MIN {
+                        diff += i64::from(*num);
+                        *num = i32::MIN;
+                    }
+                });
+            }
+
+            nums[3..].iter().step_by(2).for_each(|&num| {
+                if num != i32::MIN {
+                    diff -= i64::from(num);
+                }
+            });
+        } else {
+            diff = i64::from(nums.iter().sum::<i32>());
+        }
+
+        diff.wrapping_abs()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3618](https://leetcode.cn/problems/split-array-by-prime-indices/description/) · [LeetCode #3618](https://leetcode.com/problems/split-array-by-prime-indices/description/)。

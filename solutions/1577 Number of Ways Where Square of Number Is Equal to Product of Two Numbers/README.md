@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/) · [源码文件](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/) | 源码：[JavaScript](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.js) · [Go](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.go) · [Rust](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1577 Number of Ways Where Square of Number Is Equal to Product of Two Numbers.js](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.js)
 
 ```javascript
@@ -132,9 +134,89 @@ function cal(cnt, nums) {
 }
 ```
 
+### Go
+
+> 源码：[1577 Number of Ways Where Square of Number Is Equal to Product of Two Numbers.go](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/
+
+func numTriplets(nums1 []int, nums2 []int) int {
+	cnt1 := count(nums1)
+	cnt2 := count(nums2)
+	return cal(cnt1, nums2) + cal(cnt2, nums1)
+}
+
+func count(nums []int) map[int]int {
+	cnt := map[int]int{}
+	for j, x := range nums {
+		for _, y := range nums[j+1:] {
+			cnt[x*y]++
+		}
+	}
+	return cnt
+}
+
+func cal(cnt map[int]int, nums []int) (ans int) {
+	for _, x := range nums {
+		ans += cnt[x*x]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1577 Number of Ways Where Square of Number Is Equal to Product of Two Numbers.rs](./1577%20Number%20of%20Ways%20Where%20Square%20of%20Number%20Is%20Equal%20to%20Product%20of%20Two%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/
+
+use std::collections::HashMap;
+use std::num::NonZeroU64;
+
+impl Solution {
+    fn count_triplets(counts: &mut HashMap<u64, u32>, result: &mut u32, left: &[i32], right: &[i32]) {
+        for &third in right {
+            let third = NonZeroU64::new(u64::from(third.cast_unsigned())).unwrap();
+
+            for &first in left {
+                let first_squared = u64::from(first.cast_unsigned()).pow(2);
+
+                if first_squared % third == 0 {
+                    let second = first_squared / third;
+
+                    if let Some(&count) = counts.get(&second) {
+                        *result += count;
+                    }
+                }
+            }
+
+            counts.entry(third.get()).and_modify(|count| *count += 1).or_insert(1);
+        }
+    }
+
+    pub fn num_triplets(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let nums1 = nums1.as_slice();
+        let nums2 = nums2.as_slice();
+        let mut counts = HashMap::<u64, u32>::new();
+        let mut result = 0;
+
+        Self::count_triplets(&mut counts, &mut result, nums1, nums2);
+
+        counts.clear();
+
+        Self::count_triplets(&mut counts, &mut result, nums2, nums1);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1577](https://leetcode.cn/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/) · [LeetCode #1577](https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/description/)。

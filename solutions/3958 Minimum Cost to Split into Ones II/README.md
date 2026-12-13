@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-split-into-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-split-into-ones-ii/description/) · [源码文件](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-split-into-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-split-into-ones-ii/description/) | 源码：[JavaScript](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.js) · [Go](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.go) · [Rust](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.rs)
 
 ## 题目描述
 
@@ -164,6 +164,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3958 Minimum Cost to Split into Ones II.js](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.js)
 
 ```javascript
@@ -176,9 +178,36 @@ function minCost(n) {
 }
 ```
 
+### Go
+
+> 源码：[3958 Minimum Cost to Split into Ones II.go](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-split-into-ones-ii/description/
+
+func minCost(n int) int64 {
+	return int64(n * (n - 1) / 2)
+}
+```
+
+### Rust
+
+> 源码：[3958 Minimum Cost to Split into Ones II.rs](./3958%20Minimum%20Cost%20to%20Split%20into%20Ones%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-split-into-ones-ii/description/
+
+impl Solution {
+    pub fn min_cost(n: i32) -> i64 {
+        let n = n as i64;
+        n * (n - 1) / 2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3958](https://leetcode.cn/problems/minimum-cost-to-split-into-ones-ii/description/) · [LeetCode #3958](https://leetcode.com/problems/minimum-cost-to-split-into-ones-ii/description/)。

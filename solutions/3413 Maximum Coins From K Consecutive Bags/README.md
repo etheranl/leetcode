@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-coins-from-k-consecutive-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/description/) · [源码文件](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-coins-from-k-consecutive-bags/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/description/) | 源码：[JavaScript](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.js) · [Go](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.go) · [Rust](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3413 Maximum Coins From K Consecutive Bags.js](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.js)
 
 ```javascript
@@ -139,10 +141,94 @@ var maximumCoins = function(coins, k) {
 };
 ```
 
+### Go
+
+> 源码：[3413 Maximum Coins From K Consecutive Bags.go](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/description/
+
+import "slices"
+// 2271. 毯子覆盖的最多白色砖块数
+func maximumWhiteTiles(tiles [][]int, carpetLen int) (ans int) {
+	cover, left := 0, 0
+	for _, tile := range tiles {
+		tl, tr, c := tile[0], tile[1], tile[2]
+		cover += (tr - tl + 1) * c
+		carpetLeft := tr - carpetLen + 1
+		for tiles[left][1] < carpetLeft {
+			cover -= (tiles[left][1] - tiles[left][0] + 1) * tiles[left][2]
+			left++
+		}
+		uncover := max((carpetLeft-tiles[left][0])*tiles[left][2], 0)
+		ans = max(ans, cover-uncover)
+	}
+	return
+}
+
+func maximumCoins(coins [][]int, k int) int64 {
+	slices.SortFunc(coins, func(a, b []int) int { return a[0] - b[0] })
+	ans := maximumWhiteTiles(coins, k)
+
+	slices.Reverse(coins)
+	for _, t := range coins {
+		t[0], t[1] = -t[1], -t[0]
+	}
+	return int64(max(ans, maximumWhiteTiles(coins, k)))
+}
+```
+
+### Rust
+
+> 源码：[3413 Maximum Coins From K Consecutive Bags.rs](./3413%20Maximum%20Coins%20From%20K%20Consecutive%20Bags.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/description/
+
+impl Solution {
+    pub fn maximum_coins(mut coins: Vec<Vec<i32>>, k: i32) -> i64 {
+        fn max_white_tiles(tiles: &[[i64; 3]], carpet_len: i64) -> i64 {
+            let mut ans = 0i64;
+            let mut cover = 0i64;
+            let mut left = 0usize;
+            for tile in tiles {
+                let (tl, tr, c) = (tile[0], tile[1], tile[2]);
+                cover += (tr - tl + 1) * c;
+                let carpet_left = tr - carpet_len + 1;
+                while tiles[left][1] < carpet_left {
+                    cover -= (tiles[left][1] - tiles[left][0] + 1) * tiles[left][2];
+                    left += 1;
+                }
+                let uncover = ((carpet_left - tiles[left][0]) * tiles[left][2]).max(0);
+                ans = ans.max(cover - uncover);
+            }
+            ans
+        }
+
+        coins.sort_unstable_by_key(|a| a[0]);
+        let mut tiles: Vec<[i64; 3]> = coins
+            .iter()
+            .map(|c| [c[0] as i64, c[1] as i64, c[2] as i64])
+            .collect();
+        let k = k as i64;
+        let ans = max_white_tiles(&tiles, k);
+
+        tiles.reverse();
+        for t in &mut tiles {
+            let (l, r) = (t[0], t[1]);
+            t[0] = -r;
+            t[1] = -l;
+        }
+        ans.max(max_white_tiles(&tiles, k))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3413](https://leetcode.cn/problems/maximum-coins-from-k-consecutive-bags/description/) · [LeetCode #3413](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`线性代数`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sparse-matrix-multiplication/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sparse-matrix-multiplication/description/) · [源码文件](./311%20Sparse%20Matrix%20Multiplication.js)
+> [力扣中文题面](https://leetcode.cn/problems/sparse-matrix-multiplication/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sparse-matrix-multiplication/description/) | 源码：[JavaScript](./311%20Sparse%20Matrix%20Multiplication.js) · [Go](./311%20Sparse%20Matrix%20Multiplication.go) · [Rust](./311%20Sparse%20Matrix%20Multiplication.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[311 Sparse Matrix Multiplication.js](./311%20Sparse%20Matrix%20Multiplication.js)
 
 ```javascript
@@ -108,9 +110,59 @@ function multiply(mat1, mat2) {
 }
 ```
 
+### Go
+
+> 源码：[311 Sparse Matrix Multiplication.go](./311%20Sparse%20Matrix%20Multiplication.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sparse-matrix-multiplication/description/
+
+func multiply(mat1 [][]int, mat2 [][]int) [][]int {
+	m, n := len(mat1), len(mat2[0])
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for k := 0; k < len(mat2); k++ {
+				ans[i][j] += mat1[i][k] * mat2[k][j]
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[311 Sparse Matrix Multiplication.rs](./311%20Sparse%20Matrix%20Multiplication.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sparse-matrix-multiplication/description/
+
+impl Solution {
+    pub fn multiply(a: Vec<Vec<i32>>, b: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let l = a.len();
+        let m = b.len();
+        let n = b[0].len();
+        let mut res = vec![vec![0; n]; l];
+        for i in 0..l {
+            for j in 0..n {
+                for k in 0..m {
+                    res[i][j] += a[i][k] * b[k][j];
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #311](https://leetcode.cn/problems/sparse-matrix-multiplication/description/) · [LeetCode #311](https://leetcode.com/problems/sparse-matrix-multiplication/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`队列`、`数组`、`有序集合`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-empty-slots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-empty-slots/description/) · [源码文件](./683%20K%20Empty%20Slots.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-empty-slots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-empty-slots/description/) | 源码：[JavaScript](./683%20K%20Empty%20Slots.js) · [Go](./683%20K%20Empty%20Slots.go) · [Rust](./683%20K%20Empty%20Slots.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[683 K Empty Slots.js](./683%20K%20Empty%20Slots.js)
 
 ```javascript
@@ -137,9 +139,94 @@ function kEmptySlots(bulbs, k) {
 }
 ```
 
+### Go
+
+> 源码：[683 K Empty Slots.go](./683%20K%20Empty%20Slots.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-empty-slots/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for ; x <= this.n; x += x & -x {
+		this.c[x] += delta
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) (s int) {
+	for ; x > 0; x -= x & -x {
+		s += this.c[x]
+	}
+	return
+}
+
+func kEmptySlots(bulbs []int, k int) int {
+	n := len(bulbs)
+	tree := newBinaryIndexedTree(n)
+	vis := make([]bool, n+1)
+	for i, x := range bulbs {
+		tree.update(x, 1)
+		vis[x] = true
+		i++
+		y := x - k - 1
+		if y > 0 && vis[y] && tree.query(x-1)-tree.query(y) == 0 {
+			return i
+		}
+		y = x + k + 1
+		if y <= n && vis[y] && tree.query(y-1)-tree.query(x) == 0 {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[683 K Empty Slots.rs](./683%20K%20Empty%20Slots.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-empty-slots/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn k_empty_slots(bulbs: Vec<i32>, k: i32) -> i32 {
+        let n = bulbs.len();
+        let mut set: BTreeSet<i32> = BTreeSet::new();
+        for i in 0..n {
+            let day = (i + 1) as i32;
+            let mid = bulbs[i];
+            if let Some(left) = set.range(..mid).next_back() {
+                if mid - left - 1 == k {
+                    return day;
+                }
+            }
+            if let Some(right) = set.range(mid..).next() {
+                if right - mid - 1 == k {
+                    return day;
+                }
+            }
+            set.insert(mid);
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #683](https://leetcode.cn/problems/k-empty-slots/description/) · [LeetCode #683](https://leetcode.com/problems/k-empty-slots/description/)。

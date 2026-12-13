@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`图的着色`、`二分图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/is-graph-bipartite/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-graph-bipartite/description/) · [源码文件](./785%20Is%20Graph%20Bipartite.js)
+> [力扣中文题面](https://leetcode.cn/problems/is-graph-bipartite/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-graph-bipartite/description/) | 源码：[JavaScript](./785%20Is%20Graph%20Bipartite.js) · [Go](./785%20Is%20Graph%20Bipartite.go) · [Rust](./785%20Is%20Graph%20Bipartite.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[785 Is Graph Bipartite.js](./785%20Is%20Graph%20Bipartite.js)
 
 ```javascript
@@ -125,9 +127,72 @@ function isBipartite(graph) {
 }
 ```
 
+### Go
+
+> 源码：[785 Is Graph Bipartite.go](./785%20Is%20Graph%20Bipartite.go)
+
+```go
+// @desc see:https://leetcode.com/problems/is-graph-bipartite/description/
+
+func isBipartite(graph [][]int) bool {
+	n := len(graph)
+	color := make([]int, n)
+	var dfs func(int, int) bool
+	dfs = func(a, c int) bool {
+		color[a] = c
+		for _, b := range graph[a] {
+			if color[b] == c || (color[b] == 0 && !dfs(b, -c)) {
+				return false
+			}
+		}
+		return true
+	}
+	for i := range graph {
+		if color[i] == 0 && !dfs(i, 1) {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[785 Is Graph Bipartite.rs](./785%20Is%20Graph%20Bipartite.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/is-graph-bipartite/description/
+
+impl Solution {
+    pub fn is_bipartite(graph: Vec<Vec<i32>>) -> bool {
+        let n = graph.len();
+        let mut color = vec![0; n];
+
+        fn dfs(a: usize, c: i32, graph: &Vec<Vec<i32>>, color: &mut Vec<i32>) -> bool {
+            color[a] = c;
+            for &b in &graph[a] {
+                if color[b as usize] == c
+                    || (color[b as usize] == 0 && !dfs(b as usize, -c, graph, color))
+                {
+                    return false;
+                }
+            }
+            true
+        }
+
+        for i in 0..n {
+            if color[i] == 0 && !dfs(i, 1, &graph, &mut color) {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #785](https://leetcode.cn/problems/is-graph-bipartite/description/) · [LeetCode #785](https://leetcode.com/problems/is-graph-bipartite/description/)。

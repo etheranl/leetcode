@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`素性测试`、`筛法`、`素数筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-arrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-arrangements/description/) · [源码文件](./1175%20Prime%20Arrangements.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-arrangements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-arrangements/description/) | 源码：[JavaScript](./1175%20Prime%20Arrangements.js) · [Go](./1175%20Prime%20Arrangements.go) · [Rust](./1175%20Prime%20Arrangements.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1175 Prime Arrangements.js](./1175%20Prime%20Arrangements.js)
 
 ```javascript
@@ -131,10 +133,95 @@ var numPrimeArrangements = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1175 Prime Arrangements.go](./1175%20Prime%20Arrangements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-arrangements/description/
+
+func numPrimeArrangements(n int) int {
+	count := func(n int) int {
+		cnt := 0
+		primes := make([]bool, n+1)
+		for i := range primes {
+			primes[i] = true
+		}
+		for i := 2; i <= n; i++ {
+			if primes[i] {
+				cnt++
+				for j := i + i; j <= n; j += i {
+					primes[j] = false
+				}
+			}
+		}
+		return cnt
+	}
+
+	mod := int(1e9) + 7
+	f := func(n int) int {
+		ans := 1
+		for i := 2; i <= n; i++ {
+			ans = (ans * i) % mod
+		}
+		return ans
+	}
+
+	cnt := count(n)
+	ans := f(cnt) * f(n-cnt)
+	return ans % mod
+}
+```
+
+### Rust
+
+> 源码：[1175 Prime Arrangements.rs](./1175%20Prime%20Arrangements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-arrangements/description/
+
+// See: <https://leetcode.com/problems/prime-arrangements/discuss/439131/on-the-fly>.
+
+impl Solution {
+    pub fn num_prime_arrangements(n: i32) -> i32 {
+        let n = n as usize;
+        let mut is_composite = vec![false; n + 1];
+        let mut primes = 0_u64;
+        let mut composites = 1_u64;
+        let mut result = 1_u64;
+
+        for i in 2..=n {
+            let value = if is_composite[i] {
+                composites += 1;
+
+                composites
+            } else {
+                let mut j = i * i;
+
+                while let Some(value) = is_composite.get_mut(j) {
+                    *value = true;
+
+                    j += i;
+                }
+
+                primes += 1;
+
+                primes
+            };
+
+            result = (result * value) % 1_000_000_007;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1175](https://leetcode.cn/problems/prime-arrangements/description/) · [LeetCode #1175](https://leetcode.com/problems/prime-arrangements/description/)。

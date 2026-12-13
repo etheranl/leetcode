@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/non-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-overlapping-intervals/description/) · [源码文件](./435%20Non-overlapping%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/non-overlapping-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-overlapping-intervals/description/) | 源码：[JavaScript](./435%20Non-overlapping%20Intervals.js) · [Go](./435%20Non-overlapping%20Intervals.go) · [Rust](./435%20Non-overlapping%20Intervals.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[435 Non-overlapping Intervals.js](./435%20Non-overlapping%20Intervals.js)
 
 ```javascript
@@ -133,9 +135,67 @@ var eraseOverlapIntervals = function (intervals) {
 };
 ```
 
+### Go
+
+> 源码：[435 Non-overlapping Intervals.go](./435%20Non-overlapping%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/non-overlapping-intervals/description/
+
+func eraseOverlapIntervals(intervals [][]int) int {
+	sort.Slice(intervals, func(i, j int) bool {
+		return intervals[i][1] < intervals[j][1]
+	})
+	ans := len(intervals)
+	pre := math.MinInt32
+	for _, e := range intervals {
+		l, r := e[0], e[1]
+		if pre <= l {
+			ans--
+			pre = r
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[435 Non-overlapping Intervals.rs](./435%20Non-overlapping%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/non-overlapping-intervals/description/
+
+impl Solution {
+    pub fn erase_overlap_intervals(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut intervals = intervals;
+
+        intervals.sort_unstable_by_key(|x| x[1]);
+
+        let mut last_finish_time = i32::MIN;
+
+        let k = intervals
+            .iter()
+            .filter(|x| {
+                let r = x[0] >= last_finish_time;
+
+                if r {
+                    last_finish_time = x[1];
+                }
+
+                r
+            })
+            .count();
+
+        (intervals.len() - k) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #435](https://leetcode.cn/problems/non-overlapping-intervals/description/) · [LeetCode #435](https://leetcode.com/problems/non-overlapping-intervals/description/)。

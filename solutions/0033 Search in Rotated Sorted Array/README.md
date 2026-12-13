@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-in-rotated-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-rotated-sorted-array/description/) · [源码文件](./33%20Search%20in%20Rotated%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-in-rotated-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-rotated-sorted-array/description/) | 源码：[JavaScript](./33%20Search%20in%20Rotated%20Sorted%20Array.js) · [Go](./33%20Search%20in%20Rotated%20Sorted%20Array.go) · [Rust](./33%20Search%20in%20Rotated%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[33 Search in Rotated Sorted Array.js](./33%20Search%20in%20Rotated%20Sorted%20Array.js)
 
 ```javascript
@@ -147,9 +149,78 @@ var search = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[33 Search in Rotated Sorted Array.go](./33%20Search%20in%20Rotated%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-in-rotated-sorted-array/description/
+
+func search(nums []int, target int) int {
+	n := len(nums)
+	left, right := 0, n-1
+	for left < right {
+		mid := (left + right) >> 1
+		if nums[0] <= nums[mid] {
+			if nums[0] <= target && target <= nums[mid] {
+				right = mid
+			} else {
+				left = mid + 1
+			}
+		} else {
+			if nums[mid] < target && target <= nums[n-1] {
+				left = mid + 1
+			} else {
+				right = mid
+			}
+		}
+	}
+	if nums[left] == target {
+		return left
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[33 Search in Rotated Sorted Array.rs](./33%20Search%20in%20Rotated%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-in-rotated-sorted-array/description/
+
+impl Solution {
+    pub fn search(nums: Vec<i32>, target: i32) -> i32 {
+        let mut l = 0;
+        let mut r = nums.len() - 1;
+        while l <= r {
+            let mid = (l + r) >> 1;
+            if nums[mid] == target {
+                return mid as i32;
+            }
+
+            if nums[l] <= nums[mid] {
+                if target < nums[mid] && target >= nums[l] {
+                    r = mid - 1;
+                } else {
+                    l = mid + 1;
+                }
+            } else {
+                if target > nums[mid] && target <= nums[r] {
+                    l = mid + 1;
+                } else {
+                    r = mid - 1;
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #33](https://leetcode.cn/problems/search-in-rotated-sorted-array/description/) · [LeetCode #33](https://leetcode.com/problems/search-in-rotated-sorted-array/description/)。

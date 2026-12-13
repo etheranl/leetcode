@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-of-interchangeable-rectangles/description/) · [源码文件](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-of-interchangeable-rectangles/description/) | 源码：[JavaScript](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.js) · [Go](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.go) · [Rust](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2001 Number of Pairs of Interchangeable Rectangles.js](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.js)
 
 ```javascript
@@ -127,9 +129,114 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2001 Number of Pairs of Interchangeable Rectangles.go](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-pairs-of-interchangeable-rectangles/description/
+
+func interchangeableRectangles(rectangles [][]int) int64 {
+	ans := 0
+	cnt := map[int]int{}
+	for _, e := range rectangles {
+		w, h := e[0], e[1]
+		g := gcd(w, h)
+		w, h = w/g, h/g
+		x := w*100001 + h
+		ans += cnt[x]
+		cnt[x]++
+	}
+	return int64(ans)
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2001 Number of Pairs of Interchangeable Rectangles.rs](./2001%20Number%20of%20Pairs%20of%20Interchangeable%20Rectangles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-pairs-of-interchangeable-rectangles/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::hash::{Hash, Hasher};
+use std::num::NonZeroU32;
+
+struct Ratio {
+    numerator: u32,
+    denominator: u32,
+}
+
+impl PartialEq for Ratio {
+    fn eq(&self, other: &Self) -> bool {
+        u64::from(self.numerator) * u64::from(other.denominator)
+            == u64::from(other.numerator) * u64::from(self.denominator)
+    }
+}
+
+impl Eq for Ratio {}
+
+impl Hash for Ratio {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        let Self {
+            mut numerator,
+            mut denominator,
+        } = *self;
+
+        while let Some(non_zero_denominator) = NonZeroU32::new(denominator) {
+            let quotient = numerator / non_zero_denominator;
+            let remainder = numerator % non_zero_denominator;
+
+            quotient.hash(state);
+
+            numerator = denominator;
+            denominator = remainder;
+        }
+    }
+}
+
+impl Solution {
+    pub fn interchangeable_rectangles(rectangles: Vec<Vec<i32>>) -> i64 {
+        let mut counts = HashMap::<_, u32>::new();
+        let mut result = 0_u64;
+
+        for rectangle in rectangles {
+            let [width, height] = rectangle.try_into().ok().unwrap();
+
+            match counts.entry(Ratio {
+                numerator: width.cast_unsigned(),
+                denominator: height.cast_unsigned(),
+            }) {
+                Entry::Occupied(entry) => {
+                    let count = entry.into_mut();
+
+                    result += u64::from(*count);
+
+                    *count += 1;
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(1);
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2001](https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/description/) · [LeetCode #2001](https://leetcode.com/problems/number-of-pairs-of-interchangeable-rectangles/description/)。

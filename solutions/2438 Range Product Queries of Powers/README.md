@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-product-queries-of-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-product-queries-of-powers/description/) · [源码文件](./2438%20Range%20Product%20Queries%20of%20Powers.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-product-queries-of-powers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-product-queries-of-powers/description/) | 源码：[JavaScript](./2438%20Range%20Product%20Queries%20of%20Powers.js) · [Go](./2438%20Range%20Product%20Queries%20of%20Powers.go) · [Rust](./2438%20Range%20Product%20Queries%20of%20Powers.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2438 Range Product Queries of Powers.js](./2438%20Range%20Product%20Queries%20of%20Powers.js)
 
 ```javascript
@@ -142,9 +144,68 @@ function productQueries(n, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2438 Range Product Queries of Powers.go](./2438%20Range%20Product%20Queries%20of%20Powers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-product-queries-of-powers/description/
+
+func productQueries(n int, queries [][]int) []int {
+	var powers []int
+	for n > 0 {
+		x := n & -n
+		powers = append(powers, x)
+		n -= x
+	}
+	const mod = 1_000_000_007
+	ans := make([]int, 0, len(queries))
+	for _, q := range queries {
+		l, r := q[0], q[1]
+		x := 1
+		for j := l; j <= r; j++ {
+			x = x * powers[j] % mod
+		}
+		ans = append(ans, x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2438 Range Product Queries of Powers.rs](./2438%20Range%20Product%20Queries%20of%20Powers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-product-queries-of-powers/description/
+
+impl Solution {
+    pub fn product_queries(mut n: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut powers = Vec::new();
+        while n > 0 {
+            let x = n & -n;
+            powers.push(x);
+            n -= x;
+        }
+        let modulo = 1_000_000_007;
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let l = q[0] as usize;
+            let r = q[1] as usize;
+            let mut x: i64 = 1;
+            for j in l..=r {
+                x = x * powers[j] as i64 % modulo;
+            }
+            ans.push(x as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2438](https://leetcode.cn/problems/range-product-queries-of-powers/description/) · [LeetCode #2438](https://leetcode.com/problems/range-product-queries-of-powers/description/)。

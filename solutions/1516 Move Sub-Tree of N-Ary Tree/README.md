@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/move-sub-tree-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-sub-tree-of-n-ary-tree/description/) · [源码文件](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/move-sub-tree-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/move-sub-tree-of-n-ary-tree/description/) | 源码：[JavaScript](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.js) · [Go](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.go) · [Rust](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1516 Move Sub-Tree of N-Ary Tree.js](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.js)
 
 ```javascript
@@ -181,10 +183,198 @@ var moveSubTree = function(root, p, q) {
 };
 ```
 
+### Go
+
+> 源码：[1516 Move Sub-Tree of N-Ary Tree.go](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/move-sub-tree-of-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func moveSubTree(root *Node, p *Node, q *Node) *Node {
+	for _, child := range q.Children {
+		if child == p {
+			return root
+		}
+	}
+
+	var findParent func(node, target *Node) *Node
+	findParent = func(node, target *Node) *Node {
+		if node == nil {
+			return nil
+		}
+		for _, child := range node.Children {
+			if child == target {
+				return node
+			}
+			if parent := findParent(child, target); parent != nil {
+				return parent
+			}
+		}
+		return nil
+	}
+
+	var isDescendant func(target, node *Node) bool
+	isDescendant = func(target, node *Node) bool {
+		if node == nil {
+			return false
+		}
+		if node == target {
+			return true
+		}
+		for _, child := range node.Children {
+			if isDescendant(target, child) {
+				return true
+			}
+		}
+		return false
+	}
+
+	removeChild := func(parent, target *Node) {
+		next := make([]*Node, 0, len(parent.Children))
+		for _, child := range parent.Children {
+			if child != target {
+				next = append(next, child)
+			}
+		}
+		parent.Children = next
+	}
+
+	pParent := findParent(root, p)
+	qParent := findParent(root, q)
+
+	if isDescendant(q, p) {
+		removeChild(qParent, q)
+		q.Children = append(q.Children, p)
+		if pParent == nil {
+			return q
+		}
+		for i, child := range pParent.Children {
+			if child == p {
+				pParent.Children[i] = q
+				break
+			}
+		}
+	} else {
+		q.Children = append(q.Children, p)
+		removeChild(pParent, p)
+	}
+
+	return root
+}
+```
+
+### Rust
+
+> 源码：[1516 Move Sub-Tree of N-Ary Tree.rs](./1516%20Move%20Sub-Tree%20of%20N-Ary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/move-sub-tree-of-n-ary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Solution {
+    pub fn move_sub_tree(
+        root: Option<Rc<RefCell<Node>>>,
+        p: Option<Rc<RefCell<Node>>>,
+        q: Option<Rc<RefCell<Node>>>,
+    ) -> Option<Rc<RefCell<Node>>> {
+        fn find_parent(
+            node: &Rc<RefCell<Node>>,
+            target: &Rc<RefCell<Node>>,
+        ) -> Option<Rc<RefCell<Node>>> {
+            let borrowed = node.borrow();
+            for child_opt in &borrowed.children {
+                if let Some(child) = child_opt {
+                    if Rc::ptr_eq(child, target) {
+                        return Some(Rc::clone(node));
+                    }
+                    if let Some(found) = find_parent(child, target) {
+                        return Some(found);
+                    }
+                }
+            }
+            None
+        }
+
+        fn is_descendant(target: &Rc<RefCell<Node>>, node: &Rc<RefCell<Node>>) -> bool {
+            if Rc::ptr_eq(node, target) {
+                return true;
+            }
+            let borrowed = node.borrow();
+            borrowed
+                .children
+                .iter()
+                .flatten()
+                .any(|child| is_descendant(target, child))
+        }
+
+        let (Some(root_rc), Some(p_rc), Some(q_rc)) = (root.clone(), p, q) else {
+            return root;
+        };
+
+        if q_rc
+            .borrow()
+            .children
+            .iter()
+            .flatten()
+            .any(|c| Rc::ptr_eq(c, &p_rc))
+        {
+            return Some(root_rc);
+        }
+
+        let p_parent = find_parent(&root_rc, &p_rc);
+        let q_parent = find_parent(&root_rc, &q_rc);
+
+        if is_descendant(&q_rc, &p_rc) {
+            if let Some(qp) = q_parent {
+                qp.borrow_mut()
+                    .children
+                    .retain(|c| !c.as_ref().is_some_and(|rc| Rc::ptr_eq(rc, &q_rc)));
+            }
+            q_rc.borrow_mut().children.push(Some(Rc::clone(&p_rc)));
+            let Some(pp) = p_parent else {
+                return Some(q_rc);
+            };
+            let mut pp_mut = pp.borrow_mut();
+            for c in &mut pp_mut.children {
+                if c.as_ref().is_some_and(|rc| Rc::ptr_eq(rc, &p_rc)) {
+                    *c = Some(Rc::clone(&q_rc));
+                    break;
+                }
+            }
+        } else {
+            q_rc.borrow_mut().children.push(Some(Rc::clone(&p_rc)));
+            if let Some(pp) = p_parent {
+                pp.borrow_mut()
+                    .children
+                    .retain(|c| !c.as_ref().is_some_and(|rc| Rc::ptr_eq(rc, &p_rc)));
+            }
+        }
+
+        Some(root_rc)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1516](https://leetcode.cn/problems/move-sub-tree-of-n-ary-tree/description/) · [LeetCode #1516](https://leetcode.com/problems/move-sub-tree-of-n-ary-tree/description/)。

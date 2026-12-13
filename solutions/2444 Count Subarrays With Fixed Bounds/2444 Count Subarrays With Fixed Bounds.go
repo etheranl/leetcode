@@ -1,0 +1,19 @@
+// @desc see:https://leetcode.com/problems/count-subarrays-with-fixed-bounds/description/
+
+func countSubarrays(nums []int, minK int, maxK int) int64 {
+	ans := 0
+	j1, j2, k := -1, -1, -1
+	for i, v := range nums {
+		if v < minK || v > maxK {
+			k = i
+		}
+		if v == minK {
+			j1 = i
+		}
+		if v == maxK {
+			j2 = i
+		}
+		ans += max(0, min(j1, j2)-k)
+	}
+	return int64(ans)
+}

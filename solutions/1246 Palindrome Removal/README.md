@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-removal/description/) · [源码文件](./1246%20Palindrome%20Removal.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-removal/description/) | 源码：[JavaScript](./1246%20Palindrome%20Removal.js) · [Go](./1246%20Palindrome%20Removal.go) · [Rust](./1246%20Palindrome%20Removal.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1246 Palindrome Removal.js](./1246%20Palindrome%20Removal.js)
 
 ```javascript
@@ -124,9 +126,85 @@ function minimumMoves(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1246 Palindrome Removal.go](./1246%20Palindrome%20Removal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-removal/description/
+
+func minimumMoves(arr []int) int {
+	n := len(arr)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		f[i][i] = 1
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			if i+1 == j {
+				f[i][j] = 2
+				if arr[i] == arr[j] {
+					f[i][j] = 1
+				}
+			} else {
+				t := 1 << 30
+				if arr[i] == arr[j] {
+					t = f[i+1][j-1]
+				}
+				for k := i; k < j; k++ {
+					t = min(t, f[i][k]+f[k+1][j])
+				}
+				f[i][j] = t
+			}
+		}
+	}
+	return f[0][n-1]
+}
+```
+
+### Rust
+
+> 源码：[1246 Palindrome Removal.rs](./1246%20Palindrome%20Removal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-removal/description/
+
+impl Solution {
+    pub fn minimum_moves(arr: Vec<i32>) -> i32 {
+        let n = arr.len();
+        let mut memo = vec![vec![0; n + 1]; n];
+        Self::dp(0, n, &mut memo, &arr, n)
+    }
+    fn dp(start: usize, size: usize, memo: &mut Vec<Vec<i32>>, arr: &[i32], n: usize) -> i32 {
+        if size <= 1 {
+            1
+        } else {
+            if memo[start][size] != 0 {
+                memo[start][size]
+            } else {
+                let mut res = std::i32::MAX;
+                if arr[start] == arr[start + size - 1] {
+                    res = res.min(Self::dp(start + 1, size - 2, memo, arr, n));
+                }
+                for lsize in 1..size {
+                    let rsize = size - lsize;
+                    let l = Self::dp(start, lsize, memo, arr, n);
+                    let r = Self::dp(start + lsize, rsize, memo, arr, n);
+                    res = res.min(l + r);
+                }
+                memo[start][size] = res;
+                res
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1246](https://leetcode.cn/problems/palindrome-removal/description/) · [LeetCode #1246](https://leetcode.com/problems/palindrome-removal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`计数`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/) · [源码文件](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/) | 源码：[JavaScript](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.js) · [Go](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.go) · [Rust](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1519 Number of Nodes in the Sub-Tree With the Same Label.js](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.js)
 
 ```javascript
@@ -142,9 +144,96 @@ function countSubTrees(n, edges, labels) {
 }
 ```
 
+### Go
+
+> 源码：[1519 Number of Nodes in the Sub-Tree With the Same Label.go](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/
+
+func countSubTrees(n int, edges [][]int, labels string) []int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ans := make([]int, n)
+	cnt := [26]int{}
+	var dfs func(int, int)
+	dfs = func(i, fa int) {
+		k := labels[i] - 'a'
+		ans[i] -= cnt[k]
+		cnt[k]++
+		for _, j := range g[i] {
+			if j != fa {
+				dfs(j, i)
+			}
+		}
+		ans[i] += cnt[k]
+	}
+	dfs(0, -1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1519 Number of Nodes in the Sub-Tree With the Same Label.rs](./1519%20Number%20of%20Nodes%20in%20the%20Sub-Tree%20With%20the%20Same%20Label.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/
+
+impl Solution {
+    fn dfs(graph: &[(u8, Vec<usize>)], counts: &mut [i32; 26], result: &mut [i32], node: usize, parent: usize) {
+        let (label, ref children) = graph[node];
+        let index = usize::from(label) - usize::from(b'a');
+        let old_count = counts[index];
+
+        for &child in children {
+            if child != parent {
+                Self::dfs(graph, counts, result, child, node);
+            }
+        }
+
+        let new_count = &mut counts[index];
+
+        *new_count += 1;
+
+        result[node] = *new_count - old_count;
+    }
+
+    pub fn count_sub_trees(n: i32, edges: Vec<Vec<i32>>, labels: String) -> Vec<i32> {
+        let n = n.cast_unsigned() as _;
+
+        let mut graph = labels
+            .into_bytes()
+            .into_iter()
+            .map(|label| (label, Vec::new()))
+            .collect::<Box<_>>();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned() as usize;
+            let to = to.cast_unsigned() as usize;
+
+            graph[from].1.push(to);
+            graph[to].1.push(from);
+        }
+
+        let mut result = vec![0; n];
+
+        Self::dfs(&graph, &mut [0; 26], &mut result, 0, usize::MAX);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1519](https://leetcode.cn/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/) · [LeetCode #1519](https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/description/)。

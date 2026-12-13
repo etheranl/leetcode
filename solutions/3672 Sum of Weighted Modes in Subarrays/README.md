@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`有序集合`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-weighted-modes-in-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-weighted-modes-in-subarrays/description/) · [源码文件](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-weighted-modes-in-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-weighted-modes-in-subarrays/description/) | 源码：[JavaScript](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.js) · [Go](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.go) · [Rust](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.rs)
 
 ## 题目描述
 
@@ -233,6 +233,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3672 Sum of Weighted Modes in Subarrays.js](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.js)
 
 ```javascript
@@ -322,9 +324,130 @@ var modeWeight = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3672 Sum of Weighted Modes in Subarrays.go](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-weighted-modes-in-subarrays/description/
+
+func modeWeight(nums []int, k int) int64 {
+	cnt := make(map[int]int)
+	pq := &MaxHeap{}
+	heap.Init(pq)
+
+	for i := 0; i < k; i++ {
+		x := nums[i]
+		cnt[x]++
+		heap.Push(pq, pair{cnt[x], x})
+	}
+
+	getMode := func() int64 {
+		for {
+			top := (*pq)[0]
+			if cnt[top.val] == top.freq {
+				return int64(top.freq) * int64(top.val)
+			}
+			heap.Pop(pq)
+		}
+	}
+
+	var ans int64
+	ans += getMode()
+
+	for i := k; i < len(nums); i++ {
+		x, y := nums[i], nums[i-k]
+		cnt[x]++
+		cnt[y]--
+		heap.Push(pq, pair{cnt[x], x})
+		heap.Push(pq, pair{cnt[y], y})
+		ans += getMode()
+	}
+
+	return ans
+}
+
+type pair struct {
+	freq int
+	val  int
+}
+
+type MaxHeap []pair
+
+func (h MaxHeap) Len() int { return len(h) }
+func (h MaxHeap) Less(i, j int) bool {
+	if h[i].freq != h[j].freq {
+		return h[i].freq > h[j].freq
+	}
+	return h[i].val < h[j].val
+}
+func (h MaxHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x any) {
+	*h = append(*h, x.(pair))
+}
+func (h *MaxHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3672 Sum of Weighted Modes in Subarrays.rs](./3672%20Sum%20of%20Weighted%20Modes%20in%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-weighted-modes-in-subarrays/description/
+
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn mode_weight(nums: Vec<i32>, k: i32) -> i64 {
+        let k = k as usize;
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut pq: BinaryHeap<(i32, Reverse<i32>)> = BinaryHeap::new();
+
+        for &x in &nums[..k] {
+            let c = cnt.entry(x).or_insert(0);
+            *c += 1;
+            pq.push((*c, Reverse(x)));
+        }
+
+        let get_mode = |pq: &mut BinaryHeap<(i32, Reverse<i32>)>, cnt: &HashMap<i32, i32>| -> i64 {
+            loop {
+                let &(freq, Reverse(val)) = pq.peek().unwrap();
+                if *cnt.get(&val).unwrap_or(&0) == freq {
+                    return freq as i64 * val as i64;
+                }
+                pq.pop();
+            }
+        };
+
+        let mut ans = get_mode(&mut pq, &cnt);
+        for i in k..nums.len() {
+            let x = nums[i];
+            let y = nums[i - k];
+            let cx = cnt.entry(x).or_insert(0);
+            *cx += 1;
+            pq.push((*cx, Reverse(x)));
+
+            let cy = cnt.entry(y).or_insert(0);
+            *cy -= 1;
+            pq.push((*cy, Reverse(y)));
+
+            ans += get_mode(&mut pq, &cnt);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3672](https://leetcode.cn/problems/sum-of-weighted-modes-in-subarrays/description/) · [LeetCode #3672](https://leetcode.com/problems/sum-of-weighted-modes-in-subarrays/description/)。

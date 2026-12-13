@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/score-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-validator/description/) · [源码文件](./3921%20Score%20Validator.js)
+> [力扣中文题面](https://leetcode.cn/problems/score-validator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/score-validator/description/) | 源码：[JavaScript](./3921%20Score%20Validator.js) · [Go](./3921%20Score%20Validator.go) · [Rust](./3921%20Score%20Validator.rs)
 
 ## 题目描述
 
@@ -214,6 +214,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3921 Score Validator.js](./3921%20Score%20Validator.js)
 
 ```javascript
@@ -247,9 +249,73 @@ function scoreValidator(events) {
 }
 ```
 
+### Go
+
+> 源码：[3921 Score Validator.go](./3921%20Score%20Validator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/score-validator/description/
+
+func scoreValidator(events []string) []int {
+	score := 0
+	counter := 0
+	for _, event := range events {
+		if num, err := strconv.Atoi(event); err == nil {
+			score += num
+		} else if event == "W" {
+			counter++
+			if counter == 10 {
+				break
+			}
+		} else {
+			score++
+		}
+	}
+	return []int{score, counter}
+}
+```
+
+### Rust
+
+> 源码：[3921 Score Validator.rs](./3921%20Score%20Validator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/score-validator/description/
+
+impl Solution {
+    pub fn score_validator(events: Vec<String>) -> Vec<i32> {
+        let mut score = 0;
+        let mut counter = 0;
+
+        for event in events {
+            score += match event.as_str() {
+                "0" => continue,
+                "2" => 2,
+                "3" => 3,
+                "4" => 4,
+                "6" => 6,
+                "W" => {
+                    counter += 1;
+
+                    if counter == 10 {
+                        break;
+                    }
+
+                    continue;
+                }
+                _ => 1,
+            };
+        }
+
+        vec![score, counter]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3921](https://leetcode.cn/problems/score-validator/description/) · [LeetCode #3921](https://leetcode.com/problems/score-validator/description/)。

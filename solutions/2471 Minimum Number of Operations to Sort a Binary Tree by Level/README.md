@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/) · [源码文件](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/) | 源码：[JavaScript](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.js) · [Go](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.go) · [Rust](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2471 Minimum Number of Operations to Sort a Binary Tree by Level.js](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.js)
 
 ```javascript
@@ -153,9 +155,133 @@ function minimumOperations(root) {
 }
 ```
 
+### Go
+
+> 源码：[2471 Minimum Number of Operations to Sort a Binary Tree by Level.go](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minimumOperations(root *TreeNode) (ans int) {
+	f := func(t []int) int {
+		var alls []int
+		for _, v := range t {
+			alls = append(alls, v)
+		}
+		sort.Ints(alls)
+		m := make(map[int]int)
+		for i, v := range alls {
+			m[v] = i
+		}
+		for i := range t {
+			t[i] = m[t[i]]
+		}
+		res := 0
+		for i := range t {
+			for t[i] != i {
+				t[i], t[t[i]] = t[t[i]], t[i]
+				res++
+			}
+		}
+		return res
+	}
+
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		t := []int{}
+		for n := len(q); n > 0; n-- {
+			node := q[0]
+			q = q[1:]
+			t = append(t, node.Val)
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+		ans += f(t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2471 Minimum Number of Operations to Sort a Binary Tree by Level.rs](./2471%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn minimum_operations(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut queue = VecDeque::new();
+        queue.push_back(root);
+        let mut ans = 0;
+        while !queue.is_empty() {
+            let n = queue.len();
+            let mut row = Vec::new();
+            for _ in 0..n {
+                let mut node = queue.pop_front().unwrap();
+                let mut node = node.as_mut().unwrap().borrow_mut();
+                row.push(node.val);
+                if node.left.is_some() {
+                    queue.push_back(node.left.take());
+                }
+                if node.right.is_some() {
+                    queue.push_back(node.right.take());
+                }
+            }
+            for i in 0..n - 1 {
+                let mut min_idx = i;
+                for j in i + 1..n {
+                    if row[j] < row[min_idx] {
+                        min_idx = j;
+                    }
+                }
+                if i != min_idx {
+                    row.swap(i, min_idx);
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2471](https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/) · [LeetCode #2471](https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/description/)。

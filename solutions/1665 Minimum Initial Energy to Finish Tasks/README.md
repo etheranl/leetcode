@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-initial-energy-to-finish-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/description/) · [源码文件](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-initial-energy-to-finish-tasks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/description/) | 源码：[JavaScript](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.js) · [Go](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.go) · [Rust](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1665 Minimum Initial Energy to Finish Tasks.js](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.js)
 
 ```javascript
@@ -182,9 +184,65 @@ function minimumEffort(tasks) {
 }
 ```
 
+### Go
+
+> 源码：[1665 Minimum Initial Energy to Finish Tasks.go](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/description/
+
+func minimumEffort(tasks [][]int) (ans int) {
+	sort.Slice(tasks, func(i, j int) bool { return tasks[i][0]-tasks[i][1] < tasks[j][0]-tasks[j][1] })
+	cur := 0
+	for _, task := range tasks {
+		a, m := task[0], task[1]
+		if cur < m {
+			ans += m - cur
+			cur = m
+		}
+		cur -= a
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1665 Minimum Initial Energy to Finish Tasks.rs](./1665%20Minimum%20Initial%20Energy%20to%20Finish%20Tasks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/description/
+
+impl Solution {
+    pub fn minimum_effort(tasks: Vec<Vec<i32>>) -> i32 {
+        let mut tasks = tasks
+            .into_iter()
+            .map(|task| <(_, _)>::from(<[_; 2]>::try_from(task).ok().unwrap()))
+            .collect::<Box<_>>();
+
+        tasks.sort_unstable_by_key(|(actual, minimum)| actual - minimum);
+
+        let mut energy = 0;
+        let mut result = 0;
+
+        for &(actual, minimum) in &*tasks {
+            if energy < minimum {
+                result += minimum - energy;
+                energy = minimum;
+            }
+
+            energy -= actual;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1665](https://leetcode.cn/problems/minimum-initial-energy-to-finish-tasks/description/) · [LeetCode #1665](https://leetcode.com/problems/minimum-initial-energy-to-finish-tasks/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-n-and-its-double-exist/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-n-and-its-double-exist/description/) · [源码文件](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-n-and-its-double-exist/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-n-and-its-double-exist/description/) | 源码：[JavaScript](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.js) · [Go](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.go) · [Rust](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1346 Check If N and Its Double Exist.js](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.js)
 
 ```javascript
@@ -118,9 +120,55 @@ function checkIfExist(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1346 Check If N and Its Double Exist.go](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-n-and-its-double-exist/description/
+
+func checkIfExist(arr []int) bool {
+	s := map[int]bool{}
+	for _, x := range arr {
+		if s[x*2] || (x%2 == 0 && s[x/2]) {
+			return true
+		}
+		s[x] = true
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1346 Check If N and Its Double Exist.rs](./1346%20Check%20If%20N%20and%20Its%20Double%20Exist.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-n-and-its-double-exist/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn check_if_exist(arr: Vec<i32>) -> bool {
+        let mut seen = HashSet::new();
+
+        arr.into_iter().any(|value| {
+            if seen.contains(&(value * 2)) || (value % 2 == 0 && seen.contains(&(value / 2))) {
+                true
+            } else {
+                seen.insert(value);
+
+                false
+            }
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1346](https://leetcode.cn/problems/check-if-n-and-its-double-exist/description/) · [LeetCode #1346](https://leetcode.com/problems/check-if-n-and-its-double-exist/description/)。

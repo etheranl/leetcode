@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/) · [源码文件](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/) | 源码：[JavaScript](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.js) · [Go](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.go) · [Rust](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3598 Longest Common Prefix Between Adjacent Strings After Removals.js](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.js)
 
 ```javascript
@@ -212,9 +214,148 @@ var longestCommonPrefix = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[3598 Longest Common Prefix Between Adjacent Strings After Removals.go](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/
+
+func longestCommonPrefix(words []string) []int {
+	n := len(words)
+	tm := treemap.NewWithIntComparator()
+
+	calc := func(s, t string) int {
+		m := min(len(s), len(t))
+		for k := 0; k < m; k++ {
+			if s[k] != t[k] {
+				return k
+			}
+		}
+		return m
+	}
+
+	add := func(i, j int) {
+		if i >= 0 && i < n && j >= 0 && j < n {
+			x := calc(words[i], words[j])
+			if v, ok := tm.Get(x); ok {
+				tm.Put(x, v.(int)+1)
+			} else {
+				tm.Put(x, 1)
+			}
+		}
+	}
+
+	remove := func(i, j int) {
+		if i >= 0 && i < n && j >= 0 && j < n {
+			x := calc(words[i], words[j])
+			if v, ok := tm.Get(x); ok {
+				if v.(int) == 1 {
+					tm.Remove(x)
+				} else {
+					tm.Put(x, v.(int)-1)
+				}
+			}
+		}
+	}
+
+	for i := 0; i+1 < n; i++ {
+		add(i, i+1)
+	}
+
+	ans := make([]int, n)
+	for i := 0; i < n; i++ {
+		remove(i, i+1)
+		remove(i-1, i)
+		add(i-1, i+1)
+
+		if !tm.Empty() {
+			if maxKey, _ := tm.Max(); maxKey.(int) > 0 {
+				ans[i] = maxKey.(int)
+			}
+		}
+
+		remove(i-1, i+1)
+		add(i-1, i)
+		add(i, i+1)
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3598 Longest Common Prefix Between Adjacent Strings After Removals.rs](./3598%20Longest%20Common%20Prefix%20Between%20Adjacent%20Strings%20After%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/
+
+impl Solution {
+    fn common_prefix_length(left: &str, right: &str) -> u32 {
+        left.bytes()
+            .zip(right.bytes())
+            .take_while(|(left, right)| left == right)
+            .count() as _
+    }
+
+    pub fn longest_common_prefix(words: Vec<String>) -> Vec<i32> {
+        let n = words.len();
+
+        if n < 2 {
+            words.into_iter().map(|_| 0).collect()
+        } else {
+            let lengths = words
+                .windows(2)
+                .map(|pair| {
+                    let [left, right]: &[String; 2] = pair.try_into().ok().unwrap();
+
+                    Self::common_prefix_length(left, right)
+                })
+                .collect::<Vec<_>>();
+
+            let mut max_length = 0;
+
+            let suffix_lengths = lengths[1..]
+                .iter()
+                .rev()
+                .map(|&length| {
+                    max_length = max_length.max(length);
+
+                    max_length
+                })
+                .collect::<Vec<_>>();
+
+            let mut max_left_length = 0;
+
+            (0..n)
+                .map(|i| {
+                    if let Some(&left) = lengths.get(i.wrapping_sub(2)) {
+                        max_left_length = max_left_length.max(left);
+                    }
+
+                    let mut result = max_left_length;
+
+                    if let (Some(left), Some(right)) = (words.get(i.wrapping_sub(1)), words.get(i + 1)) {
+                        result = result.max(Self::common_prefix_length(left, right));
+                    }
+
+                    if let Some(&right) = suffix_lengths.get(suffix_lengths.len().wrapping_sub(i + 1)) {
+                        result = result.max(right);
+                    }
+
+                    result.cast_signed()
+                })
+                .collect()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3598](https://leetcode.cn/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/) · [LeetCode #3598](https://leetcode.com/problems/longest-common-prefix-between-adjacent-strings-after-removals/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`矩阵`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/) · [源码文件](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/) | 源码：[JavaScript](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.js) · [Go](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.go) · [Rust](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3529 Count Cells in Overlapping Horizontal and Vertical Substrings.js](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.js)
 
 ```javascript
@@ -169,10 +171,161 @@ var countCells = function(grid, pattern) {
 };
 ```
 
+### Go
+
+> 源码：[3529 Count Cells in Overlapping Horizontal and Vertical Substrings.go](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/
+
+import "slices"
+func calcPi(pattern string) []int {
+	pi := make([]int, len(pattern))
+	match := 0
+	for i := 1; i < len(pi); i++ {
+		b := pattern[i]
+		for match > 0 && pattern[match] != b {
+			match = pi[match-1]
+		}
+		if pattern[match] == b {
+			match++
+		}
+		pi[i] = match
+	}
+	return pi
+}
+
+func kmpSearch(text []byte, pattern string, pi []int) []int {
+	match := 0
+	n := len(text)
+	diff := make([]int, n+1)
+	for i, b := range text {
+		for match > 0 && pattern[match] != b {
+			match = pi[match-1]
+		}
+		if pattern[match] == b {
+			match++
+		}
+		if match == len(pi) {
+			diff[i-len(pi)+1]++
+			diff[i+1]--
+			match = pi[match-1]
+		}
+	}
+	for i := 1; i < n; i++ {
+		diff[i] += diff[i-1]
+	}
+	return diff[:n]
+}
+
+func countCells(grid [][]byte, pattern string) (ans int) {
+	hText := slices.Concat(grid...)
+	m, n := len(grid), len(grid[0])
+	vText := make([]byte, 0, m*n)
+	for j := range n {
+		for _, row := range grid {
+			vText = append(vText, row[j])
+		}
+	}
+
+	pi := calcPi(pattern)
+	inPatternH := kmpSearch(hText, pattern, pi)
+	inPatternV := kmpSearch(vText, pattern, pi)
+
+	for i, x := range inPatternH {
+		if x > 0 && inPatternV[i%n*m+i/n] > 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3529 Count Cells in Overlapping Horizontal and Vertical Substrings.rs](./3529%20Count%20Cells%20in%20Overlapping%20Horizontal%20and%20Vertical%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/
+
+impl Solution {
+    pub fn count_cells(grid: Vec<Vec<char>>, pattern: String) -> i32 {
+        fn calc_pi(pat: &[u8]) -> Vec<usize> {
+            let mut pi = vec![0usize; pat.len()];
+            let mut m = 0usize;
+            for i in 1..pat.len() {
+                let b = pat[i];
+                while m > 0 && pat[m] != b {
+                    m = pi[m - 1];
+                }
+                if pat[m] == b {
+                    m += 1;
+                }
+                pi[i] = m;
+            }
+            pi
+        }
+
+        fn kmp_search(text: &[u8], pat: &[u8], pi: &[usize]) -> Vec<i32> {
+            let n = text.len();
+            let mut diff = vec![0i32; n + 1];
+            let mut m = 0usize;
+            for (i, &b) in text.iter().enumerate() {
+                while m > 0 && pat[m] != b {
+                    m = pi[m - 1];
+                }
+                if pat[m] == b {
+                    m += 1;
+                }
+                if m == pi.len() {
+                    diff[i + 1 - pi.len()] += 1;
+                    diff[i + 1] -= 1;
+                    m = pi[m - 1];
+                }
+            }
+            for i in 1..n {
+                diff[i] += diff[i - 1];
+            }
+            diff.truncate(n);
+            diff
+        }
+
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut h_text = Vec::with_capacity(m * n);
+        for row in &grid {
+            for &ch in row {
+                h_text.push(ch as u8);
+            }
+        }
+        let mut v_text = Vec::with_capacity(m * n);
+        for j in 0..n {
+            for row in &grid {
+                v_text.push(row[j] as u8);
+            }
+        }
+
+        let pat = pattern.as_bytes();
+        let pi = calc_pi(pat);
+        let in_h = kmp_search(&h_text, pat, &pi);
+        let in_v = kmp_search(&v_text, pat, &pi);
+
+        let mut ans = 0i32;
+        for i in 0..(m * n) {
+            if in_h[i] > 0 && in_v[(i % n) * m + (i / n)] > 0 {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3529](https://leetcode.cn/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/) · [LeetCode #3529](https://leetcode.com/problems/count-cells-in-overlapping-horizontal-and-vertical-substrings/description/)。

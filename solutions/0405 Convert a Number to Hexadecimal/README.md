@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-a-number-to-hexadecimal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-a-number-to-hexadecimal/description/) · [源码文件](./405%20Convert%20a%20Number%20to%20Hexadecimal.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-a-number-to-hexadecimal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-a-number-to-hexadecimal/description/) | 源码：[JavaScript](./405%20Convert%20a%20Number%20to%20Hexadecimal.js) · [Go](./405%20Convert%20a%20Number%20to%20Hexadecimal.go) · [Rust](./405%20Convert%20a%20Number%20to%20Hexadecimal.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[405 Convert a Number to Hexadecimal.js](./405%20Convert%20a%20Number%20to%20Hexadecimal.js)
 
 ```javascript
@@ -92,9 +94,54 @@ var toHex = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[405 Convert a Number to Hexadecimal.go](./405%20Convert%20a%20Number%20to%20Hexadecimal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-a-number-to-hexadecimal/description/
+
+func toHex(num int) string {
+	if num == 0 {
+		return "0"
+	}
+	sb := &strings.Builder{}
+	for i := 7; i >= 0; i-- {
+		x := num >> (4 * i) & 0xf
+		if x > 0 || sb.Len() > 0 {
+			var c byte
+			if x < 10 {
+				c = '0' + byte(x)
+			} else {
+				c = 'a' + byte(x-10)
+			}
+			sb.WriteByte(c)
+		}
+	}
+	return sb.String()
+}
+```
+
+### Rust
+
+> 源码：[405 Convert a Number to Hexadecimal.rs](./405%20Convert%20a%20Number%20to%20Hexadecimal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-a-number-to-hexadecimal/description/
+
+impl Solution {
+    pub fn to_hex(num: i32) -> String {
+        let num = u32::from_le_bytes(num.to_le_bytes());
+
+        format!("{num:x}")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #405](https://leetcode.cn/problems/convert-a-number-to-hexadecimal/description/) · [LeetCode #405](https://leetcode.com/problems/convert-a-number-to-hexadecimal/description/)。

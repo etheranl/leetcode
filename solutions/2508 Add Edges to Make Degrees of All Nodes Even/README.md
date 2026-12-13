@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-edges-to-make-degrees-of-all-nodes-even/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/description/) · [源码文件](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-edges-to-make-degrees-of-all-nodes-even/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/description/) | 源码：[JavaScript](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.js) · [Go](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.go) · [Rust](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2508 Add Edges to Make Degrees of All Nodes Even.js](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.js)
 
 ```javascript
@@ -173,9 +175,81 @@ var isPossible = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2508 Add Edges to Make Degrees of All Nodes Even.go](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/description/
+
+func isPossible(n int, edges [][]int) bool {
+	g := make([]map[int]bool, n+1)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		if g[a] == nil {
+			g[a] = map[int]bool{}
+		}
+		if g[b] == nil {
+			g[b] = map[int]bool{}
+		}
+		g[a][b], g[b][a] = true, true
+	}
+	vs := []int{}
+	for i := 1; i <= n; i++ {
+		if len(g[i])%2 == 1 {
+			vs = append(vs, i)
+		}
+	}
+	if len(vs) == 0 {
+		return true
+	}
+	if len(vs) == 2 {
+		a, b := vs[0], vs[1]
+		if !g[a][b] {
+			return true
+		}
+		for c := 1; c <= n; c++ {
+			if a != c && b != c && !g[a][c] && !g[c][b] {
+				return true
+			}
+		}
+		return false
+	}
+	if len(vs) == 4 {
+		a, b, c, d := vs[0], vs[1], vs[2], vs[3]
+		if !g[a][b] && !g[c][d] {
+			return true
+		}
+		if !g[a][c] && !g[b][d] {
+			return true
+		}
+		if !g[a][d] && !g[b][c] {
+			return true
+		}
+		return false
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2508 Add Edges to Make Degrees of All Nodes Even.rs](./2508%20Add%20Edges%20to%20Make%20Degrees%20of%20All%20Nodes%20Even.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/description/
+
+impl Solution {
+    pub fn is_possible(n: i32, edges: Vec<Vec<i32>>) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2508](https://leetcode.cn/problems/add-edges-to-make-degrees-of-all-nodes-even/description/) · [LeetCode #2508](https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/description/)。

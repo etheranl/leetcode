@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树状数组`、`线段树`、`数组`、`哈希表`、`前缀和`、`滑动窗口`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-k-unique-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-k-unique-subarrays-ii/description/) · [源码文件](./4042%20Valid%20K-Unique%20Subarrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-k-unique-subarrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-k-unique-subarrays-ii/description/) | 源码：[JavaScript](./4042%20Valid%20K-Unique%20Subarrays%20II.js) · [Go](./4042%20Valid%20K-Unique%20Subarrays%20II.go) · [Rust](./4042%20Valid%20K-Unique%20Subarrays%20II.rs)
 
 ## 题目描述
 
@@ -192,6 +192,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4042 Valid K-Unique Subarrays II.js](./4042%20Valid%20K-Unique%20Subarrays%20II.js)
 
 ```javascript
@@ -269,10 +271,183 @@ var validSubarrays = function(nums, k, l0, r0, q) {
 };
 ```
 
+### Go
+
+> 源码：[4042 Valid K-Unique Subarrays II.go](./4042%20Valid%20K-Unique%20Subarrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-k-unique-subarrays-ii/description/
+
+import (
+	"math/rand"
+	"slices"
+)
+
+func validSubarrays(nums []int, k int, l0 int, r0 int, q int) []bool {
+	n := len(nums)
+	maxVal := slices.Max(nums)
+
+	cnt := make([]int, maxVal+1)
+	minLeft := func(targetK int) []int {
+		clear(cnt)
+		res := make([]int, n)
+		for i := range res {
+			res[i] = n
+		}
+		distinct := 0
+		l := 0
+		for r := 0; r < n; r++ {
+			if cnt[nums[r]] == 0 {
+				distinct++
+			}
+			cnt[nums[r]]++
+			for distinct == targetK+1 {
+				cnt[nums[l]]--
+				if cnt[nums[l]] == 0 {
+					distinct--
+				}
+				l++
+			}
+			if distinct == targetK {
+				res[r] = l
+			}
+		}
+		return res
+	}
+
+	left := minLeft(k)
+	right := minLeft(k - 1)
+
+	h := make([]uint64, maxVal+1)
+	pref := make([]uint64, n+1)
+	for i, v := range nums {
+		if h[v] == 0 {
+			h[v] = rand.Uint64() | 1
+		}
+		pref[i+1] = pref[i] ^ h[v]
+	}
+
+	ans := make([]bool, q)
+	l, r := l0, r0
+	for i := 0; i < q; i++ {
+		ok := ((r-l+1)&1) == 0 &&
+			pref[r+1] == pref[l] &&
+			left[r] <= l &&
+			l < right[r]
+		ans[i] = ok
+		var g int
+		if ok {
+			g = l + r
+		} else {
+			g = r - l
+		}
+		nl := (l ^ g) % n
+		nr := (r ^ g) % n
+		if nl > nr {
+			l, r = nr, nl
+		} else {
+			l, r = nl, nr
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4042 Valid K-Unique Subarrays II.rs](./4042%20Valid%20K-Unique%20Subarrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-k-unique-subarrays-ii/description/
+
+impl Solution {
+    pub fn valid_subarrays(nums: Vec<i32>, k: i32, l0: i32, r0: i32, q: i32) -> Vec<bool> {
+        let n = nums.len();
+        let max_val = *nums.iter().max().unwrap_or(&0) as usize;
+
+        let mut cnt = vec![0i32; max_val + 1];
+        let mut min_left = |target_k: i32| -> Vec<usize> {
+            cnt.fill(0);
+            let mut res = vec![n; n];
+            let mut distinct = 0i32;
+            let mut l = 0usize;
+            for r in 0..n {
+                let vr = nums[r] as usize;
+                if cnt[vr] == 0 {
+                    distinct += 1;
+                }
+                cnt[vr] += 1;
+                while distinct == target_k + 1 {
+                    let vl = nums[l] as usize;
+                    cnt[vl] -= 1;
+                    if cnt[vl] == 0 {
+                        distinct -= 1;
+                    }
+                    l += 1;
+                }
+                if distinct == target_k {
+                    res[r] = l;
+                }
+            }
+            res
+        };
+
+        let left = min_left(k);
+        let right = min_left(k - 1);
+
+        let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next_u32 = || -> u32 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            ((seed as u32) % u32::MAX) + 1
+        };
+
+        let mut h1 = vec![0u32; max_val + 1];
+        let mut h2 = vec![0u32; max_val + 1];
+        let mut pref1 = vec![0u32; n + 1];
+        let mut pref2 = vec![0u32; n + 1];
+        for i in 0..n {
+            let v = nums[i] as usize;
+            if h1[v] == 0 {
+                h1[v] = next_u32();
+                h2[v] = next_u32();
+            }
+            pref1[i + 1] = pref1[i] ^ h1[v];
+            pref2[i + 1] = pref2[i] ^ h2[v];
+        }
+
+        let q = q as usize;
+        let mut ans = Vec::with_capacity(q);
+        let mut l = l0 as usize;
+        let mut r = r0 as usize;
+        for _ in 0..q {
+            let ok = ((r - l + 1) & 1) == 0
+                && pref1[r + 1] == pref1[l]
+                && pref2[r + 1] == pref2[l]
+                && left[r] <= l
+                && l < right[r];
+            ans.push(ok);
+            let g = if ok { l + r } else { r - l };
+            let nl = (l ^ g) % n;
+            let nr = (r ^ g) % n;
+            if nl > nr {
+                l = nr;
+                r = nl;
+            } else {
+                l = nl;
+                r = nr;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4042](https://leetcode.cn/problems/valid-k-unique-subarrays-ii/description/) · [LeetCode #4042](https://leetcode.com/problems/valid-k-unique-subarrays-ii/description/)。

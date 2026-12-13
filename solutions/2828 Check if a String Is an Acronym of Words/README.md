@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-is-an-acronym-of-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-is-an-acronym-of-words/description/) · [源码文件](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-string-is-an-acronym-of-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-string-is-an-acronym-of-words/description/) | 源码：[JavaScript](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.js) · [Go](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.go) · [Rust](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2828 Check if a String Is an Acronym of Words.js](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.js)
 
 ```javascript
@@ -106,9 +108,43 @@ function isAcronym(words, s) {
 }
 ```
 
+### Go
+
+> 源码：[2828 Check if a String Is an Acronym of Words.go](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-string-is-an-acronym-of-words/description/
+
+func isAcronym(words []string, s string) bool {
+	t := []byte{}
+	for _, w := range words {
+		t = append(t, w[0])
+	}
+	return string(t) == s
+}
+```
+
+### Rust
+
+> 源码：[2828 Check if a String Is an Acronym of Words.rs](./2828%20Check%20if%20a%20String%20Is%20an%20Acronym%20of%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-string-is-an-acronym-of-words/description/
+
+impl Solution {
+    pub fn is_acronym(words: Vec<String>, s: String) -> bool {
+        words
+            .iter()
+            .map(|w| w.chars().next().unwrap_or_default())
+            .collect::<String>()
+            == s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2828](https://leetcode.cn/problems/check-if-a-string-is-an-acronym-of-words/description/) · [LeetCode #2828](https://leetcode.com/problems/check-if-a-string-is-an-acronym-of-words/description/)。

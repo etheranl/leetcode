@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`有向无环图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/) · [源码文件](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/) | 源码：[JavaScript](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.js) · [Go](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.go) · [Rust](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2192 All Ancestors of a Node in a Directed Acyclic Graph.js](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.js)
 
 ```javascript
@@ -159,9 +161,108 @@ function getAncestors(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2192 All Ancestors of a Node in a Directed Acyclic Graph.go](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/
+
+func getAncestors(n int, edges [][]int) [][]int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], e[1])
+	}
+	ans := make([][]int, n)
+	bfs := func(s int) {
+		q := []int{s}
+		vis := make([]bool, n)
+		vis[s] = true
+		for len(q) > 0 {
+			i := q[0]
+			q = q[1:]
+			for _, j := range g[i] {
+				if !vis[j] {
+					vis[j] = true
+					q = append(q, j)
+					ans[j] = append(ans[j], s)
+				}
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		bfs(i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2192 All Ancestors of a Node in a Directed Acyclic Graph.rs](./2192%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/
+
+use std::collections::HashSet;
+use std::mem;
+
+impl Solution {
+    fn dfs(states: &mut [Result<Vec<u16>, HashSet<u16>>], node: u16) {
+        let node = usize::from(node);
+        let state = &mut states[node];
+
+        if state.is_ok() {
+            let parents = mem::take(state.as_mut().ok().unwrap());
+            let mut ancestors = parents.iter().copied().collect::<HashSet<_>>();
+
+            for parent in parents {
+                Self::dfs(states, parent);
+                ancestors.extend(states[usize::from(parent)].as_ref().unwrap_err().iter().copied());
+            }
+
+            drop(mem::replace(&mut states[node], Err(ancestors)));
+        }
+    }
+
+    pub fn get_ancestors(n: i32, edges: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = n.cast_unsigned() as usize;
+        let mut states = vec![Vec::new(); n];
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+
+            states[usize::from(to as u16)].push(from as u16);
+        }
+
+        let mut states = states.into_iter().map(Ok).collect::<Vec<_>>();
+
+        for node in 0..n as _ {
+            Self::dfs(&mut states, node);
+        }
+
+        states
+            .into_iter()
+            .map(|state| {
+                let mut ancestors = state
+                    .unwrap_err()
+                    .into_iter()
+                    .map(|x| u32::from(x) as _)
+                    .collect::<Vec<_>>();
+
+                ancestors.sort_unstable();
+
+                ancestors
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2192](https://leetcode.cn/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/) · [LeetCode #2192](https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/description/)。

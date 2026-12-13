@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-i/description/) · [源码文件](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-i/description/) | 源码：[JavaScript](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.js) · [Go](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.go) · [Rust](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3954 Sum of Compatible Numbers in Range I.js](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.js)
 
 ```javascript
@@ -139,9 +141,44 @@ function sumOfGoodIntegers(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[3954 Sum of Compatible Numbers in Range I.go](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-compatible-numbers-in-range-i/description/
+
+func sumOfGoodIntegers(n int, k int) (ans int) {
+	start := max(1, n-k)
+	end := n + k
+	for x := start; x <= end; x++ {
+		if (n & x) == 0 {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3954 Sum of Compatible Numbers in Range I.rs](./3954%20Sum%20of%20Compatible%20Numbers%20in%20Range%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-compatible-numbers-in-range-i/description/
+
+impl Solution {
+    pub fn sum_of_good_integers(n: i32, k: i32) -> i32 {
+        let start = 1.max(n - k);
+        let end = n + k;
+        (start..=end).filter(|&x| (n & x) == 0).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3954](https://leetcode.cn/problems/sum-of-compatible-numbers-in-range-i/description/) · [LeetCode #3954](https://leetcode.com/problems/sum-of-compatible-numbers-in-range-i/description/)。

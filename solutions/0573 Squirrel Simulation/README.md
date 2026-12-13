@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/squirrel-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/squirrel-simulation/description/) · [源码文件](./573%20Squirrel%20Simulation.js)
+> [力扣中文题面](https://leetcode.cn/problems/squirrel-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/squirrel-simulation/description/) | 源码：[JavaScript](./573%20Squirrel%20Simulation.js) · [Go](./573%20Squirrel%20Simulation.go) · [Rust](./573%20Squirrel%20Simulation.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[573 Squirrel Simulation.js](./573%20Squirrel%20Simulation.js)
 
 ```javascript
@@ -118,9 +120,76 @@ function minDistance(height, width, tree, squirrel, nuts) {
 }
 ```
 
+### Go
+
+> 源码：[573 Squirrel Simulation.go](./573%20Squirrel%20Simulation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/squirrel-simulation/description/
+
+func minDistance(height int, width int, tree []int, squirrel []int, nuts [][]int) int {
+	tr, tc := tree[0], tree[1]
+	sr, sc := squirrel[0], squirrel[1]
+	s := 0
+	for _, e := range nuts {
+		s += abs(e[0]-tr) + abs(e[1]-tc)
+	}
+	s <<= 1
+	ans := math.MaxInt32
+	for _, e := range nuts {
+		a := abs(e[0]-tr) + abs(e[1]-tc)
+		b := abs(e[0]-sr) + abs(e[1]-sc)
+		ans = min(ans, s-a+b)
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[573 Squirrel Simulation.rs](./573%20Squirrel%20Simulation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/squirrel-simulation/description/
+
+impl Solution {
+    pub fn min_distance(
+        height: i32,
+        width: i32,
+        tree: Vec<i32>,
+        squirrel: Vec<i32>,
+        nuts: Vec<Vec<i32>>,
+    ) -> i32 {
+        let (tr, tc) = (tree[0], tree[1]);
+        let (sr, sc) = (squirrel[0], squirrel[1]);
+        let s: i32 = nuts
+            .iter()
+            .map(|nut| (nut[0] - tr).abs() + (nut[1] - tc).abs())
+            .sum::<i32>()
+            * 2;
+
+        let mut ans = i32::MAX;
+        for nut in &nuts {
+            let a = (nut[0] - tr).abs() + (nut[1] - tc).abs();
+            let b = (nut[0] - sr).abs() + (nut[1] - sc).abs();
+            ans = ans.min(s - a + b);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #573](https://leetcode.cn/problems/squirrel-simulation/description/) · [LeetCode #573](https://leetcode.com/problems/squirrel-simulation/description/)。

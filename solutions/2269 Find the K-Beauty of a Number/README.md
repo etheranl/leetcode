@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-beauty-of-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-beauty-of-a-number/description/) · [源码文件](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-beauty-of-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-beauty-of-a-number/description/) | 源码：[JavaScript](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.js) · [Go](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.go) · [Rust](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2269 Find the K-Beauty of a Number.js](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.js)
 
 ```javascript
@@ -128,9 +130,79 @@ function divisorSubstrings(num, k) {
 }
 ```
 
+### Go
+
+> 源码：[2269 Find the K-Beauty of a Number.go](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-beauty-of-a-number/description/
+
+func divisorSubstrings(num int, k int) int {
+	ans := 0
+	s := strconv.Itoa(num)
+	for i := 0; i < len(s)-k+1; i++ {
+		t, _ := strconv.Atoi(s[i : i+k])
+		if t > 0 && num%t == 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2269 Find the K-Beauty of a Number.rs](./2269%20Find%20the%20K-Beauty%20of%20a%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-beauty-of-a-number/description/
+
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn divisor_substrings(num: i32, k: i32) -> i32 {
+        let num = num.cast_unsigned();
+        let mut k = k.cast_unsigned();
+        let mut x = num;
+        let mut base = 1;
+        let mut window = 0;
+
+        loop {
+            window += base * (x % 10);
+            x /= 10;
+            k -= 1;
+
+            if k == 0 {
+                break;
+            }
+
+            base *= 10;
+        }
+
+        let mut result = 0;
+
+        loop {
+            if NonZeroU32::new(window).is_some_and(|window| num % window == 0) {
+                result += 1;
+            }
+
+            if x == 0 {
+                break;
+            }
+
+            window = window / 10 + base * (x % 10);
+            x /= 10;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2269](https://leetcode.cn/problems/find-the-k-beauty-of-a-number/description/) · [LeetCode #2269](https://leetcode.com/problems/find-the-k-beauty-of-a-number/description/)。

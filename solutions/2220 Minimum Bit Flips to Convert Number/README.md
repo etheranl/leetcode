@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-bit-flips-to-convert-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/description/) · [源码文件](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-bit-flips-to-convert-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/description/) | 源码：[JavaScript](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.js) · [Go](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.go) · [Rust](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2220 Minimum Bit Flips to Convert Number.js](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.js)
 
 ```javascript
@@ -119,9 +121,35 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2220 Minimum Bit Flips to Convert Number.go](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-bit-flips-to-convert-number/description/
+
+func minBitFlips(start int, goal int) int {
+	return bits.OnesCount(uint(start ^ goal))
+}
+```
+
+### Rust
+
+> 源码：[2220 Minimum Bit Flips to Convert Number.rs](./2220%20Minimum%20Bit%20Flips%20to%20Convert%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-bit-flips-to-convert-number/description/
+
+impl Solution {
+    pub fn min_bit_flips(start: i32, goal: i32) -> i32 {
+        (start ^ goal).count_ones() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2220](https://leetcode.cn/problems/minimum-bit-flips-to-convert-number/description/) · [LeetCode #2220](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/description/)。

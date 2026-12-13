@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-number-of-ways-to-reach-the-k-th-stair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-number-of-ways-to-reach-the-k-th-stair/description/) · [源码文件](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-number-of-ways-to-reach-the-k-th-stair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-number-of-ways-to-reach-the-k-th-stair/description/) | 源码：[JavaScript](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.js) · [Go](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.go) · [Rust](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.rs)
 
 ## 题目描述
 
@@ -160,6 +160,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3154 Find Number of Ways to Reach the K-th Stair.js](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.js)
 
 ```javascript
@@ -196,9 +198,83 @@ function waysToReachStair(k) {
 }
 ```
 
+### Go
+
+> 源码：[3154 Find Number of Ways to Reach the K-th Stair.go](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-number-of-ways-to-reach-the-k-th-stair/description/
+
+func waysToReachStair(k int) int {
+	f := map[int]int{}
+	var dfs func(i, j, jump int) int
+	dfs = func(i, j, jump int) int {
+		if i > k+1 {
+			return 0
+		}
+		key := (i << 32) | jump<<1 | j
+		if v, has := f[key]; has {
+			return v
+		}
+		ans := 0
+		if i == k {
+			ans++
+		}
+		if i > 0 && j == 0 {
+			ans += dfs(i-1, 1, jump)
+		}
+		ans += dfs(i+(1<<jump), 0, jump+1)
+		f[key] = ans
+		return ans
+	}
+	return dfs(1, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[3154 Find Number of Ways to Reach the K-th Stair.rs](./3154%20Find%20Number%20of%20Ways%20to%20Reach%20the%20K-th%20Stair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-number-of-ways-to-reach-the-k-th-stair/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn ways_to_reach_stair(k: i32) -> i32 {
+        let mut memo: HashMap<(i64, bool, u32), i32> = HashMap::new();
+
+        fn dfs(
+            i: i64,
+            j: bool,
+            jump: u32,
+            k: i64,
+            memo: &mut HashMap<(i64, bool, u32), i32>,
+        ) -> i32 {
+            if i > k + 1 {
+                return 0;
+            }
+            let key = (i, j, jump);
+            if let Some(&v) = memo.get(&key) {
+                return v;
+            }
+            let mut ans = i32::from(i == k);
+            if i > 0 && !j {
+                ans += dfs(i - 1, true, jump, k, memo);
+            }
+            ans += dfs(i + (1i64 << jump), false, jump + 1, k, memo);
+            memo.insert(key, ans);
+            ans
+        }
+
+        dfs(1, false, 0, k as i64, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3154](https://leetcode.cn/problems/find-number-of-ways-to-reach-the-k-th-stair/description/) · [LeetCode #3154](https://leetcode.com/problems/find-number-of-ways-to-reach-the-k-th-stair/description/)。

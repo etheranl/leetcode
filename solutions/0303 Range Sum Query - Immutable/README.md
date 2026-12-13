@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-immutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-immutable/description/) · [源码文件](./303%20Range%20Sum%20Query%20-%20Immutable.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-immutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-immutable/description/) | 源码：[JavaScript](./303%20Range%20Sum%20Query%20-%20Immutable.js) · [Go](./303%20Range%20Sum%20Query%20-%20Immutable.go) · [Rust](./303%20Range%20Sum%20Query%20-%20Immutable.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[303 Range Sum Query - Immutable.js](./303%20Range%20Sum%20Query%20-%20Immutable.js)
 
 ```javascript
@@ -113,9 +115,71 @@ NumArray.prototype.sumRange = function (left, right) {
 };
 ```
 
+### Go
+
+> 源码：[303 Range Sum Query - Immutable.go](./303%20Range%20Sum%20Query%20-%20Immutable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-query-immutable/description/
+
+type NumArray struct {
+	s []int
+}
+
+func Constructor(nums []int) NumArray {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, v := range nums {
+		s[i+1] = s[i] + v
+	}
+	return NumArray{s}
+}
+
+func (this *NumArray) SumRange(left int, right int) int {
+	return this.s[right+1] - this.s[left]
+}
+
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * obj := Constructor(nums);
+ * param_1 := obj.SumRange(left,right);
+ */
+```
+
+### Rust
+
+> 源码：[303 Range Sum Query - Immutable.rs](./303%20Range%20Sum%20Query%20-%20Immutable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-query-immutable/description/
+
+struct NumArray {
+    s: Vec<i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl NumArray {
+    fn new(mut nums: Vec<i32>) -> Self {
+        let n = nums.len();
+        let mut s = vec![0; n + 1];
+        for i in 0..n {
+            s[i + 1] = s[i] + nums[i];
+        }
+        Self { s }
+    }
+
+    fn sum_range(&self, left: i32, right: i32) -> i32 {
+        self.s[(right + 1) as usize] - self.s[left as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #303](https://leetcode.cn/problems/range-sum-query-immutable/description/) · [LeetCode #303](https://leetcode.com/problems/range-sum-query-immutable/description/)。

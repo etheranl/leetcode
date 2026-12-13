@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-matching-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-matching-subsequences/description/) · [源码文件](./792%20Number%20of%20Matching%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-matching-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-matching-subsequences/description/) | 源码：[JavaScript](./792%20Number%20of%20Matching%20Subsequences.js) · [Go](./792%20Number%20of%20Matching%20Subsequences.go) · [Rust](./792%20Number%20of%20Matching%20Subsequences.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[792 Number of Matching Subsequences.js](./792%20Number%20of%20Matching%20Subsequences.js)
 
 ```javascript
@@ -153,10 +155,111 @@ var numMatchingSubseq = function(s, words) {
 };
 ```
 
+### Go
+
+> 源码：[792 Number of Matching Subsequences.go](./792%20Number%20of%20Matching%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-matching-subsequences/description/
+
+func numMatchingSubseq(s string, words []string) (ans int) {
+	d := [26][]string{}
+	for _, w := range words {
+		d[w[0]-'a'] = append(d[w[0]-'a'], w)
+	}
+	for _, c := range s {
+		q := d[c-'a']
+		d[c-'a'] = nil
+		for _, t := range q {
+			if len(t) == 1 {
+				ans++
+			} else {
+				d[t[1]-'a'] = append(d[t[1]-'a'], t[1:])
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[792 Number of Matching Subsequences.rs](./792%20Number%20of%20Matching%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-matching-subsequences/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn num_matching_subseq(s: String, words: Vec<String>) -> i32 {
+        let mut queues = [
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+            VecDeque::new(),
+        ];
+
+        for word in &words {
+            let mut iter = word.bytes();
+            let first = iter.next().unwrap();
+
+            queues[usize::from(first) - usize::from(b'a')].push_back(iter);
+        }
+
+        let max_result = words.len() as i32;
+        let mut result = 0;
+
+        for c in s.bytes() {
+            let queue_index = usize::from(c) - usize::from(b'a');
+
+            for _ in 0..queues[queue_index].len() {
+                let mut iter = queues[queue_index].pop_front().unwrap();
+
+                if let Some(first) = iter.next() {
+                    queues[usize::from(first) - usize::from(b'a')].push_back(iter);
+                } else {
+                    result += 1;
+
+                    if result == max_result {
+                        return result;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #792](https://leetcode.cn/problems/number-of-matching-subsequences/description/) · [LeetCode #792](https://leetcode.com/problems/number-of-matching-subsequences/description/)。

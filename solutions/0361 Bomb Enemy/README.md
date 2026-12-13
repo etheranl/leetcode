@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bomb-enemy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bomb-enemy/description/) · [源码文件](./361%20Bomb%20Enemy.js)
+> [力扣中文题面](https://leetcode.cn/problems/bomb-enemy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bomb-enemy/description/) | 源码：[JavaScript](./361%20Bomb%20Enemy.js) · [Go](./361%20Bomb%20Enemy.go) · [Rust](./361%20Bomb%20Enemy.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[361 Bomb Enemy.js](./361%20Bomb%20Enemy.js)
 
 ```javascript
@@ -124,9 +126,142 @@ var maxKilledEnemies = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[361 Bomb Enemy.go](./361%20Bomb%20Enemy.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bomb-enemy/description/
+
+func maxKilledEnemies(grid [][]byte) int {
+	m, n := len(grid), len(grid[0])
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for i := 0; i < m; i++ {
+		t := 0
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 'W' {
+				t = 0
+			} else if grid[i][j] == 'E' {
+				t++
+			}
+			g[i][j] += t
+		}
+		t = 0
+		for j := n - 1; j >= 0; j-- {
+			if grid[i][j] == 'W' {
+				t = 0
+			} else if grid[i][j] == 'E' {
+				t++
+			}
+			g[i][j] += t
+		}
+	}
+	for j := 0; j < n; j++ {
+		t := 0
+		for i := 0; i < m; i++ {
+			if grid[i][j] == 'W' {
+				t = 0
+			} else if grid[i][j] == 'E' {
+				t++
+			}
+			g[i][j] += t
+		}
+		t = 0
+		for i := m - 1; i >= 0; i-- {
+			if grid[i][j] == 'W' {
+				t = 0
+			} else if grid[i][j] == 'E' {
+				t++
+			}
+			g[i][j] += t
+		}
+	}
+	ans := 0
+	for i, row := range grid {
+		for j, v := range row {
+			if v == '0' && ans < g[i][j] {
+				ans = g[i][j]
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[361 Bomb Enemy.rs](./361%20Bomb%20Enemy.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bomb-enemy/description/
+
+impl Solution {
+    pub fn max_killed_enemies(grid: Vec<Vec<char>>) -> i32 {
+        let n = grid.len();
+        if n == 0 {
+            return 0;
+        }
+        let m = grid[0].len();
+        let mut left = vec![vec![0; m]; n];
+        let mut top = vec![vec![0; m]; n];
+        let mut bottom = vec![vec![0; m]; n];
+        let mut right = vec![vec![0; m]; n];
+        for i in 0..n {
+            for j in 0..m {
+                match grid[i][j] {
+                    'E' => {
+                        top[i][j] = if i > 0 { top[i - 1][j] } else { 0 } + 1;
+                        left[i][j] = if j > 0 { left[i][j - 1] } else { 0 } + 1;
+                    }
+                    'W' => {
+                        top[i][j] = 0;
+                        left[i][j] = 0;
+                    }
+                    _ => {
+                        top[i][j] = if i > 0 { top[i - 1][j] } else { 0 };
+                        left[i][j] = if j > 0 { left[i][j - 1] } else { 0 };
+                    }
+                }
+            }
+        }
+        for i in (0..n).rev() {
+            for j in (0..m).rev() {
+                match grid[i][j] {
+                    'E' => {
+                        bottom[i][j] = if i + 1 < n { bottom[i + 1][j] } else { 0 } + 1;
+                        right[i][j] = if j + 1 < m { right[i][j + 1] } else { 0 } + 1;
+                    }
+                    'W' => {
+                        bottom[i][j] = 0;
+                        right[i][j] = 0;
+                    }
+                    _ => {
+                        bottom[i][j] = if i + 1 < n { bottom[i + 1][j] } else { 0 };
+                        right[i][j] = if j + 1 < m { right[i][j + 1] } else { 0 };
+                    }
+                }
+            }
+        }
+        let mut res = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == '0' {
+                    res = res.max(top[i][j] + left[i][j] + bottom[i][j] + right[i][j]);
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #361](https://leetcode.cn/problems/bomb-enemy/description/) · [LeetCode #361](https://leetcode.com/problems/bomb-enemy/description/)。

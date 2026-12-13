@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/high-five/description/) · [LeetCode 英文题面](https://leetcode.com/problems/high-five/description/) · [源码文件](./1086%20High%20Five.js)
+> [力扣中文题面](https://leetcode.cn/problems/high-five/description/) · [LeetCode 英文题面](https://leetcode.com/problems/high-five/description/) | 源码：[JavaScript](./1086%20High%20Five.js) · [Go](./1086%20High%20Five.go) · [Rust](./1086%20High%20Five.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1086 High Five.js](./1086%20High%20Five.js)
 
 ```javascript
@@ -114,9 +116,70 @@ function highFive(items) {
 }
 ```
 
+### Go
+
+> 源码：[1086 High Five.go](./1086%20High%20Five.go)
+
+```go
+// @desc see:https://leetcode.com/problems/high-five/description/
+
+func highFive(items [][]int) (ans [][]int) {
+	d := make([][]int, 1001)
+	for _, item := range items {
+		i, x := item[0], item[1]
+		d[i] = append(d[i], x)
+	}
+	for i := 1; i <= 1000; i++ {
+		if len(d[i]) > 0 {
+			sort.Ints(d[i])
+			s := 0
+			for j := len(d[i]) - 1; j >= len(d[i])-5; j-- {
+				s += d[i][j]
+			}
+			ans = append(ans, []int{i, s / 5})
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1086 High Five.rs](./1086%20High%20Five.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/high-five/description/
+
+use std::cmp::Reverse;
+use std::collections::BTreeMap;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn high_five(items: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut btm: BTreeMap<i32, (BinaryHeap<Reverse<i32>>, i32)> = BTreeMap::new();
+        let mut res = vec![];
+        for item in items {
+            let id = item[0];
+            let score = item[1];
+            let (pq, sum) = btm.entry(id).or_default();
+            pq.push(Reverse(score));
+            *sum += score;
+            if pq.len() > 5 {
+                *sum -= pq.pop().unwrap().0;
+            }
+        }
+        for (id, (_, sum)) in btm {
+            res.push(vec![id, sum / 5]);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1086](https://leetcode.cn/problems/high-five/description/) · [LeetCode #1086](https://leetcode.com/problems/high-five/description/)。

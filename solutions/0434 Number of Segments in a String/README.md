@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-segments-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-segments-in-a-string/description/) · [源码文件](./434%20Number%20of%20Segments%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-segments-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-segments-in-a-string/description/) | 源码：[JavaScript](./434%20Number%20of%20Segments%20in%20a%20String.js) · [Go](./434%20Number%20of%20Segments%20in%20a%20String.go) · [Rust](./434%20Number%20of%20Segments%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -61,6 +61,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[434 Number of Segments in a String.js](./434%20Number%20of%20Segments%20in%20a%20String.js)
 
 ```javascript
@@ -79,9 +81,42 @@ var countSegments = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[434 Number of Segments in a String.go](./434%20Number%20of%20Segments%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-segments-in-a-string/description/
+
+func countSegments(s string) int {
+	ans := 0
+	for _, t := range strings.Split(s, " ") {
+		if len(t) > 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[434 Number of Segments in a String.rs](./434%20Number%20of%20Segments%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-segments-in-a-string/description/
+
+impl Solution {
+    pub fn count_segments(s: String) -> i32 {
+        s.split_ascii_whitespace().count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #434](https://leetcode.cn/problems/number-of-segments-in-a-string/description/) · [LeetCode #434](https://leetcode.com/problems/number-of-segments-in-a-string/description/)。

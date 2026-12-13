@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-points-with-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-points-with-cost/description/) · [源码文件](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-points-with-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-points-with-cost/description/) | 源码：[JavaScript](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.js) · [Go](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.go) · [Rust](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1937 Maximum Number of Points with Cost.js](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.js)
 
 ```javascript
@@ -149,9 +151,76 @@ function maxPoints(points) {
 }
 ```
 
+### Go
+
+> 源码：[1937 Maximum Number of Points with Cost.go](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-points-with-cost/description/
+
+func maxPoints(points [][]int) int64 {
+	n := len(points[0])
+	const inf int64 = 1e18
+	f := make([]int64, n)
+	for _, p := range points {
+		g := make([]int64, n)
+		lmx, rmx := -inf, -inf
+		for j := range p {
+			lmx = max(lmx, f[j]+int64(j))
+			g[j] = max(g[j], int64(p[j])+lmx-int64(j))
+		}
+		for j := n - 1; j >= 0; j-- {
+			rmx = max(rmx, f[j]-int64(j))
+			g[j] = max(g[j], int64(p[j])+rmx+int64(j))
+		}
+		f = g
+	}
+	return slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[1937 Maximum Number of Points with Cost.rs](./1937%20Maximum%20Number%20of%20Points%20with%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-points-with-cost/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_points(points: Vec<Vec<i32>>) -> i64 {
+        let columns = points.first().map_or(0, Vec::len);
+        let mut buffer = vec![0_u64; columns * 2].into_boxed_slice();
+        let (mut cache, mut temp) = buffer.split_at_mut(columns);
+
+        for row in points {
+            let mut left_max = 0;
+
+            for (i, (target, &top)) in (0..).zip(temp.iter_mut().zip(&*cache)) {
+                left_max = left_max.max(top + i);
+                *target = left_max - i;
+            }
+
+            let mut right_max = 0;
+
+            for (i, ((target, &top), &value)) in (0..).zip(temp.iter_mut().zip(&*cache).zip(&row).rev()) {
+                right_max = right_max.max(top + i);
+                *target = (*target).max(right_max - i) + u64::from(value.cast_unsigned());
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        cache.iter().copied().max().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1937](https://leetcode.cn/problems/maximum-number-of-points-with-cost/description/) · [LeetCode #1937](https://leetcode.com/problems/maximum-number-of-points-with-cost/description/)。

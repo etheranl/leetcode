@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-a-square-with-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-a-square-with-the-same-color/description/) · [源码文件](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-a-square-with-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-a-square-with-the-same-color/description/) | 源码：[JavaScript](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.js) · [Go](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.go) · [Rust](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.rs)
 
 ## 题目描述
 
@@ -188,6 +188,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3127 Make a Square with the Same Color.js](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.js)
 
 ```javascript
@@ -233,9 +235,65 @@ function canMakeSquare(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3127 Make a Square with the Same Color.go](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-a-square-with-the-same-color/description/
+
+func canMakeSquare(grid [][]byte) bool {
+	dirs := [5]int{0, 0, 1, 1, 0}
+	for i := 0; i < 2; i++ {
+		for j := 0; j < 2; j++ {
+			cnt1, cnt2 := 0, 0
+			for k := 0; k < 4; k++ {
+				x, y := i+dirs[k], j+dirs[k+1]
+				if grid[x][y] == 'W' {
+					cnt1++
+				} else {
+					cnt2++
+				}
+			}
+			if cnt1 != cnt2 {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3127 Make a Square with the Same Color.rs](./3127%20Make%20a%20Square%20with%20the%20Same%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-a-square-with-the-same-color/description/
+
+impl Solution {
+    pub fn can_make_square(grid: Vec<Vec<char>>) -> bool {
+        let [[m00, m01, m02], [m10, m11, m12], [m20, m21, m22]] = <[_; 3]>::try_from(grid)
+            .ok()
+            .unwrap()
+            .map(|row| <[_; 3]>::try_from(row).ok().unwrap());
+
+        [
+            [m00, m01, m10, m11],
+            [m01, m02, m11, m12],
+            [m10, m11, m20, m21],
+            [m11, m12, m21, m22],
+        ]
+        .iter()
+        .any(|values| values.iter().filter(|&&c| c == 'B').count() != 2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3127](https://leetcode.cn/problems/make-a-square-with-the-same-color/description/) · [LeetCode #3127](https://leetcode.com/problems/make-a-square-with-the-same-color/description/)。

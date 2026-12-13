@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-divisibility-array-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-divisibility-array-of-a-string/description/) · [源码文件](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-divisibility-array-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-divisibility-array-of-a-string/description/) | 源码：[JavaScript](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.js) · [Go](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.go) · [Rust](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2575 Find the Divisibility Array of a String.js](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.js)
 
 ```javascript
@@ -114,9 +116,56 @@ function divisibilityArray(word, m) {
 }
 ```
 
+### Go
+
+> 源码：[2575 Find the Divisibility Array of a String.go](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-divisibility-array-of-a-string/description/
+
+func divisibilityArray(word string, m int) (ans []int) {
+	x := 0
+	for _, c := range word {
+		x = (x*10 + int(c-'0')) % m
+		if x == 0 {
+			ans = append(ans, 1)
+		} else {
+			ans = append(ans, 0)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2575 Find the Divisibility Array of a String.rs](./2575%20Find%20the%20Divisibility%20Array%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-divisibility-array-of-a-string/description/
+
+impl Solution {
+    pub fn divisibility_array(word: String, m: i32) -> Vec<i32> {
+        let m = m as i64;
+        let mut x = 0i64;
+        word.as_bytes()
+            .iter()
+            .map(|&c| {
+                x = (x * 10 + i64::from(c - b'0')) % m;
+                if x == 0 {
+                    1
+                } else {
+                    0
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2575](https://leetcode.cn/problems/find-the-divisibility-array-of-a-string/description/) · [LeetCode #2575](https://leetcode.com/problems/find-the-divisibility-array-of-a-string/description/)。

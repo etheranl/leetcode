@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`桶排序`、`有序集合`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate-iii/description/) · [源码文件](./220%20Contains%20Duplicate%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate-iii/description/) | 源码：[JavaScript](./220%20Contains%20Duplicate%20III.js) · [Go](./220%20Contains%20Duplicate%20III.go) · [Rust](./220%20Contains%20Duplicate%20III.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[220 Contains Duplicate III.js](./220%20Contains%20Duplicate%20III.js)
 
 ```javascript
@@ -125,9 +127,113 @@ var containsNearbyAlmostDuplicate = function (nums, indexDiff, valueDiff) {
 };
 ```
 
+### Go
+
+> 源码：[220 Contains Duplicate III.go](./220%20Contains%20Duplicate%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/contains-duplicate-iii/description/
+
+func containsNearbyAlmostDuplicate(nums []int, k int, t int) bool {
+	n := len(nums)
+	left, right := 0, 0
+	rbt := redblacktree.NewWithIntComparator()
+	for right < n {
+		cur := nums[right]
+		right++
+		if p, ok := rbt.Floor(cur); ok && cur-p.Key.(int) <= t {
+			return true
+		}
+		if p, ok := rbt.Ceiling(cur); ok && p.Key.(int)-cur <= t {
+			return true
+		}
+		rbt.Put(cur, struct{}{})
+		if right-left > k {
+			rbt.Remove(nums[left])
+			left++
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[220 Contains Duplicate III.rs](./220%20Contains%20Duplicate%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/contains-duplicate-iii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn i32_to_u32(value: i32) -> u32 {
+        u32::from_le_bytes(value.wrapping_sub(i32::MIN).to_le_bytes())
+    }
+
+    pub fn contains_nearby_almost_duplicate(nums: Vec<i32>, k: i32, t: i32) -> bool {
+        let k = k.cast_unsigned();
+        let t = t.cast_unsigned();
+        let bucket_size = t + 1;
+        let split = nums.len().min((k + 1) as _);
+        let mut visited = HashMap::with_capacity(split);
+        let (left, right) = nums.split_at(split);
+
+        for num in left.iter().copied().map(Self::i32_to_u32) {
+            let bucket = num / bucket_size;
+
+            if visited.insert(num / bucket_size, num).is_some() {
+                return true;
+            }
+
+            if let Some(j) = bucket.checked_sub(1)
+                && let Some(&value) = visited.get(&j)
+                && num - value <= t
+            {
+                return true;
+            }
+
+            if let Some(j) = bucket.checked_add(1)
+                && let Some(&value) = visited.get(&j)
+                && value - num <= t
+            {
+                return true;
+            }
+        }
+
+        for (i, num) in right.iter().copied().map(Self::i32_to_u32).enumerate() {
+            visited.remove(&(Self::i32_to_u32(nums[i]) / bucket_size));
+
+            let bucket = num / bucket_size;
+
+            if visited.insert(bucket, num).is_some() {
+                return true;
+            }
+
+            if let Some(j) = bucket.checked_sub(1)
+                && let Some(&value) = visited.get(&j)
+                && num - value <= t
+            {
+                return true;
+            }
+
+            if let Some(j) = bucket.checked_add(1)
+                && let Some(&value) = visited.get(&j)
+                && value - num <= t
+            {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #220](https://leetcode.cn/problems/contains-duplicate-iii/description/) · [LeetCode #220](https://leetcode.com/problems/contains-duplicate-iii/description/)。

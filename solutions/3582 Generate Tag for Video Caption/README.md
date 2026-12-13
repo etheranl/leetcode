@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/generate-tag-for-video-caption/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-tag-for-video-caption/description/) · [源码文件](./3582%20Generate%20Tag%20for%20Video%20Caption.js)
+> [力扣中文题面](https://leetcode.cn/problems/generate-tag-for-video-caption/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-tag-for-video-caption/description/) | 源码：[JavaScript](./3582%20Generate%20Tag%20for%20Video%20Caption.js) · [Go](./3582%20Generate%20Tag%20for%20Video%20Caption.go) · [Rust](./3582%20Generate%20Tag%20for%20Video%20Caption.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3582 Generate Tag for Video Caption.js](./3582%20Generate%20Tag%20for%20Video%20Caption.js)
 
 ```javascript
@@ -146,9 +148,107 @@ function generateTag(caption) {
 }
 ```
 
+### Go
+
+> 源码：[3582 Generate Tag for Video Caption.go](./3582%20Generate%20Tag%20for%20Video%20Caption.go)
+
+```go
+// @desc see:https://leetcode.com/problems/generate-tag-for-video-caption/description/
+
+func generateTag(caption string) string {
+	words := strings.Fields(caption)
+	var builder strings.Builder
+	builder.WriteString("#")
+
+	for i, word := range words {
+		word = strings.ToLower(word)
+		if i == 0 {
+			builder.WriteString(word)
+		} else {
+			runes := []rune(word)
+			if len(runes) > 0 {
+				runes[0] = unicode.ToUpper(runes[0])
+			}
+			builder.WriteString(string(runes))
+		}
+		if builder.Len() >= 100 {
+			break
+		}
+	}
+
+	ans := builder.String()
+	if len(ans) > 100 {
+		ans = ans[:100]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3582 Generate Tag for Video Caption.rs](./3582%20Generate%20Tag%20for%20Video%20Caption.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/generate-tag-for-video-caption/description/
+
+impl Solution {
+    pub fn generate_tag(caption: String) -> String {
+        let mut result = caption.into_bytes();
+        let mut i = 0;
+        let mut retained = 0;
+        let mut is_first_word = true;
+
+        'outer: while let Some(&c) = result.get(i) {
+            i += 1;
+
+            if c != b' ' {
+                result[retained] = if is_first_word {
+                    is_first_word = false;
+
+                    c.to_ascii_lowercase()
+                } else {
+                    c.to_ascii_uppercase()
+                };
+
+                retained += 1;
+
+                if retained == 99 {
+                    break;
+                }
+
+                loop {
+                    if let Some(&c) = result.get(i) {
+                        i += 1;
+
+                        if c == b' ' {
+                            break;
+                        }
+
+                        result[retained] = c.to_ascii_lowercase();
+                        retained += 1;
+
+                        if retained == 99 {
+                            break 'outer;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+        }
+
+        result.truncate(retained);
+        result.insert(0, b'#');
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3582](https://leetcode.cn/problems/generate-tag-for-video-caption/description/) · [LeetCode #3582](https://leetcode.com/problems/generate-tag-for-video-caption/description/)。

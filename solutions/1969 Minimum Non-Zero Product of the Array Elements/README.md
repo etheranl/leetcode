@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-non-zero-product-of-the-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/description/) · [源码文件](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-non-zero-product-of-the-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/description/) | 源码：[JavaScript](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.js) · [Go](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.go) · [Rust](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1969 Minimum Non-Zero Product of the Array Elements.js](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.js)
 
 ```javascript
@@ -139,9 +141,70 @@ function minNonZeroProduct(p) {
 }
 ```
 
+### Go
+
+> 源码：[1969 Minimum Non-Zero Product of the Array Elements.go](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/description/
+
+func minNonZeroProduct(p int) int {
+	const mod int = 1e9 + 7
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	a := ((1 << p) - 1) % mod
+	b := qpow(((1<<p)-2)%mod, (1<<(p-1))-1)
+	return a * b % mod
+}
+```
+
+### Rust
+
+> 源码：[1969 Minimum Non-Zero Product of the Array Elements.rs](./1969%20Minimum%20Non-Zero%20Product%20of%20the%20Array%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn mul(lhs: u64, rhs: u64) -> u64 {
+        (lhs * rhs) % Self::MODULUS
+    }
+
+    /// Calculates `base.pow(2.pow(x) - 1) % Self::MODULUS`.
+    fn exp(mut base: u64, x: u32) -> u64 {
+        let mut result = 1;
+
+        for _ in 0..x {
+            result = Self::mul(result, base);
+            base = Self::mul(base, base);
+        }
+
+        result
+    }
+
+    pub fn min_non_zero_product(p: i32) -> i32 {
+        let p = p.cast_unsigned();
+        let max = (1 << p) - 1;
+
+        Self::mul(max % Self::MODULUS, Self::exp((max - 1) % Self::MODULUS, p - 1)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1969](https://leetcode.cn/problems/minimum-non-zero-product-of-the-array-elements/description/) · [LeetCode #1969](https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/description/)。

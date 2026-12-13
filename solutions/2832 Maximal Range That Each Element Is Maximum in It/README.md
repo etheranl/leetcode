@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximal-range-that-each-element-is-maximum-in-it/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-range-that-each-element-is-maximum-in-it/description/) · [源码文件](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximal-range-that-each-element-is-maximum-in-it/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-range-that-each-element-is-maximum-in-it/description/) | 源码：[JavaScript](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.js) · [Go](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.go) · [Rust](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2832 Maximal Range That Each Element Is Maximum in It.js](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.js)
 
 ```javascript
@@ -122,9 +124,99 @@ function maximumLengthOfRanges(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2832 Maximal Range That Each Element Is Maximum in It.go](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximal-range-that-each-element-is-maximum-in-it/description/
+
+func maximumLengthOfRanges(nums []int) []int {
+	n := len(nums)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = -1
+		right[i] = n
+	}
+	stk := []int{}
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] <= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		x := nums[i]
+		for len(stk) > 0 && nums[stk[len(stk)-1]] <= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	ans := make([]int, n)
+	for i := range ans {
+		ans[i] = right[i] - left[i] - 1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2832 Maximal Range That Each Element Is Maximum in It.rs](./2832%20Maximal%20Range%20That%20Each%20Element%20Is%20Maximum%20in%20It.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximal-range-that-each-element-is-maximum-in-it/description/
+
+impl Solution {
+    pub fn maximum_length_of_ranges(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut left = vec![-1isize; n];
+        let mut right = vec![n as isize; n];
+        let mut stk: Vec<usize> = Vec::new();
+        for (i, &x) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if nums[top] <= x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                left[i] = top as isize;
+            }
+            stk.push(i);
+        }
+        stk.clear();
+        for i in (0..n).rev() {
+            let x = nums[i];
+            while let Some(&top) = stk.last() {
+                if nums[top] <= x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                right[i] = top as isize;
+            }
+            stk.push(i);
+        }
+        (0..n).map(|i| (right[i] - left[i] - 1) as i32).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2832](https://leetcode.cn/problems/maximal-range-that-each-element-is-maximum-in-it/description/) · [LeetCode #2832](https://leetcode.com/problems/maximal-range-that-each-element-is-maximum-in-it/description/)。

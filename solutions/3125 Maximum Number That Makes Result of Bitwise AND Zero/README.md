@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/) · [源码文件](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/) | 源码：[JavaScript](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.js) · [Go](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.go) · [Rust](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3125 Maximum Number That Makes Result of Bitwise AND Zero.js](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.js)
 
 ```javascript
@@ -128,10 +130,40 @@ var maxNumber = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[3125 Maximum Number That Makes Result of Bitwise AND Zero.go](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/
+
+func maxNumber(n int64) int64 {
+	return int64(1<<(bits.Len64(uint64(n))-1)) - 1
+}
+```
+
+### Rust
+
+> 源码：[3125 Maximum Number That Makes Result of Bitwise AND Zero.rs](./3125%20Maximum%20Number%20That%20Makes%20Result%20of%20Bitwise%20AND%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/
+
+impl Solution {
+    pub fn max_number(n: i64) -> i64 {
+        if n <= 1 {
+            0
+        } else {
+            (1i64 << (63 - (n as u64).leading_zeros())) - 1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3125](https://leetcode.cn/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/) · [LeetCode #3125](https://leetcode.com/problems/maximum-number-that-makes-result-of-bitwise-and-zero/description/)。

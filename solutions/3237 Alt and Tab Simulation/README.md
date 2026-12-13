@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/alt-and-tab-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alt-and-tab-simulation/description/) · [源码文件](./3237%20Alt%20and%20Tab%20Simulation.js)
+> [力扣中文题面](https://leetcode.cn/problems/alt-and-tab-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/alt-and-tab-simulation/description/) | 源码：[JavaScript](./3237%20Alt%20and%20Tab%20Simulation.js) · [Go](./3237%20Alt%20and%20Tab%20Simulation.go) · [Rust](./3237%20Alt%20and%20Tab%20Simulation.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3237 Alt and Tab Simulation.js](./3237%20Alt%20and%20Tab%20Simulation.js)
 
 ```javascript
@@ -136,9 +138,64 @@ function simulationResult(windows, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3237 Alt and Tab Simulation.go](./3237%20Alt%20and%20Tab%20Simulation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/alt-and-tab-simulation/description/
+
+func simulationResult(windows []int, queries []int) (ans []int) {
+	n := len(windows)
+	s := make([]bool, n+1)
+	for i := len(queries) - 1; i >= 0; i-- {
+		q := queries[i]
+		if !s[q] {
+			s[q] = true
+			ans = append(ans, q)
+		}
+	}
+	for _, w := range windows {
+		if !s[w] {
+			ans = append(ans, w)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3237 Alt and Tab Simulation.rs](./3237%20Alt%20and%20Tab%20Simulation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/alt-and-tab-simulation/description/
+
+impl Solution {
+    pub fn simulation_result(windows: Vec<i32>, queries: Vec<i32>) -> Vec<i32> {
+        let n = windows.len();
+        let mut seen = vec![false; n + 1];
+        let mut ans = Vec::with_capacity(n);
+        for &q in queries.iter().rev() {
+            let idx = q as usize;
+            if !seen[idx] {
+                seen[idx] = true;
+                ans.push(q);
+            }
+        }
+        for w in windows {
+            if !seen[w as usize] {
+                ans.push(w);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3237](https://leetcode.cn/problems/alt-and-tab-simulation/description/) · [LeetCode #3237](https://leetcode.com/problems/alt-and-tab-simulation/description/)。

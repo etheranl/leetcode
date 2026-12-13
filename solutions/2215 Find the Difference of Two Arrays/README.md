@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-difference-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-difference-of-two-arrays/description/) · [源码文件](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-difference-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-difference-of-two-arrays/description/) | 源码：[JavaScript](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.js) · [Go](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.go) · [Rust](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2215 Find the Difference of Two Arrays.js](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.js)
 
 ```javascript
@@ -107,9 +109,67 @@ var findDifference = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[2215 Find the Difference of Two Arrays.go](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-difference-of-two-arrays/description/
+
+func findDifference(nums1 []int, nums2 []int) [][]int {
+	s1, s2 := make(map[int]bool), make(map[int]bool)
+	for _, v := range nums1 {
+		s1[v] = true
+	}
+	for _, v := range nums2 {
+		s2[v] = true
+	}
+	ans := make([][]int, 2)
+	for v := range s1 {
+		if !s2[v] {
+			ans[0] = append(ans[0], v)
+		}
+	}
+	for v := range s2 {
+		if !s1[v] {
+			ans[1] = append(ans[1], v)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2215 Find the Difference of Two Arrays.rs](./2215%20Find%20the%20Difference%20of%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-difference-of-two-arrays/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn find_difference(nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<Vec<i32>> {
+        vec![
+            nums1
+                .iter()
+                .filter_map(|&v| if nums2.contains(&v) { None } else { Some(v) })
+                .collect::<HashSet<i32>>()
+                .into_iter()
+                .collect(),
+            nums2
+                .iter()
+                .filter_map(|&v| if nums1.contains(&v) { None } else { Some(v) })
+                .collect::<HashSet<i32>>()
+                .into_iter()
+                .collect(),
+        ]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2215](https://leetcode.cn/problems/find-the-difference-of-two-arrays/description/) · [LeetCode #2215](https://leetcode.com/problems/find-the-difference-of-two-arrays/description/)。

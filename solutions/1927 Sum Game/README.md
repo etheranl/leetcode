@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-game/description/) · [源码文件](./1927%20Sum%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-game/description/) | 源码：[JavaScript](./1927%20Sum%20Game.js) · [Go](./1927%20Sum%20Game.go) · [Rust](./1927%20Sum%20Game.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1927 Sum Game.js](./1927%20Sum%20Game.js)
 
 ```javascript
@@ -174,9 +176,69 @@ function sumGame(num) {
 }
 ```
 
+### Go
+
+> 源码：[1927 Sum Game.go](./1927%20Sum%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-game/description/
+
+func sumGame(num string) bool {
+	n := len(num)
+	var cnt1, cnt2, s1, s2 int
+	for i := 0; i < n/2; i++ {
+		if num[i] == '?' {
+			cnt1++
+		} else {
+			s1 += int(num[i] - '0')
+		}
+	}
+	for i := n / 2; i < n; i++ {
+		if num[i] == '?' {
+			cnt2++
+		} else {
+			s2 += int(num[i] - '0')
+		}
+	}
+	return (cnt1+cnt2)%2 == 1 || s1-s2 != (cnt2-cnt1)*9/2
+}
+```
+
+### Rust
+
+> 源码：[1927 Sum Game.rs](./1927%20Sum%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-game/description/
+
+impl Solution {
+    fn weight(s: &[u8]) -> u32 {
+        let mut sum = 0;
+        let mut placeholders = 0;
+
+        for &c in s {
+            if c == b'?' {
+                placeholders += 1;
+            } else {
+                sum += u32::from(c - b'0');
+            }
+        }
+
+        sum * 2 + placeholders * 9
+    }
+
+    pub fn sum_game(num: String) -> bool {
+        let (left, right) = num.as_bytes().split_at(num.len() / 2);
+
+        Self::weight(left) != Self::weight(right)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1927](https://leetcode.cn/problems/sum-game/description/) · [LeetCode #1927](https://leetcode.com/problems/sum-game/description/)。

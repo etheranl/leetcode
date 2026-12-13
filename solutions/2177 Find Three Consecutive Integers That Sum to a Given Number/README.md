@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/) · [源码文件](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/) | 源码：[JavaScript](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.js) · [Go](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.go) · [Rust](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2177 Find Three Consecutive Integers That Sum to a Given Number.js](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.js)
 
 ```javascript
@@ -98,9 +100,43 @@ var sumOfThree = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[2177 Find Three Consecutive Integers That Sum to a Given Number.go](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/
+
+func sumOfThree(num int64) []int64 {
+	if num%3 != 0 {
+		return []int64{}
+	}
+	x := num / 3
+	return []int64{x - 1, x, x + 1}
+}
+```
+
+### Rust
+
+> 源码：[2177 Find Three Consecutive Integers That Sum to a Given Number.rs](./2177%20Find%20Three%20Consecutive%20Integers%20That%20Sum%20to%20a%20Given%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/
+
+impl Solution {
+    pub fn sum_of_three(num: i64) -> Vec<i64> {
+        if num % 3 != 0 {
+            return Vec::new();
+        }
+        let x = num / 3;
+        vec![x - 1, x, x + 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2177](https://leetcode.cn/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/) · [LeetCode #2177](https://leetcode.com/problems/find-three-consecutive-integers-that-sum-to-a-given-number/description/)。

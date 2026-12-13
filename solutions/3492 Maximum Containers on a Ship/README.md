@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-containers-on-a-ship/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-containers-on-a-ship/description/) · [源码文件](./3492%20Maximum%20Containers%20on%20a%20Ship.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-containers-on-a-ship/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-containers-on-a-ship/description/) | 源码：[JavaScript](./3492%20Maximum%20Containers%20on%20a%20Ship.js) · [Go](./3492%20Maximum%20Containers%20on%20a%20Ship.go) · [Rust](./3492%20Maximum%20Containers%20on%20a%20Ship.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3492 Maximum Containers on a Ship.js](./3492%20Maximum%20Containers%20on%20a%20Ship.js)
 
 ```javascript
@@ -110,9 +112,38 @@ function maxContainers(n, w, maxWeight) {
 }
 ```
 
+### Go
+
+> 源码：[3492 Maximum Containers on a Ship.go](./3492%20Maximum%20Containers%20on%20a%20Ship.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-containers-on-a-ship/description/
+
+func maxContainers(n int, w int, maxWeight int) int {
+	return min(n*n*w, maxWeight) / w
+}
+```
+
+### Rust
+
+> 源码：[3492 Maximum Containers on a Ship.rs](./3492%20Maximum%20Containers%20on%20a%20Ship.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-containers-on-a-ship/description/
+
+impl Solution {
+    pub fn max_containers(n: i32, w: i32, max_weight: i32) -> i32 {
+        (max_weight.cast_unsigned() / w.cast_unsigned())
+            .min(n.cast_unsigned().pow(2))
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3492](https://leetcode.cn/problems/maximum-containers-on-a-ship/description/) · [LeetCode #3492](https://leetcode.com/problems/maximum-containers-on-a-ship/description/)。

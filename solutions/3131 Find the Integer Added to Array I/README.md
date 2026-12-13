@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-integer-added-to-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-integer-added-to-array-i/description/) · [源码文件](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-integer-added-to-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-integer-added-to-array-i/description/) | 源码：[JavaScript](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.js) · [Go](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.go) · [Rust](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3131 Find the Integer Added to Array I.js](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.js)
 
 ```javascript
@@ -142,9 +144,40 @@ function addedInteger(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3131 Find the Integer Added to Array I.go](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-integer-added-to-array-i/description/
+
+func addedInteger(nums1 []int, nums2 []int) int {
+	return slices.Min(nums2) - slices.Min(nums1)
+}
+```
+
+### Rust
+
+> 源码：[3131 Find the Integer Added to Array I.rs](./3131%20Find%20the%20Integer%20Added%20to%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-integer-added-to-array-i/description/
+
+impl Solution {
+    pub fn added_integer(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        fn min(nums: &[i32]) -> i32 {
+            nums.iter().copied().fold(i32::MAX, i32::min)
+        }
+
+        min(&nums2) - min(&nums1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3131](https://leetcode.cn/problems/find-the-integer-added-to-array-i/description/) · [LeetCode #3131](https://leetcode.com/problems/find-the-integer-added-to-array-i/description/)。

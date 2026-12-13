@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-range-ii/description/) · [源码文件](./910%20Smallest%20Range%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-range-ii/description/) | 源码：[JavaScript](./910%20Smallest%20Range%20II.js) · [Go](./910%20Smallest%20Range%20II.go) · [Rust](./910%20Smallest%20Range%20II.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[910 Smallest Range II.js](./910%20Smallest%20Range%20II.js)
 
 ```javascript
@@ -123,9 +125,56 @@ function smallestRangeII(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[910 Smallest Range II.go](./910%20Smallest%20Range%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-range-ii/description/
+
+func smallestRangeII(nums []int, k int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	ans := nums[n-1] - nums[0]
+	for i := 1; i < n; i++ {
+		mi := min(nums[0]+k, nums[i]-k)
+		mx := max(nums[i-1]+k, nums[n-1]-k)
+		ans = min(ans, mx-mi)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[910 Smallest Range II.rs](./910%20Smallest%20Range%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-range-ii/description/
+
+impl Solution {
+    pub fn smallest_range_ii(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let first = *nums.first().unwrap();
+        let last = *nums.last().unwrap();
+        let mut result = last - first;
+
+        for (&left, &right) in nums.iter().zip(&nums[1..]) {
+            result = result.min((last - k).max(left + k) - (first + k).min(right - k));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #910](https://leetcode.cn/problems/smallest-range-ii/description/) · [LeetCode #910](https://leetcode.com/problems/smallest-range-ii/description/)。

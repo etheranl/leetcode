@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`拓扑排序`、`数组`、`动态规划`、`Kosaraju 算法`、`Tarjan 强连通分量算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/description/) · [源码文件](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/description/) | 源码：[JavaScript](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.js) · [Go](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.go) · [Rust](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2127 Maximum Employees to Be Invited to a Meeting.js](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.js)
 
 ```javascript
@@ -203,9 +205,184 @@ function topologicalSort(fa) {
 }
 ```
 
+### Go
+
+> 源码：[2127 Maximum Employees to Be Invited to a Meeting.go](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/description/
+
+func maximumInvitations(favorite []int) int {
+	a, b := maxCycle(favorite), topologicalSort(favorite)
+	return max(a, b)
+}
+
+func maxCycle(fa []int) int {
+	n := len(fa)
+	vis := make([]bool, n)
+	ans := 0
+	for i := range fa {
+		if vis[i] {
+			continue
+		}
+		j := i
+		cycle := []int{}
+		for !vis[j] {
+			cycle = append(cycle, j)
+			vis[j] = true
+			j = fa[j]
+		}
+		for k, v := range cycle {
+			if v == j {
+				ans = max(ans, len(cycle)-k)
+				break
+			}
+		}
+	}
+	return ans
+}
+
+func topologicalSort(fa []int) int {
+	n := len(fa)
+	indeg := make([]int, n)
+	dist := make([]int, n)
+	for i := range fa {
+		dist[i] = 1
+	}
+	for _, v := range fa {
+		indeg[v]++
+	}
+	q := []int{}
+	for i, v := range indeg {
+		if v == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		dist[fa[i]] = max(dist[fa[i]], dist[i]+1)
+		indeg[fa[i]]--
+		if indeg[fa[i]] == 0 {
+			q = append(q, fa[i])
+		}
+	}
+	ans := 0
+	for i := range fa {
+		if i == fa[fa[i]] {
+			ans += dist[i]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2127 Maximum Employees to Be Invited to a Meeting.rs](./2127%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/description/
+
+impl Solution {
+    fn longest_cycle(favorite: &[u32]) -> u32 {
+        let n = favorite.len();
+        let mut result = 0;
+        let mut states = vec![(0_u32, 0_u32); n];
+
+        for i in 0..n {
+            let state = &mut states[i];
+
+            if state.0 == 0 {
+                let group = i as u32 + 1;
+                let mut order = 0;
+                let mut node = favorite[i];
+
+                state.0 = group;
+
+                loop {
+                    let node_usize = node as usize;
+                    let state = &mut states[node_usize];
+
+                    if state.0 == 0 {
+                        order += 1;
+                        *state = (group, order);
+                        node = favorite[node_usize];
+                    } else {
+                        if state.0 == group {
+                            result = result.max(order - state.1);
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        result + 1
+    }
+
+    fn tree_depth(tree: &[Vec<u32>], node: u32) -> u32 {
+        let mut max_depth = 0;
+
+        for &child in &tree[node as usize] {
+            max_depth = max_depth.max(Self::tree_depth(tree, child));
+        }
+
+        max_depth + 1
+    }
+
+    fn case_2(favorite: &[u32]) -> u32 {
+        let n = favorite.len();
+        let mut graph = vec![Vec::new(); n];
+
+        for (child, &parent) in (0..).zip(favorite) {
+            graph[parent as usize].push(child);
+        }
+
+        let mut result = 0;
+
+        for ((node, &other), children) in (0..).zip(favorite).zip(&graph) {
+            if node < other && favorite[other as usize] == node {
+                let mut max_depth_1 = 0;
+
+                for &child in children {
+                    if child != other {
+                        max_depth_1 = max_depth_1.max(Self::tree_depth(&graph, child));
+                    }
+                }
+
+                let mut max_depth_2 = 0;
+
+                for &child in &graph[other as usize] {
+                    if child != node {
+                        max_depth_2 = max_depth_2.max(Self::tree_depth(&graph, child));
+                    }
+                }
+
+                result += max_depth_1 + max_depth_2 + 2;
+            }
+        }
+
+        result
+    }
+
+    pub fn maximum_invitations(favorite: Vec<i32>) -> i32 {
+        let favorite = favorite.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let size_1 = Self::longest_cycle(&favorite);
+        let size_2 = Self::case_2(&favorite);
+
+        drop(favorite);
+
+        size_1.max(size_2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2127](https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/description/) · [LeetCode #2127](https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/description/)。

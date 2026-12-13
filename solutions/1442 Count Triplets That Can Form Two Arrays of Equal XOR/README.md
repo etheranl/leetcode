@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`数学`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/) · [源码文件](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/) | 源码：[JavaScript](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.js) · [Go](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.go) · [Rust](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1442 Count Triplets That Can Form Two Arrays of Equal XOR.js](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.js)
 
 ```javascript
@@ -136,9 +138,57 @@ function countTriplets(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1442 Count Triplets That Can Form Two Arrays of Equal XOR.go](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/
+
+func countTriplets(arr []int) (ans int) {
+	for i, x := range arr {
+		s := x
+		for k := i + 1; k < len(arr); k++ {
+			s ^= arr[k]
+			if s == 0 {
+				ans += k - i
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1442 Count Triplets That Can Form Two Arrays of Equal XOR.rs](./1442%20Count%20Triplets%20That%20Can%20Form%20Two%20Arrays%20of%20Equal%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/
+
+impl Solution {
+    pub fn count_triplets(arr: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let n = arr.len();
+
+        for i in 0..n {
+            let mut s = arr[i];
+            for k in (i + 1)..n {
+                s ^= arr[k];
+                if s == 0 {
+                    ans += (k - i) as i32;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1442](https://leetcode.cn/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/) · [LeetCode #1442](https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/description/)。

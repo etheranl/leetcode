@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-subarrays-with-matching-sum-digits-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-subarrays-with-matching-sum-digits-i/description/) · [源码文件](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-subarrays-with-matching-sum-digits-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-subarrays-with-matching-sum-digits-i/description/) | 源码：[JavaScript](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.js) · [Go](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.go) · [Rust](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3969 Valid Subarrays With Matching Sum Digits I.js](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.js)
 
 ```javascript
@@ -137,9 +139,66 @@ function countValidSubarrays(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[3969 Valid Subarrays With Matching Sum Digits I.go](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-subarrays-with-matching-sum-digits-i/description/
+
+func countValidSubarrays(nums []int, x int) (ans int) {
+    n := len(nums)
+
+	for l := 0; l < n; l++ {
+		var s int64
+		for r := l; r < n; r++ {
+			s += int64(nums[r])
+			if s%10 == int64(x) && int(strconv.FormatInt(s, 10)[0]-'0') == x {
+				ans++
+			}
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3969 Valid Subarrays With Matching Sum Digits I.rs](./3969%20Valid%20Subarrays%20With%20Matching%20Sum%20Digits%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-subarrays-with-matching-sum-digits-i/description/
+
+impl Solution {
+    pub fn count_valid_subarrays(nums: Vec<i32>, x: i32) -> i32 {
+        let n = nums.len();
+        let x64 = x as i64;
+        let mut ans = 0;
+
+        for l in 0..n {
+            let mut s = 0i64;
+            for &num in &nums[l..n] {
+                s += num as i64;
+                if s % 10 == x64 {
+                    let mut t = s;
+                    while t >= 10 {
+                        t /= 10;
+                    }
+                    if t == x64 {
+                        ans += 1;
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3969](https://leetcode.cn/problems/valid-subarrays-with-matching-sum-digits-i/description/) · [LeetCode #3969](https://leetcode.com/problems/valid-subarrays-with-matching-sum-digits-i/description/)。

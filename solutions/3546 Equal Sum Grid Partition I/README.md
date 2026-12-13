@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-sum-grid-partition-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-grid-partition-i/description/) · [源码文件](./3546%20Equal%20Sum%20Grid%20Partition%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-sum-grid-partition-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-sum-grid-partition-i/description/) | 源码：[JavaScript](./3546%20Equal%20Sum%20Grid%20Partition%20I.js) · [Go](./3546%20Equal%20Sum%20Grid%20Partition%20I.go) · [Rust](./3546%20Equal%20Sum%20Grid%20Partition%20I.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3546 Equal Sum Grid Partition I.js](./3546%20Equal%20Sum%20Grid%20Partition%20I.js)
 
 ```javascript
@@ -157,9 +159,97 @@ function canPartitionGrid(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3546 Equal Sum Grid Partition I.go](./3546%20Equal%20Sum%20Grid%20Partition%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-sum-grid-partition-i/description/
+
+func canPartitionGrid(grid [][]int) bool {
+	s := 0
+	for _, row := range grid {
+		for _, x := range row {
+			s += x
+		}
+	}
+	if s%2 != 0 {
+		return false
+	}
+	m, n := len(grid), len(grid[0])
+	pre := 0
+	for i, row := range grid {
+		for _, x := range row {
+			pre += x
+		}
+		if pre*2 == s && i+1 < m {
+			return true
+		}
+	}
+	pre = 0
+	for j := 0; j < n; j++ {
+		for i := 0; i < m; i++ {
+			pre += grid[i][j]
+		}
+		if pre*2 == s && j+1 < n {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[3546 Equal Sum Grid Partition I.rs](./3546%20Equal%20Sum%20Grid%20Partition%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-sum-grid-partition-i/description/
+
+impl Solution {
+    pub fn can_partition_grid(grid: Vec<Vec<i32>>) -> bool {
+        let mut s: i64 = 0;
+        for row in &grid {
+            for &x in row {
+                s += x as i64;
+            }
+        }
+
+        if s % 2 != 0 {
+            return false;
+        }
+
+        let m = grid.len();
+        let n = grid[0].len();
+
+        let mut pre: i64 = 0;
+        for i in 0..m {
+            for &x in &grid[i] {
+                pre += x as i64;
+            }
+            if pre * 2 == s && i + 1 < m {
+                return true;
+            }
+        }
+
+        pre = 0;
+        for j in 0..n {
+            for i in 0..m {
+                pre += grid[i][j] as i64;
+            }
+            if pre * 2 == s && j + 1 < n {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3546](https://leetcode.cn/problems/equal-sum-grid-partition-i/description/) · [LeetCode #3546](https://leetcode.com/problems/equal-sum-grid-partition-i/description/)。

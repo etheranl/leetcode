@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/) · [源码文件](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/) | 源码：[JavaScript](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.js) · [Go](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.go) · [Rust](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4021 Minimum Operations to Make a Rotated Palindrome I.js](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.js)
 
 ```javascript
@@ -150,9 +152,78 @@ function minOperations(s) {
 }
 ```
 
+### Go
+
+> 源码：[4021 Minimum Operations to Make a Rotated Palindrome I.go](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/
+
+func minOperations(s string) int {
+	n := len(s)
+	ans := int(^uint(0) >> 1)
+
+	for k := 0; k < n; k++ {
+		t := k
+		i, j := 0, n-1
+
+		for i < j {
+			x := int(s[(i+k)%n] - 'a')
+			y := int(s[(j+k)%n] - 'a')
+
+			d := abs(x - y)
+			t += min(d, 26-d)
+
+			i++
+			j--
+		}
+
+		ans = min(ans, t)
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	return max(x, -x)
+}
+```
+
+### Rust
+
+> 源码：[4021 Minimum Operations to Make a Rotated Palindrome I.rs](./4021%20Minimum%20Operations%20to%20Make%20a%20Rotated%20Palindrome%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/
+
+impl Solution {
+    pub fn min_operations(s: String) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut ans = i32::MAX;
+
+        for k in 0..n {
+            let mut t = k as i32;
+            let (mut i, mut j) = (0usize, n - 1);
+            while i < j {
+                let x = (s[(i + k) % n] - b'a') as i32;
+                let y = (s[(j + k) % n] - b'a') as i32;
+                let d = (x - y).abs();
+                t += d.min(26 - d);
+                i += 1;
+                j -= 1;
+            }
+            ans = ans.min(t);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4021](https://leetcode.cn/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/) · [LeetCode #4021](https://leetcode.com/problems/minimum-operations-to-make-a-rotated-palindrome-i/description/)。

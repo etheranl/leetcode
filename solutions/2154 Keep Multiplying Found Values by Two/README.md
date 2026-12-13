@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/keep-multiplying-found-values-by-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keep-multiplying-found-values-by-two/description/) · [源码文件](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.js)
+> [力扣中文题面](https://leetcode.cn/problems/keep-multiplying-found-values-by-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keep-multiplying-found-values-by-two/description/) | 源码：[JavaScript](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.js) · [Go](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.go) · [Rust](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2154 Keep Multiplying Found Values by Two.js](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.js)
 
 ```javascript
@@ -122,9 +124,48 @@ function findFinalValue(nums, original) {
 }
 ```
 
+### Go
+
+> 源码：[2154 Keep Multiplying Found Values by Two.go](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.go)
+
+```go
+// @desc see:https://leetcode.com/problems/keep-multiplying-found-values-by-two/description/
+
+func findFinalValue(nums []int, original int) int {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	for s[original] {
+		original <<= 1
+	}
+	return original
+}
+```
+
+### Rust
+
+> 源码：[2154 Keep Multiplying Found Values by Two.rs](./2154%20Keep%20Multiplying%20Found%20Values%20by%20Two.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/keep-multiplying-found-values-by-two/description/
+
+impl Solution {
+    pub fn find_final_value(nums: Vec<i32>, original: i32) -> i32 {
+        use std::collections::HashSet;
+        let s: HashSet<i32> = nums.into_iter().collect();
+        let mut original = original;
+        while s.contains(&original) {
+            original <<= 1;
+        }
+        original
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2154](https://leetcode.cn/problems/keep-multiplying-found-values-by-two/description/) · [LeetCode #2154](https://leetcode.com/problems/keep-multiplying-found-values-by-two/description/)。

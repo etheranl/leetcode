@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/matrix-cells-in-distance-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-cells-in-distance-order/description/) · [源码文件](./1030%20Matrix%20Cells%20in%20Distance%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/matrix-cells-in-distance-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/matrix-cells-in-distance-order/description/) | 源码：[JavaScript](./1030%20Matrix%20Cells%20in%20Distance%20Order.js) · [Go](./1030%20Matrix%20Cells%20in%20Distance%20Order.go) · [Rust](./1030%20Matrix%20Cells%20in%20Distance%20Order.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1030 Matrix Cells in Distance Order.js](./1030%20Matrix%20Cells%20in%20Distance%20Order.js)
 
 ```javascript
@@ -122,10 +124,100 @@ var allCellsDistOrder = function(rows, cols, rCenter, cCenter) {
 };
 ```
 
+### Go
+
+> 源码：[1030 Matrix Cells in Distance Order.go](./1030%20Matrix%20Cells%20in%20Distance%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/matrix-cells-in-distance-order/description/
+
+func allCellsDistOrder(rows int, cols int, rCenter int, cCenter int) (ans [][]int) {
+	q := [][]int{{rCenter, cCenter}}
+	vis := make([][]bool, rows)
+	for i := range vis {
+		vis[i] = make([]bool, cols)
+	}
+	vis[rCenter][cCenter] = true
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		for n := len(q); n > 0; n-- {
+			p := q[0]
+			q = q[1:]
+			ans = append(ans, p)
+			for k := 0; k < 4; k++ {
+				x, y := p[0]+dirs[k], p[1]+dirs[k+1]
+				if x >= 0 && x < rows && y >= 0 && y < cols && !vis[x][y] {
+					vis[x][y] = true
+					q = append(q, []int{x, y})
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1030 Matrix Cells in Distance Order.rs](./1030%20Matrix%20Cells%20in%20Distance%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/matrix-cells-in-distance-order/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn all_cells_dist_order(rows: i32, cols: i32, r_center: i32, c_center: i32) -> Vec<Vec<i32>> {
+        let rows = rows.cast_unsigned();
+        let cols = cols.cast_unsigned();
+        let r_center = r_center.cast_unsigned();
+        let c_center = c_center.cast_unsigned();
+        let mut result = Vec::with_capacity(cols as usize * rows as usize);
+        let mut queue = VecDeque::new();
+        let mut node = (r_center, c_center);
+
+        loop {
+            let (r, c) = node;
+
+            result.push(vec![r as _, c as _]);
+
+            if r <= r_center {
+                if c <= c_center && r != 0 {
+                    queue.push_back((r - 1, c));
+                }
+
+                if c >= c_center && c + 1 != cols {
+                    queue.push_back((r, c + 1));
+                }
+            }
+
+            if r >= r_center {
+                if c <= c_center && c != 0 {
+                    queue.push_back((r, c - 1));
+                }
+
+                if c >= c_center && r + 1 != rows {
+                    queue.push_back((r + 1, c));
+                }
+            }
+
+            if let Some(next_node) = queue.pop_front() {
+                node = next_node;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1030](https://leetcode.cn/problems/matrix-cells-in-distance-order/description/) · [LeetCode #1030](https://leetcode.com/problems/matrix-cells-in-distance-order/description/)。

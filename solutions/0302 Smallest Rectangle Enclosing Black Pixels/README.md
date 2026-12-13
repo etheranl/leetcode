@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`二分查找`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-rectangle-enclosing-black-pixels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-rectangle-enclosing-black-pixels/description/) · [源码文件](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-rectangle-enclosing-black-pixels/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-rectangle-enclosing-black-pixels/description/) | 源码：[JavaScript](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.js) · [Go](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.go) · [Rust](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[302 Smallest Rectangle Enclosing Black Pixels.js](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.js)
 
 ```javascript
@@ -135,9 +137,109 @@ var minArea = function(image, x, y) {
 };
 ```
 
+### Go
+
+> 源码：[302 Smallest Rectangle Enclosing Black Pixels.go](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-rectangle-enclosing-black-pixels/description/
+
+func minArea(image [][]byte, x int, y int) int {
+	m, n := len(image), len(image[0])
+	left, right := 0, x
+	for left < right {
+		mid := (left + right) >> 1
+		c := 0
+		for c < n && image[mid][c] == '0' {
+			c++
+		}
+		if c < n {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	u := left
+	left, right = x, m-1
+	for left < right {
+		mid := (left + right + 1) >> 1
+		c := 0
+		for c < n && image[mid][c] == '0' {
+			c++
+		}
+		if c < n {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	d := left
+	left, right = 0, y
+	for left < right {
+		mid := (left + right) >> 1
+		r := 0
+		for r < m && image[r][mid] == '0' {
+			r++
+		}
+		if r < m {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	l := left
+	left, right = y, n-1
+	for left < right {
+		mid := (left + right + 1) >> 1
+		r := 0
+		for r < m && image[r][mid] == '0' {
+			r++
+		}
+		if r < m {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	r := left
+	return (d - u + 1) * (r - l + 1)
+}
+```
+
+### Rust
+
+> 源码：[302 Smallest Rectangle Enclosing Black Pixels.rs](./302%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-rectangle-enclosing-black-pixels/description/
+
+impl Solution {
+    pub fn min_area(image: Vec<Vec<char>>, _x: i32, _y: i32) -> i32 {
+        let n = image.len();
+        let m = image[0].len();
+        let mut left = m;
+        let mut right = 0;
+        let mut top = n;
+        let mut bottom = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if image[i][j] == '1' {
+                    left = left.min(j);
+                    right = right.max(j);
+                    top = top.min(i);
+                    bottom = bottom.max(i);
+                }
+            }
+        }
+        ((right - left + 1) * (bottom - top + 1)) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #302](https://leetcode.cn/problems/smallest-rectangle-enclosing-black-pixels/description/) · [LeetCode #302](https://leetcode.com/problems/smallest-rectangle-enclosing-black-pixels/description/)。

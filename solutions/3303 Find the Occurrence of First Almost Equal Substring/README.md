@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`KMP 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-occurrence-of-first-almost-equal-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-occurrence-of-first-almost-equal-substring/description/) · [源码文件](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-occurrence-of-first-almost-equal-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-occurrence-of-first-almost-equal-substring/description/) | 源码：[JavaScript](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.js) · [Go](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.go) · [Rust](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3303 Find the Occurrence of First Almost Equal Substring.js](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.js)
 
 ```javascript
@@ -153,10 +155,108 @@ var minStartingIndex = function(s, pattern) {
 };
 ```
 
+### Go
+
+> 源码：[3303 Find the Occurrence of First Almost Equal Substring.go](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-occurrence-of-first-almost-equal-substring/description/
+
+import "slices"
+func calcZ(s string) []int {
+	n := len(s)
+	z := make([]int, n)
+	boxL, boxR := 0, 0 // z-box 左右边界
+	for i := 1; i < n; i++ {
+		if i <= boxR {
+			z[i] = min(z[i-boxL], boxR-i+1)
+		}
+		for i+z[i] < n && s[z[i]] == s[i+z[i]] {
+			boxL, boxR = i, i+z[i]
+			z[i]++
+		}
+	}
+	return z
+}
+
+func rev(s string) string {
+	t := []byte(s)
+	slices.Reverse(t)
+	return string(t)
+}
+
+func minStartingIndex(s, pattern string) int {
+	preZ := calcZ(pattern + s)
+	sufZ := calcZ(rev(pattern) + rev(s))
+	slices.Reverse(sufZ) // 也可以不反转，下面写 sufZ[len(sufZ)-i]
+	m := len(pattern)
+	for i := m; i <= len(s); i++ {
+		if preZ[i]+sufZ[i-1] >= m-1 {
+			return i - m
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3303 Find the Occurrence of First Almost Equal Substring.rs](./3303%20Find%20the%20Occurrence%20of%20First%20Almost%20Equal%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-occurrence-of-first-almost-equal-substring/description/
+
+impl Solution {
+    pub fn min_starting_index(s: String, pattern: String) -> i32 {
+        fn calc_z(s: &[u8]) -> Vec<usize> {
+            let n = s.len();
+            let mut z = vec![0usize; n];
+            let mut box_l = 0usize;
+            let mut box_r = 0usize;
+            for i in 1..n {
+                if i <= box_r {
+                    z[i] = z[i - box_l].min(box_r - i + 1);
+                }
+                while i + z[i] < n && s[z[i]] == s[i + z[i]] {
+                    box_l = i;
+                    box_r = i + z[i];
+                    z[i] += 1;
+                }
+            }
+            z
+        }
+
+        let s_bytes = s.as_bytes();
+        let p_bytes = pattern.as_bytes();
+        let m = p_bytes.len();
+        let n = s_bytes.len();
+
+        let mut fwd = Vec::with_capacity(m + n);
+        fwd.extend_from_slice(p_bytes);
+        fwd.extend_from_slice(s_bytes);
+        let pre_z = calc_z(&fwd);
+
+        let mut bwd = Vec::with_capacity(m + n);
+        bwd.extend(p_bytes.iter().rev().copied());
+        bwd.extend(s_bytes.iter().rev().copied());
+        let mut suf_z = calc_z(&bwd);
+        suf_z.reverse();
+
+        for i in m..=n {
+            if pre_z[i] + suf_z[i - 1] >= m - 1 {
+                return (i - m) as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3303](https://leetcode.cn/problems/find-the-occurrence-of-first-almost-equal-substring/description/) · [LeetCode #3303](https://leetcode.com/problems/find-the-occurrence-of-first-almost-equal-substring/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-power-of-k-size-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-power-of-k-size-subarrays-i/description/) · [源码文件](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-power-of-k-size-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-power-of-k-size-subarrays-i/description/) | 源码：[JavaScript](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.js) · [Go](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.go) · [Rust](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3254 Find the Power of K-Size Subarrays I.js](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.js)
 
 ```javascript
@@ -152,9 +154,81 @@ function resultsArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3254 Find the Power of K-Size Subarrays I.go](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-power-of-k-size-subarrays-i/description/
+
+func resultsArray(nums []int, k int) (ans []int) {
+	n := len(nums)
+	f := make([]int, n)
+	f[0] = 1
+	for i := 1; i < n; i++ {
+		if nums[i] == nums[i-1]+1 {
+			f[i] = f[i-1] + 1
+		} else {
+			f[i] = 1
+		}
+	}
+	for i := k - 1; i < n; i++ {
+		if f[i] >= k {
+			ans = append(ans, nums[i])
+		} else {
+			ans = append(ans, -1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3254 Find the Power of K-Size Subarrays I.rs](./3254%20Find%20the%20Power%20of%20K-Size%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-power-of-k-size-subarrays-i/description/
+
+impl Solution {
+    pub fn results_array(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let k = k.cast_unsigned() as usize;
+        let (left, right) = nums.split_at(k - 1);
+        let mut length = 0;
+        let mut expected = 0;
+
+        for &num in left {
+            if num == expected {
+                length += 1;
+                expected += 1;
+            } else {
+                length = 1;
+                expected = num + 1;
+            }
+        }
+
+        right
+            .iter()
+            .map(|&num| {
+                if num == expected {
+                    length += 1;
+                    expected += 1;
+                } else {
+                    length = 1;
+                    expected = num + 1;
+                }
+
+                if length >= k { num } else { -1 }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3254](https://leetcode.cn/problems/find-the-power-of-k-size-subarrays-i/description/) · [LeetCode #3254](https://leetcode.com/problems/find-the-power-of-k-size-subarrays-i/description/)。

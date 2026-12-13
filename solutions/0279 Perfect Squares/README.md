@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数学`、`动态规划`、`背包问题`、`完全背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/perfect-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-squares/description/) · [源码文件](./279%20Perfect%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/perfect-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-squares/description/) | 源码：[JavaScript](./279%20Perfect%20Squares.js) · [Go](./279%20Perfect%20Squares.go) · [Rust](./279%20Perfect%20Squares.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[279 Perfect Squares.js](./279%20Perfect%20Squares.js)
 
 ```javascript
@@ -120,9 +122,64 @@ var numSquares = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[279 Perfect Squares.go](./279%20Perfect%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/perfect-squares/description/
+
+func numSquares(n int) int {
+	m := int(math.Sqrt(float64(n)))
+	f := make([][]int, m+1)
+	const inf = 1 << 30
+	for i := range f {
+		f[i] = make([]int, n+1)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= i*i {
+				f[i][j] = min(f[i][j], f[i][j-i*i]+1)
+			}
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[279 Perfect Squares.rs](./279%20Perfect%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/perfect-squares/description/
+
+impl Solution {
+    pub fn num_squares(n: i32) -> i32 {
+        let (row, col) = ((n as f32).sqrt().floor() as usize, n as usize);
+        let mut dp = vec![vec![i32::MAX; col + 1]; row + 1];
+        dp[0][0] = 0;
+        for i in 1..=row {
+            for j in 0..=col {
+                dp[i][j] = dp[i - 1][j];
+                if j >= i * i {
+                    dp[i][j] = std::cmp::min(dp[i][j], dp[i][j - i * i] + 1);
+                }
+            }
+        }
+        dp[row][col]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #279](https://leetcode.cn/problems/perfect-squares/description/) · [LeetCode #279](https://leetcode.com/problems/perfect-squares/description/)。

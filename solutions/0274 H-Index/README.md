@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/h-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/h-index/description/) · [源码文件](./274%20H-Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/h-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/h-index/description/) | 源码：[JavaScript](./274%20H-Index.js) · [Go](./274%20H-Index.go) · [Rust](./274%20H-Index.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[274 H-Index.js](./274%20H-Index.js)
 
 ```javascript
@@ -98,9 +100,54 @@ var hIndex = function (citations) {
 };
 ```
 
+### Go
+
+> 源码：[274 H-Index.go](./274%20H-Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/h-index/description/
+
+func hIndex(citations []int) int {
+	sort.Ints(citations)
+	n := len(citations)
+	for h := n; h > 0; h-- {
+		if citations[n-h] >= h {
+			return h
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[274 H-Index.rs](./274%20H-Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/h-index/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn h_index(citations: Vec<i32>) -> i32 {
+        let mut citations = citations;
+        citations.sort_by(|&lhs, &rhs| rhs.cmp(&lhs));
+
+        let n = citations.len();
+
+        for i in (1..=n).rev() {
+            if citations[i - 1] >= (i as i32) {
+                return i as i32;
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #274](https://leetcode.cn/problems/h-index/description/) · [LeetCode #274](https://leetcode.com/problems/h-index/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/license-key-formatting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/license-key-formatting/description/) · [源码文件](./482%20License%20Key%20Formatting.js)
+> [力扣中文题面](https://leetcode.cn/problems/license-key-formatting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/license-key-formatting/description/) | 源码：[JavaScript](./482%20License%20Key%20Formatting.js) · [Go](./482%20License%20Key%20Formatting.go) · [Rust](./482%20License%20Key%20Formatting.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[482 License Key Formatting.js](./482%20License%20Key%20Formatting.js)
 
 ```javascript
@@ -113,9 +115,78 @@ var licenseKeyFormatting = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[482 License Key Formatting.go](./482%20License%20Key%20Formatting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/license-key-formatting/description/
+
+func licenseKeyFormatting(s string, k int) string {
+	n := len(s)
+	cnt := (n - strings.Count(s, "-")) % k
+	if cnt == 0 {
+		cnt = k
+	}
+
+	var ans strings.Builder
+	for i := 0; i < n; i++ {
+		c := s[i]
+		if c == '-' {
+			continue
+		}
+		if cnt == 0 {
+			cnt = k
+			ans.WriteByte('-')
+		}
+		ans.WriteRune(unicode.ToUpper(rune(c)))
+		cnt--
+	}
+
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[482 License Key Formatting.rs](./482%20License%20Key%20Formatting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/license-key-formatting/description/
+
+impl Solution {
+    pub fn license_key_formatting(s: String, k: i32) -> String {
+        let k = k as usize;
+        let letters = s.bytes().filter(|&x| x != b'-').count();
+
+        let mut iter = s
+            .bytes()
+            .filter_map(|x| if x == b'-' { None } else { Some(x.to_ascii_uppercase()) });
+
+        let (first_group_size, rest_groups) = if letters % k == 0 {
+            (k, (letters / k).saturating_sub(1))
+        } else {
+            (letters % k, letters / k)
+        };
+
+        let mut result = Vec::with_capacity(letters + rest_groups);
+
+        result.extend(iter.by_ref().take(first_group_size));
+
+        for _ in 0..rest_groups {
+            result.push(b'-');
+            result.extend(iter.by_ref().take(k));
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #482](https://leetcode.cn/problems/license-key-formatting/description/) · [LeetCode #482](https://leetcode.com/problems/license-key-formatting/description/)。

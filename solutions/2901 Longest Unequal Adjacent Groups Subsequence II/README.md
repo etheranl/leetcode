@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/description/) · [源码文件](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/description/) | 源码：[JavaScript](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.js) · [Go](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.go) · [Rust](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2901 Longest Unequal Adjacent Groups Subsequence II.js](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.js)
 
 ```javascript
@@ -171,9 +173,113 @@ function getWordsInLongestSubsequence(words, groups) {
 }
 ```
 
+### Go
+
+> 源码：[2901 Longest Unequal Adjacent Groups Subsequence II.go](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/description/
+
+func getWordsInLongestSubsequence(words []string, groups []int) []string {
+	check := func(s, t string) bool {
+		if len(s) != len(t) {
+			return false
+		}
+		cnt := 0
+		for i := range s {
+			if s[i] != t[i] {
+				cnt++
+			}
+		}
+		return cnt == 1
+	}
+	n := len(groups)
+	f := make([]int, n)
+	g := make([]int, n)
+	for i := range f {
+		f[i] = 1
+		g[i] = -1
+	}
+	mx := 1
+	for i, x := range groups {
+		for j, y := range groups[:i] {
+			if x != y && f[i] < f[j]+1 && check(words[i], words[j]) {
+				f[i] = f[j] + 1
+				g[i] = j
+				if mx < f[i] {
+					mx = f[i]
+				}
+			}
+		}
+	}
+	ans := make([]string, 0, mx)
+	for i, x := range f {
+		if x == mx {
+			for j := i; j >= 0; j = g[j] {
+				ans = append(ans, words[j])
+			}
+			break
+		}
+	}
+	slices.Reverse(ans)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2901 Longest Unequal Adjacent Groups Subsequence II.rs](./2901%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/description/
+
+impl Solution {
+    pub fn get_words_in_longest_subsequence(words: Vec<String>, groups: Vec<i32>) -> Vec<String> {
+        fn check(s: &str, t: &str) -> bool {
+            s.len() == t.len() && s.chars().zip(t.chars()).filter(|(a, b)| a != b).count() == 1
+        }
+
+        let n = groups.len();
+
+        let mut f = vec![1; n];
+        let mut g = vec![-1; n];
+
+        let mut mx = 1;
+
+        for i in 0..n {
+            let x = groups[i] as usize;
+            for j in 0..i {
+                let y = groups[j] as usize;
+                if x != y && f[i] < f[j] + 1 && check(&words[i], &words[j]) {
+                    f[i] = f[j] + 1;
+                    g[i] = j as i32;
+                    mx = mx.max(f[i]);
+                }
+            }
+        }
+
+        let mut ans = vec![];
+        let mut i = n - 1;
+
+        while f[i] != mx {
+            i -= 1;
+        }
+
+        let mut j = i as i32;
+        while j >= 0 {
+            ans.push(words[j as usize].clone());
+            j = g[j as usize];
+        }
+
+        ans.reverse();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2901](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-ii/description/) · [LeetCode #2901](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/description/)。

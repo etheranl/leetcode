@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-greatest-common-divisors-in-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/description/) · [源码文件](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-greatest-common-divisors-in-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/description/) | 源码：[JavaScript](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.js) · [Go](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.go) · [Rust](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2807 Insert Greatest Common Divisors in Linked List.js](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.js)
 
 ```javascript
@@ -121,9 +123,87 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2807 Insert Greatest Common Divisors in Linked List.go](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func insertGreatestCommonDivisors(head *ListNode) *ListNode {
+	for pre, cur := head, head.Next; cur != nil; cur = cur.Next {
+		x := gcd(pre.Val, cur.Val)
+		pre.Next = &ListNode{x, cur}
+		pre = cur
+	}
+	return head
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2807 Insert Greatest Common Divisors in Linked List.rs](./2807%20Insert%20Greatest%20Common%20Divisors%20in%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/description/
+
+use std::mem;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    pub fn insert_greatest_common_divisors(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut result = head;
+        let mut cursor = &mut result;
+        let first_node = cursor.as_deref_mut().unwrap();
+        let mut prev_value = first_node.val.cast_unsigned();
+
+        cursor = &mut first_node.next;
+
+        while let Some(node) = cursor.take() {
+            let value = node.val.cast_unsigned();
+            let gcd = Self::gcd(mem::replace(&mut prev_value, value), value);
+
+            cursor = &mut cursor
+                .insert(Box::new(ListNode {
+                    val: gcd as _,
+                    next: Some(node),
+                }))
+                .next
+                .as_deref_mut()
+                .unwrap()
+                .next;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2807](https://leetcode.cn/problems/insert-greatest-common-divisors-in-linked-list/description/) · [LeetCode #2807](https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/description/)。

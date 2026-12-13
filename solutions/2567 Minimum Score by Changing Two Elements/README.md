@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-score-by-changing-two-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-by-changing-two-elements/description/) · [源码文件](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-score-by-changing-two-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-by-changing-two-elements/description/) | 源码：[JavaScript](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.js) · [Go](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.go) · [Rust](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2567 Minimum Score by Changing Two Elements.js](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.js)
 
 ```javascript
@@ -136,9 +138,45 @@ function minimizeSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2567 Minimum Score by Changing Two Elements.go](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-score-by-changing-two-elements/description/
+
+func minimizeSum(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	a := nums[n-3] - nums[0]
+	b := nums[n-2] - nums[1]
+	c := nums[n-1] - nums[2]
+	return min(a, min(b, c))
+}
+```
+
+### Rust
+
+> 源码：[2567 Minimum Score by Changing Two Elements.rs](./2567%20Minimum%20Score%20by%20Changing%20Two%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-score-by-changing-two-elements/description/
+
+impl Solution {
+    pub fn minimize_sum(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        let n = nums.len();
+        let a = nums[n - 3] - nums[0];
+        let b = nums[n - 2] - nums[1];
+        let c = nums[n - 1] - nums[2];
+        a.min(b).min(c)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2567](https://leetcode.cn/problems/minimum-score-by-changing-two-elements/description/) · [LeetCode #2567](https://leetcode.com/problems/minimum-score-by-changing-two-elements/description/)。

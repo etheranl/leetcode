@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`哈希表`、`双指针`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/) · [源码文件](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/) | 源码：[JavaScript](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.js) · [Go](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.go) · [Rust](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1650 Lowest Common Ancestor of a Binary Tree III.js](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.js)
 
 ```javascript
@@ -121,9 +123,81 @@ function lowestCommonAncestor(p, q) {
 }
 ```
 
+### Go
+
+> 源码：[1650 Lowest Common Ancestor of a Binary Tree III.go](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/
+
+/**
+ * Definition for Node.
+ * type Node struct {
+ *     Val int
+ *     Left *Node
+ *     Right *Node
+ *     Parent *Node
+ * }
+ */
+
+ func lowestCommonAncestor(p *Node, q *Node) *Node {
+	vis := map[*Node]bool{}
+	for node := p; node != nil; node = node.Parent {
+		vis[node] = true
+	}
+	for node := q; ; node = node.Parent {
+		if vis[node] {
+			return node
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1650 Lowest Common Ancestor of a Binary Tree III.rs](./1650%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/
+
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+    pub parent: Option<Rc<RefCell<Node>>>,
+}
+
+impl Solution {
+    pub fn lowest_common_ancestor(
+        p: Option<Rc<RefCell<Node>>>,
+        q: Option<Rc<RefCell<Node>>>,
+    ) -> Option<Rc<RefCell<Node>>> {
+        let mut vis = HashSet::new();
+        let mut curr = p;
+        while let Some(rc) = curr {
+            vis.insert(Rc::as_ptr(&rc));
+            curr = rc.borrow().parent.clone();
+        }
+        let mut curr = q;
+        while let Some(rc) = curr {
+            if vis.contains(&Rc::as_ptr(&rc)) {
+                return Some(rc);
+            }
+            curr = rc.borrow().parent.clone();
+        }
+        None
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1650](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/) · [LeetCode #1650](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/description/)。

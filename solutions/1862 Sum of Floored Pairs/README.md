@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`二分查找`、`计数`、`枚举`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-floored-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-floored-pairs/description/) · [源码文件](./1862%20Sum%20of%20Floored%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-floored-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-floored-pairs/description/) | 源码：[JavaScript](./1862%20Sum%20of%20Floored%20Pairs.js) · [Go](./1862%20Sum%20of%20Floored%20Pairs.go) · [Rust](./1862%20Sum%20of%20Floored%20Pairs.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1862 Sum of Floored Pairs.js](./1862%20Sum%20of%20Floored%20Pairs.js)
 
 ```javascript
@@ -121,9 +123,85 @@ function sumOfFlooredPairs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1862 Sum of Floored Pairs.go](./1862%20Sum%20of%20Floored%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-floored-pairs/description/
+
+func sumOfFlooredPairs(nums []int) (ans int) {
+	mx := slices.Max(nums)
+	cnt := make([]int, mx+1)
+	s := make([]int, mx+1)
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for i := 1; i <= mx; i++ {
+		s[i] = s[i-1] + cnt[i]
+	}
+	const mod int = 1e9 + 7
+	for y := 1; y <= mx; y++ {
+		if cnt[y] > 0 {
+			for d := 1; d*y <= mx; d++ {
+				ans += d * cnt[y] * (s[min((d+1)*y-1, mx)] - s[d*y-1])
+				ans %= mod
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1862 Sum of Floored Pairs.rs](./1862%20Sum%20of%20Floored%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-floored-pairs/description/
+
+impl Solution {
+    pub fn sum_of_floored_pairs(nums: Vec<i32>) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let mut mx = 0;
+        for &x in nums.iter() {
+            mx = mx.max(x);
+        }
+
+        let mut cnt = vec![0; (mx + 1) as usize];
+        let mut s = vec![0; (mx + 1) as usize];
+
+        for &x in nums.iter() {
+            cnt[x as usize] += 1;
+        }
+
+        for i in 1..=mx as usize {
+            s[i] = s[i - 1] + cnt[i];
+        }
+
+        let mut ans = 0;
+        for y in 1..=mx as usize {
+            if cnt[y] > 0 {
+                let mut d = 1;
+                while d * y <= (mx as usize) {
+                    ans += ((cnt[y] as i64)
+                        * (d as i64)
+                        * (s[std::cmp::min(mx as usize, d * y + y - 1)] - s[d * y - 1]))
+                        % (MOD as i64);
+                    ans %= MOD as i64;
+                    d += 1;
+                }
+            }
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1862](https://leetcode.cn/problems/sum-of-floored-pairs/description/) · [LeetCode #1862](https://leetcode.com/problems/sum-of-floored-pairs/description/)。

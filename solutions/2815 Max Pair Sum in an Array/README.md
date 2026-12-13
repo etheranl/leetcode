@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-pair-sum-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-pair-sum-in-an-array/description/) · [源码文件](./2815%20Max%20Pair%20Sum%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-pair-sum-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-pair-sum-in-an-array/description/) | 源码：[JavaScript](./2815%20Max%20Pair%20Sum%20in%20an%20Array.js) · [Go](./2815%20Max%20Pair%20Sum%20in%20an%20Array.go) · [Rust](./2815%20Max%20Pair%20Sum%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2815 Max Pair Sum in an Array.js](./2815%20Max%20Pair%20Sum%20in%20an%20Array.js)
 
 ```javascript
@@ -109,9 +111,85 @@ function maxSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2815 Max Pair Sum in an Array.go](./2815%20Max%20Pair%20Sum%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-pair-sum-in-an-array/description/
+
+func maxSum(nums []int) int {
+	ans := -1
+	f := func(x int) int {
+		y := 0
+		for ; x > 0; x /= 10 {
+			y = max(y, x%10)
+		}
+		return y
+	}
+	for i, x := range nums {
+		for _, y := range nums[i+1:] {
+			if v := x + y; ans < v && f(x) == f(y) {
+				ans = v
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2815 Max Pair Sum in an Array.rs](./2815%20Max%20Pair%20Sum%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-pair-sum-in-an-array/description/
+
+impl Solution {
+    fn max_digit(mut num: u16) -> u8 {
+        let mut max_digit = 0;
+
+        while num != 0 {
+            max_digit = max_digit.max((num % 10) as u8);
+            num /= 10;
+        }
+
+        max_digit
+    }
+
+    pub fn max_sum(nums: Vec<i32>) -> i32 {
+        let mut buckets = [(0_u16, 0_u16); 10];
+
+        for num in nums {
+            let num = num as u16;
+            let bucket = &mut buckets[usize::from(Self::max_digit(num))];
+
+            if num > bucket.1 {
+                if num > bucket.0 {
+                    bucket.1 = bucket.0;
+                    bucket.0 = num;
+                } else {
+                    bucket.1 = num;
+                }
+            }
+        }
+
+        i32::from(
+            buckets
+                .iter()
+                .filter(|&&(_, x)| x > 0)
+                .map(|&(x, y)| x + y)
+                .max()
+                .unwrap_or(u16::MAX) as i16,
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2815](https://leetcode.cn/problems/max-pair-sum-in-an-array/description/) · [LeetCode #2815](https://leetcode.com/problems/max-pair-sum-in-an-array/description/)。

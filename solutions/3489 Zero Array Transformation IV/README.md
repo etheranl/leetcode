@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-iv/description/) · [源码文件](./3489%20Zero%20Array%20Transformation%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-iv/description/) | 源码：[JavaScript](./3489%20Zero%20Array%20Transformation%20IV.js) · [Go](./3489%20Zero%20Array%20Transformation%20IV.go) · [Rust](./3489%20Zero%20Array%20Transformation%20IV.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3489 Zero Array Transformation IV.js](./3489%20Zero%20Array%20Transformation%20IV.js)
 
 ```javascript
@@ -196,10 +198,112 @@ var minZeroArray = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3489 Zero Array Transformation IV.go](./3489%20Zero%20Array%20Transformation%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zero-array-transformation-iv/description/
+
+import "math/big"
+
+func minZeroArray(nums []int, queries [][]int) int {
+	ans := 0
+	one := big.NewInt(1)
+	shifted := new(big.Int)
+	limitMask := new(big.Int)
+
+	for i, target := range nums {
+		if target == 0 {
+			continue
+		}
+		limitMask.Lsh(one, uint(target+1))
+		limitMask.Sub(limitMask, one)
+		mask := big.NewInt(1)
+		found := -1
+
+		for k, q := range queries {
+			l, r, val := q[0], q[1], q[2]
+			if l <= i && i <= r {
+				shifted.Lsh(mask, uint(val))
+				mask.Or(mask, shifted)
+				mask.And(mask, limitMask)
+				if mask.Bit(target) == 1 {
+					found = k + 1
+					break
+				}
+			}
+		}
+		if found == -1 {
+			return -1
+		}
+		if found > ans {
+			ans = found
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3489 Zero Array Transformation IV.rs](./3489%20Zero%20Array%20Transformation%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zero-array-transformation-iv/description/
+
+impl Solution {
+    pub fn min_zero_array(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0i32;
+
+        for i in 0..n {
+            let target = nums[i] as usize;
+            if target == 0 {
+                continue;
+            }
+            let w_len = target / 64 + 1;
+            let mut bs = vec![0u64; w_len];
+            bs[0] = 1;
+            let target_word = target / 64;
+            let target_bit = 1u64 << (target % 64);
+
+            let mut found = -1i32;
+            for (k, q) in queries.iter().enumerate() {
+                if q[0] as usize <= i && i <= q[1] as usize {
+                    let val = q[2] as usize;
+                    let sw = val / 64;
+                    let sb = val % 64;
+                    if sw < w_len {
+                        for idx in (sw..w_len).rev() {
+                            let mut v = bs[idx - sw] << sb;
+                            if sb > 0 && idx > sw {
+                                v |= bs[idx - sw - 1] >> (64 - sb);
+                            }
+                            bs[idx] |= v;
+                        }
+                    }
+                    if (bs[target_word] & target_bit) != 0 {
+                        found = (k + 1) as i32;
+                        break;
+                    }
+                }
+            }
+            if found == -1 {
+                return -1;
+            }
+            ans = ans.max(found);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3489](https://leetcode.cn/problems/zero-array-transformation-iv/description/) · [LeetCode #3489](https://leetcode.com/problems/zero-array-transformation-iv/description/)。

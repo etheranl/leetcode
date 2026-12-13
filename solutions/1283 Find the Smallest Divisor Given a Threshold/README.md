@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-smallest-divisor-given-a-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/description/) · [源码文件](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-smallest-divisor-given-a-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/description/) | 源码：[JavaScript](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.js) · [Go](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.go) · [Rust](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1283 Find the Smallest Divisor Given a Threshold.js](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.js)
 
 ```javascript
@@ -126,9 +128,53 @@ var smallestDivisor = function (nums, threshold) {
 };
 ```
 
+### Go
+
+> 源码：[1283 Find the Smallest Divisor Given a Threshold.go](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/description/
+
+func smallestDivisor(nums []int, threshold int) int {
+	return sort.Search(slices.Max(nums), func(v int) bool {
+		v++
+		s := 0
+		for _, x := range nums {
+			s += (x + v - 1) / v
+		}
+		return s <= threshold
+	}) + 1
+}
+```
+
+### Rust
+
+> 源码：[1283 Find the Smallest Divisor Given a Threshold.rs](./1283%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/description/
+
+impl Solution {
+    pub fn smallest_divisor(nums: Vec<i32>, threshold: i32) -> i32 {
+        let mut l = 1;
+        let mut r = *nums.iter().max().unwrap();
+        while l < r {
+            let mid = (l + r) / 2;
+            let s: i32 = nums.iter().map(|&x| (x + mid - 1) / mid).sum();
+            if s <= threshold {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1283](https://leetcode.cn/problems/find-the-smallest-divisor-given-a-threshold/description/) · [LeetCode #1283](https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/description/)。

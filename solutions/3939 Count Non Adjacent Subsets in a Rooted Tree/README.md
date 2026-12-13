@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/) · [源码文件](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/) | 源码：[JavaScript](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.js) · [Go](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.go) · [Rust](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3939 Count Non Adjacent Subsets in a Rooted Tree.js](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.js)
 
 ```javascript
@@ -187,10 +189,136 @@ var countValidSubsets = function(parent, nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3939 Count Non Adjacent Subsets in a Rooted Tree.go](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/
+
+func countValidSubsets(parent []int, nums []int, k int) int {
+	const mod = 1_000_000_007
+	n := len(parent)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		p := parent[i]
+		g[p] = append(g[p], i)
+	}
+
+	var dfs func(int) ([]int, []int)
+	dfs = func(x int) ([]int, []int) {
+		f0 := make([]int, k) // f0[i] 表示不选 x 时，子树 x 的子集点权和模 k 为 i 的方案数
+		f1 := make([]int, k) // f1[i] 表示选 x 时，子树 x 的子集点权和模 k 为 i 的方案数
+		f0[0] = 1
+		f1[nums[x]%k] = 1
+
+		for _, y := range g[x] {
+			fy0, fy1 := dfs(y)
+
+			// 不选 x，那么 y 可选可不选
+			nf0 := make([]int, k)
+			for i := range k { // 枚举从子树 y 中选出的点权和模 k 为 i
+				v := fy0[i] + fy1[i]
+				if v == 0 { // 优化
+					continue
+				}
+				for j, w := range f0 { // 枚举从之前的子树中选出的点权和模 k 为 j
+					s := (i + j) % k
+					nf0[s] = (nf0[s] + v*w) % mod
+				}
+			}
+
+			// 选 x，那么 y 不能选
+			nf1 := make([]int, k)
+			for i, v := range fy0 { // 枚举从子树 y 中选出的点权和模 k 为 i
+				if v == 0 { // 优化
+					continue
+				}
+				for j, w := range f1 { // 枚举从 x 以及之前的子树中选出的点权和模 k 为 j
+					s := (i + j) % k
+					nf1[s] = (nf1[s] + v*w) % mod
+				}
+			}
+			f0, f1 = nf0, nf1
+		}
+
+		return f0, f1
+	}
+
+	f0, f1 := dfs(0)
+	// 恰好被 k 整除即模 k 为 0，注意减去空集的方案数 1
+	return (f0[0] + f1[0] - 1 + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[3939 Count Non Adjacent Subsets in a Rooted Tree.rs](./3939%20Count%20Non%20Adjacent%20Subsets%20in%20a%20Rooted%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/
+
+impl Solution {
+    pub fn count_valid_subsets(parent: Vec<i32>, nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = parent.len();
+        let k_us = k as usize;
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            g[parent[i] as usize].push(i);
+        }
+
+        fn dfs(x: usize, g: &[Vec<usize>], nums: &[i32], k: usize) -> (Vec<i64>, Vec<i64>) {
+            let mut f0 = vec![0i64; k];
+            let mut f1 = vec![0i64; k];
+            f0[0] = 1;
+            f1[(nums[x] as usize) % k] = 1;
+
+            for &y in &g[x] {
+                let (fy0, fy1) = dfs(y, g, nums, k);
+
+                let mut nf0 = vec![0i64; k];
+                for i in 0..k {
+                    let v = (fy0[i] + fy1[i]) % MOD;
+                    if v == 0 {
+                        continue;
+                    }
+                    for j in 0..k {
+                        let s = (i + j) % k;
+                        nf0[s] = (nf0[s] + v * f0[j]) % MOD;
+                    }
+                }
+
+                let mut nf1 = vec![0i64; k];
+                for i in 0..k {
+                    let v = fy0[i];
+                    if v == 0 {
+                        continue;
+                    }
+                    for j in 0..k {
+                        let s = (i + j) % k;
+                        nf1[s] = (nf1[s] + v * f1[j]) % MOD;
+                    }
+                }
+
+                f0 = nf0;
+                f1 = nf1;
+            }
+
+            (f0, f1)
+        }
+
+        let (f0, f1) = dfs(0, &g, &nums, k_us);
+        ((f0[0] + f1[0] - 1 + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3939](https://leetcode.cn/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/) · [LeetCode #3939](https://leetcode.com/problems/count-non-adjacent-subsets-in-a-rooted-tree/description/)。

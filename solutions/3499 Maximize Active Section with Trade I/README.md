@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-active-section-with-trade-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-active-section-with-trade-i/description/) · [源码文件](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-active-section-with-trade-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-active-section-with-trade-i/description/) | 源码：[JavaScript](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.js) · [Go](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.go) · [Rust](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3499 Maximize Active Section with Trade I.js](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.js)
 
 ```javascript
@@ -187,9 +189,69 @@ function maxActiveSectionsAfterTrade(s) {
 }
 ```
 
+### Go
+
+> 源码：[3499 Maximize Active Section with Trade I.go](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-active-section-with-trade-i/description/
+
+func maxActiveSectionsAfterTrade(s string) (ans int) {
+	n := len(s)
+	pre, mx := math.MinInt, 0
+
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		cur := j - i
+		if s[i] == '1' {
+			ans += cur
+		} else {
+			mx = max(mx, pre+cur)
+			pre = cur
+		}
+		i = j
+	}
+
+	ans += mx
+	return
+}
+```
+
+### Rust
+
+> 源码：[3499 Maximize Active Section with Trade I.rs](./3499%20Maximize%20Active%20Section%20with%20Trade%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-active-section-with-trade-i/description/
+
+impl Solution {
+    pub fn max_active_sections_after_trade(s: String) -> i32 {
+        let (ones_count, _, max_gain) = s.as_bytes().chunk_by(|left, right| left == right).fold(
+            (0, i32::MIN, 0),
+            |(ones_count, previous_zeros, max_gain), block| {
+                let block_length = block.len() as i32;
+                if block[0] == b'1' {
+                    (ones_count + block_length, previous_zeros, max_gain)
+                } else {
+                    (
+                        ones_count,
+                        block_length,
+                        max_gain.max(previous_zeros + block_length),
+                    )
+                }
+            },
+        );
+        ones_count + max_gain
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3499](https://leetcode.cn/problems/maximize-active-section-with-trade-i/description/) · [LeetCode #3499](https://leetcode.com/problems/maximize-active-section-with-trade-i/description/)。

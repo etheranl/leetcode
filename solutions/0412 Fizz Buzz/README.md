@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fizz-buzz/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fizz-buzz/description/) · [源码文件](./412%20Fizz%20Buzz.js)
+> [力扣中文题面](https://leetcode.cn/problems/fizz-buzz/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fizz-buzz/description/) | 源码：[JavaScript](./412%20Fizz%20Buzz.js) · [Go](./412%20Fizz%20Buzz.go) · [Rust](./412%20Fizz%20Buzz.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[412 Fizz Buzz.js](./412%20Fizz%20Buzz.js)
 
 ```javascript
@@ -109,9 +111,63 @@ var fizzBuzz = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[412 Fizz Buzz.go](./412%20Fizz%20Buzz.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fizz-buzz/description/
+
+func fizzBuzz(n int) []string {
+	ans := make([]string, 0, n)
+	for i := 1; i < n+1; i++ {
+		switch {
+		case i%15 == 0:
+			ans = append(ans, "FizzBuzz")
+		case i%3 == 0:
+			ans = append(ans, "Fizz")
+		case i%5 == 0:
+			ans = append(ans, "Buzz")
+		default:
+			ans = append(ans, strconv.Itoa(i))
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[412 Fizz Buzz.rs](./412%20Fizz%20Buzz.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fizz-buzz/description/
+
+impl Solution {
+    pub fn fizz_buzz(n: i32) -> Vec<String> {
+        (1..=n)
+            .map(|i| {
+                if i % 3 == 0 {
+                    if i % 5 == 0 {
+                        String::from("FizzBuzz")
+                    } else {
+                        String::from("Fizz")
+                    }
+                } else if i % 5 == 0 {
+                    String::from("Buzz")
+                } else {
+                    i.to_string()
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #412](https://leetcode.cn/problems/fizz-buzz/description/) · [LeetCode #412](https://leetcode.com/problems/fizz-buzz/description/)。

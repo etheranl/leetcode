@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`链表`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-iv/description/) · [源码文件](./2326%20Spiral%20Matrix%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-iv/description/) | 源码：[JavaScript](./2326%20Spiral%20Matrix%20IV.js) · [Go](./2326%20Spiral%20Matrix%20IV.go) · [Rust](./2326%20Spiral%20Matrix%20IV.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2326 Spiral Matrix IV.js](./2326%20Spiral%20Matrix%20IV.js)
 
 ```javascript
@@ -158,9 +160,145 @@ function spiralMatrix(m, n, head) {
 }
 ```
 
+### Go
+
+> 源码：[2326 Spiral Matrix IV.go](./2326%20Spiral%20Matrix%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/spiral-matrix-iv/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func spiralMatrix(m int, n int, head *ListNode) [][]int {
+	ans := make([][]int, m)
+	for i := range ans {
+		ans[i] = make([]int, n)
+		for j := range ans[i] {
+			ans[i][j] = -1
+		}
+	}
+	i, j, k := 0, 0, 0
+	dirs := [5]int{0, 1, 0, -1, 0}
+	for {
+		ans[i][j] = head.Val
+		if head = head.Next; head == nil {
+			break
+		}
+		for {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && ans[x][y] == -1 {
+				i, j = x, y
+				break
+			}
+			k = (k + 1) % 4
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2326 Spiral Matrix IV.rs](./2326%20Spiral%20Matrix%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/spiral-matrix-iv/description/
+
+impl Solution {
+    pub fn spiral_matrix(m: i32, n: i32, head: Option<Box<ListNode>>) -> Vec<Vec<i32>> {
+        let m = m.cast_unsigned() as usize;
+        let n = n.cast_unsigned() as usize;
+        let mut result = vec![vec![-1; n]; m];
+        let mut top = 0;
+        let mut bottom = m;
+        let mut left = 0;
+        let mut right = n;
+        let mut node = head;
+
+        'outer: loop {
+            // Right.
+
+            for target in &mut result[top][left..right] {
+                if let Some(boxed_node) = node {
+                    node = boxed_node.next;
+                    *target = boxed_node.val;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            top += 1;
+
+            if top == bottom {
+                break;
+            }
+
+            // Down.
+
+            for row in &mut result[top..bottom] {
+                if let Some(boxed_node) = node {
+                    node = boxed_node.next;
+                    row[right - 1] = boxed_node.val;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            right -= 1;
+
+            if left == right {
+                break;
+            }
+
+            // Left.
+
+            for target in &mut result[bottom - 1][left..right].iter_mut().rev() {
+                if let Some(boxed_node) = node {
+                    node = boxed_node.next;
+                    *target = boxed_node.val;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            bottom -= 1;
+
+            if top == bottom {
+                break;
+            }
+
+            // Up.
+
+            for row in &mut result[top..bottom].iter_mut().rev() {
+                if let Some(boxed_node) = node {
+                    node = boxed_node.next;
+                    row[left] = boxed_node.val;
+                } else {
+                    break 'outer;
+                }
+            }
+
+            left += 1;
+
+            if left == right {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2326](https://leetcode.cn/problems/spiral-matrix-iv/description/) · [LeetCode #2326](https://leetcode.com/problems/spiral-matrix-iv/description/)。

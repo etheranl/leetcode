@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-centered-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-centered-subarrays/description/) · [源码文件](./3804%20Number%20of%20Centered%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-centered-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-centered-subarrays/description/) | 源码：[JavaScript](./3804%20Number%20of%20Centered%20Subarrays.js) · [Go](./3804%20Number%20of%20Centered%20Subarrays.go) · [Rust](./3804%20Number%20of%20Centered%20Subarrays.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3804 Number of Centered Subarrays.js](./3804%20Number%20of%20Centered%20Subarrays.js)
 
 ```javascript
@@ -136,9 +138,92 @@ function centeredSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3804 Number of Centered Subarrays.go](./3804%20Number%20of%20Centered%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-centered-subarrays/description/
+
+func centeredSubarrays(nums []int) int {
+	n := len(nums)
+	ans := 0
+	for i := 0; i < n; i++ {
+		st := make(map[int]struct{})
+		s := 0
+		for j := i; j < n; j++ {
+			s += nums[j]
+			st[nums[j]] = struct{}{}
+			if _, ok := st[s]; ok {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3804 Number of Centered Subarrays.rs](./3804%20Number%20of%20Centered%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-centered-subarrays/description/
+
+impl Solution {
+    fn contains(seen: &[usize], num: i32) -> bool {
+        let key = (num + 100_000).cast_unsigned();
+
+        seen.get((key / usize::BITS) as usize)
+            .is_some_and(|&bucket| bucket & (1 << (key % usize::BITS)) != 0)
+    }
+
+    fn insert(seen: &mut [usize], seen_buckets: &mut Vec<u16>, num: i32) {
+        let key = (num + 100_000).cast_unsigned();
+        let bucket_index = key / usize::BITS;
+        let bit = 1 << (key % usize::BITS);
+        let bucket = &mut seen[bucket_index as usize];
+
+        if *bucket & bit == 0 {
+            if *bucket == 0 {
+                seen_buckets.push(bucket_index as _);
+            }
+
+            *bucket |= bit;
+        }
+    }
+
+    pub fn centered_subarrays(nums: Vec<i32>) -> i32 {
+        #[expect(clippy::large_stack_arrays, reason = "by design")]
+        let mut seen = [0_usize; usize::div_ceil(200_001, usize::BITS as _)];
+
+        let mut seen_buckets = Vec::new();
+        let mut iter = nums.iter().copied();
+        let mut result = nums.len() as _;
+
+        while let Some(mut sum) = iter.next() {
+            Self::insert(&mut seen, &mut seen_buckets, sum);
+
+            for num in iter.clone() {
+                sum += num;
+                Self::insert(&mut seen, &mut seen_buckets, num);
+                result += i32::from(Self::contains(&seen, sum));
+            }
+
+            while let Some(bucket) = seen_buckets.pop() {
+                seen[usize::from(bucket)] = 0;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3804](https://leetcode.cn/problems/number-of-centered-subarrays/description/) · [LeetCode #3804](https://leetcode.com/problems/number-of-centered-subarrays/description/)。

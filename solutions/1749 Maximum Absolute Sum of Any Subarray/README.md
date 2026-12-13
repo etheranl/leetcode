@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-absolute-sum-of-any-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/description/) · [源码文件](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-absolute-sum-of-any-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/description/) | 源码：[JavaScript](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.js) · [Go](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.go) · [Rust](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1749 Maximum Absolute Sum of Any Subarray.js](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.js)
 
 ```javascript
@@ -132,9 +134,56 @@ function maxAbsoluteSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1749 Maximum Absolute Sum of Any Subarray.go](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/description/
+
+func maxAbsoluteSum(nums []int) (ans int) {
+	var f, g int
+	for _, x := range nums {
+		f = max(f, 0) + x
+		g = min(g, 0) + x
+		ans = max(ans, max(f, abs(g)))
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1749 Maximum Absolute Sum of Any Subarray.rs](./1749%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/description/
+
+impl Solution {
+    pub fn max_absolute_sum(nums: Vec<i32>) -> i32 {
+        let mut f = 0;
+        let mut g = 0;
+        let mut ans = 0;
+        for x in nums {
+            f = i32::max(f, 0) + x;
+            g = i32::min(g, 0) + x;
+            ans = i32::max(ans, f.max(-g));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1749](https://leetcode.cn/problems/maximum-absolute-sum-of-any-subarray/description/) · [LeetCode #1749](https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/description/)。

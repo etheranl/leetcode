@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/surface-area-of-3d-shapes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/surface-area-of-3d-shapes/description/) · [源码文件](./892%20Surface%20Area%20of%203D%20Shapes.js)
+> [力扣中文题面](https://leetcode.cn/problems/surface-area-of-3d-shapes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/surface-area-of-3d-shapes/description/) | 源码：[JavaScript](./892%20Surface%20Area%20of%203D%20Shapes.js) · [Go](./892%20Surface%20Area%20of%203D%20Shapes.go) · [Rust](./892%20Surface%20Area%20of%203D%20Shapes.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[892 Surface Area of 3D Shapes.js](./892%20Surface%20Area%20of%203D%20Shapes.js)
 
 ```javascript
@@ -116,10 +118,71 @@ var surfaceArea = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[892 Surface Area of 3D Shapes.go](./892%20Surface%20Area%20of%203D%20Shapes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/surface-area-of-3d-shapes/description/
+
+func surfaceArea(grid [][]int) int {
+	ans := 0
+	for i, row := range grid {
+		for j, v := range row {
+			if v > 0 {
+				ans += 2 + v*4
+				if i > 0 {
+					ans -= min(v, grid[i-1][j]) * 2
+				}
+				if j > 0 {
+					ans -= min(v, grid[i][j-1]) * 2
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[892 Surface Area of 3D Shapes.rs](./892%20Surface%20Area%20of%203D%20Shapes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/surface-area-of-3d-shapes/description/
+
+impl Solution {
+    pub fn surface_area(grid: Vec<Vec<i32>>) -> i32 {
+        let mut result = 0;
+
+        for row in &grid {
+            for &height in row {
+                if height != 0 {
+                    result += height * 4 + 2;
+                }
+            }
+
+            for (left, right) in row.iter().zip(&row[1..]) {
+                result -= left.min(right) * 2;
+            }
+        }
+
+        for (top_row, bottom_rom) in grid.iter().zip(&grid[1..]) {
+            for (top, bottom) in top_row.iter().zip(bottom_rom) {
+                result -= top.min(bottom) * 2;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #892](https://leetcode.cn/problems/surface-area-of-3d-shapes/description/) · [LeetCode #892](https://leetcode.com/problems/surface-area-of-3d-shapes/description/)。

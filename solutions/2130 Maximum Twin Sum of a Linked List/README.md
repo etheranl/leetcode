@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-twin-sum-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/) · [源码文件](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-twin-sum-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/) | 源码：[JavaScript](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.js) · [Go](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.go) · [Rust](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2130 Maximum Twin Sum of a Linked List.js](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.js)
 
 ```javascript
@@ -142,9 +144,80 @@ function pairSum(head) {
 }
 ```
 
+### Go
+
+> 源码：[2130 Maximum Twin Sum of a Linked List.go](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func pairSum(head *ListNode) int {
+	var s []int
+	for ; head != nil; head = head.Next {
+		s = append(s, head.Val)
+	}
+	ans, n := 0, len(s)
+	for i := 0; i < (n >> 1); i++ {
+		if ans < s[i]+s[n-i-1] {
+			ans = s[i] + s[n-i-1]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2130 Maximum Twin Sum of a Linked List.rs](./2130%20Maximum%20Twin%20Sum%20of%20a%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn pair_sum(head: Option<Box<ListNode>>) -> i32 {
+        let mut arr = Vec::new();
+        let mut node = &head;
+        while node.is_some() {
+            let t = node.as_ref().unwrap();
+            arr.push(t.val);
+            node = &t.next;
+        }
+        let n = arr.len();
+        let mut ans = 0;
+        for i in 0..n >> 1 {
+            ans = ans.max(arr[i] + arr[n - 1 - i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2130](https://leetcode.cn/problems/maximum-twin-sum-of-a-linked-list/description/) · [LeetCode #2130](https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/description/)。

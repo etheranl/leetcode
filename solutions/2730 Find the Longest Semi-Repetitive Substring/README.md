@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-semi-repetitive-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-semi-repetitive-substring/description/) · [源码文件](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-semi-repetitive-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-semi-repetitive-substring/description/) | 源码：[JavaScript](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.js) · [Go](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.go) · [Rust](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2730 Find the Longest Semi-Repetitive Substring.js](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.js)
 
 ```javascript
@@ -131,9 +133,62 @@ function longestSemiRepetitiveSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[2730 Find the Longest Semi-Repetitive Substring.go](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-longest-semi-repetitive-substring/description/
+
+func longestSemiRepetitiveSubstring(s string) (ans int) {
+	ans = 1
+	for i, j, cnt := 1, 0, 0; i < len(s); i++ {
+		if s[i] == s[i-1] {
+			cnt++
+		}
+		for ; cnt > 1; j++ {
+			if s[j] == s[j+1] {
+				cnt--
+			}
+		}
+		ans = max(ans, i-j+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2730 Find the Longest Semi-Repetitive Substring.rs](./2730%20Find%20the%20Longest%20Semi-Repetitive%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-longest-semi-repetitive-substring/description/
+
+impl Solution {
+    pub fn longest_semi_repetitive_substring(s: String) -> i32 {
+        let mut prev = 0;
+        let mut max_length_1 = 0;
+        let mut max_length_2 = 0;
+
+        s.bytes().fold(0_u32, |result, c| {
+            (max_length_1, max_length_2) = if c == prev {
+                (1, max_length_1 + 1)
+            } else {
+                (max_length_1 + 1, max_length_2 + 1)
+            };
+
+            prev = c;
+
+            result.max(max_length_2)
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2730](https://leetcode.cn/problems/find-the-longest-semi-repetitive-substring/description/) · [LeetCode #2730](https://leetcode.com/problems/find-the-longest-semi-repetitive-substring/description/)。

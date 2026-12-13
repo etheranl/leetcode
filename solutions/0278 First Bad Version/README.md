@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-bad-version/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-bad-version/description/) · [源码文件](./278%20First%20Bad%20Version.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-bad-version/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-bad-version/description/) | 源码：[JavaScript](./278%20First%20Bad%20Version.js) · [Go](./278%20First%20Bad%20Version.go) · [Rust](./278%20First%20Bad%20Version.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[278 First Bad Version.js](./278%20First%20Bad%20Version.js)
 
 ```javascript
@@ -120,9 +122,65 @@ var solution = function (isBadVersion) {
 };
 ```
 
+### Go
+
+> 源码：[278 First Bad Version.go](./278%20First%20Bad%20Version.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-bad-version/description/
+
+/**
+ * Forward declaration of isBadVersion API.
+ * @param   version   your guess about first bad version
+ * @return 	 	      true if current version is bad
+ *			          false if current version is good
+ * func isBadVersion(version int) bool;
+ */
+
+func firstBadVersion(n int) int {
+	l, r := 1, n
+	for l < r {
+		mid := (l + r) >> 1
+		if isBadVersion(mid) {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[278 First Bad Version.rs](./278%20First%20Bad%20Version.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-bad-version/description/
+
+// The API isBadVersion is defined for you.
+// isBadVersion(version:i32)-> bool;
+// to call it use self.isBadVersion(version)
+
+impl Solution {
+    pub fn first_bad_version(&self, n: i32) -> i32 {
+        let (mut l, mut r) = (1, n);
+        while l < r {
+            let mid = l + (r - l) / 2;
+            if self.isBadVersion(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #278](https://leetcode.cn/problems/first-bad-version/description/) · [LeetCode #278](https://leetcode.com/problems/first-bad-version/description/)。

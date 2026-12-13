@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-distant-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-distant-sums/description/) · [源码文件](./4051%20Count%20Subarrays%20with%20Distant%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-distant-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-distant-sums/description/) | 源码：[JavaScript](./4051%20Count%20Subarrays%20with%20Distant%20Sums.js) · [Go](./4051%20Count%20Subarrays%20with%20Distant%20Sums.go) · [Rust](./4051%20Count%20Subarrays%20with%20Distant%20Sums.rs)
 
 ## 题目描述
 
@@ -240,6 +240,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4051 Count Subarrays with Distant Sums.js](./4051%20Count%20Subarrays%20with%20Distant%20Sums.js)
 
 ```javascript
@@ -302,9 +304,146 @@ function distantSubarrays(nums, goal, k) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[4051 Count Subarrays with Distant Sums.go](./4051%20Count%20Subarrays%20with%20Distant%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-distant-sums/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{
+		n: n,
+		c: make([]int, n+1),
+	}
+}
+
+func (t *BinaryIndexedTree) update(x, delta int) {
+	for x <= t.n {
+		t.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (t *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += t.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func distantSubarrays(nums []int, goal int, k int) int64 {
+	n := len(nums)
+	s := make([]int, n+1)
+
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+
+	st := append([]int(nil), s...)
+	sort.Ints(st)
+
+	ans := n * (n + 1) / 2
+	bit := NewBinaryIndexedTree(len(st) + 1)
+
+	for _, v := range s {
+		a := v - goal - k + 1
+		b := v - goal + k - 1
+
+		l := sort.SearchInts(st, a) + 1
+		r := sort.SearchInts(st, b+1)
+
+		if l <= r {
+			ans -= bit.query(r) - bit.query(l-1)
+		}
+
+		bit.update(sort.SearchInts(st, v)+1, 1)
+	}
+
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[4051 Count Subarrays with Distant Sums.rs](./4051%20Count%20Subarrays%20with%20Distant%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-distant-sums/description/
+
+struct Bit {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl Bit {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, delta: i32) {
+        while x <= self.n {
+            self.c[x] += delta;
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= x & x.wrapping_neg();
+        }
+        s
+    }
+}
+
+impl Solution {
+    pub fn distant_subarrays(nums: Vec<i32>, goal: i32, k: i32) -> i64 {
+        let n = nums.len();
+        let mut s = vec![0_i64; n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            s[i + 1] = s[i] + x as i64;
+        }
+
+        let mut st = s.clone();
+        st.sort_unstable();
+
+        let goal = goal as i64;
+        let k = k as i64;
+        let mut ans = (n * (n + 1) / 2) as i64;
+        let mut bit = Bit::new(st.len() + 1);
+
+        for &v in &s {
+            let a = v - goal - k + 1;
+            let b = v - goal + k - 1;
+            let l = st.partition_point(|&x| x < a) + 1;
+            let r = st.partition_point(|&x| x < b + 1);
+            if l <= r {
+                ans -= (bit.query(r) - bit.query(l - 1)) as i64;
+            }
+            let pos = st.partition_point(|&x| x < v) + 1;
+            bit.update(pos, 1);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4051](https://leetcode.cn/problems/count-subarrays-with-distant-sums/description/) · [LeetCode #4051](https://leetcode.com/problems/count-subarrays-with-distant-sums/description/)。

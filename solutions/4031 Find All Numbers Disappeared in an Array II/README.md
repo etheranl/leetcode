@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-ii/description/) · [源码文件](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-ii/description/) | 源码：[JavaScript](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.js) · [Go](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.go) · [Rust](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4031 Find All Numbers Disappeared in an Array II.js](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.js)
 
 ```javascript
@@ -168,9 +170,97 @@ function findDisappearedNumbers(nums, lower, upper) {
 }
 ```
 
+### Go
+
+> 源码：[4031 Find All Numbers Disappeared in an Array II.go](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-ii/description/
+
+func findDisappearedNumbers(nums []int, lower int, upper int) (ans [][]int) {
+	sort.Ints(nums)
+	prev := lower - 1
+	for _, x := range nums {
+		if x < lower || x > upper {
+			continue
+		}
+		if x-prev > 1 {
+			ans = append(ans, []int{prev + 1, x - 1})
+		}
+		prev = x
+	}
+	if prev < upper {
+		ans = append(ans, []int{prev + 1, upper})
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[4031 Find All Numbers Disappeared in an Array II.rs](./4031%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-ii/description/
+
+impl Solution {
+    fn three_way_partition(nums: &mut [u32], lower: u32, upper: u32) -> (usize, usize) {
+        let mut middle_start = 0;
+        let mut middle_end = 0;
+        let mut greater_start = nums.len();
+
+        while middle_end < greater_start {
+            let num = nums[middle_end];
+
+            if num < lower {
+                nums.swap(middle_start, middle_end);
+                middle_start += 1;
+            } else if upper < num {
+                greater_start -= 1;
+                nums.swap(middle_end, greater_start);
+
+                continue;
+            }
+
+            middle_end += 1;
+        }
+
+        (middle_start, middle_end)
+    }
+
+    pub fn find_disappeared_numbers(nums: Vec<i32>, lower: i32, upper: i32) -> Vec<Vec<i32>> {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let lower = lower.cast_unsigned();
+        let upper = upper.cast_unsigned();
+        let (middle_start, middle_end) = Self::three_way_partition(&mut nums, lower, upper);
+        let middle = &mut nums[middle_start..middle_end];
+
+        middle.sort_unstable();
+
+        let mut result = Vec::new();
+        let mut expected = lower;
+
+        for &num in &*middle {
+            if num > expected {
+                result.push(vec![expected.cast_signed(), num.cast_signed() - 1]);
+            }
+
+            expected = num + 1;
+        }
+
+        if upper + 1 != expected {
+            result.push(vec![expected.cast_signed(), upper.cast_signed()]);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4031](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array-ii/description/) · [LeetCode #4031](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/) · [源码文件](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/) | 源码：[JavaScript](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.js) · [Go](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.go) · [Rust](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2557 Maximum Number of Integers to Choose From a Range II.js](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.js)
 
 ```javascript
@@ -135,10 +137,93 @@ var maxCount = function(banned, n, maxSum) {
 };
 ```
 
+### Go
+
+> 源码：[2557 Maximum Number of Integers to Choose From a Range II.go](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/
+
+func maxCount(banned []int, n int, maxSum int64) (ans int) {
+	banned = append(banned, []int{0, n + 1}...)
+	sort.Ints(banned)
+	ban := []int{}
+	for i, x := range banned {
+		if i > 0 && x == banned[i-1] {
+			continue
+		}
+		ban = append(ban, x)
+	}
+	for k := 1; k < len(ban); k++ {
+		i, j := ban[k-1], ban[k]
+		left, right := 0, j-i-1
+		for left < right {
+			mid := (left + right + 1) >> 1
+			if int64((i+1+i+mid)*mid/2) <= maxSum {
+				left = mid
+			} else {
+				right = mid - 1
+			}
+		}
+		ans += left
+		maxSum -= int64((i + 1 + i + left) * left / 2)
+		if maxSum <= 0 {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2557 Maximum Number of Integers to Choose From a Range II.rs](./2557%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/
+
+impl Solution {
+    pub fn max_count(banned: Vec<i32>, n: i32, mut max_sum: i64) -> i32 {
+        let n64 = n as i64;
+        let mut ban: Vec<i64> = banned
+            .into_iter()
+            .map(|x| x as i64)
+            .filter(|&x| x >= 1 && x <= n64)
+            .collect();
+        ban.push(0);
+        ban.push(n64 + 1);
+        ban.sort_unstable();
+        ban.dedup();
+
+        let mut ans = 0i64;
+        for w in ban.windows(2) {
+            let (i, j) = (w[0], w[1]);
+            let mut left = 0i64;
+            let mut right = j - i - 1;
+            while left < right {
+                let mid = (left + right + 1) >> 1;
+                let sum = ((i + 1 + i + mid) as i128) * (mid as i128) / 2;
+                if sum <= max_sum as i128 {
+                    left = mid;
+                } else {
+                    right = mid - 1;
+                }
+            }
+            ans += left;
+            max_sum -= (i + 1 + i + left) * left / 2;
+            if max_sum <= 0 {
+                break;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2557](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/) · [LeetCode #2557](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/description/)。

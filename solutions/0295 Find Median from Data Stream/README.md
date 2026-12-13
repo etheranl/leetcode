@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`双指针`、`数据流`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-median-from-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-median-from-data-stream/description/) · [源码文件](./295%20Find%20Median%20from%20Data%20Stream.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-median-from-data-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-median-from-data-stream/description/) | 源码：[JavaScript](./295%20Find%20Median%20from%20Data%20Stream.js) · [Go](./295%20Find%20Median%20from%20Data%20Stream.go) · [Rust](./295%20Find%20Median%20from%20Data%20Stream.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[295 Find Median from Data Stream.js](./295%20Find%20Median%20from%20Data%20Stream.js)
 
 ```javascript
@@ -178,9 +180,105 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[295 Find Median from Data Stream.go](./295%20Find%20Median%20from%20Data%20Stream.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-median-from-data-stream/description/
+
+type MedianFinder struct {
+	minq hp
+	maxq hp
+}
+
+func Constructor() MedianFinder {
+	return MedianFinder{hp{}, hp{}}
+}
+
+func (this *MedianFinder) AddNum(num int) {
+	minq, maxq := &this.minq, &this.maxq
+	heap.Push(maxq, -num)
+	heap.Push(minq, -heap.Pop(maxq).(int))
+	if minq.Len()-maxq.Len() > 1 {
+		heap.Push(maxq, -heap.Pop(minq).(int))
+	}
+}
+
+func (this *MedianFinder) FindMedian() float64 {
+	minq, maxq := this.minq, this.maxq
+	if minq.Len() == maxq.Len() {
+		return float64(minq.IntSlice[0]-maxq.IntSlice[0]) / 2
+	}
+	return float64(minq.IntSlice[0])
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.AddNum(num);
+ * param_2 := obj.FindMedian();
+ */
+```
+
+### Rust
+
+> 源码：[295 Find Median from Data Stream.rs](./295%20Find%20Median%20from%20Data%20Stream.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-median-from-data-stream/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+struct MedianFinder {
+    minQ: BinaryHeap<Reverse<i32>>,
+    maxQ: BinaryHeap<i32>,
+}
+
+impl MedianFinder {
+    fn new() -> Self {
+        MedianFinder {
+            minQ: BinaryHeap::new(),
+            maxQ: BinaryHeap::new(),
+        }
+    }
+
+    fn add_num(&mut self, num: i32) {
+        self.maxQ.push(num);
+        self.minQ.push(Reverse(self.maxQ.pop().unwrap()));
+
+        if self.minQ.len() > self.maxQ.len() + 1 {
+            self.maxQ.push(self.minQ.pop().unwrap().0);
+        }
+    }
+
+    fn find_median(&self) -> f64 {
+        if self.minQ.len() == self.maxQ.len() {
+            let min_top = self.minQ.peek().unwrap().0;
+            let max_top = *self.maxQ.peek().unwrap();
+            (min_top + max_top) as f64 / 2.0
+        } else {
+            self.minQ.peek().unwrap().0 as f64
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #295](https://leetcode.cn/problems/find-median-from-data-stream/description/) · [LeetCode #295](https://leetcode.com/problems/find-median-from-data-stream/description/)。

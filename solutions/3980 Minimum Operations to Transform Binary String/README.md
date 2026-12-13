@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-binary-string/description/) · [源码文件](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-binary-string/description/) | 源码：[JavaScript](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.js) · [Go](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.go) · [Rust](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3980 Minimum Operations to Transform Binary String.js](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.js)
 
 ```javascript
@@ -146,10 +148,87 @@ var minOperations = function(s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[3980 Minimum Operations to Transform Binary String.go](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-binary-string/description/
+
+func minOperations(s1 string, s2 string) int {
+	n := len(s1)
+	if n == 1 && s1[0] == '1' && s2[0] == '0' {
+		return -1
+	}
+	result := 0
+	changed := false
+	for i := 0; i < n; i++ {
+		curr := s1[i]
+		if changed {
+			curr = '0'
+		}
+		changed = false
+		if curr == s2[i] {
+			continue
+		}
+		if curr == '0' {
+			result++
+		} else if i+1 < n {
+			if s1[i+1] == '1' {
+				result++
+			} else {
+				result += 2
+			}
+			changed = true
+		} else {
+			result += 2
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3980 Minimum Operations to Transform Binary String.rs](./3980%20Minimum%20Operations%20to%20Transform%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-binary-string/description/
+
+impl Solution {
+    pub fn min_operations(s1: String, s2: String) -> i32 {
+        let s1 = s1.as_bytes();
+        let s2 = s2.as_bytes();
+        let n = s1.len();
+        if n == 1 && s1[0] == b'1' && s2[0] == b'0' {
+            return -1;
+        }
+        let mut result = 0;
+        let mut changed = false;
+        for i in 0..n {
+            let curr = if changed { b'0' } else { s1[i] };
+            changed = false;
+            if curr == s2[i] {
+                continue;
+            }
+            if curr == b'0' {
+                result += 1;
+            } else if i + 1 < n {
+                result += if s1[i + 1] == b'1' { 1 } else { 2 };
+                changed = true;
+            } else {
+                result += 2;
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3980](https://leetcode.cn/problems/minimum-operations-to-transform-binary-string/description/) · [LeetCode #3980](https://leetcode.com/problems/minimum-operations-to-transform-binary-string/description/)。

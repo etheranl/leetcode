@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/description/) · [源码文件](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/description/) | 源码：[JavaScript](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.js) · [Go](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.go) · [Rust](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2322 Minimum Score After Removals on a Tree.js](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.js)
 
 ```javascript
@@ -171,9 +173,127 @@ function minimumScore(nums, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2322 Minimum Score After Removals on a Tree.go](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/description/
+
+func minimumScore(nums []int, edges [][]int) int {
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	s, s1 := 0, 0
+	ans := math.MaxInt32
+	for _, x := range nums {
+		s ^= x
+	}
+	var dfs func(i, fa int) int
+	dfs = func(i, fa int) int {
+		res := nums[i]
+		for _, j := range g[i] {
+			if j != fa {
+				res ^= dfs(j, i)
+			}
+		}
+		return res
+	}
+	var dfs2 func(i, fa int) int
+	dfs2 = func(i, fa int) int {
+		res := nums[i]
+		for _, j := range g[i] {
+			if j != fa {
+				s2 := dfs2(j, i)
+				res ^= s2
+				mx := max(s^s1, s2, s1^s2)
+				mn := min(s^s1, s2, s1^s2)
+				ans = min(ans, mx-mn)
+			}
+		}
+		return res
+	}
+	for i := 0; i < n; i++ {
+		for _, j := range g[i] {
+			s1 = dfs(i, j)
+			dfs2(i, j)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2322 Minimum Score After Removals on a Tree.rs](./2322%20Minimum%20Score%20After%20Removals%20on%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/description/
+
+impl Solution {
+    pub fn minimum_score(nums: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        let n = nums.len();
+        let mut g = vec![vec![]; n];
+        for e in edges.iter() {
+            let a = e[0] as usize;
+            let b = e[1] as usize;
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut s1 = 0;
+        let mut ans = i32::MAX;
+        let s = nums.iter().fold(0, |acc, &x| acc ^ x);
+
+        fn dfs(i: usize, fa: usize, g: &Vec<Vec<usize>>, nums: &Vec<i32>) -> i32 {
+            let mut res = nums[i];
+            for &j in &g[i] {
+                if j != fa {
+                    res ^= dfs(j, i, g, nums);
+                }
+            }
+            res
+        }
+
+        fn dfs2(
+            i: usize,
+            fa: usize,
+            g: &Vec<Vec<usize>>,
+            nums: &Vec<i32>,
+            s: i32,
+            s1: i32,
+            ans: &mut i32,
+        ) -> i32 {
+            let mut res = nums[i];
+            for &j in &g[i] {
+                if j != fa {
+                    let s2 = dfs2(j, i, g, nums, s, s1, ans);
+                    res ^= s2;
+                    let mx = (s ^ s1).max(s2).max(s1 ^ s2);
+                    let mn = (s ^ s1).min(s2).min(s1 ^ s2);
+                    *ans = (*ans).min(mx - mn);
+                }
+            }
+            res
+        }
+
+        for i in 0..n {
+            for &j in &g[i] {
+                s1 = dfs(i, j, &g, &nums);
+                dfs2(i, j, &g, &nums, s, s1, &mut ans);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2322](https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/description/) · [LeetCode #2322](https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/description/)。

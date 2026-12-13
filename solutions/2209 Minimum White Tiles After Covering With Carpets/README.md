@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-white-tiles-after-covering-with-carpets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/description/) · [源码文件](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-white-tiles-after-covering-with-carpets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/description/) | 源码：[JavaScript](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.js) · [Go](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.go) · [Rust](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2209 Minimum White Tiles After Covering With Carpets.js](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.js)
 
 ```javascript
@@ -160,9 +162,111 @@ function minimumWhiteTiles(floor, numCarpets, carpetLen) {
 }
 ```
 
+### Go
+
+> 源码：[2209 Minimum White Tiles After Covering With Carpets.go](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/description/
+
+func minimumWhiteTiles(floor string, numCarpets int, carpetLen int) int {
+	n := len(floor)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, numCarpets+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	s := make([]int, n+1)
+	for i, c := range floor {
+		s[i+1] = s[i] + int(c-'0')
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= n {
+			return 0
+		}
+		if j == 0 {
+			return s[n] - s[i]
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		if s[i+1] == s[i] {
+			return dfs(i+1, j)
+		}
+		ans := min(1+dfs(i+1, j), dfs(i+carpetLen, j-1))
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, numCarpets)
+}
+```
+
+### Rust
+
+> 源码：[2209 Minimum White Tiles After Covering With Carpets.rs](./2209%20Minimum%20White%20Tiles%20After%20Covering%20With%20Carpets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/description/
+
+impl Solution {
+    pub fn minimum_white_tiles(floor: String, num_carpets: i32, carpet_len: i32) -> i32 {
+        let n = floor.len();
+        let a: Vec<u8> = floor.bytes().collect();
+        let m = num_carpets as usize;
+        let k = carpet_len as usize;
+
+        let mut s = vec![0i32; n + 1];
+        for i in 0..n {
+            s[i + 1] = s[i] + if a[i] == b'1' { 1 } else { 0 };
+        }
+
+        let mut f = vec![vec![-1; m + 1]; n];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            n: usize,
+            k: usize,
+            s: &Vec<i32>,
+            f: &mut Vec<Vec<i32>>,
+            a: &Vec<u8>,
+        ) -> i32 {
+            if i >= n {
+                return 0;
+            }
+            if j == 0 {
+                return s[n] - s[i];
+            }
+            if f[i][j] != -1 {
+                return f[i][j];
+            }
+
+            if s[i + 1] == s[i] {
+                let v = dfs(i + 1, j, n, k, s, f, a);
+                f[i][j] = v;
+                return v;
+            }
+
+            let t1 = 1 + dfs(i + 1, j, n, k, s, f, a);
+            let ni = i + k;
+            let t2 = dfs(ni, j - 1, n, k, s, f, a);
+
+            let t = t1.min(t2);
+            f[i][j] = t;
+            t
+        }
+
+        dfs(0, m, n, k, &s, &mut f, &a)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2209](https://leetcode.cn/problems/minimum-white-tiles-after-covering-with-carpets/description/) · [LeetCode #2209](https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/description/)。

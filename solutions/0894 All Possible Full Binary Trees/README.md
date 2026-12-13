@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`递归`、`记忆化`、`动态规划`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-possible-full-binary-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-possible-full-binary-trees/description/) · [源码文件](./894%20All%20Possible%20Full%20Binary%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-possible-full-binary-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-possible-full-binary-trees/description/) | 源码：[JavaScript](./894%20All%20Possible%20Full%20Binary%20Trees.js) · [Go](./894%20All%20Possible%20Full%20Binary%20Trees.go) · [Rust](./894%20All%20Possible%20Full%20Binary%20Trees.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[894 All Possible Full Binary Trees.js](./894%20All%20Possible%20Full%20Binary%20Trees.js)
 
 ```javascript
@@ -131,9 +133,116 @@ function allPossibleFBT(n) {
 }
 ```
 
+### Go
+
+> 源码：[894 All Possible Full Binary Trees.go](./894%20All%20Possible%20Full%20Binary%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-possible-full-binary-trees/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func allPossibleFBT(n int) []*TreeNode {
+	f := make([][]*TreeNode, n+1)
+	var dfs func(int) []*TreeNode
+	dfs = func(n int) []*TreeNode {
+		if len(f[n]) > 0 {
+			return f[n]
+		}
+		if n == 1 {
+			return []*TreeNode{&TreeNode{Val: 0}}
+		}
+		ans := []*TreeNode{}
+		for i := 0; i < n-1; i++ {
+			j := n - 1 - i
+			for _, left := range dfs(i) {
+				for _, right := range dfs(j) {
+					ans = append(ans, &TreeNode{0, left, right})
+				}
+			}
+		}
+		f[n] = ans
+		return ans
+	}
+	return dfs(n)
+}
+```
+
+### Rust
+
+> 源码：[894 All Possible Full Binary Trees.rs](./894%20All%20Possible%20Full%20Binary%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-possible-full-binary-trees/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn all_possible_fbt(n: i32) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        let mut f: Vec<Option<Vec<Option<Rc<RefCell<TreeNode>>>>>> = vec![None; (n + 1) as usize];
+        Self::dfs(n, &mut f)
+    }
+
+    fn dfs(
+        n: i32,
+        f: &mut Vec<Option<Vec<Option<Rc<RefCell<TreeNode>>>>>>,
+    ) -> Vec<Option<Rc<RefCell<TreeNode>>>> {
+        if let Some(ref result) = f[n as usize] {
+            return result.clone();
+        }
+
+        let mut ans = Vec::new();
+        if n == 1 {
+            ans.push(Some(Rc::new(RefCell::new(TreeNode::new(0)))));
+            return ans;
+        }
+
+        for i in 0..n - 1 {
+            let j = n - 1 - i;
+            for left in Self::dfs(i, f).iter() {
+                for right in Self::dfs(j, f).iter() {
+                    let new_node = Some(Rc::new(RefCell::new(TreeNode {
+                        val: 0,
+                        left: left.clone(),
+                        right: right.clone(),
+                    })));
+                    ans.push(new_node);
+                }
+            }
+        }
+        f[n as usize] = Some(ans.clone());
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #894](https://leetcode.cn/problems/all-possible-full-binary-trees/description/) · [LeetCode #894](https://leetcode.com/problems/all-possible-full-binary-trees/description/)。

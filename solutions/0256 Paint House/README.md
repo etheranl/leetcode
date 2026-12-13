@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paint-house/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house/description/) · [源码文件](./256%20Paint%20House.js)
+> [力扣中文题面](https://leetcode.cn/problems/paint-house/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house/description/) | 源码：[JavaScript](./256%20Paint%20House.js) · [Go](./256%20Paint%20House.go) · [Rust](./256%20Paint%20House.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[256 Paint House.js](./256%20Paint%20House.js)
 
 ```javascript
@@ -100,9 +102,60 @@ var minCost = function (costs) {
 };
 ```
 
+### Go
+
+> 源码：[256 Paint House.go](./256%20Paint%20House.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paint-house/description/
+
+func minCost(costs [][]int) int {
+	r, g, b := 0, 0, 0
+	for _, cost := range costs {
+		_r, _g, _b := r, g, b
+		r = min(_g, _b) + cost[0]
+		g = min(_r, _b) + cost[1]
+		b = min(_r, _g) + cost[2]
+	}
+	return min(r, min(g, b))
+}
+```
+
+### Rust
+
+> 源码：[256 Paint House.rs](./256%20Paint%20House.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paint-house/description/
+
+impl Solution {
+    pub fn min_cost(costs: Vec<Vec<i32>>) -> i32 {
+        let n = costs.len();
+        if n == 0 {
+            return 0;
+        }
+        let mut r = costs[0][0];
+        let mut g = costs[0][1];
+        let mut b = costs[0][2];
+        for i in 1..n {
+            let rr = i32::min(g, b) + costs[i][0];
+            let gg = i32::min(r, b) + costs[i][1];
+            let bb = i32::min(r, g) + costs[i][2];
+            r = rr;
+            g = gg;
+            b = bb;
+        }
+        let mut res: Vec<i32> = [r, g, b].to_vec();
+        res.sort_unstable();
+        res[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #256](https://leetcode.cn/problems/paint-house/description/) · [LeetCode #256](https://leetcode.com/problems/paint-house/description/)。

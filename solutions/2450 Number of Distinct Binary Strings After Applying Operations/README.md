@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-binary-strings-after-applying-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-binary-strings-after-applying-operations/description/) · [源码文件](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-binary-strings-after-applying-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-binary-strings-after-applying-operations/description/) | 源码：[JavaScript](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.js) · [Go](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.go) · [Rust](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2450 Number of Distinct Binary Strings After Applying Operations.js](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.js)
 
 ```javascript
@@ -127,10 +129,47 @@ var countDistinctStrings = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[2450 Number of Distinct Binary Strings After Applying Operations.go](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-distinct-binary-strings-after-applying-operations/description/
+
+func countDistinctStrings(s string, k int) int {
+	const mod int = 1e9 + 7
+	ans := 1
+	for i := 0; i < len(s)-k+1; i++ {
+		ans = (ans * 2) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2450 Number of Distinct Binary Strings After Applying Operations.rs](./2450%20Number%20of%20Distinct%20Binary%20Strings%20After%20Applying%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-distinct-binary-strings-after-applying-operations/description/
+
+impl Solution {
+    pub fn count_distinct_strings(s: String, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ans = 1i64;
+        let steps = s.len() - k as usize + 1;
+        for _ in 0..steps {
+            ans = (ans * 2) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2450](https://leetcode.cn/problems/number-of-distinct-binary-strings-after-applying-operations/description/) · [LeetCode #2450](https://leetcode.com/problems/number-of-distinct-binary-strings-after-applying-operations/description/)。

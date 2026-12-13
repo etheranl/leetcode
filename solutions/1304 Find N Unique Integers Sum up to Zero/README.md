@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-n-unique-integers-sum-up-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/description/) · [源码文件](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-n-unique-integers-sum-up-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/description/) | 源码：[JavaScript](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.js) · [Go](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.go) · [Rust](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -74,6 +74,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1304 Find N Unique Integers Sum up to Zero.js](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.js)
 
 ```javascript
@@ -95,9 +97,49 @@ function sumZero(n) {
 }
 ```
 
+### Go
+
+> 源码：[1304 Find N Unique Integers Sum up to Zero.go](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/description/
+
+func sumZero(n int) []int {
+	ans := make([]int, n)
+	for i, j := 1, 0; i <= n/2; i, j = i+1, j+1 {
+		ans[j] = i
+		j++
+		ans[j] = -i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1304 Find N Unique Integers Sum up to Zero.rs](./1304%20Find%20N%20Unique%20Integers%20Sum%20up%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/description/
+
+impl Solution {
+    pub fn sum_zero(n: i32) -> Vec<i32> {
+        let mut ans = vec![0; n as usize];
+        let mut j = 0;
+        for i in 1..=n / 2 {
+            ans[j] = i;
+            j += 1;
+            ans[j] = -i;
+            j += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1304](https://leetcode.cn/problems/find-n-unique-integers-sum-up-to-zero/description/) · [LeetCode #1304](https://leetcode.com/problems/find-n-unique-integers-sum-up-to-zero/description/)。

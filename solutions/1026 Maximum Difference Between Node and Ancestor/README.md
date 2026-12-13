@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-node-and-ancestor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/description/) · [源码文件](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-node-and-ancestor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/description/) | 源码：[JavaScript](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.js) · [Go](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.go) · [Rust](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1026 Maximum Difference Between Node and Ancestor.js](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.js)
 
 ```javascript
@@ -147,9 +149,95 @@ var maxAncestorDiff = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[1026 Maximum Difference Between Node and Ancestor.go](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxAncestorDiff(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode, int, int)
+	dfs = func(root *TreeNode, mi, mx int) {
+		if root == nil {
+			return
+		}
+		ans = max(ans, max(abs(mi-root.Val), abs(mx-root.Val)))
+		mi = min(mi, root.Val)
+		mx = max(mx, root.Val)
+		dfs(root.Left, mi, mx)
+		dfs(root.Right, mi, mx)
+	}
+	dfs(root, root.Val, root.Val)
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1026 Maximum Difference Between Node and Ancestor.rs](./1026%20Maximum%20Difference%20Between%20Node%20and%20Ancestor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &RefCell<TreeNode>, result: &mut i32) -> (i32, i32) {
+        let node = node.borrow();
+        let mut min = node.val;
+        let mut max = node.val;
+
+        if let Some(left) = node.left.as_deref() {
+            let (left_min, left_max) = Self::helper(left, result);
+
+            min = min.min(left_min);
+            max = max.max(left_max);
+        }
+
+        if let Some(right) = node.right.as_deref() {
+            let (right_min, right_max) = Self::helper(right, result);
+
+            min = min.min(right_min);
+            max = max.max(right_max);
+        }
+
+        *result = (*result).max(node.val - min);
+        *result = (*result).max(max - node.val);
+
+        (min, max)
+    }
+
+    pub fn max_ancestor_diff(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(&root.unwrap(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1026](https://leetcode.cn/problems/maximum-difference-between-node-and-ancestor/description/) · [LeetCode #1026](https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/description/)。

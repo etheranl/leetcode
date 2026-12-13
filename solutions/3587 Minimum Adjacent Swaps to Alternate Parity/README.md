@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-alternate-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-alternate-parity/description/) · [源码文件](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-alternate-parity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-alternate-parity/description/) | 源码：[JavaScript](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.js) · [Go](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.go) · [Rust](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3587 Minimum Adjacent Swaps to Alternate Parity.js](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.js)
 
 ```javascript
@@ -178,9 +180,82 @@ function minSwaps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3587 Minimum Adjacent Swaps to Alternate Parity.go](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-alternate-parity/description/
+
+func minSwaps(nums []int) int {
+	pos := [2][]int{}
+	for i, x := range nums {
+		pos[x&1] = append(pos[x&1], i)
+	}
+	if abs(len(pos[0])-len(pos[1])) > 1 {
+		return -1
+	}
+	calc := func(k int) int {
+		res := 0
+		for i := 0; i < len(nums); i += 2 {
+			res += abs(pos[k][i/2] - i)
+		}
+		return res
+	}
+	if len(pos[0]) > len(pos[1]) {
+		return calc(0)
+	}
+	if len(pos[0]) < len(pos[1]) {
+		return calc(1)
+	}
+	return min(calc(0), calc(1))
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3587 Minimum Adjacent Swaps to Alternate Parity.rs](./3587%20Minimum%20Adjacent%20Swaps%20to%20Alternate%20Parity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-alternate-parity/description/
+
+impl Solution {
+    pub fn min_swaps(nums: Vec<i32>) -> i32 {
+        let n = nums.len() as i32;
+        let mut target = 0;
+        let mut cost_1 = 0;
+        let mut cost_2 = 0;
+
+        (0..).zip(nums).for_each(|(i, num)| {
+            if num & 1 == 0 {
+                cost_1 += i32::abs_diff(i, target);
+                cost_2 += i32::abs_diff(i, target + 1);
+                target += 2;
+            }
+        });
+
+        match target - n {
+            -1 => cost_2,
+            0 => u32::min(cost_1, cost_2),
+            1 => cost_1,
+            _ => u32::MAX,
+        }
+        .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3587](https://leetcode.cn/problems/minimum-adjacent-swaps-to-alternate-parity/description/) · [LeetCode #3587](https://leetcode.com/problems/minimum-adjacent-swaps-to-alternate-parity/description/)。

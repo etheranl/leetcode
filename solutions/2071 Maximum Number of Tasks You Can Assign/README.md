@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`队列`、`数组`、`双指针`、`二分查找`、`排序`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/description/) · [源码文件](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/description/) | 源码：[JavaScript](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.js) · [Go](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.go) · [Rust](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.rs)
 
 ## 题目描述
 
@@ -142,6 +142,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2071 Maximum Number of Tasks You Can Assign.js](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.js)
 
 ```javascript
@@ -207,9 +209,152 @@ function maxTaskAssign(tasks, workers, pills, strength) {
 }
 ```
 
+### Go
+
+> 源码：[2071 Maximum Number of Tasks You Can Assign.go](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/description/
+
+func maxTaskAssign(tasks []int, workers []int, pills int, strength int) int {
+	sort.Ints(tasks)
+	sort.Ints(workers)
+	n, m := len(tasks), len(workers)
+	left, right := 0, min(m, n)
+	check := func(x int) bool {
+		p := pills
+		q := []int{}
+		i := 0
+		for j := m - x; j < m; j++ {
+			for i < x && tasks[i] <= workers[j]+strength {
+				q = append(q, tasks[i])
+				i++
+			}
+			if len(q) == 0 {
+				return false
+			}
+			if q[0] <= workers[j] {
+				q = q[1:]
+			} else if p == 0 {
+				return false
+			} else {
+				p--
+				q = q[:len(q)-1]
+			}
+		}
+		return true
+	}
+	for left < right {
+		mid := (left + right + 1) >> 1
+		if check(mid) {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[2071 Maximum Number of Tasks You Can Assign.rs](./2071%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::VecDeque;
+
+impl Solution {
+    fn check(tasks: &[u32], workers: &[u32], mut pills: u32, strength: u32, buffer: &mut VecDeque<u32>) -> bool {
+        let mut tasks_iter = tasks.iter();
+
+        let result = workers.iter().all(|&worker| {
+            let enhanced = worker + strength;
+
+            while let Some(&task) = tasks_iter.as_slice().first() {
+                if task <= enhanced {
+                    tasks_iter.next();
+                    buffer.push_back(task);
+                } else {
+                    break;
+                }
+            }
+
+            if let Some(&front) = buffer.front() {
+                if worker >= front {
+                    buffer.pop_front();
+                } else {
+                    if pills == 0 {
+                        return false;
+                    }
+
+                    pills -= 1;
+                    buffer.pop_back();
+                }
+
+                true
+            } else {
+                false
+            }
+        });
+
+        buffer.clear();
+
+        result
+    }
+
+    pub fn max_task_assign(tasks: Vec<i32>, workers: Vec<i32>, pills: i32, strength: i32) -> i32 {
+        let mut tasks = tasks.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut workers = workers.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let pills = pills.cast_unsigned();
+        let strength = strength.cast_unsigned();
+
+        let (tasks, workers) = match tasks.len().cmp(&workers.len()) {
+            Ordering::Less => {
+                let length = tasks.len();
+
+                (
+                    tasks.as_mut_slice(),
+                    workers.select_nth_unstable_by_key(length, |&x| Reverse(x)).0,
+                )
+            }
+            Ordering::Equal => (tasks.as_mut_slice(), workers.as_mut_slice()),
+            Ordering::Greater => {
+                let length = workers.len();
+
+                (tasks.select_nth_unstable(length).0, workers.as_mut_slice())
+            }
+        };
+
+        tasks.sort_unstable();
+        workers.sort_unstable();
+
+        let n = tasks.len();
+        let mut left = 1;
+        let mut right = tasks.len() + 1;
+        let mut buffer = VecDeque::new();
+
+        while left < right {
+            let middle = usize::midpoint(left, right);
+
+            if Self::check(&tasks[..middle], &workers[n - middle..], pills, strength, &mut buffer) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as i32 - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2071](https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/description/) · [LeetCode #2071](https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/description/)。

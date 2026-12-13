@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`图`、`拓扑排序`、`数组`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frequencies-of-shortest-supersequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequencies-of-shortest-supersequences/description/) · [源码文件](./3435%20Frequencies%20of%20Shortest%20Supersequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/frequencies-of-shortest-supersequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequencies-of-shortest-supersequences/description/) | 源码：[JavaScript](./3435%20Frequencies%20of%20Shortest%20Supersequences.js) · [Go](./3435%20Frequencies%20of%20Shortest%20Supersequences.go) · [Rust](./3435%20Frequencies%20of%20Shortest%20Supersequences.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3435 Frequencies of Shortest Supersequences.js](./3435%20Frequencies%20of%20Shortest%20Supersequences.js)
 
 ```javascript
@@ -192,10 +194,242 @@ var supersequences = function(words) {
 };
 ```
 
+### Go
+
+> 源码：[3435 Frequencies of Shortest Supersequences.go](./3435%20Frequencies%20of%20Shortest%20Supersequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frequencies-of-shortest-supersequences/description/
+
+import (
+	"math/bits"
+)
+func supersequences(words []string) [][]int {
+	// 收集有哪些字母，同时建图
+	all, mask2 := 0, 0
+	g := [26][]int{}
+	for _, s := range words {
+		x, y := int(s[0]-'a'), int(s[1]-'a')
+		all |= 1<<x | 1<<y
+		if x == y {
+			mask2 |= 1 << x
+		}
+		g[x] = append(g[x], y)
+	}
+
+	// 判断是否有环
+	hasCycle := func(sub int) bool {
+		color := [26]int8{}
+		var dfs func(int) bool
+		dfs = func(x int) bool {
+			color[x] = 1
+			for _, y := range g[x] {
+				// 只遍历在 sub 中的字母
+				if sub>>y&1 == 0 {
+					continue
+				}
+				if color[y] == 1 || color[y] == 0 && dfs(y) {
+					return true
+				}
+			}
+			color[x] = 2
+			return false
+		}
+		for i, c := range color {
+			// 只遍历在 sub 中的字母
+			if c == 0 && sub>>i&1 > 0 && dfs(i) {
+				return true
+			}
+		}
+		return false
+	}
+
+	set := map[int]struct{}{}
+	maxSize := 0
+	mask1 := all ^ mask2
+	// 枚举 mask1 的所有子集 sub
+	for sub, ok := mask1, true; ok; ok = sub != mask1 {
+		size := bits.OnesCount(uint(sub))
+		// 剪枝：如果 size < maxSize 就不需要判断了
+		if size >= maxSize && !hasCycle(sub) {
+			if size > maxSize {
+				maxSize = size
+				clear(set)
+			}
+			set[sub] = struct{}{}
+		}
+		sub = (sub - 1) & mask1
+	}
+
+	ans := make([][]int, 0, len(set)) // 预分配空间
+	for sub := range set {
+		cnt := make([]int, 26)
+		for i := range cnt {
+			cnt[i] = all>>i&1 + (all^sub)>>i&1
+		}
+		ans = append(ans, cnt)
+	}
+	return ans
+}
+
+func supersequences2(words []string) (ans [][]int) {
+	// 收集有哪些字母，同时建图
+	all := 0
+	g := [26][]int{}
+	for _, s := range words {
+		x, y := int(s[0]-'a'), int(s[1]-'a')
+		all |= 1<<x | 1<<y
+		g[x] = append(g[x], y)
+	}
+
+	// 判断是否有环
+	hasCycle := func(sub int) bool {
+		color := [26]int8{}
+		var dfs func(int) bool
+		dfs = func(x int) bool {
+			color[x] = 1
+			for _, y := range g[x] {
+				// 只遍历不在 sub 中的字母
+				if sub>>y&1 > 0 {
+					continue
+				}
+				if color[y] == 1 || color[y] == 0 && dfs(y) {
+					return true
+				}
+			}
+			color[x] = 2
+			return false
+		}
+		for i, c := range color {
+			// 只遍历不在 sub 中的字母
+			if c == 0 && sub>>i&1 == 0 && dfs(i) {
+				return true
+			}
+		}
+		return false
+	}
+
+	// 快速跳转到下一个要枚举的字母
+	nxt := [27]int{26: 26}
+	for i := 25; i >= 0; i-- {
+		if all>>i&1 > 0 {
+			nxt[i] = i
+		} else {
+			nxt[i] = nxt[i+1]
+		}
+	}
+
+	type pair struct{ i, sub int }
+	q := []pair{{nxt[0], 0}}
+	for {
+		for _, p := range q {
+			if !hasCycle(p.sub) {
+				cnt := make([]int, 26)
+				for i := range cnt {
+					cnt[i] = all>>i&1 + p.sub>>i&1
+				}
+				ans = append(ans, cnt)
+			}
+		}
+		if ans != nil {
+			return
+		}
+		tmp := q
+		q = nil
+		for _, p := range tmp {
+			for j := p.i; j < 26; j = nxt[j+1] {
+				q = append(q, pair{nxt[j+1], p.sub | 1<<j})
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3435 Frequencies of Shortest Supersequences.rs](./3435%20Frequencies%20of%20Shortest%20Supersequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frequencies-of-shortest-supersequences/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn supersequences(words: Vec<String>) -> Vec<Vec<i32>> {
+        let mut all = 0u32;
+        let mut mask2 = 0u32;
+        let mut g: [Vec<usize>; 26] = std::array::from_fn(|_| Vec::new());
+
+        for s in &words {
+            let b = s.as_bytes();
+            let x = (b[0] - b'a') as usize;
+            let y = (b[1] - b'a') as usize;
+            all |= (1 << x) | (1 << y);
+            if x == y {
+                mask2 |= 1 << x;
+            }
+            g[x].push(y);
+        }
+
+        fn dfs(x: usize, sub: u32, g: &[Vec<usize>; 26], color: &mut [u8; 26]) -> bool {
+            color[x] = 1;
+            for &y in &g[x] {
+                if (sub >> y) & 1 == 0 {
+                    continue;
+                }
+                if color[y] == 1 || (color[y] == 0 && dfs(y, sub, g, color)) {
+                    return true;
+                }
+            }
+            color[x] = 2;
+            false
+        }
+
+        let has_cycle = |sub: u32| -> bool {
+            let mut color = [0u8; 26];
+            for i in 0..26 {
+                if color[i] == 0 && (sub >> i) & 1 != 0 && dfs(i, sub, &g, &mut color) {
+                    return true;
+                }
+            }
+            false
+        };
+
+        let mut set = HashSet::new();
+        let mut max_size = 0u32;
+        let mask1 = all ^ mask2;
+        let mut sub = mask1;
+        loop {
+            let size = sub.count_ones();
+            if size >= max_size && !has_cycle(sub) {
+                if size > max_size {
+                    max_size = size;
+                    set.clear();
+                }
+                set.insert(sub);
+            }
+            if sub == 0 {
+                break;
+            }
+            sub = (sub - 1) & mask1;
+        }
+
+        set.into_iter()
+            .map(|sub| {
+                (0..26)
+                    .map(|i| (((all >> i) & 1) + (((all ^ sub) >> i) & 1)) as i32)
+                    .collect()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3435](https://leetcode.cn/problems/frequencies-of-shortest-supersequences/description/) · [LeetCode #3435](https://leetcode.com/problems/frequencies-of-shortest-supersequences/description/)。

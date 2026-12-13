@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-every-row-and-column-contains-all-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-every-row-and-column-contains-all-numbers/description/) · [源码文件](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-every-row-and-column-contains-all-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-every-row-and-column-contains-all-numbers/description/) | 源码：[JavaScript](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.js) · [Go](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.go) · [Rust](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2133 Check if Every Row and Column Contains All Numbers.js](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.js)
 
 ```javascript
@@ -127,9 +129,102 @@ function checkValid(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[2133 Check if Every Row and Column Contains All Numbers.go](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-every-row-and-column-contains-all-numbers/description/
+
+func checkValid(matrix [][]int) bool {
+	n := len(matrix)
+	for _, row := range matrix {
+		vis := make([]bool, n+1)
+		for _, x := range row {
+			if vis[x] {
+				return false
+			}
+			vis[x] = true
+		}
+	}
+	for j := 0; j < n; j++ {
+		vis := make([]bool, n+1)
+		for i := 0; i < n; i++ {
+			if vis[matrix[i][j]] {
+				return false
+			}
+			vis[matrix[i][j]] = true
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2133 Check if Every Row and Column Contains All Numbers.rs](./2133%20Check%20if%20Every%20Row%20and%20Column%20Contains%20All%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-every-row-and-column-contains-all-numbers/description/
+
+use std::ops::{BitOrAssign, Shl};
+
+impl Solution {
+    fn check<T>(zero: T, one: T, iter: impl IntoIterator<Item = i32>) -> T
+    where
+        T: BitOrAssign + Copy + Shl<u32, Output = T>,
+    {
+        let mut bits = zero;
+
+        for x in iter {
+            bits |= one << (x.cast_unsigned() - 1);
+        }
+
+        bits
+    }
+
+    pub fn check_valid(matrix: Vec<Vec<i32>>) -> bool {
+        let n = matrix.len();
+
+        if n < 65 {
+            let full = if n < 64 { u64::wrapping_shl(1, n as _) } else { 0 }.wrapping_sub(1);
+
+            for row in &matrix {
+                if Self::check(0, 1, row.iter().copied()) != full {
+                    return false;
+                }
+            }
+
+            for column in 0..n {
+                if Self::check(0, 1, matrix.iter().map(|row| row[column])) != full {
+                    return false;
+                }
+            }
+        } else {
+            let full = (1_u128 << n).wrapping_sub(1);
+
+            for row in &matrix {
+                if Self::check(0, 1, row.iter().copied()) != full {
+                    return false;
+                }
+            }
+
+            for column in 0..n {
+                if Self::check(0, 1, matrix.iter().map(|row| row[column])) != full {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2133](https://leetcode.cn/problems/check-if-every-row-and-column-contains-all-numbers/description/) · [LeetCode #2133](https://leetcode.com/problems/check-if-every-row-and-column-contains-all-numbers/description/)。

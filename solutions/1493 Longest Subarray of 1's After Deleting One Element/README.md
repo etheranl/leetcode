@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-of-1s-after-deleting-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/) · [源码文件](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-subarray-of-1s-after-deleting-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/) | 源码：[JavaScript](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.js) · [Go](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.go) · [Rust](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1493 Longest Subarray of 1's After Deleting One Element.js](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.js)
 
 ```javascript
@@ -123,9 +125,72 @@ function longestSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1493 Longest Subarray of 1's After Deleting One Element.go](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/
+
+func longestSubarray(nums []int) (ans int) {
+	n := len(nums)
+	left := make([]int, n+1)
+	right := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		if nums[i-1] == 1 {
+			left[i] = left[i-1] + 1
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		if nums[i] == 1 {
+			right[i] = right[i+1] + 1
+		}
+	}
+	for i := 0; i < n; i++ {
+		ans = max(ans, left[i]+right[i+1])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1493 Longest Subarray of 1's After Deleting One Element.rs](./1493%20Longest%20Subarray%20of%201's%20After%20Deleting%20One%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut left = vec![0; n + 1];
+        let mut right = vec![0; n + 1];
+
+        for i in 1..=n {
+            if nums[i - 1] == 1 {
+                left[i] = left[i - 1] + 1;
+            }
+        }
+
+        for i in (0..n).rev() {
+            if nums[i] == 1 {
+                right[i] = right[i + 1] + 1;
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..n {
+            ans = ans.max(left[i] + right[i + 1]);
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1493](https://leetcode.cn/problems/longest-subarray-of-1s-after-deleting-one-element/description/) · [LeetCode #1493](https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/description/)。

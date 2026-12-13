@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`双指针`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-sum-iii-data-structure-design/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-iii-data-structure-design/description/) · [源码文件](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-sum-iii-data-structure-design/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-iii-data-structure-design/description/) | 源码：[JavaScript](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.js) · [Go](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.go) · [Rust](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[170 Two Sum III - Data structure design.js](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.js)
 
 ```javascript
@@ -128,9 +130,98 @@ class TwoSum {
 }
 ```
 
+### Go
+
+> 源码：[170 Two Sum III - Data structure design.go](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-sum-iii-data-structure-design/description/
+
+type TwoSum struct {
+	cnt map[int]int
+}
+
+func Constructor() TwoSum {
+	return TwoSum{map[int]int{}}
+}
+
+func (this *TwoSum) Add(number int) {
+	this.cnt[number] += 1
+}
+
+func (this *TwoSum) Find(value int) bool {
+	for x, v := range this.cnt {
+		y := value - x
+		if _, ok := this.cnt[y]; ok && (x != y || v > 1) {
+			return true
+		}
+	}
+	return false
+}
+
+/**
+ * Your TwoSum object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Add(number);
+ * param_2 := obj.Find(value);
+ */
+```
+
+### Rust
+
+> 源码：[170 Two Sum III - Data structure design.rs](./170%20Two%20Sum%20III%20-%20Data%20structure%20design.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-sum-iii-data-structure-design/description/
+
+use std::collections::HashMap;
+use std::i32;
+
+#[derive(Default)]
+struct TwoSum {
+    numbers: HashMap<i32, usize>,
+    max: i32,
+    min: i32,
+}
+
+impl TwoSum {
+    fn new() -> Self {
+        TwoSum {
+            numbers: HashMap::new(),
+            max: i32::MIN,
+            min: i32::MAX,
+        }
+    }
+
+    fn add(&mut self, number: i32) {
+        self.max = i32::max(self.max, number << 1);
+        self.min = i32::min(self.min, number << 1);
+        self.numbers
+            .insert(number, self.numbers.get(&number).unwrap_or(&0) + 1);
+    }
+
+    fn find(&self, value: i32) -> bool {
+        if value < self.min || value > self.max {
+            return false;
+        }
+        for (&a, &v) in &self.numbers {
+            let b = value - a;
+            if a == b && v == 2 {
+                return true;
+            }
+            if a != b && self.numbers.contains_key(&b) {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #170](https://leetcode.cn/problems/two-sum-iii-data-structure-design/description/) · [LeetCode #170](https://leetcode.com/problems/two-sum-iii-data-structure-design/description/)。

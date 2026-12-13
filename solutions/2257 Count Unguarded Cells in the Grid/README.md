@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-unguarded-cells-in-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unguarded-cells-in-the-grid/description/) · [源码文件](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-unguarded-cells-in-the-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unguarded-cells-in-the-grid/description/) | 源码：[JavaScript](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.js) · [Go](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.go) · [Rust](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2257 Count Unguarded Cells in the Grid.js](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.js)
 
 ```javascript
@@ -149,9 +151,98 @@ function countUnguarded(m, n, guards, walls) {
 }
 ```
 
+### Go
+
+> 源码：[2257 Count Unguarded Cells in the Grid.go](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-unguarded-cells-in-the-grid/description/
+
+func countUnguarded(m int, n int, guards [][]int, walls [][]int) (ans int) {
+	g := make([][]int, m)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for _, e := range guards {
+		g[e[0]][e[1]] = 2
+	}
+	for _, e := range walls {
+		g[e[0]][e[1]] = 2
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for _, e := range guards {
+		for k := 0; k < 4; k++ {
+			x, y := e[0], e[1]
+			a, b := dirs[k], dirs[k+1]
+			for x+a >= 0 && x+a < m && y+b >= 0 && y+b < n && g[x+a][y+b] < 2 {
+				x, y = x+a, y+b
+				g[x][y] = 1
+			}
+		}
+	}
+	for _, row := range g {
+		for _, v := range row {
+			if v == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2257 Count Unguarded Cells in the Grid.rs](./2257%20Count%20Unguarded%20Cells%20in%20the%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-unguarded-cells-in-the-grid/description/
+
+impl Solution {
+    pub fn count_unguarded(m: i32, n: i32, guards: Vec<Vec<i32>>, walls: Vec<Vec<i32>>) -> i32 {
+        let m = m as usize;
+        let n = n as usize;
+        let mut g = vec![vec![0; n]; m];
+        for e in &guards {
+            g[e[0] as usize][e[1] as usize] = 2;
+        }
+        for e in &walls {
+            g[e[0] as usize][e[1] as usize] = 2;
+        }
+        let dirs = [-1, 0, 1, 0, -1];
+        for e in &guards {
+            let (x0, y0) = (e[0] as i32, e[1] as i32);
+            for k in 0..4 {
+                let (mut x, mut y) = (x0, y0);
+                let (a, b) = (dirs[k], dirs[k + 1]);
+                while x + a >= 0
+                    && x + a < m as i32
+                    && y + b >= 0
+                    && y + b < n as i32
+                    && g[(x + a) as usize][(y + b) as usize] < 2
+                {
+                    x += a;
+                    y += b;
+                    g[x as usize][y as usize] = 1;
+                }
+            }
+        }
+        let mut ans = 0;
+        for row in g {
+            for v in row {
+                if v == 0 {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2257](https://leetcode.cn/problems/count-unguarded-cells-in-the-grid/description/) · [LeetCode #2257](https://leetcode.com/problems/count-unguarded-cells-in-the-grid/description/)。

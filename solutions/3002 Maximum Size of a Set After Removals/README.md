@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-size-of-a-set-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-size-of-a-set-after-removals/description/) · [源码文件](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-size-of-a-set-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-size-of-a-set-after-removals/description/) | 源码：[JavaScript](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.js) · [Go](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.go) · [Rust](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3002 Maximum Size of a Set After Removals.js](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.js)
 
 ```javascript
@@ -126,9 +128,81 @@ function maximumSetSize(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3002 Maximum Size of a Set After Removals.go](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-size-of-a-set-after-removals/description/
+
+func maximumSetSize(nums1 []int, nums2 []int) int {
+	s1 := map[int]bool{}
+	s2 := map[int]bool{}
+	for _, x := range nums1 {
+		s1[x] = true
+	}
+	for _, x := range nums2 {
+		s2[x] = true
+	}
+	a, b, c := 0, 0, 0
+	for x := range s1 {
+		if !s2[x] {
+			a++
+		}
+	}
+	for x := range s2 {
+		if !s1[x] {
+			b++
+		} else {
+			c++
+		}
+	}
+	n := len(nums1)
+	a = min(a, n/2)
+	b = min(b, n/2)
+	return min(a+b+c, n)
+}
+```
+
+### Rust
+
+> 源码：[3002 Maximum Size of a Set After Removals.rs](./3002%20Maximum%20Size%20of%20a%20Set%20After%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-size-of-a-set-after-removals/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn maximum_set_size(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let n = nums1.len();
+        let s1: HashSet<i32> = nums1.into_iter().collect();
+        let s2: HashSet<i32> = nums2.into_iter().collect();
+        let mut a = 0usize;
+        for &x in &s1 {
+            if !s2.contains(&x) {
+                a += 1;
+            }
+        }
+        let mut b = 0usize;
+        let mut c = 0usize;
+        for &x in &s2 {
+            if !s1.contains(&x) {
+                b += 1;
+            } else {
+                c += 1;
+            }
+        }
+        a = a.min(n / 2);
+        b = b.min(n / 2);
+        (a + b + c).min(n) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3002](https://leetcode.cn/problems/maximum-size-of-a-set-after-removals/description/) · [LeetCode #3002](https://leetcode.com/problems/maximum-size-of-a-set-after-removals/description/)。

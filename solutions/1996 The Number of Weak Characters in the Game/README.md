@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-weak-characters-in-the-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-weak-characters-in-the-game/description/) · [源码文件](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-weak-characters-in-the-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-weak-characters-in-the-game/description/) | 源码：[JavaScript](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.js) · [Go](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.go) · [Rust](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1996 The Number of Weak Characters in the Game.js](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.js)
 
 ```javascript
@@ -127,9 +129,75 @@ var numberOfWeakCharacters = function (properties) {
 };
 ```
 
+### Go
+
+> 源码：[1996 The Number of Weak Characters in the Game.go](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-weak-characters-in-the-game/description/
+
+func numberOfWeakCharacters(properties [][]int) (ans int) {
+	sort.Slice(properties, func(i, j int) bool {
+		a, b := properties[i], properties[j]
+		if a[0] == b[0] {
+			return a[1] < b[1]
+		}
+		return a[0] > b[0]
+	})
+	mx := 0
+	for _, x := range properties {
+		if x[1] < mx {
+			ans++
+		} else {
+			mx = x[1]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1996 The Number of Weak Characters in the Game.rs](./1996%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-weak-characters-in-the-game/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn number_of_weak_characters(properties: Vec<Vec<i32>>) -> i32 {
+        let mut properties = properties
+            .into_iter()
+            .map(|property| {
+                let [attack, defense] = property.try_into().ok().unwrap();
+
+                (attack.cast_unsigned(), defense.cast_unsigned())
+            })
+            .collect::<Box<_>>();
+
+        properties.sort_unstable_by_key(|&(attack, defense)| (Reverse(attack), defense));
+
+        let mut result = 0;
+        let mut max_defense = 0;
+
+        for &(_, defense) in &*properties {
+            if defense < max_defense {
+                result += 1;
+            }
+
+            max_defense = max_defense.max(defense);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1996](https://leetcode.cn/problems/the-number-of-weak-characters-in-the-game/description/) · [LeetCode #1996](https://leetcode.com/problems/the-number-of-weak-characters-in-the-game/description/)。

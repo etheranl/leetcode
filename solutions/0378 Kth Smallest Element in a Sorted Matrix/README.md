@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-element-in-a-sorted-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/) · [源码文件](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-element-in-a-sorted-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/) | 源码：[JavaScript](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.js) · [Go](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.go) · [Rust](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[378 Kth Smallest Element in a Sorted Matrix.js](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.js)
 
 ```javascript
@@ -115,9 +117,145 @@ var kthSmallest = function (matrix, k) {
 };
 ```
 
+### Go
+
+> 源码：[378 Kth Smallest Element in a Sorted Matrix.go](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/
+
+func kthSmallest(matrix [][]int, k int) int {
+	n := len(matrix)
+	left, right := matrix[0][0], matrix[n-1][n-1]
+	for left < right {
+		mid := (left + right) >> 1
+		if check(matrix, mid, k, n) {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+
+func check(matrix [][]int, mid, k, n int) bool {
+	count := 0
+	i, j := n-1, 0
+	for i >= 0 && j < n {
+		if matrix[i][j] <= mid {
+			count += (i + 1)
+			j++
+		} else {
+			i--
+		}
+	}
+	return count >= k
+}
+```
+
+### Rust
+
+> 源码：[378 Kth Smallest Element in a Sorted Matrix.rs](./378%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/
+
+use std::mem;
+
+impl Solution {
+    fn heap_push<T, K: Ord>(heap: &mut Vec<T>, value: T, mut get_key: impl FnMut(&T) -> K) {
+        let mut i = heap.len();
+        let key = get_key(&value);
+
+        heap.push(value);
+
+        loop {
+            let parent = i.wrapping_sub(1) / 2;
+
+            if let Some(parent_key) = heap.get(parent).map(&mut get_key) {
+                if key < parent_key {
+                    heap.swap(parent, i);
+                    i = parent;
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn heap_pop<T, K: Ord>(heap: &mut Vec<T>, mut get_key: impl FnMut(&T) -> K) -> Option<T> {
+        heap.pop().map(|mut result| {
+            if let Some(top) = heap.first_mut() {
+                mem::swap(top, &mut result);
+
+                let mut i = 0;
+                let key = get_key(top);
+
+                loop {
+                    let left = i * 2 + 1;
+
+                    if let Some(left_key) = heap.get(left).map(&mut get_key) {
+                        let right = left + 1;
+
+                        if let Some(right_key) = heap.get(right).map(&mut get_key) {
+                            let (child, child_key) = if right_key < left_key {
+                                (right, right_key)
+                            } else {
+                                (left, left_key)
+                            };
+
+                            if child_key < key {
+                                heap.swap(i, child);
+                                i = child;
+                            } else {
+                                break;
+                            }
+                        } else {
+                            if left_key < key {
+                                heap.swap(i, left);
+                            }
+
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            result
+        })
+    }
+
+    pub fn kth_smallest(matrix: Vec<Vec<i32>>, k: i32) -> i32 {
+        let n = matrix.len();
+        let mut node = (0, 0);
+        let mut queue = Vec::new();
+        let get_key = |&(i, j): &(usize, usize)| matrix[i][j];
+
+        for _ in 1..k {
+            if node.1 != n - 1 {
+                Self::heap_push(&mut queue, (node.0, node.1 + 1), get_key);
+            }
+
+            if node.1 == 0 && node.0 != n - 1 {
+                Self::heap_push(&mut queue, (node.0 + 1, node.1), get_key);
+            }
+
+            node = Self::heap_pop(&mut queue, get_key).unwrap();
+        }
+
+        matrix[node.0][node.1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #378](https://leetcode.cn/problems/kth-smallest-element-in-a-sorted-matrix/description/) · [LeetCode #378](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/)。

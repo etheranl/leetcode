@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-ii/description/) · [源码文件](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-ii/description/) | 源码：[JavaScript](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.js) · [Go](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.go) · [Rust](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3094 Guess the Number Using Bitwise Questions II.js](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.js)
 
 ```javascript
@@ -117,10 +119,61 @@ var findNumber = function() {
 };
 ```
 
+### Go
+
+> 源码：[3094 Guess the Number Using Bitwise Questions II.go](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-the-number-using-bitwise-questions-ii/description/
+
+/**
+ * Definition of commonBits API.
+ * func commonBits(num int) int;
+ */
+
+func findNumber() (n int) {
+	for i := 0; i < 32; i++ {
+		count1 := commonBits(1 << i)
+		count2 := commonBits(1 << i)
+		if count1 > count2 {
+			n |= 1 << i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3094 Guess the Number Using Bitwise Questions II.rs](./3094%20Guess%20the%20Number%20Using%20Bitwise%20Questions%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-the-number-using-bitwise-questions-ii/description/
+
+// Interactive API provided by the LeetCode judge.
+fn common_bits(_num: i32) -> i32 {
+    0
+}
+
+impl Solution {
+    pub fn find_number() -> i32 {
+        let mut n = 0;
+        for i in 0..30 {
+            let count1 = common_bits(1 << i);
+            let count2 = common_bits(1 << i);
+            if count1 > count2 {
+                n |= 1 << i;
+            }
+        }
+        n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3094](https://leetcode.cn/problems/guess-the-number-using-bitwise-questions-ii/description/) · [LeetCode #3094](https://leetcode.com/problems/guess-the-number-using-bitwise-questions-ii/description/)。

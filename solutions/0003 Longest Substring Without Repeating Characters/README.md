@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-substring-without-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/) · [源码文件](./3%20Longest%20Substring%20Without%20Repeating%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-substring-without-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/) | 源码：[JavaScript](./3%20Longest%20Substring%20Without%20Repeating%20Characters.js) · [Go](./3%20Longest%20Substring%20Without%20Repeating%20Characters.go) · [Rust](./3%20Longest%20Substring%20Without%20Repeating%20Characters.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3 Longest Substring Without Repeating Characters.js](./3%20Longest%20Substring%20Without%20Repeating%20Characters.js)
 
 ```javascript
@@ -123,9 +125,58 @@ var lengthOfLongestSubstring = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[3 Longest Substring Without Repeating Characters.go](./3%20Longest%20Substring%20Without%20Repeating%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-substring-without-repeating-characters/description/
+
+func lengthOfLongestSubstring(s string) (ans int) {
+	cnt := [128]int{}
+	l := 0
+	for r, c := range s {
+		cnt[c]++
+		for cnt[c] > 1 {
+			cnt[s[l]]--
+			l++
+		}
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3 Longest Substring Without Repeating Characters.rs](./3%20Longest%20Substring%20Without%20Repeating%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-substring-without-repeating-characters/description/
+
+impl Solution {
+    pub fn length_of_longest_substring(s: String) -> i32 {
+        let mut cnt = [0; 128];
+        let mut ans = 0;
+        let mut l = 0;
+        let chars: Vec<char> = s.chars().collect();
+        let n = chars.len();
+        for (r, &c) in chars.iter().enumerate() {
+            cnt[c as usize] += 1;
+            while cnt[c as usize] > 1 {
+                cnt[chars[l] as usize] -= 1;
+                l += 1;
+            }
+            ans = ans.max((r - l + 1) as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3](https://leetcode.cn/problems/longest-substring-without-repeating-characters/description/) · [LeetCode #3](https://leetcode.com/problems/longest-substring-without-repeating-characters/description/)。

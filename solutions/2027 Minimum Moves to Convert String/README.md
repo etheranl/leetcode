@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-convert-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-convert-string/description/) · [源码文件](./2027%20Minimum%20Moves%20to%20Convert%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-convert-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-convert-string/description/) | 源码：[JavaScript](./2027%20Minimum%20Moves%20to%20Convert%20String.js) · [Go](./2027%20Minimum%20Moves%20to%20Convert%20String.go) · [Rust](./2027%20Minimum%20Moves%20to%20Convert%20String.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2027 Minimum Moves to Convert String.js](./2027%20Minimum%20Moves%20to%20Convert%20String.js)
 
 ```javascript
@@ -120,9 +122,53 @@ function minimumMoves(s) {
 }
 ```
 
+### Go
+
+> 源码：[2027 Minimum Moves to Convert String.go](./2027%20Minimum%20Moves%20to%20Convert%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-convert-string/description/
+
+func minimumMoves(s string) (ans int) {
+	for i := 0; i < len(s); i++ {
+		if s[i] == 'X' {
+			ans++
+			i += 2
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2027 Minimum Moves to Convert String.rs](./2027%20Minimum%20Moves%20to%20Convert%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-convert-string/description/
+
+impl Solution {
+    pub fn minimum_moves(s: String) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut ans = 0;
+        let mut i = 0;
+        while i < n {
+            if s[i] == b'X' {
+                ans += 1;
+                i += 3;
+            } else {
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2027](https://leetcode.cn/problems/minimum-moves-to-convert-string/description/) · [LeetCode #2027](https://leetcode.com/problems/minimum-moves-to-convert-string/description/)。

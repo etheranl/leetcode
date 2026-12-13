@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/) · [源码文件](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/) | 源码：[JavaScript](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.js) · [Go](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.go) · [Rust](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1343 Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold.js](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.js)
 
 ```javascript
@@ -108,9 +110,63 @@ function numOfSubarrays(arr, k, threshold) {
 }
 ```
 
+### Go
+
+> 源码：[1343 Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold.go](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/
+
+func numOfSubarrays(arr []int, k int, threshold int) (ans int) {
+	threshold *= k
+	s := 0
+	for _, x := range arr[:k] {
+		s += x
+	}
+	if s >= threshold {
+		ans++
+	}
+	for i := k; i < len(arr); i++ {
+		s += arr[i] - arr[i-k]
+		if s >= threshold {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1343 Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold.rs](./1343%20Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/
+
+impl Solution {
+    pub fn num_of_subarrays(arr: Vec<i32>, k: i32, threshold: i32) -> i32 {
+        let threshold = threshold * k;
+        let (left, right) = arr.split_at(k as _);
+        let mut sum = left.iter().sum::<i32>();
+        let mut result = i32::from(sum >= threshold);
+
+        for (old, new) in arr.iter().zip(right) {
+            sum += new - old;
+
+            if sum >= threshold {
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1343](https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/) · [LeetCode #1343](https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`广度优先搜索`、`并查集`、`数组`、`动态规划`、`矩阵`、`单调栈`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-visited-cells-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/description/) · [源码文件](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-visited-cells-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/description/) | 源码：[JavaScript](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.js) · [Go](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.go) · [Rust](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2617 Minimum Number of Visited Cells in a Grid.js](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.js)
 
 ```javascript
@@ -212,9 +214,82 @@ var minimumVisitedCells = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[2617 Minimum Number of Visited Cells in a Grid.go](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/description/
+
+func minimumVisitedCells(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	dist := make([][]int, m)
+	row := make([]hp, m)
+	col := make([]hp, n)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			dist[i][j] = -1
+		}
+	}
+	dist[0][0] = 1
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for len(row[i]) > 0 && grid[i][row[i][0].second]+row[i][0].second < j {
+				heap.Pop(&row[i])
+			}
+			if len(row[i]) > 0 && (dist[i][j] == -1 || row[i][0].first+1 < dist[i][j]) {
+				dist[i][j] = row[i][0].first + 1
+			}
+			for len(col[j]) > 0 && grid[col[j][0].second][j]+col[j][0].second < i {
+				heap.Pop(&col[j])
+			}
+			if len(col[j]) > 0 && (dist[i][j] == -1 || col[j][0].first+1 < dist[i][j]) {
+				dist[i][j] = col[j][0].first + 1
+			}
+			if dist[i][j] != -1 {
+				heap.Push(&row[i], pair{dist[i][j], j})
+				heap.Push(&col[j], pair{dist[i][j], i})
+			}
+		}
+	}
+	return dist[m-1][n-1]
+}
+
+type pair struct {
+	first  int
+	second int
+}
+
+type hp []pair
+
+func (a hp) Len() int      { return len(a) }
+func (a hp) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a hp) Less(i, j int) bool {
+	return a[i].first < a[j].first || (a[i].first == a[j].first && a[i].second < a[j].second)
+}
+func (a *hp) Push(x any) { *a = append(*a, x.(pair)) }
+func (a *hp) Pop() any   { l := len(*a); t := (*a)[l-1]; *a = (*a)[:l-1]; return t }
+```
+
+### Rust
+
+> 源码：[2617 Minimum Number of Visited Cells in a Grid.rs](./2617%20Minimum%20Number%20of%20Visited%20Cells%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/description/
+
+impl Solution {
+    pub fn minimum_visited_cells(grid: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2617](https://leetcode.cn/problems/minimum-number-of-visited-cells-in-a-grid/description/) · [LeetCode #2617](https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-reach-target-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-reach-target-score/description/) · [源码文件](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-reach-target-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-reach-target-score/description/) | 源码：[JavaScript](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.js) · [Go](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.go) · [Rust](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2139 Minimum Moves to Reach Target Score.js](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.js)
 
 ```javascript
@@ -156,9 +158,68 @@ function minMoves(target, maxDoubles) {
 }
 ```
 
+### Go
+
+> 源码：[2139 Minimum Moves to Reach Target Score.go](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-reach-target-score/description/
+
+func minMoves(target int, maxDoubles int) int {
+	if target == 1 {
+		return 0
+	}
+	if maxDoubles == 0 {
+		return target - 1
+	}
+	if target%2 == 0 && maxDoubles > 0 {
+		return 1 + minMoves(target>>1, maxDoubles-1)
+	}
+	return 1 + minMoves(target-1, maxDoubles)
+}
+```
+
+### Rust
+
+> 源码：[2139 Minimum Moves to Reach Target Score.rs](./2139%20Minimum%20Moves%20to%20Reach%20Target%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-reach-target-score/description/
+
+impl Solution {
+    pub fn min_moves(target: i32, max_doubles: i32) -> i32 {
+        let mut target = target.cast_unsigned();
+        let mut max_doubles = max_doubles.cast_unsigned();
+        let mut result = 0;
+
+        if target > 1 {
+            loop {
+                if max_doubles == 0 {
+                    result += target - 1;
+
+                    break;
+                }
+
+                result += (target & 1) + 1;
+                target >>= 1;
+
+                if target > 1 {
+                    max_doubles -= 1;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2139](https://leetcode.cn/problems/minimum-moves-to-reach-target-score/description/) · [LeetCode #2139](https://leetcode.com/problems/minimum-moves-to-reach-target-score/description/)。

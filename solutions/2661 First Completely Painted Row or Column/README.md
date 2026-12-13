@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-completely-painted-row-or-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-completely-painted-row-or-column/description/) · [源码文件](./2661%20First%20Completely%20Painted%20Row%20or%20Column.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-completely-painted-row-or-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-completely-painted-row-or-column/description/) | 源码：[JavaScript](./2661%20First%20Completely%20Painted%20Row%20or%20Column.js) · [Go](./2661%20First%20Completely%20Painted%20Row%20or%20Column.go) · [Rust](./2661%20First%20Completely%20Painted%20Row%20or%20Column.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2661 First Completely Painted Row or Column.js](./2661%20First%20Completely%20Painted%20Row%20or%20Column.js)
 
 ```javascript
@@ -129,9 +131,76 @@ function firstCompleteIndex(arr, mat) {
 }
 ```
 
+### Go
+
+> 源码：[2661 First Completely Painted Row or Column.go](./2661%20First%20Completely%20Painted%20Row%20or%20Column.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-completely-painted-row-or-column/description/
+
+func firstCompleteIndex(arr []int, mat [][]int) int {
+	m, n := len(mat), len(mat[0])
+	idx := map[int][2]int{}
+	for i := range mat {
+		for j := range mat[i] {
+			idx[mat[i][j]] = [2]int{i, j}
+		}
+	}
+	row := make([]int, m)
+	col := make([]int, n)
+	for k := 0; ; k++ {
+		x := idx[arr[k]]
+		i, j := x[0], x[1]
+		row[i]++
+		col[j]++
+		if row[i] == n || col[j] == m {
+			return k
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2661 First Completely Painted Row or Column.rs](./2661%20First%20Completely%20Painted%20Row%20or%20Column.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-completely-painted-row-or-column/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn first_complete_index(arr: Vec<i32>, mat: Vec<Vec<i32>>) -> i32 {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut idx = HashMap::new();
+        for i in 0..m {
+            for j in 0..n {
+                idx.insert(mat[i][j], [i, j]);
+            }
+        }
+
+        let mut row = vec![0; m];
+        let mut col = vec![0; n];
+        for k in 0..arr.len() {
+            let x = idx.get(&arr[k]).unwrap();
+            let i = x[0];
+            let j = x[1];
+            row[i] += 1;
+            col[j] += 1;
+            if row[i] == n || col[j] == m {
+                return k as i32;
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2661](https://leetcode.cn/problems/first-completely-painted-row-or-column/description/) · [LeetCode #2661](https://leetcode.com/problems/first-completely-painted-row-or-column/description/)。

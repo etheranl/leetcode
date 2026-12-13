@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`动态规划`、`有序集合`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/odd-even-jump/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-even-jump/description/) · [源码文件](./975%20Odd%20Even%20Jump.js)
+> [力扣中文题面](https://leetcode.cn/problems/odd-even-jump/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-even-jump/description/) | 源码：[JavaScript](./975%20Odd%20Even%20Jump.js) · [Go](./975%20Odd%20Even%20Jump.go) · [Rust](./975%20Odd%20Even%20Jump.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[975 Odd Even Jump.js](./975%20Odd%20Even%20Jump.js)
 
 ```javascript
@@ -175,10 +177,114 @@ var oddEvenJumps = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[975 Odd Even Jump.go](./975%20Odd%20Even%20Jump.go)
+
+```go
+// @desc see:https://leetcode.com/problems/odd-even-jump/description/
+
+func oddEvenJumps(arr []int) (ans int) {
+	n := len(arr)
+	rbt := redblacktree.NewWithIntComparator()
+	f := make([][2]int, n)
+	g := make([][2]int, n)
+	for i := n - 1; i >= 0; i-- {
+		if v, ok := rbt.Ceiling(arr[i]); ok {
+			g[i][1] = v.Value.(int)
+		} else {
+			g[i][1] = -1
+		}
+		if v, ok := rbt.Floor(arr[i]); ok {
+			g[i][0] = v.Value.(int)
+		} else {
+			g[i][0] = -1
+		}
+		rbt.Put(arr[i], i)
+	}
+	var dfs func(int, int) int
+	dfs = func(i, k int) int {
+		if i == n-1 {
+			return 1
+		}
+		if g[i][k] == -1 {
+			return 0
+		}
+		if f[i][k] != 0 {
+			return f[i][k]
+		}
+		f[i][k] = dfs(g[i][k], k^1)
+		return f[i][k]
+	}
+	for i := 0; i < n; i++ {
+		if dfs(i, 1) == 1 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[975 Odd Even Jump.rs](./975%20Odd%20Even%20Jump.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/odd-even-jump/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn odd_even_jumps(arr: Vec<i32>) -> i32 {
+        let n: usize = arr.len();
+        let mut f: Vec<Vec<Option<i32>>> = vec![vec![None; 2]; n];
+        let mut g: Vec<Vec<i32>> = vec![vec![-1; 2]; n];
+        let mut tm: BTreeMap<i32, usize> = BTreeMap::new();
+
+        for i in (0..n).rev() {
+            if let Some((_, &v)) = tm.range(arr[i]..).next() {
+                g[i][1] = v as i32;
+            }
+            if let Some((_, &v)) = tm.range(..=arr[i]).next_back() {
+                g[i][0] = v as i32;
+            }
+            tm.insert(arr[i], i);
+        }
+
+        fn dfs(
+            i: usize,
+            k: usize,
+            n: usize,
+            f: &mut Vec<Vec<Option<i32>>>,
+            g: &Vec<Vec<i32>>,
+        ) -> i32 {
+            if i == n - 1 {
+                return 1;
+            }
+            if g[i][k] == -1 {
+                return 0;
+            }
+            if let Some(v) = f[i][k] {
+                return v;
+            }
+            let res = dfs(g[i][k] as usize, k ^ 1, n, f, g);
+            f[i][k] = Some(res);
+            res
+        }
+
+        let mut ans: i32 = 0;
+        for i in 0..n {
+            ans += dfs(i, 1, n, &mut f, &g);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #975](https://leetcode.cn/problems/odd-even-jump/description/) · [LeetCode #975](https://leetcode.com/problems/odd-even-jump/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-caesar-cipher-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-caesar-cipher-pairs/description/) · [源码文件](./3805%20Count%20Caesar%20Cipher%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-caesar-cipher-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-caesar-cipher-pairs/description/) | 源码：[JavaScript](./3805%20Count%20Caesar%20Cipher%20Pairs.js) · [Go](./3805%20Count%20Caesar%20Cipher%20Pairs.go) · [Rust](./3805%20Count%20Caesar%20Cipher%20Pairs.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3805 Count Caesar Cipher Pairs.js](./3805%20Count%20Caesar%20Cipher%20Pairs.js)
 
 ```javascript
@@ -156,9 +158,62 @@ function countPairs(words) {
 }
 ```
 
+### Go
+
+> 源码：[3805 Count Caesar Cipher Pairs.go](./3805%20Count%20Caesar%20Cipher%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-caesar-cipher-pairs/description/
+
+func countPairs(words []string) int64 {
+	cnt := make(map[string]int)
+	var ans int64 = 0
+	for _, s := range words {
+		t := []rune(s)
+		k := 'z' - t[0]
+		for i := 1; i < len(t); i++ {
+			t[i] = 'a' + (t[i]-'a'+k)%26
+		}
+		t[0] = 'z'
+		key := string(t)
+		cnt[key]++
+	}
+	for _, v := range cnt {
+		ans += int64(v) * int64(v-1) / 2
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3805 Count Caesar Cipher Pairs.rs](./3805%20Count%20Caesar%20Cipher%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-caesar-cipher-pairs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_pairs(words: Vec<String>) -> i64 {
+        let mut cnt: HashMap<Vec<u8>, i64> = HashMap::new();
+        for s in words {
+            let mut t = s.into_bytes();
+            let k = b'z' - t[0];
+            for ch in t.iter_mut().skip(1) {
+                *ch = b'a' + (*ch - b'a' + k) % 26;
+            }
+            t[0] = b'z';
+            *cnt.entry(t).or_insert(0) += 1;
+        }
+        cnt.into_values().map(|v| v * (v - 1) / 2).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3805](https://leetcode.cn/problems/count-caesar-cipher-pairs/description/) · [LeetCode #3805](https://leetcode.com/problems/count-caesar-cipher-pairs/description/)。

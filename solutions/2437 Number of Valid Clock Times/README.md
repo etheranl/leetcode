@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-clock-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-clock-times/description/) · [源码文件](./2437%20Number%20of%20Valid%20Clock%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-valid-clock-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-valid-clock-times/description/) | 源码：[JavaScript](./2437%20Number%20of%20Valid%20Clock%20Times.js) · [Go](./2437%20Number%20of%20Valid%20Clock%20Times.go) · [Rust](./2437%20Number%20of%20Valid%20Clock%20Times.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2437 Number of Valid Clock Times.js](./2437%20Number%20of%20Valid%20Clock%20Times.js)
 
 ```javascript
@@ -120,9 +122,68 @@ function countTime(time) {
 }
 ```
 
+### Go
+
+> 源码：[2437 Number of Valid Clock Times.go](./2437%20Number%20of%20Valid%20Clock%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-valid-clock-times/description/
+
+func countTime(time string) int {
+	ans := 0
+	for h := 0; h < 24; h++ {
+		for m := 0; m < 60; m++ {
+			s := fmt.Sprintf("%02d:%02d", h, m)
+			ok := 1
+			for i := 0; i < 5; i++ {
+				if s[i] != time[i] && time[i] != '?' {
+					ok = 0
+					break
+				}
+			}
+			ans += ok
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2437 Number of Valid Clock Times.rs](./2437%20Number%20of%20Valid%20Clock%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-valid-clock-times/description/
+
+impl Solution {
+    pub fn count_time(time: String) -> i32 {
+        let mut ans = 0;
+
+        for i in 0..24 {
+            for j in 0..60 {
+                let mut ok = true;
+                let t = format!("{:02}:{:02}", i, j);
+
+                for (k, ch) in time.chars().enumerate() {
+                    if ch != '?' && ch != t.chars().nth(k).unwrap() {
+                        ok = false;
+                    }
+                }
+
+                if ok {
+                    ans += 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2437](https://leetcode.cn/problems/number-of-valid-clock-times/description/) · [LeetCode #2437](https://leetcode.com/problems/number-of-valid-clock-times/description/)。

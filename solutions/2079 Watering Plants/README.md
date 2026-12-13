@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/watering-plants/description/) · [LeetCode 英文题面](https://leetcode.com/problems/watering-plants/description/) · [源码文件](./2079%20Watering%20Plants.js)
+> [力扣中文题面](https://leetcode.cn/problems/watering-plants/description/) · [LeetCode 英文题面](https://leetcode.com/problems/watering-plants/description/) | 源码：[JavaScript](./2079%20Watering%20Plants.js) · [Go](./2079%20Watering%20Plants.go) · [Rust](./2079%20Watering%20Plants.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2079 Watering Plants.js](./2079%20Watering%20Plants.js)
 
 ```javascript
@@ -157,9 +159,56 @@ function wateringPlants(plants, capacity) {
 }
 ```
 
+### Go
+
+> 源码：[2079 Watering Plants.go](./2079%20Watering%20Plants.go)
+
+```go
+// @desc see:https://leetcode.com/problems/watering-plants/description/
+
+func wateringPlants(plants []int, capacity int) (ans int) {
+	water := capacity
+	for i, p := range plants {
+		if water >= p {
+			water -= p
+			ans++
+		} else {
+			water = capacity - p
+			ans += i*2 + 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2079 Watering Plants.rs](./2079%20Watering%20Plants.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/watering-plants/description/
+
+impl Solution {
+    pub fn watering_plants(plants: Vec<i32>, capacity: i32) -> i32 {
+        let mut ans = 0;
+        let mut water = capacity;
+        for (i, &p) in plants.iter().enumerate() {
+            if water >= p {
+                water -= p;
+                ans += 1;
+            } else {
+                water = capacity - p;
+                ans += (i as i32) * 2 + 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2079](https://leetcode.cn/problems/watering-plants/description/) · [LeetCode #2079](https://leetcode.com/problems/watering-plants/description/)。

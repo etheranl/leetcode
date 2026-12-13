@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/) · [源码文件](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/) | 源码：[JavaScript](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.js) · [Go](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.go) · [Rust](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[103 Binary Tree Zigzag Level Order Traversal.js](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.js)
 
 ```javascript
@@ -121,9 +123,116 @@ var zigzagLevelOrder = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[103 Binary Tree Zigzag Level Order Traversal.go](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func zigzagLevelOrder(root *TreeNode) (ans [][]int) {
+	if root == nil {
+		return
+	}
+	q := []*TreeNode{root}
+	left := true
+	for len(q) > 0 {
+		t := []int{}
+		for n := len(q); n > 0; n-- {
+			node := q[0]
+			q = q[1:]
+			t = append(t, node.Val)
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+		if !left {
+			for i, j := 0, len(t)-1; i < j; i, j = i+1, j-1 {
+				t[i], t[j] = t[j], t[i]
+			}
+		}
+		ans = append(ans, t)
+		left = !left
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[103 Binary Tree Zigzag Level Order Traversal.rs](./103%20Binary%20Tree%20Zigzag%20Level%20Order%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+impl Solution {
+    pub fn zigzag_level_order(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<Vec<i32>> {
+        let mut ans = Vec::new();
+        let mut left = true;
+        if let Some(root_node) = root {
+            let mut q = VecDeque::new();
+            q.push_back(root_node);
+            while !q.is_empty() {
+                let mut t = Vec::new();
+                for _ in 0..q.len() {
+                    if let Some(node) = q.pop_front() {
+                        let node_ref = node.borrow();
+                        t.push(node_ref.val);
+                        if let Some(ref left) = node_ref.left {
+                            q.push_back(Rc::clone(left));
+                        }
+                        if let Some(ref right) = node_ref.right {
+                            q.push_back(Rc::clone(right));
+                        }
+                    }
+                }
+                if !left {
+                    t.reverse();
+                }
+                ans.push(t);
+                left = !left;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #103](https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/description/) · [LeetCode #103](https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/)。

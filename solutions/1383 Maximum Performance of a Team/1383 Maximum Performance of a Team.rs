@@ -1,0 +1,47 @@
+// @desc see:https://leetcode.com/problems/maximum-performance-of-a-team/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_performance(n: i32, speed: Vec<i32>, efficiency: Vec<i32>, k: i32) -> i32 {
+        let _ = n;
+        let k = k.cast_unsigned() as usize;
+
+        let mut items = speed
+            .into_iter()
+            .zip(efficiency)
+            .map(|(s, e)| (s.cast_unsigned(), e.cast_unsigned()))
+            .collect::<Vec<_>>();
+
+        items.sort_unstable_by_key(|&(_, e)| Reverse(e));
+
+        let (left, right) = items.split_at(k);
+        let mut result = 0;
+        let mut heap = Vec::new();
+        let mut speed_sum = 0;
+
+        for &(speed, efficiency) in left {
+            heap.push(Reverse(speed));
+            speed_sum += u64::from(speed);
+            result = result.max(speed_sum * u64::from(efficiency));
+        }
+
+        let mut heap = BinaryHeap::from(heap);
+
+        for &(speed, efficiency) in right {
+            let mut top = heap.peek_mut().unwrap();
+
+            if speed > top.0 {
+                speed_sum += u64::from(speed - top.0);
+                top.0 = speed;
+
+                drop(top);
+
+                result = result.max(speed_sum * u64::from(efficiency));
+            }
+        }
+
+        (result % 1_000_000_007) as _
+    }
+}

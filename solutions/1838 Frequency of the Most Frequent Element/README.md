@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`前缀和`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frequency-of-the-most-frequent-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/) · [源码文件](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/frequency-of-the-most-frequent-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/) | 源码：[JavaScript](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.js) · [Go](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.go) · [Rust](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1838 Frequency of the Most Frequent Element.js](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.js)
 
 ```javascript
@@ -157,9 +159,78 @@ function maxFrequency(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1838 Frequency of the Most Frequent Element.go](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/
+
+func maxFrequency(nums []int, k int) int {
+	n := len(nums)
+	sort.Ints(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	check := func(m int) bool {
+		for i := m; i <= n; i++ {
+			if nums[i-1]*m-(s[i]-s[i-m]) <= k {
+				return true
+			}
+		}
+		return false
+	}
+	l, r := 1, n
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[1838 Frequency of the Most Frequent Element.rs](./1838%20Frequency%20of%20the%20Most%20Frequent%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/
+
+impl Solution {
+    pub fn max_frequency(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut start = 0_usize;
+        let mut sum = 0;
+        let mut result = 0;
+
+        for (i, num) in (1..).zip(&nums) {
+            sum += num;
+
+            while num * (i - start) as i32 - sum > k {
+                sum -= nums[start];
+                start += 1;
+            }
+
+            result = result.max(i - start);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1838](https://leetcode.cn/problems/frequency-of-the-most-frequent-element/description/) · [LeetCode #1838](https://leetcode.com/problems/frequency-of-the-most-frequent-element/description/)。

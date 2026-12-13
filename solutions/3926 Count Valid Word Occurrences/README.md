@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-word-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-word-occurrences/description/) · [源码文件](./3926%20Count%20Valid%20Word%20Occurrences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-word-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-word-occurrences/description/) | 源码：[JavaScript](./3926%20Count%20Valid%20Word%20Occurrences.js) · [Go](./3926%20Count%20Valid%20Word%20Occurrences.go) · [Rust](./3926%20Count%20Valid%20Word%20Occurrences.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3926 Count Valid Word Occurrences.js](./3926%20Count%20Valid%20Word%20Occurrences.js)
 
 ```javascript
@@ -172,9 +174,81 @@ function countWordOccurrences(chunks, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3926 Count Valid Word Occurrences.go](./3926%20Count%20Valid%20Word%20Occurrences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-word-occurrences/description/
+
+func countWordOccurrences(chunks []string, queries []string) []int {
+	s := strings.Join(chunks, "")
+	n := len(s)
+	cnt := make(map[string]int)
+	i := 0
+	for i < n {
+		if s[i] == ' ' || s[i] == '-' {
+			i++
+			continue
+		}
+		j := i
+		for j < n && s[j] != ' ' && (s[j] != '-' || (j+1 < n && s[j+1] != ' ' && s[j+1] != '-')) {
+			j++
+		}
+		cnt[s[i:j]]++
+		i = j
+	}
+	ans := make([]int, len(queries))
+	for k, q := range queries {
+		ans[k] = cnt[q]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3926 Count Valid Word Occurrences.rs](./3926%20Count%20Valid%20Word%20Occurrences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-word-occurrences/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_word_occurrences(chunks: Vec<String>, queries: Vec<String>) -> Vec<i32> {
+        let s: String = chunks.concat();
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut cnt: HashMap<&str, i32> = HashMap::new();
+        let mut i = 0;
+        while i < n {
+            if bytes[i] == b' ' || bytes[i] == b'-' {
+                i += 1;
+                continue;
+            }
+            let mut j = i;
+            while j < n
+                && bytes[j] != b' '
+                && (bytes[j] != b'-'
+                    || (j + 1 < n && bytes[j + 1] != b' ' && bytes[j + 1] != b'-'))
+            {
+                j += 1;
+            }
+            *cnt.entry(&s[i..j]).or_insert(0) += 1;
+            i = j;
+        }
+        queries
+            .iter()
+            .map(|q| *cnt.get(q.as_str()).unwrap_or(&0))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3926](https://leetcode.cn/problems/count-valid-word-occurrences/description/) · [LeetCode #3926](https://leetcode.com/problems/count-valid-word-occurrences/description/)。

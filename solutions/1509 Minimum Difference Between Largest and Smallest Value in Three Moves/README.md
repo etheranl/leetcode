@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/) · [源码文件](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/) | 源码：[JavaScript](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.js) · [Go](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.go) · [Rust](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1509 Minimum Difference Between Largest and Smallest Value in Three Moves.js](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.js)
 
 ```javascript
@@ -125,9 +127,128 @@ var minDifference = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1509 Minimum Difference Between Largest and Smallest Value in Three Moves.go](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/
+
+func minDifference(nums []int) int {
+	n := len(nums)
+	if n < 5 {
+		return 0
+	}
+	sort.Ints(nums)
+	ans := 1 << 60
+	for l := 0; l <= 3; l++ {
+		r := 3 - l
+		ans = min(ans, nums[n-1-r]-nums[l])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1509 Minimum Difference Between Largest and Smallest Value in Three Moves.rs](./1509%20Minimum%20Difference%20Between%20Largest%20and%20Smallest%20Value%20in%20Three%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/
+
+use std::cmp;
+
+impl Solution {
+    fn insert(buffer: &mut [i32; 8], value: i32) {
+        // The first 4 elements are the smallest 4 elements.
+        // The last 4 elements are the largest 4 elements.
+
+        if value < buffer[3] {
+            if value < buffer[2] {
+                buffer[3] = buffer[2];
+
+                if value < buffer[1] {
+                    buffer[2] = buffer[1];
+
+                    if value < buffer[0] {
+                        buffer[1] = buffer[0];
+                        buffer[0] = value;
+                    } else {
+                        buffer[1] = value;
+                    }
+                } else {
+                    buffer[2] = value;
+                }
+            } else {
+                buffer[3] = value;
+            }
+        } else if value > buffer[4] {
+            if value > buffer[5] {
+                buffer[4] = buffer[5];
+
+                if value > buffer[6] {
+                    buffer[5] = buffer[6];
+
+                    if value > buffer[7] {
+                        buffer[6] = buffer[7];
+                        buffer[7] = value;
+                    } else {
+                        buffer[6] = value;
+                    }
+                } else {
+                    buffer[5] = value;
+                }
+            } else {
+                buffer[4] = value;
+            }
+        }
+    }
+
+    pub fn min_difference(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+        let nums = nums.as_mut_slice();
+        let n = nums.len();
+
+        if n < 5 {
+            0
+        } else {
+            let (left, right) = nums.split_at_mut(n.min(8));
+
+            left.sort_unstable();
+
+            let selected = if left.len() == 8 {
+                let elements: &mut [_; 8] = left.try_into().unwrap();
+
+                for &num in &*right {
+                    Self::insert(elements, num);
+                }
+
+                elements
+            } else {
+                left
+            };
+
+            let selected_length = selected.len();
+
+            cmp::min(
+                cmp::min(
+                    selected[selected_length - 4] - selected[0],
+                    selected[selected_length - 3] - selected[1],
+                ),
+                cmp::min(
+                    selected[selected_length - 2] - selected[2],
+                    selected[selected_length - 1] - selected[3],
+                ),
+            )
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1509](https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/) · [LeetCode #1509](https://leetcode.com/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/description/)。

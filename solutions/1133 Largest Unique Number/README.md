@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-unique-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-unique-number/description/) · [源码文件](./1133%20Largest%20Unique%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-unique-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-unique-number/description/) | 源码：[JavaScript](./1133%20Largest%20Unique%20Number.js) · [Go](./1133%20Largest%20Unique%20Number.go) · [Rust](./1133%20Largest%20Unique%20Number.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1133 Largest Unique Number.js](./1133%20Largest%20Unique%20Number.js)
 
 ```javascript
@@ -102,9 +104,56 @@ var largestUniqueNumber = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1133 Largest Unique Number.go](./1133%20Largest%20Unique%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-unique-number/description/
+
+func largestUniqueNumber(nums []int) int {
+	cnt := [1001]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x := 1000; x >= 0; x-- {
+		if cnt[x] == 1 {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1133 Largest Unique Number.rs](./1133%20Largest%20Unique%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-unique-number/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn largest_unique_number(a: Vec<i32>) -> i32 {
+        let mut btm: BTreeMap<i32, i32> = BTreeMap::new();
+        for x in a {
+            *btm.entry(x).or_default() += 1;
+        }
+        for (&k, &v) in btm.iter().rev() {
+            if v == 1 {
+                return k;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1133](https://leetcode.cn/problems/largest-unique-number/description/) · [LeetCode #1133](https://leetcode.com/problems/largest-unique-number/description/)。

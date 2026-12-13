@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/account-balance-after-rounded-purchase/description/) · [LeetCode 英文题面](https://leetcode.com/problems/account-balance-after-rounded-purchase/description/) · [源码文件](./2806%20Account%20Balance%20After%20Rounded%20Purchase.js)
+> [力扣中文题面](https://leetcode.cn/problems/account-balance-after-rounded-purchase/description/) · [LeetCode 英文题面](https://leetcode.com/problems/account-balance-after-rounded-purchase/description/) | 源码：[JavaScript](./2806%20Account%20Balance%20After%20Rounded%20Purchase.js) · [Go](./2806%20Account%20Balance%20After%20Rounded%20Purchase.go) · [Rust](./2806%20Account%20Balance%20After%20Rounded%20Purchase.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2806 Account Balance After Rounded Purchase.js](./2806%20Account%20Balance%20After%20Rounded%20Purchase.js)
 
 ```javascript
@@ -110,9 +112,53 @@ function accountBalanceAfterPurchase(purchaseAmount) {
 }
 ```
 
+### Go
+
+> 源码：[2806 Account Balance After Rounded Purchase.go](./2806%20Account%20Balance%20After%20Rounded%20Purchase.go)
+
+```go
+// @desc see:https://leetcode.com/problems/account-balance-after-rounded-purchase/description/
+
+func accountBalanceAfterPurchase(purchaseAmount int) int {
+	diff, x := 100, 0
+	for y := 100; y >= 0; y -= 10 {
+		t := abs(y - purchaseAmount)
+		if t < diff {
+			diff = t
+			x = y
+		}
+	}
+	return 100 - x
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2806 Account Balance After Rounded Purchase.rs](./2806%20Account%20Balance%20After%20Rounded%20Purchase.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/account-balance-after-rounded-purchase/description/
+
+impl Solution {
+    pub fn account_balance_after_purchase(purchase_amount: i32) -> i32 {
+        let purchase_amount = purchase_amount.cast_unsigned();
+
+        ((104 - purchase_amount) / 10 * 10) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2806](https://leetcode.cn/problems/account-balance-after-rounded-purchase/description/) · [LeetCode #2806](https://leetcode.com/problems/account-balance-after-rounded-purchase/description/)。

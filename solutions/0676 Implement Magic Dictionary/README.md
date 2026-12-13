@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`设计`、`字典树`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-magic-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-magic-dictionary/description/) · [源码文件](./676%20Implement%20Magic%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-magic-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-magic-dictionary/description/) | 源码：[JavaScript](./676%20Implement%20Magic%20Dictionary.js) · [Go](./676%20Implement%20Magic%20Dictionary.go) · [Rust](./676%20Implement%20Magic%20Dictionary.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[676 Implement Magic Dictionary.js](./676%20Implement%20Magic%20Dictionary.js)
 
 ```javascript
@@ -160,9 +162,170 @@ class MagicDictionary {
 }
 ```
 
+### Go
+
+> 源码：[676 Implement Magic Dictionary.go](./676%20Implement%20Magic%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-magic-dictionary/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func NewTrie() *Trie {
+	return &Trie{}
+}
+
+func (t *Trie) Insert(w string) {
+	node := t
+	for _, c := range w {
+		i := c - 'a'
+		if node.children[i] == nil {
+			node.children[i] = NewTrie()
+		}
+		node = node.children[i]
+	}
+	node.isEnd = true
+}
+
+func (t *Trie) Search(w string) bool {
+	var dfs func(int, *Trie, int) bool
+	dfs = func(i int, node *Trie, diff int) bool {
+		if i >= len(w) {
+			return diff == 1 && node.isEnd
+		}
+		j := int(w[i] - 'a')
+		if node.children[j] != nil && dfs(i+1, node.children[j], diff) {
+			return true
+		}
+		if diff == 0 {
+			for k := 0; k < 26; k++ {
+				if k != j && node.children[k] != nil && dfs(i+1, node.children[k], 1) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return dfs(0, t, 0)
+}
+
+type MagicDictionary struct {
+	trie *Trie
+}
+
+func Constructor() MagicDictionary {
+	return MagicDictionary{trie: NewTrie()}
+}
+
+func (md *MagicDictionary) BuildDict(dictionary []string) {
+	for _, w := range dictionary {
+		md.trie.Insert(w)
+	}
+}
+
+func (md *MagicDictionary) Search(searchWord string) bool {
+	return md.trie.Search(searchWord)
+}
+
+/**
+ * Your MagicDictionary object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.BuildDict(dictionary);
+ * param_2 := obj.Search(searchWord);
+ */
+```
+
+### Rust
+
+> 源码：[676 Implement Magic Dictionary.rs](./676%20Implement%20Magic%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-magic-dictionary/description/
+
+struct Trie {
+    children: [Option<Box<Trie>>; 26],
+    is_end: bool,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie {
+            children: Default::default(),
+            is_end: false,
+        }
+    }
+
+    fn insert(&mut self, w: &str) {
+        let mut node = self;
+        for c in w.chars() {
+            let i = (c as usize) - ('a' as usize);
+            if node.children[i].is_none() {
+                node.children[i] = Some(Box::new(Trie::new()));
+            }
+            node = node.children[i].as_mut().unwrap();
+        }
+        node.is_end = true;
+    }
+
+    fn search(&self, w: &str) -> bool {
+        self.dfs(w, 0, 0)
+    }
+
+    fn dfs(&self, w: &str, i: usize, diff: usize) -> bool {
+        if i == w.len() {
+            return diff == 1 && self.is_end;
+        }
+
+        let j = (w.chars().nth(i).unwrap() as usize) - ('a' as usize);
+
+        if let Some(child) = &self.children[j] {
+            if child.dfs(w, i + 1, diff) {
+                return true;
+            }
+        }
+
+        if diff == 0 {
+            for k in 0..26 {
+                if k != j {
+                    if let Some(child) = &self.children[k] {
+                        if child.dfs(w, i + 1, 1) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
+}
+
+struct MagicDictionary {
+    trie: Trie,
+}
+
+impl MagicDictionary {
+    fn new() -> Self {
+        MagicDictionary { trie: Trie::new() }
+    }
+
+    fn build_dict(&mut self, dictionary: Vec<String>) {
+        for w in dictionary {
+            self.trie.insert(&w);
+        }
+    }
+
+    fn search(&self, search_word: String) -> bool {
+        self.trie.search(&search_word)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #676](https://leetcode.cn/problems/implement-magic-dictionary/description/) · [LeetCode #676](https://leetcode.com/problems/implement-magic-dictionary/description/)。

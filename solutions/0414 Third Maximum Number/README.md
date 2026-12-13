@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/third-maximum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/third-maximum-number/description/) · [源码文件](./414%20Third%20Maximum%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/third-maximum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/third-maximum-number/description/) | 源码：[JavaScript](./414%20Third%20Maximum%20Number.js) · [Go](./414%20Third%20Maximum%20Number.go) · [Rust](./414%20Third%20Maximum%20Number.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[414 Third Maximum Number.js](./414%20Third%20Maximum%20Number.js)
 
 ```javascript
@@ -139,9 +141,96 @@ var thirdMax = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[414 Third Maximum Number.go](./414%20Third%20Maximum%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/third-maximum-number/description/
+
+func thirdMax(nums []int) int {
+	m1, m2, m3 := math.MinInt64, math.MinInt64, math.MinInt64
+	for _, num := range nums {
+		if num == m1 || num == m2 || num == m3 {
+			continue
+		}
+		if num > m1 {
+			m3, m2, m1 = m2, m1, num
+		} else if num > m2 {
+			m3, m2 = m2, num
+		} else if num > m3 {
+			m3 = num
+		}
+	}
+	if m3 != math.MinInt64 {
+		return m3
+	}
+	return m1
+}
+```
+
+### Rust
+
+> 源码：[414 Third Maximum Number.rs](./414%20Third%20Maximum%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/third-maximum-number/description/
+
+use std::cmp::Ordering;
+use std::mem;
+
+impl Solution {
+    pub fn third_max(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.into_iter();
+        let mut first = iter.next().unwrap();
+
+        while let Some(mut second) = iter.next() {
+            match second.cmp(&first) {
+                Ordering::Less => {}
+                Ordering::Equal => continue,
+                Ordering::Greater => mem::swap(&mut first, &mut second),
+            }
+
+            while let Some(mut third) = iter.next() {
+                match third.cmp(&second) {
+                    Ordering::Less => {}
+                    Ordering::Equal => continue,
+                    Ordering::Greater => match third.cmp(&first) {
+                        Ordering::Less => mem::swap(&mut second, &mut third),
+                        Ordering::Equal => continue,
+                        Ordering::Greater => third = mem::replace(&mut second, mem::replace(&mut first, third)),
+                    },
+                }
+
+                for num in iter {
+                    if num > third {
+                        match num.cmp(&second) {
+                            Ordering::Less => third = num,
+                            Ordering::Equal => {}
+                            Ordering::Greater => match num.cmp(&first) {
+                                Ordering::Less => third = mem::replace(&mut second, num),
+                                Ordering::Equal => {}
+                                Ordering::Greater => third = mem::replace(&mut second, mem::replace(&mut first, num)),
+                            },
+                        }
+                    }
+                }
+
+                return third;
+            }
+
+            break;
+        }
+
+        first
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #414](https://leetcode.cn/problems/third-maximum-number/description/) · [LeetCode #414](https://leetcode.com/problems/third-maximum-number/description/)。

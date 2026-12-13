@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lemonade-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lemonade-change/description/) · [源码文件](./860%20Lemonade%20Change.js)
+> [力扣中文题面](https://leetcode.cn/problems/lemonade-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lemonade-change/description/) | 源码：[JavaScript](./860%20Lemonade%20Change.js) · [Go](./860%20Lemonade%20Change.go) · [Rust](./860%20Lemonade%20Change.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[860 Lemonade Change.js](./860%20Lemonade%20Change.js)
 
 ```javascript
@@ -138,9 +140,78 @@ function lemonadeChange(bills) {
 }
 ```
 
+### Go
+
+> 源码：[860 Lemonade Change.go](./860%20Lemonade%20Change.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lemonade-change/description/
+
+func lemonadeChange(bills []int) bool {
+	five, ten := 0, 0
+	for _, v := range bills {
+		if v == 5 {
+			five++
+		} else if v == 10 {
+			ten++
+			five--
+		} else {
+			if ten > 0 {
+				ten--
+				five--
+			} else {
+				five -= 3
+			}
+		}
+		if five < 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[860 Lemonade Change.rs](./860%20Lemonade%20Change.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lemonade-change/description/
+
+impl Solution {
+    pub fn lemonade_change(bills: Vec<i32>) -> bool {
+        let (mut five, mut ten) = (0, 0);
+        for bill in bills.iter() {
+            match bill {
+                5 => {
+                    five += 1;
+                }
+                10 => {
+                    five -= 1;
+                    ten += 1;
+                }
+                _ => {
+                    if ten != 0 {
+                        ten -= 1;
+                        five -= 1;
+                    } else {
+                        five -= 3;
+                    }
+                }
+            }
+
+            if five < 0 {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #860](https://leetcode.cn/problems/lemonade-change/description/) · [LeetCode #860](https://leetcode.com/problems/lemonade-change/description/)。

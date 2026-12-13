@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/) · [源码文件](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/) | 源码：[JavaScript](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.js) · [Go](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.go) · [Rust](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3629 Minimum Jumps to Reach End via Prime Teleportation.js](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.js)
 
 ```javascript
@@ -209,9 +211,153 @@ function minJumps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3629 Minimum Jumps to Reach End via Prime Teleportation.go](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/
+
+const mx = 1000001
+
+var factors [mx][]int
+
+func init() {
+	for i := 2; i < mx; i++ {
+		if len(factors[i]) == 0 {
+			for j := i; j < mx; j += i {
+				factors[j] = append(factors[j], i)
+			}
+		}
+	}
+}
+
+func minJumps(nums []int) int {
+	n := len(nums)
+	g := make(map[int][]int)
+	for i, x := range nums {
+		for _, p := range factors[x] {
+			g[p] = append(g[p], i)
+		}
+	}
+	ans := 0
+	vis := make([]bool, n)
+	vis[0] = true
+	q := []int{0}
+	for {
+		nq := []int{}
+		for _, i := range q {
+			if i == n-1 {
+				return ans
+			}
+			idx := append([]int{}, g[nums[i]]...)
+			idx = append(idx, i+1)
+			if i > 0 {
+				idx = append(idx, i-1)
+			}
+			for _, j := range idx {
+				if !vis[j] {
+					vis[j] = true
+					nq = append(nq, j)
+				}
+			}
+			g[nums[i]] = []int{}
+		}
+		q = nq
+		ans++
+	}
+}
+```
+
+### Rust
+
+> 源码：[3629 Minimum Jumps to Reach End via Prime Teleportation.rs](./3629%20Minimum%20Jumps%20to%20Reach%20End%20via%20Prime%20Teleportation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+impl Solution {
+    pub fn min_jumps(nums: Vec<i32>) -> i32 {
+        static SPF: OnceLock<Vec<u32>> = OnceLock::new();
+        let spf = SPF.get_or_init(|| {
+            const MX: usize = 1_000_001;
+            let mut spf = vec![0u32; MX];
+            for i in 2..MX {
+                if spf[i] == 0 {
+                    spf[i] = i as u32;
+                    if i * i < MX {
+                        let mut j = i * i;
+                        while j < MX {
+                            if spf[j] == 0 {
+                                spf[j] = i as u32;
+                            }
+                            j += i;
+                        }
+                    }
+                }
+            }
+            spf
+        });
+
+        let n = nums.len();
+        if n <= 1 {
+            return 0;
+        }
+
+        let mut g: HashMap<usize, Vec<usize>> = HashMap::new();
+        for (i, &x) in nums.iter().enumerate() {
+            let mut t = x as usize;
+            while t > 1 {
+                let p = spf[t] as usize;
+                g.entry(p).or_default().push(i);
+                while t % p == 0 {
+                    t /= p;
+                }
+            }
+        }
+
+        let mut vis = vec![false; n];
+        vis[0] = true;
+        let mut q = vec![0usize];
+        let mut ans = 0;
+
+        while !q.is_empty() {
+            let mut nq = Vec::new();
+            for i in q {
+                if i == n - 1 {
+                    return ans;
+                }
+                if let Some(indices) = g.remove(&(nums[i] as usize)) {
+                    for j in indices {
+                        if !vis[j] {
+                            vis[j] = true;
+                            nq.push(j);
+                        }
+                    }
+                }
+                if i + 1 < n && !vis[i + 1] {
+                    vis[i + 1] = true;
+                    nq.push(i + 1);
+                }
+                if i > 0 && !vis[i - 1] {
+                    vis[i - 1] = true;
+                    nq.push(i - 1);
+                }
+            }
+            q = nq;
+            ans += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3629](https://leetcode.cn/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/) · [LeetCode #3629](https://leetcode.com/problems/minimum-jumps-to-reach-end-via-prime-teleportation/description/)。

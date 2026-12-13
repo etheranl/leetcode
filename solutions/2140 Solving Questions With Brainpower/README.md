@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/solving-questions-with-brainpower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/solving-questions-with-brainpower/description/) · [源码文件](./2140%20Solving%20Questions%20With%20Brainpower.js)
+> [力扣中文题面](https://leetcode.cn/problems/solving-questions-with-brainpower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/solving-questions-with-brainpower/description/) | 源码：[JavaScript](./2140%20Solving%20Questions%20With%20Brainpower.js) · [Go](./2140%20Solving%20Questions%20With%20Brainpower.go) · [Rust](./2140%20Solving%20Questions%20With%20Brainpower.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2140 Solving Questions With Brainpower.js](./2140%20Solving%20Questions%20With%20Brainpower.js)
 
 ```javascript
@@ -144,9 +146,65 @@ function mostPoints(questions) {
 }
 ```
 
+### Go
+
+> 源码：[2140 Solving Questions With Brainpower.go](./2140%20Solving%20Questions%20With%20Brainpower.go)
+
+```go
+// @desc see:https://leetcode.com/problems/solving-questions-with-brainpower/description/
+
+func mostPoints(questions [][]int) int64 {
+	n := len(questions)
+	f := make([]int64, n)
+	var dfs func(int) int64
+	dfs = func(i int) int64 {
+		if i >= n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		p, b := questions[i][0], questions[i][1]
+		f[i] = max(int64(p)+dfs(i+b+1), dfs(i+1))
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2140 Solving Questions With Brainpower.rs](./2140%20Solving%20Questions%20With%20Brainpower.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/solving-questions-with-brainpower/description/
+
+impl Solution {
+    pub fn most_points(questions: Vec<Vec<i32>>) -> i64 {
+        let n = questions.len();
+        let mut f = vec![-1; n];
+
+        fn dfs(i: usize, questions: &Vec<Vec<i32>>, f: &mut Vec<i64>) -> i64 {
+            if i >= questions.len() {
+                return 0;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            let p = questions[i][0] as i64;
+            let b = questions[i][1] as usize;
+            f[i] = (p + dfs(i + b + 1, questions, f)).max(dfs(i + 1, questions, f));
+            f[i]
+        }
+
+        dfs(0, &questions, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2140](https://leetcode.cn/problems/solving-questions-with-brainpower/description/) · [LeetCode #2140](https://leetcode.com/problems/solving-questions-with-brainpower/description/)。

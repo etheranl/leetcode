@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`数学`、`数据流`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/product-of-the-last-k-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/product-of-the-last-k-numbers/description/) · [源码文件](./1352%20Product%20of%20the%20Last%20K%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/product-of-the-last-k-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/product-of-the-last-k-numbers/description/) | 源码：[JavaScript](./1352%20Product%20of%20the%20Last%20K%20Numbers.js) · [Go](./1352%20Product%20of%20the%20Last%20K%20Numbers.go) · [Rust](./1352%20Product%20of%20the%20Last%20K%20Numbers.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1352 Product of the Last K Numbers.js](./1352%20Product%20of%20the%20Last%20K%20Numbers.js)
 
 ```javascript
@@ -132,9 +134,98 @@ class ProductOfNumbers {
 }
 ```
 
+### Go
+
+> 源码：[1352 Product of the Last K Numbers.go](./1352%20Product%20of%20the%20Last%20K%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/product-of-the-last-k-numbers/description/
+
+type ProductOfNumbers struct {
+	s []int
+}
+
+func Constructor() ProductOfNumbers {
+	return ProductOfNumbers{[]int{1}}
+}
+
+func (this *ProductOfNumbers) Add(num int) {
+	if num == 0 {
+		this.s = []int{1}
+		return
+	}
+	this.s = append(this.s, this.s[len(this.s)-1]*num)
+}
+
+func (this *ProductOfNumbers) GetProduct(k int) int {
+	n := len(this.s)
+	if n <= k {
+		return 0
+	}
+	return this.s[len(this.s)-1] / this.s[len(this.s)-k-1]
+}
+
+/**
+ * Your ProductOfNumbers object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Add(num);
+ * param_2 := obj.GetProduct(k);
+ */
+```
+
+### Rust
+
+> 源码：[1352 Product of the Last K Numbers.rs](./1352%20Product%20of%20the%20Last%20K%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/product-of-the-last-k-numbers/description/
+
+use std::num::NonZeroU32;
+
+#[derive(Default)]
+pub struct ProductOfNumbers {
+    data: Vec<NonZeroU32>,
+}
+
+impl ProductOfNumbers {
+    fn new() -> Self {
+        Self::default()
+    }
+
+    fn add(&mut self, num: i32) {
+        let num = num.cast_unsigned();
+
+        if let Some(new_product) = NonZeroU32::new(self.data.last().map_or(num, |product| product.get() * num)) {
+            self.data.push(new_product);
+        } else {
+            self.data.clear();
+        }
+    }
+
+    fn get_product(&self, k: i32) -> i32 {
+        let result = if let Some(&product) = self.data.last() {
+            let k = k.cast_unsigned() as usize;
+
+            if let Some(&prev) = self.data.get((self.data.len() - 1).wrapping_sub(k)) {
+                product.get() / prev
+            } else if k == self.data.len() {
+                product.get()
+            } else {
+                0
+            }
+        } else {
+            0
+        };
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1352](https://leetcode.cn/problems/product-of-the-last-k-numbers/description/) · [LeetCode #1352](https://leetcode.com/problems/product-of-the-last-k-numbers/description/)。

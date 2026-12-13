@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-combination-with-bitwise-and-greater-than-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/description/) · [源码文件](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-combination-with-bitwise-and-greater-than-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/description/) | 源码：[JavaScript](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.js) · [Go](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.go) · [Rust](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2275 Largest Combination With Bitwise AND Greater Than Zero.js](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.js)
 
 ```javascript
@@ -116,9 +118,59 @@ function largestCombination(candidates) {
 }
 ```
 
+### Go
+
+> 源码：[2275 Largest Combination With Bitwise AND Greater Than Zero.go](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/description/
+
+func largestCombination(candidates []int) (ans int) {
+	mx := slices.Max(candidates)
+	m := bits.Len(uint(mx))
+	for i := 0; i < m; i++ {
+		cnt := 0
+		for _, x := range candidates {
+			cnt += (x >> i) & 1
+		}
+		ans = max(ans, cnt)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2275 Largest Combination With Bitwise AND Greater Than Zero.rs](./2275%20Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/description/
+
+use std::num::NonZeroI32;
+
+impl Solution {
+    pub fn largest_combination(candidates: Vec<i32>) -> i32 {
+        let mut result = 0_u32;
+        let mut bits = candidates.iter().fold(0, |bits, x| bits | x);
+
+        while let Some(non_zero_bits) = NonZeroI32::new(bits) {
+            let trailing_zeros = non_zero_bits.trailing_zeros();
+            let probe = 1 << trailing_zeros;
+
+            bits ^= probe;
+
+            result = result.max(candidates.iter().fold(0, |count, &x| count + u32::from(x & probe != 0)));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2275](https://leetcode.cn/problems/largest-combination-with-bitwise-and-greater-than-zero/description/) · [LeetCode #2275](https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/description/)。

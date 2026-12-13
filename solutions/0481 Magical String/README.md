@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/magical-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/magical-string/description/) · [源码文件](./481%20Magical%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/magical-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/magical-string/description/) | 源码：[JavaScript](./481%20Magical%20String.js) · [Go](./481%20Magical%20String.go) · [Rust](./481%20Magical%20String.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[481 Magical String.js](./481%20Magical%20String.js)
 
 ```javascript
@@ -170,9 +172,60 @@ var magicalString = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[481 Magical String.go](./481%20Magical%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/magical-string/description/
+
+func magicalString(n int) (ans int) {
+	s := []int{1, 2, 2}
+	for i := 2; len(s) < n; i++ {
+		pre := s[len(s)-1]
+		cur := 3 - pre
+		for j := 0; j < s[i]; j++ {
+			s = append(s, cur)
+		}
+	}
+	for _, c := range s[:n] {
+		if c == 1 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[481 Magical String.rs](./481%20Magical%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/magical-string/description/
+
+impl Solution {
+    pub fn magical_string(n: i32) -> i32 {
+        let mut s = vec![1, 2, 2];
+        let mut i = 2;
+
+        while s.len() < n as usize {
+            let pre = s[s.len() - 1];
+            let cur = 3 - pre;
+            for _ in 0..s[i] {
+                s.push(cur);
+            }
+            i += 1;
+        }
+
+        s.iter().take(n as usize).filter(|&&x| x == 1).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #481](https://leetcode.cn/problems/magical-string/description/) · [LeetCode #481](https://leetcode.com/problems/magical-string/description/)。

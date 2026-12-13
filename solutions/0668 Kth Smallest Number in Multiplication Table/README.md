@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-number-in-multiplication-table/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/description/) · [源码文件](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-number-in-multiplication-table/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/description/) | 源码：[JavaScript](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.js) · [Go](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.go) · [Rust](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[668 Kth Smallest Number in Multiplication Table.js](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.js)
 
 ```javascript
@@ -122,10 +124,81 @@ var findKthNumber = function(m, n, k) {
 };
 ```
 
+### Go
+
+> 源码：[668 Kth Smallest Number in Multiplication Table.go](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/description/
+
+func findKthNumber(m int, n int, k int) int {
+	left, right := 1, m*n
+	for left < right {
+		mid := (left + right) >> 1
+		cnt := 0
+		for i := 1; i <= m; i++ {
+			cnt += min(mid/i, n)
+		}
+		if cnt >= k {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[668 Kth Smallest Number in Multiplication Table.rs](./668%20Kth%20Smallest%20Number%20in%20Multiplication%20Table.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/description/
+
+impl Solution {
+    fn check(m: u32, n: u32, k: u32, x: u32) -> bool {
+        let top_rows = x / n;
+        let mut count = n * top_rows;
+
+        for i in (top_rows + 1)..=m.min(x) {
+            count += x / i;
+        }
+
+        count < k
+    }
+
+    pub fn find_kth_number(m: i32, n: i32, k: i32) -> i32 {
+        let m = m.cast_unsigned();
+        let n = n.cast_unsigned();
+        let k = k.cast_unsigned();
+        let (m, n) = if n < m { (n, m) } else { (m, n) };
+
+        assert!(n != 0);
+
+        let mut left = 1;
+        let mut right = m * n;
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::check(m, n, k, middle) {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #668](https://leetcode.cn/problems/kth-smallest-number-in-multiplication-table/description/) · [LeetCode #668](https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/description/)。

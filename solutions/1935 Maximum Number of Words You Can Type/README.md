@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-words-you-can-type/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-words-you-can-type/description/) · [源码文件](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-words-you-can-type/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-words-you-can-type/description/) | 源码：[JavaScript](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.js) · [Go](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.go) · [Rust](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1935 Maximum Number of Words You Can Type.js](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.js)
 
 ```javascript
@@ -130,9 +132,63 @@ function canBeTypedWords(text, brokenLetters) {
 }
 ```
 
+### Go
+
+> 源码：[1935 Maximum Number of Words You Can Type.go](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-words-you-can-type/description/
+
+func canBeTypedWords(text string, brokenLetters string) (ans int) {
+	s := [26]bool{}
+	for _, c := range brokenLetters {
+		s[c-'a'] = true
+	}
+	for _, w := range strings.Split(text, " ") {
+		for _, c := range w {
+			if s[c-'a'] {
+				ans--
+				break
+			}
+		}
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1935 Maximum Number of Words You Can Type.rs](./1935%20Maximum%20Number%20of%20Words%20You%20Can%20Type.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-words-you-can-type/description/
+
+impl Solution {
+    pub fn can_be_typed_words(text: String, broken_letters: String) -> i32 {
+        let mut s = vec![false; 26];
+        for c in broken_letters.chars() {
+            s[(c as usize) - ('a' as usize)] = true;
+        }
+        let mut ans = 0;
+        let words = text.split_whitespace();
+        for w in words {
+            for c in w.chars() {
+                if s[(c as usize) - ('a' as usize)] {
+                    ans -= 1;
+                    break;
+                }
+            }
+            ans += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1935](https://leetcode.cn/problems/maximum-number-of-words-you-can-type/description/) · [LeetCode #1935](https://leetcode.com/problems/maximum-number-of-words-you-can-type/description/)。

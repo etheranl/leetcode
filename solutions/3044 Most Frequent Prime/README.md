@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`枚举`、`矩阵`、`数论`、`素性测试`、`筛法`、`素数筛法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-frequent-prime/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-prime/description/) · [源码文件](./3044%20Most%20Frequent%20Prime.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-frequent-prime/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-prime/description/) | 源码：[JavaScript](./3044%20Most%20Frequent%20Prime.js) · [Go](./3044%20Most%20Frequent%20Prime.go) · [Rust](./3044%20Most%20Frequent%20Prime.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3044 Most Frequent Prime.js](./3044%20Most%20Frequent%20Prime.js)
 
 ```javascript
@@ -191,9 +193,119 @@ function mostFrequentPrime(mat) {
 }
 ```
 
+### Go
+
+> 源码：[3044 Most Frequent Prime.go](./3044%20Most%20Frequent%20Prime.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-frequent-prime/description/
+
+func mostFrequentPrime(mat [][]int) int {
+	m, n := len(mat), len(mat[0])
+	cnt := make(map[int]int)
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			for a := -1; a <= 1; a++ {
+				for b := -1; b <= 1; b++ {
+					if a == 0 && b == 0 {
+						continue
+					}
+					x, y, v := i+a, j+b, mat[i][j]
+					for x >= 0 && x < m && y >= 0 && y < n {
+						v = v*10 + mat[x][y]
+						if isPrime(v) {
+							cnt[v]++
+						}
+						x += a
+						y += b
+					}
+				}
+			}
+		}
+	}
+	ans, mx := -1, 0
+	for v, x := range cnt {
+		if mx < x || (mx == x && ans < v) {
+			mx = x
+			ans = v
+		}
+	}
+	return ans
+}
+
+func isPrime(n int) bool {
+	for i := 2; i <= n/i; i++ {
+		if n%i == 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3044 Most Frequent Prime.rs](./3044%20Most%20Frequent%20Prime.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-frequent-prime/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn most_frequent_prime(mat: Vec<Vec<i32>>) -> i32 {
+        fn is_prime(n: i32) -> bool {
+            let mut i = 2;
+            while i * i <= n {
+                if n % i == 0 {
+                    return false;
+                }
+                i += 1;
+            }
+            true
+        }
+
+        let m = mat.len() as isize;
+        let n = mat[0].len() as isize;
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for i in 0..m {
+            for j in 0..n {
+                for a in -1..=1 {
+                    for b in -1..=1 {
+                        if a == 0 && b == 0 {
+                            continue;
+                        }
+                        let mut x = i + a;
+                        let mut y = j + b;
+                        let mut v = mat[i as usize][j as usize];
+                        while x >= 0 && x < m && y >= 0 && y < n {
+                            v = v * 10 + mat[x as usize][y as usize];
+                            if is_prime(v) {
+                                *cnt.entry(v).or_insert(0) += 1;
+                            }
+                            x += a;
+                            y += b;
+                        }
+                    }
+                }
+            }
+        }
+        let mut ans = -1;
+        let mut mx = 0;
+        for (v, c) in cnt {
+            if c > mx || (c == mx && v > ans) {
+                mx = c;
+                ans = v;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3044](https://leetcode.cn/problems/most-frequent-prime/description/) · [LeetCode #3044](https://leetcode.com/problems/most-frequent-prime/description/)。

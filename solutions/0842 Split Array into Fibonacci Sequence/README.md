@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-into-fibonacci-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-into-fibonacci-sequence/description/) · [源码文件](./842%20Split%20Array%20into%20Fibonacci%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-into-fibonacci-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-into-fibonacci-sequence/description/) | 源码：[JavaScript](./842%20Split%20Array%20into%20Fibonacci%20Sequence.js) · [Go](./842%20Split%20Array%20into%20Fibonacci%20Sequence.go) · [Rust](./842%20Split%20Array%20into%20Fibonacci%20Sequence.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[842 Split Array into Fibonacci Sequence.js](./842%20Split%20Array%20into%20Fibonacci%20Sequence.js)
 
 ```javascript
@@ -139,10 +141,179 @@ var splitIntoFibonacci = function(num) {
 };
 ```
 
+### Go
+
+> 源码：[842 Split Array into Fibonacci Sequence.go](./842%20Split%20Array%20into%20Fibonacci%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-into-fibonacci-sequence/description/
+
+func splitIntoFibonacci(num string) []int {
+	n := len(num)
+	ans := []int{}
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i == n {
+			return len(ans) > 2
+		}
+		x := 0
+		for j := i; j < n; j++ {
+			if j > i && num[i] == '0' {
+				break
+			}
+			x = x*10 + int(num[j]-'0')
+			if x > math.MaxInt32 || (len(ans) > 1 && x > ans[len(ans)-1]+ans[len(ans)-2]) {
+				break
+			}
+			if len(ans) < 2 || x == ans[len(ans)-1]+ans[len(ans)-2] {
+				ans = append(ans, x)
+				if dfs(j + 1) {
+					return true
+				}
+				ans = ans[:len(ans)-1]
+			}
+		}
+		return false
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[842 Split Array into Fibonacci Sequence.rs](./842%20Split%20Array%20into%20Fibonacci%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-into-fibonacci-sequence/description/
+
+impl Solution {
+    fn iter_integer_prefixes(first: u8, s: &[u8], mut callback: impl FnMut(i32, &[u8]) -> bool) -> bool {
+        if first == 0 {
+            return callback(0, s);
+        }
+
+        let mut iter = s.iter();
+        let mut value = i32::from(first);
+
+        loop {
+            if callback(value, iter.as_slice()) {
+                return true;
+            }
+
+            if let Some(next_value) = iter
+                .next()
+                .and_then(|&digit| value.checked_mul(10)?.checked_add(digit.into()))
+            {
+                value = next_value;
+            } else {
+                break;
+            }
+        }
+
+        false
+    }
+
+    fn get_digits(mut x: i32, buffer: &mut [u8; 10]) -> &[u8] {
+        let mut i = 10;
+
+        while x != 0 {
+            i -= 1;
+            buffer[i] = (x % 10) as _;
+            x /= 10;
+        }
+
+        if i == 10 {
+            i = 9;
+            buffer[i] = 0;
+        }
+
+        &buffer[i..]
+    }
+
+    fn check(mut first: i32, mut second: i32, mut s: &[u8], buffer: &mut [u8; 10], result: &mut Vec<i32>) -> bool {
+        if let Some(third) = first.checked_add(second) {
+            let mut digits = Self::get_digits(third, buffer);
+
+            if s.starts_with(digits) {
+                result.push(third);
+                first = second;
+                second = third;
+                s = &s[digits.len()..];
+
+                loop {
+                    if s.is_empty() {
+                        return true;
+                    }
+
+                    if let Some(third) = first.checked_add(second) {
+                        digits = Self::get_digits(third, buffer);
+
+                        if s.starts_with(digits) {
+                            result.push(third);
+                            first = second;
+                            second = third;
+                            s = &s[digits.len()..];
+                        } else {
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        result.truncate(2);
+
+        false
+    }
+
+    pub fn split_into_fibonacci(num: String) -> Vec<i32> {
+        let mut num = num.into_bytes();
+
+        for digit in &mut num {
+            *digit -= b'0';
+        }
+
+        let mut result = Vec::new();
+        let mut buffer = [0_u8; 10];
+        let (&digit_1, rest) = num.split_first().unwrap();
+
+        Self::iter_integer_prefixes(digit_1, rest, |first, s| {
+            s.split_first().is_some_and(|(&digit_2, rest)| {
+                result.push(first);
+
+                let success = Self::iter_integer_prefixes(digit_2, rest, |second, s| {
+                    result.push(second);
+
+                    let success = Self::check(first, second, s, &mut buffer, &mut result);
+
+                    if !success {
+                        result.pop();
+                    }
+
+                    success
+                });
+
+                if !success {
+                    result.pop();
+                }
+
+                success
+            })
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #842](https://leetcode.cn/problems/split-array-into-fibonacci-sequence/description/) · [LeetCode #842](https://leetcode.com/problems/split-array-into-fibonacci-sequence/description/)。

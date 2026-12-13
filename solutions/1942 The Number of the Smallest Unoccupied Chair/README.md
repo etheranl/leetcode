@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/description/) · [源码文件](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/description/) | 源码：[JavaScript](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.js) · [Go](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.go) · [Rust](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1942 The Number of the Smallest Unoccupied Chair.js](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.js)
 
 ```javascript
@@ -166,9 +168,194 @@ var smallestChair = function(times, targetFriend) {
 };
 ```
 
+### Go
+
+> 源码：[1942 The Number of the Smallest Unoccupied Chair.go](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/description/
+
+func smallestChair(times [][]int, targetFriend int) int {
+	idle := hp{}
+	busy := hp2{}
+	for i := range times {
+		times[i] = append(times[i], i)
+		heap.Push(&idle, i)
+	}
+	sort.Slice(times, func(i, j int) bool { return times[i][0] < times[j][0] })
+	for _, e := range times {
+		arrival, leaving, i := e[0], e[1], e[2]
+		for len(busy) > 0 && busy[0].t <= arrival {
+			heap.Push(&idle, heap.Pop(&busy).(pair).i)
+		}
+		j := heap.Pop(&idle).(int)
+		if i == targetFriend {
+			return j
+		}
+		heap.Push(&busy, pair{leaving, j})
+	}
+	return -1
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+type pair struct{ t, i int }
+type hp2 []pair
+
+func (h hp2) Len() int           { return len(h) }
+func (h hp2) Less(i, j int) bool { return h[i].t < h[j].t || (h[i].t == h[j].t && h[i].i < h[j].i) }
+func (h hp2) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp2) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp2) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1942 The Number of the Smallest Unoccupied Chair.rs](./1942%20The%20Number%20of%20the%20Smallest%20Unoccupied%20Chair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::BinaryHeap;
+use std::mem;
+
+struct Item {
+    leaving: u32,
+    chair: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.leaving.cmp(&self.leaving)
+    }
+}
+
+struct Allocator {
+    occupied: BinaryHeap<Item>,
+    idle: BinaryHeap<Reverse<u32>>,
+    prev_idle: u32,
+}
+
+impl Allocator {
+    fn allocate(&mut self, arrival: u32) -> u32 {
+        while let Some(&Item { leaving, chair }) = self.occupied.peek() {
+            if leaving <= arrival {
+                self.occupied.pop();
+
+                if chair == self.prev_idle {
+                    self.prev_idle = self.prev_idle.wrapping_sub(1);
+                } else {
+                    self.idle.push(Reverse(chair));
+                }
+            } else {
+                break;
+            }
+        }
+
+        if let Some(Reverse(chair)) = self.idle.pop() {
+            chair
+        } else {
+            self.prev_idle = self.prev_idle.wrapping_add(1);
+
+            self.prev_idle
+        }
+    }
+}
+
+impl Default for Allocator {
+    fn default() -> Self {
+        Self {
+            occupied: BinaryHeap::new(),
+            idle: BinaryHeap::new(),
+            prev_idle: u32::MAX,
+        }
+    }
+}
+
+impl Solution {
+    fn partition<T>(values: &mut [T], mut f: impl FnMut(&T) -> bool) -> usize {
+        let mut result = 0;
+        let mut iter = values.iter_mut();
+
+        'outer: while let Some(left) = iter.next() {
+            if !f(left) {
+                loop {
+                    if let Some(right) = iter.next_back() {
+                        if f(right) {
+                            mem::swap(left, right);
+
+                            break;
+                        }
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+
+            result += 1;
+        }
+
+        result
+    }
+
+    pub fn smallest_chair(times: Vec<Vec<i32>>, target_friend: i32) -> i32 {
+        let mut times = times
+            .into_iter()
+            .map(|time| {
+                let [arrival, leaving] = time.try_into().ok().unwrap();
+
+                (arrival.cast_unsigned(), leaving.cast_unsigned())
+            })
+            .collect::<Box<_>>();
+
+        let target_friend = target_friend.cast_unsigned() as usize;
+        let target_arrival = times[target_friend].0;
+        let split = Self::partition(&mut times, |&(arrival_time, _)| arrival_time < target_arrival);
+        let times = &mut times[..split];
+
+        times.sort_unstable_by_key(|&(arrival_time, _)| arrival_time);
+
+        let mut allocator = Allocator::default();
+
+        for &(arrival, leaving) in &*times {
+            let chair = allocator.allocate(arrival);
+
+            allocator.occupied.push(Item { leaving, chair });
+        }
+
+        allocator.allocate(target_arrival) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1942](https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/description/) · [LeetCode #1942](https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/description/)。

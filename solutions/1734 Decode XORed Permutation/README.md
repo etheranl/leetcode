@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-xored-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-xored-permutation/description/) · [源码文件](./1734%20Decode%20XORed%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-xored-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-xored-permutation/description/) | 源码：[JavaScript](./1734%20Decode%20XORed%20Permutation.js) · [Go](./1734%20Decode%20XORed%20Permutation.go) · [Rust](./1734%20Decode%20XORed%20Permutation.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1734 Decode XORed Permutation.js](./1734%20Decode%20XORed%20Permutation.js)
 
 ```javascript
@@ -116,10 +118,66 @@ var decode = function(encoded) {
 };
 ```
 
+### Go
+
+> 源码：[1734 Decode XORed Permutation.go](./1734%20Decode%20XORed%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-xored-permutation/description/
+
+func decode(encoded []int) []int {
+	n := len(encoded) + 1
+	a, b := 0, 0
+	for i := 0; i < n-1; i += 2 {
+		a ^= encoded[i]
+	}
+	for i := 1; i <= n; i++ {
+		b ^= i
+	}
+	perm := make([]int, n)
+	perm[n-1] = a ^ b
+	for i := n - 2; i >= 0; i-- {
+		perm[i] = encoded[i] ^ perm[i+1]
+	}
+	return perm
+}
+```
+
+### Rust
+
+> 源码：[1734 Decode XORed Permutation.rs](./1734%20Decode%20XORed%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-xored-permutation/description/
+
+impl Solution {
+    pub fn decode(encoded: Vec<i32>) -> Vec<i32> {
+        let n = encoded.len() as i32 + 1;
+        let total_xor = i32::from(n & 3 == 1); // Calculates `1 ^ 2 ^ 3 ^ ... ^ n` where `n` is odd.
+        let rest_xor = encoded[1..].iter().step_by(2).fold(0, |x, i| x ^ i);
+        let mut next = total_xor ^ rest_xor;
+
+        let mut result = encoded;
+
+        for target in &mut result {
+            let new_next = next ^ *target;
+
+            *target = next;
+            next = new_next;
+        }
+
+        result.push(next);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1734](https://leetcode.cn/problems/decode-xored-permutation/description/) · [LeetCode #1734](https://leetcode.com/problems/decode-xored-permutation/description/)。

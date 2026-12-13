@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-penalty-for-a-shop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-penalty-for-a-shop/description/) · [源码文件](./2483%20Minimum%20Penalty%20for%20a%20Shop.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-penalty-for-a-shop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-penalty-for-a-shop/description/) | 源码：[JavaScript](./2483%20Minimum%20Penalty%20for%20a%20Shop.js) · [Go](./2483%20Minimum%20Penalty%20for%20a%20Shop.go) · [Rust](./2483%20Minimum%20Penalty%20for%20a%20Shop.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2483 Minimum Penalty for a Shop.js](./2483%20Minimum%20Penalty%20for%20a%20Shop.js)
 
 ```javascript
@@ -145,9 +147,68 @@ function bestClosingTime(customers) {
 }
 ```
 
+### Go
+
+> 源码：[2483 Minimum Penalty for a Shop.go](./2483%20Minimum%20Penalty%20for%20a%20Shop.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-penalty-for-a-shop/description/
+
+func bestClosingTime(customers string) int {
+	ans := 0
+	cost := strings.Count(customers, "Y")
+	mn := cost
+	for j := 1; j <= len(customers); j++ {
+		c := customers[j-1]
+		if c == 'N' {
+			cost++
+		} else {
+			cost--
+		}
+		if cost < mn {
+			ans = j
+			mn = cost
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2483 Minimum Penalty for a Shop.rs](./2483%20Minimum%20Penalty%20for%20a%20Shop.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-penalty-for-a-shop/description/
+
+impl Solution {
+    pub fn best_closing_time(customers: String) -> i32 {
+        let bytes = customers.as_bytes();
+
+        let mut cost: i32 = bytes.iter().filter(|&&c| c == b'Y').count() as i32;
+        let mut mn = cost;
+        let mut ans: i32 = 0;
+
+        for j in 1..=bytes.len() {
+            let c = bytes[j - 1];
+            if c == b'N' {
+                cost += 1;
+            } else {
+                cost -= 1;
+            }
+            if cost < mn {
+                mn = cost;
+                ans = j as i32;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2483](https://leetcode.cn/problems/minimum-penalty-for-a-shop/description/) · [LeetCode #2483](https://leetcode.com/problems/minimum-penalty-for-a-shop/description/)。

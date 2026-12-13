@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-relative-loss-after-buying-chocolates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-relative-loss-after-buying-chocolates/description/) · [源码文件](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-relative-loss-after-buying-chocolates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-relative-loss-after-buying-chocolates/description/) | 源码：[JavaScript](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.js) · [Go](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.go) · [Rust](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2819 Minimum Relative Loss After Buying Chocolates.js](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.js)
 
 ```javascript
@@ -178,9 +180,90 @@ function minimumRelativeLosses(prices, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2819 Minimum Relative Loss After Buying Chocolates.go](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-relative-loss-after-buying-chocolates/description/
+
+func minimumRelativeLosses(prices []int, queries [][]int) []int64 {
+	n := len(prices)
+	sort.Ints(prices)
+	s := make([]int, n+1)
+	for i, x := range prices {
+		s[i+1] = s[i] + x
+	}
+	f := func(k, m int) int {
+		l, r := 0, sort.Search(n, func(i int) bool { return prices[i] > k })
+		if r > m {
+			r = m
+		}
+		for l < r {
+			mid := (l + r) >> 1
+			right := m - mid
+			if prices[mid] < 2*k-prices[n-right] {
+				l = mid + 1
+			} else {
+				r = mid
+			}
+		}
+		return l
+	}
+	ans := make([]int64, len(queries))
+	for i, q := range queries {
+		k, m := q[0], q[1]
+		l := f(k, m)
+		r := m - l
+		ans[i] = int64(s[l] + 2*k*r - (s[n] - s[n-r]))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2819 Minimum Relative Loss After Buying Chocolates.rs](./2819%20Minimum%20Relative%20Loss%20After%20Buying%20Chocolates.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-relative-loss-after-buying-chocolates/description/
+
+impl Solution {
+    pub fn minimum_relative_losses(mut prices: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i64> {
+        let n = prices.len();
+        prices.sort_unstable();
+        let mut s = vec![0i64; n + 1];
+        for (i, &x) in prices.iter().enumerate() {
+            s[i + 1] = s[i] + x as i64;
+        }
+        queries
+            .into_iter()
+            .map(|q| {
+                let k = q[0];
+                let m = q[1] as usize;
+                let mut l = 0;
+                let mut r = prices.partition_point(|&p| p <= k).min(m);
+                let k64 = k as i64;
+                while l < r {
+                    let mid = (l + r) >> 1;
+                    let right = m - mid;
+                    if (prices[mid] as i64) < 2 * k64 - (prices[n - right] as i64) {
+                        l = mid + 1;
+                    } else {
+                        r = mid;
+                    }
+                }
+                let right = m - l;
+                s[l] + 2 * k64 * (right as i64) - (s[n] - s[n - right])
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2819](https://leetcode.cn/problems/minimum-relative-loss-after-buying-chocolates/description/) · [LeetCode #2819](https://leetcode.com/problems/minimum-relative-loss-after-buying-chocolates/description/)。

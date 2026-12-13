@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encode-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-number/description/) · [源码文件](./1256%20Encode%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/encode-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-number/description/) | 源码：[JavaScript](./1256%20Encode%20Number.js) · [Go](./1256%20Encode%20Number.go) · [Rust](./1256%20Encode%20Number.rs)
 
 ## 题目描述
 
@@ -70,6 +70,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1256 Encode Number.js](./1256%20Encode%20Number.js)
 
 ```javascript
@@ -84,9 +86,38 @@ function encode(num) {
 }
 ```
 
+### Go
+
+> 源码：[1256 Encode Number.go](./1256%20Encode%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encode-number/description/
+
+func encode(num int) string {
+	num++
+	s := strconv.FormatInt(int64(num), 2)
+	return s[1:]
+}
+```
+
+### Rust
+
+> 源码：[1256 Encode Number.rs](./1256%20Encode%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encode-number/description/
+
+impl Solution {
+    pub fn encode(num: i32) -> String {
+        format!("{:b}", num + 1)[1..].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1256](https://leetcode.cn/problems/encode-number/description/) · [LeetCode #1256](https://leetcode.com/problems/encode-number/description/)。

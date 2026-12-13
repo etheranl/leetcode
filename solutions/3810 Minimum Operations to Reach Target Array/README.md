@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reach-target-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reach-target-array/description/) · [源码文件](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reach-target-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reach-target-array/description/) | 源码：[JavaScript](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.js) · [Go](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.go) · [Rust](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3810 Minimum Operations to Reach Target Array.js](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.js)
 
 ```javascript
@@ -154,9 +156,53 @@ function minOperations(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[3810 Minimum Operations to Reach Target Array.go](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reach-target-array/description/
+
+func minOperations(nums []int, target []int) int {
+	s := make(map[int]struct{})
+	for i := 0; i < len(nums); i++ {
+		if nums[i] != target[i] {
+			s[nums[i]] = struct{}{}
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[3810 Minimum Operations to Reach Target Array.rs](./3810%20Minimum%20Operations%20to%20Reach%20Target%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reach-target-array/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, target: Vec<i32>) -> i32 {
+        let iter = nums.iter().zip(&target);
+        let mut set = HashSet::with_capacity(iter.len());
+
+        set.extend(
+            nums.iter()
+                .zip(&target)
+                .filter_map(|(&num, &target)| (num != target).then_some(num)),
+        );
+
+        set.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3810](https://leetcode.cn/problems/minimum-operations-to-reach-target-array/description/) · [LeetCode #3810](https://leetcode.com/problems/minimum-operations-to-reach-target-array/description/)。

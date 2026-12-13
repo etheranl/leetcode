@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finding-the-users-active-minutes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-users-active-minutes/description/) · [源码文件](./1817%20Finding%20the%20Users%20Active%20Minutes.js)
+> [力扣中文题面](https://leetcode.cn/problems/finding-the-users-active-minutes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-users-active-minutes/description/) | 源码：[JavaScript](./1817%20Finding%20the%20Users%20Active%20Minutes.js) · [Go](./1817%20Finding%20the%20Users%20Active%20Minutes.go) · [Rust](./1817%20Finding%20the%20Users%20Active%20Minutes.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1817 Finding the Users Active Minutes.js](./1817%20Finding%20the%20Users%20Active%20Minutes.js)
 
 ```javascript
@@ -122,9 +124,72 @@ function findingUsersActiveMinutes(logs, k) {
 }
 ```
 
+### Go
+
+> 源码：[1817 Finding the Users Active Minutes.go](./1817%20Finding%20the%20Users%20Active%20Minutes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finding-the-users-active-minutes/description/
+
+func findingUsersActiveMinutes(logs [][]int, k int) []int {
+	d := map[int]map[int]bool{}
+	for _, log := range logs {
+		i, t := log[0], log[1]
+		if _, ok := d[i]; !ok {
+			d[i] = make(map[int]bool)
+		}
+		d[i][t] = true
+	}
+	ans := make([]int, k)
+	for _, ts := range d {
+		ans[len(ts)-1]++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1817 Finding the Users Active Minutes.rs](./1817%20Finding%20the%20Users%20Active%20Minutes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finding-the-users-active-minutes/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn finding_users_active_minutes(logs: Vec<Vec<i32>>, k: i32) -> Vec<i32> {
+        let mut users = HashMap::<i32, HashSet<_>>::new();
+
+        for log in logs {
+            let [id, time] = log.try_into().ok().unwrap();
+
+            match users.entry(id) {
+                Entry::Occupied(entry) => {
+                    entry.into_mut().insert(time);
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(HashSet::from([time]));
+                }
+            }
+        }
+
+        let mut result = vec![0; k.cast_unsigned() as usize];
+
+        for (_, times) in users {
+            result[times.len() - 1] += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1817](https://leetcode.cn/problems/finding-the-users-active-minutes/description/) · [LeetCode #1817](https://leetcode.com/problems/finding-the-users-active-minutes/description/)。

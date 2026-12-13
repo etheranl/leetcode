@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-closed-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-closed-islands/description/) · [源码文件](./1254%20Number%20of%20Closed%20Islands.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-closed-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-closed-islands/description/) | 源码：[JavaScript](./1254%20Number%20of%20Closed%20Islands.js) · [Go](./1254%20Number%20of%20Closed%20Islands.go) · [Rust](./1254%20Number%20of%20Closed%20Islands.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1254 Number of Closed Islands.js](./1254%20Number%20of%20Closed%20Islands.js)
 
 ```javascript
@@ -172,9 +174,108 @@ function closedIsland(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1254 Number of Closed Islands.go](./1254%20Number%20of%20Closed%20Islands.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-closed-islands/description/
+
+func closedIsland(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		res := 1
+		if i == 0 || i == m-1 || j == 0 || j == n-1 {
+			res = 0
+		}
+		grid[i][j] = 1
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 0 {
+				res &= dfs(x, y)
+			}
+		}
+		return res
+	}
+	for i, row := range grid {
+		for j, v := range row {
+			if v == 0 {
+				ans += dfs(i, j)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1254 Number of Closed Islands.rs](./1254%20Number%20of%20Closed%20Islands.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-closed-islands/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn closed_island(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut queue = VecDeque::new();
+        let mut result = 0;
+
+        for y in 0..rows {
+            for x in 0..columns {
+                if let state @ 0 = &mut grid[y][x] {
+                    *state = 1;
+
+                    let mut node = (y, x);
+                    let mut on_border = false;
+
+                    loop {
+                        for next in [
+                            (node.0.wrapping_sub(1), node.1),
+                            (node.0, node.1.wrapping_sub(1)),
+                            (node.0, node.1 + 1),
+                            (node.0 + 1, node.1),
+                        ] {
+                            if let Some(next_state) = grid.get_mut(next.0).and_then(|row| row.get_mut(next.1)) {
+                                if *next_state == 0 {
+                                    *next_state = 1;
+
+                                    queue.push_back(next);
+                                }
+                            } else {
+                                on_border = true;
+                            }
+                        }
+
+                        if let Some(next) = queue.pop_front() {
+                            node = next;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if !on_border {
+                        result += 1;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1254](https://leetcode.cn/problems/number-of-closed-islands/description/) · [LeetCode #1254](https://leetcode.com/problems/number-of-closed-islands/description/)。

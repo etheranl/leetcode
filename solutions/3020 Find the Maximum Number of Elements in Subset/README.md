@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-elements-in-subset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/description/) · [源码文件](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-number-of-elements-in-subset/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/description/) | 源码：[JavaScript](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.js) · [Go](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.go) · [Rust](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3020 Find the Maximum Number of Elements in Subset.js](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.js)
 
 ```javascript
@@ -126,9 +128,77 @@ function maximumLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3020 Find the Maximum Number of Elements in Subset.go](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/description/
+
+func maximumLength(nums []int) (ans int) {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	ans = cnt[1] - (cnt[1]%2 ^ 1)
+	delete(cnt, 1)
+	for x := range cnt {
+		t := 0
+		for cnt[x] > 1 {
+			x = x * x
+			t += 2
+		}
+		if cnt[x] > 0 {
+			t += 1
+		} else {
+			t -= 1
+		}
+		ans = max(ans, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3020 Find the Maximum Number of Elements in Subset.rs](./3020%20Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn maximum_length(nums: Vec<i32>) -> i32 {
+        let mut cnt: HashMap<i64, i32> = HashMap::new();
+        for &x in &nums {
+            *cnt.entry(x as i64).or_insert(0) += 1;
+        }
+
+        let mut ans = 0;
+        if let Some(t) = cnt.remove(&1) {
+            ans = t - ((t % 2) ^ 1);
+        }
+
+        for &key in cnt.keys() {
+            let mut x = key;
+            let mut t = 0;
+            while *cnt.get(&x).unwrap_or(&0) > 1 {
+                x = x * x;
+                t += 2;
+            }
+            t += cnt.get(&x).unwrap_or(&-1);
+            ans = ans.max(t);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3020](https://leetcode.cn/problems/find-the-maximum-number-of-elements-in-subset/description/) · [LeetCode #3020](https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/description/)。

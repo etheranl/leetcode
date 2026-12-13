@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`双指针`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-unsorted-continuous-subarray/description/) · [源码文件](./581%20Shortest%20Unsorted%20Continuous%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-unsorted-continuous-subarray/description/) | 源码：[JavaScript](./581%20Shortest%20Unsorted%20Continuous%20Subarray.js) · [Go](./581%20Shortest%20Unsorted%20Continuous%20Subarray.go) · [Rust](./581%20Shortest%20Unsorted%20Continuous%20Subarray.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[581 Shortest Unsorted Continuous Subarray.js](./581%20Shortest%20Unsorted%20Continuous%20Subarray.js)
 
 ```javascript
@@ -117,9 +119,58 @@ var findUnsortedSubarray = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[581 Shortest Unsorted Continuous Subarray.go](./581%20Shortest%20Unsorted%20Continuous%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-unsorted-continuous-subarray/description/
+
+func findUnsortedSubarray(nums []int) int {
+	arr := make([]int, len(nums))
+	copy(arr, nums)
+	sort.Ints(arr)
+	l, r := 0, len(arr)-1
+	for l <= r && nums[l] == arr[l] {
+		l++
+	}
+	for l <= r && nums[r] == arr[r] {
+		r--
+	}
+	return r - l + 1
+}
+```
+
+### Rust
+
+> 源码：[581 Shortest Unsorted Continuous Subarray.rs](./581%20Shortest%20Unsorted%20Continuous%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-unsorted-continuous-subarray/description/
+
+impl Solution {
+    pub fn find_unsorted_subarray(nums: Vec<i32>) -> i32 {
+        let mut arr = nums.clone();
+        arr.sort();
+        let mut l = 0usize;
+        while l < nums.len() && nums[l] == arr[l] {
+            l += 1;
+        }
+        if l == nums.len() {
+            return 0;
+        }
+        let mut r = nums.len() - 1;
+        while r > l && nums[r] == arr[r] {
+            r -= 1;
+        }
+        (r - l + 1) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #581](https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/description/) · [LeetCode #581](https://leetcode.com/problems/shortest-unsorted-continuous-subarray/description/)。

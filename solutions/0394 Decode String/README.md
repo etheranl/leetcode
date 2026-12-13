@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-string/description/) · [源码文件](./394%20Decode%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-string/description/) | 源码：[JavaScript](./394%20Decode%20String.js) · [Go](./394%20Decode%20String.go) · [Rust](./394%20Decode%20String.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[394 Decode String.js](./394%20Decode%20String.js)
 
 ```javascript
@@ -125,9 +127,106 @@ var decodeString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[394 Decode String.go](./394%20Decode%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-string/description/
+
+import (
+	"strconv"
+)
+
+func decodeString(s string) string {
+	stack, res := []string{}, ""
+	for _, str := range s {
+		if len(stack) == 0 || (len(stack) > 0 && str != ']') {
+			stack = append(stack, string(str))
+		} else {
+			tmp := ""
+			for stack[len(stack)-1] != "[" {
+				tmp = stack[len(stack)-1] + tmp
+				stack = stack[:len(stack)-1]
+			}
+			stack = stack[:len(stack)-1]
+			index, repeat := 0, ""
+			for index = len(stack) - 1; index >= 0; index-- {
+				if stack[index] >= "0" && stack[index] <= "9" {
+					repeat = stack[index] + repeat
+				} else {
+					break
+				}
+			}
+			nums, _ := strconv.Atoi(repeat)
+			copyTmp := tmp
+			for i := 0; i < nums-1; i++ {
+				tmp += copyTmp
+			}
+			for i := 0; i < len(repeat)-1; i++ {
+				stack = stack[:len(stack)-1]
+			}
+			stack[index+1] = tmp
+		}
+	}
+	for _, s := range stack {
+		res += s
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[394 Decode String.rs](./394%20Decode%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-string/description/
+
+impl Solution {
+    fn helper(iter: &mut impl Iterator<Item = u8>, result: &mut Vec<u8>) {
+        while let Some(c) = iter.next() {
+            match c {
+                b'0'..=b'9' => {
+                    let mut repeats = usize::from(c - b'0');
+
+                    while let c @ b'0'..=b'9' = iter.next().unwrap() {
+                        repeats = repeats * 10 + usize::from(c - b'0');
+                    }
+
+                    let saved_length = result.len();
+
+                    Self::helper(iter, result);
+
+                    let extra_space = (result.len() - saved_length) * (repeats - 1);
+
+                    result.reserve(extra_space);
+
+                    for i in 0..extra_space {
+                        result.push(result[saved_length + i]);
+                    }
+                }
+                b']' => break,
+                _ => result.push(c),
+            }
+        }
+    }
+
+    pub fn decode_string(s: String) -> String {
+        let mut result = Vec::new();
+
+        Self::helper(&mut s.bytes(), &mut result);
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #394](https://leetcode.cn/problems/decode-string/description/) · [LeetCode #394](https://leetcode.com/problems/decode-string/description/)。

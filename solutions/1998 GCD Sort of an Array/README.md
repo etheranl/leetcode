@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`数学`、`最大公约数`、`数论`、`排序`、`质因数分解`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/gcd-sort-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gcd-sort-of-an-array/description/) · [源码文件](./1998%20GCD%20Sort%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/gcd-sort-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/gcd-sort-of-an-array/description/) | 源码：[JavaScript](./1998%20GCD%20Sort%20of%20an%20Array.js) · [Go](./1998%20GCD%20Sort%20of%20an%20Array.go) · [Rust](./1998%20GCD%20Sort%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1998 GCD Sort of an Array.js](./1998%20GCD%20Sort%20of%20an%20Array.js)
 
 ```javascript
@@ -155,10 +157,213 @@ var gcdSort = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1998 GCD Sort of an Array.go](./1998%20GCD%20Sort%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/gcd-sort-of-an-array/description/
+
+var p []int
+
+func gcdSort(nums []int) bool {
+	n := 100010
+	p = make([]int, n)
+	for i := 0; i < n; i++ {
+		p[i] = i
+	}
+	mx := 0
+	for _, num := range nums {
+		mx = max(mx, num)
+	}
+	f := make([][]int, mx+1)
+	for i := 2; i <= mx; i++ {
+		if len(f[i]) > 0 {
+			continue
+		}
+		for j := i; j <= mx; j += i {
+			f[j] = append(f[j], i)
+		}
+	}
+	for _, i := range nums {
+		for _, j := range f[i] {
+			p[find(i)] = find(j)
+		}
+	}
+	s := make([]int, len(nums))
+	for i, num := range nums {
+		s[i] = num
+	}
+	sort.Ints(s)
+	for i, num := range nums {
+		if s[i] != num && find(s[i]) != find(num) {
+			return false
+		}
+	}
+	return true
+}
+
+func find(x int) int {
+	if p[x] != x {
+		p[x] = find(p[x])
+	}
+	return p[x]
+}
+```
+
+### Rust
+
+> 源码：[1998 GCD Sort of an Array.rs](./1998%20GCD%20Sort%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/gcd-sort-of-an-array/description/
+
+use std::cell::Cell;
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::hash::{BuildHasherDefault, DefaultHasher};
+use std::num::NonZeroU32;
+use std::ptr;
+
+type State = (Cell<u32>, Cell<u32>);
+
+impl Solution {
+    fn get_min_factors(max: u32) -> Box<[NonZeroU32]> {
+        let mut result = vec![NonZeroU32::MAX; (max + 1) as usize].into_boxed_slice();
+        let middle = max.isqrt();
+
+        for i in 2..=middle {
+            let i = NonZeroU32::new(i).unwrap();
+            let i_usize = i.get() as usize;
+
+            if result[i_usize] == NonZeroU32::MAX {
+                let mut j = (i.get() * i.get()) as usize;
+
+                while let Some(state) = result.get_mut(j) {
+                    if *state == NonZeroU32::MAX {
+                        *state = i;
+                    }
+
+                    j += i_usize;
+                }
+            }
+        }
+
+        result
+    }
+
+    fn get_prime_factors(min_factors: &[NonZeroU32], mut num: u32, mut f: impl FnMut(u32)) {
+        let mut min_factor = min_factors[num as usize];
+
+        while min_factor != NonZeroU32::MAX {
+            f(min_factor.get());
+
+            loop {
+                num /= min_factor;
+
+                let next_min_factor = min_factors[num as usize];
+
+                if next_min_factor != min_factor {
+                    min_factor = next_min_factor;
+
+                    break;
+                }
+            }
+        }
+
+        f(num);
+    }
+
+    fn get_node(union_find: &[State], state: &State) -> u32 {
+        ((ptr::from_ref(state) as usize - union_find.as_ptr() as usize) / size_of::<State>()) as _
+    }
+
+    fn find_root_helper<'a>(union_find: &'a [State], state: &'a State) -> &'a State {
+        let parent = state.0.get();
+
+        union_find.get(parent as usize).map_or(state, |parent_state| {
+            let root = Self::find_root_helper(union_find, parent_state);
+
+            state.0.set(Self::get_node(union_find, root));
+
+            root
+        })
+    }
+
+    fn find_root(union_find: &[State], node: u32) -> &State {
+        let state = &union_find[node as usize];
+
+        Self::find_root_helper(union_find, state)
+    }
+
+    fn union(union_find: &[State], left: u32, right: u32) {
+        let left_root = Self::find_root(union_find, left);
+        let right_root = Self::find_root(union_find, right);
+
+        if !ptr::eq(left_root, right_root) {
+            let left_rank = left_root.1.get();
+            let right_rank = right_root.1.get();
+
+            if left_rank < right_rank {
+                left_root.0.set(Self::get_node(union_find, right_root));
+            } else {
+                if left_rank == right_rank {
+                    left_root.1.set(left_rank + 1);
+                }
+
+                right_root.0.set(Self::get_node(union_find, left_root));
+            }
+        }
+    }
+
+    pub fn gcd_sort(nums: Vec<i32>) -> bool {
+        type StableHasher = BuildHasherDefault<DefaultHasher>;
+
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let nums_set = nums.iter().copied().collect::<HashSet<_, StableHasher>>();
+        let max_num = nums_set.iter().copied().max().unwrap();
+        let min_factors = Self::get_min_factors(max_num);
+        let mut factors = HashMap::<_, Vec<_>, _>::with_hasher(StableHasher::default());
+
+        for num in nums_set {
+            Self::get_prime_factors(&min_factors, num, |factor| match factors.entry(factor) {
+                Entry::Occupied(entry) => entry.into_mut().push(num),
+                Entry::Vacant(entry) => {
+                    entry.insert(vec![num]);
+                }
+            });
+        }
+
+        let union_find = vec![(Cell::new(u32::MAX), Cell::new(0)); (max_num + 1) as _].into_boxed_slice();
+
+        for group in factors.into_values() {
+            let mut iter = group.iter().copied();
+            let first = iter.next().unwrap();
+
+            for num in iter {
+                Self::union(&union_find, first, num);
+            }
+        }
+
+        let mut nums_2 = nums.clone();
+
+        nums_2.sort_unstable();
+
+        nums.iter().zip(&nums_2).all(|(&lhs, &rhs)| {
+            let left_root = Self::find_root(&union_find, lhs);
+            let right_root = Self::find_root(&union_find, rhs);
+
+            ptr::eq(left_root, right_root)
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1998](https://leetcode.cn/problems/gcd-sort-of-an-array/description/) · [LeetCode #1998](https://leetcode.com/problems/gcd-sort-of-an-array/description/)。

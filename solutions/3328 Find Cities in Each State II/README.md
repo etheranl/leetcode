@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-cities-in-each-state-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-cities-in-each-state-ii/description/) · [源码文件](./3328%20Find%20Cities%20in%20Each%20State%20II.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-cities-in-each-state-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-cities-in-each-state-ii/description/) | 源码：[SQL](./3328%20Find%20Cities%20in%20Each%20State%20II.sql)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3328 Find Cities in Each State II.sql](./3328%20Find%20Cities%20in%20Each%20State%20II.sql)
 
 ```sql
@@ -180,5 +182,5 @@ ORDER BY 3 DESC, 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3328](https://leetcode.cn/problems/find-cities-in-each-state-ii/description/) · [LeetCode #3328](https://leetcode.com/problems/find-cities-in-each-state-ii/description/)。

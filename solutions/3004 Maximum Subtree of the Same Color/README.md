@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subtree-of-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subtree-of-the-same-color/description/) · [源码文件](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subtree-of-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subtree-of-the-same-color/description/) | 源码：[JavaScript](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.js) · [Go](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.go) · [Rust](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3004 Maximum Subtree of the Same Color.js](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.js)
 
 ```javascript
@@ -160,9 +162,94 @@ function maximumSubtreeSize(edges, colors) {
 }
 ```
 
+### Go
+
+> 源码：[3004 Maximum Subtree of the Same Color.go](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subtree-of-the-same-color/description/
+
+func maximumSubtreeSize(edges [][]int, colors []int) (ans int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	size := make([]int, n)
+	var dfs func(int, int) bool
+	dfs = func(a, fa int) bool {
+		size[a] = 1
+		ok := true
+		for _, b := range g[a] {
+			if b != fa {
+				t := dfs(b, a)
+				ok = ok && t && colors[a] == colors[b]
+				size[a] += size[b]
+			}
+		}
+		if ok {
+			ans = max(ans, size[a])
+		}
+		return ok
+	}
+	dfs(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3004 Maximum Subtree of the Same Color.rs](./3004%20Maximum%20Subtree%20of%20the%20Same%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subtree-of-the-same-color/description/
+
+impl Solution {
+    pub fn maximum_subtree_size(edges: Vec<Vec<i32>>, colors: Vec<i32>) -> i32 {
+        let n = colors.len();
+        let mut g = vec![vec![]; n];
+        for e in edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut parent = vec![usize::MAX; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stack = vec![0usize];
+        while let Some(u) = stack.pop() {
+            order.push(u);
+            for &v in &g[u] {
+                if v != parent[u] {
+                    parent[v] = u;
+                    stack.push(v);
+                }
+            }
+        }
+        let mut size = vec![1i32; n];
+        let mut same = vec![true; n];
+        let mut ans = 0;
+        for u in order.into_iter().rev() {
+            if same[u] {
+                ans = ans.max(size[u]);
+            }
+            let p = parent[u];
+            if p != usize::MAX {
+                size[p] += size[u];
+                if !same[u] || colors[p] != colors[u] {
+                    same[p] = false;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3004](https://leetcode.cn/problems/maximum-subtree-of-the-same-color/description/) · [LeetCode #3004](https://leetcode.com/problems/maximum-subtree-of-the-same-color/description/)。

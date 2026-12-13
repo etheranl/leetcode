@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/) · [源码文件](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/) | 源码：[JavaScript](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.js) · [Go](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.go) · [Rust](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1281 Subtract the Product and Sum of Digits of an Integer.js](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.js)
 
 ```javascript
@@ -109,9 +111,49 @@ function subtractProductAndSum(n) {
 }
 ```
 
+### Go
+
+> 源码：[1281 Subtract the Product and Sum of Digits of an Integer.go](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/
+
+func subtractProductAndSum(n int) int {
+	x, y := 1, 0
+	for ; n > 0; n /= 10 {
+		v := n % 10
+		x *= v
+		y += v
+	}
+	return x - y
+}
+```
+
+### Rust
+
+> 源码：[1281 Subtract the Product and Sum of Digits of an Integer.rs](./1281%20Subtract%20the%20Product%20and%20Sum%20of%20Digits%20of%20an%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/
+
+impl Solution {
+    pub fn subtract_product_and_sum(mut n: i32) -> i32 {
+        let mut x = 1;
+        let mut y = 0;
+        while n != 0 {
+            let v = n % 10;
+            n /= 10;
+            x *= v;
+            y += v;
+        }
+        x - y
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1281](https://leetcode.cn/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/) · [LeetCode #1281](https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/description/)。

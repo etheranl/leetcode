@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`、`图的着色`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-paint-n-3-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-paint-n-3-grid/description/) · [源码文件](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-paint-n-3-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-paint-n-3-grid/description/) | 源码：[JavaScript](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.js) · [Go](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.go) · [Rust](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1411 Number of Ways to Paint N × 3 Grid.js](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.js)
 
 ```javascript
@@ -135,9 +137,54 @@ function numOfWays(n) {
 }
 ```
 
+### Go
+
+> 源码：[1411 Number of Ways to Paint N × 3 Grid.go](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-paint-n-3-grid/description/
+
+func numOfWays(n int) int {
+	mod := int(1e9) + 7
+	f0, f1 := 6, 6
+	for n > 1 {
+		n--
+		g0 := (f0*3 + f1*2) % mod
+		g1 := (f0*2 + f1*2) % mod
+		f0, f1 = g0, g1
+	}
+	return (f0 + f1) % mod
+}
+```
+
+### Rust
+
+> 源码：[1411 Number of Ways to Paint N × 3 Grid.rs](./1411%20Number%20of%20Ways%20to%20Paint%20N%20%C3%97%203%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-paint-n-3-grid/description/
+
+impl Solution {
+    pub fn num_of_ways(n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut f0: i64 = 6;
+        let mut f1: i64 = 6;
+
+        for _ in 0..n - 1 {
+            let g0 = (3 * f0 + 2 * f1) % MOD;
+            let g1 = (2 * f0 + 2 * f1) % MOD;
+            f0 = g0;
+            f1 = g1;
+        }
+
+        ((f0 + f1) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1411](https://leetcode.cn/problems/number-of-ways-to-paint-n-3-grid/description/) · [LeetCode #1411](https://leetcode.com/problems/number-of-ways-to-paint-n-3-grid/description/)。

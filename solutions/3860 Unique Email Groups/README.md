@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-email-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-email-groups/description/) · [源码文件](./3860%20Unique%20Email%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-email-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-email-groups/description/) | 源码：[JavaScript](./3860%20Unique%20Email%20Groups.js) · [Go](./3860%20Unique%20Email%20Groups.go) · [Rust](./3860%20Unique%20Email%20Groups.rs)
 
 ## 题目描述
 
@@ -269,6 +269,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3860 Unique Email Groups.js](./3860%20Unique%20Email%20Groups.js)
 
 ```javascript
@@ -289,9 +291,71 @@ function uniqueEmailGroups(emails) {
 }
 ```
 
+### Go
+
+> 源码：[3860 Unique Email Groups.go](./3860%20Unique%20Email%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-email-groups/description/
+
+func uniqueEmailGroups(emails []string) int {
+	st := make(map[string]struct{})
+
+	for _, email := range emails {
+		parts := strings.Split(email, "@")
+		local := parts[0]
+		domain := parts[1]
+
+		if idx := strings.Index(local, "+"); idx != -1 {
+			local = local[:idx]
+		}
+
+		local = strings.ReplaceAll(local, ".", "")
+		local = strings.ToLower(local)
+		domain = strings.ToLower(domain)
+
+		normalized := local + "@" + domain
+		st[normalized] = struct{}{}
+	}
+
+	return len(st)
+}
+```
+
+### Rust
+
+> 源码：[3860 Unique Email Groups.rs](./3860%20Unique%20Email%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-email-groups/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn unique_email_groups(emails: Vec<String>) -> i32 {
+        let mut set = HashSet::with_capacity(emails.len());
+        for email in emails {
+            if let Some((local, domain)) = email.split_once('@') {
+                let local_part = local.split('+').next().unwrap_or("");
+                let mut norm = String::with_capacity(email.len());
+                for ch in local_part.chars() {
+                    if ch != '.' {
+                        norm.push(ch.to_ascii_lowercase());
+                    }
+                }
+                norm.push('@');
+                norm.push_str(&domain.to_ascii_lowercase());
+                set.insert(norm);
+            }
+        }
+        set.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3860](https://leetcode.cn/problems/unique-email-groups/description/) · [LeetCode #3860](https://leetcode.com/problems/unique-email-groups/description/)。

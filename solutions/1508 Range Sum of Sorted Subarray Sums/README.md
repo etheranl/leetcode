@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/) · [源码文件](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/) | 源码：[JavaScript](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.js) · [Go](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.go) · [Rust](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1508 Range Sum of Sorted Subarray Sums.js](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.js)
 
 ```javascript
@@ -116,9 +118,118 @@ function rangeSum(nums, n, left, right) {
 }
 ```
 
+### Go
+
+> 源码：[1508 Range Sum of Sorted Subarray Sums.go](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/
+
+func rangeSum(nums []int, n int, left int, right int) (ans int) {
+	var arr []int
+	for i := 0; i < n; i++ {
+		s := 0
+		for j := i; j < n; j++ {
+			s += nums[j]
+			arr = append(arr, s)
+		}
+	}
+	sort.Ints(arr)
+	const mod int = 1e9 + 7
+	for _, x := range arr[left-1 : right] {
+		ans = (ans + x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1508 Range Sum of Sorted Subarray Sums.rs](./1508%20Range%20Sum%20of%20Sorted%20Subarray%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+struct Item {
+    sum: u32,
+    end: u16,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.sum.cmp(&self.sum)
+    }
+}
+
+impl Solution {
+    pub fn range_sum(nums: Vec<i32>, _n: i32, left: i32, right: i32) -> i32 {
+        let left = left.cast_unsigned();
+        let right = right.cast_unsigned();
+
+        let mut queue = (1..)
+            .zip(&nums)
+            .map(|(end, &num)| Item {
+                sum: num.cast_unsigned(),
+                end,
+            })
+            .collect::<BinaryHeap<_>>();
+
+        let mut next_sum = move || {
+            let mut item = queue.peek_mut().unwrap();
+            let item_ref = &*item;
+            let result = item_ref.sum;
+
+            if let Some(&num) = nums.get(usize::from(item_ref.end)) {
+                let item_ref_mut = &mut *item;
+
+                item_ref_mut.sum += num.cast_unsigned();
+                item_ref_mut.end += 1;
+
+                drop(item);
+            } else {
+                PeekMut::pop(item);
+            }
+
+            result
+        };
+
+        for _ in 1..left {
+            next_sum();
+        }
+
+        let mut sum = 0;
+
+        for _ in left..=right {
+            sum += u64::from(next_sum());
+        }
+
+        (sum % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1508](https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/description/) · [LeetCode #1508](https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/super-egg-drop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-egg-drop/description/) · [源码文件](./887%20Super%20Egg%20Drop.js)
+> [力扣中文题面](https://leetcode.cn/problems/super-egg-drop/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-egg-drop/description/) | 源码：[JavaScript](./887%20Super%20Egg%20Drop.js) · [Go](./887%20Super%20Egg%20Drop.go) · [Rust](./887%20Super%20Egg%20Drop.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[887 Super Egg Drop.js](./887%20Super%20Egg%20Drop.js)
 
 ```javascript
@@ -146,9 +148,113 @@ function superEggDrop(k, n) {
 }
 ```
 
+### Go
+
+> 源码：[887 Super Egg Drop.go](./887%20Super%20Egg%20Drop.go)
+
+```go
+// @desc see:https://leetcode.com/problems/super-egg-drop/description/
+
+func superEggDrop(k int, n int) int {
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i < 1 {
+			return 0
+		}
+		if j == 1 {
+			return i
+		}
+		if f[i][j] != 0 {
+			return f[i][j]
+		}
+		l, r := 1, i
+		for l < r {
+			mid := (l + r + 1) >> 1
+			a, b := dfs(mid-1, j-1), dfs(i-mid, j)
+			if a <= b {
+				l = mid
+			} else {
+				r = mid - 1
+			}
+		}
+		f[i][j] = max(dfs(l-1, j-1), dfs(i-l, j)) + 1
+		return f[i][j]
+	}
+	return dfs(n, k)
+}
+```
+
+### Rust
+
+> 源码：[887 Super Egg Drop.rs](./887%20Super%20Egg%20Drop.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/super-egg-drop/description/
+
+impl Solution {
+    fn max_eggs_required(floors: u32) -> u32 {
+        (floors + 1).ilog2()
+    }
+
+    fn min_moves_required(floors: u32) -> u32 {
+        32 - floors.leading_zeros()
+    }
+
+    fn check_moves(eggs: u32, moves: u32, floors: u32) -> bool {
+        // See <https://oeis.org/A008949>.
+
+        let mut ability = moves;
+        let mut combinations = moves;
+        let mut i = 1;
+
+        loop {
+            if ability >= floors {
+                return true;
+            } else if i == eggs {
+                return false;
+            }
+
+            combinations *= moves - i;
+            i += 1;
+            combinations /= i;
+            ability += combinations;
+        }
+    }
+
+    pub fn super_egg_drop(k: i32, n: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let n = n.cast_unsigned();
+
+        if k < Self::max_eggs_required(n) {
+            let mut low = 3;
+            let mut high = n;
+
+            while low < high {
+                let middle = u32::midpoint(low, high);
+
+                if Self::check_moves(k, middle, n) {
+                    high = middle;
+                } else {
+                    low = middle + 1;
+                }
+            }
+
+            low as _
+        } else {
+            Self::min_moves_required(n) as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #887](https://leetcode.cn/problems/super-egg-drop/description/) · [LeetCode #887](https://leetcode.com/problems/super-egg-drop/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-items-from-sale-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-items-from-sale-ii/description/) · [源码文件](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-items-from-sale-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-items-from-sale-ii/description/) | 源码：[JavaScript](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.js) · [Go](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.go) · [Rust](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3947 Maximum Number of Items From Sale II.js](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.js)
 
 ```javascript
@@ -180,9 +182,139 @@ var maximumSaleItems = function (items, budget) {
 };
 ```
 
+### Go
+
+> 源码：[3947 Maximum Number of Items From Sale II.go](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-items-from-sale-ii/description/
+
+func maximumSaleItems(items [][]int, budget int) int {
+	n := len(items)
+	freq := make([]int, n+1)
+	minPrice := int(2e9)
+
+	for _, item := range items {
+		freq[item[0]]++
+		if item[1] < minPrice {
+			minPrice = item[1]
+		}
+	}
+
+	divCount := make([]int, n+1)
+	for f := 1; f <= n; f++ {
+		if freq[f] == 0 {
+			continue
+		}
+		for m := f; m <= n; m += f {
+			divCount[f] += freq[m]
+		}
+	}
+
+	type pair struct {
+		price int
+		gain  int
+	}
+	sortedItems := make([]pair, n)
+	for i, item := range items {
+		sortedItems[i] = pair{price: item[1], gain: divCount[item[0]] - 1}
+	}
+
+	sort.Slice(sortedItems, func(i, j int) bool {
+		return sortedItems[i].price < sortedItems[j].price
+	})
+
+	rem := int64(budget)
+	var ans int64 = 0
+	limit := int64(2) * int64(minPrice)
+
+	for _, item := range sortedItems {
+		if int64(item.price) >= limit {
+			break
+		}
+		if item.gain <= 0 {
+			continue
+		}
+
+		canBuy := rem / int64(item.price)
+		if int64(item.gain) < canBuy {
+			canBuy = int64(item.gain)
+		}
+
+		ans += canBuy * 2
+		rem -= canBuy * int64(item.price)
+
+		if canBuy < int64(item.gain) {
+			break
+		}
+	}
+
+	ans += rem / int64(minPrice)
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[3947 Maximum Number of Items From Sale II.rs](./3947%20Maximum%20Number%20of%20Items%20From%20Sale%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-items-from-sale-ii/description/
+
+impl Solution {
+    pub fn maximum_sale_items(items: Vec<Vec<i32>>, budget: i32) -> i32 {
+        let n = items.len();
+        let mut freq = vec![0i64; n + 1];
+        let mut min_price = i64::MAX;
+        for item in &items {
+            let factor = item[0] as usize;
+            let price = item[1] as i64;
+            freq[factor] += 1;
+            min_price = min_price.min(price);
+        }
+
+        let mut div_count = vec![0i64; n + 1];
+        for f in 1..=n {
+            if freq[f] == 0 {
+                continue;
+            }
+            for m in (f..=n).step_by(f) {
+                div_count[f] += freq[m];
+            }
+        }
+
+        let mut sorted_items: Vec<(i64, i64)> = items
+            .iter()
+            .map(|item| (item[1] as i64, div_count[item[0] as usize] - 1))
+            .collect();
+        sorted_items.sort_unstable();
+
+        let mut ans = 0i64;
+        let mut rem = budget as i64;
+        let limit = 2 * min_price;
+        for (price, gain) in sorted_items {
+            if price >= limit {
+                break;
+            }
+            if gain <= 0 {
+                continue;
+            }
+            let can_buy = gain.min(rem / price);
+            ans += can_buy * 2;
+            rem -= can_buy * price;
+            if can_buy < gain {
+                break;
+            }
+        }
+        ans += rem / min_price;
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3947](https://leetcode.cn/problems/maximum-number-of-items-from-sale-ii/description/) · [LeetCode #3947](https://leetcode.com/problems/maximum-number-of-items-from-sale-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-k-th-roots-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-th-roots-in-a-range/description/) · [源码文件](./3932%20Count%20K-th%20Roots%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-k-th-roots-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-th-roots-in-a-range/description/) | 源码：[JavaScript](./3932%20Count%20K-th%20Roots%20in%20a%20Range.js) · [Go](./3932%20Count%20K-th%20Roots%20in%20a%20Range.go) · [Rust](./3932%20Count%20K-th%20Roots%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3932 Count K-th Roots in a Range.js](./3932%20Count%20K-th%20Roots%20in%20a%20Range.js)
 
 ```javascript
@@ -150,9 +152,75 @@ function countKthRoots(l, r, k) {
 }
 ```
 
+### Go
+
+> 源码：[3932 Count K-th Roots in a Range.go](./3932%20Count%20K-th%20Roots%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-k-th-roots-in-a-range/description/
+
+func countKthRoots(l int, r int, k int) int {
+	if k == 1 {
+		return r - l + 1
+	}
+	ans := 0
+	for x := 0; ; x++ {
+		y := 1
+		for i := 0; i < k; i++ {
+			y *= x
+			if y > r {
+				break
+			}
+		}
+		if y > r {
+			break
+		}
+		if l <= y && y <= r {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3932 Count K-th Roots in a Range.rs](./3932%20Count%20K-th%20Roots%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-k-th-roots-in-a-range/description/
+
+impl Solution {
+    pub fn count_kth_roots(l: i32, r: i32, k: i32) -> i32 {
+        if k == 1 {
+            return r - l + 1;
+        }
+        let l = l as i64;
+        let r = r as i64;
+        let mut ans = 0;
+        for x in 0_i64.. {
+            let mut y = 1_i64;
+            for _ in 0..k {
+                y = y.saturating_mul(x);
+                if y > r {
+                    break;
+                }
+            }
+            if y > r {
+                break;
+            }
+            if y >= l {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3932](https://leetcode.cn/problems/count-k-th-roots-in-a-range/description/) · [LeetCode #3932](https://leetcode.com/problems/count-k-th-roots-in-a-range/description/)。

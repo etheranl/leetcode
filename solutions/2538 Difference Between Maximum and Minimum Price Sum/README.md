@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`动态规划`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/difference-between-maximum-and-minimum-price-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/description/) · [源码文件](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/difference-between-maximum-and-minimum-price-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/description/) | 源码：[JavaScript](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.js) · [Go](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.go) · [Rust](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2538 Difference Between Maximum and Minimum Price Sum.js](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.js)
 
 ```javascript
@@ -168,9 +170,59 @@ var maxOutput = function(n, edges, price) {
 };
 ```
 
+### Go
+
+> 源码：[2538 Difference Between Maximum and Minimum Price Sum.go](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/description/
+
+func maxOutput(n int, edges [][]int, price []int) int64 {
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	type pair struct{ a, b int }
+	ans := 0
+	var dfs func(i, fa int) pair
+	dfs = func(i, fa int) pair {
+		a, b := price[i], 0
+		for _, j := range g[i] {
+			if j != fa {
+				e := dfs(j, i)
+				c, d := e.a, e.b
+				ans = max(ans, max(a+d, b+c))
+				a = max(a, price[i]+c)
+				b = max(b, price[i]+d)
+			}
+		}
+		return pair{a, b}
+	}
+	dfs(0, -1)
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2538 Difference Between Maximum and Minimum Price Sum.rs](./2538%20Difference%20Between%20Maximum%20and%20Minimum%20Price%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/description/
+
+impl Solution {
+    pub fn max_output(n: i32, edges: Vec<Vec<i32>>, price: Vec<i32>) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2538](https://leetcode.cn/problems/difference-between-maximum-and-minimum-price-sum/description/) · [LeetCode #2538](https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/description/)。

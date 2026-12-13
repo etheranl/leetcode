@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encode-n-ary-tree-to-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-n-ary-tree-to-binary-tree/description/) · [源码文件](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/encode-n-ary-tree-to-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encode-n-ary-tree-to-binary-tree/description/) | 源码：[JavaScript](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.js) · [Go](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.go) · [Rust](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[431 Encode N-ary Tree to Binary Tree.js](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.js)
 
 ```javascript
@@ -148,9 +150,154 @@ class Codec {
 }
 ```
 
+### Go
+
+> 源码：[431 Encode N-ary Tree to Binary Tree.go](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encode-n-ary-tree-to-binary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+type Codec struct {
+}
+
+func Constructor() *Codec {
+	return &Codec{}
+}
+
+// Encodes an n-ary tree to a binary tree.
+func (this *Codec) encode(root *Node) *TreeNode {
+	if root == nil {
+		return nil
+	}
+	node := &TreeNode{Val: root.Val}
+	if len(root.Children) == 0 {
+		return node
+	}
+	left := this.encode(root.Children[0])
+	node.Left = left
+	for i := 1; i < len(root.Children); i++ {
+		left.Right = this.encode(root.Children[i])
+		left = left.Right
+	}
+	return node
+}
+
+// Decodes your binary tree to an n-ary tree.
+func (this *Codec) decode(data *TreeNode) *Node {
+	if data == nil {
+		return nil
+	}
+	node := &Node{Val: data.Val, Children: []*Node{}}
+	if data.Left == nil {
+		return node
+	}
+	left := data.Left
+	for left != nil {
+		node.Children = append(node.Children, this.decode(left))
+		left = left.Right
+	}
+	return node
+}
+
+/**
+ * Your Codec object will be instantiated and called as such:
+ * obj := Constructor();
+ * bst := obj.encode(root);
+ * ans := obj.decode(bst);
+ */
+```
+
+### Rust
+
+> 源码：[431 Encode N-ary Tree to Binary Tree.rs](./431%20Encode%20N-ary%20Tree%20to%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encode-n-ary-tree-to-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Self {
+            val,
+            children: Vec::new(),
+        }
+    }
+}
+
+pub struct Codec {}
+
+impl Codec {
+    pub fn new() -> Self {
+        Self {}
+    }
+
+    pub fn encode(&self, root: Option<Rc<RefCell<Node>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let root_rc = root?;
+        let (val, children) = {
+            let n = root_rc.borrow();
+            (n.val, n.children.clone())
+        };
+        let t_root = Rc::new(RefCell::new(TreeNode::new(val)));
+        let mut prev_right: Option<Rc<RefCell<TreeNode>>> = None;
+        for child in children {
+            if let Some(ec) = self.encode(child) {
+                if let Some(prev) = prev_right {
+                    prev.borrow_mut().right = Some(ec.clone());
+                } else {
+                    t_root.borrow_mut().left = Some(ec.clone());
+                }
+                prev_right = Some(ec);
+            }
+        }
+        Some(t_root)
+    }
+
+    pub fn decode(&self, data: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<Node>>> {
+        let data_rc = data?;
+        let (val, mut curr) = {
+            let t = data_rc.borrow();
+            (t.val, t.left.clone())
+        };
+        let mut children = Vec::new();
+        while let Some(c) = curr {
+            let next = c.borrow().right.clone();
+            children.push(self.decode(Some(c)));
+            curr = next;
+        }
+        Some(Rc::new(RefCell::new(Node { val, children })))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #431](https://leetcode.cn/problems/encode-n-ary-tree-to-binary-tree/description/) · [LeetCode #431](https://leetcode.com/problems/encode-n-ary-tree-to-binary-tree/description/)。

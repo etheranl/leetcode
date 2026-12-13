@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`线段树`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-subarray-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-subarray-value-ii/description/) · [源码文件](./3691%20Maximum%20Total%20Subarray%20Value%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-subarray-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-subarray-value-ii/description/) | 源码：[JavaScript](./3691%20Maximum%20Total%20Subarray%20Value%20II.js) · [Go](./3691%20Maximum%20Total%20Subarray%20Value%20II.go) · [Rust](./3691%20Maximum%20Total%20Subarray%20Value%20II.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3691 Maximum Total Subarray Value II.js](./3691%20Maximum%20Total%20Subarray%20Value%20II.js)
 
 ```javascript
@@ -259,9 +261,167 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3691 Maximum Total Subarray Value II.go](./3691%20Maximum%20Total%20Subarray%20Value%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-subarray-value-ii/description/
+
+type SparseTableRMQ struct {
+	n      int
+	maxLog int
+	fMax   [][]int
+	fMin   [][]int
+	lg     []int
+}
+
+func NewSparseTableRMQ(data []int) *SparseTableRMQ {
+	n := len(data)
+	maxLog := bits.Len(uint(n)) + 1
+	fMax := make([][]int, n)
+	fMin := make([][]int, n)
+	for i := range fMax {
+		fMax[i] = make([]int, maxLog)
+		fMin[i] = make([]int, maxLog)
+	}
+	lg := make([]int, n+1)
+
+	for i := 2; i <= n; i++ {
+		lg[i] = lg[i>>1] + 1
+	}
+
+	for i := 0; i < n; i++ {
+		fMax[i][0] = data[i]
+		fMin[i][0] = data[i]
+	}
+
+	for j := 1; j < maxLog; j++ {
+		for i := 0; i <= n-(1<<j); i++ {
+			fMax[i][j] = max(fMax[i][j-1], fMax[i+(1<<(j-1))][j-1])
+			fMin[i][j] = min(fMin[i][j-1], fMin[i+(1<<(j-1))][j-1])
+		}
+	}
+
+	return &SparseTableRMQ{n: n, maxLog: maxLog, fMax: fMax, fMin: fMin, lg: lg}
+}
+
+func (st *SparseTableRMQ) queryMax(l, r int) int {
+	k := st.lg[r-l+1]
+	return max(st.fMax[l][k], st.fMax[r-(1<<k)+1][k])
+}
+
+func (st *SparseTableRMQ) queryMin(l, r int) int {
+	k := st.lg[r-l+1]
+	return min(st.fMin[l][k], st.fMin[r-(1<<k)+1][k])
+}
+
+type Item struct {
+	val  int64
+	l, r int
+}
+type PriorityQueue []*Item
+
+func (pq PriorityQueue) Len() int           { return len(pq) }
+func (pq PriorityQueue) Less(i, j int) bool { return pq[i].val > pq[j].val }
+func (pq PriorityQueue) Swap(i, j int)      { pq[i], pq[j] = pq[j], pq[i] }
+func (pq *PriorityQueue) Push(x any)        { *pq = append(*pq, x.(*Item)) }
+func (pq *PriorityQueue) Pop() any {
+	old := *pq
+	n := len(old)
+	item := old[n-1]
+	*pq = old[0 : n-1]
+	return item
+}
+
+func maxTotalValue(nums []int, k int) int64 {
+	n := len(nums)
+	st := NewSparseTableRMQ(nums)
+	pq := &PriorityQueue{}
+	heap.Init(pq)
+
+	for l := 0; l < n; l++ {
+		val := int64(st.queryMax(l, n-1) - st.queryMin(l, n-1))
+		heap.Push(pq, &Item{val: val, l: l, r: n - 1})
+	}
+
+	var ans int64 = 0
+	for i := 0; i < k; i++ {
+		curr := heap.Pop(pq).(*Item)
+		ans += curr.val
+		if curr.r > curr.l {
+			nextVal := int64(st.queryMax(curr.l, curr.r-1) - st.queryMin(curr.l, curr.r-1))
+			heap.Push(pq, &Item{val: nextVal, l: curr.l, r: curr.r - 1})
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3691 Maximum Total Subarray Value II.rs](./3691%20Maximum%20Total%20Subarray%20Value%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-subarray-value-ii/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_total_value(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let max_log = (usize::BITS - n.leading_zeros()) as usize + 1;
+        let mut f_max = vec![vec![0i32; max_log]; n];
+        let mut f_min = vec![vec![0i32; max_log]; n];
+        let mut lg = vec![0usize; n + 1];
+
+        for i in 2..=n {
+            lg[i] = lg[i >> 1] + 1;
+        }
+        for i in 0..n {
+            f_max[i][0] = nums[i];
+            f_min[i][0] = nums[i];
+        }
+        for j in 1..max_log {
+            let step = 1 << j;
+            if step > n {
+                break;
+            }
+            for i in 0..=n - step {
+                f_max[i][j] = f_max[i][j - 1].max(f_max[i + (1 << (j - 1))][j - 1]);
+                f_min[i][j] = f_min[i][j - 1].min(f_min[i + (1 << (j - 1))][j - 1]);
+            }
+        }
+
+        let query_val = |l: usize, r: usize| -> i64 {
+            let p = lg[r - l + 1];
+            let mx = f_max[l][p].max(f_max[r + 1 - (1 << p)][p]);
+            let mn = f_min[l][p].min(f_min[r + 1 - (1 << p)][p]);
+            mx as i64 - mn as i64
+        };
+
+        let mut pq = BinaryHeap::with_capacity(n);
+        for l in 0..n {
+            pq.push((query_val(l, n - 1), l, n - 1));
+        }
+
+        let mut ans = 0i64;
+        for _ in 0..k {
+            if let Some((val, l, r)) = pq.pop() {
+                ans += val;
+                if r > l {
+                    pq.push((query_val(l, r - 1), l, r - 1));
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3691](https://leetcode.cn/problems/maximum-total-subarray-value-ii/description/) · [LeetCode #3691](https://leetcode.com/problems/maximum-total-subarray-value-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-area-rectangle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-area-rectangle-ii/description/) · [源码文件](./963%20Minimum%20Area%20Rectangle%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-area-rectangle-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-area-rectangle-ii/description/) | 源码：[JavaScript](./963%20Minimum%20Area%20Rectangle%20II.js) · [Go](./963%20Minimum%20Area%20Rectangle%20II.go) · [Rust](./963%20Minimum%20Area%20Rectangle%20II.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[963 Minimum Area Rectangle II.js](./963%20Minimum%20Area%20Rectangle%20II.js)
 
 ```javascript
@@ -151,9 +153,108 @@ function minAreaFreeRect(points) {
 }
 ```
 
+### Go
+
+> 源码：[963 Minimum Area Rectangle II.go](./963%20Minimum%20Area%20Rectangle%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-area-rectangle-ii/description/
+
+func minAreaFreeRect(points [][]int) float64 {
+	n := len(points)
+	f := func(x, y int) int {
+		return x*40001 + y
+	}
+	s := map[int]bool{}
+	for _, p := range points {
+		s[f(p[0], p[1])] = true
+	}
+	ans := 1e20
+	for i := 0; i < n; i++ {
+		x1, y1 := points[i][0], points[i][1]
+		for j := 0; j < n; j++ {
+			if j != i {
+				x2, y2 := points[j][0], points[j][1]
+				for k := j + 1; k < n; k++ {
+					if k != i {
+						x3, y3 := points[k][0], points[k][1]
+						x4, y4 := x2-x1+x3, y2-y1+y3
+						if x4 >= 0 && x4 <= 40000 && y4 >= 0 && y4 <= 40000 && s[f(x4, y4)] {
+							if (x2-x1)*(x3-x1)+(y2-y1)*(y3-y1) == 0 {
+								ww := (x2-x1)*(x2-x1) + (y2-y1)*(y2-y1)
+								hh := (x3-x1)*(x3-x1) + (y3-y1)*(y3-y1)
+								ans = math.Min(ans, math.Sqrt(float64(ww*hh)))
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if ans == 1e20 {
+		return 0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[963 Minimum Area Rectangle II.rs](./963%20Minimum%20Area%20Rectangle%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-area-rectangle-ii/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_area_free_rect(points: Vec<Vec<i32>>) -> f64 {
+        let mut iter = points
+            .into_iter()
+            .map(|point| <(_, _)>::from(<[_; 2]>::try_from(point).ok().unwrap()));
+
+        let points = iter.clone().collect::<HashSet<_>>();
+        let mut result = i32::MAX;
+
+        while let Some((x_1, y_1)) = iter.next() {
+            let mut iter_2 = iter.clone();
+
+            while let Some((x_2, y_2)) = iter_2.next() {
+                for (x_3, y_3) in iter_2.clone() {
+                    let candidate_area = (x_1 * (y_2 - y_3) + x_2 * (y_3 - y_1) + x_3 * (y_1 - y_2)).abs();
+
+                    if candidate_area < result {
+                        let squared_distance_12 = (x_2 - x_1).pow(2) + (y_2 - y_1).pow(2);
+                        let squared_distance_13 = (x_3 - x_1).pow(2) + (y_3 - y_1).pow(2);
+                        let squared_distance_23 = (x_3 - x_2).pow(2) + (y_3 - y_2).pow(2);
+
+                        let (p1, p2, p3) = if squared_distance_12 + squared_distance_13 == squared_distance_23 {
+                            ((x_1, y_1), (x_2, y_2), (x_3, y_3))
+                        } else if squared_distance_12 + squared_distance_23 == squared_distance_13 {
+                            ((x_2, y_2), (x_1, y_1), (x_3, y_3))
+                        } else if squared_distance_13 + squared_distance_23 == squared_distance_12 {
+                            ((x_3, y_3), (x_1, y_1), (x_2, y_2))
+                        } else {
+                            continue;
+                        };
+
+                        if points.contains(&(p3.0 + p2.0 - p1.0, p3.1 + p2.1 - p1.1)) {
+                            result = candidate_area;
+                        }
+                    }
+                }
+            }
+        }
+
+        f64::from(if result == i32::MAX { 0 } else { result })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #963](https://leetcode.cn/problems/minimum-area-rectangle-ii/description/) · [LeetCode #963](https://leetcode.com/problems/minimum-area-rectangle-ii/description/)。

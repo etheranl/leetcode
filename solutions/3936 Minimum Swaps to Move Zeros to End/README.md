@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-move-zeros-to-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-move-zeros-to-end/description/) · [源码文件](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-move-zeros-to-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-move-zeros-to-end/description/) | 源码：[JavaScript](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.js) · [Go](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.go) · [Rust](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3936 Minimum Swaps to Move Zeros to End.js](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.js)
 
 ```javascript
@@ -152,9 +154,66 @@ function minimumSwaps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3936 Minimum Swaps to Move Zeros to End.go](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-move-zeros-to-end/description/
+
+func minimumSwaps(nums []int) int {
+	ans := 0
+	n := len(nums)
+
+	for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
+		for i < n && nums[i] != 0 {
+			i++
+		}
+
+		for j > 0 && nums[j] == 0 {
+			j--
+		}
+
+		if i >= j {
+			break
+		}
+
+		ans++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3936 Minimum Swaps to Move Zeros to End.rs](./3936%20Minimum%20Swaps%20to%20Move%20Zeros%20to%20End.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-move-zeros-to-end/description/
+
+impl Solution {
+    pub fn minimum_swaps(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.iter().copied();
+        let mut result = 0;
+
+        while iter.any(|num| num == 0) {
+            if iter.rfind(|&num| num != 0).is_some() {
+                result += 1;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3936](https://leetcode.cn/problems/minimum-swaps-to-move-zeros-to-end/description/) · [LeetCode #3936](https://leetcode.com/problems/minimum-swaps-to-move-zeros-to-end/description/)。

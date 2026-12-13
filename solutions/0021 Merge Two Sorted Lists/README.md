@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-two-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-two-sorted-lists/description/) · [源码文件](./21%20Merge%20Two%20Sorted%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-two-sorted-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-two-sorted-lists/description/) | 源码：[JavaScript](./21%20Merge%20Two%20Sorted%20Lists.js) · [Go](./21%20Merge%20Two%20Sorted%20Lists.go) · [Rust](./21%20Merge%20Two%20Sorted%20Lists.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[21 Merge Two Sorted Lists.js](./21%20Merge%20Two%20Sorted%20Lists.js)
 
 ```javascript
@@ -135,9 +137,86 @@ var mergeTwoLists = function (list1, list2) {
 };
 ```
 
+### Go
+
+> 源码：[21 Merge Two Sorted Lists.go](./21%20Merge%20Two%20Sorted%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-two-sorted-lists/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func mergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
+	if list1 == nil {
+		return list2
+	}
+	if list2 == nil {
+		return list1
+	}
+	if list1.Val <= list2.Val {
+		list1.Next = mergeTwoLists(list1.Next, list2)
+		return list1
+	} else {
+		list2.Next = mergeTwoLists(list1, list2.Next)
+		return list2
+	}
+}
+```
+
+### Rust
+
+> 源码：[21 Merge Two Sorted Lists.rs](./21%20Merge%20Two%20Sorted%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-two-sorted-lists/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn merge_two_lists(
+        list1: Option<Box<ListNode>>,
+        list2: Option<Box<ListNode>>,
+    ) -> Option<Box<ListNode>> {
+        match (list1, list2) {
+            (None, None) => None,
+            (Some(list), None) => Some(list),
+            (None, Some(list)) => Some(list),
+            (Some(mut list1), Some(mut list2)) => {
+                if list1.val < list2.val {
+                    list1.next = Self::merge_two_lists(list1.next, Some(list2));
+                    Some(list1)
+                } else {
+                    list2.next = Self::merge_two_lists(Some(list1), list2.next);
+                    Some(list2)
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #21](https://leetcode.cn/problems/merge-two-sorted-lists/description/) · [LeetCode #21](https://leetcode.com/problems/merge-two-sorted-lists/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-to-array-form-of-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-to-array-form-of-integer/description/) · [源码文件](./989%20Add%20to%20Array-Form%20of%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-to-array-form-of-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-to-array-form-of-integer/description/) | 源码：[JavaScript](./989%20Add%20to%20Array-Form%20of%20Integer.js) · [Go](./989%20Add%20to%20Array-Form%20of%20Integer.go) · [Rust](./989%20Add%20to%20Array-Form%20of%20Integer.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[989 Add to Array-Form of Integer.js](./989%20Add%20to%20Array-Form%20of%20Integer.js)
 
 ```javascript
@@ -116,9 +118,57 @@ function addToArrayForm(num, k) {
 }
 ```
 
+### Go
+
+> 源码：[989 Add to Array-Form of Integer.go](./989%20Add%20to%20Array-Form%20of%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-to-array-form-of-integer/description/
+
+func addToArrayForm(num []int, k int) (ans []int) {
+	for i := len(num) - 1; i >= 0 || k > 0; i-- {
+		if i >= 0 {
+			k += num[i]
+		}
+		ans = append(ans, k%10)
+		k /= 10
+	}
+	slices.Reverse(ans)
+	return
+}
+```
+
+### Rust
+
+> 源码：[989 Add to Array-Form of Integer.rs](./989%20Add%20to%20Array-Form%20of%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-to-array-form-of-integer/description/
+
+impl Solution {
+    pub fn add_to_array_form(num: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut ans = Vec::new();
+        let mut k = k;
+        let mut i = num.len() as i32 - 1;
+
+        while i >= 0 || k > 0 {
+            if i >= 0 {
+                k += num[i as usize];
+            }
+            ans.push(k % 10);
+            k /= 10;
+            i -= 1;
+        }
+
+        ans.reverse();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #989](https://leetcode.cn/problems/add-to-array-form-of-integer/description/) · [LeetCode #989](https://leetcode.com/problems/add-to-array-form-of-integer/description/)。

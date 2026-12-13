@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/3sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum/description/) · [源码文件](./15%203Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/3sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum/description/) | 源码：[JavaScript](./15%203Sum.js) · [Go](./15%203Sum.go) · [Rust](./15%203Sum.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[15 3Sum.js](./15%203Sum.js)
 
 ```javascript
@@ -173,9 +175,95 @@ var threeSum = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[15 3Sum.go](./15%203Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/3sum/description/
+
+func threeSum(nums []int) (ans [][]int) {
+	sort.Ints(nums)
+	n := len(nums)
+	for i := 0; i < n-2 && nums[i] <= 0; i++ {
+		if i > 0 && nums[i] == nums[i-1] {
+			continue
+		}
+		j, k := i+1, n-1
+		for j < k {
+			x := nums[i] + nums[j] + nums[k]
+			if x < 0 {
+				j++
+			} else if x > 0 {
+				k--
+			} else {
+				ans = append(ans, []int{nums[i], nums[j], nums[k]})
+				j, k = j+1, k-1
+				for j < k && nums[j] == nums[j-1] {
+					j++
+				}
+				for j < k && nums[k] == nums[k+1] {
+					k--
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[15 3Sum.rs](./15%203Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/3sum/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn three_sum(mut nums: Vec<i32>) -> Vec<Vec<i32>> {
+        nums.sort();
+        let n = nums.len();
+        let mut res = vec![];
+        let mut i = 0;
+        while i < n - 2 && nums[i] <= 0 {
+            let mut l = i + 1;
+            let mut r = n - 1;
+            while l < r {
+                match (nums[i] + nums[l] + nums[r]).cmp(&0) {
+                    Ordering::Less => {
+                        l += 1;
+                    }
+                    Ordering::Greater => {
+                        r -= 1;
+                    }
+                    Ordering::Equal => {
+                        res.push(vec![nums[i], nums[l], nums[r]]);
+                        l += 1;
+                        r -= 1;
+                        while l < n && nums[l] == nums[l - 1] {
+                            l += 1;
+                        }
+                        while r > 0 && nums[r] == nums[r + 1] {
+                            r -= 1;
+                        }
+                    }
+                }
+            }
+            i += 1;
+            while i < n - 2 && nums[i] == nums[i - 1] {
+                i += 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #15](https://leetcode.cn/problems/3sum/description/) · [LeetCode #15](https://leetcode.com/problems/3sum/description/)。

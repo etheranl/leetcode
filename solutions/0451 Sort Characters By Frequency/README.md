@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`桶排序`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-characters-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-characters-by-frequency/description/) · [源码文件](./451%20Sort%20Characters%20By%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-characters-by-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-characters-by-frequency/description/) | 源码：[JavaScript](./451%20Sort%20Characters%20By%20Frequency.js) · [Go](./451%20Sort%20Characters%20By%20Frequency.go) · [Rust](./451%20Sort%20Characters%20By%20Frequency.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[451 Sort Characters By Frequency.js](./451%20Sort%20Characters%20By%20Frequency.js)
 
 ```javascript
@@ -111,9 +113,57 @@ var frequencySort = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[451 Sort Characters By Frequency.go](./451%20Sort%20Characters%20By%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-characters-by-frequency/description/
+
+func frequencySort(s string) string {
+	cnt := map[byte]int{}
+	for i := range s {
+		cnt[s[i]]++
+	}
+	cs := make([]byte, 0, len(s))
+	for c := range cnt {
+		cs = append(cs, c)
+	}
+	sort.Slice(cs, func(i, j int) bool { return cnt[cs[i]] > cnt[cs[j]] })
+	ans := make([]byte, 0, len(s))
+	for _, c := range cs {
+		ans = append(ans, bytes.Repeat([]byte{c}, cnt[c])...)
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[451 Sort Characters By Frequency.rs](./451%20Sort%20Characters%20By%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-characters-by-frequency/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn frequency_sort(s: String) -> String {
+        let mut cnt = HashMap::new();
+        for c in s.chars() {
+            cnt.insert(c, cnt.get(&c).unwrap_or(&0) + 1);
+        }
+        let mut cs = cnt.into_iter().collect::<Vec<(char, i32)>>();
+        cs.sort_unstable_by(|(_, a), (_, b)| b.cmp(&a));
+        cs.into_iter()
+            .map(|(c, v)| vec![c; v as usize].into_iter().collect::<String>())
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #451](https://leetcode.cn/problems/sort-characters-by-frequency/description/) · [LeetCode #451](https://leetcode.com/problems/sort-characters-by-frequency/description/)。

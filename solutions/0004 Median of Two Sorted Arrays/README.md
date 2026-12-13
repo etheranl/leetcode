@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/median-of-two-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-two-sorted-arrays/description/) · [源码文件](./4%20Median%20of%20Two%20Sorted%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/median-of-two-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-two-sorted-arrays/description/) | 源码：[JavaScript](./4%20Median%20of%20Two%20Sorted%20Arrays.js) · [Go](./4%20Median%20of%20Two%20Sorted%20Arrays.go) · [Rust](./4%20Median%20of%20Two%20Sorted%20Arrays.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4 Median of Two Sorted Arrays.js](./4%20Median%20of%20Two%20Sorted%20Arrays.js)
 
 ```javascript
@@ -150,9 +152,101 @@ var findMedianSortedArrays = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[4 Median of Two Sorted Arrays.go](./4%20Median%20of%20Two%20Sorted%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/median-of-two-sorted-arrays/description/
+
+func findMedianSortedArrays(nums1 []int, nums2 []int) float64 {
+	m, n := len(nums1), len(nums2)
+	var f func(i, j, k int) int
+	f = func(i, j, k int) int {
+		if i >= m {
+			return nums2[j+k-1]
+		}
+		if j >= n {
+			return nums1[i+k-1]
+		}
+		if k == 1 {
+			return min(nums1[i], nums2[j])
+		}
+		p := k / 2
+		x, y := 1<<30, 1<<30
+		if ni := i + p - 1; ni < m {
+			x = nums1[ni]
+		}
+		if nj := j + p - 1; nj < n {
+			y = nums2[nj]
+		}
+		if x < y {
+			return f(i+p, j, k-p)
+		}
+		return f(i, j+p, k-p)
+	}
+	a, b := f(0, 0, (m+n+1)/2), f(0, 0, (m+n+2)/2)
+	return float64(a+b) / 2.0
+}
+```
+
+### Rust
+
+> 源码：[4 Median of Two Sorted Arrays.rs](./4%20Median%20of%20Two%20Sorted%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/median-of-two-sorted-arrays/description/
+
+impl Solution {
+    pub fn find_median_sorted_arrays(nums1: Vec<i32>, nums2: Vec<i32>) -> f64 {
+        let (nums1, nums2) = if nums2.len() < nums1.len() {
+            (nums2.as_slice(), nums1.as_slice())
+        } else {
+            (nums1.as_slice(), nums2.as_slice())
+        };
+
+        let mut left = 0;
+        let mut right = nums1.len();
+        let total = nums1.len() + nums2.len();
+        let half = total / 2;
+        let half_minus_1 = half - 1;
+
+        while left < right {
+            let middle = left + (right - left) / 2;
+
+            if nums1[middle] < nums2[half_minus_1 - middle] {
+                left = middle + 1;
+            } else {
+                right = middle;
+            }
+        }
+
+        let index = left;
+        let other = half - index;
+
+        let right_min = f64::from(i32::min(
+            nums1.get(index).copied().unwrap_or(i32::MAX),
+            nums2.get(other).copied().unwrap_or(i32::MAX),
+        ));
+
+        if total % 2 == 0 {
+            let left_max = f64::from(i32::max(
+                nums1.get(index.wrapping_sub(1)).copied().unwrap_or(i32::MIN),
+                nums2.get(other.wrapping_sub(1)).copied().unwrap_or(i32::MIN),
+            ));
+
+            f64::midpoint(left_max, right_min)
+        } else {
+            right_min
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4](https://leetcode.cn/problems/median-of-two-sorted-arrays/description/) · [LeetCode #4](https://leetcode.com/problems/median-of-two-sorted-arrays/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`矩阵`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-people-that-can-be-seen-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-people-that-can-be-seen-in-a-grid/description/) · [源码文件](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-people-that-can-be-seen-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-people-that-can-be-seen-in-a-grid/description/) | 源码：[JavaScript](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.js) · [Go](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.go) · [Rust](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2282 Number of People That Can Be Seen in a Grid.js](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.js)
 
 ```javascript
@@ -172,9 +174,107 @@ function seePeople(heights) {
 }
 ```
 
+### Go
+
+> 源码：[2282 Number of People That Can Be Seen in a Grid.go](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-people-that-can-be-seen-in-a-grid/description/
+
+func seePeople(heights [][]int) (ans [][]int) {
+	f := func(nums []int) []int {
+		n := len(nums)
+		ans := make([]int, n)
+		stk := []int{}
+		for i := n - 1; i >= 0; i-- {
+			for len(stk) > 0 && stk[len(stk)-1] < nums[i] {
+				ans[i]++
+				stk = stk[:len(stk)-1]
+			}
+			if len(stk) > 0 {
+				ans[i]++
+			}
+			for len(stk) > 0 && stk[len(stk)-1] == nums[i] {
+				stk = stk[:len(stk)-1]
+			}
+			stk = append(stk, nums[i])
+		}
+		return ans
+	}
+	for _, row := range heights {
+		ans = append(ans, f(row))
+	}
+	n := len(heights[0])
+	for j := 0; j < n; j++ {
+		col := make([]int, len(heights))
+		for i := range heights {
+			col[i] = heights[i][j]
+		}
+		for i, v := range f(col) {
+			ans[i][j] += v
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2282 Number of People That Can Be Seen in a Grid.rs](./2282%20Number%20of%20People%20That%20Can%20Be%20Seen%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-people-that-can-be-seen-in-a-grid/description/
+
+impl Solution {
+    pub fn see_people(heights: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        fn count_visible(nums: &[i32]) -> Vec<i32> {
+            let n = nums.len();
+            let mut res = vec![0i32; n];
+            let mut stk: Vec<i32> = Vec::new();
+            for i in (0..n).rev() {
+                while let Some(&top) = stk.last() {
+                    if top < nums[i] {
+                        res[i] += 1;
+                        stk.pop();
+                    } else {
+                        break;
+                    }
+                }
+                if !stk.is_empty() {
+                    res[i] += 1;
+                }
+                while let Some(&top) = stk.last() {
+                    if top == nums[i] {
+                        stk.pop();
+                    } else {
+                        break;
+                    }
+                }
+                stk.push(nums[i]);
+            }
+            res
+        }
+
+        let m = heights.len();
+        let n = heights[0].len();
+        let mut ans: Vec<Vec<i32>> = heights.iter().map(|row| count_visible(row)).collect();
+        let mut col = vec![0i32; m];
+        for j in 0..n {
+            for i in 0..m {
+                col[i] = heights[i][j];
+            }
+            for (i, v) in count_visible(&col).into_iter().enumerate() {
+                ans[i][j] += v;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2282](https://leetcode.cn/problems/number-of-people-that-can-be-seen-in-a-grid/description/) · [LeetCode #2282](https://leetcode.com/problems/number-of-people-that-can-be-seen-in-a-grid/description/)。

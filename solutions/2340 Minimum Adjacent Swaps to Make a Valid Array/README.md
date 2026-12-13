@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/) · [源码文件](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/) | 源码：[JavaScript](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.js) · [Go](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.go) · [Rust](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2340 Minimum Adjacent Swaps to Make a Valid Array.js](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.js)
 
 ```javascript
@@ -130,9 +132,67 @@ function minimumSwaps(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2340 Minimum Adjacent Swaps to Make a Valid Array.go](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/
+
+func minimumSwaps(nums []int) int {
+	var i, j int
+	for k, v := range nums {
+		if v < nums[i] || (v == nums[i] && k < i) {
+			i = k
+		}
+		if v > nums[j] || (v == nums[j] && k > j) {
+			j = k
+		}
+	}
+	if i == j {
+		return 0
+	}
+	if i < j {
+		return i + len(nums) - 1 - j
+	}
+	return i + len(nums) - 2 - j
+}
+```
+
+### Rust
+
+> 源码：[2340 Minimum Adjacent Swaps to Make a Valid Array.rs](./2340%20Minimum%20Adjacent%20Swaps%20to%20Make%20a%20Valid%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/
+
+impl Solution {
+    pub fn minimum_swaps(nums: Vec<i32>) -> i32 {
+        let mut i = 0usize;
+        let mut j = 0usize;
+        for (k, &v) in nums.iter().enumerate() {
+            if v < nums[i] || (v == nums[i] && k < i) {
+                i = k;
+            }
+            if v > nums[j] || (v == nums[j] && k > j) {
+                j = k;
+            }
+        }
+        if i == j {
+            return 0;
+        }
+        if i < j {
+            (i + nums.len() - 1 - j) as i32
+        } else {
+            (i + nums.len() - 2 - j) as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2340](https://leetcode.cn/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/) · [LeetCode #2340](https://leetcode.com/problems/minimum-adjacent-swaps-to-make-a-valid-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`记忆化`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-grid-happiness/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-grid-happiness/description/) · [源码文件](./1659%20Maximize%20Grid%20Happiness.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-grid-happiness/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-grid-happiness/description/) | 源码：[JavaScript](./1659%20Maximize%20Grid%20Happiness.js) · [Go](./1659%20Maximize%20Grid%20Happiness.go) · [Rust](./1659%20Maximize%20Grid%20Happiness.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1659 Maximize Grid Happiness.js](./1659%20Maximize%20Grid%20Happiness.js)
 
 ```javascript
@@ -243,9 +245,258 @@ function getMaxGridHappiness(m, n, introvertsCount, extrovertsCount) {
 }
 ```
 
+### Go
+
+> 源码：[1659 Maximize Grid Happiness.go](./1659%20Maximize%20Grid%20Happiness.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-grid-happiness/description/
+
+func getMaxGridHappiness(m int, n int, introvertsCount int, extrovertsCount int) int {
+	mx := int(math.Pow(3, float64(n)))
+	f := make([]int, mx)
+	g := make([][]int, mx)
+	h := [3][3]int{{0, 0, 0}, {0, -60, -10}, {0, -10, 40}}
+	bits := make([][]int, mx)
+	ix := make([]int, mx)
+	ex := make([]int, mx)
+	memo := make([][][][]int, m)
+	for i := range g {
+		g[i] = make([]int, mx)
+		bits[i] = make([]int, n)
+	}
+	for i := range memo {
+		memo[i] = make([][][]int, mx)
+		for j := range memo[i] {
+			memo[i][j] = make([][]int, introvertsCount+1)
+			for k := range memo[i][j] {
+				memo[i][j][k] = make([]int, extrovertsCount+1)
+				for l := range memo[i][j][k] {
+					memo[i][j][k][l] = -1
+				}
+			}
+		}
+	}
+	for i := 0; i < mx; i++ {
+		mask := i
+		for j := 0; j < n; j++ {
+			x := mask % 3
+			mask /= 3
+			bits[i][j] = x
+			if x == 1 {
+				ix[i]++
+				f[i] += 120
+			} else if x == 2 {
+				ex[i]++
+				f[i] += 40
+			}
+			if j > 0 {
+				f[i] += h[x][bits[i][j-1]]
+			}
+		}
+	}
+	for i := 0; i < mx; i++ {
+		for j := 0; j < mx; j++ {
+			for k := 0; k < n; k++ {
+				g[i][j] += h[bits[i][k]][bits[j][k]]
+			}
+		}
+	}
+	var dfs func(int, int, int, int) int
+	dfs = func(i, pre, ic, ec int) int {
+		if i == m || (ic == 0 && ec == 0) {
+			return 0
+		}
+		if memo[i][pre][ic][ec] != -1 {
+			return memo[i][pre][ic][ec]
+		}
+		ans := 0
+		for cur := 0; cur < mx; cur++ {
+			if ix[cur] <= ic && ex[cur] <= ec {
+				ans = max(ans, f[cur]+g[pre][cur]+dfs(i+1, cur, ic-ix[cur], ec-ex[cur]))
+			}
+		}
+		memo[i][pre][ic][ec] = ans
+		return ans
+	}
+	return dfs(0, 0, introvertsCount, extrovertsCount)
+}
+```
+
+### Rust
+
+> 源码：[1659 Maximize Grid Happiness.rs](./1659%20Maximize%20Grid%20Happiness.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-grid-happiness/description/
+
+use std::mem;
+
+impl Solution {
+    fn count_personalities(max_patterns: u8) -> Box<[(u8, u8)]> {
+        // See <https://oeis.org/A062756> and <https://oeis.org/A081603>.
+
+        let mut result = vec![(0, 0); usize::from(max_patterns)].into_boxed_slice();
+
+        for i in 1..max_patterns {
+            let base = result[usize::from(i / 3)];
+
+            result[usize::from(i)] = (base.0 + (i % 3) % 2, base.1 + (i % 3) / 2);
+        }
+
+        result
+    }
+
+    fn calculate_valid_patterns(max_patterns: u8, introverts_count: u8, extroverts_count: u8) -> Box<[(u8, u8, u8)]> {
+        let personalities = Self::count_personalities(max_patterns);
+        let mut result = Vec::with_capacity(personalities.len());
+
+        for (pattern, &counts) in (0..).zip(&*personalities) {
+            if counts.0 <= introverts_count && counts.1 <= extroverts_count {
+                result.push((pattern, counts.0, counts.1));
+            }
+        }
+
+        drop(personalities);
+
+        result.into_boxed_slice()
+    }
+
+    fn calculate_row_score(mut pattern: u8) -> u8 {
+        let mut score = 0;
+        let mut prev = 0;
+
+        while pattern != 0 {
+            let current = pattern % 3;
+
+            pattern /= 3;
+
+            score += match prev * 3 + current {
+                0 | 3 | 6 => 0, // 00 | 10 | 20.
+                1 => 12,        // 01.
+                2 => 4,         // 02.
+                4 => 6,         // 11.
+                5 => 3,         // 12.
+                7 => 11,        // 21.
+                _ => 8,         // 22.
+            };
+
+            prev = current;
+        }
+
+        score
+    }
+
+    fn calculate_vertical_diff(mut top_pattern: u8, mut pattern: u8) -> u8 {
+        let mut score = 0_u8;
+
+        while pattern != 0 {
+            let top = top_pattern % 3;
+
+            top_pattern /= 3;
+
+            let current = pattern % 3;
+
+            pattern /= 3;
+
+            score = score.wrapping_add(match top * 3 + current {
+                0 | 1 | 2 | 3 | 6 => 0,       // 00 | 01 | 02 | 10 | 20.
+                4 => 6_u8.wrapping_neg(),     // 11.
+                5 | 7 => 1_u8.wrapping_neg(), // 12 | 21.
+                _ => 4,                       // 22.
+            });
+        }
+
+        score
+    }
+
+    fn calculate_pattern_combination_scores(valid_patterns: &[(u8, u8, u8)]) -> Box<[u8]> {
+        let n = valid_patterns.len();
+        let mut scores = vec![0; n * n].into_boxed_slice();
+
+        for (target_row, &(pattern, ..)) in scores.chunks_exact_mut(n).zip(valid_patterns) {
+            let base_score = Self::calculate_row_score(pattern);
+
+            for (target, &(top_pattern, ..)) in target_row.iter_mut().zip(valid_patterns) {
+                *target = base_score.wrapping_add(Self::calculate_vertical_diff(top_pattern, pattern));
+            }
+        }
+
+        scores
+    }
+
+    pub fn get_max_grid_happiness(m: i32, n: i32, introverts_count: i32, extroverts_count: i32) -> i32 {
+        let (m, n, introverts_count, extroverts_count) =
+            (m as u8, n as u8, introverts_count as u8, extroverts_count as u8);
+
+        let (m, n) = if n < m { (n, m) } else { (m, n) };
+        let valid_patterns = Self::calculate_valid_patterns(3_u8.pow(u32::from(m)), introverts_count, extroverts_count);
+        let patterns = valid_patterns.len();
+        let scores = Self::calculate_pattern_combination_scores(&valid_patterns);
+        let k2 = usize::from(extroverts_count) + 1;
+        let k1 = (usize::from(introverts_count) + 1) * k2;
+        let cache_size = patterns * k1;
+        let mut buffer = vec![0_u16; cache_size * 2].into_boxed_slice();
+        let (mut cache, mut temp) = buffer.split_at_mut(cache_size);
+
+        // First row.
+
+        for (pattern, (&(_, introverts, extroverts), &score)) in
+            valid_patterns.iter().zip(scores.iter().step_by(patterns)).enumerate()
+        {
+            cache[k1 * pattern + k2 * usize::from(introverts) + usize::from(extroverts)] = u16::from(score);
+        }
+
+        // Rest rows.
+
+        for _ in 1..n {
+            // Bottom pattern.
+            for (target_block, (&(_, introverts, extroverts), scores_row)) in temp
+                .chunks_exact_mut(k1)
+                .zip(valid_patterns.iter().zip(scores.chunks_exact(patterns)))
+            {
+                let introverts = usize::from(introverts);
+                let extroverts = usize::from(extroverts);
+
+                for (total_introverts, target_row) in target_block.chunks_exact_mut(k2).enumerate().skip(introverts) {
+                    let top_total_introverts = total_introverts - introverts;
+
+                    for (total_extroverts, target) in target_row.iter_mut().enumerate().skip(extroverts) {
+                        let top_total_extroverts = total_extroverts - extroverts;
+                        let mut max_score = 0;
+
+                        // Top pattern.
+
+                        for (top_pattern, (&(_, top_introverts, top_extroverts), &score)) in
+                            valid_patterns.iter().zip(scores_row).enumerate()
+                        {
+                            if top_introverts <= top_total_introverts as u8
+                                && top_extroverts <= top_total_extroverts as u8
+                            {
+                                max_score = max_score.max(
+                                    cache[k1 * top_pattern + k2 * top_total_introverts + top_total_extroverts]
+                                        + u16::from(score),
+                                );
+                            }
+                        }
+
+                        *target = max_score;
+                    }
+                }
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        i32::from(cache.iter().copied().max().unwrap()) * 10
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1659](https://leetcode.cn/problems/maximize-grid-happiness/description/) · [LeetCode #1659](https://leetcode.com/problems/maximize-grid-happiness/description/)。

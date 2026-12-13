@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-line-of-consecutive-one-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-line-of-consecutive-one-in-matrix/description/) · [源码文件](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-line-of-consecutive-one-in-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-line-of-consecutive-one-in-matrix/description/) | 源码：[JavaScript](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.js) · [Go](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.go) · [Rust](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[562 Longest Line of Consecutive One in Matrix.js](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.js)
 
 ```javascript
@@ -127,9 +129,86 @@ var longestLine = function(mat) {
 };
 ```
 
+### Go
+
+> 源码：[562 Longest Line of Consecutive One in Matrix.go](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-line-of-consecutive-one-in-matrix/description/
+
+func longestLine(mat [][]int) (ans int) {
+	m, n := len(mat), len(mat[0])
+	f := make([][][4]int, m+2)
+	for i := range f {
+		f[i] = make([][4]int, n+2)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if mat[i-1][j-1] == 1 {
+				f[i][j][0] = f[i-1][j][0] + 1
+				f[i][j][1] = f[i][j-1][1] + 1
+				f[i][j][2] = f[i-1][j-1][2] + 1
+				f[i][j][3] = f[i-1][j+1][3] + 1
+				for _, v := range f[i][j] {
+					if ans < v {
+						ans = v
+					}
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[562 Longest Line of Consecutive One in Matrix.rs](./562%20Longest%20Line%20of%20Consecutive%20One%20in%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-line-of-consecutive-one-in-matrix/description/
+
+impl Solution {
+    pub fn longest_line(matrix: Vec<Vec<i32>>) -> i32 {
+        let n = matrix.len();
+        if n == 0 {
+            return 0;
+        }
+        let m = matrix[0].len();
+        let mut dp: Vec<Vec<Vec<i32>>> = vec![vec![vec![0; 4]; m]; n];
+        let mut res = 0;
+        for i in 0..n {
+            for j in 0..m {
+                if matrix[i][j] == 1 {
+                    dp[i][j][0] += 1;
+                    dp[i][j][1] += 1;
+                    dp[i][j][2] += 1;
+                    dp[i][j][3] += 1;
+                    if i > 0 {
+                        dp[i][j][0] += dp[i - 1][j][0];
+                    }
+                    if j > 0 {
+                        dp[i][j][1] += dp[i][j - 1][1];
+                    }
+                    if i > 0 && j > 0 {
+                        dp[i][j][2] += dp[i - 1][j - 1][2];
+                    }
+                    if i > 0 && j + 1 < m {
+                        dp[i][j][3] += dp[i - 1][j + 1][3];
+                    }
+                    res = res.max(*dp[i][j].iter().max().unwrap());
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #562](https://leetcode.cn/problems/longest-line-of-consecutive-one-in-matrix/description/) · [LeetCode #562](https://leetcode.com/problems/longest-line-of-consecutive-one-in-matrix/description/)。

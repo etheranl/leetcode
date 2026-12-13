@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-possible-root-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-possible-root-nodes/description/) · [源码文件](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-possible-root-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-possible-root-nodes/description/) | 源码：[JavaScript](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.js) · [Go](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.go) · [Rust](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2581 Count Number of Possible Root Nodes.js](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.js)
 
 ```javascript
@@ -193,9 +195,80 @@ function rootCount(edges, guesses, k) {
 }
 ```
 
+### Go
+
+> 源码：[2581 Count Number of Possible Root Nodes.go](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-possible-root-nodes/description/
+
+func rootCount(edges [][]int, guesses [][]int, k int) (ans int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	gs := map[int]int{}
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	f := func(i, j int) int {
+		return i*n + j
+	}
+	for _, e := range guesses {
+		a, b := e[0], e[1]
+		gs[f(a, b)]++
+	}
+
+	cnt := 0
+	var dfs1 func(i, fa int)
+	var dfs2 func(i, fa int)
+	dfs1 = func(i, fa int) {
+		for _, j := range g[i] {
+			if j != fa {
+				cnt += gs[f(i, j)]
+				dfs1(j, i)
+			}
+		}
+	}
+	dfs2 = func(i, fa int) {
+		if cnt >= k {
+			ans++
+		}
+		for _, j := range g[i] {
+			if j != fa {
+				a, b := gs[f(i, j)], gs[f(j, i)]
+				cnt -= a
+				cnt += b
+				dfs2(j, i)
+				cnt -= b
+				cnt += a
+			}
+		}
+	}
+	dfs1(0, -1)
+	dfs2(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2581 Count Number of Possible Root Nodes.rs](./2581%20Count%20Number%20of%20Possible%20Root%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-possible-root-nodes/description/
+
+impl Solution {
+    pub fn root_count(edges: Vec<Vec<i32>>, guesses: Vec<Vec<i32>>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2581](https://leetcode.cn/problems/count-number-of-possible-root-nodes/description/) · [LeetCode #2581](https://leetcode.com/problems/count-number-of-possible-root-nodes/description/)。

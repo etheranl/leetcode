@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-subsequence-between-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subsequence-between-sorted-arrays/description/) · [源码文件](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-subsequence-between-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subsequence-between-sorted-arrays/description/) | 源码：[JavaScript](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.js) · [Go](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.go) · [Rust](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1940 Longest Common Subsequence Between Sorted Arrays.js](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.js)
 
 ```javascript
@@ -135,9 +137,56 @@ var longestCommonSubsequence = function (arrays) {
 };
 ```
 
+### Go
+
+> 源码：[1940 Longest Common Subsequence Between Sorted Arrays.go](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-subsequence-between-sorted-arrays/description/
+
+func longestCommonSubsequence(arrays [][]int) (ans []int) {
+	cnt := [101]int{}
+	for _, row := range arrays {
+		for _, x := range row {
+			cnt[x]++
+		}
+	}
+	for x, v := range cnt {
+		if v == len(arrays) {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1940 Longest Common Subsequence Between Sorted Arrays.rs](./1940%20Longest%20Common%20Subsequence%20Between%20Sorted%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-subsequence-between-sorted-arrays/description/
+
+impl Solution {
+    pub fn longest_common_subsequence(arrays: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut cnt = [0usize; 101];
+        let total = arrays.len();
+        for row in arrays {
+            for x in row {
+                cnt[x as usize] += 1;
+            }
+        }
+        (1..=100)
+            .filter(|&x| cnt[x] == total)
+            .map(|x| x as i32)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1940](https://leetcode.cn/problems/longest-common-subsequence-between-sorted-arrays/description/) · [LeetCode #1940](https://leetcode.com/problems/longest-common-subsequence-between-sorted-arrays/description/)。

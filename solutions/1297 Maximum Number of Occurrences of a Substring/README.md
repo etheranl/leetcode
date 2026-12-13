@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-occurrences-of-a-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/description/) · [源码文件](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-occurrences-of-a-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/description/) | 源码：[JavaScript](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.js) · [Go](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.go) · [Rust](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1297 Maximum Number of Occurrences of a Substring.js](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.js)
 
 ```javascript
@@ -125,9 +127,75 @@ function maxFreq(s, maxLetters, minSize, maxSize) {
 }
 ```
 
+### Go
+
+> 源码：[1297 Maximum Number of Occurrences of a Substring.go](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/description/
+
+func maxFreq(s string, maxLetters int, minSize int, maxSize int) (ans int) {
+	cnt := map[string]int{}
+	for i := 0; i < len(s)-minSize+1; i++ {
+		t := s[i : i+minSize]
+		ss := map[rune]bool{}
+		for _, c := range t {
+			ss[c] = true
+		}
+		if len(ss) <= maxLetters {
+			cnt[t]++
+			if ans < cnt[t] {
+				ans = cnt[t]
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1297 Maximum Number of Occurrences of a Substring.rs](./1297%20Maximum%20Number%20of%20Occurrences%20of%20a%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn max_freq(s: String, max_letters: i32, min_size: i32, _max_size: i32) -> i32 {
+        let n = s.len();
+        let m = min_size as usize;
+        let max_letters = max_letters as usize;
+        let bytes = s.as_bytes();
+        let mut cnt: HashMap<&[u8], i32> = HashMap::new();
+        let mut ans = 0;
+
+        for i in 0..=n - m {
+            let t = &bytes[i..i + m];
+
+            let mut set = HashSet::new();
+            for &c in t {
+                set.insert(c);
+                if set.len() > max_letters {
+                    break;
+                }
+            }
+            if set.len() <= max_letters {
+                let v = cnt.entry(t).or_insert(0);
+                *v += 1;
+                ans = ans.max(*v);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1297](https://leetcode.cn/problems/maximum-number-of-occurrences-of-a-substring/description/) · [LeetCode #1297](https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/description/)。

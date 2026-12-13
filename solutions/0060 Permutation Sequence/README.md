@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/permutation-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-sequence/description/) · [源码文件](./60%20Permutation%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/permutation-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/permutation-sequence/description/) | 源码：[JavaScript](./60%20Permutation%20Sequence.js) · [Go](./60%20Permutation%20Sequence.go) · [Rust](./60%20Permutation%20Sequence.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[60 Permutation Sequence.js](./60%20Permutation%20Sequence.js)
 
 ```javascript
@@ -137,9 +139,78 @@ var getPermutation = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[60 Permutation Sequence.go](./60%20Permutation%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/permutation-sequence/description/
+
+func getPermutation(n int, k int) string {
+	ans := make([]byte, n)
+	vis := make([]bool, n+1)
+	for i := 0; i < n; i++ {
+		fact := 1
+		for j := 1; j < n-i; j++ {
+			fact *= j
+		}
+		for j := 1; j <= n; j++ {
+			if !vis[j] {
+				if k > fact {
+					k -= fact
+				} else {
+					ans[i] = byte('0' + j)
+					vis[j] = true
+					break
+				}
+			}
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[60 Permutation Sequence.rs](./60%20Permutation%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/permutation-sequence/description/
+
+impl Solution {
+    pub fn get_permutation(n: i32, k: i32) -> String {
+        let mut k = k;
+        let mut ans = String::new();
+        let mut fact = vec![1; n as usize];
+        for i in 1..n as usize {
+            fact[i] = fact[i - 1] * (i as i32);
+        }
+        let mut vis = vec![false; n as usize + 1];
+
+        for i in 0..n as usize {
+            let cnt = fact[(n as usize) - i - 1];
+            for j in 1..=n {
+                if vis[j as usize] {
+                    continue;
+                }
+                if k > cnt {
+                    k -= cnt;
+                } else {
+                    ans.push_str(&j.to_string());
+                    vis[j as usize] = true;
+                    break;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #60](https://leetcode.cn/problems/permutation-sequence/description/) · [LeetCode #60](https://leetcode.com/problems/permutation-sequence/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-student-that-will-replace-the-chalk/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-student-that-will-replace-the-chalk/description/) · [源码文件](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-student-that-will-replace-the-chalk/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-student-that-will-replace-the-chalk/description/) | 源码：[JavaScript](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.js) · [Go](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.go) · [Rust](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1894 Find the Student that Will Replace the Chalk.js](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.js)
 
 ```javascript
@@ -128,9 +130,53 @@ function chalkReplacer(chalk, k) {
 }
 ```
 
+### Go
+
+> 源码：[1894 Find the Student that Will Replace the Chalk.go](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-student-that-will-replace-the-chalk/description/
+
+func chalkReplacer(chalk []int, k int) int {
+	s := 0
+	for _, x := range chalk {
+		s += x
+	}
+	k %= s
+	for i := 0; ; i++ {
+		if k < chalk[i] {
+			return i
+		}
+		k -= chalk[i]
+	}
+}
+```
+
+### Rust
+
+> 源码：[1894 Find the Student that Will Replace the Chalk.rs](./1894%20Find%20the%20Student%20that%20Will%20Replace%20the%20Chalk.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-student-that-will-replace-the-chalk/description/
+
+impl Solution {
+    pub fn chalk_replacer(chalk: Vec<i32>, k: i32) -> i32 {
+        let mut s: i64 = chalk.iter().map(|&x| x as i64).sum();
+        let mut k = (k as i64) % s;
+        for (i, &x) in chalk.iter().enumerate() {
+            if k < (x as i64) {
+                return i as i32;
+            }
+            k -= x as i64;
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1894](https://leetcode.cn/problems/find-the-student-that-will-replace-the-chalk/description/) · [LeetCode #1894](https://leetcode.com/problems/find-the-student-that-will-replace-the-chalk/description/)。

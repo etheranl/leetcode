@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/x-of-a-kind-in-a-deck-of-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/description/) · [源码文件](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.js)
+> [力扣中文题面](https://leetcode.cn/problems/x-of-a-kind-in-a-deck-of-cards/description/) · [LeetCode 英文题面](https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/description/) | 源码：[JavaScript](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.js) · [Go](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.go) · [Rust](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[914 X of a Kind in a Deck of Cards.js](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.js)
 
 ```javascript
@@ -109,9 +111,76 @@ function hasGroupsSizeX(deck) {
 }
 ```
 
+### Go
+
+> 源码：[914 X of a Kind in a Deck of Cards.go](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.go)
+
+```go
+// @desc see:https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/description/
+
+func hasGroupsSizeX(deck []int) bool {
+	cnt := map[int]int{}
+	for _, x := range deck {
+		cnt[x]++
+	}
+	g := cnt[deck[0]]
+	for _, x := range cnt {
+		g = gcd(g, x)
+	}
+	return g >= 2
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[914 X of a Kind in a Deck of Cards.rs](./914%20X%20of%20a%20Kind%20in%20a%20Deck%20of%20Cards.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/description/
+
+use std::collections::HashMap;
+use std::num::NonZeroU16;
+
+impl Solution {
+    fn gcd(mut lhs: u16, mut rhs: NonZeroU16) -> NonZeroU16 {
+        while let Some(new_rhs) = NonZeroU16::new(lhs % rhs) {
+            lhs = rhs.get();
+            rhs = new_rhs;
+        }
+
+        rhs
+    }
+
+    pub fn has_groups_size_x(deck: Vec<i32>) -> bool {
+        let mut counts = HashMap::new();
+
+        for &value in &deck {
+            counts.entry(value).and_modify(|count| *count += 1).or_insert(1);
+        }
+
+        let mut iter = counts.values().copied();
+        let mut gcd = iter.next().and_then(NonZeroU16::new).unwrap();
+
+        for value in iter {
+            gcd = Self::gcd(value, gcd);
+        }
+
+        gcd.get() != 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #914](https://leetcode.cn/problems/x-of-a-kind-in-a-deck-of-cards/description/) · [LeetCode #914](https://leetcode.com/problems/x-of-a-kind-in-a-deck-of-cards/description/)。

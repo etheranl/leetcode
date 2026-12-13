@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-subarray-value-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-subarray-value-i/description/) · [源码文件](./3689%20Maximum%20Total%20Subarray%20Value%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-subarray-value-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-subarray-value-i/description/) | 源码：[JavaScript](./3689%20Maximum%20Total%20Subarray%20Value%20I.js) · [Go](./3689%20Maximum%20Total%20Subarray%20Value%20I.go) · [Rust](./3689%20Maximum%20Total%20Subarray%20Value%20I.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3689 Maximum Total Subarray Value I.js](./3689%20Maximum%20Total%20Subarray%20Value%20I.js)
 
 ```javascript
@@ -132,9 +134,72 @@ function maxTotalValue(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3689 Maximum Total Subarray Value I.go](./3689%20Maximum%20Total%20Subarray%20Value%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-subarray-value-i/description/
+
+func maxTotalValue(nums []int, k int) int64 {
+	return int64(k * (slices.Max(nums) - slices.Min(nums)))
+}
+```
+
+### Rust
+
+> 源码：[3689 Maximum Total Subarray Value I.rs](./3689%20Maximum%20Total%20Subarray%20Value%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-subarray-value-i/description/
+
+impl Solution {
+    fn min_max(nums: &[u32]) -> Option<(u32, u32)> {
+        let (chunks, suffix) = nums.as_chunks();
+        let mut iter = chunks.iter().map(|&[x, y]| if y < x { (y, x) } else { (x, y) });
+
+        let mut result = iter.next().map(|(mut min, mut max)| {
+            for (x, y) in iter {
+                if x < min {
+                    min = x;
+                }
+
+                if y > max {
+                    max = y;
+                }
+            }
+
+            (min, max)
+        });
+
+        if let &[last] = suffix {
+            if let Some((min, max)) = &mut result {
+                if last < *min {
+                    *min = last;
+                } else if last > *max {
+                    *max = last;
+                }
+            } else {
+                result = Some((last, last));
+            }
+        }
+
+        result
+    }
+
+    pub fn max_total_value(nums: Vec<i32>, k: i32) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let (min, max) = Self::min_max(&nums).unwrap();
+
+        (u64::from(max - min) * u64::from(k.cast_unsigned())).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3689](https://leetcode.cn/problems/maximum-total-subarray-value-i/description/) · [LeetCode #3689](https://leetcode.com/problems/maximum-total-subarray-value-i/description/)。

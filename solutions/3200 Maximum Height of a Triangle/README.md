@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-height-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-height-of-a-triangle/description/) · [源码文件](./3200%20Maximum%20Height%20of%20a%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-height-of-a-triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-height-of-a-triangle/description/) | 源码：[JavaScript](./3200%20Maximum%20Height%20of%20a%20Triangle.js) · [Go](./3200%20Maximum%20Height%20of%20a%20Triangle.go) · [Rust](./3200%20Maximum%20Height%20of%20a%20Triangle.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3200 Maximum Height of a Triangle.js](./3200%20Maximum%20Height%20of%20a%20Triangle.js)
 
 ```javascript
@@ -141,9 +143,68 @@ function maxHeightOfTriangle(red, blue) {
 }
 ```
 
+### Go
+
+> 源码：[3200 Maximum Height of a Triangle.go](./3200%20Maximum%20Height%20of%20a%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-height-of-a-triangle/description/
+
+func maxHeightOfTriangle(red int, blue int) (ans int) {
+	for k := 0; k < 2; k++ {
+		c := [2]int{red, blue}
+		for i, j := 1, k; i <= c[j]; i, j = i+1, j^1 {
+			c[j] -= i
+			ans = max(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3200 Maximum Height of a Triangle.rs](./3200%20Maximum%20Height%20of%20a%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-height-of-a-triangle/description/
+
+impl Solution {
+    fn max_even_rows(x: u32) -> u32 {
+        x.isqrt()
+    }
+
+    fn max_odd_rows(x: u32) -> u32 {
+        ((x * 4 + 1).isqrt() - 1) / 2
+    }
+
+    fn get_max_rows(even_rows: u32, odd_rows: u32) -> u32 {
+        if odd_rows < even_rows {
+            odd_rows * 2 + 1
+        } else {
+            even_rows * 2
+        }
+    }
+
+    pub fn max_height_of_triangle(red: i32, blue: i32) -> i32 {
+        let red = red.cast_unsigned();
+        let blue = blue.cast_unsigned();
+        let red_even_rows = Self::max_even_rows(red);
+        let red_odd_rows = Self::max_odd_rows(red);
+        let blue_even_rows = Self::max_even_rows(blue);
+        let blue_odd_rows = Self::max_odd_rows(blue);
+
+        Self::get_max_rows(red_even_rows, blue_odd_rows)
+            .max(Self::get_max_rows(blue_even_rows, red_odd_rows))
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3200](https://leetcode.cn/problems/maximum-height-of-a-triangle/description/) · [LeetCode #3200](https://leetcode.com/problems/maximum-height-of-a-triangle/description/)。

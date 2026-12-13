@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-child-who-has-the-ball-after-k-seconds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-child-who-has-the-ball-after-k-seconds/description/) · [源码文件](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-child-who-has-the-ball-after-k-seconds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-child-who-has-the-ball-after-k-seconds/description/) | 源码：[JavaScript](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.js) · [Go](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.go) · [Rust](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.rs)
 
 ## 题目描述
 
@@ -203,6 +203,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3178 Find the Child Who Has the Ball After K Seconds.js](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.js)
 
 ```javascript
@@ -222,9 +224,52 @@ function numberOfChild(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[3178 Find the Child Who Has the Ball After K Seconds.go](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-child-who-has-the-ball-after-k-seconds/description/
+
+func numberOfChild(n int, k int) int {
+	mod := k % (n - 1)
+	k /= (n - 1)
+	if k%2 == 1 {
+		return n - mod - 1
+	}
+	return mod
+}
+```
+
+### Rust
+
+> 源码：[3178 Find the Child Who Has the Ball After K Seconds.rs](./3178%20Find%20the%20Child%20Who%20Has%20the%20Ball%20After%20K%20Seconds.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-child-who-has-the-ball-after-k-seconds/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn number_of_child(n: i32, k: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let k = k.cast_unsigned();
+
+        NonZero::new(2 * n - 2)
+            .map_or(0, |cycle| {
+                let k = k % cycle;
+
+                if k < n { k } else { cycle.get() - k }
+            })
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3178](https://leetcode.cn/problems/find-the-child-who-has-the-ball-after-k-seconds/description/) · [LeetCode #3178](https://leetcode.com/problems/find-the-child-who-has-the-ball-after-k-seconds/description/)。

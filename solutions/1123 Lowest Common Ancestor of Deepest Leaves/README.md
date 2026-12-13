@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`、`最近公共祖先`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/description/) · [源码文件](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.js)
+> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/description/) | 源码：[JavaScript](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.js) · [Go](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.go) · [Rust](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1123 Lowest Common Ancestor of Deepest Leaves.js](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.js)
 
 ```javascript
@@ -157,9 +159,86 @@ function lcaDeepestLeaves(root) {
 }
 ```
 
+### Go
+
+> 源码：[1123 Lowest Common Ancestor of Deepest Leaves.go](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+type pair struct {
+	first  *TreeNode
+	second int
+}
+
+func lcaDeepestLeaves(root *TreeNode) *TreeNode {
+	var dfs func(root *TreeNode) pair
+	dfs = func(root *TreeNode) pair {
+		if root == nil {
+			return pair{nil, 0}
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		d1, d2 := l.second, r.second
+		if d1 > d2 {
+			return pair{l.first, d1 + 1}
+		}
+		if d1 < d2 {
+			return pair{r.first, d2 + 1}
+		}
+		return pair{root, d1 + 1}
+	}
+	return dfs(root).first
+}
+```
+
+### Rust
+
+> 源码：[1123 Lowest Common Ancestor of Deepest Leaves.rs](./1123%20Lowest%20Common%20Ancestor%20of%20Deepest%20Leaves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/description/
+
+use std::cell::RefCell;
+use std::cmp::Ordering;
+use std::rc::Rc;
+
+impl Solution {
+    #[expect(clippy::ref_option, reason = "by-design")]
+    fn helper(node: &Option<Rc<RefCell<TreeNode>>>) -> (Option<Rc<RefCell<TreeNode>>>, usize) {
+        if let Some(node_ref) = node.as_deref().map(RefCell::borrow) {
+            let (left_node, left_height) = Self::helper(&node_ref.left);
+            let (right_node, right_height) = Self::helper(&node_ref.right);
+
+            drop(node_ref);
+
+            match left_height.cmp(&right_height) {
+                Ordering::Less => (right_node, right_height + 1),
+                Ordering::Equal => (node.clone(), left_height + 1),
+                Ordering::Greater => (left_node, left_height + 1),
+            }
+        } else {
+            (None, 0)
+        }
+    }
+
+    pub fn lca_deepest_leaves(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        Self::helper(&root).0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1123](https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/description/) · [LeetCode #1123](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/description/)。

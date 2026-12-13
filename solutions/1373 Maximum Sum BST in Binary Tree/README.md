@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/description/) · [源码文件](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/description/) | 源码：[JavaScript](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.js) · [Go](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.go) · [Rust](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1373 Maximum Sum BST in Binary Tree.js](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -211,9 +213,95 @@ function maxSumBST(root) {
 }
 ```
 
+### Go
+
+> 源码：[1373 Maximum Sum BST in Binary Tree.go](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxSumBST(root *TreeNode) (ans int) {
+	const inf = 1 << 30
+	var dfs func(root *TreeNode) [4]int
+	dfs = func(root *TreeNode) [4]int {
+		if root == nil {
+			return [4]int{1, inf, -inf, 0}
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		if l[0] == 1 && r[0] == 1 && l[2] < root.Val && root.Val < r[1] {
+			s := l[3] + r[3] + root.Val
+			ans = max(ans, s)
+			return [4]int{1, min(l[1], root.Val), max(r[2], root.Val), s}
+		}
+		return [4]int{}
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1373 Maximum Sum BST in Binary Tree.rs](./1373%20Maximum%20Sum%20BST%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &RefCell<TreeNode>, max_sum: &mut i32) -> Option<(i32, i32, i32)> {
+        let node = node.borrow();
+        let value = node.val;
+        let left_result = node.left.as_deref().map(|left| Self::helper(left, max_sum));
+        let right_result = node.right.as_deref().map(|right| Self::helper(right, max_sum));
+
+        drop(node);
+
+        let result = match (left_result, right_result) {
+            (None, None) => (value, value, value),
+            (None, Some(Some((right_low, right_high, right_sum)))) if value < right_low => {
+                (value, right_high, value + right_sum)
+            }
+            (Some(Some((left_low, left_high, left_sum))), None) if left_high < value => {
+                (left_low, value, left_sum + value)
+            }
+            (Some(Some((left_low, left_high, left_sum))), Some(Some((right_low, right_high, right_sum))))
+                if left_high < value && value < right_low =>
+            {
+                (left_low, right_high, left_sum + value + right_sum)
+            }
+            _ => return None,
+        };
+
+        *max_sum = (*max_sum).max(result.2);
+
+        Some(result)
+    }
+
+    pub fn max_sum_bst(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(&root.unwrap(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1373](https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/description/) · [LeetCode #1373](https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/description/)。

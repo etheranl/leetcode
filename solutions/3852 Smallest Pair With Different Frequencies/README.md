@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-pair-with-different-frequencies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-pair-with-different-frequencies/description/) · [源码文件](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-pair-with-different-frequencies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-pair-with-different-frequencies/description/) | 源码：[JavaScript](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.js) · [Go](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.go) · [Rust](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3852 Smallest Pair With Different Frequencies.js](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.js)
 
 ```javascript
@@ -161,9 +163,68 @@ function minDistinctFreqPair(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3852 Smallest Pair With Different Frequencies.go](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-pair-with-different-frequencies/description/
+
+func minDistinctFreqPair(nums []int) []int {
+	const inf = math.MaxInt
+	cnt := make(map[int]int)
+
+	for _, v := range nums {
+		cnt[v]++
+	}
+
+	x := slices.Min(nums)
+
+	minY := inf
+	for y := range cnt {
+		if y < minY && cnt[x] != cnt[y] {
+			minY = y
+		}
+	}
+
+	if minY == inf {
+		return []int{-1, -1}
+	}
+	return []int{x, minY}
+}
+```
+
+### Rust
+
+> 源码：[3852 Smallest Pair With Different Frequencies.rs](./3852%20Smallest%20Pair%20With%20Different%20Frequencies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-pair-with-different-frequencies/description/
+
+impl Solution {
+    pub fn min_distinct_freq_pair(nums: Vec<i32>) -> Vec<i32> {
+        let mut counts = [0_u32; 100];
+
+        for num in nums {
+            counts[num.cast_unsigned() as usize - 1] += 1;
+        }
+
+        let mut iter = (1..).zip(&counts).filter(|&(_, &count)| count != 0);
+
+        iter.next()
+            .and_then(|(x, &x_frequency)| {
+                iter.find_map(|(y, &y_frequency)| (x_frequency != y_frequency).then_some([x, y]))
+            })
+            .unwrap_or([-1, -1])
+            .into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3852](https://leetcode.cn/problems/smallest-pair-with-different-frequencies/description/) · [LeetCode #3852](https://leetcode.com/problems/smallest-pair-with-different-frequencies/description/)。

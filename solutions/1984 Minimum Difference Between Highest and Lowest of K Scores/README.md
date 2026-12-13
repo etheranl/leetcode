@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/) · [源码文件](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/) | 源码：[JavaScript](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.js) · [Go](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.go) · [Rust](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1984 Minimum Difference Between Highest and Lowest of K Scores.js](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.js)
 
 ```javascript
@@ -115,9 +117,46 @@ function minimumDifference(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1984 Minimum Difference Between Highest and Lowest of K Scores.go](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/
+
+func minimumDifference(nums []int, k int) int {
+	sort.Ints(nums)
+	ans := 100000
+	for i := 0; i < len(nums)-k+1; i++ {
+		ans = min(ans, nums[i+k-1]-nums[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1984 Minimum Difference Between Highest and Lowest of K Scores.rs](./1984%20Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/
+
+impl Solution {
+    pub fn minimum_difference(mut nums: Vec<i32>, k: i32) -> i32 {
+        nums.sort();
+        let k = k as usize;
+        let mut res = i32::MAX;
+        for i in 0..=nums.len() - k {
+            res = res.min(nums[i + k - 1] - nums[i]);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1984](https://leetcode.cn/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/) · [LeetCode #1984](https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/description/)。

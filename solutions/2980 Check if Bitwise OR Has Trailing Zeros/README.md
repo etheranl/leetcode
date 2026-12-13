@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-bitwise-or-has-trailing-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-bitwise-or-has-trailing-zeros/description/) · [源码文件](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-bitwise-or-has-trailing-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-bitwise-or-has-trailing-zeros/description/) | 源码：[JavaScript](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.js) · [Go](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.go) · [Rust](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2980 Check if Bitwise OR Has Trailing Zeros.js](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.js)
 
 ```javascript
@@ -109,9 +111,43 @@ function hasTrailingZeros(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2980 Check if Bitwise OR Has Trailing Zeros.go](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-bitwise-or-has-trailing-zeros/description/
+
+func hasTrailingZeros(nums []int) bool {
+	cnt := 0
+	for _, x := range nums {
+		cnt += (x&1 ^ 1)
+	}
+	return cnt >= 2
+}
+```
+
+### Rust
+
+> 源码：[2980 Check if Bitwise OR Has Trailing Zeros.rs](./2980%20Check%20if%20Bitwise%20OR%20Has%20Trailing%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-bitwise-or-has-trailing-zeros/description/
+
+impl Solution {
+    pub fn has_trailing_zeros(nums: Vec<i32>) -> bool {
+        let mut iter = nums.iter().filter(|&num| num & 1 == 0);
+        let mut found_one = || iter.next().is_some();
+
+        found_one() && found_one()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2980](https://leetcode.cn/problems/check-if-bitwise-or-has-trailing-zeros/description/) · [LeetCode #2980](https://leetcode.com/problems/check-if-bitwise-or-has-trailing-zeros/description/)。

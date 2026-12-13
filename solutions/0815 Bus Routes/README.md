@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bus-routes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bus-routes/description/) · [源码文件](./815%20Bus%20Routes.js)
+> [力扣中文题面](https://leetcode.cn/problems/bus-routes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bus-routes/description/) | 源码：[JavaScript](./815%20Bus%20Routes.js) · [Go](./815%20Bus%20Routes.go) · [Rust](./815%20Bus%20Routes.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[815 Bus Routes.js](./815%20Bus%20Routes.js)
 
 ```javascript
@@ -185,9 +187,190 @@ function numBusesToDestination(routes, source, target) {
 }
 ```
 
+### Go
+
+> 源码：[815 Bus Routes.go](./815%20Bus%20Routes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bus-routes/description/
+
+func numBusesToDestination(routes [][]int, source int, target int) int {
+	if source == target {
+		return 0
+	}
+
+	g := make(map[int][]int)
+	for i, route := range routes {
+		for _, stop := range route {
+			g[stop] = append(g[stop], i)
+		}
+	}
+
+	if g[source] == nil || g[target] == nil {
+		return -1
+	}
+
+	q := list.New()
+	q.PushBack([2]int{source, 0})
+	visBus := make(map[int]bool)
+	visStop := make(map[int]bool)
+	visStop[source] = true
+
+	for q.Len() > 0 {
+		front := q.Front()
+		q.Remove(front)
+		stop, busCount := front.Value.([2]int)[0], front.Value.([2]int)[1]
+
+		if stop == target {
+			return busCount
+		}
+
+		for _, bus := range g[stop] {
+			if !visBus[bus] {
+				visBus[bus] = true
+				for _, nextStop := range routes[bus] {
+					if !visStop[nextStop] {
+						visStop[nextStop] = true
+						q.PushBack([2]int{nextStop, busCount + 1})
+					}
+				}
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[815 Bus Routes.rs](./815%20Bus%20Routes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bus-routes/description/
+
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::iter;
+
+impl Solution {
+    pub fn num_buses_to_destination(routes: Vec<Vec<i32>>, source: i32, target: i32) -> i32 {
+        if source == target {
+            0
+        } else {
+            // Group routes by stops.
+
+            let mut stop_routes = HashMap::<_, Vec<_>>::new();
+
+            for (route, route_stops) in routes.iter().enumerate() {
+                for &stop in route_stops {
+                    stop_routes
+                        .entry(stop)
+                        .and_modify(|routes| routes.push(route))
+                        .or_insert_with(|| vec![route]);
+                }
+            }
+
+            // Build graph.
+
+            let mut graph = HashMap::<_, HashSet<_>>::new();
+
+            let mut add_to_graph = |route_1, route_2| {
+                graph
+                    .entry(route_1)
+                    .and_modify(|nexts| {
+                        nexts.insert(route_2);
+                    })
+                    .or_insert_with(|| iter::once(route_2).collect());
+            };
+
+            for routes in stop_routes.values() {
+                for (i, &route_1) in (1..).zip(routes) {
+                    for &route_2 in &routes[i..] {
+                        add_to_graph(route_1, route_2);
+                        add_to_graph(route_2, route_1);
+                    }
+                }
+            }
+
+            // Bidirectional BFS.
+
+            if let (Some(left_routes), Some(right_routes)) = (stop_routes.get(&source), stop_routes.get(&target)) {
+                let mut states = vec![0; routes.len()];
+                let mut left_queue = VecDeque::new();
+                let mut right_queue = VecDeque::new();
+
+                for &route in left_routes {
+                    states[route] = 1;
+                    left_queue.push_back(route);
+                }
+
+                for &route in right_routes {
+                    match &mut states[route] {
+                        state @ 0 => {
+                            *state = 2;
+                            right_queue.push_back(route);
+                        }
+                        _ => return 1,
+                    }
+                }
+
+                let mut result = 2;
+
+                loop {
+                    if right_queue.len() < left_queue.len() {
+                        for _ in 0..right_queue.len() {
+                            if let Some(nexts) = graph.get(&right_queue.pop_front().unwrap()) {
+                                for &next in nexts {
+                                    match &mut states[next] {
+                                        state @ 0 => {
+                                            *state = 2;
+                                            right_queue.push_front(next);
+                                        }
+                                        1 => return result,
+                                        _ => {}
+                                    }
+                                }
+                            }
+                        }
+
+                        if right_queue.is_empty() {
+                            break;
+                        }
+                    } else {
+                        for _ in 0..left_queue.len() {
+                            if let Some(nexts) = graph.get(&left_queue.pop_front().unwrap()) {
+                                for &next in nexts {
+                                    match &mut states[next] {
+                                        state @ 0 => {
+                                            *state = 1;
+                                            left_queue.push_front(next);
+                                        }
+                                        2 => return result,
+                                        _ => {}
+                                    }
+                                }
+                            }
+                        }
+
+                        if left_queue.is_empty() {
+                            break;
+                        }
+                    }
+
+                    result += 1;
+                }
+            }
+
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #815](https://leetcode.cn/problems/bus-routes/description/) · [LeetCode #815](https://leetcode.com/problems/bus-routes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome/description/) · [源码文件](./409%20Longest%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindrome/description/) | 源码：[JavaScript](./409%20Longest%20Palindrome.js) · [Go](./409%20Longest%20Palindrome.go) · [Rust](./409%20Longest%20Palindrome.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[409 Longest Palindrome.js](./409%20Longest%20Palindrome.js)
 
 ```javascript
@@ -116,9 +118,61 @@ var longestPalindrome = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[409 Longest Palindrome.go](./409%20Longest%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindrome/description/
+
+func longestPalindrome(s string) (ans int) {
+	cnt := [128]int{}
+	for _, c := range s {
+		cnt[c]++
+	}
+	for _, v := range cnt {
+		ans += v / 2 * 2
+	}
+	if ans < len(s) {
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[409 Longest Palindrome.rs](./409%20Longest%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindrome/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_palindrome(s: String) -> i32 {
+        let mut cnt = HashMap::new();
+        for ch in s.chars() {
+            *cnt.entry(ch).or_insert(0) += 1;
+        }
+
+        let mut ans = 0;
+        for &v in cnt.values() {
+            ans += (v / 2) * 2;
+        }
+
+        if ans < (s.len() as i32) {
+            ans += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #409](https://leetcode.cn/problems/longest-palindrome/description/) · [LeetCode #409](https://leetcode.com/problems/longest-palindrome/description/)。

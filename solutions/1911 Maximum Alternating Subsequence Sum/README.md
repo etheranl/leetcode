@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subsequence-sum/description/) · [源码文件](./1911%20Maximum%20Alternating%20Subsequence%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subsequence-sum/description/) | 源码：[JavaScript](./1911%20Maximum%20Alternating%20Subsequence%20Sum.js) · [Go](./1911%20Maximum%20Alternating%20Subsequence%20Sum.go) · [Rust](./1911%20Maximum%20Alternating%20Subsequence%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1911 Maximum Alternating Subsequence Sum.js](./1911%20Maximum%20Alternating%20Subsequence%20Sum.js)
 
 ```javascript
@@ -134,9 +136,52 @@ function maxAlternatingSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1911 Maximum Alternating Subsequence Sum.go](./1911%20Maximum%20Alternating%20Subsequence%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-alternating-subsequence-sum/description/
+
+func maxAlternatingSum(nums []int) int64 {
+	n := len(nums)
+	f := make([]int, n+1)
+	g := make([]int, n+1)
+	for i, x := range nums {
+		i++
+		f[i] = max(g[i-1]-x, f[i-1])
+		g[i] = max(f[i-1]+x, g[i-1])
+	}
+	return int64(max(f[n], g[n]))
+}
+```
+
+### Rust
+
+> 源码：[1911 Maximum Alternating Subsequence Sum.rs](./1911%20Maximum%20Alternating%20Subsequence%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-alternating-subsequence-sum/description/
+
+impl Solution {
+    pub fn max_alternating_sum(nums: Vec<i32>) -> i64 {
+        let mut state = (0, 0);
+
+        for num in nums {
+            let num = i64::from(num);
+
+            state = (state.0.max(state.1 + num), state.1.max(state.0 - num));
+        }
+
+        state.0.max(state.1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1911](https://leetcode.cn/problems/maximum-alternating-subsequence-sum/description/) · [LeetCode #1911](https://leetcode.com/problems/maximum-alternating-subsequence-sum/description/)。

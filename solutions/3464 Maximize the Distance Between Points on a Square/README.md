@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-distance-between-points-on-a-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-distance-between-points-on-a-square/description/) · [源码文件](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-distance-between-points-on-a-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-distance-between-points-on-a-square/description/) | 源码：[JavaScript](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.js) · [Go](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.go) · [Rust](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3464 Maximize the Distance Between Points on a Square.js](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.js)
 
 ```javascript
@@ -236,9 +238,135 @@ var maxDistance = function(squareSide, coordinates, pointsToPlace) {
 };
 ```
 
+### Go
+
+> 源码：[3464 Maximize the Distance Between Points on a Square.go](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-distance-between-points-on-a-square/description/
+
+func maxDistance(side int, points [][]int, k int) int {
+	nums := make([]int64, 0, len(points))
+	for _, p := range points {
+		x, y := int64(p[0]), int64(p[1])
+		s := int64(side)
+		if x == 0 {
+			nums = append(nums, y)
+		} else if y == s {
+			nums = append(nums, s+x)
+		} else if x == s {
+			nums = append(nums, s*3-y)
+		} else {
+			nums = append(nums, s*4-x)
+		}
+	}
+	sort.Slice(nums, func(i, j int) bool {
+		return nums[i] < nums[j]
+	})
+
+	check := func(lo int) bool {
+		total := int64(side) * 4
+		l64 := int64(lo)
+		for _, start := range nums {
+			end := start + total - l64
+			cur := start
+			ok := true
+			for i := 0; i < k-1; i++ {
+				target := cur + l64
+				idx := sort.Search(len(nums), func(i int) bool {
+					return nums[i] >= target
+				})
+				if idx == len(nums) || nums[idx] > end {
+					ok = false
+					break
+				}
+				cur = nums[idx]
+			}
+			if ok {
+				return true
+			}
+		}
+		return false
+	}
+
+	l, r := 1, side
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if check(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3464 Maximize the Distance Between Points on a Square.rs](./3464%20Maximize%20the%20Distance%20Between%20Points%20on%20a%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-distance-between-points-on-a-square/description/
+
+impl Solution {
+    pub fn max_distance(side: i32, points: Vec<Vec<i32>>, k: i32) -> i32 {
+        let s = side as i64;
+        let mut nums = Vec::with_capacity(points.len());
+        for p in &points {
+            let (x, y) = (p[0] as i64, p[1] as i64);
+            if x == 0 {
+                nums.push(y);
+            } else if y == s {
+                nums.push(s + x);
+            } else if x == s {
+                nums.push(s * 3 - y);
+            } else {
+                nums.push(s * 4 - x);
+            }
+        }
+        nums.sort_unstable();
+
+        let total = s * 4;
+        let check = |lo: i32| -> bool {
+            let l64 = lo as i64;
+            for &start in &nums {
+                let end = start + total - l64;
+                let mut cur = start;
+                let mut ok = true;
+                for _ in 0..k - 1 {
+                    let target = cur + l64;
+                    let idx = nums.partition_point(|&v| v < target);
+                    if idx == nums.len() || nums[idx] > end {
+                        ok = false;
+                        break;
+                    }
+                    cur = nums[idx];
+                }
+                if ok {
+                    return true;
+                }
+            }
+            false
+        };
+
+        let (mut l, mut r) = (1, side);
+        while l < r {
+            let mid = l + (r - l + 1) / 2;
+            if check(mid) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3464](https://leetcode.cn/problems/maximize-the-distance-between-points-on-a-square/description/) · [LeetCode #3464](https://leetcode.com/problems/maximize-the-distance-between-points-on-a-square/description/)。

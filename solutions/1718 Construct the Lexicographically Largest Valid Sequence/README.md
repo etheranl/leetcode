@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-the-lexicographically-largest-valid-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/description/) · [源码文件](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-the-lexicographically-largest-valid-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/description/) | 源码：[JavaScript](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.js) · [Go](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.go) · [Rust](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1718 Construct the Lexicographically Largest Valid Sequence.js](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.js)
 
 ```javascript
@@ -133,10 +135,122 @@ var constructDistancedSequence = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1718 Construct the Lexicographically Largest Valid Sequence.go](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/description/
+
+func constructDistancedSequence(n int) []int {
+	path := make([]int, n*2)
+	cnt := make([]int, n*2)
+	for i := range cnt {
+		cnt[i] = 2
+	}
+	cnt[1] = 1
+	var dfs func(u int) bool
+	dfs = func(u int) bool {
+		if u == n*2 {
+			return true
+		}
+		if path[u] > 0 {
+			return dfs(u + 1)
+		}
+		for i := n; i > 1; i-- {
+			if cnt[i] > 0 && u+i < n*2 && path[u+i] == 0 {
+				cnt[i] = 0
+				path[u], path[u+i] = i, i
+				if dfs(u + 1) {
+					return true
+				}
+				cnt[i] = 2
+				path[u], path[u+i] = 0, 0
+			}
+		}
+		if cnt[1] > 0 {
+			cnt[1] = 0
+			path[u] = 1
+			if dfs(u + 1) {
+				return true
+			}
+			cnt[1] = 1
+			path[u] = 0
+		}
+		return false
+	}
+	dfs(1)
+	return path[1:]
+}
+```
+
+### Rust
+
+> 源码：[1718 Construct the Lexicographically Largest Valid Sequence.rs](./1718%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/description/
+
+impl Solution {
+    fn helper(buffer: &mut [i32], available: u32) -> bool {
+        buffer.split_first_mut().is_none_or(|(first, rest)| {
+            if *first == 0 {
+                let mut bits = available;
+
+                while bits != 0 {
+                    let candidate = 32 - bits.trailing_zeros();
+                    let bit = 1 << bits.trailing_zeros();
+
+                    if candidate == 1 {
+                        *first = candidate as _;
+
+                        if Self::helper(rest, available ^ bit) {
+                            return true;
+                        }
+
+                        *first = 0;
+                    } else {
+                        let other_index = candidate as usize - 1;
+
+                        if rest.get(other_index).copied() == Some(0) {
+                            *first = candidate as _;
+                            rest[other_index] = candidate as _;
+
+                            if Self::helper(rest, available ^ bit) {
+                                return true;
+                            }
+
+                            *first = 0;
+                            rest[other_index] = 0;
+                        }
+                    }
+
+                    bits ^= bit;
+                }
+
+                false
+            } else {
+                Self::helper(rest, available)
+            }
+        })
+    }
+
+    pub fn construct_distanced_sequence(n: i32) -> Vec<i32> {
+        let n = n.cast_unsigned();
+        let mut result = vec![0; n as usize * 2 - 1];
+
+        Self::helper(&mut result, u32::MAX << (32 - n));
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1718](https://leetcode.cn/problems/construct-the-lexicographically-largest-valid-sequence/description/) · [LeetCode #1718](https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/description/)。

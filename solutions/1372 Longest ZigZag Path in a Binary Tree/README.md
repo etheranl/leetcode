@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-zigzag-path-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/description/) · [源码文件](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-zigzag-path-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/description/) | 源码：[JavaScript](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.js) · [Go](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.go) · [Rust](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1372 Longest ZigZag Path in a Binary Tree.js](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -121,10 +123,81 @@ var longestZigZag = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1372 Longest ZigZag Path in a Binary Tree.go](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func longestZigZag(root *TreeNode) int {
+	ans := 0
+	var dfs func(root *TreeNode, l, r int)
+	dfs = func(root *TreeNode, l, r int) {
+		if root == nil {
+			return
+		}
+		ans = max(ans, max(l, r))
+		dfs(root.Left, r+1, 0)
+		dfs(root.Right, 0, l+1)
+	}
+	dfs(root, 0, 0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1372 Longest ZigZag Path in a Binary Tree.rs](./1372%20Longest%20ZigZag%20Path%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &RefCell<TreeNode>, max_length: &mut u32) -> (u32, u32) {
+        let node = node.borrow();
+
+        let result = match (node.left.as_deref(), node.right.as_deref()) {
+            (None, None) => (0, 0),
+            (None, Some(right)) => (0, Self::helper(right, max_length).0 + 1),
+            (Some(left), None) => (Self::helper(left, max_length).1 + 1, 0),
+            (Some(left), Some(right)) => (
+                Self::helper(left, max_length).1 + 1,
+                Self::helper(right, max_length).0 + 1,
+            ),
+        };
+
+        *max_length = (*max_length).max(result.0.max(result.1));
+
+        result
+    }
+
+    pub fn longest_zig_zag(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(&root.unwrap(), &mut result);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1372](https://leetcode.cn/problems/longest-zigzag-path-in-a-binary-tree/description/) · [LeetCode #1372](https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/description/)。

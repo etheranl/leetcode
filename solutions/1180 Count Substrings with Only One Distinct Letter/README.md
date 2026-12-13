@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-substrings-with-only-one-distinct-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-with-only-one-distinct-letter/description/) · [源码文件](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-substrings-with-only-one-distinct-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-substrings-with-only-one-distinct-letter/description/) | 源码：[JavaScript](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.js) · [Go](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.go) · [Rust](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1180 Count Substrings with Only One Distinct Letter.js](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.js)
 
 ```javascript
@@ -101,9 +103,63 @@ function countLetters(s) {
 }
 ```
 
+### Go
+
+> 源码：[1180 Count Substrings with Only One Distinct Letter.go](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-substrings-with-only-one-distinct-letter/description/
+
+func countLetters(s string) int {
+	ans := 0
+	for i, n := 0, len(s); i < n; {
+		j := i
+		for j < n && s[j] == s[i] {
+			j++
+		}
+		ans += (1 + j - i) * (j - i) / 2
+		i = j
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1180 Count Substrings with Only One Distinct Letter.rs](./1180%20Count%20Substrings%20with%20Only%20One%20Distinct%20Letter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-substrings-with-only-one-distinct-letter/description/
+
+impl Solution {
+    pub fn count_letters(s: String) -> i32 {
+        let mut prev: Option<char> = None;
+        let mut count = 0;
+        let mut sum = 0;
+        for c in s.chars() {
+            if let Some(prev_c) = prev {
+                if c == prev_c {
+                    count += 1;
+                } else {
+                    sum += count * (count + 1) / 2;
+                    count = 1;
+                    prev = Some(c);
+                }
+            } else {
+                count = 1;
+                prev = Some(c);
+            }
+        }
+        sum += count * (count + 1) / 2;
+        sum as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1180](https://leetcode.cn/problems/count-substrings-with-only-one-distinct-letter/description/) · [LeetCode #1180](https://leetcode.com/problems/count-substrings-with-only-one-distinct-letter/description/)。

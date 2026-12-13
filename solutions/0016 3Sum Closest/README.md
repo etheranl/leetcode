@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/3sum-closest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-closest/description/) · [源码文件](./16%203Sum%20Closest.js)
+> [力扣中文题面](https://leetcode.cn/problems/3sum-closest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-closest/description/) | 源码：[JavaScript](./16%203Sum%20Closest.js) · [Go](./16%203Sum%20Closest.go) · [Rust](./16%203Sum%20Closest.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[16 3Sum Closest.js](./16%203Sum%20Closest.js)
 
 ```javascript
@@ -119,9 +121,126 @@ var threeSumClosest = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[16 3Sum Closest.go](./16%203Sum%20Closest.go)
+
+```go
+// @desc see:https://leetcode.com/problems/3sum-closest/description/
+
+func threeSumClosest(nums []int, target int) int {
+	sort.Ints(nums)
+	ans := 1 << 30
+	n := len(nums)
+	for i, v := range nums {
+		j, k := i+1, n-1
+		for j < k {
+			t := v + nums[j] + nums[k]
+			if t == target {
+				return t
+			}
+			if abs(t-target) < abs(ans-target) {
+				ans = t
+			}
+			if t > target {
+				k--
+			} else {
+				j++
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[16 3Sum Closest.rs](./16%203Sum%20Closest.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/3sum-closest/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn two_sum_closest_head(head: i32, rest: &[i32], target: i32, result: &mut i32) {
+        if let Some((&tail, body)) = rest.split_last() {
+            Self::two_sum_closest_dispatch(head, tail, body, target, result);
+        }
+    }
+
+    fn two_sum_closest_tail(tail: i32, rest: &[i32], target: i32, result: &mut i32) {
+        if let Some((&head, body)) = rest.split_first() {
+            Self::two_sum_closest_dispatch(head, tail, body, target, result);
+        }
+    }
+
+    fn two_sum_closest_dispatch(head: i32, tail: i32, body: &[i32], target: i32, result: &mut i32) {
+        let sum = head + tail;
+
+        if (target - sum).abs() < (target - *result).abs() {
+            *result = sum;
+        }
+
+        match sum.cmp(&target) {
+            Ordering::Less => Self::two_sum_closest_tail(tail, body, target, result),
+            Ordering::Equal => {}
+            Ordering::Greater => Self::two_sum_closest_head(head, body, target, result),
+        }
+    }
+
+    fn two_sum_closest(head: i32, tail: i32, body: &[i32], target: i32) -> i32 {
+        let mut sum = head + tail;
+
+        match sum.cmp(&target) {
+            Ordering::Less => Self::two_sum_closest_tail(tail, body, target, &mut sum),
+            Ordering::Equal => {}
+            Ordering::Greater => Self::two_sum_closest_head(head, body, target, &mut sum),
+        }
+
+        sum
+    }
+
+    fn three_sum_closest_helper(first: i32, last: i32, body: &[i32], target: i32, result: &mut i32) {
+        if let Some((&second, body)) = body.split_first() {
+            let three_sum = first + Self::two_sum_closest(second, last, body, target - first);
+
+            if (target - three_sum).abs() < (*result - target).abs() {
+                *result = three_sum;
+            }
+
+            Self::three_sum_closest_helper(second, last, body, target, result);
+        }
+    }
+
+    pub fn three_sum_closest(nums: Vec<i32>, target: i32) -> i32 {
+        let mut nums = nums;
+        let (&mut first, rest) = nums.split_first_mut().unwrap();
+
+        rest.sort_unstable();
+
+        let (&second, rest) = rest.split_first().unwrap();
+        let (&last, rest) = rest.split_last().unwrap();
+        let mut three_sum = first + Self::two_sum_closest(second, last, rest, target - first);
+
+        Self::three_sum_closest_helper(second, last, rest, target, &mut three_sum);
+
+        three_sum
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #16](https://leetcode.cn/problems/3sum-closest/description/) · [LeetCode #16](https://leetcode.com/problems/3sum-closest/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`、`匈牙利算法`、`二分图`、`SSP 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-xor-sum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/description/) · [源码文件](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-xor-sum-of-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/description/) | 源码：[JavaScript](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.js) · [Go](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.go) · [Rust](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1879 Minimum XOR Sum of Two Arrays.js](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.js)
 
 ```javascript
@@ -121,9 +123,80 @@ function minimumXORSum(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[1879 Minimum XOR Sum of Two Arrays.go](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/description/
+
+func minimumXORSum(nums1 []int, nums2 []int) int {
+	n := len(nums1)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, 1<<n)
+		for j := range f[i] {
+			f[i][j] = 1 << 30
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 1<<n; j++ {
+			for k := 0; k < n; k++ {
+				if j>>k&1 == 1 {
+					f[i][j] = min(f[i][j], f[i-1][j^(1<<k)]+(nums1[i-1]^nums2[k]))
+				}
+			}
+		}
+	}
+	return f[n][(1<<n)-1]
+}
+```
+
+### Rust
+
+> 源码：[1879 Minimum XOR Sum of Two Arrays.rs](./1879%20Minimum%20XOR%20Sum%20of%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/description/
+
+impl Solution {
+    pub fn minimum_xor_sum(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        assert_eq!(nums1.len(), nums2.len());
+
+        let n = nums1.len();
+        let mut cache = vec![0_u32; 1 << n].into_boxed_slice();
+
+        for selection in 1_usize..cache.len() {
+            let bottom_num = nums2[(selection.count_ones() - 1) as usize];
+            let mut value = u32::MAX;
+            let mut remaining_bits = selection;
+
+            loop {
+                let top_index = remaining_bits.trailing_zeros();
+                let probe = 1 << top_index;
+
+                value = value.min(cache[selection ^ probe] + (nums1[top_index as usize] ^ bottom_num).cast_unsigned());
+
+                remaining_bits ^= probe;
+
+                if remaining_bits == 0 {
+                    break;
+                }
+            }
+
+            cache[selection] = value;
+        }
+
+        cache.last().copied().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1879](https://leetcode.cn/problems/minimum-xor-sum-of-two-arrays/description/) · [LeetCode #1879](https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/description/)。

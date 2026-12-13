@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`字符串`、`回溯`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-string-starting-from-leaf/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-string-starting-from-leaf/description/) · [源码文件](./988%20Smallest%20String%20Starting%20From%20Leaf.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-string-starting-from-leaf/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-string-starting-from-leaf/description/) | 源码：[JavaScript](./988%20Smallest%20String%20Starting%20From%20Leaf.js) · [Go](./988%20Smallest%20String%20Starting%20From%20Leaf.go) · [Rust](./988%20Smallest%20String%20Starting%20From%20Leaf.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[988 Smallest String Starting From Leaf.js](./988%20Smallest%20String%20Starting%20From%20Leaf.js)
 
 ```javascript
@@ -136,10 +138,106 @@ var smallestFromLeaf = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[988 Smallest String Starting From Leaf.go](./988%20Smallest%20String%20Starting%20From%20Leaf.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-string-starting-from-leaf/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func smallestFromLeaf(root *TreeNode) string {
+	ans := ""
+	var dfs func(root *TreeNode, path string)
+	dfs = func(root *TreeNode, path string) {
+		if root == nil {
+			return
+		}
+		path = string('a'+root.Val) + path
+		if root.Left == nil && root.Right == nil {
+			if ans == "" || path < ans {
+				ans = path
+			}
+			return
+		}
+		dfs(root.Left, path)
+		dfs(root.Right, path)
+	}
+
+	dfs(root, "")
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[988 Smallest String Starting From Leaf.rs](./988%20Smallest%20String%20Starting%20From%20Leaf.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-string-starting-from-leaf/description/
+
+use std::cell::RefCell;
+use std::iter;
+use std::rc::Rc;
+
+impl Solution {
+    fn dfs(node: &RefCell<TreeNode>, parent: u16, parents: &mut Vec<(u16, u16)>, leaves: &mut Vec<u16>) {
+        let node = node.borrow();
+        let id = parents.len() as _;
+
+        parents.push((parent, node.val as _));
+
+        match (node.left.as_deref(), node.right.as_deref()) {
+            (None, None) => leaves.push(id),
+            (None, Some(child)) | (Some(child), None) => Self::dfs(child, id, parents, leaves),
+            (Some(left), Some(right)) => {
+                Self::dfs(left, id, parents, leaves);
+                Self::dfs(right, id, parents, leaves);
+            }
+        }
+    }
+
+    fn make_iter(parents: &[(u16, u16)], mut node: u16) -> impl Iterator<Item = u16> + '_ {
+        iter::from_fn(move || {
+            parents.get(usize::from(node)).map(|&(parent, value)| {
+                node = parent;
+
+                value
+            })
+        })
+    }
+
+    pub fn smallest_from_leaf(root: Option<Rc<RefCell<TreeNode>>>) -> String {
+        let mut parents = Vec::new();
+        let mut leaves = Vec::new();
+
+        Self::dfs(root.as_deref().unwrap(), u16::MAX, &mut parents, &mut leaves);
+
+        let parents = parents.as_slice();
+
+        leaves
+            .iter()
+            .map(|&id| move || Self::make_iter(parents, id))
+            .min_by(|lhs, rhs| lhs().cmp(rhs()))
+            .unwrap()()
+        .map(|value| char::from(b'a' + value as u8))
+        .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #988](https://leetcode.cn/problems/smallest-string-starting-from-leaf/description/) · [LeetCode #988](https://leetcode.com/problems/smallest-string-starting-from-leaf/description/)。

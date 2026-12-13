@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotated-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotated-digits/description/) · [源码文件](./788%20Rotated%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotated-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotated-digits/description/) | 源码：[JavaScript](./788%20Rotated%20Digits.js) · [Go](./788%20Rotated%20Digits.go) · [Rust](./788%20Rotated%20Digits.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[788 Rotated Digits.js](./788%20Rotated%20Digits.js)
 
 ```javascript
@@ -143,9 +145,117 @@ function rotatedDigits(n) {
 }
 ```
 
+### Go
+
+> 源码：[788 Rotated Digits.go](./788%20Rotated%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotated-digits/description/
+
+func rotatedDigits(n int) int {
+	d := []int{0, 1, 5, -1, -1, 2, 9, -1, 8, 6}
+	check := func(x int) bool {
+		y, t := 0, x
+		k := 1
+		for ; t > 0; t /= 10 {
+			v := t % 10
+			if d[v] == -1 {
+				return false
+			}
+			y = d[v]*k + y
+			k *= 10
+		}
+		return x != y
+	}
+	ans := 0
+	for i := 1; i <= n; i++ {
+		if check(i) {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[788 Rotated Digits.rs](./788%20Rotated%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotated-digits/description/
+
+impl Solution {
+    fn get_digits(mut n: u32, buffer: &mut [u8]) -> &[u8] {
+        let mut i = 0;
+
+        loop {
+            buffer[i] = (n % 10) as _;
+            i += 1;
+            n /= 10;
+
+            if n == 0 {
+                break;
+            }
+        }
+
+        &buffer[..i]
+    }
+
+    pub fn rotated_digits(n: i32) -> i32 {
+        let n = n.cast_unsigned() + 1;
+        let mut digits = [0; 5];
+        let digits = Self::get_digits(n, &mut digits);
+        let mut result = 0;
+
+        for (i, &digit) in (0..digits.len() as u32).zip(digits).rev() {
+            match digit {
+                0 => {}
+                1 => result += u32::pow(7, i),
+                2 => result += u32::pow(7, i) * 2,
+                3 | 4 => {
+                    result += u32::pow(7, i) * 3;
+
+                    break;
+                }
+                5 => result += u32::pow(7, i) * 3,
+                6 => result += u32::pow(7, i) * 4,
+                7 => {
+                    result += u32::pow(7, i) * 5;
+
+                    break;
+                }
+                8 => result += u32::pow(7, i) * 5,
+                _ => result += u32::pow(7, i) * 6,
+            }
+        }
+
+        for (i, &digit) in (0..digits.len() as u32).zip(digits).rev() {
+            match digit {
+                0 => {}
+                1 => result -= u32::pow(3, i),
+                2..=7 => {
+                    result -= u32::pow(3, i) * 2;
+
+                    break;
+                }
+                8 => result -= u32::pow(3, i) * 2,
+                _ => {
+                    result -= u32::pow(3, i) * 3;
+
+                    break;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #788](https://leetcode.cn/problems/rotated-digits/description/) · [LeetCode #788](https://leetcode.com/problems/rotated-digits/description/)。

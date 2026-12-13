@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`、`Manacher 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-substring/description/) · [源码文件](./5%20Longest%20Palindromic%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-palindromic-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-palindromic-substring/description/) | 源码：[JavaScript](./5%20Longest%20Palindromic%20Substring.js) · [Go](./5%20Longest%20Palindromic%20Substring.go) · [Rust](./5%20Longest%20Palindromic%20Substring.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[5 Longest Palindromic Substring.js](./5%20Longest%20Palindromic%20Substring.js)
 
 ```javascript
@@ -119,9 +121,70 @@ var longestPalindrome = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[5 Longest Palindromic Substring.go](./5%20Longest%20Palindromic%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-palindromic-substring/description/
+
+func longestPalindrome(s string) string {
+	n := len(s)
+	f := make([][]bool, n)
+	for i := range f {
+		f[i] = make([]bool, n)
+		for j := range f[i] {
+			f[i][j] = true
+		}
+	}
+	k, mx := 0, 1
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			f[i][j] = false
+			if s[i] == s[j] {
+				f[i][j] = f[i+1][j-1]
+				if f[i][j] && mx < j-i+1 {
+					mx = j - i + 1
+					k = i
+				}
+			}
+		}
+	}
+	return s[k : k+mx]
+}
+```
+
+### Rust
+
+> 源码：[5 Longest Palindromic Substring.rs](./5%20Longest%20Palindromic%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-palindromic-substring/description/
+
+impl Solution {
+    pub fn longest_palindrome(s: String) -> String {
+        let (n, mut ans) = (s.len(), &s[..1]);
+        let mut dp = vec![vec![false; n]; n];
+        let data: Vec<char> = s.chars().collect();
+
+        for end in 1..n {
+            for start in 0..=end {
+                if data[start] == data[end] {
+                    dp[start][end] = end - start < 2 || dp[start + 1][end - 1];
+                    if dp[start][end] && end - start + 1 > ans.len() {
+                        ans = &s[start..=end];
+                    }
+                }
+            }
+        }
+        ans.to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #5](https://leetcode.cn/problems/longest-palindromic-substring/description/) · [LeetCode #5](https://leetcode.com/problems/longest-palindromic-substring/description/)。

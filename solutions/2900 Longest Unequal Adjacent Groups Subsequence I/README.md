@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-i/description/) · [源码文件](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-i/description/) | 源码：[JavaScript](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.js) · [Go](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.go) · [Rust](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2900 Longest Unequal Adjacent Groups Subsequence I.js](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.js)
 
 ```javascript
@@ -122,9 +124,46 @@ function getLongestSubsequence(words, groups) {
 }
 ```
 
+### Go
+
+> 源码：[2900 Longest Unequal Adjacent Groups Subsequence I.go](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-i/description/
+
+func getLongestSubsequence(words []string, groups []int) (ans []string) {
+	for i, x := range groups {
+		if i == 0 || x != groups[i-1] {
+			ans = append(ans, words[i])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2900 Longest Unequal Adjacent Groups Subsequence I.rs](./2900%20Longest%20Unequal%20Adjacent%20Groups%20Subsequence%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-i/description/
+
+impl Solution {
+    pub fn get_longest_subsequence(words: Vec<String>, groups: Vec<i32>) -> Vec<String> {
+        let mut ans = Vec::new();
+        for (i, &g) in groups.iter().enumerate() {
+            if i == 0 || g != groups[i - 1] {
+                ans.push(words[i].clone());
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2900](https://leetcode.cn/problems/longest-unequal-adjacent-groups-subsequence-i/description/) · [LeetCode #2900](https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-in-the-minimum-number/description/) · [源码文件](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-in-the-minimum-number/description/) | 源码：[JavaScript](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.js) · [Go](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.go) · [Rust](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1085 Sum of Digits in the Minimum Number.js](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.js)
 
 ```javascript
@@ -103,10 +105,56 @@ var sumOfDigits = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1085 Sum of Digits in the Minimum Number.go](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-digits-in-the-minimum-number/description/
+
+func sumOfDigits(nums []int) int {
+	s := 0
+	for x := slices.Min(nums); x > 0; x /= 10 {
+		s += x % 10
+	}
+	return s&1 ^ 1
+}
+```
+
+### Rust
+
+> 源码：[1085 Sum of Digits in the Minimum Number.rs](./1085%20Sum%20of%20Digits%20in%20the%20Minimum%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-digits-in-the-minimum-number/description/
+
+use std::i32;
+
+impl Solution {
+    pub fn sum_of_digits(a: Vec<i32>) -> i32 {
+        let mut min = i32::MAX;
+        for x in a {
+            min = i32::min(x, min);
+        }
+        let mut sum = 0;
+        while min > 0 {
+            sum += min % 10;
+            min /= 10;
+        }
+        if sum % 2 == 0 {
+            1
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1085](https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/description/) · [LeetCode #1085](https://leetcode.com/problems/sum-of-digits-in-the-minimum-number/description/)。

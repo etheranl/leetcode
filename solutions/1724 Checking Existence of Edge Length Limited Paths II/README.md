@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`并查集`、`图`、`设计`、`最小生成树`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths-ii/description/) · [源码文件](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths-ii/description/) | 源码：[JavaScript](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.js) · [Go](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.go) · [Rust](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1724 Checking Existence of Edge Length Limited Paths II.js](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.js)
 
 ```javascript
@@ -151,9 +153,167 @@ class DistanceLimitedPathsExist {
 }
 ```
 
+### Go
+
+> 源码：[1724 Checking Existence of Edge Length Limited Paths II.go](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths-ii/description/
+
+type PersistentUnionFind struct {
+	rank    []int
+	parent  []int
+	version []int
+}
+
+func NewPersistentUnionFind(n int) *PersistentUnionFind {
+	rank := make([]int, n)
+	parent := make([]int, n)
+	version := make([]int, n)
+
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
+
+	return &PersistentUnionFind{
+		rank:    rank,
+		parent:  parent,
+		version: version,
+	}
+}
+
+func (uf *PersistentUnionFind) find(x int, t int) int {
+	if uf.parent[x] == x || uf.version[x] >= t {
+		return x
+	}
+	return uf.find(uf.parent[x], t)
+}
+
+func (uf *PersistentUnionFind) union(a, b, t int) bool {
+	pa := uf.find(a, int(^uint(0)>>1))
+	pb := uf.find(b, int(^uint(0)>>1))
+
+	if pa == pb {
+		return false
+	}
+
+	if uf.rank[pa] > uf.rank[pb] {
+		uf.version[pb] = t
+		uf.parent[pb] = pa
+	} else {
+		uf.version[pa] = t
+		uf.parent[pa] = pb
+		if uf.rank[pa] == uf.rank[pb] {
+			uf.rank[pb]++
+		}
+	}
+
+	return true
+}
+
+type DistanceLimitedPathsExist struct {
+	puf *PersistentUnionFind
+}
+
+func Constructor(n int, edgeList [][]int) DistanceLimitedPathsExist {
+	sort.Slice(edgeList, func(i, j int) bool {
+		return edgeList[i][2] < edgeList[j][2]
+	})
+
+	puf := NewPersistentUnionFind(n)
+
+	for _, edge := range edgeList {
+		puf.union(edge[0], edge[1], edge[2])
+	}
+
+	return DistanceLimitedPathsExist{
+		puf: puf,
+	}
+}
+
+func (dle *DistanceLimitedPathsExist) Query(p, q, limit int) bool {
+	return dle.puf.find(p, limit) == dle.puf.find(q, limit)
+}
+
+/**
+ * Your DistanceLimitedPathsExist object will be instantiated and called as such:
+ * obj := Constructor(n, edgeList);
+ * param_1 := obj.Query(p,q,limit);
+ */
+```
+
+### Rust
+
+> 源码：[1724 Checking Existence of Edge Length Limited Paths II.rs](./1724%20Checking%20Existence%20of%20Edge%20Length%20Limited%20Paths%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths-ii/description/
+
+struct PersistentUnionFind {
+    rank: Vec<usize>,
+    parent: Vec<usize>,
+    version: Vec<i64>,
+}
+
+impl PersistentUnionFind {
+    fn new(n: usize) -> Self {
+        Self {
+            rank: vec![0; n],
+            parent: (0..n).collect(),
+            version: vec![0; n],
+        }
+    }
+
+    fn find(&self, mut x: usize, t: i64) -> usize {
+        while self.parent[x] != x && self.version[x] < t {
+            x = self.parent[x];
+        }
+        x
+    }
+
+    fn union(&mut self, a: usize, b: usize, t: i64) {
+        let pa = self.find(a, i64::MAX);
+        let pb = self.find(b, i64::MAX);
+        if pa == pb {
+            return;
+        }
+        if self.rank[pa] > self.rank[pb] {
+            self.version[pb] = t;
+            self.parent[pb] = pa;
+        } else {
+            self.version[pa] = t;
+            self.parent[pa] = pb;
+            if self.rank[pa] == self.rank[pb] {
+                self.rank[pb] += 1;
+            }
+        }
+    }
+}
+
+pub struct DistanceLimitedPathsExist {
+    puf: PersistentUnionFind,
+}
+
+impl DistanceLimitedPathsExist {
+    pub fn new(n: i32, mut edge_list: Vec<Vec<i32>>) -> Self {
+        edge_list.sort_unstable_by_key(|e| e[2]);
+        let mut puf = PersistentUnionFind::new(n as usize);
+        for edge in edge_list {
+            puf.union(edge[0] as usize, edge[1] as usize, edge[2] as i64);
+        }
+        Self { puf }
+    }
+
+    pub fn query(&self, p: i32, q: i32, limit: i32) -> bool {
+        let limit = limit as i64;
+        self.puf.find(p as usize, limit) == self.puf.find(q as usize, limit)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1724](https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths-ii/description/) · [LeetCode #1724](https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths-ii/description/)。

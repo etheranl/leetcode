@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-special-evenly-spaced-elements-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array/description/) · [源码文件](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-special-evenly-spaced-elements-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array/description/) | 源码：[JavaScript](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.js) · [Go](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.go) · [Rust](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1714 Sum Of Special Evenly-Spaced Elements In Array.js](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.js)
 
 ```javascript
@@ -139,9 +141,83 @@ function solve(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1714 Sum Of Special Evenly-Spaced Elements In Array.go](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array/description/
+
+func solve(nums []int, queries [][]int) (ans []int) {
+	n := len(nums)
+	m := int(math.Sqrt(float64(n)))
+	const mod int = 1e9 + 7
+	suf := make([][]int, m+1)
+	for i := range suf {
+		suf[i] = make([]int, n+1)
+		for j := n - 1; j >= 0; j-- {
+			suf[i][j] = (suf[i][min(n, j+i)] + nums[j]) % mod
+		}
+	}
+	for _, q := range queries {
+		x, y := q[0], q[1]
+		if y <= m {
+			ans = append(ans, suf[y][x])
+		} else {
+			s := 0
+			for i := x; i < n; i += y {
+				s = (s + nums[i]) % mod
+			}
+			ans = append(ans, s)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1714 Sum Of Special Evenly-Spaced Elements In Array.rs](./1714%20Sum%20Of%20Special%20Evenly-Spaced%20Elements%20In%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array/description/
+
+impl Solution {
+    pub fn solve(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        const MOD: i64 = 1_000_000_007;
+        let n = nums.len();
+        let m = (n as f64).sqrt() as usize;
+        let mut suf = vec![vec![0i64; n + 1]; m + 1];
+        for step in 1..=m {
+            for j in (0..n).rev() {
+                suf[step][j] = (suf[step][(j + step).min(n)] + nums[j] as i64) % MOD;
+            }
+        }
+        queries
+            .into_iter()
+            .map(|q| {
+                let x = q[0] as usize;
+                let y = q[1] as usize;
+                if y <= m {
+                    suf[y][x] as i32
+                } else {
+                    let mut s = 0i64;
+                    let mut i = x;
+                    while i < n {
+                        s = (s + nums[i] as i64) % MOD;
+                        i += y;
+                    }
+                    s as i32
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1714](https://leetcode.cn/problems/sum-of-special-evenly-spaced-elements-in-array/description/) · [LeetCode #1714](https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-bus-seat-booking-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-bus-seat-booking-system/description/) · [源码文件](./4080%20Design%20Bus%20Seat%20Booking%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-bus-seat-booking-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-bus-seat-booking-system/description/) | 源码：[JavaScript](./4080%20Design%20Bus%20Seat%20Booking%20System.js) · [Go](./4080%20Design%20Bus%20Seat%20Booking%20System.go) · [Rust](./4080%20Design%20Bus%20Seat%20Booking%20System.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4080 Design Bus Seat Booking System.js](./4080%20Design%20Bus%20Seat%20Booking%20System.js)
 
 ```javascript
@@ -196,9 +198,128 @@ class BusBooking {
 }
 ```
 
+### Go
+
+> 源码：[4080 Design Bus Seat Booking System.go](./4080%20Design%20Bus%20Seat%20Booking%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-bus-seat-booking-system/description/
+
+type BusBooking struct {
+	tot      int
+	minTot   int
+	costData [][]int
+}
+
+func Constructor(n int) BusBooking {
+	costData := make([][]int, n)
+	for i := range costData {
+		costData[i] = make([]int, 4)
+	}
+	return BusBooking{
+		tot:      0,
+		minTot:   0,
+		costData: costData,
+	}
+}
+
+func (this *BusBooking) Toggle(seat string) {
+	i := 0
+	for k := 1; k < len(seat); k++ {
+		i = i*10 + int(seat[k]-'0')
+	}
+	i -= 1
+	j := int(seat[0] - 'A')
+
+	if this.costData[i][j] > 0 {
+		this.minTot -= 1
+		this.tot -= this.costData[i][j]
+		this.costData[i][j] = 0
+		return
+	}
+
+	cost := 1
+	if (j == 0 && this.costData[i][1] > 0) || (j == 3 && this.costData[i][2] > 0) {
+		cost = 3
+	}
+	this.minTot += 1
+	this.tot += cost
+	this.costData[i][j] = cost
+}
+
+func (this *BusBooking) GetTotalTime() int {
+	return this.tot
+}
+
+func (this *BusBooking) GetMinTime() int {
+	return this.minTot
+}
+
+/**
+ * Your BusBooking object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * obj.Toggle(seat);
+ * param_2 := obj.GetTotalTime();
+ * param_3 := obj.GetMinTime();
+ */
+```
+
+### Rust
+
+> 源码：[4080 Design Bus Seat Booking System.rs](./4080%20Design%20Bus%20Seat%20Booking%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-bus-seat-booking-system/description/
+
+struct BusBooking {
+    tot: i32,
+    min_tot: i32,
+    cost_data: Vec<[i32; 4]>,
+}
+
+impl BusBooking {
+    fn new(n: i32) -> Self {
+        Self {
+            tot: 0,
+            min_tot: 0,
+            cost_data: vec![[0; 4]; n as usize],
+        }
+    }
+
+    fn toggle(&mut self, seat: String) {
+        let bytes = seat.as_bytes();
+        let j = (bytes[0] - b'A') as usize;
+        let i = seat[1..].parse::<usize>().unwrap() - 1;
+
+        if self.cost_data[i][j] > 0 {
+            self.min_tot -= 1;
+            self.tot -= self.cost_data[i][j];
+            self.cost_data[i][j] = 0;
+            return;
+        }
+
+        let mut cost = 1;
+        if (j == 0 && self.cost_data[i][1] > 0) || (j == 3 && self.cost_data[i][2] > 0) {
+            cost = 3;
+        }
+        self.min_tot += 1;
+        self.tot += cost;
+        self.cost_data[i][j] = cost;
+    }
+
+    fn get_total_time(&self) -> i32 {
+        self.tot
+    }
+
+    fn get_min_time(&self) -> i32 {
+        self.min_tot
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4080](https://leetcode.cn/problems/design-bus-seat-booking-system/description/) · [LeetCode #4080](https://leetcode.com/problems/design-bus-seat-booking-system/description/)。

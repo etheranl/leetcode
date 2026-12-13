@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-covered-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-covered-buildings/description/) · [源码文件](./3531%20Count%20Covered%20Buildings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-covered-buildings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-covered-buildings/description/) | 源码：[JavaScript](./3531%20Count%20Covered%20Buildings.js) · [Go](./3531%20Count%20Covered%20Buildings.go) · [Rust](./3531%20Count%20Covered%20Buildings.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3531 Count Covered Buildings.js](./3531%20Count%20Covered%20Buildings.js)
 
 ```javascript
@@ -184,9 +186,93 @@ function countCoveredBuildings(n, buildings) {
 }
 ```
 
+### Go
+
+> 源码：[3531 Count Covered Buildings.go](./3531%20Count%20Covered%20Buildings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-covered-buildings/description/
+
+func countCoveredBuildings(n int, buildings [][]int) (ans int) {
+	g1 := make(map[int][]int)
+	g2 := make(map[int][]int)
+
+	for _, building := range buildings {
+		x, y := building[0], building[1]
+		g1[x] = append(g1[x], y)
+		g2[y] = append(g2[y], x)
+	}
+
+	for _, list := range g1 {
+		sort.Ints(list)
+	}
+	for _, list := range g2 {
+		sort.Ints(list)
+	}
+
+	for _, building := range buildings {
+		x, y := building[0], building[1]
+		l1 := g1[x]
+		l2 := g2[y]
+
+		if l2[0] < x && x < l2[len(l2)-1] && l1[0] < y && y < l1[len(l1)-1] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3531 Count Covered Buildings.rs](./3531%20Count%20Covered%20Buildings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-covered-buildings/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_covered_buildings(_n: i32, buildings: Vec<Vec<i32>>) -> i32 {
+        let mut g1: HashMap<i32, Vec<i32>> = HashMap::new();
+        let mut g2: HashMap<i32, Vec<i32>> = HashMap::new();
+
+        for b in &buildings {
+            let x = b[0];
+            let y = b[1];
+            g1.entry(x).or_insert(Vec::new()).push(y);
+            g2.entry(y).or_insert(Vec::new()).push(x);
+        }
+
+        for v in g1.values_mut() {
+            v.sort();
+        }
+        for v in g2.values_mut() {
+            v.sort();
+        }
+
+        let mut ans: i32 = 0;
+
+        for b in &buildings {
+            let x = b[0];
+            let y = b[1];
+
+            let l1 = g1.get(&x).unwrap();
+            let l2 = g2.get(&y).unwrap();
+
+            if l2[0] < x && x < l2[l2.len() - 1] && l1[0] < y && y < l1[l1.len() - 1] {
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3531](https://leetcode.cn/problems/count-covered-buildings/description/) · [LeetCode #3531](https://leetcode.com/problems/count-covered-buildings/description/)。

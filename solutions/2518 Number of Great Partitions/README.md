@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-great-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-great-partitions/description/) · [源码文件](./2518%20Number%20of%20Great%20Partitions.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-great-partitions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-great-partitions/description/) | 源码：[JavaScript](./2518%20Number%20of%20Great%20Partitions.js) · [Go](./2518%20Number%20of%20Great%20Partitions.go) · [Rust](./2518%20Number%20of%20Great%20Partitions.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2518 Number of Great Partitions.js](./2518%20Number%20of%20Great%20Partitions.js)
 
 ```javascript
@@ -145,9 +147,64 @@ var countPartitions = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2518 Number of Great Partitions.go](./2518%20Number%20of%20Great%20Partitions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-great-partitions/description/
+
+func countPartitions(nums []int, k int) int {
+	s := 0
+	for _, v := range nums {
+		s += v
+	}
+	if s < k*2 {
+		return 0
+	}
+	const mod int = 1e9 + 7
+	n := len(nums)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k)
+	}
+	f[0][0] = 1
+	ans := 1
+	for i := 1; i <= n; i++ {
+		v := nums[i-1]
+		ans = ans * 2 % mod
+		for j := 0; j < k; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= v {
+				f[i][j] = (f[i][j] + f[i-1][j-v]) % mod
+			}
+		}
+	}
+	for j := 0; j < k; j++ {
+		ans = (ans - f[n][j]*2%mod + mod) % mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2518 Number of Great Partitions.rs](./2518%20Number%20of%20Great%20Partitions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-great-partitions/description/
+
+impl Solution {
+    pub fn count_partitions(nums: Vec<i32>, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2518](https://leetcode.cn/problems/number-of-great-partitions/description/) · [LeetCode #2518](https://leetcode.com/problems/number-of-great-partitions/description/)。

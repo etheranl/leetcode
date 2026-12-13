@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-nodes-with-value-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-nodes-with-value-one/description/) · [源码文件](./2445%20Number%20of%20Nodes%20With%20Value%20One.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-nodes-with-value-one/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-nodes-with-value-one/description/) | 源码：[JavaScript](./2445%20Number%20of%20Nodes%20With%20Value%20One.js) · [Go](./2445%20Number%20of%20Nodes%20With%20Value%20One.go) · [Rust](./2445%20Number%20of%20Nodes%20With%20Value%20One.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2445 Number of Nodes With Value One.js](./2445%20Number%20of%20Nodes%20With%20Value%20One.js)
 
 ```javascript
@@ -139,10 +141,80 @@ var numberOfNodes = function(n, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2445 Number of Nodes With Value One.go](./2445%20Number%20of%20Nodes%20With%20Value%20One.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-nodes-with-value-one/description/
+
+func numberOfNodes(n int, queries []int) int {
+	tree := make([]int, n+1)
+	cnt := make([]int, n+1)
+	for _, v := range queries {
+		cnt[v]++
+	}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i > n {
+			return
+		}
+		tree[i] ^= 1
+		dfs(i << 1)
+		dfs(i<<1 | 1)
+	}
+	for i, v := range cnt {
+		if v%2 == 1 {
+			dfs(i)
+		}
+	}
+	ans := 0
+	for _, v := range tree {
+		ans += v
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2445 Number of Nodes With Value One.rs](./2445%20Number%20of%20Nodes%20With%20Value%20One.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-nodes-with-value-one/description/
+
+impl Solution {
+    pub fn number_of_nodes(n: i32, queries: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let mut tree = vec![0i32; n + 1];
+        let mut cnt = vec![0i32; n + 1];
+        for v in queries {
+            cnt[v as usize] += 1;
+        }
+
+        fn dfs(i: usize, n: usize, tree: &mut [i32]) {
+            if i > n {
+                return;
+            }
+            tree[i] ^= 1;
+            dfs(i << 1, n, tree);
+            dfs((i << 1) | 1, n, tree);
+        }
+
+        for i in 1..=n {
+            if cnt[i] % 2 == 1 {
+                dfs(i, n, &mut tree);
+            }
+        }
+        tree.into_iter().sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2445](https://leetcode.cn/problems/number-of-nodes-with-value-one/description/) · [LeetCode #2445](https://leetcode.com/problems/number-of-nodes-with-value-one/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`动态规划`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-for-fruits/description/) · [源码文件](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-coins-for-fruits/description/) | 源码：[JavaScript](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.js) · [Go](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.go) · [Rust](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2944 Minimum Number of Coins for Fruits.js](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.js)
 
 ```javascript
@@ -174,9 +176,63 @@ function minimumCoins(prices) {
 }
 ```
 
+### Go
+
+> 源码：[2944 Minimum Number of Coins for Fruits.go](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-for-fruits/description/
+
+func minimumCoins(prices []int) int {
+	n := len(prices)
+	f := make([]int, n+1)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i*2 >= n {
+			return prices[i-1]
+		}
+		if f[i] == 0 {
+			f[i] = 1 << 30
+			for j := i + 1; j <= i*2+1; j++ {
+				f[i] = min(f[i], dfs(j)+prices[i-1])
+			}
+		}
+		return f[i]
+	}
+	return dfs(1)
+}
+```
+
+### Rust
+
+> 源码：[2944 Minimum Number of Coins for Fruits.rs](./2944%20Minimum%20Number%20of%20Coins%20for%20Fruits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-coins-for-fruits/description/
+
+impl Solution {
+    pub fn minimum_coins(prices: Vec<i32>) -> i32 {
+        let n = prices.len();
+        let mut f = vec![0i32; n + 1];
+        for i in (1..=n).rev() {
+            if i * 2 >= n {
+                f[i] = prices[i - 1];
+            } else {
+                let mut mn = i32::MAX;
+                for j in (i + 1)..=(i * 2 + 1) {
+                    mn = mn.min(f[j]);
+                }
+                f[i] = prices[i - 1] + mn;
+            }
+        }
+        f[1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2944](https://leetcode.cn/problems/minimum-number-of-coins-for-fruits/description/) · [LeetCode #2944](https://leetcode.com/problems/minimum-number-of-coins-for-fruits/description/)。

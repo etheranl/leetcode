@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-variable-length-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-variable-length-subarrays/description/) · [源码文件](./3427%20Sum%20of%20Variable%20Length%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-variable-length-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-variable-length-subarrays/description/) | 源码：[JavaScript](./3427%20Sum%20of%20Variable%20Length%20Subarrays.js) · [Go](./3427%20Sum%20of%20Variable%20Length%20Subarrays.go) · [Rust](./3427%20Sum%20of%20Variable%20Length%20Subarrays.rs)
 
 ## 题目描述
 
@@ -149,6 +149,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3427 Sum of Variable Length Subarrays.js](./3427%20Sum%20of%20Variable%20Length%20Subarrays.js)
 
 ```javascript
@@ -174,9 +176,59 @@ function subarraySum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3427 Sum of Variable Length Subarrays.go](./3427%20Sum%20of%20Variable%20Length%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-variable-length-subarrays/description/
+
+func subarraySum(nums []int) (ans int) {
+	s := make([]int, len(nums)+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	for i, x := range nums {
+		ans += s[i+1] - s[max(0, i-x)]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3427 Sum of Variable Length Subarrays.rs](./3427%20Sum%20of%20Variable%20Length%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-variable-length-subarrays/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn subarray_sum(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+        let mut sum = 0;
+        let mut result = 0;
+        let mut i = 0;
+
+        while let Some(num) = nums.get_mut(i) {
+            sum += *num;
+
+            let num = mem::replace(num, sum);
+
+            result += sum - nums.get(i.wrapping_sub(num as usize + 1)).copied().unwrap_or(0);
+            i += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3427](https://leetcode.cn/problems/sum-of-variable-length-subarrays/description/) · [LeetCode #3427](https://leetcode.com/problems/sum-of-variable-length-subarrays/description/)。

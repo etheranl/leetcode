@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-vacation-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-vacation-days/description/) · [源码文件](./568%20Maximum%20Vacation%20Days.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-vacation-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-vacation-days/description/) | 源码：[JavaScript](./568%20Maximum%20Vacation%20Days.js) · [Go](./568%20Maximum%20Vacation%20Days.go) · [Rust](./568%20Maximum%20Vacation%20Days.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[568 Maximum Vacation Days.js](./568%20Maximum%20Vacation%20Days.js)
 
 ```javascript
@@ -149,9 +151,77 @@ function maxVacationDays(flights, days) {
 }
 ```
 
+### Go
+
+> 源码：[568 Maximum Vacation Days.go](./568%20Maximum%20Vacation%20Days.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-vacation-days/description/
+
+func maxVacationDays(flights [][]int, days [][]int) (ans int) {
+	n, K := len(flights), len(days[0])
+	f := make([][]int, K+1)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -(1 << 30)
+		}
+	}
+	f[0][0] = 0
+	for k := 1; k <= K; k++ {
+		for j := 0; j < n; j++ {
+			f[k][j] = f[k-1][j]
+			for i := 0; i < n; i++ {
+				if flights[i][j] == 1 {
+					f[k][j] = max(f[k][j], f[k-1][i])
+				}
+			}
+			f[k][j] += days[j][k-1]
+		}
+	}
+	for j := 0; j < n; j++ {
+		ans = max(ans, f[K][j])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[568 Maximum Vacation Days.rs](./568%20Maximum%20Vacation%20Days.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-vacation-days/description/
+
+impl Solution {
+    pub fn max_vacation_days(flights: Vec<Vec<i32>>, days: Vec<Vec<i32>>) -> i32 {
+        let n = flights.len();
+        let k = days[0].len();
+        let inf = i32::MIN;
+
+        let mut f = vec![vec![inf; n]; k + 1];
+        f[0][0] = 0;
+
+        for step in 1..=k {
+            for j in 0..n {
+                f[step][j] = f[step - 1][j];
+                for i in 0..n {
+                    if flights[i][j] == 1 {
+                        f[step][j] = f[step][j].max(f[step - 1][i]);
+                    }
+                }
+                f[step][j] += days[j][step - 1];
+            }
+        }
+
+        *f[k].iter().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #568](https://leetcode.cn/problems/maximum-vacation-days/description/) · [LeetCode #568](https://leetcode.com/problems/maximum-vacation-days/description/)。

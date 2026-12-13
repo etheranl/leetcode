@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/online-election/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-election/description/) · [源码文件](./911%20Online%20Election.js)
+> [力扣中文题面](https://leetcode.cn/problems/online-election/description/) · [LeetCode 英文题面](https://leetcode.com/problems/online-election/description/) | 源码：[JavaScript](./911%20Online%20Election.js) · [Go](./911%20Online%20Election.go) · [Rust](./911%20Online%20Election.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[911 Online Election.js](./911%20Online%20Election.js)
 
 ```javascript
@@ -152,9 +154,102 @@ class TopVotedCandidate {
 }
 ```
 
+### Go
+
+> 源码：[911 Online Election.go](./911%20Online%20Election.go)
+
+```go
+// @desc see:https://leetcode.com/problems/online-election/description/
+
+type TopVotedCandidate struct {
+	times []int
+	wins  []int
+}
+
+func Constructor(persons []int, times []int) TopVotedCandidate {
+	n := len(persons)
+	wins := make([]int, n)
+	cnt := make([]int, n)
+	cur := 0
+	for i, p := range persons {
+		cnt[p]++
+		if cnt[cur] <= cnt[p] {
+			cur = p
+		}
+		wins[i] = cur
+	}
+	return TopVotedCandidate{times, wins}
+}
+
+func (this *TopVotedCandidate) Q(t int) int {
+	i := sort.SearchInts(this.times, t+1) - 1
+	return this.wins[i]
+}
+
+/**
+ * Your TopVotedCandidate object will be instantiated and called as such:
+ * obj := Constructor(persons, times);
+ * param_1 := obj.Q(t);
+ */
+```
+
+### Rust
+
+> 源码：[911 Online Election.rs](./911%20Online%20Election.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/online-election/description/
+
+pub struct TopVotedCandidate {
+    leads: Vec<(u32, i32)>,
+}
+
+impl TopVotedCandidate {
+    fn new(persons: Vec<i32>, times: Vec<i32>) -> Self {
+        let n = persons.len();
+        let mut iter = times.into_iter().map(i32::cast_unsigned).zip(persons);
+        let mut leads = Vec::with_capacity(n);
+        let mut counts = vec![0_u32; n];
+        let (first_time, first_person) = iter.next().unwrap();
+        let mut max_count = 1;
+        let mut max_person = first_person;
+
+        counts[first_person.cast_unsigned() as usize] = 1;
+        leads.push((first_time, first_person));
+
+        for (time, person) in iter {
+            let count = &mut counts[person.cast_unsigned() as usize];
+
+            *count += 1;
+
+            if *count >= max_count {
+                max_count = *count;
+
+                if person != max_person {
+                    max_person = person;
+                    leads.push((time, person));
+                }
+            }
+        }
+
+        Self { leads }
+    }
+
+    fn q(&self, t: i32) -> i32 {
+        let i = self
+            .leads
+            .binary_search_by_key(&t.cast_unsigned(), |&(time, _)| time)
+            .unwrap_or_else(|i| i - 1);
+
+        self.leads[i].1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #911](https://leetcode.cn/problems/online-election/description/) · [LeetCode #911](https://leetcode.com/problems/online-election/description/)。

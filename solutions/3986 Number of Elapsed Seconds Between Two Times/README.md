@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-elapsed-seconds-between-two-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-elapsed-seconds-between-two-times/description/) · [源码文件](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-elapsed-seconds-between-two-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-elapsed-seconds-between-two-times/description/) | 源码：[JavaScript](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.js) · [Go](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.go) · [Rust](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3986 Number of Elapsed Seconds Between Two Times.js](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.js)
 
 ```javascript
@@ -110,9 +112,70 @@ function f(s) {
 }
 ```
 
+### Go
+
+> 源码：[3986 Number of Elapsed Seconds Between Two Times.go](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-elapsed-seconds-between-two-times/description/
+
+func secondsBetweenTimes(startTime string, endTime string) int {
+	return f(endTime) - f(startTime)
+}
+
+func f(s string) int {
+	h, _ := strconv.Atoi(s[:2])
+	m, _ := strconv.Atoi(s[3:5])
+	sec, _ := strconv.Atoi(s[6:])
+	return h*3600 + m*60 + sec
+}
+```
+
+### Rust
+
+> 源码：[3986 Number of Elapsed Seconds Between Two Times.rs](./3986%20Number%20of%20Elapsed%20Seconds%20Between%20Two%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-elapsed-seconds-between-two-times/description/
+
+impl Solution {
+    pub fn seconds_between_times(start_time: String, end_time: String) -> i32 {
+        let [
+            start_hour_10,
+            start_hour_1,
+            _,
+            start_minute_10,
+            start_minute_1,
+            _,
+            start_second_10,
+            start_second_1,
+        ] = start_time.into_bytes().try_into().ok().unwrap();
+
+        let [
+            end_hour_10,
+            end_hour_1,
+            _,
+            end_minute_10,
+            end_minute_1,
+            _,
+            end_second_10,
+            end_second_1,
+        ] = end_time.into_bytes().try_into().ok().unwrap();
+
+        (i32::from(end_hour_10.wrapping_sub(start_hour_10).cast_signed())) * 36000
+            + (i32::from(end_hour_1.wrapping_sub(start_hour_1).cast_signed())) * 3600
+            + (i32::from(end_minute_10.wrapping_sub(start_minute_10).cast_signed())) * 600
+            + (i32::from(end_minute_1.wrapping_sub(start_minute_1).cast_signed())) * 60
+            + (i32::from(end_second_10.wrapping_sub(start_second_10).cast_signed())) * 10
+            + (i32::from(end_second_1.wrapping_sub(start_second_1).cast_signed()))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3986](https://leetcode.cn/problems/number-of-elapsed-seconds-between-two-times/description/) · [LeetCode #3986](https://leetcode.com/problems/number-of-elapsed-seconds-between-two-times/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/description/) · [源码文件](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/description/) | 源码：[JavaScript](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.js) · [Go](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.go) · [Rust](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[795 Number of Subarrays with Bounded Maximum.js](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.js)
 
 ```javascript
@@ -122,10 +124,69 @@ var numSubarrayBoundedMax = function(nums, left, right) {
 };
 ```
 
+### Go
+
+> 源码：[795 Number of Subarrays with Bounded Maximum.go](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/description/
+
+func numSubarrayBoundedMax(nums []int, left int, right int) int {
+	f := func(x int) (cnt int) {
+		t := 0
+		for _, v := range nums {
+			t++
+			if v > x {
+				t = 0
+			}
+			cnt += t
+		}
+		return
+	}
+	return f(right) - f(left-1)
+}
+```
+
+### Rust
+
+> 源码：[795 Number of Subarrays with Bounded Maximum.rs](./795%20Number%20of%20Subarrays%20with%20Bounded%20Maximum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/description/
+
+impl Solution {
+    pub fn num_subarray_bounded_max(nums: Vec<i32>, left: i32, right: i32) -> i32 {
+        let mut result = 0;
+        let mut less_than_left = 0;
+        let mut less_than_or_equal_to_right = 0;
+
+        for num in nums {
+            if num < left {
+                less_than_left += 1;
+                less_than_or_equal_to_right += 1;
+
+                result += less_than_or_equal_to_right - less_than_left;
+            } else if num <= right {
+                less_than_left = 0;
+                less_than_or_equal_to_right += 1;
+
+                result += less_than_or_equal_to_right;
+            } else {
+                less_than_left = 0;
+                less_than_or_equal_to_right = 0;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #795](https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/description/) · [LeetCode #795](https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/description/)。

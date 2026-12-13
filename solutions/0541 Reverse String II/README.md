@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string-ii/description/) · [源码文件](./541%20Reverse%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-string-ii/description/) | 源码：[JavaScript](./541%20Reverse%20String%20II.js) · [Go](./541%20Reverse%20String%20II.go) · [Rust](./541%20Reverse%20String%20II.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[541 Reverse String II.js](./541%20Reverse%20String%20II.js)
 
 ```javascript
@@ -101,9 +103,47 @@ var reverseStr = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[541 Reverse String II.go](./541%20Reverse%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-string-ii/description/
+
+func reverseStr(s string, k int) string {
+	cs := []byte(s)
+	n := len(cs)
+	for i := 0; i < n; i += 2 * k {
+		for l, r := i, min(i+k-1, n-1); l < r; l, r = l+1, r-1 {
+			cs[l], cs[r] = cs[r], cs[l]
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[541 Reverse String II.rs](./541%20Reverse%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-string-ii/description/
+
+impl Solution {
+    pub fn reverse_str(s: String, k: i32) -> String {
+        let mut s = s.into_bytes();
+
+        s.chunks_mut(k as usize).step_by(2).for_each(<[_]>::reverse);
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #541](https://leetcode.cn/problems/reverse-string-ii/description/) · [LeetCode #541](https://leetcode.com/problems/reverse-string-ii/description/)。

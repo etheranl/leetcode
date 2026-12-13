@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-balls-in-a-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-balls-in-a-box/description/) · [源码文件](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-balls-in-a-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-balls-in-a-box/description/) | 源码：[JavaScript](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.js) · [Go](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.go) · [Rust](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1742 Maximum Number of Balls in a Box.js](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.js)
 
 ```javascript
@@ -125,9 +127,56 @@ var countBalls = function (lowLimit, highLimit) {
 };
 ```
 
+### Go
+
+> 源码：[1742 Maximum Number of Balls in a Box.go](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-balls-in-a-box/description/
+
+func countBalls(lowLimit int, highLimit int) (ans int) {
+	cnt := [50]int{}
+	for i := lowLimit; i <= highLimit; i++ {
+		y := 0
+		for x := i; x > 0; x /= 10 {
+			y += x % 10
+		}
+		cnt[y]++
+		if ans < cnt[y] {
+			ans = cnt[y]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1742 Maximum Number of Balls in a Box.rs](./1742%20Maximum%20Number%20of%20Balls%20in%20a%20Box.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-balls-in-a-box/description/
+
+impl Solution {
+    pub fn count_balls(low_limit: i32, high_limit: i32) -> i32 {
+        let mut cnt = vec![0; 50];
+        for x in low_limit..=high_limit {
+            let mut y = 0;
+            let mut n = x;
+            while n > 0 {
+                y += n % 10;
+                n /= 10;
+            }
+            cnt[y as usize] += 1;
+        }
+        *cnt.iter().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1742](https://leetcode.cn/problems/maximum-number-of-balls-in-a-box/description/) · [LeetCode #1742](https://leetcode.com/problems/maximum-number-of-balls-in-a-box/description/)。

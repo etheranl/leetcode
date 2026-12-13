@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-integers-with-even-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-with-even-digit-sum/description/) · [源码文件](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-integers-with-even-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-integers-with-even-digit-sum/description/) | 源码：[JavaScript](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.js) · [Go](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.go) · [Rust](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2180 Count Integers With Even Digit Sum.js](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.js)
 
 ```javascript
@@ -111,9 +113,60 @@ function countEven(num) {
 }
 ```
 
+### Go
+
+> 源码：[2180 Count Integers With Even Digit Sum.go](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-integers-with-even-digit-sum/description/
+
+func countEven(num int) (ans int) {
+	for i := 1; i <= num; i++ {
+		s := 0
+		for x := i; x > 0; x /= 10 {
+			s += x % 10
+		}
+		if s%2 == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2180 Count Integers With Even Digit Sum.rs](./2180%20Count%20Integers%20With%20Even%20Digit%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-integers-with-even-digit-sum/description/
+
+impl Solution {
+    fn sum_of_digits(mut x: u32) -> u32 {
+        let mut result = 0;
+
+        while x != 0 {
+            result += x % 10;
+            x /= 10;
+        }
+
+        result
+    }
+
+    pub fn count_even(num: i32) -> i32 {
+        let num = num.cast_unsigned();
+        let base_count = num / 10 * 5;
+        let extra_count = u32::midpoint(num % 10, 2 - ((num ^ Self::sum_of_digits(num)) & 1));
+
+        (base_count + extra_count - 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2180](https://leetcode.cn/problems/count-integers-with-even-digit-sum/description/) · [LeetCode #2180](https://leetcode.com/problems/count-integers-with-even-digit-sum/description/)。

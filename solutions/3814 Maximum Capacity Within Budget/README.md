@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-capacity-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-capacity-within-budget/description/) · [源码文件](./3814%20Maximum%20Capacity%20Within%20Budget.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-capacity-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-capacity-within-budget/description/) | 源码：[JavaScript](./3814%20Maximum%20Capacity%20Within%20Budget.js) · [Go](./3814%20Maximum%20Capacity%20Within%20Budget.go) · [Rust](./3814%20Maximum%20Capacity%20Within%20Budget.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3814 Maximum Capacity Within Budget.js](./3814%20Maximum%20Capacity%20Within%20Budget.js)
 
 ```javascript
@@ -183,9 +185,143 @@ var maxCapacity = function(costs, capacity, budget) {
 };
 ```
 
+### Go
+
+> 源码：[3814 Maximum Capacity Within Budget.go](./3814%20Maximum%20Capacity%20Within%20Budget.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-capacity-within-budget/description/
+
+type Node struct {
+	b int
+	i int
+}
+
+type MaxHeap []Node
+
+func (h MaxHeap) Len() int { return len(h) }
+func (h MaxHeap) Less(i, j int) bool {
+	if h[i].b != h[j].b {
+		return h[i].b > h[j].b
+	}
+	return h[i].i > h[j].i
+}
+func (h MaxHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *MaxHeap) Push(x interface{}) {
+	*h = append(*h, x.(Node))
+}
+func (h *MaxHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+func maxCapacity(costs []int, capacity []int, budget int) int {
+	arr := make([][2]int, 0)
+	for k := 0; k < len(costs); k++ {
+		a, b := costs[k], capacity[k]
+		if a < budget {
+			arr = append(arr, [2]int{a, b})
+		}
+	}
+	if len(arr) == 0 {
+		return 0
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i][0] != arr[j][0] {
+			return arr[i][0] < arr[j][0]
+		}
+		return arr[i][1] < arr[j][1]
+	})
+	alive := make([]bool, len(arr))
+	h := &MaxHeap{}
+	for i := 0; i < len(arr); i++ {
+		alive[i] = true
+		heap.Push(h, Node{arr[i][1], i})
+	}
+	i, j := 0, len(arr)-1
+	for h.Len() > 0 && !alive[(*h)[0].i] {
+		heap.Pop(h)
+	}
+	ans := (*h)[0].b
+	for i < j {
+		alive[i] = false
+		for i < j && arr[i][0]+arr[j][0] >= budget {
+			alive[j] = false
+			j--
+		}
+		for h.Len() > 0 && !alive[(*h)[0].i] {
+			heap.Pop(h)
+		}
+		if h.Len() > 0 {
+			if arr[i][1]+(*h)[0].b > ans {
+				ans = arr[i][1] + (*h)[0].b
+			}
+		}
+		i++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3814 Maximum Capacity Within Budget.rs](./3814%20Maximum%20Capacity%20Within%20Budget.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-capacity-within-budget/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_capacity(costs: Vec<i32>, capacity: Vec<i32>, budget: i32) -> i32 {
+        let mut arr: Vec<(i32, i32)> = costs
+            .into_iter()
+            .zip(capacity)
+            .filter(|&(c, _)| c < budget)
+            .collect();
+        if arr.is_empty() {
+            return 0;
+        }
+        arr.sort_unstable();
+
+        let mut alive = vec![true; arr.len()];
+        let mut heap = BinaryHeap::with_capacity(arr.len());
+        for (idx, &(_, cap)) in arr.iter().enumerate() {
+            heap.push((cap, idx));
+        }
+
+        let mut ans = heap.peek().unwrap().0;
+        let (mut i, mut j) = (0, arr.len() - 1);
+        let budget = budget as i64;
+        while i < j {
+            alive[i] = false;
+            while i < j && arr[i].0 as i64 + arr[j].0 as i64 >= budget {
+                alive[j] = false;
+                j -= 1;
+            }
+            while let Some(&(_, idx)) = heap.peek() {
+                if !alive[idx] {
+                    heap.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&(cap, _)) = heap.peek() {
+                ans = ans.max(arr[i].1 + cap);
+            }
+            i += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3814](https://leetcode.cn/problems/maximum-capacity-within-budget/description/) · [LeetCode #3814](https://leetcode.com/problems/maximum-capacity-within-budget/description/)。

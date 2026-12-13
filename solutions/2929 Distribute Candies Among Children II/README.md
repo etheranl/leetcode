@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`组合数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-among-children-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-among-children-ii/description/) · [源码文件](./2929%20Distribute%20Candies%20Among%20Children%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-among-children-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-among-children-ii/description/) | 源码：[JavaScript](./2929%20Distribute%20Candies%20Among%20Children%20II.js) · [Go](./2929%20Distribute%20Candies%20Among%20Children%20II.go) · [Rust](./2929%20Distribute%20Candies%20Among%20Children%20II.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2929 Distribute Candies Among Children II.js](./2929%20Distribute%20Candies%20Among%20Children%20II.js)
 
 ```javascript
@@ -115,9 +117,62 @@ function distributeCandies(n, limit) {
 }
 ```
 
+### Go
+
+> 源码：[2929 Distribute Candies Among Children II.go](./2929%20Distribute%20Candies%20Among%20Children%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-candies-among-children-ii/description/
+
+func distributeCandies(n int, limit int) int64 {
+	comb2 := func(n int) int {
+		return n * (n - 1) / 2
+	}
+	if n > 3*limit {
+		return 0
+	}
+	ans := comb2(n + 2)
+	if n > limit {
+		ans -= 3 * comb2(n-limit+1)
+	}
+	if n-2 >= 2*limit {
+		ans += 3 * comb2(n-2*limit)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2929 Distribute Candies Among Children II.rs](./2929%20Distribute%20Candies%20Among%20Children%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-candies-among-children-ii/description/
+
+impl Solution {
+    pub fn distribute_candies(n: i32, limit: i32) -> i64 {
+        if n > 3 * limit {
+            return 0;
+        }
+        let mut ans = Self::comb2(n + 2);
+        if n > limit {
+            ans -= 3 * Self::comb2(n - limit + 1);
+        }
+        if n - 2 >= 2 * limit {
+            ans += 3 * Self::comb2(n - 2 * limit);
+        }
+        ans
+    }
+
+    fn comb2(n: i32) -> i64 {
+        (n as i64) * (n as i64 - 1) / 2
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2929](https://leetcode.cn/problems/distribute-candies-among-children-ii/description/) · [LeetCode #2929](https://leetcode.com/problems/distribute-candies-among-children-ii/description/)。

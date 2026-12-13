@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-numbers-are-ascending-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-numbers-are-ascending-in-a-sentence/description/) · [源码文件](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-numbers-are-ascending-in-a-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-numbers-are-ascending-in-a-sentence/description/) | 源码：[JavaScript](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.js) · [Go](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.go) · [Rust](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2042 Check if Numbers Are Ascending in a Sentence.js](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.js)
 
 ```javascript
@@ -144,9 +146,55 @@ function areNumbersAscending(s) {
 }
 ```
 
+### Go
+
+> 源码：[2042 Check if Numbers Are Ascending in a Sentence.go](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-numbers-are-ascending-in-a-sentence/description/
+
+func areNumbersAscending(s string) bool {
+	pre := 0
+	for _, t := range strings.Split(s, " ") {
+		if t[0] <= '9' {
+			cur, _ := strconv.Atoi(t)
+			if pre >= cur {
+				return false
+			}
+			pre = cur
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2042 Check if Numbers Are Ascending in a Sentence.rs](./2042%20Check%20if%20Numbers%20Are%20Ascending%20in%20a%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-numbers-are-ascending-in-a-sentence/description/
+
+impl Solution {
+    pub fn are_numbers_ascending(s: String) -> bool {
+        let mut pre = -1;
+        for cur in s.split(' ') {
+            if cur.as_bytes()[0] <= b'9' {
+                let num = cur.parse::<i32>().unwrap();
+                if num <= pre {
+                    return false;
+                }
+                pre = num;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2042](https://leetcode.cn/problems/check-if-numbers-are-ascending-in-a-sentence/description/) · [LeetCode #2042](https://leetcode.com/problems/check-if-numbers-are-ascending-in-a-sentence/description/)。

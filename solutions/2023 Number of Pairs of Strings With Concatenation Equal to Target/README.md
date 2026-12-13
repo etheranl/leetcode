@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/) · [源码文件](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/) | 源码：[JavaScript](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.js) · [Go](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.go) · [Rust](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2023 Number of Pairs of Strings With Concatenation Equal to Target.js](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.js)
 
 ```javascript
@@ -134,10 +136,71 @@ var numOfPairs = function(nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[2023 Number of Pairs of Strings With Concatenation Equal to Target.go](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/
+
+func numOfPairs(nums []string, target string) (ans int) {
+	for i, a := range nums {
+		for j, b := range nums {
+			if i != j && a+b == target {
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2023 Number of Pairs of Strings With Concatenation Equal to Target.rs](./2023%20Number%20of%20Pairs%20of%20Strings%20With%20Concatenation%20Equal%20to%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/
+
+impl Solution {
+    pub fn num_of_pairs(nums: Vec<String>, target: String) -> i32 {
+        let target = target.as_bytes();
+        let n = target.len();
+        let mut prefix_counts = vec![0_u8; n + 1].into_boxed_slice();
+
+        for num in &nums {
+            if target.starts_with(num.as_bytes()) {
+                prefix_counts[num.len()] += 1;
+            }
+        }
+
+        let mut result = 0;
+
+        for num in &nums {
+            if target.ends_with(num.as_bytes()) {
+                result += u16::from(prefix_counts[n - num.len()]);
+            }
+        }
+
+        if n.is_multiple_of(2) {
+            let half = n / 2;
+            let (left, right) = target.split_at(half);
+
+            if left == right {
+                result -= u16::from(prefix_counts[half]);
+            }
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2023](https://leetcode.cn/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/) · [LeetCode #2023](https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/description/)。

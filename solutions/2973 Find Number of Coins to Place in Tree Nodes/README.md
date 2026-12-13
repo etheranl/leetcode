@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`、`排序`、`树形 DP`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-number-of-coins-to-place-in-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/description/) · [源码文件](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-number-of-coins-to-place-in-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/description/) | 源码：[JavaScript](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.js) · [Go](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.go) · [Rust](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.rs)
 
 ## 题目描述
 
@@ -153,6 +153,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2973 Find Number of Coins to Place in Tree Nodes.js](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.js)
 
 ```javascript
@@ -201,9 +203,108 @@ function placedCoins(edges, cost) {
 }
 ```
 
+### Go
+
+> 源码：[2973 Find Number of Coins to Place in Tree Nodes.go](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/description/
+
+func placedCoins(edges [][]int, cost []int) []int64 {
+	n := len(cost)
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ans := make([]int64, n)
+	for i := range ans {
+		ans[i] = int64(1)
+	}
+	var dfs func(a, fa int) []int
+	dfs = func(a, fa int) []int {
+		res := []int{cost[a]}
+		for _, b := range g[a] {
+			if b != fa {
+				res = append(res, dfs(b, a)...)
+			}
+		}
+		sort.Ints(res)
+		m := len(res)
+		if m >= 3 {
+			x := res[m-1] * res[m-2] * res[m-3]
+			y := res[0] * res[1] * res[m-1]
+			ans[a] = max(0, int64(x), int64(y))
+		}
+		if m >= 5 {
+			res = append(res[:2], res[m-3:]...)
+		}
+		return res
+	}
+	dfs(0, -1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2973 Find Number of Coins to Place in Tree Nodes.rs](./2973%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/description/
+
+impl Solution {
+    pub fn placed_coins(edges: Vec<Vec<i32>>, cost: Vec<i32>) -> Vec<i64> {
+        let n = cost.len();
+        let mut g = vec![vec![]; n];
+        for e in edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut parent = vec![usize::MAX; n];
+        let mut order = Vec::with_capacity(n);
+        let mut stack = vec![0usize];
+        while let Some(u) = stack.pop() {
+            order.push(u);
+            for &v in &g[u] {
+                if v != parent[u] {
+                    parent[v] = u;
+                    stack.push(v);
+                }
+            }
+        }
+        let mut ans = vec![1i64; n];
+        let mut sub: Vec<Vec<i32>> = vec![Vec::new(); n];
+        for u in order.into_iter().rev() {
+            let mut res = vec![cost[u]];
+            for &v in &g[u] {
+                if v != parent[u] {
+                    res.extend(sub[v].iter().copied());
+                    sub[v] = Vec::new();
+                }
+            }
+            res.sort_unstable();
+            let m = res.len();
+            if m >= 3 {
+                let x = res[m - 1] as i64 * res[m - 2] as i64 * res[m - 3] as i64;
+                let y = res[0] as i64 * res[1] as i64 * res[m - 1] as i64;
+                ans[u] = 0.max(x).max(y);
+            }
+            if m > 5 {
+                res = vec![res[0], res[1], res[m - 3], res[m - 2], res[m - 1]];
+            }
+            sub[u] = res;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2973](https://leetcode.cn/problems/find-number-of-coins-to-place-in-tree-nodes/description/) · [LeetCode #2973](https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/description/)。

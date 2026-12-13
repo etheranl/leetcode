@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`字符串匹配`、`哈希函数`、`滚动哈希`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/description/) · [源码文件](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/description/) | 源码：[JavaScript](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.js) · [Go](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.go) · [Rust](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3045 Count Prefix and Suffix Pairs II.js](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.js)
 
 ```javascript
@@ -148,9 +150,83 @@ function countPrefixSuffixPairs(words) {
 }
 ```
 
+### Go
+
+> 源码：[3045 Count Prefix and Suffix Pairs II.go](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/description/
+
+type Node struct {
+	children map[int]*Node
+	cnt      int
+}
+
+func countPrefixSuffixPairs(words []string) (ans int64) {
+	trie := &Node{children: make(map[int]*Node)}
+	for _, s := range words {
+		node := trie
+		m := len(s)
+		for i := 0; i < m; i++ {
+			p := int(s[i])*32 + int(s[m-i-1])
+			if _, ok := node.children[p]; !ok {
+				node.children[p] = &Node{children: make(map[int]*Node)}
+			}
+			node = node.children[p]
+			ans += int64(node.cnt)
+		}
+		node.cnt++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3045 Count Prefix and Suffix Pairs II.rs](./3045%20Count%20Prefix%20and%20Suffix%20Pairs%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/description/
+
+use std::collections::HashMap;
+
+#[derive(Default)]
+struct TrieNode {
+    children: HashMap<(u8, u8), usize>,
+    cnt: i64,
+}
+
+impl Solution {
+    pub fn count_prefix_suffix_pairs(words: Vec<String>) -> i64 {
+        let mut nodes = vec![TrieNode::default()];
+        let mut ans = 0i64;
+        for s in words {
+            let b = s.as_bytes();
+            let m = b.len();
+            let mut cur = 0usize;
+            for i in 0..m {
+                let key = (b[i], b[m - 1 - i]);
+                let nxt = if let Some(&id) = nodes[cur].children.get(&key) {
+                    id
+                } else {
+                    let id = nodes.len();
+                    nodes.push(TrieNode::default());
+                    nodes[cur].children.insert(key, id);
+                    id
+                };
+                cur = nxt;
+                ans += nodes[cur].cnt;
+            }
+            nodes[cur].cnt += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3045](https://leetcode.cn/problems/count-prefix-and-suffix-pairs-ii/description/) · [LeetCode #3045](https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/description/)。

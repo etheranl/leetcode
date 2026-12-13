@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-suffix-sorts-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-suffix-sorts-i/description/) · [源码文件](./4107%20Count%20Valid%20Suffix%20Sorts%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-suffix-sorts-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-suffix-sorts-i/description/) | 源码：[JavaScript](./4107%20Count%20Valid%20Suffix%20Sorts%20I.js) · [Go](./4107%20Count%20Valid%20Suffix%20Sorts%20I.go) · [Rust](./4107%20Count%20Valid%20Suffix%20Sorts%20I.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4107 Count Valid Suffix Sorts I.js](./4107%20Count%20Valid%20Suffix%20Sorts%20I.js)
 
 ```javascript
@@ -172,9 +174,97 @@ function countSuffix(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[4107 Count Valid Suffix Sorts I.go](./4107%20Count%20Valid%20Suffix%20Sorts%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-suffix-sorts-i/description/
+
+func countSuffix(nums []int, target []int) int {
+	diff := map[int]int{}
+	for _, x := range nums {
+		diff[x]++
+	}
+	for _, x := range target {
+		diff[x]--
+		if diff[x] < 0 {
+			return 0
+		}
+	}
+
+	n := len(nums)
+	maxI := n - 1
+	for i, x := range nums {
+		if x != target[i] {
+			maxI = i
+			break
+		}
+	}
+
+	minI := 0
+	for i := n - 1; i > 0; i-- {
+		if target[i-1] < target[i] {
+			minI = i
+			break
+		}
+	}
+
+	return max(maxI-minI+1, 0)
+}
+```
+
+### Rust
+
+> 源码：[4107 Count Valid Suffix Sorts I.rs](./4107%20Count%20Valid%20Suffix%20Sorts%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-suffix-sorts-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_suffix(nums: Vec<i32>, target: Vec<i32>) -> i32 {
+        if nums.len() != target.len() {
+            return 0;
+        }
+        let mut diff: HashMap<i32, i32> = HashMap::new();
+        for &x in &nums {
+            *diff.entry(x).or_insert(0) += 1;
+        }
+        for &x in &target {
+            let e = diff.entry(x).or_insert(0);
+            *e -= 1;
+            if *e < 0 {
+                return 0;
+            }
+        }
+
+        let n = nums.len();
+        let mut max_i = n as i32 - 1;
+        for (i, (&x, &y)) in nums.iter().zip(target.iter()).enumerate() {
+            if x != y {
+                max_i = i as i32;
+                break;
+            }
+        }
+
+        let mut min_i = 0i32;
+        for i in (1..n).rev() {
+            if target[i - 1] < target[i] {
+                min_i = i as i32;
+                break;
+            }
+        }
+
+        (max_i - min_i + 1).max(0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4107](https://leetcode.cn/problems/count-valid-suffix-sorts-i/description/) · [LeetCode #4107](https://leetcode.com/problems/count-valid-suffix-sorts-i/description/)。

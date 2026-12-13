@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paint-house-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house-ii/description/) · [源码文件](./265%20Paint%20House%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/paint-house-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house-ii/description/) | 源码：[JavaScript](./265%20Paint%20House%20II.js) · [Go](./265%20Paint%20House%20II.go) · [Rust](./265%20Paint%20House%20II.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[265 Paint House II.js](./265%20Paint%20House%20II.js)
 
 ```javascript
@@ -140,9 +142,77 @@ var minCostII = function(costs) {
 };
 ```
 
+### Go
+
+> 源码：[265 Paint House II.go](./265%20Paint%20House%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paint-house-ii/description/
+
+func minCostII(costs [][]int) int {
+	n, k := len(costs), len(costs[0])
+	f := cp(costs[0])
+	for i := 1; i < n; i++ {
+		g := cp(costs[i])
+		for j := 0; j < k; j++ {
+			t := math.MaxInt32
+			for h := 0; h < k; h++ {
+				if h != j && t > f[h] {
+					t = f[h]
+				}
+			}
+			g[j] += t
+		}
+		f = g
+	}
+	return slices.Min(f)
+}
+
+func cp(arr []int) []int {
+	t := make([]int, len(arr))
+	copy(t, arr)
+	return t
+}
+```
+
+### Rust
+
+> 源码：[265 Paint House II.rs](./265%20Paint%20House%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paint-house-ii/description/
+
+impl Solution {
+    pub fn min_cost_ii(costs: Vec<Vec<i32>>) -> i32 {
+        let n = costs.len();
+        if n == 0 {
+            return 0;
+        }
+        let m = costs[0].len();
+        let mut dp = vec![vec![0; m]; n];
+        for i in 0..m {
+            dp[0][i] = costs[0][i];
+        }
+        for i in 1..n {
+            for j in 0..m {
+                let mut min = std::i32::MAX;
+                for k in 0..m {
+                    if k != j {
+                        min = min.min(dp[i - 1][k]);
+                    }
+                }
+                dp[i][j] = costs[i][j] + min;
+            }
+        }
+        dp[n - 1].iter().copied().min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #265](https://leetcode.cn/problems/paint-house-ii/description/) · [LeetCode #265](https://leetcode.com/problems/paint-house-ii/description/)。

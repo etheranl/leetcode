@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-i/description/) · [源码文件](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-i/description/) | 源码：[JavaScript](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.js) · [Go](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.go) · [Rust](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2839 Check if Strings Can be Made Equal With Operations I.js](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.js)
 
 ```javascript
@@ -122,9 +124,56 @@ function canBeEqual(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[2839 Check if Strings Can be Made Equal With Operations I.go](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-i/description/
+
+func canBeEqual(s1 string, s2 string) bool {
+	cnt := [2][26]int{}
+	for i := 0; i < len(s1); i++ {
+		cnt[i&1][s1[i]-'a']++
+		cnt[i&1][s2[i]-'a']--
+	}
+	for i := 0; i < 26; i++ {
+		if cnt[0][i] != 0 || cnt[1][i] != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2839 Check if Strings Can be Made Equal With Operations I.rs](./2839%20Check%20if%20Strings%20Can%20be%20Made%20Equal%20With%20Operations%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-i/description/
+
+impl Solution {
+    pub fn can_be_equal(s1: String, s2: String) -> bool {
+        let mut cnt: [[i32; 26]; 2] = [[0; 26]; 2];
+        let n = s1.len();
+        let s1 = s1.as_bytes();
+        let s2 = s2.as_bytes();
+
+        for i in 0..n {
+            let idx = (i & 1) as usize;
+            cnt[idx][(s1[i] - b'a') as usize] += 1;
+            cnt[idx][(s2[i] - b'a') as usize] -= 1;
+        }
+
+        cnt.iter().all(|row| row.iter().all(|&x| x == 0))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2839](https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-i/description/) · [LeetCode #2839](https://leetcode.com/problems/check-if-strings-can-be-made-equal-with-operations-i/description/)。

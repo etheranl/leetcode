@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`双指针`、`Floyd 判圈算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/happy-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/happy-number/description/) · [源码文件](./202%20Happy%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/happy-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/happy-number/description/) | 源码：[JavaScript](./202%20Happy%20Number.js) · [Go](./202%20Happy%20Number.go) · [Rust](./202%20Happy%20Number.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[202 Happy Number.js](./202%20Happy%20Number.js)
 
 ```javascript
@@ -117,9 +119,63 @@ var isHappy = function (n) {
 console.log(isHappy(19));
 ```
 
+### Go
+
+> 源码：[202 Happy Number.go](./202%20Happy%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/happy-number/description/
+
+func isHappy(n int) bool {
+	vis := map[int]bool{}
+	for n != 1 && !vis[n] {
+		vis[n] = true
+		x := 0
+		for ; n > 0; n /= 10 {
+			x += (n % 10) * (n % 10)
+		}
+		n = x
+	}
+	return n == 1
+}
+```
+
+### Rust
+
+> 源码：[202 Happy Number.rs](./202%20Happy%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/happy-number/description/
+
+use std::collections::HashSet;
+impl Solution {
+    fn get_next(mut n: i32) -> i32 {
+        let mut res = 0;
+        while n != 0 {
+            res += (n % 10).pow(2);
+            n /= 10;
+        }
+        res
+    }
+
+    pub fn is_happy(mut n: i32) -> bool {
+        let mut set = HashSet::new();
+        while n != 1 {
+            let next = Self::get_next(n);
+            if set.contains(&next) {
+                return false;
+            }
+            set.insert(next);
+            n = next;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #202](https://leetcode.cn/problems/happy-number/description/) · [LeetCode #202](https://leetcode.com/problems/happy-number/description/)。

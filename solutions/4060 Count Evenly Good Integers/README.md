@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-evenly-good-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-evenly-good-integers/description/) · [源码文件](./4060%20Count%20Evenly%20Good%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-evenly-good-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-evenly-good-integers/description/) | 源码：[JavaScript](./4060%20Count%20Evenly%20Good%20Integers.js) · [Go](./4060%20Count%20Evenly%20Good%20Integers.go) · [Rust](./4060%20Count%20Evenly%20Good%20Integers.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4060 Count Evenly Good Integers.js](./4060%20Count%20Evenly%20Good%20Integers.js)
 
 ```javascript
@@ -185,9 +187,101 @@ function countEvenlyGoodIntegers(l, r) {
 }
 ```
 
+### Go
+
+> 源码：[4060 Count Evenly Good Integers.go](./4060%20Count%20Evenly%20Good%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-evenly-good-integers/description/
+
+func countEvenlyGoodIntegers(l int64, r int64) int64 {
+	var s string
+	var f [20][2][2]int64
+
+	calc := func(x int64) int64 {
+		s = strconv.FormatInt(x, 10)
+		for i := range f {
+			for j := range f[i] {
+				for k := range f[i][j] {
+					f[i][j][k] = -1
+				}
+			}
+		}
+
+		var dfs func(pos, st int, lim bool) int64
+		dfs = func(pos, st int, lim bool) int64 {
+			if pos >= len(s) {
+				return int64(st ^ 1)
+			}
+			k := 0
+			if lim {
+				k = 1
+			}
+			if f[pos][st][k] != -1 {
+				return f[pos][st][k]
+			}
+			up := 9
+			if lim {
+				up = int(s[pos] - '0')
+			}
+			var res int64
+			for i := 0; i <= up; i++ {
+				res += dfs(pos+1, (st+(i&1^1))%2, lim && i == up)
+			}
+			f[pos][st][k] = res
+			return res
+		}
+
+		return dfs(0, 0, true)
+	}
+
+	return calc(r) - calc(l-1)
+}
+```
+
+### Rust
+
+> 源码：[4060 Count Evenly Good Integers.rs](./4060%20Count%20Evenly%20Good%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-evenly-good-integers/description/
+
+impl Solution {
+    fn dfs(pos: usize, st: usize, lim: bool, s: &[u8], f: &mut [[[i64; 2]; 2]; 20]) -> i64 {
+        if pos >= s.len() {
+            return (st ^ 1) as i64;
+        }
+        let k = usize::from(lim);
+        if f[pos][st][k] != -1 {
+            return f[pos][st][k];
+        }
+        let up = if lim { (s[pos] - b'0') as usize } else { 9 };
+        let mut res = 0_i64;
+        for d in 0..=up {
+            res += Self::dfs(pos + 1, (st + ((d & 1) ^ 1)) % 2, lim && d == up, s, f);
+        }
+        f[pos][st][k] = res;
+        res
+    }
+
+    fn calc(x: i64) -> i64 {
+        if x < 0 {
+            return 0;
+        }
+        let s = x.to_string();
+        let mut f = [[[-1_i64; 2]; 2]; 20];
+        Self::dfs(0, 0, true, s.as_bytes(), &mut f)
+    }
+
+    pub fn count_evenly_good_integers(l: i64, r: i64) -> i64 {
+        Self::calc(r) - Self::calc(l - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4060](https://leetcode.cn/problems/count-evenly-good-integers/description/) · [LeetCode #4060](https://leetcode.com/problems/count-evenly-good-integers/description/)。

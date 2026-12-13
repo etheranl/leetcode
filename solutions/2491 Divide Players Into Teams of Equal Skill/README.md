@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-players-into-teams-of-equal-skill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-players-into-teams-of-equal-skill/description/) · [源码文件](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-players-into-teams-of-equal-skill/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-players-into-teams-of-equal-skill/description/) | 源码：[JavaScript](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.js) · [Go](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.go) · [Rust](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2491 Divide Players Into Teams of Equal Skill.js](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.js)
 
 ```javascript
@@ -127,9 +129,54 @@ var dividePlayers = function (skill) {
 };
 ```
 
+### Go
+
+> 源码：[2491 Divide Players Into Teams of Equal Skill.go](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-players-into-teams-of-equal-skill/description/
+
+func dividePlayers(skill []int) (ans int64) {
+	sort.Ints(skill)
+	n := len(skill)
+	t := skill[0] + skill[n-1]
+	for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
+		if skill[i]+skill[j] != t {
+			return -1
+		}
+		ans += int64(skill[i] * skill[j])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2491 Divide Players Into Teams of Equal Skill.rs](./2491%20Divide%20Players%20Into%20Teams%20of%20Equal%20Skill.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-players-into-teams-of-equal-skill/description/
+
+impl Solution {
+    pub fn divide_players(mut skill: Vec<i32>) -> i64 {
+        let n = skill.len();
+        skill.sort();
+        let target = skill[0] + skill[n - 1];
+        let mut ans = 0;
+        for i in 0..n >> 1 {
+            if skill[i] + skill[n - 1 - i] != target {
+                return -1;
+            }
+            ans += (skill[i] * skill[n - 1 - i]) as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2491](https://leetcode.cn/problems/divide-players-into-teams-of-equal-skill/description/) · [LeetCode #2491](https://leetcode.com/problems/divide-players-into-teams-of-equal-skill/description/)。

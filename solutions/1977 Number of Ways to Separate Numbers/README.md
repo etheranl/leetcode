@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-separate-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-separate-numbers/description/) · [源码文件](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-separate-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-separate-numbers/description/) | 源码：[JavaScript](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.js) · [Go](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.go) · [Rust](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1977 Number of Ways to Separate Numbers.js](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.js)
 
 ```javascript
@@ -157,9 +159,140 @@ function numberOfCombinations(num) {
 }
 ```
 
+### Go
+
+> 源码：[1977 Number of Ways to Separate Numbers.go](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-separate-numbers/description/
+
+func numberOfCombinations(num string) int {
+	n := len(num)
+	lcp := make([][]int, n+1)
+	dp := make([][]int, n+1)
+	for i := range lcp {
+		lcp[i] = make([]int, n+1)
+		dp[i] = make([]int, n+1)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			if num[i] == num[j] {
+				lcp[i][j] = 1 + lcp[i+1][j+1]
+			}
+		}
+	}
+	cmp := func(i, j, k int) bool {
+		x := lcp[i][j]
+		return x >= k || num[i+x] >= num[j+x]
+	}
+	dp[0][0] = 1
+	var mod int = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= i; j++ {
+			v := 0
+			if num[i-j] != '0' {
+				if i-j-j >= 0 && cmp(i-j, i-j-j, j) {
+					v = dp[i-j][j]
+				} else {
+					v = dp[i-j][min(j-1, i-j)]
+				}
+			}
+			dp[i][j] = (dp[i][j-1] + v) % mod
+		}
+	}
+	return dp[n][n]
+}
+```
+
+### Rust
+
+> 源码：[1977 Number of Ways to Separate Numbers.rs](./1977%20Number%20of%20Ways%20to%20Separate%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-separate-numbers/description/
+
+impl Solution {
+    pub fn number_of_combinations(num: String) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let num = num.as_bytes();
+        let n = num.len();
+        let n_minus_1 = n - 1;
+        let mut longest_common_prefixes = vec![0_u16; n_minus_1 * n_minus_1].into_boxed_slice();
+        let mut cache = vec![0_u32; n * n].into_boxed_slice();
+
+        // Compute longest common prefixes.
+
+        let mut i = n;
+
+        loop {
+            i = i.wrapping_sub(1);
+
+            if let Some(&left) = num.get(i) {
+                let mut j = i;
+
+                loop {
+                    j += 1;
+
+                    if let Some(&right) = num.get(j) {
+                        if left == right {
+                            let index = n_minus_1 * i + (j - 1);
+
+                            longest_common_prefixes[index] =
+                                1 + longest_common_prefixes.get(index + n).copied().unwrap_or(0);
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            } else {
+                break;
+            }
+        }
+
+        // Dynamic programming.
+
+        for (start, &c) in num.iter().enumerate().rev() {
+            if c != b'0' {
+                let max_length = n - start;
+                let mut count = 1_u32;
+
+                cache[start * n + (max_length - 1)] = count;
+
+                for length in (1..max_length).rev() {
+                    let first_end = start + length;
+                    let second_end = first_end + length;
+
+                    if second_end <= n {
+                        let mut index = first_end * n + length;
+
+                        let longest_common_prefix =
+                            usize::from(longest_common_prefixes[n_minus_1 * start + start + length - 1]);
+
+                        if longest_common_prefix >= length
+                            || num[start + longest_common_prefix] < num[start + length + longest_common_prefix]
+                        {
+                            index -= 1;
+                        }
+
+                        count += cache[index];
+                        count = count.checked_sub(MODULUS).unwrap_or(count);
+                    }
+
+                    cache[start * n + (length - 1)] = count;
+                }
+            }
+        }
+
+        *cache.first().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1977](https://leetcode.cn/problems/number-of-ways-to-separate-numbers/description/) · [LeetCode #1977](https://leetcode.com/problems/number-of-ways-to-separate-numbers/description/)。

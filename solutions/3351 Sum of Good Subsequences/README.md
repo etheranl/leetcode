@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-good-subsequences/description/) · [源码文件](./3351%20Sum%20of%20Good%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-good-subsequences/description/) | 源码：[JavaScript](./3351%20Sum%20of%20Good%20Subsequences.js) · [Go](./3351%20Sum%20of%20Good%20Subsequences.go) · [Rust](./3351%20Sum%20of%20Good%20Subsequences.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3351 Sum of Good Subsequences.js](./3351%20Sum%20of%20Good%20Subsequences.js)
 
 ```javascript
@@ -128,9 +130,84 @@ function sumOfGoodSubsequences(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3351 Sum of Good Subsequences.go](./3351%20Sum%20of%20Good%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-good-subsequences/description/
+
+func sumOfGoodSubsequences(nums []int) (ans int) {
+	mod := int(1e9 + 7)
+	mx := slices.Max(nums)
+
+	f := make([]int, mx+1)
+	g := make([]int, mx+1)
+
+	for _, x := range nums {
+		f[x] += x
+		g[x] += 1
+
+		if x > 0 {
+			f[x] = (f[x] + f[x-1] + g[x-1]*x%mod) % mod
+			g[x] = (g[x] + g[x-1]) % mod
+		}
+
+		if x+1 <= mx {
+			f[x] = (f[x] + f[x+1] + g[x+1]*x%mod) % mod
+			g[x] = (g[x] + g[x+1]) % mod
+		}
+	}
+
+	for _, x := range f {
+		ans = (ans + x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3351 Sum of Good Subsequences.rs](./3351%20Sum%20of%20Good%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-good-subsequences/description/
+
+impl Solution {
+    pub fn sum_of_good_subsequences(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mx = *nums.iter().max().unwrap_or(&0) as usize;
+        let mut f = vec![0i64; mx + 1];
+        let mut g = vec![0i64; mx + 1];
+
+        for x in nums {
+            let xu = x as usize;
+            let x64 = x as i64;
+            f[xu] = (f[xu] + x64) % MOD;
+            g[xu] = (g[xu] + 1) % MOD;
+
+            if xu > 0 {
+                f[xu] = (f[xu] + f[xu - 1] + g[xu - 1] * x64) % MOD;
+                g[xu] = (g[xu] + g[xu - 1]) % MOD;
+            }
+            if xu + 1 <= mx {
+                f[xu] = (f[xu] + f[xu + 1] + g[xu + 1] * x64) % MOD;
+                g[xu] = (g[xu] + g[xu + 1]) % MOD;
+            }
+        }
+
+        let mut ans = 0i64;
+        for v in f {
+            ans = (ans + v) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3351](https://leetcode.cn/problems/sum-of-good-subsequences/description/) · [LeetCode #3351](https://leetcode.com/problems/sum-of-good-subsequences/description/)。

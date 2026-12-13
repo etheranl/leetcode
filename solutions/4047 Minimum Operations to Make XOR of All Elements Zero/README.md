@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/) · [源码文件](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/) | 源码：[JavaScript](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.js) · [Go](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.go) · [Rust](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.rs)
 
 ## 题目描述
 
@@ -147,6 +147,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4047 Minimum Operations to Make XOR of All Elements Zero.js](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.js)
 
 ```javascript
@@ -202,10 +204,144 @@ var minOperations = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4047 Minimum Operations to Make XOR of All Elements Zero.go](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/
+
+import "math/bits"
+
+func minOperations(nums []int) int {
+	total := 0
+	maxVal := 0
+	numsSet := make(map[int]struct{})
+	for _, x := range nums {
+		total ^= x
+		if x > maxVal {
+			maxVal = x
+		}
+		numsSet[x] = struct{}{}
+	}
+	if total == 0 {
+		return 0
+	}
+	if len(numsSet) == 1 {
+		return -1
+	}
+
+	vals := make([]int, 0, len(numsSet))
+	for x := range numsSet {
+		vals = append(vals, x)
+	}
+	limit := 1 << bits.Len(uint(maxVal))
+	lookup := make([]bool, limit)
+	left := map[int]struct{}{0: {}}
+	right := map[int]struct{}{total: {}}
+	steps := 0
+
+	for len(left) > 0 {
+		if len(left) > len(right) {
+			left, right = right, left
+		}
+		for x := range left {
+			if _, ok := right[x]; ok {
+				if steps != len(nums) {
+					return steps
+				}
+				return -1
+			}
+			lookup[x] = true
+		}
+		nextLeft := make(map[int]struct{})
+		for x := range left {
+			for _, v := range vals {
+				nx := x ^ v
+				if !lookup[nx] {
+					nextLeft[nx] = struct{}{}
+				}
+			}
+		}
+		left = nextLeft
+		steps++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[4047 Minimum Operations to Make XOR of All Elements Zero.rs](./4047%20Minimum%20Operations%20to%20Make%20XOR%20of%20All%20Elements%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut total = 0;
+        let mut max_val = 0;
+        let mut nums_set = HashSet::new();
+        for &x in &nums {
+            total ^= x;
+            if x > max_val {
+                max_val = x;
+            }
+            nums_set.insert(x);
+        }
+        if total == 0 {
+            return 0;
+        }
+        if nums_set.len() == 1 {
+            return -1;
+        }
+
+        let vals: Vec<i32> = nums_set.into_iter().collect();
+        let bits = 32 - (max_val as u32).leading_zeros();
+        let limit = 1usize << bits;
+        let mut lookup = vec![false; limit];
+        let mut left = HashSet::from([0]);
+        let mut right = HashSet::from([total]);
+        let mut steps = 0usize;
+
+        while !left.is_empty() {
+            if left.len() > right.len() {
+                std::mem::swap(&mut left, &mut right);
+            }
+            for &x in &left {
+                if right.contains(&x) {
+                    return if steps != nums.len() {
+                        steps as i32
+                    } else {
+                        -1
+                    };
+                }
+                lookup[x as usize] = true;
+            }
+            let mut next_left = HashSet::new();
+            for &x in &left {
+                for &v in &vals {
+                    let nx = x ^ v;
+                    if !lookup[nx as usize] {
+                        next_left.insert(nx);
+                    }
+                }
+            }
+            left = next_left;
+            steps += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4047](https://leetcode.cn/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/) · [LeetCode #4047](https://leetcode.com/problems/minimum-operations-to-make-xor-of-all-elements-zero/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-stable-index-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-stable-index-i/description/) · [源码文件](./3903%20Smallest%20Stable%20Index%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-stable-index-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-stable-index-i/description/) | 源码：[JavaScript](./3903%20Smallest%20Stable%20Index%20I.js) · [Go](./3903%20Smallest%20Stable%20Index%20I.go) · [Rust](./3903%20Smallest%20Stable%20Index%20I.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3903 Smallest Stable Index I.js](./3903%20Smallest%20Stable%20Index%20I.js)
 
 ```javascript
@@ -160,9 +162,70 @@ function firstStableIndex(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3903 Smallest Stable Index I.go](./3903%20Smallest%20Stable%20Index%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-stable-index-i/description/
+
+func firstStableIndex(nums []int, k int) int {
+	n := len(nums)
+	right := make([]int, n)
+	right[n-1] = nums[n-1]
+
+	for i := n - 2; i >= 0; i-- {
+		right[i] = min(right[i+1], nums[i])
+	}
+
+	left := 0
+	for i, x := range nums {
+		left = max(left, x)
+		if left-right[i] <= k {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3903 Smallest Stable Index I.rs](./3903%20Smallest%20Stable%20Index%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-stable-index-i/description/
+
+impl Solution {
+    pub fn first_stable_index(nums: Vec<i32>, k: i32) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+        let mut min = u32::MAX;
+        let mut mins = [0; 100];
+
+        mins.iter_mut().zip(&nums).rev().for_each(|(target, &num)| {
+            min = min.min(num);
+            *target = min;
+        });
+
+        let mut max = 0;
+
+        mins.iter()
+            .zip(&nums)
+            .position(|(&min, &num)| {
+                max = max.max(num);
+
+                max - min <= k
+            })
+            .map_or(-1, |i| i as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3903](https://leetcode.cn/problems/smallest-stable-index-i/description/) · [LeetCode #3903](https://leetcode.com/problems/smallest-stable-index-i/description/)。

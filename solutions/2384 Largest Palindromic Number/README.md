@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-palindromic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-palindromic-number/description/) · [源码文件](./2384%20Largest%20Palindromic%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-palindromic-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-palindromic-number/description/) | 源码：[JavaScript](./2384%20Largest%20Palindromic%20Number.js) · [Go](./2384%20Largest%20Palindromic%20Number.go) · [Rust](./2384%20Largest%20Palindromic%20Number.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2384 Largest Palindromic Number.js](./2384%20Largest%20Palindromic%20Number.js)
 
 ```javascript
@@ -151,9 +153,90 @@ function largestPalindromic(num) {
 }
 ```
 
+### Go
+
+> 源码：[2384 Largest Palindromic Number.go](./2384%20Largest%20Palindromic%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-palindromic-number/description/
+
+func largestPalindromic(num string) string {
+	cnt := make([]int, 10)
+	for _, c := range num {
+		cnt[c-'0']++
+	}
+	ans := ""
+	for i := 9; i >= 0; i-- {
+		if cnt[i]%2 == 1 {
+			ans = strconv.Itoa(i)
+			cnt[i]--
+			break
+		}
+	}
+	for i := 0; i < 10; i++ {
+		if cnt[i] > 0 {
+			cnt[i] >>= 1
+			s := strings.Repeat(strconv.Itoa(i), cnt[i])
+			ans = s + ans + s
+		}
+	}
+	ans = strings.Trim(ans, "0")
+	if ans == "" {
+		return "0"
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2384 Largest Palindromic Number.rs](./2384%20Largest%20Palindromic%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-palindromic-number/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn largest_palindromic(num: String) -> String {
+        let mut counts = [0_u32; 16];
+
+        for digit in num.bytes() {
+            counts[(usize::from(digit) - usize::from(b'0')) & 15] += 1;
+        }
+
+        let counts = <&[_; 10]>::try_from(&counts[..10]).unwrap();
+        let mut result = num.into_bytes();
+
+        result.clear();
+
+        if counts.iter().rposition(|&count| count > 1).is_some_and(|i| i != 0) {
+            for (digit, &count) in (b'0'..=b'9').zip(counts).rev() {
+                result.extend(iter::repeat_n(digit, (count / 2) as _));
+            }
+
+            if let Some(i) = counts.iter().rposition(|&count| count & 1 != 0) {
+                result.push(b'0' + i as u8);
+            }
+
+            for (digit, &count) in (b'0'..=b'9').zip(counts) {
+                result.extend(iter::repeat_n(digit, (count / 2) as _));
+            }
+        } else {
+            let i = counts.iter().rposition(|&count| count != 0).unwrap_or(0);
+
+            result.push(b'0' + i as u8);
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2384](https://leetcode.cn/problems/largest-palindromic-number/description/) · [LeetCode #2384](https://leetcode.com/problems/largest-palindromic-number/description/)。

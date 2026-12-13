@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-inform-all-employees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-inform-all-employees/description/) · [源码文件](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-inform-all-employees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-inform-all-employees/description/) | 源码：[JavaScript](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.js) · [Go](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.go) · [Rust](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1376 Time Needed to Inform All Employees.js](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.js)
 
 ```javascript
@@ -130,9 +132,79 @@ function numOfMinutes(n, headID, manager, informTime) {
 }
 ```
 
+### Go
+
+> 源码：[1376 Time Needed to Inform All Employees.go](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-needed-to-inform-all-employees/description/
+
+func numOfMinutes(n int, headID int, manager []int, informTime []int) int {
+	g := make([][]int, n)
+	for i, x := range manager {
+		if x != -1 {
+			g[x] = append(g[x], i)
+		}
+	}
+	var dfs func(int) int
+	dfs = func(i int) (ans int) {
+		for _, j := range g[i] {
+			ans = max(ans, dfs(j)+informTime[i])
+		}
+		return
+	}
+	return dfs(headID)
+}
+```
+
+### Rust
+
+> 源码：[1376 Time Needed to Inform All Employees.rs](./1376%20Time%20Needed%20to%20Inform%20All%20Employees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-needed-to-inform-all-employees/description/
+
+impl Solution {
+    fn helper(managers: &[i32], inform_times: &[i32], employee: usize, states: &mut [u32]) -> u32 {
+        let state = &mut states[employee];
+
+        if *state == u32::MAX {
+            let manager = managers[employee] as usize;
+
+            let result = inform_times.get(manager).map_or(0, |&inform_time| {
+                Self::helper(managers, inform_times, manager, states) + inform_time.cast_unsigned()
+            });
+
+            states[employee] = result;
+
+            result
+        } else {
+            *state
+        }
+    }
+
+    pub fn num_of_minutes(n: i32, head_id: i32, manager: Vec<i32>, inform_time: Vec<i32>) -> i32 {
+        let _ = (n, head_id);
+        let n = manager.len();
+        let managers = manager.as_slice();
+        let inform_times = inform_time.as_slice();
+        let mut result = 0;
+        let mut states = vec![u32::MAX; n];
+        let states = states.as_mut_slice();
+
+        for employee in 0..n {
+            result = result.max(Self::helper(managers, inform_times, employee, states));
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1376](https://leetcode.cn/problems/time-needed-to-inform-all-employees/description/) · [LeetCode #1376](https://leetcode.com/problems/time-needed-to-inform-all-employees/description/)。

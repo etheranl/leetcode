@@ -1,7 +1,7 @@
 {
-  "name": "leetcode-javascript-atlas",
-  "version": "1.0.0",
-  "description": "4,141 LeetCode solutions in zero-dependency JavaScript with bilingual (CN/EN) explanations, Mermaid diagrams, JS algorithm templates, local practice CLI, and interactive web browser.",
+  "name": "sieve-leetcode-atlas",
+  "version": "2.0.0",
+  "description": "Sieve — 4,141 LeetCode solutions in zero-dependency JavaScript, Go, and Rust with bilingual (CN/EN) explanations, 4,141 Mermaid diagrams, algorithm templates, offline CLI, and interactive web workbench.",
   "private": true,
   "engines": {
     "node": ">=18.0.0"
@@ -19,6 +19,9 @@
   "keywords": [
     "leetcode",
     "javascript",
+    "golang",
+    "go",
+    "rust",
     "algorithms",
     "data-structures",
     "interview",

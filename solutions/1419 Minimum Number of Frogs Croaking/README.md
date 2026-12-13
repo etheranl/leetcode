@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-frogs-croaking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-frogs-croaking/description/) · [源码文件](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-frogs-croaking/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-frogs-croaking/description/) | 源码：[JavaScript](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.js) · [Go](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.go) · [Rust](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1419 Minimum Number of Frogs Croaking.js](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.js)
 
 ```javascript
@@ -160,9 +162,114 @@ function minNumberOfFrogs(croakOfFrogs) {
 }
 ```
 
+### Go
+
+> 源码：[1419 Minimum Number of Frogs Croaking.go](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-frogs-croaking/description/
+
+func minNumberOfFrogs(croakOfFrogs string) int {
+	n := len(croakOfFrogs)
+	if n%5 != 0 {
+		return -1
+	}
+	idx := [26]int{}
+	for i, c := range "croak" {
+		idx[c-'a'] = i
+	}
+	cnt := [5]int{}
+	ans, x := 0, 0
+	for _, c := range croakOfFrogs {
+		i := idx[c-'a']
+		cnt[i]++
+		if i == 0 {
+			x++
+			ans = max(ans, x)
+		} else {
+			cnt[i-1]--
+			if cnt[i-1] < 0 {
+				return -1
+			}
+			if i == 4 {
+				x--
+			}
+		}
+	}
+	if x > 0 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1419 Minimum Number of Frogs Croaking.rs](./1419%20Minimum%20Number%20of%20Frogs%20Croaking.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-frogs-croaking/description/
+
+impl Solution {
+    pub fn min_number_of_frogs(croak_of_frogs: String) -> i32 {
+        let mut state_c = 0;
+        let mut state_cr = 0;
+        let mut state_cro = 0;
+        let mut state_croa = 0;
+        let mut in_progress = 0_u32;
+        let mut max_in_progress = 0_u32;
+
+        for c in croak_of_frogs.into_bytes() {
+            match c {
+                b'c' => {
+                    state_c += 1;
+                    in_progress += 1;
+                    max_in_progress = max_in_progress.max(in_progress);
+                }
+                b'r' => {
+                    if state_c == 0 {
+                        return -1;
+                    }
+
+                    state_c -= 1;
+                    state_cr += 1;
+                }
+                b'o' => {
+                    if state_cr == 0 {
+                        return -1;
+                    }
+
+                    state_cr -= 1;
+                    state_cro += 1;
+                }
+                b'a' => {
+                    if state_cro == 0 {
+                        return -1;
+                    }
+
+                    state_cro -= 1;
+                    state_croa += 1;
+                }
+                _ => {
+                    if state_croa == 0 {
+                        return -1;
+                    }
+
+                    state_croa -= 1;
+                    in_progress -= 1;
+                }
+            }
+        }
+
+        if in_progress == 0 { max_in_progress as _ } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1419](https://leetcode.cn/problems/minimum-number-of-frogs-croaking/description/) · [LeetCode #1419](https://leetcode.com/problems/minimum-number-of-frogs-croaking/description/)。

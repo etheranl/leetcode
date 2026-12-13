@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`回溯`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/generate-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-parentheses/description/) · [源码文件](./22%20Generate%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/generate-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generate-parentheses/description/) | 源码：[JavaScript](./22%20Generate%20Parentheses.js) · [Go](./22%20Generate%20Parentheses.go) · [Rust](./22%20Generate%20Parentheses.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[22 Generate Parentheses.js](./22%20Generate%20Parentheses.js)
 
 ```javascript
@@ -124,9 +126,63 @@ var generateParenthesis = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[22 Generate Parentheses.go](./22%20Generate%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/generate-parentheses/description/
+
+func generateParenthesis(n int) (ans []string) {
+	var dfs func(int, int, string)
+	dfs = func(l, r int, t string) {
+		if l > n || r > n || l < r {
+			return
+		}
+		if l == n && r == n {
+			ans = append(ans, t)
+			return
+		}
+		dfs(l+1, r, t+"(")
+		dfs(l, r+1, t+")")
+	}
+	dfs(0, 0, "")
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[22 Generate Parentheses.rs](./22%20Generate%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/generate-parentheses/description/
+
+impl Solution {
+    pub fn generate_parenthesis(n: i32) -> Vec<String> {
+        let mut ans = Vec::new();
+
+        fn dfs(ans: &mut Vec<String>, l: i32, r: i32, t: String, n: i32) {
+            if l > n || r > n || l < r {
+                return;
+            }
+            if l == n && r == n {
+                ans.push(t);
+                return;
+            }
+            dfs(ans, l + 1, r, format!("{}(", t), n);
+            dfs(ans, l, r + 1, format!("{})", t), n);
+        }
+
+        dfs(&mut ans, 0, 0, String::new(), n);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #22](https://leetcode.cn/problems/generate-parentheses/description/) · [LeetCode #22](https://leetcode.com/problems/generate-parentheses/description/)。

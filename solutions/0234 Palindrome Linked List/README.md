@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-linked-list/description/) · [源码文件](./234%20Palindrome%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-linked-list/description/) | 源码：[JavaScript](./234%20Palindrome%20Linked%20List.js) · [Go](./234%20Palindrome%20Linked%20List.go) · [Rust](./234%20Palindrome%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[234 Palindrome Linked List.js](./234%20Palindrome%20Linked%20List.js)
 
 ```javascript
@@ -117,9 +119,79 @@ var isPalindrome = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[234 Palindrome Linked List.go](./234%20Palindrome%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func isPalindrome(head *ListNode) bool {
+	slow, fast := head, head.Next
+	for fast != nil && fast.Next != nil {
+		slow, fast = slow.Next, fast.Next.Next
+	}
+	var pre *ListNode
+	cur := slow.Next
+	for cur != nil {
+		t := cur.Next
+		cur.Next = pre
+		pre = cur
+		cur = t
+	}
+	for pre != nil {
+		if pre.Val != head.Val {
+			return false
+		}
+		pre, head = pre.Next, head.Next
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[234 Palindrome Linked List.rs](./234%20Palindrome%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-linked-list/description/
+
+use std::{iter, mem};
+
+impl Solution {
+    pub fn is_palindrome(head: Option<Box<ListNode>>) -> bool {
+        let mut head = head;
+        let length = iter::successors(head.as_deref(), |node| node.next.as_deref()).count();
+        let half = length / 2;
+        let mut reversed = None;
+
+        for _ in 0..half {
+            let mut node = head.unwrap();
+
+            head = mem::replace(&mut node.next, reversed);
+            reversed = Some(node);
+        }
+
+        if length % 2 != 0 {
+            head = head.unwrap().next;
+        }
+
+        reversed == head
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #234](https://leetcode.cn/problems/palindrome-linked-list/description/) · [LeetCode #234](https://leetcode.com/problems/palindrome-linked-list/description/)。

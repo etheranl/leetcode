@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/good-subsequence-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/good-subsequence-queries/description/) · [源码文件](./3901%20Good%20Subsequence%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/good-subsequence-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/good-subsequence-queries/description/) | 源码：[JavaScript](./3901%20Good%20Subsequence%20Queries.js) · [Go](./3901%20Good%20Subsequence%20Queries.go) · [Rust](./3901%20Good%20Subsequence%20Queries.rs)
 
 ## 题目描述
 
@@ -265,6 +265,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3901 Good Subsequence Queries.js](./3901%20Good%20Subsequence%20Queries.js)
 
 ```javascript
@@ -386,9 +388,239 @@ function countGoodSubseq(nums, p, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3901 Good Subsequence Queries.go](./3901%20Good%20Subsequence%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/good-subsequence-queries/description/
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+type Node struct {
+	l, r int
+	g    int
+}
+
+func NewNode(l, r int) *Node {
+	return &Node{l: l, r: r, g: 0}
+}
+
+type SegmentTree struct {
+	tr []*Node
+}
+
+func NewSegmentTree(n int) *SegmentTree {
+	tree := &SegmentTree{tr: make([]*Node, n<<2)}
+	tree.build(1, 1, n)
+	return tree
+}
+
+func (st *SegmentTree) build(u, l, r int) {
+	st.tr[u] = NewNode(l, r)
+	if l == r {
+		return
+	}
+	mid := (l + r) >> 1
+	st.build(u<<1, l, mid)
+	st.build(u<<1|1, mid+1, r)
+}
+
+func (st *SegmentTree) pushup(u int) {
+	st.tr[u].g = gcd(st.tr[u<<1].g, st.tr[u<<1|1].g)
+}
+
+func (st *SegmentTree) modify(u, x, v int) {
+	if st.tr[u].l == st.tr[u].r {
+		st.tr[u].g = v
+		return
+	}
+	mid := (st.tr[u].l + st.tr[u].r) >> 1
+	if x <= mid {
+		st.modify(u<<1, x, v)
+	} else {
+		st.modify(u<<1|1, x, v)
+	}
+	st.pushup(u)
+}
+
+func (st *SegmentTree) query(u, l, r int) int {
+	if l > r {
+		return 0
+	}
+	if st.tr[u].l >= l && st.tr[u].r <= r {
+		return st.tr[u].g
+	}
+	mid := (st.tr[u].l + st.tr[u].r) >> 1
+	if r <= mid {
+		return st.query(u<<1, l, r)
+	}
+	if l > mid {
+		return st.query(u<<1|1, l, r)
+	}
+	return gcd(st.query(u<<1, l, mid), st.query(u<<1|1, mid+1, r))
+}
+
+func countGoodSubseq(nums []int, p int, queries [][]int) int {
+	n := len(nums)
+	tree := NewSegmentTree(n)
+	cnt := 0
+	for i, x := range nums {
+		if x%p == 0 {
+			tree.modify(1, i+1, x)
+			cnt++
+		}
+	}
+
+	ans := 0
+	for _, q := range queries {
+		idx, val := q[0], q[1]
+		if nums[idx]%p == 0 {
+			tree.modify(1, idx+1, 0)
+			cnt--
+		}
+		if val%p == 0 {
+			tree.modify(1, idx+1, val)
+			cnt++
+		}
+		nums[idx] = val
+
+		if tree.tr[1].g != p {
+			continue
+		}
+		if cnt < n || n > 6 {
+			ans++
+			continue
+		}
+		for i := 1; i <= n; i++ {
+			leftG := tree.query(1, 1, i-1)
+			rightG := tree.query(1, i+1, n)
+			if gcd(leftG, rightG) == p {
+				ans++
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3901 Good Subsequence Queries.rs](./3901%20Good%20Subsequence%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/good-subsequence-queries/description/
+
+impl Solution {
+    pub fn count_good_subseq(mut nums: Vec<i32>, p: i32, queries: Vec<Vec<i32>>) -> i32 {
+        fn gcd(mut a: i32, mut b: i32) -> i32 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        struct SegTree {
+            n: usize,
+            tr: Vec<i32>,
+        }
+
+        impl SegTree {
+            fn new(n: usize) -> Self {
+                Self {
+                    n,
+                    tr: vec![0; 2 * n],
+                }
+            }
+
+            fn modify(&mut self, mut i: usize, v: i32) {
+                i += self.n;
+                self.tr[i] = v;
+                while i > 1 {
+                    i >>= 1;
+                    self.tr[i] = gcd(self.tr[i << 1], self.tr[i << 1 | 1]);
+                }
+            }
+
+            fn query(&self, mut l: usize, mut r: usize) -> i32 {
+                let mut res = 0;
+                l += self.n;
+                r += self.n;
+                while l < r {
+                    if l & 1 == 1 {
+                        res = gcd(res, self.tr[l]);
+                        l += 1;
+                    }
+                    if r & 1 == 1 {
+                        r -= 1;
+                        res = gcd(res, self.tr[r]);
+                    }
+                    l >>= 1;
+                    r >>= 1;
+                }
+                res
+            }
+        }
+
+        let n = nums.len();
+        if n == 0 {
+            return 0;
+        }
+        let mut tree = SegTree::new(n);
+        let mut cnt = 0usize;
+        for (i, &x) in nums.iter().enumerate() {
+            if x % p == 0 {
+                tree.modify(i, x);
+                cnt += 1;
+            }
+        }
+
+        let mut ans = 0;
+        for q in queries {
+            let idx = q[0] as usize;
+            let val = q[1];
+            if nums[idx] % p == 0 {
+                tree.modify(idx, 0);
+                cnt -= 1;
+            }
+            if val % p == 0 {
+                tree.modify(idx, val);
+                cnt += 1;
+            }
+            nums[idx] = val;
+
+            if tree.tr[1] != p {
+                continue;
+            }
+            if cnt < n || n > 6 {
+                ans += 1;
+                continue;
+            }
+            for i in 0..n {
+                let left_g = tree.query(0, i);
+                let right_g = tree.query(i + 1, n);
+                if gcd(left_g, right_g) == p {
+                    ans += 1;
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3901](https://leetcode.cn/problems/good-subsequence-queries/description/) · [LeetCode #3901](https://leetcode.com/problems/good-subsequence-queries/description/)。

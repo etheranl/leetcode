@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-k-reducible-numbers-less-than-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-reducible-numbers-less-than-n/description/) · [源码文件](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-k-reducible-numbers-less-than-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-reducible-numbers-less-than-n/description/) | 源码：[JavaScript](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.js) · [Go](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.go) · [Rust](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3352 Count K-Reducible Numbers Less Than N.js](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.js)
 
 ```javascript
@@ -166,10 +168,127 @@ var countKReducibleNumbers = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[3352 Count K-Reducible Numbers Less Than N.go](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-k-reducible-numbers-less-than-n/description/
+
+import (
+	"math/bits"
+	"strconv"
+)
+func popcountDepth(n int64, k int) (ans int64) {
+	if k == 0 {
+		return 1
+	}
+
+	// 注：也可以不转成字符串，下面 dfs 用位运算取出 n 的第 i 位
+	// 但转成字符串的通用性更好
+	s := strconv.FormatInt(n, 2)
+	m := len(s)
+	if k == 1 {
+		return int64(m - 1)
+	}
+
+	memo := make([][]int64, m)
+	for i := range memo {
+		memo[i] = make([]int64, m+1)
+		for j := range memo[i] {
+			memo[i][j] = -1
+		}
+	}
+
+	var dfs func(int, int, bool) int64
+	dfs = func(i, left1 int, isLimit bool) (res int64) {
+		if i == m {
+			if left1 == 0 {
+				return 1
+			}
+			return
+		}
+		if !isLimit {
+			p := &memo[i][left1]
+			if *p >= 0 {
+				return *p
+			}
+			defer func() { *p = res }()
+		}
+		up := 1
+		if isLimit {
+			up = int(s[i] - '0')
+		}
+		for d := 0; d <= min(up, left1); d++ {
+			res += dfs(i+1, left1-d, isLimit && d == up)
+		}
+		return
+	}
+
+	f := make([]int, m+1)
+	for i := 1; i <= m; i++ {
+		f[i] = f[bits.OnesCount(uint(i))] + 1
+		if f[i] == k {
+			// 计算有多少个二进制数恰好有 i 个 1
+			ans += dfs(0, i, true)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3352 Count K-Reducible Numbers Less Than N.rs](./3352%20Count%20K-Reducible%20Numbers%20Less%20Than%20N.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-k-reducible-numbers-less-than-n/description/
+
+impl Solution {
+    pub fn count_k_reducible_numbers(s: String, k: i32) -> i32 {
+        const MOD: i32 = 1_000_000_007;
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut cnt = vec![0i32; n];
+        for i in 2..n {
+            cnt[i] = cnt[i.count_ones() as usize] + 1;
+        }
+
+        let mut dp = vec![0i32; n];
+        let mut curr = 0usize;
+        for (i, &b) in bytes.iter().enumerate() {
+            for j in (0..i).rev() {
+                let val = dp[j + 1] + dp[j];
+                dp[j + 1] = if val >= MOD { val - MOD } else { val };
+            }
+            if b == b'1' {
+                dp[curr] += 1;
+                if dp[curr] >= MOD {
+                    dp[curr] -= MOD;
+                }
+                curr += 1;
+            }
+        }
+
+        let mut res = 0i32;
+        for i in 1..n {
+            if cnt[i] < k {
+                res += dp[i];
+                if res >= MOD {
+                    res -= MOD;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3352](https://leetcode.cn/problems/count-k-reducible-numbers-less-than-n/description/) · [LeetCode #3352](https://leetcode.com/problems/count-k-reducible-numbers-less-than-n/description/)。

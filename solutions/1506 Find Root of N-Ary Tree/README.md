@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-root-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-root-of-n-ary-tree/description/) · [源码文件](./1506%20Find%20Root%20of%20N-Ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-root-of-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-root-of-n-ary-tree/description/) | 源码：[JavaScript](./1506%20Find%20Root%20of%20N-Ary%20Tree.js) · [Go](./1506%20Find%20Root%20of%20N-Ary%20Tree.go) · [Rust](./1506%20Find%20Root%20of%20N-Ary%20Tree.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1506 Find Root of N-Ary Tree.js](./1506%20Find%20Root%20of%20N-Ary%20Tree.js)
 
 ```javascript
@@ -129,9 +131,82 @@ function findRoot(tree) {
 }
 ```
 
+### Go
+
+> 源码：[1506 Find Root of N-Ary Tree.go](./1506%20Find%20Root%20of%20N-Ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-root-of-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func findRoot(tree []*Node) *Node {
+	x := 0
+	for _, node := range tree {
+		x ^= node.Val
+		for _, child := range node.Children {
+			x ^= child.Val
+		}
+	}
+	for i := 0; ; i++ {
+		if tree[i].Val == x {
+			return tree[i]
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1506 Find Root of N-Ary Tree.rs](./1506%20Find%20Root%20of%20N-Ary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-root-of-n-ary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Solution {
+    pub fn find_root(tree: Vec<Option<Rc<RefCell<Node>>>>) -> Option<Rc<RefCell<Node>>> {
+        let mut x = 0;
+        for node_opt in &tree {
+            if let Some(rc) = node_opt {
+                let node = rc.borrow();
+                x ^= node.val;
+                for child_opt in &node.children {
+                    if let Some(child) = child_opt {
+                        x ^= child.borrow().val;
+                    }
+                }
+            }
+        }
+        for node_opt in tree {
+            if let Some(rc) = node_opt {
+                if rc.borrow().val == x {
+                    return Some(rc);
+                }
+            }
+        }
+        None
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1506](https://leetcode.cn/problems/find-root-of-n-ary-tree/description/) · [LeetCode #1506](https://leetcode.com/problems/find-root-of-n-ary-tree/description/)。

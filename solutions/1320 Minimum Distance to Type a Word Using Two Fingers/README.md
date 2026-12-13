@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-to-type-a-word-using-two-fingers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/description/) · [源码文件](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-distance-to-type-a-word-using-two-fingers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/description/) | 源码：[JavaScript](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.js) · [Go](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.go) · [Rust](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1320 Minimum Distance to Type a Word Using Two Fingers.js](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.js)
 
 ```javascript
@@ -175,10 +177,184 @@ var minimumDistance = function(word) {
 };
 ```
 
+### Go
+
+> 源码：[1320 Minimum Distance to Type a Word Using Two Fingers.go](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/description/
+
+func minimumDistance(word string) int {
+	n := len(word)
+	f := make([][26][26]int, n)
+	const inf = 1 << 30
+	for i := range f {
+		for j := range f[i] {
+			for k := range f[i][j] {
+				f[i][j][k] = inf
+			}
+		}
+	}
+	for j := range f[0] {
+		f[0][word[0]-'A'][j] = 0
+		f[0][j][word[0]-'A'] = 0
+	}
+	dist := func(a, b int) int {
+		x1, y1 := a/6, a%6
+		x2, y2 := b/6, b%6
+		return abs(x1-x2) + abs(y1-y2)
+	}
+	for i := 1; i < n; i++ {
+		a, b := int(word[i-1]-'A'), int(word[i]-'A')
+		d := dist(a, b)
+		for j := 0; j < 26; j++ {
+			f[i][b][j] = min(f[i][b][j], f[i-1][a][j]+d)
+			f[i][j][b] = min(f[i][j][b], f[i-1][j][a]+d)
+			if j == a {
+				for k := 0; k < 26; k++ {
+					t := dist(k, b)
+					f[i][b][j] = min(f[i][b][j], f[i-1][k][a]+t)
+					f[i][j][b] = min(f[i][j][b], f[i-1][a][k]+t)
+				}
+			}
+		}
+	}
+	ans := inf
+	for j := 0; j < 26; j++ {
+		ans = min(ans, f[n-1][word[n-1]-'A'][j])
+		ans = min(ans, f[n-1][j][word[n-1]-'A'])
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1320 Minimum Distance to Type a Word Using Two Fingers.rs](./1320%20Minimum%20Distance%20to%20Type%20a%20Word%20Using%20Two%20Fingers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct QueueItem {
+    distance: u16,
+    length: u16,
+    left_finger: u8,
+    right_finger: u8,
+}
+
+impl Eq for QueueItem {}
+
+impl PartialEq for QueueItem {
+    fn eq(&self, other: &Self) -> bool {
+        Ord::cmp(self, other) == Ordering::Equal
+    }
+}
+
+impl PartialOrd for QueueItem {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(Ord::cmp(self, other))
+    }
+}
+
+impl Ord for QueueItem {
+    fn cmp(&self, other: &Self) -> Ordering {
+        Ord::cmp(&other.distance, &self.distance)
+    }
+}
+
+impl Solution {
+    fn distance(from: u8, to: u8) -> u16 {
+        let from_row = from / 6;
+        let from_column = from % 6;
+        let to_row = to / 6;
+        let to_column = to % 6;
+
+        u16::from(from_row.abs_diff(to_row) + from_column.abs_diff(to_column))
+    }
+
+    pub fn minimum_distance(word: String) -> i32 {
+        let word = word.into_bytes();
+        let mut distances = vec![u16::MAX; 26 * word.len()];
+        let mut queue = BinaryHeap::new();
+
+        let mut item = QueueItem {
+            distance: 0,
+            length: 1,
+            left_finger: u8::MAX,
+            right_finger: word[0] - b'A',
+        };
+
+        while let Some(&next_character) = word.get(usize::from(item.length)) {
+            let next_length = item.length + 1;
+            let next_character = next_character - b'A';
+
+            for (next_distance, next_left) in [
+                (
+                    if item.left_finger == u8::MAX {
+                        item.distance
+                    } else {
+                        item.distance + Self::distance(item.left_finger, next_character)
+                    },
+                    item.right_finger,
+                ),
+                (
+                    item.distance + Self::distance(item.right_finger, next_character),
+                    item.left_finger,
+                ),
+            ] {
+                if next_left == u8::MAX || {
+                    let current_distance = &mut distances[26 * usize::from(item.length) + usize::from(next_left)];
+
+                    if next_distance < *current_distance {
+                        *current_distance = next_distance;
+
+                        true
+                    } else {
+                        false
+                    }
+                } {
+                    queue.push(QueueItem {
+                        distance: next_distance,
+                        length: next_length,
+                        left_finger: next_left,
+                        right_finger: next_character,
+                    });
+                }
+            }
+
+            loop {
+                let next = queue.pop().unwrap();
+
+                if next.left_finger == u8::MAX
+                    || next.distance == distances[26 * (usize::from(next.length) - 1) + usize::from(next.left_finger)]
+                {
+                    item = next;
+
+                    break;
+                }
+            }
+        }
+
+        i32::from(item.distance)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1320](https://leetcode.cn/problems/minimum-distance-to-type-a-word-using-two-fingers/description/) · [LeetCode #1320](https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/description/)。

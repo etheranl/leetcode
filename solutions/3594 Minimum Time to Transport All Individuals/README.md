@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`图`、`数组`、`位掩码`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-transport-all-individuals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-transport-all-individuals/description/) · [源码文件](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-transport-all-individuals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-transport-all-individuals/description/) | 源码：[JavaScript](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.js) · [Go](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.go) · [Rust](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3594 Minimum Time to Transport All Individuals.js](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.js)
 
 ```javascript
@@ -246,10 +248,250 @@ var minTime = function(n, k, m, time, mul) {
 };
 ```
 
+### Go
+
+> 源码：[3594 Minimum Time to Transport All Individuals.go](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-transport-all-individuals/description/
+
+import (
+	"math"
+	"math/bits"
+)
+
+type minTimeItem3594 struct {
+	d     float64
+	state int
+}
+
+type minTimeHeap3594 []minTimeItem3594
+
+func (h *minTimeHeap3594) push(v minTimeItem3594) {
+	*h = append(*h, v)
+	i := len(*h) - 1
+	for i > 0 {
+		p := (i - 1) >> 1
+		if (*h)[i].d >= (*h)[p].d {
+			break
+		}
+		(*h)[i], (*h)[p] = (*h)[p], (*h)[i]
+		i = p
+	}
+}
+
+func (h *minTimeHeap3594) pop() minTimeItem3594 {
+	s := *h
+	top := s[0]
+	last := s[len(s)-1]
+	s = s[:len(s)-1]
+	n := len(s)
+	if n > 0 {
+		s[0] = last
+		i := 0
+		for {
+			l := 2*i + 1
+			r := l + 1
+			best := i
+			if l < n && s[l].d < s[best].d {
+				best = l
+			}
+			if r < n && s[r].d < s[best].d {
+				best = r
+			}
+			if best == i {
+				break
+			}
+			s[i], s[best] = s[best], s[i]
+			i = best
+		}
+	}
+	*h = s
+	return top
+}
+
+func minTime(n int, k int, m int, time []int, mul []float64) float64 {
+	if k == 1 && n > 1 {
+		return -1
+	}
+
+	size := 1 << n
+	fullMask := size - 1
+	popcount := make([]int, size)
+	maxTime := make([]int, size)
+	for mask := 1; mask < size; mask++ {
+		lb := mask & -mask
+		prev := mask ^ lb
+		idx := bits.TrailingZeros(uint(lb))
+		popcount[mask] = popcount[prev] + 1
+		maxTime[mask] = max(time[idx], maxTime[prev])
+	}
+
+	inf := math.Inf(1)
+	dist := make([]float64, 2*m*size)
+	for i := range dist {
+		dist[i] = inf
+	}
+	startState := fullMask
+	dist[startState] = 0
+
+	var h minTimeHeap3594
+	h.push(minTimeItem3594{0, startState})
+
+	update := func(d float64, nr, s, mask, submask int) {
+		t := float64(maxTime[submask]) * mul[s]
+		ns := (s + int(math.Floor(t))) % m
+		nmask := mask ^ submask
+		nd := d + t
+		nstate := ((nr*m + ns) << n) | nmask
+		if nd < dist[nstate] {
+			dist[nstate] = nd
+			h.push(minTimeItem3594{nd, nstate})
+		}
+	}
+
+	for len(h) > 0 {
+		cur := h.pop()
+		d, state := cur.d, cur.state
+		if d != dist[state] {
+			continue
+		}
+		mask := state & fullMask
+		if mask == 0 {
+			return d
+		}
+		rem := state >> n
+		r := 0
+		s := rem
+		if rem >= m {
+			r = 1
+			s = rem - m
+		}
+		if r == 0 {
+			for sub := mask; sub > 0; sub = (sub - 1) & mask {
+				if popcount[sub] <= k {
+					update(d, 1, s, mask, sub)
+				}
+			}
+		} else {
+			for i := 0; i < n; i++ {
+				bit := 1 << i
+				if (mask & bit) == 0 {
+					update(d, 0, s, mask, bit)
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3594 Minimum Time to Transport All Individuals.rs](./3594%20Minimum%20Time%20to%20Transport%20All%20Individuals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-transport-all-individuals/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_time(n: i32, k: i32, m: i32, time: Vec<i32>, mul: Vec<f64>) -> f64 {
+        #[derive(Copy, Clone, PartialEq)]
+        struct State(f64, usize);
+        impl Eq for State {}
+        impl Ord for State {
+            fn cmp(&self, other: &Self) -> Ordering {
+                other.0.total_cmp(&self.0).then_with(|| self.1.cmp(&other.1))
+            }
+        }
+        impl PartialOrd for State {
+            fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+                Some(self.cmp(other))
+            }
+        }
+
+        let n = n as usize;
+        let k = k as usize;
+        let m = m as usize;
+        if k == 1 && n > 1 {
+            return -1.0;
+        }
+
+        let size = 1usize << n;
+        let full_mask = size - 1;
+        let mut popcount = vec![0usize; size];
+        let mut max_time = vec![0i32; size];
+        for mask in 1..size {
+            let lb = mask & mask.wrapping_neg();
+            let prev = mask ^ lb;
+            let idx = lb.trailing_zeros() as usize;
+            popcount[mask] = popcount[prev] + 1;
+            max_time[mask] = max_time[prev].max(time[idx]);
+        }
+
+        let mut dist = vec![f64::INFINITY; 2 * m * size];
+        dist[full_mask] = 0.0;
+
+        let mut heap = BinaryHeap::new();
+        heap.push(State(0.0, full_mask));
+
+        while let Some(State(d, state)) = heap.pop() {
+            if d != dist[state] {
+                continue;
+            }
+            let mask = state & full_mask;
+            if mask == 0 {
+                return d;
+            }
+            let rem = state >> n;
+            let r = if rem >= m { 1 } else { 0 };
+            let s = if r == 0 { rem } else { rem - m };
+
+            if r == 0 {
+                let mut sub = mask;
+                while sub > 0 {
+                    if popcount[sub] <= k {
+                        let t = max_time[sub] as f64 * mul[s];
+                        let ns = (s + (t.floor() as usize)) % m;
+                        let nmask = mask ^ sub;
+                        let nd = d + t;
+                        let nstate = ((m + ns) << n) | nmask;
+                        if nd < dist[nstate] {
+                            dist[nstate] = nd;
+                            heap.push(State(nd, nstate));
+                        }
+                    }
+                    sub = (sub - 1) & mask;
+                }
+            } else {
+                for i in 0..n {
+                    if ((mask >> i) & 1) == 0 {
+                        let sub = 1usize << i;
+                        let t = max_time[sub] as f64 * mul[s];
+                        let ns = (s + (t.floor() as usize)) % m;
+                        let nmask = mask | sub;
+                        let nd = d + t;
+                        let nstate = (ns << n) | nmask;
+                        if nd < dist[nstate] {
+                            dist[nstate] = nd;
+                            heap.push(State(nd, nstate));
+                        }
+                    }
+                }
+            }
+        }
+
+        -1.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3594](https://leetcode.cn/problems/minimum-time-to-transport-all-individuals/description/) · [LeetCode #3594](https://leetcode.com/problems/minimum-time-to-transport-all-individuals/description/)。

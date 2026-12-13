@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-ii/description/) · [源码文件](./3356%20Zero%20Array%20Transformation%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/zero-array-transformation-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/zero-array-transformation-ii/description/) | 源码：[JavaScript](./3356%20Zero%20Array%20Transformation%20II.js) · [Go](./3356%20Zero%20Array%20Transformation%20II.go) · [Rust](./3356%20Zero%20Array%20Transformation%20II.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3356 Zero Array Transformation II.js](./3356%20Zero%20Array%20Transformation%20II.js)
 
 ```javascript
@@ -203,9 +205,93 @@ function minZeroArray(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3356 Zero Array Transformation II.go](./3356%20Zero%20Array%20Transformation%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/zero-array-transformation-ii/description/
+
+func minZeroArray(nums []int, queries [][]int) int {
+	n, m := len(nums), len(queries)
+	l := sort.Search(m+1, func(k int) bool {
+		d := make([]int, n+1)
+		for _, q := range queries[:k] {
+			l, r, val := q[0], q[1], q[2]
+			d[l] += val
+			d[r+1] -= val
+		}
+		s := 0
+		for i, x := range nums {
+			s += d[i]
+			if x > s {
+				return false
+			}
+		}
+		return true
+	})
+	if l > m {
+		return -1
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[3356 Zero Array Transformation II.rs](./3356%20Zero%20Array%20Transformation%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/zero-array-transformation-ii/description/
+
+impl Solution {
+    pub fn min_zero_array(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> i32 {
+        let n = nums.len();
+        let m = queries.len();
+        let mut d: Vec<i64> = vec![0; n + 1];
+        let (mut l, mut r) = (0_usize, m + 1);
+
+        let check = |k: usize, d: &mut Vec<i64>| -> bool {
+            d.fill(0);
+            for i in 0..k {
+                let (l, r, val) = (
+                    queries[i][0] as usize,
+                    queries[i][1] as usize,
+                    queries[i][2] as i64,
+                );
+                d[l] += val;
+                d[r + 1] -= val;
+            }
+            let mut s: i64 = 0;
+            for i in 0..n {
+                s += d[i];
+                if nums[i] as i64 > s {
+                    return false;
+                }
+            }
+            true
+        };
+
+        while l < r {
+            let mid = (l + r) >> 1;
+            if check(mid, &mut d) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if l > m {
+            -1
+        } else {
+            l as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3356](https://leetcode.cn/problems/zero-array-transformation-ii/description/) · [LeetCode #3356](https://leetcode.com/problems/zero-array-transformation-ii/description/)。

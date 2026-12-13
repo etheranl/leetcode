@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-lights-to-illuminate-a-road/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/description/) · [源码文件](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-lights-to-illuminate-a-road/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/description/) | 源码：[JavaScript](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.js) · [Go](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.go) · [Rust](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3964 Minimum Lights to Illuminate a Road.js](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.js)
 
 ```javascript
@@ -161,9 +163,84 @@ function minLights(lights) {
 }
 ```
 
+### Go
+
+> 源码：[3964 Minimum Lights to Illuminate a Road.go](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/description/
+
+func minLights(lights []int) int {
+	n := len(lights)
+	d := make([]int, n)
+
+	for i, v := range lights {
+		if v > 0 {
+			l := max(0, i-v)
+			r := min(n-1, i+v)
+			d[l]++
+			if r+1 < n {
+				d[r+1]--
+			}
+		}
+	}
+
+	s, cnt, ans := 0, 0, 0
+	for _, x := range d {
+		s += x
+		if s == 0 {
+			cnt++
+		} else {
+			ans += (cnt + 2) / 3
+			cnt = 0
+		}
+	}
+
+	ans += (cnt + 2) / 3
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3964 Minimum Lights to Illuminate a Road.rs](./3964%20Minimum%20Lights%20to%20Illuminate%20a%20Road.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/description/
+
+impl Solution {
+    pub fn min_lights(lights: Vec<i32>) -> i32 {
+        let n = lights.len();
+        let mut d = vec![0; n];
+        for (i, &v) in lights.iter().enumerate() {
+            if v > 0 {
+                let l = 0.max(i as i32 - v) as usize;
+                let r = (n as i32 - 1).min(i as i32 + v) as usize;
+                d[l] += 1;
+                if r + 1 < n {
+                    d[r + 1] -= 1;
+                }
+            }
+        }
+        let (mut s, mut cnt, mut ans) = (0, 0, 0);
+        for x in d {
+            s += x;
+            if s == 0 {
+                cnt += 1;
+            } else {
+                ans += (cnt + 2) / 3;
+                cnt = 0;
+            }
+        }
+        ans += (cnt + 2) / 3;
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3964](https://leetcode.cn/problems/minimum-lights-to-illuminate-a-road/description/) · [LeetCode #3964](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/description/)。

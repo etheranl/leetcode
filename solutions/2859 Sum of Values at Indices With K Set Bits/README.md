@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-values-at-indices-with-k-set-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-values-at-indices-with-k-set-bits/description/) · [源码文件](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-values-at-indices-with-k-set-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-values-at-indices-with-k-set-bits/description/) | 源码：[JavaScript](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.js) · [Go](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.go) · [Rust](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2859 Sum of Values at Indices With K Set Bits.js](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.js)
 
 ```javascript
@@ -128,9 +130,67 @@ function bitCount(n) {
 }
 ```
 
+### Go
+
+> 源码：[2859 Sum of Values at Indices With K Set Bits.go](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-values-at-indices-with-k-set-bits/description/
+
+func sumIndicesWithKSetBits(nums []int, k int) (ans int) {
+	for i, x := range nums {
+		if bits.OnesCount(uint(i)) == k {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2859 Sum of Values at Indices With K Set Bits.rs](./2859%20Sum%20of%20Values%20at%20Indices%20With%20K%20Set%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-values-at-indices-with-k-set-bits/description/
+
+impl Solution {
+    pub fn combinations(n: u8, mut k: u8, base: usize, f: &mut impl FnMut(usize) -> bool) -> bool {
+        if k == 0 {
+            f(base)
+        } else {
+            k -= 1;
+
+            for i in k..n {
+                if Self::combinations(i, k, base | (1 << i), f) {
+                    return true;
+                }
+            }
+
+            false
+        }
+    }
+
+    pub fn sum_indices_with_k_set_bits(nums: Vec<i32>, k: i32) -> i32 {
+        let mut result = 0;
+
+        Self::combinations(16, k as _, 0, &mut |index| {
+            nums.get(index).is_none_or(|num| {
+                result += num;
+
+                false
+            })
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2859](https://leetcode.cn/problems/sum-of-values-at-indices-with-k-set-bits/description/) · [LeetCode #2859](https://leetcode.com/problems/sum-of-values-at-indices-with-k-set-bits/description/)。

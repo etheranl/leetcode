@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/row-with-maximum-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/row-with-maximum-ones/description/) · [源码文件](./2643%20Row%20With%20Maximum%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/row-with-maximum-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/row-with-maximum-ones/description/) | 源码：[JavaScript](./2643%20Row%20With%20Maximum%20Ones.js) · [Go](./2643%20Row%20With%20Maximum%20Ones.go) · [Rust](./2643%20Row%20With%20Maximum%20Ones.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2643 Row With Maximum Ones.js](./2643%20Row%20With%20Maximum%20Ones.js)
 
 ```javascript
@@ -130,9 +132,52 @@ function rowAndMaximumOnes(mat) {
 }
 ```
 
+### Go
+
+> 源码：[2643 Row With Maximum Ones.go](./2643%20Row%20With%20Maximum%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/row-with-maximum-ones/description/
+
+func rowAndMaximumOnes(mat [][]int) []int {
+	ans := []int{0, 0}
+	for i, row := range mat {
+		cnt := 0
+		for _, x := range row {
+			cnt += x
+		}
+		if ans[1] < cnt {
+			ans = []int{i, cnt}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2643 Row With Maximum Ones.rs](./2643%20Row%20With%20Maximum%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/row-with-maximum-ones/description/
+
+impl Solution {
+    pub fn row_and_maximum_ones(mat: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut ans = vec![0, 0];
+        for (i, row) in mat.iter().enumerate() {
+            let cnt = row.iter().sum();
+            if ans[1] < cnt {
+                ans = vec![i as i32, cnt];
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2643](https://leetcode.cn/problems/row-with-maximum-ones/description/) · [LeetCode #2643](https://leetcode.com/problems/row-with-maximum-ones/description/)。

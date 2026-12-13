@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`哈希表`、`二分查找`、`动态规划`、`矩阵`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-strictly-increasing-cells-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strictly-increasing-cells-in-a-matrix/description/) · [源码文件](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-strictly-increasing-cells-in-a-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strictly-increasing-cells-in-a-matrix/description/) | 源码：[JavaScript](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.js) · [Go](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.go) · [Rust](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2713 Maximum Strictly Increasing Cells in a Matrix.js](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.js)
 
 ```javascript
@@ -159,9 +161,62 @@ function maxIncreasingCells(mat) {
 }
 ```
 
+### Go
+
+> 源码：[2713 Maximum Strictly Increasing Cells in a Matrix.go](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-strictly-increasing-cells-in-a-matrix/description/
+
+func maxIncreasingCells(mat [][]int) (ans int) {
+	m, n := len(mat), len(mat[0])
+	g := map[int][][2]int{}
+	for i, row := range mat {
+		for j, v := range row {
+			g[v] = append(g[v], [2]int{i, j})
+		}
+	}
+	nums := make([]int, 0, len(g))
+	for k := range g {
+		nums = append(nums, k)
+	}
+	sort.Ints(nums)
+	rowMax := make([]int, m)
+	colMax := make([]int, n)
+	for _, k := range nums {
+		pos := g[k]
+		mx := make([]int, len(pos))
+		for i, p := range pos {
+			mx[i] = max(rowMax[p[0]], colMax[p[1]]) + 1
+			ans = max(ans, mx[i])
+		}
+		for i, p := range pos {
+			rowMax[p[0]] = max(rowMax[p[0]], mx[i])
+			colMax[p[1]] = max(colMax[p[1]], mx[i])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2713 Maximum Strictly Increasing Cells in a Matrix.rs](./2713%20Maximum%20Strictly%20Increasing%20Cells%20in%20a%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-strictly-increasing-cells-in-a-matrix/description/
+
+impl Solution {
+    pub fn max_increasing_cells(mat: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2713](https://leetcode.cn/problems/maximum-strictly-increasing-cells-in-a-matrix/description/) · [LeetCode #2713](https://leetcode.com/problems/maximum-strictly-increasing-cells-in-a-matrix/description/)。

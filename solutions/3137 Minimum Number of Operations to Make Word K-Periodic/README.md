@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-word-k-periodic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-word-k-periodic/description/) · [源码文件](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-word-k-periodic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-word-k-periodic/description/) | 源码：[JavaScript](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.js) · [Go](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.go) · [Rust](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3137 Minimum Number of Operations to Make Word K-Periodic.js](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.js)
 
 ```javascript
@@ -169,9 +171,60 @@ function minimumOperationsToMakeKPeriodic(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[3137 Minimum Number of Operations to Make Word K-Periodic.go](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-word-k-periodic/description/
+
+func minimumOperationsToMakeKPeriodic(word string, k int) int {
+	cnt := map[string]int{}
+	n := len(word)
+	mx := 0
+	for i := 0; i < n; i += k {
+		s := word[i : i+k]
+		cnt[s]++
+		mx = max(mx, cnt[s])
+	}
+	return n/k - mx
+}
+```
+
+### Rust
+
+> 源码：[3137 Minimum Number of Operations to Make Word K-Periodic.rs](./3137%20Minimum%20Number%20of%20Operations%20to%20Make%20Word%20K-Periodic.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-word-k-periodic/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::num::NonZeroUsize;
+
+impl Solution {
+    pub fn minimum_operations_to_make_k_periodic(word: String, k: i32) -> i32 {
+        let k = NonZeroUsize::new(k.cast_unsigned() as _).unwrap();
+        let mut counts = HashMap::<_, u32>::new();
+
+        word.as_bytes()
+            .chunks_exact(k.get())
+            .for_each(|chunk| match counts.entry(chunk) {
+                Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(1);
+                }
+            });
+
+        ((word.len() / k) as u32 - counts.values().copied().fold(0, u32::max)).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3137](https://leetcode.cn/problems/minimum-number-of-operations-to-make-word-k-periodic/description/) · [LeetCode #3137](https://leetcode.com/problems/minimum-number-of-operations-to-make-word-k-periodic/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-palindrome-with-fixed-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-palindrome-with-fixed-length/description/) · [源码文件](./2217%20Find%20Palindrome%20With%20Fixed%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-palindrome-with-fixed-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-palindrome-with-fixed-length/description/) | 源码：[JavaScript](./2217%20Find%20Palindrome%20With%20Fixed%20Length.js) · [Go](./2217%20Find%20Palindrome%20With%20Fixed%20Length.go) · [Rust](./2217%20Find%20Palindrome%20With%20Fixed%20Length.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2217 Find Palindrome With Fixed Length.js](./2217%20Find%20Palindrome%20With%20Fixed%20Length.js)
 
 ```javascript
@@ -105,9 +107,76 @@ function kthPalindrome(queries, intLength) {
 }
 ```
 
+### Go
+
+> 源码：[2217 Find Palindrome With Fixed Length.go](./2217%20Find%20Palindrome%20With%20Fixed%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-palindrome-with-fixed-length/description/
+
+func kthPalindrome(queries []int, intLength int) []int64 {
+	l := (intLength + 1) >> 1
+	start, end := int(math.Pow10(l-1)), int(math.Pow10(l))-1
+	var ans []int64
+	for _, q := range queries {
+		v := start + q - 1
+		if v > end {
+			ans = append(ans, -1)
+			continue
+		}
+		t := v
+		if intLength%2 == 1 {
+			t /= 10
+		}
+		for t > 0 {
+			v = v*10 + t%10
+			t /= 10
+		}
+		ans = append(ans, int64(v))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2217 Find Palindrome With Fixed Length.rs](./2217%20Find%20Palindrome%20With%20Fixed%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-palindrome-with-fixed-length/description/
+
+impl Solution {
+    pub fn kth_palindrome(queries: Vec<i32>, int_length: i32) -> Vec<i64> {
+        let is_odd = (int_length & 1) == 1;
+        let best_num = i32::pow(10, (int_length / 2 + (if is_odd { 0 } else { -1 })) as u32);
+        let max = best_num * 9;
+        queries
+            .iter()
+            .map(|&num| {
+                if num > max {
+                    return -1;
+                }
+                let num = best_num + num - 1;
+                format!(
+                    "{}{}",
+                    num,
+                    num.to_string()
+                        .chars()
+                        .rev()
+                        .skip(if is_odd { 1 } else { 0 })
+                        .collect::<String>()
+                )
+                .parse()
+                .unwrap()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2217](https://leetcode.cn/problems/find-palindrome-with-fixed-length/description/) · [LeetCode #2217](https://leetcode.com/problems/find-palindrome-with-fixed-length/description/)。

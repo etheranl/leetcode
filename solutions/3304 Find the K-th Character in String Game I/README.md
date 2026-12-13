@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`递归`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-character-in-string-game-i/description/) · [源码文件](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-character-in-string-game-i/description/) | 源码：[JavaScript](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.js) · [Go](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.go) · [Rust](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3304 Find the K-th Character in String Game I.js](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.js)
 
 ```javascript
@@ -127,9 +129,49 @@ function kthCharacter(k) {
 }
 ```
 
+### Go
+
+> 源码：[3304 Find the K-th Character in String Game I.go](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-th-character-in-string-game-i/description/
+
+func kthCharacter(k int) byte {
+	word := []int{0}
+	for len(word) < k {
+		m := len(word)
+		for i := 0; i < m; i++ {
+			word = append(word, (word[i]+1)%26)
+		}
+	}
+	return 'a' + byte(word[k-1])
+}
+```
+
+### Rust
+
+> 源码：[3304 Find the K-th Character in String Game I.rs](./3304%20Find%20the%20K-th%20Character%20in%20String%20Game%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-th-character-in-string-game-i/description/
+
+impl Solution {
+    pub fn kth_character(k: i32) -> char {
+        let mut word = vec![0];
+        while word.len() < k as usize {
+            let m = word.len();
+            for i in 0..m {
+                word.push((word[i] + 1) % 26);
+            }
+        }
+        (b'a' + word[(k - 1) as usize] as u8) as char
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3304](https://leetcode.cn/problems/find-the-k-th-character-in-string-game-i/description/) · [LeetCode #3304](https://leetcode.com/problems/find-the-k-th-character-in-string-game-i/description/)。

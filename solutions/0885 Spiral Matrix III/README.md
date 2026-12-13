@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-iii/description/) · [源码文件](./885%20Spiral%20Matrix%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix-iii/description/) | 源码：[JavaScript](./885%20Spiral%20Matrix%20III.js) · [Go](./885%20Spiral%20Matrix%20III.go) · [Rust](./885%20Spiral%20Matrix%20III.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[885 Spiral Matrix III.js](./885%20Spiral%20Matrix%20III.js)
 
 ```javascript
@@ -115,9 +117,123 @@ var spiralMatrixIII = function (rows, cols, rStart, cStart) {
 };
 ```
 
+### Go
+
+> 源码：[885 Spiral Matrix III.go](./885%20Spiral%20Matrix%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/spiral-matrix-iii/description/
+
+func spiralMatrixIII(rows int, cols int, rStart int, cStart int) [][]int {
+	cnt := rows * cols
+	ans := [][]int{[]int{rStart, cStart}}
+	if cnt == 1 {
+		return ans
+	}
+	for k := 1; ; k += 2 {
+		dirs := [][]int{{0, 1, k}, {1, 0, k}, {0, -1, k + 1}, {-1, 0, k + 1}}
+		for _, dir := range dirs {
+			r, c, dk := dir[0], dir[1], dir[2]
+			for dk > 0 {
+				rStart += r
+				cStart += c
+				if rStart >= 0 && rStart < rows && cStart >= 0 && cStart < cols {
+					ans = append(ans, []int{rStart, cStart})
+					if len(ans) == cnt {
+						return ans
+					}
+				}
+				dk--
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[885 Spiral Matrix III.rs](./885%20Spiral%20Matrix%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/spiral-matrix-iii/description/
+
+impl Solution {
+    pub fn spiral_matrix_iii(rows: i32, cols: i32, r_start: i32, c_start: i32) -> Vec<Vec<i32>> {
+        let required = cols.cast_unsigned() as usize * rows.cast_unsigned() as usize;
+        let mut result = Vec::with_capacity(required);
+        let mut row = r_start;
+        let mut column = c_start;
+        let mut i = 1;
+
+        loop {
+            // Right.
+
+            if row >= 0 {
+                result.extend((column.max(0)..(column + i).min(cols)).map(|c| vec![row, c]));
+
+                if result.len() == required {
+                    break;
+                }
+            }
+
+            column += i;
+
+            // Down.
+
+            if column < cols {
+                result.extend((row.max(0)..(row + i).min(rows)).map(|r| vec![r, column]));
+
+                if result.len() == required {
+                    break;
+                }
+            }
+
+            row += i;
+            i += 1;
+
+            // Left.
+
+            if row < rows {
+                result.extend(
+                    ((column - i + 1).max(0)..(column + 1).min(cols))
+                        .rev()
+                        .map(|c| vec![row, c]),
+                );
+
+                if result.len() == required {
+                    break;
+                }
+            }
+
+            column -= i;
+
+            // Up.
+
+            if column >= 0 {
+                result.extend(
+                    ((row - i + 1).max(0)..(row + 1).min(rows))
+                        .rev()
+                        .map(|r| vec![r, column]),
+                );
+
+                if result.len() == required {
+                    break;
+                }
+            }
+
+            row -= i;
+            i += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #885](https://leetcode.cn/problems/spiral-matrix-iii/description/) · [LeetCode #885](https://leetcode.com/problems/spiral-matrix-iii/description/)。

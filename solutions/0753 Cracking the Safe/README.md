@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`字符串`、`欧拉路径`、`欧拉回路`、`欧拉图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cracking-the-safe/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cracking-the-safe/description/) · [源码文件](./753%20Cracking%20the%20Safe.js)
+> [力扣中文题面](https://leetcode.cn/problems/cracking-the-safe/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cracking-the-safe/description/) | 源码：[JavaScript](./753%20Cracking%20the%20Safe.js) · [Go](./753%20Cracking%20the%20Safe.go) · [Rust](./753%20Cracking%20the%20Safe.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[753 Cracking the Safe.js](./753%20Cracking%20the%20Safe.js)
 
 ```javascript
@@ -140,9 +142,86 @@ function crackSafe(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[753 Cracking the Safe.go](./753%20Cracking%20the%20Safe.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cracking-the-safe/description/
+
+func crackSafe(n int, k int) string {
+	mod := int(math.Pow(10, float64(n-1)))
+	vis := map[int]bool{}
+	ans := &strings.Builder{}
+	var dfs func(int)
+	dfs = func(u int) {
+		for x := 0; x < k; x++ {
+			e := u*10 + x
+			if !vis[e] {
+				vis[e] = true
+				v := e % mod
+				dfs(v)
+				ans.WriteByte(byte('0' + x))
+			}
+		}
+	}
+	dfs(0)
+	ans.WriteString(strings.Repeat("0", n-1))
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[753 Cracking the Safe.rs](./753%20Cracking%20the%20Safe.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cracking-the-safe/description/
+
+use std::mem;
+
+impl Solution {
+    fn dfs(k: u16, modulus: u16, suffix: u16, visited: &mut [bool], result: &mut String) {
+        let base = suffix * k;
+
+        for i in 0..k {
+            let edge = base + i;
+
+            if !mem::replace(&mut visited[usize::from(edge)], true) {
+                Self::dfs(k, modulus, edge % modulus, visited, result);
+            }
+        }
+
+        result.push(char::from(b'0' + (suffix % k) as u8));
+    }
+
+    pub fn crack_safe(n: i32, k: i32) -> String {
+        let n = n as u16;
+        let k = k as u16;
+
+        if n == 1 {
+            "0123456789"[..usize::from(k)].into()
+        } else {
+            let total = k.pow(n.into());
+            let mut result = String::with_capacity((total + n - 1) as _);
+            let mut visited = vec![false; total as _];
+
+            Self::dfs(k, total / k, 0, &mut visited, &mut result);
+
+            for _ in 2..n {
+                result.push('0');
+            }
+
+            result
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #753](https://leetcode.cn/problems/cracking-the-safe/description/) · [LeetCode #753](https://leetcode.com/problems/cracking-the-safe/description/)。

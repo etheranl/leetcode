@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`组合数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-good-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-good-integers/description/) · [源码文件](./3272%20Find%20the%20Count%20of%20Good%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-good-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-good-integers/description/) | 源码：[JavaScript](./3272%20Find%20the%20Count%20of%20Good%20Integers.js) · [Go](./3272%20Find%20the%20Count%20of%20Good%20Integers.go) · [Rust](./3272%20Find%20the%20Count%20of%20Good%20Integers.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3272 Find the Count of Good Integers.js](./3272%20Find%20the%20Count%20of%20Good%20Integers.js)
 
 ```javascript
@@ -209,9 +211,131 @@ function reverseString(s) {
 }
 ```
 
+### Go
+
+> 源码：[3272 Find the Count of Good Integers.go](./3272%20Find%20the%20Count%20of%20Good%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-count-of-good-integers/description/
+
+func factorial(n int) []int64 {
+	fac := make([]int64, n+1)
+	fac[0] = 1
+	for i := 1; i <= n; i++ {
+		fac[i] = fac[i-1] * int64(i)
+	}
+	return fac
+}
+
+func countGoodIntegers(n int, k int) (ans int64) {
+	fac := factorial(n)
+	vis := make(map[string]bool)
+	base := int(math.Pow(10, float64((n-1)/2)))
+
+	for i := base; i < base*10; i++ {
+		s := strconv.Itoa(i)
+		rev := reverseString(s)
+		s += rev[n%2:]
+		num, _ := strconv.ParseInt(s, 10, 64)
+		if num%int64(k) != 0 {
+			continue
+		}
+		bs := []byte(s)
+		slices.Sort(bs)
+		t := string(bs)
+
+		if vis[t] {
+			continue
+		}
+		vis[t] = true
+		cnt := make([]int, 10)
+		for _, c := range t {
+			cnt[c-'0']++
+		}
+		res := (int64(n) - int64(cnt[0])) * fac[n-1]
+		for _, x := range cnt {
+			res /= fac[x]
+		}
+		ans += res
+	}
+
+	return
+}
+
+func reverseString(s string) string {
+	t := []byte(s)
+	for i, j := 0, len(t)-1; i < j; i, j = i+1, j-1 {
+		t[i], t[j] = t[j], t[i]
+	}
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[3272 Find the Count of Good Integers.rs](./3272%20Find%20the%20Count%20of%20Good%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-count-of-good-integers/description/
+
+impl Solution {
+    pub fn count_good_integers(n: i32, k: i32) -> i64 {
+        use std::collections::HashSet;
+        let n = n as usize;
+        let k = k as i64;
+        let mut fac = vec![1_i64; n + 1];
+        for i in 1..=n {
+            fac[i] = fac[i - 1] * i as i64;
+        }
+
+        let mut ans = 0;
+        let mut vis = HashSet::new();
+        let base = 10_i64.pow(((n - 1) / 2) as u32);
+
+        for i in base..base * 10 {
+            let s = i.to_string();
+            let rev: String = s.chars().rev().collect();
+            let full_s = if n % 2 == 0 {
+                format!("{}{}", s, rev)
+            } else {
+                format!("{}{}", s, &rev[1..])
+            };
+
+            let num: i64 = full_s.parse().unwrap();
+            if num % k != 0 {
+                continue;
+            }
+
+            let mut arr: Vec<char> = full_s.chars().collect();
+            arr.sort_unstable();
+            let t: String = arr.iter().collect();
+            if vis.contains(&t) {
+                continue;
+            }
+            vis.insert(t);
+
+            let mut cnt = vec![0; 10];
+            for c in arr {
+                cnt[c as usize - '0' as usize] += 1;
+            }
+
+            let mut res = (n - cnt[0]) as i64 * fac[n - 1];
+            for &x in &cnt {
+                if x > 0 {
+                    res /= fac[x];
+                }
+            }
+            ans += res;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3272](https://leetcode.cn/problems/find-the-count-of-good-integers/description/) · [LeetCode #3272](https://leetcode.com/problems/find-the-count-of-good-integers/description/)。

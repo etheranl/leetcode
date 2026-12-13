@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-word-is-valid-after-substitutions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/description/) · [源码文件](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-word-is-valid-after-substitutions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/description/) | 源码：[JavaScript](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.js) · [Go](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.go) · [Rust](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1003 Check If Word Is Valid After Substitutions.js](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.js)
 
 ```javascript
@@ -133,9 +135,79 @@ function isValid(s) {
 }
 ```
 
+### Go
+
+> 源码：[1003 Check If Word Is Valid After Substitutions.go](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/description/
+
+func isValid(s string) bool {
+	if len(s)%3 > 0 {
+		return false
+	}
+	t := []byte{}
+	for i := range s {
+		t = append(t, s[i])
+		if len(t) >= 3 && string(t[len(t)-3:]) == "abc" {
+			t = t[:len(t)-3]
+		}
+	}
+	return len(t) == 0
+}
+```
+
+### Rust
+
+> 源码：[1003 Check If Word Is Valid After Substitutions.rs](./1003%20Check%20If%20Word%20Is%20Valid%20After%20Substitutions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/description/
+
+impl Solution {
+    pub fn is_valid(s: String) -> bool {
+        let mut stack = Vec::new();
+        let mut iter = s.bytes();
+        let mut tail = 0;
+
+        loop {
+            match iter.next() {
+                Some(b'a') => {
+                    stack.push(tail);
+                    tail = b'b';
+
+                    continue;
+                }
+                value => {
+                    if value.unwrap_or_default() != tail {
+                        return false;
+                    }
+                }
+            }
+
+            // Continuation.
+
+            match stack.last_mut() {
+                None => return true,
+                Some(frame) => {
+                    if (*frame & 0x80) == 0 {
+                        *frame |= 0x80;
+                        tail = b'c';
+                    } else {
+                        tail = *frame & 0x7f;
+                        stack.pop();
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1003](https://leetcode.cn/problems/check-if-word-is-valid-after-substitutions/description/) · [LeetCode #1003](https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-strings-alternately/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-strings-alternately/description/) · [源码文件](./1768%20Merge%20Strings%20Alternately.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-strings-alternately/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-strings-alternately/description/) | 源码：[JavaScript](./1768%20Merge%20Strings%20Alternately.js) · [Go](./1768%20Merge%20Strings%20Alternately.go) · [Rust](./1768%20Merge%20Strings%20Alternately.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1768 Merge Strings Alternately.js](./1768%20Merge%20Strings%20Alternately.js)
 
 ```javascript
@@ -126,9 +128,57 @@ function mergeAlternately(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[1768 Merge Strings Alternately.go](./1768%20Merge%20Strings%20Alternately.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-strings-alternately/description/
+
+func mergeAlternately(word1 string, word2 string) string {
+	m, n := len(word1), len(word2)
+	ans := make([]byte, 0, m+n)
+	for i := 0; i < m || i < n; i++ {
+		if i < m {
+			ans = append(ans, word1[i])
+		}
+		if i < n {
+			ans = append(ans, word2[i])
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1768 Merge Strings Alternately.rs](./1768%20Merge%20Strings%20Alternately.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-strings-alternately/description/
+
+impl Solution {
+    pub fn merge_alternately(word1: String, word2: String) -> String {
+        let s1 = word1.as_bytes();
+        let s2 = word2.as_bytes();
+        let n = s1.len().max(s2.len());
+        let mut res = vec![];
+        for i in 0..n {
+            if s1.get(i).is_some() {
+                res.push(s1[i]);
+            }
+            if s2.get(i).is_some() {
+                res.push(s2[i]);
+            }
+        }
+        String::from_utf8(res).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1768](https://leetcode.cn/problems/merge-strings-alternately/description/) · [LeetCode #1768](https://leetcode.com/problems/merge-strings-alternately/description/)。

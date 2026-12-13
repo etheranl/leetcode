@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distant-barcodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distant-barcodes/description/) · [源码文件](./1054%20Distant%20Barcodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/distant-barcodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distant-barcodes/description/) | 源码：[JavaScript](./1054%20Distant%20Barcodes.js) · [Go](./1054%20Distant%20Barcodes.go) · [Rust](./1054%20Distant%20Barcodes.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1054 Distant Barcodes.js](./1054%20Distant%20Barcodes.js)
 
 ```javascript
@@ -112,9 +114,88 @@ function rearrangeBarcodes(barcodes) {
 }
 ```
 
+### Go
+
+> 源码：[1054 Distant Barcodes.go](./1054%20Distant%20Barcodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distant-barcodes/description/
+
+func rearrangeBarcodes(barcodes []int) []int {
+	mx := slices.Max(barcodes)
+	cnt := make([]int, mx+1)
+	for _, x := range barcodes {
+		cnt[x]++
+	}
+	sort.Slice(barcodes, func(i, j int) bool {
+		a, b := barcodes[i], barcodes[j]
+		if cnt[a] == cnt[b] {
+			return a < b
+		}
+		return cnt[a] > cnt[b]
+	})
+	n := len(barcodes)
+	ans := make([]int, n)
+	for k, j := 0, 0; k < 2; k++ {
+		for i := k; i < n; i, j = i+2, j+1 {
+			ans[i] = barcodes[j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1054 Distant Barcodes.rs](./1054%20Distant%20Barcodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distant-barcodes/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn rearrange_barcodes(arr: Vec<i32>) -> Vec<i32> {
+        let mut counts = HashMap::new();
+
+        for &num in &arr {
+            counts.entry(num).and_modify(|count| *count += 1).or_insert(1_u32);
+        }
+
+        let mut counts = counts.into_iter().collect::<Vec<_>>();
+
+        let i = counts
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, (_, count))| *count)
+            .unwrap()
+            .0;
+
+        counts.swap(0, i);
+
+        let mut iter = counts
+            .into_iter()
+            .flat_map(|(value, count)| (0..count).map(move |_| value));
+
+        let mut arr = arr;
+
+        for target in arr.iter_mut().step_by(2) {
+            *target = iter.next().unwrap();
+        }
+
+        for target in arr[1..].iter_mut().step_by(2) {
+            *target = iter.next().unwrap();
+        }
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1054](https://leetcode.cn/problems/distant-barcodes/description/) · [LeetCode #1054](https://leetcode.com/problems/distant-barcodes/description/)。

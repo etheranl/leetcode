@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strong-password-checker-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strong-password-checker-ii/description/) · [源码文件](./2299%20Strong%20Password%20Checker%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/strong-password-checker-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strong-password-checker-ii/description/) | 源码：[JavaScript](./2299%20Strong%20Password%20Checker%20II.js) · [Go](./2299%20Strong%20Password%20Checker%20II.go) · [Rust](./2299%20Strong%20Password%20Checker%20II.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2299 Strong Password Checker II.js](./2299%20Strong%20Password%20Checker%20II.js)
 
 ```javascript
@@ -136,9 +138,75 @@ function strongPasswordCheckerII(password) {
 }
 ```
 
+### Go
+
+> 源码：[2299 Strong Password Checker II.go](./2299%20Strong%20Password%20Checker%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strong-password-checker-ii/description/
+
+func strongPasswordCheckerII(password string) bool {
+	if len(password) < 8 {
+		return false
+	}
+	mask := 0
+	for i, c := range password {
+		if i > 0 && byte(c) == password[i-1] {
+			return false
+		}
+		if unicode.IsLower(c) {
+			mask |= 1
+		} else if unicode.IsUpper(c) {
+			mask |= 2
+		} else if unicode.IsDigit(c) {
+			mask |= 4
+		} else {
+			mask |= 8
+		}
+	}
+	return mask == 15
+}
+```
+
+### Rust
+
+> 源码：[2299 Strong Password Checker II.rs](./2299%20Strong%20Password%20Checker%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strong-password-checker-ii/description/
+
+impl Solution {
+    pub fn strong_password_checker_ii(password: String) -> bool {
+        let s = password.as_bytes();
+        let n = password.len();
+        if n < 8 {
+            return false;
+        }
+        let mut mask = 0;
+        let mut prev = b' ';
+        for &c in s.iter() {
+            if c == prev {
+                return false;
+            }
+            mask |= if c.is_ascii_uppercase() {
+                0b1000
+            } else if c.is_ascii_lowercase() {
+                0b100
+            } else if c.is_ascii_digit() {
+                0b10
+            } else {
+                0b1
+            };
+            prev = c;
+        }
+        mask == 0b1111
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2299](https://leetcode.cn/problems/strong-password-checker-ii/description/) · [LeetCode #2299](https://leetcode.com/problems/strong-password-checker-ii/description/)。

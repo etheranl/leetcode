@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`组合数学`、`计数`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-string-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/description/) · [源码文件](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-string-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/description/) | 源码：[JavaScript](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.js) · [Go](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.go) · [Rust](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1830 Minimum Number of Operations to Make String Sorted.js](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.js)
 
 ```javascript
@@ -185,10 +187,79 @@ var makeStringSorted = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1830 Minimum Number of Operations to Make String Sorted.go](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/description/
+
+const n = 3010
+const mod = 1e9 + 7
+
+var f = make([]int, n)
+var g = make([]int, n)
+
+func qmi(a, k int) int {
+	res := 1
+	for k != 0 {
+		if k&1 == 1 {
+			res = res * a % mod
+		}
+		k >>= 1
+		a = a * a % mod
+	}
+	return res
+}
+
+func init() {
+	f[0], g[0] = 1, 1
+	for i := 1; i < n; i++ {
+		f[i] = f[i-1] * i % mod
+		g[i] = qmi(f[i], mod-2)
+	}
+}
+
+func makeStringSorted(s string) (ans int) {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	for i, c := range s {
+		m := 0
+		for j := int(c-'a') - 1; j >= 0; j-- {
+			m += cnt[j]
+		}
+		t := m * f[len(s)-i-1] % mod
+		for _, v := range cnt {
+			t = t * g[v] % mod
+		}
+		ans = (ans + t + mod) % mod
+		cnt[c-'a']--
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1830 Minimum Number of Operations to Make String Sorted.rs](./1830%20Minimum%20Number%20of%20Operations%20to%20Make%20String%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/description/
+
+impl Solution {
+    pub fn make_string_sorted(s: String) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1830](https://leetcode.cn/problems/minimum-number-of-operations-to-make-string-sorted/description/) · [LeetCode #1830](https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`堆`、`图`、`数组`、`矩阵`、`最短路`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-at-most-k-turns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-at-most-k-turns/description/) · [源码文件](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-at-most-k-turns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-at-most-k-turns/description/) | 源码：[JavaScript](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.js) · [Go](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.go) · [Rust](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4046 Minimum Cost Path With At Most K Turns.js](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.js)
 
 ```javascript
@@ -180,10 +182,180 @@ var minCost = function(grid, k) {
 };
 ```
 
+### Go
+
+> 源码：[4046 Minimum Cost Path With At Most K Turns.go](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-at-most-k-turns/description/
+
+func minCost(grid [][]int, k int) int {
+	m, n := len(grid), len(grid[0])
+	const inf = 1_000_000_000
+	dp := make([]int, m*n)
+	ndp := make([]int, m*n)
+	for i := range dp {
+		dp[i] = inf
+	}
+	dp[0] = grid[0][0]
+
+	for t := 0; t <= k; t++ {
+		copy(ndp, dp)
+		for i := 0; i < m; i++ {
+			row := grid[i]
+			off := i * n
+			mn := inf
+			for j := 0; j < n; j++ {
+				if mn != inf {
+					mn += row[j]
+				}
+				if dp[off+j] < mn {
+					mn = dp[off+j]
+				}
+				if mn < ndp[off+j] {
+					ndp[off+j] = mn
+				}
+			}
+			mn = inf
+			for j := n - 1; j >= 0; j-- {
+				if mn != inf {
+					mn += row[j]
+				}
+				if dp[off+j] < mn {
+					mn = dp[off+j]
+				}
+				if mn < ndp[off+j] {
+					ndp[off+j] = mn
+				}
+			}
+		}
+		for j := 0; j < n; j++ {
+			mn := inf
+			for i := 0; i < m; i++ {
+				idx := i*n + j
+				if mn != inf {
+					mn += grid[i][j]
+				}
+				if dp[idx] < mn {
+					mn = dp[idx]
+				}
+				if mn < ndp[idx] {
+					ndp[idx] = mn
+				}
+			}
+			mn = inf
+			for i := m - 1; i >= 0; i-- {
+				idx := i*n + j
+				if mn != inf {
+					mn += grid[i][j]
+				}
+				if dp[idx] < mn {
+					mn = dp[idx]
+				}
+				if mn < ndp[idx] {
+					ndp[idx] = mn
+				}
+			}
+		}
+		dp, ndp = ndp, dp
+	}
+	ans := dp[m*n-1]
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4046 Minimum Cost Path With At Most K Turns.rs](./4046%20Minimum%20Cost%20Path%20With%20At%20Most%20K%20Turns.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-at-most-k-turns/description/
+
+impl Solution {
+    pub fn min_cost(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        const INF: i32 = 1_000_000_000;
+        let mut dp = vec![INF; m * n];
+        let mut ndp = vec![INF; m * n];
+        dp[0] = grid[0][0];
+
+        for _ in 0..=k {
+            ndp.copy_from_slice(&dp);
+            for i in 0..m {
+                let row = &grid[i];
+                let off = i * n;
+                let mut mn = INF;
+                for j in 0..n {
+                    if mn != INF {
+                        mn += row[j];
+                    }
+                    if dp[off + j] < mn {
+                        mn = dp[off + j];
+                    }
+                    if mn < ndp[off + j] {
+                        ndp[off + j] = mn;
+                    }
+                }
+                mn = INF;
+                for j in (0..n).rev() {
+                    if mn != INF {
+                        mn += row[j];
+                    }
+                    if dp[off + j] < mn {
+                        mn = dp[off + j];
+                    }
+                    if mn < ndp[off + j] {
+                        ndp[off + j] = mn;
+                    }
+                }
+            }
+
+            for j in 0..n {
+                let mut mn = INF;
+                for i in 0..m {
+                    let idx = i * n + j;
+                    if mn != INF {
+                        mn += grid[i][j];
+                    }
+                    if dp[idx] < mn {
+                        mn = dp[idx];
+                    }
+                    if mn < ndp[idx] {
+                        ndp[idx] = mn;
+                    }
+                }
+                mn = INF;
+                for i in (0..m).rev() {
+                    let idx = i * n + j;
+                    if mn != INF {
+                        mn += grid[i][j];
+                    }
+                    if dp[idx] < mn {
+                        mn = dp[idx];
+                    }
+                    if mn < ndp[idx] {
+                        ndp[idx] = mn;
+                    }
+                }
+            }
+
+            std::mem::swap(&mut dp, &mut ndp);
+        }
+
+        let ans = dp[m * n - 1];
+        if ans == INF { -1 } else { ans }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4046](https://leetcode.cn/problems/minimum-cost-path-with-at-most-k-turns/description/) · [LeetCode #4046](https://leetcode.com/problems/minimum-cost-path-with-at-most-k-turns/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-total-cost-to-process-all-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-cost-to-process-all-elements/description/) · [源码文件](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-total-cost-to-process-all-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-cost-to-process-all-elements/description/) | 源码：[JavaScript](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.js) · [Go](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.go) · [Rust](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3987 Minimum Total Cost to Process All Elements.js](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.js)
 
 ```javascript
@@ -171,9 +173,67 @@ function minimumCost(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3987 Minimum Total Cost to Process All Elements.go](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-total-cost-to-process-all-elements/description/
+
+func minimumCost(nums []int, k int) int {
+	const mod int64 = 1_000_000_007
+	var cnt int64
+	cur := int64(k)
+
+	for _, x := range nums {
+		diff := int64(x) - cur
+		if diff > 0 {
+			m := (diff + int64(k) - 1) / int64(k)
+			cur += m * int64(k)
+			cnt += m
+		}
+		cur -= int64(x)
+	}
+
+	cnt %= mod
+	return int((cnt + 1) * cnt / 2 % mod)
+}
+```
+
+### Rust
+
+> 源码：[3987 Minimum Total Cost to Process All Elements.rs](./3987%20Minimum%20Total%20Cost%20to%20Process%20All%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-total-cost-to-process-all-elements/description/
+
+impl Solution {
+    pub fn minimum_cost(nums: Vec<i32>, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let k = k as i64;
+        let mut cnt = 0i64;
+        let mut cur = k;
+
+        for &x in &nums {
+            let x = x as i64;
+            let diff = x - cur;
+            if diff > 0 {
+                let m = (diff + k - 1) / k;
+                cur += m * k;
+                cnt += m;
+            }
+            cur -= x;
+        }
+
+        cnt %= MOD;
+        ((cnt + 1) * cnt / 2 % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3987](https://leetcode.cn/problems/minimum-total-cost-to-process-all-elements/description/) · [LeetCode #3987](https://leetcode.com/problems/minimum-total-cost-to-process-all-elements/description/)。

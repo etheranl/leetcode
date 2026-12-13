@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-consecutive-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-consecutive-subsequences/description/) · [源码文件](./3299%20Sum%20of%20Consecutive%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-consecutive-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-consecutive-subsequences/description/) | 源码：[JavaScript](./3299%20Sum%20of%20Consecutive%20Subsequences.js) · [Go](./3299%20Sum%20of%20Consecutive%20Subsequences.go) · [Rust](./3299%20Sum%20of%20Consecutive%20Subsequences.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3299 Sum of Consecutive Subsequences.js](./3299%20Sum%20of%20Consecutive%20Subsequences.js)
 
 ```javascript
@@ -152,10 +154,111 @@ var getSum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3299 Sum of Consecutive Subsequences.go](./3299%20Sum%20of%20Consecutive%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-consecutive-subsequences/description/
+
+func getSum(nums []int) int {
+	const mod = 1e9 + 7
+
+	calc := func(nums []int) int64 {
+		n := len(nums)
+		left := make([]int64, n)
+		right := make([]int64, n)
+		cnt := make(map[int]int64)
+
+		for i := 1; i < n; i++ {
+			cnt[nums[i-1]] = (cnt[nums[i-1]] + 1 + cnt[nums[i-1]-1]) % mod
+			left[i] = cnt[nums[i]-1]
+		}
+
+		cnt = make(map[int]int64)
+
+		for i := n - 2; i >= 0; i-- {
+			cnt[nums[i+1]] = (cnt[nums[i+1]] + 1 + cnt[nums[i+1]+1]) % mod
+			right[i] = cnt[nums[i]+1]
+		}
+
+		var ans int64
+		for i, x := range nums {
+			ans = (ans + (left[i]+right[i]+(left[i]*right[i]%mod))*int64(x)%mod) % mod
+		}
+		return ans
+	}
+
+	x := calc(nums)
+	for i, j := 0, len(nums)-1; i < j; i, j = i+1, j-1 {
+		nums[i], nums[j] = nums[j], nums[i]
+	}
+	y := calc(nums)
+	s := int64(0)
+	for _, num := range nums {
+		s += int64(num)
+	}
+	return int((x + y + s) % mod)
+}
+```
+
+### Rust
+
+> 源码：[3299 Sum of Consecutive Subsequences.rs](./3299%20Sum%20of%20Consecutive%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-consecutive-subsequences/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn get_sum(mut nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn calc(nums: &[i32]) -> i64 {
+            let n = nums.len();
+            let mut left = vec![0i64; n];
+            let mut right = vec![0i64; n];
+            let mut cnt: HashMap<i64, i64> = HashMap::new();
+
+            for i in 1..n {
+                let prev = nums[i - 1] as i64;
+                let add = 1 + *cnt.get(&(prev - 1)).unwrap_or(&0);
+                let entry = cnt.entry(prev).or_insert(0);
+                *entry = (*entry + add) % MOD;
+                left[i] = *cnt.get(&(nums[i] as i64 - 1)).unwrap_or(&0);
+            }
+
+            cnt.clear();
+            for i in (0..n.saturating_sub(1)).rev() {
+                let nxt = nums[i + 1] as i64;
+                let add = 1 + *cnt.get(&(nxt + 1)).unwrap_or(&0);
+                let entry = cnt.entry(nxt).or_insert(0);
+                *entry = (*entry + add) % MOD;
+                right[i] = *cnt.get(&(nums[i] as i64 + 1)).unwrap_or(&0);
+            }
+
+            let mut ans = 0i64;
+            for (i, &x) in nums.iter().enumerate() {
+                let ways = (left[i] + right[i] + (left[i] * right[i] % MOD)) % MOD;
+                ans = (ans + ways * (x as i64) % MOD) % MOD;
+            }
+            ans
+        }
+
+        let x = calc(&nums);
+        nums.reverse();
+        let y = calc(&nums);
+        let s: i64 = nums.iter().map(|&v| v as i64).sum::<i64>() % MOD;
+        (((x + y + s) % MOD + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3299](https://leetcode.cn/problems/sum-of-consecutive-subsequences/description/) · [LeetCode #3299](https://leetcode.com/problems/sum-of-consecutive-subsequences/description/)。

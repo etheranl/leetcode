@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-a-prefix-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/description/) · [源码文件](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-string-is-a-prefix-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/description/) | 源码：[JavaScript](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.js) · [Go](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.go) · [Rust](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1961 Check If String Is a Prefix of Array.js](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.js)
 
 ```javascript
@@ -120,9 +122,56 @@ function isPrefixString(s, words) {
 }
 ```
 
+### Go
+
+> 源码：[1961 Check If String Is a Prefix of Array.go](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/description/
+
+func isPrefixString(s string, words []string) bool {
+	t := strings.Builder{}
+	for _, w := range words {
+		t.WriteString(w)
+		if t.Len() > len(s) {
+			return false
+		}
+		if t.Len() == len(s) {
+			return t.String() == s
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1961 Check If String Is a Prefix of Array.rs](./1961%20Check%20If%20String%20Is%20a%20Prefix%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/description/
+
+impl Solution {
+    pub fn is_prefix_string(s: String, words: Vec<String>) -> bool {
+        let mut s = s.as_str();
+
+        for word in words {
+            if let Some(next_s) = s.strip_prefix(word.as_str()) {
+                s = next_s;
+            } else {
+                return s.is_empty();
+            }
+        }
+
+        s.is_empty()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1961](https://leetcode.cn/problems/check-if-string-is-a-prefix-of-array/description/) · [LeetCode #1961](https://leetcode.com/problems/check-if-string-is-a-prefix-of-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/monotone-increasing-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/monotone-increasing-digits/description/) · [源码文件](./738%20Monotone%20Increasing%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/monotone-increasing-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/monotone-increasing-digits/description/) | 源码：[JavaScript](./738%20Monotone%20Increasing%20Digits.js) · [Go](./738%20Monotone%20Increasing%20Digits.go) · [Rust](./738%20Monotone%20Increasing%20Digits.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[738 Monotone Increasing Digits.js](./738%20Monotone%20Increasing%20Digits.js)
 
 ```javascript
@@ -119,10 +121,75 @@ var monotoneIncreasingDigits = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[738 Monotone Increasing Digits.go](./738%20Monotone%20Increasing%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/monotone-increasing-digits/description/
+
+func monotoneIncreasingDigits(n int) int {
+	s := []byte(strconv.Itoa(n))
+	i := 1
+	for ; i < len(s) && s[i-1] <= s[i]; i++ {
+	}
+	if i < len(s) {
+		for ; i > 0 && s[i-1] > s[i]; i-- {
+			s[i-1]--
+		}
+		i++
+		for ; i < len(s); i++ {
+			s[i] = '9'
+		}
+	}
+	ans, _ := strconv.Atoi(string(s))
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[738 Monotone Increasing Digits.rs](./738%20Monotone%20Increasing%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/monotone-increasing-digits/description/
+
+impl Solution {
+    fn helper(mut n: u32) -> u32 {
+        let mut result = 0;
+        let mut base = 1;
+        let mut prev = 9;
+
+        while n != 0 {
+            let digit = n % 10;
+
+            n /= 10;
+
+            if digit > prev {
+                result = base * digit - 1;
+                prev = digit - 1;
+            } else {
+                result += digit * base;
+                prev = digit;
+            }
+
+            base *= 10;
+        }
+
+        result
+    }
+
+    pub fn monotone_increasing_digits(n: i32) -> i32 {
+        Self::helper(n.cast_unsigned()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #738](https://leetcode.cn/problems/monotone-increasing-digits/description/) · [LeetCode #738](https://leetcode.com/problems/monotone-increasing-digits/description/)。

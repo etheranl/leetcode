@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-pairs-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-pairs-with-target-sum/description/) · [源码文件](./2761%20Prime%20Pairs%20With%20Target%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-pairs-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-pairs-with-target-sum/description/) | 源码：[JavaScript](./2761%20Prime%20Pairs%20With%20Target%20Sum.js) · [Go](./2761%20Prime%20Pairs%20With%20Target%20Sum.go) · [Rust](./2761%20Prime%20Pairs%20With%20Target%20Sum.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2761 Prime Pairs With Target Sum.js](./2761%20Prime%20Pairs%20With%20Target%20Sum.js)
 
 ```javascript
@@ -129,9 +131,78 @@ function findPrimePairs(n) {
 }
 ```
 
+### Go
+
+> 源码：[2761 Prime Pairs With Target Sum.go](./2761%20Prime%20Pairs%20With%20Target%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-pairs-with-target-sum/description/
+
+func findPrimePairs(n int) (ans [][]int) {
+	primes := make([]bool, n)
+	for i := range primes {
+		primes[i] = true
+	}
+	for i := 2; i < n; i++ {
+		if primes[i] {
+			for j := i + i; j < n; j += i {
+				primes[j] = false
+			}
+		}
+	}
+	for x := 2; x <= n/2; x++ {
+		y := n - x
+		if primes[x] && primes[y] {
+			ans = append(ans, []int{x, y})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2761 Prime Pairs With Target Sum.rs](./2761%20Prime%20Pairs%20With%20Target%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-pairs-with-target-sum/description/
+
+impl Solution {
+    pub fn find_prime_pairs(n: i32) -> Vec<Vec<i32>> {
+        let n = n.cast_unsigned() as usize;
+        let mut result = Vec::new();
+
+        if n >= 4 {
+            let mut is_composites = vec![false; n - 3].into_boxed_slice();
+
+            for step in 2..=n.isqrt() {
+                if !is_composites[step - 2] {
+                    let mut i = step * step - 2;
+
+                    while let Some(is_composite) = is_composites.get_mut(i) {
+                        *is_composite = true;
+                        i += step;
+                    }
+                }
+            }
+
+            result.extend(
+                (2..)
+                    .zip(is_composites[..n / 2 - 1].iter().zip(is_composites.iter().rev()))
+                    .filter(|&(_, (&lhs_is_composite, &rhs_is_composite))| !lhs_is_composite && !rhs_is_composite)
+                    .map(|(lhs, _)| vec![lhs, n as i32 - lhs]),
+            );
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2761](https://leetcode.cn/problems/prime-pairs-with-target-sum/description/) · [LeetCode #2761](https://leetcode.com/problems/prime-pairs-with-target-sum/description/)。

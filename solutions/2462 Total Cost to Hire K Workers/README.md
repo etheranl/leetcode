@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-cost-to-hire-k-workers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-cost-to-hire-k-workers/description/) · [源码文件](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-cost-to-hire-k-workers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-cost-to-hire-k-workers/description/) | 源码：[JavaScript](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.js) · [Go](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.go) · [Rust](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2462 Total Cost to Hire K Workers.js](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.js)
 
 ```javascript
@@ -221,9 +223,129 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2462 Total Cost to Hire K Workers.go](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-cost-to-hire-k-workers/description/
+
+func totalCost(costs []int, k int, candidates int) (ans int64) {
+	n := len(costs)
+	if candidates*2 > n {
+		sort.Ints(costs)
+		for _, x := range costs[:k] {
+			ans += int64(x)
+		}
+		return
+	}
+	pq := hp{}
+	for i, x := range costs[:candidates] {
+		heap.Push(&pq, pair{x, i})
+		heap.Push(&pq, pair{costs[n-i-1], n - i - 1})
+	}
+	l, r := candidates, n-candidates-1
+	for ; k > 0; k-- {
+		p := heap.Pop(&pq).(pair)
+		ans += int64(p.cost)
+		if l > r {
+			continue
+		}
+		if p.i < l {
+			heap.Push(&pq, pair{costs[l], l})
+			l++
+		} else {
+			heap.Push(&pq, pair{costs[r], r})
+			r--
+		}
+	}
+	return
+}
+
+type pair struct{ cost, i int }
+type hp []pair
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	return h[i].cost < h[j].cost || (h[i].cost == h[j].cost && h[i].i < h[j].i)
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[2462 Total Cost to Hire K Workers.rs](./2462%20Total%20Cost%20to%20Hire%20K%20Workers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-cost-to-hire-k-workers/description/
+
+use std::cmp::Reverse;
+use std::collections::binary_heap::PeekMut;
+use std::collections::{BinaryHeap, VecDeque};
+use std::{convert, mem};
+
+impl Solution {
+    pub fn total_cost(costs: Vec<i32>, k: i32, candidates: i32) -> i64 {
+        let costs = costs.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let n = costs.len();
+        let k = k.cast_unsigned() as usize;
+        let candidates = candidates.cast_unsigned() as usize;
+
+        if k >= n {
+            return costs.iter().fold(0, |sum, &cost| sum + i64::from(cost));
+        }
+
+        if n <= candidates * 2 {
+            let mut costs = (0_u32..).zip(costs).map(|(i, cost)| (cost, i)).collect::<Box<_>>();
+
+            costs.select_nth_unstable(k - 1);
+
+            return costs[..k].iter().fold(0, |sum, &(cost, _)| sum + i64::from(cost));
+        }
+
+        let mut queue = VecDeque::from(costs);
+        let mut right_heap = queue.drain(n - candidates..).map(Reverse).collect::<BinaryHeap<_>>();
+        let mut left_heap = queue.drain(..candidates).map(Reverse).collect::<BinaryHeap<_>>();
+        let mut result = 0;
+
+        for _ in 0..k {
+            let left = left_heap.peek_mut();
+            let right = right_heap.peek_mut();
+
+            let (selected, ignored, replace) = if let Some(left) = left {
+                if let Some(right) = right {
+                    if right.0 < left.0 {
+                        (right, Some(left), queue.pop_back())
+                    } else {
+                        (left, Some(right), queue.pop_front())
+                    }
+                } else {
+                    (left, None, queue.pop_front())
+                }
+            } else {
+                (right.unwrap(), None, queue.pop_back())
+            };
+
+            drop(ignored);
+
+            result += i64::from(if let Some(new_value) = replace {
+                mem::replace(&mut convert::identity(selected).0, new_value)
+            } else {
+                PeekMut::pop(selected).0
+            });
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2462](https://leetcode.cn/problems/total-cost-to-hire-k-workers/description/) · [LeetCode #2462](https://leetcode.com/problems/total-cost-to-hire-k-workers/description/)。

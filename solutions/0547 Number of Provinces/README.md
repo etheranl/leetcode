@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-provinces/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-provinces/description/) · [源码文件](./547%20Number%20of%20Provinces.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-provinces/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-provinces/description/) | 源码：[JavaScript](./547%20Number%20of%20Provinces.js) · [Go](./547%20Number%20of%20Provinces.go) · [Rust](./547%20Number%20of%20Provinces.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[547 Number of Provinces.js](./547%20Number%20of%20Provinces.js)
 
 ```javascript
@@ -130,9 +132,72 @@ var findCircleNum = function (isConnected) {
 };
 ```
 
+### Go
+
+> 源码：[547 Number of Provinces.go](./547%20Number%20of%20Provinces.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-provinces/description/
+
+func findCircleNum(isConnected [][]int) (ans int) {
+	n := len(isConnected)
+	vis := make([]bool, n)
+	var dfs func(int)
+	dfs = func(i int) {
+		vis[i] = true
+		for j, x := range isConnected[i] {
+			if !vis[j] && x == 1 {
+				dfs(j)
+			}
+		}
+	}
+	for i, v := range vis {
+		if !v {
+			ans++
+			dfs(i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[547 Number of Provinces.rs](./547%20Number%20of%20Provinces.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-provinces/description/
+
+impl Solution {
+    fn dfs(is_connected: &mut Vec<Vec<i32>>, vis: &mut Vec<bool>, i: usize) {
+        vis[i] = true;
+        for j in 0..is_connected.len() {
+            if vis[j] || is_connected[i][j] == 0 {
+                continue;
+            }
+            Self::dfs(is_connected, vis, j);
+        }
+    }
+
+    pub fn find_circle_num(mut is_connected: Vec<Vec<i32>>) -> i32 {
+        let n = is_connected.len();
+        let mut vis = vec![false; n];
+        let mut res = 0;
+        for i in 0..n {
+            if vis[i] {
+                continue;
+            }
+            res += 1;
+            Self::dfs(&mut is_connected, &mut vis, i);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #547](https://leetcode.cn/problems/number-of-provinces/description/) · [LeetCode #547](https://leetcode.com/problems/number-of-provinces/description/)。

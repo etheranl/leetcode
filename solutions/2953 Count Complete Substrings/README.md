@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-complete-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-substrings/description/) · [源码文件](./2953%20Count%20Complete%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-complete-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-substrings/description/) | 源码：[JavaScript](./2953%20Count%20Complete%20Substrings.js) · [Go](./2953%20Count%20Complete%20Substrings.go) · [Rust](./2953%20Count%20Complete%20Substrings.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2953 Count Complete Substrings.js](./2953%20Count%20Complete%20Substrings.js)
 
 ```javascript
@@ -161,9 +163,149 @@ function countCompleteSubstrings(word, k) {
 }
 ```
 
+### Go
+
+> 源码：[2953 Count Complete Substrings.go](./2953%20Count%20Complete%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-complete-substrings/description/
+
+func countCompleteSubstrings(word string, k int) (ans int) {
+	n := len(word)
+	f := func(s string) (ans int) {
+		m := len(s)
+		for i := 1; i <= 26 && i*k <= m; i++ {
+			l := i * k
+			cnt := [26]int{}
+			for j := 0; j < l; j++ {
+				cnt[int(s[j]-'a')]++
+			}
+			freq := map[int]int{}
+			for _, x := range cnt {
+				if x > 0 {
+					freq[x]++
+				}
+			}
+			if freq[k] == i {
+				ans++
+			}
+			for j := l; j < m; j++ {
+				a := int(s[j] - 'a')
+				b := int(s[j-l] - 'a')
+				freq[cnt[a]]--
+				cnt[a]++
+				freq[cnt[a]]++
+
+				freq[cnt[b]]--
+				cnt[b]--
+				freq[cnt[b]]++
+
+				if freq[k] == i {
+					ans++
+				}
+			}
+		}
+		return
+	}
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && abs(int(word[j])-int(word[j-1])) <= 2 {
+			j++
+		}
+		ans += f(word[i:j])
+		i = j
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2953 Count Complete Substrings.rs](./2953%20Count%20Complete%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-complete-substrings/description/
+
+impl Solution {
+    pub fn count_complete_substrings(word: String, k: i32) -> i32 {
+        let k = k as usize;
+        let count_segment = |seg: &[u8]| -> i32 {
+            let m = seg.len();
+            let mut ans = 0i32;
+            for i in 1..=26 {
+                let l = i * k;
+                if l > m {
+                    break;
+                }
+                let mut cnt = [0usize; 26];
+                let mut exact_k = 0usize;
+                for j in 0..l {
+                    let c = (seg[j] - b'a') as usize;
+                    if cnt[c] == k {
+                        exact_k -= 1;
+                    }
+                    cnt[c] += 1;
+                    if cnt[c] == k {
+                        exact_k += 1;
+                    }
+                }
+                if exact_k == i {
+                    ans += 1;
+                }
+                for j in l..m {
+                    let a = (seg[j] - b'a') as usize;
+                    if cnt[a] == k {
+                        exact_k -= 1;
+                    }
+                    cnt[a] += 1;
+                    if cnt[a] == k {
+                        exact_k += 1;
+                    }
+
+                    let b = (seg[j - l] - b'a') as usize;
+                    if cnt[b] == k {
+                        exact_k -= 1;
+                    }
+                    cnt[b] -= 1;
+                    if cnt[b] == k {
+                        exact_k += 1;
+                    }
+
+                    if exact_k == i {
+                        ans += 1;
+                    }
+                }
+            }
+            ans
+        };
+
+        let bytes = word.as_bytes();
+        let n = bytes.len();
+        let mut ans = 0;
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n && (bytes[j] as i32 - bytes[j - 1] as i32).abs() <= 2 {
+                j += 1;
+            }
+            ans += count_segment(&bytes[i..j]);
+            i = j;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2953](https://leetcode.cn/problems/count-complete-substrings/description/) · [LeetCode #2953](https://leetcode.com/problems/count-complete-substrings/description/)。

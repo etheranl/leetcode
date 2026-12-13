@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-winning-players/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-winning-players/description/) · [源码文件](./3238%20Find%20the%20Number%20of%20Winning%20Players.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-winning-players/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-winning-players/description/) | 源码：[JavaScript](./3238%20Find%20the%20Number%20of%20Winning%20Players.js) · [Go](./3238%20Find%20the%20Number%20of%20Winning%20Players.go) · [Rust](./3238%20Find%20the%20Number%20of%20Winning%20Players.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3238 Find the Number of Winning Players.js](./3238%20Find%20the%20Number%20of%20Winning%20Players.js)
 
 ```javascript
@@ -149,9 +151,58 @@ function winningPlayerCount(n, pick) {
 }
 ```
 
+### Go
+
+> 源码：[3238 Find the Number of Winning Players.go](./3238%20Find%20the%20Number%20of%20Winning%20Players.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-winning-players/description/
+
+func winningPlayerCount(n int, pick [][]int) int {
+	cnt := make([][11]int, n)
+	s := map[int]struct{}{}
+	for _, p := range pick {
+		x, y := p[0], p[1]
+		cnt[x][y]++
+		if cnt[x][y] > x {
+			s[x] = struct{}{}
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[3238 Find the Number of Winning Players.rs](./3238%20Find%20the%20Number%20of%20Winning%20Players.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-winning-players/description/
+
+impl Solution {
+    pub fn winning_player_count(n: i32, pick: Vec<Vec<i32>>) -> i32 {
+        const COLORS: usize = 11;
+
+        let mut counts = [0_u8; COLORS * 10];
+
+        for pick in pick {
+            let [player, color] = pick.try_into().ok().unwrap();
+
+            counts[player.cast_unsigned() as usize * COLORS + color.cast_unsigned() as usize] += 1;
+        }
+
+        (0..n as _)
+            .zip(counts.as_chunks::<COLORS>().0)
+            .filter(|&(player, counts)| counts.iter().any(|&count| count > player))
+            .count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3238](https://leetcode.cn/problems/find-the-number-of-winning-players/description/) · [LeetCode #3238](https://leetcode.com/problems/find-the-number-of-winning-players/description/)。

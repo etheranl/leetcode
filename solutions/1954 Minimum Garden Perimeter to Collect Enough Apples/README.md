@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-garden-perimeter-to-collect-enough-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-garden-perimeter-to-collect-enough-apples/description/) · [源码文件](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-garden-perimeter-to-collect-enough-apples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-garden-perimeter-to-collect-enough-apples/description/) | 源码：[JavaScript](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.js) · [Go](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.go) · [Rust](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1954 Minimum Garden Perimeter to Collect Enough Apples.js](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.js)
 
 ```javascript
@@ -131,9 +133,59 @@ function minimumPerimeter(neededApples) {
 }
 ```
 
+### Go
+
+> 源码：[1954 Minimum Garden Perimeter to Collect Enough Apples.go](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-garden-perimeter-to-collect-enough-apples/description/
+
+func minimumPerimeter(neededApples int64) int64 {
+	var x int64 = 1
+	for 2*x*(x+1)*(2*x+1) < neededApples {
+		x++
+	}
+	return 8 * x
+}
+```
+
+### Rust
+
+> 源码：[1954 Minimum Garden Perimeter to Collect Enough Apples.rs](./1954%20Minimum%20Garden%20Perimeter%20to%20Collect%20Enough%20Apples.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-garden-perimeter-to-collect-enough-apples/description/
+
+impl Solution {
+    pub fn minimum_perimeter(num: i64) -> i64 {
+        let num = num.cast_unsigned();
+
+        #[expect(clippy::cast_precision_loss, reason = "optimal")]
+        let mut x = ((num / 4) as f64).cbrt() as u64;
+
+        loop {
+            x = (x * x * (x * 8 + 6) + num) / (x * (x * 12 + 12) + 2);
+
+            let count = x * (x * (x * 4 + 6) + 2);
+
+            if count <= num {
+                if count < num {
+                    x += 1;
+                }
+
+                break;
+            }
+        }
+
+        (x * 8) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1954](https://leetcode.cn/problems/minimum-garden-perimeter-to-collect-enough-apples/description/) · [LeetCode #1954](https://leetcode.com/problems/minimum-garden-perimeter-to-collect-enough-apples/description/)。

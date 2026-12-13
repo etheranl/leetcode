@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-spaces-between-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-spaces-between-words/description/) · [源码文件](./1592%20Rearrange%20Spaces%20Between%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-spaces-between-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-spaces-between-words/description/) | 源码：[JavaScript](./1592%20Rearrange%20Spaces%20Between%20Words.js) · [Go](./1592%20Rearrange%20Spaces%20Between%20Words.go) · [Rust](./1592%20Rearrange%20Spaces%20Between%20Words.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1592 Rearrange Spaces Between Words.js](./1592%20Rearrange%20Spaces%20Between%20Words.js)
 
 ```javascript
@@ -123,9 +125,49 @@ function reorderSpaces(text) {
 }
 ```
 
+### Go
+
+> 源码：[1592 Rearrange Spaces Between Words.go](./1592%20Rearrange%20Spaces%20Between%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-spaces-between-words/description/
+
+func reorderSpaces(text string) string {
+	cnt := strings.Count(text, " ")
+	words := strings.Fields(text)
+	m := len(words) - 1
+	if m == 0 {
+		return words[0] + strings.Repeat(" ", cnt)
+	}
+	return strings.Join(words, strings.Repeat(" ", cnt/m)) + strings.Repeat(" ", cnt%m)
+}
+```
+
+### Rust
+
+> 源码：[1592 Rearrange Spaces Between Words.rs](./1592%20Rearrange%20Spaces%20Between%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-spaces-between-words/description/
+
+impl Solution {
+    pub fn reorder_spaces(text: String) -> String {
+        let spaces = text.chars().filter(|&c| c == ' ').count();
+        let words: Vec<&str> = text.split_whitespace().collect();
+        if words.len() == 1 {
+            return format!("{}{}", words[0], " ".repeat(spaces));
+        }
+        let cnt = spaces / (words.len() - 1);
+        let mod_spaces = spaces % (words.len() - 1);
+        let result = words.join(&" ".repeat(cnt));
+        result + &" ".repeat(mod_spaces)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1592](https://leetcode.cn/problems/rearrange-spaces-between-words/description/) · [LeetCode #1592](https://leetcode.com/problems/rearrange-spaces-between-words/description/)。

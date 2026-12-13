@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) · [源码文件](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) | 源码：[JavaScript](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.js) · [Go](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.go) · [Rust](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3738 Longest Non-Decreasing Subarray After Replacing at Most One Element.js](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.js)
 
 ```javascript
@@ -151,9 +153,97 @@ function longestSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3738 Longest Non-Decreasing Subarray After Replacing at Most One Element.go](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/
+
+func longestSubarray(nums []int) int {
+	n := len(nums)
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i], right[i] = 1, 1
+	}
+
+	for i := 1; i < n; i++ {
+		if nums[i] >= nums[i-1] {
+			left[i] = left[i-1] + 1
+		}
+	}
+
+	for i := n - 2; i >= 0; i-- {
+		if nums[i] <= nums[i+1] {
+			right[i] = right[i+1] + 1
+		}
+	}
+
+	ans := slices.Max(left)
+
+	for i := 0; i < n; i++ {
+		a := 0
+		if i > 0 {
+			a = left[i-1]
+		}
+		b := 0
+		if i+1 < n {
+			b = right[i+1]
+		}
+		if i > 0 && i+1 < n && nums[i-1] > nums[i+1] {
+			ans = max(ans, max(a+1, b+1))
+		} else {
+			ans = max(ans, a+b+1)
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3738 Longest Non-Decreasing Subarray After Replacing at Most One Element.rs](./3738%20Longest%20Non-Decreasing%20Subarray%20After%20Replacing%20at%20Most%20One%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut left = vec![1usize; n];
+        let mut right = vec![1usize; n];
+
+        for i in 1..n {
+            if nums[i] >= nums[i - 1] {
+                left[i] = left[i - 1] + 1;
+            }
+        }
+        for i in (0..n.saturating_sub(1)).rev() {
+            if nums[i] <= nums[i + 1] {
+                right[i] = right[i + 1] + 1;
+            }
+        }
+
+        let mut ans = *left.iter().max().unwrap_or(&0);
+        for i in 0..n {
+            let a = if i > 0 { left[i - 1] } else { 0 };
+            let b = if i + 1 < n { right[i + 1] } else { 0 };
+            if i > 0 && i + 1 < n && nums[i - 1] > nums[i + 1] {
+                ans = ans.max(a + 1).max(b + 1);
+            } else {
+                ans = ans.max(a + b + 1);
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3738](https://leetcode.cn/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/) · [LeetCode #3738](https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-level-of-tree-with-minimum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-level-of-tree-with-minimum-sum/description/) · [源码文件](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-level-of-tree-with-minimum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-level-of-tree-with-minimum-sum/description/) | 源码：[JavaScript](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.js) · [Go](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.go) · [Rust](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3157 Find the Level of Tree with Minimum Sum.js](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.js)
 
 ```javascript
@@ -137,9 +139,94 @@ function minimumLevel(root) {
 }
 ```
 
+### Go
+
+> 源码：[3157 Find the Level of Tree with Minimum Sum.go](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-level-of-tree-with-minimum-sum/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minimumLevel(root *TreeNode) (ans int) {
+	q := []*TreeNode{root}
+	s := math.MaxInt64
+	for level := 1; len(q) > 0; level++ {
+		t := 0
+		for m := len(q); m > 0; m-- {
+			node := q[0]
+			q = q[1:]
+			t += node.Val
+			if node.Left != nil {
+				q = append(q, node.Left)
+			}
+			if node.Right != nil {
+				q = append(q, node.Right)
+			}
+		}
+		if s > t {
+			s = t
+			ans = level
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3157 Find the Level of Tree with Minimum Sum.rs](./3157%20Find%20the%20Level%20of%20Tree%20with%20Minimum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-level-of-tree-with-minimum-sum/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn minimum_level(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut q = VecDeque::new();
+        if let Some(r) = root {
+            q.push_back(r);
+        }
+        let mut best_sum = i64::MAX;
+        let mut ans = 0;
+        let mut level = 1;
+
+        while !q.is_empty() {
+            let mut t = 0i64;
+            for _ in 0..q.len() {
+                let node = q.pop_front().unwrap();
+                let borrowed = node.borrow();
+                t += borrowed.val as i64;
+                if let Some(left) = borrowed.left.clone() {
+                    q.push_back(left);
+                }
+                if let Some(right) = borrowed.right.clone() {
+                    q.push_back(right);
+                }
+            }
+            if t < best_sum {
+                best_sum = t;
+                ans = level;
+            }
+            level += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3157](https://leetcode.cn/problems/find-the-level-of-tree-with-minimum-sum/description/) · [LeetCode #3157](https://leetcode.com/problems/find-the-level-of-tree-with-minimum-sum/description/)。

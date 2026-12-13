@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`二分查找`、`动态规划`、`位掩码`、`有序集合`、`排序`、`中途相遇`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/) · [源码文件](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/) | 源码：[JavaScript](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.js) · [Go](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.go) · [Rust](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2035 Partition Array Into Two Arrays to Minimize Sum Difference.js](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.js)
 
@@ -178,10 +180,132 @@ function binarySearch(arr, target) {
 }
 ```
 
+### Go
+
+> 源码：[2035 Partition Array Into Two Arrays to Minimize Sum Difference.go](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/
+
+func minimumDifference(nums []int) int {
+	n := len(nums) >> 1
+	f := make([][]int, n+1)
+	g := make([][]int, n+1)
+	for i := 0; i < (1 << n); i++ {
+		s, cnt := 0, 0
+		s1, cnt1 := 0, 0
+		for j := 0; j < n; j++ {
+			if (i & (1 << j)) != 0 {
+				s += nums[j]
+				cnt++
+				s1 += nums[n+j]
+				cnt1++
+			} else {
+				s -= nums[j]
+				s1 -= nums[n+j]
+			}
+		}
+		f[cnt] = append(f[cnt], s)
+		g[cnt1] = append(g[cnt1], s1)
+	}
+
+	for i := 0; i <= n; i++ {
+		sort.Ints(f[i])
+		sort.Ints(g[i])
+	}
+	ans := 1 << 30
+	for i := 0; i <= n; i++ {
+		for _, a := range f[i] {
+			left, right := 0, len(g[n-i])-1
+			b := -a
+			for left < right {
+				mid := (left + right) >> 1
+				if g[n-i][mid] >= b {
+					right = mid
+				} else {
+					left = mid + 1
+				}
+			}
+			ans = min(ans, abs(a+g[n-i][left]))
+			if left > 0 {
+				ans = min(ans, abs(a+g[n-i][left-1]))
+			}
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x > 0 {
+		return x
+	}
+	return -x
+}
+```
+
+### Rust
+
+> 源码：[2035 Partition Array Into Two Arrays to Minimize Sum Difference.rs](./2035%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/
+
+impl Solution {
+    fn get_sums(nums: &[i32], sums: &mut [i32]) -> Box<[Vec<i32>]> {
+        let n = nums.len();
+        let mut result = vec![Vec::new(); n + 1].into_boxed_slice();
+
+        result[0].push(0);
+
+        for selected in 1..sums.len() {
+            let sum = sums[selected & (selected - 1)] + nums[selected.trailing_zeros() as usize];
+
+            sums[selected] = sum;
+            result[selected.count_ones() as usize].push(sum);
+        }
+
+        result
+    }
+
+    pub fn minimum_difference(nums: Vec<i32>) -> i32 {
+        let (left, right) = nums.split_at(nums.len() / 2);
+        let mut sums = vec![0; 1 << left.len()].into_boxed_slice();
+        let mut left_sums = Self::get_sums(left, &mut sums);
+        let mut right_sums = Self::get_sums(right, &mut sums);
+        let get_last = |sums: &[Vec<i32>]| *sums.last().and_then(|sums| sums.first()).unwrap();
+        let sum = get_last(&left_sums) + get_last(&right_sums);
+        let half = sum.div_euclid(2);
+        let mut min_sum = u32::MAX;
+
+        for (left_sums, right_sums) in left_sums.iter_mut().rev().zip(&mut *right_sums) {
+            right_sums.sort_unstable();
+
+            for &left_sum in &*left_sums {
+                let target = half - left_sum;
+                let i = right_sums.partition_point(|&x| x < target);
+
+                if let Some(&right_sum) = right_sums.get(i) {
+                    let candidate = (left_sum + right_sum) * 2 - sum;
+
+                    if candidate == 0 {
+                        return 0;
+                    }
+
+                    min_sum = u32::min(min_sum, candidate.cast_unsigned());
+                }
+            }
+        }
+
+        min_sum as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2035](https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/) · [LeetCode #2035](https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/intervals-between-identical-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intervals-between-identical-elements/description/) · [源码文件](./2121%20Intervals%20Between%20Identical%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/intervals-between-identical-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intervals-between-identical-elements/description/) | 源码：[JavaScript](./2121%20Intervals%20Between%20Identical%20Elements.js) · [Go](./2121%20Intervals%20Between%20Identical%20Elements.go) · [Rust](./2121%20Intervals%20Between%20Identical%20Elements.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2121 Intervals Between Identical Elements.js](./2121%20Intervals%20Between%20Identical%20Elements.js)
 
 ```javascript
@@ -137,10 +139,96 @@ var getDistances = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[2121 Intervals Between Identical Elements.go](./2121%20Intervals%20Between%20Identical%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/intervals-between-identical-elements/description/
+
+func getDistances(arr []int) []int64 {
+	d := make(map[int][]int)
+	n := len(arr)
+	for i, v := range arr {
+		d[v] = append(d[v], i)
+	}
+	ans := make([]int64, n)
+	for _, v := range d {
+		m := len(v)
+		val := 0
+		for _, e := range v {
+			val += e
+		}
+		val -= m * v[0]
+		for i, p := range v {
+			delta := 0
+			if i >= 1 {
+				delta = v[i] - v[i-1]
+			}
+			val += i*delta - (m-i)*delta
+			ans[p] = int64(val)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2121 Intervals Between Identical Elements.rs](./2121%20Intervals%20Between%20Identical%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/intervals-between-identical-elements/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::ptr;
+
+impl Solution {
+    fn address(value: &i64) -> usize {
+        ptr::from_ref(value) as _
+    }
+
+    pub fn get_distances(arr: Vec<i32>) -> Vec<i64> {
+        let mut result = vec![0; arr.len()];
+        let mut indices = HashMap::<_, Vec<_>>::new();
+
+        for (num, target) in arr.into_iter().zip(&mut result) {
+            match indices.entry(num) {
+                Entry::Occupied(entry) => entry.into_mut().push(target),
+                Entry::Vacant(entry) => {
+                    entry.insert(vec![target]);
+                }
+            }
+        }
+
+        for targets in indices.values_mut() {
+            let mut sum = targets.iter().fold(0, |sum, index| sum + Self::address(index) as u64);
+            let mut count_diff = (targets.len() as u64).wrapping_neg();
+            let mut prev = 0;
+
+            for target in targets {
+                let target = &mut **target;
+                let address = Self::address(target) as u64;
+
+                sum = sum.wrapping_add((address - prev).wrapping_mul(count_diff));
+                count_diff = count_diff.wrapping_add(2);
+                prev = address;
+
+                *target = (sum / (u64::from(usize::BITS / 8))) as _;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2121](https://leetcode.cn/problems/intervals-between-identical-elements/description/) · [LeetCode #2121](https://leetcode.com/problems/intervals-between-identical-elements/description/)。

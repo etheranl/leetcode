@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/average-waiting-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-waiting-time/description/) · [源码文件](./1701%20Average%20Waiting%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/average-waiting-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/average-waiting-time/description/) | 源码：[JavaScript](./1701%20Average%20Waiting%20Time.js) · [Go](./1701%20Average%20Waiting%20Time.go) · [Rust](./1701%20Average%20Waiting%20Time.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1701 Average Waiting Time.js](./1701%20Average%20Waiting%20Time.js)
 
 ```javascript
@@ -133,9 +135,51 @@ function averageWaitingTime(customers) {
 }
 ```
 
+### Go
+
+> 源码：[1701 Average Waiting Time.go](./1701%20Average%20Waiting%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/average-waiting-time/description/
+
+func averageWaitingTime(customers [][]int) float64 {
+	tot, t := 0, 0
+	for _, e := range customers {
+		a, b := e[0], e[1]
+		t = max(t, a) + b
+		tot += t - a
+	}
+	return float64(tot) / float64(len(customers))
+}
+```
+
+### Rust
+
+> 源码：[1701 Average Waiting Time.rs](./1701%20Average%20Waiting%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/average-waiting-time/description/
+
+impl Solution {
+    pub fn average_waiting_time(customers: Vec<Vec<i32>>) -> f64 {
+        let mut tot = 0.0;
+        let mut t = 0;
+
+        for e in customers.iter() {
+            let a = e[0];
+            let b = e[1];
+            t = t.max(a) + b;
+            tot += (t - a) as f64;
+        }
+
+        tot / customers.len() as f64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1701](https://leetcode.cn/problems/average-waiting-time/description/) · [LeetCode #1701](https://leetcode.com/problems/average-waiting-time/description/)。

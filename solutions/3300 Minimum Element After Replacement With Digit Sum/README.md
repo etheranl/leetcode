@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-element-after-replacement-with-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/description/) · [源码文件](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-element-after-replacement-with-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/description/) | 源码：[JavaScript](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.js) · [Go](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.go) · [Rust](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3300 Minimum Element After Replacement With Digit Sum.js](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.js)
 
 ```javascript
@@ -130,9 +132,56 @@ function minElement(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3300 Minimum Element After Replacement With Digit Sum.go](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/description/
+
+func minElement(nums []int) int {
+	ans := 100
+	for _, x := range nums {
+		y := 0
+		for ; x > 0; x /= 10 {
+			y += x % 10
+		}
+		ans = min(ans, y)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3300 Minimum Element After Replacement With Digit Sum.rs](./3300%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/description/
+
+impl Solution {
+    pub fn min_element(nums: Vec<i32>) -> i32 {
+        nums.iter()
+            .fold(u32::MAX, |min, &num| {
+                let mut sum = 0;
+                let mut num = num.cast_unsigned();
+
+                while num != 0 {
+                    sum += num % 10;
+                    num /= 10;
+                }
+
+                min.min(sum)
+            })
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3300](https://leetcode.cn/problems/minimum-element-after-replacement-with-digit-sum/description/) · [LeetCode #3300](https://leetcode.com/problems/minimum-element-after-replacement-with-digit-sum/description/)。

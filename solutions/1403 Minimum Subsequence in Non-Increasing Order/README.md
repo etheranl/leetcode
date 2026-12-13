@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-subsequence-in-non-increasing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/description/) · [源码文件](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-subsequence-in-non-increasing-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/description/) | 源码：[JavaScript](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.js) · [Go](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.go) · [Rust](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1403 Minimum Subsequence in Non-Increasing Order.js](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.js)
 
 ```javascript
@@ -108,9 +110,57 @@ function minSubsequence(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1403 Minimum Subsequence in Non-Increasing Order.go](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/description/
+
+func minSubsequence(nums []int) (ans []int) {
+	sort.Ints(nums)
+	s, t := 0, 0
+	for _, x := range nums {
+		s += x
+	}
+	for i := len(nums) - 1; ; i-- {
+		t += nums[i]
+		ans = append(ans, nums[i])
+		if t > s-t {
+			return
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[1403 Minimum Subsequence in Non-Increasing Order.rs](./1403%20Minimum%20Subsequence%20in%20Non-Increasing%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/description/
+
+impl Solution {
+    pub fn min_subsequence(mut nums: Vec<i32>) -> Vec<i32> {
+        nums.sort_by(|a, b| b.cmp(a));
+        let sum = nums.iter().sum::<i32>();
+        let mut res = vec![];
+        let mut t = 0;
+        for num in nums.into_iter() {
+            t += num;
+            res.push(num);
+            if t > sum - t {
+                break;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1403](https://leetcode.cn/problems/minimum-subsequence-in-non-increasing-order/description/) · [LeetCode #1403](https://leetcode.com/problems/minimum-subsequence-in-non-increasing-order/description/)。

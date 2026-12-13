@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-subarray-with-positive-product/description/) · [源码文件](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-subarray-with-positive-product/description/) | 源码：[JavaScript](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.js) · [Go](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.go) · [Rust](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1567 Maximum Length of Subarray With Positive Product.js](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.js)
 
 ```javascript
@@ -152,9 +154,89 @@ function getMaxLen(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1567 Maximum Length of Subarray With Positive Product.go](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-length-of-subarray-with-positive-product/description/
+
+func getMaxLen(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	g := make([]int, n)
+	if nums[0] > 0 {
+		f[0] = 1
+	}
+	if nums[0] < 0 {
+		g[0] = 1
+	}
+	ans := f[0]
+
+	for i := 1; i < n; i++ {
+		if nums[i] > 0 {
+			f[i] = f[i-1] + 1
+			if g[i-1] > 0 {
+				g[i] = g[i-1] + 1
+			} else {
+				g[i] = 0
+			}
+		} else if nums[i] < 0 {
+			if g[i-1] > 0 {
+				f[i] = g[i-1] + 1
+			} else {
+				f[i] = 0
+			}
+			g[i] = f[i-1] + 1
+		}
+		ans = max(ans, f[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1567 Maximum Length of Subarray With Positive Product.rs](./1567%20Maximum%20Length%20of%20Subarray%20With%20Positive%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-length-of-subarray-with-positive-product/description/
+
+impl Solution {
+    pub fn get_max_len(nums: Vec<i32>) -> i32 {
+        let mut result = 0_u32;
+        let mut negative = 0;
+        let mut positive = 0;
+
+        for num in nums {
+            if num == 0 {
+                negative = 0;
+                positive = 0;
+            } else {
+                let next_negative = if negative == 0 { 0 } else { negative + 1 };
+                let next_positive = positive + 1;
+
+                if num < 0 {
+                    negative = next_positive;
+                    positive = next_negative;
+                } else {
+                    negative = next_negative;
+                    positive = next_positive;
+                }
+
+                result = result.max(positive);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1567](https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/description/) · [LeetCode #1567](https://leetcode.com/problems/maximum-length-of-subarray-with-positive-product/description/)。

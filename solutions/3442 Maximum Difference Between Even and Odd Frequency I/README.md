@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-even-and-odd-frequency-i/description/) · [源码文件](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-difference-between-even-and-odd-frequency-i/description/) | 源码：[JavaScript](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.js) · [Go](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.go) · [Rust](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3442 Maximum Difference Between Even and Odd Frequency I.js](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.js)
 
 ```javascript
@@ -138,9 +140,60 @@ function maxDifference(s) {
 }
 ```
 
+### Go
+
+> 源码：[3442 Maximum Difference Between Even and Odd Frequency I.go](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-difference-between-even-and-odd-frequency-i/description/
+
+func maxDifference(s string) int {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	a, b := 0, 1<<30
+	for _, v := range cnt {
+		if v%2 == 1 {
+			a = max(a, v)
+		} else if v > 0 {
+			b = min(b, v)
+		}
+	}
+	return a - b
+}
+```
+
+### Rust
+
+> 源码：[3442 Maximum Difference Between Even and Odd Frequency I.rs](./3442%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-difference-between-even-and-odd-frequency-i/description/
+
+impl Solution {
+    pub fn max_difference(s: String) -> i32 {
+        let mut cnt = [0; 26];
+        for c in s.bytes() {
+            cnt[(c - b'a') as usize] += 1;
+        }
+        let mut a = 0;
+        let mut b = 1 << 30;
+        for &v in cnt.iter() {
+            if v % 2 == 1 {
+                a = a.max(v);
+            } else if v > 0 {
+                b = b.min(v);
+            }
+        }
+        a - b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3442](https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-i/description/) · [LeetCode #3442](https://leetcode.com/problems/maximum-difference-between-even-and-odd-frequency-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-make-array-complementary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-make-array-complementary/description/) · [源码文件](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-make-array-complementary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-make-array-complementary/description/) | 源码：[JavaScript](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.js) · [Go](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.go) · [Rust](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1674 Minimum Moves to Make Array Complementary.js](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.js)
 
 ```javascript
@@ -184,9 +186,78 @@ function minMoves(nums, limit) {
 }
 ```
 
+### Go
+
+> 源码：[1674 Minimum Moves to Make Array Complementary.go](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-make-array-complementary/description/
+
+func minMoves(nums []int, limit int) int {
+	n := len(nums)
+	d := make([]int, 2*limit+2)
+	for i := 0; i < n/2; i++ {
+		x, y := nums[i], nums[n-1-i]
+		if x > y {
+			x, y = y, x
+		}
+		d[2] += 2
+		d[x+1] -= 2
+		d[x+1] += 1
+		d[x+y] -= 1
+		d[x+y+1] += 1
+		d[y+limit+1] -= 1
+		d[y+limit+1] += 2
+	}
+	ans, s := n, 0
+	for _, x := range d[2:] {
+		s += x
+		ans = min(ans, s)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1674 Minimum Moves to Make Array Complementary.rs](./1674%20Minimum%20Moves%20to%20Make%20Array%20Complementary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-make-array-complementary/description/
+
+impl Solution {
+    pub fn min_moves(nums: Vec<i32>, limit: i32) -> i32 {
+        let limit = limit.cast_unsigned() as usize;
+        let mut diffs = vec![0; limit * 2 + 1].into_boxed_slice();
+        let (left, right) = nums.split_at(nums.len() / 2);
+
+        for (&x, &y) in left.iter().zip(right.iter().rev()) {
+            let (x, y) = (x.cast_unsigned() as usize, y.cast_unsigned() as usize);
+            let (min, max) = if y < x { (y, x) } else { (x, y) };
+
+            diffs[min] -= 1;
+            diffs[min + max - 1] -= 1;
+            diffs[min + max] += 1;
+            diffs[max + limit] += 1;
+        }
+
+        let mut moves = nums.len() as i32;
+        let mut result = moves;
+
+        for &diff in &diffs[1..] {
+            moves += diff;
+            result = result.min(moves);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1674](https://leetcode.cn/problems/minimum-moves-to-make-array-complementary/description/) · [LeetCode #1674](https://leetcode.com/problems/minimum-moves-to-make-array-complementary/description/)。

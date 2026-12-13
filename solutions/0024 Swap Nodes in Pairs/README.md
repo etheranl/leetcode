@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/swap-nodes-in-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-nodes-in-pairs/description/) · [源码文件](./24%20Swap%20Nodes%20in%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/swap-nodes-in-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-nodes-in-pairs/description/) | 源码：[JavaScript](./24%20Swap%20Nodes%20in%20Pairs.js) · [Go](./24%20Swap%20Nodes%20in%20Pairs.go) · [Rust](./24%20Swap%20Nodes%20in%20Pairs.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[24 Swap Nodes in Pairs.js](./24%20Swap%20Nodes%20in%20Pairs.js)
 
 ```javascript
@@ -128,9 +130,77 @@ var swapPairs = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[24 Swap Nodes in Pairs.go](./24%20Swap%20Nodes%20in%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/swap-nodes-in-pairs/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func swapPairs(head *ListNode) *ListNode {
+	if head == nil || head.Next == nil {
+		return head
+	}
+	t := swapPairs(head.Next.Next)
+	p := head.Next
+	p.Next = head
+	head.Next = t
+	return p
+}
+```
+
+### Rust
+
+> 源码：[24 Swap Nodes in Pairs.rs](./24%20Swap%20Nodes%20in%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/swap-nodes-in-pairs/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn swap_pairs(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut dummy = Some(Box::new(ListNode { val: 0, next: head }));
+        let mut cur = dummy.as_mut().unwrap();
+        while cur.next.is_some() && cur.next.as_ref().unwrap().next.is_some() {
+            cur.next = {
+                let mut b = cur.next.as_mut().unwrap().next.take();
+                cur.next.as_mut().unwrap().next = b.as_mut().unwrap().next.take();
+                let a = cur.next.take();
+                b.as_mut().unwrap().next = a;
+                b
+            };
+            cur = cur.next.as_mut().unwrap().next.as_mut().unwrap();
+        }
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #24](https://leetcode.cn/problems/swap-nodes-in-pairs/description/) · [LeetCode #24](https://leetcode.com/problems/swap-nodes-in-pairs/description/)。

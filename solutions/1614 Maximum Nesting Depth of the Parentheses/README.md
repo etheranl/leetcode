@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-nesting-depth-of-the-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/description/) · [源码文件](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-nesting-depth-of-the-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/description/) | 源码：[JavaScript](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.js) · [Go](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.go) · [Rust](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1614 Maximum Nesting Depth of the Parentheses.js](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.js)
 
 ```javascript
@@ -131,9 +133,54 @@ var maxDepth = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1614 Maximum Nesting Depth of the Parentheses.go](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/description/
+
+func maxDepth(s string) (ans int) {
+	d := 0
+	for _, c := range s {
+		if c == '(' {
+			d++
+			ans = max(ans, d)
+		} else if c == ')' {
+			d--
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1614 Maximum Nesting Depth of the Parentheses.rs](./1614%20Maximum%20Nesting%20Depth%20of%20the%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/description/
+
+impl Solution {
+    pub fn max_depth(s: String) -> i32 {
+        let mut ans = 0;
+        let mut d = 0;
+        for c in s.chars() {
+            if c == '(' {
+                d += 1;
+                ans = ans.max(d);
+            } else if c == ')' {
+                d -= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1614](https://leetcode.cn/problems/maximum-nesting-depth-of-the-parentheses/description/) · [LeetCode #1614](https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/description/)。

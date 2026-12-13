@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/integer-break/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-break/description/) · [源码文件](./343%20Integer%20Break.js)
+> [力扣中文题面](https://leetcode.cn/problems/integer-break/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-break/description/) | 源码：[JavaScript](./343%20Integer%20Break.js) · [Go](./343%20Integer%20Break.go) · [Rust](./343%20Integer%20Break.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[343 Integer Break.js](./343%20Integer%20Break.js)
 
 ```javascript
@@ -123,9 +125,50 @@ var integerBreak = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[343 Integer Break.go](./343%20Integer%20Break.go)
+
+```go
+// @desc see:https://leetcode.com/problems/integer-break/description/
+
+func integerBreak(n int) int {
+	f := make([]int, n+1)
+	f[1] = 1
+	for i := 2; i <= n; i++ {
+		for j := 1; j < i; j++ {
+			f[i] = max(max(f[i], f[i-j]*j), (i-j)*j)
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[343 Integer Break.rs](./343%20Integer%20Break.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/integer-break/description/
+
+impl Solution {
+    pub fn integer_break(n: i32) -> i32 {
+        let n = n as usize;
+        let mut f = vec![0; n + 1];
+        f[1] = 1;
+        for i in 2..=n {
+            for j in 1..i {
+                f[i] = f[i].max(f[i - j] * j).max((i - j) * j);
+            }
+        }
+        f[n] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #343](https://leetcode.cn/problems/integer-break/description/) · [LeetCode #343](https://leetcode.com/problems/integer-break/description/)。

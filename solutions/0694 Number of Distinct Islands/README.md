@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`矩阵`、`排序`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-islands/description/) · [源码文件](./694%20Number%20of%20Distinct%20Islands.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-distinct-islands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-distinct-islands/description/) | 源码：[JavaScript](./694%20Number%20of%20Distinct%20Islands.js) · [Go](./694%20Number%20of%20Distinct%20Islands.go) · [Rust](./694%20Number%20of%20Distinct%20Islands.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[694 Number of Distinct Islands.js](./694%20Number%20of%20Distinct%20Islands.js)
 
 ```javascript
@@ -125,9 +127,108 @@ function numDistinctIslands(grid) {
 }
 ```
 
+### Go
+
+> 源码：[694 Number of Distinct Islands.go](./694%20Number%20of%20Distinct%20Islands.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-distinct-islands/description/
+
+func numDistinctIslands(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	paths := map[string]bool{}
+	path := []byte{}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j, k int)
+	dfs = func(i, j, k int) {
+		grid[i][j] = 0
+		path = append(path, byte(k))
+		for h := 1; h < 5; h++ {
+			x, y := i+dirs[h-1], j+dirs[h]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 {
+				dfs(x, y, h)
+			}
+		}
+		path = append(path, byte(k))
+	}
+	for i, row := range grid {
+		for j, x := range row {
+			if x == 1 {
+				dfs(i, j, 0)
+				paths[string(path)] = true
+				path = path[:0]
+			}
+		}
+	}
+	return len(paths)
+}
+```
+
+### Rust
+
+> 源码：[694 Number of Distinct Islands.rs](./694%20Number%20of%20Distinct%20Islands.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-distinct-islands/description/
+
+use std::collections::HashSet;
+
+#[derive(Hash, PartialEq, Eq, Debug)]
+enum Direction {
+    Up,
+    Right,
+    Down,
+    Left,
+    Back,
+}
+
+type Island = Vec<Direction>;
+
+impl Solution {
+    pub fn num_distinct_islands(mut grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let m = grid[0].len();
+        let mut hs: HashSet<Island> = HashSet::new();
+        for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == 1 {
+                    let mut island: Island = vec![];
+                    Self::dfs(i, j, &mut grid, &mut island, n, m);
+                    hs.insert(island);
+                }
+            }
+        }
+        hs.len() as i32
+    }
+
+    fn dfs(i: usize, j: usize, grid: &mut Vec<Vec<i32>>, island: &mut Island, n: usize, m: usize) {
+        use Direction::*;
+        grid[i][j] = 0;
+        if i > 0 && grid[i - 1][j] == 1 {
+            island.push(Up);
+            Self::dfs(i - 1, j, grid, island, n, m);
+        }
+        if j > 0 && grid[i][j - 1] == 1 {
+            island.push(Left);
+            Self::dfs(i, j - 1, grid, island, n, m);
+        }
+        if i + 1 < n && grid[i + 1][j] == 1 {
+            island.push(Down);
+            Self::dfs(i + 1, j, grid, island, n, m);
+        }
+        if j + 1 < m && grid[i][j + 1] == 1 {
+            island.push(Right);
+            Self::dfs(i, j + 1, grid, island, n, m);
+        }
+        island.push(Back);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #694](https://leetcode.cn/problems/number-of-distinct-islands/description/) · [LeetCode #694](https://leetcode.com/problems/number-of-distinct-islands/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix/description/) · [源码文件](./54%20Spiral%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/spiral-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/spiral-matrix/description/) | 源码：[JavaScript](./54%20Spiral%20Matrix.js) · [Go](./54%20Spiral%20Matrix.go) · [Rust](./54%20Spiral%20Matrix.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[54 Spiral Matrix.js](./54%20Spiral%20Matrix.js)
 
 ```javascript
@@ -114,9 +116,74 @@ var spiralOrder = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[54 Spiral Matrix.go](./54%20Spiral%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/spiral-matrix/description/
+
+func spiralOrder(matrix [][]int) (ans []int) {
+	m, n := len(matrix), len(matrix[0])
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	dirs := [5]int{0, 1, 0, -1, 0}
+	i, j, k := 0, 0, 0
+	for h := m * n; h > 0; h-- {
+		ans = append(ans, matrix[i][j])
+		vis[i][j] = true
+		x, y := i+dirs[k], j+dirs[k+1]
+		if x < 0 || x >= m || y < 0 || y >= n || vis[x][y] {
+			k = (k + 1) % 4
+		}
+		i, j = i+dirs[k], j+dirs[k+1]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[54 Spiral Matrix.rs](./54%20Spiral%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/spiral-matrix/description/
+
+impl Solution {
+    pub fn spiral_order(matrix: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = matrix.len();
+        let n = matrix[0].len();
+        let mut dirs = vec![0, 1, 0, -1, 0];
+        let mut vis = vec![vec![false; n]; m];
+        let mut i = 0;
+        let mut j = 0;
+        let mut k = 0;
+        let mut ans = Vec::new();
+
+        for _ in 0..(m * n) {
+            ans.push(matrix[i][j]);
+            vis[i][j] = true;
+            let x = i as i32 + dirs[k] as i32;
+            let y = j as i32 + dirs[k + 1] as i32;
+
+            if x < 0 || x >= m as i32 || y < 0 || y >= n as i32 || vis[x as usize][y as usize] {
+                k = (k + 1) % 4;
+            }
+
+            i = (i as i32 + dirs[k] as i32) as usize;
+            j = (j as i32 + dirs[k + 1] as i32) as usize;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #54](https://leetcode.cn/problems/spiral-matrix/description/) · [LeetCode #54](https://leetcode.com/problems/spiral-matrix/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distance-to-a-cycle-in-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distance-to-a-cycle-in-undirected-graph/description/) · [源码文件](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/distance-to-a-cycle-in-undirected-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distance-to-a-cycle-in-undirected-graph/description/) | 源码：[JavaScript](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.js) · [Go](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.go) · [Rust](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2204 Distance to a Cycle in Undirected Graph.js](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.js)
 
 ```javascript
@@ -177,9 +179,109 @@ function distanceToCycle(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2204 Distance to a Cycle in Undirected Graph.go](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distance-to-a-cycle-in-undirected-graph/description/
+
+func distanceToCycle(n int, edges [][]int) []int {
+	g := make([]map[int]bool, n)
+	for i := range g {
+		g[i] = map[int]bool{}
+	}
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a][b] = true
+		g[b][a] = true
+	}
+	q := []int{}
+	for i := 0; i < n; i++ {
+		if len(g[i]) == 1 {
+			q = append(q, i)
+		}
+	}
+	f := make([]int, n)
+	seq := []int{}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		seq = append(seq, i)
+		for j := range g[i] {
+			delete(g[j], i)
+			f[i] = j
+			if len(g[j]) == 1 {
+				q = append(q, j)
+			}
+		}
+		g[i] = map[int]bool{}
+	}
+	ans := make([]int, n)
+	for k := len(seq) - 1; k >= 0; k-- {
+		i := seq[k]
+		ans[i] = ans[f[i]] + 1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2204 Distance to a Cycle in Undirected Graph.rs](./2204%20Distance%20to%20a%20Cycle%20in%20Undirected%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distance-to-a-cycle-in-undirected-graph/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn distance_to_cycle(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        let mut deg = vec![0usize; n];
+        for e in &edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+            deg[a] += 1;
+            deg[b] += 1;
+        }
+        let mut q = VecDeque::new();
+        let mut removed = vec![false; n];
+        for i in 0..n {
+            if deg[i] == 1 {
+                q.push_back(i);
+                removed[i] = true;
+            }
+        }
+        let mut f = vec![0usize; n];
+        let mut seq = Vec::new();
+        while let Some(i) = q.pop_front() {
+            seq.push(i);
+            for &j in &g[i] {
+                if !removed[j] {
+                    f[i] = j;
+                    deg[j] -= 1;
+                    if deg[j] == 1 {
+                        removed[j] = true;
+                        q.push_back(j);
+                    }
+                }
+            }
+        }
+        let mut ans = vec![0i32; n];
+        for &i in seq.iter().rev() {
+            ans[i] = ans[f[i]] + 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2204](https://leetcode.cn/problems/distance-to-a-cycle-in-undirected-graph/description/) · [LeetCode #2204](https://leetcode.com/problems/distance-to-a-cycle-in-undirected-graph/description/)。

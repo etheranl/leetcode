@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-cyclic-partition-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-cyclic-partition-score/description/) · [源码文件](./3743%20Maximize%20Cyclic%20Partition%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-cyclic-partition-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-cyclic-partition-score/description/) | 源码：[JavaScript](./3743%20Maximize%20Cyclic%20Partition%20Score.js) · [Go](./3743%20Maximize%20Cyclic%20Partition%20Score.go) · [Rust](./3743%20Maximize%20Cyclic%20Partition%20Score.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3743 Maximize Cyclic Partition Score.js](./3743%20Maximize%20Cyclic%20Partition%20Score.js)
 
 ```javascript
@@ -155,10 +157,120 @@ var maximumScore = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3743 Maximize Cyclic Partition Score.go](./3743%20Maximize%20Cyclic%20Partition%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-cyclic-partition-score/description/
+
+import "math"
+
+func maximumScore(nums []int, k int) int64 {
+	n := len(nums)
+	limit := min(k, n>>1)
+	if limit == 0 {
+		return 0
+	}
+
+	const negInf = int64(math.MinInt64 / 4)
+	solve := func(base int) int64 {
+		dp := make([]int64, n+1)
+		newDp := make([]int64, n+1)
+		var result int64
+		for i := 0; i < limit; i++ {
+			for idx := range newDp {
+				newDp[idx] = negInf
+			}
+			x, y := negInf, negInf
+			for j := i; j < n; j++ {
+				v := int64(nums[(base+j)%n])
+				d := dp[j]
+				if d-v > x {
+					x = d - v
+				}
+				if d+v > y {
+					y = d + v
+				}
+				best := newDp[j]
+				if x+v > best {
+					best = x + v
+				}
+				if y-v > best {
+					best = y - v
+				}
+				newDp[j+1] = best
+			}
+			dp, newDp = newDp, dp
+			if dp[n] > result {
+				result = dp[n]
+			}
+		}
+		return result
+	}
+
+	minIdx := 0
+	for i := 1; i < n; i++ {
+		if nums[i] < nums[minIdx] {
+			minIdx = i
+		}
+	}
+	return max(solve(minIdx), solve((minIdx+1)%n))
+}
+```
+
+### Rust
+
+> 源码：[3743 Maximize Cyclic Partition Score.rs](./3743%20Maximize%20Cyclic%20Partition%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-cyclic-partition-score/description/
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let limit = (k as usize).min(n / 2);
+        if limit == 0 {
+            return 0;
+        }
+
+        const NEG_INF: i64 = i64::MIN / 4;
+        let solve = |base: usize| -> i64 {
+            let mut dp = vec![0i64; n + 1];
+            let mut new_dp = vec![0i64; n + 1];
+            let mut result = 0i64;
+            for i in 0..limit {
+                new_dp.fill(NEG_INF);
+                let mut x = NEG_INF;
+                let mut y = NEG_INF;
+                for j in i..n {
+                    let v = nums[(base + j) % n] as i64;
+                    let d = dp[j];
+                    x = x.max(d - v);
+                    y = y.max(d + v);
+                    new_dp[j + 1] = new_dp[j].max(x + v).max(y - v);
+                }
+                std::mem::swap(&mut dp, &mut new_dp);
+                result = result.max(dp[n]);
+            }
+            result
+        };
+
+        let mut min_idx = 0;
+        for i in 1..n {
+            if nums[i] < nums[min_idx] {
+                min_idx = i;
+            }
+        }
+        solve(min_idx).max(solve((min_idx + 1) % n))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3743](https://leetcode.cn/problems/maximize-cyclic-partition-score/description/) · [LeetCode #3743](https://leetcode.com/problems/maximize-cyclic-partition-score/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-points-with-distance-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-points-with-distance-k/description/) · [源码文件](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-points-with-distance-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-points-with-distance-k/description/) | 源码：[JavaScript](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.js) · [Go](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.go) · [Rust](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2857 Count Pairs of Points With Distance k.js](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.js)
 
 ```javascript
@@ -116,9 +118,57 @@ function countPairs(coordinates, k) {
 }
 ```
 
+### Go
+
+> 源码：[2857 Count Pairs of Points With Distance k.go](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-of-points-with-distance-k/description/
+
+func countPairs(coordinates [][]int, k int) (ans int) {
+	cnt := map[[2]int]int{}
+	for _, c := range coordinates {
+		x2, y2 := c[0], c[1]
+		for a := 0; a <= k; a++ {
+			b := k - a
+			x1, y1 := a^x2, b^y2
+			ans += cnt[[2]int{x1, y1}]
+		}
+		cnt[[2]int{x2, y2}]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2857 Count Pairs of Points With Distance k.rs](./2857%20Count%20Pairs%20of%20Points%20With%20Distance%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-of-points-with-distance-k/description/
+
+impl Solution {
+    // Credit: https://leetcode.com/problems/count-pairs-of-points-with-distance-k/solutions/4184117/just-a-runnable-solution-by-ssrlive-728s/
+    pub fn count_pairs(coordinates: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut hm = std::collections::HashMap::new();
+        let mut result = 0;
+
+        for c in &coordinates {
+            for kx in 0..=k {
+                result += *hm.get(&(c[0] ^ kx, c[1] ^ (k - kx))).unwrap_or(&0);
+            }
+            *hm.entry((c[0], c[1])).or_insert(0) += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2857](https://leetcode.cn/problems/count-pairs-of-points-with-distance-k/description/) · [LeetCode #2857](https://leetcode.com/problems/count-pairs-of-points-with-distance-k/description/)。

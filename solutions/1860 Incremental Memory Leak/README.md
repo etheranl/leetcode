@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/incremental-memory-leak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/incremental-memory-leak/description/) · [源码文件](./1860%20Incremental%20Memory%20Leak.js)
+> [力扣中文题面](https://leetcode.cn/problems/incremental-memory-leak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/incremental-memory-leak/description/) | 源码：[JavaScript](./1860%20Incremental%20Memory%20Leak.js) · [Go](./1860%20Incremental%20Memory%20Leak.go) · [Rust](./1860%20Incremental%20Memory%20Leak.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1860 Incremental Memory Leak.js](./1860%20Incremental%20Memory%20Leak.js)
 
 ```javascript
@@ -126,9 +128,64 @@ var memLeak = function (memory1, memory2) {
 };
 ```
 
+### Go
+
+> 源码：[1860 Incremental Memory Leak.go](./1860%20Incremental%20Memory%20Leak.go)
+
+```go
+// @desc see:https://leetcode.com/problems/incremental-memory-leak/description/
+
+func memLeak(memory1 int, memory2 int) []int {
+	i := 1
+	for ; i <= memory1 || i <= memory2; i++ {
+		if memory1 >= memory2 {
+			memory1 -= i
+		} else {
+			memory2 -= i
+		}
+	}
+	return []int{i, memory1, memory2}
+}
+```
+
+### Rust
+
+> 源码：[1860 Incremental Memory Leak.rs](./1860%20Incremental%20Memory%20Leak.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/incremental-memory-leak/description/
+
+impl Solution {
+    pub fn mem_leak(memory1: i32, memory2: i32) -> Vec<i32> {
+        let mut memory1 = memory1;
+        let mut memory2 = memory2;
+        let mut time = 1;
+
+        loop {
+            if memory1 < memory2 {
+                if time <= memory2 {
+                    memory2 -= time;
+                } else {
+                    break;
+                }
+            } else if time <= memory1 {
+                memory1 -= time;
+            } else {
+                break;
+            }
+
+            time += 1;
+        }
+
+        vec![time, memory1, memory2]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1860](https://leetcode.cn/problems/incremental-memory-leak/description/) · [LeetCode #1860](https://leetcode.com/problems/incremental-memory-leak/description/)。

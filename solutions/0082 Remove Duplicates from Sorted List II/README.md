@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/) · [源码文件](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/) | 源码：[JavaScript](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.js) · [Go](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.go) · [Rust](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[82 Remove Duplicates from Sorted List II.js](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.js)
 
 ```javascript
@@ -124,9 +126,85 @@ var deleteDuplicates = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[82 Remove Duplicates from Sorted List II.go](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func deleteDuplicates(head *ListNode) *ListNode {
+	dummy := &ListNode{Next: head}
+	pre, cur := dummy, head
+	for cur != nil {
+		for cur.Next != nil && cur.Next.Val == cur.Val {
+			cur = cur.Next
+		}
+		if pre.Next == cur {
+			pre = cur
+		} else {
+			pre.Next = cur.Next
+		}
+		cur = cur.Next
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[82 Remove Duplicates from Sorted List II.rs](./82%20Remove%20Duplicates%20from%20Sorted%20List%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn delete_duplicates(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut dummy = Some(Box::new(ListNode::new(101)));
+        let mut pev = dummy.as_mut().unwrap();
+        let mut cur = head;
+        let mut pre = 101;
+        while let Some(mut node) = cur {
+            cur = node.next.take();
+            if node.val == pre || (cur.is_some() && cur.as_ref().unwrap().val == node.val) {
+                pre = node.val;
+            } else {
+                pre = node.val;
+                pev.next = Some(node);
+                pev = pev.next.as_mut().unwrap();
+            }
+        }
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #82](https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/description/) · [LeetCode #82](https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/description/)。

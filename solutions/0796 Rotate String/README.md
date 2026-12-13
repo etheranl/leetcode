@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotate-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-string/description/) · [源码文件](./796%20Rotate%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotate-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-string/description/) | 源码：[JavaScript](./796%20Rotate%20String.js) · [Go](./796%20Rotate%20String.go) · [Rust](./796%20Rotate%20String.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[796 Rotate String.js](./796%20Rotate%20String.js)
 
 ```javascript
@@ -96,9 +98,35 @@ function rotateString(s, goal) {
 }
 ```
 
+### Go
+
+> 源码：[796 Rotate String.go](./796%20Rotate%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotate-string/description/
+
+func rotateString(s string, goal string) bool {
+	return len(s) == len(goal) && strings.Contains(s+s, goal)
+}
+```
+
+### Rust
+
+> 源码：[796 Rotate String.rs](./796%20Rotate%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotate-string/description/
+
+impl Solution {
+    pub fn rotate_string(s: String, goal: String) -> bool {
+        s.len() == goal.len() && (s.clone() + &s).contains(&goal)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #796](https://leetcode.cn/problems/rotate-string/description/) · [LeetCode #796](https://leetcode.com/problems/rotate-string/description/)。

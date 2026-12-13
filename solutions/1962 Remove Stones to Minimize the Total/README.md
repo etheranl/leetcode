@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-stones-to-minimize-the-total/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-stones-to-minimize-the-total/description/) · [源码文件](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-stones-to-minimize-the-total/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-stones-to-minimize-the-total/description/) | 源码：[JavaScript](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.js) · [Go](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.go) · [Rust](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1962 Remove Stones to Minimize the Total.js](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.js)
 
 ```javascript
@@ -176,9 +178,68 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1962 Remove Stones to Minimize the Total.go](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-stones-to-minimize-the-total/description/
+
+func minStoneSum(piles []int, k int) (ans int) {
+	pq := &hp{piles}
+	heap.Init(pq)
+	for ; k > 0; k-- {
+		x := pq.pop()
+		pq.push(x - x/2)
+	}
+	for pq.Len() > 0 {
+		ans += pq.pop()
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[1962 Remove Stones to Minimize the Total.rs](./1962%20Remove%20Stones%20to%20Minimize%20the%20Total.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-stones-to-minimize-the-total/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_stone_sum(piles: Vec<i32>, k: i32) -> i32 {
+        let mut queue = BinaryHeap::from(piles);
+
+        for _ in 0..k {
+            let num = &mut *queue.peek_mut().unwrap();
+
+            *num = (*num + 1) / 2;
+        }
+
+        queue.iter().sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1962](https://leetcode.cn/problems/remove-stones-to-minimize-the-total/description/) · [LeetCode #1962](https://leetcode.com/problems/remove-stones-to-minimize-the-total/description/)。

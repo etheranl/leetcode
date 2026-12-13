@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`链表`、`双向链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-authentication-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-authentication-manager/description/) · [源码文件](./1797%20Design%20Authentication%20Manager.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-authentication-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-authentication-manager/description/) | 源码：[JavaScript](./1797%20Design%20Authentication%20Manager.js) · [Go](./1797%20Design%20Authentication%20Manager.go) · [Rust](./1797%20Design%20Authentication%20Manager.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1797 Design Authentication Manager.js](./1797%20Design%20Authentication%20Manager.js)
 
 ```javascript
@@ -150,9 +152,100 @@ class AuthenticationManager {
 }
 ```
 
+### Go
+
+> 源码：[1797 Design Authentication Manager.go](./1797%20Design%20Authentication%20Manager.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-authentication-manager/description/
+
+type AuthenticationManager struct {
+	t int
+	d map[string]int
+}
+
+func Constructor(timeToLive int) AuthenticationManager {
+	return AuthenticationManager{timeToLive, map[string]int{}}
+}
+
+func (this *AuthenticationManager) Generate(tokenId string, currentTime int) {
+	this.d[tokenId] = currentTime + this.t
+}
+
+func (this *AuthenticationManager) Renew(tokenId string, currentTime int) {
+	if v, ok := this.d[tokenId]; !ok || v <= currentTime {
+		return
+	}
+	this.Generate(tokenId, currentTime)
+}
+
+func (this *AuthenticationManager) CountUnexpiredTokens(currentTime int) int {
+	ans := 0
+	for _, exp := range this.d {
+		if exp > currentTime {
+			ans++
+		}
+	}
+	return ans
+}
+
+/**
+ * Your AuthenticationManager object will be instantiated and called as such:
+ * obj := Constructor(timeToLive);
+ * obj.Generate(tokenId,currentTime);
+ * obj.Renew(tokenId,currentTime);
+ * param_3 := obj.CountUnexpiredTokens(currentTime);
+ */
+```
+
+### Rust
+
+> 源码：[1797 Design Authentication Manager.rs](./1797%20Design%20Authentication%20Manager.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-authentication-manager/description/
+
+use std::collections::HashMap;
+struct AuthenticationManager {
+    time_to_live: i32,
+    map: HashMap<String, i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl AuthenticationManager {
+    fn new(timeToLive: i32) -> Self {
+        Self {
+            time_to_live: timeToLive,
+            map: HashMap::new(),
+        }
+    }
+
+    fn generate(&mut self, token_id: String, current_time: i32) {
+        self.map.insert(token_id, current_time + self.time_to_live);
+    }
+
+    fn renew(&mut self, token_id: String, current_time: i32) {
+        if self.map.get(&token_id).unwrap_or(&0) <= &current_time {
+            return;
+        }
+        self.map.insert(token_id, current_time + self.time_to_live);
+    }
+
+    fn count_unexpired_tokens(&self, current_time: i32) -> i32 {
+        self.map
+            .values()
+            .filter(|&time| *time > current_time)
+            .count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1797](https://leetcode.cn/problems/design-authentication-manager/description/) · [LeetCode #1797](https://leetcode.com/problems/design-authentication-manager/description/)。

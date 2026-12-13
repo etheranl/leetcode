@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-buy-tickets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-buy-tickets/description/) · [源码文件](./2073%20Time%20Needed%20to%20Buy%20Tickets.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-buy-tickets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-buy-tickets/description/) | 源码：[JavaScript](./2073%20Time%20Needed%20to%20Buy%20Tickets.js) · [Go](./2073%20Time%20Needed%20to%20Buy%20Tickets.go) · [Rust](./2073%20Time%20Needed%20to%20Buy%20Tickets.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2073 Time Needed to Buy Tickets.js](./2073%20Time%20Needed%20to%20Buy%20Tickets.js)
 
 ```javascript
@@ -133,9 +135,56 @@ function timeRequiredToBuy(tickets, k) {
 }
 ```
 
+### Go
+
+> 源码：[2073 Time Needed to Buy Tickets.go](./2073%20Time%20Needed%20to%20Buy%20Tickets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-needed-to-buy-tickets/description/
+
+func timeRequiredToBuy(tickets []int, k int) (ans int) {
+	for i, x := range tickets {
+		t := tickets[k]
+		if i > k {
+			t--
+		}
+		ans += min(x, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2073 Time Needed to Buy Tickets.rs](./2073%20Time%20Needed%20to%20Buy%20Tickets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-needed-to-buy-tickets/description/
+
+impl Solution {
+    pub fn time_required_to_buy(tickets: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned() as usize;
+        let mut result = 0;
+        let target = tickets[k];
+        let (left, right) = tickets.split_at(k + 1);
+
+        for &num in left {
+            result += num.min(target);
+        }
+
+        for &num in right {
+            result += num.min(target - 1);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2073](https://leetcode.cn/problems/time-needed-to-buy-tickets/description/) · [LeetCode #2073](https://leetcode.com/problems/time-needed-to-buy-tickets/description/)。

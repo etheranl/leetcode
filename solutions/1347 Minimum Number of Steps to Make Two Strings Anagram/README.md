@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/) · [源码文件](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/) | 源码：[JavaScript](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.js) · [Go](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.go) · [Rust](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1347 Minimum Number of Steps to Make Two Strings Anagram.js](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.js)
 
 ```javascript
@@ -128,9 +130,64 @@ var minSteps = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[1347 Minimum Number of Steps to Make Two Strings Anagram.go](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/
+
+func minSteps(s string, t string) (ans int) {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	for _, c := range t {
+		cnt[c-'a']--
+		if cnt[c-'a'] < 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1347 Minimum Number of Steps to Make Two Strings Anagram.rs](./1347%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/
+
+impl Solution {
+    fn count_letters(s: String) -> [u16; 26] {
+        let mut result = [0; 26];
+
+        for c in s.into_bytes() {
+            result[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        result
+    }
+
+    pub fn min_steps(s: String, t: String) -> i32 {
+        let s_counts = Self::count_letters(s);
+        let t_counts = Self::count_letters(t);
+        let mut result = 0;
+
+        for (&left, &right) in s_counts.iter().zip(&t_counts) {
+            result += right.saturating_sub(left);
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1347](https://leetcode.cn/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/) · [LeetCode #1347](https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/description/)。

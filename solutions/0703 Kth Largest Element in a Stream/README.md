@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`设计`、`二叉搜索树`、`二叉树`、`数据流`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-largest-element-in-a-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-element-in-a-stream/description/) · [源码文件](./703%20Kth%20Largest%20Element%20in%20a%20Stream.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-largest-element-in-a-stream/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-element-in-a-stream/description/) | 源码：[JavaScript](./703%20Kth%20Largest%20Element%20in%20a%20Stream.js) · [Go](./703%20Kth%20Largest%20Element%20in%20a%20Stream.go) · [Rust](./703%20Kth%20Largest%20Element%20in%20a%20Stream.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[703 Kth Largest Element in a Stream.js](./703%20Kth%20Largest%20Element%20in%20a%20Stream.js)
 
 ```javascript
@@ -206,9 +208,108 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[703 Kth Largest Element in a Stream.go](./703%20Kth%20Largest%20Element%20in%20a%20Stream.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-largest-element-in-a-stream/description/
+
+type KthLargest struct {
+	k    int
+	minQ hp
+}
+
+func Constructor(k int, nums []int) KthLargest {
+	minQ := hp{}
+	this := KthLargest{k, minQ}
+	for _, x := range nums {
+		this.Add(x)
+	}
+	return this
+}
+
+func (this *KthLargest) Add(val int) int {
+	heap.Push(&this.minQ, val)
+	if this.minQ.Len() > this.k {
+		heap.Pop(&this.minQ)
+	}
+	return this.minQ.IntSlice[0]
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Pop() interface{} {
+	old := h.IntSlice
+	n := len(old)
+	x := old[n-1]
+	h.IntSlice = old[0 : n-1]
+	return x
+}
+func (h *hp) Push(x interface{}) {
+	h.IntSlice = append(h.IntSlice, x.(int))
+}
+
+/**
+ * Your KthLargest object will be instantiated and called as such:
+ * obj := Constructor(k, nums);
+ * param_1 := obj.Add(val);
+ */
+```
+
+### Rust
+
+> 源码：[703 Kth Largest Element in a Stream.rs](./703%20Kth%20Largest%20Element%20in%20a%20Stream.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-largest-element-in-a-stream/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::BinaryHeap;
+
+pub struct KthLargest {
+    heap: BinaryHeap<Reverse<i32>>,
+}
+
+impl KthLargest {
+    fn new(k: i32, nums: Vec<i32>) -> Self {
+        let k = k.cast_unsigned() as usize;
+        let mut nums = nums;
+
+        match nums.len().cmp(&k) {
+            Ordering::Less => nums.push(i32::MIN),
+            Ordering::Equal => {}
+            Ordering::Greater => {
+                nums.select_nth_unstable_by_key(k - 1, |&x| Reverse(x));
+                nums.truncate(k);
+            }
+        }
+
+        Self {
+            heap: nums.into_iter().map(Reverse).collect(),
+        }
+    }
+
+    fn add(&mut self, val: i32) -> i32 {
+        let heap = &mut self.heap;
+        let mut top = heap.peek_mut().unwrap();
+
+        if val > top.0 {
+            top.0 = val;
+        }
+
+        drop(top);
+
+        heap.peek().unwrap().0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #703](https://leetcode.cn/problems/kth-largest-element-in-a-stream/description/) · [LeetCode #703](https://leetcode.com/problems/kth-largest-element-in-a-stream/description/)。

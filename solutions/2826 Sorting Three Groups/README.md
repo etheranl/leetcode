@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sorting-three-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorting-three-groups/description/) · [源码文件](./2826%20Sorting%20Three%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/sorting-three-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorting-three-groups/description/) | 源码：[JavaScript](./2826%20Sorting%20Three%20Groups.js) · [Go](./2826%20Sorting%20Three%20Groups.go) · [Rust](./2826%20Sorting%20Three%20Groups.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2826 Sorting Three Groups.js](./2826%20Sorting%20Three%20Groups.js)
 
 ```javascript
@@ -125,9 +127,69 @@ function minimumOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2826 Sorting Three Groups.go](./2826%20Sorting%20Three%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sorting-three-groups/description/
+
+func minimumOperations(nums []int) int {
+	f := make([]int, 3)
+	for _, x := range nums {
+		g := make([]int, 3)
+		if x == 1 {
+			g[0] = f[0]
+			g[1] = min(f[0], f[1]) + 1
+			g[2] = min(f[0], min(f[1], f[2])) + 1
+		} else if x == 2 {
+			g[0] = f[0] + 1
+			g[1] = min(f[0], f[1])
+			g[2] = min(f[0], min(f[1], f[2])) + 1
+		} else {
+			g[0] = f[0] + 1
+			g[1] = min(f[0], f[1]) + 1
+			g[2] = min(f[0], min(f[1], f[2]))
+		}
+		f = g
+	}
+	return min(f[0], min(f[1], f[2]))
+}
+```
+
+### Rust
+
+> 源码：[2826 Sorting Three Groups.rs](./2826%20Sorting%20Three%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sorting-three-groups/description/
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>) -> i32 {
+        let mut max_length_1 = 0;
+        let mut max_length_2 = 0;
+        let mut max_length_3 = 0;
+        let n = nums.len() as u32;
+
+        for num in nums {
+            match num {
+                1 => max_length_1 += 1,
+                2 => max_length_2 = u32::max(max_length_1, max_length_2) + 1,
+                _ => max_length_3 = u32::max(u32::max(max_length_1, max_length_2), max_length_3) + 1,
+            }
+        }
+
+        let max_length = u32::max(u32::max(max_length_1, max_length_2), max_length_3);
+
+        (n - max_length) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2826](https://leetcode.cn/problems/sorting-three-groups/description/) · [LeetCode #2826](https://leetcode.com/problems/sorting-three-groups/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shuffle-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shuffle-the-array/description/) · [源码文件](./1470%20Shuffle%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/shuffle-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shuffle-the-array/description/) | 源码：[JavaScript](./1470%20Shuffle%20the%20Array.js) · [Go](./1470%20Shuffle%20the%20Array.go) · [Rust](./1470%20Shuffle%20the%20Array.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1470 Shuffle the Array.js](./1470%20Shuffle%20the%20Array.js)
 
 ```javascript
@@ -104,9 +106,45 @@ function shuffle(nums, n) {
 }
 ```
 
+### Go
+
+> 源码：[1470 Shuffle the Array.go](./1470%20Shuffle%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shuffle-the-array/description/
+
+func shuffle(nums []int, n int) (ans []int) {
+	for i := 0; i < n; i++ {
+		ans = append(ans, nums[i])
+		ans = append(ans, nums[i+n])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1470 Shuffle the Array.rs](./1470%20Shuffle%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shuffle-the-array/description/
+
+impl Solution {
+    pub fn shuffle(nums: Vec<i32>, n: i32) -> Vec<i32> {
+        let n = n as usize;
+        let mut ans = Vec::new();
+        for i in 0..n {
+            ans.push(nums[i]);
+            ans.push(nums[i + n]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1470](https://leetcode.cn/problems/shuffle-the-array/description/) · [LeetCode #1470](https://leetcode.com/problems/shuffle-the-array/description/)。

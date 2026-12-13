@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/match-alphanumerical-pattern-in-matrix-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/match-alphanumerical-pattern-in-matrix-i/description/) · [源码文件](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/match-alphanumerical-pattern-in-matrix-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/match-alphanumerical-pattern-in-matrix-i/description/) | 源码：[JavaScript](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.js) · [Go](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.go) · [Rust](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.rs)
 
 ## 题目描述
 
@@ -220,6 +220,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3078 Match Alphanumerical Pattern in Matrix I.js](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.js)
 
 ```javascript
@@ -276,9 +278,109 @@ function findPattern(board, pattern) {
 }
 ```
 
+### Go
+
+> 源码：[3078 Match Alphanumerical Pattern in Matrix I.go](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/match-alphanumerical-pattern-in-matrix-i/description/
+
+func findPattern(board [][]int, pattern []string) []int {
+	m, n := len(board), len(board[0])
+	r, c := len(pattern), len(pattern[0])
+	check := func(i, j int) bool {
+		d1 := [26]int{}
+		d2 := [10]int{}
+		for a := 0; a < r; a++ {
+			for b := 0; b < c; b++ {
+				x, y := i+a, j+b
+				if pattern[a][b] >= '0' && pattern[a][b] <= '9' {
+					v := int(pattern[a][b] - '0')
+					if v != board[x][y] {
+						return false
+					}
+				} else {
+					v := int(pattern[a][b] - 'a')
+					if d1[v] > 0 && d1[v]-1 != board[x][y] {
+						return false
+					}
+					if d2[board[x][y]] > 0 && d2[board[x][y]]-1 != v {
+						return false
+					}
+					d1[v] = board[x][y] + 1
+					d2[board[x][y]] = v + 1
+				}
+			}
+		}
+		return true
+	}
+	for i := 0; i < m-r+1; i++ {
+		for j := 0; j < n-c+1; j++ {
+			if check(i, j) {
+				return []int{i, j}
+			}
+		}
+	}
+	return []int{-1, -1}
+}
+```
+
+### Rust
+
+> 源码：[3078 Match Alphanumerical Pattern in Matrix I.rs](./3078%20Match%20Alphanumerical%20Pattern%20in%20Matrix%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/match-alphanumerical-pattern-in-matrix-i/description/
+
+impl Solution {
+    pub fn find_pattern(board: Vec<Vec<i32>>, pattern: Vec<String>) -> Vec<i32> {
+        let m = board.len();
+        let n = board[0].len();
+        let r = pattern.len();
+        let c = pattern[0].len();
+        let pat: Vec<&[u8]> = pattern.iter().map(|s| s.as_bytes()).collect();
+        let check = |i: usize, j: usize| -> bool {
+            let mut d1 = [-1i32; 26];
+            let mut d2 = [-1i32; 10];
+            for a in 0..r {
+                for b in 0..c {
+                    let cell = board[i + a][j + b];
+                    let ch = pat[a][b];
+                    if ch.is_ascii_digit() {
+                        if (ch - b'0') as i32 != cell {
+                            return false;
+                        }
+                    } else {
+                        let v = (ch - b'a') as usize;
+                        let cu = cell as usize;
+                        if d1[v] != -1 && d1[v] != cell {
+                            return false;
+                        }
+                        if d2[cu] != -1 && d2[cu] != v as i32 {
+                            return false;
+                        }
+                        d1[v] = cell;
+                        d2[cu] = v as i32;
+                    }
+                }
+            }
+            true
+        };
+        for i in 0..=m - r {
+            for j in 0..=n - c {
+                if check(i, j) {
+                    return vec![i as i32, j as i32];
+                }
+            }
+        }
+        vec![-1, -1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3078](https://leetcode.cn/problems/match-alphanumerical-pattern-in-matrix-i/description/) · [LeetCode #3078](https://leetcode.com/problems/match-alphanumerical-pattern-in-matrix-i/description/)。

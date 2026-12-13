@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`、`滑动窗口`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/) · [源码文件](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/) | 源码：[JavaScript](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.js) · [Go](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.go) · [Rust](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[632 Smallest Range Covering Elements from K Lists.js](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.js)
 
 ```javascript
@@ -145,9 +147,94 @@ var smallestRange = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[632 Smallest Range Covering Elements from K Lists.go](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/
+
+func smallestRange(nums [][]int) []int {
+	t := [][]int{}
+	for i, x := range nums {
+		for _, v := range x {
+			t = append(t, []int{v, i})
+		}
+	}
+	sort.Slice(t, func(i, j int) bool { return t[i][0] < t[j][0] })
+	ans := []int{-1000000, 1000000}
+	j := 0
+	cnt := map[int]int{}
+	for _, x := range t {
+		b, v := x[0], x[1]
+		cnt[v]++
+		for len(cnt) == len(nums) {
+			a, w := t[j][0], t[j][1]
+			x := b - a - (ans[1] - ans[0])
+			if x < 0 || (x == 0 && a < ans[0]) {
+				ans[0], ans[1] = a, b
+			}
+			cnt[w]--
+			if cnt[w] == 0 {
+				delete(cnt, w)
+			}
+			j++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[632 Smallest Range Covering Elements from K Lists.rs](./632%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/
+
+impl Solution {
+    pub fn smallest_range(nums: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut t = vec![];
+        for (i, x) in nums.iter().enumerate() {
+            for &v in x {
+                t.push((v, i));
+            }
+        }
+        t.sort_unstable();
+        let (mut ans, n) = (vec![-1000000, 1000000], nums.len());
+        let mut j = 0;
+        let mut cnt = std::collections::HashMap::new();
+
+        for (b, v) in t.iter() {
+            let (b, v) = (*b, *v);
+            if let Some(x) = cnt.get_mut(&v) {
+                *x += 1;
+            } else {
+                cnt.insert(v, 1);
+            }
+            while cnt.len() == n {
+                let (a, w) = t[j];
+                let x = b - a - (ans[1] - ans[0]);
+                if x < 0 || (x == 0 && a < ans[0]) {
+                    ans = vec![a, b];
+                }
+                if let Some(x) = cnt.get_mut(&w) {
+                    *x -= 1;
+                }
+                if cnt[&w] == 0 {
+                    cnt.remove(&w);
+                }
+                j += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #632](https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/description/) · [LeetCode #632](https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/)。

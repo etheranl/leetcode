@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/) · [源码文件](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/) | 源码：[JavaScript](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.js) · [Go](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.go) · [Rust](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1371 Find the Longest Substring Containing Vowels in Even Counts.js](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.js)
 
 ```javascript
@@ -132,9 +134,79 @@ function findTheLongestSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[1371 Find the Longest Substring Containing Vowels in Even Counts.go](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/
+
+func findTheLongestSubstring(s string) (ans int) {
+    vowels := "aeiou"
+    d := [32]int{}
+    for i := range d {
+        d[i] = 1 << 29
+    }
+    d[0] = 0
+    mask := 0
+    for i := 1; i <= len(s); i++ {
+        c := s[i-1]
+        for j := 0; j < 5; j++ {
+            if c == vowels[j] {
+                mask ^= 1 << j
+                break
+            }
+        }
+        ans = max(ans, i-d[mask])
+        d[mask] = min(d[mask], i)
+    }
+    return
+}
+```
+
+### Rust
+
+> 源码：[1371 Find the Longest Substring Containing Vowels in Even Counts.rs](./1371%20Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/
+
+impl Solution {
+    pub fn find_the_longest_substring(s: String) -> i32 {
+        let mut result = 0;
+        let mut cache = [0_u32; 32];
+        let mut state = 0;
+
+        cache[0] = 1;
+
+        for (i, c) in (2..).zip(s.bytes()) {
+            state ^= match c {
+                b'a' => 1 << 0,
+                b'e' => 1 << 1,
+                b'i' => 1 << 2,
+                b'o' => 1 << 3,
+                b'u' => 1 << 4,
+                _ => 0,
+            };
+
+            let first_index = &mut cache[state];
+
+            if *first_index == 0 {
+                *first_index = i;
+            } else {
+                result = result.max(i - *first_index);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1371](https://leetcode.cn/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/) · [LeetCode #1371](https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/description/)。

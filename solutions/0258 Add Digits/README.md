@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/add-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-digits/description/) · [源码文件](./258%20Add%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/add-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/add-digits/description/) | 源码：[JavaScript](./258%20Add%20Digits.js) · [Go](./258%20Add%20Digits.go) · [Rust](./258%20Add%20Digits.rs)
 
 ## 题目描述
 
@@ -67,6 +67,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[258 Add Digits.js](./258%20Add%20Digits.js)
 
 ```javascript
@@ -83,9 +85,38 @@ var addDigits = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[258 Add Digits.go](./258%20Add%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/add-digits/description/
+
+func addDigits(num int) int {
+	if num == 0 {
+		return 0
+	}
+	return (num-1)%9 + 1
+}
+```
+
+### Rust
+
+> 源码：[258 Add Digits.rs](./258%20Add%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/add-digits/description/
+
+impl Solution {
+    pub fn add_digits(mut num: i32) -> i32 {
+        ((num - 1) % 9) + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #258](https://leetcode.cn/problems/add-digits/description/) · [LeetCode #258](https://leetcode.com/problems/add-digits/description/)。

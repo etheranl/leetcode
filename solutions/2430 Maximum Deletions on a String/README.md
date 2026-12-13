@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-deletions-on-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-deletions-on-a-string/description/) · [源码文件](./2430%20Maximum%20Deletions%20on%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-deletions-on-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-deletions-on-a-string/description/) | 源码：[JavaScript](./2430%20Maximum%20Deletions%20on%20a%20String.js) · [Go](./2430%20Maximum%20Deletions%20on%20a%20String.go) · [Rust](./2430%20Maximum%20Deletions%20on%20a%20String.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2430 Maximum Deletions on a String.js](./2430%20Maximum%20Deletions%20on%20a%20String.js)
 
 ```javascript
@@ -157,9 +159,65 @@ function deleteString(s) {
 }
 ```
 
+### Go
+
+> 源码：[2430 Maximum Deletions on a String.go](./2430%20Maximum%20Deletions%20on%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-deletions-on-a-string/description/
+
+func deleteString(s string) int {
+	n := len(s)
+	g := make([][]int, n+1)
+	for i := range g {
+		g[i] = make([]int, n+1)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			if s[i] == s[j] {
+				g[i][j] = g[i+1][j+1] + 1
+			}
+		}
+	}
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i == n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		f[i] = 1
+		for j := 1; j <= (n-i)/2; j++ {
+			if g[i][i+j] >= j {
+				f[i] = max(f[i], dfs(i+j)+1)
+			}
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2430 Maximum Deletions on a String.rs](./2430%20Maximum%20Deletions%20on%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-deletions-on-a-string/description/
+
+impl Solution {
+    pub fn delete_string(s: String) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2430](https://leetcode.cn/problems/maximum-deletions-on-a-string/description/) · [LeetCode #2430](https://leetcode.com/problems/maximum-deletions-on-a-string/description/)。

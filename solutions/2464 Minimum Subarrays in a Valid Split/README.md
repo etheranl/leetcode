@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-subarrays-in-a-valid-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subarrays-in-a-valid-split/description/) · [源码文件](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-subarrays-in-a-valid-split/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subarrays-in-a-valid-split/description/) | 源码：[JavaScript](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.js) · [Go](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.go) · [Rust](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2464 Minimum Subarrays in a Valid Split.js](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.js)
 
 ```javascript
@@ -143,10 +145,99 @@ var validSubarraySplit = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2464 Minimum Subarrays in a Valid Split.go](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-subarrays-in-a-valid-split/description/
+
+func validSubarraySplit(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	var dfs func(int) int
+	const inf int = 0x3f3f3f3f
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] > 0 {
+			return f[i]
+		}
+		ans := inf
+		for j := i; j < n; j++ {
+			if gcd(nums[i], nums[j]) > 1 {
+				ans = min(ans, 1+dfs(j+1))
+			}
+		}
+		f[i] = ans
+		return ans
+	}
+	ans := dfs(0)
+	if ans < inf {
+		return ans
+	}
+	return -1
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2464 Minimum Subarrays in a Valid Split.rs](./2464%20Minimum%20Subarrays%20in%20a%20Valid%20Split.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-subarrays-in-a-valid-split/description/
+
+impl Solution {
+    pub fn valid_subarray_split(nums: Vec<i32>) -> i32 {
+        const INF: i32 = 0x3f3f_3f3f;
+        let n = nums.len();
+        let mut f = vec![-1i32; n];
+
+        fn gcd(mut a: i32, mut b: i32) -> i32 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        fn dfs(i: usize, nums: &[i32], f: &mut [i32]) -> i32 {
+            let n = nums.len();
+            if i >= n {
+                return 0;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            let mut ans = INF;
+            for j in i..n {
+                if gcd(nums[i], nums[j]) > 1 {
+                    ans = ans.min(1 + dfs(j + 1, nums, f));
+                }
+            }
+            f[i] = ans;
+            ans
+        }
+
+        let ans = dfs(0, &nums, &mut f);
+        if ans < INF { ans } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2464](https://leetcode.cn/problems/minimum-subarrays-in-a-valid-split/description/) · [LeetCode #2464](https://leetcode.com/problems/minimum-subarrays-in-a-valid-split/description/)。

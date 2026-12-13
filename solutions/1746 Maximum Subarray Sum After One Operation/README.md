@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-after-one-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-after-one-operation/description/) · [源码文件](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-sum-after-one-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-sum-after-one-operation/description/) | 源码：[JavaScript](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.js) · [Go](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.go) · [Rust](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1746 Maximum Subarray Sum After One Operation.js](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.js)
 
 ```javascript
@@ -130,10 +132,64 @@ var maxSumAfterOperation = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[1746 Maximum Subarray Sum After One Operation.go](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-after-one-operation/description/
+
+func maxSumAfterOperation(nums []int) int {
+	var f, g int
+	ans := -(1 << 30)
+	for _, x := range nums {
+		ff := max(f, 0) + x
+		gg := max(max(f, 0)+x*x, g+x)
+		f, g = ff, gg
+		ans = max(ans, max(f, g))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1746 Maximum Subarray Sum After One Operation.rs](./1746%20Maximum%20Subarray%20Sum%20After%20One%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-sum-after-one-operation/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn max_sum_after_operation(nums: Vec<i32>) -> i32 {
+        // Here f[i] represents the value of max sub-array that ends with nums[i] with no substitution
+        let mut f = 0;
+        // g[i] represents the case with exact one substitution
+        let mut g = 0;
+        let mut ret = 1 << 31;
+
+        // Begin the actual dp process
+        for e in &nums {
+            // f[i] = MAX(f[i - 1], 0) + nums[i]
+            let new_f = std::cmp::max(f, 0) + *e;
+            // g[i] = MAX(MAX(f[i - 1], 0) + nums[i] * nums[i], g[i - 1] + nums[i])
+            let new_g = std::cmp::max(std::cmp::max(f, 0) + *e * *e, g + *e);
+            // Update f[i] & g[i]
+            f = new_f;
+            g = new_g;
+            // Since we start at 0, update answer after updating f[i] & g[i]
+            ret = std::cmp::max(ret, g);
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1746](https://leetcode.cn/problems/maximum-subarray-sum-after-one-operation/description/) · [LeetCode #1746](https://leetcode.com/problems/maximum-subarray-sum-after-one-operation/description/)。

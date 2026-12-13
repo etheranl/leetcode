@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-in-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-in-two-arrays/description/) · [源码文件](./1885%20Count%20Pairs%20in%20Two%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-in-two-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-in-two-arrays/description/) | 源码：[JavaScript](./1885%20Count%20Pairs%20in%20Two%20Arrays.js) · [Go](./1885%20Count%20Pairs%20in%20Two%20Arrays.go) · [Rust](./1885%20Count%20Pairs%20in%20Two%20Arrays.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1885 Count Pairs in Two Arrays.js](./1885%20Count%20Pairs%20in%20Two%20Arrays.js)
 
 ```javascript
@@ -126,9 +128,61 @@ var countPairs = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[1885 Count Pairs in Two Arrays.go](./1885%20Count%20Pairs%20in%20Two%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-in-two-arrays/description/
+
+func countPairs(nums1 []int, nums2 []int) (ans int64) {
+	n := len(nums1)
+	nums := make([]int, n)
+	for i, x := range nums1 {
+		nums[i] = x - nums2[i]
+	}
+	sort.Ints(nums)
+	l, r := 0, n-1
+	for l < r {
+		for l < r && nums[l]+nums[r] <= 0 {
+			l++
+		}
+		ans += int64(r - l)
+		r--
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1885 Count Pairs in Two Arrays.rs](./1885%20Count%20Pairs%20in%20Two%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-in-two-arrays/description/
+
+impl Solution {
+    pub fn count_pairs(nums1: Vec<i32>, nums2: Vec<i32>) -> i64 {
+        let mut nums: Vec<i32> = nums1.iter().zip(nums2.iter()).map(|(a, b)| a - b).collect();
+        nums.sort();
+        let mut l = 0;
+        let mut r = nums.len() - 1;
+        let mut ans = 0;
+        while l < r {
+            while l < r && nums[l] + nums[r] <= 0 {
+                l += 1;
+            }
+            ans += (r - l) as i64;
+            r -= 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1885](https://leetcode.cn/problems/count-pairs-in-two-arrays/description/) · [LeetCode #1885](https://leetcode.com/problems/count-pairs-in-two-arrays/description/)。

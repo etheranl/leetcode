@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-students-doing-homework-at-a-given-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-students-doing-homework-at-a-given-time/description/) · [源码文件](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-students-doing-homework-at-a-given-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-students-doing-homework-at-a-given-time/description/) | 源码：[JavaScript](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.js) · [Go](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.go) · [Rust](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1450 Number of Students Doing Homework at a Given Time.js](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.js)
 
 ```javascript
@@ -130,9 +132,46 @@ function busyStudent(startTime, endTime, queryTime) {
 }
 ```
 
+### Go
+
+> 源码：[1450 Number of Students Doing Homework at a Given Time.go](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-students-doing-homework-at-a-given-time/description/
+
+func busyStudent(startTime []int, endTime []int, queryTime int) (ans int) {
+	for i, x := range startTime {
+		if x <= queryTime && queryTime <= endTime[i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1450 Number of Students Doing Homework at a Given Time.rs](./1450%20Number%20of%20Students%20Doing%20Homework%20at%20a%20Given%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-students-doing-homework-at-a-given-time/description/
+
+impl Solution {
+    pub fn busy_student(start_time: Vec<i32>, end_time: Vec<i32>, query_time: i32) -> i32 {
+        let mut ans = 0;
+        for i in 0..start_time.len() {
+            if start_time[i] <= query_time && end_time[i] >= query_time {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1450](https://leetcode.cn/problems/number-of-students-doing-homework-at-a-given-time/description/) · [LeetCode #1450](https://leetcode.com/problems/number-of-students-doing-homework-at-a-given-time/description/)。

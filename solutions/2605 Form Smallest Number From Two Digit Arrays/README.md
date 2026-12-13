@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/form-smallest-number-from-two-digit-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-smallest-number-from-two-digit-arrays/description/) · [源码文件](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/form-smallest-number-from-two-digit-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/form-smallest-number-from-two-digit-arrays/description/) | 源码：[JavaScript](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.js) · [Go](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.go) · [Rust](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2605 Form Smallest Number From Two Digit Arrays.js](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.js)
 
 ```javascript
@@ -105,9 +107,57 @@ function minNumber(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2605 Form Smallest Number From Two Digit Arrays.go](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/form-smallest-number-from-two-digit-arrays/description/
+
+func minNumber(nums1 []int, nums2 []int) int {
+	ans := 100
+	for _, a := range nums1 {
+		for _, b := range nums2 {
+			if a == b {
+				ans = min(ans, a)
+			} else {
+				ans = min(ans, min(a*10+b, b*10+a))
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2605 Form Smallest Number From Two Digit Arrays.rs](./2605%20Form%20Smallest%20Number%20From%20Two%20Digit%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/form-smallest-number-from-two-digit-arrays/description/
+
+impl Solution {
+    pub fn min_number(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut ans = 100;
+
+        for &a in &nums1 {
+            for &b in &nums2 {
+                if a == b {
+                    ans = std::cmp::min(ans, a);
+                } else {
+                    ans = std::cmp::min(ans, std::cmp::min(a * 10 + b, b * 10 + a));
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2605](https://leetcode.cn/problems/form-smallest-number-from-two-digit-arrays/description/) · [LeetCode #2605](https://leetcode.com/problems/form-smallest-number-from-two-digit-arrays/description/)。

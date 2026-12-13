@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/) · [源码文件](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/) | 源码：[JavaScript](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.js) · [Go](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.go) · [Rust](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1312 Minimum Insertion Steps to Make a String Palindrome.js](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.js)
 
 ```javascript
@@ -126,10 +128,88 @@ var minInsertions = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1312 Minimum Insertion Steps to Make a String Palindrome.go](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/
+
+func minInsertions(s string) int {
+	n := len(s)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= j {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := 1 << 30
+		if s[i] == s[j] {
+			ans = dfs(i+1, j-1)
+		} else {
+			ans = min(dfs(i+1, j), dfs(i, j-1)) + 1
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, n-1)
+}
+```
+
+### Rust
+
+> 源码：[1312 Minimum Insertion Steps to Make a String Palindrome.rs](./1312%20Minimum%20Insertion%20Steps%20to%20Make%20a%20String%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/
+
+impl Solution {
+    pub fn min_insertions(s: String) -> i32 {
+        let s = s.into_bytes();
+        let n = s.len();
+        let mut buffer = vec![0_u32; n * 3];
+        let (mut cache_1, rest) = buffer.split_at_mut(n);
+        let (mut cache_2, mut temp) = rest.split_at_mut(n);
+
+        for length in 2..=n {
+            for (start, (target, is_same)) in temp
+                .iter_mut()
+                .zip(s.iter().zip(&s[length - 1..]).map(|(lhs, rhs)| lhs == rhs))
+                .enumerate()
+            {
+                *target = if is_same {
+                    cache_1[start + 1]
+                } else {
+                    cache_2[start].min(cache_2[start + 1]) + 1
+                };
+            }
+
+            let swap = cache_1;
+
+            cache_1 = cache_2;
+            cache_2 = temp;
+            temp = swap;
+        }
+
+        cache_2[0] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1312](https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/) · [LeetCode #1312](https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/words-within-two-edits-of-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/words-within-two-edits-of-dictionary/description/) · [源码文件](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/words-within-two-edits-of-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/words-within-two-edits-of-dictionary/description/) | 源码：[JavaScript](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.js) · [Go](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.go) · [Rust](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2452 Words Within Two Edits of Dictionary.js](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.js)
 
 ```javascript
@@ -117,9 +119,56 @@ function twoEditWords(queries, dictionary) {
 }
 ```
 
+### Go
+
+> 源码：[2452 Words Within Two Edits of Dictionary.go](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/words-within-two-edits-of-dictionary/description/
+
+func twoEditWords(queries []string, dictionary []string) (ans []string) {
+	for _, s := range queries {
+		for _, t := range dictionary {
+			cnt := 0
+			for i := range s {
+				if s[i] != t[i] {
+					cnt++
+				}
+			}
+			if cnt < 3 {
+				ans = append(ans, s)
+				break
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2452 Words Within Two Edits of Dictionary.rs](./2452%20Words%20Within%20Two%20Edits%20of%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/words-within-two-edits-of-dictionary/description/
+
+impl Solution {
+    pub fn two_edit_words(queries: Vec<String>, dictionary: Vec<String>) -> Vec<String> {
+        queries
+            .into_iter()
+            .filter(|s| {
+                dictionary
+                    .iter()
+                    .any(|t| s.chars().zip(t.chars()).filter(|&(a, b)| a != b).count() < 3)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2452](https://leetcode.cn/problems/words-within-two-edits-of-dictionary/description/) · [LeetCode #2452](https://leetcode.com/problems/words-within-two-edits-of-dictionary/description/)。

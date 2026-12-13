@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/put-boxes-into-the-warehouse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/description/) · [源码文件](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/put-boxes-into-the-warehouse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/description/) | 源码：[JavaScript](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.js) · [Go](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.go) · [Rust](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1580 Put Boxes Into the Warehouse II.js](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.js)
 
 ```javascript
@@ -171,10 +173,95 @@ var maxBoxesInWarehouse = function(boxes, warehouse) {
 };
 ```
 
+### Go
+
+> 源码：[1580 Put Boxes Into the Warehouse II.go](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/description/
+
+func maxBoxesInWarehouse(boxes []int, warehouse []int) (ans int) {
+	n := len(warehouse)
+	left := make([]int, n)
+	right := make([]int, n)
+	const inf = 1 << 30
+	left[0] = inf
+	right[n-1] = inf
+	for i := 1; i < n; i++ {
+		left[i] = min(left[i-1], warehouse[i-1])
+	}
+	for i := n - 2; i >= 0; i-- {
+		right[i] = min(right[i+1], warehouse[i+1])
+	}
+	for i := 0; i < n; i++ {
+		warehouse[i] = min(warehouse[i], max(left[i], right[i]))
+	}
+	sort.Ints(boxes)
+	sort.Ints(warehouse)
+	i := 0
+	for _, x := range boxes {
+		for i < n && warehouse[i] < x {
+			i++
+		}
+		if i == n {
+			break
+		}
+		ans++
+		i++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1580 Put Boxes Into the Warehouse II.rs](./1580%20Put%20Boxes%20Into%20the%20Warehouse%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/description/
+
+impl Solution {
+    pub fn max_boxes_in_warehouse(mut boxes: Vec<i32>, warehouse: Vec<i32>) -> i32 {
+        boxes.sort_unstable();
+        let n = warehouse.len();
+        let mut l = 0;
+        let mut r = n - 1;
+        let mut limit = warehouse[l].max(warehouse[r]);
+        let mut res = 0;
+        while l <= r {
+            let taller = warehouse[l].max(warehouse[r]);
+            while let Some(&max) = boxes.last() {
+                if max > limit || max > taller {
+                    boxes.pop();
+                } else {
+                    break;
+                }
+            }
+            if boxes.pop().is_none() {
+                break;
+            }
+            res += 1;
+            if l == r {
+                break;
+            }
+            if warehouse[l] <= warehouse[r] {
+                limit = limit.min(warehouse[r]);
+                r -= 1;
+            } else {
+                limit = limit.min(warehouse[l]);
+                l += 1;
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1580](https://leetcode.cn/problems/put-boxes-into-the-warehouse-ii/description/) · [LeetCode #1580](https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/description/)。

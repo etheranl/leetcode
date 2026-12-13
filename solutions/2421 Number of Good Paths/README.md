@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`并查集`、`图`、`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-good-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-paths/description/) · [源码文件](./2421%20Number%20of%20Good%20Paths.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-good-paths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-paths/description/) | 源码：[JavaScript](./2421%20Number%20of%20Good%20Paths.js) · [Go](./2421%20Number%20of%20Good%20Paths.go) · [Rust](./2421%20Number%20of%20Good%20Paths.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2421 Number of Good Paths.js](./2421%20Number%20of%20Good%20Paths.js)
 
 ```javascript
@@ -186,10 +188,181 @@ var numberOfGoodPaths = function(vals, edges) {
 };
 ```
 
+### Go
+
+> 源码：[2421 Number of Good Paths.go](./2421%20Number%20of%20Good%20Paths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-good-paths/description/
+
+func numberOfGoodPaths(vals []int, edges [][]int) int {
+	n := len(vals)
+	p := make([]int, n)
+	size := map[int]map[int]int{}
+	type pair struct{ v, i int }
+	arr := make([]pair, n)
+	for i, v := range vals {
+		p[i] = i
+		if size[i] == nil {
+			size[i] = map[int]int{}
+		}
+		size[i][v] = 1
+		arr[i] = pair{v, i}
+	}
+
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	sort.Slice(arr, func(i, j int) bool { return arr[i].v < arr[j].v })
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	ans := n
+	for _, e := range arr {
+		v, a := e.v, e.i
+		for _, b := range g[a] {
+			if vals[b] > v {
+				continue
+			}
+			pa, pb := find(a), find(b)
+			if pa != pb {
+				ans += size[pb][v] * size[pa][v]
+				p[pa] = pb
+				size[pb][v] += size[pa][v]
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2421 Number of Good Paths.rs](./2421%20Number%20of%20Good%20Paths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-good-paths/description/
+
+use std::cell::Cell;
+use std::cmp::Ordering;
+use std::ptr;
+
+struct Node {
+    parent: Cell<u32>,
+    rank: Cell<u32>,
+    max_value: Cell<u32>,
+    max_value_count: Cell<u32>,
+}
+
+impl Solution {
+    fn get_node(union_find: &[Node], node: &Node) -> usize {
+        (ptr::from_ref(node) as usize - union_find.as_ptr() as usize) / size_of::<Node>()
+    }
+
+    fn find_root<'a>(union_find: &'a [Node], node: &'a Node) -> &'a Node {
+        let parent = node.parent.get();
+
+        union_find.get(parent as usize).map_or(node, |parent_node| {
+            let root = Self::find_root(union_find, parent_node);
+
+            node.parent.set(Self::get_node(union_find, root) as _);
+
+            root
+        })
+    }
+
+    fn union(union_find: &[Node], left_node: &Node, right_node: &Node, result: &mut u32) {
+        let left_root = Self::find_root(union_find, left_node);
+        let right_root = Self::find_root(union_find, right_node);
+        let left_rank = left_root.rank.get();
+        let right_rank = right_root.rank.get();
+
+        let (child, parent) = if left_rank < right_rank {
+            (left_root, right_root)
+        } else {
+            if left_rank == right_rank {
+                left_root.rank.set(left_rank + 1);
+            }
+
+            (right_root, left_root)
+        };
+
+        match child.max_value.cmp(&parent.max_value) {
+            Ordering::Less => {}
+            Ordering::Equal => {
+                let child_max_value_count = child.max_value_count.get();
+                let parent_max_value_count = parent.max_value_count.get();
+
+                *result += child_max_value_count * parent_max_value_count;
+
+                parent
+                    .max_value_count
+                    .set(parent_max_value_count + child_max_value_count);
+            }
+            Ordering::Greater => {
+                parent.max_value.set(child.max_value.get());
+                parent.max_value_count.set(child.max_value_count.get());
+            }
+        }
+
+        child.parent.set(Self::get_node(union_find, parent) as _);
+    }
+
+    pub fn number_of_good_paths(vals: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        let mut edges = edges
+            .into_iter()
+            .map(|edge| {
+                let [x, y] = <[_; 2]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+
+                (
+                    u32::max(vals[x as usize].cast_unsigned(), vals[y as usize].cast_unsigned()),
+                    x,
+                    y,
+                )
+            })
+            .collect::<Box<_>>();
+
+        edges.sort_unstable_by_key(|&(val, ..)| val);
+
+        let union_find = vals
+            .into_iter()
+            .map(|val| Node {
+                parent: Cell::new(u32::MAX),
+                rank: Cell::new(0),
+                max_value: Cell::new(val.cast_unsigned()),
+                max_value_count: Cell::new(1),
+            })
+            .collect::<Box<_>>();
+
+        let mut result = union_find.len() as u32;
+
+        for &(_, x, y) in &*edges {
+            Self::union(
+                &union_find,
+                &union_find[x as usize],
+                &union_find[y as usize],
+                &mut result,
+            );
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2421](https://leetcode.cn/problems/number-of-good-paths/description/) · [LeetCode #2421](https://leetcode.com/problems/number-of-good-paths/description/)。

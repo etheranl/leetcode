@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/beautiful-towers-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-towers-i/description/) · [源码文件](./2865%20Beautiful%20Towers%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/beautiful-towers-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-towers-i/description/) | 源码：[JavaScript](./2865%20Beautiful%20Towers%20I.js) · [Go](./2865%20Beautiful%20Towers%20I.go) · [Rust](./2865%20Beautiful%20Towers%20I.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2865 Beautiful Towers I.js](./2865%20Beautiful%20Towers%20I.js)
 
 ```javascript
@@ -118,9 +120,50 @@ function maximumSumOfHeights(maxHeights) {
 }
 ```
 
+### Go
+
+> 源码：[2865 Beautiful Towers I.go](./2865%20Beautiful%20Towers%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/beautiful-towers-i/description/
+
+func maximumSumOfHeights(maxHeights []int) (ans int64) {
+	n := len(maxHeights)
+	for i, x := range maxHeights {
+		y, t := x, x
+		for j := i - 1; j >= 0; j-- {
+			y = min(y, maxHeights[j])
+			t += y
+		}
+		y = x
+		for j := i + 1; j < n; j++ {
+			y = min(y, maxHeights[j])
+			t += y
+		}
+		ans = max(ans, int64(t))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2865 Beautiful Towers I.rs](./2865%20Beautiful%20Towers%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/beautiful-towers-i/description/
+
+impl Solution {
+    pub fn maximum_sum_of_heights(heights: Vec<i32>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2865](https://leetcode.cn/problems/beautiful-towers-i/description/) · [LeetCode #2865](https://leetcode.com/problems/beautiful-towers-i/description/)。

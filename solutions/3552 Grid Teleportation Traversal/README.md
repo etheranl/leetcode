@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/grid-teleportation-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-teleportation-traversal/description/) · [源码文件](./3552%20Grid%20Teleportation%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/grid-teleportation-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grid-teleportation-traversal/description/) | 源码：[JavaScript](./3552%20Grid%20Teleportation%20Traversal.js) · [Go](./3552%20Grid%20Teleportation%20Traversal.go) · [Rust](./3552%20Grid%20Teleportation%20Traversal.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3552 Grid Teleportation Traversal.js](./3552%20Grid%20Teleportation%20Traversal.js)
 
 ```javascript
@@ -205,9 +207,133 @@ function minMoves(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[3552 Grid Teleportation Traversal.go](./3552%20Grid%20Teleportation%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/grid-teleportation-traversal/description/
+
+type pair struct{ x, y int }
+
+func minMoves(matrix []string) int {
+	m, n := len(matrix), len(matrix[0])
+	g := make(map[rune][]pair)
+	for i := 0; i < m; i++ {
+		for j, c := range matrix[i] {
+			if unicode.IsLetter(c) {
+				g[c] = append(g[c], pair{i, j})
+			}
+		}
+	}
+	dirs := []int{-1, 0, 1, 0, -1}
+	INF := 1 << 30
+	dist := make([][]int, m)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		for j := range dist[i] {
+			dist[i][j] = INF
+		}
+	}
+	dist[0][0] = 0
+	q := list.New()
+	q.PushBack(pair{0, 0})
+	for q.Len() > 0 {
+		cur := q.Remove(q.Front()).(pair)
+		i, j := cur.x, cur.y
+		d := dist[i][j]
+		if i == m-1 && j == n-1 {
+			return d
+		}
+		c := rune(matrix[i][j])
+		if v, ok := g[c]; ok {
+			for _, p := range v {
+				x, y := p.x, p.y
+				if d < dist[x][y] {
+					dist[x][y] = d
+					q.PushFront(pair{x, y})
+				}
+			}
+			delete(g, c)
+		}
+		for idx := 0; idx < 4; idx++ {
+			x, y := i+dirs[idx], j+dirs[idx+1]
+			if 0 <= x && x < m && 0 <= y && y < n && matrix[x][y] != '#' && d+1 < dist[x][y] {
+				dist[x][y] = d + 1
+				q.PushBack(pair{x, y})
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3552 Grid Teleportation Traversal.rs](./3552%20Grid%20Teleportation%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/grid-teleportation-traversal/description/
+
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    pub fn min_moves(matrix: Vec<String>) -> i32 {
+        let grid: Vec<&[u8]> = matrix.iter().map(|s| s.as_bytes()).collect();
+        let m = grid.len();
+        let n = grid[0].len();
+
+        let mut portals: HashMap<u8, Vec<(usize, usize)>> = HashMap::new();
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &c) in row.iter().enumerate() {
+                if c.is_ascii_alphabetic() {
+                    portals.entry(c).or_default().push((i, j));
+                }
+            }
+        }
+
+        const INF: i32 = 1 << 30;
+        let mut dist = vec![vec![INF; n]; m];
+        dist[0][0] = 0;
+
+        let mut q = VecDeque::new();
+        q.push_back((0usize, 0usize));
+        let dirs = [-1isize, 0, 1, 0, -1];
+
+        while let Some((i, j)) = q.pop_front() {
+            let d = dist[i][j];
+            if i == m - 1 && j == n - 1 {
+                return d;
+            }
+            if let Some(list) = portals.remove(&grid[i][j]) {
+                for (x, y) in list {
+                    if d < dist[x][y] {
+                        dist[x][y] = d;
+                        q.push_front((x, y));
+                    }
+                }
+            }
+            for k in 0..4 {
+                let nx = i as isize + dirs[k];
+                let ny = j as isize + dirs[k + 1];
+                if nx >= 0 && nx < m as isize && ny >= 0 && ny < n as isize {
+                    let (nx, ny) = (nx as usize, ny as usize);
+                    if grid[nx][ny] != b'#' && d + 1 < dist[nx][ny] {
+                        dist[nx][ny] = d + 1;
+                        q.push_back((nx, ny));
+                    }
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3552](https://leetcode.cn/problems/grid-teleportation-traversal/description/) · [LeetCode #3552](https://leetcode.com/problems/grid-teleportation-traversal/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`数论`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-largest-prime-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-largest-prime-substrings/description/) · [源码文件](./3556%20Sum%20of%20Largest%20Prime%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-largest-prime-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-largest-prime-substrings/description/) | 源码：[JavaScript](./3556%20Sum%20of%20Largest%20Prime%20Substrings.js) · [Go](./3556%20Sum%20of%20Largest%20Prime%20Substrings.go) · [Rust](./3556%20Sum%20of%20Largest%20Prime%20Substrings.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3556 Sum of Largest Prime Substrings.js](./3556%20Sum%20of%20Largest%20Prime%20Substrings.js)
 
 ```javascript
@@ -144,9 +146,105 @@ function isPrime(x) {
 }
 ```
 
+### Go
+
+> 源码：[3556 Sum of Largest Prime Substrings.go](./3556%20Sum%20of%20Largest%20Prime%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-largest-prime-substrings/description/
+
+func sumOfLargestPrimes(s string) (ans int64) {
+	st := make(map[int64]struct{})
+	n := len(s)
+
+	for i := 0; i < n; i++ {
+		var x int64 = 0
+		for j := i; j < n; j++ {
+			x = x*10 + int64(s[j]-'0')
+			if isPrime(x) {
+				st[x] = struct{}{}
+			}
+		}
+	}
+
+	nums := make([]int64, 0, len(st))
+	for num := range st {
+		nums = append(nums, num)
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[i] < nums[j] })
+	for i := len(nums) - 1; i >= 0 && len(nums)-i <= 3; i-- {
+		ans += nums[i]
+	}
+	return
+}
+
+func isPrime(x int64) bool {
+	if x < 2 {
+		return false
+	}
+	sqrtX := int64(math.Sqrt(float64(x)))
+	for i := int64(2); i <= sqrtX; i++ {
+		if x%i == 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3556 Sum of Largest Prime Substrings.rs](./3556%20Sum%20of%20Largest%20Prime%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-largest-prime-substrings/description/
+
+use std::collections::BTreeSet;
+
+impl Solution {
+    pub fn sum_of_largest_primes(s: String) -> i64 {
+        fn is_prime(x: i64) -> bool {
+            if x < 2 {
+                return false;
+            }
+            if x == 2 {
+                return true;
+            }
+            if x % 2 == 0 {
+                return false;
+            }
+            let mut i = 3i64;
+            while i * i <= x {
+                if x % i == 0 {
+                    return false;
+                }
+                i += 2;
+            }
+            true
+        }
+
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut primes = BTreeSet::new();
+
+        for i in 0..n {
+            let mut x = 0i64;
+            for j in i..n {
+                x = x * 10 + (bytes[j] - b'0') as i64;
+                if is_prime(x) {
+                    primes.insert(x);
+                }
+            }
+        }
+
+        primes.iter().rev().take(3).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3556](https://leetcode.cn/problems/sum-of-largest-prime-substrings/description/) · [LeetCode #3556](https://leetcode.com/problems/sum-of-largest-prime-substrings/description/)。

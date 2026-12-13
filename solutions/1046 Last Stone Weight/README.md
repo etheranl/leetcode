@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-stone-weight/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-stone-weight/description/) · [源码文件](./1046%20Last%20Stone%20Weight.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-stone-weight/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-stone-weight/description/) | 源码：[JavaScript](./1046%20Last%20Stone%20Weight.js) · [Go](./1046%20Last%20Stone%20Weight.go) · [Rust](./1046%20Last%20Stone%20Weight.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1046 Last Stone Weight.js](./1046%20Last%20Stone%20Weight.js)
 
 ```javascript
@@ -112,9 +114,77 @@ var lastStoneWeight = function(stones) {
 };
 ```
 
+### Go
+
+> 源码：[1046 Last Stone Weight.go](./1046%20Last%20Stone%20Weight.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-stone-weight/description/
+
+func lastStoneWeight(stones []int) int {
+	q := &hp{stones}
+	heap.Init(q)
+	for q.Len() > 1 {
+		y, x := q.pop(), q.pop()
+		if x != y {
+			q.push(y - x)
+		}
+	}
+	if q.Len() > 0 {
+		return q.IntSlice[0]
+	}
+	return 0
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[1046 Last Stone Weight.rs](./1046%20Last%20Stone%20Weight.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-stone-weight/description/
+
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+impl Solution {
+    pub fn last_stone_weight(stones: Vec<i32>) -> i32 {
+        let mut heap = BinaryHeap::from(stones);
+
+        while let Some(weight_1) = heap.pop() {
+            if let Some(mut weight_2) = heap.peek_mut() {
+                if *weight_2 == weight_1 {
+                    PeekMut::pop(weight_2);
+                } else {
+                    *weight_2 = weight_1 - *weight_2;
+                }
+            } else {
+                return weight_1;
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1046](https://leetcode.cn/problems/last-stone-weight/description/) · [LeetCode #1046](https://leetcode.com/problems/last-stone-weight/description/)。

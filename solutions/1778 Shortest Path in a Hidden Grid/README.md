@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`交互`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-hidden-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-hidden-grid/description/) · [源码文件](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-hidden-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-hidden-grid/description/) | 源码：[JavaScript](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.js) · [Go](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.go) · [Rust](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1778 Shortest Path in a Hidden Grid.js](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.js)
 
 ```javascript
@@ -233,10 +235,178 @@ var findShortestPath = function(master) {
 };
 ```
 
+### Go
+
+> 源码：[1778 Shortest Path in a Hidden Grid.go](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-hidden-grid/description/
+
+/**
+ * // This is the GridMaster's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type GridMaster interface {
+ *     CanMove(direction byte) bool
+ *     Move(direction byte)
+ *     IsTarget() bool
+ * }
+ */
+
+func findShortestPath(master GridMaster) int {
+	type dir struct {
+		move, back byte
+		dx, dy     int
+	}
+	dirs := []dir{
+		{'U', 'D', 0, -1},
+		{'D', 'U', 0, 1},
+		{'L', 'R', -1, 0},
+		{'R', 'L', 1, 0},
+	}
+
+	visited := make(map[[2]int]bool)
+	hasTarget := false
+	var target [2]int
+
+	var dfs func(x, y int)
+	dfs = func(x, y int) {
+		pos := [2]int{x, y}
+		if visited[pos] {
+			return
+		}
+		visited[pos] = true
+		if master.IsTarget() {
+			target = pos
+			hasTarget = true
+			return
+		}
+		for _, d := range dirs {
+			if master.CanMove(d.move) {
+				master.Move(d.move)
+				dfs(x+d.dx, y+d.dy)
+				master.Move(d.back)
+			}
+		}
+	}
+
+	dfs(0, 0)
+	if !hasTarget {
+		return -1
+	}
+
+	type state struct {
+		x, y, dist int
+	}
+	queue := []state{{0, 0, 0}}
+	bfsVisited := map[[2]int]bool{{0, 0}: true}
+
+	for head := 0; head < len(queue); head++ {
+		cur := queue[head]
+		if cur.x == target[0] && cur.y == target[1] {
+			return cur.dist
+		}
+		for _, d := range dirs {
+			nx, ny := cur.x+d.dx, cur.y+d.dy
+			npos := [2]int{nx, ny}
+			if !bfsVisited[npos] && visited[npos] {
+				bfsVisited[npos] = true
+				queue = append(queue, state{nx, ny, cur.dist + 1})
+			}
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1778 Shortest Path in a Hidden Grid.rs](./1778%20Shortest%20Path%20in%20a%20Hidden%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-hidden-grid/description/
+
+use std::collections::{HashSet, VecDeque};
+
+pub struct GridMaster;
+
+impl GridMaster {
+    pub fn can_move(&self, _direction: char) -> bool {
+        false
+    }
+    pub fn r#move(&self, _direction: char) {}
+    pub fn is_target(&self) -> bool {
+        false
+    }
+}
+
+impl Solution {
+    pub fn find_shortest_path(master: &GridMaster) -> i32 {
+        const DIRS: [(char, char, i32, i32); 4] = [
+            ('U', 'D', -1, 0),
+            ('D', 'U', 1, 0),
+            ('L', 'R', 0, -1),
+            ('R', 'L', 0, 1),
+        ];
+
+        fn dfs(
+            master: &GridMaster,
+            x: i32,
+            y: i32,
+            visited: &mut HashSet<(i32, i32)>,
+            target: &mut Option<(i32, i32)>,
+        ) {
+            if !visited.insert((x, y)) {
+                return;
+            }
+            if master.is_target() {
+                *target = Some((x, y));
+                return;
+            }
+            for &(mv, back, dx, dy) in &DIRS {
+                if master.can_move(mv) {
+                    master.r#move(mv);
+                    dfs(master, x + dx, y + dy, visited, target);
+                    master.r#move(back);
+                }
+            }
+        }
+
+        let mut visited = HashSet::new();
+        let mut target = None;
+        dfs(master, 0, 0, &mut visited, &mut target);
+
+        let Some(goal) = target else {
+            return -1;
+        };
+
+        let mut bfs_vis = HashSet::new();
+        let mut q = VecDeque::new();
+        bfs_vis.insert((0, 0));
+        q.push_back((0, 0, 0));
+
+        while let Some((x, y, dist)) = q.pop_front() {
+            if (x, y) == goal {
+                return dist;
+            }
+            for &(_, _, dx, dy) in &DIRS {
+                let nx = x + dx;
+                let ny = y + dy;
+                if visited.contains(&(nx, ny)) && bfs_vis.insert((nx, ny)) {
+                    q.push_back((nx, ny, dist + 1));
+                }
+            }
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1778](https://leetcode.cn/problems/shortest-path-in-a-hidden-grid/description/) · [LeetCode #1778](https://leetcode.com/problems/shortest-path-in-a-hidden-grid/description/)。

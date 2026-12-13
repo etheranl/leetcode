@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-after-enemy-battles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-after-enemy-battles/description/) · [源码文件](./3207%20Maximum%20Points%20After%20Enemy%20Battles.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-after-enemy-battles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-after-enemy-battles/description/) | 源码：[JavaScript](./3207%20Maximum%20Points%20After%20Enemy%20Battles.js) · [Go](./3207%20Maximum%20Points%20After%20Enemy%20Battles.go) · [Rust](./3207%20Maximum%20Points%20After%20Enemy%20Battles.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3207 Maximum Points After Enemy Battles.js](./3207%20Maximum%20Points%20After%20Enemy%20Battles.js)
 
 ```javascript
@@ -146,9 +148,55 @@ function maximumPoints(enemyEnergies, currentEnergy) {
 }
 ```
 
+### Go
+
+> 源码：[3207 Maximum Points After Enemy Battles.go](./3207%20Maximum%20Points%20After%20Enemy%20Battles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-after-enemy-battles/description/
+
+func maximumPoints(enemyEnergies []int, currentEnergy int) (ans int64) {
+	sort.Ints(enemyEnergies)
+	if currentEnergy < enemyEnergies[0] {
+		return 0
+	}
+	for i := len(enemyEnergies) - 1; i >= 0; i-- {
+		ans += int64(currentEnergy / enemyEnergies[0])
+		currentEnergy %= enemyEnergies[0]
+		currentEnergy += enemyEnergies[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3207 Maximum Points After Enemy Battles.rs](./3207%20Maximum%20Points%20After%20Enemy%20Battles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-after-enemy-battles/description/
+
+impl Solution {
+    pub fn maximum_points(mut enemy_energies: Vec<i32>, current_energy: i32) -> i64 {
+        enemy_energies.sort_unstable();
+        let min_e = enemy_energies[0] as i64;
+        let mut cur = current_energy as i64;
+        if cur < min_e {
+            return 0;
+        }
+        let mut ans = 0i64;
+        for &e in enemy_energies.iter().rev() {
+            ans += cur / min_e;
+            cur = cur % min_e + e as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3207](https://leetcode.cn/problems/maximum-points-after-enemy-battles/description/) · [LeetCode #3207](https://leetcode.com/problems/maximum-points-after-enemy-battles/description/)。

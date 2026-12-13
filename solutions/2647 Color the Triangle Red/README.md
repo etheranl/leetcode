@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/color-the-triangle-red/description/) · [LeetCode 英文题面](https://leetcode.com/problems/color-the-triangle-red/description/) · [源码文件](./2647%20Color%20the%20Triangle%20Red.js)
+> [力扣中文题面](https://leetcode.cn/problems/color-the-triangle-red/description/) · [LeetCode 英文题面](https://leetcode.com/problems/color-the-triangle-red/description/) | 源码：[JavaScript](./2647%20Color%20the%20Triangle%20Red.js) · [Go](./2647%20Color%20the%20Triangle%20Red.go) · [Rust](./2647%20Color%20the%20Triangle%20Red.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2647 Color the Triangle Red.js](./2647%20Color%20the%20Triangle%20Red.js)
 
 ```javascript
@@ -180,9 +182,72 @@ function colorRed(n) {
 }
 ```
 
+### Go
+
+> 源码：[2647 Color the Triangle Red.go](./2647%20Color%20the%20Triangle%20Red.go)
+
+```go
+// @desc see:https://leetcode.com/problems/color-the-triangle-red/description/
+
+func colorRed(n int) (ans [][]int) {
+	ans = append(ans, []int{1, 1})
+	for i, k := n, 0; i > 1; i, k = i-1, (k+1)%4 {
+		if k == 0 {
+			for j := 1; j < i<<1; j += 2 {
+				ans = append(ans, []int{i, j})
+			}
+		} else if k == 1 {
+			ans = append(ans, []int{i, 2})
+		} else if k == 2 {
+			for j := 3; j < i<<1; j += 2 {
+				ans = append(ans, []int{i, j})
+			}
+		} else {
+			ans = append(ans, []int{i, 1})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2647 Color the Triangle Red.rs](./2647%20Color%20the%20Triangle%20Red.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/color-the-triangle-red/description/
+
+impl Solution {
+    pub fn color_red(n: i32) -> Vec<Vec<i32>> {
+        let mut ans = vec![vec![1, 1]];
+        let mut i = n;
+        let mut k = 0;
+        while i > 1 {
+            match k {
+                0 => {
+                    for j in (1..(i << 1)).step_by(2) {
+                        ans.push(vec![i, j]);
+                    }
+                }
+                1 => ans.push(vec![i, 2]),
+                2 => {
+                    for j in (3..(i << 1)).step_by(2) {
+                        ans.push(vec![i, j]);
+                    }
+                }
+                _ => ans.push(vec![i, 1]),
+            }
+            i -= 1;
+            k = (k + 1) % 4;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2647](https://leetcode.cn/problems/color-the-triangle-red/description/) · [LeetCode #2647](https://leetcode.com/problems/color-the-triangle-red/description/)。

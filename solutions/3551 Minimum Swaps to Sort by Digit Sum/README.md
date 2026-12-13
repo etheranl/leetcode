@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-sort-by-digit-sum/description/) · [源码文件](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-sort-by-digit-sum/description/) | 源码：[JavaScript](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.js) · [Go](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.go) · [Rust](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3551 Minimum Swaps to Sort by Digit Sum.js](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.js)
 
 ```javascript
@@ -160,9 +162,102 @@ var minSwaps = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[3551 Minimum Swaps to Sort by Digit Sum.go](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-sort-by-digit-sum/description/
+
+func minSwaps(nums []int) int {
+	n := len(nums)
+	arr := make([][2]int, n)
+	for i := 0; i < n; i++ {
+		arr[i][0] = f(nums[i])
+		arr[i][1] = nums[i]
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i][0] != arr[j][0] {
+			return arr[i][0] < arr[j][0]
+		}
+		return arr[i][1] < arr[j][1]
+	})
+	d := make(map[int]int, n)
+	for i := 0; i < n; i++ {
+		d[arr[i][1]] = i
+	}
+	vis := make([]bool, n)
+	ans := n
+	for i := 0; i < n; i++ {
+		if !vis[i] {
+			ans--
+			j := i
+			for !vis[j] {
+				vis[j] = true
+				j = d[nums[j]]
+			}
+		}
+	}
+	return ans
+}
+
+func f(x int) int {
+	s := 0
+	for x != 0 {
+		s += x % 10
+		x /= 10
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[3551 Minimum Swaps to Sort by Digit Sum.rs](./3551%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-sort-by-digit-sum/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_swaps(nums: Vec<i32>) -> i32 {
+        fn digit_sum(mut x: i32) -> i32 {
+            let mut s = 0;
+            while x != 0 {
+                s += x % 10;
+                x /= 10;
+            }
+            s
+        }
+
+        let n = nums.len();
+        let mut arr: Vec<(i32, i32)> = nums.iter().map(|&x| (digit_sum(x), x)).collect();
+        arr.sort();
+        let mut d = HashMap::new();
+        for (i, &(_, x)) in arr.iter().enumerate() {
+            d.insert(x, i);
+        }
+        let mut vis = vec![false; n];
+        let mut ans = n as i32;
+        for i in 0..n {
+            if !vis[i] {
+                ans -= 1;
+                let mut j = i;
+                while !vis[j] {
+                    vis[j] = true;
+                    j = d[&nums[j]];
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3551](https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/description/) · [LeetCode #3551](https://leetcode.com/problems/minimum-swaps-to-sort-by-digit-sum/description/)。

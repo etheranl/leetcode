@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-gold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-gold/description/) · [源码文件](./1219%20Path%20with%20Maximum%20Gold.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-gold/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-gold/description/) | 源码：[JavaScript](./1219%20Path%20with%20Maximum%20Gold.js) · [Go](./1219%20Path%20with%20Maximum%20Gold.go) · [Rust](./1219%20Path%20with%20Maximum%20Gold.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1219 Path with Maximum Gold.js](./1219%20Path%20with%20Maximum%20Gold.js)
 
 ```javascript
@@ -131,9 +133,91 @@ var getMaximumGold = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[1219 Path with Maximum Gold.go](./1219%20Path%20with%20Maximum%20Gold.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-with-maximum-gold/description/
+
+func getMaximumGold(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i < 0 || i >= m || j < 0 || j >= n || grid[i][j] == 0 {
+			return 0
+		}
+		v := grid[i][j]
+		grid[i][j] = 0
+		ans := 0
+		dirs := []int{-1, 0, 1, 0, -1}
+		for k := 0; k < 4; k++ {
+			ans = max(ans, v+dfs(i+dirs[k], j+dirs[k+1]))
+		}
+		grid[i][j] = v
+		return ans
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			ans = max(ans, dfs(i, j))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1219 Path with Maximum Gold.rs](./1219%20Path%20with%20Maximum%20Gold.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-with-maximum-gold/description/
+
+use std::mem;
+
+impl Solution {
+    fn helper(grid: &mut [Vec<i32>], y: usize, x: usize, mut gold: u32, result: &mut u32) {
+        if let Some(value) = grid
+            .get_mut(y)
+            .and_then(|row| row.get_mut(x))
+            .filter(|value| **value != 0)
+        {
+            let saved_value = mem::replace(value, 0);
+
+            gold += saved_value.cast_unsigned();
+
+            Self::helper(grid, y.wrapping_sub(1), x, gold, result);
+            Self::helper(grid, y, x.wrapping_sub(1), gold, result);
+            Self::helper(grid, y, x + 1, gold, result);
+            Self::helper(grid, y + 1, x, gold, result);
+
+            grid[y][x] = saved_value;
+        } else {
+            *result = (*result).max(gold);
+        }
+    }
+
+    pub fn get_maximum_gold(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut result = 0;
+
+        for y in 0..rows {
+            for x in 0..columns {
+                Self::helper(&mut grid, y, x, 0, &mut result);
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1219](https://leetcode.cn/problems/path-with-maximum-gold/description/) · [LeetCode #1219](https://leetcode.com/problems/path-with-maximum-gold/description/)。

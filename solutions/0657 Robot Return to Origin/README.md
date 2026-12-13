@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/robot-return-to-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-return-to-origin/description/) · [源码文件](./657%20Robot%20Return%20to%20Origin.js)
+> [力扣中文题面](https://leetcode.cn/problems/robot-return-to-origin/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-return-to-origin/description/) | 源码：[JavaScript](./657%20Robot%20Return%20to%20Origin.js) · [Go](./657%20Robot%20Return%20to%20Origin.go) · [Rust](./657%20Robot%20Return%20to%20Origin.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[657 Robot Return to Origin.js](./657%20Robot%20Return%20to%20Origin.js)
 
 ```javascript
@@ -130,9 +132,61 @@ var judgeCircle = function (moves) {
 };
 ```
 
+### Go
+
+> 源码：[657 Robot Return to Origin.go](./657%20Robot%20Return%20to%20Origin.go)
+
+```go
+// @desc see:https://leetcode.com/problems/robot-return-to-origin/description/
+
+func judgeCircle(moves string) bool {
+	x, y := 0, 0
+	for _, c := range moves {
+		switch c {
+		case 'U':
+			y++
+		case 'D':
+			y--
+		case 'L':
+			x--
+		case 'R':
+			x++
+		}
+	}
+	return x == 0 && y == 0
+}
+```
+
+### Rust
+
+> 源码：[657 Robot Return to Origin.rs](./657%20Robot%20Return%20to%20Origin.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/robot-return-to-origin/description/
+
+impl Solution {
+    pub fn judge_circle(moves: String) -> bool {
+        let mut x: i32 = 0;
+        let mut y: i32 = 0;
+
+        for c in moves.chars() {
+            match c {
+                'U' => y += 1,
+                'D' => y -= 1,
+                'L' => x -= 1,
+                'R' => x += 1,
+                _ => {}
+            }
+        }
+
+        x == 0 && y == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #657](https://leetcode.cn/problems/robot-return-to-origin/description/) · [LeetCode #657](https://leetcode.com/problems/robot-return-to-origin/description/)。

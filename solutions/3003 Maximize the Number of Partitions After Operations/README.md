@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-the-number-of-partitions-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/description/) · [源码文件](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-the-number-of-partitions-after-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/description/) | 源码：[JavaScript](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.js) · [Go](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.go) · [Rust](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3003 Maximize the Number of Partitions After Operations.js](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.js)
 
 ```javascript
@@ -199,9 +201,107 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3003 Maximize the Number of Partitions After Operations.go](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/description/
+
+func maxPartitionsAfterOperations(s string, k int) int {
+	n := len(s)
+	type tuple struct{ i, cur, t int }
+	f := map[tuple]int{}
+	var dfs func(i, cur, t int) int
+	dfs = func(i, cur, t int) int {
+		if i >= n {
+			return 1
+		}
+		key := tuple{i, cur, t}
+		if v, ok := f[key]; ok {
+			return v
+		}
+		v := 1 << (s[i] - 'a')
+		nxt := cur | v
+		var ans int
+		if bits.OnesCount(uint(nxt)) > k {
+			ans = dfs(i+1, v, t) + 1
+		} else {
+			ans = dfs(i+1, nxt, t)
+		}
+		if t > 0 {
+			for j := 0; j < 26; j++ {
+				nxt = cur | (1 << j)
+				if bits.OnesCount(uint(nxt)) > k {
+					ans = max(ans, dfs(i+1, 1<<j, 0)+1)
+				} else {
+					ans = max(ans, dfs(i+1, nxt, 0))
+				}
+			}
+		}
+		f[key] = ans
+		return ans
+	}
+	return dfs(0, 0, 1)
+}
+```
+
+### Rust
+
+> 源码：[3003 Maximize the Number of Partitions After Operations.rs](./3003%20Maximize%20the%20Number%20of%20Partitions%20After%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_partitions_after_operations(s: String, k: i32) -> i32 {
+        fn dfs(
+            i: usize,
+            cur: u32,
+            t: bool,
+            s: &[u8],
+            k: u32,
+            f: &mut HashMap<(usize, u32, bool), i32>,
+        ) -> i32 {
+            if i >= s.len() {
+                return 1;
+            }
+            if let Some(&v) = f.get(&(i, cur, t)) {
+                return v;
+            }
+            let v = 1u32 << (s[i] - b'a');
+            let nxt = cur | v;
+            let mut ans = if nxt.count_ones() > k {
+                dfs(i + 1, v, t, s, k, f) + 1
+            } else {
+                dfs(i + 1, nxt, t, s, k, f)
+            };
+            if t {
+                for j in 0..26 {
+                    let b = 1u32 << j;
+                    let nxt = cur | b;
+                    if nxt.count_ones() > k {
+                        ans = ans.max(dfs(i + 1, b, false, s, k, f) + 1);
+                    } else {
+                        ans = ans.max(dfs(i + 1, nxt, false, s, k, f));
+                    }
+                }
+            }
+            f.insert((i, cur, t), ans);
+            ans
+        }
+
+        let mut f = HashMap::new();
+        dfs(0, 0, true, s.as_bytes(), k as u32, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3003](https://leetcode.cn/problems/maximize-the-number-of-partitions-after-operations/description/) · [LeetCode #3003](https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/description/)。

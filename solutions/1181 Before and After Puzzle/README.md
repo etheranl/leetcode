@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/before-and-after-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/before-and-after-puzzle/description/) · [源码文件](./1181%20Before%20and%20After%20Puzzle.js)
+> [力扣中文题面](https://leetcode.cn/problems/before-and-after-puzzle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/before-and-after-puzzle/description/) | 源码：[JavaScript](./1181%20Before%20and%20After%20Puzzle.js) · [Go](./1181%20Before%20and%20After%20Puzzle.go) · [Rust](./1181%20Before%20and%20After%20Puzzle.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1181 Before and After Puzzle.js](./1181%20Before%20and%20After%20Puzzle.js)
 
 ```javascript
@@ -139,9 +141,86 @@ function beforeAndAfterPuzzles(phrases) {
 }
 ```
 
+### Go
+
+> 源码：[1181 Before and After Puzzle.go](./1181%20Before%20and%20After%20Puzzle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/before-and-after-puzzle/description/
+
+func beforeAndAfterPuzzles(phrases []string) []string {
+	n := len(phrases)
+	ps := make([][2]string, n)
+	for i, p := range phrases {
+		ws := strings.Split(p, " ")
+		ps[i] = [2]string{ws[0], ws[len(ws)-1]}
+	}
+	s := map[string]bool{}
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			if i != j && ps[i][1] == ps[j][0] {
+				s[phrases[i]+phrases[j][len(ps[j][0]):]] = true
+			}
+		}
+	}
+	ans := make([]string, 0, len(s))
+	for k := range s {
+		ans = append(ans, k)
+	}
+	sort.Strings(ans)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1181 Before and After Puzzle.rs](./1181%20Before%20and%20After%20Puzzle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/before-and-after-puzzle/description/
+
+use std::collections::BTreeSet;
+use std::collections::HashMap;
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn before_and_after_puzzles(phrases: Vec<String>) -> Vec<String> {
+        let mut res: BTreeSet<String> = BTreeSet::new();
+        let mut first: HashMap<String, HashSet<String>> = HashMap::new();
+        let mut last: HashMap<String, HashSet<String>> = HashMap::new();
+        for p in phrases {
+            let n = p.len();
+            let fp = if let Some(fp) = p.find(' ') { fp } else { n };
+            let lp = if let Some(lp) = p.rfind(' ') {
+                lp + 1
+            } else {
+                0
+            };
+            let fw = &p[0..fp];
+            let lw = &p[lp..n];
+            for pp in &*first.entry(lw.to_string()).or_default() {
+                res.insert(format!("{}{}", p, pp));
+            }
+            for pp in &*last.entry(fw.to_string()).or_default() {
+                res.insert(format!("{}{}", pp, p));
+            }
+            first
+                .entry(fw.to_string())
+                .or_default()
+                .insert(p[fp..n].to_string());
+            last.entry(lw.to_string())
+                .or_default()
+                .insert(p[0..lp].to_string());
+        }
+        res.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1181](https://leetcode.cn/problems/before-and-after-puzzle/description/) · [LeetCode #1181](https://leetcode.com/problems/before-and-after-puzzle/description/)。

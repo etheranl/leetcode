@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-of-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-of-subsequences/description/) · [源码文件](./3681%20Maximum%20XOR%20of%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-of-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-of-subsequences/description/) | 源码：[JavaScript](./3681%20Maximum%20XOR%20of%20Subsequences.js) · [Go](./3681%20Maximum%20XOR%20of%20Subsequences.go) · [Rust](./3681%20Maximum%20XOR%20of%20Subsequences.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3681 Maximum XOR of Subsequences.js](./3681%20Maximum%20XOR%20of%20Subsequences.js)
 
 ```javascript
@@ -145,10 +147,100 @@ var maxXorSubsequences = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3681 Maximum XOR of Subsequences.go](./3681%20Maximum%20XOR%20of%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-of-subsequences/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+type xorBasis []int
+
+// n 为值域最大值 U 的二进制长度，例如 U=1e9 时 n=30
+func newXorBasis(n int) xorBasis {
+	return make(xorBasis, n)
+}
+
+func (b xorBasis) insert(x int) {
+	// 从高到低遍历，保证计算 maxXor 的时候，参与 XOR 的基的最高位（或者说二进制长度）是互不相同的
+	for i := len(b) - 1; i >= 0; i-- {
+		if x>>i == 0 { // 由于大于 i 的位都被我们异或成了 0，所以 x>>i 的结果只能是 0 或 1
+			continue
+		}
+		if b[i] == 0 { // x 和之前的基是线性无关的
+			b[i] = x // 新增一个基，最高位为 i
+			return
+		}
+		x ^= b[i] // 保证每个基的二进制长度互不相同
+	}
+	// 正常循环结束，此时 x=0，说明一开始的 x 可以被已有基表出，不是一个线性无关基
+}
+
+func (b xorBasis) maxXor() (res int) {
+	// 从高到低贪心：越高的位，越必须是 1
+	// 由于每个位的基至多一个，所以每个位只需考虑异或一个基，若能变大，则异或之
+	for i := len(b) - 1; i >= 0; i-- {
+		res = max(res, res^b[i])
+	}
+	return
+}
+
+func maxXorSubsequences(nums []int) int {
+	u := slices.Max(nums)
+	m := bits.Len(uint(u))
+	b := newXorBasis(m)
+	for _, x := range nums {
+		b.insert(x)
+	}
+	return b.maxXor()
+}
+```
+
+### Rust
+
+> 源码：[3681 Maximum XOR of Subsequences.rs](./3681%20Maximum%20XOR%20of%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-of-subsequences/description/
+
+impl Solution {
+    pub fn max_xor_subsequences(nums: Vec<i32>) -> i32 {
+        let u = *nums.iter().max().unwrap_or(&0) as u32;
+        let m = (32 - u.leading_zeros()) as usize;
+        let mut b = vec![0i32; m];
+
+        for &mut_x in &nums {
+            let mut x = mut_x;
+            for i in (0..m).rev() {
+                if (x >> i) == 0 {
+                    continue;
+                }
+                if b[i] == 0 {
+                    b[i] = x;
+                    break;
+                }
+                x ^= b[i];
+            }
+        }
+
+        let mut res = 0i32;
+        for &v in b.iter().rev() {
+            res = res.max(res ^ v);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3681](https://leetcode.cn/problems/maximum-xor-of-subsequences/description/) · [LeetCode #3681](https://leetcode.com/problems/maximum-xor-of-subsequences/description/)。

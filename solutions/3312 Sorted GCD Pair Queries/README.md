@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`二分查找`、`组合数学`、`计数`、`最大公约数`、`数论`、`前缀和`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sorted-gcd-pair-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorted-gcd-pair-queries/description/) · [源码文件](./3312%20Sorted%20GCD%20Pair%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/sorted-gcd-pair-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sorted-gcd-pair-queries/description/) | 源码：[JavaScript](./3312%20Sorted%20GCD%20Pair%20Queries.js) · [Go](./3312%20Sorted%20GCD%20Pair%20Queries.go) · [Rust](./3312%20Sorted%20GCD%20Pair%20Queries.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3312 Sorted GCD Pair Queries.js](./3312%20Sorted%20GCD%20Pair%20Queries.js)
 
 ```javascript
@@ -182,9 +184,77 @@ var gcdValues = function (nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3312 Sorted GCD Pair Queries.go](./3312%20Sorted%20GCD%20Pair%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sorted-gcd-pair-queries/description/
+
+func gcdValues(nums []int, queries []int64) (ans []int) {
+	mx := slices.Max(nums)
+	cnt := make([]int, mx+1)
+	cntG := make([]int, mx+1)
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for i := mx; i > 0; i-- {
+		var v int
+		for j := i; j <= mx; j += i {
+			v += cnt[j]
+			cntG[i] -= cntG[j]
+		}
+		cntG[i] += v * (v - 1) / 2
+	}
+	for i := 2; i <= mx; i++ {
+		cntG[i] += cntG[i-1]
+	}
+	for _, q := range queries {
+		ans = append(ans, sort.SearchInts(cntG, int(q)+1))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3312 Sorted GCD Pair Queries.rs](./3312%20Sorted%20GCD%20Pair%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sorted-gcd-pair-queries/description/
+
+impl Solution {
+    pub fn gcd_values(nums: Vec<i32>, queries: Vec<i64>) -> Vec<i32> {
+        let mx = *nums.iter().max().unwrap() as usize;
+        let mut cnt = vec![0i64; mx + 1];
+        let mut cnt_g = vec![0i64; mx + 1];
+        for x in nums {
+            cnt[x as usize] += 1;
+        }
+        for i in (1..=mx).rev() {
+            let mut v = 0i64;
+            let mut j = i;
+            while j <= mx {
+                v += cnt[j];
+                cnt_g[i] -= cnt_g[j];
+                j += i;
+            }
+            cnt_g[i] += v * (v - 1) / 2;
+        }
+        for i in 2..=mx {
+            cnt_g[i] += cnt_g[i - 1];
+        }
+        queries
+            .into_iter()
+            .map(|q| cnt_g.partition_point(|&v| v <= q) as i32)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3312](https://leetcode.cn/problems/sorted-gcd-pair-queries/description/) · [LeetCode #3312](https://leetcode.com/problems/sorted-gcd-pair-queries/description/)。

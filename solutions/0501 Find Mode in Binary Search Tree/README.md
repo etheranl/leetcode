@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-mode-in-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mode-in-binary-search-tree/description/) · [源码文件](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-mode-in-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mode-in-binary-search-tree/description/) | 源码：[JavaScript](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.js) · [Go](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.go) · [Rust](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[501 Find Mode in Binary Search Tree.js](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -125,9 +127,125 @@ var findMode = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[501 Find Mode in Binary Search Tree.go](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-mode-in-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findMode(root *TreeNode) []int {
+	mx, cnt := 0, 0
+	var prev *TreeNode
+	var ans []int
+	var dfs func(root *TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		if prev != nil && prev.Val == root.Val {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		if cnt > mx {
+			ans = []int{root.Val}
+			mx = cnt
+		} else if cnt == mx {
+			ans = append(ans, root.Val)
+		}
+		prev = root
+		dfs(root.Right)
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[501 Find Mode in Binary Search Tree.rs](./501%20Find%20Mode%20in%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-mode-in-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::cmp::Ordering;
+use std::rc::Rc;
+
+impl Solution {
+    fn iterate_tree(root: Option<&RefCell<TreeNode>>, f: &mut impl FnMut(i32)) {
+        if let Some(node) = root {
+            let node_ref = node.borrow();
+
+            Self::iterate_tree(node_ref.left.as_deref(), f);
+            f(node_ref.val);
+            Self::iterate_tree(node_ref.right.as_deref(), f);
+        }
+    }
+
+    fn iterate_chunks(root: Option<&RefCell<TreeNode>>, f: &mut impl FnMut(i32, usize)) {
+        let mut prev = None;
+        let mut length = 0;
+
+        Self::iterate_tree(root, &mut |val| {
+            if let Some(prev_val) = prev {
+                if val == prev_val {
+                    length += 1;
+                } else {
+                    f(prev_val, length);
+
+                    prev = Some(val);
+                    length = 1;
+                }
+            } else {
+                prev = Some(val);
+                length = 1;
+            }
+        });
+
+        f(prev.unwrap(), length);
+    }
+
+    pub fn find_mode(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<i32> {
+        let mut max_length = 0;
+        let mut max_length_count = 0;
+
+        Self::iterate_chunks(root.as_deref(), &mut |_, length| match length.cmp(&max_length) {
+            Ordering::Less => {}
+            Ordering::Equal => max_length_count += 1,
+            Ordering::Greater => {
+                max_length = length;
+                max_length_count = 1;
+            }
+        });
+
+        let mut result = Vec::with_capacity(max_length_count);
+
+        Self::iterate_chunks(root.as_deref(), &mut |val, length| {
+            if length == max_length {
+                result.push(val);
+            }
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #501](https://leetcode.cn/problems/find-mode-in-binary-search-tree/description/) · [LeetCode #501](https://leetcode.com/problems/find-mode-in-binary-search-tree/description/)。

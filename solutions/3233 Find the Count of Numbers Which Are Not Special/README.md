@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-numbers-which-are-not-special/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-numbers-which-are-not-special/description/) · [源码文件](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-count-of-numbers-which-are-not-special/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-count-of-numbers-which-are-not-special/description/) | 源码：[JavaScript](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.js) · [Go](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.go) · [Rust](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3233 Find the Count of Numbers Which Are Not Special.js](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.js)
 
 ```javascript
@@ -129,9 +131,113 @@ function nonSpecialCount(l, r) {
 }
 ```
 
+### Go
+
+> 源码：[3233 Find the Count of Numbers Which Are Not Special.go](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-count-of-numbers-which-are-not-special/description/
+
+const m = 31623
+
+var primes [m + 1]bool
+
+func init() {
+	for i := range primes {
+		primes[i] = true
+	}
+	primes[0] = false
+	primes[1] = false
+	for i := 2; i <= m; i++ {
+		if primes[i] {
+			for j := i * 2; j <= m; j += i {
+				primes[j] = false
+			}
+		}
+	}
+}
+
+func nonSpecialCount(l int, r int) int {
+	lo := int(math.Ceil(math.Sqrt(float64(l))))
+	hi := int(math.Floor(math.Sqrt(float64(r))))
+	cnt := 0
+	for i := lo; i <= hi; i++ {
+		if primes[i] {
+			cnt++
+		}
+	}
+	return r - l + 1 - cnt
+}
+```
+
+### Rust
+
+> 源码：[3233 Find the Count of Numbers Which Are Not Special.rs](./3233%20Find%20the%20Count%20of%20Numbers%20Which%20Are%20Not%20Special.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-count-of-numbers-which-are-not-special/description/
+
+impl Solution {
+    fn ceil_isqrt(x: u32) -> u32 {
+        let result = x.isqrt();
+
+        result + u32::from(result * result != x)
+    }
+
+    fn sieve_of_eratosthenes(max: u32) -> Box<[usize]> {
+        let mut states = vec![0; (max / usize::BITS + 1) as usize].into_boxed_slice();
+
+        states[0] = 3; // 0 and 1 are not primes.
+
+        for factor in 2..=max.isqrt() {
+            let mut index = factor;
+
+            if states[(index / usize::BITS) as usize] & (1 << (index % usize::BITS)) == 0 {
+                index = factor * factor;
+
+                while let Some(state) = states.get_mut((index / usize::BITS) as usize) {
+                    *state |= 1 << (index % usize::BITS);
+                    index += factor;
+                }
+            }
+        }
+
+        states
+    }
+
+    pub fn non_special_count(l: i32, r: i32) -> i32 {
+        let left = l.cast_unsigned();
+        let right = r.cast_unsigned();
+        let ceil_sqrt_left = Self::ceil_isqrt(left);
+        let floor_sqrt_right = right.isqrt();
+        let primes = Self::sieve_of_eratosthenes(floor_sqrt_right);
+        let left_bucket = ceil_sqrt_left / usize::BITS;
+        let left_bit = ceil_sqrt_left % usize::BITS;
+        let right_bucket = floor_sqrt_right / usize::BITS;
+        let right_bit = floor_sqrt_right % usize::BITS;
+
+        let non_primes = if left_bucket == right_bucket {
+            (primes[left_bucket as usize] & ((usize::unbounded_shl(1, right_bit + 1 - left_bit) - 1) << left_bit))
+                .count_ones()
+        } else {
+            primes[left_bucket as usize + 1..right_bucket as usize].iter().fold(
+                (primes[left_bucket as usize] >> left_bit).count_ones()
+                    + (primes[right_bucket as usize] << (usize::BITS - 1 - right_bit)).count_ones(),
+                |sum, &state| sum + state.count_ones(),
+            )
+        };
+
+        let primes = floor_sqrt_right + 1 - ceil_sqrt_left - non_primes;
+
+        (right + 1 - left - primes).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3233](https://leetcode.cn/problems/find-the-count-of-numbers-which-are-not-special/description/) · [LeetCode #3233](https://leetcode.com/problems/find-the-count-of-numbers-which-are-not-special/description/)。

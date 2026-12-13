@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-equivalent-domino-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-equivalent-domino-pairs/description/) · [源码文件](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-equivalent-domino-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-equivalent-domino-pairs/description/) | 源码：[JavaScript](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.js) · [Go](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.go) · [Rust](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1128 Number of Equivalent Domino Pairs.js](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.js)
 
 ```javascript
@@ -105,9 +107,55 @@ function numEquivDominoPairs(dominoes) {
 }
 ```
 
+### Go
+
+> 源码：[1128 Number of Equivalent Domino Pairs.go](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-equivalent-domino-pairs/description/
+
+func numEquivDominoPairs(dominoes [][]int) (ans int) {
+	cnt := [100]int{}
+	for _, e := range dominoes {
+		x := e[0]*10 + e[1]
+		if e[0] > e[1] {
+			x = e[1]*10 + e[0]
+		}
+		ans += cnt[x]
+		cnt[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1128 Number of Equivalent Domino Pairs.rs](./1128%20Number%20of%20Equivalent%20Domino%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-equivalent-domino-pairs/description/
+
+impl Solution {
+    pub fn num_equiv_domino_pairs(dominoes: Vec<Vec<i32>>) -> i32 {
+        let mut cnt = [0i32; 100];
+        let mut ans = 0;
+
+        for d in dominoes {
+            let a = d[0] as usize;
+            let b = d[1] as usize;
+            let key = if a < b { a * 10 + b } else { b * 10 + a };
+            ans += cnt[key];
+            cnt[key] += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1128](https://leetcode.cn/problems/number-of-equivalent-domino-pairs/description/) · [LeetCode #1128](https://leetcode.com/problems/number-of-equivalent-domino-pairs/description/)。

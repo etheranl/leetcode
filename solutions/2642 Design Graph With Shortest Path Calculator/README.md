@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`设计`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-graph-with-shortest-path-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-graph-with-shortest-path-calculator/description/) · [源码文件](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-graph-with-shortest-path-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-graph-with-shortest-path-calculator/description/) | 源码：[JavaScript](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.js) · [Go](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.go) · [Rust](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2642 Design Graph With Shortest Path Calculator.js](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.js)
 
 ```javascript
@@ -148,9 +150,128 @@ class Graph {
 }
 ```
 
+### Go
+
+> 源码：[2642 Design Graph With Shortest Path Calculator.go](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-graph-with-shortest-path-calculator/description/
+
+const inf = 1 << 29
+
+type Graph struct {
+	g [][]int
+}
+
+func Constructor(n int, edges [][]int) Graph {
+	g := make([][]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+	}
+	for _, e := range edges {
+		f, t, c := e[0], e[1], e[2]
+		g[f][t] = c
+	}
+	return Graph{g}
+}
+
+func (this *Graph) AddEdge(edge []int) {
+	f, t, c := edge[0], edge[1], edge[2]
+	this.g[f][t] = c
+}
+
+func (this *Graph) ShortestPath(node1 int, node2 int) int {
+	n := len(this.g)
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = inf
+	}
+	vis := make([]bool, n)
+	dist[node1] = 0
+	for i := 0; i < n; i++ {
+		t := -1
+		for j := 0; j < n; j++ {
+			if !vis[j] && (t == -1 || dist[t] > dist[j]) {
+				t = j
+			}
+		}
+		vis[t] = true
+		for j := 0; j < n; j++ {
+			dist[j] = min(dist[j], dist[t]+this.g[t][j])
+		}
+	}
+	if dist[node2] >= inf {
+		return -1
+	}
+	return dist[node2]
+}
+
+/**
+ * Your Graph object will be instantiated and called as such:
+ * obj := Constructor(n, edges);
+ * obj.AddEdge(edge);
+ * param_2 := obj.ShortestPath(node1,node2);
+ */
+```
+
+### Rust
+
+> 源码：[2642 Design Graph With Shortest Path Calculator.rs](./2642%20Design%20Graph%20With%20Shortest%20Path%20Calculator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-graph-with-shortest-path-calculator/description/
+
+// Credit: https://leetcode.com/problems/design-graph-with-shortest-path-calculator/solutions/4275801/rustpython-should-be-at-most-medium-just-3aa5/
+
+struct Graph {
+    g: Vec<Vec<(usize, i32)>>,
+}
+
+impl Graph {
+    fn new(n: i32, edges: Vec<Vec<i32>>) -> Self {
+        let mut g = vec![Vec::new(); n as usize];
+        for edge in edges {
+            g[edge[0] as usize].push((edge[1] as usize, edge[2]))
+        }
+        Self { g }
+    }
+
+    fn add_edge(&mut self, edge: Vec<i32>) {
+        self.g[edge[0] as usize].push((edge[1] as usize, edge[2]));
+    }
+
+    fn shortest_path(&self, node1: i32, node2: i32) -> i32 {
+        let node2 = node2 as usize;
+        let mut heap = std::collections::BinaryHeap::from([(0, node1 as usize)]);
+        let mut all_cost = vec![i32::MAX; self.g.len()];
+
+        while !heap.is_empty() {
+            let (cost, node) = heap.pop().unwrap();
+            if node == node2 {
+                return -cost;
+            }
+
+            for i in 0..self.g[node].len() {
+                let (node_nxt, c) = self.g[node][i];
+                if -cost + c < all_cost[node_nxt] {
+                    all_cost[node_nxt] = -cost + c;
+                    heap.push((cost - c, node_nxt));
+                }
+            }
+        }
+
+        return -1;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2642](https://leetcode.cn/problems/design-graph-with-shortest-path-calculator/description/) · [LeetCode #2642](https://leetcode.com/problems/design-graph-with-shortest-path-calculator/description/)。

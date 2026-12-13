@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/) · [源码文件](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/) | 源码：[JavaScript](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.js) · [Go](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.go) · [Rust](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1477 Find Two Non-overlapping Sub-arrays Each With Target Sum.js](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.js)
 
 ```javascript
@@ -149,9 +151,77 @@ function minSumOfLengths(arr, target) {
 }
 ```
 
+### Go
+
+> 源码：[1477 Find Two Non-overlapping Sub-arrays Each With Target Sum.go](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/
+
+func minSumOfLengths(arr []int, target int) int {
+	d := map[int]int{0: 0}
+	const inf = 1 << 30
+	s, n := 0, len(arr)
+	f := make([]int, n+1)
+	f[0] = inf
+	ans := inf
+	for i, v := range arr {
+		i++
+		f[i] = f[i-1]
+		s += v
+		if j, ok := d[s-target]; ok {
+			f[i] = min(f[i], i-j)
+			ans = min(ans, f[j]+i-j)
+		}
+		d[s] = i
+	}
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1477 Find Two Non-overlapping Sub-arrays Each With Target Sum.rs](./1477%20Find%20Two%20Non-overlapping%20Sub-arrays%20Each%20With%20Target%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_sum_of_lengths(arr: Vec<i32>, target: i32) -> i32 {
+        let mut d = HashMap::new();
+        d.insert(0, 0);
+        let n = arr.len();
+        let inf = 1 << 30;
+        let mut f = vec![0; n + 1];
+        f[0] = inf;
+        let mut s = 0;
+        let mut ans = inf;
+        for i in 1..=n {
+            s += arr[i - 1];
+            f[i] = f[i - 1];
+            if let Some(&j) = d.get(&(s - target)) {
+                f[i] = f[i].min((i - j) as i32);
+                ans = ans.min(f[j] + (i - j) as i32);
+            }
+            d.insert(s, i);
+        }
+        if ans > n as i32 {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1477](https://leetcode.cn/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/) · [LeetCode #1477](https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/description/)。

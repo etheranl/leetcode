@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-most-common-response/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-most-common-response/description/) · [源码文件](./3527%20Find%20the%20Most%20Common%20Response.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-most-common-response/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-most-common-response/description/) | 源码：[JavaScript](./3527%20Find%20the%20Most%20Common%20Response.js) · [Go](./3527%20Find%20the%20Most%20Common%20Response.go) · [Rust](./3527%20Find%20the%20Most%20Common%20Response.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3527 Find the Most Common Response.js](./3527%20Find%20the%20Most%20Common%20Response.js)
 
 ```javascript
@@ -133,9 +135,113 @@ function findCommonResponse(responses) {
 }
 ```
 
+### Go
+
+> 源码：[3527 Find the Most Common Response.go](./3527%20Find%20the%20Most%20Common%20Response.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-most-common-response/description/
+
+func findCommonResponse(responses [][]string) string {
+	cnt := map[string]int{}
+	for _, ws := range responses {
+		s := map[string]struct{}{}
+		for _, w := range ws {
+			if _, ok := s[w]; !ok {
+				s[w] = struct{}{}
+				cnt[w]++
+			}
+		}
+	}
+	ans := responses[0][0]
+	for w, v := range cnt {
+		if cnt[ans] < v || (cnt[ans] == v && w < ans) {
+			ans = w
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3527 Find the Most Common Response.rs](./3527%20Find%20the%20Most%20Common%20Response.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-most-common-response/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::str;
+
+impl Solution {
+    fn encode(s: &str) -> u64 {
+        let mut result = 0;
+
+        for c in s.bytes() {
+            result = (result << 5) | u64::from(c & 31);
+        }
+
+        result << (64 - s.len() * 5)
+    }
+
+    fn decode(mut v: u64, target: &mut String) {
+        while v != 0 {
+            target.push(char::from(0b_0110_0000 | (v >> 59) as u8));
+            v <<= 5;
+        }
+    }
+
+    pub fn find_common_response(responses: Vec<Vec<String>>) -> String {
+        let mut result = String::new();
+        let mut dedup = HashSet::new();
+        let mut counts = HashMap::new();
+
+        for response in responses {
+            dedup.extend(response.into_iter().map(|s| {
+                let target = Self::encode(&s);
+
+                if s.capacity() > result.capacity() {
+                    result = s;
+                }
+
+                target
+            }));
+
+            for value in dedup.drain() {
+                match counts.entry(value) {
+                    Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert(1_u32);
+                    }
+                }
+            }
+        }
+
+        let encoded = counts
+            .into_iter()
+            .fold((0, 0), |(result, max_count), (k, v)| {
+                if max_count < v {
+                    (k, v)
+                } else {
+                    (if max_count == v { result.min(k) } else { result }, max_count)
+                }
+            })
+            .0;
+
+        result.clear();
+
+        Self::decode(encoded, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3527](https://leetcode.cn/problems/find-the-most-common-response/description/) · [LeetCode #3527](https://leetcode.com/problems/find-the-most-common-response/description/)。

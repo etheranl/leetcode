@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenation-of-consecutive-binary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenation-of-consecutive-binary-numbers/description/) · [源码文件](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenation-of-consecutive-binary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenation-of-consecutive-binary-numbers/description/) | 源码：[JavaScript](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.js) · [Go](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.go) · [Rust](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1680 Concatenation of Consecutive Binary Numbers.js](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.js)
 
 ```javascript
@@ -106,9 +108,45 @@ var concatenatedBinary = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[1680 Concatenation of Consecutive Binary Numbers.go](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenation-of-consecutive-binary-numbers/description/
+
+func concatenatedBinary(n int) (ans int) {
+	const mod = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		ans = (ans<<bits.Len(uint(i)) | i) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1680 Concatenation of Consecutive Binary Numbers.rs](./1680%20Concatenation%20of%20Consecutive%20Binary%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenation-of-consecutive-binary-numbers/description/
+
+impl Solution {
+    pub fn concatenated_binary(n: i32) -> i32 {
+        let mod_: i64 = 1_000_000_007;
+        let mut ans: i64 = 0;
+        for i in 1..=n as i64 {
+            let bit_length: u32 = 64 - i.leading_zeros() as u32;
+            ans = ((ans << bit_length) | i) % mod_;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1680](https://leetcode.cn/problems/concatenation-of-consecutive-binary-numbers/description/) · [LeetCode #1680](https://leetcode.com/problems/concatenation-of-consecutive-binary-numbers/description/)。

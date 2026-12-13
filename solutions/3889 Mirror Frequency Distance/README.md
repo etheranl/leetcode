@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/mirror-frequency-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-frequency-distance/description/) · [源码文件](./3889%20Mirror%20Frequency%20Distance.js)
+> [力扣中文题面](https://leetcode.cn/problems/mirror-frequency-distance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/mirror-frequency-distance/description/) | 源码：[JavaScript](./3889%20Mirror%20Frequency%20Distance.js) · [Go](./3889%20Mirror%20Frequency%20Distance.go) · [Rust](./3889%20Mirror%20Frequency%20Distance.rs)
 
 ## 题目描述
 
@@ -242,6 +242,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3889 Mirror Frequency Distance.js](./3889%20Mirror%20Frequency%20Distance.js)
 
 ```javascript
@@ -278,9 +280,79 @@ function mirrorFrequency(s) {
 }
 ```
 
+### Go
+
+> 源码：[3889 Mirror Frequency Distance.go](./3889%20Mirror%20Frequency%20Distance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/mirror-frequency-distance/description/
+
+func mirrorFrequency(s string) int {
+	freq := make(map[rune]int)
+	for _, c := range s {
+		freq[c]++
+	}
+
+	ans := 0
+	vis := make(map[rune]bool)
+
+	for c, v := range freq {
+		var m rune
+		if c >= 'a' && c <= 'z' {
+			m = 'a' + 25 - (c - 'a')
+		} else {
+			m = '0' + (9 - (c - '0'))
+		}
+
+		if vis[m] {
+			continue
+		}
+		vis[c] = true
+
+		mv := freq[m]
+		ans += abs(v - mv)
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3889 Mirror Frequency Distance.rs](./3889%20Mirror%20Frequency%20Distance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/mirror-frequency-distance/description/
+
+impl Solution {
+    pub fn mirror_frequency(s: String) -> i32 {
+        let mut counts = [0; 18];
+
+        for c in s.into_bytes() {
+            match c {
+                b'0'..b'5' => counts[usize::from(c) - usize::from(b'0')] += 1,
+                b'5'..=b'9' => counts[usize::from(b'9') - usize::from(c)] -= 1,
+                b'a'..b'n' => counts[5 + usize::from(c) - usize::from(b'a')] += 1,
+                _ => counts[5 + usize::from(b'z') - usize::from(c)] -= 1,
+            }
+        }
+
+        counts.iter().copied().map(i32::abs).sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3889](https://leetcode.cn/problems/mirror-frequency-distance/description/) · [LeetCode #3889](https://leetcode.com/problems/mirror-frequency-distance/description/)。

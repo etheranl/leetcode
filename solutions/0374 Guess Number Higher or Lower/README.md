@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-number-higher-or-lower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-number-higher-or-lower/description/) · [源码文件](./374%20Guess%20Number%20Higher%20or%20Lower.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-number-higher-or-lower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-number-higher-or-lower/description/) | 源码：[JavaScript](./374%20Guess%20Number%20Higher%20or%20Lower.js) · [Go](./374%20Guess%20Number%20Higher%20or%20Lower.go) · [Rust](./374%20Guess%20Number%20Higher%20or%20Lower.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[374 Guess Number Higher or Lower.js](./374%20Guess%20Number%20Higher%20or%20Lower.js)
 
 ```javascript
@@ -124,9 +126,71 @@ var guessNumber = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[374 Guess Number Higher or Lower.go](./374%20Guess%20Number%20Higher%20or%20Lower.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-number-higher-or-lower/description/
+
+/**
+ * Forward declaration of guess API.
+ * @param  num   your guess
+ * @return 	     -1 if num is higher than the picked number
+ *			      1 if num is lower than the picked number
+ *               otherwise return 0
+ * func guess(num int) int;
+ */
+
+func guessNumber(n int) int {
+	return sort.Search(n, func(i int) bool {
+		i++
+		return guess(i) <= 0
+	}) + 1
+}
+```
+
+### Rust
+
+> 源码：[374 Guess Number Higher or Lower.rs](./374%20Guess%20Number%20Higher%20or%20Lower.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-number-higher-or-lower/description/
+
+/**
+ * Forward declaration of guess API.
+ * @param  num   your guess
+ * @return 	     -1 if num is lower than the guess number
+ *			      1 if num is higher than the guess number
+ *               otherwise return 0
+ * unsafe fn guess(num: i32) -> i32 {}
+ */
+
+impl Solution {
+    unsafe fn guessNumber(n: i32) -> i32 {
+        let mut l = 1;
+        let mut r = n;
+        loop {
+            let mid = l + (r - l) / 2;
+            match guess(mid) {
+                -1 => {
+                    r = mid - 1;
+                }
+                1 => {
+                    l = mid + 1;
+                }
+                _ => {
+                    break mid;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #374](https://leetcode.cn/problems/guess-number-higher-or-lower/description/) · [LeetCode #374](https://leetcode.com/problems/guess-number-higher-or-lower/description/)。

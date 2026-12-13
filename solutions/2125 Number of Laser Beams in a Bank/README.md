@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-laser-beams-in-a-bank/description/) · [源码文件](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-laser-beams-in-a-bank/description/) | 源码：[JavaScript](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.js) · [Go](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.go) · [Rust](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2125 Number of Laser Beams in a Bank.js](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.js)
 
 ```javascript
@@ -137,9 +139,51 @@ function numberOfBeams(bank) {
 }
 ```
 
+### Go
+
+> 源码：[2125 Number of Laser Beams in a Bank.go](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-laser-beams-in-a-bank/description/
+
+func numberOfBeams(bank []string) (ans int) {
+	pre := 0
+	for _, row := range bank {
+		if cur := strings.Count(row, "1"); cur > 0 {
+			ans += pre * cur
+			pre = cur
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2125 Number of Laser Beams in a Bank.rs](./2125%20Number%20of%20Laser%20Beams%20in%20a%20Bank.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-laser-beams-in-a-bank/description/
+
+impl Solution {
+    pub fn number_of_beams(bank: Vec<String>) -> i32 {
+        let mut ans = 0;
+        let mut pre = 0;
+        for row in bank {
+            let cur = row.chars().filter(|&c| c == '1').count() as i32;
+            if cur > 0 {
+                ans += pre * cur;
+                pre = cur;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2125](https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/description/) · [LeetCode #2125](https://leetcode.com/problems/number-of-laser-beams-in-a-bank/description/)。

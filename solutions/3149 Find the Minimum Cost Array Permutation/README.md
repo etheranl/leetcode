@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-cost-array-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-cost-array-permutation/description/) · [源码文件](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-cost-array-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-cost-array-permutation/description/) | 源码：[JavaScript](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.js) · [Go](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.go) · [Rust](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3149 Find the Minimum Cost Array Permutation.js](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.js)
 
 ```javascript
@@ -171,9 +173,128 @@ function findPermutation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3149 Find the Minimum Cost Array Permutation.go](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-cost-array-permutation/description/
+
+func findPermutation(nums []int) (ans []int) {
+	n := len(nums)
+	f := make([][]int, 1<<n)
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(int, int) int
+	dfs = func(mask, pre int) int {
+		if mask == 1<<n-1 {
+			return abs(pre - nums[0])
+		}
+		if f[mask][pre] != -1 {
+			return f[mask][pre]
+		}
+		res := &f[mask][pre]
+		*res = math.MaxInt32
+		for cur := 1; cur < n; cur++ {
+			if mask>>cur&1 == 0 {
+				*res = min(*res, abs(pre-nums[cur])+dfs(mask|1<<cur, cur))
+			}
+		}
+		return *res
+	}
+	var g func(int, int)
+	g = func(mask, pre int) {
+		ans = append(ans, pre)
+		if mask == 1<<n-1 {
+			return
+		}
+		res := dfs(mask, pre)
+		for cur := 1; cur < n; cur++ {
+			if mask>>cur&1 == 0 {
+				if abs(pre-nums[cur])+dfs(mask|1<<cur, cur) == res {
+					g(mask|1<<cur, cur)
+					break
+				}
+			}
+		}
+	}
+	g(1, 0)
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3149 Find the Minimum Cost Array Permutation.rs](./3149%20Find%20the%20Minimum%20Cost%20Array%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-cost-array-permutation/description/
+
+impl Solution {
+    pub fn find_permutation(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let full = (1usize << n) - 1;
+        let mut memo = vec![vec![-1i32; n]; 1 << n];
+
+        fn dfs(mask: usize, pre: usize, nums: &[i32], memo: &mut [Vec<i32>]) -> i32 {
+            let n = nums.len();
+            if mask == (1 << n) - 1 {
+                return (pre as i32 - nums[0]).abs();
+            }
+            if memo[mask][pre] != -1 {
+                return memo[mask][pre];
+            }
+            let mut best = i32::MAX;
+            for cur in 1..n {
+                if (mask >> cur) & 1 == 0 {
+                    let cand = (pre as i32 - nums[cur]).abs() + dfs(mask | (1 << cur), cur, nums, memo);
+                    best = best.min(cand);
+                }
+            }
+            memo[mask][pre] = best;
+            best
+        }
+
+        let mut ans = Vec::with_capacity(n);
+        let mut mask = 1usize;
+        let mut pre = 0usize;
+        loop {
+            ans.push(pre as i32);
+            if mask == full {
+                break;
+            }
+            let res = dfs(mask, pre, &nums, &mut memo);
+            for cur in 1..n {
+                if (mask >> cur) & 1 == 0 {
+                    let cand = (pre as i32 - nums[cur]).abs()
+                        + dfs(mask | (1 << cur), cur, &nums, &mut memo);
+                    if cand == res {
+                        mask |= 1 << cur;
+                        pre = cur;
+                        break;
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3149](https://leetcode.cn/problems/find-the-minimum-cost-array-permutation/description/) · [LeetCode #3149](https://leetcode.com/problems/find-the-minimum-cost-array-permutation/description/)。

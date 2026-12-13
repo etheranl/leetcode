@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-division-operations-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-division-operations-to-make-array-non-decreasing/description/) · [源码文件](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-division-operations-to-make-array-non-decreasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-division-operations-to-make-array-non-decreasing/description/) | 源码：[JavaScript](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.js) · [Go](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.go) · [Rust](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3326 Minimum Division Operations to Make Array Non Decreasing.js](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.js)
 
 ```javascript
@@ -151,9 +153,127 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3326 Minimum Division Operations to Make Array Non Decreasing.go](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-division-operations-to-make-array-non-decreasing/description/
+
+const mx int = 1e6
+
+var lpf = [mx + 1]int{}
+
+func init() {
+	for i := 2; i <= mx; i++ {
+		if lpf[i] == 0 {
+			for j := i; j <= mx; j += i {
+				if lpf[j] == 0 {
+					lpf[j] = i
+				}
+			}
+		}
+	}
+}
+
+func minOperations(nums []int) (ans int) {
+	for i := len(nums) - 2; i >= 0; i-- {
+		if nums[i] > nums[i+1] {
+			nums[i] = lpf[nums[i]]
+			if nums[i] > nums[i+1] {
+				return -1
+			}
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3326 Minimum Division Operations to Make Array Non Decreasing.rs](./3326%20Minimum%20Division%20Operations%20to%20Make%20Array%20Non%20Decreasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-division-operations-to-make-array-non-decreasing/description/
+
+impl Solution {
+    pub fn get_min_factors(n: u32) -> Box<[u16]> {
+        let n = n as usize;
+        let mut result = vec![0; n + 1].into_boxed_slice();
+        let middle = n.isqrt();
+
+        assert!(middle < result.len());
+
+        for factor in 2..=middle {
+            if result[factor] == 0 {
+                result
+                    .iter_mut()
+                    .skip(factor * factor)
+                    .step_by(factor)
+                    .for_each(|target| {
+                        if *target == 0 {
+                            *target = factor as _;
+                        }
+                    });
+            }
+        }
+
+        result
+    }
+
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let max = nums.iter().copied().fold(0, u32::max);
+        let min_factors = Self::get_min_factors(max);
+        let mut low = 0;
+        let mut low_cost = 0;
+        let mut high = 0;
+        let mut high_cost = 0;
+
+        for num in nums {
+            let new_high_cost = if high <= num {
+                high_cost
+            } else if low <= num {
+                low_cost
+            } else {
+                return -1;
+            };
+
+            let min_factor = u32::from(min_factors[num as usize]);
+
+            let (new_low, new_low_cost) = 'outer: {
+                'inner: {
+                    if min_factor != 0 {
+                        let new_low_cost = (if high <= min_factor {
+                            high_cost
+                        } else if low <= min_factor {
+                            low_cost
+                        } else {
+                            break 'inner;
+                        }) + 1;
+
+                        break 'outer (min_factor, new_low_cost);
+                    }
+
+                    break 'inner;
+                }
+
+                (num, new_high_cost)
+            };
+
+            (low, low_cost, high, high_cost) = (new_low, new_low_cost, num, new_high_cost);
+        }
+
+        high_cost
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3326](https://leetcode.cn/problems/minimum-division-operations-to-make-array-non-decreasing/description/) · [LeetCode #3326](https://leetcode.com/problems/minimum-division-operations-to-make-array-non-decreasing/description/)。

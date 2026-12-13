@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`记忆化`、`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`矩阵`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cat-and-mouse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cat-and-mouse-ii/description/) · [源码文件](./1728%20Cat%20and%20Mouse%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/cat-and-mouse-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cat-and-mouse-ii/description/) | 源码：[JavaScript](./1728%20Cat%20and%20Mouse%20II.js) · [Go](./1728%20Cat%20and%20Mouse%20II.go) · [Rust](./1728%20Cat%20and%20Mouse%20II.rs)
 
 ## 题目描述
 
@@ -182,6 +182,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1728 Cat and Mouse II.js](./1728%20Cat%20and%20Mouse%20II.js)
 
 ```javascript
@@ -343,9 +345,283 @@ function canMouseWin(grid, catJump, mouseJump) {
 }
 ```
 
+### Go
+
+> 源码：[1728 Cat and Mouse II.go](./1728%20Cat%20and%20Mouse%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cat-and-mouse-ii/description/
+
+func canMouseWin(grid []string, catJump int, mouseJump int) bool {
+	m, n := len(grid), len(grid[0])
+	catStart, mouseStart, food := 0, 0, 0
+	dirs := []int{-1, 0, 1, 0, -1}
+	gMouse := make([][]int, m*n)
+	gCat := make([][]int, m*n)
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			c := grid[i][j]
+			if c == '#' {
+				continue
+			}
+			v := i*n + j
+			if c == 'C' {
+				catStart = v
+			} else if c == 'M' {
+				mouseStart = v
+			} else if c == 'F' {
+				food = v
+			}
+			for d := 0; d < 4; d++ {
+				a, b := dirs[d], dirs[d+1]
+				for k := 0; k <= mouseJump; k++ {
+					x, y := i+k*a, j+k*b
+					if !(0 <= x && x < m && 0 <= y && y < n && grid[x][y] != '#') {
+						break
+					}
+					gMouse[v] = append(gMouse[v], x*n+y)
+				}
+				for k := 0; k <= catJump; k++ {
+					x, y := i+k*a, j+k*b
+					if !(0 <= x && x < m && 0 <= y && y < n && grid[x][y] != '#') {
+						break
+					}
+					gCat[v] = append(gCat[v], x*n+y)
+				}
+			}
+		}
+	}
+	return calc(gMouse, gCat, mouseStart, catStart, food) == 1
+}
+
+func calc(gMouse, gCat [][]int, mouseStart, catStart, hole int) int {
+	n := len(gMouse)
+	degree := make([][][]int, n)
+	ans := make([][][]int, n)
+	for i := 0; i < n; i++ {
+		degree[i] = make([][]int, n)
+		ans[i] = make([][]int, n)
+		for j := 0; j < n; j++ {
+			degree[i][j] = make([]int, 2)
+			ans[i][j] = make([]int, 2)
+			degree[i][j][0] = len(gMouse[i])
+			degree[i][j][1] = len(gCat[j])
+		}
+	}
+
+	q := list.New()
+	for i := 0; i < n; i++ {
+		ans[hole][i][1] = 1
+		ans[i][hole][0] = 2
+		ans[i][i][1] = 2
+		ans[i][i][0] = 2
+		q.PushBack([]int{hole, i, 1})
+		q.PushBack([]int{i, hole, 0})
+		q.PushBack([]int{i, i, 0})
+		q.PushBack([]int{i, i, 1})
+	}
+
+	for q.Len() > 0 {
+		front := q.Front()
+		q.Remove(front)
+		state := front.Value.([]int)
+		m, c, t := state[0], state[1], state[2]
+		currentAns := ans[m][c][t]
+		for _, prevState := range getPrevStates(gMouse, gCat, m, c, t, ans) {
+			pm, pc, pt := prevState[0], prevState[1], prevState[2]
+			if pt == currentAns-1 {
+				ans[pm][pc][pt] = currentAns
+				q.PushBack([]int{pm, pc, pt})
+			} else {
+				degree[pm][pc][pt]--
+				if degree[pm][pc][pt] == 0 {
+					ans[pm][pc][pt] = currentAns
+					q.PushBack([]int{pm, pc, pt})
+				}
+			}
+		}
+	}
+	return ans[mouseStart][catStart][0]
+}
+
+func getPrevStates(gMouse, gCat [][]int, m, c, t int, ans [][][]int) [][]int {
+	pt := t ^ 1
+	pre := [][]int{}
+	if pt == 1 {
+		for _, pc := range gCat[c] {
+			if ans[m][pc][1] == 0 {
+				pre = append(pre, []int{m, pc, pt})
+			}
+		}
+	} else {
+		for _, pm := range gMouse[m] {
+			if ans[pm][c][0] == 0 {
+				pre = append(pre, []int{pm, c, pt})
+			}
+		}
+	}
+	return pre
+}
+```
+
+### Rust
+
+> 源码：[1728 Cat and Mouse II.rs](./1728%20Cat%20and%20Mouse%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cat-and-mouse-ii/description/
+
+impl Solution {
+    pub fn can_mouse_win(grid: Vec<String>, cat_jump: i32, mouse_jump: i32) -> bool {
+        let m = grid.len();
+        let n = grid[0].len();
+
+        let grid: Vec<Vec<char>> = grid.iter().map(|s| s.chars().collect()).collect();
+
+        let mut cat_start = 0usize;
+        let mut mouse_start = 0usize;
+        let mut food = 0usize;
+
+        let dirs = [-1, 0, 1, 0, -1];
+
+        let mut g_mouse = vec![Vec::<usize>::new(); m * n];
+        let mut g_cat = vec![Vec::<usize>::new(); m * n];
+
+        for i in 0..m {
+            for j in 0..n {
+                let c = grid[i][j];
+                if c == '#' {
+                    continue;
+                }
+
+                let v = i * n + j;
+
+                if c == 'C' {
+                    cat_start = v;
+                } else if c == 'M' {
+                    mouse_start = v;
+                } else if c == 'F' {
+                    food = v;
+                }
+
+                for d in 0..4 {
+                    let a = dirs[d];
+                    let b = dirs[d + 1];
+
+                    for k in 0..=mouse_jump {
+                        let x = i as i32 + k * a;
+                        let y = j as i32 + k * b;
+
+                        if !(x >= 0
+                            && x < m as i32
+                            && y >= 0
+                            && y < n as i32
+                            && grid[x as usize][y as usize] != '#')
+                        {
+                            break;
+                        }
+
+                        g_mouse[v].push((x as usize) * n + y as usize);
+                    }
+
+                    for k in 0..=cat_jump {
+                        let x = i as i32 + k * a;
+                        let y = j as i32 + k * b;
+
+                        if !(x >= 0
+                            && x < m as i32
+                            && y >= 0
+                            && y < n as i32
+                            && grid[x as usize][y as usize] != '#')
+                        {
+                            break;
+                        }
+
+                        g_cat[v].push((x as usize) * n + y as usize);
+                    }
+                }
+            }
+        }
+
+        use std::collections::VecDeque;
+
+        let n2 = m * n;
+
+        let mut degree = vec![vec![vec![0i32; 2]; n2]; n2];
+        let mut ans = vec![vec![vec![0i32; 2]; n2]; n2];
+
+        for i in 0..n2 {
+            for j in 0..n2 {
+                degree[i][j][0] = g_mouse[i].len() as i32;
+                degree[i][j][1] = g_cat[j].len() as i32;
+            }
+        }
+
+        let mut q = VecDeque::new();
+
+        for i in 0..n2 {
+            ans[food][i][1] = 1;
+            ans[i][food][0] = 2;
+            ans[i][i][1] = 2;
+            ans[i][i][0] = 2;
+
+            q.push_back((food, i, 1));
+            q.push_back((i, food, 0));
+            q.push_back((i, i, 0));
+            q.push_back((i, i, 1));
+        }
+
+        while let Some((m_pos, c_pos, t)) = q.pop_front() {
+            let current_ans = ans[m_pos][c_pos][t];
+
+            let pt = t ^ 1;
+
+            if pt == 1 {
+                for &pc in &g_cat[c_pos] {
+                    if ans[m_pos][pc][1] != 0 {
+                        continue;
+                    }
+
+                    if pt as i32 == current_ans - 1 {
+                        ans[m_pos][pc][1] = current_ans;
+                        q.push_back((m_pos, pc, 1));
+                    } else {
+                        degree[m_pos][pc][1] -= 1;
+                        if degree[m_pos][pc][1] == 0 {
+                            ans[m_pos][pc][1] = current_ans;
+                            q.push_back((m_pos, pc, 1));
+                        }
+                    }
+                }
+            } else {
+                for &pm in &g_mouse[m_pos] {
+                    if ans[pm][c_pos][0] != 0 {
+                        continue;
+                    }
+
+                    if pt as i32 == current_ans - 1 {
+                        ans[pm][c_pos][0] = current_ans;
+                        q.push_back((pm, c_pos, 0));
+                    } else {
+                        degree[pm][c_pos][0] -= 1;
+                        if degree[pm][c_pos][0] == 0 {
+                            ans[pm][c_pos][0] = current_ans;
+                            q.push_back((pm, c_pos, 0));
+                        }
+                    }
+                }
+            }
+        }
+
+        ans[mouse_start][cat_start][0] == 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1728](https://leetcode.cn/problems/cat-and-mouse-ii/description/) · [LeetCode #1728](https://leetcode.com/problems/cat-and-mouse-ii/description/)。

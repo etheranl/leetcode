@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-increasing-product-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-increasing-product-blocks/description/) · [源码文件](./3792%20Sum%20of%20Increasing%20Product%20Blocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-increasing-product-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-increasing-product-blocks/description/) | 源码：[JavaScript](./3792%20Sum%20of%20Increasing%20Product%20Blocks.js) · [Go](./3792%20Sum%20of%20Increasing%20Product%20Blocks.go) · [Rust](./3792%20Sum%20of%20Increasing%20Product%20Blocks.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3792 Sum of Increasing Product Blocks.js](./3792%20Sum%20of%20Increasing%20Product%20Blocks.js)
 
 ```javascript
@@ -131,9 +133,56 @@ function sumOfBlocks(n) {
 }
 ```
 
+### Go
+
+> 源码：[3792 Sum of Increasing Product Blocks.go](./3792%20Sum%20of%20Increasing%20Product%20Blocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-increasing-product-blocks/description/
+
+func sumOfBlocks(n int) (ans int) {
+	const mod int = 1e9 + 7
+	k := 1
+	for i := 1; i <= n; i++ {
+		x := 1
+		for j := k; j < k+i; j++ {
+			x = x * j % mod
+		}
+		ans = (ans + x) % mod
+		k += i
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3792 Sum of Increasing Product Blocks.rs](./3792%20Sum%20of%20Increasing%20Product%20Blocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-increasing-product-blocks/description/
+
+impl Solution {
+    pub fn sum_of_blocks(n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ans = 0i64;
+        let mut k = 1i64;
+        for i in 1..=(n as i64) {
+            let mut x = 1i64;
+            for j in k..(k + i) {
+                x = x * j % MOD;
+            }
+            ans = (ans + x) % MOD;
+            k += i;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3792](https://leetcode.cn/problems/sum-of-increasing-product-blocks/description/) · [LeetCode #3792](https://leetcode.com/problems/sum-of-increasing-product-blocks/description/)。

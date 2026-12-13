@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/super-ugly-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-ugly-number/description/) · [源码文件](./313%20Super%20Ugly%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/super-ugly-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-ugly-number/description/) | 源码：[JavaScript](./313%20Super%20Ugly%20Number.js) · [Go](./313%20Super%20Ugly%20Number.go) · [Rust](./313%20Super%20Ugly%20Number.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[313 Super Ugly Number.js](./313%20Super%20Ugly%20Number.js)
 
 ```javascript
@@ -122,9 +124,85 @@ var nthSuperUglyNumber = function (n, primes) {
 };
 ```
 
+### Go
+
+> 源码：[313 Super Ugly Number.go](./313%20Super%20Ugly%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/super-ugly-number/description/
+
+func nthSuperUglyNumber(n int, primes []int) (x int) {
+	q := hp{[]int{1}}
+	for n > 0 {
+		n--
+		x = heap.Pop(&q).(int)
+		for _, k := range primes {
+			if x <= math.MaxInt32/k {
+				heap.Push(&q, k*x)
+			}
+			if x%k == 0 {
+				break
+			}
+		}
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[313 Super Ugly Number.rs](./313%20Super%20Ugly%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/super-ugly-number/description/
+
+impl Solution {
+    pub fn nth_super_ugly_number(n: i32, primes: Vec<i32>) -> i32 {
+        let n = n as _;
+        let mut cache = Vec::with_capacity(n);
+        let mut indices = vec![0; primes.len()];
+        let mut prev = 1;
+
+        cache.push(1);
+
+        while cache.len() != n {
+            let mut v = i32::MAX;
+
+            for (index, &prime) in indices.iter_mut().zip(&primes) {
+                let new_value = cache[*index] * prime;
+
+                if new_value == prev {
+                    *index += 1;
+
+                    v = v.min(cache[*index] * prime);
+                } else {
+                    v = v.min(new_value);
+                }
+            }
+
+            cache.push(v);
+            prev = v;
+        }
+
+        prev
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #313](https://leetcode.cn/problems/super-ugly-number/description/) · [LeetCode #313](https://leetcode.com/problems/super-ugly-number/description/)。

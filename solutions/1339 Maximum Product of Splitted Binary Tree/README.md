@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-splitted-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/description/) · [源码文件](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-splitted-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/description/) | 源码：[JavaScript](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.js) · [Go](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.go) · [Rust](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1339 Maximum Product of Splitted Binary Tree.js](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.js)
 
 ```javascript
@@ -144,9 +146,110 @@ function maxProduct(root) {
 }
 ```
 
+### Go
+
+> 源码：[1339 Maximum Product of Splitted Binary Tree.go](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func maxProduct(root *TreeNode) (ans int) {
+	const mod = 1e9 + 7
+	var sum func(*TreeNode) int
+	sum = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		return root.Val + sum(root.Left) + sum(root.Right)
+	}
+	s := sum(root)
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		t := root.Val + dfs(root.Left) + dfs(root.Right)
+		if t < s {
+			ans = max(ans, t*(s-t))
+		}
+		return t
+	}
+	dfs(root)
+	ans %= mod
+	return
+}
+```
+
+### Rust
+
+> 源码：[1339 Maximum Product of Splitted Binary Tree.rs](./1339%20Maximum%20Product%20of%20Splitted%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn max_product(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut ans: i64 = 0;
+        let s = Self::sum(&root);
+        Self::dfs(&root, s, &mut ans);
+        (ans % MOD) as i32
+    }
+
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, s: i64, ans: &mut i64) -> i64 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        let t = node.val as i64 + Self::dfs(&node.left, s, ans) + Self::dfs(&node.right, s, ans);
+        if t < s {
+            *ans = (*ans).max(t * (s - t));
+        }
+        t
+    }
+
+    fn sum(root: &Option<Rc<RefCell<TreeNode>>>) -> i64 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        node.val as i64 + Self::sum(&node.left) + Self::sum(&node.right)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1339](https://leetcode.cn/problems/maximum-product-of-splitted-binary-tree/description/) · [LeetCode #1339](https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/description/)。

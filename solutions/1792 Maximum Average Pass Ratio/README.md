@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-average-pass-ratio/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-pass-ratio/description/) · [源码文件](./1792%20Maximum%20Average%20Pass%20Ratio.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-average-pass-ratio/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-pass-ratio/description/) | 源码：[JavaScript](./1792%20Maximum%20Average%20Pass%20Ratio.js) · [Go](./1792%20Maximum%20Average%20Pass%20Ratio.go) · [Rust](./1792%20Maximum%20Average%20Pass%20Ratio.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1792 Maximum Average Pass Ratio.js](./1792%20Maximum%20Average%20Pass%20Ratio.js)
 
 ```javascript
@@ -190,9 +192,129 @@ var maxAverageRatio = function(classes, extraStudents) {
 };
 ```
 
+### Go
+
+> 源码：[1792 Maximum Average Pass Ratio.go](./1792%20Maximum%20Average%20Pass%20Ratio.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-average-pass-ratio/description/
+
+func maxAverageRatio(classes [][]int, extraStudents int) float64 {
+	pq := hp{}
+	for _, e := range classes {
+		a, b := e[0], e[1]
+		x := float64(a+1)/float64(b+1) - float64(a)/float64(b)
+		heap.Push(&pq, tuple{x, a, b})
+	}
+	for i := 0; i < extraStudents; i++ {
+		e := heap.Pop(&pq).(tuple)
+		a, b := e.a+1, e.b+1
+		x := float64(a+1)/float64(b+1) - float64(a)/float64(b)
+		heap.Push(&pq, tuple{x, a, b})
+	}
+	var ans float64
+	for len(pq) > 0 {
+		e := heap.Pop(&pq).(tuple)
+		ans += float64(e.a) / float64(e.b)
+	}
+	return ans / float64(len(classes))
+}
+
+type tuple struct {
+	x float64
+	a int
+	b int
+}
+
+type hp []tuple
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.x > b.x
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1792 Maximum Average Pass Ratio.rs](./1792%20Maximum%20Average%20Pass%20Ratio.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-average-pass-ratio/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_average_ratio(classes: Vec<Vec<i32>>, extra_students: i32) -> f64 {
+        struct Node {
+            gain: f64,
+            a: i32,
+            b: i32,
+        }
+
+        impl PartialEq for Node {
+            fn eq(&self, other: &Self) -> bool {
+                self.gain == other.gain
+            }
+        }
+        impl Eq for Node {}
+
+        impl PartialOrd for Node {
+            fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+                self.gain.partial_cmp(&other.gain)
+            }
+        }
+        impl Ord for Node {
+            fn cmp(&self, other: &Self) -> Ordering {
+                self.partial_cmp(other).unwrap()
+            }
+        }
+
+        fn calc_gain(a: i32, b: i32) -> f64 {
+            (a + 1) as f64 / (b + 1) as f64 - a as f64 / b as f64
+        }
+
+        let n = classes.len() as f64;
+        let mut pq = BinaryHeap::new();
+
+        for c in classes {
+            let a = c[0];
+            let b = c[1];
+            pq.push(Node {
+                gain: calc_gain(a, b),
+                a,
+                b,
+            });
+        }
+
+        let mut extra = extra_students;
+        while extra > 0 {
+            if let Some(mut node) = pq.pop() {
+                node.a += 1;
+                node.b += 1;
+                node.gain = calc_gain(node.a, node.b);
+                pq.push(node);
+            }
+            extra -= 1;
+        }
+
+        let mut sum = 0.0;
+        while let Some(node) = pq.pop() {
+            sum += node.a as f64 / node.b as f64;
+        }
+
+        sum / n
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1792](https://leetcode.cn/problems/maximum-average-pass-ratio/description/) · [LeetCode #1792](https://leetcode.com/problems/maximum-average-pass-ratio/description/)。

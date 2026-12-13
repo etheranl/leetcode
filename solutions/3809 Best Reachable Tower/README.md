@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-reachable-tower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-reachable-tower/description/) · [源码文件](./3809%20Best%20Reachable%20Tower.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-reachable-tower/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-reachable-tower/description/) | 源码：[JavaScript](./3809%20Best%20Reachable%20Tower.js) · [Go](./3809%20Best%20Reachable%20Tower.go) · [Rust](./3809%20Best%20Reachable%20Tower.rs)
 
 ## 题目描述
 
@@ -168,6 +168,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3809 Best Reachable Tower.js](./3809%20Best%20Reachable%20Tower.js)
 
 ```javascript
@@ -204,9 +206,80 @@ function bestTower(towers, center, radius) {
 }
 ```
 
+### Go
+
+> 源码：[3809 Best Reachable Tower.go](./3809%20Best%20Reachable%20Tower.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-reachable-tower/description/
+
+func bestTower(towers [][]int, center []int, radius int) []int {
+	cx, cy := center[0], center[1]
+	idx := -1
+	for i, a := range towers {
+		x, y, q := a[0], a[1], a[2]
+		dist := abs(x-cx) + abs(y-cy)
+		if dist > radius {
+			continue
+		}
+		if idx == -1 ||
+			towers[idx][2] < q ||
+			(towers[idx][2] == q &&
+				(x < towers[idx][0] ||
+					(x == towers[idx][0] && y < towers[idx][1]))) {
+			idx = i
+		}
+	}
+	if idx == -1 {
+		return []int{-1, -1}
+	}
+	return []int{towers[idx][0], towers[idx][1]}
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3809 Best Reachable Tower.rs](./3809%20Best%20Reachable%20Tower.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-reachable-tower/description/
+
+impl Solution {
+    pub fn best_tower(towers: Vec<Vec<i32>>, center: Vec<i32>, radius: i32) -> Vec<i32> {
+        let (cx, cy) = (center[0] as i64, center[1] as i64);
+        let radius = radius as i64;
+        let mut best: Option<(i32, i32, i32)> = None;
+
+        for a in towers {
+            let (x, y, q) = (a[0], a[1], a[2]);
+            let dist = (x as i64 - cx).abs() + (y as i64 - cy).abs();
+            if dist > radius {
+                continue;
+            }
+            let cand = (-q, x, y);
+            if best.is_none_or(|b| cand < b) {
+                best = Some(cand);
+            }
+        }
+
+        match best {
+            Some((_, x, y)) => vec![x, y],
+            None => vec![-1, -1],
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3809](https://leetcode.cn/problems/best-reachable-tower/description/) · [LeetCode #3809](https://leetcode.com/problems/best-reachable-tower/description/)。

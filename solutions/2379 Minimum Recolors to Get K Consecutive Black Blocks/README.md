@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/) · [源码文件](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/) | 源码：[JavaScript](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.js) · [Go](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.go) · [Rust](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2379 Minimum Recolors to Get K Consecutive Black Blocks.js](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.js)
 
 ```javascript
@@ -127,9 +129,67 @@ function minimumRecolors(blocks, k) {
 }
 ```
 
+### Go
+
+> 源码：[2379 Minimum Recolors to Get K Consecutive Black Blocks.go](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/
+
+func minimumRecolors(blocks string, k int) int {
+	cnt := strings.Count(blocks[:k], "W")
+	ans := cnt
+	for i := k; i < len(blocks); i++ {
+		if blocks[i] == 'W' {
+			cnt++
+		}
+		if blocks[i-k] == 'W' {
+			cnt--
+		}
+		if ans > cnt {
+			ans = cnt
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2379 Minimum Recolors to Get K Consecutive Black Blocks.rs](./2379%20Minimum%20Recolors%20to%20Get%20K%20Consecutive%20Black%20Blocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/
+
+impl Solution {
+    pub fn minimum_recolors(blocks: String, k: i32) -> i32 {
+        let k = k as usize;
+        let s = blocks.as_bytes();
+        let n = s.len();
+        let mut count = 0;
+        for i in 0..k {
+            if s[i] == b'B' {
+                count += 1;
+            }
+        }
+        let mut ans = k - count;
+        for i in k..n {
+            if s[i - k] == b'B' {
+                count -= 1;
+            }
+            if s[i] == b'B' {
+                count += 1;
+            }
+            ans = ans.min(k - count);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2379](https://leetcode.cn/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/) · [LeetCode #2379](https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/description/)。

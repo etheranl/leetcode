@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-nodes-that-are-great-enough/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-that-are-great-enough/description/) · [源码文件](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-nodes-that-are-great-enough/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-that-are-great-enough/description/) | 源码：[JavaScript](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.js) · [Go](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.go) · [Rust](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2792 Count Nodes That Are Great Enough.js](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.js)
 
 ```javascript
@@ -156,10 +158,115 @@ var countGreatEnoughNodes = function(root, k) {
 };
 ```
 
+### Go
+
+> 源码：[2792 Count Nodes That Are Great Enough.go](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-nodes-that-are-great-enough/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func countGreatEnoughNodes(root *TreeNode, k int) (ans int) {
+	var dfs func(*TreeNode) hp
+	dfs = func(root *TreeNode) hp {
+		if root == nil {
+			return hp{}
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		for _, x := range r.IntSlice {
+			l.push(x)
+			if l.Len() > k {
+				l.pop()
+			}
+		}
+		if l.Len() == k && root.Val > l.IntSlice[0] {
+			ans++
+		}
+		l.push(root.Val)
+		if l.Len() > k {
+			l.pop()
+		}
+		return l
+	}
+	dfs(root)
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[2792 Count Nodes That Are Great Enough.rs](./2792%20Count%20Nodes%20That%20Are%20Great%20Enough.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-nodes-that-are-great-enough/description/
+
+use std::cell::RefCell;
+use std::collections::BinaryHeap;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn count_great_enough_nodes(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i32 {
+        fn dfs(
+            node: &Option<Rc<RefCell<TreeNode>>>,
+            k: usize,
+            ans: &mut i32,
+        ) -> BinaryHeap<i32> {
+            let Some(rc) = node else {
+                return BinaryHeap::new();
+            };
+            let borrowed = rc.borrow();
+            let mut l = dfs(&borrowed.left, k, ans);
+            let mut r = dfs(&borrowed.right, k, ans);
+            if l.len() < r.len() {
+                std::mem::swap(&mut l, &mut r);
+            }
+            for x in r {
+                l.push(x);
+                if l.len() > k {
+                    l.pop();
+                }
+            }
+            if l.len() == k && l.peek().is_some_and(|&top| borrowed.val > top) {
+                *ans += 1;
+            }
+            l.push(borrowed.val);
+            if l.len() > k {
+                l.pop();
+            }
+            l
+        }
+
+        let mut ans = 0;
+        dfs(&root, k as usize, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2792](https://leetcode.cn/problems/count-nodes-that-are-great-enough/description/) · [LeetCode #2792](https://leetcode.com/problems/count-nodes-that-are-great-enough/description/)。

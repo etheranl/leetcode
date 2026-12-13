@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/set-intersection-size-at-least-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-intersection-size-at-least-two/description/) · [源码文件](./757%20Set%20Intersection%20Size%20At%20Least%20Two.js)
+> [力扣中文题面](https://leetcode.cn/problems/set-intersection-size-at-least-two/description/) · [LeetCode 英文题面](https://leetcode.com/problems/set-intersection-size-at-least-two/description/) | 源码：[JavaScript](./757%20Set%20Intersection%20Size%20At%20Least%20Two.js) · [Go](./757%20Set%20Intersection%20Size%20At%20Least%20Two.go) · [Rust](./757%20Set%20Intersection%20Size%20At%20Least%20Two.rs)
 
 ## 题目描述
 
@@ -149,6 +149,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[757 Set Intersection Size At Least Two.js](./757%20Set%20Intersection%20Size%20At%20Least%20Two.js)
 
 ```javascript
@@ -183,9 +185,83 @@ function intersectionSizeTwo(intervals) {
 }
 ```
 
+### Go
+
+> 源码：[757 Set Intersection Size At Least Two.go](./757%20Set%20Intersection%20Size%20At%20Least%20Two.go)
+
+```go
+// @desc see:https://leetcode.com/problems/set-intersection-size-at-least-two/description/
+
+func intersectionSizeTwo(intervals [][]int) int {
+	sort.Slice(intervals, func(i, j int) bool {
+		a, b := intervals[i], intervals[j]
+		if a[1] == b[1] {
+			return a[0] > b[0]
+		}
+		return a[1] < b[1]
+	})
+	ans := 0
+	s, e := -1, -1
+	for _, v := range intervals {
+		a, b := v[0], v[1]
+		if a <= s {
+			continue
+		}
+		if a > e {
+			ans += 2
+			s, e = b-1, b
+		} else {
+			ans += 1
+			s, e = e, b
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[757 Set Intersection Size At Least Two.rs](./757%20Set%20Intersection%20Size%20At%20Least%20Two.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/set-intersection-size-at-least-two/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn intersection_size_two(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut intervals = intervals
+            .into_iter()
+            .map(|interval| <(_, _)>::from(<[_; 2]>::try_from(interval).ok().unwrap()))
+            .collect::<Vec<_>>();
+
+        intervals.sort_unstable_by_key(|&(left, right)| (right, Reverse(left)));
+
+        let mut result = 0;
+        let mut prev_1 = i32::MIN;
+        let mut prev_2 = i32::MIN;
+
+        for (left, right) in intervals {
+            if left > prev_2 {
+                result += 2;
+                prev_1 = right - 1;
+                prev_2 = right;
+            } else if left > prev_1 {
+                result += 1;
+                prev_1 = prev_2;
+                prev_2 = right;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #757](https://leetcode.cn/problems/set-intersection-size-at-least-two/description/) · [LeetCode #757](https://leetcode.com/problems/set-intersection-size-at-least-two/description/)。

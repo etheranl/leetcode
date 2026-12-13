@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-integers-with-no-common-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-integers-with-no-common-bits/description/) · [源码文件](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-two-integers-with-no-common-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-two-integers-with-no-common-bits/description/) | 源码：[JavaScript](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.js) · [Go](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.go) · [Rust](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3670 Maximum Product of Two Integers With No Common Bits.js](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.js)
 
 ```javascript
@@ -141,10 +143,122 @@ var maxProduct = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3670 Maximum Product of Two Integers With No Common Bits.go](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-integers-with-no-common-bits/description/
+
+func goodSubsetofBinaryMatrix1(grid [][]int) []int {
+	n := len(grid[0])
+	maskToIdx := make([]int, 1<<n)
+	for i := range maskToIdx {
+		maskToIdx[i] = -1
+	}
+	u := 1<<n - 1
+	for i, row := range grid {
+		mask := 0
+		for j, x := range row {
+			mask |= x << j
+		}
+		if mask == 0 {
+			return []int{i}
+		}
+		if maskToIdx[mask] >= 0 {
+			// 之前判断过，无需重复判断
+			continue
+		}
+		c := u ^ mask // mask 的补集
+		for y := c; y > 0; y = (y - 1) & c {
+			j := maskToIdx[y]
+			if j >= 0 {
+				return []int{min(i, j), max(i, j)}
+			}
+		}
+		maskToIdx[mask] = i
+	}
+	return nil
+}
+
+func goodSubsetofBinaryMatrix(grid [][]int) []int {
+	n := len(grid[0])
+	f := make([]int, 1<<n)
+	for i := range f {
+		f[i] = -1
+	}
+	for i, row := range grid {
+		mask := 0
+		for j, x := range row {
+			mask |= x << j
+		}
+		if mask == 0 {
+			return []int{i}
+		}
+		f[mask] = i
+	}
+
+	u := 1<<n - 1
+	for b := range n {
+		for s := 1; s < u; s++ {
+			s |= 1 << b
+			f[s] = max(f[s], f[s^1<<b])
+			i := f[s]
+			if i < 0 {
+				continue
+			}
+			j := f[u^s]
+			if j >= 0 {
+				return []int{min(i, j), max(i, j)}
+			}
+		}
+	}
+	return nil
+}
+```
+
+### Rust
+
+> 源码：[3670 Maximum Product of Two Integers With No Common Bits.rs](./3670%20Maximum%20Product%20of%20Two%20Integers%20With%20No%20Common%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-two-integers-with-no-common-bits/description/
+
+impl Solution {
+    pub fn max_product(nums: Vec<i32>) -> i64 {
+        let mx = *nums.iter().max().unwrap_or(&0);
+        if mx <= 0 {
+            return 0;
+        }
+        let b = (32 - (mx as u32).leading_zeros()) as usize;
+        let size = 1usize << b;
+        let u = size - 1;
+        let mut dp = vec![0i32; size];
+        for &x in &nums {
+            dp[x as usize] = x;
+        }
+        for bit in 0..b {
+            let mut s = 1usize << bit;
+            while s < size {
+                dp[s] = dp[s].max(dp[s ^ (1 << bit)]);
+                s = (s + 1) | (1 << bit);
+            }
+        }
+        let mut ans = 0i64;
+        for &x in &nums {
+            let comp = u ^ (x as usize);
+            ans = ans.max(x as i64 * dp[comp] as i64);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3670](https://leetcode.cn/problems/maximum-product-of-two-integers-with-no-common-bits/description/) · [LeetCode #3670](https://leetcode.com/problems/maximum-product-of-two-integers-with-no-common-bits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/defanging-an-ip-address/description/) · [LeetCode 英文题面](https://leetcode.com/problems/defanging-an-ip-address/description/) · [源码文件](./1108%20Defanging%20an%20IP%20Address.js)
+> [力扣中文题面](https://leetcode.cn/problems/defanging-an-ip-address/description/) · [LeetCode 英文题面](https://leetcode.com/problems/defanging-an-ip-address/description/) | 源码：[JavaScript](./1108%20Defanging%20an%20IP%20Address.js) · [Go](./1108%20Defanging%20an%20IP%20Address.go) · [Rust](./1108%20Defanging%20an%20IP%20Address.rs)
 
 ## 题目描述
 
@@ -68,6 +68,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1108 Defanging an IP Address.js](./1108%20Defanging%20an%20IP%20Address.js)
 
 ```javascript
@@ -84,9 +86,36 @@ function defangIPaddr(address) {
 }
 ```
 
+### Go
+
+> 源码：[1108 Defanging an IP Address.go](./1108%20Defanging%20an%20IP%20Address.go)
+
+```go
+// @desc see:https://leetcode.com/problems/defanging-an-ip-address/description/
+
+func defangIPaddr(address string) string {
+	return strings.Replace(address, ".", "[.]", -1)
+}
+```
+
+### Rust
+
+> 源码：[1108 Defanging an IP Address.rs](./1108%20Defanging%20an%20IP%20Address.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/defanging-an-ip-address/description/
+
+impl Solution {
+    pub fn defang_i_paddr(address: String) -> String {
+        address.replace('.', "[.]")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1108](https://leetcode.cn/problems/defanging-an-ip-address/description/) · [LeetCode #1108](https://leetcode.com/problems/defanging-an-ip-address/description/)。

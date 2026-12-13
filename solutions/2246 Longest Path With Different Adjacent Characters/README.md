@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`拓扑排序`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-path-with-different-adjacent-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-path-with-different-adjacent-characters/description/) · [源码文件](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-path-with-different-adjacent-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-path-with-different-adjacent-characters/description/) | 源码：[JavaScript](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.js) · [Go](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.go) · [Rust](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2246 Longest Path With Different Adjacent Characters.js](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.js)
 
 ```javascript
@@ -136,9 +138,92 @@ function longestPath(parent, s) {
 }
 ```
 
+### Go
+
+> 源码：[2246 Longest Path With Different Adjacent Characters.go](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-path-with-different-adjacent-characters/description/
+
+func longestPath(parent []int, s string) int {
+	n := len(parent)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+	ans := 0
+	var dfs func(int) int
+	dfs = func(i int) int {
+		mx := 0
+		for _, j := range g[i] {
+			x := dfs(j) + 1
+			if s[i] != s[j] {
+				ans = max(ans, x+mx)
+				mx = max(mx, x)
+			}
+		}
+		return mx
+	}
+	dfs(0)
+	return ans + 1
+}
+```
+
+### Rust
+
+> 源码：[2246 Longest Path With Different Adjacent Characters.rs](./2246%20Longest%20Path%20With%20Different%20Adjacent%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-path-with-different-adjacent-characters/description/
+
+impl Solution {
+    fn helper(nodes: &[(u8, Vec<u32>)], node: &(u8, Vec<u32>), result: &mut u32) -> u32 {
+        let mut max_1 = 0;
+        let mut max_2 = 0;
+
+        node.1.iter().for_each(|&child| {
+            let child = &nodes[child as usize];
+            let child_length = Self::helper(nodes, child, result);
+
+            if child.0 != node.0 && child_length > max_2 {
+                if child_length > max_1 {
+                    max_2 = max_1;
+                    max_1 = child_length;
+                } else {
+                    max_2 = child_length;
+                }
+            }
+        });
+
+        let length = max_1 + 1;
+
+        *result = (*result).max(length + max_2);
+
+        length
+    }
+
+    pub fn longest_path(parent: Vec<i32>, s: String) -> i32 {
+        let mut nodes = s.into_bytes().into_iter().map(|c| (c, Vec::new())).collect::<Box<_>>();
+
+        (0..).zip(parent).for_each(|(child, parent)| {
+            if let Some(children) = nodes.get_mut(parent as usize) {
+                children.1.push(child);
+            }
+        });
+
+        let mut result = 0;
+
+        Self::helper(&nodes, &nodes[0], &mut result);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2246](https://leetcode.cn/problems/longest-path-with-different-adjacent-characters/description/) · [LeetCode #2246](https://leetcode.com/problems/longest-path-with-different-adjacent-characters/description/)。

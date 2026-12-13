@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-crossing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-crossing/description/) · [源码文件](./1496%20Path%20Crossing.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-crossing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-crossing/description/) | 源码：[JavaScript](./1496%20Path%20Crossing.js) · [Go](./1496%20Path%20Crossing.go) · [Rust](./1496%20Path%20Crossing.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1496 Path Crossing.js](./1496%20Path%20Crossing.js)
 
 ```javascript
@@ -118,9 +120,72 @@ function isPathCrossing(path) {
 }
 ```
 
+### Go
+
+> 源码：[1496 Path Crossing.go](./1496%20Path%20Crossing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-crossing/description/
+
+func isPathCrossing(path string) bool {
+	i, j := 0, 0
+	vis := map[int]bool{0: true}
+	for _, c := range path {
+		switch c {
+		case 'N':
+			i--
+		case 'S':
+			i++
+		case 'E':
+			j++
+		case 'W':
+			j--
+		}
+		if vis[i*20000+j] {
+			return true
+		}
+		vis[i*20000+j] = true
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1496 Path Crossing.rs](./1496%20Path%20Crossing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-crossing/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn is_path_crossing(path: String) -> bool {
+        let mut visited = HashSet::from([(0_u16, 0_u16)]);
+        let mut current = (0_u16, 0_u16);
+
+        for c in path.bytes() {
+            match c {
+                b'E' => current.0 += 1,
+                b'N' => current.1 += 1,
+                b'S' => current.1 -= 1,
+                _ => current.0 -= 1,
+            }
+
+            if !visited.insert(current) {
+                return true;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1496](https://leetcode.cn/problems/path-crossing/description/) · [LeetCode #1496](https://leetcode.com/problems/path-crossing/description/)。

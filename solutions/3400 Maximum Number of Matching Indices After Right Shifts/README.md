@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-matching-indices-after-right-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-matching-indices-after-right-shifts/description/) · [源码文件](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-matching-indices-after-right-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-matching-indices-after-right-shifts/description/) | 源码：[JavaScript](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.js) · [Go](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.go) · [Rust](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3400 Maximum Number of Matching Indices After Right Shifts.js](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.js)
 
 ```javascript
@@ -121,9 +123,56 @@ function maximumMatchingIndices(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3400 Maximum Number of Matching Indices After Right Shifts.go](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-matching-indices-after-right-shifts/description/
+
+func maximumMatchingIndices(nums1 []int, nums2 []int) (ans int) {
+	n := len(nums1)
+	for k := range nums1 {
+		t := 0
+		for i, x := range nums2 {
+			if nums1[(i+k)%n] == x {
+				t++
+			}
+		}
+		ans = max(ans, t)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3400 Maximum Number of Matching Indices After Right Shifts.rs](./3400%20Maximum%20Number%20of%20Matching%20Indices%20After%20Right%20Shifts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-matching-indices-after-right-shifts/description/
+
+impl Solution {
+    pub fn maximum_matching_indices(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let n = nums1.len();
+        let mut ans = 0i32;
+        for k in 0..n {
+            let mut t = 0i32;
+            for (i, &x) in nums2.iter().enumerate() {
+                if nums1[(i + k) % n] == x {
+                    t += 1;
+                }
+            }
+            ans = ans.max(t);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3400](https://leetcode.cn/problems/maximum-number-of-matching-indices-after-right-shifts/description/) · [LeetCode #3400](https://leetcode.com/problems/maximum-number-of-matching-indices-after-right-shifts/description/)。

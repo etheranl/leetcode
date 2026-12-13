@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-k-balanced-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-k-balanced-substrings/description/) · [源码文件](./3703%20Remove%20K-Balanced%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-k-balanced-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-k-balanced-substrings/description/) | 源码：[JavaScript](./3703%20Remove%20K-Balanced%20Substrings.js) · [Go](./3703%20Remove%20K-Balanced%20Substrings.go) · [Rust](./3703%20Remove%20K-Balanced%20Substrings.rs)
 
 ## 题目描述
 
@@ -203,6 +203,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3703 Remove K-Balanced Substrings.js](./3703%20Remove%20K-Balanced%20Substrings.js)
 
 ```javascript
@@ -245,9 +247,90 @@ var removeSubstring = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[3703 Remove K-Balanced Substrings.go](./3703%20Remove%20K-Balanced%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-k-balanced-substrings/description/
+
+func removeSubstring(s string, k int) string {
+	type pair struct {
+		ch    byte
+		count int
+	}
+	stk := make([]pair, 0)
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if len(stk) > 0 && stk[len(stk)-1].ch == c {
+			stk[len(stk)-1].count++
+		} else {
+			stk = append(stk, pair{c, 1})
+		}
+		if c == ')' && len(stk) > 1 {
+			top := &stk[len(stk)-1]
+			prev := &stk[len(stk)-2]
+			if top.count == k && prev.count >= k {
+				stk = stk[:len(stk)-1]
+				prev.count -= k
+				if prev.count == 0 {
+					stk = stk[:len(stk)-1]
+				}
+			}
+		}
+	}
+	res := make([]byte, 0)
+	for _, p := range stk {
+		for i := 0; i < p.count; i++ {
+			res = append(res, p.ch)
+		}
+	}
+	return string(res)
+}
+```
+
+### Rust
+
+> 源码：[3703 Remove K-Balanced Substrings.rs](./3703%20Remove%20K-Balanced%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-k-balanced-substrings/description/
+
+impl Solution {
+    pub fn remove_substring(s: String, k: i32) -> String {
+        let k = k as usize;
+        let mut stk: Vec<(u8, usize)> = Vec::new();
+        for c in s.bytes() {
+            if let Some(top) = stk.last_mut() {
+                if top.0 == c {
+                    top.1 += 1;
+                } else {
+                    stk.push((c, 1));
+                }
+            } else {
+                stk.push((c, 1));
+            }
+            let len = stk.len();
+            if c == b')' && len > 1 && stk[len - 1].1 == k && stk[len - 2].1 >= k {
+                stk.pop();
+                stk[len - 2].1 -= k;
+                if stk[len - 2].1 == 0 {
+                    stk.pop();
+                }
+            }
+        }
+        let mut res = Vec::new();
+        for (ch, count) in stk {
+            res.resize(res.len() + count, ch);
+        }
+        String::from_utf8(res).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3703](https://leetcode.cn/problems/remove-k-balanced-substrings/description/) · [LeetCode #3703](https://leetcode.com/problems/remove-k-balanced-substrings/description/)。

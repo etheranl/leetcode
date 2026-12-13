@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-moves-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-moves-in-a-grid/description/) · [源码文件](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-moves-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-moves-in-a-grid/description/) | 源码：[JavaScript](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.js) · [Go](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.go) · [Rust](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2684 Maximum Number of Moves in a Grid.js](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.js)
 
 ```javascript
@@ -134,9 +136,104 @@ function maxMoves(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2684 Maximum Number of Moves in a Grid.go](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-moves-in-a-grid/description/
+
+func maxMoves(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	q := map[int]bool{}
+	for i := range grid {
+		q[i] = true
+	}
+	for j := 0; j < n-1; j++ {
+		t := map[int]bool{}
+		for i := range q {
+			for k := i - 1; k <= i+1; k++ {
+				if k >= 0 && k < m && grid[i][j] < grid[k][j+1] {
+					t[k] = true
+				}
+			}
+		}
+		if len(t) == 0 {
+			return j
+		}
+		q = t
+	}
+	return n - 1
+}
+```
+
+### Rust
+
+> 源码：[2684 Maximum Number of Moves in a Grid.rs](./2684%20Maximum%20Number%20of%20Moves%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-moves-in-a-grid/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_moves(grid: Vec<Vec<i32>>) -> i32 {
+        let grid = grid
+            .into_iter()
+            .map(|row| row.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>())
+            .collect::<Vec<_>>();
+
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let mut cache = vec![0_i16; rows].into_boxed_slice();
+        let mut result = 0;
+
+        for column in 1..columns {
+            let mut max_length = 0;
+            let mut prev = 0;
+
+            for (i, row) in grid.iter().enumerate() {
+                let value = row[column];
+
+                let mut max_moves = if grid
+                    .get(i.wrapping_sub(1))
+                    .is_some_and(|top_row| top_row[column - 1] < value)
+                {
+                    prev + 1
+                } else {
+                    i16::MIN
+                };
+
+                if row[column - 1] < value {
+                    max_moves = max_moves.max(cache[i] + 1);
+                }
+
+                if grid.get(i + 1).is_some_and(|bottom_row| bottom_row[column - 1] < value) {
+                    max_moves = max_moves.max(cache[i + 1] + 1);
+                }
+
+                let target = &mut cache[i];
+
+                prev = mem::replace(target, max_moves);
+                max_length = max_length.max(*target);
+            }
+
+            if max_length <= 0 {
+                break;
+            }
+
+            result = result.max(max_length.cast_unsigned());
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2684](https://leetcode.cn/problems/maximum-number-of-moves-in-a-grid/description/) · [LeetCode #2684](https://leetcode.com/problems/maximum-number-of-moves-in-a-grid/description/)。

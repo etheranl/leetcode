@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-difference/description/) · [源码文件](./539%20Minimum%20Time%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-difference/description/) | 源码：[JavaScript](./539%20Minimum%20Time%20Difference.js) · [Go](./539%20Minimum%20Time%20Difference.go) · [Rust](./539%20Minimum%20Time%20Difference.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[539 Minimum Time Difference.js](./539%20Minimum%20Time%20Difference.js)
 
 ```javascript
@@ -106,9 +108,77 @@ var findMinDifference = function (timePoints) {
 };
 ```
 
+### Go
+
+> 源码：[539 Minimum Time Difference.go](./539%20Minimum%20Time%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-difference/description/
+
+func findMinDifference(timePoints []string) int {
+	if len(timePoints) > 1440 {
+		return 0
+	}
+
+	n := len(timePoints)
+	nums := make([]int, n+1)
+	for i, time := range timePoints {
+		parts := strings.Split(time, ":")
+		hours, _ := strconv.Atoi(parts[0])
+		minutes, _ := strconv.Atoi(parts[1])
+		nums[i] = hours*60 + minutes
+	}
+
+	sort.Ints(nums[:n])
+	nums[n] = nums[0] + 1440
+
+	ans := 1 << 30
+	for i := 1; i <= n; i++ {
+		ans = min(ans, nums[i]-nums[i-1])
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[539 Minimum Time Difference.rs](./539%20Minimum%20Time%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-difference/description/
+
+impl Solution {
+    pub fn find_min_difference(time_points: Vec<String>) -> i32 {
+        if time_points.len() > 1440 {
+            return 0;
+        }
+
+        let n = time_points.len();
+        let mut nums: Vec<i32> = Vec::with_capacity(n + 1);
+
+        for time in time_points.iter() {
+            let parts: Vec<i32> = time.split(':').map(|s| s.parse().unwrap()).collect();
+            let minutes = parts[0] * 60 + parts[1];
+            nums.push(minutes);
+        }
+
+        nums.sort();
+        nums.push(nums[0] + 1440);
+
+        let mut ans = i32::MAX;
+        for i in 1..=n {
+            ans = ans.min(nums[i] - nums[i - 1]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #539](https://leetcode.cn/problems/minimum-time-difference/description/) · [LeetCode #539](https://leetcode.com/problems/minimum-time-difference/description/)。

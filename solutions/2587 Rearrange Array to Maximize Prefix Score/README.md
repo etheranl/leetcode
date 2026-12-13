@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-to-maximize-prefix-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-to-maximize-prefix-score/description/) · [源码文件](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-array-to-maximize-prefix-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-array-to-maximize-prefix-score/description/) | 源码：[JavaScript](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.js) · [Go](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.go) · [Rust](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2587 Rearrange Array to Maximize Prefix Score.js](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.js)
 
 ```javascript
@@ -113,9 +115,52 @@ function maxScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2587 Rearrange Array to Maximize Prefix Score.go](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-array-to-maximize-prefix-score/description/
+
+func maxScore(nums []int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	s := 0
+	for i := range nums {
+		s += nums[n-i-1]
+		if s <= 0 {
+			return i
+		}
+	}
+	return n
+}
+```
+
+### Rust
+
+> 源码：[2587 Rearrange Array to Maximize Prefix Score.rs](./2587%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-array-to-maximize-prefix-score/description/
+
+impl Solution {
+    pub fn max_score(mut nums: Vec<i32>) -> i32 {
+        nums.sort_by(|a, b| b.cmp(a));
+        let mut s: i64 = 0;
+        for (i, &x) in nums.iter().enumerate() {
+            s += x as i64;
+            if s <= 0 {
+                return i as i32;
+            }
+        }
+        nums.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2587](https://leetcode.cn/problems/rearrange-array-to-maximize-prefix-score/description/) · [LeetCode #2587](https://leetcode.com/problems/rearrange-array-to-maximize-prefix-score/description/)。

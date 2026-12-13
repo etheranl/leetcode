@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarray-product-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-product-less-than-k/description/) · [源码文件](./713%20Subarray%20Product%20Less%20Than%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarray-product-less-than-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-product-less-than-k/description/) | 源码：[JavaScript](./713%20Subarray%20Product%20Less%20Than%20K.js) · [Go](./713%20Subarray%20Product%20Less%20Than%20K.go) · [Rust](./713%20Subarray%20Product%20Less%20Than%20K.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[713 Subarray Product Less Than K.js](./713%20Subarray%20Product%20Less%20Than%20K.js)
 
 ```javascript
@@ -118,9 +120,57 @@ var numSubarrayProductLessThanK = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[713 Subarray Product Less Than K.go](./713%20Subarray%20Product%20Less%20Than%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarray-product-less-than-k/description/
+
+func numSubarrayProductLessThanK(nums []int, k int) (ans int) {
+    l, p := 0, 1
+    for r, x := range nums {
+        p *= x
+        for l <= r && p >= k {
+            p /= nums[l]
+            l++
+        }
+        ans += r - l + 1
+    }
+    return
+}
+```
+
+### Rust
+
+> 源码：[713 Subarray Product Less Than K.rs](./713%20Subarray%20Product%20Less%20Than%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarray-product-less-than-k/description/
+
+impl Solution {
+    pub fn num_subarray_product_less_than_k(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 0;
+        let mut l = 0;
+        let mut p = 1;
+
+        for (r, &x) in nums.iter().enumerate() {
+            p *= x;
+            while l <= r && p >= k {
+                p /= nums[l];
+                l += 1;
+            }
+            ans += r as i32 - l as i32 + 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #713](https://leetcode.cn/problems/subarray-product-less-than-k/description/) · [LeetCode #713](https://leetcode.com/problems/subarray-product-less-than-k/description/)。

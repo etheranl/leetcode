@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/day-of-the-week/description/) · [LeetCode 英文题面](https://leetcode.com/problems/day-of-the-week/description/) · [源码文件](./1185%20Day%20of%20the%20Week.js)
+> [力扣中文题面](https://leetcode.cn/problems/day-of-the-week/description/) · [LeetCode 英文题面](https://leetcode.com/problems/day-of-the-week/description/) | 源码：[JavaScript](./1185%20Day%20of%20the%20Week.js) · [Go](./1185%20Day%20of%20the%20Week.go) · [Rust](./1185%20Day%20of%20the%20Week.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1185 Day of the Week.js](./1185%20Day%20of%20the%20Week.js)
 
 ```javascript
@@ -117,9 +119,66 @@ function dayOfTheWeek(d, m, y) {
 }
 ```
 
+### Go
+
+> 源码：[1185 Day of the Week.go](./1185%20Day%20of%20the%20Week.go)
+
+```go
+// @desc see:https://leetcode.com/problems/day-of-the-week/description/
+
+func dayOfTheWeek(d int, m int, y int) string {
+	if m < 3 {
+		m += 12
+		y -= 1
+	}
+	c := y / 100
+	y %= 100
+	w := (c/4 - 2*c + y + y/4 + 13*(m+1)/5 + d - 1) % 7
+	weeks := []string{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}
+	return weeks[(w+7)%7]
+}
+```
+
+### Rust
+
+> 源码：[1185 Day of the Week.rs](./1185%20Day%20of%20the%20Week.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/day-of-the-week/description/
+
+// See <https://en.wikipedia.org/wiki/Determination_of_the_day_of_the_week#Sakamoto's_methods>.
+
+impl Solution {
+    pub fn day_of_the_week(day: i32, month: i32, year: i32) -> String {
+        const WEEK_DAYS: [&str; 7] = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+        ];
+
+        const MONTH_DAYS: [u32; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+
+        let day = day.cast_unsigned();
+        let month = month.cast_unsigned();
+        let mut year = year.cast_unsigned();
+
+        year -= u32::from(month < 3);
+
+        let week_day = (year + (year / 4 - year / 100 + year / 400) + MONTH_DAYS[month as usize - 1] + day) % 7;
+
+        WEEK_DAYS[week_day as usize].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1185](https://leetcode.cn/problems/day-of-the-week/description/) · [LeetCode #1185](https://leetcode.com/problems/day-of-the-week/description/)。

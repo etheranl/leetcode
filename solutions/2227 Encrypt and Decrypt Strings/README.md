@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/encrypt-and-decrypt-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encrypt-and-decrypt-strings/description/) · [源码文件](./2227%20Encrypt%20and%20Decrypt%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/encrypt-and-decrypt-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/encrypt-and-decrypt-strings/description/) | 源码：[JavaScript](./2227%20Encrypt%20and%20Decrypt%20Strings.js) · [Go](./2227%20Encrypt%20and%20Decrypt%20Strings.go) · [Rust](./2227%20Encrypt%20and%20Decrypt%20Strings.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2227 Encrypt and Decrypt Strings.js](./2227%20Encrypt%20and%20Decrypt%20Strings.js)
 
 ```javascript
@@ -168,9 +170,127 @@ class Encrypter {
 }
 ```
 
+### Go
+
+> 源码：[2227 Encrypt and Decrypt Strings.go](./2227%20Encrypt%20and%20Decrypt%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/encrypt-and-decrypt-strings/description/
+
+type Encrypter struct {
+	mp  map[byte]string
+	cnt map[string]int
+}
+
+func Constructor(keys []byte, values []string, dictionary []string) Encrypter {
+	mp := map[byte]string{}
+	cnt := map[string]int{}
+	for i, k := range keys {
+		mp[k] = values[i]
+	}
+	e := Encrypter{mp, cnt}
+	for _, v := range dictionary {
+		e.cnt[e.Encrypt(v)]++
+	}
+	return e
+}
+
+func (this *Encrypter) Encrypt(word1 string) string {
+	var ans strings.Builder
+	for _, c := range word1 {
+		if v, ok := this.mp[byte(c)]; ok {
+			ans.WriteString(v)
+		} else {
+			return ""
+		}
+	}
+	return ans.String()
+}
+
+func (this *Encrypter) Decrypt(word2 string) int {
+	return this.cnt[word2]
+}
+
+/**
+ * Your Encrypter object will be instantiated and called as such:
+ * obj := Constructor(keys, values, dictionary);
+ * param_1 := obj.Encrypt(word1);
+ * param_2 := obj.Decrypt(word2);
+ */
+```
+
+### Rust
+
+> 源码：[2227 Encrypt and Decrypt Strings.rs](./2227%20Encrypt%20and%20Decrypt%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/encrypt-and-decrypt-strings/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+pub struct Encrypter {
+    encryption_map: [[u8; 2]; 26],
+    encrypted_dictionary: HashMap<Box<[u8]>, u8>,
+}
+
+impl Encrypter {
+    fn new(keys: Vec<char>, values: Vec<String>, dictionary: Vec<String>) -> Self {
+        let mut encryption_map = [[u8::MAX; 2]; 26];
+
+        keys.into_iter().zip(values).for_each(|(key, value)| {
+            encryption_map[key as usize - usize::from(b'a')] = value.into_bytes().try_into().ok().unwrap();
+        });
+
+        let mut encrypted_dictionary = HashMap::with_capacity(dictionary.len());
+
+        for word in dictionary {
+            let encrypted_word = Self::encrypt_impl(&encryption_map, word);
+
+            if !encrypted_word.is_empty() {
+                match encrypted_dictionary.entry(encrypted_word.into_bytes().into_boxed_slice()) {
+                    Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert(1);
+                    }
+                }
+            }
+        }
+
+        Self {
+            encryption_map,
+            encrypted_dictionary,
+        }
+    }
+
+    fn encrypt_impl(encryption_map: &[[u8; 2]; 26], word: String) -> String {
+        String::from_utf8(
+            word.into_bytes()
+                .into_iter()
+                .flat_map(|c| encryption_map[usize::from(c) - usize::from(b'a')])
+                .collect(),
+        )
+        .unwrap_or_default()
+    }
+
+    fn encrypt(&self, word1: String) -> String {
+        Self::encrypt_impl(&self.encryption_map, word1)
+    }
+
+    fn decrypt(&self, word2: String) -> i32 {
+        self.encrypted_dictionary
+            .get(word2.as_bytes())
+            .copied()
+            .unwrap_or(0)
+            .into()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2227](https://leetcode.cn/problems/encrypt-and-decrypt-strings/description/) · [LeetCode #2227](https://leetcode.com/problems/encrypt-and-decrypt-strings/description/)。

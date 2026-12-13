@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-lexicographically-smallest-valid-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/description/) · [源码文件](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-lexicographically-smallest-valid-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/description/) | 源码：[JavaScript](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.js) · [Go](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.go) · [Rust](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3302 Find the Lexicographically Smallest Valid Sequence.js](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.js)
 
 ```javascript
@@ -196,9 +198,101 @@ function validSequence(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[3302 Find the Lexicographically Smallest Valid Sequence.go](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/description/
+
+func validSequence(word1 string, word2 string) []int {
+	m, n := len(word1), len(word2)
+
+	suf := make([]int, m+1)
+	suf[m] = n
+
+	j := n - 1
+	for i := m - 1; i >= 0; i-- {
+		if j >= 0 && word1[i] == word2[j] {
+			j--
+		}
+		suf[i] = j + 1
+	}
+
+	ans := make([]int, 0, n)
+	changed := false
+	j = 0
+
+	for i := 0; i < m; i++ {
+		c := word1[i]
+		if c == word2[j] || (!changed && suf[i+1] <= j+1) {
+			if c != word2[j] {
+				changed = true
+			}
+			ans = append(ans, i)
+			j++
+
+			if j == n {
+				return ans
+			}
+		}
+	}
+
+	return []int{}
+}
+```
+
+### Rust
+
+> 源码：[3302 Find the Lexicographically Smallest Valid Sequence.rs](./3302%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/description/
+
+impl Solution {
+    pub fn valid_sequence(word1: String, word2: String) -> Vec<i32> {
+        let word1_bytes = word1.as_bytes();
+        let word2_bytes = word2.as_bytes();
+        let mut positions = vec![-1i32; word2_bytes.len()];
+        let mut word2_index = word2_bytes.len() as isize - 1;
+        let mut word1_index = word1_bytes.len() as isize - 1;
+        while word1_index >= 0 && word2_index >= 0 {
+            if word1_bytes[word1_index as usize] == word2_bytes[word2_index as usize] {
+                positions[word2_index as usize] = word1_index as i32;
+                word2_index -= 1;
+            }
+            word1_index -= 1;
+        }
+        let mut mismatch_available = true;
+        let mut matched_count = 0usize;
+        for (index, &byte) in word1_bytes.iter().enumerate() {
+            if matched_count == word2_bytes.len() {
+                break;
+            }
+            if byte == word2_bytes[matched_count] {
+                positions[matched_count] = index as i32;
+                matched_count += 1;
+            } else if mismatch_available
+                && (matched_count + 1 == word2_bytes.len()
+                    || (index as i32) < positions[matched_count + 1])
+            {
+                mismatch_available = false;
+                positions[matched_count] = index as i32;
+                matched_count += 1;
+            }
+        }
+        if matched_count == word2_bytes.len() {
+            positions
+        } else {
+            Vec::new()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3302](https://leetcode.cn/problems/find-the-lexicographically-smallest-valid-sequence/description/) · [LeetCode #3302](https://leetcode.com/problems/find-the-lexicographically-smallest-valid-sequence/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-an-array/description/) · [源码文件](./2460%20Apply%20Operations%20to%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-to-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-to-an-array/description/) | 源码：[JavaScript](./2460%20Apply%20Operations%20to%20an%20Array.js) · [Go](./2460%20Apply%20Operations%20to%20an%20Array.go) · [Rust](./2460%20Apply%20Operations%20to%20an%20Array.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2460 Apply Operations to an Array.js](./2460%20Apply%20Operations%20to%20an%20Array.js)
 
 ```javascript
@@ -138,9 +140,67 @@ function applyOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2460 Apply Operations to an Array.go](./2460%20Apply%20Operations%20to%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-to-an-array/description/
+
+func applyOperations(nums []int) []int {
+	n := len(nums)
+	for i := 0; i < n-1; i++ {
+		if nums[i] == nums[i+1] {
+			nums[i] <<= 1
+			nums[i+1] = 0
+		}
+	}
+	ans := make([]int, n)
+	i := 0
+	for _, x := range nums {
+		if x > 0 {
+			ans[i] = x
+			i++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2460 Apply Operations to an Array.rs](./2460%20Apply%20Operations%20to%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-to-an-array/description/
+
+impl Solution {
+    pub fn apply_operations(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+
+        for i in 0..nums.len() - 1 {
+            if nums[i] == nums[i + 1] {
+                nums[i] <<= 1;
+                nums[i + 1] = 0;
+            }
+        }
+
+        let mut cur = 0;
+        for i in 0..nums.len() {
+            if nums[i] != 0 {
+                nums.swap(i, cur);
+                cur += 1;
+            }
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2460](https://leetcode.cn/problems/apply-operations-to-an-array/description/) · [LeetCode #2460](https://leetcode.com/problems/apply-operations-to-an-array/description/)。

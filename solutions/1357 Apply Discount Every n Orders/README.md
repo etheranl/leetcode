@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-discount-every-n-orders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-discount-every-n-orders/description/) · [源码文件](./1357%20Apply%20Discount%20Every%20n%20Orders.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-discount-every-n-orders/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-discount-every-n-orders/description/) | 源码：[JavaScript](./1357%20Apply%20Discount%20Every%20n%20Orders.js) · [Go](./1357%20Apply%20Discount%20Every%20n%20Orders.go) · [Rust](./1357%20Apply%20Discount%20Every%20n%20Orders.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1357 Apply Discount Every n Orders.js](./1357%20Apply%20Discount%20Every%20n%20Orders.js)
 
 ```javascript
@@ -156,9 +158,103 @@ class Cashier {
 }
 ```
 
+### Go
+
+> 源码：[1357 Apply Discount Every n Orders.go](./1357%20Apply%20Discount%20Every%20n%20Orders.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-discount-every-n-orders/description/
+
+type Cashier struct {
+	i        int
+	n        int
+	discount int
+	d        map[int]int
+}
+
+func Constructor(n int, discount int, products []int, prices []int) Cashier {
+	d := make(map[int]int)
+	for i := 0; i < len(products); i++ {
+		d[products[i]] = prices[i]
+	}
+	return Cashier{i: 0, n: n, discount: discount, d: d}
+}
+
+func (this *Cashier) GetBill(product []int, amount []int) float64 {
+	this.i = (this.i + 1) % this.n
+	x := 0
+	for i := 0; i < len(product); i++ {
+		x += this.d[product[i]] * amount[i]
+	}
+	if this.i == 0 {
+		return float64(x) - float64(this.discount)*float64(x)/100.0
+	}
+	return float64(x)
+}
+
+/**
+ * Your Cashier object will be instantiated and called as such:
+ * obj := Constructor(n, discount, products, prices);
+ * param_1 := obj.GetBill(product,amount);
+ */
+```
+
+### Rust
+
+> 源码：[1357 Apply Discount Every n Orders.rs](./1357%20Apply%20Discount%20Every%20n%20Orders.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-discount-every-n-orders/description/
+
+use std::cell::Cell;
+use std::collections::HashMap;
+
+struct Cashier {
+    i: Cell<i32>,
+    n: i32,
+    discount: i32,
+    d: HashMap<i32, i32>,
+}
+
+impl Cashier {
+    fn new(n: i32, discount: i32, products: Vec<i32>, prices: Vec<i32>) -> Self {
+        let mut d = HashMap::new();
+        for i in 0..products.len() {
+            d.insert(products[i], prices[i]);
+        }
+        Cashier {
+            i: Cell::new(0),
+            n,
+            discount,
+            d,
+        }
+    }
+
+    fn get_bill(&self, product: Vec<i32>, amount: Vec<i32>) -> f64 {
+        let mut x = 0i64;
+        let mut i = self.i.get();
+        i = (i + 1) % self.n;
+        self.i.set(i);
+
+        for j in 0..product.len() {
+            x += (self.d[&product[j]] as i64) * (amount[j] as i64);
+        }
+
+        if i == 0 {
+            return x as f64 - (self.discount as f64) * (x as f64) / 100.0;
+        }
+        x as f64
+    }
+}
+
+// Your Cashier object will be instantiated and called as such:
+// let obj = Cashier::new(n, discount, products, prices);
+// let ret_1: f64 = obj.get_bill(product, amount);
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1357](https://leetcode.cn/problems/apply-discount-every-n-orders/description/) · [LeetCode #1357](https://leetcode.com/problems/apply-discount-every-n-orders/description/)。

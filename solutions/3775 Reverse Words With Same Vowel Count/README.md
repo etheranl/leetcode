@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-words-with-same-vowel-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-with-same-vowel-count/description/) · [源码文件](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-words-with-same-vowel-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-words-with-same-vowel-count/description/) | 源码：[JavaScript](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.js) · [Go](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.go) · [Rust](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3775 Reverse Words With Same Vowel Count.js](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.js)
 
 ```javascript
@@ -153,9 +155,81 @@ function reverseWords(s) {
 }
 ```
 
+### Go
+
+> 源码：[3775 Reverse Words With Same Vowel Count.go](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-words-with-same-vowel-count/description/
+
+func reverseWords(s string) string {
+	words := strings.Fields(s)
+
+	calc := func(w string) int {
+		cnt := 0
+		for _, c := range w {
+			switch c {
+			case 'a', 'e', 'i', 'o', 'u':
+				cnt++
+			}
+		}
+		return cnt
+	}
+
+	cnt := calc(words[0])
+	var ans []string
+	ans = append(ans, words[0])
+
+	for i := 1; i < len(words); i++ {
+		w := words[i]
+		if calc(w) == cnt {
+			b := []rune(w)
+			for l, r := 0, len(b)-1; l < r; l, r = l+1, r-1 {
+				b[l], b[r] = b[r], b[l]
+			}
+			w = string(b)
+		}
+		ans = append(ans, w)
+	}
+
+	return strings.Join(ans, " ")
+}
+```
+
+### Rust
+
+> 源码：[3775 Reverse Words With Same Vowel Count.rs](./3775%20Reverse%20Words%20With%20Same%20Vowel%20Count.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-words-with-same-vowel-count/description/
+
+impl Solution {
+    fn count_vowels(s: &[u8]) -> u32 {
+        s.iter()
+            .filter(|&&c| matches!(c, b'a' | b'e' | b'i' | b'o' | b'u'))
+            .count() as _
+    }
+
+    pub fn reverse_words(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut iter = s.split_mut(|&c| c == b' ');
+        let vowels = Self::count_vowels(iter.next().unwrap());
+
+        iter.for_each(|word| {
+            if Self::count_vowels(word) == vowels {
+                word.reverse();
+            }
+        });
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3775](https://leetcode.cn/problems/reverse-words-with-same-vowel-count/description/) · [LeetCode #3775](https://leetcode.com/problems/reverse-words-with-same-vowel-count/description/)。

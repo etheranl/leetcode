@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-with-at-most-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-with-at-most-k-elements/description/) · [源码文件](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-with-at-most-k-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-with-at-most-k-elements/description/) | 源码：[JavaScript](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.js) · [Go](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.go) · [Rust](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3462 Maximum Sum With at Most K Elements.js](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.js)
 
 ```javascript
@@ -137,9 +139,98 @@ var maxSum = function(grid, limits, k) {
 };
 ```
 
+### Go
+
+> 源码：[3462 Maximum Sum With at Most K Elements.go](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-with-at-most-k-elements/description/
+
+type MinHeap []int
+
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x interface{}) {
+	*h = append(*h, x.(int))
+}
+func (h *MinHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[0 : n-1]
+	return x
+}
+
+func maxSum(grid [][]int, limits []int, k int) int64 {
+	pq := &MinHeap{}
+	heap.Init(pq)
+	n := len(grid)
+
+	for i := 0; i < n; i++ {
+		nums := make([]int, len(grid[i]))
+		copy(nums, grid[i])
+		limit := limits[i]
+		sort.Ints(nums)
+
+		for j := 0; j < limit; j++ {
+			heap.Push(pq, nums[len(nums)-j-1])
+			if pq.Len() > k {
+				heap.Pop(pq)
+			}
+		}
+	}
+
+	var ans int64 = 0
+	for pq.Len() > 0 {
+		ans += int64(heap.Pop(pq).(int))
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3462 Maximum Sum With at Most K Elements.rs](./3462%20Maximum%20Sum%20With%20at%20Most%20K%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-with-at-most-k-elements/description/
+
+impl Solution {
+    fn keep_max(values: &mut Vec<u32>, n: usize) {
+        if n < values.len() {
+            values.select_nth_unstable_by(n, |lhs, rhs| rhs.cmp(lhs));
+            values.truncate(n);
+        }
+    }
+
+    pub fn max_sum(grid: Vec<Vec<i32>>, limits: Vec<i32>, k: i32) -> i64 {
+        let k = k.cast_unsigned() as usize;
+
+        let mut values = grid
+            .into_iter()
+            .zip(limits)
+            .flat_map(|(row, limit)| {
+                let mut row = row.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+                Self::keep_max(&mut row, limit.cast_unsigned() as _);
+
+                row
+            })
+            .collect::<Vec<_>>();
+
+        Self::keep_max(&mut values, k);
+
+        values.iter().fold(0, |sum, &value| sum + i64::from(value))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3462](https://leetcode.cn/problems/maximum-sum-with-at-most-k-elements/description/) · [LeetCode #3462](https://leetcode.com/problems/maximum-sum-with-at-most-k-elements/description/)。

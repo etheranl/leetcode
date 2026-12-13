@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/) · [源码文件](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/) | 源码：[JavaScript](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.js) · [Go](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.go) · [Rust](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.rs)
 
 ## 题目描述
 
@@ -187,6 +187,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3915 Maximum Sum of Alternating Subsequence With Distance at Least K.js](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.js)
 
 ```javascript
@@ -241,9 +243,113 @@ var maxAlternatingSum = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3915 Maximum Sum of Alternating Subsequence With Distance at Least K.go](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/
+
+type fenwick []int64
+
+func (f fenwick) update(i int, val int64) {
+	for ; i < len(f); i += i & -i {
+		f[i] = max(f[i], val)
+	}
+}
+
+func (f fenwick) query(i int) (res int64) {
+	for ; i > 0; i &= i - 1 {
+		res = max(res, f[i])
+	}
+	return
+}
+
+func maxAlternatingSum(nums []int, k int) (ans int64) {
+	sorted := slices.Clone(nums)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+	m := len(sorted)
+	bit0 := make(fenwick, m+1)
+	bit1 := make(fenwick, m+1)
+	n := len(nums)
+	f := make([][2]int64, n)
+	for i, x := range nums {
+		if i >= k {
+			r := sort.SearchInts(sorted, nums[i-k]) + 1
+			bit0.update(r, f[i-k][0])
+			bit1.update(m+1-r, f[i-k][1])
+		}
+		r := sort.SearchInts(sorted, x) + 1
+		f[i][0] = int64(x) + bit1.query(m-r)
+		f[i][1] = int64(x) + bit0.query(r-1)
+		ans = max(ans, f[i][0], f[i][1])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3915 Maximum Sum of Alternating Subsequence With Distance at Least K.rs](./3915%20Maximum%20Sum%20of%20Alternating%20Subsequence%20With%20Distance%20at%20Least%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/
+
+impl Solution {
+    pub fn max_alternating_sum(nums: Vec<i32>, k: i32) -> i64 {
+        fn update(bit: &mut [i64], mut i: usize, val: i64) {
+            while i < bit.len() {
+                if val > bit[i] {
+                    bit[i] = val;
+                }
+                i += i & i.wrapping_neg();
+            }
+        }
+
+        fn query(bit: &[i64], mut i: usize) -> i64 {
+            let mut res = 0_i64;
+            while i > 0 {
+                if bit[i] > res {
+                    res = bit[i];
+                }
+                i &= i - 1;
+            }
+            res
+        }
+
+        let mut sorted = nums.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        let m = sorted.len();
+
+        let mut bit0 = vec![0_i64; m + 1];
+        let mut bit1 = vec![0_i64; m + 1];
+        let n = nums.len();
+        let k = k as usize;
+        let mut f = vec![[0_i64; 2]; n];
+        let mut ans = 0_i64;
+
+        for i in 0..n {
+            if i >= k {
+                let r = sorted.binary_search(&nums[i - k]).unwrap() + 1;
+                update(&mut bit0, r, f[i - k][0]);
+                update(&mut bit1, m + 1 - r, f[i - k][1]);
+            }
+            let x = nums[i];
+            let r = sorted.binary_search(&x).unwrap() + 1;
+            f[i][0] = x as i64 + query(&bit1, m - r);
+            f[i][1] = x as i64 + query(&bit0, r - 1);
+            ans = ans.max(f[i][0]).max(f[i][1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3915](https://leetcode.cn/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/) · [LeetCode #3915](https://leetcode.com/problems/maximum-sum-of-alternating-subsequence-with-distance-at-least-k/description/)。

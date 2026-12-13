@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-good-subsequences/description/) · [源码文件](./1987%20Number%20of%20Unique%20Good%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-good-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-good-subsequences/description/) | 源码：[JavaScript](./1987%20Number%20of%20Unique%20Good%20Subsequences.js) · [Go](./1987%20Number%20of%20Unique%20Good%20Subsequences.go) · [Rust](./1987%20Number%20of%20Unique%20Good%20Subsequences.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1987 Number of Unique Good Subsequences.js](./1987%20Number%20of%20Unique%20Good%20Subsequences.js)
 
 ```javascript
@@ -153,9 +155,73 @@ function numberOfUniqueGoodSubsequences(binary) {
 }
 ```
 
+### Go
+
+> 源码：[1987 Number of Unique Good Subsequences.go](./1987%20Number%20of%20Unique%20Good%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unique-good-subsequences/description/
+
+func numberOfUniqueGoodSubsequences(binary string) (ans int) {
+	const mod int = 1e9 + 7
+	f, g := 0, 0
+	for _, c := range binary {
+		if c == '0' {
+			g = (g + f) % mod
+			ans = 1
+		} else {
+			f = (f + g + 1) % mod
+		}
+	}
+	ans = (ans + f + g) % mod
+	return
+}
+```
+
+### Rust
+
+> 源码：[1987 Number of Unique Good Subsequences.rs](./1987%20Number%20of%20Unique%20Good%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unique-good-subsequences/description/
+
+impl Solution {
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        let result = lhs + rhs;
+
+        result.checked_sub(1_000_000_007).unwrap_or(result)
+    }
+
+    fn assign_add(target: &mut u32, value: u32) {
+        *target = Self::add(*target, value);
+    }
+
+    pub fn number_of_unique_good_subsequences(binary: String) -> i32 {
+        let n = binary.len() as u32;
+        let mut iter = binary.into_bytes().into_iter();
+
+        iter.position(|c| c == b'0').map_or(n, |i| {
+            let mut zero = i as u32;
+            let mut one = zero;
+
+            for c in iter {
+                if c == b'0' {
+                    Self::assign_add(&mut zero, one);
+                } else {
+                    Self::assign_add(&mut one, zero + 1);
+                }
+            }
+
+            Self::add(zero + 1, one)
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1987](https://leetcode.cn/problems/number-of-unique-good-subsequences/description/) · [LeetCode #1987](https://leetcode.com/problems/number-of-unique-good-subsequences/description/)。

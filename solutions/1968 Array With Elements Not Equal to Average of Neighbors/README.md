@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-with-elements-not-equal-to-average-of-neighbors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/description/) · [源码文件](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-with-elements-not-equal-to-average-of-neighbors/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/description/) | 源码：[JavaScript](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.js) · [Go](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.go) · [Rust](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1968 Array With Elements Not Equal to Average of Neighbors.js](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.js)
 
 ```javascript
@@ -114,9 +116,62 @@ function rearrangeArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1968 Array With Elements Not Equal to Average of Neighbors.go](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.go)
+
+```go
+// @desc see:https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/description/
+
+func rearrangeArray(nums []int) (ans []int) {
+	sort.Ints(nums)
+	n := len(nums)
+	m := (n + 1) >> 1
+	for i := 0; i < m; i++ {
+		ans = append(ans, nums[i])
+		if i+m < n {
+			ans = append(ans, nums[i+m])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1968 Array With Elements Not Equal to Average of Neighbors.rs](./1968%20Array%20With%20Elements%20Not%20Equal%20to%20Average%20of%20Neighbors.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn rearrange_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let mut iter = nums.iter_mut();
+        let prev_1 = iter.next().unwrap();
+        let mut prev_2 = iter.next().unwrap();
+        let mut is_decreasing = prev_2 < prev_1;
+
+        for value in iter {
+            if is_decreasing == (value < prev_2) {
+                mem::swap(prev_2, value);
+            }
+
+            prev_2 = value;
+            is_decreasing = !is_decreasing;
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1968](https://leetcode.cn/problems/array-with-elements-not-equal-to-average-of-neighbors/description/) · [LeetCode #1968](https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/description/)。

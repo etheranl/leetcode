@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-frequent-even-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-even-element/description/) · [源码文件](./2404%20Most%20Frequent%20Even%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-frequent-even-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-even-element/description/) | 源码：[JavaScript](./2404%20Most%20Frequent%20Even%20Element.js) · [Go](./2404%20Most%20Frequent%20Even%20Element.go) · [Rust](./2404%20Most%20Frequent%20Even%20Element.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2404 Most Frequent Even Element.js](./2404%20Most%20Frequent%20Even%20Element.js)
 
 ```javascript
@@ -114,9 +116,62 @@ function mostFrequentEven(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2404 Most Frequent Even Element.go](./2404%20Most%20Frequent%20Even%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-frequent-even-element/description/
+
+func mostFrequentEven(nums []int) int {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		if x%2 == 0 {
+			cnt[x]++
+		}
+	}
+	ans, mx := -1, 0
+	for x, v := range cnt {
+		if mx < v || (mx == v && x < ans) {
+			ans, mx = x, v
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2404 Most Frequent Even Element.rs](./2404%20Most%20Frequent%20Even%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-frequent-even-element/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn most_frequent_even(nums: Vec<i32>) -> i32 {
+        let mut cnt = HashMap::new();
+        for &x in nums.iter() {
+            if x % 2 == 0 {
+                *cnt.entry(x).or_insert(0) += 1;
+            }
+        }
+        let mut ans = -1;
+        let mut mx = 0;
+        for (&x, &v) in cnt.iter() {
+            if mx < v || (mx == v && ans > x) {
+                ans = x;
+                mx = v;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2404](https://leetcode.cn/problems/most-frequent-even-element/description/) · [LeetCode #2404](https://leetcode.com/problems/most-frequent-even-element/description/)。

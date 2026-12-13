@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-value-in-a-constrained-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-value-in-a-constrained-sequence/description/) · [源码文件](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-value-in-a-constrained-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-value-in-a-constrained-sequence/description/) | 源码：[JavaScript](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.js) · [Go](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.go) · [Rust](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3796 Find Maximum Value in a Constrained Sequence.js](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.js)
 
 ```javascript
@@ -131,10 +133,70 @@ var findMaxVal = function(n, restrictions, diff) {
 };
 ```
 
+### Go
+
+> 源码：[3796 Find Maximum Value in a Constrained Sequence.go](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-value-in-a-constrained-sequence/description/
+
+import (
+	"math"
+	"slices"
+)
+func findMaxVal(n int, restrictions [][]int, diff []int) int {
+	maxVal := make([]int, n)
+	for i := range maxVal {
+		maxVal[i] = math.MaxInt
+	}
+	for _, r := range restrictions {
+		maxVal[r[0]] = r[1]
+	}
+
+	a := make([]int, n)
+	for i, d := range diff {
+		a[i+1] = min(a[i]+d, maxVal[i+1])
+	}
+	for i := n - 2; i > 0; i-- {
+		a[i] = min(a[i], a[i+1]+diff[i])
+	}
+	return slices.Max(a)
+}
+```
+
+### Rust
+
+> 源码：[3796 Find Maximum Value in a Constrained Sequence.rs](./3796%20Find%20Maximum%20Value%20in%20a%20Constrained%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-value-in-a-constrained-sequence/description/
+
+impl Solution {
+    pub fn find_max_val(n: i32, restrictions: Vec<Vec<i32>>, diff: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let mut max_val = vec![i64::MAX; n];
+        for r in restrictions {
+            let idx = r[0] as usize;
+            max_val[idx] = max_val[idx].min(r[1] as i64);
+        }
+
+        let mut a = vec![0i64; n];
+        for (i, &d) in diff.iter().enumerate() {
+            a[i + 1] = (a[i] + d as i64).min(max_val[i + 1]);
+        }
+        for i in (1..n - 1).rev() {
+            a[i] = a[i].min(a[i + 1] + diff[i] as i64);
+        }
+        a.into_iter().max().unwrap() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3796](https://leetcode.cn/problems/find-maximum-value-in-a-constrained-sequence/description/) · [LeetCode #3796](https://leetcode.com/problems/find-maximum-value-in-a-constrained-sequence/description/)。

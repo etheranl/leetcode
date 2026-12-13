@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/) · [源码文件](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/) | 源码：[JavaScript](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.js) · [Go](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.go) · [Rust](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.rs)
 
 ## 题目描述
 
@@ -354,6 +354,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3906 Count Good Integers on a Grid Path.js](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.js)
 
 ```javascript
@@ -415,9 +417,149 @@ function countGoodIntegersOnPath(l, r, directions) {
 }
 ```
 
+### Go
+
+> 源码：[3906 Count Good Integers on a Grid Path.go](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/
+
+func countGoodIntegersOnPath(l int64, r int64, directions string) int64 {
+	key := make([]bool, 16)
+	row, col := 0, 0
+	key[0] = true
+	for _, c := range directions {
+		if c == 'D' {
+			row++
+		} else {
+			col++
+		}
+		key[row*4+col] = true
+	}
+
+	var s string
+	var f [16][10]int64
+
+	var dfs func(int, int, bool) int64
+	dfs = func(pos int, last int, lim bool) int64 {
+		if pos == 16 {
+			return 1
+		}
+		if !lim && f[pos][last] != -1 {
+			return f[pos][last]
+		}
+
+		var res int64 = 0
+		start := 0
+		if key[pos] {
+			start = last
+		}
+		end := 9
+		if lim {
+			end = int(s[pos] - '0')
+		}
+
+		for i := start; i <= end; i++ {
+			nextLast := last
+			if key[pos] {
+				nextLast = i
+			}
+			res += dfs(pos+1, nextLast, lim && (i == end))
+		}
+
+		if !lim {
+			f[pos][last] = res
+		}
+		return res
+	}
+
+	calc := func(x int64) int64 {
+		if x < 0 {
+			return 0
+		}
+		t := strconv.FormatInt(x, 10)
+		s = fmt.Sprintf("%016s", t)
+		for i := 0; i < 16; i++ {
+			for j := 0; j < 10; j++ {
+				f[i][j] = -1
+			}
+		}
+		return dfs(0, 0, true)
+	}
+
+	return calc(r) - calc(l-1)
+}
+```
+
+### Rust
+
+> 源码：[3906 Count Good Integers on a Grid Path.rs](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/
+
+impl Solution {
+    pub fn count_good_integers_on_path(l: i64, r: i64, directions: String) -> i64 {
+        let mut key = [false; 16];
+        let (mut row, mut col) = (0usize, 0usize);
+        key[0] = true;
+        for b in directions.bytes() {
+            if b == b'D' {
+                row += 1;
+            } else {
+                col += 1;
+            }
+            key[row * 4 + col] = true;
+        }
+
+        fn dfs(
+            pos: usize,
+            last: usize,
+            lim: bool,
+            digits: &[u8; 16],
+            key: &[bool; 16],
+            f: &mut [[i64; 10]; 16],
+        ) -> i64 {
+            if pos == 16 {
+                return 1;
+            }
+            if !lim && f[pos][last] != -1 {
+                return f[pos][last];
+            }
+            let start = if key[pos] { last } else { 0 };
+            let end = if lim { digits[pos] as usize } else { 9 };
+            let mut res = 0_i64;
+            for d in start..=end {
+                let next_last = if key[pos] { d } else { last };
+                res += dfs(pos + 1, next_last, lim && d == end, digits, key, f);
+            }
+            if !lim {
+                f[pos][last] = res;
+            }
+            res
+        }
+
+        let calc = |mut x: i64| -> i64 {
+            if x < 0 {
+                return 0;
+            }
+            let mut digits = [0u8; 16];
+            for i in (0..16).rev() {
+                digits[i] = (x % 10) as u8;
+                x /= 10;
+            }
+            let mut f = [[-1_i64; 10]; 16];
+            dfs(0, 0, true, &digits, &key, &mut f)
+        };
+
+        calc(r) - calc(l - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3906](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/) · [LeetCode #3906](https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/)。

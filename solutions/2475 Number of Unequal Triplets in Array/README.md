@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unequal-triplets-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unequal-triplets-in-array/description/) · [源码文件](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unequal-triplets-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unequal-triplets-in-array/description/) | 源码：[JavaScript](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.js) · [Go](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.go) · [Rust](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2475 Number of Unequal Triplets in Array.js](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.js)
 
 ```javascript
@@ -117,9 +119,56 @@ function unequalTriplets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2475 Number of Unequal Triplets in Array.go](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unequal-triplets-in-array/description/
+
+func unequalTriplets(nums []int) (ans int) {
+	n := len(nums)
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			for k := j + 1; k < n; k++ {
+				if nums[i] != nums[j] && nums[j] != nums[k] && nums[i] != nums[k] {
+					ans++
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2475 Number of Unequal Triplets in Array.rs](./2475%20Number%20of%20Unequal%20Triplets%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unequal-triplets-in-array/description/
+
+impl Solution {
+    pub fn unequal_triplets(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 0;
+        for i in 0..n - 2 {
+            for j in i + 1..n - 1 {
+                for k in j + 1..n {
+                    if nums[i] != nums[j] && nums[j] != nums[k] && nums[i] != nums[k] {
+                        ans += 1;
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2475](https://leetcode.cn/problems/number-of-unequal-triplets-in-array/description/) · [LeetCode #2475](https://leetcode.com/problems/number-of-unequal-triplets-in-array/description/)。

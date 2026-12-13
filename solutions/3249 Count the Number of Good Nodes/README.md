@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-nodes/description/) · [源码文件](./3249%20Count%20the%20Number%20of%20Good%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-good-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-good-nodes/description/) | 源码：[JavaScript](./3249%20Count%20the%20Number%20of%20Good%20Nodes.js) · [Go](./3249%20Count%20the%20Number%20of%20Good%20Nodes.go) · [Rust](./3249%20Count%20the%20Number%20of%20Good%20Nodes.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3249 Count the Number of Good Nodes.js](./3249%20Count%20the%20Number%20of%20Good%20Nodes.js)
 
 ```javascript
@@ -177,9 +179,95 @@ function countGoodNodes(edges) {
 }
 ```
 
+### Go
+
+> 源码：[3249 Count the Number of Good Nodes.go](./3249%20Count%20the%20Number%20of%20Good%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-nodes/description/
+
+func countGoodNodes(edges [][]int) (ans int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int, int) int
+	dfs = func(a, fa int) int {
+		pre, cnt, ok := -1, 1, 1
+		for _, b := range g[a] {
+			if b != fa {
+				cur := dfs(b, a)
+				cnt += cur
+				if pre < 0 {
+					pre = cur
+				} else if pre != cur {
+					ok = 0
+				}
+			}
+		}
+		ans += ok
+		return cnt
+	}
+	dfs(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[3249 Count the Number of Good Nodes.rs](./3249%20Count%20the%20Number%20of%20Good%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-good-nodes/description/
+
+impl Solution {
+    fn dfs(graph: &[Vec<u32>], result: &mut u32, node: u32, parent: u32) -> u32 {
+        let mut size = 1;
+
+        let mut iter = graph[node as usize]
+            .iter()
+            .copied()
+            .filter(|&child| child != parent)
+            .map(|child| Self::dfs(graph, result, child, node))
+            .inspect(|&child_size| size += child_size);
+
+        *result += u32::from(iter.next().is_none_or(|first_child_size| {
+            let all_same = iter.all(|child_size| child_size == first_child_size);
+
+            iter.for_each(drop);
+
+            all_same
+        }));
+
+        size
+    }
+
+    pub fn count_good_nodes(edges: Vec<Vec<i32>>) -> i32 {
+        let mut graph = vec![Vec::new(); edges.len() + 1].into_boxed_slice();
+
+        for edge in edges {
+            let [x, y] = <[_; 2]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+
+            graph[x as usize].push(y);
+            graph[y as usize].push(x);
+        }
+
+        let mut result = 0;
+
+        Self::dfs(&graph, &mut result, 0, u32::MAX);
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3249](https://leetcode.cn/problems/count-the-number-of-good-nodes/description/) · [LeetCode #3249](https://leetcode.com/problems/count-the-number-of-good-nodes/description/)。

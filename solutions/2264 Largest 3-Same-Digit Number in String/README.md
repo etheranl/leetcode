@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-3-same-digit-number-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-3-same-digit-number-in-string/description/) · [源码文件](./2264%20Largest%203-Same-Digit%20Number%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-3-same-digit-number-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-3-same-digit-number-in-string/description/) | 源码：[JavaScript](./2264%20Largest%203-Same-Digit%20Number%20in%20String.js) · [Go](./2264%20Largest%203-Same-Digit%20Number%20in%20String.go) · [Rust](./2264%20Largest%203-Same-Digit%20Number%20in%20String.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2264 Largest 3-Same-Digit Number in String.js](./2264%20Largest%203-Same-Digit%20Number%20in%20String.js)
 
 ```javascript
@@ -126,9 +128,83 @@ function largestGoodInteger(num) {
 }
 ```
 
+### Go
+
+> 源码：[2264 Largest 3-Same-Digit Number in String.go](./2264%20Largest%203-Same-Digit%20Number%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-3-same-digit-number-in-string/description/
+
+func largestGoodInteger(num string) string {
+	for c := '9'; c >= '0'; c-- {
+		if s := strings.Repeat(string(c), 3); strings.Contains(num, s) {
+			return s
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2264 Largest 3-Same-Digit Number in String.rs](./2264%20Largest%203-Same-Digit%20Number%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-3-same-digit-number-in-string/description/
+
+impl Solution {
+    fn helper(mut iter: impl Iterator<Item = u8>) -> u8 {
+        let mut current = 0;
+        let mut max = 0;
+
+        loop {
+            loop {
+                if let Some(c) = iter.next() {
+                    if c == current {
+                        break;
+                    }
+
+                    current = c;
+                } else {
+                    return max;
+                }
+            }
+
+            loop {
+                if let Some(c) = iter.next() {
+                    if c == current {
+                        max = max.max(c);
+                    } else {
+                        current = c;
+
+                        break;
+                    }
+                } else {
+                    return max;
+                }
+            }
+        }
+    }
+
+    pub fn largest_good_integer(num: String) -> String {
+        let best = Self::helper(num.bytes());
+        let mut result = num;
+
+        result.clear();
+
+        if best != 0 {
+            result.extend([char::from(best), char::from(best), char::from(best)]);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2264](https://leetcode.cn/problems/largest-3-same-digit-number-in-string/description/) · [LeetCode #2264](https://leetcode.com/problems/largest-3-same-digit-number-in-string/description/)。

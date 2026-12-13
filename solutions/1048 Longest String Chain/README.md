@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`字符串`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-string-chain/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-string-chain/description/) · [源码文件](./1048%20Longest%20String%20Chain.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-string-chain/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-string-chain/description/) | 源码：[JavaScript](./1048%20Longest%20String%20Chain.js) · [Go](./1048%20Longest%20String%20Chain.go) · [Rust](./1048%20Longest%20String%20Chain.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1048 Longest String Chain.js](./1048%20Longest%20String%20Chain.js)
 
 ```javascript
@@ -148,9 +150,84 @@ function longestStrChain(words) {
 }
 ```
 
+### Go
+
+> 源码：[1048 Longest String Chain.go](./1048%20Longest%20String%20Chain.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-string-chain/description/
+
+func longestStrChain(words []string) int {
+	sort.Slice(words, func(i, j int) bool { return len(words[i]) < len(words[j]) })
+	n := len(words)
+	f := make([]int, n)
+	ans := 0
+	for i := 0; i < n; i++ {
+		f[i] = 1
+		for j := 0; j < i; j++ {
+			if check(words[j], words[i]) {
+				f[i] = max(f[i], f[j]+1)
+			}
+		}
+		ans = max(ans, f[i])
+	}
+	return ans
+}
+
+func check(a, b string) bool {
+	if len(a)+1 != len(b) {
+		return false
+	}
+	i := 0
+	for j := range b {
+		if i < len(a) && a[i] == b[j] {
+			i++
+		}
+	}
+	return i == len(a)
+}
+```
+
+### Rust
+
+> 源码：[1048 Longest String Chain.rs](./1048%20Longest%20String%20Chain.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-string-chain/description/
+
+impl Solution {
+    pub fn longest_str_chain(mut words: Vec<String>) -> i32 {
+        fn check(a: &[u8], b: &[u8]) -> bool {
+            if a.len() + 1 != b.len() {
+                return false;
+            }
+            let mut i = 0;
+            for &c in b {
+                if i < a.len() && a[i] == c {
+                    i += 1;
+                }
+            }
+            i == a.len()
+        }
+
+        words.sort_unstable_by_key(|w| w.len());
+        let n = words.len();
+        let mut f = vec![1; n];
+        for i in 0..n {
+            for j in 0..i {
+                if check(words[j].as_bytes(), words[i].as_bytes()) {
+                    f[i] = f[i].max(f[j] + 1);
+                }
+            }
+        }
+        *f.iter().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1048](https://leetcode.cn/problems/longest-string-chain/description/) · [LeetCode #1048](https://leetcode.com/problems/longest-string-chain/description/)。

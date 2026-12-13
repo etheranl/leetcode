@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prime-in-diagonal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-in-diagonal/description/) · [源码文件](./2614%20Prime%20In%20Diagonal.js)
+> [力扣中文题面](https://leetcode.cn/problems/prime-in-diagonal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prime-in-diagonal/description/) | 源码：[JavaScript](./2614%20Prime%20In%20Diagonal.js) · [Go](./2614%20Prime%20In%20Diagonal.go) · [Rust](./2614%20Prime%20In%20Diagonal.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2614 Prime In Diagonal.js](./2614%20Prime%20In%20Diagonal.js)
 
 ```javascript
@@ -136,9 +138,83 @@ function isPrime(x) {
 }
 ```
 
+### Go
+
+> 源码：[2614 Prime In Diagonal.go](./2614%20Prime%20In%20Diagonal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prime-in-diagonal/description/
+
+func diagonalPrime(nums [][]int) (ans int) {
+	n := len(nums)
+	for i, row := range nums {
+		if isPrime(row[i]) {
+			ans = max(ans, row[i])
+		}
+		if isPrime(row[n-i-1]) {
+			ans = max(ans, row[n-i-1])
+		}
+	}
+	return
+}
+
+func isPrime(x int) bool {
+	if x < 2 {
+		return false
+	}
+	for i := 2; i <= x/i; i++ {
+		if x%i == 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2614 Prime In Diagonal.rs](./2614%20Prime%20In%20Diagonal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prime-in-diagonal/description/
+
+impl Solution {
+    pub fn diagonal_prime(nums: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        let n = nums.len();
+
+        for (i, row) in nums.iter().enumerate() {
+            if Self::is_prime(row[i]) && row[i] > ans {
+                ans = row[i];
+            }
+            if Self::is_prime(row[n - i - 1]) && row[n - i - 1] > ans {
+                ans = row[n - i - 1];
+            }
+        }
+
+        ans
+    }
+
+    fn is_prime(n: i32) -> bool {
+        if n < 2 {
+            return false;
+        }
+
+        let upper = (n as f64).sqrt() as i32;
+        for i in 2..=upper {
+            if n % i == 0 {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2614](https://leetcode.cn/problems/prime-in-diagonal/description/) · [LeetCode #2614](https://leetcode.com/problems/prime-in-diagonal/description/)。

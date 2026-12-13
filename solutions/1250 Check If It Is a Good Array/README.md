@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`最大公约数`、`数论`、`欧几里得算法`、`扩展欧几里得算法`、`裴蜀定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-a-good-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-a-good-array/description/) · [源码文件](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-a-good-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-a-good-array/description/) | 源码：[JavaScript](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.js) · [Go](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.go) · [Rust](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1250 Check If It Is a Good Array.js](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.js)
 
 ```javascript
@@ -115,9 +117,65 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1250 Check If It Is a Good Array.go](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-it-is-a-good-array/description/
+
+func isGoodArray(nums []int) bool {
+	g := 0
+	for _, x := range nums {
+		g = gcd(x, g)
+	}
+	return g == 1
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1250 Check If It Is a Good Array.rs](./1250%20Check%20If%20It%20Is%20a%20Good%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-it-is-a-good-array/description/
+
+impl Solution {
+    fn gcd(mut lhs: u32, mut rhs: u32) -> u32 {
+        while rhs != 0 {
+            let new_rhs = lhs % rhs;
+
+            lhs = rhs;
+            rhs = new_rhs;
+        }
+
+        lhs
+    }
+
+    pub fn is_good_array(nums: Vec<i32>) -> bool {
+        let mut iter = nums.into_iter().map(i32::cast_unsigned);
+        let mut gcd = iter.next().unwrap();
+
+        for num in iter {
+            gcd = Self::gcd(gcd, num);
+        }
+
+        gcd == 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1250](https://leetcode.cn/problems/check-if-it-is-a-good-array/description/) · [LeetCode #1250](https://leetcode.com/problems/check-if-it-is-a-good-array/description/)。

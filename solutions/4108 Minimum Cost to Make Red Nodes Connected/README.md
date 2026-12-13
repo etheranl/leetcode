@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-red-nodes-connected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-red-nodes-connected/description/) · [源码文件](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-red-nodes-connected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-red-nodes-connected/description/) | 源码：[JavaScript](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.js) · [Go](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.go) · [Rust](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.rs)
 
 ## 题目描述
 
@@ -193,6 +193,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4108 Minimum Cost to Make Red Nodes Connected.js](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.js)
 
 ```javascript
@@ -262,10 +264,144 @@ var minCost = function(n, colors, edges) {
 };
 ```
 
+### Go
+
+> 源码：[4108 Minimum Cost to Make Red Nodes Connected.go](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-red-nodes-connected/description/
+
+func minCost(n int, colors string, edges [][]int) int64 {
+	adj := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		adj[u] = append(adj[u], v)
+		adj[v] = append(adj[v], u)
+	}
+
+	order := make([]int, n)
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -2
+	}
+	parent[0] = -1
+	stk := []int{0}
+	idx := 0
+	for len(stk) > 0 {
+		u := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		order[idx] = u
+		idx++
+		for _, v := range adj[u] {
+			if parent[v] == -2 {
+				parent[v] = u
+				stk = append(stk, v)
+			}
+		}
+	}
+
+	dp1 := make([]int64, n)
+	dp2 := make([]int64, n)
+	var total, mn int64
+	for i := n - 1; i >= 0; i-- {
+		u := order[i]
+		p := parent[u]
+		var sz int64 = 1
+		var delta int64
+		for _, v := range adj[u] {
+			if v == p {
+				continue
+			}
+			sz += dp1[v]
+			if dp2[v] < 0 {
+				delta += dp2[v]
+			}
+		}
+		dp1[u] = sz
+		if colors[u] == 'R' {
+			total += sz
+			delta -= sz
+		} else {
+			delta += sz
+		}
+		dp2[u] = delta
+		if delta < mn {
+			mn = delta
+		}
+	}
+	return total + mn
+}
+```
+
+### Rust
+
+> 源码：[4108 Minimum Cost to Make Red Nodes Connected.rs](./4108%20Minimum%20Cost%20to%20Make%20Red%20Nodes%20Connected.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-red-nodes-connected/description/
+
+impl Solution {
+    pub fn min_cost(n: i32, colors: String, edges: Vec<Vec<i32>>) -> i64 {
+        let n = n as usize;
+        let cb = colors.as_bytes();
+        let mut adj = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+
+        let mut order = Vec::with_capacity(n);
+        let mut parent = vec![usize::MAX; n];
+        parent[0] = n;
+        let mut stk = vec![0usize];
+        while let Some(u) = stk.pop() {
+            order.push(u);
+            for &v in &adj[u] {
+                if parent[v] == usize::MAX {
+                    parent[v] = u;
+                    stk.push(v);
+                }
+            }
+        }
+
+        let mut dp1 = vec![1i64; n];
+        let mut dp2 = vec![0i64; n];
+        let (mut total, mut mn) = (0i64, 0i64);
+
+        for &u in order.iter().rev() {
+            let p = parent[u];
+            let mut sz = 1i64;
+            let mut delta = 0i64;
+            for &v in &adj[u] {
+                if v == p {
+                    continue;
+                }
+                sz += dp1[v];
+                if dp2[v] < 0 {
+                    delta += dp2[v];
+                }
+            }
+            dp1[u] = sz;
+            if cb[u] == b'R' {
+                total += sz;
+                delta -= sz;
+            } else {
+                delta += sz;
+            }
+            dp2[u] = delta;
+            mn = mn.min(delta);
+        }
+
+        total + mn
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4108](https://leetcode.cn/problems/minimum-cost-to-make-red-nodes-connected/description/) · [LeetCode #4108](https://leetcode.com/problems/minimum-cost-to-make-red-nodes-connected/description/)。

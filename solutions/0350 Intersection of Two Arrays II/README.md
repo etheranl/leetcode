@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/intersection-of-two-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-two-arrays-ii/description/) · [源码文件](./350%20Intersection%20of%20Two%20Arrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/intersection-of-two-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-two-arrays-ii/description/) | 源码：[JavaScript](./350%20Intersection%20of%20Two%20Arrays%20II.js) · [Go](./350%20Intersection%20of%20Two%20Arrays%20II.go) · [Rust](./350%20Intersection%20of%20Two%20Arrays%20II.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[350 Intersection of Two Arrays II.js](./350%20Intersection%20of%20Two%20Arrays%20II.js)
 
 ```javascript
@@ -135,9 +137,60 @@ var intersect = function (nums1, nums2) {
 console.log(intersect([1, 3, 4], [3, 4]));
 ```
 
+### Go
+
+> 源码：[350 Intersection of Two Arrays II.go](./350%20Intersection%20of%20Two%20Arrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/intersection-of-two-arrays-ii/description/
+
+func intersect(nums1 []int, nums2 []int) (ans []int) {
+	cnt := map[int]int{}
+	for _, x := range nums1 {
+		cnt[x]++
+	}
+	for _, x := range nums2 {
+		if cnt[x] > 0 {
+			ans = append(ans, x)
+			cnt[x]--
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[350 Intersection of Two Arrays II.rs](./350%20Intersection%20of%20Two%20Arrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/intersection-of-two-arrays-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn intersect(nums1: Vec<i32>, nums2: Vec<i32>) -> Vec<i32> {
+        let mut cnt = HashMap::new();
+        for &x in &nums1 {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        let mut ans = Vec::new();
+        for &x in &nums2 {
+            if let Some(count) = cnt.get_mut(&x) {
+                if *count > 0 {
+                    ans.push(x);
+                    *count -= 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #350](https://leetcode.cn/problems/intersection-of-two-arrays-ii/description/) · [LeetCode #350](https://leetcode.com/problems/intersection-of-two-arrays-ii/description/)。

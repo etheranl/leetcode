@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-element-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-element-in-a-sorted-array/description/) · [源码文件](./540%20Single%20Element%20in%20a%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-element-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-element-in-a-sorted-array/description/) | 源码：[JavaScript](./540%20Single%20Element%20in%20a%20Sorted%20Array.js) · [Go](./540%20Single%20Element%20in%20a%20Sorted%20Array.go) · [Rust](./540%20Single%20Element%20in%20a%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[540 Single Element in a Sorted Array.js](./540%20Single%20Element%20in%20a%20Sorted%20Array.js)
 
 ```javascript
@@ -117,9 +119,54 @@ var singleNonDuplicate = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[540 Single Element in a Sorted Array.go](./540%20Single%20Element%20in%20a%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-element-in-a-sorted-array/description/
+
+func singleNonDuplicate(nums []int) int {
+	l, r := 0, len(nums)-1
+	for l < r {
+		mid := (l + r) >> 1
+		if nums[mid] != nums[mid^1] {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return nums[l]
+}
+```
+
+### Rust
+
+> 源码：[540 Single Element in a Sorted Array.rs](./540%20Single%20Element%20in%20a%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-element-in-a-sorted-array/description/
+
+impl Solution {
+    pub fn single_non_duplicate(nums: Vec<i32>) -> i32 {
+        let mut l = 0;
+        let mut r = nums.len() - 1;
+        while l < r {
+            let mid = (l + r) >> 1;
+            if nums[mid] != nums[mid ^ 1] {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        nums[l]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #540](https://leetcode.cn/problems/single-element-in-a-sorted-array/description/) · [LeetCode #540](https://leetcode.com/problems/single-element-in-a-sorted-array/description/)。

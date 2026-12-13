@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/) · [源码文件](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/) | 源码：[JavaScript](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.js) · [Go](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.go) · [Rust](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[122 Best Time to Buy and Sell Stock II.js](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.js)
 
 ```javascript
@@ -106,9 +108,45 @@ var maxProfit = function (prices) {
 maxProfit([1, 3, 2, 3, 4, 6])
 ```
 
+### Go
+
+> 源码：[122 Best Time to Buy and Sell Stock II.go](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/
+
+func maxProfit(prices []int) (ans int) {
+	for i, v := range prices[1:] {
+		t := v - prices[i]
+		if t > 0 {
+			ans += t
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[122 Best Time to Buy and Sell Stock II.rs](./122%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>) -> i32 {
+        let mut res = 0;
+        for i in 1..prices.len() {
+            res += (0).max(prices[i] - prices[i - 1]);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #122](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/description/) · [LeetCode #122](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/description/)。

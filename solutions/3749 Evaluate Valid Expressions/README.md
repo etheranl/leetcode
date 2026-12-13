@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`哈希表`、`数学`、`字符串`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/evaluate-valid-expressions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-valid-expressions/description/) · [源码文件](./3749%20Evaluate%20Valid%20Expressions.js)
+> [力扣中文题面](https://leetcode.cn/problems/evaluate-valid-expressions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/evaluate-valid-expressions/description/) | 源码：[JavaScript](./3749%20Evaluate%20Valid%20Expressions.js) · [Go](./3749%20Evaluate%20Valid%20Expressions.go) · [Rust](./3749%20Evaluate%20Valid%20Expressions.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3749 Evaluate Valid Expressions.js](./3749%20Evaluate%20Valid%20Expressions.js)
 
 ```javascript
@@ -192,9 +194,113 @@ function evaluateExpression(expression) {
 }
 ```
 
+### Go
+
+> 源码：[3749 Evaluate Valid Expressions.go](./3749%20Evaluate%20Valid%20Expressions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/evaluate-valid-expressions/description/
+
+func evaluateExpression(expression string) int64 {
+	var parse func(int) (int64, int)
+	parse = func(i int) (int64, int) {
+		if expression[i] >= '0' && expression[i] <= '9' || expression[i] == '-' {
+			j := i
+			if expression[j] == '-' {
+				j++
+			}
+			for j < len(expression) && expression[j] >= '0' && expression[j] <= '9' {
+				j++
+			}
+			num, _ := strconv.ParseInt(expression[i:j], 10, 64)
+			return num, j
+		}
+
+		j := i
+		for expression[j] != '(' {
+			j++
+		}
+		op := expression[i:j]
+		j++
+
+		val1, nextJ1 := parse(j)
+		j = nextJ1 + 1
+
+		val2, nextJ2 := parse(j)
+		j = nextJ2 + 1
+
+		var res int64
+		switch op {
+		case "add":
+			res = val1 + val2
+		case "sub":
+			res = val1 - val2
+		case "mul":
+			res = val1 * val2
+		case "div":
+			res = val1 / val2
+		}
+
+		return res, j
+	}
+
+	result, _ := parse(0)
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3749 Evaluate Valid Expressions.rs](./3749%20Evaluate%20Valid%20Expressions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/evaluate-valid-expressions/description/
+
+impl Solution {
+    pub fn evaluate_expression(expression: String) -> i64 {
+        fn parse(s: &[u8], i: usize) -> (i64, usize) {
+            if s[i].is_ascii_digit() || s[i] == b'-' {
+                let mut j = i;
+                if s[j] == b'-' {
+                    j += 1;
+                }
+                while j < s.len() && s[j].is_ascii_digit() {
+                    j += 1;
+                }
+                let num = std::str::from_utf8(&s[i..j])
+                    .unwrap()
+                    .parse::<i64>()
+                    .unwrap();
+                return (num, j);
+            }
+            let mut j = i;
+            while s[j] != b'(' {
+                j += 1;
+            }
+            let op = &s[i..j];
+            j += 1;
+            let (val1, next_j1) = parse(s, j);
+            j = next_j1 + 1;
+            let (val2, next_j2) = parse(s, j);
+            j = next_j2 + 1;
+            let res = match op {
+                b"add" => val1 + val2,
+                b"sub" => val1 - val2,
+                b"mul" => val1 * val2,
+                b"div" => val1 / val2,
+                _ => unreachable!(),
+            };
+            (res, j)
+        }
+
+        parse(expression.as_bytes(), 0).0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3749](https://leetcode.cn/problems/evaluate-valid-expressions/description/) · [LeetCode #3749](https://leetcode.com/problems/evaluate-valid-expressions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/append-k-integers-with-minimal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/append-k-integers-with-minimal-sum/description/) · [源码文件](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/append-k-integers-with-minimal-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/append-k-integers-with-minimal-sum/description/) | 源码：[JavaScript](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.js) · [Go](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.go) · [Rust](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2195 Append K Integers With Minimal Sum.js](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.js)
 
 ```javascript
@@ -121,9 +123,65 @@ function minimalKSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2195 Append K Integers With Minimal Sum.go](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/append-k-integers-with-minimal-sum/description/
+
+func minimalKSum(nums []int, k int) (ans int64) {
+	nums = append(nums, []int{0, 2e9}...)
+	sort.Ints(nums)
+	for i, b := range nums[1:] {
+		a := nums[i]
+		m := max(0, min(k, b-a-1))
+		ans += int64(a+1+a+m) * int64(m) / 2
+		k -= m
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2195 Append K Integers With Minimal Sum.rs](./2195%20Append%20K%20Integers%20With%20Minimal%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/append-k-integers-with-minimal-sum/description/
+
+impl Solution {
+    pub fn minimal_k_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut k = u64::from(k.cast_unsigned());
+
+        nums.sort_unstable();
+
+        let mut prev = 0;
+        let mut candidate = k * (k + 1) / 2;
+
+        for num in nums {
+            if num != prev {
+                if num <= k as u32 {
+                    k += 1;
+                    candidate += k - u64::from(num);
+                } else {
+                    break;
+                }
+
+                prev = num;
+            }
+        }
+
+        candidate as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2195](https://leetcode.cn/problems/append-k-integers-with-minimal-sum/description/) · [LeetCode #2195](https://leetcode.com/problems/append-k-integers-with-minimal-sum/description/)。

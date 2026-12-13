@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-odd-binary-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-odd-binary-number/description/) · [源码文件](./2864%20Maximum%20Odd%20Binary%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-odd-binary-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-odd-binary-number/description/) | 源码：[JavaScript](./2864%20Maximum%20Odd%20Binary%20Number.js) · [Go](./2864%20Maximum%20Odd%20Binary%20Number.go) · [Rust](./2864%20Maximum%20Odd%20Binary%20Number.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2864 Maximum Odd Binary Number.js](./2864%20Maximum%20Odd%20Binary%20Number.js)
 
 ```javascript
@@ -96,9 +98,37 @@ function maximumOddBinaryNumber(s) {
 }
 ```
 
+### Go
+
+> 源码：[2864 Maximum Odd Binary Number.go](./2864%20Maximum%20Odd%20Binary%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-odd-binary-number/description/
+
+func maximumOddBinaryNumber(s string) string {
+	cnt := strings.Count(s, "1")
+	return strings.Repeat("1", cnt-1) + strings.Repeat("0", len(s)-cnt) + "1"
+}
+```
+
+### Rust
+
+> 源码：[2864 Maximum Odd Binary Number.rs](./2864%20Maximum%20Odd%20Binary%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-odd-binary-number/description/
+
+impl Solution {
+    pub fn maximum_odd_binary_number(s: String) -> String {
+        let cnt = s.chars().filter(|&c| c == '1').count();
+        "1".repeat(cnt - 1) + &"0".repeat(s.len() - cnt) + "1"
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2864](https://leetcode.cn/problems/maximum-odd-binary-number/description/) · [LeetCode #2864](https://leetcode.com/problems/maximum-odd-binary-number/description/)。

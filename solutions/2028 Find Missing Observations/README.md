@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-missing-observations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-observations/description/) · [源码文件](./2028%20Find%20Missing%20Observations.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-missing-observations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-observations/description/) | 源码：[JavaScript](./2028%20Find%20Missing%20Observations.js) · [Go](./2028%20Find%20Missing%20Observations.go) · [Rust](./2028%20Find%20Missing%20Observations.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2028 Find Missing Observations.js](./2028%20Find%20Missing%20Observations.js)
 
 ```javascript
@@ -137,9 +139,62 @@ function missingRolls(rolls, mean, n) {
 }
 ```
 
+### Go
+
+> 源码：[2028 Find Missing Observations.go](./2028%20Find%20Missing%20Observations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-missing-observations/description/
+
+func missingRolls(rolls []int, mean int, n int) []int {
+	m := len(rolls)
+	s := (n + m) * mean
+	for _, v := range rolls {
+		s -= v
+	}
+	if s > n*6 || s < n {
+		return []int{}
+	}
+	ans := make([]int, n)
+	for i, j := 0, 0; i < n; i, j = i+1, j+1 {
+		ans[i] = s / n
+		if j < s%n {
+			ans[i]++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2028 Find Missing Observations.rs](./2028%20Find%20Missing%20Observations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-missing-observations/description/
+
+impl Solution {
+    pub fn missing_rolls(rolls: Vec<i32>, mean: i32, n: i32) -> Vec<i32> {
+        let m = rolls.len() as i32;
+        let s = (n + m) * mean - rolls.iter().sum::<i32>();
+
+        if s > n * 6 || s < n {
+            return vec![];
+        }
+
+        let mut ans = vec![s / n; n as usize];
+        for i in 0..(s % n) as usize {
+            ans[i] += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2028](https://leetcode.cn/problems/find-missing-observations/description/) · [LeetCode #2028](https://leetcode.com/problems/find-missing-observations/description/)。

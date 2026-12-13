@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`数据流`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sequentially-ordinal-rank-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequentially-ordinal-rank-tracker/description/) · [源码文件](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.js)
+> [力扣中文题面](https://leetcode.cn/problems/sequentially-ordinal-rank-tracker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequentially-ordinal-rank-tracker/description/) | 源码：[JavaScript](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.js) · [Go](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.go) · [Rust](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2102 Sequentially Ordinal Rank Tracker.js](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.js)
 
 ```javascript
@@ -211,10 +213,139 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2102 Sequentially Ordinal Rank Tracker.go](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sequentially-ordinal-rank-tracker/description/
+
+import "container/heap"
+
+type rankItem struct {
+	score int
+	name  string
+}
+
+type rankHeap struct {
+	items []rankItem
+	isMin bool
+}
+
+func (h rankHeap) Len() int { return len(h.items) }
+func (h rankHeap) Less(i, j int) bool {
+	a, b := h.items[i], h.items[j]
+	if h.isMin {
+		if a.score != b.score {
+			return a.score < b.score
+		}
+		return a.name > b.name
+	}
+	if a.score != b.score {
+		return a.score > b.score
+	}
+	return a.name < b.name
+}
+func (h rankHeap) Swap(i, j int)       { h.items[i], h.items[j] = h.items[j], h.items[i] }
+func (h *rankHeap) Push(x interface{}) { h.items = append(h.items, x.(rankItem)) }
+func (h *rankHeap) Pop() interface{} {
+	old := h.items
+	n := len(old)
+	x := old[n-1]
+	h.items = old[:n-1]
+	return x
+}
+
+type SORTracker struct {
+	minHeap *rankHeap
+	maxHeap *rankHeap
+}
+
+func Constructor() SORTracker {
+	return SORTracker{
+		minHeap: &rankHeap{isMin: true},
+		maxHeap: &rankHeap{isMin: false},
+	}
+}
+
+func (this *SORTracker) Add(name string, score int) {
+	heap.Push(this.minHeap, rankItem{score: score, name: name})
+	heap.Push(this.maxHeap, heap.Pop(this.minHeap))
+}
+
+func (this *SORTracker) Get() string {
+	maxElement := heap.Pop(this.maxHeap).(rankItem)
+	heap.Push(this.minHeap, maxElement)
+	return maxElement.name
+}
+```
+
+### Rust
+
+> 源码：[2102 Sequentially Ordinal Rank Tracker.rs](./2102%20Sequentially%20Ordinal%20Rank%20Tracker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sequentially-ordinal-rank-tracker/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::{mem, str};
+
+pub struct SORTracker {
+    head: BinaryHeap<(Reverse<u32>, [u8; 10])>,
+    tail: BinaryHeap<(u32, Reverse<[u8; 10]>)>,
+}
+
+impl SORTracker {
+    fn new() -> Self {
+        Self {
+            head: BinaryHeap::new(),
+            tail: BinaryHeap::new(),
+        }
+    }
+
+    fn add(&mut self, name: String, score: i32) {
+        fn parse_name(name: String) -> [u8; 10] {
+            let mut result = [0; 10];
+
+            result[..name.len()].copy_from_slice(name.as_bytes());
+
+            result
+        }
+
+        let name = parse_name(name);
+        let score = score.cast_unsigned();
+
+        let item = self
+            .head
+            .peek_mut()
+            .filter(|top| (score, Reverse(name)) > (top.0.0, Reverse(top.1)))
+            .map_or((score, Reverse(name)), |mut top| {
+                let (old_score, old_name) = mem::replace(&mut *top, (Reverse(score), name));
+
+                (old_score.0, Reverse(old_name))
+            });
+
+        self.tail.push(item);
+    }
+
+    fn get(&mut self) -> String {
+        let (score, Reverse(name)) = self.tail.pop().unwrap();
+
+        self.head.push((Reverse(score), name));
+
+        let length = name.iter().position(|&c| c == 0).unwrap_or(10);
+
+        str::from_utf8(&name[..length]).unwrap().to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2102](https://leetcode.cn/problems/sequentially-ordinal-rank-tracker/description/) · [LeetCode #2102](https://leetcode.com/problems/sequentially-ordinal-rank-tracker/description/)。

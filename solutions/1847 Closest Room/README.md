@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-room/description/) · [源码文件](./1847%20Closest%20Room.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-room/description/) | 源码：[JavaScript](./1847%20Closest%20Room.js) · [Go](./1847%20Closest%20Room.go) · [Rust](./1847%20Closest%20Room.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1847 Closest Room.js](./1847%20Closest%20Room.js)
 
 ```javascript
@@ -176,10 +178,188 @@ var closestRoom = function(rooms, queries) {
 };
 ```
 
+### Go
+
+> 源码：[1847 Closest Room.go](./1847%20Closest%20Room.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-room/description/
+
+func closestRoom(rooms [][]int, queries [][]int) []int {
+	n, k := len(rooms), len(queries)
+	sort.Slice(rooms, func(i, j int) bool { return rooms[i][1] < rooms[j][1] })
+	idx := make([]int, k)
+	ans := make([]int, k)
+	for i := range idx {
+		idx[i] = i
+		ans[i] = -1
+	}
+	sort.Slice(idx, func(i, j int) bool { return queries[idx[i]][1] < queries[idx[j]][1] })
+	rbt := redblacktree.NewWithIntComparator()
+	merge := func(rbt *redblacktree.Tree, key, value int) {
+		if v, ok := rbt.Get(key); ok {
+			nxt := v.(int) + value
+			if nxt == 0 {
+				rbt.Remove(key)
+			} else {
+				rbt.Put(key, nxt)
+			}
+		} else {
+			rbt.Put(key, value)
+		}
+	}
+	for _, room := range rooms {
+		merge(rbt, room[0], 1)
+	}
+	i := 0
+
+	for _, j := range idx {
+		prefer, minSize := queries[j][0], queries[j][1]
+		for i < n && rooms[i][1] < minSize {
+			merge(rbt, rooms[i][0], -1)
+			i++
+		}
+		if i == n {
+			break
+		}
+		c, _ := rbt.Ceiling(prefer)
+		f, _ := rbt.Floor(prefer)
+		if c != nil {
+			ans[j] = c.Key.(int)
+		}
+		if f != nil && (ans[j] == -1 || ans[j]-prefer >= prefer-f.Key.(int)) {
+			ans[j] = f.Key.(int)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1847 Closest Room.rs](./1847%20Closest%20Room.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-room/description/
+
+impl Solution {
+    fn into_array(value: Vec<i32>) -> (u32, u32) {
+        <[_; 2]>::map(value.try_into().ok().unwrap(), i32::cast_unsigned).into()
+    }
+
+    fn add_to_stack(stack: &mut Vec<(u32, u32)>, room: (u32, u32)) {
+        while let Some(&(top_size, _)) = stack.last() {
+            if room.1 < top_size {
+                break;
+            }
+
+            stack.pop();
+        }
+
+        stack.push((room.1, room.0));
+    }
+
+    fn search_stack(stack: &[(u32, u32)], min_size: u32) -> u32 {
+        let i = stack.partition_point(|&(size, _)| size >= min_size);
+
+        stack.get(i.wrapping_sub(1)).map_or(u32::MAX, |&(_, id)| id)
+    }
+
+    pub fn closest_room(rooms: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut rooms = rooms.into_iter().map(Self::into_array).collect::<Box<_>>();
+        let mut result = vec![0_i32; queries.len()];
+
+        let mut queries = queries
+            .into_iter()
+            .zip(&mut result)
+            .map(|(query, target)| {
+                let (preferred, min_size) = Self::into_array(query);
+
+                (preferred, min_size, target)
+            })
+            .collect::<Box<_>>();
+
+        rooms.sort_unstable_by_key(|&(id, _)| id);
+        queries.sort_unstable_by_key(|&(preferred, _, _)| preferred);
+
+        let mut stack = Vec::with_capacity(rooms.len());
+
+        // Left to right.
+
+        {
+            let mut room_iter = rooms.iter().copied();
+            let mut room = room_iter.next().unwrap();
+            let mut query_iter = queries.iter_mut().map(|query| (query.0, query.1, &mut *query.2));
+
+            'outer: while let Some((preferred, min_size, target)) = query_iter.next() {
+                while room.0 <= preferred {
+                    Self::add_to_stack(&mut stack, room);
+
+                    if let Some(next_room) = room_iter.next() {
+                        room = next_room;
+                    } else {
+                        *target = Self::search_stack(&stack, min_size) as _;
+
+                        for (_, min_size, target) in query_iter {
+                            *target = Self::search_stack(&stack, min_size) as _;
+                        }
+
+                        break 'outer;
+                    }
+                }
+
+                *target = Self::search_stack(&stack, min_size) as _;
+            }
+
+            stack.clear();
+        }
+
+        // Right to left.
+
+        {
+            let mut room_iter = rooms.iter().copied();
+            let mut room = room_iter.next_back().unwrap();
+            let mut query_iter = queries.iter_mut().map(|query| (query.0, query.1, &mut *query.2));
+
+            let update_target = |target: &mut i32, stack: &mut _, preferred, min_size| {
+                let candidate = Self::search_stack(stack, min_size);
+
+                if *target == -1 || candidate - preferred < preferred - target.cast_unsigned() {
+                    *target = candidate as _;
+                }
+            };
+
+            'outer: while let Some((preferred, min_size, target)) = query_iter.next_back() {
+                while room.0 > preferred {
+                    Self::add_to_stack(&mut stack, room);
+
+                    if let Some(next_room) = room_iter.next_back() {
+                        room = next_room;
+                    } else {
+                        update_target(target, &mut stack, preferred, min_size);
+
+                        for (_, min_size, target) in query_iter.rev() {
+                            update_target(target, &mut stack, preferred, min_size);
+                        }
+
+                        break 'outer;
+                    }
+                }
+
+                update_target(target, &mut stack, preferred, min_size);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1847](https://leetcode.cn/problems/closest-room/description/) · [LeetCode #1847](https://leetcode.com/problems/closest-room/description/)。

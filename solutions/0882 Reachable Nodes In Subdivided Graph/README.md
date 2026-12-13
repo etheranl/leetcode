@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reachable-nodes-in-subdivided-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/description/) · [源码文件](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/reachable-nodes-in-subdivided-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/description/) | 源码：[JavaScript](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.js) · [Go](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.go) · [Rust](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[882 Reachable Nodes In Subdivided Graph.js](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.js)
 
 ```javascript
@@ -182,10 +184,181 @@ var reachableNodes = function(edges, maxMoves, n) {
 };
 ```
 
+### Go
+
+> 源码：[882 Reachable Nodes In Subdivided Graph.go](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/description/
+
+func reachableNodes(edges [][]int, maxMoves int, n int) (ans int) {
+	g := make([][]pair, n)
+	for _, e := range edges {
+		u, v, cnt := e[0], e[1], e[2]+1
+		g[u] = append(g[u], pair{cnt, v})
+		g[v] = append(g[v], pair{cnt, u})
+	}
+	dist := make([]int, n)
+	for i := range dist {
+		dist[i] = 1 << 30
+	}
+	dist[0] = 0
+	q := hp{{0, 0}}
+	for len(q) > 0 {
+		p := heap.Pop(&q).(pair)
+		d, u := p.v, p.i
+		for _, nxt := range g[u] {
+			v, cnt := nxt.i, nxt.v
+			if t := d + cnt; t < dist[v] {
+				dist[v] = t
+				heap.Push(&q, pair{t, v})
+			}
+		}
+	}
+	for _, d := range dist {
+		if d <= maxMoves {
+			ans++
+		}
+	}
+	for _, e := range edges {
+		u, v, cnt := e[0], e[1], e[2]
+		a := min(cnt, max(0, maxMoves-dist[u]))
+		b := min(cnt, max(0, maxMoves-dist[v]))
+		ans += min(cnt, a+b)
+	}
+	return
+}
+
+type pair struct{ v, i int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[882 Reachable Nodes In Subdivided Graph.rs](./882%20Reachable%20Nodes%20In%20Subdivided%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    node: u32,
+    distance: u32,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        Ord::cmp(self, other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(Ord::cmp(self, other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        Ord::cmp(&other.distance, &self.distance)
+    }
+}
+
+impl Solution {
+    pub fn reachable_nodes(edges: Vec<Vec<i32>>, max_moves: i32, n: i32) -> i32 {
+        let max_moves = max_moves.cast_unsigned();
+        let n = n as usize;
+        let mut graph = vec![Vec::new(); n];
+
+        for edge in edges {
+            let [from, to, count] = edge.as_slice().try_into().unwrap();
+            let from = from.cast_unsigned();
+            let to = to.cast_unsigned();
+            let count = count.cast_unsigned();
+
+            graph[from as usize].push((to, count));
+            graph[to as usize].push((from, count));
+        }
+
+        let mut result = 1;
+        let mut edge_covered = vec![0; (n - 1) * n / 2];
+        let mut distances = vec![u32::MAX; n];
+        let mut queue = BinaryHeap::new();
+
+        distances[0] = 0;
+
+        let mut item = Item { node: 0, distance: 0 };
+
+        loop {
+            for &(next_node, count) in &graph[item.node as usize] {
+                let new_distance = item.distance + count + 1;
+
+                // Update distance.
+
+                if new_distance <= max_moves {
+                    let distance = &mut distances[next_node as usize];
+
+                    if new_distance < *distance {
+                        *distance = new_distance;
+
+                        queue.push(Item {
+                            node: next_node,
+                            distance: new_distance,
+                        });
+                    }
+                }
+
+                // Check coverage.
+
+                let (from, to) = if next_node < item.node {
+                    (next_node, item.node)
+                } else {
+                    (item.node, next_node)
+                };
+
+                let covered = &mut edge_covered[((to - 1) * to / 2 + from) as usize];
+                let extra_length = max_moves - item.distance;
+
+                if *covered == 0 {
+                    *covered = extra_length.min(count);
+                    result += *covered;
+                } else {
+                    result += extra_length.min(count - *covered);
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.distance == distances[next_item.node as usize] {
+                        item = next_item;
+                        result += 1;
+
+                        break;
+                    }
+                } else {
+                    return result as _;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #882](https://leetcode.cn/problems/reachable-nodes-in-subdivided-graph/description/) · [LeetCode #882](https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/description/)。

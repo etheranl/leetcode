@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-longest-self-contained-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-self-contained-substring/description/) · [源码文件](./3104%20Find%20Longest%20Self-Contained%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-longest-self-contained-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-self-contained-substring/description/) | 源码：[JavaScript](./3104%20Find%20Longest%20Self-Contained%20Substring.js) · [Go](./3104%20Find%20Longest%20Self-Contained%20Substring.go) · [Rust](./3104%20Find%20Longest%20Self-Contained%20Substring.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3104 Find Longest Self-Contained Substring.js](./3104%20Find%20Longest%20Self-Contained%20Substring.js)
 
 ```javascript
@@ -158,9 +160,96 @@ function maxSubstringLength(s) {
 }
 ```
 
+### Go
+
+> 源码：[3104 Find Longest Self-Contained Substring.go](./3104%20Find%20Longest%20Self-Contained%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-longest-self-contained-substring/description/
+
+func maxSubstringLength(s string) int {
+	first := [26]int{}
+	last := [26]int{}
+	for i := range first {
+		first[i] = -1
+	}
+	n := len(s)
+	for i, c := range s {
+		j := int(c - 'a')
+		if first[j] == -1 {
+			first[j] = i
+		}
+		last[j] = i
+	}
+	ans := -1
+	for k := 0; k < 26; k++ {
+		i := first[k]
+		if i == -1 {
+			continue
+		}
+		mx := last[k]
+		for j := i; j < n; j++ {
+			a, b := first[s[j]-'a'], last[s[j]-'a']
+			if a < i {
+				break
+			}
+			mx = max(mx, b)
+			if mx == j && j-i+1 < n {
+				ans = max(ans, j-i+1)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3104 Find Longest Self-Contained Substring.rs](./3104%20Find%20Longest%20Self-Contained%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-longest-self-contained-substring/description/
+
+impl Solution {
+    pub fn max_substring_length(s: String) -> i32 {
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut first = [usize::MAX; 26];
+        let mut last = [0usize; 26];
+
+        for (i, &b) in bytes.iter().enumerate() {
+            let c = (b - b'a') as usize;
+            if first[c] == usize::MAX {
+                first[c] = i;
+            }
+            last[c] = i;
+        }
+
+        let mut ans = -1i32;
+        for &i in &first {
+            if i == usize::MAX {
+                continue;
+            }
+            let mut mx = last[(bytes[i] - b'a') as usize];
+            for j in i..n {
+                let c = (bytes[j] - b'a') as usize;
+                if first[c] < i {
+                    break;
+                }
+                mx = mx.max(last[c]);
+                if mx == j && j - i + 1 < n {
+                    ans = ans.max((j - i + 1) as i32);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3104](https://leetcode.cn/problems/find-longest-self-contained-substring/description/) · [LeetCode #3104](https://leetcode.com/problems/find-longest-self-contained-substring/description/)。

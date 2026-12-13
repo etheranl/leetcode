@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rabbits-in-forest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rabbits-in-forest/description/) · [源码文件](./781%20Rabbits%20in%20Forest.js)
+> [力扣中文题面](https://leetcode.cn/problems/rabbits-in-forest/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rabbits-in-forest/description/) | 源码：[JavaScript](./781%20Rabbits%20in%20Forest.js) · [Go](./781%20Rabbits%20in%20Forest.go) · [Rust](./781%20Rabbits%20in%20Forest.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[781 Rabbits in Forest.js](./781%20Rabbits%20in%20Forest.js)
 
 ```javascript
@@ -117,9 +119,68 @@ function numRabbits(answers) {
 }
 ```
 
+### Go
+
+> 源码：[781 Rabbits in Forest.go](./781%20Rabbits%20in%20Forest.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rabbits-in-forest/description/
+
+func numRabbits(answers []int) (ans int) {
+	cnt := map[int]int{}
+	for _, x := range answers {
+		cnt[x]++
+	}
+	for x, v := range cnt {
+		group := x + 1
+		ans += (v + group - 1) / group * group
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[781 Rabbits in Forest.rs](./781%20Rabbits%20in%20Forest.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rabbits-in-forest/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn next_multiple_of(lhs: u32, rhs: u32) -> u32 {
+        match lhs % rhs {
+            0 => lhs,
+            r => lhs + (rhs - r),
+        }
+    }
+
+    pub fn num_rabbits(answers: Vec<i32>) -> i32 {
+        let mut counter = HashMap::new();
+
+        for num in answers {
+            counter
+                .entry(num.cast_unsigned())
+                .and_modify(|count: &mut u32| *count += 1)
+                .or_insert(1);
+        }
+
+        let mut result = 0;
+
+        for (num, count) in counter {
+            result += Self::next_multiple_of(count, num + 1);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #781](https://leetcode.cn/problems/rabbits-in-forest/description/) · [LeetCode #781](https://leetcode.com/problems/rabbits-in-forest/description/)。

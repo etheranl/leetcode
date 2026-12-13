@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`队列`、`数组`、`动态规划`、`前缀和`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delivering-boxes-from-storage-to-ports/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/description/) · [源码文件](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.js)
+> [力扣中文题面](https://leetcode.cn/problems/delivering-boxes-from-storage-to-ports/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/description/) | 源码：[JavaScript](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.js) · [Go](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.go) · [Rust](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.rs)
 
 ## 题目描述
 
@@ -169,6 +169,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1687 Delivering Boxes from Storage to Ports.js](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.js)
 
 ```javascript
@@ -208,10 +210,124 @@ var boxDelivering = function(boxes, portsCount, maxBoxes, maxWeight) {
 };
 ```
 
+### Go
+
+> 源码：[1687 Delivering Boxes from Storage to Ports.go](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/description/
+
+func boxDelivering(boxes [][]int, portsCount int, maxBoxes int, maxWeight int) int {
+	n := len(boxes)
+	ws := make([]int, n+1)
+	cs := make([]int, n)
+	for i, box := range boxes {
+		p, w := box[0], box[1]
+		ws[i+1] = ws[i] + w
+		if i < n-1 {
+			t := 0
+			if p != boxes[i+1][0] {
+				t++
+			}
+			cs[i+1] = cs[i] + t
+		}
+	}
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		f[i] = 1 << 30
+		for j := max(0, i-maxBoxes); j < i; j++ {
+			if ws[i]-ws[j] <= maxWeight {
+				f[i] = min(f[i], f[j]+cs[i-1]-cs[j]+2)
+			}
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[1687 Delivering Boxes from Storage to Ports.rs](./1687%20Delivering%20Boxes%20from%20Storage%20to%20Ports.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/description/
+
+struct Window {
+    start: usize,
+    weight: u32,
+    trips: u32,
+}
+
+impl Window {
+    fn shift_start(&mut self, boxes: &[(u32, u32)]) {
+        let (old_port, old_weight) = boxes[self.start];
+
+        self.weight -= old_weight;
+        self.trips -= u32::from(old_port != boxes[self.start + 1].0);
+        self.start += 1;
+    }
+}
+
+impl Solution {
+    pub fn box_delivering(boxes: Vec<Vec<i32>>, ports_count: i32, max_boxes: i32, max_weight: i32) -> i32 {
+        let boxes = boxes
+            .into_iter()
+            .map(|box_| {
+                let [port, weight] = box_.try_into().ok().unwrap();
+
+                (port.cast_unsigned(), weight.cast_unsigned())
+            })
+            .collect::<Box<_>>();
+
+        let _ = ports_count;
+        let max_boxes = max_boxes.cast_unsigned() as usize;
+        let max_weight = max_weight.cast_unsigned();
+        let mut cache = vec![0_u32; boxes.len()].into_boxed_slice();
+
+        let mut window = Window {
+            start: 0,
+            weight: 0,
+            trips: 1,
+        };
+
+        let mut prev_port = u32::MAX;
+
+        for (i, &(port, weight)) in boxes.iter().enumerate() {
+            window.weight += weight;
+            window.trips += u32::from(port != prev_port);
+            prev_port = port;
+
+            while window.weight > max_weight {
+                window.shift_start(&boxes);
+            }
+
+            if i - window.start == max_boxes {
+                window.shift_start(&boxes);
+            }
+
+            let prev_trips = cache.get(window.start.wrapping_sub(1)).copied().unwrap_or_default();
+
+            for &cost in &cache[window.start..i] {
+                if cost == prev_trips {
+                    window.shift_start(&boxes);
+                } else {
+                    break;
+                }
+            }
+
+            cache[i] = prev_trips + window.trips;
+        }
+
+        *cache.last().unwrap() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1687](https://leetcode.cn/problems/delivering-boxes-from-storage-to-ports/description/) · [LeetCode #1687](https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/description/)。

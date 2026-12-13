@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-make-strings-equal/description/) · [源码文件](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-make-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-make-strings-equal/description/) | 源码：[JavaScript](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.js) · [Go](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.go) · [Rust](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1247 Minimum Swaps to Make Strings Equal.js](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.js)
 
 ```javascript
@@ -132,9 +134,70 @@ var minimumSwap = function (s1, s2) {
 };
 ```
 
+### Go
+
+> 源码：[1247 Minimum Swaps to Make Strings Equal.go](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-make-strings-equal/description/
+
+func minimumSwap(s1 string, s2 string) int {
+	xy, yx := 0, 0
+	for i := range s1 {
+		if s1[i] < s2[i] {
+			xy++
+		}
+		if s1[i] > s2[i] {
+			yx++
+		}
+	}
+	if (xy+yx)%2 == 1 {
+		return -1
+	}
+	return xy/2 + yx/2 + xy%2 + yx%2
+}
+```
+
+### Rust
+
+> 源码：[1247 Minimum Swaps to Make Strings Equal.rs](./1247%20Minimum%20Swaps%20to%20Make%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-make-strings-equal/description/
+
+impl Solution {
+    pub fn minimum_swap(s1: String, s2: String) -> i32 {
+        let mut result = 0;
+        let mut xy = false;
+        let mut yx = false;
+
+        for (left, right) in s1.bytes().zip(s2.bytes()) {
+            match (left == b'x', right == b'x') {
+                (false, false) | (true, true) => {}
+                (false, true) => {
+                    result += i32::from(yx);
+                    yx = !yx;
+                }
+                (true, false) => {
+                    result += i32::from(xy);
+                    xy = !xy;
+                }
+            }
+        }
+
+        match (xy, yx) {
+            (false, false) => result,
+            (false, true) | (true, false) => -1,
+            (true, true) => result + 2,
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1247](https://leetcode.cn/problems/minimum-swaps-to-make-strings-equal/description/) · [LeetCode #1247](https://leetcode.com/problems/minimum-swaps-to-make-strings-equal/description/)。

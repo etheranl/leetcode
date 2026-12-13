@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/3sum-with-multiplicity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-with-multiplicity/description/) · [源码文件](./923%203Sum%20With%20Multiplicity.js)
+> [力扣中文题面](https://leetcode.cn/problems/3sum-with-multiplicity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-with-multiplicity/description/) | 源码：[JavaScript](./923%203Sum%20With%20Multiplicity.js) · [Go](./923%203Sum%20With%20Multiplicity.go) · [Rust](./923%203Sum%20With%20Multiplicity.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[923 3Sum With Multiplicity.js](./923%203Sum%20With%20Multiplicity.js)
 
 ```javascript
@@ -131,9 +133,107 @@ function threeSumMulti(arr, target) {
 }
 ```
 
+### Go
+
+> 源码：[923 3Sum With Multiplicity.go](./923%203Sum%20With%20Multiplicity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/3sum-with-multiplicity/description/
+
+func threeSumMulti(arr []int, target int) (ans int) {
+	const mod int = 1e9 + 7
+	cnt := [101]int{}
+	for _, x := range arr {
+		cnt[x]++
+	}
+	for j, b := range arr {
+		cnt[b]--
+		for _, a := range arr[:j] {
+			if c := target - a - b; c >= 0 && c < len(cnt) {
+				ans = (ans + cnt[c]) % mod
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[923 3Sum With Multiplicity.rs](./923%203Sum%20With%20Multiplicity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/3sum-with-multiplicity/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn combinations_2(n: u64) -> u64 {
+        n * (n - 1) / 2
+    }
+
+    pub fn combinations_3(n: u64) -> u64 {
+        n * (n - 1) * (n - 2) / 6
+    }
+
+    pub fn three_sum_multi(arr: Vec<i32>, target: i32) -> i32 {
+        let target = target.cast_unsigned();
+        let mut counts = HashMap::<u32, u64>::new();
+
+        for num in arr {
+            let num = num.cast_unsigned();
+
+            if num <= target {
+                counts.entry(num).and_modify(|count| *count += 1).or_insert(1);
+            }
+        }
+
+        let mut result = 0;
+
+        for (&num_1, &count_1) in &counts {
+            for (&num_2, &count_2) in &counts {
+                if let Some(num_3) = target.checked_sub(num_1 + num_2) {
+                    result += match num_1.cmp(&num_2) {
+                        Ordering::Less => match num_2.cmp(&num_3) {
+                            Ordering::Less => {
+                                if let Some(count_3) = counts.get(&num_3) {
+                                    count_1 * count_2 * count_3
+                                } else {
+                                    continue;
+                                }
+                            }
+                            Ordering::Equal => count_1 * Self::combinations_2(count_2),
+                            Ordering::Greater => continue,
+                        },
+                        Ordering::Equal => match num_2.cmp(&num_3) {
+                            Ordering::Less => {
+                                if let Some(count_3) = counts.get(&num_3) {
+                                    Self::combinations_2(count_1) * count_3
+                                } else {
+                                    continue;
+                                }
+                            }
+                            Ordering::Equal => Self::combinations_3(count_1),
+                            Ordering::Greater => continue,
+                        },
+                        Ordering::Greater => continue,
+                    };
+
+                    result %= 1_000_000_007;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #923](https://leetcode.cn/problems/3sum-with-multiplicity/description/) · [LeetCode #923](https://leetcode.com/problems/3sum-with-multiplicity/description/)。

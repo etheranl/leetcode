@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/root-equals-sum-of-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/root-equals-sum-of-children/description/) · [源码文件](./2236%20Root%20Equals%20Sum%20of%20Children.js)
+> [力扣中文题面](https://leetcode.cn/problems/root-equals-sum-of-children/description/) · [LeetCode 英文题面](https://leetcode.com/problems/root-equals-sum-of-children/description/) | 源码：[JavaScript](./2236%20Root%20Equals%20Sum%20of%20Children.js) · [Go](./2236%20Root%20Equals%20Sum%20of%20Children.go) · [Rust](./2236%20Root%20Equals%20Sum%20of%20Children.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2236 Root Equals Sum of Children.js](./2236%20Root%20Equals%20Sum%20of%20Children.js)
 
 ```javascript
@@ -96,9 +98,66 @@ function checkTree(root) {
 }
 ```
 
+### Go
+
+> 源码：[2236 Root Equals Sum of Children.go](./2236%20Root%20Equals%20Sum%20of%20Children.go)
+
+```go
+// @desc see:https://leetcode.com/problems/root-equals-sum-of-children/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func checkTree(root *TreeNode) bool {
+	return root.Val == root.Left.Val+root.Right.Val
+}
+```
+
+### Rust
+
+> 源码：[2236 Root Equals Sum of Children.rs](./2236%20Root%20Equals%20Sum%20of%20Children.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/root-equals-sum-of-children/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn check_tree(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        let node = root.as_ref().unwrap().borrow();
+        let left = node.left.as_ref().unwrap().borrow().val;
+        let right = node.right.as_ref().unwrap().borrow().val;
+        node.val == left + right
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2236](https://leetcode.cn/problems/root-equals-sum-of-children/description/) · [LeetCode #2236](https://leetcode.com/problems/root-equals-sum-of-children/description/)。

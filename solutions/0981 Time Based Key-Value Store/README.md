@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`哈希表`、`字符串`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-based-key-value-store/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-based-key-value-store/description/) · [源码文件](./981%20Time%20Based%20Key-Value%20Store.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-based-key-value-store/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-based-key-value-store/description/) | 源码：[JavaScript](./981%20Time%20Based%20Key-Value%20Store.js) · [Go](./981%20Time%20Based%20Key-Value%20Store.go) · [Rust](./981%20Time%20Based%20Key-Value%20Store.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[981 Time Based Key-Value Store.js](./981%20Time%20Based%20Key-Value%20Store.js)
 
 ```javascript
@@ -137,10 +139,97 @@ TimeMap.prototype.get = function(key, timestamp) {
 };
 ```
 
+### Go
+
+> 源码：[981 Time Based Key-Value Store.go](./981%20Time%20Based%20Key-Value%20Store.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-based-key-value-store/description/
+
+type TimeMap struct {
+	ktv map[string][]pair
+}
+
+func Constructor() TimeMap {
+	return TimeMap{map[string][]pair{}}
+}
+
+func (this *TimeMap) Set(key string, value string, timestamp int) {
+	this.ktv[key] = append(this.ktv[key], pair{timestamp, value})
+}
+
+func (this *TimeMap) Get(key string, timestamp int) string {
+	pairs := this.ktv[key]
+	i := sort.Search(len(pairs), func(i int) bool { return pairs[i].t > timestamp })
+	if i > 0 {
+		return pairs[i-1].v
+	}
+	return ""
+}
+
+type pair struct {
+	t int
+	v string
+}
+
+/**
+ * Your TimeMap object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Set(key,value,timestamp);
+ * param_2 := obj.Get(key,timestamp);
+ */
+```
+
+### Rust
+
+> 源码：[981 Time Based Key-Value Store.rs](./981%20Time%20Based%20Key-Value%20Store.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-based-key-value-store/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+pub struct TimeMap {
+    inner: HashMap<String, Vec<(u32, String)>>,
+}
+
+impl TimeMap {
+    fn new() -> Self {
+        Self { inner: HashMap::new() }
+    }
+
+    fn set(&mut self, key: String, value: String, timestamp: i32) {
+        let event = (timestamp.cast_unsigned(), value);
+
+        match self.inner.entry(key) {
+            Entry::Occupied(entry) => entry.into_mut().push(event),
+            Entry::Vacant(entry) => {
+                entry.insert(vec![event]);
+            }
+        }
+    }
+
+    fn get(&self, key: String, timestamp: i32) -> String {
+        let timestamp = timestamp.cast_unsigned();
+
+        self.inner
+            .get(&key)
+            .and_then(|events| {
+                events
+                    .get(events.partition_point(|&(time, _)| time <= timestamp).wrapping_sub(1))
+                    .map(|(_, value)| value.clone())
+            })
+            .unwrap_or_default()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #981](https://leetcode.cn/problems/time-based-key-value-store/description/) · [LeetCode #981](https://leetcode.com/problems/time-based-key-value-store/description/)。

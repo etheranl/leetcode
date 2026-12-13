@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-generated-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-generated-string/description/) · [源码文件](./3474%20Lexicographically%20Smallest%20Generated%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-generated-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-generated-string/description/) | 源码：[JavaScript](./3474%20Lexicographically%20Smallest%20Generated%20String.js) · [Go](./3474%20Lexicographically%20Smallest%20Generated%20String.go) · [Rust](./3474%20Lexicographically%20Smallest%20Generated%20String.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3474 Lexicographically Smallest Generated String.js](./3474%20Lexicographically%20Smallest%20Generated%20String.js)
 
 ```javascript
@@ -214,9 +216,123 @@ function generateString(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3474 Lexicographically Smallest Generated String.go](./3474%20Lexicographically%20Smallest%20Generated%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-generated-string/description/
+
+func generateString(s string, t string) string {
+	n, m := len(s), len(t)
+	ans := make([]byte, n+m-1)
+	fixed := make([]bool, n+m-1)
+
+	for i := range ans {
+		ans[i] = 'a'
+	}
+
+	for i, b := range s {
+		if b != 'T' {
+			continue
+		}
+		for j, c := range t {
+			k := i + j
+			if fixed[k] && ans[k] != byte(c) {
+				return ""
+			}
+			ans[k] = byte(c)
+			fixed[k] = true
+		}
+	}
+
+	for i, b := range s {
+		if b != 'F' {
+			continue
+		}
+
+		same := true
+		for j := 0; j < m; j++ {
+			if ans[i+j] != t[j] {
+				same = false
+				break
+			}
+		}
+		if !same {
+			continue
+		}
+
+		ok := false
+		for j := i + m - 1; j >= i; j-- {
+			if !fixed[j] {
+				ans[j] = 'b'
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			return ""
+		}
+	}
+
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[3474 Lexicographically Smallest Generated String.rs](./3474%20Lexicographically%20Smallest%20Generated%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-generated-string/description/
+
+impl Solution {
+    pub fn generate_string(str1: String, str2: String) -> String {
+        let s = str1.as_bytes();
+        let t = str2.as_bytes();
+        let (n, m) = (s.len(), t.len());
+        let mut ans = vec![b'a'; n + m - 1];
+        let mut fixed = vec![false; n + m - 1];
+
+        for (i, &b) in s.iter().enumerate() {
+            if b != b'T' {
+                continue;
+            }
+            for (j, &c) in t.iter().enumerate() {
+                let k = i + j;
+                if fixed[k] && ans[k] != c {
+                    return String::new();
+                }
+                ans[k] = c;
+                fixed[k] = true;
+            }
+        }
+
+        for (i, &b) in s.iter().enumerate() {
+            if b != b'F' || &ans[i..i + m] != t {
+                continue;
+            }
+            let mut ok = false;
+            for j in (i..i + m).rev() {
+                if !fixed[j] {
+                    ans[j] = b'b';
+                    ok = true;
+                    break;
+                }
+            }
+            if !ok {
+                return String::new();
+            }
+        }
+
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3474](https://leetcode.cn/problems/lexicographically-smallest-generated-string/description/) · [LeetCode #3474](https://leetcode.com/problems/lexicographically-smallest-generated-string/description/)。

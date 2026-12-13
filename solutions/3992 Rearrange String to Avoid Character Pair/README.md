@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rearrange-string-to-avoid-character-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-string-to-avoid-character-pair/description/) · [源码文件](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.js)
+> [力扣中文题面](https://leetcode.cn/problems/rearrange-string-to-avoid-character-pair/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rearrange-string-to-avoid-character-pair/description/) | 源码：[JavaScript](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.js) · [Go](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.go) · [Rust](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3992 Rearrange String to Avoid Character Pair.js](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.js)
 
 ```javascript
@@ -144,9 +146,58 @@ function rearrangeString(s, x, y) {
 }
 ```
 
+### Go
+
+> 源码：[3992 Rearrange String to Avoid Character Pair.go](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rearrange-string-to-avoid-character-pair/description/
+
+func rearrangeString(s string, x byte, y byte) string {
+	t := []byte(s)
+	i := 0
+	for j, c := range t {
+		if c == y {
+			t[i], t[j] = t[j], t[i]
+			i++
+		}
+	}
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[3992 Rearrange String to Avoid Character Pair.rs](./3992%20Rearrange%20String%20to%20Avoid%20Character%20Pair.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rearrange-string-to-avoid-character-pair/description/
+
+impl Solution {
+    pub fn rearrange_string(s: String, x: char, y: char) -> String {
+        let mut s = s.into_bytes();
+        let x = x as u8;
+        let y = y as u8;
+        let mut iter = s.iter_mut();
+
+        while let Some(left) = iter.find(|c| **c == x) {
+            if let Some(right) = iter.rfind(|c| **c == y) {
+                *left = y;
+                *right = x;
+            } else {
+                break;
+            }
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3992](https://leetcode.cn/problems/rearrange-string-to-avoid-character-pair/description/) · [LeetCode #3992](https://leetcode.com/problems/rearrange-string-to-avoid-character-pair/description/)。

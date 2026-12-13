@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-good-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-good-subarray-sum/description/) · [源码文件](./3026%20Maximum%20Good%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-good-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-good-subarray-sum/description/) | 源码：[JavaScript](./3026%20Maximum%20Good%20Subarray%20Sum.js) · [Go](./3026%20Maximum%20Good%20Subarray%20Sum.go) · [Rust](./3026%20Maximum%20Good%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3026 Maximum Good Subarray Sum.js](./3026%20Maximum%20Good%20Subarray%20Sum.js)
 
 ```javascript
@@ -137,9 +139,86 @@ function maximumSubarraySum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3026 Maximum Good Subarray Sum.go](./3026%20Maximum%20Good%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-good-subarray-sum/description/
+
+func maximumSubarraySum(nums []int, k int) int64 {
+	p := map[int]int64{nums[0]: 0}
+	var s int64 = 0
+	n := len(nums)
+	var ans int64 = math.MinInt64
+	for i, x := range nums {
+		s += int64(x)
+		if t, ok := p[nums[i]-k]; ok {
+			ans = max(ans, s-t)
+		}
+		if t, ok := p[nums[i]+k]; ok {
+			ans = max(ans, s-t)
+		}
+		if i+1 == n {
+			break
+		}
+		if t, ok := p[nums[i+1]]; !ok || s < t {
+			p[nums[i+1]] = s
+		}
+	}
+	if ans == math.MinInt64 {
+		return 0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3026 Maximum Good Subarray Sum.rs](./3026%20Maximum%20Good%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-good-subarray-sum/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn maximum_subarray_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let mut num_to_prefix_sums = HashMap::<i32, i64>::new();
+        let mut prefix_sum = 0;
+        let mut result = i64::MIN;
+
+        for num in nums {
+            match num_to_prefix_sums.entry(num) {
+                Entry::Occupied(occupied_entry) => {
+                    let sum = occupied_entry.into_mut();
+
+                    *sum = (*sum).min(prefix_sum);
+                }
+                Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(prefix_sum);
+                }
+            }
+
+            prefix_sum += i64::from(num);
+
+            for key in [num - k, num + k] {
+                if let Some(&sum) = num_to_prefix_sums.get(&key) {
+                    result = result.max(prefix_sum - sum);
+                }
+            }
+        }
+
+        if result == i64::MIN { 0 } else { result }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3026](https://leetcode.cn/problems/maximum-good-subarray-sum/description/) · [LeetCode #3026](https://leetcode.com/problems/maximum-good-subarray-sum/description/)。

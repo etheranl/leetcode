@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transformed-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transformed-array/description/) · [源码文件](./3379%20Transformed%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/transformed-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transformed-array/description/) | 源码：[JavaScript](./3379%20Transformed%20Array.js) · [Go](./3379%20Transformed%20Array.go) · [Rust](./3379%20Transformed%20Array.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3379 Transformed Array.js](./3379%20Transformed%20Array.js)
 
 ```javascript
@@ -130,9 +132,45 @@ function constructTransformedArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3379 Transformed Array.go](./3379%20Transformed%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transformed-array/description/
+
+func constructTransformedArray(nums []int) []int {
+	n := len(nums)
+	ans := make([]int, n)
+	for i, x := range nums {
+		ans[i] = nums[(i+x%n+n)%n]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3379 Transformed Array.rs](./3379%20Transformed%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transformed-array/description/
+
+impl Solution {
+    pub fn construct_transformed_array(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len() as i32;
+        let mut ans = vec![0; nums.len()];
+        for (i, &x) in nums.iter().enumerate() {
+            ans[i] = nums[(((i as i32 + x % n + n) % n) as usize)];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3379](https://leetcode.cn/problems/transformed-array/description/) · [LeetCode #3379](https://leetcode.com/problems/transformed-array/description/)。

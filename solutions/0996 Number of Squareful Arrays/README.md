@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`数学`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-squareful-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-squareful-arrays/description/) · [源码文件](./996%20Number%20of%20Squareful%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-squareful-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-squareful-arrays/description/) | 源码：[JavaScript](./996%20Number%20of%20Squareful%20Arrays.js) · [Go](./996%20Number%20of%20Squareful%20Arrays.go) · [Rust](./996%20Number%20of%20Squareful%20Arrays.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[996 Number of Squareful Arrays.js](./996%20Number%20of%20Squareful%20Arrays.js)
 
 ```javascript
@@ -125,10 +127,135 @@ var numSquarefulPerms = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[996 Number of Squareful Arrays.go](./996%20Number%20of%20Squareful%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-squareful-arrays/description/
+
+func numSquarefulPerms(nums []int) (ans int) {
+	n := len(nums)
+	f := make([][]int, 1<<n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	for j := range nums {
+		f[1<<j][j] = 1
+	}
+	for i := 0; i < 1<<n; i++ {
+		for j := 0; j < n; j++ {
+			if i>>j&1 == 1 {
+				for k := 0; k < n; k++ {
+					if i>>k&1 == 1 && k != j {
+						s := nums[j] + nums[k]
+						t := int(math.Sqrt(float64(s)))
+						if t*t == s {
+							f[i][j] += f[i^(1<<j)][k]
+						}
+					}
+				}
+			}
+		}
+	}
+	for j := 0; j < n; j++ {
+		ans += f[(1<<n)-1][j]
+	}
+	g := [13]int{1}
+	for i := 1; i < 13; i++ {
+		g[i] = g[i-1] * i
+	}
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for _, v := range cnt {
+		ans /= g[v]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[996 Number of Squareful Arrays.rs](./996%20Number%20of%20Squareful%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-squareful-arrays/description/
+
+use std::mem;
+
+impl Solution {
+    fn is_perfect_square(value: u32) -> bool {
+        value.isqrt().pow(2) == value
+    }
+
+    fn shift_left(first: &mut i32, rest: &mut [i32]) {
+        let saved_first = *first;
+        let mut prev = first;
+
+        for value in rest {
+            *prev = *value;
+            prev = value;
+        }
+
+        *prev = saved_first;
+    }
+
+    fn dfs(first: i32, rest: &mut [i32], result: &mut i32) {
+        if let Some((second, rest)) = rest.split_first_mut() {
+            if Self::is_perfect_square((first + *second).cast_unsigned()) {
+                Self::dfs(*second, rest, result);
+            }
+
+            for i in 0..rest.len() {
+                let candidate = &mut rest[i];
+
+                if *candidate != *second {
+                    mem::swap(second, candidate);
+
+                    if Self::is_perfect_square((first + *second).cast_unsigned()) {
+                        Self::dfs(*second, rest, result);
+                    }
+                }
+            }
+
+            Self::shift_left(second, rest);
+        } else {
+            *result += 1;
+        }
+    }
+
+    pub fn num_squareful_perms(nums: Vec<i32>) -> i32 {
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut result = 0;
+        let (first, rest) = nums.split_first_mut().unwrap();
+        let mut first = *first;
+
+        Self::dfs(first, rest, &mut result);
+
+        for i in 0..rest.len() {
+            let candidate = &mut rest[i];
+
+            if *candidate != first {
+                mem::swap(&mut first, candidate);
+                Self::dfs(first, rest, &mut result);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #996](https://leetcode.cn/problems/number-of-squareful-arrays/description/) · [LeetCode #996](https://leetcode.com/problems/number-of-squareful-arrays/description/)。

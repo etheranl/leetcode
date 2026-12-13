@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenate-array-with-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-array-with-reverse/description/) · [源码文件](./3925%20Concatenate%20Array%20With%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenate-array-with-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-array-with-reverse/description/) | 源码：[JavaScript](./3925%20Concatenate%20Array%20With%20Reverse.js) · [Go](./3925%20Concatenate%20Array%20With%20Reverse.go) · [Rust](./3925%20Concatenate%20Array%20With%20Reverse.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3925 Concatenate Array With Reverse.js](./3925%20Concatenate%20Array%20With%20Reverse.js)
 
 ```javascript
@@ -136,9 +138,54 @@ function concatWithReverse(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3925 Concatenate Array With Reverse.go](./3925%20Concatenate%20Array%20With%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenate-array-with-reverse/description/
+
+func concatWithReverse(nums []int) []int {
+	n := len(nums)
+	ans := make([]int, 2*n)
+	for i, x := range nums {
+		ans[i] = x
+		ans[i+n] = nums[n-i-1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3925 Concatenate Array With Reverse.rs](./3925%20Concatenate%20Array%20With%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenate-array-with-reverse/description/
+
+impl Solution {
+    pub fn concat_with_reverse(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let n = nums.len();
+
+        nums.resize(n * 2, 0);
+
+        let (left, right) = nums.split_at_mut(n);
+
+        right
+            .iter_mut()
+            .zip(left.iter().rev())
+            .for_each(|(target, &value)| *target = value);
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3925](https://leetcode.cn/problems/concatenate-array-with-reverse/description/) · [LeetCode #3925](https://leetcode.com/problems/concatenate-array-with-reverse/description/)。

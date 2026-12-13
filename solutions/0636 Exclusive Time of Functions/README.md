@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/exclusive-time-of-functions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exclusive-time-of-functions/description/) · [源码文件](./636%20Exclusive%20Time%20of%20Functions.js)
+> [力扣中文题面](https://leetcode.cn/problems/exclusive-time-of-functions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exclusive-time-of-functions/description/) | 源码：[JavaScript](./636%20Exclusive%20Time%20of%20Functions.js) · [Go](./636%20Exclusive%20Time%20of%20Functions.go) · [Rust](./636%20Exclusive%20Time%20of%20Functions.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[636 Exclusive Time of Functions.js](./636%20Exclusive%20Time%20of%20Functions.js)
 
 ```javascript
@@ -160,9 +162,82 @@ function exclusiveTime(n, logs) {
 }
 ```
 
+### Go
+
+> 源码：[636 Exclusive Time of Functions.go](./636%20Exclusive%20Time%20of%20Functions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/exclusive-time-of-functions/description/
+
+func exclusiveTime(n int, logs []string) []int {
+	ans := make([]int, n)
+	stk := []int{}
+	pre := 0
+	for _, log := range logs {
+		parts := strings.Split(log, ":")
+		i, _ := strconv.Atoi(parts[0])
+		cur, _ := strconv.Atoi(parts[2])
+		if parts[1][0] == 's' {
+			if len(stk) > 0 {
+				ans[stk[len(stk)-1]] += cur - pre
+			}
+			stk = append(stk, i)
+			pre = cur
+		} else {
+			ans[stk[len(stk)-1]] += cur - pre + 1
+			stk = stk[:len(stk)-1]
+			pre = cur + 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[636 Exclusive Time of Functions.rs](./636%20Exclusive%20Time%20of%20Functions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/exclusive-time-of-functions/description/
+
+impl Solution {
+    pub fn exclusive_time(n: i32, logs: Vec<String>) -> Vec<i32> {
+        let mut result = vec![0; n as _];
+        let mut stack = Vec::new();
+
+        for log in logs {
+            let mut iter = log.split(':');
+            let id = iter.next().unwrap().parse::<usize>().unwrap();
+            let is_start = iter.next().unwrap().starts_with('s');
+            let mut timestamp = iter.next().unwrap().parse::<i32>().unwrap();
+
+            if is_start {
+                if let Some(&(top_id, top_timestamp)) = stack.last() {
+                    result[top_id] += timestamp - top_timestamp;
+                }
+
+                stack.push((id, timestamp));
+            } else {
+                let top_timestamp = stack.pop().unwrap().1;
+
+                timestamp += 1;
+                result[id] += timestamp - top_timestamp;
+
+                if let Some((_, top_timestamp)) = stack.last_mut() {
+                    *top_timestamp = timestamp;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #636](https://leetcode.cn/problems/exclusive-time-of-functions/description/) · [LeetCode #636](https://leetcode.com/problems/exclusive-time-of-functions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-distance-between-mirror-pairs/description/) · [源码文件](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-distance-between-mirror-pairs/description/) | 源码：[JavaScript](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.js) · [Go](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.go) · [Rust](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3761 Minimum Absolute Distance Between Mirror Pairs.js](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.js)
 
 ```javascript
@@ -160,9 +162,80 @@ function minMirrorPairDistance(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3761 Minimum Absolute Distance Between Mirror Pairs.go](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-distance-between-mirror-pairs/description/
+
+func minMirrorPairDistance(nums []int) int {
+	n := len(nums)
+	pos := map[int]int{}
+	ans := n + 1
+	reverse := func(x int) int {
+		y := 0
+		for ; x > 0; x /= 10 {
+			y = y*10 + x%10
+		}
+		return y
+	}
+	for i, x := range nums {
+		if j, ok := pos[x]; ok {
+			ans = min(ans, i-j)
+		}
+		pos[reverse(x)] = i
+	}
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3761 Minimum Absolute Distance Between Mirror Pairs.rs](./3761%20Minimum%20Absolute%20Distance%20Between%20Mirror%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-distance-between-mirror-pairs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_mirror_pair_distance(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = n as i32 + 1;
+        let mut pos: HashMap<i32, i32> = HashMap::new();
+
+        fn reverse(mut x: i32) -> i32 {
+            let mut y = 0;
+            while x > 0 {
+                y = y * 10 + x % 10;
+                x /= 10;
+            }
+            y
+        }
+
+        for (i, &v) in nums.iter().enumerate() {
+            if let Some(&j) = pos.get(&v) {
+                ans = ans.min(i as i32 - j);
+            }
+            pos.insert(reverse(v), i as i32);
+        }
+
+        if ans > n as i32 {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3761](https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/description/) · [LeetCode #3761](https://leetcode.com/problems/minimum-absolute-distance-between-mirror-pairs/description/)。

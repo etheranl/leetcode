@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`二分查找`、`前缀和`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-robots-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-robots-within-budget/description/) · [源码文件](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-robots-within-budget/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-robots-within-budget/description/) | 源码：[JavaScript](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.js) · [Go](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.go) · [Rust](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2398 Maximum Number of Robots Within Budget.js](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.js)
 
 ```javascript
@@ -145,9 +147,149 @@ var maximumRobots = function(chargeTimes, runningCosts, budget) {
 };
 ```
 
+### Go
+
+> 源码：[2398 Maximum Number of Robots Within Budget.go](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-robots-within-budget/description/
+
+func maximumRobots(chargeTimes []int, runningCosts []int, budget int64) (ans int) {
+	q := Deque{}
+	s := int64(0)
+	l := 0
+	for r, t := range chargeTimes {
+		s += int64(runningCosts[r])
+		for !q.Empty() && chargeTimes[q.Back()] <= t {
+			q.PopBack()
+		}
+		q.PushBack(r)
+		for !q.Empty() && int64(r-l+1)*s+int64(chargeTimes[q.Front()]) > budget {
+			if q.Front() == l {
+				q.PopFront()
+			}
+			s -= int64(runningCosts[l])
+			l++
+		}
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+
+// template
+type Deque struct{ l, r []int }
+
+func (q Deque) Empty() bool {
+	return len(q.l) == 0 && len(q.r) == 0
+}
+
+func (q Deque) Size() int {
+	return len(q.l) + len(q.r)
+}
+
+func (q *Deque) PushFront(v int) {
+	q.l = append(q.l, v)
+}
+
+func (q *Deque) PushBack(v int) {
+	q.r = append(q.r, v)
+}
+
+func (q *Deque) PopFront() (v int) {
+	if len(q.l) > 0 {
+		q.l, v = q.l[:len(q.l)-1], q.l[len(q.l)-1]
+	} else {
+		v, q.r = q.r[0], q.r[1:]
+	}
+	return
+}
+
+func (q *Deque) PopBack() (v int) {
+	if len(q.r) > 0 {
+		q.r, v = q.r[:len(q.r)-1], q.r[len(q.r)-1]
+	} else {
+		v, q.l = q.l[0], q.l[1:]
+	}
+	return
+}
+
+func (q Deque) Front() int {
+	if len(q.l) > 0 {
+		return q.l[len(q.l)-1]
+	}
+	return q.r[0]
+}
+
+func (q Deque) Back() int {
+	if len(q.r) > 0 {
+		return q.r[len(q.r)-1]
+	}
+	return q.l[0]
+}
+
+func (q Deque) Get(i int) int {
+	if i < len(q.l) {
+		return q.l[len(q.l)-1-i]
+	}
+	return q.r[i-len(q.l)]
+}
+```
+
+### Rust
+
+> 源码：[2398 Maximum Number of Robots Within Budget.rs](./2398%20Maximum%20Number%20of%20Robots%20Within%20Budget.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-robots-within-budget/description/
+
+use std::collections::VecDeque;
+use std::ptr;
+
+impl Solution {
+    pub fn maximum_robots(charge_times: Vec<i32>, running_costs: Vec<i32>, budget: i64) -> i32 {
+        let charge_times = charge_times.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let running_costs = running_costs.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let budget = budget.cast_unsigned();
+        let n = charge_times.len();
+        let mut start = 0;
+        let mut charge_time_queue = VecDeque::new();
+        let mut running_cost_sum = 0;
+
+        (1..)
+            .zip(charge_times.iter().zip(&running_costs))
+            .for_each(|(end, (charge_time, &running_cost))| {
+                while let Some(&back) = charge_time_queue.back() {
+                    if back < charge_time {
+                        charge_time_queue.pop_back();
+                    } else {
+                        break;
+                    }
+                }
+
+                charge_time_queue.push_back(charge_time);
+                running_cost_sum += u64::from(running_cost);
+
+                let max_charge_time = *charge_time_queue.front().unwrap();
+
+                if u64::from(*max_charge_time) + (end - start) as u64 * running_cost_sum > budget {
+                    if ptr::eq(max_charge_time, &raw const charge_times[start]) {
+                        charge_time_queue.pop_front();
+                    }
+
+                    running_cost_sum -= u64::from(running_costs[start]);
+                    start += 1;
+                }
+            });
+
+        (n - start) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2398](https://leetcode.cn/problems/maximum-number-of-robots-within-budget/description/) · [LeetCode #2398](https://leetcode.com/problems/maximum-number-of-robots-within-budget/description/)。

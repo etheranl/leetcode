@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-same-end-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-same-end-substrings/description/) · [源码文件](./2955%20Number%20of%20Same-End%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-same-end-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-same-end-substrings/description/) | 源码：[JavaScript](./2955%20Number%20of%20Same-End%20Substrings.js) · [Go](./2955%20Number%20of%20Same-End%20Substrings.go) · [Rust](./2955%20Number%20of%20Same-End%20Substrings.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2955 Number of Same-End Substrings.js](./2955%20Number%20of%20Same-End%20Substrings.js)
 
 ```javascript
@@ -120,9 +122,77 @@ function sameEndSubstringCount(s, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2955 Number of Same-End Substrings.go](./2955%20Number%20of%20Same-End%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-same-end-substrings/description/
+
+func sameEndSubstringCount(s string, queries [][]int) []int {
+	n := len(s)
+	cnt := make([][]int, 26)
+	for i := 0; i < 26; i++ {
+		cnt[i] = make([]int, n+1)
+	}
+
+	for j := 1; j <= n; j++ {
+		for i := 0; i < 26; i++ {
+			cnt[i][j] = cnt[i][j-1]
+		}
+		cnt[s[j-1]-'a'][j]++
+	}
+
+	var ans []int
+	for _, q := range queries {
+		l, r := q[0], q[1]
+		ans = append(ans, r-l+1)
+		for i := 0; i < 26; i++ {
+			x := cnt[i][r+1] - cnt[i][l]
+			ans[len(ans)-1] += x * (x - 1) / 2
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2955 Number of Same-End Substrings.rs](./2955%20Number%20of%20Same-End%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-same-end-substrings/description/
+
+impl Solution {
+    pub fn same_end_substring_count(s: String, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = s.len();
+        let mut cnt: Vec<Vec<i32>> = vec![vec![0; n + 1]; 26];
+        for j in 1..=n {
+            for i in 0..26 {
+                cnt[i][j] = cnt[i][j - 1];
+            }
+            cnt[(s.as_bytes()[j - 1] as usize) - (b'a' as usize)][j] += 1;
+        }
+        let mut ans: Vec<i32> = Vec::new();
+        for q in queries.iter() {
+            let l = q[0] as usize;
+            let r = q[1] as usize;
+            let mut t = (r - l + 1) as i32;
+            for i in 0..26 {
+                let x = cnt[i][r + 1] - cnt[i][l];
+                t += (x * (x - 1)) / 2;
+            }
+            ans.push(t);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2955](https://leetcode.cn/problems/number-of-same-end-substrings/description/) · [LeetCode #2955](https://leetcode.com/problems/number-of-same-end-substrings/description/)。

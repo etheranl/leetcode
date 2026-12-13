@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-the-temperature/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-the-temperature/description/) · [源码文件](./2469%20Convert%20the%20Temperature.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-the-temperature/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-the-temperature/description/) | 源码：[JavaScript](./2469%20Convert%20the%20Temperature.js) · [Go](./2469%20Convert%20the%20Temperature.go) · [Rust](./2469%20Convert%20the%20Temperature.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2469 Convert the Temperature.js](./2469%20Convert%20the%20Temperature.js)
 
 ```javascript
@@ -96,9 +98,35 @@ function convertTemperature(celsius) {
 }
 ```
 
+### Go
+
+> 源码：[2469 Convert the Temperature.go](./2469%20Convert%20the%20Temperature.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-the-temperature/description/
+
+func convertTemperature(celsius float64) []float64 {
+	return []float64{celsius + 273.15, celsius*1.8 + 32}
+}
+```
+
+### Rust
+
+> 源码：[2469 Convert the Temperature.rs](./2469%20Convert%20the%20Temperature.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-the-temperature/description/
+
+impl Solution {
+    pub fn convert_temperature(celsius: f64) -> Vec<f64> {
+        vec![celsius + 273.15, celsius * 1.8 + 32.0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2469](https://leetcode.cn/problems/convert-the-temperature/description/) · [LeetCode #2469](https://leetcode.com/problems/convert-the-temperature/description/)。

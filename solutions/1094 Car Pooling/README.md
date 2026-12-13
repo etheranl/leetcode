@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/car-pooling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-pooling/description/) · [源码文件](./1094%20Car%20Pooling.js)
+> [力扣中文题面](https://leetcode.cn/problems/car-pooling/description/) · [LeetCode 英文题面](https://leetcode.com/problems/car-pooling/description/) | 源码：[JavaScript](./1094%20Car%20Pooling.js) · [Go](./1094%20Car%20Pooling.go) · [Rust](./1094%20Car%20Pooling.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1094 Car Pooling.js](./1094%20Car%20Pooling.js)
 
 ```javascript
@@ -120,9 +122,60 @@ var carPooling = function (trips, capacity) {
 };
 ```
 
+### Go
+
+> 源码：[1094 Car Pooling.go](./1094%20Car%20Pooling.go)
+
+```go
+// @desc see:https://leetcode.com/problems/car-pooling/description/
+
+func carPooling(trips [][]int, capacity int) bool {
+	d := [1001]int{}
+	for _, trip := range trips {
+		x, f, t := trip[0], trip[1], trip[2]
+		d[f] += x
+		d[t] -= x
+	}
+	s := 0
+	for _, x := range d {
+		s += x
+		if s > capacity {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1094 Car Pooling.rs](./1094%20Car%20Pooling.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/car-pooling/description/
+
+impl Solution {
+    pub fn car_pooling(trips: Vec<Vec<i32>>, capacity: i32) -> bool {
+        let mx = trips.iter().map(|e| e[2]).max().unwrap_or(0) as usize;
+        let mut d = vec![0; mx + 1];
+        for trip in &trips {
+            let (x, f, t) = (trip[0], trip[1] as usize, trip[2] as usize);
+            d[f] += x;
+            d[t] -= x;
+        }
+        d.iter()
+            .scan(0, |acc, &x| {
+                *acc += x;
+                Some(*acc)
+            })
+            .all(|s| s <= capacity)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1094](https://leetcode.cn/problems/car-pooling/description/) · [LeetCode #1094](https://leetcode.com/problems/car-pooling/description/)。

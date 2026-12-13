@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-log-transportation-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-log-transportation-cost/description/) · [源码文件](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-log-transportation-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-log-transportation-cost/description/) | 源码：[JavaScript](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.js) · [Go](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.go) · [Rust](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3560 Find Minimum Log Transportation Cost.js](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.js)
 
 ```javascript
@@ -114,9 +116,43 @@ function minCuttingCost(n, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[3560 Find Minimum Log Transportation Cost.go](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-log-transportation-cost/description/
+
+func minCuttingCost(n int, m int, k int) int64 {
+	x := max(n, m)
+	if x <= k {
+		return 0
+	}
+	return int64(k * (x - k))
+}
+```
+
+### Rust
+
+> 源码：[3560 Find Minimum Log Transportation Cost.rs](./3560%20Find%20Minimum%20Log%20Transportation%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-log-transportation-cost/description/
+
+impl Solution {
+    pub fn min_cutting_cost(n: i32, m: i32, k: i32) -> i64 {
+        let max = n.cast_unsigned().max(m.cast_unsigned());
+        let k = k.cast_unsigned();
+
+        (if max > k { u64::from(max - k) * u64::from(k) } else { 0 }).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3560](https://leetcode.cn/problems/find-minimum-log-transportation-cost/description/) · [LeetCode #3560](https://leetcode.com/problems/find-minimum-log-transportation-cost/description/)。

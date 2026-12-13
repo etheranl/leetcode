@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-iii/description/) · [源码文件](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-iii/description/) | 源码：[JavaScript](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.js) · [Go](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.go) · [Rust](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3995 Minimum Cost to Convert String III.js](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.js)
 
 ```javascript
@@ -206,10 +208,147 @@ var minCost = function(source, target, rules, costs) {
 };
 ```
 
+### Go
+
+> 源码：[3995 Minimum Cost to Convert String III.go](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-iii/description/
+
+import "math"
+
+func minCost(source string, target string, rules [][]string, costs []int) int {
+	n := len(source)
+	const inf = math.MaxInt
+	type rule struct {
+		p, r string
+		cost int
+	}
+	byFirst := make([][]rule, 26)
+	for j := 0; j < len(rules); j++ {
+		p := rules[j][0]
+		r := rules[j][1]
+		c := costs[j]
+		for k := 0; k < len(p); k++ {
+			if p[k] == '*' {
+				c++
+			}
+		}
+		idx := r[0] - 'a'
+		byFirst[idx] = append(byFirst[idx], rule{p: p, r: r, cost: c})
+	}
+
+	dp := make([]int, n+1)
+	for i := range dp {
+		dp[i] = inf
+	}
+	dp[0] = 0
+	for i := 0; i < n; i++ {
+		cur := dp[i]
+		if cur == inf {
+			continue
+		}
+		if source[i] == target[i] && cur < dp[i+1] {
+			dp[i+1] = cur
+		}
+		bucket := byFirst[target[i]-'a']
+		for _, rl := range bucket {
+			length := len(rl.p)
+			if i+length > n {
+				continue
+			}
+			nextCost := cur + rl.cost
+			if nextCost >= dp[i+length] {
+				continue
+			}
+			ok := true
+			for k := 0; k < length; k++ {
+				if rl.r[k] != target[i+k] {
+					ok = false
+					break
+				}
+				pc := rl.p[k]
+				if pc != '*' && pc != source[i+k] {
+					ok = false
+					break
+				}
+			}
+			if ok {
+				dp[i+length] = nextCost
+			}
+		}
+	}
+	if dp[n] == inf {
+		return -1
+	}
+	return dp[n]
+}
+```
+
+### Rust
+
+> 源码：[3995 Minimum Cost to Convert String III.rs](./3995%20Minimum%20Cost%20to%20Convert%20String%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-iii/description/
+
+impl Solution {
+    pub fn min_cost(source: String, target: String, rules: Vec<Vec<String>>, costs: Vec<i32>) -> i32 {
+        const INF: i64 = i64::MAX / 4;
+        let src = source.as_bytes();
+        let tgt = target.as_bytes();
+        let n = src.len();
+
+        let mut by_first: Vec<Vec<(&[u8], &[u8], i64)>> = vec![Vec::new(); 26];
+        for (rule, &cost) in rules.iter().zip(costs.iter()) {
+            let p = rule[0].as_bytes();
+            let r = rule[1].as_bytes();
+            let c = cost as i64 + p.iter().filter(|&&b| b == b'*').count() as i64;
+            by_first[(r[0] - b'a') as usize].push((p, r, c));
+        }
+
+        let mut dp = vec![INF; n + 1];
+        dp[0] = 0;
+        for i in 0..n {
+            let cur = dp[i];
+            if cur >= INF {
+                continue;
+            }
+            if src[i] == tgt[i] && cur < dp[i + 1] {
+                dp[i + 1] = cur;
+            }
+            for &(p, r, c) in &by_first[(tgt[i] - b'a') as usize] {
+                let len = p.len();
+                if i + len > n {
+                    continue;
+                }
+                let next_cost = cur + c;
+                if next_cost >= dp[i + len] {
+                    continue;
+                }
+                if r == &tgt[i..i + len]
+                    && p.iter()
+                        .zip(&src[i..i + len])
+                        .all(|(&pc, &sc)| pc == b'*' || pc == sc)
+                {
+                    dp[i + len] = next_cost;
+                }
+            }
+        }
+
+        if dp[n] >= INF {
+            -1
+        } else {
+            dp[n] as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3995](https://leetcode.cn/problems/minimum-cost-to-convert-string-iii/description/) · [LeetCode #3995](https://leetcode.com/problems/minimum-cost-to-convert-string-iii/description/)。

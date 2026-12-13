@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-satisfying-inequality/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-satisfying-inequality/description/) · [源码文件](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-satisfying-inequality/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-satisfying-inequality/description/) | 源码：[JavaScript](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.js) · [Go](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.go) · [Rust](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2426 Number of Pairs Satisfying Inequality.js](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.js)
 
 ```javascript
@@ -156,10 +158,140 @@ var numberOfPairs = function(nums1, nums2, diff) {
 };
 ```
 
+### Go
+
+> 源码：[2426 Number of Pairs Satisfying Inequality.go](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-pairs-satisfying-inequality/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) lowbit(x int) int {
+	return x & -x
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += this.lowbit(x)
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= this.lowbit(x)
+	}
+	return s
+}
+
+func numberOfPairs(nums1 []int, nums2 []int, diff int) int64 {
+	tree := newBinaryIndexedTree(100000)
+	ans := 0
+	for i := range nums1 {
+		v := nums1[i] - nums2[i]
+		ans += tree.query(v + diff + 40000)
+		tree.update(v+40000, 1)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2426 Number of Pairs Satisfying Inequality.rs](./2426%20Number%20of%20Pairs%20Satisfying%20Inequality.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-pairs-satisfying-inequality/description/
+
+use std::mem;
+
+impl Solution {
+    fn fenwick_tree_add(tree: &mut [i32], mut value: usize) {
+        while let Some(count) = tree.get_mut(value) {
+            *count += 1;
+            value |= value + 1;
+        }
+    }
+
+    fn fenwick_tree_count_less_than(tree: &[i32], mut value: usize) -> i32 {
+        let mut result = 0;
+
+        loop {
+            let value_minus_1 = value.wrapping_sub(1);
+
+            if let Some(&count) = tree.get(value_minus_1) {
+                result += count;
+                value &= value_minus_1;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+
+    pub fn number_of_pairs(nums1: Vec<i32>, nums2: Vec<i32>, diff: i32) -> i64 {
+        let mut nums1 = nums1;
+        let mut nums2 = nums2;
+        let mut min = i32::MAX;
+
+        nums1.iter_mut().zip(&mut nums2).for_each(|(lhs, rhs)| {
+            *lhs -= mem::take(rhs);
+            min = min.min(*lhs);
+        });
+
+        let mut max = 0;
+
+        for num in &mut nums1 {
+            *num -= min;
+            max = max.max(num.cast_unsigned());
+        }
+
+        let mut fenwick_tree = nums2;
+
+        fenwick_tree.resize((max + 1) as _, 0);
+
+        let mut result = 0_u64;
+
+        (0..).zip(nums1).for_each(|(i, num)| {
+            let target = num + diff;
+
+            if target >= 0 {
+                let target = target.cast_unsigned();
+
+                let count = if target < max {
+                    u64::from(Self::fenwick_tree_count_less_than(&fenwick_tree, (target + 1) as _).cast_unsigned())
+                } else {
+                    i
+                };
+
+                result += count;
+            }
+
+            Self::fenwick_tree_add(&mut fenwick_tree, num as _);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2426](https://leetcode.cn/problems/number-of-pairs-satisfying-inequality/description/) · [LeetCode #2426](https://leetcode.com/problems/number-of-pairs-satisfying-inequality/description/)。

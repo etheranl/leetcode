@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-substring-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-substring-operation/description/) · [源码文件](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-substring-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-substring-operation/description/) | 源码：[JavaScript](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.js) · [Go](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.go) · [Rust](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2734 Lexicographically Smallest String After Substring Operation.js](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.js)
 
 ```javascript
@@ -130,9 +132,69 @@ function smallestString(s) {
 }
 ```
 
+### Go
+
+> 源码：[2734 Lexicographically Smallest String After Substring Operation.go](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-substring-operation/description/
+
+func smallestString(s string) string {
+	n := len(s)
+	i := 0
+	for i < n && s[i] == 'a' {
+		i++
+	}
+	cs := []byte(s)
+	if i == n {
+		cs[n-1] = 'z'
+		return string(cs)
+	}
+	j := i
+	for j < n && cs[j] != 'a' {
+		cs[j] = cs[j] - 1
+		j++
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[2734 Lexicographically Smallest String After Substring Operation.rs](./2734%20Lexicographically%20Smallest%20String%20After%20Substring%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-substring-operation/description/
+
+impl Solution {
+    pub fn smallest_string(s: String) -> String {
+        let mut cs: Vec<char> = s.chars().collect();
+        let n = cs.len();
+        let mut i = 0;
+
+        while i < n && cs[i] == 'a' {
+            i += 1;
+        }
+
+        if i == n {
+            cs[n - 1] = 'z';
+            return cs.into_iter().collect();
+        }
+
+        let mut j = i;
+        while j < n && cs[j] != 'a' {
+            cs[j] = ((cs[j] as u8) - 1) as char;
+            j += 1;
+        }
+
+        cs.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2734](https://leetcode.cn/problems/lexicographically-smallest-string-after-substring-operation/description/) · [LeetCode #2734](https://leetcode.com/problems/lexicographically-smallest-string-after-substring-operation/description/)。

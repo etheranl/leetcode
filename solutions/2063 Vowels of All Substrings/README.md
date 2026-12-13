@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/vowels-of-all-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowels-of-all-substrings/description/) · [源码文件](./2063%20Vowels%20of%20All%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/vowels-of-all-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowels-of-all-substrings/description/) | 源码：[JavaScript](./2063%20Vowels%20of%20All%20Substrings.js) · [Go](./2063%20Vowels%20of%20All%20Substrings.go) · [Rust](./2063%20Vowels%20of%20All%20Substrings.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2063 Vowels of All Substrings.js](./2063%20Vowels%20of%20All%20Substrings.js)
 
 ```javascript
@@ -128,9 +130,45 @@ var countVowels = function (word) {
 };
 ```
 
+### Go
+
+> 源码：[2063 Vowels of All Substrings.go](./2063%20Vowels%20of%20All%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/vowels-of-all-substrings/description/
+
+func countVowels(word string) (ans int64) {
+	for i, c := range word {
+		if c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' {
+			ans += int64((i + 1) * (len(word) - i))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2063 Vowels of All Substrings.rs](./2063%20Vowels%20of%20All%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/vowels-of-all-substrings/description/
+
+impl Solution {
+    pub fn count_vowels(word: String) -> i64 {
+        let n = word.len() as i64;
+        word.chars()
+            .enumerate()
+            .filter(|(_, c)| "aeiou".contains(*c))
+            .map(|(i, _)| (i as i64 + 1) * (n - i as i64))
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2063](https://leetcode.cn/problems/vowels-of-all-substrings/description/) · [LeetCode #2063](https://leetcode.com/problems/vowels-of-all-substrings/description/)。

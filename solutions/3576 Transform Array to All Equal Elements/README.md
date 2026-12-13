@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/transform-array-to-all-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-array-to-all-equal-elements/description/) · [源码文件](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/transform-array-to-all-equal-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/transform-array-to-all-equal-elements/description/) | 源码：[JavaScript](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.js) · [Go](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.go) · [Rust](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3576 Transform Array to All Equal Elements.js](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.js)
 
 ```javascript
@@ -150,9 +152,63 @@ function canMakeEqual(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3576 Transform Array to All Equal Elements.go](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/transform-array-to-all-equal-elements/description/
+
+func canMakeEqual(nums []int, k int) bool {
+	check := func(target, k int) bool {
+		cnt, sign := 0, 1
+		for i := 0; i < len(nums)-1; i++ {
+			x := nums[i] * sign
+			if x == target {
+				sign = 1
+			} else {
+				sign = -1
+				cnt++
+			}
+		}
+		return cnt <= k && nums[len(nums)-1]*sign == target
+	}
+	return check(nums[0], k) || check(-nums[0], k)
+}
+```
+
+### Rust
+
+> 源码：[3576 Transform Array to All Equal Elements.rs](./3576%20Transform%20Array%20to%20All%20Equal%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/transform-array-to-all-equal-elements/description/
+
+impl Solution {
+    pub fn can_make_equal(nums: Vec<i32>, k: i32) -> bool {
+        fn check(target: i32, k: i32, nums: &Vec<i32>) -> bool {
+            let mut cnt = 0;
+            let mut sign = 1;
+            for i in 0..nums.len() - 1 {
+                let x = nums[i] * sign;
+                if x == target {
+                    sign = 1;
+                } else {
+                    sign = -1;
+                    cnt += 1;
+                }
+            }
+            cnt <= k && nums[nums.len() - 1] * sign == target
+        }
+
+        check(nums[0], k, &nums) || check(-nums[0], k, &nums)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3576](https://leetcode.cn/problems/transform-array-to-all-equal-elements/description/) · [LeetCode #3576](https://leetcode.com/problems/transform-array-to-all-equal-elements/description/)。

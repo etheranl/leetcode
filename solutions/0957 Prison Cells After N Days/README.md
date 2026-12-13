@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`数学`、`Floyd 判圈算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/prison-cells-after-n-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prison-cells-after-n-days/description/) · [源码文件](./957%20Prison%20Cells%20After%20N%20Days.js)
+> [力扣中文题面](https://leetcode.cn/problems/prison-cells-after-n-days/description/) · [LeetCode 英文题面](https://leetcode.com/problems/prison-cells-after-n-days/description/) | 源码：[JavaScript](./957%20Prison%20Cells%20After%20N%20Days.js) · [Go](./957%20Prison%20Cells%20After%20N%20Days.go) · [Rust](./957%20Prison%20Cells%20After%20N%20Days.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[957 Prison Cells After N Days.js](./957%20Prison%20Cells%20After%20N%20Days.js)
 
 ```javascript
@@ -130,10 +132,104 @@ var prisonAfterNDays = function(cells, n) {
 };
 ```
 
+### Go
+
+> 源码：[957 Prison Cells After N Days.go](./957%20Prison%20Cells%20After%20N%20Days.go)
+
+```go
+// @desc see:https://leetcode.com/problems/prison-cells-after-n-days/description/
+
+func prisonAfterNDays(cells []int, n int) (ans []int) {
+	mp := map[int]int{}
+	s := 0
+	for i, cell := range cells {
+		s |= cell << i
+	}
+o:
+	for i := 0; i < n; i++ {
+		if st, has := mp[s]; has {
+			n = (n-st)%(i-st) + st
+			for t, d := range mp {
+				if d == n {
+					s = t
+					break o
+				}
+			}
+		}
+		mp[s] = i
+		t := 0
+		for j := 1; j < 7; j++ {
+			if s>>(j-1)&1 == s>>(j+1)&1 {
+				t |= 1 << j
+			}
+		}
+		s = t
+	}
+	for i := 0; i < 8; i++ {
+		ans = append(ans, s>>i&1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[957 Prison Cells After N Days.rs](./957%20Prison%20Cells%20After%20N%20Days.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/prison-cells-after-n-days/description/
+
+impl Solution {
+    pub fn prison_after_n_days(cells: Vec<i32>, n: i32) -> Vec<i32> {
+        let n = n.cast_unsigned();
+        let mut cells = cells;
+        let mut states = [0_u8; 256];
+        let mut days = [u16::MAX; 256];
+        let mut day = 0_u8;
+
+        let mut state = cells
+            .iter()
+            .enumerate()
+            .fold(0_u8, |state, (i, &value)| state | ((value as u8) << i));
+
+        days[usize::from(state)] = 0;
+        states[0] = state;
+
+        let mut final_state = loop {
+            if u32::from(day) == n {
+                break state;
+            }
+
+            state = (!((state << 1) ^ (state >> 1))) & 0b_0111_1110;
+            day += 1;
+
+            let value = &mut days[usize::from(state)];
+
+            if let Ok(cycle_start) = u8::try_from(*value) {
+                break states[usize::from(cycle_start)
+                    + ((n - u32::from(cycle_start)) % u32::from(day - cycle_start)) as usize];
+            }
+
+            *value = u16::from(day);
+            states[usize::from(day)] = state;
+        };
+
+        for target in &mut cells {
+            *target = i32::from(final_state & 1);
+            final_state >>= 1;
+        }
+
+        cells
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #957](https://leetcode.cn/problems/prison-cells-after-n-days/description/) · [LeetCode #957](https://leetcode.com/problems/prison-cells-after-n-days/description/)。

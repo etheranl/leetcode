@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-hamming-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-hamming-distances/description/) · [源码文件](./3141%20Maximum%20Hamming%20Distances.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-hamming-distances/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-hamming-distances/description/) | 源码：[JavaScript](./3141%20Maximum%20Hamming%20Distances.js) · [Go](./3141%20Maximum%20Hamming%20Distances.go) · [Rust](./3141%20Maximum%20Hamming%20Distances.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3141 Maximum Hamming Distances.js](./3141%20Maximum%20Hamming%20Distances.js)
 
 ```javascript
@@ -169,9 +171,92 @@ function maxHammingDistances(nums, m) {
 }
 ```
 
+### Go
+
+> 源码：[3141 Maximum Hamming Distances.go](./3141%20Maximum%20Hamming%20Distances.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-hamming-distances/description/
+
+func maxHammingDistances(nums []int, m int) []int {
+	dist := make([]int, 1<<m)
+	for i := range dist {
+		dist[i] = -1
+	}
+	q := []int{}
+	for _, x := range nums {
+		dist[x] = 0
+		q = append(q, x)
+	}
+	for k := 1; len(q) > 0; k++ {
+		t := []int{}
+		for _, x := range q {
+			for i := 0; i < m; i++ {
+				y := x ^ (1 << i)
+				if dist[y] == -1 {
+					dist[y] = k
+					t = append(t, y)
+				}
+			}
+		}
+		q = t
+	}
+	for i, x := range nums {
+		nums[i] = m - dist[x^(1<<m-1)]
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[3141 Maximum Hamming Distances.rs](./3141%20Maximum%20Hamming%20Distances.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-hamming-distances/description/
+
+impl Solution {
+    pub fn max_hamming_distances(nums: Vec<i32>, m: i32) -> Vec<i32> {
+        let m = m as usize;
+        let limit = 1usize << m;
+        let mut dist = vec![-1i32; limit];
+        let mut q = Vec::with_capacity(nums.len());
+
+        for &x in &nums {
+            let xu = x as usize;
+            if dist[xu] == -1 {
+                dist[xu] = 0;
+                q.push(xu);
+            }
+        }
+
+        let mut k = 1;
+        while !q.is_empty() {
+            let mut nxt = Vec::new();
+            for &x in &q {
+                for i in 0..m {
+                    let y = x ^ (1 << i);
+                    if dist[y] == -1 {
+                        dist[y] = k;
+                        nxt.push(y);
+                    }
+                }
+            }
+            q = nxt;
+            k += 1;
+        }
+
+        let full = limit - 1;
+        nums.into_iter()
+            .map(|x| m as i32 - dist[(x as usize) ^ full])
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3141](https://leetcode.cn/problems/maximum-hamming-distances/description/) · [LeetCode #3141](https://leetcode.com/problems/maximum-hamming-distances/description/)。

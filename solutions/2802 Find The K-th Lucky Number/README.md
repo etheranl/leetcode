@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-lucky-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-lucky-number/description/) · [源码文件](./2802%20Find%20The%20K-th%20Lucky%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-k-th-lucky-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-k-th-lucky-number/description/) | 源码：[JavaScript](./2802%20Find%20The%20K-th%20Lucky%20Number.js) · [Go](./2802%20Find%20The%20K-th%20Lucky%20Number.go) · [Rust](./2802%20Find%20The%20K-th%20Lucky%20Number.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2802 Find The K-th Lucky Number.js](./2802%20Find%20The%20K-th%20Lucky%20Number.js)
 
 ```javascript
@@ -121,9 +123,67 @@ function kthLuckyNumber(k) {
 }
 ```
 
+### Go
+
+> 源码：[2802 Find The K-th Lucky Number.go](./2802%20Find%20The%20K-th%20Lucky%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-k-th-lucky-number/description/
+
+func kthLuckyNumber(k int) string {
+	n := 1
+	for k > 1<<n {
+		k -= 1 << n
+		n++
+	}
+	ans := []byte{}
+	for n > 0 {
+		n--
+		if k <= 1<<n {
+			ans = append(ans, '4')
+		} else {
+			ans = append(ans, '7')
+			k -= 1 << n
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2802 Find The K-th Lucky Number.rs](./2802%20Find%20The%20K-th%20Lucky%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-k-th-lucky-number/description/
+
+impl Solution {
+    pub fn kth_lucky_number(k: i32) -> String {
+        let mut k = k as i64;
+        let mut n = 1u32;
+        while k > (1i64 << n) {
+            k -= 1i64 << n;
+            n += 1;
+        }
+        let mut ans = String::with_capacity(n as usize);
+        while n > 0 {
+            n -= 1;
+            let half = 1i64 << n;
+            if k <= half {
+                ans.push('4');
+            } else {
+                ans.push('7');
+                k -= half;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2802](https://leetcode.cn/problems/find-the-k-th-lucky-number/description/) · [LeetCode #2802](https://leetcode.com/problems/find-the-k-th-lucky-number/description/)。

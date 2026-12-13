@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-non-decreasing-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-non-decreasing-digits/description/) · [源码文件](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-numbers-with-non-decreasing-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-numbers-with-non-decreasing-digits/description/) | 源码：[JavaScript](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.js) · [Go](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.go) · [Rust](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3519 Count Numbers with Non-Decreasing Digits.js](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.js)
 
 ```javascript
@@ -165,10 +167,254 @@ var countNumbers = function(l, r, b) {
 };
 ```
 
+### Go
+
+> 源码：[3519 Count Numbers with Non-Decreasing Digits.go](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-numbers-with-non-decreasing-digits/description/
+
+import (
+	"math"
+	"strconv"
+	"strings"
+)
+func countGoodIntegersOnPath1(l, r int64, directions string) int64 {
+	lowS := strconv.FormatInt(l, 10)
+	highS := strconv.FormatInt(r, 10)
+	n := len(highS)
+
+	inPath := make([]bool, n)
+	pos := n - 16 // 右下角是下标 n-1，那么左上角是下标 n-16
+	for _, d := range directions {
+		if pos >= 0 { // 只需要对网格图中的后 n 个格子做标记
+			inPath[pos] = true // 标记在路径中的格子
+		}
+		if d == 'R' { // 往右
+			pos++
+		} else { // 往下
+			pos += 4 // 相当于往右数 4 个位置
+		}
+	}
+	inPath[n-1] = true // 终点一定在路径中
+
+	diffLH := n - len(lowS)
+	memo := make([][10]int64, n)
+	for i := range memo {
+		for j := range memo[i] {
+			memo[i][j] = -1
+		}
+	}
+
+	var dfs func(int, int, bool, bool) int64
+	dfs = func(i, pre int, limitLow, limitHigh bool) (res int64) {
+		if i == n { // 成功到达终点
+			return 1 // 找到了一个好整数
+		}
+
+		if !limitLow && !limitHigh {
+			p := &memo[i][pre]
+			if *p >= 0 {
+				return *p
+			}
+			defer func() { *p = res }()
+		}
+
+		lo := 0
+		if limitLow && i >= diffLH {
+			lo = int(lowS[i-diffLH] - '0')
+		}
+		hi := 9
+		if limitHigh {
+			hi = int(highS[i] - '0')
+		}
+
+		d := lo
+		if inPath[i] { // 当前位置在路径中
+			d = max(d, pre) // 当前位置填的数必须 >= pre
+		}
+		for ; d <= hi; d++ {
+			p := pre
+			if inPath[i] {
+				p = d
+			}
+			res += dfs(i+1, p, limitLow && d == lo, limitHigh && d == hi)
+		}
+		return
+	}
+
+	return dfs(0, 0, true, true)
+}
+
+const maxM = 7
+
+var comb [maxM + 10][maxM + 1]int
+
+func init() {
+	// 预处理组合数
+	for i := range comb {
+		comb[i][0] = 1
+		for j := 1; j < min(i+1, len(comb[i])); j++ {
+			comb[i][j] = comb[i-1][j-1] + comb[i-1][j]
+		}
+	}
+}
+
+func countGoodIntegersOnPath(l, r int64, directions string) int64 {
+	highS := strconv.FormatInt(r+1, 10) // 注意这里加一了
+	n := len(highS)
+	lowS := strconv.FormatInt(l, 10)
+	lowS = strings.Repeat("0", n-len(lowS)) + lowS
+
+	inPath := make([]bool, n)
+	pos := n - 16 // 右下角是下标 n-1，那么左上角是下标 n-16
+	for _, d := range directions {
+		if pos >= 0 { // 只需要对网格图中的后 n 个格子做标记
+			inPath[pos] = true // 标记在路径中的格子
+		}
+		if d == 'R' { // 往右
+			pos++
+		} else { // 往下
+			pos += 4 // 相当于往右数 4 个位置
+		}
+	}
+	inPath[n-1] = true // 终点一定在路径中
+
+	// suf[i] 表示后缀 [i, n-1] 在路径中的下标个数
+	suf := make([]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		suf[i] = suf[i+1]
+		if inPath[i] {
+			suf[i]++
+		}
+	}
+
+	// 计算小于 r 的合法整数个数
+	solve := func(r string) (res int) {
+		pre := 0
+		for i, ch := range r {
+			hi := int(ch - '0')
+			m := suf[i+1]
+			if !inPath[i] {
+				res += hi * comb[m+9-pre][m] * int(math.Pow10(n-1-i-m))
+				continue
+			}
+			if hi < pre {
+				break
+			}
+			res += (comb[m+10-pre][m+1] - comb[m+10-hi][m+1]) * int(math.Pow10(n-1-i-m))
+			pre = hi // 这一位填 hi，继续计算剩余数位的方案数
+		}
+		return res
+	}
+
+	return int64(solve(highS) - solve(lowS))
+}
+```
+
+### Rust
+
+> 源码：[3519 Count Numbers with Non-Decreasing Digits.rs](./3519%20Count%20Numbers%20with%20Non-Decreasing%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-numbers-with-non-decreasing-digits/description/
+
+impl Solution {
+    pub fn count_numbers(l: String, r: String, b: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn dec_sub_one(s: &str) -> String {
+            if s == "0" {
+                return "0".to_string();
+            }
+            let mut bytes = s.as_bytes().to_vec();
+            for i in (0..bytes.len()).rev() {
+                if bytes[i] > b'0' {
+                    bytes[i] -= 1;
+                    break;
+                } else {
+                    bytes[i] = b'9';
+                }
+            }
+            let first = bytes.iter().position(|&c| c != b'0');
+            match first {
+                Some(idx) => String::from_utf8(bytes[idx..].to_vec()).unwrap(),
+                None => "0".to_string(),
+            }
+        }
+
+        fn to_base(s: &str, b: u32) -> Vec<usize> {
+            let mut dec: Vec<u32> = s.bytes().map(|c| (c - b'0') as u32).collect();
+            if dec == [0] {
+                return vec![0];
+            }
+            let mut res = Vec::new();
+            while !dec.is_empty() {
+                let mut next = Vec::with_capacity(dec.len());
+                let mut rem = 0u32;
+                for d in dec {
+                    let cur = rem * 10 + d;
+                    let q = cur / b;
+                    rem = cur % b;
+                    if !next.is_empty() || q > 0 {
+                        next.push(q);
+                    }
+                }
+                res.push(rem as usize);
+                dec = next;
+            }
+            res.reverse();
+            res
+        }
+
+        fn dfs(
+            pos: usize,
+            prev: usize,
+            tight: bool,
+            digits: &[usize],
+            b: usize,
+            memo: &mut [Vec<i64>],
+        ) -> i64 {
+            if pos == digits.len() {
+                return 1;
+            }
+            if !tight && memo[pos][prev] != -1 {
+                return memo[pos][prev];
+            }
+            let hi = if tight { digits[pos] } else { b - 1 };
+            let mut ans = 0i64;
+            for d in prev..=hi {
+                ans = (ans + dfs(pos + 1, d, tight && d == hi, digits, b, memo)) % MOD;
+            }
+            if !tight {
+                memo[pos][prev] = ans;
+            }
+            ans
+        }
+
+        fn count_up_to(s: &str, b: usize) -> i64 {
+            let digits = to_base(s, b as u32);
+            let mut memo = vec![vec![-1i64; b]; digits.len()];
+            dfs(0, 0, true, &digits, b, &mut memo)
+        }
+
+        let bu = b as usize;
+        let hi = count_up_to(&r, bu);
+        if l == "0" {
+            return hi as i32;
+        }
+        let l_prev = dec_sub_one(&l);
+        let lo = count_up_to(&l_prev, bu);
+        (hi - lo).rem_euclid(MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3519](https://leetcode.cn/problems/count-numbers-with-non-decreasing-digits/description/) · [LeetCode #3519](https://leetcode.com/problems/count-numbers-with-non-decreasing-digits/description/)。

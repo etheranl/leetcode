@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/) · [源码文件](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/) | 源码：[JavaScript](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.js) · [Go](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.go) · [Rust](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix.js](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.js)
 
 ```javascript
@@ -134,10 +136,140 @@ var minFlips = function(mat) {
 };
 ```
 
+### Go
+
+> 源码：[1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix.go](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/
+
+func minFlips(mat [][]int) int {
+	m, n := len(mat), len(mat[0])
+	state := 0
+	for i, row := range mat {
+		for j, v := range row {
+			if v == 1 {
+				state |= 1 << (i*n + j)
+			}
+		}
+	}
+	q := []int{state}
+	vis := map[int]bool{state: true}
+	ans := 0
+	dirs := []int{0, -1, 0, 1, 0, 0}
+	for len(q) > 0 {
+		for t := len(q); t > 0; t-- {
+			state = q[0]
+			if state == 0 {
+				return ans
+			}
+			q = q[1:]
+			for i := 0; i < m; i++ {
+				for j := 0; j < n; j++ {
+					nxt := state
+					for k := 0; k < 5; k++ {
+						x, y := i+dirs[k], j+dirs[k+1]
+						if x < 0 || x >= m || y < 0 || y >= n {
+							continue
+						}
+						if (nxt & (1 << (x*n + y))) != 0 {
+							nxt -= 1 << (x*n + y)
+						} else {
+							nxt |= 1 << (x*n + y)
+						}
+					}
+					if !vis[nxt] {
+						vis[nxt] = true
+						q = append(q, nxt)
+					}
+				}
+			}
+		}
+		ans++
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1284 Minimum Number of Flips to Convert Binary Matrix to Zero Matrix.rs](./1284%20Minimum%20Number%20of%20Flips%20to%20Convert%20Binary%20Matrix%20to%20Zero%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_flips(mat: Vec<Vec<i32>>) -> i32 {
+        const FLIPS: [[u16; 3]; 3] = [
+            [0b0_0000_1011, 0b0_0001_0111, 0b0_0010_0110],
+            [0b0_0101_1001, 0b0_1011_1010, 0b1_0011_0100],
+            [0b0_1100_1000, 0b1_1101_0000, 0b1_1010_0000],
+        ];
+
+        let mut mask = 0_u16;
+        let mut state = 0_u16;
+        let mut flips = [0; 9];
+        let mut flips_length = 0;
+
+        for (y, (row, row_flips)) in mat.iter().zip(FLIPS).enumerate() {
+            for (x, (&value, flip)) in row.iter().zip(row_flips).enumerate() {
+                let i = 3 * y + x;
+
+                mask |= 1 << i;
+                state |= u16::from(value != 0) << i;
+                flips[flips_length] = flip;
+                flips_length += 1;
+            }
+        }
+
+        let flips = &flips[..flips_length];
+        let mut result = 0;
+
+        if state != 0 {
+            let mut queue = VecDeque::from([state]);
+            let mut visited = [false; 512];
+
+            visited[usize::from(state)] = true;
+
+            loop {
+                result += 1;
+
+                for _ in 0..queue.len() {
+                    let state = queue.pop_front().unwrap();
+
+                    for &flip in flips {
+                        let next = state ^ flip;
+
+                        if next & mask == 0 {
+                            return result;
+                        }
+
+                        if let visited @ false = &mut visited[usize::from(next)] {
+                            *visited = true;
+
+                            queue.push_back(next);
+                        }
+                    }
+                }
+
+                if queue.is_empty() {
+                    return -1;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1284](https://leetcode.cn/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/) · [LeetCode #1284](https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/description/)。

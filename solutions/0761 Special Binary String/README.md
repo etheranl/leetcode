@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`分治`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-binary-string/description/) · [源码文件](./761%20Special%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-binary-string/description/) | 源码：[JavaScript](./761%20Special%20Binary%20String.js) · [Go](./761%20Special%20Binary%20String.go) · [Rust](./761%20Special%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[761 Special Binary String.js](./761%20Special%20Binary%20String.js)
 
 ```javascript
@@ -132,9 +134,145 @@ function makeLargestSpecial(s) {
 }
 ```
 
+### Go
+
+> 源码：[761 Special Binary String.go](./761%20Special%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-binary-string/description/
+
+func makeLargestSpecial(s string) string {
+	if s == "" {
+		return ""
+	}
+	ans := sort.StringSlice{}
+	cnt := 0
+	for i, j := 0, 0; i < len(s); i++ {
+		if s[i] == '1' {
+			cnt++
+		} else {
+			cnt--
+		}
+		if cnt == 0 {
+			ans = append(ans, "1"+makeLargestSpecial(s[j+1:i])+"0")
+			j = i + 1
+		}
+	}
+	sort.Sort(sort.Reverse(ans))
+	return strings.Join(ans, "")
+}
+```
+
+### Rust
+
+> 源码：[761 Special Binary String.rs](./761%20Special%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-binary-string/description/
+
+use std::slice::Iter;
+use std::{iter, mem};
+
+struct Node {
+    children: Vec<Self>,
+}
+
+enum State<'a> {
+    Start(&'a [Node]),
+    NextChild(Iter<'a, Node>),
+    End,
+}
+
+impl Node {
+    fn forest_from_bytes(mut input: &[u8]) -> (Vec<Self>, &[u8]) {
+        let mut children = Vec::new();
+
+        while let Some((child, next_input)) = Self::from_bytes(input) {
+            children.push(child);
+            input = next_input;
+        }
+
+        (children, input)
+    }
+
+    fn from_bytes(input: &[u8]) -> Option<(Self, &[u8])> {
+        if let Some((b'1', current_input)) = input.split_first() {
+            let (children, current_input) = Self::forest_from_bytes(current_input);
+
+            Some((Self { children }, &input[input.len() - (current_input.len() - 1)..]))
+        } else {
+            None
+        }
+    }
+
+    fn iter(&self) -> impl Iterator<Item = u8> + '_ {
+        let mut state = State::Start(&self.children);
+        let mut stack = Vec::new();
+
+        iter::from_fn(move || match &mut state {
+            State::Start(children) => {
+                state = State::NextChild(children.iter());
+
+                Some(b'1')
+            }
+            #[expect(clippy::option_if_let_else, reason = "false positive")]
+            State::NextChild(child_iter) => Some(if let Some(child) = child_iter.next() {
+                stack.push(mem::replace(child_iter, child.children.iter()));
+
+                b'1'
+            } else {
+                state = State::End;
+
+                b'0'
+            }),
+            #[expect(clippy::manual_map, clippy::option_if_let_else, reason = "false positive")]
+            State::End => {
+                if let Some(child_iter) = stack.last_mut() {
+                    Some(if let Some(child) = child_iter.next() {
+                        state = State::NextChild(child.children.iter());
+
+                        b'1'
+                    } else {
+                        stack.pop();
+
+                        b'0'
+                    })
+                } else {
+                    None
+                }
+            }
+        })
+    }
+}
+
+impl Solution {
+    fn sort_forest(children: &mut [Node]) {
+        for node in children.iter_mut() {
+            Self::sort_forest(&mut node.children);
+        }
+
+        children.sort_unstable_by(|lhs, rhs| rhs.iter().cmp(lhs.iter()));
+    }
+
+    pub fn make_largest_special(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut forest = Node::forest_from_bytes(&s).0;
+
+        Self::sort_forest(&mut forest);
+
+        for (target, source) in s.iter_mut().zip(forest.iter().flat_map(Node::iter)) {
+            *target = source;
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #761](https://leetcode.cn/problems/special-binary-string/description/) · [LeetCode #761](https://leetcode.com/problems/special-binary-string/description/)。

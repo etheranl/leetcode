@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/) · [源码文件](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/) | 源码：[JavaScript](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.js) · [Go](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.go) · [Rust](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2554 Maximum Number of Integers to Choose From a Range I.js](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.js)
 
 ```javascript
@@ -135,9 +137,60 @@ function maxCount(banned, n, maxSum) {
 }
 ```
 
+### Go
+
+> 源码：[2554 Maximum Number of Integers to Choose From a Range I.go](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/
+
+func maxCount(banned []int, n int, maxSum int) (ans int) {
+	ban := map[int]bool{}
+	for _, x := range banned {
+		ban[x] = true
+	}
+	s := 0
+	for i := 1; i <= n && s+i <= maxSum; i++ {
+		if !ban[i] {
+			ans++
+			s += i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2554 Maximum Number of Integers to Choose From a Range I.rs](./2554%20Maximum%20Number%20of%20Integers%20to%20Choose%20From%20a%20Range%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn max_count(banned: Vec<i32>, n: i32, max_sum: i32) -> i32 {
+        let mut set = banned.into_iter().collect::<HashSet<i32>>();
+        let mut sum = 0;
+        let mut ans = 0;
+        for i in 1..=n {
+            if sum + i > max_sum {
+                break;
+            }
+            if set.contains(&i) {
+                continue;
+            }
+            sum += i;
+            ans += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2554](https://leetcode.cn/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/) · [LeetCode #2554](https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/description/)。

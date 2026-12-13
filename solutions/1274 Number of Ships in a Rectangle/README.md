@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`分治`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ships-in-a-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ships-in-a-rectangle/description/) · [源码文件](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ships-in-a-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ships-in-a-rectangle/description/) | 源码：[JavaScript](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.js) · [Go](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.go) · [Rust](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1274 Number of Ships in a Rectangle.js](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.js)
 
 ```javascript
@@ -132,9 +134,124 @@ function countShips(sea, topRight, bottomLeft) {
 }
 ```
 
+### Go
+
+> 源码：[1274 Number of Ships in a Rectangle.go](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ships-in-a-rectangle/description/
+
+/**
+ * // This is Sea's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type Sea struct {
+ *     func hasShips(topRight, bottomLeft []int) bool {}
+ * }
+ */
+
+func countShips(sea Sea, topRight, bottomLeft []int) int {
+	x1, y1 := bottomLeft[0], bottomLeft[1]
+	x2, y2 := topRight[0], topRight[1]
+	if x1 > x2 || y1 > y2 {
+		return 0
+	}
+	if !sea.hasShips(topRight, bottomLeft) {
+		return 0
+	}
+	if x1 == x2 && y1 == y2 {
+		return 1
+	}
+	midx := (x1 + x2) >> 1
+	midy := (y1 + y2) >> 1
+	a := countShips(sea, topRight, []int{midx + 1, midy + 1})
+	b := countShips(sea, []int{midx, y2}, []int{x1, midy + 1})
+	c := countShips(sea, []int{midx, midy}, bottomLeft)
+	d := countShips(sea, []int{x2, midy}, []int{midx + 1, y1})
+	return a + b + c + d
+}
+```
+
+### Rust
+
+> 源码：[1274 Number of Ships in a Rectangle.rs](./1274%20Number%20of%20Ships%20in%20a%20Rectangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ships-in-a-rectangle/description/
+
+struct Sea {
+    ships: Vec<Vec<i32>>,
+}
+
+impl Sea {
+    fn new(ships: Vec<Vec<i32>>) -> Self {
+        Sea { ships }
+    }
+
+    #[allow(non_snake_case)]
+    fn hasShips(&self, top_right: Vec<i32>, bottom_left: Vec<i32>) -> bool {
+        for ship in &self.ships {
+            if ship.inside(&top_right, &bottom_left) {
+                return true;
+            }
+        }
+        false
+    }
+}
+
+trait Inside {
+    fn inside(&self, top_right: &[i32], bottom_left: &[i32]) -> bool;
+}
+
+impl Inside for Vec<i32> {
+    fn inside(&self, top_right: &[i32], bottom_left: &[i32]) -> bool {
+        let x = self[0];
+        let y = self[1];
+        let x1 = bottom_left[0];
+        let y1 = bottom_left[1];
+        let x2 = top_right[0];
+        let y2 = top_right[1];
+        x1 <= x && x <= x2 && y1 <= y && y <= y2
+    }
+}
+
+impl Solution {
+    pub fn count_ships(sea: &Sea, top_right: Vec<i32>, bottom_left: Vec<i32>) -> i32 {
+        if !sea.hasShips(top_right.clone(), bottom_left.clone()) {
+            0
+        } else {
+            let x1 = bottom_left[0];
+            let y1 = bottom_left[1];
+            let x2 = top_right[0];
+            let y2 = top_right[1];
+            let x = (x1 + x2) / 2;
+            let y = (y1 + y2) / 2;
+            if x1 == x2 && y1 == y2 {
+                return 1;
+            }
+            if x1 == x2 {
+                let top = Self::count_ships(sea, vec![x1, y2], vec![x1, y + 1]);
+                let bottom = Self::count_ships(sea, vec![x1, y1], vec![x1, y]);
+                return top + bottom;
+            }
+            if y1 == y2 {
+                let left = Self::count_ships(sea, vec![x, y1], vec![x1, y1]);
+                let right = Self::count_ships(sea, vec![x2, y1], vec![x + 1, y1]);
+                return left + right;
+            }
+            let a = Self::count_ships(sea, vec![x2, y2], vec![x + 1, y + 1]);
+            let b = Self::count_ships(sea, vec![x, y2], vec![x1, y + 1]);
+            let c = Self::count_ships(sea, vec![x, y], vec![x1, y1]);
+            let d = Self::count_ships(sea, vec![x2, y], vec![x + 1, y1]);
+            a + b + c + d
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1274](https://leetcode.cn/problems/number-of-ships-in-a-rectangle/description/) · [LeetCode #1274](https://leetcode.com/problems/number-of-ships-in-a-rectangle/description/)。

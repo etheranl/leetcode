@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subrectangle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subrectangle-queries/description/) · [源码文件](./1476%20Subrectangle%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/subrectangle-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subrectangle-queries/description/) | 源码：[JavaScript](./1476%20Subrectangle%20Queries.js) · [Go](./1476%20Subrectangle%20Queries.go) · [Rust](./1476%20Subrectangle%20Queries.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1476 Subrectangle Queries.js](./1476%20Subrectangle%20Queries.js)
 
 ```javascript
@@ -156,9 +158,92 @@ class SubrectangleQueries {
 }
 ```
 
+### Go
+
+> 源码：[1476 Subrectangle Queries.go](./1476%20Subrectangle%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subrectangle-queries/description/
+
+type SubrectangleQueries struct {
+	g   [][]int
+	ops [][]int
+}
+
+func Constructor(rectangle [][]int) SubrectangleQueries {
+	return SubrectangleQueries{rectangle, [][]int{}}
+}
+
+func (this *SubrectangleQueries) UpdateSubrectangle(row1 int, col1 int, row2 int, col2 int, newValue int) {
+	this.ops = append(this.ops, []int{row1, col1, row2, col2, newValue})
+}
+
+func (this *SubrectangleQueries) GetValue(row int, col int) int {
+	for i := len(this.ops) - 1; i >= 0; i-- {
+		op := this.ops[i]
+		if op[0] <= row && row <= op[2] && op[1] <= col && col <= op[3] {
+			return op[4]
+		}
+	}
+	return this.g[row][col]
+}
+
+/**
+ * Your SubrectangleQueries object will be instantiated and called as such:
+ * obj := Constructor(rectangle);
+ * obj.UpdateSubrectangle(row1,col1,row2,col2,newValue);
+ * param_2 := obj.GetValue(row,col);
+ */
+```
+
+### Rust
+
+> 源码：[1476 Subrectangle Queries.rs](./1476%20Subrectangle%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subrectangle-queries/description/
+
+pub struct SubrectangleQueries {
+    operations: Vec<(u8, u8, u8, u8, i32)>,
+    rectangle: Box<[i32]>,
+    columns: usize,
+}
+
+impl SubrectangleQueries {
+    fn new(rectangle: Vec<Vec<i32>>) -> Self {
+        let columns = rectangle.first().map_or(0, Vec::len);
+
+        Self {
+            operations: Vec::new(),
+            rectangle: rectangle.into_iter().flatten().collect(),
+            columns,
+        }
+    }
+
+    fn update_subrectangle(&mut self, row1: i32, col1: i32, row2: i32, col2: i32, new_value: i32) {
+        self.operations
+            .push((row1 as _, col1 as _, row2 as _, col2 as _, new_value));
+    }
+
+    fn get_value(&self, row: i32, col: i32) -> i32 {
+        let row = row as u8;
+        let col = col as u8;
+
+        for &(row1, col1, row2, col2, new_value) in self.operations.iter().rev() {
+            if row >= row1 && row <= row2 && col >= col1 && col <= col2 {
+                return new_value;
+            }
+        }
+
+        self.rectangle[self.columns * usize::from(row) + usize::from(col)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1476](https://leetcode.cn/problems/subrectangle-queries/description/) · [LeetCode #1476](https://leetcode.com/problems/subrectangle-queries/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`、`Tim 排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/boats-to-save-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/boats-to-save-people/description/) · [源码文件](./881%20Boats%20to%20Save%20People.js)
+> [力扣中文题面](https://leetcode.cn/problems/boats-to-save-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/boats-to-save-people/description/) | 源码：[JavaScript](./881%20Boats%20to%20Save%20People.js) · [Go](./881%20Boats%20to%20Save%20People.go) · [Rust](./881%20Boats%20to%20Save%20People.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[881 Boats to Save People.js](./881%20Boats%20to%20Save%20People.js)
 
 ```javascript
@@ -115,9 +117,65 @@ function numRescueBoats(people, limit) {
 }
 ```
 
+### Go
+
+> 源码：[881 Boats to Save People.go](./881%20Boats%20to%20Save%20People.go)
+
+```go
+// @desc see:https://leetcode.com/problems/boats-to-save-people/description/
+
+func numRescueBoats(people []int, limit int) int {
+	sort.Ints(people)
+	ans := 0
+	for i, j := 0, len(people)-1; i <= j; j-- {
+		if people[i]+people[j] <= limit {
+			i++
+		}
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[881 Boats to Save People.rs](./881%20Boats%20to%20Save%20People.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/boats-to-save-people/description/
+
+impl Solution {
+    pub fn num_rescue_boats(people: Vec<i32>, limit: i32) -> i32 {
+        let mut people = people;
+
+        people.sort_unstable();
+
+        let mut result = 0;
+        let mut iter = people.iter().copied();
+
+        'outer: while let Some(left) = iter.next() {
+            loop {
+                result += 1;
+
+                if let Some(right) = iter.next_back() {
+                    if left + right <= limit {
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #881](https://leetcode.cn/problems/boats-to-save-people/description/) · [LeetCode #881](https://leetcode.com/problems/boats-to-save-people/description/)。

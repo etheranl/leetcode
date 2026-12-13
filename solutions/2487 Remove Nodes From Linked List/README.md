@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`链表`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-nodes-from-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-nodes-from-linked-list/description/) · [源码文件](./2487%20Remove%20Nodes%20From%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-nodes-from-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-nodes-from-linked-list/description/) | 源码：[JavaScript](./2487%20Remove%20Nodes%20From%20Linked%20List.js) · [Go](./2487%20Remove%20Nodes%20From%20Linked%20List.go) · [Rust](./2487%20Remove%20Nodes%20From%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2487 Remove Nodes From Linked List.js](./2487%20Remove%20Nodes%20From%20Linked%20List.js)
 
 ```javascript
@@ -124,9 +126,88 @@ function removeNodes(head) {
 }
 ```
 
+### Go
+
+> 源码：[2487 Remove Nodes From Linked List.go](./2487%20Remove%20Nodes%20From%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-nodes-from-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func removeNodes(head *ListNode) *ListNode {
+	nums := []int{}
+	for head != nil {
+		nums = append(nums, head.Val)
+		head = head.Next
+	}
+	stk := []int{}
+	for _, v := range nums {
+		for len(stk) > 0 && stk[len(stk)-1] < v {
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, v)
+	}
+	dummy := &ListNode{}
+	head = dummy
+	for _, v := range stk {
+		head.Next = &ListNode{Val: v}
+		head = head.Next
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[2487 Remove Nodes From Linked List.rs](./2487%20Remove%20Nodes%20From%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-nodes-from-linked-list/description/
+
+impl Solution {
+    pub fn remove_nodes(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut stack = None::<Box<ListNode>>;
+        let mut iter = head;
+
+        while let Some(mut node) = iter {
+            iter = node.next.take();
+
+            while let Some(top) = &stack {
+                if top.val < node.val {
+                    stack = stack.unwrap().next;
+                } else {
+                    break;
+                }
+            }
+
+            node.next = stack;
+            stack = Some(node);
+        }
+
+        let mut result = None;
+        let mut iter = stack;
+
+        while let Some(mut node) = iter {
+            iter = node.next.take();
+            node.next = result;
+            result = Some(node);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2487](https://leetcode.cn/problems/remove-nodes-from-linked-list/description/) · [LeetCode #2487](https://leetcode.com/problems/remove-nodes-from-linked-list/description/)。

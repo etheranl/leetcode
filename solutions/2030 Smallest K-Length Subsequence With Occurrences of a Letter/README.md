@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/) · [源码文件](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/) | 源码：[JavaScript](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.js) · [Go](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.go) · [Rust](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2030 Smallest K-Length Subsequence With Occurrences of a Letter.js](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.js)
 
 ```javascript
@@ -172,10 +174,149 @@ var smallestSubsequence = function(s, k, letter, repetition) {
 };
 ```
 
+### Go
+
+> 源码：[2030 Smallest K-Length Subsequence With Occurrences of a Letter.go](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/
+
+func smallestSubsequence(s string, k int, letter byte, repetition int) string {
+	n := len(s)
+	letterTotal := 0
+	for i := 0; i < n; i++ {
+		if s[i] == letter {
+			letterTotal++
+		}
+	}
+
+	stack := make([]byte, 0, k)
+	stackLetterCount := 0
+	remainingCount := letterTotal
+
+	for i := 0; i < n; i++ {
+		ch := s[i]
+		if ch == letter {
+			remainingCount--
+		}
+
+		for len(stack) > 0 && stack[len(stack)-1] > ch && len(stack)-1+(n-i) >= k &&
+			(stack[len(stack)-1] != letter || stackLetterCount+remainingCount > repetition) {
+			if stack[len(stack)-1] == letter {
+				stackLetterCount--
+			}
+			stack = stack[:len(stack)-1]
+		}
+
+		if len(stack) < k {
+			if ch == letter {
+				stackLetterCount++
+			}
+			neededLetters := repetition - stackLetterCount
+			remainingPositions := k - len(stack) - 1
+			if ch == letter || remainingPositions >= neededLetters {
+				stack = append(stack, ch)
+			}
+		}
+	}
+
+	if stackLetterCount < repetition {
+		missingLetters := repetition - stackLetterCount
+		for i := len(stack) - 1; i >= 0 && missingLetters > 0; i-- {
+			if stack[i] != letter {
+				stack[i] = letter
+				missingLetters--
+			}
+		}
+	}
+
+	return string(stack)
+}
+```
+
+### Rust
+
+> 源码：[2030 Smallest K-Length Subsequence With Occurrences of a Letter.rs](./2030%20Smallest%20K-Length%20Subsequence%20With%20Occurrences%20of%20a%20Letter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/
+
+impl Solution {
+    pub fn smallest_subsequence(s: String, k: i32, letter: char, repetition: i32) -> String {
+        let s = s.into_bytes();
+        let mut n = s.len() as u16;
+        let mut k = k as u16;
+        let letter = letter as u8;
+        let mut repetition = repetition as u16;
+        let mut remaining_letters = s.iter().fold(0, |count, &c| count + u16::from(c == letter));
+        let mut stack = Vec::with_capacity(usize::from(k));
+
+        for c in s {
+            if c == letter {
+                while let Some(&top) = stack.last() {
+                    if c < top && k < n {
+                        stack.pop();
+                        k += 1;
+                    } else {
+                        break;
+                    }
+                }
+
+                remaining_letters -= 1;
+
+                if k != 0 {
+                    stack.push(c);
+                    k -= 1;
+                    repetition = repetition.wrapping_sub(1);
+                }
+            } else {
+                if c < letter {
+                    while let Some(&top) = stack.last() {
+                        if c < top && k < n {
+                            if top == letter {
+                                if repetition == remaining_letters {
+                                    break;
+                                }
+
+                                repetition = repetition.wrapping_add(1);
+                            }
+
+                            stack.pop();
+                            k += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    while let Some(&top) = stack.last() {
+                        if c < top && k < n {
+                            stack.pop();
+                            k += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                if k != 0 && repetition != k {
+                    stack.push(c);
+                    k -= 1;
+                }
+            }
+
+            n -= 1;
+        }
+
+        String::from_utf8(stack).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2030](https://leetcode.cn/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/) · [LeetCode #2030](https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/description/)。

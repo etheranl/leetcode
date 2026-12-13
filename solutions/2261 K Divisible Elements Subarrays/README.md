@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`枚举`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-divisible-elements-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-divisible-elements-subarrays/description/) · [源码文件](./2261%20K%20Divisible%20Elements%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-divisible-elements-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-divisible-elements-subarrays/description/) | 源码：[JavaScript](./2261%20K%20Divisible%20Elements%20Subarrays.js) · [Go](./2261%20K%20Divisible%20Elements%20Subarrays.go) · [Rust](./2261%20K%20Divisible%20Elements%20Subarrays.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2261 K Divisible Elements Subarrays.js](./2261%20K%20Divisible%20Elements%20Subarrays.js)
 
 ```javascript
@@ -148,9 +150,76 @@ function countDistinct(nums, k, p) {
 }
 ```
 
+### Go
+
+> 源码：[2261 K Divisible Elements Subarrays.go](./2261%20K%20Divisible%20Elements%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-divisible-elements-subarrays/description/
+
+func countDistinct(nums []int, k int, p int) int {
+	s := map[int]bool{}
+	base1, base2 := 131, 13331
+	mod1, mod2 := 1000000007, 1000000009
+	for i := range nums {
+		h1, h2, cnt := 0, 0, 0
+		for j := i; j < len(nums); j++ {
+			if nums[j]%p == 0 {
+				cnt++
+				if cnt > k {
+					break
+				}
+			}
+			h1 = (h1*base1 + nums[j]) % mod1
+			h2 = (h2*base2 + nums[j]) % mod2
+			s[h1<<32|h2] = true
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[2261 K Divisible Elements Subarrays.rs](./2261%20K%20Divisible%20Elements%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-divisible-elements-subarrays/description/
+
+use std::collections::HashSet;
+use std::num::NonZeroU8;
+
+impl Solution {
+    pub fn count_distinct(nums: Vec<i32>, k: i32, p: i32) -> i32 {
+        let k = k as u8;
+        let p = NonZeroU8::new(p as _).unwrap();
+        let nums = nums.into_iter().map(|num| num as u8).collect::<Vec<_>>();
+        let mut start = 0;
+        let mut count = 0;
+        let mut sub_arrays = HashSet::new();
+
+        for (i, &num) in (1..).zip(&nums) {
+            count += u8::from(num % p == 0);
+
+            while count > k {
+                count -= u8::from(nums[start] % p == 0);
+                start += 1;
+            }
+
+            for start in start..i {
+                sub_arrays.insert(&nums[start..i]);
+            }
+        }
+
+        sub_arrays.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2261](https://leetcode.cn/problems/k-divisible-elements-subarrays/description/) · [LeetCode #2261](https://leetcode.com/problems/k-divisible-elements-subarrays/description/)。

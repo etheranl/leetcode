@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/patching-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/patching-array/description/) · [源码文件](./330%20Patching%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/patching-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/patching-array/description/) | 源码：[JavaScript](./330%20Patching%20Array.js) · [Go](./330%20Patching%20Array.go) · [Rust](./330%20Patching%20Array.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[330 Patching Array.js](./330%20Patching%20Array.js)
 
 ```javascript
@@ -148,9 +150,75 @@ var minPatches = function (nums, n) {
 };
 ```
 
+### Go
+
+> 源码：[330 Patching Array.go](./330%20Patching%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/patching-array/description/
+
+func minPatches(nums []int, n int) (ans int) {
+	x := 1
+	for i := 0; x <= n; {
+		if i < len(nums) && nums[i] <= x {
+			x += nums[i]
+			i++
+		} else {
+			ans++
+			x <<= 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[330 Patching Array.rs](./330%20Patching%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/patching-array/description/
+
+impl Solution {
+    pub fn min_patches(nums: Vec<i32>, n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let mut result = 0;
+        let mut max = 1;
+        let mut iter = nums.into_iter();
+
+        while max <= n {
+            if let Some(num) = iter.next().map(i32::cast_unsigned) {
+                while num > max {
+                    max *= 2;
+                    result += 1;
+
+                    if max > n {
+                        return result;
+                    }
+                }
+
+                max += num;
+            } else {
+                loop {
+                    max *= 2;
+                    result += 1;
+
+                    if max > n {
+                        return result;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #330](https://leetcode.cn/problems/patching-array/description/) · [LeetCode #330](https://leetcode.com/problems/patching-array/description/)。

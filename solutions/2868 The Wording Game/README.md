@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`双指针`、`字符串`、`博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-wording-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-wording-game/description/) · [源码文件](./2868%20The%20Wording%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-wording-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-wording-game/description/) | 源码：[JavaScript](./2868%20The%20Wording%20Game.js) · [Go](./2868%20The%20Wording%20Game.go) · [Rust](./2868%20The%20Wording%20Game.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2868 The Wording Game.js](./2868%20The%20Wording%20Game.js)
 
 ```javascript
@@ -172,9 +174,83 @@ function canAliceWin(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2868 The Wording Game.go](./2868%20The%20Wording%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-wording-game/description/
+
+func canAliceWin(a []string, b []string) bool {
+	i, j, k := 1, 0, 1
+	w := a[0]
+	for {
+		if k&1 == 1 {
+			if j == len(b) {
+				return true
+			}
+			if (b[j][0] == w[0] && w < b[j]) || b[j][0]-w[0] == 1 {
+				w = b[j]
+				k ^= 1
+			}
+			j++
+		} else {
+			if i == len(a) {
+				return false
+			}
+			if (a[i][0] == w[0] && w < a[i]) || a[i][0]-w[0] == 1 {
+				w = a[i]
+				k ^= 1
+			}
+			i++
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2868 The Wording Game.rs](./2868%20The%20Wording%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-wording-game/description/
+
+impl Solution {
+    pub fn can_alice_win(a: Vec<String>, b: Vec<String>) -> bool {
+        let (mut i, mut j, mut k) = (1usize, 0usize, 1usize);
+        let mut w = &a[0];
+        loop {
+            if k & 1 == 1 {
+                if j == b.len() {
+                    return true;
+                }
+                let wb = w.as_bytes()[0];
+                let bb = b[j].as_bytes()[0];
+                if (bb == wb && *w < b[j]) || bb == wb + 1 {
+                    w = &b[j];
+                    k ^= 1;
+                }
+                j += 1;
+            } else {
+                if i == a.len() {
+                    return false;
+                }
+                let wb = w.as_bytes()[0];
+                let ab = a[i].as_bytes()[0];
+                if (ab == wb && *w < a[i]) || ab == wb + 1 {
+                    w = &a[i];
+                    k ^= 1;
+                }
+                i += 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2868](https://leetcode.cn/problems/the-wording-game/description/) · [LeetCode #2868](https://leetcode.com/problems/the-wording-game/description/)。

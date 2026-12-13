@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-highest-ranked-items-within-a-price-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/description/) · [源码文件](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-highest-ranked-items-within-a-price-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/description/) | 源码：[JavaScript](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.js) · [Go](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.go) · [Rust](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2146 K Highest Ranked Items Within a Price Range.js](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.js)
 
 ```javascript
@@ -232,9 +234,141 @@ function highestRankedKItems(grid, pricing, start, k) {
 }
 ```
 
+### Go
+
+> 源码：[2146 K Highest Ranked Items Within a Price Range.go](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/description/
+
+func highestRankedKItems(grid [][]int, pricing []int, start []int, k int) (ans [][]int) {
+	m, n := len(grid), len(grid[0])
+	row, col := start[0], start[1]
+	low, high := pricing[0], pricing[1]
+	q := [][2]int{{row, col}}
+	pq := [][]int{}
+	if low <= grid[row][col] && grid[row][col] <= high {
+		pq = append(pq, []int{0, grid[row][col], row, col})
+	}
+	grid[row][col] = 0
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for step := 1; len(q) > 0; step++ {
+		for sz := len(q); sz > 0; sz-- {
+			x, y := q[0][0], q[0][1]
+			q = q[1:]
+			for j := 0; j < 4; j++ {
+				nx, ny := x+dirs[j], y+dirs[j+1]
+				if nx >= 0 && nx < m && ny >= 0 && ny < n && grid[nx][ny] > 0 {
+					if low <= grid[nx][ny] && grid[nx][ny] <= high {
+						pq = append(pq, []int{step, grid[nx][ny], nx, ny})
+					}
+					grid[nx][ny] = 0
+					q = append(q, [2]int{nx, ny})
+				}
+			}
+		}
+	}
+	sort.Slice(pq, func(i, j int) bool {
+		a, b := pq[i], pq[j]
+		if a[0] != b[0] {
+			return a[0] < b[0]
+		}
+		if a[1] != b[1] {
+			return a[1] < b[1]
+		}
+		if a[2] != b[2] {
+			return a[2] < b[2]
+		}
+		return a[3] < b[3]
+	})
+	for i := 0; i < len(pq) && i < k; i++ {
+		ans = append(ans, pq[i][2:])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2146 K Highest Ranked Items Within a Price Range.rs](./2146%20K%20Highest%20Ranked%20Items%20Within%20a%20Price%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn highest_ranked_k_items(grid: Vec<Vec<i32>>, pricing: Vec<i32>, start: Vec<i32>, k: i32) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let [low, high] = pricing.try_into().ok().unwrap();
+        let [start_row, start_col] = start.try_into().ok().unwrap();
+        let price_range = low.cast_unsigned()..=high.cast_unsigned();
+        let k = k.cast_unsigned() as usize;
+        let node = (start_row.cast_unsigned(), start_col.cast_unsigned());
+        let mut distance = 1;
+        let mut queue = VecDeque::from([node]);
+        let mut candidates = Vec::<(u32, u32, u32, u32)>::with_capacity(columns * rows);
+        let start_price = mem::take(&mut grid[node.0 as usize][node.1 as usize]).cast_unsigned();
+
+        if price_range.contains(&start_price) {
+            candidates.push((0, start_price, node.0, node.1));
+        }
+
+        loop {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for next in [
+                    (node.0.wrapping_sub(1), node.1),
+                    (node.0, node.1.wrapping_sub(1)),
+                    (node.0, node.1 + 1),
+                    (node.0 + 1, node.1),
+                ] {
+                    if let Some(cell) = grid
+                        .get_mut(next.0 as usize)
+                        .and_then(|row| row.get_mut(next.1 as usize))
+                        && *cell != 0
+                    {
+                        let price = mem::take(cell).cast_unsigned();
+
+                        if price_range.contains(&price) {
+                            candidates.push((distance, price, next.0, next.1));
+                        }
+
+                        queue.push_back(next);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            distance += 1;
+        }
+
+        if k < candidates.len() {
+            candidates.select_nth_unstable(k);
+            candidates.truncate(k);
+        }
+
+        candidates.sort_unstable();
+
+        candidates
+            .into_iter()
+            .map(|(_, _, row, column)| vec![row as _, column as _])
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2146](https://leetcode.cn/problems/k-highest-ranked-items-within-a-price-range/description/) · [LeetCode #2146](https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/description/)。

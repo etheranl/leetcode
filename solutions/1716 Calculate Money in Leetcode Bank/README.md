@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-money-in-leetcode-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-money-in-leetcode-bank/description/) · [源码文件](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.js)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-money-in-leetcode-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-money-in-leetcode-bank/description/) | 源码：[JavaScript](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.js) · [Go](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.go) · [Rust](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1716 Calculate Money in Leetcode Bank.js](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.js)
 
 ```javascript
@@ -155,9 +157,43 @@ function totalMoney(n) {
 }
 ```
 
+### Go
+
+> 源码：[1716 Calculate Money in Leetcode Bank.go](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.go)
+
+```go
+// @desc see:https://leetcode.com/problems/calculate-money-in-leetcode-bank/description/
+
+func totalMoney(n int) int {
+	k, b := n/7, n%7
+	s1 := (28 + 28 + 7*(k-1)) * k / 2
+	s2 := (k + 1 + k + 1 + b - 1) * b / 2
+	return s1 + s2
+}
+```
+
+### Rust
+
+> 源码：[1716 Calculate Money in Leetcode Bank.rs](./1716%20Calculate%20Money%20in%20Leetcode%20Bank.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/calculate-money-in-leetcode-bank/description/
+
+impl Solution {
+    pub fn total_money(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let weeks = n / 7;
+        let days = n % 7;
+
+        ((weeks * (7 * weeks + 2 * days + 49) + days * days + days) / 2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1716](https://leetcode.cn/problems/calculate-money-in-leetcode-bank/description/) · [LeetCode #1716](https://leetcode.com/problems/calculate-money-in-leetcode-bank/description/)。

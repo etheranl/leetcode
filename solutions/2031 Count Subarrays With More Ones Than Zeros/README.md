@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`哈希表`、`二分查找`、`分治`、`有序集合`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-more-ones-than-zeros/description/) · [源码文件](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-more-ones-than-zeros/description/) | 源码：[JavaScript](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.js) · [Go](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.go) · [Rust](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2031 Count Subarrays With More Ones Than Zeros.js](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.js)
 
 ```javascript
@@ -149,9 +151,119 @@ function subarraysWithMoreZerosThanOnes(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2031 Count Subarrays With More Ones Than Zeros.go](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-more-ones-than-zeros/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for ; x <= bit.n; x += x & -x {
+		bit.c[x] += v
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) (s int) {
+	for ; x > 0; x -= x & -x {
+		s += bit.c[x]
+	}
+	return
+}
+
+func subarraysWithMoreZerosThanOnes(nums []int) (ans int) {
+	n := len(nums)
+	base := n + 1
+	tree := newBinaryIndexedTree(n + base)
+	tree.update(base, 1)
+	const mod = int(1e9) + 7
+	s := 0
+	for _, x := range nums {
+		if x == 0 {
+			s--
+		} else {
+			s++
+		}
+		ans += tree.query(s - 1 + base)
+		ans %= mod
+		tree.update(s+base, 1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2031 Count Subarrays With More Ones Than Zeros.rs](./2031%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-more-ones-than-zeros/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i64>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, v: i64) {
+        while x <= self.n {
+            self.c[x] += v;
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i64 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= x & x.wrapping_neg();
+        }
+        s
+    }
+}
+
+impl Solution {
+    pub fn subarrays_with_more_zeros_than_ones(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = nums.len();
+        let base = (n + 1) as isize;
+        let mut tree = BinaryIndexedTree::new(n + n + 1);
+        tree.update(base as usize, 1);
+        let mut ans = 0i64;
+        let mut s = 0isize;
+        for x in nums {
+            if x == 0 {
+                s -= 1;
+            } else {
+                s += 1;
+            }
+            ans = (ans + tree.query((s - 1 + base) as usize)) % MOD;
+            tree.update((s + base) as usize, 1);
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2031](https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/description/) · [LeetCode #2031](https://leetcode.com/problems/count-subarrays-with-more-ones-than-zeros/description/)。

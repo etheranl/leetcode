@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-levels-to-gain-more-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-levels-to-gain-more-points/description/) · [源码文件](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-levels-to-gain-more-points/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-levels-to-gain-more-points/description/) | 源码：[JavaScript](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.js) · [Go](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.go) · [Rust](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3096 Minimum Levels to Gain More Points.js](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.js)
 
 ```javascript
@@ -162,9 +164,64 @@ function minimumLevels(possible) {
 }
 ```
 
+### Go
+
+> 源码：[3096 Minimum Levels to Gain More Points.go](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-levels-to-gain-more-points/description/
+
+func minimumLevels(possible []int) int {
+	s := 0
+	for _, x := range possible {
+		if x == 0 {
+			x = -1
+		}
+		s += x
+	}
+	t := 0
+	for i, x := range possible[:len(possible)-1] {
+		if x == 0 {
+			x = -1
+		}
+		t += x
+		if t > s-t {
+			return i + 1
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3096 Minimum Levels to Gain More Points.rs](./3096%20Minimum%20Levels%20to%20Gain%20More%20Points.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-levels-to-gain-more-points/description/
+
+impl Solution {
+    pub fn minimum_levels(possible: Vec<i32>) -> i32 {
+        let to_score = |&x| x * 2 - 1;
+        let sum = possible.iter().map(to_score).sum::<i32>();
+        let mut acc = 0;
+
+        (1..)
+            .zip(possible[..possible.len() - 1].iter().map(to_score))
+            .find_map(|(i, score)| {
+                acc += score;
+
+                (acc * 2 > sum).then_some(i)
+            })
+            .unwrap_or(-1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3096](https://leetcode.cn/problems/minimum-levels-to-gain-more-points/description/) · [LeetCode #3096](https://leetcode.com/problems/minimum-levels-to-gain-more-points/description/)。

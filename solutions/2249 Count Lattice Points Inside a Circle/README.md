@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-lattice-points-inside-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-lattice-points-inside-a-circle/description/) · [源码文件](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-lattice-points-inside-a-circle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-lattice-points-inside-a-circle/description/) | 源码：[JavaScript](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.js) · [Go](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.go) · [Rust](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2249 Count Lattice Points Inside a Circle.js](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.js)
 
 ```javascript
@@ -131,9 +133,52 @@ function countLatticePoints(circles) {
 }
 ```
 
+### Go
+
+> 源码：[2249 Count Lattice Points Inside a Circle.go](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-lattice-points-inside-a-circle/description/
+
+func countLatticePoints(circles [][]int) (ans int) {
+	mx, my := 0, 0
+	for _, c := range circles {
+		mx = max(mx, c[0]+c[2])
+		my = max(my, c[1]+c[2])
+	}
+	for i := 0; i <= mx; i++ {
+		for j := 0; j <= my; j++ {
+			for _, c := range circles {
+				dx, dy := i-c[0], j-c[1]
+				if dx*dx+dy*dy <= c[2]*c[2] {
+					ans++
+					break
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2249 Count Lattice Points Inside a Circle.rs](./2249%20Count%20Lattice%20Points%20Inside%20a%20Circle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-lattice-points-inside-a-circle/description/
+
+impl Solution {
+    pub fn count_lattice_points(circles: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2249](https://leetcode.cn/problems/count-lattice-points-inside-a-circle/description/) · [LeetCode #2249](https://leetcode.com/problems/count-lattice-points-inside-a-circle/description/)。

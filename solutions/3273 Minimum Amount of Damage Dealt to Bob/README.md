@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-damage-dealt-to-bob/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-damage-dealt-to-bob/description/) · [源码文件](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-damage-dealt-to-bob/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-damage-dealt-to-bob/description/) | 源码：[JavaScript](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.js) · [Go](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.go) · [Rust](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3273 Minimum Amount of Damage Dealt to Bob.js](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.js)
 
 ```javascript
@@ -136,10 +138,64 @@ var minDamage = function(power, damage, health) {
 };
 ```
 
+### Go
+
+> 源码：[3273 Minimum Amount of Damage Dealt to Bob.go](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-amount-of-damage-dealt-to-bob/description/
+
+import "slices"
+func minDamage(power int, damage, health []int) (ans int64) {
+	type pair struct{ k, d int }
+	a := make([]pair, len(health))
+	for i, h := range health {
+		a[i] = pair{(h-1)/power + 1, damage[i]}
+	}
+	slices.SortFunc(a, func(p, q pair) int { return p.k*q.d - q.k*p.d })
+
+	s := 0
+	for _, p := range a {
+		s += p.k
+		ans += int64(s) * int64(p.d)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3273 Minimum Amount of Damage Dealt to Bob.rs](./3273%20Minimum%20Amount%20of%20Damage%20Dealt%20to%20Bob.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-amount-of-damage-dealt-to-bob/description/
+
+impl Solution {
+    pub fn min_damage(power: i32, damage: Vec<i32>, health: Vec<i32>) -> i64 {
+        let power = power as i64;
+        let mut enemies: Vec<(i64, i64)> = health
+            .into_iter()
+            .zip(damage)
+            .map(|(h, d)| (((h as i64) - 1) / power + 1, d as i64))
+            .collect();
+        enemies.sort_unstable_by(|p, q| (p.0 * q.1).cmp(&(q.0 * p.1)));
+
+        let mut total_turns = 0i64;
+        let mut ans = 0i64;
+        for (k, d) in enemies {
+            total_turns += k;
+            ans += total_turns * d;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3273](https://leetcode.cn/problems/minimum-amount-of-damage-dealt-to-bob/description/) · [LeetCode #3273](https://leetcode.com/problems/minimum-amount-of-damage-dealt-to-bob/description/)。

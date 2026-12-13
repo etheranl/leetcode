@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-profit-from-task-assignment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-profit-from-task-assignment/description/) · [源码文件](./3476%20Maximize%20Profit%20from%20Task%20Assignment.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-profit-from-task-assignment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-profit-from-task-assignment/description/) | 源码：[JavaScript](./3476%20Maximize%20Profit%20from%20Task%20Assignment.js) · [Go](./3476%20Maximize%20Profit%20from%20Task%20Assignment.go) · [Rust](./3476%20Maximize%20Profit%20from%20Task%20Assignment.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3476 Maximize Profit from Task Assignment.js](./3476%20Maximize%20Profit%20from%20Task%20Assignment.js)
 
 ```javascript
@@ -173,9 +175,94 @@ var maxProfit = function(workers, tasks) {
 };
 ```
 
+### Go
+
+> 源码：[3476 Maximize Profit from Task Assignment.go](./3476%20Maximize%20Profit%20from%20Task%20Assignment.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-profit-from-task-assignment/description/
+
+func maxProfit(workers []int, tasks [][]int) (ans int64) {
+	d := make(map[int]*hp)
+	for _, t := range tasks {
+		skill, profit := t[0], t[1]
+		if _, ok := d[skill]; !ok {
+			d[skill] = &hp{}
+		}
+		d[skill].push(profit)
+	}
+	for _, skill := range workers {
+		if _, ok := d[skill]; !ok {
+			continue
+		}
+		ans += int64(d[skill].pop())
+		if d[skill].Len() == 0 {
+			delete(d, skill)
+		}
+	}
+	mx := 0
+	for _, pq := range d {
+		for pq.Len() > 0 {
+			mx = max(mx, pq.pop())
+		}
+	}
+	ans += int64(mx)
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) push(v int) { heap.Push(h, v) }
+func (h *hp) pop() int   { return heap.Pop(h).(int) }
+```
+
+### Rust
+
+> 源码：[3476 Maximize Profit from Task Assignment.rs](./3476%20Maximize%20Profit%20from%20Task%20Assignment.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-profit-from-task-assignment/description/
+
+use std::collections::{BinaryHeap, HashMap};
+
+impl Solution {
+    pub fn max_profit(workers: Vec<i32>, tasks: Vec<Vec<i32>>) -> i64 {
+        let mut d: HashMap<i32, BinaryHeap<i32>> = HashMap::new();
+        for t in &tasks {
+            d.entry(t[0]).or_default().push(t[1]);
+        }
+
+        let mut ans = 0i64;
+        for skill in &workers {
+            if let Some(pq) = d.get_mut(skill)
+                && let Some(p) = pq.pop()
+            {
+                ans += p as i64;
+            }
+        }
+
+        let mut mx = 0i32;
+        for pq in d.values() {
+            if let Some(&p) = pq.peek() {
+                mx = mx.max(p);
+            }
+        }
+        ans + mx as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3476](https://leetcode.cn/problems/maximize-profit-from-task-assignment/description/) · [LeetCode #3476](https://leetcode.com/problems/maximize-profit-from-task-assignment/description/)。

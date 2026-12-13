@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fair-distribution-of-cookies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fair-distribution-of-cookies/description/) · [源码文件](./2305%20Fair%20Distribution%20of%20Cookies.js)
+> [力扣中文题面](https://leetcode.cn/problems/fair-distribution-of-cookies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fair-distribution-of-cookies/description/) | 源码：[JavaScript](./2305%20Fair%20Distribution%20of%20Cookies.js) · [Go](./2305%20Fair%20Distribution%20of%20Cookies.go) · [Rust](./2305%20Fair%20Distribution%20of%20Cookies.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2305 Fair Distribution of Cookies.js](./2305%20Fair%20Distribution%20of%20Cookies.js)
 
 ```javascript
@@ -129,9 +131,88 @@ function distributeCookies(cookies, k) {
 }
 ```
 
+### Go
+
+> 源码：[2305 Fair Distribution of Cookies.go](./2305%20Fair%20Distribution%20of%20Cookies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fair-distribution-of-cookies/description/
+
+func distributeCookies(cookies []int, k int) int {
+	sort.Sort(sort.Reverse(sort.IntSlice(cookies)))
+	cnt := make([]int, k)
+	ans := 1 << 30
+	var dfs func(int)
+	dfs = func(i int) {
+		if i >= len(cookies) {
+			ans = slices.Max(cnt)
+			return
+		}
+		for j := 0; j < k; j++ {
+			if cnt[j]+cookies[i] >= ans || (j > 0 && cnt[j] == cnt[j-1]) {
+				continue
+			}
+			cnt[j] += cookies[i]
+			dfs(i + 1)
+			cnt[j] -= cookies[i]
+		}
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2305 Fair Distribution of Cookies.rs](./2305%20Fair%20Distribution%20of%20Cookies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fair-distribution-of-cookies/description/
+
+use std::slice::Iter;
+
+impl Solution {
+    fn helper(counts: &mut [u32], max_count: u32, result: &mut u32, mut iter: Iter<i32>) {
+        if let Some(&bag) = iter.next() {
+            let bag = bag.cast_unsigned();
+
+            for i in 0..counts.len() {
+                counts[i] += bag;
+
+                if counts[i] < *result {
+                    Self::helper(counts, max_count.max(counts[i]), result, iter.clone());
+                }
+
+                counts[i] -= bag;
+
+                if counts[i] == 0 {
+                    break;
+                }
+            }
+        } else {
+            *result = max_count;
+        }
+    }
+
+    pub fn distribute_cookies(cookies: Vec<i32>, k: i32) -> i32 {
+        let mut result = u32::MAX;
+
+        Self::helper(
+            &mut [0; 8][..k.cast_unsigned() as usize],
+            0,
+            &mut result,
+            cookies.iter(),
+        );
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2305](https://leetcode.cn/problems/fair-distribution-of-cookies/description/) · [LeetCode #2305](https://leetcode.com/problems/fair-distribution-of-cookies/description/)。

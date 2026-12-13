@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cutting-ribbons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cutting-ribbons/description/) · [源码文件](./1891%20Cutting%20Ribbons.js)
+> [力扣中文题面](https://leetcode.cn/problems/cutting-ribbons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cutting-ribbons/description/) | 源码：[JavaScript](./1891%20Cutting%20Ribbons.js) · [Go](./1891%20Cutting%20Ribbons.go) · [Rust](./1891%20Cutting%20Ribbons.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1891 Cutting Ribbons.js](./1891%20Cutting%20Ribbons.js)
 
 ```javascript
@@ -147,9 +149,65 @@ var maxLength = function (ribbons, k) {
 };
 ```
 
+### Go
+
+> 源码：[1891 Cutting Ribbons.go](./1891%20Cutting%20Ribbons.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cutting-ribbons/description/
+
+func maxLength(ribbons []int, k int) int {
+	left, right := 0, slices.Max(ribbons)
+	for left < right {
+		mid := (left + right + 1) >> 1
+		cnt := 0
+		for _, x := range ribbons {
+			cnt += x / mid
+		}
+		if cnt >= k {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[1891 Cutting Ribbons.rs](./1891%20Cutting%20Ribbons.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cutting-ribbons/description/
+
+impl Solution {
+    pub fn max_length(ribbons: Vec<i32>, k: i32) -> i32 {
+        let mut left = 0i32;
+        let mut right = *ribbons.iter().max().unwrap();
+        while left < right {
+            let mid = (left + right + 1) / 2;
+            let mut cnt = 0i32;
+            for &entry in ribbons.iter() {
+                cnt += entry / mid;
+                if cnt >= k {
+                    break;
+                }
+            }
+            if cnt >= k {
+                left = mid;
+            } else {
+                right = mid - 1;
+            }
+        }
+        return left;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1891](https://leetcode.cn/problems/cutting-ribbons/description/) · [LeetCode #1891](https://leetcode.com/problems/cutting-ribbons/description/)。

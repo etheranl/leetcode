@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-multiples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-multiples/description/) · [源码文件](./2652%20Sum%20Multiples.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-multiples/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-multiples/description/) | 源码：[JavaScript](./2652%20Sum%20Multiples.js) · [Go](./2652%20Sum%20Multiples.go) · [Rust](./2652%20Sum%20Multiples.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2652 Sum Multiples.js](./2652%20Sum%20Multiples.js)
 
 ```javascript
@@ -108,9 +110,48 @@ function sumOfMultiples(n) {
 }
 ```
 
+### Go
+
+> 源码：[2652 Sum Multiples.go](./2652%20Sum%20Multiples.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-multiples/description/
+
+func sumOfMultiples(n int) (ans int) {
+	for x := 1; x <= n; x++ {
+		if x%3 == 0 || x%5 == 0 || x%7 == 0 {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2652 Sum Multiples.rs](./2652%20Sum%20Multiples.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-multiples/description/
+
+impl Solution {
+    pub fn sum_of_multiples(n: i32) -> i32 {
+        let mut ans = 0;
+
+        for x in 1..=n {
+            if x % 3 == 0 || x % 5 == 0 || x % 7 == 0 {
+                ans += x;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2652](https://leetcode.cn/problems/sum-multiples/description/) · [LeetCode #2652](https://leetcode.com/problems/sum-multiples/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-subsequence-widths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subsequence-widths/description/) · [源码文件](./891%20Sum%20of%20Subsequence%20Widths.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-subsequence-widths/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-subsequence-widths/description/) | 源码：[JavaScript](./891%20Sum%20of%20Subsequence%20Widths.js) · [Go](./891%20Sum%20of%20Subsequence%20Widths.go) · [Rust](./891%20Sum%20of%20Subsequence%20Widths.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[891 Sum of Subsequence Widths.js](./891%20Sum%20of%20Subsequence%20Widths.js)
 
 ```javascript
@@ -153,10 +155,73 @@ var sumSubseqWidths = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[891 Sum of Subsequence Widths.go](./891%20Sum%20of%20Subsequence%20Widths.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-subsequence-widths/description/
+
+func sumSubseqWidths(nums []int) (ans int) {
+	const mod int = 1e9 + 7
+	sort.Ints(nums)
+	p, n := 1, len(nums)
+	for i, v := range nums {
+		ans = (ans + (v-nums[n-i-1])*p + mod) % mod
+		p = (p << 1) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[891 Sum of Subsequence Widths.rs](./891%20Sum%20of%20Subsequence%20Widths.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-subsequence-widths/description/
+
+// <https://leetcode.com/problems/sum-of-subsequence-widths/discuss/161267/JavaC%2B%2BPython-Sort-and-One-Pass>.
+
+impl Solution {
+    pub fn sum_subseq_widths(nums: Vec<i32>) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let mut nums = nums;
+
+        nums.sort_unstable();
+
+        let mut result = 0;
+        let mut count = 1;
+
+        for (&high, &low) in nums.iter().zip(nums.iter().rev()) {
+            let low = low.cast_unsigned();
+            let high = high.cast_unsigned();
+            let diff = high.checked_sub(low).unwrap_or(high + MODULUS - low);
+
+            result += (u64::from(diff) * u64::from(count) % u64::from(MODULUS)) as u32;
+
+            if result >= MODULUS {
+                result -= MODULUS;
+            }
+
+            count *= 2;
+
+            if count >= MODULUS {
+                count -= MODULUS;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #891](https://leetcode.cn/problems/sum-of-subsequence-widths/description/) · [LeetCode #891](https://leetcode.com/problems/sum-of-subsequence-widths/description/)。

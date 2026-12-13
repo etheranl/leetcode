@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`计数`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rle-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rle-iterator/description/) · [源码文件](./900%20RLE%20Iterator.js)
+> [力扣中文题面](https://leetcode.cn/problems/rle-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rle-iterator/description/) | 源码：[JavaScript](./900%20RLE%20Iterator.js) · [Go](./900%20RLE%20Iterator.go) · [Rust](./900%20RLE%20Iterator.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[900 RLE Iterator.js](./900%20RLE%20Iterator.js)
 
 ```javascript
@@ -138,9 +140,83 @@ class RLEIterator {
 }
 ```
 
+### Go
+
+> 源码：[900 RLE Iterator.go](./900%20RLE%20Iterator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rle-iterator/description/
+
+type RLEIterator struct {
+	encoding []int
+	i, j     int
+}
+
+func Constructor(encoding []int) RLEIterator {
+	return RLEIterator{encoding, 0, 0}
+}
+
+func (this *RLEIterator) Next(n int) int {
+	for this.i < len(this.encoding) {
+		if this.encoding[this.i]-this.j < n {
+			n -= (this.encoding[this.i] - this.j)
+			this.i += 2
+			this.j = 0
+		} else {
+			this.j += n
+			return this.encoding[this.i+1]
+		}
+	}
+	return -1
+}
+
+/**
+ * Your RLEIterator object will be instantiated and called as such:
+ * obj := Constructor(encoding);
+ * param_1 := obj.Next(n);
+ */
+```
+
+### Rust
+
+> 源码：[900 RLE Iterator.rs](./900%20RLE%20Iterator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rle-iterator/description/
+
+pub struct RLEIterator {
+    encoding: Vec<i32>,
+    i: usize,
+}
+
+impl RLEIterator {
+    fn new(encoding: Vec<i32>) -> Self {
+        Self { encoding, i: 0 }
+    }
+
+    fn next(&mut self, n: i32) -> i32 {
+        let mut n = n;
+
+        while let Some(count) = self.encoding.get_mut(self.i) {
+            if n.cast_unsigned() <= count.cast_unsigned() {
+                *count -= n;
+
+                return self.encoding[self.i + 1];
+            }
+
+            n -= *count;
+            self.i += 2;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #900](https://leetcode.cn/problems/rle-iterator/description/) · [LeetCode #900](https://leetcode.com/problems/rle-iterator/description/)。

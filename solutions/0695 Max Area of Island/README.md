@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-area-of-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-area-of-island/description/) · [源码文件](./695%20Max%20Area%20of%20Island.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-area-of-island/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-area-of-island/description/) | 源码：[JavaScript](./695%20Max%20Area%20of%20Island.js) · [Go](./695%20Max%20Area%20of%20Island.go) · [Rust](./695%20Max%20Area%20of%20Island.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[695 Max Area of Island.js](./695%20Max%20Area%20of%20Island.js)
 
 ```javascript
@@ -129,9 +131,80 @@ function maxAreaOfIsland(grid) {
 }
 ```
 
+### Go
+
+> 源码：[695 Max Area of Island.go](./695%20Max%20Area%20of%20Island.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-area-of-island/description/
+
+func maxAreaOfIsland(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if grid[i][j] == 0 {
+			return 0
+		}
+		ans := 1
+		grid[i][j] = 0
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < m && y >= 0 && y < n {
+				ans += dfs(x, y)
+			}
+		}
+		return ans
+	}
+	for i := range grid {
+		for j := range grid[i] {
+			ans = max(ans, dfs(i, j))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[695 Max Area of Island.rs](./695%20Max%20Area%20of%20Island.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-area-of-island/description/
+
+impl Solution {
+    fn dfs(grid: &mut Vec<Vec<i32>>, i: usize, j: usize) -> i32 {
+        if i == grid.len() || j == grid[0].len() || grid[i][j] == 0 {
+            return 0;
+        }
+        grid[i][j] = 0;
+        let mut res = 1 + Self::dfs(grid, i + 1, j) + Self::dfs(grid, i, j + 1);
+        if i != 0 {
+            res += Self::dfs(grid, i - 1, j);
+        }
+        if j != 0 {
+            res += Self::dfs(grid, i, j - 1);
+        }
+        res
+    }
+
+    pub fn max_area_of_island(mut grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut res = 0;
+        for i in 0..m {
+            for j in 0..n {
+                res = res.max(Self::dfs(&mut grid, i, j));
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #695](https://leetcode.cn/problems/max-area-of-island/description/) · [LeetCode #695](https://leetcode.com/problems/max-area-of-island/description/)。

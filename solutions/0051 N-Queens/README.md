@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`、`X 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/n-queens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-queens/description/) · [源码文件](./51%20N-Queens.js)
+> [力扣中文题面](https://leetcode.cn/problems/n-queens/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-queens/description/) | 源码：[JavaScript](./51%20N-Queens.js) · [Go](./51%20N-Queens.go) · [Rust](./51%20N-Queens.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[51 N-Queens.js](./51%20N-Queens.js)
 
 ```javascript
@@ -146,9 +148,125 @@ var solveNQueens = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[51 N-Queens.go](./51%20N-Queens.go)
+
+```go
+// @desc see:https://leetcode.com/problems/n-queens/description/
+
+func solveNQueens(n int) (ans [][]string) {
+	col := make([]int, n)
+	dg := make([]int, n<<1)
+	udg := make([]int, n<<1)
+	t := make([][]byte, n)
+	for i := range t {
+		t[i] = make([]byte, n)
+		for j := range t[i] {
+			t[i][j] = '.'
+		}
+	}
+	var dfs func(int)
+	dfs = func(i int) {
+		if i == n {
+			tmp := make([]string, n)
+			for i := range tmp {
+				tmp[i] = string(t[i])
+			}
+			ans = append(ans, tmp)
+			return
+		}
+		for j := 0; j < n; j++ {
+			if col[j]+dg[i+j]+udg[n-i+j] == 0 {
+				col[j], dg[i+j], udg[n-i+j] = 1, 1, 1
+				t[i][j] = 'Q'
+				dfs(i + 1)
+				t[i][j] = '.'
+				col[j], dg[i+j], udg[n-i+j] = 0, 0, 0
+			}
+		}
+	}
+	dfs(0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[51 N-Queens.rs](./51%20N-Queens.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/n-queens/description/
+
+impl Solution {
+    fn solve_n_queens_helper(
+        n: usize,
+        row: usize,
+        base: &mut [u8],
+        column_hits: &mut [bool],
+        main_diagonal_hits: &mut [bool],
+        anti_diagonal_hits: &mut [bool],
+        result: &mut Vec<Vec<String>>,
+    ) {
+        if row == n {
+            result.push(
+                base.chunks_exact(n)
+                    .map(|row| String::from_utf8(row.to_vec()).unwrap())
+                    .collect(),
+            );
+        } else {
+            for column in 0..n {
+                let main_diagonal = n - 1 - row + column;
+                let anti_diagonal = row + column;
+
+                if !(column_hits[column] || main_diagonal_hits[main_diagonal] || anti_diagonal_hits[anti_diagonal]) {
+                    base[n * row + column] = b'Q';
+                    column_hits[column] = true;
+                    main_diagonal_hits[main_diagonal] = true;
+                    anti_diagonal_hits[anti_diagonal] = true;
+
+                    Self::solve_n_queens_helper(
+                        n,
+                        row + 1,
+                        base,
+                        column_hits,
+                        main_diagonal_hits,
+                        anti_diagonal_hits,
+                        result,
+                    );
+
+                    base[n * row + column] = b'.';
+                    column_hits[column] = false;
+                    main_diagonal_hits[main_diagonal] = false;
+                    anti_diagonal_hits[anti_diagonal] = false;
+                }
+            }
+        }
+    }
+
+    pub fn solve_n_queens(n: i32) -> Vec<Vec<String>> {
+        let n = n as usize;
+        let mut result = Vec::new();
+
+        Self::solve_n_queens_helper(
+            n,
+            0,
+            &mut vec![b'.'; n * n],
+            &mut vec![false; n],
+            &mut vec![false; n * 2 - 1],
+            &mut vec![false; n * 2 - 1],
+            &mut result,
+        );
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #51](https://leetcode.cn/problems/n-queens/description/) · [LeetCode #51](https://leetcode.com/problems/n-queens/description/)。

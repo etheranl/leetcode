@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sequential-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequential-digits/description/) · [源码文件](./1291%20Sequential%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/sequential-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sequential-digits/description/) | 源码：[JavaScript](./1291%20Sequential%20Digits.js) · [Go](./1291%20Sequential%20Digits.go) · [Rust](./1291%20Sequential%20Digits.rs)
 
 ## 题目描述
 
@@ -72,6 +72,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1291 Sequential Digits.js](./1291%20Sequential%20Digits.js)
 
 ```javascript
@@ -100,9 +102,88 @@ function sequentialDigits(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[1291 Sequential Digits.go](./1291%20Sequential%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sequential-digits/description/
+
+func sequentialDigits(low int, high int) (ans []int) {
+	for i := 1; i < 9; i++ {
+		x := i
+		for j := i + 1; j < 10; j++ {
+			x = x*10 + j
+			if low <= x && x <= high {
+				ans = append(ans, x)
+			}
+		}
+	}
+	sort.Ints(ans)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1291 Sequential Digits.rs](./1291%20Sequential%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sequential-digits/description/
+
+impl Solution {
+    pub fn sequential_digits(low: i32, high: i32) -> Vec<i32> {
+        static DATA: [i32; 36] = [
+            12,
+            23,
+            34,
+            45,
+            56,
+            67,
+            78,
+            89,
+            123,
+            234,
+            345,
+            456,
+            567,
+            678,
+            789,
+            1_234,
+            2_345,
+            3_456,
+            4_567,
+            5_678,
+            6_789,
+            12_345,
+            23_456,
+            34_567,
+            45_678,
+            56_789,
+            123_456,
+            234_567,
+            345_678,
+            456_789,
+            1_234_567,
+            2_345_678,
+            3_456_789,
+            12_345_678,
+            23_456_789,
+            123_456_789,
+        ];
+
+        let start = DATA.partition_point(|&value| (value.cast_unsigned()) < (low.cast_unsigned()));
+        let length = DATA[start..].partition_point(|&value| (value.cast_unsigned()) <= (high.cast_unsigned()));
+
+        DATA[start..start + length].to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1291](https://leetcode.cn/problems/sequential-digits/description/) · [LeetCode #1291](https://leetcode.com/problems/sequential-digits/description/)。

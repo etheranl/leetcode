@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/h-index-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/h-index-ii/description/) · [源码文件](./275%20H-Index%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/h-index-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/h-index-ii/description/) | 源码：[JavaScript](./275%20H-Index%20II.js) · [Go](./275%20H-Index%20II.go) · [Rust](./275%20H-Index%20II.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[275 H-Index II.js](./275%20H-Index%20II.js)
 
 ```javascript
@@ -106,9 +108,55 @@ var hIndex = function (citations) {
 };
 ```
 
+### Go
+
+> 源码：[275 H-Index II.go](./275%20H-Index%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/h-index-ii/description/
+
+func hIndex(citations []int) int {
+	n := len(citations)
+	left, right := 0, n
+	for left < right {
+		mid := (left + right + 1) >> 1
+		if citations[n-mid] >= mid {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[275 H-Index II.rs](./275%20H-Index%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/h-index-ii/description/
+
+impl Solution {
+    pub fn h_index(citations: Vec<i32>) -> i32 {
+        let n = citations.len();
+        let (mut left, mut right) = (0, n);
+        while left < right {
+            let mid = ((left + right + 1) >> 1) as usize;
+            if citations[n - mid] >= (mid as i32) {
+                left = mid;
+            } else {
+                right = mid - 1;
+            }
+        }
+        left as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #275](https://leetcode.cn/problems/h-index-ii/description/) · [LeetCode #275](https://leetcode.com/problems/h-index-ii/description/)。

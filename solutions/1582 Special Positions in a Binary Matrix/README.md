@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/special-positions-in-a-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-positions-in-a-binary-matrix/description/) · [源码文件](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/special-positions-in-a-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/special-positions-in-a-binary-matrix/description/) | 源码：[JavaScript](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.js) · [Go](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.go) · [Rust](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1582 Special Positions in a Binary Matrix.js](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.js)
 
 ```javascript
@@ -124,9 +126,69 @@ function numSpecial(mat) {
 }
 ```
 
+### Go
+
+> 源码：[1582 Special Positions in a Binary Matrix.go](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/special-positions-in-a-binary-matrix/description/
+
+func numSpecial(mat [][]int) (ans int) {
+	rows := make([]int, len(mat))
+	cols := make([]int, len(mat[0]))
+	for i, row := range mat {
+		for j, x := range row {
+			rows[i] += x
+			cols[j] += x
+		}
+	}
+	for i, row := range mat {
+		for j, x := range row {
+			if x == 1 && rows[i] == 1 && cols[j] == 1 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1582 Special Positions in a Binary Matrix.rs](./1582%20Special%20Positions%20in%20a%20Binary%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/special-positions-in-a-binary-matrix/description/
+
+impl Solution {
+    pub fn num_special(mat: Vec<Vec<i32>>) -> i32 {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut rows = vec![0; m];
+        let mut cols = vec![0; n];
+        for i in 0..m {
+            for j in 0..n {
+                rows[i] += mat[i][j];
+                cols[j] += mat[i][j];
+            }
+        }
+
+        let mut ans = 0;
+        for i in 0..m {
+            for j in 0..n {
+                if mat[i][j] == 1 && rows[i] == 1 && cols[j] == 1 {
+                    ans += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1582](https://leetcode.cn/problems/special-positions-in-a-binary-matrix/description/) · [LeetCode #1582](https://leetcode.com/problems/special-positions-in-a-binary-matrix/description/)。

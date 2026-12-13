@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-window-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-window-substring/description/) · [源码文件](./76%20Minimum%20Window%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-window-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-window-substring/description/) | 源码：[JavaScript](./76%20Minimum%20Window%20Substring.js) · [Go](./76%20Minimum%20Window%20Substring.go) · [Rust](./76%20Minimum%20Window%20Substring.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[76 Minimum Window Substring.js](./76%20Minimum%20Window%20Substring.js)
 
 ```javascript
@@ -152,9 +154,104 @@ var minWindow = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[76 Minimum Window Substring.go](./76%20Minimum%20Window%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-window-substring/description/
+
+func minWindow(s string, t string) string {
+	need := make([]int, 128)
+	window := make([]int, 128)
+	for i := 0; i < len(t); i++ {
+		need[t[i]]++
+	}
+
+	m, n := len(s), len(t)
+	k, mi, cnt := -1, m+1, 0
+
+	for l, r := 0, 0; r < m; r++ {
+		c := s[r]
+		if window[c]++; window[c] <= need[c] {
+			cnt++
+		}
+		for cnt == n {
+			if r-l+1 < mi {
+				mi = r - l + 1
+				k = l
+			}
+
+			c = s[l]
+			if window[c] <= need[c] {
+				cnt--
+			}
+			window[c]--
+			l++
+		}
+	}
+	if k < 0 {
+		return ""
+	}
+	return s[k : k+mi]
+}
+```
+
+### Rust
+
+> 源码：[76 Minimum Window Substring.rs](./76%20Minimum%20Window%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-window-substring/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_window(s: String, t: String) -> String {
+        let mut need: HashMap<char, usize> = HashMap::new();
+        let mut window: HashMap<char, usize> = HashMap::new();
+        for c in t.chars() {
+            *need.entry(c).or_insert(0) += 1;
+        }
+        let m = s.len();
+        let n = t.len();
+        let mut k = -1;
+        let mut mi = m + 1;
+        let mut cnt = 0;
+
+        let s_bytes = s.as_bytes();
+        let mut l = 0;
+        for r in 0..m {
+            let c = s_bytes[r] as char;
+            *window.entry(c).or_insert(0) += 1;
+            if window[&c] <= *need.get(&c).unwrap_or(&0) {
+                cnt += 1;
+            }
+            while cnt == n {
+                if r - l + 1 < mi {
+                    mi = r - l + 1;
+                    k = l as i32;
+                }
+
+                let c = s_bytes[l] as char;
+                if window[&c] <= *need.get(&c).unwrap_or(&0) {
+                    cnt -= 1;
+                }
+                *window.entry(c).or_insert(0) -= 1;
+                l += 1;
+            }
+        }
+        if k < 0 {
+            return String::new();
+        }
+        s[k as usize..(k as usize + mi)].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #76](https://leetcode.cn/problems/minimum-window-substring/description/) · [LeetCode #76](https://leetcode.com/problems/minimum-window-substring/description/)。

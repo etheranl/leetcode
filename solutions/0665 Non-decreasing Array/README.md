@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/non-decreasing-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-decreasing-array/description/) · [源码文件](./665%20Non-decreasing%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/non-decreasing-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/non-decreasing-array/description/) | 源码：[JavaScript](./665%20Non-decreasing%20Array.js) · [Go](./665%20Non-decreasing%20Array.go) · [Rust](./665%20Non-decreasing%20Array.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[665 Non-decreasing Array.js](./665%20Non-decreasing%20Array.js)
 
 ```javascript
@@ -120,9 +122,76 @@ function checkPossibility(nums) {
 }
 ```
 
+### Go
+
+> 源码：[665 Non-decreasing Array.go](./665%20Non-decreasing%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/non-decreasing-array/description/
+
+func checkPossibility(nums []int) bool {
+	isSorted := func(nums []int) bool {
+		for i, b := range nums[1:] {
+			if nums[i] > b {
+				return false
+			}
+		}
+		return true
+	}
+	for i := 0; i < len(nums)-1; i++ {
+		a, b := nums[i], nums[i+1]
+		if a > b {
+			nums[i] = b
+			if isSorted(nums) {
+				return true
+			}
+			nums[i] = a
+			nums[i+1] = a
+			return isSorted(nums)
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[665 Non-decreasing Array.rs](./665%20Non-decreasing%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/non-decreasing-array/description/
+
+impl Solution {
+    fn is_sorted(nums: &[i32]) -> bool {
+        nums.iter().zip(&nums[1..]).all(|(lhs, rhs)| lhs <= rhs)
+    }
+    pub fn check_possibility(nums: Vec<i32>) -> bool {
+        if let Some((i, (lhs, rhs))) = nums
+            .iter()
+            .zip(&nums[1..])
+            .enumerate()
+            .find(|(_, (lhs, rhs))| lhs > rhs)
+        {
+            if nums.get(i.wrapping_sub(1)).is_none_or(|x| x <= rhs) {
+                Self::is_sorted(&nums[i + 1..])
+            } else {
+                let suffix = &nums[i + 2..];
+
+                suffix
+                    .first()
+                    .is_none_or(|suffix_first| lhs <= suffix_first && Self::is_sorted(suffix))
+            }
+        } else {
+            true
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #665](https://leetcode.cn/problems/non-decreasing-array/description/) · [LeetCode #665](https://leetcode.com/problems/non-decreasing-array/description/)。

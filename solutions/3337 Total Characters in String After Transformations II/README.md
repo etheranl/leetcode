@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`动态规划`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/total-characters-in-string-after-transformations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/description/) · [源码文件](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/total-characters-in-string-after-transformations-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/description/) | 源码：[JavaScript](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.js) · [Go](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.go) · [Rust](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3337 Total Characters in String After Transformations II.js](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.js)
 
 ```javascript
@@ -221,9 +223,158 @@ function lengthAfterTransformations(s, t, nums) {
 }
 ```
 
+### Go
+
+> 源码：[3337 Total Characters in String After Transformations II.go](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/description/
+
+func lengthAfterTransformations(s string, t int, nums []int) int {
+	const MOD = 1e9 + 7
+	const M = 26
+
+	cnt := make([]int, M)
+	for _, c := range s {
+		cnt[int(c-'a')]++
+	}
+
+	matrix := make([][]int, M)
+	for i := 0; i < M; i++ {
+		matrix[i] = make([]int, M)
+		for j := 1; j <= nums[i]; j++ {
+			matrix[i][(i+j)%M] = 1
+		}
+	}
+
+	matmul := func(a, b [][]int) [][]int {
+		n, p, q := len(a), len(b), len(b[0])
+		res := make([][]int, n)
+		for i := 0; i < n; i++ {
+			res[i] = make([]int, q)
+			for k := 0; k < p; k++ {
+				if a[i][k] != 0 {
+					for j := 0; j < q; j++ {
+						res[i][j] = (res[i][j] + a[i][k]*b[k][j]%MOD) % MOD
+					}
+				}
+			}
+		}
+		return res
+	}
+
+	matpow := func(mat [][]int, power int) [][]int {
+		res := make([][]int, M)
+		for i := 0; i < M; i++ {
+			res[i] = make([]int, M)
+			res[i][i] = 1
+		}
+		for power > 0 {
+			if power%2 == 1 {
+				res = matmul(res, mat)
+			}
+			mat = matmul(mat, mat)
+			power /= 2
+		}
+		return res
+	}
+
+	cntMat := [][]int{make([]int, M)}
+	copy(cntMat[0], cnt)
+
+	factor := matpow(matrix, t)
+	result := matmul(cntMat, factor)
+
+	ans := 0
+	for _, v := range result[0] {
+		ans = (ans + v) % MOD
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3337 Total Characters in String After Transformations II.rs](./3337%20Total%20Characters%20in%20String%20After%20Transformations%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    fn matrix_multiply(lhs: &[[u32; 26]; 26], rhs: &[[u32; 26]; 26]) -> [[u32; 26]; 26] {
+        let mut result = [[0; 26]; 26];
+
+        result.iter_mut().zip(lhs).for_each(|(target_row, lhs_row)| {
+            for (i, target) in target_row.iter_mut().enumerate() {
+                *target = lhs_row.iter().zip(rhs).fold(0, |sum, (&lhs_value, rhs_row)| {
+                    (sum + u64::from(lhs_value) * u64::from(rhs_row[i])) % Self::MODULUS
+                }) as _;
+            }
+        });
+
+        result
+    }
+
+    fn exp_mod(mut base: [[u32; 26]; 26], mut exponent: u32) -> [[u32; 26]; 26] {
+        while exponent & 1 == 0 {
+            base = Self::matrix_multiply(&base, &base);
+            exponent >>= 1;
+        }
+
+        let mut result = base;
+
+        if exponent != 1 {
+            let mut base = result;
+
+            loop {
+                exponent >>= 1;
+                base = Self::matrix_multiply(&base, &base);
+
+                if exponent & 1 != 0 {
+                    result = Self::matrix_multiply(&result, &base);
+
+                    if exponent == 1 {
+                        break;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn length_after_transformations(s: String, t: i32, nums: Vec<i32>) -> i32 {
+        let mut base = [[0; 26]; 26];
+
+        for (i, num) in nums.into_iter().enumerate() {
+            for row in i + 1..=i + num as usize {
+                base[row % 26][i] = 1;
+            }
+        }
+
+        let matrix = Self::exp_mod(base, t.cast_unsigned());
+
+        let mut counts = [0_u32; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        matrix.iter().fold(0, |sum, row| {
+            row.iter().zip(&counts).fold(sum, |sum, (&lhs, &rhs)| {
+                (sum + u64::from(lhs) * u64::from(rhs)) % Self::MODULUS
+            })
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3337](https://leetcode.cn/problems/total-characters-in-string-after-transformations-ii/description/) · [LeetCode #3337](https://leetcode.com/problems/total-characters-in-string-after-transformations-ii/description/)。

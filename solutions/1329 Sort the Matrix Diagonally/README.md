@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-the-matrix-diagonally/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-matrix-diagonally/description/) · [源码文件](./1329%20Sort%20the%20Matrix%20Diagonally.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-the-matrix-diagonally/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-matrix-diagonally/description/) | 源码：[JavaScript](./1329%20Sort%20the%20Matrix%20Diagonally.js) · [Go](./1329%20Sort%20the%20Matrix%20Diagonally.go) · [Rust](./1329%20Sort%20the%20Matrix%20Diagonally.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1329 Sort the Matrix Diagonally.js](./1329%20Sort%20the%20Matrix%20Diagonally.js)
 
 ```javascript
@@ -120,9 +122,68 @@ function diagonalSort(mat) {
 }
 ```
 
+### Go
+
+> 源码：[1329 Sort the Matrix Diagonally.go](./1329%20Sort%20the%20Matrix%20Diagonally.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-the-matrix-diagonally/description/
+
+func diagonalSort(mat [][]int) [][]int {
+	m, n := len(mat), len(mat[0])
+	g := make([][]int, m+n)
+	for i, row := range mat {
+		for j, x := range row {
+			g[m-i+j] = append(g[m-i+j], x)
+		}
+	}
+	for _, e := range g {
+		sort.Sort(sort.Reverse(sort.IntSlice(e)))
+	}
+	for i, row := range mat {
+		for j := range row {
+			k := len(g[m-i+j])
+			mat[i][j] = g[m-i+j][k-1]
+			g[m-i+j] = g[m-i+j][:k-1]
+		}
+	}
+	return mat
+}
+```
+
+### Rust
+
+> 源码：[1329 Sort the Matrix Diagonally.rs](./1329%20Sort%20the%20Matrix%20Diagonally.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-the-matrix-diagonally/description/
+
+impl Solution {
+    pub fn diagonal_sort(mut mat: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let m = mat.len();
+        let n = mat[0].len();
+        let mut g: Vec<Vec<i32>> = vec![vec![]; m + n];
+        for i in 0..m {
+            for j in 0..n {
+                g[m - i + j].push(mat[i][j]);
+            }
+        }
+        for e in &mut g {
+            e.sort_by(|a, b| b.cmp(a));
+        }
+        for i in 0..m {
+            for j in 0..n {
+                mat[i][j] = g[m - i + j].pop().unwrap();
+            }
+        }
+        mat
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1329](https://leetcode.cn/problems/sort-the-matrix-diagonally/description/) · [LeetCode #1329](https://leetcode.com/problems/sort-the-matrix-diagonally/description/)。

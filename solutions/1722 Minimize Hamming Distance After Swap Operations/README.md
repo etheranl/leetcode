@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`并查集`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-hamming-distance-after-swap-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/description/) · [源码文件](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-hamming-distance-after-swap-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/description/) | 源码：[JavaScript](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.js) · [Go](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.go) · [Rust](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1722 Minimize Hamming Distance After Swap Operations.js](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.js)
 
 ```javascript
@@ -153,9 +155,142 @@ function minimumHammingDistance(source, target, allowedSwaps) {
 }
 ```
 
+### Go
+
+> 源码：[1722 Minimize Hamming Distance After Swap Operations.go](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/description/
+
+func minimumHammingDistance(source []int, target []int, allowedSwaps [][]int) (ans int) {
+	n := len(source)
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, a := range allowedSwaps {
+		p[find(a[0])] = find(a[1])
+	}
+	cnt := map[int]map[int]int{}
+	for i, x := range source {
+		j := find(i)
+		if cnt[j] == nil {
+			cnt[j] = map[int]int{}
+		}
+		cnt[j][x]++
+	}
+	for i, x := range target {
+		j := find(i)
+		cnt[j][x]--
+		if cnt[j][x] < 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1722 Minimize Hamming Distance After Swap Operations.rs](./1722%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    fn find_root_helper(union_find: &mut [(u32, u32)], node: u32) -> Option<(u32, u32)> {
+        let node = node as usize;
+
+        union_find.get(node).copied().map(|(parent_plus_1, rank)| {
+            let root = if let Some((root, _)) = Self::find_root_helper(union_find, parent_plus_1.wrapping_sub(1)) {
+                union_find[node].0 = root + 1;
+
+                root
+            } else {
+                node as _
+            };
+
+            (root, rank)
+        })
+    }
+
+    fn find_root(union_find: &mut [(u32, u32)], node: u32) -> (u32, u32) {
+        Self::find_root_helper(union_find, node).unwrap()
+    }
+
+    fn union(union_find: &mut [(u32, u32)], x: u32, y: u32) {
+        let left = Self::find_root(union_find, x);
+        let right = Self::find_root(union_find, y);
+
+        if left.0 != right.0 {
+            let (child, parent) = if left.1 < right.1 {
+                (left.0, right.0)
+            } else {
+                if left.1 == right.1 {
+                    union_find[left.0 as usize].1 += 1;
+                }
+
+                (right.0, left.0)
+            };
+
+            union_find[child as usize].0 = parent + 1;
+        }
+    }
+
+    pub fn minimum_hamming_distance(source: Vec<i32>, target: Vec<i32>, allowed_swaps: Vec<Vec<i32>>) -> i32 {
+        let n = source.len();
+        let mut union_find = vec![(0, 0); n].into_boxed_slice();
+
+        for allowed_swap in allowed_swaps {
+            let [x, y] = allowed_swap.try_into().ok().unwrap();
+
+            Self::union(&mut union_find, x.cast_unsigned(), y.cast_unsigned());
+        }
+
+        let mut groups = vec![HashMap::<i32, i32>::new(); n];
+
+        for (i, (top, bottom)) in (0..).zip(source.into_iter().zip(target)) {
+            if top != bottom {
+                let diffs = &mut groups[Self::find_root(&mut union_find, i).0 as usize];
+
+                for (value, diff) in [(top, 1), (bottom, -1)] {
+                    match diffs.entry(value) {
+                        Entry::Occupied(entry) => *entry.into_mut() += diff,
+                        Entry::Vacant(entry) => drop(entry.insert(diff)),
+                    }
+                }
+            }
+        }
+
+        let mut result = 0;
+
+        for group in groups {
+            for diff in group.into_values() {
+                if diff > 0 {
+                    result += diff;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1722](https://leetcode.cn/problems/minimize-hamming-distance-after-swap-operations/description/) · [LeetCode #1722](https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/description/)。

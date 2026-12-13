@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`二叉搜索树`、`数组`、`二叉树`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-binary-search-tree-from-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/description/) · [源码文件](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-binary-search-tree-from-preorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/description/) | 源码：[JavaScript](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.js) · [Go](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.go) · [Rust](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1008 Construct Binary Search Tree from Preorder Traversal.js](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.js)
 
 ```javascript
@@ -144,9 +146,103 @@ function bstFromPreorder(preorder) {
 }
 ```
 
+### Go
+
+> 源码：[1008 Construct Binary Search Tree from Preorder Traversal.go](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func bstFromPreorder(preorder []int) *TreeNode {
+	var dfs func(i, j int) *TreeNode
+	dfs = func(i, j int) *TreeNode {
+		if i > j {
+			return nil
+		}
+		root := &TreeNode{Val: preorder[i]}
+		l, r := i+1, j+1
+		for l < r {
+			mid := (l + r) >> 1
+			if preorder[mid] > preorder[i] {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		root.Left = dfs(i+1, l-1)
+		root.Right = dfs(l, j)
+		return root
+	}
+	return dfs(0, len(preorder)-1)
+}
+```
+
+### Rust
+
+> 源码：[1008 Construct Binary Search Tree from Preorder Traversal.rs](./1008%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    pub fn bst_from_preorder(preorder: Vec<i32>) -> Option<Rc<RefCell<TreeNode>>> {
+        fn dfs(preorder: &Vec<i32>, i: usize, j: usize) -> Option<Rc<RefCell<TreeNode>>> {
+            if i > j {
+                return None;
+            }
+            let root = Rc::new(RefCell::new(TreeNode::new(preorder[i])));
+            let mut l = i + 1;
+            let mut r = j + 1;
+            while l < r {
+                let mid = (l + r) >> 1;
+                if preorder[mid] > preorder[i] {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            let mut root_ref = root.borrow_mut();
+            root_ref.left = dfs(preorder, i + 1, l - 1);
+            root_ref.right = dfs(preorder, l, j);
+            Some(root.clone())
+        }
+
+        dfs(&preorder, 0, preorder.len() - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1008](https://leetcode.cn/problems/construct-binary-search-tree-from-preorder-traversal/description/) · [LeetCode #1008](https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/description/)。

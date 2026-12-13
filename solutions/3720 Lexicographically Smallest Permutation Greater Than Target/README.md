@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-permutation-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-permutation-greater-than-target/description/) · [源码文件](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-permutation-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-permutation-greater-than-target/description/) | 源码：[JavaScript](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.js) · [Go](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.go) · [Rust](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3720 Lexicographically Smallest Permutation Greater Than Target.js](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.js)
 
 ```javascript
@@ -168,9 +170,109 @@ var lexGreaterPermutation = function (s, target) {
 };
 ```
 
+### Go
+
+> 源码：[3720 Lexicographically Smallest Permutation Greater Than Target.go](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-permutation-greater-than-target/description/
+
+func lexGreaterPermutation(s string, target string) string {
+	cnt := [26]int{}
+	n := len(target)
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+	}
+	ans := make([]byte, 0, n)
+	for i := 0; i < n; i++ {
+		c := target[i]
+		if cnt[c-'a'] == 0 {
+			break
+		}
+		cnt[c-'a']--
+		ans = append(ans, c)
+	}
+	for i := len(ans); i >= 0; i-- {
+		if i < n {
+			for c := int(target[i]-'a') + 1; c < 26; c++ {
+				if cnt[c] == 0 {
+					continue
+				}
+				cnt[c]--
+				rest := make([]byte, 0, n-i-1)
+				for x := 0; x < 26; x++ {
+					for cnt[x] > 0 {
+						rest = append(rest, byte('a'+x))
+						cnt[x]--
+					}
+				}
+				return string(ans[:i]) + string(byte('a'+c)) + string(rest)
+			}
+		}
+		if i > 0 {
+			cnt[ans[i-1]-'a']++
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[3720 Lexicographically Smallest Permutation Greater Than Target.rs](./3720%20Lexicographically%20Smallest%20Permutation%20Greater%20Than%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-permutation-greater-than-target/description/
+
+impl Solution {
+    pub fn lex_greater_permutation(s: String, target: String) -> String {
+        let mut permutation = s.into_bytes();
+        let target_bytes = target.as_bytes();
+        let mut letter_counts = [0usize; 26];
+        for &byte in &permutation {
+            letter_counts[(byte - b'a') as usize] += 1;
+        }
+        let mut prefix_length = 0;
+        while prefix_length < target_bytes.len() {
+            let target_letter = (target_bytes[prefix_length] - b'a') as usize;
+            if letter_counts[target_letter] == 0 {
+                break;
+            }
+            permutation[prefix_length] = target_bytes[prefix_length];
+            letter_counts[target_letter] -= 1;
+            prefix_length += 1;
+        }
+        loop {
+            if prefix_length < target_bytes.len() {
+                let next_letter = (target_bytes[prefix_length] - b'a') as usize + 1;
+                if let Some(replacement_letter) =
+                    (next_letter..26).find(|&letter| letter_counts[letter] > 0)
+                {
+                    permutation[prefix_length] = b'a' + replacement_letter as u8;
+                    letter_counts[replacement_letter] -= 1;
+                    let mut write_index = prefix_length + 1;
+                    for (letter, &count) in letter_counts.iter().enumerate() {
+                        for _ in 0..count {
+                            permutation[write_index] = b'a' + letter as u8;
+                            write_index += 1;
+                        }
+                    }
+                    return String::from_utf8(permutation).unwrap();
+                }
+            }
+            if prefix_length == 0 {
+                return String::new();
+            }
+            prefix_length -= 1;
+            letter_counts[(target_bytes[prefix_length] - b'a') as usize] += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3720](https://leetcode.cn/problems/lexicographically-smallest-permutation-greater-than-target/description/) · [LeetCode #3720](https://leetcode.com/problems/lexicographically-smallest-permutation-greater-than-target/description/)。

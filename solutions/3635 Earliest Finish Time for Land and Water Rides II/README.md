@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/earliest-finish-time-for-land-and-water-rides-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-finish-time-for-land-and-water-rides-ii/description/) · [源码文件](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/earliest-finish-time-for-land-and-water-rides-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/earliest-finish-time-for-land-and-water-rides-ii/description/) | 源码：[JavaScript](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.js) · [Go](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.go) · [Rust](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.rs)
 
 ## 题目描述
 
@@ -165,6 +165,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3635 Earliest Finish Time for Land and Water Rides II.js](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.js)
 
 ```javascript
@@ -197,9 +199,87 @@ function calc(a1, t1, a2, t2) {
 }
 ```
 
+### Go
+
+> 源码：[3635 Earliest Finish Time for Land and Water Rides II.go](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/earliest-finish-time-for-land-and-water-rides-ii/description/
+
+func earliestFinishTime(landStartTime []int, landDuration []int, waterStartTime []int, waterDuration []int) int {
+	x := calc(landStartTime, landDuration, waterStartTime, waterDuration)
+	y := calc(waterStartTime, waterDuration, landStartTime, landDuration)
+	return min(x, y)
+}
+
+func calc(a1 []int, t1 []int, a2 []int, t2 []int) int {
+	minEnd := math.MaxInt32
+	for i := 0; i < len(a1); i++ {
+		minEnd = min(minEnd, a1[i]+t1[i])
+	}
+	ans := math.MaxInt32
+	for i := 0; i < len(a2); i++ {
+		ans = min(ans, max(minEnd, a2[i])+t2[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3635 Earliest Finish Time for Land and Water Rides II.rs](./3635%20Earliest%20Finish%20Time%20for%20Land%20and%20Water%20Rides%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/earliest-finish-time-for-land-and-water-rides-ii/description/
+
+impl Solution {
+    fn normalize(v: Vec<i32>) -> Vec<u32> {
+        v.into_iter().map(i32::cast_unsigned).collect()
+    }
+
+    pub fn earliest_finish_time(
+        land_start_time: Vec<i32>,
+        land_duration: Vec<i32>,
+        water_start_time: Vec<i32>,
+        water_duration: Vec<i32>,
+    ) -> i32 {
+        let land_start_time = Self::normalize(land_start_time);
+        let land_duration = Self::normalize(land_duration);
+        let water_start_time = Self::normalize(water_start_time);
+        let water_duration = Self::normalize(water_duration);
+
+        let min_land_end_time = land_start_time
+            .iter()
+            .zip(&land_duration)
+            .fold(u32::MAX, |min_land_end_time, (start, duration)| {
+                min_land_end_time.min(start + duration)
+            });
+
+        let (min_water_end_time, candidate) = water_start_time.iter().zip(&water_duration).fold(
+            (u32::MAX, u32::MAX),
+            |(min_water_end_time, candidate), (start, &duration)| {
+                (
+                    min_water_end_time.min(start + duration),
+                    candidate.min(min_land_end_time.max(*start) + duration),
+                )
+            },
+        );
+
+        land_start_time
+            .iter()
+            .zip(&land_duration)
+            .fold(candidate, |min, (&start, duration)| {
+                min.min(min_water_end_time.max(start) + duration)
+            })
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3635](https://leetcode.cn/problems/earliest-finish-time-for-land-and-water-rides-ii/description/) · [LeetCode #3635](https://leetcode.com/problems/earliest-finish-time-for-land-and-water-rides-ii/description/)。

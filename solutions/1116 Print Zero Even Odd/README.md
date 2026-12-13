@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Concurrency` | **标签**：`多线程`
 >
-> [力扣中文题面](https://leetcode.cn/problems/print-zero-even-odd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-zero-even-odd/description/) · [源码文件](./1116%20Print%20Zero%20Even%20Odd.py)
+> [力扣中文题面](https://leetcode.cn/problems/print-zero-even-odd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-zero-even-odd/description/) | 源码：[Python](./1116%20Print%20Zero%20Even%20Odd.py)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[1116 Print Zero Even Odd.py](./1116%20Print%20Zero%20Even%20Odd.py)
 
 ```python
@@ -146,5 +148,5 @@ class ZeroEvenOdd:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1116](https://leetcode.cn/problems/print-zero-even-odd/description/) · [LeetCode #1116](https://leetcode.com/problems/print-zero-even-odd/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-uni-value-grid/description/) · [源码文件](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-uni-value-grid/description/) | 源码：[JavaScript](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.js) · [Go](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.go) · [Rust](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2033 Minimum Operations to Make a Uni-Value Grid.js](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.js)
 
 ```javascript
@@ -134,9 +136,68 @@ var minOperations = function (grid, x) {
 };
 ```
 
+### Go
+
+> 源码：[2033 Minimum Operations to Make a Uni-Value Grid.go](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-uni-value-grid/description/
+
+func minOperations(grid [][]int, x int) int {
+	mod := grid[0][0] % x
+	nums := []int{}
+	for _, row := range grid {
+		for _, v := range row {
+			if v%x != mod {
+				return -1
+			}
+			nums = append(nums, v)
+		}
+	}
+	sort.Ints(nums)
+	mid := nums[len(nums)>>1]
+	ans := 0
+	for _, v := range nums {
+		ans += abs(v-mid) / x
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2033 Minimum Operations to Make a Uni-Value Grid.rs](./2033%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-uni-value-grid/description/
+
+impl Solution {
+    pub fn min_operations(grid: Vec<Vec<i32>>, x: i32) -> i32 {
+        let mut nums: Vec<i32> = grid.into_iter().flatten().collect();
+        let mod_val = nums[0] % x;
+
+        if nums.iter().any(|&num| num % x != mod_val) {
+            return -1;
+        }
+
+        nums.sort_unstable();
+
+        let mid = nums[nums.len() / 2];
+        nums.iter().fold(0, |acc, &num| acc + (num - mid).abs() / x)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2033](https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/description/) · [LeetCode #2033](https://leetcode.com/problems/minimum-operations-to-make-a-uni-value-grid/description/)。

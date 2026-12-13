@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rolling-average-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rolling-average-steps/description/) · [源码文件](./2854%20Rolling%20Average%20Steps.sql)
+> [力扣中文题面](https://leetcode.cn/problems/rolling-average-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rolling-average-steps/description/) | 源码：[SQL](./2854%20Rolling%20Average%20Steps.sql)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2854 Rolling Average Steps.sql](./2854%20Rolling%20Average%20Steps.sql)
 
 ```sql
@@ -154,5 +156,5 @@ ORDER BY 1, 2;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2854](https://leetcode.cn/problems/rolling-average-steps/description/) · [LeetCode #2854](https://leetcode.com/problems/rolling-average-steps/description/)。

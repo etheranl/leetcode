@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/keyboard-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keyboard-row/description/) · [源码文件](./500%20Keyboard%20Row.js)
+> [力扣中文题面](https://leetcode.cn/problems/keyboard-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/keyboard-row/description/) | 源码：[JavaScript](./500%20Keyboard%20Row.js) · [Go](./500%20Keyboard%20Row.go) · [Rust](./500%20Keyboard%20Row.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[500 Keyboard Row.js](./500%20Keyboard%20Row.js)
 
 ```javascript
@@ -124,9 +126,68 @@ var findWords = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[500 Keyboard Row.go](./500%20Keyboard%20Row.go)
+
+```go
+// @desc see:https://leetcode.com/problems/keyboard-row/description/
+
+func findWords(words []string) (ans []string) {
+	s := "12210111011122000010020202"
+	for _, w := range words {
+		x := s[unicode.ToLower(rune(w[0]))-'a']
+		ok := true
+		for _, c := range w[1:] {
+			if s[unicode.ToLower(c)-'a'] != x {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans = append(ans, w)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[500 Keyboard Row.rs](./500%20Keyboard%20Row.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/keyboard-row/description/
+
+impl Solution {
+    fn get_row(c: u8) -> u8 {
+        match c {
+            b'Z' | b'X' | b'C' | b'V' | b'B' | b'N' | b'M' | b'z' | b'x' | b'c' | b'v' | b'b' | b'n' | b'm' => 3,
+            b'A' | b'S' | b'D' | b'F' | b'G' | b'H' | b'J' | b'K' | b'L' | b'a' | b's' | b'd' | b'f' | b'g' | b'h'
+            | b'j' | b'k' | b'l' => 2,
+            _ => 0,
+        }
+    }
+
+    pub fn find_words(words: Vec<String>) -> Vec<String> {
+        let mut words = words;
+
+        words.retain(|word| {
+            let (&first, rest) = word.as_bytes().split_first().unwrap();
+            let row = Self::get_row(first);
+
+            rest.iter().all(|&c| Self::get_row(c) == row)
+        });
+
+        words
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #500](https://leetcode.cn/problems/keyboard-row/description/) · [LeetCode #500](https://leetcode.com/problems/keyboard-row/description/)。

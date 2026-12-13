@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-two-binary-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-two-binary-strings-equal/description/) · [源码文件](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-two-binary-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-two-binary-strings-equal/description/) | 源码：[JavaScript](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.js) · [Go](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.go) · [Rust](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3800 Minimum Cost to Make Two Binary Strings Equal.js](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.js)
 
 ```javascript
@@ -153,9 +155,65 @@ function minimumCost(s, t, flipCost, swapCost, crossCost) {
 }
 ```
 
+### Go
+
+> 源码：[3800 Minimum Cost to Make Two Binary Strings Equal.go](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-two-binary-strings-equal/description/
+
+func minimumCost(s string, t string, flipCost int, swapCost int, crossCost int) int64 {
+	var diff [2]int64
+	n := len(s)
+	for i := 0; i < n; i++ {
+		if s[i] != t[i] {
+			diff[s[i]-'0']++
+		}
+	}
+
+	ans := (diff[0] + diff[1]) * int64(flipCost)
+
+	mx := max(diff[0], diff[1])
+	mn := min(diff[0], diff[1])
+	ans = min(ans, mn*int64(swapCost)+(mx-mn)*int64(flipCost))
+
+	avg := (mx + mn) / 2
+	ans = min(ans, (avg-mn)*int64(crossCost)+avg*int64(swapCost)+(mx+mn-avg*2)*int64(flipCost))
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3800 Minimum Cost to Make Two Binary Strings Equal.rs](./3800%20Minimum%20Cost%20to%20Make%20Two%20Binary%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-two-binary-strings-equal/description/
+
+impl Solution {
+    pub fn minimum_cost(s: String, t: String, flip_cost: i32, swap_cost: i32, cross_cost: i32) -> i64 {
+        let mut diff = [0i64; 2];
+        for (a, b) in s.bytes().zip(t.bytes()) {
+            if a != b {
+                diff[(a - b'0') as usize] += 1;
+            }
+        }
+        let (fc, sc, cc) = (flip_cost as i64, swap_cost as i64, cross_cost as i64);
+        let mut ans = (diff[0] + diff[1]) * fc;
+        let mx = diff[0].max(diff[1]);
+        let mn = diff[0].min(diff[1]);
+        ans = ans.min(mn * sc + (mx - mn) * fc);
+        let avg = (mx + mn) / 2;
+        ans = ans.min((avg - mn) * cc + avg * sc + (mx + mn - avg * 2) * fc);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3800](https://leetcode.cn/problems/minimum-cost-to-make-two-binary-strings-equal/description/) · [LeetCode #3800](https://leetcode.com/problems/minimum-cost-to-make-two-binary-strings-equal/description/)。

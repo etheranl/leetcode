@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-xor-sum-of-all-pairs-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/description/) · [源码文件](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-xor-sum-of-all-pairs-bitwise-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/description/) | 源码：[JavaScript](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.js) · [Go](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.go) · [Rust](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1835 Find XOR Sum of All Pairs Bitwise AND.js](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.js)
 
 ```javascript
@@ -136,9 +138,47 @@ function getXORSum(arr1, arr2) {
 }
 ```
 
+### Go
+
+> 源码：[1835 Find XOR Sum of All Pairs Bitwise AND.go](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/description/
+
+func getXORSum(arr1 []int, arr2 []int) int {
+	var a, b int
+	for _, v := range arr1 {
+		a ^= v
+	}
+	for _, v := range arr2 {
+		b ^= v
+	}
+	return a & b
+}
+```
+
+### Rust
+
+> 源码：[1835 Find XOR Sum of All Pairs Bitwise AND.rs](./1835%20Find%20XOR%20Sum%20of%20All%20Pairs%20Bitwise%20AND.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/description/
+
+impl Solution {
+    fn fold_xor(arr: &[i32]) -> i32 {
+        arr.iter().fold(0, |result, x| result ^ x)
+    }
+
+    pub fn get_xor_sum(arr1: Vec<i32>, arr2: Vec<i32>) -> i32 {
+        Self::fold_xor(&arr1) & Self::fold_xor(&arr2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1835](https://leetcode.cn/problems/find-xor-sum-of-all-pairs-bitwise-and/description/) · [LeetCode #1835](https://leetcode.com/problems/find-xor-sum-of-all-pairs-bitwise-and/description/)。

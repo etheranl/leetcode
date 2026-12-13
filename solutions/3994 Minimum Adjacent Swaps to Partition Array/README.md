@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-partition-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-partition-array/description/) · [源码文件](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-partition-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-partition-array/description/) | 源码：[JavaScript](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.js) · [Go](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.go) · [Rust](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3994 Minimum Adjacent Swaps to Partition Array.js](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.js)
 
 ```javascript
@@ -157,10 +159,103 @@ var minAdjacentSwaps = function(nums, a, b) {
 };
 ```
 
+### Go
+
+> 源码：[3994 Minimum Adjacent Swaps to Partition Array.go](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-partition-array/description/
+
+// 模板来源 https://leetcode.cn/discuss/post/3583665/
+type fenwick []int
+
+// a[i] 增加 val
+// 1 <= i <= n
+// 时间复杂度 O(log n)
+func (f fenwick) update(i int, val int) {
+	for ; i < len(f); i += i & -i {
+		f[i] += val
+	}
+}
+
+// 求前缀和 a[1] + ... + a[i]
+// 1 <= i <= n
+// 时间复杂度 O(log n)
+func (f fenwick) pre(i int) (res int) {
+	for ; i > 0; i &= i - 1 {
+		res += f[i]
+	}
+	return
+}
+
+// 求区间和 a[l] + ... + a[r]
+// 1 <= l <= r <= n
+// 时间复杂度 O(log n)
+func (f fenwick) query(l, r int) int {
+	return f.pre(r) - f.pre(l-1)
+}
+
+func minOperations(nums, locked []int, k int) (ans int) {
+	n := len(nums)
+	t := make(fenwick, n+1)
+	for i := 0; i < n; {
+		if nums[i] == i+1 { // nums[i] 已在正确位置上
+			i++
+			continue
+		}
+		mx := -1
+		for ; i < n && mx != i; i++ {
+			if locked[i] > 0 {
+				if k == 0 { // 无法解锁
+					return -1
+				}
+				k--
+				ans++
+			}
+			x := nums[i]
+			v := n + 1 - x
+			ans += t.pre(v) // x 与其左侧元素的逆序对个数
+			t.update(v, 1)
+			mx = max(mx, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3994 Minimum Adjacent Swaps to Partition Array.rs](./3994%20Minimum%20Adjacent%20Swaps%20to%20Partition%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-partition-array/description/
+
+impl Solution {
+    pub fn min_adjacent_swaps(nums: Vec<i32>, a: i32, b: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut result = 0i64;
+        let mut cnt1 = 0i64;
+        let mut cnt2 = 0i64;
+        for &x in &nums {
+            if x < a {
+                result = (result + cnt1 + cnt2) % MOD;
+            } else if x <= b {
+                cnt1 += 1;
+                result = (result + cnt2) % MOD;
+            } else {
+                cnt2 += 1;
+            }
+        }
+        result as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3994](https://leetcode.cn/problems/minimum-adjacent-swaps-to-partition-array/description/) · [LeetCode #3994](https://leetcode.com/problems/minimum-adjacent-swaps-to-partition-array/description/)。

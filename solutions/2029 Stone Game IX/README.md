@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`极小化极大`、`数组`、`数学`、`计数`、`博弈`、`Nim 游戏`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-ix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-ix/description/) · [源码文件](./2029%20Stone%20Game%20IX.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-ix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-ix/description/) | 源码：[JavaScript](./2029%20Stone%20Game%20IX.js) · [Go](./2029%20Stone%20Game%20IX.go) · [Rust](./2029%20Stone%20Game%20IX.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2029 Stone Game IX.js](./2029%20Stone%20Game%20IX.js)
 
 ```javascript
@@ -156,9 +158,62 @@ function stoneGameIX(stones) {
 }
 ```
 
+### Go
+
+> 源码：[2029 Stone Game IX.go](./2029%20Stone%20Game%20IX.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-ix/description/
+
+func stoneGameIX(stones []int) bool {
+	c1 := [3]int{}
+	for _, x := range stones {
+		c1[x%3]++
+	}
+	c2 := [3]int{c1[0], c1[2], c1[1]}
+	check := func(cnt [3]int) bool {
+		if cnt[1] == 0 {
+			return false
+		}
+		cnt[1]--
+		r := 1 + min(cnt[1], cnt[2])*2 + cnt[0]
+		if cnt[1] > cnt[2] {
+			cnt[1]--
+			r++
+		}
+		return r%2 == 1 && cnt[1] != cnt[2]
+	}
+	return check(c1) || check(c2)
+}
+```
+
+### Rust
+
+> 源码：[2029 Stone Game IX.rs](./2029%20Stone%20Game%20IX.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-ix/description/
+
+impl Solution {
+    pub fn stone_game_ix(stones: Vec<i32>) -> bool {
+        let mut counts = [0_u32; 3];
+
+        for stone in stones {
+            counts[usize::from(stone as u16 % 3)] += 1;
+        }
+
+        let [zero, one, two] = counts;
+        let (x, y) = if two < one { (two, one) } else { (one, two) };
+
+        if zero % 2 == 0 { x != 0 } else { y - x > 2 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2029](https://leetcode.cn/problems/stone-game-ix/description/) · [LeetCode #2029](https://leetcode.com/problems/stone-game-ix/description/)。

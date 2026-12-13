@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/) · [源码文件](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/) | 源码：[JavaScript](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.js) · [Go](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.go) · [Rust](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1744 Can You Eat Your Favorite Candy on Your Favorite Day.js](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.js)
 
 ```javascript
@@ -134,10 +136,80 @@ var canEat = function(candiesCount, queries) {
 };
 ```
 
+### Go
+
+> 源码：[1744 Can You Eat Your Favorite Candy on Your Favorite Day.go](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/
+
+func canEat(candiesCount []int, queries [][]int) (ans []bool) {
+	n := len(candiesCount)
+	s := make([]int, n+1)
+	for i, v := range candiesCount {
+		s[i+1] = s[i] + v
+	}
+	for _, q := range queries {
+		t, day, mx := q[0], q[1], q[2]
+		least, most := day, (day+1)*mx
+		ans = append(ans, least < s[t+1] && most > s[t])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1744 Can You Eat Your Favorite Candy on Your Favorite Day.rs](./1744%20Can%20You%20Eat%20Your%20Favorite%20Candy%20on%20Your%20Favorite%20Day.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/
+
+impl Solution {
+    fn interval_overlaps(left: (u32, u32), right: (u32, u32)) -> bool {
+        left.0 <= right.1 && left.1 >= right.0
+    }
+
+    pub fn can_eat(candies_count: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let mut candy_sums = candies_count;
+        let mut sum = 0;
+
+        for target in &mut candy_sums {
+            sum += *target;
+            *target = sum;
+        }
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [favorite_type, favorite_day, daily_cap] = query.try_into().ok().unwrap();
+                let favorite_type = favorite_type.cast_unsigned() as usize;
+                let favorite_day = favorite_day.cast_unsigned() as usize;
+                let daily_cap = daily_cap.cast_unsigned();
+                let left_sum = candy_sums
+                    .get(favorite_type.wrapping_sub(1))
+                    .copied()
+                    .unwrap_or(0)
+                    .cast_unsigned();
+
+                Self::interval_overlaps(
+                    (
+                        left_sum.saturating_sub(daily_cap - 1),
+                        candy_sums[favorite_type].cast_unsigned() - 1,
+                    ),
+                    (favorite_day as _, daily_cap.saturating_mul(favorite_day as _)),
+                )
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1744](https://leetcode.cn/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/) · [LeetCode #1744](https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/description/)。

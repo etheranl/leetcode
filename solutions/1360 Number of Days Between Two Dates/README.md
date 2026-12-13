@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-days-between-two-dates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-days-between-two-dates/description/) · [源码文件](./1360%20Number%20of%20Days%20Between%20Two%20Dates.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-days-between-two-dates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-days-between-two-dates/description/) | 源码：[JavaScript](./1360%20Number%20of%20Days%20Between%20Two%20Dates.js) · [Go](./1360%20Number%20of%20Days%20Between%20Two%20Dates.go) · [Rust](./1360%20Number%20of%20Days%20Between%20Two%20Dates.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1360 Number of Days Between Two Dates.js](./1360%20Number%20of%20Days%20Between%20Two%20Dates.js)
 
 ```javascript
@@ -130,9 +132,100 @@ function calcDays(date) {
 }
 ```
 
+### Go
+
+> 源码：[1360 Number of Days Between Two Dates.go](./1360%20Number%20of%20Days%20Between%20Two%20Dates.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-days-between-two-dates/description/
+
+func daysBetweenDates(date1 string, date2 string) int {
+	return abs(calcDays(date1) - calcDays(date2))
+}
+
+func isLeapYear(year int) bool {
+	return year%4 == 0 && (year%100 != 0 || year%400 == 0)
+}
+
+func daysInMonth(year, month int) int {
+	days := [12]int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	if isLeapYear(year) {
+		days[1] = 29
+	}
+	return days[month-1]
+}
+
+func calcDays(date string) int {
+	year, _ := strconv.Atoi(date[:4])
+	month, _ := strconv.Atoi(date[5:7])
+	day, _ := strconv.Atoi(date[8:])
+	days := 0
+	for y := 1971; y < year; y++ {
+		days += 365
+		if isLeapYear(y) {
+			days++
+		}
+	}
+	for m := 1; m < month; m++ {
+		days += daysInMonth(year, m)
+	}
+	days += day
+	return days
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1360 Number of Days Between Two Dates.rs](./1360%20Number%20of%20Days%20Between%20Two%20Dates.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-days-between-two-dates/description/
+
+impl Solution {
+    fn parse_date(date: &str) -> u32 {
+        static COMMON_YEAR_DAYS: [u32; 11] = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304];
+        static LEAP_YEAR_DAYS: [u32; 11] = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305];
+
+        let [y1, y2, y3, y4, _, m1, m2, _, d1, d2] = date.as_bytes().try_into().ok().unwrap();
+
+        let year =
+            1000 * u32::from(y1) + 100 * u32::from(y2) + 10 * u32::from(y3) + u32::from(y4) - u32::from(b'0') * 1111;
+
+        let month = 10 * u32::from(m1) + u32::from(m2) - (u32::from(b'0') * 11 + 1);
+        let day = 10 * u32::from(d1) + u32::from(d2) - (u32::from(b'0') * 11 + 1);
+        let leap_years_before_this_year = year.div_ceil(4) - year.div_ceil(100) + year.div_ceil(400);
+        let days_before_this_year = 365 * year + leap_years_before_this_year;
+        let is_this_year_leap_year = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+
+        let days_before_this_month = if is_this_year_leap_year {
+            LEAP_YEAR_DAYS.get(month as usize).copied().unwrap_or(335)
+        } else {
+            COMMON_YEAR_DAYS.get(month as usize).copied().unwrap_or(334)
+        };
+
+        days_before_this_year + days_before_this_month + day
+    }
+
+    pub fn days_between_dates(date1: String, date2: String) -> i32 {
+        let date1 = Self::parse_date(&date1);
+        let date2 = Self::parse_date(&date2);
+
+        date1.abs_diff(date2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1360](https://leetcode.cn/problems/number-of-days-between-two-dates/description/) · [LeetCode #1360](https://leetcode.com/problems/number-of-days-between-two-dates/description/)。

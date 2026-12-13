@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`数学`、`动态规划`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-sequences-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sequences-to-k/description/) · [源码文件](./3850%20Count%20Sequences%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-sequences-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-sequences-to-k/description/) | 源码：[JavaScript](./3850%20Count%20Sequences%20to%20K.js) · [Go](./3850%20Count%20Sequences%20to%20K.go) · [Rust](./3850%20Count%20Sequences%20to%20K.rs)
 
 ## 题目描述
 
@@ -228,6 +228,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3850 Count Sequences to K.js](./3850%20Count%20Sequences%20to%20K.js)
 
 ```javascript
@@ -270,9 +272,118 @@ function countSequences(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3850 Count Sequences to K.go](./3850%20Count%20Sequences%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-sequences-to-k/description/
+
+func countSequences(nums []int, k int64) int {
+	n := len(nums)
+	type state struct {
+		i int
+		p int64
+		q int64
+	}
+	f := make(map[state]int)
+
+	var gcd func(int64, int64) int64
+	gcd = func(a, b int64) int64 {
+		for b != 0 {
+			a, b = b, a%b
+		}
+		return a
+	}
+
+	var dfs func(int, int64, int64) int
+	dfs = func(i int, p int64, q int64) int {
+		if i == n {
+			if p == k && q == 1 {
+				return 1
+			}
+			return 0
+		}
+
+		key := state{i, p, q}
+		if v, ok := f[key]; ok {
+			return v
+		}
+
+		res := dfs(i+1, p, q)
+
+		x := int64(nums[i])
+
+		g1 := gcd(p*x, q)
+		res += dfs(i+1, (p*x)/g1, q/g1)
+
+		g2 := gcd(p, q*x)
+		res += dfs(i+1, p/g2, (q*x)/g2)
+
+		f[key] = res
+		return res
+	}
+
+	return dfs(0, 1, 1)
+}
+```
+
+### Rust
+
+> 源码：[3850 Count Sequences to K.rs](./3850%20Count%20Sequences%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-sequences-to-k/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_sequences(nums: Vec<i32>, k: i64) -> i32 {
+        fn gcd(mut a: i64, mut b: i64) -> i64 {
+            while b != 0 {
+                let r = a % b;
+                a = b;
+                b = r;
+            }
+            a.abs()
+        }
+
+        fn dfs(
+            i: usize,
+            p: i64,
+            q: i64,
+            nums: &[i32],
+            k: i64,
+            memo: &mut HashMap<(usize, i64, i64), i32>,
+        ) -> i32 {
+            if i == nums.len() {
+                return i32::from(p == k && q == 1);
+            }
+            if let Some(&v) = memo.get(&(i, p, q)) {
+                return v;
+            }
+            let x = nums[i] as i64;
+            let mut res = dfs(i + 1, p, q, nums, k, memo);
+
+            let g1 = gcd(x, q);
+            res += dfs(i + 1, p * (x / g1), q / g1, nums, k, memo);
+
+            let g2 = gcd(p, x);
+            res += dfs(i + 1, p / g2, q * (x / g2), nums, k, memo);
+
+            memo.insert((i, p, q), res);
+            res
+        }
+
+        let mut memo = HashMap::new();
+        dfs(0, 1, 1, &nums, k, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3850](https://leetcode.cn/problems/count-sequences-to-k/description/) · [LeetCode #3850](https://leetcode.com/problems/count-sequences-to-k/description/)。

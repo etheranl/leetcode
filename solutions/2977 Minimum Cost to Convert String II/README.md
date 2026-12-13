@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`字典树`、`数组`、`字符串`、`动态规划`、`最短路`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-ii/description/) · [源码文件](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-convert-string-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-convert-string-ii/description/) | 源码：[JavaScript](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.js) · [Go](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.go) · [Rust](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2977 Minimum Cost to Convert String II.js](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.js)
 
 ```javascript
@@ -249,9 +251,245 @@ function minimumCost(source, target, original, changed, cost) {
 }
 ```
 
+### Go
+
+> 源码：[2977 Minimum Cost to Convert String II.go](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-ii/description/
+
+type Node struct {
+	children [26]*Node
+	v        int
+}
+
+func newNode() *Node {
+	return &Node{v: -1}
+}
+
+func minimumCost(source string, target string, original []string, changed []string, cost []int) int64 {
+	inf := 1 << 60
+	root := newNode()
+	idx := 0
+	m := len(cost)
+	g := make([][]int, m<<1)
+	for i := range g {
+		g[i] = make([]int, m<<1)
+		for j := range g[i] {
+			g[i][j] = inf
+		}
+		g[i][i] = 0
+	}
+	insert := func(w string) int {
+		node := root
+		for _, c := range w {
+			i := c - 'a'
+			if node.children[i] == nil {
+				node.children[i] = newNode()
+			}
+			node = node.children[i]
+		}
+		if node.v < 0 {
+			node.v = idx
+			idx++
+		}
+		return node.v
+	}
+	for i := range original {
+		x := insert(original[i])
+		y := insert(changed[i])
+		g[x][y] = min(g[x][y], cost[i])
+	}
+	for k := 0; k < idx; k++ {
+		for i := 0; i < idx; i++ {
+			if g[i][k] >= inf {
+				continue
+			}
+			for j := 0; j < idx; j++ {
+				g[i][j] = min(g[i][j], g[i][k]+g[k][j])
+			}
+		}
+	}
+	n := len(source)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] >= 0 {
+			return f[i]
+		}
+		f[i] = inf
+		if source[i] == target[i] {
+			f[i] = dfs(i + 1)
+		}
+		p, q := root, root
+		for j := i; j < n; j++ {
+			p = p.children[source[j]-'a']
+			q = q.children[target[j]-'a']
+			if p == nil || q == nil {
+				break
+			}
+			if p.v < 0 || q.v < 0 {
+				continue
+			}
+			f[i] = min(f[i], dfs(j+1)+g[p.v][q.v])
+		}
+		return f[i]
+	}
+	ans := dfs(0)
+	if ans >= inf {
+		ans = -1
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2977 Minimum Cost to Convert String II.rs](./2977%20Minimum%20Cost%20to%20Convert%20String%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-convert-string-ii/description/
+
+use std::cmp::min;
+
+struct Node {
+    children: [Option<Box<Node>>; 26],
+    v: i32,
+}
+
+impl Node {
+    fn new() -> Self {
+        Self {
+            children: std::array::from_fn(|_| None),
+            v: -1,
+        }
+    }
+}
+
+impl Solution {
+    pub fn minimum_cost(
+        source: String,
+        target: String,
+        original: Vec<String>,
+        changed: Vec<String>,
+        cost: Vec<i32>,
+    ) -> i64 {
+        let inf: i64 = 1 << 60;
+        let mut root = Box::new(Node::new());
+        let mut idx: usize = 0;
+        let m = cost.len();
+        let n = m << 1;
+
+        let mut g = vec![vec![inf; n]; n];
+        for i in 0..n {
+            g[i][i] = 0;
+        }
+
+        let mut insert = |w: &str, root: &mut Box<Node>, idx: &mut usize| -> usize {
+            let mut node: &mut Box<Node> = root;
+            for c in w.bytes() {
+                let i = (c - b'a') as usize;
+                if node.children[i].is_none() {
+                    node.children[i] = Some(Box::new(Node::new()));
+                }
+                node = node.children[i].as_mut().unwrap();
+            }
+            if node.v < 0 {
+                node.v = *idx as i32;
+                *idx += 1;
+            }
+            node.v as usize
+        };
+
+        for i in 0..m {
+            let x = insert(&original[i], &mut root, &mut idx);
+            let y = insert(&changed[i], &mut root, &mut idx);
+            g[x][y] = min(g[x][y], cost[i] as i64);
+        }
+
+        for k in 0..idx {
+            for i in 0..idx {
+                if g[i][k] >= inf {
+                    continue;
+                }
+                for j in 0..idx {
+                    let v = g[i][k] + g[k][j];
+                    if v < g[i][j] {
+                        g[i][j] = v;
+                    }
+                }
+            }
+        }
+
+        let s = source.into_bytes();
+        let t = target.into_bytes();
+        let len = s.len();
+        let mut f: Vec<Option<i64>> = vec![None; len];
+
+        fn dfs(
+            i: usize,
+            s: &[u8],
+            t: &[u8],
+            root: &Box<Node>,
+            g: &Vec<Vec<i64>>,
+            f: &mut Vec<Option<i64>>,
+            inf: i64,
+        ) -> i64 {
+            if i >= s.len() {
+                return 0;
+            }
+            if let Some(v) = f[i] {
+                return v;
+            }
+            let mut res = if s[i] == t[i] {
+                dfs(i + 1, s, t, root, g, f, inf)
+            } else {
+                inf
+            };
+            let mut p: Option<&Box<Node>> = Some(root);
+            let mut q: Option<&Box<Node>> = Some(root);
+            for j in i..s.len() {
+                p = p.and_then(|x| x.children[(s[j] - b'a') as usize].as_ref());
+                q = q.and_then(|x| x.children[(t[j] - b'a') as usize].as_ref());
+                if p.is_none() || q.is_none() {
+                    break;
+                }
+                let pv = p.unwrap().v;
+                let qv = q.unwrap().v;
+                if pv < 0 || qv < 0 {
+                    continue;
+                }
+                let c = g[pv as usize][qv as usize];
+                if c < inf {
+                    let v = c + dfs(j + 1, s, t, root, g, f, inf);
+                    if v < res {
+                        res = v;
+                    }
+                }
+            }
+            f[i] = Some(res);
+            res
+        }
+
+        let ans = dfs(0, &s, &t, &root, &g, &mut f, inf);
+        if ans >= inf {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2977](https://leetcode.cn/problems/minimum-cost-to-convert-string-ii/description/) · [LeetCode #2977](https://leetcode.com/problems/minimum-cost-to-convert-string-ii/description/)。

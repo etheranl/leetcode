@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数组`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/movement-of-robots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/movement-of-robots/description/) · [源码文件](./2731%20Movement%20of%20Robots.js)
+> [力扣中文题面](https://leetcode.cn/problems/movement-of-robots/description/) · [LeetCode 英文题面](https://leetcode.com/problems/movement-of-robots/description/) | 源码：[JavaScript](./2731%20Movement%20of%20Robots.js) · [Go](./2731%20Movement%20of%20Robots.go) · [Rust](./2731%20Movement%20of%20Robots.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2731 Movement of Robots.js](./2731%20Movement%20of%20Robots.js)
 
 ```javascript
@@ -151,9 +153,71 @@ function sumDistance(nums, s, d) {
 }
 ```
 
+### Go
+
+> 源码：[2731 Movement of Robots.go](./2731%20Movement%20of%20Robots.go)
+
+```go
+// @desc see:https://leetcode.com/problems/movement-of-robots/description/
+
+func sumDistance(nums []int, s string, d int) (ans int) {
+	for i, c := range s {
+		if c == 'R' {
+			nums[i] += d
+		} else {
+			nums[i] -= d
+		}
+	}
+	sort.Ints(nums)
+	sum := 0
+	const mod int = 1e9 + 7
+	for i, x := range nums {
+		ans = (ans + i*x - sum) % mod
+		sum += x
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2731 Movement of Robots.rs](./2731%20Movement%20of%20Robots.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/movement-of-robots/description/
+
+impl Solution {
+    pub fn sum_distance(nums: Vec<i32>, s: String, d: i32) -> i32 {
+        const MODULUS: u64 = 1_000_000_007;
+
+        let mut nums = nums.into_iter().map(i64::from).collect::<Box<_>>();
+
+        nums.iter_mut()
+            .zip(s.into_bytes())
+            .for_each(|(num, distance)| *num += if distance == b'L' { -i64::from(d) } else { i64::from(d) });
+
+        nums.sort_unstable();
+
+        let mut prev = 0;
+        let mut result = 0_u64;
+        let mut prev_sum = 0;
+
+        (0..).zip(&nums).for_each(|(count, &num)| {
+            prev_sum = (prev_sum + (num - prev).cast_unsigned() * count) % MODULUS;
+            prev = num;
+            result += prev_sum;
+            result = result.checked_sub(MODULUS).unwrap_or(result);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2731](https://leetcode.cn/problems/movement-of-robots/description/) · [LeetCode #2731](https://leetcode.com/problems/movement-of-robots/description/)。

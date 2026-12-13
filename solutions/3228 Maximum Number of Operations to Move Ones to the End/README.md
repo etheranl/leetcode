@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/) · [源码文件](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/) | 源码：[JavaScript](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.js) · [Go](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.go) · [Rust](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3228 Maximum Number of Operations to Move Ones to the End.js](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.js)
 
 ```javascript
@@ -137,9 +139,54 @@ function maxOperations(s) {
 }
 ```
 
+### Go
+
+> 源码：[3228 Maximum Number of Operations to Move Ones to the End.go](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/
+
+func maxOperations(s string) (ans int) {
+	cnt := 0
+	for i, c := range s {
+		if c == '1' {
+			cnt++
+		} else if i > 0 && s[i-1] == '1' {
+			ans += cnt
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3228 Maximum Number of Operations to Move Ones to the End.rs](./3228%20Maximum%20Number%20of%20Operations%20to%20Move%20Ones%20to%20the%20End.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/
+
+impl Solution {
+    pub fn max_operations(s: String) -> i32 {
+        let mut ans = 0;
+        let mut cnt = 0;
+        let n = s.len();
+        let bytes = s.as_bytes();
+        for i in 0..n {
+            if bytes[i] == b'1' {
+                cnt += 1;
+            } else if i > 0 && bytes[i - 1] == b'1' {
+                ans += cnt;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3228](https://leetcode.cn/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/) · [LeetCode #3228](https://leetcode.com/problems/maximum-number-of-operations-to-move-ones-to-the-end/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/) · [源码文件](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/) | 源码：[JavaScript](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.js) · [Go](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.go) · [Rust](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3396 Minimum Number of Operations to Make Elements in Array Distinct.js](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.js)
 
 ```javascript
@@ -147,9 +149,50 @@ function minimumOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3396 Minimum Number of Operations to Make Elements in Array Distinct.go](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/
+
+func minimumOperations(nums []int) int {
+	s := map[int]bool{}
+	for i := len(nums) - 1; i >= 0; i-- {
+		if s[nums[i]] {
+			return i/3 + 1
+		}
+		s[nums[i]] = true
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3396 Minimum Number of Operations to Make Elements in Array Distinct.rs](./3396%20Minimum%20Number%20of%20Operations%20to%20Make%20Elements%20in%20Array%20Distinct.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn minimum_operations(nums: Vec<i32>) -> i32 {
+        let mut s = HashSet::new();
+        for i in (0..nums.len()).rev() {
+            if !s.insert(nums[i]) {
+                return (i / 3) as i32 + 1;
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3396](https://leetcode.cn/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/) · [LeetCode #3396](https://leetcode.com/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/description/)。

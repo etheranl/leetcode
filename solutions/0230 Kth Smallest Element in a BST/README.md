@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-element-in-a-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-element-in-a-bst/description/) · [源码文件](./230%20Kth%20Smallest%20Element%20in%20a%20BST.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-smallest-element-in-a-bst/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-smallest-element-in-a-bst/description/) | 源码：[JavaScript](./230%20Kth%20Smallest%20Element%20in%20a%20BST.js) · [Go](./230%20Kth%20Smallest%20Element%20in%20a%20BST.go) · [Rust](./230%20Kth%20Smallest%20Element%20in%20a%20BST.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[230 Kth Smallest Element in a BST.js](./230%20Kth%20Smallest%20Element%20in%20a%20BST.js)
 
 ```javascript
@@ -112,9 +114,92 @@ var kthSmallest = function (root, k) {
 };
 ```
 
+### Go
+
+> 源码：[230 Kth Smallest Element in a BST.go](./230%20Kth%20Smallest%20Element%20in%20a%20BST.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-smallest-element-in-a-bst/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func kthSmallest(root *TreeNode, k int) int {
+	stk := []*TreeNode{}
+	for root != nil || len(stk) > 0 {
+		if root != nil {
+			stk = append(stk, root)
+			root = root.Left
+		} else {
+			root = stk[len(stk)-1]
+			stk = stk[:len(stk)-1]
+			k--
+			if k == 0 {
+				return root.Val
+			}
+			root = root.Right
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[230 Kth Smallest Element in a BST.rs](./230%20Kth%20Smallest%20Element%20in%20a%20BST.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-smallest-element-in-a-bst/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: Option<Rc<RefCell<TreeNode>>>, res: &mut Vec<i32>, k: usize) {
+        if let Some(node) = root {
+            let mut node = node.borrow_mut();
+            Self::dfs(node.left.take(), res, k);
+            res.push(node.val);
+            if res.len() >= k {
+                return;
+            }
+            Self::dfs(node.right.take(), res, k);
+        }
+    }
+    pub fn kth_smallest(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i32 {
+        let k = k as usize;
+        let mut res: Vec<i32> = Vec::with_capacity(k);
+        Self::dfs(root, &mut res, k);
+        res[k - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #230](https://leetcode.cn/problems/kth-smallest-element-in-a-bst/description/) · [LeetCode #230](https://leetcode.com/problems/kth-smallest-element-in-a-bst/description/)。

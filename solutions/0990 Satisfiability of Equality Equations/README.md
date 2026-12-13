@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/satisfiability-of-equality-equations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/satisfiability-of-equality-equations/description/) · [源码文件](./990%20Satisfiability%20of%20Equality%20Equations.js)
+> [力扣中文题面](https://leetcode.cn/problems/satisfiability-of-equality-equations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/satisfiability-of-equality-equations/description/) | 源码：[JavaScript](./990%20Satisfiability%20of%20Equality%20Equations.js) · [Go](./990%20Satisfiability%20of%20Equality%20Equations.go) · [Rust](./990%20Satisfiability%20of%20Equality%20Equations.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[990 Satisfiability of Equality Equations.js](./990%20Satisfiability%20of%20Equality%20Equations.js)
 
 ```javascript
@@ -141,9 +143,133 @@ function equationsPossible(equations) {
 }
 ```
 
+### Go
+
+> 源码：[990 Satisfiability of Equality Equations.go](./990%20Satisfiability%20of%20Equality%20Equations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/satisfiability-of-equality-equations/description/
+
+func equationsPossible(equations []string) bool {
+	p := make([]int, 26)
+	for i := 1; i < 26; i++ {
+		p[i] = i
+	}
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, e := range equations {
+		a, b := int(e[0]-'a'), int(e[3]-'a')
+		if e[1] == '=' {
+			p[find(a)] = find(b)
+		}
+	}
+	for _, e := range equations {
+		a, b := int(e[0]-'a'), int(e[3]-'a')
+		if e[1] == '!' && find(a) == find(b) {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[990 Satisfiability of Equality Equations.rs](./990%20Satisfiability%20of%20Equality%20Equations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/satisfiability-of-equality-equations/description/
+
+use std::collections::VecDeque;
+use std::iter;
+
+impl Solution {
+    fn iter_bitmap(mut map: u32) -> impl Iterator<Item = u8> {
+        iter::from_fn(move || {
+            (map != 0).then(|| {
+                let result = map.trailing_zeros() as _;
+
+                map &= map - 1;
+
+                result
+            })
+        })
+    }
+
+    pub fn equations_possible(equations: Vec<String>) -> bool {
+        let mut nodes = 0_u32;
+        let mut graph = [0_u32; 26];
+        let mut not_equals = Vec::new();
+
+        for equation in &equations {
+            let [lhs, operator, _, rhs] = equation.as_bytes().try_into().unwrap();
+            let (lhs, rhs) = (lhs - b'a', rhs - b'a');
+
+            if operator == b'=' {
+                graph[usize::from(lhs)] |= 1 << rhs;
+                graph[usize::from(rhs)] |= 1 << lhs;
+                nodes |= 1 << lhs;
+                nodes |= 1 << rhs;
+            } else {
+                if lhs == rhs {
+                    return false;
+                }
+
+                not_equals.push((lhs, rhs));
+            }
+        }
+
+        let mut queue = VecDeque::new();
+        let mut components = [0_u8; 26];
+        let mut i = 0;
+
+        for mut node in Self::iter_bitmap(nodes) {
+            if let component @ 0 = &mut components[usize::from(node)] {
+                i += 1;
+
+                *component = i;
+
+                loop {
+                    for next in Self::iter_bitmap(graph[usize::from(node)]) {
+                        if let neighbor_component @ 0 = &mut components[usize::from(next)] {
+                            *neighbor_component = i;
+
+                            queue.push_back(next);
+                        }
+                    }
+
+                    if let Some(next) = queue.pop_front() {
+                        node = next;
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        for (lhs, rhs) in not_equals {
+            let lhs_component = components[usize::from(lhs)];
+            let rhs_component = components[usize::from(rhs)];
+
+            if lhs_component != 0 && rhs_component != 0 && lhs_component == rhs_component {
+                return false;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #990](https://leetcode.cn/problems/satisfiability-of-equality-equations/description/) · [LeetCode #990](https://leetcode.com/problems/satisfiability-of-equality-equations/description/)。

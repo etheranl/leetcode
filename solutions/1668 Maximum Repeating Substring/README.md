@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-repeating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-repeating-substring/description/) · [源码文件](./1668%20Maximum%20Repeating%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-repeating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-repeating-substring/description/) | 源码：[JavaScript](./1668%20Maximum%20Repeating%20Substring.js) · [Go](./1668%20Maximum%20Repeating%20Substring.go) · [Rust](./1668%20Maximum%20Repeating%20Substring.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1668 Maximum Repeating Substring.js](./1668%20Maximum%20Repeating%20Substring.js)
 
 ```javascript
@@ -105,9 +107,56 @@ function maxRepeating(sequence, word) {
 }
 ```
 
+### Go
+
+> 源码：[1668 Maximum Repeating Substring.go](./1668%20Maximum%20Repeating%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-repeating-substring/description/
+
+func maxRepeating(sequence string, word string) int {
+	for k := len(sequence) / len(word); k > 0; k-- {
+		if strings.Contains(sequence, strings.Repeat(word, k)) {
+			return k
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[1668 Maximum Repeating Substring.rs](./1668%20Maximum%20Repeating%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-repeating-substring/description/
+
+impl Solution {
+    pub fn max_repeating(sequence: String, word: String) -> i32 {
+        let n = sequence.len();
+        let m = word.len();
+        if n < m {
+            return 0;
+        }
+        let mut dp = vec![0; n - m + 1];
+        for i in 0..=n - m {
+            let s = &sequence[i..i + m];
+            if s == word {
+                dp[i] = (if (i as i32) - (m as i32) < 0 {
+                    0
+                } else {
+                    dp[i - m]
+                }) + 1;
+            }
+        }
+        *dp.iter().max().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1668](https://leetcode.cn/problems/maximum-repeating-substring/description/) · [LeetCode #1668](https://leetcode.com/problems/maximum-repeating-substring/description/)。

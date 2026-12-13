@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-peak-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-peak-element/description/) · [源码文件](./162%20Find%20Peak%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-peak-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-peak-element/description/) | 源码：[JavaScript](./162%20Find%20Peak%20Element.js) · [Go](./162%20Find%20Peak%20Element.go) · [Rust](./162%20Find%20Peak%20Element.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[162 Find Peak Element.js](./162%20Find%20Peak%20Element.js)
 
 ```javascript
@@ -111,9 +113,60 @@ var findPeakElement = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[162 Find Peak Element.go](./162%20Find%20Peak%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-peak-element/description/
+
+func findPeakElement(nums []int) int {
+	left, right := 0, len(nums)-1
+	for left < right {
+		mid := (left + right) >> 1
+		if nums[mid] > nums[mid+1] {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left
+}
+```
+
+### Rust
+
+> 源码：[162 Find Peak Element.rs](./162%20Find%20Peak%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-peak-element/description/
+
+impl Solution {
+    pub fn find_peak_element(nums: Vec<i32>) -> i32 {
+        let mut start = 0;
+        let mut length = nums.len();
+
+        while length > 1 {
+            let half = length / 2;
+            let middle = start + half;
+
+            if nums[middle - 1] < nums[middle] {
+                start = middle;
+                length -= half;
+            } else {
+                length = half;
+            }
+        }
+
+        start as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #162](https://leetcode.cn/problems/find-peak-element/description/) · [LeetCode #162](https://leetcode.com/problems/find-peak-element/description/)。

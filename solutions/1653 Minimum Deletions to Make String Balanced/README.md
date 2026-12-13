@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-string-balanced/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-string-balanced/description/) · [源码文件](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-to-make-string-balanced/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-to-make-string-balanced/description/) | 源码：[JavaScript](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.js) · [Go](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.go) · [Rust](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1653 Minimum Deletions to Make String Balanced.js](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.js)
 
 ```javascript
@@ -149,9 +151,60 @@ var minimumDeletions = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1653 Minimum Deletions to Make String Balanced.go](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-string-balanced/description/
+
+func minimumDeletions(s string) int {
+	n := len(s)
+	f := make([]int, n+1)
+	b := 0
+	for i, c := range s {
+		i++
+		if c == 'b' {
+			f[i] = f[i-1]
+			b++
+		} else {
+			f[i] = min(f[i-1]+1, b)
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[1653 Minimum Deletions to Make String Balanced.rs](./1653%20Minimum%20Deletions%20to%20Make%20String%20Balanced.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-to-make-string-balanced/description/
+
+impl Solution {
+    pub fn minimum_deletions(s: String) -> i32 {
+        let mut min_deletions_a = 0_u32;
+        let mut min_deletions_b = 0_u32;
+
+        for c in s.bytes() {
+            if c == b'a' {
+                min_deletions_b += 1;
+            } else {
+                min_deletions_b = min_deletions_b.min(min_deletions_a);
+                min_deletions_a += 1;
+            }
+        }
+
+        min_deletions_a.min(min_deletions_b) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1653](https://leetcode.cn/problems/minimum-deletions-to-make-string-balanced/description/) · [LeetCode #1653](https://leetcode.com/problems/minimum-deletions-to-make-string-balanced/description/)。

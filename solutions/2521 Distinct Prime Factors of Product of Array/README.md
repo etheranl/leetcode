@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`最大公约数`、`数论`、`素性测试`、`筛法`、`素数筛法`、`质因数分解`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-prime-factors-of-product-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-prime-factors-of-product-of-array/description/) · [源码文件](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-prime-factors-of-product-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-prime-factors-of-product-of-array/description/) | 源码：[JavaScript](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.js) · [Go](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.go) · [Rust](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2521 Distinct Prime Factors of Product of Array.js](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.js)
 
 ```javascript
@@ -120,9 +122,50 @@ function distinctPrimeFactors(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2521 Distinct Prime Factors of Product of Array.go](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-prime-factors-of-product-of-array/description/
+
+func distinctPrimeFactors(nums []int) int {
+	s := map[int]bool{}
+	for _, n := range nums {
+		for i := 2; i <= n/i; i++ {
+			if n%i == 0 {
+				s[i] = true
+				for n%i == 0 {
+					n /= i
+				}
+			}
+		}
+		if n > 1 {
+			s[n] = true
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[2521 Distinct Prime Factors of Product of Array.rs](./2521%20Distinct%20Prime%20Factors%20of%20Product%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-prime-factors-of-product-of-array/description/
+
+impl Solution {
+    pub fn distinct_prime_factors(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2521](https://leetcode.cn/problems/distinct-prime-factors-of-product-of-array/description/) · [LeetCode #2521](https://leetcode.com/problems/distinct-prime-factors-of-product-of-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/) · [源码文件](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/) | 源码：[JavaScript](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.js) · [Go](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.go) · [Rust](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1269 Number of Ways to Stay in the Same Place After Some Steps.js](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.js)
 
 ```javascript
@@ -154,9 +156,91 @@ function numWays(steps, arrLen) {
 }
 ```
 
+### Go
+
+> 源码：[1269 Number of Ways to Stay in the Same Place After Some Steps.go](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/
+
+func numWays(steps int, arrLen int) int {
+	const mod int = 1e9 + 7
+	f := make([][]int, steps)
+	for i := range f {
+		f[i] = make([]int, steps+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) (ans int) {
+		if i > j || i >= arrLen || i < 0 || j < 0 {
+			return 0
+		}
+		if i == 0 && j == 0 {
+			return 1
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		for k := -1; k <= 1; k++ {
+			ans += dfs(i+k, j-1)
+			ans %= mod
+		}
+		f[i][j] = ans
+		return
+	}
+	return dfs(0, steps)
+}
+```
+
+### Rust
+
+> 源码：[1269 Number of Ways to Stay in the Same Place After Some Steps.rs](./1269%20Number%20of%20Ways%20to%20Stay%20in%20the%20Same%20Place%20After%20Some%20Steps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/
+
+impl Solution {
+    pub fn num_ways(steps: i32, arr_len: i32) -> i32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        let add = |lhs: u32, rhs: u32| {
+            let candidate = lhs + rhs;
+
+            candidate.checked_sub(MODULUS).unwrap_or(candidate)
+        };
+
+        let steps = steps as usize;
+        let arr_len = arr_len as usize;
+        let mut cache = vec![0; steps.min(arr_len)];
+
+        cache[0] = 1;
+
+        for _ in 0..steps {
+            let mut prev_1 = 0;
+            let mut prev_2 = &mut 0;
+
+            for value in &mut cache {
+                let result = add(add(prev_1, *prev_2), *value);
+
+                prev_1 = *prev_2;
+                *prev_2 = result;
+                prev_2 = value;
+            }
+
+            *prev_2 = add(*prev_2, prev_1);
+        }
+
+        cache[0] as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1269](https://leetcode.cn/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/) · [LeetCode #1269](https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/description/)。

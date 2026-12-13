@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/) · [源码文件](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/) | 源码：[JavaScript](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.js) · [Go](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.go) · [Rust](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -173,6 +173,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3756 Concatenate Non-Zero Digits and Multiply by Sum II.js](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.js)
 
 ```javascript
@@ -213,9 +215,109 @@ function sumAndMultiply(s, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3756 Concatenate Non-Zero Digits and Multiply by Sum II.go](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/
+
+const (
+	mx        = 100001
+	mod int64 = 1000000007
+)
+
+var pow10 = func() []int64 {
+	p := make([]int64, mx)
+	p[0] = 1
+	for i := 1; i < mx; i++ {
+		p[i] = p[i-1] * 10 % mod
+	}
+	return p
+}()
+
+func sumAndMultiply(s string, queries [][]int) []int {
+	n := len(s)
+	sumD := make([]int, n+1)
+	cntN0 := make([]int, n+1)
+	p := make([]int64, n+1)
+
+	for i := 1; i <= n; i++ {
+		d := int64(s[i-1] - '0')
+		sumD[i] = sumD[i-1] + int(d)
+		cntN0[i] = cntN0[i-1]
+		if d > 0 {
+			cntN0[i]++
+			p[i] = (p[i-1]*10 + d) % mod
+		} else {
+			p[i] = p[i-1]
+		}
+	}
+
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		l, r := q[0], q[1]
+		n0 := cntN0[r+1] - cntN0[l]
+		sd := int64(sumD[r+1] - sumD[l])
+		x := (p[r+1] - p[l]*pow10[n0]%mod + mod) % mod
+		ans[i] = int(x * sd % mod)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3756 Concatenate Non-Zero Digits and Multiply by Sum II.rs](./3756%20Concatenate%20Non-Zero%20Digits%20and%20Multiply%20by%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/
+
+impl Solution {
+    pub fn sum_and_multiply(s: String, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        const MOD: i64 = 1_000_000_007;
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+
+        let mut pow10 = vec![1i64; n + 1];
+        for i in 1..=n {
+            pow10[i] = pow10[i - 1] * 10 % MOD;
+        }
+
+        let mut sum_d = vec![0i64; n + 1];
+        let mut cnt_n0 = vec![0usize; n + 1];
+        let mut p = vec![0i64; n + 1];
+
+        for i in 1..=n {
+            let d = (bytes[i - 1] - b'0') as i64;
+            sum_d[i] = sum_d[i - 1] + d;
+            cnt_n0[i] = cnt_n0[i - 1];
+            if d > 0 {
+                cnt_n0[i] += 1;
+                p[i] = (p[i - 1] * 10 + d) % MOD;
+            } else {
+                p[i] = p[i - 1];
+            }
+        }
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let l = q[0] as usize;
+                let r = q[1] as usize;
+                let n0 = cnt_n0[r + 1] - cnt_n0[l];
+                let sd = sum_d[r + 1] - sum_d[l];
+                let x = (p[r + 1] - p[l] * pow10[n0] % MOD + MOD) % MOD;
+                ((x * sd) % MOD) as i32
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3756](https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/) · [LeetCode #3756](https://leetcode.com/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/description/)。

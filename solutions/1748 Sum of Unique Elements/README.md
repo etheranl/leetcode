@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-unique-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-unique-elements/description/) · [源码文件](./1748%20Sum%20of%20Unique%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-unique-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-unique-elements/description/) | 源码：[JavaScript](./1748%20Sum%20of%20Unique%20Elements.js) · [Go](./1748%20Sum%20of%20Unique%20Elements.go) · [Rust](./1748%20Sum%20of%20Unique%20Elements.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1748 Sum of Unique Elements.js](./1748%20Sum%20of%20Unique%20Elements.js)
 
 ```javascript
@@ -103,9 +105,54 @@ function sumOfUnique(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1748 Sum of Unique Elements.go](./1748%20Sum%20of%20Unique%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-unique-elements/description/
+
+func sumOfUnique(nums []int) (ans int) {
+	cnt := [101]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x := 0; x < 101; x++ {
+		if cnt[x] == 1 {
+			ans += x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1748 Sum of Unique Elements.rs](./1748%20Sum%20of%20Unique%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-unique-elements/description/
+
+impl Solution {
+    pub fn sum_of_unique(nums: Vec<i32>) -> i32 {
+        let mut cnt = [0; 101];
+        for x in nums {
+            cnt[x as usize] += 1;
+        }
+        let mut ans = 0;
+        for x in 1..101 {
+            if cnt[x] == 1 {
+                ans += x;
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1748](https://leetcode.cn/problems/sum-of-unique-elements/description/) · [LeetCode #1748](https://leetcode.com/problems/sum-of-unique-elements/description/)。

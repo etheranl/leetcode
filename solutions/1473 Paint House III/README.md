@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/paint-house-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house-iii/description/) · [源码文件](./1473%20Paint%20House%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/paint-house-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/paint-house-iii/description/) | 源码：[JavaScript](./1473%20Paint%20House%20III.js) · [Go](./1473%20Paint%20House%20III.go) · [Rust](./1473%20Paint%20House%20III.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1473 Paint House III.js](./1473%20Paint%20House%20III.js)
 
 ```javascript
@@ -205,9 +207,182 @@ function minCost(houses, cost, m, n, target) {
 }
 ```
 
+### Go
+
+> 源码：[1473 Paint House III.go](./1473%20Paint%20House%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/paint-house-iii/description/
+
+func minCost(houses []int, cost [][]int, m int, n int, target int) int {
+	f := make([][][]int, m)
+	const inf = 1 << 30
+	for i := range f {
+		f[i] = make([][]int, n+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, target+1)
+			for k := range f[i][j] {
+				f[i][j][k] = inf
+			}
+		}
+	}
+	if houses[0] == 0 {
+		for j := 1; j <= n; j++ {
+			f[0][j][1] = cost[0][j-1]
+		}
+	} else {
+		f[0][houses[0]][1] = 0
+	}
+	for i := 1; i < m; i++ {
+		if houses[i] == 0 {
+			for j := 1; j <= n; j++ {
+				for k := 1; k <= target && k <= i+1; k++ {
+					for j0 := 1; j0 <= n; j0++ {
+						if j == j0 {
+							f[i][j][k] = min(f[i][j][k], f[i-1][j][k]+cost[i][j-1])
+						} else {
+							f[i][j][k] = min(f[i][j][k], f[i-1][j0][k-1]+cost[i][j-1])
+						}
+					}
+				}
+			}
+		} else {
+			j := houses[i]
+			for k := 1; k <= target && k <= i+1; k++ {
+				for j0 := 1; j0 <= n; j0++ {
+					if j == j0 {
+						f[i][j][k] = min(f[i][j][k], f[i-1][j][k])
+					} else {
+						f[i][j][k] = min(f[i][j][k], f[i-1][j0][k-1])
+					}
+				}
+			}
+		}
+	}
+	ans := inf
+	for j := 1; j <= n; j++ {
+		ans = min(ans, f[m-1][j][target])
+	}
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1473 Paint House III.rs](./1473%20Paint%20House%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/paint-house-iii/description/
+
+const INVALID: u32 = u32::MAX / 2;
+
+impl Solution {
+    fn get_min_costs(costs: &[u32]) -> (u32, u32) {
+        let mut result = (INVALID, INVALID);
+
+        for &cost in costs {
+            if cost < result.0 {
+                result.1 = result.0;
+                result.0 = cost;
+            } else if cost < result.1 {
+                result.1 = cost;
+            }
+        }
+
+        result
+    }
+
+    pub fn min_cost(houses: Vec<i32>, cost: Vec<Vec<i32>>, m: i32, n: i32, target: i32) -> i32 {
+        let _ = (m, n);
+        let n = cost.first().map_or(0, Vec::len);
+        let target = target.cast_unsigned() as usize;
+        let mut cache = vec![INVALID; n * target].into_boxed_slice();
+
+        let mut iter = houses.into_iter().map(|house| house.cast_unsigned() as usize).zip(cost);
+
+        {
+            let (house, house_costs) = iter.next().unwrap();
+
+            if house == 0 {
+                for (slot, cost) in cache.iter_mut().zip(house_costs) {
+                    *slot = cost.cast_unsigned();
+                }
+            } else {
+                cache[house - 1] = 0;
+            }
+        }
+
+        for (house, house_costs) in iter {
+            let mut row_iter = cache.chunks_exact_mut(n).rev();
+            let mut row = row_iter.next().unwrap();
+
+            if house == 0 {
+                // `neighborhoods > 1`.
+
+                for top_row in row_iter {
+                    let (top_min_cost_1, top_min_cost_2) = Self::get_min_costs(top_row);
+
+                    for ((slot, &mut top_cost), &cost) in row.iter_mut().zip(top_row.iter_mut()).zip(&house_costs) {
+                        *slot = (*slot).min(if top_cost == top_min_cost_1 {
+                            top_min_cost_2
+                        } else {
+                            top_min_cost_1
+                        }) + cost.cast_unsigned();
+                    }
+
+                    row = top_row;
+                }
+
+                // `neighborhoods == 1`.
+
+                for (slot, &cost) in row.iter_mut().zip(&house_costs) {
+                    *slot += cost.cast_unsigned();
+                }
+            } else {
+                // `neighborhoods > 1`.
+
+                for top_row in row_iter {
+                    row[..house - 1].fill(INVALID);
+
+                    let slot = &mut row[house - 1];
+                    let mut min_top_cost = INVALID;
+
+                    for &cost in &top_row[..house - 1] {
+                        min_top_cost = min_top_cost.min(cost);
+                    }
+
+                    for &cost in &top_row[house..] {
+                        min_top_cost = min_top_cost.min(cost);
+                    }
+
+                    *slot = (*slot).min(min_top_cost);
+
+                    row[house..].fill(INVALID);
+
+                    row = top_row;
+                }
+
+                // `neighborhoods == 1`.
+
+                row[..house - 1].fill(INVALID);
+                row[house..].fill(INVALID);
+            }
+        }
+
+        let candidate = cache[cache.len() - n..].iter().copied().min().unwrap();
+
+        if candidate < INVALID { candidate as _ } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1473](https://leetcode.cn/problems/paint-house-iii/description/) · [LeetCode #1473](https://leetcode.com/problems/paint-house-iii/description/)。

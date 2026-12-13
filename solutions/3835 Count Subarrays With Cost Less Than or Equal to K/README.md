@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/) · [源码文件](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/) | 源码：[JavaScript](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.js) · [Go](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.go) · [Rust](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3835 Count Subarrays With Cost Less Than or Equal to K.js](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.js)
 
 ```javascript
@@ -179,9 +181,103 @@ function countSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3835 Count Subarrays With Cost Less Than or Equal to K.go](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/
+
+func countSubarrays(nums []int, k int64) int64 {
+	var ans int64 = 0
+	q1 := make([]int, 0)
+	q2 := make([]int, 0)
+	l := 0
+
+	for r, x := range nums {
+		for len(q1) > 0 && nums[q1[len(q1)-1]] <= x {
+			q1 = q1[:len(q1)-1]
+		}
+		for len(q2) > 0 && nums[q2[len(q2)-1]] >= x {
+			q2 = q2[:len(q2)-1]
+		}
+		q1 = append(q1, r)
+		q2 = append(q2, r)
+
+		for l < r &&
+			int64(nums[q1[0]]-nums[q2[0]])*int64(r-l+1) > k {
+			l++
+			if q1[0] < l {
+				q1 = q1[1:]
+			}
+			if q2[0] < l {
+				q2 = q2[1:]
+			}
+		}
+		ans += int64(r - l + 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3835 Count Subarrays With Cost Less Than or Equal to K.rs](./3835%20Count%20Subarrays%20With%20Cost%20Less%20Than%20or%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, k: i64) -> i64 {
+        let mut ans = 0i64;
+        let mut q1: VecDeque<usize> = VecDeque::new();
+        let mut q2: VecDeque<usize> = VecDeque::new();
+        let mut l = 0usize;
+
+        for (r, &x) in nums.iter().enumerate() {
+            while let Some(&back) = q1.back() {
+                if nums[back] <= x {
+                    q1.pop_back();
+                } else {
+                    break;
+                }
+            }
+            while let Some(&back) = q2.back() {
+                if nums[back] >= x {
+                    q2.pop_back();
+                } else {
+                    break;
+                }
+            }
+            q1.push_back(r);
+            q2.push_back(r);
+
+            while l < r {
+                let mx = nums[*q1.front().unwrap()] as i64;
+                let mn = nums[*q2.front().unwrap()] as i64;
+                if (mx - mn) * (r - l + 1) as i64 <= k {
+                    break;
+                }
+                l += 1;
+                if *q1.front().unwrap() < l {
+                    q1.pop_front();
+                }
+                if *q2.front().unwrap() < l {
+                    q2.pop_front();
+                }
+            }
+            ans += (r - l + 1) as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3835](https://leetcode.cn/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/) · [LeetCode #3835](https://leetcode.com/problems/count-subarrays-with-cost-less-than-or-equal-to-k/description/)。

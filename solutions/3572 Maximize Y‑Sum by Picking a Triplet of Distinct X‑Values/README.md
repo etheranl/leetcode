@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/) · [源码文件](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/) | 源码：[JavaScript](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.js) · [Go](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.go) · [Rust](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3572 Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values.js](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.js)
 
 ```javascript
@@ -146,9 +148,68 @@ function maxSumDistinctTriplet(x, y) {
 }
 ```
 
+### Go
+
+> 源码：[3572 Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values.go](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/
+
+func maxSumDistinctTriplet(x []int, y []int) int {
+	n := len(x)
+	arr := make([][2]int, n)
+	for i := 0; i < n; i++ {
+		arr[i] = [2]int{x[i], y[i]}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		return arr[i][1] > arr[j][1]
+	})
+	ans := 0
+	vis := make(map[int]bool)
+	for i := 0; i < n; i++ {
+		a, b := arr[i][0], arr[i][1]
+		if !vis[a] {
+			vis[a] = true
+			ans += b
+			if len(vis) == 3 {
+				return ans
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3572 Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values.rs](./3572%20Maximize%20Y%E2%80%91Sum%20by%20Picking%20a%20Triplet%20of%20Distinct%20X%E2%80%91Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/
+
+impl Solution {
+    pub fn max_sum_distinct_triplet(x: Vec<i32>, y: Vec<i32>) -> i32 {
+        let n = x.len();
+        let mut arr: Vec<(i32, i32)> = (0..n).map(|i| (x[i], y[i])).collect();
+        arr.sort_by(|a, b| b.1.cmp(&a.1));
+        let mut vis = std::collections::HashSet::new();
+        let mut ans = 0;
+        for (a, b) in arr {
+            if vis.insert(a) {
+                ans += b;
+                if vis.len() == 3 {
+                    return ans;
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3572](https://leetcode.cn/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/) · [LeetCode #3572](https://leetcode.com/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/description/)。

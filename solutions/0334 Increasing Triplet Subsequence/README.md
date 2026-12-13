@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/increasing-triplet-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-triplet-subsequence/description/) · [源码文件](./334%20Increasing%20Triplet%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/increasing-triplet-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-triplet-subsequence/description/) | 源码：[JavaScript](./334%20Increasing%20Triplet%20Subsequence.js) · [Go](./334%20Increasing%20Triplet%20Subsequence.go) · [Rust](./334%20Increasing%20Triplet%20Subsequence.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[334 Increasing Triplet Subsequence.js](./334%20Increasing%20Triplet%20Subsequence.js)
 
 ```javascript
@@ -108,9 +110,61 @@ var increasingTriplet = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[334 Increasing Triplet Subsequence.go](./334%20Increasing%20Triplet%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/increasing-triplet-subsequence/description/
+
+func increasingTriplet(nums []int) bool {
+	min, mid := math.MaxInt32, math.MaxInt32
+	for _, num := range nums {
+		if num > mid {
+			return true
+		}
+		if num <= min {
+			min = num
+		} else {
+			mid = num
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[334 Increasing Triplet Subsequence.rs](./334%20Increasing%20Triplet%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/increasing-triplet-subsequence/description/
+
+impl Solution {
+    pub fn increasing_triplet(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        if n < 3 {
+            return false;
+        }
+        let mut min = i32::MAX;
+        let mut mid = i32::MAX;
+        for num in nums.into_iter() {
+            if num <= min {
+                min = num;
+            } else if num <= mid {
+                mid = num;
+            } else {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #334](https://leetcode.cn/problems/increasing-triplet-subsequence/description/) · [LeetCode #334](https://leetcode.com/problems/increasing-triplet-subsequence/description/)。

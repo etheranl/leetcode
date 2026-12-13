@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-that-form-a-complete-day-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-that-form-a-complete-day-i/description/) · [源码文件](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-that-form-a-complete-day-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-that-form-a-complete-day-i/description/) | 源码：[JavaScript](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.js) · [Go](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.go) · [Rust](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3184 Count Pairs That Form a Complete Day I.js](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.js)
 
 ```javascript
@@ -124,9 +126,51 @@ function countCompleteDayPairs(hours) {
 }
 ```
 
+### Go
+
+> 源码：[3184 Count Pairs That Form a Complete Day I.go](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-that-form-a-complete-day-i/description/
+
+func countCompleteDayPairs(hours []int) (ans int) {
+	cnt := [24]int{}
+	for _, x := range hours {
+		ans += cnt[(24-x%24)%24]
+		cnt[x%24]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3184 Count Pairs That Form a Complete Day I.rs](./3184%20Count%20Pairs%20That%20Form%20a%20Complete%20Day%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-that-form-a-complete-day-i/description/
+
+impl Solution {
+    pub fn count_complete_day_pairs(hours: Vec<i32>) -> i32 {
+        let mut counts = [0; 24];
+        let mut result = 0;
+
+        for hour in hours {
+            let hour = (hour.cast_unsigned() % 24) as usize;
+
+            result += counts[if hour == 0 { 0 } else { 24 - hour }];
+            counts[hour] += 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3184](https://leetcode.cn/problems/count-pairs-that-form-a-complete-day-i/description/) · [LeetCode #3184](https://leetcode.com/problems/count-pairs-that-form-a-complete-day-i/description/)。

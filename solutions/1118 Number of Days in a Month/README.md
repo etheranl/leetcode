@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-days-in-a-month/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-days-in-a-month/description/) · [源码文件](./1118%20Number%20of%20Days%20in%20a%20Month.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-days-in-a-month/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-days-in-a-month/description/) | 源码：[JavaScript](./1118%20Number%20of%20Days%20in%20a%20Month.js) · [Go](./1118%20Number%20of%20Days%20in%20a%20Month.go) · [Rust](./1118%20Number%20of%20Days%20in%20a%20Month.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1118 Number of Days in a Month.js](./1118%20Number%20of%20Days%20in%20a%20Month.js)
 
 ```javascript
@@ -114,9 +116,51 @@ function numberOfDays(year, month) {
 }
 ```
 
+### Go
+
+> 源码：[1118 Number of Days in a Month.go](./1118%20Number%20of%20Days%20in%20a%20Month.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-days-in-a-month/description/
+
+func numberOfDays(year int, month int) int {
+	leap := (year%4 == 0 && year%100 != 0) || (year%400 == 0)
+	x := 28
+	if leap {
+		x = 29
+	}
+	days := []int{0, 31, x, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	return days[month]
+}
+```
+
+### Rust
+
+> 源码：[1118 Number of Days in a Month.rs](./1118%20Number%20of%20Days%20in%20a%20Month.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-days-in-a-month/description/
+
+impl Solution {
+    pub fn number_of_days(y: i32, m: i32) -> i32 {
+        let days = vec![31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        if m == 2 {
+            if y % 4 == 0 && y % 100 != 0 || y % 400 == 0 {
+                1 + days[1]
+            } else {
+                days[1]
+            }
+        } else {
+            days[m as usize - 1]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1118](https://leetcode.cn/problems/number-of-days-in-a-month/description/) · [LeetCode #1118](https://leetcode.com/problems/number-of-days-in-a-month/description/)。

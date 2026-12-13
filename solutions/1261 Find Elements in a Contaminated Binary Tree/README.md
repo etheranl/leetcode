@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`设计`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-elements-in-a-contaminated-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/description/) · [源码文件](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-elements-in-a-contaminated-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/description/) | 源码：[JavaScript](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.js) · [Go](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.go) · [Rust](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1261 Find Elements in a Contaminated Binary Tree.js](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.js)
 
 ```javascript
@@ -183,9 +185,110 @@ FindElements.prototype.find = function (target) {
  */
 ```
 
+### Go
+
+> 源码：[1261 Find Elements in a Contaminated Binary Tree.go](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+type FindElements struct {
+	s map[int]bool
+}
+
+func Constructor(root *TreeNode) FindElements {
+	root.Val = 0
+	s := map[int]bool{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		s[root.Val] = true
+		if root.Left != nil {
+			root.Left.Val = root.Val*2 + 1
+			dfs(root.Left)
+		}
+		if root.Right != nil {
+			root.Right.Val = root.Val*2 + 2
+			dfs(root.Right)
+		}
+	}
+	dfs(root)
+	return FindElements{s}
+}
+
+func (this *FindElements) Find(target int) bool {
+	return this.s[target]
+}
+
+/**
+ * Your FindElements object will be instantiated and called as such:
+ * obj := Constructor(root);
+ * param_1 := obj.Find(target);
+ */
+```
+
+### Rust
+
+> 源码：[1261 Find Elements in a Contaminated Binary Tree.rs](./1261%20Find%20Elements%20in%20a%20Contaminated%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+pub struct FindElements {
+    root: Option<Rc<RefCell<TreeNode>>>,
+}
+
+impl FindElements {
+    fn new(root: Option<Rc<RefCell<TreeNode>>>) -> Self {
+        Self { root }
+    }
+
+    fn find(&self, target: i32) -> bool {
+        let target = target + 1;
+        let mut node = self.root.clone();
+        let mut probe = 1 << (31 - target.leading_zeros());
+
+        loop {
+            probe >>= 1;
+
+            if probe == 0 {
+                break;
+            }
+
+            #[expect(clippy::assigning_clones, reason = "false positive")]
+            if let Some(node_rc) = node {
+                let node_ref = node_rc.borrow();
+
+                let child = if target & probe == 0 {
+                    &node_ref.left
+                } else {
+                    &node_ref.right
+                };
+                node = child.clone();
+            } else {
+                return false;
+            }
+        }
+
+        node.is_some()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1261](https://leetcode.cn/problems/find-elements-in-a-contaminated-binary-tree/description/) · [LeetCode #1261](https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/description/)。

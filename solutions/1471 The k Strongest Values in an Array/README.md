@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-k-strongest-values-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-strongest-values-in-an-array/description/) · [源码文件](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-k-strongest-values-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-strongest-values-in-an-array/description/) | 源码：[JavaScript](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.js) · [Go](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.go) · [Rust](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1471 The k Strongest Values in an Array.js](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.js)
 
 ```javascript
@@ -121,9 +123,65 @@ function getStrongest(arr, k) {
 }
 ```
 
+### Go
+
+> 源码：[1471 The k Strongest Values in an Array.go](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-k-strongest-values-in-an-array/description/
+
+func getStrongest(arr []int, k int) []int {
+	sort.Ints(arr)
+	m := arr[(len(arr)-1)>>1]
+	sort.Slice(arr, func(i, j int) bool {
+		x, y := abs(arr[i]-m), abs(arr[j]-m)
+		if x == y {
+			return arr[i] > arr[j]
+		}
+		return x > y
+	})
+	return arr[:k]
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1471 The k Strongest Values in an Array.rs](./1471%20The%20k%20Strongest%20Values%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-k-strongest-values-in-an-array/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn get_strongest(arr: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut arr = arr;
+        let n = arr.len();
+        let k = k as usize;
+
+        if k < n {
+            let median = *arr.select_nth_unstable((n - 1) / 2).1;
+
+            arr.select_nth_unstable_by_key(k, |&value| Reverse(((value - median).abs(), value)));
+            arr.truncate(k);
+        }
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1471](https://leetcode.cn/problems/the-k-strongest-values-in-an-array/description/) · [LeetCode #1471](https://leetcode.com/problems/the-k-strongest-values-in-an-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-trips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-trips/description/) · [源码文件](./2187%20Minimum%20Time%20to%20Complete%20Trips.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-trips/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-trips/description/) | 源码：[JavaScript](./2187%20Minimum%20Time%20to%20Complete%20Trips.js) · [Go](./2187%20Minimum%20Time%20to%20Complete%20Trips.go) · [Rust](./2187%20Minimum%20Time%20to%20Complete%20Trips.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2187 Minimum Time to Complete Trips.js](./2187%20Minimum%20Time%20to%20Complete%20Trips.js)
 
 ```javascript
@@ -131,9 +133,99 @@ function minimumTime(time, totalTrips) {
 }
 ```
 
+### Go
+
+> 源码：[2187 Minimum Time to Complete Trips.go](./2187%20Minimum%20Time%20to%20Complete%20Trips.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-trips/description/
+
+func minimumTime(time []int, totalTrips int) int64 {
+	mx := slices.Min(time) * totalTrips
+	return int64(sort.Search(mx, func(x int) bool {
+		cnt := 0
+		for _, v := range time {
+			cnt += x / v
+		}
+		return cnt >= totalTrips
+	}))
+}
+```
+
+### Rust
+
+> 源码：[2187 Minimum Time to Complete Trips.rs](./2187%20Minimum%20Time%20to%20Complete%20Trips.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-trips/description/
+
+use std::num::{NonZeroU32, NonZeroU64};
+
+impl Solution {
+    fn min_max(nums: &[NonZeroU32]) -> (NonZeroU32, NonZeroU32) {
+        let mut iter = nums.iter().copied();
+        let first = iter.next().unwrap();
+
+        let (mut min, mut max) = if iter.len() % 2 == 0 {
+            (first, first)
+        } else {
+            let second = iter.next().unwrap();
+
+            if second < first {
+                (second, first)
+            } else {
+                (first, second)
+            }
+        };
+
+        let mut iter_2 = iter.clone();
+
+        iter_2.next();
+
+        for (x, y) in iter.zip(iter_2).step_by(2) {
+            let (x, y) = if y < x { (y, x) } else { (x, y) };
+
+            min = min.min(x);
+            max = max.max(y);
+        }
+
+        (min, max)
+    }
+
+    pub fn minimum_time(time: Vec<i32>, total_trips: i32) -> i64 {
+        let time = time
+            .into_iter()
+            .map(|time| NonZeroU32::new(time.cast_unsigned()).unwrap())
+            .collect::<Vec<_>>();
+
+        let total_trips = total_trips.cast_unsigned();
+        let (min, max) = Self::min_max(&time);
+        let count = u64::from(total_trips.div_ceil(time.len() as u32));
+        let mut left = u64::from(min.get()) * count;
+        let mut right = u64::from(max.get()) * count;
+
+        while left < right {
+            let middle = u64::midpoint(left, right);
+
+            let trips = time.iter().try_fold(0_u32, |sum, &time| {
+                (u64::from(sum) + middle / NonZeroU64::from(time)).try_into().ok()
+            });
+            if trips.is_none_or(|trips| trips >= total_trips) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2187](https://leetcode.cn/problems/minimum-time-to-complete-trips/description/) · [LeetCode #2187](https://leetcode.com/problems/minimum-time-to-complete-trips/description/)。

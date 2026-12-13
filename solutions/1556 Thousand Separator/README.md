@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/thousand-separator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/thousand-separator/description/) · [源码文件](./1556%20Thousand%20Separator.js)
+> [力扣中文题面](https://leetcode.cn/problems/thousand-separator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/thousand-separator/description/) | 源码：[JavaScript](./1556%20Thousand%20Separator.js) · [Go](./1556%20Thousand%20Separator.go) · [Rust](./1556%20Thousand%20Separator.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1556 Thousand Separator.js](./1556%20Thousand%20Separator.js)
 
 ```javascript
@@ -107,10 +109,98 @@ var thousandSeparator = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[1556 Thousand Separator.go](./1556%20Thousand%20Separator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/thousand-separator/description/
+
+func thousandSeparator(n int) string {
+	cnt := 0
+	ans := []byte{}
+	for {
+		v := n % 10
+		n /= 10
+		ans = append(ans, byte('0'+v))
+		if n == 0 {
+			break
+		}
+		cnt++
+		if cnt == 3 {
+			ans = append(ans, '.')
+			cnt = 0
+		}
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1556 Thousand Separator.rs](./1556%20Thousand%20Separator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/thousand-separator/description/
+
+use std::str;
+
+impl Solution {
+    pub fn thousand_separator(n: i32) -> String {
+        let mut n = n.cast_unsigned();
+        let mut buffer;
+
+        if n == 0 {
+            "0"
+        } else {
+            buffer = [0_u8; 14];
+
+            let mut i = 14;
+
+            loop {
+                i -= 1;
+                buffer[i] = b'0' + (n % 10) as u8;
+                n /= 10;
+
+                if n == 0 {
+                    break;
+                }
+
+                i -= 1;
+                buffer[i] = b'0' + (n % 10) as u8;
+                n /= 10;
+
+                if n == 0 {
+                    break;
+                }
+
+                i -= 1;
+                buffer[i] = b'0' + (n % 10) as u8;
+                n /= 10;
+
+                if n == 0 {
+                    break;
+                }
+
+                i -= 1;
+                buffer[i] = b'.';
+            }
+
+            str::from_utf8(&buffer[i..]).unwrap()
+        }
+        .to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1556](https://leetcode.cn/problems/thousand-separator/description/) · [LeetCode #1556](https://leetcode.com/problems/thousand-separator/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-probability/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-probability/description/) · [源码文件](./1514%20Path%20with%20Maximum%20Probability.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-probability/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-probability/description/) | 源码：[JavaScript](./1514%20Path%20with%20Maximum%20Probability.js) · [Go](./1514%20Path%20with%20Maximum%20Probability.go) · [Rust](./1514%20Path%20with%20Maximum%20Probability.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1514 Path with Maximum Probability.js](./1514%20Path%20with%20Maximum%20Probability.js)
 
 ```javascript
@@ -150,9 +152,155 @@ var maxProbability = function(n, edges, succProb, startNode, endNode) {
 };
 ```
 
+### Go
+
+> 源码：[1514 Path with Maximum Probability.go](./1514%20Path%20with%20Maximum%20Probability.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-with-maximum-probability/description/
+
+func maxProbability(n int, edges [][]int, succProb []float64, start_node int, end_node int) float64 {
+	g := make([][]pair, n)
+	for i, e := range edges {
+		a, b := e[0], e[1]
+		p := succProb[i]
+		g[a] = append(g[a], pair{p, b})
+		g[b] = append(g[b], pair{p, a})
+	}
+	pq := hp{{1, start_node}}
+	dist := make([]float64, n)
+	dist[start_node] = 1
+	for len(pq) > 0 {
+		p := heap.Pop(&pq).(pair)
+		w, a := p.p, p.a
+		if dist[a] > w {
+			continue
+		}
+		for _, e := range g[a] {
+			b, p := e.a, e.p
+			if nw := w * p; nw > dist[b] {
+				dist[b] = nw
+				heap.Push(&pq, pair{nw, b})
+			}
+		}
+	}
+	return dist[end_node]
+}
+
+type pair struct {
+	p float64
+	a int
+}
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].p > h[j].p }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(x any)        { *h = append(*h, x.(pair)) }
+func (h *hp) Pop() (x any)      { a := *h; x = a[len(a)-1]; *h = a[:len(a)-1]; return }
+```
+
+### Rust
+
+> 源码：[1514 Path with Maximum Probability.rs](./1514%20Path%20with%20Maximum%20Probability.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-with-maximum-probability/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    node: usize,
+    probability: f64,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.probability.partial_cmp(&other.probability).unwrap()
+    }
+}
+
+impl Solution {
+    pub fn max_probability(n: i32, edges: Vec<Vec<i32>>, succ_prob: Vec<f64>, start: i32, end: i32) -> f64 {
+        let n = n.cast_unsigned() as usize;
+        let start = start.cast_unsigned() as usize;
+        let end = end.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for (edge, probability) in edges.into_iter().zip(succ_prob) {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned() as usize;
+            let to = to.cast_unsigned() as usize;
+
+            graph[from].push((to, probability));
+            graph[to].push((from, probability));
+        }
+
+        let mut probabilities = vec![0.0; n].into_boxed_slice();
+
+        probabilities[start] = 1.0;
+
+        let mut queue = BinaryHeap::new();
+
+        let mut item = Item {
+            node: start,
+            probability: 1.0,
+        };
+
+        loop {
+            for &(neighbor, probability) in &graph[item.node] {
+                let candidate_probability = item.probability * probability;
+                let current_probability = &mut probabilities[neighbor];
+
+                if candidate_probability > *current_probability {
+                    *current_probability = candidate_probability;
+
+                    queue.push(Item {
+                        node: neighbor,
+                        probability: candidate_probability,
+                    });
+                }
+            }
+
+            loop {
+                if let Some(next_item) = queue.pop() {
+                    if next_item.probability >= probabilities[next_item.node] {
+                        if next_item.node == end {
+                            return next_item.probability;
+                        }
+
+                        item = next_item;
+
+                        break;
+                    }
+                } else {
+                    return 0.0;
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1514](https://leetcode.cn/problems/path-with-maximum-probability/description/) · [LeetCode #1514](https://leetcode.com/problems/path-with-maximum-probability/description/)。

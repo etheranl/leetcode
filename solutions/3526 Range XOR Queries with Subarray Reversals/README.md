@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`二叉搜索树`、`数组`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-xor-queries-with-subarray-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-xor-queries-with-subarray-reversals/description/) · [源码文件](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-xor-queries-with-subarray-reversals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-xor-queries-with-subarray-reversals/description/) | 源码：[JavaScript](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.js) · [Go](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.go) · [Rust](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3526 Range XOR Queries with Subarray Reversals.js](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.js)
 
 ```javascript
@@ -263,10 +265,353 @@ var getResults = function(nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3526 Range XOR Queries with Subarray Reversals.go](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-xor-queries-with-subarray-reversals/description/
+
+func getResults(nums []int, queries [][]int) []int {
+	n := len(nums)
+	val := make([]int, n+1)
+	xorSum := make([]int, n+1)
+	prior := make([]int32, n+1)
+	sz := make([]int, n+1)
+	left := make([]int, n+1)
+	right := make([]int, n+1)
+	rev := make([]bool, n+1)
+
+	seed := uint32(2463534242)
+	nextRand := func() int32 {
+		seed ^= seed << 13
+		seed ^= seed >> 17
+		seed ^= seed << 5
+		return int32(seed)
+	}
+
+	pull := func(t int) {
+		if t != 0 {
+			sz[t] = 1 + sz[left[t]] + sz[right[t]]
+			xorSum[t] = val[t] ^ xorSum[left[t]] ^ xorSum[right[t]]
+		}
+	}
+
+	push := func(t int) {
+		if t != 0 && rev[t] {
+			rev[t] = false
+			left[t], right[t] = right[t], left[t]
+			if left[t] != 0 {
+				rev[left[t]] = !rev[left[t]]
+			}
+			if right[t] != 0 {
+				rev[right[t]] = !rev[right[t]]
+			}
+		}
+	}
+
+	heapify := func(t int) {
+		for t != 0 {
+			mx := t
+			l := left[t]
+			r := right[t]
+			if l != 0 && prior[l] > prior[mx] {
+				mx = l
+			}
+			if r != 0 && prior[r] > prior[mx] {
+				mx = r
+			}
+			if mx == t {
+				break
+			}
+			prior[t], prior[mx] = prior[mx], prior[t]
+			t = mx
+		}
+	}
+
+	var build func(lo, hi int) int
+	build = func(lo, hi int) int {
+		if lo > hi {
+			return 0
+		}
+		mid := (lo + hi) >> 1
+		id := mid + 1
+		val[id] = nums[mid]
+		xorSum[id] = nums[mid]
+		prior[id] = nextRand()
+		sz[id] = 1
+		left[id] = build(lo, mid-1)
+		right[id] = build(mid+1, hi)
+		heapify(id)
+		pull(id)
+		return id
+	}
+
+	var merge func(a, b int) int
+	merge = func(a, b int) int {
+		if a == 0 {
+			return b
+		}
+		if b == 0 {
+			return a
+		}
+		if prior[a] > prior[b] {
+			push(a)
+			right[a] = merge(right[a], b)
+			pull(a)
+			return a
+		}
+		push(b)
+		left[b] = merge(a, left[b])
+		pull(b)
+		return b
+	}
+
+	var split func(t, k int) (int, int)
+	split = func(t, k int) (int, int) {
+		if t == 0 {
+			return 0, 0
+		}
+		push(t)
+		ls := sz[left[t]]
+		if k <= ls {
+			a, b := split(left[t], k)
+			left[t] = b
+			pull(t)
+			return a, t
+		}
+		a, b := split(right[t], k-ls-1)
+		right[t] = a
+		pull(t)
+		return t, b
+	}
+
+	root := build(0, n-1)
+	var res []int
+	for _, q := range queries {
+		if q[0] == 1 {
+			t1, t23 := split(root, q[1])
+			t2, t3 := split(t23, 1)
+			val[t2] = q[2]
+			pull(t2)
+			root = merge(merge(t1, t2), t3)
+		} else if q[0] == 2 {
+			t1, t23 := split(root, q[1])
+			t2, t3 := split(t23, q[2]-q[1]+1)
+			res = append(res, xorSum[t2])
+			root = merge(merge(t1, t2), t3)
+		} else {
+			t1, t23 := split(root, q[1])
+			t2, t3 := split(t23, q[2]-q[1]+1)
+			if t2 != 0 {
+				rev[t2] = !rev[t2]
+			}
+			root = merge(merge(t1, t2), t3)
+		}
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3526 Range XOR Queries with Subarray Reversals.rs](./3526%20Range%20XOR%20Queries%20with%20Subarray%20Reversals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-xor-queries-with-subarray-reversals/description/
+
+impl Solution {
+    pub fn get_results(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        struct Treap {
+            val: Vec<i32>,
+            xor_sum: Vec<i32>,
+            prior: Vec<u64>,
+            sz: Vec<usize>,
+            left: Vec<usize>,
+            right: Vec<usize>,
+            rev: Vec<bool>,
+            seed: u64,
+        }
+
+        impl Treap {
+            fn new(nums: &[i32]) -> (Self, usize) {
+                let n = nums.len();
+                let mut tr = Self {
+                    val: vec![0; n + 1],
+                    xor_sum: vec![0; n + 1],
+                    prior: vec![0; n + 1],
+                    sz: vec![0; n + 1],
+                    left: vec![0; n + 1],
+                    right: vec![0; n + 1],
+                    rev: vec![false; n + 1],
+                    seed: 88172645463325252u64,
+                };
+                let root = if n > 0 {
+                    tr.build(nums, 0, n - 1)
+                } else {
+                    0
+                };
+                (tr, root)
+            }
+
+            fn next_rand(&mut self) -> u64 {
+                let mut x = self.seed;
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                self.seed = x;
+                x
+            }
+
+            fn pull(&mut self, t: usize) {
+                if t != 0 {
+                    let l = self.left[t];
+                    let r = self.right[t];
+                    self.sz[t] = 1 + self.sz[l] + self.sz[r];
+                    self.xor_sum[t] = self.val[t] ^ self.xor_sum[l] ^ self.xor_sum[r];
+                }
+            }
+
+            fn push(&mut self, t: usize) {
+                if t != 0 && self.rev[t] {
+                    self.rev[t] = false;
+                    let tmp = self.left[t];
+                    self.left[t] = self.right[t];
+                    self.right[t] = tmp;
+                    let l = self.left[t];
+                    let r = self.right[t];
+                    if l != 0 {
+                        self.rev[l] ^= true;
+                    }
+                    if r != 0 {
+                        self.rev[r] ^= true;
+                    }
+                }
+            }
+
+            fn heapify(&mut self, mut t: usize) {
+                while t != 0 {
+                    let mut mx = t;
+                    let l = self.left[t];
+                    let r = self.right[t];
+                    if l != 0 && self.prior[l] > self.prior[mx] {
+                        mx = l;
+                    }
+                    if r != 0 && self.prior[r] > self.prior[mx] {
+                        mx = r;
+                    }
+                    if mx == t {
+                        break;
+                    }
+                    self.prior.swap(t, mx);
+                    t = mx;
+                }
+            }
+
+            fn build(&mut self, nums: &[i32], lo: usize, hi: usize) -> usize {
+                let mid = (lo + hi) / 2;
+                let id = mid + 1;
+                self.val[id] = nums[mid];
+                self.xor_sum[id] = nums[mid];
+                self.prior[id] = self.next_rand();
+                self.sz[id] = 1;
+                if mid > lo {
+                    self.left[id] = self.build(nums, lo, mid - 1);
+                }
+                if mid < hi {
+                    self.right[id] = self.build(nums, mid + 1, hi);
+                }
+                self.heapify(id);
+                self.pull(id);
+                id
+            }
+
+            fn merge(&mut self, a: usize, b: usize) -> usize {
+                if a == 0 {
+                    return b;
+                }
+                if b == 0 {
+                    return a;
+                }
+                if self.prior[a] > self.prior[b] {
+                    self.push(a);
+                    let ra = self.right[a];
+                    self.right[a] = self.merge(ra, b);
+                    self.pull(a);
+                    a
+                } else {
+                    self.push(b);
+                    let lb = self.left[b];
+                    self.left[b] = self.merge(a, lb);
+                    self.pull(b);
+                    b
+                }
+            }
+
+            fn split(&mut self, t: usize, k: usize) -> (usize, usize) {
+                if t == 0 {
+                    return (0, 0);
+                }
+                self.push(t);
+                let ls = self.sz[self.left[t]];
+                if k <= ls {
+                    let lt = self.left[t];
+                    let (a, b) = self.split(lt, k);
+                    self.left[t] = b;
+                    self.pull(t);
+                    (a, t)
+                } else {
+                    let rt = self.right[t];
+                    let (a, b) = self.split(rt, k - ls - 1);
+                    self.right[t] = a;
+                    self.pull(t);
+                    (t, b)
+                }
+            }
+        }
+
+        let _ = n;
+        let (mut tr, mut root) = Treap::new(&nums);
+        let mut res = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let pos = q[1] as usize;
+                let (t1, t23) = tr.split(root, pos);
+                let (t2, t3) = tr.split(t23, 1);
+                tr.val[t2] = q[2];
+                tr.pull(t2);
+                let t12 = tr.merge(t1, t2);
+                root = tr.merge(t12, t3);
+            } else if q[0] == 2 {
+                let l = q[1] as usize;
+                let r = q[2] as usize;
+                let (t1, t23) = tr.split(root, l);
+                let (t2, t3) = tr.split(t23, r - l + 1);
+                res.push(tr.xor_sum[t2]);
+                let t12 = tr.merge(t1, t2);
+                root = tr.merge(t12, t3);
+            } else {
+                let l = q[1] as usize;
+                let r = q[2] as usize;
+                let (t1, t23) = tr.split(root, l);
+                let (t2, t3) = tr.split(t23, r - l + 1);
+                if t2 != 0 {
+                    tr.rev[t2] ^= true;
+                }
+                let t12 = tr.merge(t1, t2);
+                root = tr.merge(t12, t3);
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3526](https://leetcode.cn/problems/range-xor-queries-with-subarray-reversals/description/) · [LeetCode #3526](https://leetcode.com/problems/range-xor-queries-with-subarray-reversals/description/)。

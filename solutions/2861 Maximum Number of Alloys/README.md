@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-alloys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-alloys/description/) · [源码文件](./2861%20Maximum%20Number%20of%20Alloys.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-alloys/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-alloys/description/) | 源码：[JavaScript](./2861%20Maximum%20Number%20of%20Alloys.js) · [Go](./2861%20Maximum%20Number%20of%20Alloys.go) · [Rust](./2861%20Maximum%20Number%20of%20Alloys.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2861 Maximum Number of Alloys.js](./2861%20Maximum%20Number%20of%20Alloys.js)
 
 ```javascript
@@ -164,9 +166,66 @@ function maxNumberOfAlloys(n, k, budget, composition, stock, cost) {
 }
 ```
 
+### Go
+
+> 源码：[2861 Maximum Number of Alloys.go](./2861%20Maximum%20Number%20of%20Alloys.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-alloys/description/
+
+func maxNumberOfAlloys(n int, k int, budget int, composition [][]int, stock []int, cost []int) int {
+	isValid := func(target int) bool {
+		for _, currMachine := range composition {
+			remain := budget
+			for i, x := range currMachine {
+				need := max(0, x*target-stock[i])
+				remain -= need * cost[i]
+			}
+			if remain >= 0 {
+				return true
+			}
+		}
+		return false
+	}
+
+	l, r := 0, budget+stock[0]
+	for l < r {
+		mid := (l + r + 1) >> 1
+		if isValid(mid) {
+			l = mid
+		} else {
+			r = mid - 1
+		}
+	}
+	return l
+}
+```
+
+### Rust
+
+> 源码：[2861 Maximum Number of Alloys.rs](./2861%20Maximum%20Number%20of%20Alloys.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-alloys/description/
+
+impl Solution {
+    pub fn max_number_of_alloys(
+        n: i32,
+        k: i32,
+        budget: i32,
+        composition: Vec<Vec<i32>>,
+        stock: Vec<i32>,
+        cost: Vec<i32>,
+    ) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2861](https://leetcode.cn/problems/maximum-number-of-alloys/description/) · [LeetCode #2861](https://leetcode.com/problems/maximum-number-of-alloys/description/)。

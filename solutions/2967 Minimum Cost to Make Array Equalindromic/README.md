@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/description/) · [源码文件](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/description/) | 源码：[JavaScript](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.js) · [Go](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.go) · [Rust](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2967 Minimum Cost to Make Array Equalindromic.js](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.js)
 
 ```javascript
@@ -156,9 +158,109 @@ function minimumCost(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2967 Minimum Cost to Make Array Equalindromic.go](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/description/
+
+var ps [2 * 100000]int64
+
+func init() {
+	for i := 1; i <= 100000; i++ {
+		s := strconv.Itoa(i)
+		t1 := reverseString(s)
+		t2 := reverseString(s[:len(s)-1])
+		ps[2*i-2], _ = strconv.ParseInt(s+t1, 10, 64)
+		ps[2*i-1], _ = strconv.ParseInt(s+t2, 10, 64)
+	}
+	sort.Slice(ps[:], func(i, j int) bool {
+		return ps[i] < ps[j]
+	})
+}
+
+func reverseString(s string) string {
+	cs := []rune(s)
+	for i, j := 0, len(cs)-1; i < j; i, j = i+1, j-1 {
+		cs[i], cs[j] = cs[j], cs[i]
+	}
+	return string(cs)
+}
+
+func minimumCost(nums []int) int64 {
+	sort.Ints(nums)
+	i := sort.Search(len(ps), func(i int) bool {
+		return ps[i] >= int64(nums[len(nums)/2])
+	})
+
+	f := func(x int64) int64 {
+		var ans int64
+		for _, v := range nums {
+			ans += int64(abs(int(x - int64(v))))
+		}
+		return ans
+	}
+
+	ans := int64(math.MaxInt64)
+	for j := i - 1; j <= i+1; j++ {
+		if 0 <= j && j < len(ps) {
+			ans = min(ans, f(ps[j]))
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2967 Minimum Cost to Make Array Equalindromic.rs](./2967%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/description/
+
+impl Solution {
+    pub fn minimum_cost(mut nums: Vec<i32>) -> i64 {
+        use std::sync::OnceLock;
+
+        static PS: OnceLock<Vec<i64>> = OnceLock::new();
+        let ps = PS.get_or_init(|| {
+            let mut ps_local = Vec::with_capacity(2 * 100_000);
+            for i in 1..=100_000 {
+                let s = i.to_string();
+                let rev: String = s.chars().rev().collect();
+                ps_local.push(format!("{}{}", s, rev).parse::<i64>().unwrap());
+                let rev_odd: String = s[0..s.len() - 1].chars().rev().collect();
+                ps_local.push(format!("{}{}", s, rev_odd).parse::<i64>().unwrap());
+            }
+            ps_local.sort_unstable();
+            ps_local
+        });
+
+        nums.sort_unstable();
+        let mid = nums[nums.len() / 2] as i64;
+        let i = ps.partition_point(|&x| x < mid);
+        let cost = |x: i64| -> i64 { nums.iter().map(|&v| (v as i64 - x).abs()).sum() };
+
+        let mut ans = i64::MAX;
+        for j in i.saturating_sub(1)..=(i + 1).min(ps.len() - 1) {
+            ans = ans.min(cost(ps[j]));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2967](https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/description/) · [LeetCode #2967](https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/description/)。

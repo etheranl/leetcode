@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`二分查找`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/description/) · [源码文件](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-a-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/description/) | 源码：[JavaScript](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.js) · [Go](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.go) · [Rust](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1713 Minimum Operations to Make a Subsequence.js](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.js)
 
 ```javascript
@@ -150,9 +152,104 @@ function minOperations(target, arr) {
 }
 ```
 
+### Go
+
+> 源码：[1713 Minimum Operations to Make a Subsequence.go](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) BinaryIndexedTree {
+	return BinaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) Update(x, v int) {
+	for ; x <= bit.n; x += x & -x {
+		if v > bit.c[x] {
+			bit.c[x] = v
+		}
+	}
+}
+
+func (bit *BinaryIndexedTree) Query(x int) int {
+	ans := 0
+	for ; x > 0; x -= x & -x {
+		if bit.c[x] > ans {
+			ans = bit.c[x]
+		}
+	}
+	return ans
+}
+
+func minOperations(target []int, arr []int) int {
+	m := len(target)
+	d := make(map[int]int)
+	for i, x := range target {
+		d[x] = i + 1
+	}
+	var nums []int
+	for _, x := range arr {
+		if pos, exists := d[x]; exists {
+			nums = append(nums, pos)
+		}
+	}
+	tree := NewBinaryIndexedTree(m)
+	ans := 0
+	for _, x := range nums {
+		v := tree.Query(x-1) + 1
+		if v > ans {
+			ans = v
+		}
+		tree.Update(x, v)
+	}
+	return m - ans
+}
+```
+
+### Rust
+
+> 源码：[1713 Minimum Operations to Make a Subsequence.rs](./1713%20Minimum%20Operations%20to%20Make%20a%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(target: Vec<i32>, arr: Vec<i32>) -> i32 {
+        let ranks = (0_u32..)
+            .zip(target)
+            .map(|(i, num)| (num, i))
+            .collect::<HashMap<_, _>>();
+
+        let mut length_to_min_rank = Vec::with_capacity(ranks.len());
+
+        for target in arr {
+            if let Some(&rank) = ranks.get(&target) {
+                let length = length_to_min_rank.partition_point(|&left_index| left_index < rank);
+
+                if let Some(min_rank) = length_to_min_rank.get_mut(length) {
+                    *min_rank = rank;
+                } else {
+                    length_to_min_rank.push(rank);
+                }
+            }
+        }
+
+        (ranks.len() - length_to_min_rank.len()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1713](https://leetcode.cn/problems/minimum-operations-to-make-a-subsequence/description/) · [LeetCode #1713](https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/description/)。

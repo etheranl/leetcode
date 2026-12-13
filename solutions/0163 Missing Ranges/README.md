@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/missing-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-ranges/description/) · [源码文件](./163%20Missing%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/missing-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-ranges/description/) | 源码：[JavaScript](./163%20Missing%20Ranges.js) · [Go](./163%20Missing%20Ranges.go) · [Rust](./163%20Missing%20Ranges.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[163 Missing Ranges.js](./163%20Missing%20Ranges.js)
 
 ```javascript
@@ -122,9 +124,77 @@ function findMissingRanges(nums, lower, upper) {
 }
 ```
 
+### Go
+
+> 源码：[163 Missing Ranges.go](./163%20Missing%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/missing-ranges/description/
+
+func findMissingRanges(nums []int, lower int, upper int) (ans [][]int) {
+	n := len(nums)
+	if n == 0 {
+		return [][]int{{lower, upper}}
+	}
+	if nums[0] > lower {
+		ans = append(ans, []int{lower, nums[0] - 1})
+	}
+	for i, b := range nums[1:] {
+		if a := nums[i]; b-a > 1 {
+			ans = append(ans, []int{a + 1, b - 1})
+		}
+	}
+	if nums[n-1] < upper {
+		ans = append(ans, []int{nums[n-1] + 1, upper})
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[163 Missing Ranges.rs](./163%20Missing%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/missing-ranges/description/
+
+use std::fmt;
+
+struct Interval(i64, i64);
+
+impl std::fmt::Display for Interval {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.0 == self.1 {
+            write!(f, "{}", self.0)
+        } else {
+            write!(f, "{}->{}", self.0, self.1)
+        }
+    }
+}
+
+impl Solution {
+    pub fn find_missing_ranges(nums: Vec<i32>, lower: i32, upper: i32) -> Vec<String> {
+        let mut cur = Interval(lower as i64, upper as i64);
+        let mut res: Vec<Interval> = vec![];
+        for x in nums {
+            let x = x as i64;
+            if x > cur.0 {
+                res.push(Interval(cur.0, x - 1));
+            }
+            cur.0 = x + 1;
+        }
+        if cur.0 <= cur.1 {
+            res.push(cur);
+        }
+        res.iter().map(|x| x.to_string()).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #163](https://leetcode.cn/problems/missing-ranges/description/) · [LeetCode #163](https://leetcode.com/problems/missing-ranges/description/)。

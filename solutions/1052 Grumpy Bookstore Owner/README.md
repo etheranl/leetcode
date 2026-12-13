@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/grumpy-bookstore-owner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grumpy-bookstore-owner/description/) · [源码文件](./1052%20Grumpy%20Bookstore%20Owner.js)
+> [力扣中文题面](https://leetcode.cn/problems/grumpy-bookstore-owner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/grumpy-bookstore-owner/description/) | 源码：[JavaScript](./1052%20Grumpy%20Bookstore%20Owner.js) · [Go](./1052%20Grumpy%20Bookstore%20Owner.go) · [Rust](./1052%20Grumpy%20Bookstore%20Owner.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1052 Grumpy Bookstore Owner.js](./1052%20Grumpy%20Bookstore%20Owner.js)
 
 ```javascript
@@ -132,9 +134,62 @@ function maxSatisfied(customers, grumpy, minutes) {
 }
 ```
 
+### Go
+
+> 源码：[1052 Grumpy Bookstore Owner.go](./1052%20Grumpy%20Bookstore%20Owner.go)
+
+```go
+// @desc see:https://leetcode.com/problems/grumpy-bookstore-owner/description/
+
+func maxSatisfied(customers []int, grumpy []int, minutes int) int {
+	var cnt, tot int
+	for i, c := range customers[:minutes] {
+		cnt += c * grumpy[i]
+		tot += c * (grumpy[i] ^ 1)
+	}
+	mx := cnt
+	for i := minutes; i < len(customers); i++ {
+		cnt += customers[i] * grumpy[i]
+		cnt -= customers[i-minutes] * grumpy[i-minutes]
+		mx = max(mx, cnt)
+		tot += customers[i] * (grumpy[i] ^ 1)
+	}
+	return tot + mx
+}
+```
+
+### Rust
+
+> 源码：[1052 Grumpy Bookstore Owner.rs](./1052%20Grumpy%20Bookstore%20Owner.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/grumpy-bookstore-owner/description/
+
+impl Solution {
+    pub fn max_satisfied(customers: Vec<i32>, grumpy: Vec<i32>, minutes: i32) -> i32 {
+        let mut cnt = 0;
+        let mut tot = 0;
+        let minutes = minutes as usize;
+        for i in 0..minutes {
+            cnt += customers[i] * grumpy[i];
+            tot += customers[i] * (1 - grumpy[i]);
+        }
+        let mut mx = cnt;
+        let n = customers.len();
+        for i in minutes..n {
+            cnt += customers[i] * grumpy[i];
+            cnt -= customers[i - minutes] * grumpy[i - minutes];
+            mx = mx.max(cnt);
+            tot += customers[i] * (1 - grumpy[i]);
+        }
+        tot + mx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1052](https://leetcode.cn/problems/grumpy-bookstore-owner/description/) · [LeetCode #1052](https://leetcode.com/problems/grumpy-bookstore-owner/description/)。

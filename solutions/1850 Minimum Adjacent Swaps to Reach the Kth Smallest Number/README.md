@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/) · [源码文件](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/) | 源码：[JavaScript](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.js) · [Go](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.go) · [Rust](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1850 Minimum Adjacent Swaps to Reach the Kth Smallest Number.js](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.js)
 
 ```javascript
@@ -212,9 +214,114 @@ function nextPermutation(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1850 Minimum Adjacent Swaps to Reach the Kth Smallest Number.go](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/
+
+func getMinSwaps(num string, k int) (ans int) {
+	s := []byte(num)
+	for ; k > 0; k-- {
+		nextPermutation(s)
+	}
+	d := [10][]int{}
+	for i, c := range num {
+		j := int(c - '0')
+		d[j] = append(d[j], i)
+	}
+	idx := [10]int{}
+	n := len(s)
+	arr := make([]int, n)
+	for i, c := range s {
+		j := int(c - '0')
+		arr[i] = d[j][idx[j]]
+		idx[j]++
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if arr[j] > arr[i] {
+				ans++
+			}
+		}
+	}
+	return
+}
+
+func nextPermutation(nums []byte) bool {
+	n := len(nums)
+	i := n - 2
+	for i >= 0 && nums[i] >= nums[i+1] {
+		i--
+	}
+	if i < 0 {
+		return false
+	}
+	j := n - 1
+	for j >= 0 && nums[j] <= nums[i] {
+		j--
+	}
+	nums[i], nums[j] = nums[j], nums[i]
+	for i, j = i+1, n-1; i < j; i, j = i+1, j-1 {
+		nums[i], nums[j] = nums[j], nums[i]
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1850 Minimum Adjacent Swaps to Reach the Kth Smallest Number.rs](./1850%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/
+
+impl Solution {
+    pub fn get_min_swaps(num: String, k: i32) -> i32 {
+        let mut num = num.into_bytes();
+        let mut target_num = num.clone();
+        let k = k.cast_unsigned();
+        let mut result = 0;
+
+        for _ in 0..k {
+            let mut i = target_num.len();
+            let mut prev = 0;
+
+            for &x in target_num.iter().rev() {
+                i -= 1;
+
+                let found = x < prev;
+
+                prev = x;
+
+                if found {
+                    break;
+                }
+            }
+
+            let j = i + 1 + target_num[i + 2..].partition_point(|&x| x > prev);
+
+            target_num.swap(i, j);
+            target_num[i + 1..].reverse();
+        }
+
+        for (i, &target) in target_num.iter().enumerate() {
+            let j = num[i..].iter().position(|&c| c == target).unwrap();
+
+            result += j;
+            num[i..i + 1 + j].rotate_right(1);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1850](https://leetcode.cn/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/) · [LeetCode #1850](https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/description/)。

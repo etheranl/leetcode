@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-longest-awesome-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-awesome-substring/description/) · [源码文件](./1542%20Find%20Longest%20Awesome%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-longest-awesome-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-longest-awesome-substring/description/) | 源码：[JavaScript](./1542%20Find%20Longest%20Awesome%20Substring.js) · [Go](./1542%20Find%20Longest%20Awesome%20Substring.go) · [Rust](./1542%20Find%20Longest%20Awesome%20Substring.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1542 Find Longest Awesome Substring.js](./1542%20Find%20Longest%20Awesome%20Substring.js)
 
 ```javascript
@@ -149,9 +151,87 @@ function longestAwesome(s) {
 }
 ```
 
+### Go
+
+> 源码：[1542 Find Longest Awesome Substring.go](./1542%20Find%20Longest%20Awesome%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-longest-awesome-substring/description/
+
+func longestAwesome(s string) int {
+	d := [1024]int{}
+	d[0] = 1
+	st, ans := 0, 1
+	for i, c := range s {
+		i += 2
+		st ^= 1 << (c - '0')
+		if d[st] > 0 {
+			ans = max(ans, i-d[st])
+		} else {
+			d[st] = i
+		}
+		for v := 0; v < 10; v++ {
+			if d[st^(1<<v)] > 0 {
+				ans = max(ans, i-d[st^(1<<v)])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1542 Find Longest Awesome Substring.rs](./1542%20Find%20Longest%20Awesome%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-longest-awesome-substring/description/
+
+impl Solution {
+    pub fn longest_awesome(s: String) -> i32 {
+        let mut cache = [u32::MAX; 1024];
+
+        cache[0] = 0;
+
+        let mut result = 0;
+        let mut state = 0;
+
+        for (i, c) in (1..).zip(s.bytes()) {
+            state ^= 1 << (c - b'0');
+            state &= (1 << 10) - 1; // Skip bound checking.
+
+            // We only process odd lengths here.
+
+            let mut prev_index = u32::MAX;
+
+            for j in 0..10 {
+                prev_index = prev_index.min(cache[state ^ (1 << j)]);
+            }
+
+            // The previous index is guaranteed to exist.
+
+            result = result.max(i - prev_index);
+
+            // Update state index.
+
+            let index = &mut cache[state];
+
+            *index = (*index).min(i);
+        }
+
+        // Even length case.
+
+        result += u32::from(state == 0);
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1542](https://leetcode.cn/problems/find-longest-awesome-substring/description/) · [LeetCode #1542](https://leetcode.com/problems/find-longest-awesome-substring/description/)。

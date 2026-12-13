@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/daily-temperatures/description/) · [LeetCode 英文题面](https://leetcode.com/problems/daily-temperatures/description/) · [源码文件](./739%20Daily%20Temperatures.js)
+> [力扣中文题面](https://leetcode.cn/problems/daily-temperatures/description/) · [LeetCode 英文题面](https://leetcode.com/problems/daily-temperatures/description/) | 源码：[JavaScript](./739%20Daily%20Temperatures.js) · [Go](./739%20Daily%20Temperatures.go) · [Rust](./739%20Daily%20Temperatures.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[739 Daily Temperatures.js](./739%20Daily%20Temperatures.js)
 
 ```javascript
@@ -123,9 +125,65 @@ var dailyTemperatures = function (temperatures) {
 };
 ```
 
+### Go
+
+> 源码：[739 Daily Temperatures.go](./739%20Daily%20Temperatures.go)
+
+```go
+// @desc see:https://leetcode.com/problems/daily-temperatures/description/
+
+func dailyTemperatures(temperatures []int) []int {
+	n := len(temperatures)
+	ans := make([]int, n)
+	stk := []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(stk) > 0 && temperatures[stk[len(stk)-1]] <= temperatures[i] {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			ans[i] = stk[len(stk)-1] - i
+		}
+		stk = append(stk, i)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[739 Daily Temperatures.rs](./739%20Daily%20Temperatures.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/daily-temperatures/description/
+
+impl Solution {
+    pub fn daily_temperatures(temperatures: Vec<i32>) -> Vec<i32> {
+        let n = temperatures.len();
+        let mut stk: Vec<usize> = Vec::new();
+        let mut ans = vec![0; n];
+
+        for i in (0..n).rev() {
+            while let Some(&top) = stk.last() {
+                if temperatures[top] <= temperatures[i] {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&top) = stk.last() {
+                ans[i] = (top - i) as i32;
+            }
+            stk.push(i);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #739](https://leetcode.cn/problems/daily-temperatures/description/) · [LeetCode #739](https://leetcode.com/problems/daily-temperatures/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-merge-of-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-merge-of-two-strings/description/) · [源码文件](./1754%20Largest%20Merge%20Of%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-merge-of-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-merge-of-two-strings/description/) | 源码：[JavaScript](./1754%20Largest%20Merge%20Of%20Two%20Strings.js) · [Go](./1754%20Largest%20Merge%20Of%20Two%20Strings.go) · [Rust](./1754%20Largest%20Merge%20Of%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1754 Largest Merge Of Two Strings.js](./1754%20Largest%20Merge%20Of%20Two%20Strings.js)
 
 ```javascript
@@ -126,9 +128,67 @@ function largestMerge(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[1754 Largest Merge Of Two Strings.go](./1754%20Largest%20Merge%20Of%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-merge-of-two-strings/description/
+
+func largestMerge(word1 string, word2 string) string {
+	m, n := len(word1), len(word2)
+	i, j := 0, 0
+	var ans strings.Builder
+	for i < m && j < n {
+		if word1[i:] > word2[j:] {
+			ans.WriteByte(word1[i])
+			i++
+		} else {
+			ans.WriteByte(word2[j])
+			j++
+		}
+	}
+	ans.WriteString(word1[i:])
+	ans.WriteString(word2[j:])
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[1754 Largest Merge Of Two Strings.rs](./1754%20Largest%20Merge%20Of%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-merge-of-two-strings/description/
+
+impl Solution {
+    pub fn largest_merge(word1: String, word2: String) -> String {
+        let word1 = word1.as_bytes();
+        let word2 = word2.as_bytes();
+        let m = word1.len();
+        let n = word2.len();
+        let mut ans = String::new();
+        let mut i = 0;
+        let mut j = 0;
+        while i < m && j < n {
+            if word1[i..] > word2[j..] {
+                ans.push(word1[i] as char);
+                i += 1;
+            } else {
+                ans.push(word2[j] as char);
+                j += 1;
+            }
+        }
+        word1[i..].iter().for_each(|c| ans.push(*c as char));
+        word2[j..].iter().for_each(|c| ans.push(*c as char));
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1754](https://leetcode.cn/problems/largest-merge-of-two-strings/description/) · [LeetCode #1754](https://leetcode.com/problems/largest-merge-of-two-strings/description/)。

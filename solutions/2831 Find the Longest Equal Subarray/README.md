@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-equal-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-equal-subarray/description/) · [源码文件](./2831%20Find%20the%20Longest%20Equal%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-longest-equal-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-longest-equal-subarray/description/) | 源码：[JavaScript](./2831%20Find%20the%20Longest%20Equal%20Subarray.js) · [Go](./2831%20Find%20the%20Longest%20Equal%20Subarray.go) · [Rust](./2831%20Find%20the%20Longest%20Equal%20Subarray.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2831 Find the Longest Equal Subarray.js](./2831%20Find%20the%20Longest%20Equal%20Subarray.js)
 
 ```javascript
@@ -128,9 +130,59 @@ function longestEqualSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2831 Find the Longest Equal Subarray.go](./2831%20Find%20the%20Longest%20Equal%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-longest-equal-subarray/description/
+
+func longestEqualSubarray(nums []int, k int) int {
+	cnt := map[int]int{}
+	mx, l := 0, 0
+	for r, x := range nums {
+		cnt[x]++
+		mx = max(mx, cnt[x])
+		if r-l+1-mx > k {
+			cnt[nums[l]]--
+			l++
+		}
+	}
+	return mx
+}
+```
+
+### Rust
+
+> 源码：[2831 Find the Longest Equal Subarray.rs](./2831%20Find%20the%20Longest%20Equal%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-longest-equal-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_equal_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut mx = 0;
+        let mut l = 0;
+        for (r, &x) in nums.iter().enumerate() {
+            let e = cnt.entry(x).or_insert(0);
+            *e += 1;
+            mx = mx.max(*e);
+            if (r - l + 1) as i32 - mx > k {
+                *cnt.get_mut(&nums[l]).unwrap() -= 1;
+                l += 1;
+            }
+        }
+        mx
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2831](https://leetcode.cn/problems/find-the-longest-equal-subarray/description/) · [LeetCode #2831](https://leetcode.com/problems/find-the-longest-equal-subarray/description/)。

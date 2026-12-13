@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/) · [源码文件](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/) | 源码：[JavaScript](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.js) · [Go](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.go) · [Rust](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1415 The k-th Lexicographical String of All Happy Strings of Length n.js](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.js)
 
 ```javascript
@@ -162,9 +164,86 @@ var getHappyString = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[1415 The k-th Lexicographical String of All Happy Strings of Length n.go](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/
+
+func getHappyString(n int, k int) string {
+    ans := []string{}
+    var s []byte
+
+    var dfs func()
+    dfs = func() {
+        if len(s) == n {
+            ans = append(ans, string(s))
+            return
+        }
+        if len(ans) >= k {
+            return
+        }
+        for c := byte('a'); c <= 'c'; c++ {
+            if len(s) == 0 || s[len(s)-1] != c {
+                s = append(s, c)
+                dfs()
+                s = s[:len(s)-1]
+            }
+        }
+    }
+
+    dfs()
+    if len(ans) < k {
+        return ""
+    }
+    return ans[k-1]
+}
+```
+
+### Rust
+
+> 源码：[1415 The k-th Lexicographical String of All Happy Strings of Length n.rs](./1415%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/
+
+impl Solution {
+    pub fn get_happy_string(n: i32, k: i32) -> String {
+        let mut ans = Vec::new();
+        let mut s = String::new();
+        let mut k = k;
+
+        fn dfs(n: i32, s: &mut String, ans: &mut Vec<String>, k: &mut i32) {
+            if s.len() == n as usize {
+                ans.push(s.clone());
+                return;
+            }
+            if ans.len() >= *k as usize {
+                return;
+            }
+            for c in "abc".chars() {
+                if s.is_empty() || s.chars().last() != Some(c) {
+                    s.push(c);
+                    dfs(n, s, ans, k);
+                    s.pop();
+                }
+            }
+        }
+
+        dfs(n, &mut s, &mut ans, &mut k);
+        if ans.len() < k as usize {
+            "".to_string()
+        } else {
+            ans[(k - 1) as usize].clone()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1415](https://leetcode.cn/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/) · [LeetCode #1415](https://leetcode.com/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/description/)。

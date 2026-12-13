@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-iii/description/) · [源码文件](./1278%20Palindrome%20Partitioning%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-iii/description/) | 源码：[JavaScript](./1278%20Palindrome%20Partitioning%20III.js) · [Go](./1278%20Palindrome%20Partitioning%20III.go) · [Rust](./1278%20Palindrome%20Partitioning%20III.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1278 Palindrome Partitioning III.js](./1278%20Palindrome%20Partitioning%20III.js)
 
 ```javascript
@@ -136,9 +138,95 @@ function palindromePartition(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1278 Palindrome Partitioning III.go](./1278%20Palindrome%20Partitioning%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-iii/description/
+
+func palindromePartition(s string, k int) int {
+	n := len(s)
+	g := make([][]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := 1; j < n; j++ {
+			if s[i] != s[j] {
+				g[i][j] = 1
+			}
+			if i+1 < j {
+				g[i][j] += g[i+1][j-1]
+			}
+		}
+	}
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	for i := 1; i <= n; i++ {
+		for j := 1; j <= min(i, k); j++ {
+			if j == 1 {
+				f[i][j] = g[0][i-1]
+			} else {
+				f[i][j] = 100000
+				for h := j - 1; h < i; h++ {
+					f[i][j] = min(f[i][j], f[h][j-1]+g[h][i-1])
+				}
+			}
+		}
+	}
+	return f[n][k]
+}
+```
+
+### Rust
+
+> 源码：[1278 Palindrome Partitioning III.rs](./1278%20Palindrome%20Partitioning%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-iii/description/
+
+impl Solution {
+    pub fn palindrome_partition(s: String, k: i32) -> i32 {
+        let n = s.len();
+        let s: Vec<char> = s.chars().collect();
+        let mut g = vec![vec![0; n]; n];
+
+        for i in (0..n).rev() {
+            for j in i + 1..n {
+                g[i][j] = if s[i] != s[j] { 1 } else { 0 };
+                if i + 1 < j {
+                    g[i][j] += g[i + 1][j - 1];
+                }
+            }
+        }
+
+        let mut f = vec![vec![0; (k + 1) as usize]; n + 1];
+        let inf = i32::MAX;
+
+        for i in 1..=n {
+            for j in 1..=i.min(k as usize) {
+                if j == 1 {
+                    f[i][j] = g[0][i - 1];
+                } else {
+                    f[i][j] = inf;
+                    for h in (j - 1)..i {
+                        f[i][j] = f[i][j].min(f[h][j - 1] + g[h][i - 1]);
+                    }
+                }
+            }
+        }
+
+        f[n][k as usize]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1278](https://leetcode.cn/problems/palindrome-partitioning-iii/description/) · [LeetCode #1278](https://leetcode.com/problems/palindrome-partitioning-iii/description/)。

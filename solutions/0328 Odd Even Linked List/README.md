@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/odd-even-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-even-linked-list/description/) · [源码文件](./328%20Odd%20Even%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/odd-even-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-even-linked-list/description/) | 源码：[JavaScript](./328%20Odd%20Even%20Linked%20List.js) · [Go](./328%20Odd%20Even%20Linked%20List.go) · [Rust](./328%20Odd%20Even%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[328 Odd Even Linked List.js](./328%20Odd%20Even%20Linked%20List.js)
 
 ```javascript
@@ -127,9 +129,75 @@ var oddEvenList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[328 Odd Even Linked List.go](./328%20Odd%20Even%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/odd-even-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func oddEvenList(head *ListNode) *ListNode {
+	if head == nil {
+		return nil
+	}
+	a := head
+	b, c := head.Next, head.Next
+	for b != nil && b.Next != nil {
+		a.Next = b.Next
+		a = a.Next
+		b.Next = a.Next
+		b = b.Next
+	}
+	a.Next = c
+	return head
+}
+```
+
+### Rust
+
+> 源码：[328 Odd Even Linked List.rs](./328%20Odd%20Even%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/odd-even-linked-list/description/
+
+impl Solution {
+    pub fn odd_even_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut odd = None;
+        let mut odd_tail = &mut odd;
+        let mut even = None;
+        let mut even_tail = &mut even;
+        let mut head = head;
+
+        while let Some(mut first) = head {
+            if let Some(mut second) = first.next.take() {
+                head = second.next.take();
+                odd_tail = &mut odd_tail.insert(first).next;
+                even_tail = &mut even_tail.insert(second).next;
+            } else {
+                odd_tail = &mut odd_tail.insert(first).next;
+
+                break;
+            }
+        }
+
+        *odd_tail = even;
+
+        odd
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #328](https://leetcode.cn/problems/odd-even-linked-list/description/) · [LeetCode #328](https://leetcode.com/problems/odd-even-linked-list/description/)。

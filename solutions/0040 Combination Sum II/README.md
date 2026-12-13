@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/combination-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-ii/description/) · [源码文件](./40%20Combination%20Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/combination-sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/combination-sum-ii/description/) | 源码：[JavaScript](./40%20Combination%20Sum%20II.js) · [Go](./40%20Combination%20Sum%20II.go) · [Rust](./40%20Combination%20Sum%20II.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[40 Combination Sum II.js](./40%20Combination%20Sum%20II.js)
 
 ```javascript
@@ -150,9 +152,77 @@ var combinationSum2 = function (candidates, target) {
 };
 ```
 
+### Go
+
+> 源码：[40 Combination Sum II.go](./40%20Combination%20Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/combination-sum-ii/description/
+
+func combinationSum2(candidates []int, target int) (ans [][]int) {
+	sort.Ints(candidates)
+	t := []int{}
+	var dfs func(i, s int)
+	dfs = func(i, s int) {
+		if s == 0 {
+			ans = append(ans, slices.Clone(t))
+			return
+		}
+		if i >= len(candidates) || s < candidates[i] {
+			return
+		}
+		for j := i; j < len(candidates); j++ {
+			if j > i && candidates[j] == candidates[j-1] {
+				continue
+			}
+			t = append(t, candidates[j])
+			dfs(j+1, s-candidates[j])
+			t = t[:len(t)-1]
+		}
+	}
+	dfs(0, target)
+	return
+}
+```
+
+### Rust
+
+> 源码：[40 Combination Sum II.rs](./40%20Combination%20Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/combination-sum-ii/description/
+
+impl Solution {
+    fn dfs(i: usize, s: i32, candidates: &Vec<i32>, t: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
+        if s == 0 {
+            ans.push(t.clone());
+            return;
+        }
+        if i >= candidates.len() || s < candidates[i] {
+            return;
+        }
+        for j in i..candidates.len() {
+            if j > i && candidates[j] == candidates[j - 1] {
+                continue;
+            }
+            t.push(candidates[j]);
+            Self::dfs(j + 1, s - candidates[j], candidates, t, ans);
+            t.pop();
+        }
+    }
+
+    pub fn combination_sum2(mut candidates: Vec<i32>, target: i32) -> Vec<Vec<i32>> {
+        candidates.sort();
+        let mut ans = Vec::new();
+        Self::dfs(0, target, &candidates, &mut vec![], &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #40](https://leetcode.cn/problems/combination-sum-ii/description/) · [LeetCode #40](https://leetcode.com/problems/combination-sum-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-number-of-k-sum-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-number-of-k-sum-pairs/description/) · [源码文件](./1679%20Max%20Number%20of%20K-Sum%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-number-of-k-sum-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-number-of-k-sum-pairs/description/) | 源码：[JavaScript](./1679%20Max%20Number%20of%20K-Sum%20Pairs.js) · [Go](./1679%20Max%20Number%20of%20K-Sum%20Pairs.go) · [Rust](./1679%20Max%20Number%20of%20K-Sum%20Pairs.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1679 Max Number of K-Sum Pairs.js](./1679%20Max%20Number%20of%20K-Sum%20Pairs.js)
 
 ```javascript
@@ -127,9 +129,67 @@ function maxOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1679 Max Number of K-Sum Pairs.go](./1679%20Max%20Number%20of%20K-Sum%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-number-of-k-sum-pairs/description/
+
+func maxOperations(nums []int, k int) int {
+	sort.Ints(nums)
+	l, r, ans := 0, len(nums)-1, 0
+	for l < r {
+		s := nums[l] + nums[r]
+		if s == k {
+			ans++
+			l++
+			r--
+		} else if s > k {
+			r--
+		} else {
+			l++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1679 Max Number of K-Sum Pairs.rs](./1679%20Max%20Number%20of%20K-Sum%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-number-of-k-sum-pairs/description/
+
+impl Solution {
+    pub fn max_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let mut nums = nums.clone();
+        nums.sort();
+        let (mut l, mut r, mut ans) = (0, nums.len() - 1, 0);
+        while l < r {
+            match nums[l] + nums[r] {
+                sum if sum == k => {
+                    ans += 1;
+                    l += 1;
+                    r -= 1;
+                }
+                sum if sum > k => {
+                    r -= 1;
+                }
+                _ => {
+                    l += 1;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1679](https://leetcode.cn/problems/max-number-of-k-sum-pairs/description/) · [LeetCode #1679](https://leetcode.com/problems/max-number-of-k-sum-pairs/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-positive-integer-that-exists-with-its-negative/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/description/) · [源码文件](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-positive-integer-that-exists-with-its-negative/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/description/) | 源码：[JavaScript](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.js) · [Go](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.go) · [Rust](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2441 Largest Positive Integer That Exists With Its Negative.js](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.js)
 
 ```javascript
@@ -118,9 +120,53 @@ function findMaxK(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2441 Largest Positive Integer That Exists With Its Negative.go](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/description/
+
+func findMaxK(nums []int) int {
+	ans := -1
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	for x := range s {
+		if s[-x] && ans < x {
+			ans = x
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2441 Largest Positive Integer That Exists With Its Negative.rs](./2441%20Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn find_max_k(nums: Vec<i32>) -> i32 {
+        let s = nums.into_iter().collect::<HashSet<i32>>();
+        let mut ans = -1;
+        for &x in s.iter() {
+            if s.contains(&-x) {
+                ans = ans.max(x);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2441](https://leetcode.cn/problems/largest-positive-integer-that-exists-with-its-negative/description/) · [LeetCode #2441](https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/description/)。

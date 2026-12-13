@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`数组`、`字符串`、`排序`、`欧拉路径`、`欧拉回路`、`堆（优先队列）`、`半欧拉图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reconstruct-itinerary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reconstruct-itinerary/description/) · [源码文件](./332%20Reconstruct%20Itinerary.js)
+> [力扣中文题面](https://leetcode.cn/problems/reconstruct-itinerary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reconstruct-itinerary/description/) | 源码：[JavaScript](./332%20Reconstruct%20Itinerary.js) · [Go](./332%20Reconstruct%20Itinerary.go) · [Rust](./332%20Reconstruct%20Itinerary.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[332 Reconstruct Itinerary.js](./332%20Reconstruct%20Itinerary.js)
 
 ```javascript
@@ -121,9 +123,102 @@ var findItinerary = function (tickets) {
 };
 ```
 
+### Go
+
+> 源码：[332 Reconstruct Itinerary.go](./332%20Reconstruct%20Itinerary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reconstruct-itinerary/description/
+
+func findItinerary(tickets [][]string) (ans []string) {
+	sort.Slice(tickets, func(i, j int) bool {
+		return tickets[i][0] > tickets[j][0] || (tickets[i][0] == tickets[j][0] && tickets[i][1] > tickets[j][1])
+	})
+	g := make(map[string][]string)
+	for _, ticket := range tickets {
+		g[ticket[0]] = append(g[ticket[0]], ticket[1])
+	}
+	var dfs func(f string)
+	dfs = func(f string) {
+		for len(g[f]) > 0 {
+			t := g[f][len(g[f])-1]
+			g[f] = g[f][:len(g[f])-1]
+			dfs(t)
+		}
+		ans = append(ans, f)
+	}
+	dfs("JFK")
+	for i := 0; i < len(ans)/2; i++ {
+		ans[i], ans[len(ans)-1-i] = ans[len(ans)-1-i], ans[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[332 Reconstruct Itinerary.rs](./332%20Reconstruct%20Itinerary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reconstruct-itinerary/description/
+
+use std::borrow::BorrowMut;
+use std::cmp::Reverse;
+use std::collections::HashMap;
+
+impl Solution {
+    fn name_to_id(name: &str) -> u32 {
+        let [a, b, c] = name.as_bytes().try_into().unwrap();
+
+        u32::from_le_bytes([c, b, a, 0])
+    }
+
+    fn id_to_name(id: u32) -> String {
+        let [c, b, a, _] = id.to_le_bytes();
+
+        String::from_utf8(vec![a, b, c]).unwrap()
+    }
+
+    fn dfs(graph: &mut HashMap<u32, Vec<u32>>, node: u32, result: &mut impl Iterator<Item = impl BorrowMut<String>>) {
+        while let Some(next) = graph.get_mut(&node).and_then(Vec::pop) {
+            Self::dfs(graph, next, result);
+        }
+
+        *result.next().unwrap().borrow_mut() = Self::id_to_name(node);
+    }
+
+    pub fn find_itinerary(tickets: Vec<Vec<String>>) -> Vec<String> {
+        let length = tickets.len() + 1;
+        let mut graph = HashMap::<u32, Vec<u32>>::new();
+
+        for ticket in tickets {
+            let [from, to]: &[String; 2] = ticket.as_slice().try_into().unwrap();
+            let from = Self::name_to_id(from);
+            let to = Self::name_to_id(to);
+
+            graph
+                .entry(from)
+                .and_modify(|nexts| nexts.push(to))
+                .or_insert_with(|| vec![to]);
+        }
+
+        for nexts in graph.values_mut() {
+            nexts.sort_unstable_by_key(|&next| Reverse(next));
+        }
+
+        let mut result = vec![String::new(); length];
+
+        Self::dfs(&mut graph, Self::name_to_id("JFK"), &mut result.iter_mut().rev());
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #332](https://leetcode.cn/problems/reconstruct-itinerary/description/) · [LeetCode #332](https://leetcode.com/problems/reconstruct-itinerary/description/)。

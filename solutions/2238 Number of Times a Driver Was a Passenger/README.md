@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-times-a-driver-was-a-passenger/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-times-a-driver-was-a-passenger/description/) · [源码文件](./2238%20Number%20of%20Times%20a%20Driver%20Was%20a%20Passenger.sql)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-times-a-driver-was-a-passenger/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-times-a-driver-was-a-passenger/description/) | 源码：[SQL](./2238%20Number%20of%20Times%20a%20Driver%20Was%20a%20Passenger.sql)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2238 Number of Times a Driver Was a Passenger.sql](./2238%20Number%20of%20Times%20a%20Driver%20Was%20a%20Passenger.sql)
 
 ```sql
@@ -107,5 +109,5 @@ GROUP BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2238](https://leetcode.cn/problems/number-of-times-a-driver-was-a-passenger/description/) · [LeetCode #2238](https://leetcode.com/problems/number-of-times-a-driver-was-a-passenger/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-elements-into-two-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-elements-into-two-arrays-ii/description/) · [源码文件](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-elements-into-two-arrays-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-elements-into-two-arrays-ii/description/) | 源码：[JavaScript](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.js) · [Go](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.go) · [Rust](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3072 Distribute Elements Into Two Arrays II.js](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.js)
 
 ```javascript
@@ -203,9 +205,139 @@ function resultArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3072 Distribute Elements Into Two Arrays II.go](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-elements-into-two-arrays-ii/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) update(x, delta int) {
+	for ; x <= bit.n; x += x & -x {
+		bit.c[x] += delta
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for ; x > 0; x -= x & -x {
+		s += bit.c[x]
+	}
+	return s
+}
+
+func resultArray(nums []int) []int {
+	st := make([]int, len(nums))
+	copy(st, nums)
+	sort.Ints(st)
+	n := len(st)
+	tree1 := NewBinaryIndexedTree(n + 1)
+	tree2 := NewBinaryIndexedTree(n + 1)
+	tree1.update(sort.SearchInts(st, nums[0])+1, 1)
+	tree2.update(sort.SearchInts(st, nums[1])+1, 1)
+	arr1 := []int{nums[0]}
+	arr2 := []int{nums[1]}
+	for _, x := range nums[2:] {
+		i := sort.SearchInts(st, x) + 1
+		a := len(arr1) - tree1.query(i)
+		b := len(arr2) - tree2.query(i)
+		if a > b {
+			arr1 = append(arr1, x)
+			tree1.update(i, 1)
+		} else if a < b {
+			arr2 = append(arr2, x)
+			tree2.update(i, 1)
+		} else if len(arr1) <= len(arr2) {
+			arr1 = append(arr1, x)
+			tree1.update(i, 1)
+		} else {
+			arr2 = append(arr2, x)
+			tree2.update(i, 1)
+		}
+	}
+	arr1 = append(arr1, arr2...)
+	return arr1
+}
+```
+
+### Rust
+
+> 源码：[3072 Distribute Elements Into Two Arrays II.rs](./3072%20Distribute%20Elements%20Into%20Two%20Arrays%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-elements-into-two-arrays-ii/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, delta: i32) {
+        while x <= self.n {
+            self.c[x] += delta;
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i32 {
+        let mut s = 0;
+        while x > 0 {
+            s += self.c[x];
+            x -= x & x.wrapping_neg();
+        }
+        s
+    }
+}
+
+impl Solution {
+    pub fn result_array(nums: Vec<i32>) -> Vec<i32> {
+        let mut st = nums.clone();
+        st.sort_unstable();
+        let n = st.len();
+        let mut tree1 = BinaryIndexedTree::new(n + 1);
+        let mut tree2 = BinaryIndexedTree::new(n + 1);
+        tree1.update(st.partition_point(|&v| v < nums[0]) + 1, 1);
+        tree2.update(st.partition_point(|&v| v < nums[1]) + 1, 1);
+        let mut arr1 = vec![nums[0]];
+        let mut arr2 = vec![nums[1]];
+        for &x in &nums[2..] {
+            let i = st.partition_point(|&v| v < x) + 1;
+            let a = arr1.len() as i32 - tree1.query(i);
+            let b = arr2.len() as i32 - tree2.query(i);
+            if a > b || (a == b && arr1.len() <= arr2.len()) {
+                arr1.push(x);
+                tree1.update(i, 1);
+            } else {
+                arr2.push(x);
+                tree2.update(i, 1);
+            }
+        }
+        arr1.extend(arr2);
+        arr1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3072](https://leetcode.cn/problems/distribute-elements-into-two-arrays-ii/description/) · [LeetCode #3072](https://leetcode.com/problems/distribute-elements-into-two-arrays-ii/description/)。

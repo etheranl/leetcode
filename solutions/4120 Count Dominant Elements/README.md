@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-dominant-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-dominant-elements/description/) · [源码文件](./4120%20Count%20Dominant%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-dominant-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-dominant-elements/description/) | 源码：[JavaScript](./4120%20Count%20Dominant%20Elements.js) · [Go](./4120%20Count%20Dominant%20Elements.go) · [Rust](./4120%20Count%20Dominant%20Elements.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4120 Count Dominant Elements.js](./4120%20Count%20Dominant%20Elements.js)
 
 ```javascript
@@ -162,9 +164,66 @@ function countDominantElements(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4120 Count Dominant Elements.go](./4120%20Count%20Dominant%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-dominant-elements/description/
+
+func countDominantElements(nums []int) int {
+	ans := 0
+	for i, x := range nums {
+		s, cnt := 0, 0
+		if i > 0 {
+			s += nums[i-1]
+			cnt++
+		}
+		if i < len(nums)-1 {
+			s += nums[i+1]
+			cnt++
+		}
+		if cnt == 0 || x*cnt >= s {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4120 Count Dominant Elements.rs](./4120%20Count%20Dominant%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-dominant-elements/description/
+
+impl Solution {
+    pub fn count_dominant_elements(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut iter = nums.iter().copied();
+
+        iter.next().map_or(0, |mut left| {
+            iter.next().map_or(1, |mut middle| {
+                let mut result = i32::from(left >= middle);
+
+                for right in iter {
+                    result += i32::from(middle * 2 >= left + right);
+                    left = middle;
+                    middle = right;
+                }
+
+                result + i32::from(middle >= left)
+            })
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4120](https://leetcode.cn/problems/count-dominant-elements/description/) · [LeetCode #4120](https://leetcode.com/problems/count-dominant-elements/description/)。

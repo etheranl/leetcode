@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-group-overlapping-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-group-overlapping-ranges/description/) · [源码文件](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-ways-to-group-overlapping-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-ways-to-group-overlapping-ranges/description/) | 源码：[JavaScript](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.js) · [Go](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.go) · [Rust](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2580 Count Ways to Group Overlapping Ranges.js](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.js)
 
 ```javascript
@@ -140,9 +142,100 @@ function countWays(ranges) {
 }
 ```
 
+### Go
+
+> 源码：[2580 Count Ways to Group Overlapping Ranges.go](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-ways-to-group-overlapping-ranges/description/
+
+func countWays(ranges [][]int) int {
+	sort.Slice(ranges, func(i, j int) bool { return ranges[i][0] < ranges[j][0] })
+	cnt, mx := 0, -1
+	for _, e := range ranges {
+		if e[0] > mx {
+			cnt++
+		}
+		if mx < e[1] {
+			mx = e[1]
+		}
+	}
+	qpow := func(a, n, mod int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	return qpow(2, cnt, 1e9+7)
+}
+```
+
+### Rust
+
+> 源码：[2580 Count Ways to Group Overlapping Ranges.rs](./2580%20Count%20Ways%20to%20Group%20Overlapping%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-ways-to-group-overlapping-ranges/description/
+
+impl Solution {
+    const MODULUS: u64 = 1_000_000_007;
+
+    pub fn exp_mod(mut base: u64, mut exponent: u32) -> u64 {
+        let mut result = 1;
+
+        loop {
+            if exponent & 1 != 0 {
+                result = (result * base) % Self::MODULUS;
+            }
+
+            exponent >>= 1;
+
+            if exponent == 0 {
+                break;
+            }
+
+            base = (base * base) % Self::MODULUS;
+        }
+
+        result
+    }
+
+    pub fn count_ways(ranges: Vec<Vec<i32>>) -> i32 {
+        let mut events = ranges
+            .into_iter()
+            .flat_map(|range| {
+                let [x, y] = range.try_into().ok().unwrap();
+
+                [(x.cast_unsigned()) << 2, ((y.cast_unsigned()) << 2) + 2]
+            })
+            .collect::<Box<_>>();
+
+        events.sort_unstable();
+
+        let mut count = 0;
+        let mut groups = 0;
+
+        for event in events {
+            let action = event & 3;
+
+            groups += u32::from(action == 0 && count == 0);
+            count += 1;
+            count -= action;
+        }
+
+        Self::exp_mod(2, groups) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2580](https://leetcode.cn/problems/count-ways-to-group-overlapping-ranges/description/) · [LeetCode #2580](https://leetcode.com/problems/count-ways-to-group-overlapping-ranges/description/)。

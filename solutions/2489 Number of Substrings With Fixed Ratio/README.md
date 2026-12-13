@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-with-fixed-ratio/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/description/) · [源码文件](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-substrings-with-fixed-ratio/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/description/) | 源码：[JavaScript](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.js) · [Go](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.go) · [Rust](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2489 Number of Substrings With Fixed Ratio.js](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.js)
 
 ```javascript
@@ -168,10 +170,69 @@ var fixedRatio = function(s, num1, num2) {
 };
 ```
 
+### Go
+
+> 源码：[2489 Number of Substrings With Fixed Ratio.go](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/description/
+
+func fixedRatio(s string, num1 int, num2 int) int64 {
+	n0, n1 := 0, 0
+	ans := 0
+	cnt := map[int]int{0: 1}
+	for _, c := range s {
+		if c == '0' {
+			n0++
+		} else {
+			n1++
+		}
+		x := n1*num1 - n0*num2
+		ans += cnt[x]
+		cnt[x]++
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2489 Number of Substrings With Fixed Ratio.rs](./2489%20Number%20of%20Substrings%20With%20Fixed%20Ratio.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn fixed_ratio(s: String, num1: i32, num2: i32) -> i64 {
+        let mut n0 = 0i64;
+        let mut n1 = 0i64;
+        let num1 = num1 as i64;
+        let num2 = num2 as i64;
+        let mut ans = 0i64;
+        let mut cnt: HashMap<i64, i64> = HashMap::new();
+        cnt.insert(0, 1);
+        for c in s.bytes() {
+            if c == b'0' {
+                n0 += 1;
+            } else {
+                n1 += 1;
+            }
+            let x = n1 * num1 - n0 * num2;
+            let e = cnt.entry(x).or_insert(0);
+            ans += *e;
+            *e += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2489](https://leetcode.cn/problems/number-of-substrings-with-fixed-ratio/description/) · [LeetCode #2489](https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/description/)。

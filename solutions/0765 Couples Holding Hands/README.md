@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/couples-holding-hands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/couples-holding-hands/description/) · [源码文件](./765%20Couples%20Holding%20Hands.js)
+> [力扣中文题面](https://leetcode.cn/problems/couples-holding-hands/description/) · [LeetCode 英文题面](https://leetcode.com/problems/couples-holding-hands/description/) | 源码：[JavaScript](./765%20Couples%20Holding%20Hands.js) · [Go](./765%20Couples%20Holding%20Hands.go) · [Rust](./765%20Couples%20Holding%20Hands.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[765 Couples Holding Hands.js](./765%20Couples%20Holding%20Hands.js)
 
 ```javascript
@@ -134,9 +136,89 @@ function minSwapsCouples(row) {
 }
 ```
 
+### Go
+
+> 源码：[765 Couples Holding Hands.go](./765%20Couples%20Holding%20Hands.go)
+
+```go
+// @desc see:https://leetcode.com/problems/couples-holding-hands/description/
+
+func minSwapsCouples(row []int) int {
+	n := len(row) >> 1
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for i := 0; i < n<<1; i += 2 {
+		a, b := row[i]>>1, row[i+1]>>1
+		p[find(a)] = find(b)
+	}
+	ans := n
+	for i := range p {
+		if find(i) == i {
+			ans--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[765 Couples Holding Hands.rs](./765%20Couples%20Holding%20Hands.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/couples-holding-hands/description/
+
+impl Solution {
+    pub fn min_swaps_couples(row: Vec<i32>) -> i32 {
+        let m = row.len();
+        let mut neighbors = vec![0; m];
+
+        for (&left, &right) in row.iter().zip(&row[1..]).step_by(2) {
+            neighbors[left as usize] = right as usize;
+            neighbors[right as usize] = left as usize;
+        }
+
+        let mut result = 0;
+        let mut visited = vec![false; m];
+
+        for (i, &neighbor) in neighbors.iter().enumerate() {
+            if let visited_value @ false = &mut visited[i] {
+                *visited_value = true;
+                visited[neighbor] = true;
+
+                let target = i + 1;
+                let mut current = neighbor;
+
+                while current != target {
+                    let current_couple = current ^ 1;
+
+                    current = neighbors[current_couple];
+                    visited[current_couple] = true;
+                    visited[current] = true;
+
+                    result += 1;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #765](https://leetcode.cn/problems/couples-holding-hands/description/) · [LeetCode #765](https://leetcode.com/problems/couples-holding-hands/description/)。

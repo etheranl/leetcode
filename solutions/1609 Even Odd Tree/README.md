@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/even-odd-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/even-odd-tree/description/) · [源码文件](./1609%20Even%20Odd%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/even-odd-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/even-odd-tree/description/) | 源码：[JavaScript](./1609%20Even%20Odd%20Tree.js) · [Go](./1609%20Even%20Odd%20Tree.go) · [Rust](./1609%20Even%20Odd%20Tree.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1609 Even Odd Tree.js](./1609%20Even%20Odd%20Tree.js)
 
 ```javascript
@@ -176,10 +178,123 @@ var isEvenOddTree = function(root) {
 };
 ```
 
+### Go
+
+> 源码：[1609 Even Odd Tree.go](./1609%20Even%20Odd%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/even-odd-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isEvenOddTree(root *TreeNode) bool {
+	even := true
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		var prev int = 1e7
+		if even {
+			prev = 0
+		}
+		for n := len(q); n > 0; n-- {
+			root = q[0]
+			q = q[1:]
+			if even && (root.Val%2 == 0 || prev >= root.Val) {
+				return false
+			}
+			if !even && (root.Val%2 == 1 || prev <= root.Val) {
+				return false
+			}
+			prev = root.Val
+			if root.Left != nil {
+				q = append(q, root.Left)
+			}
+			if root.Right != nil {
+				q = append(q, root.Right)
+			}
+		}
+		even = !even
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1609 Even Odd Tree.rs](./1609%20Even%20Odd%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/even-odd-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::ops::ControlFlow;
+use std::rc::Rc;
+
+impl Solution {
+    fn check(
+        queue: &mut VecDeque<Rc<RefCell<TreeNode>>>,
+        mut prev: i32,
+        mut check: impl FnMut(i32, i32) -> bool,
+    ) -> ControlFlow<bool> {
+        for _ in 0..queue.len() {
+            let parent = queue.pop_front().unwrap();
+            let parent = parent.borrow();
+
+            for child in [&parent.left, &parent.right].iter().copied().flatten() {
+                let val = child.borrow().val;
+
+                if check(prev, val) {
+                    queue.push_back(Rc::clone(child));
+
+                    prev = val;
+                } else {
+                    return ControlFlow::Break(false);
+                }
+            }
+        }
+
+        if queue.is_empty() {
+            ControlFlow::Break(true)
+        } else {
+            ControlFlow::Continue(())
+        }
+    }
+
+    pub fn is_even_odd_tree(root: Option<Rc<RefCell<TreeNode>>>) -> bool {
+        let root = root.unwrap();
+
+        if root.borrow().val & 1 == 0 {
+            false
+        } else {
+            let mut queue = VecDeque::from([root]);
+
+            loop {
+                match Self::check(&mut queue, i32::MAX, |lhs, rhs| rhs & 1 == 0 && lhs > rhs) {
+                    ControlFlow::Continue(()) => (),
+                    ControlFlow::Break(result) => return result,
+                }
+
+                match Self::check(&mut queue, i32::MIN, |lhs, rhs| rhs & 1 != 0 && lhs < rhs) {
+                    ControlFlow::Continue(()) => (),
+                    ControlFlow::Break(result) => return result,
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1609](https://leetcode.cn/problems/even-odd-tree/description/) · [LeetCode #1609](https://leetcode.com/problems/even-odd-tree/description/)。

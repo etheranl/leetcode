@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-two-non-overlapping-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/description/) · [源码文件](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-two-non-overlapping-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/description/) | 源码：[JavaScript](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.js) · [Go](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.go) · [Rust](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1031 Maximum Sum of Two Non-Overlapping Subarrays.js](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.js)
 
 ```javascript
@@ -142,10 +144,90 @@ var maxSumTwoNoOverlap = function(nums, firstLen, secondLen) {
 };
 ```
 
+### Go
+
+> 源码：[1031 Maximum Sum of Two Non-Overlapping Subarrays.go](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/description/
+
+func maxSumTwoNoOverlap(nums []int, firstLen int, secondLen int) (ans int) {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	for i, t := firstLen, 0; i+secondLen-1 < n; i++ {
+		t = max(t, s[i]-s[i-firstLen])
+		ans = max(ans, t+s[i+secondLen]-s[i])
+	}
+	for i, t := secondLen, 0; i+firstLen-1 < n; i++ {
+		t = max(t, s[i]-s[i-secondLen])
+		ans = max(ans, t+s[i+firstLen]-s[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1031 Maximum Sum of Two Non-Overlapping Subarrays.rs](./1031%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/description/
+
+impl Solution {
+    fn helper(nums: &[i32], left_len: usize, right_len: usize, buffer: &mut Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut right_sum = nums[n - right_len..].iter().copied().sum::<i32>();
+        let mut max_right_sum = right_sum;
+
+        for (&new, &old) in nums[left_len..].iter().zip(&nums[left_len + right_len..]).rev() {
+            buffer.push(max_right_sum);
+
+            right_sum = right_sum - old + new;
+            max_right_sum = max_right_sum.max(right_sum);
+        }
+
+        let mut left_sum = nums[..left_len].iter().copied().sum::<i32>();
+        let mut max_left_sum = left_sum;
+        let mut result = max_left_sum + max_right_sum;
+
+        for ((&old, &new), &max_right_sum) in nums[..n - (left_len + right_len)]
+            .iter()
+            .zip(&nums[left_len..])
+            .zip(buffer.iter().rev())
+        {
+            left_sum = left_sum - old + new;
+            max_left_sum = max_left_sum.max(left_sum);
+            result = result.max(max_left_sum + max_right_sum);
+        }
+
+        buffer.clear();
+
+        result
+    }
+
+    pub fn max_sum_two_no_overlap(nums: Vec<i32>, first_len: i32, second_len: i32) -> i32 {
+        let first_len = first_len as _;
+        let second_len = second_len as _;
+        let mut buffer = Vec::with_capacity(nums.len() - (first_len + second_len));
+        let mut result = Self::helper(&nums, first_len, second_len, &mut buffer);
+
+        if first_len != second_len {
+            result = result.max(Self::helper(&nums, second_len, first_len, &mut buffer));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1031](https://leetcode.cn/problems/maximum-sum-of-two-non-overlapping-subarrays/description/) · [LeetCode #1031](https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/description/)。

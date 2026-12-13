@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-cut-a-stick/description/) · [源码文件](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-cut-a-stick/description/) | 源码：[JavaScript](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.js) · [Go](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.go) · [Rust](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1547 Minimum Cost to Cut a Stick.js](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.js)
 
 ```javascript
@@ -141,9 +143,80 @@ function minCost(n, cuts) {
 }
 ```
 
+### Go
+
+> 源码：[1547 Minimum Cost to Cut a Stick.go](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-cut-a-stick/description/
+
+func minCost(n int, cuts []int) int {
+	cuts = append(cuts, []int{0, n}...)
+	sort.Ints(cuts)
+	m := len(cuts)
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, m)
+	}
+	for l := 2; l < m; l++ {
+		for i := 0; i+l < m; i++ {
+			j := i + l
+			f[i][j] = 1 << 30
+			for k := i + 1; k < j; k++ {
+				f[i][j] = min(f[i][j], f[i][k]+f[k][j]+cuts[j]-cuts[i])
+			}
+		}
+	}
+	return f[0][m-1]
+}
+```
+
+### Rust
+
+> 源码：[1547 Minimum Cost to Cut a Stick.rs](./1547%20Minimum%20Cost%20to%20Cut%20a%20Stick.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-cut-a-stick/description/
+
+impl Solution {
+    pub fn min_cost(n: i32, cuts: Vec<i32>) -> i32 {
+        let mut cuts = cuts;
+        let cuts = cuts.as_mut_slice();
+
+        cuts.sort_unstable();
+
+        let total_sticks = cuts.len() + 1;
+        let mut cache = vec![0; total_sticks * total_sticks].into_boxed_slice();
+
+        for sticks in 2..=total_sticks {
+            for start in 0..=total_sticks - sticks {
+                let end = start + sticks;
+                let mut cost = i32::MAX;
+
+                for cut in start + 1..end {
+                    cost = cost.min(
+                        cache[total_sticks * (cut - start - 1) + start] + cache[total_sticks * (end - cut - 1) + cut],
+                    );
+                }
+
+                let left = cuts.get(start.wrapping_sub(1)).copied().unwrap_or(0);
+                let right = cuts.get(end - 1).copied().unwrap_or(n);
+
+                cost += right - left;
+
+                cache[total_sticks * (sticks - 1) + start] = cost;
+            }
+        }
+
+        cache[total_sticks * (total_sticks - 1)]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1547](https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/description/) · [LeetCode #1547](https://leetcode.com/problems/minimum-cost-to-cut-a-stick/description/)。

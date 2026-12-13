@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-operations-to-make-network-connected/description/) · [源码文件](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-operations-to-make-network-connected/description/) | 源码：[JavaScript](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.js) · [Go](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.go) · [Rust](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1319 Number of Operations to Make Network Connected.js](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.js)
 
 ```javascript
@@ -146,9 +148,108 @@ function makeConnected(n, connections) {
 }
 ```
 
+### Go
+
+> 源码：[1319 Number of Operations to Make Network Connected.go](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-operations-to-make-network-connected/description/
+
+func makeConnected(n int, connections [][]int) int {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	cnt := 0
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	for _, e := range connections {
+		pa, pb := find(e[0]), find(e[1])
+		if pa == pb {
+			cnt++
+		} else {
+			p[pa] = pb
+			n--
+		}
+	}
+	if n-1 > cnt {
+		return -1
+	}
+	return n - 1
+}
+```
+
+### Rust
+
+> 源码：[1319 Number of Operations to Make Network Connected.rs](./1319%20Number%20of%20Operations%20to%20Make%20Network%20Connected.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-operations-to-make-network-connected/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn make_connected(n: i32, connections: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+
+        if connections.len() < n - 1 {
+            -1
+        } else {
+            let mut graph = vec![Vec::new(); n];
+
+            for connection in connections {
+                let [from, to] = connection.try_into().ok().unwrap();
+                let from = from as usize;
+                let to = to as usize;
+
+                graph[from].push(to);
+                graph[to].push(from);
+            }
+
+            let mut queue = VecDeque::new();
+            let mut visited = vec![false; n];
+            let mut components = 0;
+
+            for node in 0..n {
+                if let visited_value @ false = &mut visited[node] {
+                    *visited_value = true;
+
+                    components += 1;
+
+                    let mut node = node;
+
+                    loop {
+                        for &next in &graph[node] {
+                            if let visited_value @ false = &mut visited[next] {
+                                *visited_value = true;
+                                queue.push_back(next);
+                            }
+                        }
+
+                        if let Some(next) = queue.pop_front() {
+                            node = next;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            components - 1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1319](https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/) · [LeetCode #1319](https://leetcode.com/problems/number-of-operations-to-make-network-connected/description/)。

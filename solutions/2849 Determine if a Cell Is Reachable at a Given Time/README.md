@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/) · [源码文件](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/) | 源码：[JavaScript](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.js) · [Go](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.go) · [Rust](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2849 Determine if a Cell Is Reachable at a Given Time.js](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.js)
 
 ```javascript
@@ -107,9 +109,58 @@ function isReachableAtTime(sx, sy, fx, fy, t) {
 }
 ```
 
+### Go
+
+> 源码：[2849 Determine if a Cell Is Reachable at a Given Time.go](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/
+
+func isReachableAtTime(sx int, sy int, fx int, fy int, t int) bool {
+	if sx == fx && sy == fy {
+		return t != 1
+	}
+	dx := abs(sx - fx)
+	dy := abs(sy - fy)
+	return max(dx, dy) <= t
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2849 Determine if a Cell Is Reachable at a Given Time.rs](./2849%20Determine%20if%20a%20Cell%20Is%20Reachable%20at%20a%20Given%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/
+
+impl Solution {
+    pub fn is_reachable_at_time(sx: i32, sy: i32, fx: i32, fy: i32, t: i32) -> bool {
+        let (sx, sy, fx, fy, t) = (
+            sx.cast_unsigned(),
+            sy.cast_unsigned(),
+            fx.cast_unsigned(),
+            fy.cast_unsigned(),
+            t.cast_unsigned(),
+        );
+
+        let distance = sx.abs_diff(fx).max(sy.abs_diff(fy));
+
+        if distance == 0 { t != 1 } else { t >= distance }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2849](https://leetcode.cn/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/) · [LeetCode #2849](https://leetcode.com/problems/determine-if-a-cell-is-reachable-at-a-given-time/description/)。

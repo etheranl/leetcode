@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-between-a-pair-of-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-between-a-pair-of-values/description/) · [源码文件](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-between-a-pair-of-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-between-a-pair-of-values/description/) | 源码：[JavaScript](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.js) · [Go](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.go) · [Rust](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1855 Maximum Distance Between a Pair of Values.js](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.js)
 
 ```javascript
@@ -134,9 +136,66 @@ var maxDistance = function (nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[1855 Maximum Distance Between a Pair of Values.go](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-distance-between-a-pair-of-values/description/
+
+func maxDistance(nums1 []int, nums2 []int) int {
+	ans, n := 0, len(nums2)
+	for i, num := range nums1 {
+		left, right := i, n-1
+		for left < right {
+			mid := (left + right + 1) >> 1
+			if nums2[mid] >= num {
+				left = mid
+			} else {
+				right = mid - 1
+			}
+		}
+		if ans < left-i {
+			ans = left - i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1855 Maximum Distance Between a Pair of Values.rs](./1855%20Maximum%20Distance%20Between%20a%20Pair%20of%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-distance-between-a-pair-of-values/description/
+
+impl Solution {
+    pub fn max_distance(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let m = nums1.len();
+        let n = nums2.len();
+        let mut res = 0;
+        for i in 0..m {
+            let mut left = i;
+            let mut right = n;
+            while left < right {
+                let mid = left + (right - left) / 2;
+                if nums2[mid] >= nums1[i] {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+            res = res.max(left as i32 - i as i32 - 1);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1855](https://leetcode.cn/problems/maximum-distance-between-a-pair-of-values/description/) · [LeetCode #1855](https://leetcode.com/problems/maximum-distance-between-a-pair-of-values/description/)。

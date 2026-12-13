@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-products-with-valid-serial-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-products-with-valid-serial-numbers/description/) · [源码文件](./3465%20Find%20Products%20with%20Valid%20Serial%20Numbers.sql)
+> [力扣中文题面](https://leetcode.cn/problems/find-products-with-valid-serial-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-products-with-valid-serial-numbers/description/) | 源码：[SQL](./3465%20Find%20Products%20with%20Valid%20Serial%20Numbers.sql)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[3465 Find Products with Valid Serial Numbers.sql](./3465%20Find%20Products%20with%20Valid%20Serial%20Numbers.sql)
 
 ```sql
@@ -147,5 +149,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3465](https://leetcode.cn/problems/find-products-with-valid-serial-numbers/description/) · [LeetCode #3465](https://leetcode.com/problems/find-products-with-valid-serial-numbers/description/)。

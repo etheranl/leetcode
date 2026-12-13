@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-add-to-make-parentheses-valid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/description/) · [源码文件](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-add-to-make-parentheses-valid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/description/) | 源码：[JavaScript](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.js) · [Go](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.go) · [Rust](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[921 Minimum Add to Make Parentheses Valid.js](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.js)
 
 ```javascript
@@ -119,9 +121,52 @@ var minAddToMakeValid = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[921 Minimum Add to Make Parentheses Valid.go](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/description/
+
+func minAddToMakeValid(s string) int {
+	stk := []rune{}
+	for _, c := range s {
+		if c == ')' && len(stk) > 0 && stk[len(stk)-1] == '(' {
+			stk = stk[:len(stk)-1]
+		} else {
+			stk = append(stk, c)
+		}
+	}
+	return len(stk)
+}
+```
+
+### Rust
+
+> 源码：[921 Minimum Add to Make Parentheses Valid.rs](./921%20Minimum%20Add%20to%20Make%20Parentheses%20Valid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/description/
+
+impl Solution {
+    pub fn min_add_to_make_valid(s: String) -> i32 {
+        let (ans, cnt) = s.bytes().fold((0, 0), |(ans, cnt), c| {
+            if c == b'(' {
+                (ans, cnt + 1)
+            } else if cnt > 0 {
+                (ans, cnt - 1)
+            } else {
+                (ans + 1, cnt)
+            }
+        });
+        ans + cnt
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #921](https://leetcode.cn/problems/minimum-add-to-make-parentheses-valid/description/) · [LeetCode #921](https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/description/)。

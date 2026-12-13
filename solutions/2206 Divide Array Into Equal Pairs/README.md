@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-equal-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-equal-pairs/description/) · [源码文件](./2206%20Divide%20Array%20Into%20Equal%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-equal-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-equal-pairs/description/) | 源码：[JavaScript](./2206%20Divide%20Array%20Into%20Equal%20Pairs.js) · [Go](./2206%20Divide%20Array%20Into%20Equal%20Pairs.go) · [Rust](./2206%20Divide%20Array%20Into%20Equal%20Pairs.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2206 Divide Array Into Equal Pairs.js](./2206%20Divide%20Array%20Into%20Equal%20Pairs.js)
 
 ```javascript
@@ -120,9 +122,50 @@ var divideArray = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2206 Divide Array Into Equal Pairs.go](./2206%20Divide%20Array%20Into%20Equal%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-array-into-equal-pairs/description/
+
+func divideArray(nums []int) bool {
+	cnt := [510]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for _, v := range cnt {
+		if v%2 != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2206 Divide Array Into Equal Pairs.rs](./2206%20Divide%20Array%20Into%20Equal%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-array-into-equal-pairs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn divide_array(nums: Vec<i32>) -> bool {
+        let mut cnt = HashMap::new();
+        for x in nums {
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        cnt.values().all(|&v| v % 2 == 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2206](https://leetcode.cn/problems/divide-array-into-equal-pairs/description/) · [LeetCode #2206](https://leetcode.com/problems/divide-array-into-equal-pairs/description/)。

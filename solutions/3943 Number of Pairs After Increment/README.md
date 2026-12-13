@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`分治`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-after-increment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-after-increment/description/) · [源码文件](./3943%20Number%20of%20Pairs%20After%20Increment.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-pairs-after-increment/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-pairs-after-increment/description/) | 源码：[JavaScript](./3943%20Number%20of%20Pairs%20After%20Increment.js) · [Go](./3943%20Number%20of%20Pairs%20After%20Increment.go) · [Rust](./3943%20Number%20of%20Pairs%20After%20Increment.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3943 Number of Pairs After Increment.js](./3943%20Number%20of%20Pairs%20After%20Increment.js)
 
 ```javascript
@@ -218,10 +220,198 @@ var numberOfPairs = function(nums1, nums2, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3943 Number of Pairs After Increment.go](./3943%20Number%20of%20Pairs%20After%20Increment.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-pairs-after-increment/description/
+
+import "math"
+
+func numberOfPairs(nums1 []int, nums2 []int, queries [][]int) []int {
+	cnt1Map := make(map[int]int)
+	for _, v := range nums1 {
+		cnt1Map[v]++
+	}
+	vals1 := make([]int64, 0, len(cnt1Map))
+	freq1 := make([]int, 0, len(cnt1Map))
+	for val, freq := range cnt1Map {
+		vals1 = append(vals1, int64(val))
+		freq1 = append(freq1, freq)
+	}
+	k1 := len(vals1)
+
+	m := len(nums2)
+	arr := make([]int64, m)
+	for i, v := range nums2 {
+		arr[i] = int64(v)
+	}
+	B := int(math.Sqrt(float64(k1*m))) + 1
+	nb := (m + B - 1) / B
+	cnt2 := make([]map[int64]int, nb)
+	for i := 0; i < nb; i++ {
+		mp := make(map[int64]int)
+		start := i * B
+		end := start + B
+		if end > m {
+			end = m
+		}
+		for j := start; j < end; j++ {
+			mp[arr[j]]++
+		}
+		cnt2[i] = mp
+	}
+	lazy := make([]int64, nb)
+
+	updateRange := func(mp map[int64]int, left, right int, val int64) {
+		for i := left; i <= right; i++ {
+			oldV := arr[i]
+			c := mp[oldV] - 1
+			if c == 0 {
+				delete(mp, oldV)
+			} else {
+				mp[oldV] = c
+			}
+			newV := oldV + val
+			arr[i] = newV
+			mp[newV]++
+		}
+	}
+
+	result := make([]int, 0)
+	for _, q := range queries {
+		if q[0] == 2 {
+			tot := int64(q[1])
+			total := 0
+			for j := 0; j < k1; j++ {
+				target := tot - vals1[j]
+				c1 := freq1[j]
+				for i := 0; i < nb; i++ {
+					if c2, ok := cnt2[i][target-lazy[i]]; ok {
+						total += c2 * c1
+					}
+				}
+			}
+			result = append(result, total)
+		} else {
+			x, y, val := q[1], q[2], int64(q[3])
+			bx := x / B
+			by := y / B
+			if bx == by {
+				updateRange(cnt2[bx], x, y, val)
+			} else {
+				updateRange(cnt2[bx], x, (bx+1)*B-1, val)
+				for i := bx + 1; i < by; i++ {
+					lazy[i] += val
+				}
+				updateRange(cnt2[by], by*B, y, val)
+			}
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3943 Number of Pairs After Increment.rs](./3943%20Number%20of%20Pairs%20After%20Increment.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-pairs-after-increment/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn number_of_pairs(nums1: Vec<i32>, nums2: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut cnt1_map: HashMap<i64, i64> = HashMap::new();
+        for x in nums1 {
+            *cnt1_map.entry(x as i64).or_insert(0) += 1;
+        }
+        let vals1: Vec<i64> = cnt1_map.keys().copied().collect();
+        let freq1: Vec<i64> = vals1.iter().map(|v| cnt1_map[v]).collect();
+        let k1 = vals1.len();
+
+        let m = nums2.len();
+        let mut arr: Vec<i64> = nums2.into_iter().map(|x| x as i64).collect();
+        let b = ((k1 * m) as f64).sqrt() as usize + 1;
+        let nb = m.div_ceil(b);
+
+        let mut cnt2: Vec<HashMap<i64, i64>> = (0..nb)
+            .map(|i| {
+                let mut map = HashMap::new();
+                let start = i * b;
+                let end = (start + b).min(m);
+                for &v in &arr[start..end] {
+                    *map.entry(v).or_insert(0) += 1;
+                }
+                map
+            })
+            .collect();
+        let mut lazy = vec![0i64; nb];
+
+        fn update_range(
+            map: &mut HashMap<i64, i64>,
+            arr: &mut [i64],
+            left: usize,
+            right: usize,
+            val: i64,
+        ) {
+            for item in &mut arr[left..=right] {
+                let old_v = *item;
+                if let Some(c) = map.get_mut(&old_v) {
+                    *c -= 1;
+                    if *c == 0 {
+                        map.remove(&old_v);
+                    }
+                }
+                let new_v = old_v + val;
+                *item = new_v;
+                *map.entry(new_v).or_insert(0) += 1;
+            }
+        }
+
+        let mut result = Vec::new();
+        for q in queries {
+            if q[0] == 2 {
+                let tot = q[1] as i64;
+                let mut total = 0i64;
+                for j in 0..k1 {
+                    let target = tot - vals1[j];
+                    let c1 = freq1[j];
+                    for i in 0..nb {
+                        if let Some(&c2) = cnt2[i].get(&(target - lazy[i])) {
+                            total += c2 * c1;
+                        }
+                    }
+                }
+                result.push(total as i32);
+            } else {
+                let x = q[1] as usize;
+                let y = q[2] as usize;
+                let val = q[3] as i64;
+                let bx = x / b;
+                let by = y / b;
+                if bx == by {
+                    update_range(&mut cnt2[bx], &mut arr, x, y, val);
+                } else {
+                    update_range(&mut cnt2[bx], &mut arr, x, (bx + 1) * b - 1, val);
+                    for l in &mut lazy[(bx + 1)..by] {
+                        *l += val;
+                    }
+                    update_range(&mut cnt2[by], &mut arr, by * b, y, val);
+                }
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3943](https://leetcode.cn/problems/number-of-pairs-after-increment/description/) · [LeetCode #3943](https://leetcode.com/problems/number-of-pairs-after-increment/description/)。

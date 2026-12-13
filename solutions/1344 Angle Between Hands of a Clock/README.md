@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/angle-between-hands-of-a-clock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/angle-between-hands-of-a-clock/description/) · [源码文件](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.js)
+> [力扣中文题面](https://leetcode.cn/problems/angle-between-hands-of-a-clock/description/) · [LeetCode 英文题面](https://leetcode.com/problems/angle-between-hands-of-a-clock/description/) | 源码：[JavaScript](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.js) · [Go](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.go) · [Rust](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1344 Angle Between Hands of a Clock.js](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.js)
 
 ```javascript
@@ -108,9 +110,41 @@ function angleClock(hour, minutes) {
 }
 ```
 
+### Go
+
+> 源码：[1344 Angle Between Hands of a Clock.go](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.go)
+
+```go
+// @desc see:https://leetcode.com/problems/angle-between-hands-of-a-clock/description/
+
+func angleClock(hour int, minutes int) float64 {
+	h := 30*float64(hour) + 0.5*float64(minutes)
+	m := 6 * float64(minutes)
+	diff := math.Abs(h - m)
+	return math.Min(diff, 360-diff)
+}
+```
+
+### Rust
+
+> 源码：[1344 Angle Between Hands of a Clock.rs](./1344%20Angle%20Between%20Hands%20of%20a%20Clock.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/angle-between-hands-of-a-clock/description/
+
+impl Solution {
+    pub fn angle_clock(hour: i32, minutes: i32) -> f64 {
+        let doubled_result = (60 * hour - 11 * minutes).abs();
+
+        f64::from(doubled_result.min(720 - doubled_result)) / 2.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1344](https://leetcode.cn/problems/angle-between-hands-of-a-clock/description/) · [LeetCode #1344](https://leetcode.com/problems/angle-between-hands-of-a-clock/description/)。

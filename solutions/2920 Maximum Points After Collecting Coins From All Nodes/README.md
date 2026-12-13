@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`记忆化`、`数组`、`动态规划`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-points-after-collecting-coins-from-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/description/) · [源码文件](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-points-after-collecting-coins-from-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/description/) | 源码：[JavaScript](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.js) · [Go](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.go) · [Rust](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2920 Maximum Points After Collecting Coins From All Nodes.js](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.js)
 
 ```javascript
@@ -170,9 +172,101 @@ function maximumPoints(edges, coins, k) {
 }
 ```
 
+### Go
+
+> 源码：[2920 Maximum Points After Collecting Coins From All Nodes.go](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/description/
+
+func maximumPoints(edges [][]int, coins []int, k int) int {
+	n := len(coins)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, 15)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var dfs func(int, int, int) int
+	dfs = func(i, fa, j int) int {
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		a := (coins[i] >> j) - k
+		b := coins[i] >> (j + 1)
+		for _, c := range g[i] {
+			if c != fa {
+				a += dfs(c, i, j)
+				if j < 14 {
+					b += dfs(c, i, j+1)
+				}
+			}
+		}
+		f[i][j] = max(a, b)
+		return f[i][j]
+	}
+	return dfs(0, -1, 0)
+}
+```
+
+### Rust
+
+> 源码：[2920 Maximum Points After Collecting Coins From All Nodes.rs](./2920%20Maximum%20Points%20After%20Collecting%20Coins%20From%20All%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/description/
+
+impl Solution {
+    pub fn maximum_points(edges: Vec<Vec<i32>>, coins: Vec<i32>, k: i32) -> i32 {
+        fn dfs(
+            i: usize,
+            fa: usize,
+            j: usize,
+            g: &[Vec<usize>],
+            coins: &[i32],
+            k: i32,
+            f: &mut [Vec<i32>],
+        ) -> i32 {
+            if f[i][j] != -1 {
+                return f[i][j];
+            }
+            let mut a = (coins[i] >> j) - k;
+            let mut b = coins[i] >> (j + 1);
+            for &c in &g[i] {
+                if c != fa {
+                    a += dfs(c, i, j, g, coins, k, f);
+                    if j < 14 {
+                        b += dfs(c, i, j + 1, g, coins, k, f);
+                    }
+                }
+            }
+            f[i][j] = a.max(b);
+            f[i][j]
+        }
+
+        let n = coins.len();
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (a, b) = (e[0] as usize, e[1] as usize);
+            g[a].push(b);
+            g[b].push(a);
+        }
+        let mut f = vec![vec![-1; 15]; n];
+        dfs(0, usize::MAX, 0, &g, &coins, k, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2920](https://leetcode.cn/problems/maximum-points-after-collecting-coins-from-all-nodes/description/) · [LeetCode #2920](https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/description/)。

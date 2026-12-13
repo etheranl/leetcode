@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/three-fibonacci-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-fibonacci-sum/description/) · [源码文件](./4078%20Three%20Fibonacci%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/three-fibonacci-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/three-fibonacci-sum/description/) | 源码：[JavaScript](./4078%20Three%20Fibonacci%20Sum.js) · [Go](./4078%20Three%20Fibonacci%20Sum.go) · [Rust](./4078%20Three%20Fibonacci%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4078 Three Fibonacci Sum.js](./4078%20Three%20Fibonacci%20Sum.js)
 
 ```javascript
@@ -139,9 +141,92 @@ function threeFibonacciSum(n) {
 }
 ```
 
+### Go
+
+> 源码：[4078 Three Fibonacci Sum.go](./4078%20Three%20Fibonacci%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/three-fibonacci-sum/description/
+
+var f = func() map[int]bool {
+	f := map[int]bool{}
+	a, b := 0, 1
+	for b < 1000000001 {
+		a, b = b, a+b
+		f[b] = true
+	}
+	return f
+}()
+
+func threeFibonacciSum(n int) bool {
+	return n%2 == 0 && f[n/2]
+}
+```
+
+### Rust
+
+> 源码：[4078 Three Fibonacci Sum.rs](./4078%20Three%20Fibonacci%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/three-fibonacci-sum/description/
+
+impl Solution {
+    pub fn three_fibonacci_sum(n: i32) -> bool {
+        const SUMS: [u32; 43] = [
+            2,
+            4,
+            6,
+            10,
+            16,
+            26,
+            42,
+            68,
+            110,
+            178,
+            288,
+            466,
+            754,
+            1220,
+            1974,
+            3194,
+            5168,
+            8362,
+            13530,
+            21892,
+            35422,
+            57314,
+            92736,
+            150_050,
+            242_786,
+            392_836,
+            635_622,
+            1_028_458,
+            1_664_080,
+            2_692_538,
+            4_356_618,
+            7_049_156,
+            11_405_774,
+            18_454_930,
+            29_860_704,
+            48_315_634,
+            78_176_338,
+            126_491_972,
+            204_668_310,
+            331_160_282,
+            535_828_592,
+            866_988_874,
+            1_402_817_466,
+        ];
+
+        SUMS.binary_search(&n.cast_unsigned()).is_ok()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4078](https://leetcode.cn/problems/three-fibonacci-sum/description/) · [LeetCode #4078](https://leetcode.com/problems/three-fibonacci-sum/description/)。

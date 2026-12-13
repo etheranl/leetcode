@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-knight-tour-configuration/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-knight-tour-configuration/description/) · [源码文件](./2596%20Check%20Knight%20Tour%20Configuration.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-knight-tour-configuration/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-knight-tour-configuration/description/) | 源码：[JavaScript](./2596%20Check%20Knight%20Tour%20Configuration.js) · [Go](./2596%20Check%20Knight%20Tour%20Configuration.go) · [Rust](./2596%20Check%20Knight%20Tour%20Configuration.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2596 Check Knight Tour Configuration.js](./2596%20Check%20Knight%20Tour%20Configuration.js)
 
 ```javascript
@@ -128,9 +130,89 @@ function checkValidGrid(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2596 Check Knight Tour Configuration.go](./2596%20Check%20Knight%20Tour%20Configuration.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-knight-tour-configuration/description/
+
+func checkValidGrid(grid [][]int) bool {
+	if grid[0][0] != 0 {
+		return false
+	}
+	n := len(grid)
+	type pair struct{ x, y int }
+	pos := make([]pair, n*n)
+	for i, row := range grid {
+		for j, x := range row {
+			pos[x] = pair{i, j}
+		}
+	}
+	for i := 1; i < n*n; i++ {
+		p1, p2 := pos[i-1], pos[i]
+		dx := abs(p1.x - p2.x)
+		dy := abs(p1.y - p2.y)
+		ok := (dx == 2 && dy == 1) || (dx == 1 && dy == 2)
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2596 Check Knight Tour Configuration.rs](./2596%20Check%20Knight%20Tour%20Configuration.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-knight-tour-configuration/description/
+
+impl Solution {
+    fn decode_position(position: u8) -> (i8, i8) {
+        let position = position as i8;
+
+        (position >> 4, position & 0b_0000_1111)
+    }
+
+    pub fn check_valid_grid(grid: Vec<Vec<i32>>) -> bool {
+        let n = grid.len();
+        let mut buffer = [0_u8; 49];
+
+        (0..).step_by(16).zip(grid).for_each(|(y, row)| {
+            (y..)
+                .zip(row)
+                .for_each(|(x, value)| buffer[value.cast_unsigned() as usize] = x);
+        });
+
+        let mut iter = buffer[..n * n].iter().copied().map(Self::decode_position);
+
+        iter.next().is_none_or(|mut prev| {
+            prev == (0, 0)
+                && iter.all(|position| {
+                    let diff = (position.0 - prev.0, position.1 - prev.1);
+
+                    prev = position;
+
+                    matches!(diff.0 * diff.1, -2 | 2)
+                })
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2596](https://leetcode.cn/problems/check-knight-tour-configuration/description/) · [LeetCode #2596](https://leetcode.com/problems/check-knight-tour-configuration/description/)。

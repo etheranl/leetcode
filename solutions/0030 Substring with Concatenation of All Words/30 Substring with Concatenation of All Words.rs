@@ -1,0 +1,32 @@
+// @desc see:https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/
+
+impl Solution {
+    pub fn find_substring(s: String, words: Vec<String>) -> Vec<i32> {
+        if words.is_empty() {
+            Vec::new()
+        } else {
+            let word_length = words[0].len();
+            let num_words = words.len();
+            let window_length = word_length * num_words;
+            let mut words = words;
+
+            words.sort_unstable_by(|lhs, rhs| lhs.as_bytes().cmp(rhs.as_bytes()));
+
+            s.as_bytes()
+                .windows(window_length)
+                .enumerate()
+                .filter_map(move |(i, window)| {
+                    let mut window_words = window.chunks(word_length).collect::<Box<_>>();
+
+                    window_words.sort_unstable();
+
+                    window_words
+                        .iter()
+                        .map(AsRef::as_ref)
+                        .eq(words.iter().map(String::as_bytes))
+                        .then_some(i as _)
+                })
+                .collect()
+        }
+    }
+}

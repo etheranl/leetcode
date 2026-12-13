@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-for-maximum-xor-and-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-for-maximum-xor-and-and/description/) · [源码文件](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-for-maximum-xor-and-and/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-for-maximum-xor-and-and/description/) | 源码：[JavaScript](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.js) · [Go](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.go) · [Rust](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3630 Partition Array for Maximum XOR and AND.js](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.js)
 
 ```javascript
@@ -205,10 +207,163 @@ var maximizeXorAndXor = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3630 Partition Array for Maximum XOR and AND.go](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-for-maximum-xor-and-and/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+// 线性基模板
+type xorBasis []int
+
+func (b xorBasis) insert(x int) {
+	for x > 0 {
+		i := bits.Len(uint(x)) - 1 // x 的最高位
+		if b[i] == 0 {             // x 和之前的基是线性无关的
+			b[i] = x // 新增一个基，最高位为 i
+			return
+		}
+		x ^= b[i] // 保证参与 maxXor 的基的最高位是互不相同的，方便我们贪心
+	}
+	// 正常循环结束，此时 x=0，说明一开始的 x 可以被已有基表出，不是一个线性无关基
+}
+
+func (b xorBasis) maxXor() (res int) {
+	// 从高到低贪心：越高的位，越必须是 1
+	// 由于每个位的基至多一个，所以每个位只需考虑异或一个基，若能变大，则异或之
+	for i := len(b) - 1; i >= 0; i-- {
+		res = max(res, res^b[i])
+	}
+	return
+}
+
+func maximizeXorAndXor(nums []int) int64 {
+	n := len(nums)
+	type pair struct{ and, xor, or int } // 多算一个子集 OR，用于剪枝
+	subSum := make([]pair, 1<<n)
+	subSum[0].and = -1
+	for i, x := range nums {
+		highBit := 1 << i
+		for mask, p := range subSum[:highBit] {
+			subSum[highBit|mask] = pair{p.and & x, p.xor ^ x, p.or | x}
+		}
+	}
+	subSum[0].and = 0
+
+	sz := bits.Len(uint(slices.Max(nums)))
+	b := make(xorBasis, sz)
+	maxXor2 := func(sub uint) (res int) {
+		clear(b)
+		xor := subSum[sub].xor
+		for ; sub > 0; sub &= sub - 1 {
+			x := nums[bits.TrailingZeros(sub)]
+			b.insert(x &^ xor) // 只考虑有偶数个 1 的比特位（xor 在这些比特位上是 0）
+		}
+		return xor + b.maxXor()*2
+	}
+
+	ans := 0
+	u := 1<<n - 1
+	for i, p := range subSum {
+		j := u ^ i
+		if p.and+subSum[j].or*2-subSum[j].xor > ans { // 有机会让 ans 变得更大
+			ans = max(ans, p.and+maxXor2(uint(j)))
+		}
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3630 Partition Array for Maximum XOR and AND.rs](./3630%20Partition%20Array%20for%20Maximum%20XOR%20and%20AND.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-for-maximum-xor-and-and/description/
+
+impl Solution {
+    pub fn maximize_xor_and_xor(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        #[derive(Clone, Copy, Default)]
+        struct Sub {
+            and: i32,
+            xor: i32,
+            or: i32,
+        }
+
+        let mut sub_sum = vec![Sub::default(); 1 << n];
+        sub_sum[0].and = -1;
+        for (i, &x) in nums.iter().enumerate() {
+            let high_bit = 1usize << i;
+            for mask in 0..high_bit {
+                let p = sub_sum[mask];
+                sub_sum[high_bit | mask] = Sub {
+                    and: p.and & x,
+                    xor: p.xor ^ x,
+                    or: p.or | x,
+                };
+            }
+        }
+        sub_sum[0].and = 0;
+
+        let mx = *nums.iter().max().unwrap_or(&0) as u32;
+        let sz = (32 - mx.leading_zeros()) as usize;
+        let mut b = vec![0i32; sz];
+
+        let insert = |b: &mut [i32], mut x: i32| {
+            while x > 0 {
+                let i = (31 - x.leading_zeros()) as usize;
+                if b[i] == 0 {
+                    b[i] = x;
+                    return;
+                }
+                x ^= b[i];
+            }
+        };
+
+        let max_xor = |b: &[i32]| -> i64 {
+            let mut res = 0i32;
+            for &v in b.iter().rev() {
+                res = res.max(res ^ v);
+            }
+            res as i64
+        };
+
+        let mut ans = 0i64;
+        let u = (1usize << n) - 1;
+        for i in 0..=u {
+            let j = u ^ i;
+            let bound = sub_sum[i].and as i64
+                + (sub_sum[j].or as i64) * 2
+                - sub_sum[j].xor as i64;
+            if bound > ans {
+                b.fill(0);
+                let xor = sub_sum[j].xor;
+                let mut sub = j;
+                while sub > 0 {
+                    let idx = sub.trailing_zeros() as usize;
+                    insert(&mut b, nums[idx] & !xor);
+                    sub &= sub - 1;
+                }
+                let val = sub_sum[i].and as i64 + xor as i64 + max_xor(&b) * 2;
+                ans = ans.max(val);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3630](https://leetcode.cn/problems/partition-array-for-maximum-xor-and-and/description/) · [LeetCode #3630](https://leetcode.com/problems/partition-array-for-maximum-xor-and-and/description/)。

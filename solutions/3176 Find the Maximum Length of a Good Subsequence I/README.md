@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-a-good-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-a-good-subsequence-i/description/) · [源码文件](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-length-of-a-good-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-length-of-a-good-subsequence-i/description/) | 源码：[JavaScript](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.js) · [Go](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.go) · [Rust](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3176 Find the Maximum Length of a Good Subsequence I.js](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.js)
 
 ```javascript
@@ -153,9 +155,70 @@ function maximumLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3176 Find the Maximum Length of a Good Subsequence I.go](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-a-good-subsequence-i/description/
+
+func maximumLength(nums []int, k int) (ans int) {
+	f := make([][]int, len(nums))
+	for i := range f {
+		f[i] = make([]int, k+1)
+	}
+	for i, x := range nums {
+		for h := 0; h <= k; h++ {
+			for j, y := range nums[:i] {
+				if x == y {
+					f[i][h] = max(f[i][h], f[j][h])
+				} else if h > 0 {
+					f[i][h] = max(f[i][h], f[j][h-1])
+				}
+			}
+			f[i][h]++
+		}
+		ans = max(ans, f[i][k])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3176 Find the Maximum Length of a Good Subsequence I.rs](./3176%20Find%20the%20Maximum%20Length%20of%20a%20Good%20Subsequence%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-maximum-length-of-a-good-subsequence-i/description/
+
+impl Solution {
+    pub fn maximum_length(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let k = k as usize;
+        let mut f = vec![vec![0; k + 1]; n];
+        let mut ans = 0;
+        for i in 0..n {
+            for h in 0..=k {
+                let mut best = 0;
+                for j in 0..i {
+                    if nums[i] == nums[j] {
+                        best = best.max(f[j][h]);
+                    } else if h > 0 {
+                        best = best.max(f[j][h - 1]);
+                    }
+                }
+                f[i][h] = best + 1;
+            }
+            ans = ans.max(f[i][k]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3176](https://leetcode.cn/problems/find-the-maximum-length-of-a-good-subsequence-i/description/) · [LeetCode #3176](https://leetcode.com/problems/find-the-maximum-length-of-a-good-subsequence-i/description/)。

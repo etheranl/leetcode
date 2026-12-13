@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`数组`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-tree-nodes/description/) · [源码文件](./1273%20Delete%20Tree%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-tree-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-tree-nodes/description/) | 源码：[JavaScript](./1273%20Delete%20Tree%20Nodes.js) · [Go](./1273%20Delete%20Tree%20Nodes.go) · [Rust](./1273%20Delete%20Tree%20Nodes.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1273 Delete Tree Nodes.js](./1273%20Delete%20Tree%20Nodes.js)
 
 ```javascript
@@ -149,10 +151,90 @@ var deleteTreeNodes = function(nodes, parent, value) {
 };
 ```
 
+### Go
+
+> 源码：[1273 Delete Tree Nodes.go](./1273%20Delete%20Tree%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-tree-nodes/description/
+
+func deleteTreeNodes(nodes int, parent []int, value []int) int {
+	g := make([][]int, nodes)
+	for i := 1; i < nodes; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+	type pair struct{ s, n int }
+	var dfs func(int) pair
+	dfs = func(i int) pair {
+		s, m := value[i], 1
+		for _, j := range g[i] {
+			t := dfs(j)
+			s += t.s
+			m += t.n
+		}
+		if s == 0 {
+			m = 0
+		}
+		return pair{s, m}
+	}
+	return dfs(0).n
+}
+```
+
+### Rust
+
+> 源码：[1273 Delete Tree Nodes.rs](./1273%20Delete%20Tree%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-tree-nodes/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn delete_tree_nodes(nodes: i32, parent: Vec<i32>, value: Vec<i32>) -> i32 {
+        let mut hm: HashMap<usize, Vec<usize>> = HashMap::new();
+        let n = nodes as usize;
+        let mut root = n;
+        for i in 0..n {
+            if parent[i] != -1 {
+                hm.entry(parent[i] as usize).or_default().push(i);
+            } else {
+                root = i;
+            }
+        }
+        let (_, size) = Self::postorder(root, &hm, &value, n);
+        size as i32
+    }
+
+    fn postorder(
+        i: usize,
+        hm: &HashMap<usize, Vec<usize>>,
+        value: &[i32],
+        n: usize,
+    ) -> (i32, usize) {
+        let mut sum = value[i];
+        let mut size = 1;
+        if let Some(children) = hm.get(&i) {
+            for &j in children {
+                let child = Self::postorder(j, hm, value, n);
+                sum += child.0;
+                size += child.1;
+            }
+        }
+        if sum == 0 {
+            (0, 0)
+        } else {
+            (sum, size)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1273](https://leetcode.cn/problems/delete-tree-nodes/description/) · [LeetCode #1273](https://leetcode.com/problems/delete-tree-nodes/description/)。

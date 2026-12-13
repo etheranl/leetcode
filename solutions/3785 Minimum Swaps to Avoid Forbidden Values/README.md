@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-avoid-forbidden-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-avoid-forbidden-values/description/) · [源码文件](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-swaps-to-avoid-forbidden-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-swaps-to-avoid-forbidden-values/description/) | 源码：[JavaScript](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.js) · [Go](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.go) · [Rust](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3785 Minimum Swaps to Avoid Forbidden Values.js](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.js)
 
 ```javascript
@@ -154,10 +156,106 @@ var minSwaps = function(nums, forbidden) {
 };
 ```
 
+### Go
+
+> 源码：[3785 Minimum Swaps to Avoid Forbidden Values.go](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-avoid-forbidden-values/description/
+
+func minSwaps(nums []int, forbidden []int) int {
+	n := len(nums)
+	m, vote := -1, 0
+	for i := 0; i < n; i++ {
+		if nums[i] != forbidden[i] {
+			continue
+		}
+		if vote == 0 {
+			m = nums[i]
+		}
+		if nums[i] == m {
+			vote++
+		} else {
+			vote--
+		}
+	}
+
+	cnt, cntM, bal := 0, 0, 0
+	for i := 0; i < n; i++ {
+		if nums[i] != forbidden[i] {
+			if nums[i] != m && forbidden[i] != m {
+				bal++
+			}
+		} else {
+			cnt++
+			if nums[i] != m {
+				bal++
+			} else {
+				bal--
+				cntM++
+			}
+		}
+	}
+
+	if bal >= 0 {
+		return max(cntM, (cnt+1)>>1)
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3785 Minimum Swaps to Avoid Forbidden Values.rs](./3785%20Minimum%20Swaps%20to%20Avoid%20Forbidden%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-swaps-to-avoid-forbidden-values/description/
+
+impl Solution {
+    pub fn min_swaps(nums: Vec<i32>, forbidden: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut m = -1i32;
+        let mut vote = 0i32;
+        for i in 0..n {
+            if nums[i] != forbidden[i] {
+                continue;
+            }
+            if vote == 0 {
+                m = nums[i];
+            }
+            vote += if nums[i] == m { 1 } else { -1 };
+        }
+
+        let (mut cnt, mut cnt_m, mut bal) = (0i32, 0i32, 0i32);
+        for i in 0..n {
+            if nums[i] != forbidden[i] {
+                if nums[i] != m && forbidden[i] != m {
+                    bal += 1;
+                }
+            } else {
+                cnt += 1;
+                if nums[i] != m {
+                    bal += 1;
+                } else {
+                    bal -= 1;
+                    cnt_m += 1;
+                }
+            }
+        }
+
+        if bal >= 0 {
+            cnt_m.max((cnt + 1) >> 1)
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3785](https://leetcode.cn/problems/minimum-swaps-to-avoid-forbidden-values/description/) · [LeetCode #3785](https://leetcode.com/problems/minimum-swaps-to-avoid-forbidden-values/description/)。

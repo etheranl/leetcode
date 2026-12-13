@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-odd-number-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-odd-number-in-string/description/) · [源码文件](./1903%20Largest%20Odd%20Number%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-odd-number-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-odd-number-in-string/description/) | 源码：[JavaScript](./1903%20Largest%20Odd%20Number%20in%20String.js) · [Go](./1903%20Largest%20Odd%20Number%20in%20String.go) · [Rust](./1903%20Largest%20Odd%20Number%20in%20String.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1903 Largest Odd Number in String.js](./1903%20Largest%20Odd%20Number%20in%20String.js)
 
 ```javascript
@@ -113,9 +115,47 @@ var largestOddNumber = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[1903 Largest Odd Number in String.go](./1903%20Largest%20Odd%20Number%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-odd-number-in-string/description/
+
+func largestOddNumber(num string) string {
+	for i := len(num) - 1; i >= 0; i-- {
+		c := num[i] - '0'
+		if (c & 1) == 1 {
+			return num[:i+1]
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[1903 Largest Odd Number in String.rs](./1903%20Largest%20Odd%20Number%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-odd-number-in-string/description/
+
+impl Solution {
+    pub fn largest_odd_number(num: String) -> String {
+        let mut num = num;
+        let length = num.bytes().rposition(|c| c & 1 != 0).map_or(0, |i| i + 1);
+
+        num.truncate(length);
+
+        num
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1903](https://leetcode.cn/problems/largest-odd-number-in-string/description/) · [LeetCode #1903](https://leetcode.com/problems/largest-odd-number-in-string/description/)。

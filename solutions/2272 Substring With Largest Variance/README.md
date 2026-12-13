@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`动态规划`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substring-with-largest-variance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-with-largest-variance/description/) · [源码文件](./2272%20Substring%20With%20Largest%20Variance.js)
+> [力扣中文题面](https://leetcode.cn/problems/substring-with-largest-variance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-with-largest-variance/description/) | 源码：[JavaScript](./2272%20Substring%20With%20Largest%20Variance.js) · [Go](./2272%20Substring%20With%20Largest%20Variance.go) · [Rust](./2272%20Substring%20With%20Largest%20Variance.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2272 Substring With Largest Variance.js](./2272%20Substring%20With%20Largest%20Variance.js)
 
 ```javascript
@@ -148,9 +150,109 @@ function largestVariance(s) {
 }
 ```
 
+### Go
+
+> 源码：[2272 Substring With Largest Variance.go](./2272%20Substring%20With%20Largest%20Variance.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substring-with-largest-variance/description/
+
+func largestVariance(s string) int {
+	ans, n := 0, len(s)
+	for a := 'a'; a <= 'z'; a++ {
+		for b := 'a'; b <= 'z'; b++ {
+			if a == b {
+				continue
+			}
+			f := [2]int{0, -n}
+			for _, c := range s {
+				if c == a {
+					f[0]++
+					f[1]++
+				} else if c == b {
+					f[1] = max(f[1]-1, f[0]-1)
+					f[0] = 0
+				}
+				ans = max(ans, f[1])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2272 Substring With Largest Variance.rs](./2272%20Substring%20With%20Largest%20Variance.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substring-with-largest-variance/description/
+
+impl Solution {
+    pub fn largest_variance(s: String) -> i32 {
+        let s = s.into_bytes();
+
+        // Find used letters.
+
+        let mut letters_bits = 0_u32;
+
+        for &c in &s {
+            letters_bits |= 1 << (c - b'a');
+
+            if letters_bits == (1 << 26) - 1 {
+                break;
+            }
+        }
+
+        let mut letters = [0; 26];
+        let mut letters_count = 0;
+
+        while letters_bits != 0 {
+            letters[letters_count] = b'a' + letters_bits.trailing_zeros() as u8;
+            letters_count += 1;
+            letters_bits &= letters_bits - 1;
+        }
+
+        // Prefix sums.
+
+        let mut result = 0;
+        let mut iter = letters[..letters_count].iter().copied();
+
+        while let Some(lhs) = iter.next() {
+            for rhs in iter.clone() {
+                let mut diff = 0;
+                let mut min_diff = i16::MAX;
+                let mut candidate_min_diff = 0;
+                let mut max_diff = i16::MIN;
+                let mut candidate_max_diff = 0;
+
+                for &c in &s {
+                    if c == lhs {
+                        diff += 1;
+                        max_diff = candidate_max_diff;
+                        candidate_max_diff = candidate_max_diff.max(diff);
+                    } else if c == rhs {
+                        diff -= 1;
+                        min_diff = candidate_min_diff;
+                        candidate_min_diff = candidate_min_diff.min(diff);
+                    } else {
+                        continue;
+                    }
+
+                    result = result.max((diff - min_diff).max(max_diff - diff));
+                }
+            }
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2272](https://leetcode.cn/problems/substring-with-largest-variance/description/) · [LeetCode #2272](https://leetcode.com/problems/substring-with-largest-variance/description/)。

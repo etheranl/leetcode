@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarray-sum-equals-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-sum-equals-k/description/) · [源码文件](./560%20Subarray%20Sum%20Equals%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarray-sum-equals-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarray-sum-equals-k/description/) | 源码：[JavaScript](./560%20Subarray%20Sum%20Equals%20K.js) · [Go](./560%20Subarray%20Sum%20Equals%20K.go) · [Rust](./560%20Subarray%20Sum%20Equals%20K.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[560 Subarray Sum Equals K.js](./560%20Subarray%20Sum%20Equals%20K.js)
 
 ```javascript
@@ -109,9 +111,55 @@ var subarraySum = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[560 Subarray Sum Equals K.go](./560%20Subarray%20Sum%20Equals%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarray-sum-equals-k/description/
+
+func subarraySum(nums []int, k int) (ans int) {
+	cnt := map[int]int{0: 1}
+	s := 0
+	for _, x := range nums {
+		s += x
+		ans += cnt[s-k]
+		cnt[s]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[560 Subarray Sum Equals K.rs](./560%20Subarray%20Sum%20Equals%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarray-sum-equals-k/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn subarray_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let mut cnt = HashMap::new();
+        cnt.insert(0, 1);
+        let mut ans = 0;
+        let mut s = 0;
+        for &x in &nums {
+            s += x;
+            if let Some(&v) = cnt.get(&(s - k)) {
+                ans += v;
+            }
+            *cnt.entry(s).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #560](https://leetcode.cn/problems/subarray-sum-equals-k/description/) · [LeetCode #560](https://leetcode.com/problems/subarray-sum-equals-k/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`队列`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stamping-the-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stamping-the-sequence/description/) · [源码文件](./936%20Stamping%20The%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/stamping-the-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stamping-the-sequence/description/) | 源码：[JavaScript](./936%20Stamping%20The%20Sequence.js) · [Go](./936%20Stamping%20The%20Sequence.go) · [Rust](./936%20Stamping%20The%20Sequence.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[936 Stamping The Sequence.js](./936%20Stamping%20The%20Sequence.js)
 
 ```javascript
@@ -176,9 +178,126 @@ function movesToStamp(stamp, target) {
 }
 ```
 
+### Go
+
+> 源码：[936 Stamping The Sequence.go](./936%20Stamping%20The%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stamping-the-sequence/description/
+
+func movesToStamp(stamp string, target string) (ans []int) {
+	m, n := len(stamp), len(target)
+	indeg := make([]int, n-m+1)
+	for i := range indeg {
+		indeg[i] = m
+	}
+	g := make([][]int, n)
+	q := []int{}
+	for i := 0; i < n-m+1; i++ {
+		for j := range stamp {
+			if target[i+j] == stamp[j] {
+				indeg[i]--
+				if indeg[i] == 0 {
+					q = append(q, i)
+				}
+			} else {
+				g[i+j] = append(g[i+j], i)
+			}
+		}
+	}
+	vis := make([]bool, n)
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		ans = append(ans, i)
+		for j := range stamp {
+			if !vis[i+j] {
+				vis[i+j] = true
+				for _, k := range g[i+j] {
+					indeg[k]--
+					if indeg[k] == 0 {
+						q = append(q, k)
+					}
+				}
+			}
+		}
+	}
+	for _, v := range vis {
+		if !v {
+			return []int{}
+		}
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[936 Stamping The Sequence.rs](./936%20Stamping%20The%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stamping-the-sequence/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn moves_to_stamp(stamp: String, target: String) -> Vec<i32> {
+        let m = stamp.len();
+        let n = target.len();
+
+        let mut indeg: Vec<usize> = vec![m; n - m + 1];
+        let mut g: Vec<Vec<usize>> = vec![Vec::new(); n];
+        let mut q: VecDeque<usize> = VecDeque::new();
+
+        for i in 0..n - m + 1 {
+            for j in 0..m {
+                if target.chars().nth(i + j).unwrap() == stamp.chars().nth(j).unwrap() {
+                    indeg[i] -= 1;
+                    if indeg[i] == 0 {
+                        q.push_back(i);
+                    }
+                } else {
+                    g[i + j].push(i);
+                }
+            }
+        }
+
+        let mut ans: Vec<i32> = Vec::new();
+        let mut vis: Vec<bool> = vec![false; n];
+
+        while let Some(i) = q.pop_front() {
+            ans.push(i as i32);
+
+            for j in 0..m {
+                if !vis[i + j] {
+                    vis[i + j] = true;
+
+                    for &k in g[i + j].iter() {
+                        indeg[k] -= 1;
+                        if indeg[k] == 0 {
+                            q.push_back(k);
+                        }
+                    }
+                }
+            }
+        }
+
+        if vis.iter().all(|&v| v) {
+            ans.reverse();
+            ans
+        } else {
+            Vec::new()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #936](https://leetcode.cn/problems/stamping-the-sequence/description/) · [LeetCode #936](https://leetcode.com/problems/stamping-the-sequence/description/)。

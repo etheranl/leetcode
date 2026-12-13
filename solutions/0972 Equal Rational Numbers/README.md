@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equal-rational-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-rational-numbers/description/) · [源码文件](./972%20Equal%20Rational%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/equal-rational-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equal-rational-numbers/description/) | 源码：[JavaScript](./972%20Equal%20Rational%20Numbers.js) · [Go](./972%20Equal%20Rational%20Numbers.go) · [Rust](./972%20Equal%20Rational%20Numbers.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[972 Equal Rational Numbers.js](./972%20Equal%20Rational%20Numbers.js)
 
 ```javascript
@@ -137,10 +139,118 @@ var isRationalEqual = function(s, t) {
 };
 ```
 
+### Go
+
+> 源码：[972 Equal Rational Numbers.go](./972%20Equal%20Rational%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equal-rational-numbers/description/
+
+import (
+	"math"
+	"strconv"
+	"strings"
+)
+
+func isRationalEqual(s string, t string) bool {
+	parseRational := func(str string) float64 {
+		dotIdx := strings.IndexByte(str, '.')
+		if dotIdx == -1 {
+			v, _ := strconv.Atoi(str)
+			return float64(v)
+		}
+		intStr := str[:dotIdx]
+		decStr := str[dotIdx+1:]
+		if decStr == "" {
+			v, _ := strconv.Atoi(intStr)
+			return float64(v)
+		}
+		openParen := strings.IndexByte(decStr, '(')
+		if openParen == -1 {
+			intVal, _ := strconv.Atoi(intStr)
+			fracVal, _ := strconv.ParseFloat("0."+decStr, 64)
+			return float64(intVal) + fracVal
+		}
+		nonRepeating := decStr[:openParen]
+		repeating := decStr[openParen+1 : len(decStr)-1]
+
+		intVal, _ := strconv.Atoi(intStr)
+		nonRepeatVal := 0.0
+		if nonRepeating != "" {
+			nonRepeatVal, _ = strconv.ParseFloat("0."+nonRepeating, 64)
+		}
+		repInt, _ := strconv.Atoi(repeating)
+		repeatVal := float64(repInt) / (math.Pow10(len(repeating)) - 1) / math.Pow10(len(nonRepeating))
+		return float64(intVal) + nonRepeatVal + repeatVal
+	}
+
+	return math.Abs(parseRational(s)-parseRational(t)) < 1e-10
+}
+```
+
+### Rust
+
+> 源码：[972 Equal Rational Numbers.rs](./972%20Equal%20Rational%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equal-rational-numbers/description/
+
+impl Solution {
+    fn parse(s: &str) -> (u32, u32) {
+        let mut non_repeating = 0_u32;
+        let mut iter = s.bytes();
+
+        loop {
+            match iter.next() {
+                Some(c @ b'0'..=b'9') => non_repeating = non_repeating * 10 + u32::from(c - b'0'),
+                Some(b'.') => break,
+                _ => return (non_repeating, 1),
+            }
+        }
+
+        let mut non_repeating_base = 1;
+
+        loop {
+            match iter.next() {
+                Some(c @ b'0'..=b'9') => {
+                    non_repeating = non_repeating * 10 + u32::from(c - b'0');
+                    non_repeating_base *= 10;
+                }
+                Some(b'(') => break,
+                _ => return (non_repeating, non_repeating_base),
+            }
+        }
+
+        let mut repeating = 0;
+        let mut repeating_base = 1;
+
+        while let Some(c @ b'0'..=b'9') = iter.next() {
+            repeating = repeating * 10 + u32::from(c - b'0');
+            repeating_base *= 10;
+        }
+
+        repeating_base -= 1;
+
+        (
+            non_repeating * repeating_base + repeating,
+            non_repeating_base * repeating_base,
+        )
+    }
+
+    pub fn is_rational_equal(s: String, t: String) -> bool {
+        let lhs = Self::parse(&s);
+        let rhs = Self::parse(&t);
+
+        lhs.0 * rhs.1 == lhs.1 * rhs.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #972](https://leetcode.cn/problems/equal-rational-numbers/description/) · [LeetCode #972](https://leetcode.com/problems/equal-rational-numbers/description/)。

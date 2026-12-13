@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity/description/) · [源码文件](./734%20Sentence%20Similarity.js)
+> [力扣中文题面](https://leetcode.cn/problems/sentence-similarity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sentence-similarity/description/) | 源码：[JavaScript](./734%20Sentence%20Similarity.js) · [Go](./734%20Sentence%20Similarity.go) · [Rust](./734%20Sentence%20Similarity.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[734 Sentence Similarity.js](./734%20Sentence%20Similarity.js)
 
 ```javascript
@@ -150,9 +152,71 @@ var areSentencesSimilar = function (sentence1, sentence2, similarPairs) {
 };
 ```
 
+### Go
+
+> 源码：[734 Sentence Similarity.go](./734%20Sentence%20Similarity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sentence-similarity/description/
+
+func areSentencesSimilar(sentence1 []string, sentence2 []string, similarPairs [][]string) bool {
+	if len(sentence1) != len(sentence2) {
+		return false
+	}
+	s := map[string]bool{}
+	for _, p := range similarPairs {
+		s[p[0]+"#"+p[1]] = true
+	}
+	for i, x := range sentence1 {
+		y := sentence2[i]
+		if x != y && !s[x+"#"+y] && !s[y+"#"+x] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[734 Sentence Similarity.rs](./734%20Sentence%20Similarity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sentence-similarity/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn are_sentences_similar(
+        sentence1: Vec<String>,
+        sentence2: Vec<String>,
+        similar_pairs: Vec<Vec<String>>,
+    ) -> bool {
+        if sentence1.len() != sentence2.len() {
+            return false;
+        }
+
+        let s: HashSet<(String, String)> = similar_pairs
+            .into_iter()
+            .map(|pair| (pair[0].clone(), pair[1].clone()))
+            .collect();
+
+        for (x, y) in sentence1.iter().zip(sentence2.iter()) {
+            if x != y
+                && !s.contains(&(x.clone(), y.clone()))
+                && !s.contains(&(y.clone(), x.clone()))
+            {
+                return false;
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #734](https://leetcode.cn/problems/sentence-similarity/description/) · [LeetCode #734](https://leetcode.com/problems/sentence-similarity/description/)。

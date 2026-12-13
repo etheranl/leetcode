@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`二分查找`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-reverse/description/) · [源码文件](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-reverse/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-reverse/description/) | 源码：[JavaScript](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.js) · [Go](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.go) · [Rust](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3722 Lexicographically Smallest String After Reverse.js](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.js)
 
 ```javascript
@@ -143,9 +145,68 @@ function reverse(s) {
 }
 ```
 
+### Go
+
+> 源码：[3722 Lexicographically Smallest String After Reverse.go](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-reverse/description/
+
+func lexSmallest(s string) string {
+	ans := s
+	n := len(s)
+	for k := 1; k <= n; k++ {
+		t1r := []rune(s[:k])
+		slices.Reverse(t1r)
+		t1 := string(t1r) + s[k:]
+
+		t2r := []rune(s[n-k:])
+		slices.Reverse(t2r)
+		t2 := s[:n-k] + string(t2r)
+
+		ans = min(ans, t1, t2)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3722 Lexicographically Smallest String After Reverse.rs](./3722%20Lexicographically%20Smallest%20String%20After%20Reverse.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-reverse/description/
+
+impl Solution {
+    pub fn lex_smallest(s: String) -> String {
+        let b = s.as_bytes();
+        let n = b.len();
+        let mut ans = b.to_vec();
+        let mut buf = Vec::with_capacity(n);
+
+        for k in 1..=n {
+            buf.clear();
+            buf.extend(b[..k].iter().rev().copied());
+            buf.extend_from_slice(&b[k..]);
+            if buf < ans {
+                ans.copy_from_slice(&buf);
+            }
+
+            buf.clear();
+            buf.extend_from_slice(&b[..n - k]);
+            buf.extend(b[n - k..].iter().rev().copied());
+            if buf < ans {
+                ans.copy_from_slice(&buf);
+            }
+        }
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3722](https://leetcode.cn/problems/lexicographically-smallest-string-after-reverse/description/) · [LeetCode #3722](https://leetcode.com/problems/lexicographically-smallest-string-after-reverse/description/)。

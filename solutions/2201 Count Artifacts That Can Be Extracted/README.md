@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-artifacts-that-can-be-extracted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-artifacts-that-can-be-extracted/description/) · [源码文件](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-artifacts-that-can-be-extracted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-artifacts-that-can-be-extracted/description/) | 源码：[JavaScript](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.js) · [Go](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.go) · [Rust](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2201 Count Artifacts That Can Be Extracted.js](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.js)
 
 ```javascript
@@ -142,9 +144,77 @@ function digArtifacts(n, artifacts, dig) {
 }
 ```
 
+### Go
+
+> 源码：[2201 Count Artifacts That Can Be Extracted.go](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-artifacts-that-can-be-extracted/description/
+
+func digArtifacts(n int, artifacts [][]int, dig [][]int) (ans int) {
+	s := map[int]bool{}
+	for _, p := range dig {
+		s[p[0]*n+p[1]] = true
+	}
+	check := func(a []int) int {
+		x1, y1, x2, y2 := a[0], a[1], a[2], a[3]
+		for x := x1; x <= x2; x++ {
+			for y := y1; y <= y2; y++ {
+				if !s[x*n+y] {
+					return 0
+				}
+			}
+		}
+		return 1
+	}
+	for _, a := range artifacts {
+		ans += check(a)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2201 Count Artifacts That Can Be Extracted.rs](./2201%20Count%20Artifacts%20That%20Can%20Be%20Extracted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-artifacts-that-can-be-extracted/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn dig_artifacts(n: i32, artifacts: Vec<Vec<i32>>, dig: Vec<Vec<i32>>) -> i32 {
+        let mut s: HashSet<i32> = HashSet::new();
+        for p in dig {
+            s.insert(p[0] * n + p[1]);
+        }
+        let check = |a: &[i32]| -> i32 {
+            let x1 = a[0];
+            let y1 = a[1];
+            let x2 = a[2];
+            let y2 = a[3];
+            for x in x1..=x2 {
+                for y in y1..=y2 {
+                    if !s.contains(&(x * n + y)) {
+                        return 0;
+                    }
+                }
+            }
+            1
+        };
+        let mut ans = 0;
+        for a in artifacts {
+            ans += check(&a);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2201](https://leetcode.cn/problems/count-artifacts-that-can-be-extracted/description/) · [LeetCode #2201](https://leetcode.com/problems/count-artifacts-that-can-be-extracted/description/)。

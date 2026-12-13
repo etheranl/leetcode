@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/squares-of-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/squares-of-a-sorted-array/description/) · [源码文件](./977%20Squares%20of%20a%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/squares-of-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/squares-of-a-sorted-array/description/) | 源码：[JavaScript](./977%20Squares%20of%20a%20Sorted%20Array.js) · [Go](./977%20Squares%20of%20a%20Sorted%20Array.go) · [Rust](./977%20Squares%20of%20a%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[977 Squares of a Sorted Array.js](./977%20Squares%20of%20a%20Sorted%20Array.js)
 
 ```javascript
@@ -114,9 +116,62 @@ var sortedSquares = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[977 Squares of a Sorted Array.go](./977%20Squares%20of%20a%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/squares-of-a-sorted-array/description/
+
+func sortedSquares(nums []int) []int {
+	n := len(nums)
+	ans := make([]int, n)
+	for i, j, k := 0, n-1, n-1; i <= j; k-- {
+		a := nums[i] * nums[i]
+		b := nums[j] * nums[j]
+		if a > b {
+			ans[k] = a
+			i++
+		} else {
+			ans[k] = b
+			j--
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[977 Squares of a Sorted Array.rs](./977%20Squares%20of%20a%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/squares-of-a-sorted-array/description/
+
+impl Solution {
+    pub fn sorted_squares(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut ans = vec![0; n];
+        let (mut i, mut j) = (0, n - 1);
+        for k in (0..n).rev() {
+            let a = nums[i] * nums[i];
+            let b = nums[j] * nums[j];
+            if a > b {
+                ans[k] = a;
+                i += 1;
+            } else {
+                ans[k] = b;
+                j -= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #977](https://leetcode.cn/problems/squares-of-a-sorted-array/description/) · [LeetCode #977](https://leetcode.com/problems/squares-of-a-sorted-array/description/)。

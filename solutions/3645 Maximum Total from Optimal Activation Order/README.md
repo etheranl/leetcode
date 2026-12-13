@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-from-optimal-activation-order/description/) · [源码文件](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-from-optimal-activation-order/description/) | 源码：[JavaScript](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.js) · [Go](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.go) · [Rust](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.rs)
 
 ## 题目描述
 
@@ -243,6 +243,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3645 Maximum Total from Optimal Activation Order.js](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.js)
 
 ```javascript
@@ -272,9 +274,58 @@ function maxTotal(value, limit) {
 }
 ```
 
+### Go
+
+> 源码：[3645 Maximum Total from Optimal Activation Order.go](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-from-optimal-activation-order/description/
+
+func maxTotal(value []int, limit []int) (ans int64) {
+	g := make(map[int][]int)
+	for i := range value {
+		g[limit[i]] = append(g[limit[i]], value[i])
+	}
+	for lim, vs := range g {
+		slices.SortFunc(vs, func(a, b int) int { return b - a })
+		for i := 0; i < min(lim, len(vs)); i++ {
+			ans += int64(vs[i])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3645 Maximum Total from Optimal Activation Order.rs](./3645%20Maximum%20Total%20from%20Optimal%20Activation%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-from-optimal-activation-order/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_total(value: Vec<i32>, limit: Vec<i32>) -> i64 {
+        let mut g: HashMap<i32, Vec<i32>> = HashMap::new();
+        for (v, lim) in value.into_iter().zip(limit.into_iter()) {
+            g.entry(lim).or_default().push(v);
+        }
+        let mut ans = 0i64;
+        for (lim, mut vs) in g {
+            vs.sort_unstable_by(|a, b| b.cmp(a));
+            for &v in vs.iter().take(lim.max(0) as usize) {
+                ans += v as i64;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3645](https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/description/) · [LeetCode #3645](https://leetcode.com/problems/maximum-total-from-optimal-activation-order/description/)。

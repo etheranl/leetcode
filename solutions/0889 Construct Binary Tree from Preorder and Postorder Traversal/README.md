@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`数组`、`哈希表`、`分治`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/) · [源码文件](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/) | 源码：[JavaScript](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.js) · [Go](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.go) · [Rust](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[889 Construct Binary Tree from Preorder and Postorder Traversal.js](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.js)
 
 ```javascript
@@ -165,9 +167,92 @@ function constructFromPrePost(preorder, postorder) {
 }
 ```
 
+### Go
+
+> 源码：[889 Construct Binary Tree from Preorder and Postorder Traversal.go](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func constructFromPrePost(preorder []int, postorder []int) *TreeNode {
+	pos := map[int]int{}
+	for i, x := range postorder {
+		pos[x] = i
+	}
+	var dfs func(int, int, int, int) *TreeNode
+	dfs = func(a, b, c, d int) *TreeNode {
+		if a > b {
+			return nil
+		}
+		root := &TreeNode{Val: preorder[a]}
+		if a == b {
+			return root
+		}
+		i := pos[preorder[a+1]]
+		m := i - c + 1
+		root.Left = dfs(a+1, a+m, c, i)
+		root.Right = dfs(a+m+1, b, i+1, d-1)
+		return root
+	}
+	return dfs(0, len(preorder)-1, 0, len(postorder)-1)
+}
+```
+
+### Rust
+
+> 源码：[889 Construct Binary Tree from Preorder and Postorder Traversal.rs](./889%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(
+        root: i32,
+        preorder: &[i32],
+        postorder: &[i32],
+        offset: usize,
+        indices: &HashMap<i32, usize>,
+    ) -> Rc<RefCell<TreeNode>> {
+        let (left, right) = preorder.split_first().map_or((None, None), |(&left_root, rest)| {
+            let i = indices[&left_root] - offset;
+            let left = Self::helper(left_root, &rest[..i], postorder, offset, indices);
+
+            let right = rest[i..].split_first().map(|(&right_root, rest)| {
+                Self::helper(right_root, rest, &postorder[i + 1..], offset + i + 1, indices)
+            });
+
+            (Some(left), right)
+        });
+
+        Rc::new(RefCell::new(TreeNode { val: root, left, right }))
+    }
+
+    pub fn construct_from_pre_post(preorder: Vec<i32>, postorder: Vec<i32>) -> Option<Rc<RefCell<TreeNode>>> {
+        preorder.split_first().map(|(&root, rest)| {
+            let indices = postorder.iter().copied().zip(0..).collect::<HashMap<_, _>>();
+
+            Self::helper(root, rest, &postorder, 0, &indices)
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #889](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/) · [LeetCode #889](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/description/)。

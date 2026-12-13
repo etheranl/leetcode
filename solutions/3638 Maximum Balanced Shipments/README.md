@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`动态规划`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-balanced-shipments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-balanced-shipments/description/) · [源码文件](./3638%20Maximum%20Balanced%20Shipments.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-balanced-shipments/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-balanced-shipments/description/) | 源码：[JavaScript](./3638%20Maximum%20Balanced%20Shipments.js) · [Go](./3638%20Maximum%20Balanced%20Shipments.go) · [Rust](./3638%20Maximum%20Balanced%20Shipments.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3638 Maximum Balanced Shipments.js](./3638%20Maximum%20Balanced%20Shipments.js)
 
 ```javascript
@@ -151,9 +153,57 @@ function maxBalancedShipments(weight) {
 }
 ```
 
+### Go
+
+> 源码：[3638 Maximum Balanced Shipments.go](./3638%20Maximum%20Balanced%20Shipments.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-balanced-shipments/description/
+
+func maxBalancedShipments(weight []int) (ans int) {
+	mx := 0
+	for _, x := range weight {
+		mx = max(mx, x)
+		if x < mx {
+			ans++
+			mx = 0
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3638 Maximum Balanced Shipments.rs](./3638%20Maximum%20Balanced%20Shipments.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-balanced-shipments/description/
+
+impl Solution {
+    pub fn max_balanced_shipments(weight: Vec<i32>) -> i32 {
+        let weight = weight.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut prev = 0;
+        let mut result = 0;
+
+        for weight in weight {
+            if weight < prev {
+                prev = 0;
+                result += 1;
+            } else {
+                prev = weight;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3638](https://leetcode.cn/problems/maximum-balanced-shipments/description/) · [LeetCode #3638](https://leetcode.com/problems/maximum-balanced-shipments/description/)。

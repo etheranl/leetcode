@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`二分查找`、`矩阵`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-minimum-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-minimum-value/description/) · [源码文件](./1102%20Path%20With%20Maximum%20Minimum%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-with-maximum-minimum-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-with-maximum-minimum-value/description/) | 源码：[JavaScript](./1102%20Path%20With%20Maximum%20Minimum%20Value.js) · [Go](./1102%20Path%20With%20Maximum%20Minimum%20Value.go) · [Rust](./1102%20Path%20With%20Maximum%20Minimum%20Value.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1102 Path With Maximum Minimum Value.js](./1102%20Path%20With%20Maximum%20Minimum%20Value.js)
 
 ```javascript
@@ -157,9 +159,140 @@ function maximumMinimumPath(grid) {
 }
 ```
 
+### Go
+
+> 源码：[1102 Path With Maximum Minimum Value.go](./1102%20Path%20With%20Maximum%20Minimum%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-with-maximum-minimum-value/description/
+
+func maximumMinimumPath(grid [][]int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	p := make([]int, m*n)
+	vis := make([][]bool, m)
+	q := [][3]int{}
+	for i, row := range grid {
+		vis[i] = make([]bool, n)
+		for j, v := range row {
+			p[i*n+j] = i*n + j
+			q = append(q, [3]int{v, i, j})
+		}
+	}
+	sort.Slice(q, func(i, j int) bool { return q[i][0] > q[j][0] })
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for _, t := range q {
+		v, i, j := t[0], t[1], t[2]
+		ans = v
+		vis[i][j] = true
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if 0 <= x && x < m && 0 <= y && y < n && vis[x][y] {
+				p[find(x*n+y)] = find(i*n + j)
+			}
+		}
+		if find(0) == find(m*n-1) {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1102 Path With Maximum Minimum Value.rs](./1102%20Path%20With%20Maximum%20Minimum%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-with-maximum-minimum-value/description/
+
+struct UnionFind {
+    p: Vec<usize>,
+    size: Vec<usize>,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let p: Vec<usize> = (0..n).collect();
+        let size = vec![1; n];
+        UnionFind { p, size }
+    }
+
+    fn find(&mut self, x: usize) -> usize {
+        if self.p[x] != x {
+            self.p[x] = self.find(self.p[x]);
+        }
+        self.p[x]
+    }
+
+    fn union(&mut self, a: usize, b: usize) {
+        let pa = self.find(a);
+        let pb = self.find(b);
+        if pa != pb {
+            if self.size[pa] > self.size[pb] {
+                self.p[pb] = pa;
+                self.size[pa] += self.size[pb];
+            } else {
+                self.p[pa] = pb;
+                self.size[pb] += self.size[pa];
+            }
+        }
+    }
+}
+
+impl Solution {
+    pub fn maximum_minimum_path(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut uf = UnionFind::new(m * n);
+        let mut q: Vec<Vec<i32>> = Vec::new();
+
+        for i in 0..m {
+            for j in 0..n {
+                q.push(vec![grid[i][j], i as i32, j as i32]);
+            }
+        }
+
+        q.sort_by(|a, b| b[0].cmp(&a[0]));
+
+        let mut vis: Vec<Vec<bool>> = vec![vec![false; n]; m];
+        let dirs: [i32; 5] = [-1, 0, 1, 0, -1];
+        let mut ans = 0;
+        for k in 0..q.len() {
+            if uf.find(0) == uf.find(m * n - 1) {
+                break;
+            }
+            let t = &q[k];
+            let (v, i, j) = (t[0], t[1] as usize, t[2] as usize);
+            ans = v;
+            vis[i][j] = true;
+            for d in 0..4 {
+                let x = (i as i32) + dirs[d];
+                let y = (j as i32) + dirs[d + 1];
+                if x >= 0
+                    && x < (m as i32)
+                    && y >= 0
+                    && y < (n as i32)
+                    && vis[x as usize][y as usize]
+                {
+                    uf.union((x as usize) * n + (y as usize), i * n + j);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1102](https://leetcode.cn/problems/path-with-maximum-minimum-value/description/) · [LeetCode #1102](https://leetcode.com/problems/path-with-maximum-minimum-value/description/)。

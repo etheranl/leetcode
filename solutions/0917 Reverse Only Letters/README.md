@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-only-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-only-letters/description/) · [源码文件](./917%20Reverse%20Only%20Letters.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-only-letters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-only-letters/description/) | 源码：[JavaScript](./917%20Reverse%20Only%20Letters.js) · [Go](./917%20Reverse%20Only%20Letters.go) · [Rust](./917%20Reverse%20Only%20Letters.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[917 Reverse Only Letters.js](./917%20Reverse%20Only%20Letters.js)
 
 ```javascript
@@ -134,9 +136,65 @@ function reverseOnlyLetters(s) {
 }
 ```
 
+### Go
+
+> 源码：[917 Reverse Only Letters.go](./917%20Reverse%20Only%20Letters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-only-letters/description/
+
+func reverseOnlyLetters(s string) string {
+	cs := []rune(s)
+	i, j := 0, len(s)-1
+	for i < j {
+		for i < j && !unicode.IsLetter(cs[i]) {
+			i++
+		}
+		for i < j && !unicode.IsLetter(cs[j]) {
+			j--
+		}
+		if i < j {
+			cs[i], cs[j] = cs[j], cs[i]
+			i++
+			j--
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[917 Reverse Only Letters.rs](./917%20Reverse%20Only%20Letters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-only-letters/description/
+
+impl Solution {
+    pub fn reverse_only_letters(s: String) -> String {
+        let mut cs: Vec<char> = s.chars().collect();
+        let n = cs.len();
+        let mut l = 0;
+        let mut r = n - 1;
+        while l < r {
+            if !cs[l].is_ascii_alphabetic() {
+                l += 1;
+            } else if !cs[r].is_ascii_alphabetic() {
+                r -= 1;
+            } else {
+                cs.swap(l, r);
+                l += 1;
+                r -= 1;
+            }
+        }
+        cs.iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #917](https://leetcode.cn/problems/reverse-only-letters/description/) · [LeetCode #917](https://leetcode.com/problems/reverse-only-letters/description/)。

@@ -1,0 +1,31 @@
+// @desc see:https://leetcode.com/problems/design-phone-directory/description/
+
+use std::collections::HashSet;
+
+struct PhoneDirectory {
+    available: HashSet<i32>,
+}
+
+impl PhoneDirectory {
+    fn new(max_numbers: i32) -> Self {
+        let available = (0..max_numbers).collect();
+        PhoneDirectory { available }
+    }
+
+    fn get(&mut self) -> i32 {
+        if let Some(&x) = self.available.iter().next() {
+            self.available.remove(&x);
+            x
+        } else {
+            -1
+        }
+    }
+
+    fn check(&self, number: i32) -> bool {
+        self.available.contains(&number)
+    }
+
+    fn release(&mut self, number: i32) {
+        self.available.insert(number);
+    }
+}

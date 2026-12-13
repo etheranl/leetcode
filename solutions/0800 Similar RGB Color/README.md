@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/similar-rgb-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/similar-rgb-color/description/) · [源码文件](./800%20Similar%20RGB%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/similar-rgb-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/similar-rgb-color/description/) | 源码：[JavaScript](./800%20Similar%20RGB%20Color.js) · [Go](./800%20Similar%20RGB%20Color.go) · [Rust](./800%20Similar%20RGB%20Color.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[800 Similar RGB Color.js](./800%20Similar%20RGB%20Color.js)
 
 ```javascript
@@ -125,10 +127,69 @@ var similarRGB = function(color) {
 };
 ```
 
+### Go
+
+> 源码：[800 Similar RGB Color.go](./800%20Similar%20RGB%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/similar-rgb-color/description/
+
+func similarRGB(color string) string {
+	f := func(x string) string {
+		q, _ := strconv.ParseInt(x, 16, 64)
+		if q%17 > 8 {
+			q = q/17 + 1
+		} else {
+			q = q / 17
+		}
+		return fmt.Sprintf("%02x", 17*q)
+
+	}
+	a, b, c := color[1:3], color[3:5], color[5:7]
+	return "#" + f(a) + f(b) + f(c)
+}
+```
+
+### Rust
+
+> 源码：[800 Similar RGB Color.rs](./800%20Similar%20RGB%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/similar-rgb-color/description/
+
+use std::i32;
+
+impl Solution {
+    pub fn most_similar(x: i32) -> i32 {
+        let mut min = i32::MAX;
+        let mut res = 0;
+        for i in 0..16 {
+            if (x - i * 17).abs() < min {
+                min = (x - i * 17).abs();
+                res = i * 17;
+            }
+        }
+        res
+    }
+    fn similar_rgb(color: String) -> String {
+        let r = i32::from_str_radix(&color[1..3], 16).unwrap();
+        let g = i32::from_str_radix(&color[3..5], 16).unwrap();
+        let b = i32::from_str_radix(&color[5..7], 16).unwrap();
+        format!(
+            "#{:02x}{:02x}{:02x}",
+            Self::most_similar(r),
+            Self::most_similar(g),
+            Self::most_similar(b)
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #800](https://leetcode.cn/problems/similar-rgb-color/description/) · [LeetCode #800](https://leetcode.com/problems/similar-rgb-color/description/)。

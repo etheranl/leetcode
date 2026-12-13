@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`、`匈牙利算法`、`二分图`、`图的匹配`、`最小费用流`、`SSP 算法`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/campus-bikes-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/campus-bikes-ii/description/) · [源码文件](./1066%20Campus%20Bikes%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/campus-bikes-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/campus-bikes-ii/description/) | 源码：[JavaScript](./1066%20Campus%20Bikes%20II.js) · [Go](./1066%20Campus%20Bikes%20II.go) · [Rust](./1066%20Campus%20Bikes%20II.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1066 Campus Bikes II.js](./1066%20Campus%20Bikes%20II.js)
 
 ```javascript
@@ -137,9 +139,96 @@ function assignBikes(workers, bikes) {
 }
 ```
 
+### Go
+
+> 源码：[1066 Campus Bikes II.go](./1066%20Campus%20Bikes%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/campus-bikes-ii/description/
+
+func assignBikes(workers [][]int, bikes [][]int) int {
+	n, m := len(workers), len(bikes)
+	f := make([][]int, n+1)
+	const inf = 1 << 30
+	for i := range f {
+		f[i] = make([]int, 1<<m)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = 0
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 1<<m; j++ {
+			for k := 0; k < m; k++ {
+				if j>>k&1 == 1 {
+					d := abs(workers[i-1][0]-bikes[k][0]) + abs(workers[i-1][1]-bikes[k][1])
+					f[i][j] = min(f[i][j], f[i-1][j^(1<<k)]+d)
+				}
+			}
+		}
+	}
+	return slices.Min(f[n])
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1066 Campus Bikes II.rs](./1066%20Campus%20Bikes%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/campus-bikes-ii/description/
+
+impl Solution {
+    pub fn assign_bikes(workers: Vec<Vec<i32>>, bikes: Vec<Vec<i32>>) -> i32 {
+        let n = workers.len();
+        let m = bikes.len();
+        let mut cur = (0..m).collect();
+        let mut res = std::i32::MAX;
+        Self::dfs(0, 0, &mut cur, &mut res, &workers, &bikes, n, m);
+        res
+    }
+
+    fn dfs(
+        start: usize,
+        sum: i32,
+        cur: &mut Vec<usize>,
+        min: &mut i32,
+        workers: &[Vec<i32>],
+        bikes: &[Vec<i32>],
+        n: usize,
+        m: usize,
+    ) {
+        if start == n {
+            *min = (*min).min(sum);
+        } else {
+            for i in start..m {
+                cur.swap(start, i);
+                let dist = Self::dist(&workers[start], &bikes[cur[start]]);
+                if sum + dist < *min {
+                    Self::dfs(start + 1, sum + dist, cur, min, workers, bikes, n, m);
+                }
+                cur.swap(start, i);
+            }
+        }
+    }
+
+    fn dist(worker: &[i32], bike: &[i32]) -> i32 {
+        (worker[0] - bike[0]).abs() + (worker[1] - bike[1]).abs()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1066](https://leetcode.cn/problems/campus-bikes-ii/description/) · [LeetCode #1066](https://leetcode.com/problems/campus-bikes-ii/description/)。

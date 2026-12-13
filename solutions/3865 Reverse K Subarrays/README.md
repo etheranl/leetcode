@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-k-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-k-subarrays/description/) · [源码文件](./3865%20Reverse%20K%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-k-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-k-subarrays/description/) | 源码：[JavaScript](./3865%20Reverse%20K%20Subarrays.js) · [Go](./3865%20Reverse%20K%20Subarrays.go) · [Rust](./3865%20Reverse%20K%20Subarrays.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3865 Reverse K Subarrays.js](./3865%20Reverse%20K%20Subarrays.js)
 
 ```javascript
@@ -132,9 +134,58 @@ function reverseSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3865 Reverse K Subarrays.go](./3865%20Reverse%20K%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-k-subarrays/description/
+
+func reverseSubarrays(nums []int, k int) []int {
+	n := len(nums)
+	m := n / k
+	for i := 0; i < n; i += m {
+		l, r := i, i+m-1
+		for l < r {
+			nums[l], nums[r] = nums[r], nums[l]
+			l++
+			r--
+		}
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[3865 Reverse K Subarrays.rs](./3865%20Reverse%20K%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-k-subarrays/description/
+
+impl Solution {
+    pub fn reverse_subarrays(mut nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let n = nums.len();
+        let m = n / k as usize;
+
+        for i in (0..n).step_by(m) {
+            let mut l = i;
+            let mut r = i + m - 1;
+            while l < r {
+                nums.swap(l, r);
+                l += 1;
+                r -= 1;
+            }
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3865](https://leetcode.cn/problems/reverse-k-subarrays/description/) · [LeetCode #3865](https://leetcode.com/problems/reverse-k-subarrays/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/) · [源码文件](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/) | 源码：[JavaScript](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.js) · [Go](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.go) · [Rust](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2930 Number of Strings Which Can Be Rearranged to Contain Substring.js](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.js)
 
 ```javascript
@@ -152,9 +154,81 @@ function stringCount(n) {
 }
 ```
 
+### Go
+
+> 源码：[2930 Number of Strings Which Can Be Rearranged to Contain Substring.go](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/
+
+func stringCount(n int) int {
+	const mod int = 1e9 + 7
+	f := make([][2][3][2]int, n+1)
+	for i := range f {
+		for j := range f[i] {
+			for k := range f[i][j] {
+				for l := range f[i][j][k] {
+					f[i][j][k][l] = -1
+				}
+			}
+		}
+	}
+	var dfs func(i, l, e, t int) int
+	dfs = func(i, l, e, t int) int {
+		if i == 0 {
+			if l == 1 && e == 2 && t == 1 {
+				return 1
+			}
+			return 0
+		}
+		if f[i][l][e][t] == -1 {
+			a := dfs(i-1, l, e, t) * 23 % mod
+			b := dfs(i-1, min(1, l+1), e, t)
+			c := dfs(i-1, l, min(2, e+1), t)
+			d := dfs(i-1, l, e, min(1, t+1))
+			f[i][l][e][t] = (a + b + c + d) % mod
+		}
+		return f[i][l][e][t]
+	}
+	return dfs(n, 0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[2930 Number of Strings Which Can Be Rearranged to Contain Substring.rs](./2930%20Number%20of%20Strings%20Which%20Can%20Be%20Rearranged%20to%20Contain%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/
+
+impl Solution {
+    pub fn string_count(n: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut dp = [[[0i64; 2]; 3]; 2];
+        dp[1][2][1] = 1;
+        for _ in 0..n {
+            let mut next = [[[0i64; 2]; 3]; 2];
+            for l in 0..2 {
+                for e in 0..3 {
+                    for t in 0..2 {
+                        let a = dp[l][e][t] * 23 % MOD;
+                        let b = dp[1.min(l + 1)][e][t];
+                        let c = dp[l][2.min(e + 1)][t];
+                        let d = dp[l][e][1.min(t + 1)];
+                        next[l][e][t] = (a + b + c + d) % MOD;
+                    }
+                }
+            }
+            dp = next;
+        }
+        dp[0][0][0] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2930](https://leetcode.cn/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/) · [LeetCode #2930](https://leetcode.com/problems/number-of-strings-which-can-be-rearranged-to-contain-substring/description/)。

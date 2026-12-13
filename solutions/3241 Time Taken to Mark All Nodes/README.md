@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`图`、`动态规划`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-taken-to-mark-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-taken-to-mark-all-nodes/description/) · [源码文件](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-taken-to-mark-all-nodes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-taken-to-mark-all-nodes/description/) | 源码：[JavaScript](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.js) · [Go](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.go) · [Rust](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3241 Time Taken to Mark All Nodes.js](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.js)
 
 ```javascript
@@ -213,10 +215,146 @@ var timeTaken = function(edges) {
 };
 ```
 
+### Go
+
+> 源码：[3241 Time Taken to Mark All Nodes.go](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-taken-to-mark-all-nodes/description/
+
+func timeTaken(edges [][]int) []int {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+
+	// subRes[x] 保存子树 x 的最大深度 maxD，次大深度 maxD2，以及最大深度要往儿子 y 走
+	subRes := make([]struct{ maxD, maxD2, y int }, n)
+	// 计算 subRes[x]
+	var dfs func(int, int)
+	dfs = func(x, fa int) {
+		res := &subRes[x]
+		for _, y := range g[x] {
+			if y == fa {
+				continue
+			}
+			dfs(y, x)
+			w := 2 - y%2 // 从 x 到 y 的边权
+			maxD := subRes[y].maxD + w // 从 x 出发，往 y 方向的最大深度
+			if maxD > res.maxD {
+				res.maxD2 = res.maxD
+				res.maxD = maxD
+				res.y = y
+			} else if maxD > res.maxD2 {
+				res.maxD2 = maxD
+			}
+		}
+	}
+	dfs(0, -1)
+
+	// ans[x] 表示当 x 是树根时，整棵树的最大深度
+	ans := make([]int, n)
+	// 计算 ans[x]
+	var reroot func(int, int, int)
+	reroot = func(x, fa, fromUp int) {
+		sub := subRes[x]
+		ans[x] = max(sub.maxD, fromUp)
+		for _, y := range g[x] {
+			if y == fa {
+				continue
+			}
+			// 站在 x 的角度，不往 y 走，能走多远？
+			// 要么往上走（fromUp），要么往除了 y 的其余子树走（mx），二者取最大值
+			mx := sub.maxD
+			if y == sub.y { // 对于 y 来说，上面要选次大的
+				mx = sub.maxD2
+			}
+			w := 2 - x%2 // 从 y 到 x 的边权
+			reroot(y, x, max(fromUp, mx)+w) // 对于 y 来说，加上从 y 到 x 的边权
+		}
+	}
+	reroot(0, -1, 0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3241 Time Taken to Mark All Nodes.rs](./3241%20Time%20Taken%20to%20Mark%20All%20Nodes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-taken-to-mark-all-nodes/description/
+
+impl Solution {
+    pub fn time_taken(edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = edges.len() + 1;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let x = e[0] as usize;
+            let y = e[1] as usize;
+            g[x].push(y);
+            g[y].push(x);
+        }
+
+        let mut order = Vec::with_capacity(n);
+        let mut parent = vec![usize::MAX; n];
+        order.push(0);
+        let mut head = 0;
+        while head < order.len() {
+            let x = order[head];
+            head += 1;
+            for &y in &g[x] {
+                if y != parent[x] {
+                    parent[y] = x;
+                    order.push(y);
+                }
+            }
+        }
+
+        let mut sub = vec![(0i32, 0i32, usize::MAX); n];
+        for &x in order.iter().rev() {
+            for &y in &g[x] {
+                if y == parent[x] {
+                    continue;
+                }
+                let w = 2 - (y % 2) as i32;
+                let d = sub[y].0 + w;
+                if d > sub[x].0 {
+                    sub[x].1 = sub[x].0;
+                    sub[x].0 = d;
+                    sub[x].2 = y;
+                } else if d > sub[x].1 {
+                    sub[x].1 = d;
+                }
+            }
+        }
+
+        let mut ans = vec![0i32; n];
+        let mut from_up = vec![0i32; n];
+        for &x in &order {
+            ans[x] = sub[x].0.max(from_up[x]);
+            let w = 2 - (x % 2) as i32;
+            for &y in &g[x] {
+                if y == parent[x] {
+                    continue;
+                }
+                let mx = if y == sub[x].2 { sub[x].1 } else { sub[x].0 };
+                from_up[y] = from_up[x].max(mx) + w;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3241](https://leetcode.cn/problems/time-taken-to-mark-all-nodes/description/) · [LeetCode #3241](https://leetcode.com/problems/time-taken-to-mark-all-nodes/description/)。

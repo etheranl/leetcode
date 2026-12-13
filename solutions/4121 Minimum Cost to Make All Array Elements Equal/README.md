@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-all-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-all-array-elements-equal/description/) · [源码文件](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-all-array-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-all-array-elements-equal/description/) | 源码：[JavaScript](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.js) · [Go](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.go) · [Rust](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.rs)
 
 ## 题目描述
 
@@ -210,6 +210,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4121 Minimum Cost to Make All Array Elements Equal.js](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.js)
 
 ```javascript
@@ -238,9 +240,69 @@ function minCost(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4121 Minimum Cost to Make All Array Elements Equal.go](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-all-array-elements-equal/description/
+
+func minCost(nums []int) int64 {
+	n := len(nums)
+	ans := int64(math.MaxInt64)
+	l := 0
+	for r, x := range nums {
+		if r == n-1 || x != nums[r+1] {
+			if r > 0 && l < n-1 {
+				ans = min(ans, int64(l+n-r-1)*int64(x))
+			}
+			l = r + 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4121 Minimum Cost to Make All Array Elements Equal.rs](./4121%20Minimum%20Cost%20to%20Make%20All%20Array%20Elements%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-all-array-elements-equal/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let (&[first, second], rest) = nums.split_first_chunk::<2>().unwrap();
+        let mut prev = second;
+        let mut length = 1 + u64::from(first == second);
+        let mut result = u64::MAX;
+        let n = nums.len() as u64;
+
+        for &num in rest {
+            if num == prev {
+                length += 1;
+            } else {
+                result = result.min(u64::from(prev) * (n - length));
+
+                prev = num;
+                length = 1;
+            }
+        }
+
+        if length != 1 {
+            result = result.min(u64::from(prev) * (n - length));
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4121](https://leetcode.cn/problems/minimum-cost-to-make-all-array-elements-equal/description/) · [LeetCode #4121](https://leetcode.com/problems/minimum-cost-to-make-all-array-elements-equal/description/)。

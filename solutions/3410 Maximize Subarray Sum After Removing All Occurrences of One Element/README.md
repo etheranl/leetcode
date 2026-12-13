@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`分治`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/) · [源码文件](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/) | 源码：[JavaScript](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.js) · [Go](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.go) · [Rust](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3410 Maximize Subarray Sum After Removing All Occurrences of One Element.js](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.js)
 
 ```javascript
@@ -134,10 +136,84 @@ var maxSubarraySum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3410 Maximize Subarray Sum After Removing All Occurrences of One Element.go](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/
+
+import "math"
+
+func maxSubarraySum(nums []int) int64 {
+	result := int64(math.MinInt64)
+	var curr, mn, mn0 int64
+	mn1 := make(map[int]int64)
+
+	for _, x := range nums {
+		xi := int64(x)
+		curr += xi
+		if curr-mn > result {
+			result = curr - mn
+		}
+		if x < 0 {
+			prev := mn1[x]
+			next := min(prev, mn0) + xi
+			mn1[x] = next
+			if next < mn {
+				mn = next
+			}
+		}
+		if curr < mn0 {
+			mn0 = curr
+		}
+		if mn0 < mn {
+			mn = mn0
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3410 Maximize Subarray Sum After Removing All Occurrences of One Element.rs](./3410%20Maximize%20Subarray%20Sum%20After%20Removing%20All%20Occurrences%20of%20One%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_subarray_sum(nums: Vec<i32>) -> i64 {
+        let mut result = i64::MIN;
+        let mut curr = 0i64;
+        let mut mn = 0i64;
+        let mut mn0 = 0i64;
+        let mut mn1: HashMap<i32, i64> = HashMap::new();
+
+        for x in nums {
+            let x64 = x as i64;
+            curr += x64;
+            result = result.max(curr - mn);
+            if x < 0 {
+                let prev = mn1.get(&x).copied().unwrap_or(0);
+                let next = prev.min(mn0) + x64;
+                mn1.insert(x, next);
+                mn = mn.min(next);
+            }
+            mn0 = mn0.min(curr);
+            mn = mn.min(mn0);
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3410](https://leetcode.cn/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/) · [LeetCode #3410](https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/description/)。

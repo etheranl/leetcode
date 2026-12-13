@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-chunks-to-make-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-chunks-to-make-sorted/description/) · [源码文件](./769%20Max%20Chunks%20To%20Make%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-chunks-to-make-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-chunks-to-make-sorted/description/) | 源码：[JavaScript](./769%20Max%20Chunks%20To%20Make%20Sorted.js) · [Go](./769%20Max%20Chunks%20To%20Make%20Sorted.go) · [Rust](./769%20Max%20Chunks%20To%20Make%20Sorted.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[769 Max Chunks To Make Sorted.js](./769%20Max%20Chunks%20To%20Make%20Sorted.js)
 
 ```javascript
@@ -115,9 +117,50 @@ function maxChunksToSorted(arr) {
 }
 ```
 
+### Go
+
+> 源码：[769 Max Chunks To Make Sorted.go](./769%20Max%20Chunks%20To%20Make%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-chunks-to-make-sorted/description/
+
+func maxChunksToSorted(arr []int) int {
+	ans, mx := 0, 0
+	for i, v := range arr {
+		mx = max(mx, v)
+		if i == mx {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[769 Max Chunks To Make Sorted.rs](./769%20Max%20Chunks%20To%20Make%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-chunks-to-make-sorted/description/
+
+impl Solution {
+    pub fn max_chunks_to_sorted(arr: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut mx = 0;
+        for i in 0..arr.len() {
+            mx = mx.max(arr[i]);
+            if mx == (i as i32) {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #769](https://leetcode.cn/problems/max-chunks-to-make-sorted/description/) · [LeetCode #769](https://leetcode.com/problems/max-chunks-to-make-sorted/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-adjacent-elements-with-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/description/) · [源码文件](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-adjacent-elements-with-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/description/) | 源码：[JavaScript](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.js) · [Go](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.go) · [Rust](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2672 Number of Adjacent Elements With the Same Color.js](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.js)
 
 ```javascript
@@ -130,9 +132,78 @@ function colorTheArray(n, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2672 Number of Adjacent Elements With the Same Color.go](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/description/
+
+func colorTheArray(n int, queries [][]int) (ans []int) {
+	nums := make([]int, n)
+	x := 0
+	for _, q := range queries {
+		i, c := q[0], q[1]
+		if i > 0 && nums[i] > 0 && nums[i-1] == nums[i] {
+			x--
+		}
+		if i < n-1 && nums[i] > 0 && nums[i+1] == nums[i] {
+			x--
+		}
+		if i > 0 && nums[i-1] == c {
+			x++
+		}
+		if i < n-1 && nums[i+1] == c {
+			x++
+		}
+		ans = append(ans, x)
+		nums[i] = c
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2672 Number of Adjacent Elements With the Same Color.rs](./2672%20Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/description/
+
+impl Solution {
+    pub fn color_the_array(n: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut map = vec![0; n.cast_unsigned() as usize].into_boxed_slice();
+        let mut same_pairs = 0;
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [index, color] = query.try_into().ok().unwrap();
+                let index = index.cast_unsigned() as usize;
+                let left = map.get(index.wrapping_sub(1)).copied().unwrap_or(0);
+                let right = map.get(index + 1).copied().unwrap_or(0);
+                let middle = &mut map[index];
+
+                if *middle != 0 {
+                    same_pairs -= i32::from(*middle == left);
+                    same_pairs -= i32::from(*middle == right);
+                }
+
+                *middle = color;
+                same_pairs += i32::from(*middle == left);
+                same_pairs += i32::from(*middle == right);
+
+                same_pairs
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2672](https://leetcode.cn/problems/number-of-adjacent-elements-with-the-same-color/description/) · [LeetCode #2672](https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/description/)。

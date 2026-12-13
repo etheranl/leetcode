@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-string-that-contains-three-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-string-that-contains-three-strings/description/) · [源码文件](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-string-that-contains-three-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-string-that-contains-three-strings/description/) | 源码：[JavaScript](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.js) · [Go](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.go) · [Rust](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2800 Shortest String That Contains Three Strings.js](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.js)
 
 ```javascript
@@ -160,9 +162,92 @@ function minimumString(a, b, c) {
 }
 ```
 
+### Go
+
+> 源码：[2800 Shortest String That Contains Three Strings.go](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-string-that-contains-three-strings/description/
+
+func minimumString(a string, b string, c string) string {
+	f := func(s, t string) string {
+		if strings.Contains(s, t) {
+			return s
+		}
+		if strings.Contains(t, s) {
+			return t
+		}
+		m, n := len(s), len(t)
+		for i := min(m, n); i > 0; i-- {
+			if s[m-i:] == t[:i] {
+				return s + t[i:]
+			}
+		}
+		return s + t
+	}
+	s := [3]string{a, b, c}
+	ans := ""
+	for _, p := range [][]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
+		i, j, k := p[0], p[1], p[2]
+		t := f(f(s[i], s[j]), s[k])
+		if ans == "" || len(t) < len(ans) || (len(t) == len(ans) && t < ans) {
+			ans = t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2800 Shortest String That Contains Three Strings.rs](./2800%20Shortest%20String%20That%20Contains%20Three%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-string-that-contains-three-strings/description/
+
+impl Solution {
+    fn f(s1: String, s2: String) -> String {
+        if s1.contains(&s2) {
+            return s1;
+        }
+        if s2.contains(&s1) {
+            return s2;
+        }
+        for i in 0..s1.len() {
+            let s = &s1[i..];
+            if s2.starts_with(s) {
+                let n = s.len();
+                return s1 + &s2[n..];
+            }
+        }
+        s1 + s2.as_str()
+    }
+
+    pub fn minimum_string(a: String, b: String, c: String) -> String {
+        let s = [&a, &b, &c];
+        let perm = [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ];
+        let mut ans = String::new();
+        for [i, j, k] in perm.iter() {
+            let r = Self::f(Self::f(s[*i].clone(), s[*j].clone()), s[*k].clone());
+            if ans == "" || r.len() < ans.len() || (r.len() == ans.len() && r < ans) {
+                ans = r;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2800](https://leetcode.cn/problems/shortest-string-that-contains-three-strings/description/) · [LeetCode #2800](https://leetcode.com/problems/shortest-string-that-contains-three-strings/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/compact-object/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compact-object/description/) · [源码文件](./2705%20Compact%20Object.js)
+> [力扣中文题面](https://leetcode.cn/problems/compact-object/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compact-object/description/) | 源码：[JavaScript](./2705%20Compact%20Object.js)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2705 Compact Object.js](./2705%20Compact%20Object.js)
 
 ```javascript
@@ -137,5 +139,5 @@ function set(target, key, value) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2705](https://leetcode.cn/problems/compact-object/description/) · [LeetCode #2705](https://leetcode.com/problems/compact-object/description/)。

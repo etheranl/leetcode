@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-covered-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-covered-intervals/description/) · [源码文件](./1288%20Remove%20Covered%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-covered-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-covered-intervals/description/) | 源码：[JavaScript](./1288%20Remove%20Covered%20Intervals.js) · [Go](./1288%20Remove%20Covered%20Intervals.go) · [Rust](./1288%20Remove%20Covered%20Intervals.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1288 Remove Covered Intervals.js](./1288%20Remove%20Covered%20Intervals.js)
 
 ```javascript
@@ -102,9 +104,75 @@ var removeCoveredIntervals = function (intervals) {
 };
 ```
 
+### Go
+
+> 源码：[1288 Remove Covered Intervals.go](./1288%20Remove%20Covered%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-covered-intervals/description/
+
+func removeCoveredIntervals(intervals [][]int) (ans int) {
+	sort.Slice(intervals, func(i, j int) bool {
+		if intervals[i][0] == intervals[j][0] {
+			return intervals[i][1] > intervals[j][1]
+		}
+		return intervals[i][0] < intervals[j][0]
+	})
+	pre := math.MinInt32
+	for _, e := range intervals {
+		cur := e[1]
+		if cur > pre {
+			ans++
+			pre = cur
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1288 Remove Covered Intervals.rs](./1288%20Remove%20Covered%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-covered-intervals/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn remove_covered_intervals(intervals: Vec<Vec<i32>>) -> i32 {
+        let mut sorted_intervals = intervals
+            .iter()
+            .map(|interval| {
+                let [left, right] = interval.as_slice().try_into().unwrap();
+
+                (left.cast_unsigned(), right.cast_unsigned())
+            })
+            .collect::<Vec<_>>();
+
+        drop(intervals);
+
+        sorted_intervals.sort_unstable_by_key(|&(left, right)| (left, Reverse(right)));
+
+        let mut max = 0;
+        let mut result = 0;
+
+        for (_, right) in sorted_intervals {
+            if right > max {
+                max = right;
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1288](https://leetcode.cn/problems/remove-covered-intervals/description/) · [LeetCode #1288](https://leetcode.com/problems/remove-covered-intervals/description/)。

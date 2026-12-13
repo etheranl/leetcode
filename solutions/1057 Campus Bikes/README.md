@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/campus-bikes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/campus-bikes/description/) · [源码文件](./1057%20Campus%20Bikes.js)
+> [力扣中文题面](https://leetcode.cn/problems/campus-bikes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/campus-bikes/description/) | 源码：[JavaScript](./1057%20Campus%20Bikes.js) · [Go](./1057%20Campus%20Bikes.go) · [Rust](./1057%20Campus%20Bikes.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1057 Campus Bikes.js](./1057%20Campus%20Bikes.js)
 
 ```javascript
@@ -144,10 +146,138 @@ var assignBikes = function(workers, bikes) {
 };
 ```
 
+### Go
+
+> 源码：[1057 Campus Bikes.go](./1057%20Campus%20Bikes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/campus-bikes/description/
+
+func assignBikes(workers [][]int, bikes [][]int) []int {
+	n, m := len(workers), len(bikes)
+	type tuple struct{ d, i, j int }
+	arr := make([]tuple, n*m)
+	for i, k := 0, 0; i < n; i++ {
+		for j := 0; j < m; j++ {
+			d := abs(workers[i][0]-bikes[j][0]) + abs(workers[i][1]-bikes[j][1])
+			arr[k] = tuple{d, i, j}
+			k++
+		}
+	}
+	sort.Slice(arr, func(i, j int) bool {
+		if arr[i].d != arr[j].d {
+			return arr[i].d < arr[j].d
+		}
+		if arr[i].i != arr[j].i {
+			return arr[i].i < arr[j].i
+		}
+		return arr[i].j < arr[j].j
+	})
+	vis1, vis2 := make([]bool, n), make([]bool, m)
+	ans := make([]int, n)
+	for _, e := range arr {
+		i, j := e.i, e.j
+		if !vis1[i] && !vis2[j] {
+			vis1[i], vis2[j] = true, true
+			ans[i] = j
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1057 Campus Bikes.rs](./1057%20Campus%20Bikes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/campus-bikes/description/
+
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    fn new(v: &[i32]) -> Self {
+        Point { x: v[0], y: v[1] }
+    }
+    fn manhattan(&self, other: &Point) -> i32 {
+        (self.x - other.x).abs() + (self.y - other.y).abs()
+    }
+}
+
+#[derive(PartialEq, Eq)]
+struct Pair {
+    i: usize,
+    j: usize,
+}
+
+impl Ord for Pair {
+    fn cmp(&self, other: &Pair) -> Ordering {
+        let res = other.i.cmp(&self.i);
+        if let Ordering::Equal = res {
+            other.j.cmp(&self.j)
+        } else {
+            res
+        }
+    }
+}
+
+impl PartialOrd for Pair {
+    fn partial_cmp(&self, other: &Pair) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Solution {
+    pub fn assign_bikes(workers: Vec<Vec<i32>>, bikes: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut btm: BTreeMap<i32, Vec<Pair>> = BTreeMap::new();
+        let n = workers.len();
+        let mut res: Vec<i32> = vec![0; n];
+        let m = bikes.len();
+        for i in 0..n {
+            for j in 0..m {
+                let worker = Point::new(&workers[i]);
+                let bike = Point::new(&bikes[j]);
+                let distance = worker.manhattan(&bike);
+                btm.entry(distance).or_default().push(Pair { i, j });
+            }
+        }
+        let mut workers: Vec<bool> = vec![true; n];
+        let mut bikes: Vec<bool> = vec![true; m];
+        for (_, mut pairs) in btm.into_iter() {
+            pairs.sort_unstable();
+            while let Some(p) = pairs.pop() {
+                if workers[p.i] && bikes[p.j] {
+                    let i = p.i;
+                    let j = p.j;
+                    workers[i] = false;
+                    bikes[j] = false;
+                    res[i] = j as i32;
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1057](https://leetcode.cn/problems/campus-bikes/description/) · [LeetCode #1057](https://leetcode.com/problems/campus-bikes/description/)。

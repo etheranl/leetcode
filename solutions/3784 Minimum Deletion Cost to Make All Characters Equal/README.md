@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletion-cost-to-make-all-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletion-cost-to-make-all-characters-equal/description/) · [源码文件](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletion-cost-to-make-all-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletion-cost-to-make-all-characters-equal/description/) | 源码：[JavaScript](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.js) · [Go](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.go) · [Rust](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3784 Minimum Deletion Cost to Make All Characters Equal.js](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.js)
 
 ```javascript
@@ -133,9 +135,61 @@ function minCost(s, cost) {
 }
 ```
 
+### Go
+
+> 源码：[3784 Minimum Deletion Cost to Make All Characters Equal.go](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletion-cost-to-make-all-characters-equal/description/
+
+func minCost(s string, cost []int) int64 {
+	tot := int64(0)
+	g := map[byte]int64{}
+	for i, v := range cost {
+		tot += int64(v)
+		g[s[i]] += int64(v)
+	}
+	ans := tot
+	for _, x := range g {
+		ans = min(ans, tot-x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3784 Minimum Deletion Cost to Make All Characters Equal.rs](./3784%20Minimum%20Deletion%20Cost%20to%20Make%20All%20Characters%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletion-cost-to-make-all-characters-equal/description/
+
+impl Solution {
+    pub fn min_cost(s: String, cost: Vec<i32>) -> i64 {
+        let mut buckets = [0; 26];
+
+        s.into_bytes()
+            .into_iter()
+            .zip(cost)
+            .for_each(|(c, cost)| buckets[usize::from(c) - usize::from(b'a')] += u64::from(cost.cast_unsigned()));
+
+        let mut max = 0;
+        let mut sum = 0;
+
+        for cost in buckets {
+            max = max.max(cost);
+            sum += cost;
+        }
+
+        (sum - max).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3784](https://leetcode.cn/problems/minimum-deletion-cost-to-make-all-characters-equal/description/) · [LeetCode #3784](https://leetcode.com/problems/minimum-deletion-cost-to-make-all-characters-equal/description/)。

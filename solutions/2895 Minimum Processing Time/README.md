@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-processing-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-processing-time/description/) · [源码文件](./2895%20Minimum%20Processing%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-processing-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-processing-time/description/) | 源码：[JavaScript](./2895%20Minimum%20Processing%20Time.js) · [Go](./2895%20Minimum%20Processing%20Time.go) · [Rust](./2895%20Minimum%20Processing%20Time.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2895 Minimum Processing Time.js](./2895%20Minimum%20Processing%20Time.js)
 
 ```javascript
@@ -120,9 +122,54 @@ function minProcessingTime(processorTime, tasks) {
 }
 ```
 
+### Go
+
+> 源码：[2895 Minimum Processing Time.go](./2895%20Minimum%20Processing%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-processing-time/description/
+
+func minProcessingTime(processorTime []int, tasks []int) (ans int) {
+	sort.Ints(processorTime)
+	sort.Ints(tasks)
+	i := len(tasks) - 1
+	for _, t := range processorTime {
+		ans = max(ans, t+tasks[i])
+		i -= 4
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2895 Minimum Processing Time.rs](./2895%20Minimum%20Processing%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-processing-time/description/
+
+impl Solution {
+    pub fn min_processing_time(processor_time: Vec<i32>, tasks: Vec<i32>) -> i32 {
+        let mut processor_time = processor_time;
+        let mut tasks = tasks;
+
+        processor_time.sort_unstable();
+        tasks.sort_unstable();
+
+        processor_time
+            .iter()
+            .zip(tasks.iter().rev().step_by(4))
+            .fold(0, |max, (processor_time, task)| {
+                u32::max(max, (processor_time + task).cast_unsigned())
+            }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2895](https://leetcode.cn/problems/minimum-processing-time/description/) · [LeetCode #2895](https://leetcode.com/problems/minimum-processing-time/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-subsequence-of-given-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/description/) · [源码文件](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-arithmetic-subsequence-of-given-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/description/) | 源码：[JavaScript](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.js) · [Go](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.go) · [Rust](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1218 Longest Arithmetic Subsequence of Given Difference.js](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.js)
 
 ```javascript
@@ -115,9 +117,49 @@ var longestSubsequence = function (arr, difference) {
 };
 ```
 
+### Go
+
+> 源码：[1218 Longest Arithmetic Subsequence of Given Difference.go](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/description/
+
+func longestSubsequence(arr []int, difference int) (ans int) {
+	f := map[int]int{}
+	for _, x := range arr {
+		f[x] = f[x-difference] + 1
+		ans = max(ans, f[x])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1218 Longest Arithmetic Subsequence of Given Difference.rs](./1218%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_subsequence(arr: Vec<i32>, difference: i32) -> i32 {
+        let mut f = HashMap::new();
+        let mut ans = 0;
+        for &x in &arr {
+            let count = f.get(&(x - difference)).unwrap_or(&0) + 1;
+            f.insert(x, count);
+            ans = ans.max(count);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1218](https://leetcode.cn/problems/longest-arithmetic-subsequence-of-given-difference/description/) · [LeetCode #1218](https://leetcode.com/problems/longest-arithmetic-subsequence-of-given-difference/description/)。

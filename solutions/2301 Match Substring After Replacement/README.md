@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/match-substring-after-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/match-substring-after-replacement/description/) · [源码文件](./2301%20Match%20Substring%20After%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/match-substring-after-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/match-substring-after-replacement/description/) | 源码：[JavaScript](./2301%20Match%20Substring%20After%20Replacement.js) · [Go](./2301%20Match%20Substring%20After%20Replacement.go) · [Rust](./2301%20Match%20Substring%20After%20Replacement.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2301 Match Substring After Replacement.js](./2301%20Match%20Substring%20After%20Replacement.js)
 
 ```javascript
@@ -141,9 +143,55 @@ var matchReplacement = function (s, sub, mappings) {
 };
 ```
 
+### Go
+
+> 源码：[2301 Match Substring After Replacement.go](./2301%20Match%20Substring%20After%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/match-substring-after-replacement/description/
+
+func matchReplacement(s string, sub string, mappings [][]byte) bool {
+	d := map[byte]map[byte]bool{}
+	for _, e := range mappings {
+		if d[e[0]] == nil {
+			d[e[0]] = map[byte]bool{}
+		}
+		d[e[0]][e[1]] = true
+	}
+	for i := 0; i < len(s)-len(sub)+1; i++ {
+		ok := true
+		for j := 0; j < len(sub) && ok; j++ {
+			a, b := s[i+j], sub[j]
+			if a != b && !d[b][a] {
+				ok = false
+			}
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2301 Match Substring After Replacement.rs](./2301%20Match%20Substring%20After%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/match-substring-after-replacement/description/
+
+impl Solution {
+    pub fn match_replacement(s: String, sub: String, mappings: Vec<Vec<char>>) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2301](https://leetcode.cn/problems/match-substring-after-replacement/description/) · [LeetCode #2301](https://leetcode.com/problems/match-substring-after-replacement/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-ones/description/) · [源码文件](./1183%20Maximum%20Number%20of%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-ones/description/) | 源码：[JavaScript](./1183%20Maximum%20Number%20of%20Ones.js) · [Go](./1183%20Maximum%20Number%20of%20Ones.go) · [Rust](./1183%20Maximum%20Number%20of%20Ones.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1183 Maximum Number of Ones.js](./1183%20Maximum%20Number%20of%20Ones.js)
 
 ```javascript
@@ -116,9 +118,67 @@ var maximumNumberOfOnes = function (width, height, sideLength, maxOnes) {
 };
 ```
 
+### Go
+
+> 源码：[1183 Maximum Number of Ones.go](./1183%20Maximum%20Number%20of%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-ones/description/
+
+func maximumNumberOfOnes(width int, height int, sideLength int, maxOnes int) int {
+	x := sideLength
+	cnt := make([]int, x*x)
+	for i := 0; i < width; i++ {
+		for j := 0; j < height; j++ {
+			k := (i%x)*x + (j % x)
+			cnt[k]++
+		}
+	}
+	sort.Ints(cnt)
+	ans := 0
+	for i := range cnt[:maxOnes] {
+		ans += cnt[len(cnt)-i-1]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1183 Maximum Number of Ones.rs](./1183%20Maximum%20Number%20of%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-ones/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn maximum_number_of_ones(width: i32, height: i32, side_length: i32, max_ones: i32) -> i32 {
+        let width = width as usize;
+        let height = height as usize;
+        let side_length = side_length as usize;
+        let max_ones = max_ones as usize;
+        let mut queue: BinaryHeap<Reverse<usize>> = BinaryHeap::new();
+        for i in 0..side_length {
+            for j in 0..side_length {
+                let rows = 1 + (height - (i + 1)) / side_length;
+                let cols = 1 + (width - (j + 1)) / side_length;
+                queue.push(Reverse(rows * cols));
+                if queue.len() > max_ones {
+                    queue.pop();
+                }
+            }
+        }
+        queue.into_iter().map(|t| t.0).sum::<usize>() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1183](https://leetcode.cn/problems/maximum-number-of-ones/description/) · [LeetCode #1183](https://leetcode.com/problems/maximum-number-of-ones/description/)。

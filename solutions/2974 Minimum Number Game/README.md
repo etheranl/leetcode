@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-game/description/) · [源码文件](./2974%20Minimum%20Number%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-game/description/) | 源码：[JavaScript](./2974%20Minimum%20Number%20Game.js) · [Go](./2974%20Minimum%20Number%20Game.go) · [Rust](./2974%20Minimum%20Number%20Game.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2974 Minimum Number Game.js](./2974%20Minimum%20Number%20Game.js)
 
 ```javascript
@@ -154,9 +156,75 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2974 Minimum Number Game.go](./2974%20Minimum%20Number%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-game/description/
+
+func numberGame(nums []int) (ans []int) {
+	pq := &hp{nums}
+	heap.Init(pq)
+	for pq.Len() > 0 {
+		a := heap.Pop(pq).(int)
+		b := heap.Pop(pq).(int)
+		ans = append(ans, b)
+		ans = append(ans, a)
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Pop() interface{} {
+	old := h.IntSlice
+	n := len(old)
+	x := old[n-1]
+	h.IntSlice = old[0 : n-1]
+	return x
+}
+func (h *hp) Push(x interface{}) {
+	h.IntSlice = append(h.IntSlice, x.(int))
+}
+```
+
+### Rust
+
+> 源码：[2974 Minimum Number Game.rs](./2974%20Minimum%20Number%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-game/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn number_game(nums: Vec<i32>) -> Vec<i32> {
+        let mut pq = BinaryHeap::new();
+
+        for &x in &nums {
+            pq.push(Reverse(x));
+        }
+
+        let mut ans = Vec::new();
+
+        while let Some(Reverse(a)) = pq.pop() {
+            if let Some(Reverse(b)) = pq.pop() {
+                ans.push(b);
+                ans.push(a);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2974](https://leetcode.cn/problems/minimum-number-game/description/) · [LeetCode #2974](https://leetcode.com/problems/minimum-number-game/description/)。

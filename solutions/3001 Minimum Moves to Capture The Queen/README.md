@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-capture-the-queen/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-capture-the-queen/description/) · [源码文件](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-capture-the-queen/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-capture-the-queen/description/) | 源码：[JavaScript](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.js) · [Go](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.go) · [Rust](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3001 Minimum Moves to Capture The Queen.js](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.js)
 
 ```javascript
@@ -147,9 +149,59 @@ function minMovesToCaptureTheQueen(a, b, c, d, e, f) {
 }
 ```
 
+### Go
+
+> 源码：[3001 Minimum Moves to Capture The Queen.go](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-capture-the-queen/description/
+
+func minMovesToCaptureTheQueen(a int, b int, c int, d int, e int, f int) int {
+	if a == e && (c != a || (d-b)*(d-f) > 0) {
+		return 1
+	}
+	if b == f && (d != b || (c-a)*(c-e) > 0) {
+		return 1
+	}
+	if c-e == d-f && (a-e != b-f || (a-c)*(a-e) > 0) {
+		return 1
+	}
+	if c-e == f-d && (a-e != f-b || (a-c)*(a-e) > 0) {
+		return 1
+	}
+	return 2
+}
+```
+
+### Rust
+
+> 源码：[3001 Minimum Moves to Capture The Queen.rs](./3001%20Minimum%20Moves%20to%20Capture%20The%20Queen.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-capture-the-queen/description/
+
+impl Solution {
+    pub fn min_moves_to_capture_the_queen(a: i32, b: i32, c: i32, d: i32, e: i32, f: i32) -> i32 {
+        if a == e && (c != a || (d - b) * (d - f) > 0) {
+            return 1;
+        }
+        if b == f && (d != b || (c - a) * (c - e) > 0) {
+            return 1;
+        }
+        if c - e == d - f && (a - e != b - f || (a - c) * (a - e) > 0) {
+            return 1;
+        }
+        if c - e == f - d && (a - e != f - b || (a - c) * (a - e) > 0) {
+            return 1;
+        }
+        return 2;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3001](https://leetcode.cn/problems/minimum-moves-to-capture-the-queen/description/) · [LeetCode #3001](https://leetcode.com/problems/minimum-moves-to-capture-the-queen/description/)。

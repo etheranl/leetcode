@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`排序`、`快速排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/assign-cookies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/assign-cookies/description/) · [源码文件](./455%20Assign%20Cookies.js)
+> [力扣中文题面](https://leetcode.cn/problems/assign-cookies/description/) · [LeetCode 英文题面](https://leetcode.com/problems/assign-cookies/description/) | 源码：[JavaScript](./455%20Assign%20Cookies.js) · [Go](./455%20Assign%20Cookies.go) · [Rust](./455%20Assign%20Cookies.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[455 Assign Cookies.js](./455%20Assign%20Cookies.js)
 
 ```javascript
@@ -131,9 +133,70 @@ var findContentChildren = function (g, s) {
 };
 ```
 
+### Go
+
+> 源码：[455 Assign Cookies.go](./455%20Assign%20Cookies.go)
+
+```go
+// @desc see:https://leetcode.com/problems/assign-cookies/description/
+
+func findContentChildren(g []int, s []int) int {
+	sort.Ints(g)
+	sort.Ints(s)
+	j := 0
+	for i, x := range g {
+		for j < len(s) && s[j] < x {
+			j++
+		}
+		if j >= len(s) {
+			return i
+		}
+		j++
+	}
+	return len(g)
+}
+```
+
+### Rust
+
+> 源码：[455 Assign Cookies.rs](./455%20Assign%20Cookies.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/assign-cookies/description/
+
+impl Solution {
+    pub fn find_content_children(g: Vec<i32>, s: Vec<i32>) -> i32 {
+        let (mut g, mut s) = (g, s);
+
+        g.sort_unstable();
+        s.sort_unstable();
+
+        let mut s = s.into_iter();
+        let mut result = 0;
+
+        for greed in g {
+            loop {
+                if let Some(size) = s.next() {
+                    if greed <= size {
+                        result += 1;
+
+                        break;
+                    }
+                } else {
+                    return result;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #455](https://leetcode.cn/problems/assign-cookies/description/) · [LeetCode #455](https://leetcode.com/problems/assign-cookies/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-alternating-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-alternating-subarray/description/) · [源码文件](./2765%20Longest%20Alternating%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-alternating-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-alternating-subarray/description/) | 源码：[JavaScript](./2765%20Longest%20Alternating%20Subarray.js) · [Go](./2765%20Longest%20Alternating%20Subarray.go) · [Rust](./2765%20Longest%20Alternating%20Subarray.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2765 Longest Alternating Subarray.js](./2765%20Longest%20Alternating%20Subarray.js)
 
 ```javascript
@@ -122,9 +124,68 @@ function alternatingSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2765 Longest Alternating Subarray.go](./2765%20Longest%20Alternating%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-alternating-subarray/description/
+
+func alternatingSubarray(nums []int) int {
+	ans, n := -1, len(nums)
+	for i := range nums {
+		k := 1
+		j := i
+		for ; j+1 < n && nums[j+1]-nums[j] == k; j++ {
+			k *= -1
+		}
+		if t := j - i + 1; t > 1 && ans < t {
+			ans = t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2765 Longest Alternating Subarray.rs](./2765%20Longest%20Alternating%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-alternating-subarray/description/
+
+impl Solution {
+    pub fn alternating_subarray(nums: Vec<i32>) -> i32 {
+        let mut expected_diff = 1;
+        let mut prev = -1;
+        let mut length = 0;
+        let mut result = 0_u32;
+
+        for num in nums {
+            let diff = num - prev;
+
+            if diff == expected_diff {
+                expected_diff = -expected_diff;
+                length += 1;
+            } else {
+                result = result.max(length);
+                (expected_diff, length) = if diff == 1 { (-1, 2) } else { (1, 1) };
+            }
+
+            prev = num;
+        }
+
+        result = result.max(length);
+
+        (if result < 2 { u32::MAX } else { result }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2765](https://leetcode.cn/problems/longest-alternating-subarray/description/) · [LeetCode #2765](https://leetcode.com/problems/longest-alternating-subarray/description/)。

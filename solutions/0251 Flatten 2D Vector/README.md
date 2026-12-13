@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`双指针`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flatten-2d-vector/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-2d-vector/description/) · [源码文件](./251%20Flatten%202D%20Vector.js)
+> [力扣中文题面](https://leetcode.cn/problems/flatten-2d-vector/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-2d-vector/description/) | 源码：[JavaScript](./251%20Flatten%202D%20Vector.js) · [Go](./251%20Flatten%202D%20Vector.go) · [Rust](./251%20Flatten%202D%20Vector.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[251 Flatten 2D Vector.js](./251%20Flatten%202D%20Vector.js)
 
 ```javascript
@@ -131,9 +133,86 @@ class Vector2D {
 }
 ```
 
+### Go
+
+> 源码：[251 Flatten 2D Vector.go](./251%20Flatten%202D%20Vector.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flatten-2d-vector/description/
+
+type Vector2D struct {
+	i, j int
+	vec  [][]int
+}
+
+func Constructor(vec [][]int) Vector2D {
+	return Vector2D{vec: vec}
+}
+
+func (this *Vector2D) Next() int {
+	this.forward()
+	ans := this.vec[this.i][this.j]
+	this.j++
+	return ans
+}
+
+func (this *Vector2D) HasNext() bool {
+	this.forward()
+	return this.i < len(this.vec)
+}
+
+func (this *Vector2D) forward() {
+	for this.i < len(this.vec) && this.j >= len(this.vec[this.i]) {
+		this.i++
+		this.j = 0
+	}
+}
+
+/**
+ * Your Vector2D object will be instantiated and called as such:
+ * obj := Constructor(vec);
+ * param_1 := obj.Next();
+ * param_2 := obj.HasNext();
+ */
+```
+
+### Rust
+
+> 源码：[251 Flatten 2D Vector.rs](./251%20Flatten%202D%20Vector.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flatten-2d-vector/description/
+
+struct Vector2D {
+    array: Vec<i32>,
+    count: usize,
+}
+
+impl Vector2D {
+    fn new(v: Vec<Vec<i32>>) -> Self {
+        let mut array = vec![];
+        for row in v {
+            for col in row {
+                array.push(col);
+            }
+        }
+        Vector2D { array, count: 0 }
+    }
+    fn next(&mut self) -> i32 {
+        let res = self.array[self.count];
+        self.count += 1;
+        res
+    }
+    fn has_next(&self) -> bool {
+        self.count < self.array.len()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #251](https://leetcode.cn/problems/flatten-2d-vector/description/) · [LeetCode #251](https://leetcode.com/problems/flatten-2d-vector/description/)。

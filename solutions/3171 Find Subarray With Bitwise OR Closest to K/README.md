@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`线段树`、`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-subarray-with-bitwise-or-closest-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subarray-with-bitwise-or-closest-to-k/description/) · [源码文件](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-subarray-with-bitwise-or-closest-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subarray-with-bitwise-or-closest-to-k/description/) | 源码：[JavaScript](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.js) · [Go](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.go) · [Rust](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3171 Find Subarray With Bitwise OR Closest to K.js](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.js)
 
 ```javascript
@@ -159,9 +161,96 @@ function minimumDifference(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3171 Find Subarray With Bitwise OR Closest to K.go](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-subarray-with-bitwise-or-closest-to-k/description/
+
+func minimumDifference(nums []int, k int) int {
+	m := bits.Len(uint(slices.Max(nums)))
+	cnt := make([]int, m)
+	ans := math.MaxInt32
+	s, i := 0, 0
+	for j, x := range nums {
+		s |= x
+		ans = min(ans, abs(s-k))
+		for h := 0; h < m; h++ {
+			if x>>h&1 == 1 {
+				cnt[h]++
+			}
+		}
+		for i < j && s > k {
+			y := nums[i]
+			for h := 0; h < m; h++ {
+				if y>>h&1 == 1 {
+					cnt[h]--
+					if cnt[h] == 0 {
+						s ^= 1 << h
+					}
+				}
+			}
+			ans = min(ans, abs(s-k))
+			i++
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3171 Find Subarray With Bitwise OR Closest to K.rs](./3171%20Find%20Subarray%20With%20Bitwise%20OR%20Closest%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-subarray-with-bitwise-or-closest-to-k/description/
+
+impl Solution {
+    pub fn minimum_difference(nums: Vec<i32>, k: i32) -> i32 {
+        let max_val = *nums.iter().max().unwrap_or(&0) as u32;
+        let m = (32 - max_val.leading_zeros()) as usize;
+        let mut cnt = vec![0i32; m];
+        let mut ans = i32::MAX;
+        let (mut s, mut i) = (0i32, 0usize);
+
+        for (j, &x) in nums.iter().enumerate() {
+            s |= x;
+            ans = ans.min((s - k).abs());
+            for h in 0..m {
+                if (x >> h) & 1 == 1 {
+                    cnt[h] += 1;
+                }
+            }
+            while i < j && s > k {
+                let y = nums[i];
+                for h in 0..m {
+                    if (y >> h) & 1 == 1 {
+                        cnt[h] -= 1;
+                        if cnt[h] == 0 {
+                            s ^= 1 << h;
+                        }
+                    }
+                }
+                ans = ans.min((s - k).abs());
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3171](https://leetcode.cn/problems/find-subarray-with-bitwise-or-closest-to-k/description/) · [LeetCode #3171](https://leetcode.com/problems/find-subarray-with-bitwise-or-closest-to-k/description/)。

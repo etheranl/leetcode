@@ -1,0 +1,49 @@
+// @desc see:https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::BuildHasherDefault;
+use std::mem;
+
+impl Solution {
+    pub fn restore_array(adjacent_pairs: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = adjacent_pairs.len() + 1;
+
+        let mut graph =
+            HashMap::<_, (_, _), _>::with_capacity_and_hasher(n, BuildHasherDefault::<DefaultHasher>::default());
+
+        for pair in adjacent_pairs {
+            let [a, b] = pair.as_slice().try_into().unwrap();
+
+            graph
+                .entry(a)
+                .and_modify(|nexts| nexts.1 = Some(b))
+                .or_insert_with(|| (b, None));
+
+            graph
+                .entry(b)
+                .and_modify(|nexts| nexts.1 = Some(a))
+                .or_insert_with(|| (a, None));
+        }
+
+        let mut result = Vec::with_capacity(n);
+
+        let (mut prev, mut node) = graph
+            .iter()
+            .find_map(|(&node, &(a, b))| b.is_none().then_some((node, a)))
+            .unwrap();
+
+        result.push(prev);
+
+        loop {
+            result.push(node);
+
+            match graph[&node] {
+                (_, None) => break,
+                (a, Some(b)) => prev = mem::replace(&mut node, if a == prev { b } else { a }),
+            }
+        }
+
+        result
+    }
+}

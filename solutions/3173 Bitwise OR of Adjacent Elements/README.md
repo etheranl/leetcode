@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-adjacent-elements/description/) · [源码文件](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/bitwise-or-of-adjacent-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bitwise-or-of-adjacent-elements/description/) | 源码：[JavaScript](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.js) · [Go](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.go) · [Rust](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3173 Bitwise OR of Adjacent Elements.js](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.js)
 
 ```javascript
@@ -105,9 +107,38 @@ function orArray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3173 Bitwise OR of Adjacent Elements.go](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/bitwise-or-of-adjacent-elements/description/
+
+func orArray(nums []int) (ans []int) {
+	for i, x := range nums[1:] {
+		ans = append(ans, x|nums[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3173 Bitwise OR of Adjacent Elements.rs](./3173%20Bitwise%20OR%20of%20Adjacent%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/bitwise-or-of-adjacent-elements/description/
+
+impl Solution {
+    pub fn or_array(nums: Vec<i32>) -> Vec<i32> {
+        nums.windows(2).map(|w| w[0] | w[1]).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3173](https://leetcode.cn/problems/bitwise-or-of-adjacent-elements/description/) · [LeetCode #3173](https://leetcode.com/problems/bitwise-or-of-adjacent-elements/description/)。

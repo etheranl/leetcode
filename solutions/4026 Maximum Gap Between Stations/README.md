@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-gap-between-stations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gap-between-stations/description/) · [源码文件](./4026%20Maximum%20Gap%20Between%20Stations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-gap-between-stations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-gap-between-stations/description/) | 源码：[JavaScript](./4026%20Maximum%20Gap%20Between%20Stations.js) · [Go](./4026%20Maximum%20Gap%20Between%20Stations.go) · [Rust](./4026%20Maximum%20Gap%20Between%20Stations.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4026 Maximum Gap Between Stations.js](./4026%20Maximum%20Gap%20Between%20Stations.js)
 
 ```javascript
@@ -176,9 +178,87 @@ function maximumGap(skill, station) {
 }
 ```
 
+### Go
+
+> 源码：[4026 Maximum Gap Between Stations.go](./4026%20Maximum%20Gap%20Between%20Stations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-gap-between-stations/description/
+
+func maximumGap(skill string, station string) int {
+	n, m := len(skill), len(station)
+
+	suf := make([]int, n)
+	j := m - 1
+
+	for i := n - 1; i > 0; i-- {
+		for station[j] != skill[i] {
+			j--
+		}
+
+		suf[i] = j
+		j--
+	}
+
+	ans := 0
+	pre := 0
+
+	for i := 0; i < n-1; i++ {
+		for station[pre] != skill[i] {
+			pre++
+		}
+
+		ans = max(ans, suf[i+1]-pre)
+
+		pre++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4026 Maximum Gap Between Stations.rs](./4026%20Maximum%20Gap%20Between%20Stations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-gap-between-stations/description/
+
+impl Solution {
+    pub fn maximum_gap(skill: String, station: String) -> i32 {
+        let skill = skill.as_bytes();
+        let station = station.as_bytes();
+        let n = skill.len();
+        let m = station.len();
+
+        let mut suf = vec![0usize; n];
+        let mut j = m - 1;
+        for i in (1..n).rev() {
+            while station[j] != skill[i] {
+                j -= 1;
+            }
+            suf[i] = j;
+            j = j.saturating_sub(1);
+        }
+
+        let mut ans = 0usize;
+        let mut pre = 0usize;
+        for i in 0..n - 1 {
+            while station[pre] != skill[i] {
+                pre += 1;
+            }
+            ans = ans.max(suf[i + 1] - pre);
+            pre += 1;
+        }
+
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4026](https://leetcode.cn/problems/maximum-gap-between-stations/description/) · [LeetCode #4026](https://leetcode.com/problems/maximum-gap-between-stations/description/)。

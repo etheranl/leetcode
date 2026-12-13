@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-array/description/) · [源码文件](./3724%20Minimum%20Operations%20to%20Transform%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-array/description/) | 源码：[JavaScript](./3724%20Minimum%20Operations%20to%20Transform%20Array.js) · [Go](./3724%20Minimum%20Operations%20to%20Transform%20Array.go) · [Rust](./3724%20Minimum%20Operations%20to%20Transform%20Array.rs)
 
 ## 题目描述
 
@@ -238,6 +238,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3724 Minimum Operations to Transform Array.js](./3724%20Minimum%20Operations%20to%20Transform%20Array.js)
 
 ```javascript
@@ -271,9 +273,76 @@ function minOperations(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3724 Minimum Operations to Transform Array.go](./3724%20Minimum%20Operations%20to%20Transform%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-array/description/
+
+func minOperations(nums1 []int, nums2 []int) int64 {
+	var ans int64 = 1
+	n := len(nums1)
+	ok := false
+	d := 1 << 30
+	for i := 0; i < n; i++ {
+		x := max(nums1[i], nums2[i])
+		y := min(nums1[i], nums2[i])
+		ans += int64(x - y)
+		d = min(d, min(abs(x-nums2[n]), abs(y-nums2[n])))
+		if nums2[n] >= y && nums2[n] <= x {
+			ok = true
+		}
+	}
+	if !ok {
+		ans += int64(d)
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3724 Minimum Operations to Transform Array.rs](./3724%20Minimum%20Operations%20to%20Transform%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-array/description/
+
+impl Solution {
+    pub fn min_operations(nums1: Vec<i32>, nums2: Vec<i32>) -> i64 {
+        let mut ans = 1i64;
+        let n = nums1.len();
+        let last = nums2[n] as i64;
+        let mut ok = false;
+        let mut d = i64::MAX;
+
+        for i in 0..n {
+            let x = nums1[i].max(nums2[i]) as i64;
+            let y = nums1[i].min(nums2[i]) as i64;
+            ans += x - y;
+            d = d.min((x - last).abs().min((y - last).abs()));
+            if last >= y && last <= x {
+                ok = true;
+            }
+        }
+        if !ok {
+            ans += d;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3724](https://leetcode.cn/problems/minimum-operations-to-transform-array/description/) · [LeetCode #3724](https://leetcode.com/problems/minimum-operations-to-transform-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cousins-in-binary-tree-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cousins-in-binary-tree-ii/description/) · [源码文件](./2641%20Cousins%20in%20Binary%20Tree%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/cousins-in-binary-tree-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cousins-in-binary-tree-ii/description/) | 源码：[JavaScript](./2641%20Cousins%20in%20Binary%20Tree%20II.js) · [Go](./2641%20Cousins%20in%20Binary%20Tree%20II.go) · [Rust](./2641%20Cousins%20in%20Binary%20Tree%20II.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2641 Cousins in Binary Tree II.js](./2641%20Cousins%20in%20Binary%20Tree%20II.js)
 
 ```javascript
@@ -151,9 +153,125 @@ function replaceValueInTree(root) {
 }
 ```
 
+### Go
+
+> 源码：[2641 Cousins in Binary Tree II.go](./2641%20Cousins%20in%20Binary%20Tree%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cousins-in-binary-tree-ii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func replaceValueInTree(root *TreeNode) *TreeNode {
+	s := []int{}
+	var dfs1 func(*TreeNode, int)
+	dfs1 = func(root *TreeNode, depth int) {
+		if root == nil {
+			return
+		}
+		if len(s) <= depth {
+			s = append(s, 0)
+		}
+		s[depth] += root.Val
+		dfs1(root.Left, depth+1)
+		dfs1(root.Right, depth+1)
+	}
+	var dfs2 func(*TreeNode, int)
+	dfs2 = func(root *TreeNode, depth int) {
+		l, r := 0, 0
+		if root.Left != nil {
+			l = root.Left.Val
+		}
+		if root.Right != nil {
+			r = root.Right.Val
+		}
+		sub := l + r
+		depth++
+		if root.Left != nil {
+			root.Left.Val = s[depth] - sub
+			dfs2(root.Left, depth)
+		}
+		if root.Right != nil {
+			root.Right.Val = s[depth] - sub
+			dfs2(root.Right, depth)
+		}
+	}
+	dfs1(root, 0)
+	root.Val = 0
+	dfs2(root, 0)
+	return root
+}
+```
+
+### Rust
+
+> 源码：[2641 Cousins in Binary Tree II.rs](./2641%20Cousins%20in%20Binary%20Tree%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cousins-in-binary-tree-ii/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn replace_value_in_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        let root_unwrapped = Rc::clone(root.as_ref().unwrap());
+
+        root_unwrapped.borrow_mut().val = 0;
+
+        let mut queue = VecDeque::from([root_unwrapped]);
+        let mut sums = Vec::new();
+
+        loop {
+            let mut total_sum = 0;
+
+            sums.extend(queue.iter().map(|node| {
+                let node = &*node.borrow();
+
+                let child_sum = [&node.left, &node.right]
+                    .iter()
+                    .filter_map(|child| child.as_deref().map(|child| child.borrow().val))
+                    .sum::<i32>();
+
+                total_sum += child_sum;
+
+                child_sum
+            }));
+
+            for &child_sum in &sums {
+                let target_value = total_sum - child_sum;
+                let node = queue.pop_front().unwrap();
+                let node = &*node.borrow();
+
+                for child in [&node.left, &node.right].into_iter().flatten() {
+                    child.borrow_mut().val = target_value;
+                    queue.push_back(Rc::clone(child));
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            sums.clear();
+        }
+
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2641](https://leetcode.cn/problems/cousins-in-binary-tree-ii/description/) · [LeetCode #2641](https://leetcode.com/problems/cousins-in-binary-tree-ii/description/)。

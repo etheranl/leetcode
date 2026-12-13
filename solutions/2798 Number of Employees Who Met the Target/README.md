@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-employees-who-met-the-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-employees-who-met-the-target/description/) · [源码文件](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-employees-who-met-the-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-employees-who-met-the-target/description/) | 源码：[JavaScript](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.js) · [Go](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.go) · [Rust](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2798 Number of Employees Who Met the Target.js](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.js)
 
 ```javascript
@@ -110,9 +112,40 @@ function numberOfEmployeesWhoMetTarget(hours, target) {
 }
 ```
 
+### Go
+
+> 源码：[2798 Number of Employees Who Met the Target.go](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-employees-who-met-the-target/description/
+
+func numberOfEmployeesWhoMetTarget(hours []int, target int) (ans int) {
+	for _, x := range hours {
+		if x >= target {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2798 Number of Employees Who Met the Target.rs](./2798%20Number%20of%20Employees%20Who%20Met%20the%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-employees-who-met-the-target/description/
+
+impl Solution {
+    pub fn number_of_employees_who_met_target(hours: Vec<i32>, target: i32) -> i32 {
+        hours.iter().filter(|&x| *x >= target).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2798](https://leetcode.cn/problems/number-of-employees-who-met-the-target/description/) · [LeetCode #2798](https://leetcode.com/problems/number-of-employees-who-met-the-target/description/)。

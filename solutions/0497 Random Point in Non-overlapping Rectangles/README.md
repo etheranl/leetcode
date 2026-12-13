@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`水塘抽样`、`数组`、`数学`、`二分查找`、`有序集合`、`前缀和`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/random-point-in-non-overlapping-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/description/) · [源码文件](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.js)
+> [力扣中文题面](https://leetcode.cn/problems/random-point-in-non-overlapping-rectangles/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/description/) | 源码：[JavaScript](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.js) · [Go](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.go) · [Rust](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[497 Random Point in Non-overlapping Rectangles.js](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.js)
 
 ```javascript
@@ -133,9 +135,101 @@ Solution.prototype.pick = function () {
 };
 ```
 
+### Go
+
+> 源码：[497 Random Point in Non-overlapping Rectangles.go](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.go)
+
+```go
+// @desc see:https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/description/
+
+type Solution struct {
+	s     []int
+	rects [][]int
+}
+
+func Constructor(rects [][]int) Solution {
+	n := len(rects)
+	s := make([]int, n+1)
+	for i, v := range rects {
+		s[i+1] = s[i] + (v[2]-v[0]+1)*(v[3]-v[1]+1)
+	}
+	return Solution{s, rects}
+}
+
+func (this *Solution) Pick() []int {
+	n := len(this.rects)
+	v := 1 + rand.Intn(this.s[len(this.s)-1])
+	left, right := 0, n
+	for left < right {
+		mid := (left + right) >> 1
+		if this.s[mid] >= v {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	rect := this.rects[left-1]
+	x, y := rect[0]+rand.Intn(rect[2]-rect[0]+1), rect[1]+rand.Intn(rect[3]-rect[1]+1)
+	return []int{x, y}
+}
+```
+
+### Rust
+
+> 源码：[497 Random Point in Non-overlapping Rectangles.rs](./497%20Random%20Point%20in%20Non-overlapping%20Rectangles.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/description/
+
+use std::cell::Cell;
+
+struct Solution {
+    rects: Vec<Vec<i32>>,
+    pref: Vec<i64>,
+    seed: Cell<u64>,
+}
+
+impl Solution {
+    fn new(rects: Vec<Vec<i32>>) -> Self {
+        let mut total = 0i64;
+        let mut pref = Vec::with_capacity(rects.len());
+        for rect in &rects {
+            total += (rect[2] - rect[0] + 1) as i64 * (rect[3] - rect[1] + 1) as i64;
+            pref.push(total);
+        }
+        Self {
+            rects,
+            pref,
+            seed: Cell::new(0x9e3779b97f4a7c15),
+        }
+    }
+
+    fn next_u64(&self) -> u64 {
+        let mut x = self.seed.get();
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed.set(x);
+        x
+    }
+
+    fn pick(&self) -> Vec<i32> {
+        let total = *self.pref.last().unwrap() as u64;
+        let target = (self.next_u64() % total) as i64 + 1;
+        let idx = self.pref.partition_point(|&p| p < target);
+        let prev = if idx == 0 { 0 } else { self.pref[idx - 1] };
+        let offset = (target - prev - 1) as i32;
+        let rect = &self.rects[idx];
+        let width = rect[2] - rect[0] + 1;
+        vec![rect[0] + offset % width, rect[1] + offset / width]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #497](https://leetcode.cn/problems/random-point-in-non-overlapping-rectangles/description/) · [LeetCode #497](https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/description/)。

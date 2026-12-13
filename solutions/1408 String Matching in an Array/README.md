@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-matching-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-matching-in-an-array/description/) · [源码文件](./1408%20String%20Matching%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-matching-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-matching-in-an-array/description/) | 源码：[JavaScript](./1408%20String%20Matching%20in%20an%20Array.js) · [Go](./1408%20String%20Matching%20in%20an%20Array.go) · [Rust](./1408%20String%20Matching%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1408 String Matching in an Array.js](./1408%20String%20Matching%20in%20an%20Array.js)
 
 ```javascript
@@ -118,9 +120,54 @@ function stringMatching(words) {
 }
 ```
 
+### Go
+
+> 源码：[1408 String Matching in an Array.go](./1408%20String%20Matching%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-matching-in-an-array/description/
+
+func stringMatching(words []string) []string {
+	ans := []string{}
+	for i, w1 := range words {
+		for j, w2 := range words {
+			if i != j && strings.Contains(w2, w1) {
+				ans = append(ans, w1)
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1408 String Matching in an Array.rs](./1408%20String%20Matching%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-matching-in-an-array/description/
+
+impl Solution {
+    pub fn string_matching(words: Vec<String>) -> Vec<String> {
+        let mut ans = Vec::new();
+        let n = words.len();
+        for i in 0..n {
+            for j in 0..n {
+                if i != j && words[j].contains(&words[i]) {
+                    ans.push(words[i].clone());
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1408](https://leetcode.cn/problems/string-matching-in-an-array/description/) · [LeetCode #1408](https://leetcode.com/problems/string-matching-in-an-array/description/)。

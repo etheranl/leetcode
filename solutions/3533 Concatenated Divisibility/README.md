@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/concatenated-divisibility/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenated-divisibility/description/) · [源码文件](./3533%20Concatenated%20Divisibility.js)
+> [力扣中文题面](https://leetcode.cn/problems/concatenated-divisibility/description/) · [LeetCode 英文题面](https://leetcode.com/problems/concatenated-divisibility/description/) | 源码：[JavaScript](./3533%20Concatenated%20Divisibility.js) · [Go](./3533%20Concatenated%20Divisibility.go) · [Rust](./3533%20Concatenated%20Divisibility.rs)
 
 ## 题目描述
 
@@ -159,6 +159,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3533 Concatenated Divisibility.js](./3533%20Concatenated%20Divisibility.js)
 
 ```javascript
@@ -227,10 +229,131 @@ var concatenatedDivisibility = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3533 Concatenated Divisibility.go](./3533%20Concatenated%20Divisibility.go)
+
+```go
+// @desc see:https://leetcode.com/problems/concatenated-divisibility/description/
+
+import (
+	"math"
+	"math/bits"
+	"slices"
+	"strconv"
+)
+func concatenatedDivisibility(nums []int, k int) []int {
+	slices.Sort(nums)
+	n := len(nums)
+	pow10 := make([]int, n)
+	for i, x := range nums {
+		pow10[i] = int(math.Pow10(len(strconv.Itoa(x))))
+	}
+
+	ans := make([]int, 0, n)
+	vis := make([][]bool, 1<<n)
+	for i := range vis {
+		vis[i] = make([]bool, k)
+	}
+	var dfs func(int, int) bool
+	dfs = func(s, x int) bool {
+		if s == 0 {
+			return x == 0
+		}
+		if vis[s][x] {
+			return false
+		}
+		vis[s][x] = true
+		// 枚举在 s 中的下标 i
+		for t := uint(s); t > 0; t &= t - 1 {
+			i := bits.TrailingZeros(t)
+			if dfs(s^1<<i, (x*pow10[i]+nums[i])%k) {
+				ans = append(ans, nums[i])
+				return true
+			}
+		}
+		return false
+	}
+	if !dfs(1<<n-1, 0) {
+		return nil
+	}
+	slices.Reverse(ans) // nums[i] 是倒序加入答案的，所以要反转
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3533 Concatenated Divisibility.rs](./3533%20Concatenated%20Divisibility.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/concatenated-divisibility/description/
+
+impl Solution {
+    pub fn concatenated_divisibility(mut nums: Vec<i32>, k: i32) -> Vec<i32> {
+        nums.sort_unstable();
+        let n = nums.len();
+        let ku = k as usize;
+        let mut pow10 = Vec::with_capacity(n);
+        for &x in &nums {
+            let mut p = 1usize;
+            let mut v = x;
+            loop {
+                p = p * 10 % ku;
+                v /= 10;
+                if v == 0 {
+                    break;
+                }
+            }
+            pow10.push(p);
+        }
+
+        let mut ans = Vec::with_capacity(n);
+        let mut vis = vec![vec![false; ku]; 1usize << n];
+
+        fn dfs(
+            s: usize,
+            x: usize,
+            ku: usize,
+            nums: &[i32],
+            pow10: &[usize],
+            vis: &mut [Vec<bool>],
+            ans: &mut Vec<i32>,
+        ) -> bool {
+            if s == 0 {
+                return x == 0;
+            }
+            if vis[s][x] {
+                return false;
+            }
+            vis[s][x] = true;
+            let mut t = s;
+            while t > 0 {
+                let i = t.trailing_zeros() as usize;
+                t &= t - 1;
+                let nx = (x * pow10[i] + nums[i] as usize) % ku;
+                if dfs(s ^ (1usize << i), nx, ku, nums, pow10, vis, ans) {
+                    ans.push(nums[i]);
+                    return true;
+                }
+            }
+            false
+        }
+
+        if !dfs((1usize << n) - 1, 0, ku, &nums, &pow10, &mut vis, &mut ans) {
+            return Vec::new();
+        }
+        ans.reverse();
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3533](https://leetcode.cn/problems/concatenated-divisibility/description/) · [LeetCode #3533](https://leetcode.com/problems/concatenated-divisibility/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`数组`、`哈希表`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-existence-queries-in-a-graph-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-existence-queries-in-a-graph-i/description/) · [源码文件](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-existence-queries-in-a-graph-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-existence-queries-in-a-graph-i/description/) | 源码：[JavaScript](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.js) · [Go](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.go) · [Rust](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3532 Path Existence Queries in a Graph I.js](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.js)
 
 ```javascript
@@ -145,9 +147,73 @@ function pathExistenceQueries(n, nums, maxDiff, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3532 Path Existence Queries in a Graph I.go](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-existence-queries-in-a-graph-i/description/
+
+func pathExistenceQueries(n int, nums []int, maxDiff int, queries [][]int) (ans []bool) {
+	g := make([]int, n)
+	cnt := 0
+	for i := 1; i < n; i++ {
+		if nums[i]-nums[i-1] > maxDiff {
+			cnt++
+		}
+		g[i] = cnt
+	}
+
+	for _, q := range queries {
+		u, v := q[0], q[1]
+		ans = append(ans, g[u] == g[v])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3532 Path Existence Queries in a Graph I.rs](./3532%20Path%20Existence%20Queries%20in%20a%20Graph%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-existence-queries-in-a-graph-i/description/
+
+impl Solution {
+    pub fn path_existence_queries(n: i32, nums: Vec<i32>, max_diff: i32, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let max_diff = max_diff.cast_unsigned();
+        let mut roots = vec![0_u32; n.cast_unsigned() as usize].into_boxed_slice();
+
+        let mut iter = nums
+            .iter()
+            .copied()
+            .map(i32::cast_unsigned)
+            .zip(&mut *roots)
+            .enumerate();
+
+        let mut prev = (iter.next().unwrap().1.0, 0);
+
+        iter.for_each(|(i, current)| {
+            *current.1 = if prev.0 + max_diff < current.0 { i as _ } else { prev.1 };
+            prev = (current.0, *current.1);
+        });
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let [from, to]: [_; 2] = query.try_into().ok().unwrap();
+
+                roots[from.cast_unsigned() as usize] == roots[to.cast_unsigned() as usize]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3532](https://leetcode.cn/problems/path-existence-queries-in-a-graph-i/description/) · [LeetCode #3532](https://leetcode.com/problems/path-existence-queries-in-a-graph-i/description/)。

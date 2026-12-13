@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/super-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-palindromes/description/) · [源码文件](./906%20Super%20Palindromes.js)
+> [力扣中文题面](https://leetcode.cn/problems/super-palindromes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/super-palindromes/description/) | 源码：[JavaScript](./906%20Super%20Palindromes.js) · [Go](./906%20Super%20Palindromes.go) · [Rust](./906%20Super%20Palindromes.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[906 Super Palindromes.js](./906%20Super%20Palindromes.js)
 
 ```javascript
@@ -139,9 +141,158 @@ function superpalindromesInRange(left, right) {
 }
 ```
 
+### Go
+
+> 源码：[906 Super Palindromes.go](./906%20Super%20Palindromes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/super-palindromes/description/
+
+var ps [2 * 100000]int64
+
+func init() {
+	for i := 1; i <= 100000; i++ {
+		s := strconv.Itoa(i)
+		t1 := reverseString(s)
+		t2 := reverseString(s[:len(s)-1])
+		ps[2*i-2], _ = strconv.ParseInt(s+t1, 10, 64)
+		ps[2*i-1], _ = strconv.ParseInt(s+t2, 10, 64)
+	}
+}
+
+func reverseString(s string) string {
+	cs := []rune(s)
+	for i, j := 0, len(cs)-1; i < j; i, j = i+1, j-1 {
+		cs[i], cs[j] = cs[j], cs[i]
+	}
+	return string(cs)
+}
+
+func superpalindromesInRange(left string, right string) (ans int) {
+	l, _ := strconv.ParseInt(left, 10, 64)
+	r, _ := strconv.ParseInt(right, 10, 64)
+	isPalindrome := func(x int64) bool {
+		var y int64
+		for t := x; t > 0; t /= 10 {
+			y = y*10 + int64(t%10)
+		}
+		return x == y
+	}
+	for _, p := range ps {
+		x := p * p
+		if x >= l && x <= r && isPalindrome(x) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[906 Super Palindromes.rs](./906%20Super%20Palindromes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/super-palindromes/description/
+
+use std::convert;
+
+impl Solution {
+    fn get_palindrome_seed(mut value: u64) -> (u64, u32) {
+        let mut base = 10;
+        let mut digits = 0;
+
+        while value >= base {
+            value /= 10;
+            digits += 1;
+            base *= 10;
+        }
+
+        let seed = value;
+
+        while value != 0 {
+            value /= 10;
+            digits += 1;
+        }
+
+        (seed, digits)
+    }
+
+    fn make_candidate(mut high: u64, mut seed: u64) -> u64 {
+        let mut low = 0;
+
+        while seed != 0 {
+            low = low * 10 + seed % 10;
+            seed /= 10;
+            high *= 10;
+        }
+
+        (high + low).checked_pow(2).unwrap_or(u64::MAX)
+    }
+
+    fn reverse(mut value: u64) -> u64 {
+        let mut result = 0;
+
+        while value != 0 {
+            result = result * 10 + value % 10;
+            value /= 10;
+        }
+
+        result
+    }
+
+    fn is_palindrome(value: u64) -> bool {
+        Self::reverse(value) == value
+    }
+
+    fn count_palindromes(low: u64, high: u64, mut seed: u64, mut f: impl FnMut(u64) -> u64) -> i32 {
+        let mut value = loop {
+            let value = Self::make_candidate(f(seed), seed);
+
+            if value < low {
+                seed += 1;
+            } else {
+                break value;
+            }
+        };
+
+        let mut result = 0;
+
+        while value <= high {
+            if Self::is_palindrome(value) {
+                result += 1;
+            }
+
+            seed += 1;
+            value = Self::make_candidate(f(seed), seed);
+        }
+
+        result
+    }
+
+    pub fn superpalindromes_in_range(left: String, right: String) -> i32 {
+        let low = left.parse::<u64>().unwrap();
+        let high = right.parse::<u64>().unwrap();
+        let (seed, digits) = Self::get_palindrome_seed(low.isqrt());
+
+        let (seed_1, seed_2) = if digits % 2 == 0 {
+            (u64::pow(10, digits / 2), seed)
+        } else {
+            (seed, u64::pow(10, digits / 2))
+        };
+
+        let odd = Self::count_palindromes(low, high, seed_1, |x| x / 10);
+        let even = Self::count_palindromes(low, high, seed_2, convert::identity);
+
+        odd + even
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #906](https://leetcode.cn/problems/super-palindromes/description/) · [LeetCode #906](https://leetcode.com/problems/super-palindromes/description/)。

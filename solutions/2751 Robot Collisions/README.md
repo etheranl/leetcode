@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/robot-collisions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-collisions/description/) · [源码文件](./2751%20Robot%20Collisions.js)
+> [力扣中文题面](https://leetcode.cn/problems/robot-collisions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-collisions/description/) | 源码：[JavaScript](./2751%20Robot%20Collisions.js) · [Go](./2751%20Robot%20Collisions.go) · [Rust](./2751%20Robot%20Collisions.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2751 Robot Collisions.js](./2751%20Robot%20Collisions.js)
 
 ```javascript
@@ -172,9 +174,117 @@ var survivedRobotsHealths = function (positions, healths, directions) {
 };
 ```
 
+### Go
+
+> 源码：[2751 Robot Collisions.go](./2751%20Robot%20Collisions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/robot-collisions/description/
+
+func survivedRobotsHealths(positions []int, healths []int, directions string) []int {
+	n := len(positions)
+	idx := make([]int, n)
+	for i := range idx {
+		idx[i] = i
+	}
+
+	sort.Slice(idx, func(i, j int) bool {
+		return positions[idx[i]] < positions[idx[j]]
+	})
+
+	stk := []int{}
+
+	for _, i := range idx {
+		if directions[i] == 'R' {
+			stk = append(stk, i)
+			continue
+		}
+
+		for len(stk) > 0 && healths[i] > 0 {
+			j := stk[len(stk)-1]
+
+			if healths[j] > healths[i] {
+				healths[j]--
+				healths[i] = 0
+			} else if healths[j] < healths[i] {
+				healths[i]--
+				healths[j] = 0
+				stk = stk[:len(stk)-1]
+			} else {
+				healths[i], healths[j] = 0, 0
+				stk = stk[:len(stk)-1]
+				break
+			}
+		}
+	}
+
+	ans := []int{}
+	for _, h := range healths {
+		if h > 0 {
+			ans = append(ans, h)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2751 Robot Collisions.rs](./2751%20Robot%20Collisions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/robot-collisions/description/
+
+impl Solution {
+    pub fn survived_robots_healths(
+        positions: Vec<i32>,
+        mut healths: Vec<i32>,
+        directions: String,
+    ) -> Vec<i32> {
+        let n = positions.len();
+        let mut idx: Vec<usize> = (0..n).collect();
+
+        idx.sort_by_key(|&i| positions[i]);
+
+        let dirs = directions.as_bytes();
+        let mut stk: Vec<usize> = Vec::new();
+
+        for &i in &idx {
+            if dirs[i] == b'R' {
+                stk.push(i);
+                continue;
+            }
+
+            while let Some(&j) = stk.last() {
+                if healths[i] == 0 {
+                    break;
+                }
+
+                if healths[j] > healths[i] {
+                    healths[j] -= 1;
+                    healths[i] = 0;
+                    break;
+                } else if healths[j] < healths[i] {
+                    healths[i] -= 1;
+                    healths[j] = 0;
+                    stk.pop();
+                } else {
+                    healths[i] = 0;
+                    healths[j] = 0;
+                    stk.pop();
+                    break;
+                }
+            }
+        }
+
+        healths.into_iter().filter(|&h| h > 0).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2751](https://leetcode.cn/problems/robot-collisions/description/) · [LeetCode #2751](https://leetcode.com/problems/robot-collisions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/constructing-two-increasing-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/constructing-two-increasing-arrays/description/) · [源码文件](./3269%20Constructing%20Two%20Increasing%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/constructing-two-increasing-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/constructing-two-increasing-arrays/description/) | 源码：[JavaScript](./3269%20Constructing%20Two%20Increasing%20Arrays.js) · [Go](./3269%20Constructing%20Two%20Increasing%20Arrays.go) · [Rust](./3269%20Constructing%20Two%20Increasing%20Arrays.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3269 Constructing Two Increasing Arrays.js](./3269%20Constructing%20Two%20Increasing%20Arrays.js)
 
 ```javascript
@@ -148,9 +150,77 @@ function minLargest(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3269 Constructing Two Increasing Arrays.go](./3269%20Constructing%20Two%20Increasing%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/constructing-two-increasing-arrays/description/
+
+func minLargest(nums1 []int, nums2 []int) int {
+	m, n := len(nums1), len(nums2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	nxt := func(x, y int) int {
+		if (x&1 ^ y) == 1 {
+			return x + 1
+		}
+		return x + 2
+	}
+	for i := 1; i <= m; i++ {
+		f[i][0] = nxt(f[i-1][0], nums1[i-1])
+	}
+	for j := 1; j <= n; j++ {
+		f[0][j] = nxt(f[0][j-1], nums2[j-1])
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			x := nxt(f[i-1][j], nums1[i-1])
+			y := nxt(f[i][j-1], nums2[j-1])
+			f[i][j] = min(x, y)
+		}
+	}
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[3269 Constructing Two Increasing Arrays.rs](./3269%20Constructing%20Two%20Increasing%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/constructing-two-increasing-arrays/description/
+
+impl Solution {
+    pub fn min_largest(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let m = nums1.len();
+        let n = nums2.len();
+        let mut f = vec![vec![0; n + 1]; m + 1];
+        let nxt = |x: i32, y: i32| if (x & 1) ^ y == 1 { x + 1 } else { x + 2 };
+
+        for i in 1..=m {
+            f[i][0] = nxt(f[i - 1][0], nums1[i - 1]);
+        }
+        for j in 1..=n {
+            f[0][j] = nxt(f[0][j - 1], nums2[j - 1]);
+        }
+        for i in 1..=m {
+            for j in 1..=n {
+                let x = nxt(f[i - 1][j], nums1[i - 1]);
+                let y = nxt(f[i][j - 1], nums2[j - 1]);
+                f[i][j] = x.min(y);
+            }
+        }
+        f[m][n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3269](https://leetcode.cn/problems/constructing-two-increasing-arrays/description/) · [LeetCode #3269](https://leetcode.com/problems/constructing-two-increasing-arrays/description/)。

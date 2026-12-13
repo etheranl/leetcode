@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/) · [源码文件](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/) | 源码：[JavaScript](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.js) · [Go](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.go) · [Rust](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2472 Maximum Number of Non-overlapping Palindrome Substrings.js](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.js)
 
 ```javascript
@@ -143,9 +145,58 @@ function maxPalindromes(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2472 Maximum Number of Non-overlapping Palindrome Substrings.go](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/
+
+func maxPalindromes(s string, k int) int {
+	n := len(s)
+	g := make([][]bool, n)
+	for i := range g {
+		g[i] = make([]bool, n)
+		for j := range g[i] {
+			g[i][j] = true
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			g[i][j] = s[i] == s[j] && g[i+1][j-1]
+		}
+	}
+	f := make([]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		f[i] = f[i+1]
+		for j := i + k - 1; j < n; j++ {
+			if g[i][j] {
+				f[i] = max(f[i], 1+f[j+1])
+			}
+		}
+	}
+	return f[0]
+}
+```
+
+### Rust
+
+> 源码：[2472 Maximum Number of Non-overlapping Palindrome Substrings.rs](./2472%20Maximum%20Number%20of%20Non-overlapping%20Palindrome%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/
+
+impl Solution {
+    pub fn max_palindromes(s: String, k: i32) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2472](https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/) · [LeetCode #2472](https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`回溯`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-squares-ii/description/) · [源码文件](./3799%20Word%20Squares%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-squares-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-squares-ii/description/) | 源码：[JavaScript](./3799%20Word%20Squares%20II.js) · [Go](./3799%20Word%20Squares%20II.go) · [Rust](./3799%20Word%20Squares%20II.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3799 Word Squares II.js](./3799%20Word%20Squares%20II.js)
 
 ```javascript
@@ -157,9 +159,101 @@ function wordSquares(words) {
 }
 ```
 
+### Go
+
+> 源码：[3799 Word Squares II.go](./3799%20Word%20Squares%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-squares-ii/description/
+
+func wordSquares(words []string) [][]string {
+	sort.Strings(words)
+	n := len(words)
+	ans := [][]string{}
+
+	for i := 0; i < n; i++ {
+		top := words[i]
+		for j := 0; j < n; j++ {
+			if j != i {
+				left := words[j]
+				for k := 0; k < n; k++ {
+					if k != j && k != i {
+						right := words[k]
+						for h := 0; h < n; h++ {
+							if h != k && h != j && h != i {
+								bottom := words[h]
+								if top[0] == left[0] &&
+									top[3] == right[0] &&
+									bottom[0] == left[3] &&
+									bottom[3] == right[3] {
+									ans = append(ans, []string{top, left, right, bottom})
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3799 Word Squares II.rs](./3799%20Word%20Squares%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-squares-ii/description/
+
+impl Solution {
+    pub fn word_squares(mut words: Vec<String>) -> Vec<Vec<String>> {
+        words.sort_unstable();
+        let n = words.len();
+        let mut ans = Vec::new();
+        for i in 0..n {
+            let top = words[i].as_bytes();
+            for j in 0..n {
+                if j == i {
+                    continue;
+                }
+                let left = words[j].as_bytes();
+                if top[0] != left[0] {
+                    continue;
+                }
+                for k in 0..n {
+                    if k == j || k == i {
+                        continue;
+                    }
+                    let right = words[k].as_bytes();
+                    if top[3] != right[0] {
+                        continue;
+                    }
+                    for h in 0..n {
+                        if h == k || h == j || h == i {
+                            continue;
+                        }
+                        let bottom = words[h].as_bytes();
+                        if bottom[0] == left[3] && bottom[3] == right[3] {
+                            ans.push(vec![
+                                words[i].clone(),
+                                words[j].clone(),
+                                words[k].clone(),
+                                words[h].clone(),
+                            ]);
+                        }
+                    }
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3799](https://leetcode.cn/problems/word-squares-ii/description/) · [LeetCode #3799](https://leetcode.com/problems/word-squares-ii/description/)。

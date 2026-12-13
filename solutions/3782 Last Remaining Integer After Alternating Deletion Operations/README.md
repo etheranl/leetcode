@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-remaining-integer-after-alternating-deletion-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-remaining-integer-after-alternating-deletion-operations/description/) · [源码文件](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-remaining-integer-after-alternating-deletion-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-remaining-integer-after-alternating-deletion-operations/description/) | 源码：[JavaScript](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.js) · [Go](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.go) · [Rust](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3782 Last Remaining Integer After Alternating Deletion Operations.js](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.js)
 
 ```javascript
@@ -125,10 +127,48 @@ var lastInteger = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[3782 Last Remaining Integer After Alternating Deletion Operations.go](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-remaining-integer-after-alternating-deletion-operations/description/
+
+func lastInteger1(n int64) int64 {
+	start, d := int64(1), int64(1) // 等差数列首项，公差
+	for ; n > 1; n = (n + 1) / 2 {
+		start += (n - 2 + n%2) * d
+		d *= -2
+	}
+	return start
+}
+
+// https://oeis.org/A090569
+func lastInteger(n int64) int64 {
+	const mask = 0xAAAAAAAAAAAAAAA // ...1010
+	return (n-1)&mask + 1 // 取出 n-1 的从低到高第 2,4,6,... 位，最后再加一（从 1 开始）
+}
+```
+
+### Rust
+
+> 源码：[3782 Last Remaining Integer After Alternating Deletion Operations.rs](./3782%20Last%20Remaining%20Integer%20After%20Alternating%20Deletion%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-remaining-integer-after-alternating-deletion-operations/description/
+
+impl Solution {
+    pub fn last_integer(n: i64) -> i64 {
+        (((n - 1) as u64 & 0xAAAA_AAAA_AAAA_AAAA) + 1) as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3782](https://leetcode.cn/problems/last-remaining-integer-after-alternating-deletion-operations/description/) · [LeetCode #3782](https://leetcode.com/problems/last-remaining-integer-after-alternating-deletion-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximal-score-after-applying-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-score-after-applying-k-operations/description/) · [源码文件](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximal-score-after-applying-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-score-after-applying-k-operations/description/) | 源码：[JavaScript](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.js) · [Go](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.go) · [Rust](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2530 Maximal Score After Applying K Operations.js](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.js)
 
 ```javascript
@@ -168,9 +170,60 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2530 Maximal Score After Applying K Operations.go](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximal-score-after-applying-k-operations/description/
+
+func maxKelements(nums []int, k int) (ans int64) {
+	h := hp{nums}
+	heap.Init(&h)
+	for ; k > 0; k-- {
+		ans += int64(h.IntSlice[0])
+		h.IntSlice[0] = (h.IntSlice[0] + 2) / 3
+		heap.Fix(&h, 0)
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (hp) Push(any)             {}
+func (hp) Pop() (_ any)         { return }
+```
+
+### Rust
+
+> 源码：[2530 Maximal Score After Applying K Operations.rs](./2530%20Maximal%20Score%20After%20Applying%20K%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximal-score-after-applying-k-operations/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn max_kelements(nums: Vec<i32>, k: i32) -> i64 {
+        let mut pq = BinaryHeap::from(nums);
+        let mut ans = 0;
+        let mut k = k;
+        while k > 0 {
+            if let Some(v) = pq.pop() {
+                ans += v as i64;
+                pq.push((v + 2) / 3);
+                k -= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2530](https://leetcode.cn/problems/maximal-score-after-applying-k-operations/description/) · [LeetCode #2530](https://leetcode.com/problems/maximal-score-after-applying-k-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-of-string-after-convert/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-of-string-after-convert/description/) · [源码文件](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-of-string-after-convert/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-of-string-after-convert/description/) | 源码：[JavaScript](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.js) · [Go](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.go) · [Rust](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1945 Sum of Digits of String After Convert.js](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.js)
 
 ```javascript
@@ -154,9 +156,60 @@ function getLucky(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1945 Sum of Digits of String After Convert.go](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-digits-of-string-after-convert/description/
+
+func getLucky(s string, k int) int {
+	var t strings.Builder
+	for _, c := range s {
+		t.WriteString(strconv.Itoa(int(c - 'a' + 1)))
+	}
+	s = t.String()
+	for k > 0 {
+		k--
+		t := 0
+		for _, c := range s {
+			t += int(c - '0')
+		}
+		s = strconv.Itoa(t)
+	}
+	ans, _ := strconv.Atoi(s)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1945 Sum of Digits of String After Convert.rs](./1945%20Sum%20of%20Digits%20of%20String%20After%20Convert.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-digits-of-string-after-convert/description/
+
+impl Solution {
+    pub fn get_lucky(s: String, k: i32) -> i32 {
+        let mut ans = String::new();
+        for c in s.as_bytes() {
+            ans.push_str(&(c - b'a' + 1).to_string());
+        }
+        for _ in 0..k {
+            let mut t = 0;
+            for c in ans.as_bytes() {
+                t += (c - b'0') as i32;
+            }
+            ans = t.to_string();
+        }
+        ans.parse().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1945](https://leetcode.cn/problems/sum-of-digits-of-string-after-convert/description/) · [LeetCode #1945](https://leetcode.com/problems/sum-of-digits-of-string-after-convert/description/)。

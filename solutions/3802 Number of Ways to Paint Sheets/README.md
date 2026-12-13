@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-paint-sheets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-paint-sheets/description/) · [源码文件](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-paint-sheets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-paint-sheets/description/) | 源码：[JavaScript](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.js) · [Go](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.go) · [Rust](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3802 Number of Ways to Paint Sheets.js](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.js)
 
 ```javascript
@@ -174,10 +176,91 @@ var numberOfWays = function(n, limit) {
 };
 ```
 
+### Go
+
+> 源码：[3802 Number of Ways to Paint Sheets.go](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-paint-sheets/description/
+
+import "slices"
+
+func numberOfWays(n int, limit []int) int {
+	const mod int64 = 1000000007
+	m := len(limit)
+	arr := make([]int, m)
+	for i, v := range limit {
+		if v < n-1 {
+			arr[i] = v
+		} else {
+			arr[i] = n - 1
+		}
+	}
+	slices.Sort(arr)
+
+	suffix := make([]int64, m+1)
+	for i := m - 1; i >= 0; i-- {
+		suffix[i] = suffix[i+1] + int64(arr[i])
+	}
+
+	var result int64
+	n64 := int64(n)
+	for i, j := m-1, 0; i >= 0; i-- {
+		for j < m && arr[i]+arr[j] < n {
+			j++
+		}
+		ai := int64(arr[i])
+		cnt := (ai-n64+1)*int64(m-j) + suffix[j]
+		if i >= j {
+			cnt -= 2*ai - n64 + 1
+		}
+		result = (result + cnt%mod) % mod
+	}
+	return int(result)
+}
+```
+
+### Rust
+
+> 源码：[3802 Number of Ways to Paint Sheets.rs](./3802%20Number%20of%20Ways%20to%20Paint%20Sheets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-paint-sheets/description/
+
+impl Solution {
+    pub fn number_of_ways(n: i32, limit: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n64 = n as i64;
+        let m = limit.len();
+        let mut arr: Vec<i64> = limit.into_iter().map(|x| (x as i64).min(n64 - 1)).collect();
+        arr.sort_unstable();
+
+        let mut suffix = vec![0i64; m + 1];
+        for i in (0..m).rev() {
+            suffix[i] = suffix[i + 1] + arr[i];
+        }
+
+        let mut result = 0i64;
+        let mut j = 0;
+        for i in (0..m).rev() {
+            while j < m && arr[i] + arr[j] < n64 {
+                j += 1;
+            }
+            let mut cnt = (arr[i] - n64 + 1) * (m - j) as i64 + suffix[j];
+            if i >= j {
+                cnt -= 2 * arr[i] - n64 + 1;
+            }
+            result = (result + cnt).rem_euclid(MOD);
+        }
+        result as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3802](https://leetcode.cn/problems/number-of-ways-to-paint-sheets/description/) · [LeetCode #3802](https://leetcode.com/problems/number-of-ways-to-paint-sheets/description/)。

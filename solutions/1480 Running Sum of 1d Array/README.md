@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/running-sum-of-1d-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/running-sum-of-1d-array/description/) · [源码文件](./1480%20Running%20Sum%20of%201d%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/running-sum-of-1d-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/running-sum-of-1d-array/description/) | 源码：[JavaScript](./1480%20Running%20Sum%20of%201d%20Array.js) · [Go](./1480%20Running%20Sum%20of%201d%20Array.go) · [Rust](./1480%20Running%20Sum%20of%201d%20Array.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1480 Running Sum of 1d Array.js](./1480%20Running%20Sum%20of%201d%20Array.js)
 
 ```javascript
@@ -95,9 +97,47 @@ function runningSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1480 Running Sum of 1d Array.go](./1480%20Running%20Sum%20of%201d%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/running-sum-of-1d-array/description/
+
+func runningSum(nums []int) []int {
+	for i := 1; i < len(nums); i++ {
+		nums[i] += nums[i-1]
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[1480 Running Sum of 1d Array.rs](./1480%20Running%20Sum%20of%201d%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/running-sum-of-1d-array/description/
+
+impl Solution {
+    pub fn running_sum(nums: Vec<i32>) -> Vec<i32> {
+        let mut result = nums;
+        let mut sum = 0;
+
+        for target in &mut result {
+            sum += *target;
+            *target = sum;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1480](https://leetcode.cn/problems/running-sum-of-1d-array/description/) · [LeetCode #1480](https://leetcode.com/problems/running-sum-of-1d-array/description/)。

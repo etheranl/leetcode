@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-after-divisible-sum-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-after-divisible-sum-deletions/description/) · [源码文件](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-after-divisible-sum-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-after-divisible-sum-deletions/description/) | 源码：[JavaScript](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.js) · [Go](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.go) · [Rust](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3654 Minimum Sum After Divisible Sum Deletions.js](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.js)
 
 ```javascript
@@ -126,10 +128,68 @@ var minArraySum = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3654 Minimum Sum After Divisible Sum Deletions.go](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sum-after-divisible-sum-deletions/description/
+
+import "math"
+
+func minArraySum(nums []int, k int) int64 {
+	dp := make([]int64, k)
+	for i := range dp {
+		dp[i] = math.MaxInt64 / 2
+	}
+	dp[0] = 0
+	var result int64
+	k64 := int64(k)
+	for _, x := range nums {
+		result += int64(x)
+		r := int(result % k64)
+		if dp[r] < result {
+			result = dp[r]
+		} else {
+			dp[r] = result
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3654 Minimum Sum After Divisible Sum Deletions.rs](./3654%20Minimum%20Sum%20After%20Divisible%20Sum%20Deletions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sum-after-divisible-sum-deletions/description/
+
+impl Solution {
+    pub fn min_array_sum(nums: Vec<i32>, k: i32) -> i64 {
+        let ku = k as usize;
+        let ki = k as i64;
+        let mut dp = vec![i64::MAX; ku];
+        dp[0] = 0;
+        let mut result = 0i64;
+        for x in nums {
+            result += x as i64;
+            let r = result.rem_euclid(ki) as usize;
+            if dp[r] < result {
+                result = dp[r];
+            } else {
+                dp[r] = result;
+            }
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3654](https://leetcode.cn/problems/minimum-sum-after-divisible-sum-deletions/description/) · [LeetCode #3654](https://leetcode.com/problems/minimum-sum-after-divisible-sum-deletions/description/)。

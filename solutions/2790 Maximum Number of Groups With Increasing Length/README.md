@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-with-increasing-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-with-increasing-length/description/) · [源码文件](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-groups-with-increasing-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-groups-with-increasing-length/description/) | 源码：[JavaScript](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.js) · [Go](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.go) · [Rust](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2790 Maximum Number of Groups With Increasing Length.js](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.js)
 
 ```javascript
@@ -136,9 +138,54 @@ function maxIncreasingGroups(usageLimits) {
 }
 ```
 
+### Go
+
+> 源码：[2790 Maximum Number of Groups With Increasing Length.go](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-with-increasing-length/description/
+
+func maxIncreasingGroups(usageLimits []int) int {
+	sort.Ints(usageLimits)
+	s, k := 0, 0
+	for _, x := range usageLimits {
+		s += x
+		if s > k {
+			k++
+			s -= k
+		}
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[2790 Maximum Number of Groups With Increasing Length.rs](./2790%20Maximum%20Number%20of%20Groups%20With%20Increasing%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-groups-with-increasing-length/description/
+
+impl Solution {
+    pub fn max_increasing_groups(mut usage_limits: Vec<i32>) -> i32 {
+        usage_limits.sort_unstable();
+        let mut s = 0i64;
+        let mut k = 0i64;
+        for x in usage_limits {
+            s += x as i64;
+            if s > k {
+                k += 1;
+                s -= k;
+            }
+        }
+        k as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2790](https://leetcode.cn/problems/maximum-number-of-groups-with-increasing-length/description/) · [LeetCode #2790](https://leetcode.com/problems/maximum-number-of-groups-with-increasing-length/description/)。

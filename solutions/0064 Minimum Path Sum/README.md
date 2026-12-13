@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-sum/description/) · [源码文件](./64%20Minimum%20Path%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-path-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-path-sum/description/) | 源码：[JavaScript](./64%20Minimum%20Path%20Sum.js) · [Go](./64%20Minimum%20Path%20Sum.go) · [Rust](./64%20Minimum%20Path%20Sum.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[64 Minimum Path Sum.js](./64%20Minimum%20Path%20Sum.js)
 
 ```javascript
@@ -121,9 +123,65 @@ var minPathSum = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[64 Minimum Path Sum.go](./64%20Minimum%20Path%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-path-sum/description/
+
+func minPathSum(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	f[0][0] = grid[0][0]
+	for i := 1; i < m; i++ {
+		f[i][0] = f[i-1][0] + grid[i][0]
+	}
+	for j := 1; j < n; j++ {
+		f[0][j] = f[0][j-1] + grid[0][j]
+	}
+	for i := 1; i < m; i++ {
+		for j := 1; j < n; j++ {
+			f[i][j] = min(f[i-1][j], f[i][j-1]) + grid[i][j]
+		}
+	}
+	return f[m-1][n-1]
+}
+```
+
+### Rust
+
+> 源码：[64 Minimum Path Sum.rs](./64%20Minimum%20Path%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-path-sum/description/
+
+impl Solution {
+    pub fn min_path_sum(mut grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        for i in 1..m {
+            grid[i][0] += grid[i - 1][0];
+        }
+        for i in 1..n {
+            grid[0][i] += grid[0][i - 1];
+        }
+        for i in 1..m {
+            for j in 1..n {
+                grid[i][j] += grid[i][j - 1].min(grid[i - 1][j]);
+            }
+        }
+        grid[m - 1][n - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #64](https://leetcode.cn/problems/minimum-path-sum/description/) · [LeetCode #64](https://leetcode.com/problems/minimum-path-sum/description/)。

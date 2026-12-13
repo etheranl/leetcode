@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-depth-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-depth-of-binary-tree/description/) · [源码文件](./111%20Minimum%20Depth%20of%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-depth-of-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-depth-of-binary-tree/description/) | 源码：[JavaScript](./111%20Minimum%20Depth%20of%20Binary%20Tree.js) · [Go](./111%20Minimum%20Depth%20of%20Binary%20Tree.go) · [Rust](./111%20Minimum%20Depth%20of%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[111 Minimum Depth of Binary Tree.js](./111%20Minimum%20Depth%20of%20Binary%20Tree.js)
 
 ```javascript
@@ -115,9 +117,86 @@ var minDepth = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[111 Minimum Depth of Binary Tree.go](./111%20Minimum%20Depth%20of%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-depth-of-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func minDepth(root *TreeNode) int {
+	if root == nil {
+		return 0
+	}
+	if root.Left == nil {
+		return 1 + minDepth(root.Right)
+	}
+	if root.Right == nil {
+		return 1 + minDepth(root.Left)
+	}
+	return 1 + min(minDepth(root.Left), minDepth(root.Right))
+}
+```
+
+### Rust
+
+> 源码：[111 Minimum Depth of Binary Tree.rs](./111%20Minimum%20Depth%20of%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-depth-of-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        if node.left.is_none() {
+            return 1 + Self::dfs(&node.right);
+        }
+        if node.right.is_none() {
+            return 1 + Self::dfs(&node.left);
+        }
+        1 + Self::dfs(&node.left).min(Self::dfs(&node.right))
+    }
+
+    pub fn min_depth(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        Self::dfs(&root)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #111](https://leetcode.cn/problems/minimum-depth-of-binary-tree/description/) · [LeetCode #111](https://leetcode.com/problems/minimum-depth-of-binary-tree/description/)。

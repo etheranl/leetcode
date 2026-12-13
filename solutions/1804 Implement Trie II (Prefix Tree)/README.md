@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-trie-ii-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-trie-ii-prefix-tree/description/) · [源码文件](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-trie-ii-prefix-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-trie-ii-prefix-tree/description/) | 源码：[JavaScript](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.js) · [Go](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.go) · [Rust](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.rs)
 
 ## 题目描述
 
@@ -157,6 +157,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1804 Implement Trie II (Prefix Tree).js](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.js)
 
 ```javascript
@@ -228,10 +230,157 @@ Trie.prototype.erase = function(word) {
 };
 ```
 
+### Go
+
+> 源码：[1804 Implement Trie II (Prefix Tree).go](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-trie-ii-prefix-tree/description/
+
+type Trie struct {
+	children [26]*Trie
+	v        int
+	pv       int
+}
+
+func Constructor() (_ Trie) { return }
+
+func (this *Trie) Insert(word string) {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			node.children[c] = &Trie{}
+		}
+		node = node.children[c]
+		node.pv++
+	}
+	node.v++
+}
+
+func (this *Trie) CountWordsEqualTo(word string) int {
+	node := this.search(word)
+	if node == nil {
+		return 0
+	}
+	return node.v
+}
+
+func (this *Trie) CountWordsStartingWith(prefix string) int {
+	node := this.search(prefix)
+	if node == nil {
+		return 0
+	}
+	return node.pv
+}
+
+func (this *Trie) Erase(word string) {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		node = node.children[c]
+		node.pv--
+	}
+	node.v--
+}
+
+func (this *Trie) search(word string) *Trie {
+	node := this
+	for _, c := range word {
+		c -= 'a'
+		if node.children[c] == nil {
+			return nil
+		}
+		node = node.children[c]
+	}
+	return node
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Insert(word);
+ * param_2 := obj.CountWordsEqualTo(word);
+ * param_3 := obj.CountWordsStartingWith(prefix);
+ * obj.Erase(word);
+ */
+```
+
+### Rust
+
+> 源码：[1804 Implement Trie II (Prefix Tree).rs](./1804%20Implement%20Trie%20II%20%28Prefix%20Tree%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-trie-ii-prefix-tree/description/
+
+use std::collections::HashMap;
+
+#[derive(Default)]
+struct Trie {
+    children: HashMap<char, Trie>,
+    count: i32,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie::default()
+    }
+
+    fn insert(&mut self, word: String) {
+        let mut link = self;
+        for c in word.chars() {
+            link = link.children.entry(c).or_default();
+        }
+        link.count += 1;
+    }
+
+    fn count_words_equal_to(&self, word: String) -> i32 {
+        let mut link = self;
+        for c in word.chars() {
+            if let Some(next) = link.children.get(&c) {
+                link = next;
+            } else {
+                return 0;
+            }
+        }
+        link.count
+    }
+
+    fn count_words_starting_with(&self, prefix: String) -> i32 {
+        let mut link = self;
+        for c in prefix.chars() {
+            if let Some(next) = link.children.get(&c) {
+                link = next;
+            } else {
+                return 0;
+            }
+        }
+        link.dfs()
+    }
+
+    fn dfs(&self) -> i32 {
+        let mut res = self.count;
+        for next in self.children.values() {
+            res += next.dfs();
+        }
+        res
+    }
+
+    fn erase(&mut self, word: String) {
+        let mut link = self;
+        for c in word.chars() {
+            link = link.children.entry(c).or_default();
+        }
+        link.count -= 1;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1804](https://leetcode.cn/problems/implement-trie-ii-prefix-tree/description/) · [LeetCode #1804](https://leetcode.com/problems/implement-trie-ii-prefix-tree/description/)。

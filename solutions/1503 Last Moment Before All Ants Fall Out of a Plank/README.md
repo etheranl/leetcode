@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`脑筋急转弯`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/) · [源码文件](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.js)
+> [力扣中文题面](https://leetcode.cn/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/) | 源码：[JavaScript](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.js) · [Go](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.go) · [Rust](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1503 Last Moment Before All Ants Fall Out of a Plank.js](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.js)
 
 ```javascript
@@ -135,9 +137,45 @@ function getLastMoment(n, left, right) {
 }
 ```
 
+### Go
+
+> 源码：[1503 Last Moment Before All Ants Fall Out of a Plank.go](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.go)
+
+```go
+// @desc see:https://leetcode.com/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/
+
+func getLastMoment(n int, left []int, right []int) (ans int) {
+	for _, x := range left {
+		ans = max(ans, x)
+	}
+	for _, x := range right {
+		ans = max(ans, n-x)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1503 Last Moment Before All Ants Fall Out of a Plank.rs](./1503%20Last%20Moment%20Before%20All%20Ants%20Fall%20Out%20of%20a%20Plank.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/
+
+impl Solution {
+    pub fn get_last_moment(n: i32, left: Vec<i32>, right: Vec<i32>) -> i32 {
+        let left_fall = left.iter().copied().max().unwrap_or(0);
+        let right_fall = right.iter().copied().min().map_or(0, |x| n - x);
+
+        left_fall.max(right_fall)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1503](https://leetcode.cn/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/) · [LeetCode #1503](https://leetcode.com/problems/last-moment-before-all-ants-fall-out-of-a-plank/description/)。

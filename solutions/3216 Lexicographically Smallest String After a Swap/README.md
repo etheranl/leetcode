@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-a-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-a-swap/description/) · [源码文件](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-a-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-a-swap/description/) | 源码：[JavaScript](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.js) · [Go](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.go) · [Rust](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3216 Lexicographically Smallest String After a Swap.js](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.js)
 
 ```javascript
@@ -118,9 +120,53 @@ function getSmallestString(s) {
 }
 ```
 
+### Go
+
+> 源码：[3216 Lexicographically Smallest String After a Swap.go](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-a-swap/description/
+
+func getSmallestString(s string) string {
+	cs := []byte(s)
+	n := len(cs)
+	for i := 1; i < n; i++ {
+		a, b := cs[i-1], cs[i]
+		if a > b && a%2 == b%2 {
+			cs[i-1], cs[i] = b, a
+			return string(cs)
+		}
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[3216 Lexicographically Smallest String After a Swap.rs](./3216%20Lexicographically%20Smallest%20String%20After%20a%20Swap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-a-swap/description/
+
+impl Solution {
+    pub fn get_smallest_string(s: String) -> String {
+        let mut cs: Vec<u8> = s.into_bytes();
+        let n = cs.len();
+        for i in 1..n {
+            let (a, b) = (cs[i - 1], cs[i]);
+            if a > b && a % 2 == b % 2 {
+                cs.swap(i - 1, i);
+                return String::from_utf8(cs).unwrap();
+            }
+        }
+        String::from_utf8(cs).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3216](https://leetcode.cn/problems/lexicographically-smallest-string-after-a-swap/description/) · [LeetCode #3216](https://leetcode.com/problems/lexicographically-smallest-string-after-a-swap/description/)。

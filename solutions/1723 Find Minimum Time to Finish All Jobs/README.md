@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/description/) · [源码文件](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/description/) | 源码：[JavaScript](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.js) · [Go](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.go) · [Rust](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1723 Find Minimum Time to Finish All Jobs.js](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.js)
 
 ```javascript
@@ -129,10 +131,112 @@ var minimumTimeRequired = function(jobs, k) {
 };
 ```
 
+### Go
+
+> 源码：[1723 Find Minimum Time to Finish All Jobs.go](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/description/
+
+func minimumTimeRequired(jobs []int, k int) int {
+	cnt := make([]int, k)
+	ans := 0x3f3f3f3f
+	sort.Slice(jobs, func(i, j int) bool {
+		return jobs[i] > jobs[j]
+	})
+	var dfs func(int)
+	dfs = func(i int) {
+		if i == len(jobs) {
+			mx := slices.Max(cnt)
+			ans = min(ans, mx)
+			return
+		}
+		for j := 0; j < k; j++ {
+			if cnt[j]+jobs[i] >= ans {
+				continue
+			}
+			cnt[j] += jobs[i]
+			dfs(i + 1)
+			cnt[j] -= jobs[i]
+			if cnt[j] == 0 {
+				break
+			}
+		}
+	}
+	dfs(0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1723 Find Minimum Time to Finish All Jobs.rs](./1723%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    fn helper(max_time: u32, jobs: &[u32], usage: &mut [u32]) -> bool {
+        jobs.split_first().is_none_or(|(&cost, rest)| {
+            for i in 0..usage.len() {
+                let used = &mut usage[i];
+
+                if *used + cost <= max_time {
+                    *used += cost;
+
+                    if Self::helper(max_time, rest, usage) {
+                        return true;
+                    }
+
+                    let used = &mut usage[i];
+
+                    *used -= cost;
+
+                    if *used == 0 {
+                        break;
+                    }
+                }
+            }
+
+            false
+        })
+    }
+
+    pub fn minimum_time_required(jobs: Vec<i32>, k: i32) -> i32 {
+        let mut jobs = jobs.into_iter().map(i32::cast_unsigned).collect::<Box<_>>();
+        let k = k.cast_unsigned() as usize;
+
+        jobs.sort_unstable_by_key(|&x| Reverse(x));
+
+        let n = jobs.len();
+        let mut left = *jobs.last().unwrap();
+        let mut right = jobs[..n + 1 - k].iter().sum::<u32>();
+        let mut usage = vec![0; k].into_boxed_slice();
+
+        while left < right {
+            let middle = u32::midpoint(left, right);
+
+            if Self::helper(middle, &jobs, &mut usage) {
+                usage.fill(0);
+
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1723](https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs/description/) · [LeetCode #1723](https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/description/)。

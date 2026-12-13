@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/) · [LeetCode 英文题面](https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/) · [源码文件](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.js)
+> [力扣中文题面](https://leetcode.cn/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/) · [LeetCode 英文题面](https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/) | 源码：[JavaScript](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.js) · [Go](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.go) · [Rust](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2556 Disconnect Path in a Binary Matrix by at Most One Flip.js](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.js)
 
 ```javascript
@@ -132,9 +134,51 @@ function isPossibleToCutPath(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2556 Disconnect Path in a Binary Matrix by at Most One Flip.go](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.go)
+
+```go
+// @desc see:https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/
+
+func isPossibleToCutPath(grid [][]int) bool {
+	m, n := len(grid), len(grid[0])
+	var dfs func(i, j int) bool
+	dfs = func(i, j int) bool {
+		if i >= m || j >= n || grid[i][j] == 0 {
+			return false
+		}
+		if i == m-1 && j == n-1 {
+			return true
+		}
+		grid[i][j] = 0
+		return dfs(i+1, j) || dfs(i, j+1)
+	}
+	a := dfs(0, 0)
+	grid[0][0], grid[m-1][n-1] = 1, 1
+	b := dfs(0, 0)
+	return !(a && b)
+}
+```
+
+### Rust
+
+> 源码：[2556 Disconnect Path in a Binary Matrix by at Most One Flip.rs](./2556%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/
+
+impl Solution {
+    pub fn is_possible_to_cut_path(grid: Vec<Vec<i32>>) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2556](https://leetcode.cn/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/) · [LeetCode #2556](https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/description/)。

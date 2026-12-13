@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-missing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-elements/description/) · [源码文件](./3731%20Find%20Missing%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-missing-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-missing-elements/description/) | 源码：[JavaScript](./3731%20Find%20Missing%20Elements.js) · [Go](./3731%20Find%20Missing%20Elements.go) · [Rust](./3731%20Find%20Missing%20Elements.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3731 Find Missing Elements.js](./3731%20Find%20Missing%20Elements.js)
 
 ```javascript
@@ -136,9 +138,67 @@ function findMissingElements(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3731 Find Missing Elements.go](./3731%20Find%20Missing%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-missing-elements/description/
+
+func findMissingElements(nums []int) (ans []int) {
+	mn, mx := 100, 0
+	s := make(map[int]bool)
+	for _, x := range nums {
+        mn = min(mn, x)
+        mx = max(mx, x)
+		s[x] = true
+	}
+	for x := mn + 1; x < mx; x++ {
+		if !s[x] {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3731 Find Missing Elements.rs](./3731%20Find%20Missing%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-missing-elements/description/
+
+impl Solution {
+    pub fn find_missing_elements(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let mut exists = [false; 100];
+        let mut min = u32::MAX;
+        let mut max = 0;
+
+        while let Some(num) = nums.pop() {
+            let num = num.cast_unsigned();
+
+            min = min.min(num);
+            max = max.max(num);
+            exists[num as usize - 1] = true;
+        }
+
+        nums.extend(
+            (min..=max)
+                .zip(&exists[min as usize - 1..])
+                .filter_map(|(x, &exists)| (!exists).then_some(x.cast_signed())),
+        );
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3731](https://leetcode.cn/problems/find-missing-elements/description/) · [LeetCode #3731](https://leetcode.com/problems/find-missing-elements/description/)。

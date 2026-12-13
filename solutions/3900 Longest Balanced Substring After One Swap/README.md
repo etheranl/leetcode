@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-after-one-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-after-one-swap/description/) · [源码文件](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-balanced-substring-after-one-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-balanced-substring-after-one-swap/description/) | 源码：[JavaScript](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.js) · [Go](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.go) · [Rust](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3900 Longest Balanced Substring After One Swap.js](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.js)
 
 ```javascript
@@ -188,9 +190,102 @@ function longestBalanced(s) {
 }
 ```
 
+### Go
+
+> 源码：[3900 Longest Balanced Substring After One Swap.go](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-after-one-swap/description/
+
+func longestBalanced(s string) int {
+	cnt0 := strings.Count(s, "0")
+	cnt1 := len(s) - cnt0
+	pos := map[int][]int{0: {-1}}
+	ans, pre := 0, 0
+	for i, c := range s {
+		if c == '1' {
+			pre++
+		} else {
+			pre--
+		}
+		pos[pre] = append(pos[pre], i)
+
+		ans = max(ans, i-pos[pre][0])
+		if p, ok := pos[pre-2]; ok {
+			if (i-p[0]-2)/2 < cnt0 {
+				ans = max(ans, i-p[0])
+			} else if len(p) > 1 {
+				ans = max(ans, i-p[1])
+			}
+		}
+
+		if p, ok := pos[pre+2]; ok {
+			if (i-p[0]-2)/2 < cnt1 {
+				ans = max(ans, i-p[0])
+			} else if len(p) > 1 {
+				ans = max(ans, i-p[1])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3900 Longest Balanced Substring After One Swap.rs](./3900%20Longest%20Balanced%20Substring%20After%20One%20Swap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-balanced-substring-after-one-swap/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_balanced(s: String) -> i32 {
+        let cnt0 = s.bytes().filter(|&b| b == b'0').count() as i32;
+        let cnt1 = s.len() as i32 - cnt0;
+        let mut pos: HashMap<i32, Vec<i32>> = HashMap::new();
+        pos.insert(0, vec![-1]);
+
+        let mut ans = 0;
+        let mut pre = 0;
+        for (i, b) in s.bytes().enumerate() {
+            let i = i as i32;
+            if b == b'1' {
+                pre += 1;
+            } else {
+                pre -= 1;
+            }
+            let entry = pos.entry(pre).or_default();
+            if entry.len() < 2 {
+                entry.push(i);
+            }
+            ans = ans.max(i - entry[0]);
+
+            if let Some(p) = pos.get(&(pre - 2)) {
+                if (i - p[0] - 2) / 2 < cnt0 {
+                    ans = ans.max(i - p[0]);
+                } else if p.len() > 1 {
+                    ans = ans.max(i - p[1]);
+                }
+            }
+
+            if let Some(p) = pos.get(&(pre + 2)) {
+                if (i - p[0] - 2) / 2 < cnt1 {
+                    ans = ans.max(i - p[0]);
+                } else if p.len() > 1 {
+                    ans = ans.max(i - p[1]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3900](https://leetcode.cn/problems/longest-balanced-substring-after-one-swap/description/) · [LeetCode #3900](https://leetcode.com/problems/longest-balanced-substring-after-one-swap/description/)。

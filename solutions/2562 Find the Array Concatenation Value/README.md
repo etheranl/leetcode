@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-array-concatenation-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-array-concatenation-value/description/) · [源码文件](./2562%20Find%20the%20Array%20Concatenation%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-array-concatenation-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-array-concatenation-value/description/) | 源码：[JavaScript](./2562%20Find%20the%20Array%20Concatenation%20Value.js) · [Go](./2562%20Find%20the%20Array%20Concatenation%20Value.go) · [Rust](./2562%20Find%20the%20Array%20Concatenation%20Value.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2562 Find the Array Concatenation Value.js](./2562%20Find%20the%20Array%20Concatenation%20Value.js)
 
 ```javascript
@@ -140,9 +142,55 @@ function findTheArrayConcVal(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2562 Find the Array Concatenation Value.go](./2562%20Find%20the%20Array%20Concatenation%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-array-concatenation-value/description/
+
+func findTheArrayConcVal(nums []int) (ans int64) {
+	i, j := 0, len(nums)-1
+	for ; i < j; i, j = i+1, j-1 {
+		x, _ := strconv.Atoi(strconv.Itoa(nums[i]) + strconv.Itoa(nums[j]))
+		ans += int64(x)
+	}
+	if i == j {
+		ans += int64(nums[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2562 Find the Array Concatenation Value.rs](./2562%20Find%20the%20Array%20Concatenation%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-array-concatenation-value/description/
+
+impl Solution {
+    pub fn find_the_array_conc_val(nums: Vec<i32>) -> i64 {
+        let n = nums.len();
+        let mut ans = 0;
+        let mut i = 0;
+        let mut j = n - 1;
+        while i < j {
+            ans += format!("{}{}", nums[i], nums[j]).parse::<i64>().unwrap();
+            i += 1;
+            j -= 1;
+        }
+        if i == j {
+            ans += nums[i] as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2562](https://leetcode.cn/problems/find-the-array-concatenation-value/description/) · [LeetCode #2562](https://leetcode.com/problems/find-the-array-concatenation-value/description/)。

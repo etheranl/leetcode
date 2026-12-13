@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`哈希表`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string/description/) · [源码文件](./3597%20Partition%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-string/description/) | 源码：[JavaScript](./3597%20Partition%20String.js) · [Go](./3597%20Partition%20String.go) · [Rust](./3597%20Partition%20String.rs)
 
 ## 题目描述
 
@@ -222,6 +222,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3597 Partition String.js](./3597%20Partition%20String.js)
 
 ```javascript
@@ -249,9 +251,81 @@ function partitionString(s) {
 }
 ```
 
+### Go
+
+> 源码：[3597 Partition String.go](./3597%20Partition%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-string/description/
+
+func partitionString(s string) (ans []string) {
+	vis := make(map[string]bool)
+	t := ""
+	for _, c := range s {
+		t += string(c)
+		if !vis[t] {
+			vis[t] = true
+			ans = append(ans, t)
+			t = ""
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3597 Partition String.rs](./3597%20Partition%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-string/description/
+
+struct Node {
+    children: [u32; 26],
+}
+
+impl Solution {
+    pub fn partition_string(s: String) -> Vec<String> {
+        let mut root = Node {
+            children: [u32::MAX; 26],
+        };
+
+        let mut buffer = Vec::<Node>::new();
+        let mut buffer_len = buffer.len();
+        let mut result = Vec::new();
+        let mut current = &mut root;
+        let mut start = 0;
+
+        for (i, c) in s.bytes().enumerate() {
+            let child_index = &mut current.children[usize::from(c) - usize::from(b'a')];
+            let child_index_usize = *child_index as usize;
+
+            current = if child_index_usize < buffer_len {
+                &mut buffer[child_index_usize]
+            } else {
+                *child_index = buffer_len as _;
+                buffer_len += 1;
+
+                buffer.push(Node {
+                    children: [u32::MAX; 26],
+                });
+
+                result.push(s[start..=i].to_string());
+                start = i + 1;
+
+                &mut root
+            };
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3597](https://leetcode.cn/problems/partition-string/description/) · [LeetCode #3597](https://leetcode.com/problems/partition-string/description/)。

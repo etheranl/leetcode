@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`双指针`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-binary-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-binary-palindrome/description/) · [源码文件](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-binary-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-binary-palindrome/description/) | 源码：[JavaScript](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.js) · [Go](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.go) · [Rust](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.rs)
 
 ## 题目描述
 
@@ -182,6 +182,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3766 Minimum Operations to Make Binary Palindrome.js](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.js)
 
 ```javascript
@@ -222,9 +224,99 @@ function minOperations(nums) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3766 Minimum Operations to Make Binary Palindrome.go](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-binary-palindrome/description/
+
+var p []int
+
+func init() {
+	N := 1 << 14
+	for i := 0; i < N; i++ {
+		s := strconv.FormatInt(int64(i), 2)
+		if isPalindrome(s) {
+			p = append(p, i)
+		}
+	}
+}
+
+func isPalindrome(s string) bool {
+	runes := []rune(s)
+	for i := 0; i < len(runes)/2; i++ {
+		if runes[i] != runes[len(runes)-1-i] {
+			return false
+		}
+	}
+	return true
+}
+
+func minOperations(nums []int) []int {
+	ans := make([]int, len(nums))
+	for k, x := range nums {
+		i := sort.SearchInts(p, x)
+		t := math.MaxInt32
+		if i < len(p) {
+			t = p[i] - x
+		}
+		if i >= 1 {
+			t = min(t, x-p[i-1])
+		}
+		ans[k] = t
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3766 Minimum Operations to Make Binary Palindrome.rs](./3766%20Minimum%20Operations%20to%20Make%20Binary%20Palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-binary-palindrome/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> Vec<i32> {
+        use std::sync::OnceLock;
+        static PALS: OnceLock<Vec<i32>> = OnceLock::new();
+        let pals = PALS.get_or_init(|| {
+            let mut p = Vec::new();
+            for i in 0i32..(1 << 14) {
+                if i == 0 {
+                    p.push(0);
+                    continue;
+                }
+                let bits = 32 - i.leading_zeros();
+                let rev = (i as u32).reverse_bits() >> (32 - bits);
+                if rev == i as u32 {
+                    p.push(i);
+                }
+            }
+            p
+        });
+
+        nums.into_iter()
+            .map(|x| {
+                let i = pals.partition_point(|&v| v < x);
+                let mut best = i32::MAX;
+                if i < pals.len() {
+                    best = best.min(pals[i] - x);
+                }
+                if i >= 1 {
+                    best = best.min(x - pals[i - 1]);
+                }
+                best
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3766](https://leetcode.cn/problems/minimum-operations-to-make-binary-palindrome/description/) · [LeetCode #3766](https://leetcode.com/problems/minimum-operations-to-make-binary-palindrome/description/)。

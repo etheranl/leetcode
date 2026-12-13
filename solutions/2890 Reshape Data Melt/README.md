@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`pandas` | **标签**：`Pandas`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reshape-data-melt/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reshape-data-melt/description/) · [源码文件](./2890%20Reshape%20Data%20Melt.py)
+> [力扣中文题面](https://leetcode.cn/problems/reshape-data-melt/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reshape-data-melt/description/) | 源码：[Python](./2890%20Reshape%20Data%20Melt.py)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[2890 Reshape Data Melt.py](./2890%20Reshape%20Data%20Melt.py)
 
 ```python
@@ -96,5 +98,5 @@ def meltTable(report: pd.DataFrame) -> pd.DataFrame:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2890](https://leetcode.cn/problems/reshape-data-melt/description/) · [LeetCode #2890](https://leetcode.com/problems/reshape-data-melt/description/)。

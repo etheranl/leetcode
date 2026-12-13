@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`分治`、`快速选择`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-largest-element-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-element-in-an-array/description/) · [源码文件](./215%20Kth%20Largest%20Element%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-largest-element-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-element-in-an-array/description/) | 源码：[JavaScript](./215%20Kth%20Largest%20Element%20in%20an%20Array.js) · [Go](./215%20Kth%20Largest%20Element%20in%20an%20Array.go) · [Rust](./215%20Kth%20Largest%20Element%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[215 Kth Largest Element in an Array.js](./215%20Kth%20Largest%20Element%20in%20an%20Array.js)
 
 ```javascript
@@ -115,9 +117,99 @@ var findKthLargest = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[215 Kth Largest Element in an Array.go](./215%20Kth%20Largest%20Element%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-largest-element-in-an-array/description/
+
+func findKthLargest(nums []int, k int) int {
+	k = len(nums) - k
+	var quickSort func(l, r int) int
+	quickSort = func(l, r int) int {
+		if l == r {
+			return nums[l]
+		}
+		i, j := l-1, r+1
+		x := nums[(l+r)>>1]
+		for i < j {
+			for {
+				i++
+				if nums[i] >= x {
+					break
+				}
+			}
+			for {
+				j--
+				if nums[j] <= x {
+					break
+				}
+			}
+			if i < j {
+				nums[i], nums[j] = nums[j], nums[i]
+			}
+		}
+		if j < k {
+			return quickSort(j+1, r)
+		}
+		return quickSort(l, j)
+	}
+	return quickSort(0, len(nums)-1)
+}
+```
+
+### Rust
+
+> 源码：[215 Kth Largest Element in an Array.rs](./215%20Kth%20Largest%20Element%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-largest-element-in-an-array/description/
+
+impl Solution {
+    pub fn find_kth_largest(mut nums: Vec<i32>, k: i32) -> i32 {
+        let len = nums.len();
+        let k = len - k as usize;
+        Self::quick_sort(&mut nums, 0, len - 1, k)
+    }
+
+    fn quick_sort(nums: &mut Vec<i32>, l: usize, r: usize, k: usize) -> i32 {
+        if l == r {
+            return nums[l];
+        }
+
+        let (mut i, mut j) = (l as isize - 1, r as isize + 1);
+        let x = nums[(l + r) / 2];
+
+        while i < j {
+            i += 1;
+            while nums[i as usize] < x {
+                i += 1;
+            }
+
+            j -= 1;
+            while nums[j as usize] > x {
+                j -= 1;
+            }
+
+            if i < j {
+                nums.swap(i as usize, j as usize);
+            }
+        }
+
+        let j = j as usize;
+        if j < k {
+            Self::quick_sort(nums, j + 1, r, k)
+        } else {
+            Self::quick_sort(nums, l, j, k)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #215](https://leetcode.cn/problems/kth-largest-element-in-an-array/description/) · [LeetCode #215](https://leetcode.com/problems/kth-largest-element-in-an-array/description/)。

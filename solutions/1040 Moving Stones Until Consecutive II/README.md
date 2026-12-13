@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/moving-stones-until-consecutive-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-stones-until-consecutive-ii/description/) · [源码文件](./1040%20Moving%20Stones%20Until%20Consecutive%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/moving-stones-until-consecutive-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/moving-stones-until-consecutive-ii/description/) | 源码：[JavaScript](./1040%20Moving%20Stones%20Until%20Consecutive%20II.js) · [Go](./1040%20Moving%20Stones%20Until%20Consecutive%20II.go) · [Rust](./1040%20Moving%20Stones%20Until%20Consecutive%20II.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1040 Moving Stones Until Consecutive II.js](./1040%20Moving%20Stones%20Until%20Consecutive%20II.js)
 
 ```javascript
@@ -143,9 +145,74 @@ function numMovesStonesII(stones) {
 }
 ```
 
+### Go
+
+> 源码：[1040 Moving Stones Until Consecutive II.go](./1040%20Moving%20Stones%20Until%20Consecutive%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/moving-stones-until-consecutive-ii/description/
+
+func numMovesStonesII(stones []int) []int {
+	sort.Ints(stones)
+	n := len(stones)
+	mi := n
+	mx := max(stones[n-1]-stones[1]+1, stones[n-2]-stones[0]+1) - (n - 1)
+	i := 0
+	for j, x := range stones {
+		for x-stones[i]+1 > n {
+			i++
+		}
+		if j-i+1 == n-1 && stones[j]-stones[i] == n-2 {
+			mi = min(mi, 2)
+		} else {
+			mi = min(mi, n-(j-i+1))
+		}
+	}
+	return []int{mi, mx}
+}
+```
+
+### Rust
+
+> 源码：[1040 Moving Stones Until Consecutive II.rs](./1040%20Moving%20Stones%20Until%20Consecutive%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/moving-stones-until-consecutive-ii/description/
+
+impl Solution {
+    pub fn num_moves_stones_ii(stones: Vec<i32>) -> Vec<i32> {
+        let mut stones = stones;
+
+        stones.sort_unstable();
+
+        let n = stones.len();
+        let n_minus_2 = n - 2;
+        let mut start = 0;
+        let mut low = n as i32;
+
+        for (i, &stone) in stones.iter().enumerate() {
+            while stones[start] <= stone - n as i32 {
+                start += 1;
+            }
+
+            low = low.min(if i - start == n_minus_2 && stone - stones[start] == n_minus_2 as i32 {
+                2
+            } else {
+                (n - 1 - (i - start)) as _
+            });
+        }
+
+        let high = (stones[n - 1] - stones[1]).max(stones[n - 2] - stones[0]) - n_minus_2 as i32;
+
+        vec![low, high]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1040](https://leetcode.cn/problems/moving-stones-until-consecutive-ii/description/) · [LeetCode #1040](https://leetcode.com/problems/moving-stones-until-consecutive-ii/description/)。

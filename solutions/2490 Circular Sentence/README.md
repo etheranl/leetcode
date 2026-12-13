@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/circular-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-sentence/description/) · [源码文件](./2490%20Circular%20Sentence.js)
+> [力扣中文题面](https://leetcode.cn/problems/circular-sentence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/circular-sentence/description/) | 源码：[JavaScript](./2490%20Circular%20Sentence.js) · [Go](./2490%20Circular%20Sentence.go) · [Rust](./2490%20Circular%20Sentence.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2490 Circular Sentence.js](./2490%20Circular%20Sentence.js)
 
 ```javascript
@@ -129,9 +131,49 @@ var isCircularSentence = function (sentence) {
 };
 ```
 
+### Go
+
+> 源码：[2490 Circular Sentence.go](./2490%20Circular%20Sentence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/circular-sentence/description/
+
+func isCircularSentence(sentence string) bool {
+	ss := strings.Split(sentence, " ")
+	n := len(ss)
+	for i, s := range ss {
+		if s[len(s)-1] != ss[(i+1)%n][0] {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[2490 Circular Sentence.rs](./2490%20Circular%20Sentence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/circular-sentence/description/
+
+impl Solution {
+    pub fn is_circular_sentence(sentence: String) -> bool {
+        let ss: Vec<String> = sentence.split(' ').map(String::from).collect();
+        let n = ss.len();
+        for i in 0..n {
+            if ss[i].as_bytes()[ss[i].len() - 1] != ss[(i + 1) % n].as_bytes()[0] {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2490](https://leetcode.cn/problems/circular-sentence/description/) · [LeetCode #2490](https://leetcode.com/problems/circular-sentence/description/)。

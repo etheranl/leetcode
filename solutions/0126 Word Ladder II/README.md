@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`哈希表`、`字符串`、`回溯`、`双向搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-ladder-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-ladder-ii/description/) · [源码文件](./126%20Word%20Ladder%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-ladder-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-ladder-ii/description/) | 源码：[JavaScript](./126%20Word%20Ladder%20II.js) · [Go](./126%20Word%20Ladder%20II.go) · [Rust](./126%20Word%20Ladder%20II.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[126 Word Ladder II.js](./126%20Word%20Ladder%20II.js)
 
 ```javascript
@@ -146,9 +148,231 @@ var findLadders = function (beginWord, endWord, wordList) {
 };
 ```
 
+### Go
+
+> 源码：[126 Word Ladder II.go](./126%20Word%20Ladder%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-ladder-ii/description/
+
+func findLadders(beginWord string, endWord string, wordList []string) [][]string {
+	var ans [][]string
+	words := make(map[string]bool)
+	for _, word := range wordList {
+		words[word] = true
+	}
+	if !words[endWord] {
+		return ans
+	}
+	words[beginWord] = false
+	dist := map[string]int{beginWord: 0}
+	prev := map[string]map[string]bool{}
+	q := []string{beginWord}
+	found := false
+	step := 0
+	for len(q) > 0 && !found {
+		step++
+		for i := len(q); i > 0; i-- {
+			p := q[0]
+			q = q[1:]
+			chars := []byte(p)
+			for j := 0; j < len(chars); j++ {
+				ch := chars[j]
+				for k := 'a'; k <= 'z'; k++ {
+					chars[j] = byte(k)
+					t := string(chars)
+					if v, ok := dist[t]; ok {
+						if v == step {
+							prev[t][p] = true
+						}
+					}
+					if !words[t] {
+						continue
+					}
+					if len(prev[t]) == 0 {
+						prev[t] = make(map[string]bool)
+					}
+					prev[t][p] = true
+					words[t] = false
+					q = append(q, t)
+					dist[t] = step
+					if endWord == t {
+						found = true
+					}
+				}
+				chars[j] = ch
+			}
+		}
+	}
+	var dfs func(path []string, begin, cur string)
+	dfs = func(path []string, begin, cur string) {
+		if cur == beginWord {
+			cp := make([]string, len(path))
+			copy(cp, path)
+			ans = append(ans, cp)
+			return
+		}
+		for k := range prev[cur] {
+			path = append([]string{k}, path...)
+			dfs(path, beginWord, k)
+			path = path[1:]
+		}
+	}
+	if found {
+		path := []string{endWord}
+		dfs(path, beginWord, endWord)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[126 Word Ladder II.rs](./126%20Word%20Ladder%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-ladder-ii/description/
+
+use std::collections::{HashMap, HashSet};
+use std::{iter, mem};
+
+type ConnectionKey<'a> = (&'a [u8], &'a [u8]);
+
+impl Solution {
+    fn build_connection_table(word_list: &[String]) -> HashMap<ConnectionKey<'_>, Vec<&[u8]>> {
+        let mut connections = HashMap::<ConnectionKey, Vec<&[u8]>>::new();
+
+        for word in word_list.iter().map(String::as_bytes) {
+            for i in 0..word.len() {
+                connections
+                    .entry((&word[..i], &word[i + 1..]))
+                    .and_modify(|words| words.push(word))
+                    .or_insert_with(|| vec![word]);
+            }
+        }
+
+        connections
+    }
+
+    fn build_connection_graph<'a>(
+        begin_word: &'a [u8],
+        end_word: &'a [u8],
+        connections: &HashMap<ConnectionKey<'a>, Vec<&'a [u8]>>,
+    ) -> HashMap<&'a [u8], Vec<&'a [u8]>> {
+        let mut graph = HashMap::new();
+        let mut forward_level = iter::once(begin_word).collect::<HashSet<_>>();
+        let mut forward_visited = iter::once(begin_word).collect::<HashSet<_>>();
+        let mut backward_level = iter::once(end_word).collect::<HashSet<_>>();
+        let mut backward_visited = iter::once(end_word).collect::<HashSet<_>>();
+        let mut temp_level = HashSet::new();
+
+        loop {
+            let mut connected = false;
+
+            // Forward pass.
+
+            for current in forward_level.drain() {
+                let next_slots = graph.entry(current).or_insert_with(Vec::new);
+
+                for i in 0..current.len() {
+                    if let Some(nexts) = connections.get(&(&current[..i], &current[i + 1..])) {
+                        for &next in nexts {
+                            if backward_visited.contains(next) {
+                                connected = true;
+                            }
+
+                            if !forward_visited.contains(next) {
+                                next_slots.push(next);
+                                temp_level.insert(next);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if temp_level.is_empty() || connected {
+                break;
+            }
+
+            forward_visited.extend(temp_level.iter().copied());
+
+            mem::swap(&mut forward_level, &mut temp_level);
+
+            // Backward pass.
+
+            for current in backward_level.drain() {
+                for i in 0..current.len() {
+                    for &previous in &connections[&(&current[..i], &current[i + 1..])] {
+                        if forward_visited.contains(previous) {
+                            connected = true;
+                        }
+
+                        if !backward_visited.contains(previous) {
+                            graph.entry(previous).or_insert_with(Vec::new).push(current);
+                            temp_level.insert(previous);
+                        }
+                    }
+                }
+            }
+
+            if temp_level.is_empty() || connected {
+                break;
+            }
+
+            backward_visited.extend(temp_level.iter().copied());
+
+            mem::swap(&mut backward_level, &mut temp_level);
+        }
+
+        graph
+    }
+
+    fn get_paths<'a>(
+        begin_word: &'a [u8],
+        end_word: &[u8],
+        graph: &HashMap<&[u8], Vec<&'a [u8]>>,
+        base: &mut Vec<&'a [u8]>,
+        result: &mut Vec<Vec<String>>,
+    ) {
+        base.push(begin_word);
+
+        if begin_word == end_word {
+            result.push(
+                base.iter()
+                    .map(|component| String::from_utf8(component.to_vec()).unwrap())
+                    .collect(),
+            );
+        } else if let Some(nexts) = graph.get(begin_word) {
+            for next in nexts {
+                Self::get_paths(next, end_word, graph, base, result);
+            }
+        }
+
+        base.pop();
+    }
+
+    pub fn find_ladders(begin_word: String, end_word: String, word_list: Vec<String>) -> Vec<Vec<String>> {
+        let mut result = Vec::new();
+
+        if word_list.contains(&end_word) {
+            let begin_word = begin_word.as_bytes();
+            let end_word = end_word.as_bytes();
+            let connections = Self::build_connection_table(&word_list);
+            let graph = Self::build_connection_graph(begin_word, end_word, &connections);
+            let mut base = Vec::new();
+
+            Self::get_paths(begin_word, end_word, &graph, &mut base, &mut result);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #126](https://leetcode.cn/problems/word-ladder-ii/description/) · [LeetCode #126](https://leetcode.com/problems/word-ladder-ii/description/)。

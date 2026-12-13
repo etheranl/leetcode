@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/employees-earning-more-than-their-managers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employees-earning-more-than-their-managers/description/) · [源码文件](./181%20Employees%20Earning%20More%20Than%20Their%20Managers.sql)
+> [力扣中文题面](https://leetcode.cn/problems/employees-earning-more-than-their-managers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employees-earning-more-than-their-managers/description/) | 源码：[SQL](./181%20Employees%20Earning%20More%20Than%20Their%20Managers.sql)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[181 Employees Earning More Than Their Managers.sql](./181%20Employees%20Earning%20More%20Than%20Their%20Managers.sql)
 
 ```sql
@@ -101,5 +103,5 @@ WHERE e1.salary > e2.salary;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #181](https://leetcode.cn/problems/employees-earning-more-than-their-managers/description/) · [LeetCode #181](https://leetcode.com/problems/employees-earning-more-than-their-managers/description/)。

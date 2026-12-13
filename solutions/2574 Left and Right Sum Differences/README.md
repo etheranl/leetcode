@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/left-and-right-sum-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/left-and-right-sum-differences/description/) · [源码文件](./2574%20Left%20and%20Right%20Sum%20Differences.js)
+> [力扣中文题面](https://leetcode.cn/problems/left-and-right-sum-differences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/left-and-right-sum-differences/description/) | 源码：[JavaScript](./2574%20Left%20and%20Right%20Sum%20Differences.js) · [Go](./2574%20Left%20and%20Right%20Sum%20Differences.go) · [Rust](./2574%20Left%20and%20Right%20Sum%20Differences.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2574 Left and Right Sum Differences.js](./2574%20Left%20and%20Right%20Sum%20Differences.js)
 
 ```javascript
@@ -129,9 +131,61 @@ function leftRightDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2574 Left and Right Sum Differences.go](./2574%20Left%20and%20Right%20Sum%20Differences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/left-and-right-sum-differences/description/
+
+func leftRightDifference(nums []int) []int {
+	l, r := 0, 0
+	for _, x := range nums {
+		r += x
+	}
+	n := len(nums)
+	ans := make([]int, n)
+	for i, x := range nums {
+		r -= x
+		ans[i] = abs(l - r)
+		l += x
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2574 Left and Right Sum Differences.rs](./2574%20Left%20and%20Right%20Sum%20Differences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/left-and-right-sum-differences/description/
+
+impl Solution {
+    pub fn left_right_difference(nums: Vec<i32>) -> Vec<i32> {
+        let mut l = 0;
+        let mut r: i32 = nums.iter().sum();
+        let mut ans = Vec::with_capacity(nums.len());
+        for x in nums {
+            r -= x;
+            ans.push((l - r).abs());
+            l += x;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2574](https://leetcode.cn/problems/left-and-right-sum-differences/description/) · [LeetCode #2574](https://leetcode.com/problems/left-and-right-sum-differences/description/)。

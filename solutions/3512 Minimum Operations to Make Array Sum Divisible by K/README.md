@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/) · [源码文件](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/) | 源码：[JavaScript](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.js) · [Go](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.go) · [Rust](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3512 Minimum Operations to Make Array Sum Divisible by K.js](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.js)
 
 ```javascript
@@ -127,9 +129,38 @@ function minOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3512 Minimum Operations to Make Array Sum Divisible by K.go](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/
+
+func minOperations(nums []int, k int) (ans int) {
+	for _, x := range nums {
+		ans = (ans + x) % k
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3512 Minimum Operations to Make Array Sum Divisible by K.rs](./3512%20Minimum%20Operations%20to%20Make%20Array%20Sum%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        nums.iter().sum::<i32>() % k
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3512](https://leetcode.cn/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/) · [LeetCode #3512](https://leetcode.com/problems/minimum-operations-to-make-array-sum-divisible-by-k/description/)。

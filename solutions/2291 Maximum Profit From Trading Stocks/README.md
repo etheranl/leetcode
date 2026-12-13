@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-trading-stocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-trading-stocks/description/) · [源码文件](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-from-trading-stocks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-from-trading-stocks/description/) | 源码：[JavaScript](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.js) · [Go](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.go) · [Rust](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2291 Maximum Profit From Trading Stocks.js](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.js)
 
 ```javascript
@@ -125,9 +127,60 @@ function maximumProfit(present, future, budget) {
 }
 ```
 
+### Go
+
+> 源码：[2291 Maximum Profit From Trading Stocks.go](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profit-from-trading-stocks/description/
+
+func maximumProfit(present []int, future []int, budget int) int {
+	n := len(present)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, budget+1)
+	}
+	for i := 1; i <= n; i++ {
+		for j := 0; j <= budget; j++ {
+			f[i][j] = f[i-1][j]
+			if j >= present[i-1] {
+				f[i][j] = max(f[i][j], f[i-1][j-present[i-1]]+future[i-1]-present[i-1])
+			}
+		}
+	}
+	return f[n][budget]
+}
+```
+
+### Rust
+
+> 源码：[2291 Maximum Profit From Trading Stocks.rs](./2291%20Maximum%20Profit%20From%20Trading%20Stocks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profit-from-trading-stocks/description/
+
+impl Solution {
+    pub fn maximum_profit(present: Vec<i32>, future: Vec<i32>, budget: i32) -> i32 {
+        let budget = budget as usize;
+        let mut f = vec![0i32; budget + 1];
+        for (&p, &fut) in present.iter().zip(&future) {
+            let cost = p as usize;
+            let profit = fut - p;
+            if profit <= 0 || cost > budget {
+                continue;
+            }
+            for j in (cost..=budget).rev() {
+                f[j] = f[j].max(f[j - cost] + profit);
+            }
+        }
+        f[budget]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2291](https://leetcode.cn/problems/maximum-profit-from-trading-stocks/description/) · [LeetCode #2291](https://leetcode.com/problems/maximum-profit-from-trading-stocks/description/)。

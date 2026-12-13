@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/generalized-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generalized-abbreviation/description/) · [源码文件](./320%20Generalized%20Abbreviation.js)
+> [力扣中文题面](https://leetcode.cn/problems/generalized-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/generalized-abbreviation/description/) | 源码：[JavaScript](./320%20Generalized%20Abbreviation.js) · [Go](./320%20Generalized%20Abbreviation.go) · [Rust](./320%20Generalized%20Abbreviation.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[320 Generalized Abbreviation.js](./320%20Generalized%20Abbreviation.js)
 
 ```javascript
@@ -144,9 +146,87 @@ function generateAbbreviations(word) {
 }
 ```
 
+### Go
+
+> 源码：[320 Generalized Abbreviation.go](./320%20Generalized%20Abbreviation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/generalized-abbreviation/description/
+
+func generateAbbreviations(word string) []string {
+	n := len(word)
+	var dfs func(int) []string
+	dfs = func(i int) []string {
+		if i >= n {
+			return []string{""}
+		}
+		ans := []string{}
+		for _, s := range dfs(i + 1) {
+			ans = append(ans, word[i:i+1]+s)
+		}
+		for j := i + 1; j <= n; j++ {
+			for _, s := range dfs(j + 1) {
+				p := ""
+				if j < n {
+					p = word[j : j+1]
+				}
+				ans = append(ans, strconv.Itoa(j-i)+p+s)
+			}
+		}
+		return ans
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[320 Generalized Abbreviation.rs](./320%20Generalized%20Abbreviation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/generalized-abbreviation/description/
+
+impl Solution {
+    pub fn generate_abbreviations(word: String) -> Vec<String> {
+        let n = word.len();
+        let word: Vec<char> = word.chars().collect();
+        let mut cur: String = "".to_string();
+        let mut res = vec![];
+        Self::dfs(0, 0, &mut cur, &mut res, &word, n);
+        res
+    }
+
+    fn dfs(
+        start: usize,
+        count: usize,
+        cur: &mut String,
+        all: &mut Vec<String>,
+        word: &[char],
+        n: usize,
+    ) {
+        let len = cur.len();
+        if start == n {
+            if count > 0 {
+                *cur += &count.to_string();
+            }
+            all.push((*cur).to_string());
+        } else {
+            Self::dfs(start + 1, count + 1, cur, all, word, n);
+            if count > 0 {
+                *cur += &count.to_string();
+            }
+            cur.push(word[start]);
+            Self::dfs(start + 1, 0, cur, all, word, n);
+        }
+        cur.truncate(len);
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #320](https://leetcode.cn/problems/generalized-abbreviation/description/) · [LeetCode #320](https://leetcode.com/problems/generalized-abbreviation/description/)。

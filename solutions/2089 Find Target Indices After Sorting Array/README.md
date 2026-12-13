@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-target-indices-after-sorting-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-target-indices-after-sorting-array/description/) · [源码文件](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-target-indices-after-sorting-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-target-indices-after-sorting-array/description/) | 源码：[JavaScript](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.js) · [Go](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.go) · [Rust](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2089 Find Target Indices After Sorting Array.js](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.js)
 
 ```javascript
@@ -117,9 +119,55 @@ function targetIndices(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2089 Find Target Indices After Sorting Array.go](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-target-indices-after-sorting-array/description/
+
+func targetIndices(nums []int, target int) (ans []int) {
+	sort.Ints(nums)
+	for i, v := range nums {
+		if v == target {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2089 Find Target Indices After Sorting Array.rs](./2089%20Find%20Target%20Indices%20After%20Sorting%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-target-indices-after-sorting-array/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn target_indices(nums: Vec<i32>, target: i32) -> Vec<i32> {
+        let mut less = 0;
+        let mut equal = 0;
+
+        for num in nums {
+            match num.cmp(&target) {
+                Ordering::Less => less += 1,
+                Ordering::Equal => equal += 1,
+                Ordering::Greater => {}
+            }
+        }
+
+        (less..less + equal).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2089](https://leetcode.cn/problems/find-target-indices-after-sorting-array/description/) · [LeetCode #2089](https://leetcode.com/problems/find-target-indices-after-sorting-array/description/)。

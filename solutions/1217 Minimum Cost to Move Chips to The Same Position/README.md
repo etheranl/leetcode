@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-move-chips-to-the-same-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/description/) · [源码文件](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-move-chips-to-the-same-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/description/) | 源码：[JavaScript](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.js) · [Go](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.go) · [Rust](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1217 Minimum Cost to Move Chips to The Same Position.js](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.js)
 
 ```javascript
@@ -120,9 +122,55 @@ var minCostToMoveChips = function (position) {
 };
 ```
 
+### Go
+
+> 源码：[1217 Minimum Cost to Move Chips to The Same Position.go](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/description/
+
+func minCostToMoveChips(position []int) int {
+	a := 0
+	for _, p := range position {
+		a += p & 1
+	}
+	b := len(position) - a
+	if a < b {
+		return a
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[1217 Minimum Cost to Move Chips to The Same Position.rs](./1217%20Minimum%20Cost%20to%20Move%20Chips%20to%20The%20Same%20Position.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/description/
+
+impl Solution {
+    pub fn min_cost_to_move_chips(position: Vec<i32>) -> i32 {
+        let mut even = 0;
+        let mut odd = 0;
+
+        for position in position {
+            if position & 1 == 0 {
+                even += 1;
+            } else {
+                odd += 1;
+            }
+        }
+
+        even.min(odd)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1217](https://leetcode.cn/problems/minimum-cost-to-move-chips-to-the-same-position/description/) · [LeetCode #1217](https://leetcode.com/problems/minimum-cost-to-move-chips-to-the-same-position/description/)。

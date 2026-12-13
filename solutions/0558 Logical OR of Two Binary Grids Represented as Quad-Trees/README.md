@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/) · [源码文件](./558%20Logical%20OR%20of%20Two%20Binary%20Grids%20Represented%20as%20Quad-Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/) | 源码：[JavaScript](./558%20Logical%20OR%20of%20Two%20Binary%20Grids%20Represented%20as%20Quad-Trees.js) · [Go](./558%20Logical%20OR%20of%20Two%20Binary%20Grids%20Represented%20as%20Quad-Trees.go)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[558 Logical OR of Two Binary Grids Represented as Quad-Trees.js](./558%20Logical%20OR%20of%20Two%20Binary%20Grids%20Represented%20as%20Quad-Trees.js)
 
 ```javascript
@@ -158,9 +160,63 @@ var intersect = function (quadTree1, quadTree2) {
 };
 ```
 
+### Go
+
+> 源码：[558 Logical OR of Two Binary Grids Represented as Quad-Trees.go](./558%20Logical%20OR%20of%20Two%20Binary%20Grids%20Represented%20as%20Quad-Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/
+
+/**
+ * Definition for a QuadTree node.
+ * type Node struct {
+ *     Val bool
+ *     IsLeaf bool
+ *     TopLeft *Node
+ *     TopRight *Node
+ *     BottomLeft *Node
+ *     BottomRight *Node
+ * }
+ */
+
+func intersect(quadTree1 *Node, quadTree2 *Node) *Node {
+	var dfs func(*Node, *Node) *Node
+	dfs = func(t1, t2 *Node) *Node {
+		if t1.IsLeaf && t2.IsLeaf {
+			return &Node{Val: t1.Val || t2.Val, IsLeaf: true}
+		}
+		if t1.IsLeaf {
+			if t1.Val {
+				return t1
+			}
+			return t2
+		}
+		if t2.IsLeaf {
+			if t2.Val {
+				return t2
+			}
+			return t1
+		}
+		res := &Node{}
+		res.TopLeft = dfs(t1.TopLeft, t2.TopLeft)
+		res.TopRight = dfs(t1.TopRight, t2.TopRight)
+		res.BottomLeft = dfs(t1.BottomLeft, t2.BottomLeft)
+		res.BottomRight = dfs(t1.BottomRight, t2.BottomRight)
+		isLeaf := res.TopLeft.IsLeaf && res.TopRight.IsLeaf && res.BottomLeft.IsLeaf && res.BottomRight.IsLeaf
+		sameVal := res.TopLeft.Val == res.TopRight.Val && res.TopRight.Val == res.BottomLeft.Val && res.BottomLeft.Val == res.BottomRight.Val
+		if isLeaf && sameVal {
+			res = res.TopLeft
+		}
+		return res
+	}
+
+	return dfs(quadTree1, quadTree2)
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #558](https://leetcode.cn/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/) · [LeetCode #558](https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/description/)。

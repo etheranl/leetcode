@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/) · [源码文件](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/) | 源码：[JavaScript](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.js) · [Go](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.go) · [Rust](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2434 Using a Robot to Print the Lexicographically Smallest String.js](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.js)
 
 ```javascript
@@ -147,9 +149,77 @@ function robotWithString(s) {
 }
 ```
 
+### Go
+
+> 源码：[2434 Using a Robot to Print the Lexicographically Smallest String.go](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/
+
+func robotWithString(s string) string {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	mi := byte('a')
+	stk := []byte{}
+	ans := []byte{}
+	for i := range s {
+		cnt[s[i]-'a']--
+		for mi < 'z' && cnt[mi-'a'] == 0 {
+			mi++
+		}
+		stk = append(stk, s[i])
+		for len(stk) > 0 && stk[len(stk)-1] <= mi {
+			ans = append(ans, stk[len(stk)-1])
+			stk = stk[:len(stk)-1]
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2434 Using a Robot to Print the Lexicographically Smallest String.rs](./2434%20Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/
+
+impl Solution {
+    pub fn robot_with_string(s: String) -> String {
+        let mut cnt = [0; 26];
+        for &c in s.as_bytes() {
+            cnt[(c - b'a') as usize] += 1;
+        }
+
+        let mut ans = Vec::with_capacity(s.len());
+        let mut stk = Vec::new();
+        let mut mi = 0;
+
+        for &c in s.as_bytes() {
+            cnt[(c - b'a') as usize] -= 1;
+            while mi < 26 && cnt[mi] == 0 {
+                mi += 1;
+            }
+            stk.push(c);
+            while let Some(&top) = stk.last() {
+                if (top - b'a') as usize <= mi {
+                    ans.push(stk.pop().unwrap());
+                } else {
+                    break;
+                }
+            }
+        }
+
+        String::from_utf8(ans).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2434](https://leetcode.cn/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/) · [LeetCode #2434](https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/)。

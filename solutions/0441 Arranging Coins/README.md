@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/arranging-coins/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arranging-coins/description/) · [源码文件](./441%20Arranging%20Coins.js)
+> [力扣中文题面](https://leetcode.cn/problems/arranging-coins/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arranging-coins/description/) | 源码：[JavaScript](./441%20Arranging%20Coins.js) · [Go](./441%20Arranging%20Coins.go) · [Rust](./441%20Arranging%20Coins.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[441 Arranging Coins.js](./441%20Arranging%20Coins.js)
 
 ```javascript
@@ -94,9 +96,43 @@ var arrangeCoins = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[441 Arranging Coins.go](./441%20Arranging%20Coins.go)
+
+```go
+// @desc see:https://leetcode.com/problems/arranging-coins/description/
+
+func arrangeCoins(n int) int {
+	return int(math.Sqrt(2)*math.Sqrt(float64(n)+0.125) - 0.5)
+}
+```
+
+### Rust
+
+> 源码：[441 Arranging Coins.rs](./441%20Arranging%20Coins.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/arranging-coins/description/
+
+impl Solution {
+    pub fn arrange_coins(n: i32) -> i32 {
+        let n = i64::from(n);
+        let mut guess = n;
+
+        while guess * (guess + 1) > n * 2 {
+            guess = (guess * guess + n * 2) / (guess * 2 + 1);
+        }
+
+        guess as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #441](https://leetcode.cn/problems/arranging-coins/description/) · [LeetCode #441](https://leetcode.com/problems/arranging-coins/description/)。

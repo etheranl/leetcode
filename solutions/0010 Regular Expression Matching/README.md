@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/regular-expression-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/regular-expression-matching/description/) · [源码文件](./10%20Regular%20Expression%20Matching.js)
+> [力扣中文题面](https://leetcode.cn/problems/regular-expression-matching/description/) · [LeetCode 英文题面](https://leetcode.com/problems/regular-expression-matching/description/) | 源码：[JavaScript](./10%20Regular%20Expression%20Matching.js) · [Go](./10%20Regular%20Expression%20Matching.go) · [Rust](./10%20Regular%20Expression%20Matching.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[10 Regular Expression Matching.js](./10%20Regular%20Expression%20Matching.js)
 
 ```javascript
@@ -146,9 +148,99 @@ var isMatch = function (s, p) {
 };
 ```
 
+### Go
+
+> 源码：[10 Regular Expression Matching.go](./10%20Regular%20Expression%20Matching.go)
+
+```go
+// @desc see:https://leetcode.com/problems/regular-expression-matching/description/
+
+func isMatch(s string, p string) bool {
+	m, n := len(s), len(p)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	var dfs func(i, j int) bool
+	dfs = func(i, j int) bool {
+		if j >= n {
+			return i == m
+		}
+		if f[i][j] != 0 {
+			return f[i][j] == 1
+		}
+		res := -1
+		if j+1 < n && p[j+1] == '*' {
+			if dfs(i, j+2) || (i < m && (s[i] == p[j] || p[j] == '.') && dfs(i+1, j)) {
+				res = 1
+			}
+		} else if i < m && (s[i] == p[j] || p[j] == '.') && dfs(i+1, j+1) {
+			res = 1
+		}
+		f[i][j] = res
+		return res == 1
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[10 Regular Expression Matching.rs](./10%20Regular%20Expression%20Matching.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/regular-expression-matching/description/
+
+impl Solution {
+    pub fn is_match(s: String, p: String) -> bool {
+        let (m, n) = (s.len(), p.len());
+        let mut f = vec![vec![0; n + 1]; m + 1];
+
+        fn dfs(
+            s: &Vec<char>,
+            p: &Vec<char>,
+            f: &mut Vec<Vec<i32>>,
+            i: usize,
+            j: usize,
+            m: usize,
+            n: usize,
+        ) -> bool {
+            if j >= n {
+                return i == m;
+            }
+            if f[i][j] != 0 {
+                return f[i][j] == 1;
+            }
+            let mut res = -1;
+            if j + 1 < n && p[j + 1] == '*' {
+                if dfs(s, p, f, i, j + 2, m, n)
+                    || (i < m && (s[i] == p[j] || p[j] == '.') && dfs(s, p, f, i + 1, j, m, n))
+                {
+                    res = 1;
+                }
+            } else if i < m && (s[i] == p[j] || p[j] == '.') && dfs(s, p, f, i + 1, j + 1, m, n) {
+                res = 1;
+            }
+            f[i][j] = res;
+            res == 1
+        }
+
+        dfs(
+            &s.chars().collect(),
+            &p.chars().collect(),
+            &mut f,
+            0,
+            0,
+            m,
+            n,
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #10](https://leetcode.cn/problems/regular-expression-matching/description/) · [LeetCode #10](https://leetcode.com/problems/regular-expression-matching/description/)。

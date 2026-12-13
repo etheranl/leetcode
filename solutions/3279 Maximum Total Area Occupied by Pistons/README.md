@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-area-occupied-by-pistons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-area-occupied-by-pistons/description/) · [源码文件](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-area-occupied-by-pistons/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-area-occupied-by-pistons/description/) | 源码：[JavaScript](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.js) · [Go](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.go) · [Rust](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3279 Maximum Total Area Occupied by Pistons.js](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.js)
 
 ```javascript
@@ -136,9 +138,96 @@ function maxArea(height, positions, directions) {
 }
 ```
 
+### Go
+
+> 源码：[3279 Maximum Total Area Occupied by Pistons.go](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-area-occupied-by-pistons/description/
+
+func maxArea(height int, positions []int, directions string) int64 {
+	delta := make(map[int]int)
+	diff := 0
+	var res int64 = 0
+	for i, pos := range positions {
+		dir := directions[i]
+		res += int64(pos)
+
+		if dir == 'U' {
+			diff++
+			delta[height-pos] -= 2
+			delta[height*2-pos] += 2
+		} else {
+			diff--
+			delta[pos] += 2
+			delta[height+pos] -= 2
+		}
+	}
+	ans := res
+	pre := 0
+	keys := make([]int, 0, len(delta))
+	for key := range delta {
+		keys = append(keys, key)
+	}
+	sort.Ints(keys)
+	for _, cur := range keys {
+		d := delta[cur]
+		res += int64(cur-pre) * int64(diff)
+		pre = cur
+		diff += d
+		ans = max(ans, res)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3279 Maximum Total Area Occupied by Pistons.rs](./3279%20Maximum%20Total%20Area%20Occupied%20by%20Pistons.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-area-occupied-by-pistons/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn max_area(height: i32, positions: Vec<i32>, directions: String) -> i64 {
+        let h = height as i64;
+        let dirs = directions.as_bytes();
+        let mut delta: BTreeMap<i64, i64> = BTreeMap::new();
+        let mut diff = 0i64;
+        let mut res = 0i64;
+
+        for (i, &pos) in positions.iter().enumerate() {
+            let pos = pos as i64;
+            res += pos;
+            if dirs[i] == b'U' {
+                diff += 1;
+                *delta.entry(h - pos).or_insert(0) -= 2;
+                *delta.entry(h * 2 - pos).or_insert(0) += 2;
+            } else {
+                diff -= 1;
+                *delta.entry(pos).or_insert(0) += 2;
+                *delta.entry(h + pos).or_insert(0) -= 2;
+            }
+        }
+
+        let mut ans = res;
+        let mut pre = 0i64;
+        for (cur, d) in delta {
+            res += (cur - pre) * diff;
+            pre = cur;
+            diff += d;
+            ans = ans.max(res);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3279](https://leetcode.cn/problems/maximum-total-area-occupied-by-pistons/description/) · [LeetCode #3279](https://leetcode.com/problems/maximum-total-area-occupied-by-pistons/description/)。

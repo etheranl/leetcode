@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tree-diameter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tree-diameter/description/) · [源码文件](./1245%20Tree%20Diameter.js)
+> [力扣中文题面](https://leetcode.cn/problems/tree-diameter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tree-diameter/description/) | 源码：[JavaScript](./1245%20Tree%20Diameter.js) · [Go](./1245%20Tree%20Diameter.go) · [Rust](./1245%20Tree%20Diameter.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1245 Tree Diameter.js](./1245%20Tree%20Diameter.js)
 
 ```javascript
@@ -131,9 +133,82 @@ function treeDiameter(edges) {
 }
 ```
 
+### Go
+
+> 源码：[1245 Tree Diameter.go](./1245%20Tree%20Diameter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tree-diameter/description/
+
+func treeDiameter(edges [][]int) (ans int) {
+	n := len(edges) + 1
+	g := make([][]int, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	a := 0
+	var dfs func(i, fa, t int)
+	dfs = func(i, fa, t int) {
+		for _, j := range g[i] {
+			if j != fa {
+				dfs(j, i, t+1)
+			}
+		}
+		if ans < t {
+			ans = t
+			a = i
+		}
+	}
+	dfs(0, -1, 0)
+	dfs(a, -1, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1245 Tree Diameter.rs](./1245%20Tree%20Diameter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tree-diameter/description/
+
+impl Solution {
+    pub fn tree_diameter(edges: Vec<Vec<i32>>) -> i32 {
+        let n = edges.len() + 1;
+        let mut graph = vec![vec![]; n];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            graph[u].push(v);
+            graph[v].push(u);
+        }
+        let mut visited = vec![false; n];
+        let mut res = 0;
+        Self::dfs(0, &mut visited, &mut res, &graph);
+        res as i32
+    }
+
+    fn dfs(u: usize, visited: &mut Vec<bool>, diameter: &mut usize, graph: &[Vec<usize>]) -> usize {
+        visited[u] = true;
+        let mut max_depth = 0;
+        for &v in &graph[u] {
+            if !visited[v] {
+                let depth = Self::dfs(v, visited, diameter, graph);
+                *diameter = (*diameter).max(depth + max_depth);
+                max_depth = max_depth.max(depth);
+            }
+        }
+        max_depth + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1245](https://leetcode.cn/problems/tree-diameter/description/) · [LeetCode #1245](https://leetcode.com/problems/tree-diameter/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/digit-frequency-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-frequency-score/description/) · [源码文件](./3945%20Digit%20Frequency%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/digit-frequency-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/digit-frequency-score/description/) | 源码：[JavaScript](./3945%20Digit%20Frequency%20Score.js) · [Go](./3945%20Digit%20Frequency%20Score.go) · [Rust](./3945%20Digit%20Frequency%20Score.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3945 Digit Frequency Score.js](./3945%20Digit%20Frequency%20Score.js)
 
 ```javascript
@@ -115,9 +117,47 @@ function digitFrequencyScore(n) {
 }
 ```
 
+### Go
+
+> 源码：[3945 Digit Frequency Score.go](./3945%20Digit%20Frequency%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/digit-frequency-score/description/
+
+func digitFrequencyScore(n int) (ans int) {
+	for ; n > 0; n /= 10 {
+		ans += n % 10
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3945 Digit Frequency Score.rs](./3945%20Digit%20Frequency%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/digit-frequency-score/description/
+
+impl Solution {
+    pub fn digit_frequency_score(n: i32) -> i32 {
+        let mut n = n.cast_unsigned();
+        let mut result = 0;
+
+        while n != 0 {
+            result += n % 10;
+            n /= 10;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3945](https://leetcode.cn/problems/digit-frequency-score/description/) · [LeetCode #3945](https://leetcode.com/problems/digit-frequency-score/description/)。

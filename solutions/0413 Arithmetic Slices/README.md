@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/arithmetic-slices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-slices/description/) · [源码文件](./413%20Arithmetic%20Slices.js)
+> [力扣中文题面](https://leetcode.cn/problems/arithmetic-slices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-slices/description/) | 源码：[JavaScript](./413%20Arithmetic%20Slices.js) · [Go](./413%20Arithmetic%20Slices.go) · [Rust](./413%20Arithmetic%20Slices.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[413 Arithmetic Slices.js](./413%20Arithmetic%20Slices.js)
 
 ```javascript
@@ -137,9 +139,70 @@ var numberOfArithmeticSlices = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[413 Arithmetic Slices.go](./413%20Arithmetic%20Slices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/arithmetic-slices/description/
+
+func numberOfArithmeticSlices(nums []int) (ans int) {
+	cnt, d := 0, 3000
+	for i, b := range nums[1:] {
+		a := nums[i]
+		if b-a == d {
+			cnt++
+		} else {
+			d = b - a
+			cnt = 0
+		}
+		ans += cnt
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[413 Arithmetic Slices.rs](./413%20Arithmetic%20Slices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/arithmetic-slices/description/
+
+impl Solution {
+    pub fn number_of_arithmetic_slices(a: Vec<i32>) -> i32 {
+        let mut result = 0;
+
+        if let Some(&[first, second]) = a.get(..2) {
+            let mut start = 1;
+            let mut diff = second - first;
+            let mut prev = second;
+            let mut i = 2;
+
+            while let Some(&value) = a.get(i) {
+                let new_diff = value - prev;
+
+                if new_diff == diff {
+                    result += i - start;
+                } else {
+                    start = i;
+                    diff = new_diff;
+                }
+
+                prev = value;
+                i += 1;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #413](https://leetcode.cn/problems/arithmetic-slices/description/) · [LeetCode #413](https://leetcode.com/problems/arithmetic-slices/description/)。

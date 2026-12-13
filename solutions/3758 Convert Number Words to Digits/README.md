@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-number-words-to-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-number-words-to-digits/description/) · [源码文件](./3758%20Convert%20Number%20Words%20to%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-number-words-to-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-number-words-to-digits/description/) | 源码：[JavaScript](./3758%20Convert%20Number%20Words%20to%20Digits.js) · [Go](./3758%20Convert%20Number%20Words%20to%20Digits.go) · [Rust](./3758%20Convert%20Number%20Words%20to%20Digits.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3758 Convert Number Words to Digits.js](./3758%20Convert%20Number%20Words%20to%20Digits.js)
 
 ```javascript
@@ -177,9 +179,69 @@ function convertNumber(s) {
 }
 ```
 
+### Go
+
+> 源码：[3758 Convert Number Words to Digits.go](./3758%20Convert%20Number%20Words%20to%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/convert-number-words-to-digits/description/
+
+func convertNumber(s string) string {
+	d := []string{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"}
+	n := len(s)
+	var ans strings.Builder
+	for i := 0; i < n; i++ {
+		for j, t := range d {
+			m := len(t)
+			if i+m <= n && s[i:i+m] == t {
+				ans.WriteString(strconv.Itoa(j))
+				i += m - 1
+				break
+			}
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[3758 Convert Number Words to Digits.rs](./3758%20Convert%20Number%20Words%20to%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/convert-number-words-to-digits/description/
+
+impl Solution {
+    pub fn convert_number(s: String) -> String {
+        const WORDS: [&[u8]; 10] = [
+            b"zero", b"one", b"two", b"three", b"four", b"five", b"six", b"seven", b"eight", b"nine",
+        ];
+        let bytes = s.as_bytes();
+        let n = bytes.len();
+        let mut ans = String::new();
+        let mut i = 0;
+        while i < n {
+            let mut matched = false;
+            for (j, &t) in WORDS.iter().enumerate() {
+                if bytes[i..].starts_with(t) {
+                    ans.push((b'0' + j as u8) as char);
+                    i += t.len();
+                    matched = true;
+                    break;
+                }
+            }
+            if !matched {
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3758](https://leetcode.cn/problems/convert-number-words-to-digits/description/) · [LeetCode #3758](https://leetcode.com/problems/convert-number-words-to-digits/description/)。

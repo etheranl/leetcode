@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`枚举`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/removing-minimum-number-of-magic-beans/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-minimum-number-of-magic-beans/description/) · [源码文件](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.js)
+> [力扣中文题面](https://leetcode.cn/problems/removing-minimum-number-of-magic-beans/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-minimum-number-of-magic-beans/description/) | 源码：[JavaScript](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.js) · [Go](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.go) · [Rust](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2171 Removing Minimum Number of Magic Beans.js](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.js)
 
 ```javascript
@@ -125,9 +127,64 @@ function minimumRemoval(beans) {
 }
 ```
 
+### Go
+
+> 源码：[2171 Removing Minimum Number of Magic Beans.go](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.go)
+
+```go
+// @desc see:https://leetcode.com/problems/removing-minimum-number-of-magic-beans/description/
+
+func minimumRemoval(beans []int) int64 {
+	sort.Ints(beans)
+	s := 0
+	for _, x := range beans {
+		s += x
+	}
+	ans := s
+	n := len(beans)
+	for i, x := range beans {
+		ans = min(ans, s-x*(n-i))
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2171 Removing Minimum Number of Magic Beans.rs](./2171%20Removing%20Minimum%20Number%20of%20Magic%20Beans.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/removing-minimum-number-of-magic-beans/description/
+
+impl Solution {
+    pub fn minimum_removal(beans: Vec<i32>) -> i64 {
+        let mut beans = beans.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        beans.sort_unstable();
+
+        let mut left_sum = 0;
+        let mut right_length = beans.len() as u64;
+        let mut right_sum = beans.iter().fold(0_u64, |sum, &x| sum + u64::from(x));
+
+        beans.into_iter().fold(u64::MAX, |mut result, value| {
+            let value = u64::from(value);
+
+            result = result.min(left_sum + (right_sum - value * right_length));
+
+            left_sum += value;
+            right_length -= 1;
+            right_sum -= value;
+
+            result
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2171](https://leetcode.cn/problems/removing-minimum-number-of-magic-beans/description/) · [LeetCode #2171](https://leetcode.com/problems/removing-minimum-number-of-magic-beans/description/)。

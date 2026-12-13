@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-separate-sentence-into-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-separate-sentence-into-rows/description/) · [源码文件](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-separate-sentence-into-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-separate-sentence-into-rows/description/) | 源码：[JavaScript](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.js) · [Go](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.go) · [Rust](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2052 Minimum Cost to Separate Sentence Into Rows.js](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.js)
 
 ```javascript
@@ -172,9 +174,88 @@ function minimumCost(sentence, k) {
 }
 ```
 
+### Go
+
+> 源码：[2052 Minimum Cost to Separate Sentence Into Rows.go](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-separate-sentence-into-rows/description/
+
+func minimumCost(sentence string, k int) int {
+	s := []int{0}
+	for _, w := range strings.Split(sentence, " ") {
+		s = append(s, s[len(s)-1]+len(w))
+	}
+	n := len(s) - 1
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if s[n]-s[i]+n-i-1 <= k {
+			return 0
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		ans := math.MaxInt32
+		for j := i + 1; j < n && s[j]-s[i]+j-i-1 <= k; j++ {
+			m := s[j] - s[i] + j - i - 1
+			ans = min(ans, dfs(j)+(k-m)*(k-m))
+		}
+		f[i] = ans
+		return ans
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2052 Minimum Cost to Separate Sentence Into Rows.rs](./2052%20Minimum%20Cost%20to%20Separate%20Sentence%20Into%20Rows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-separate-sentence-into-rows/description/
+
+impl Solution {
+    pub fn minimum_cost(sentence: String, k: i32) -> i32 {
+        let k = k as usize;
+        let mut s = vec![0usize];
+        for w in sentence.split(' ') {
+            s.push(s.last().unwrap() + w.len());
+        }
+        let n = s.len() - 1;
+        let mut f = vec![-1i32; n];
+
+        fn dfs(i: usize, n: usize, k: usize, s: &[usize], f: &mut [i32]) -> i32 {
+            if s[n] - s[i] + (n - i - 1) <= k {
+                return 0;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            let mut ans = i32::MAX;
+            for j in (i + 1)..n {
+                let m = s[j] - s[i] + (j - i - 1);
+                if m > k {
+                    break;
+                }
+                let diff = (k - m) as i32;
+                ans = ans.min(dfs(j, n, k, s, f) + diff * diff);
+            }
+            f[i] = ans;
+            ans
+        }
+
+        dfs(0, n, k, &s, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2052](https://leetcode.cn/problems/minimum-cost-to-separate-sentence-into-rows/description/) · [LeetCode #2052](https://leetcode.com/problems/minimum-cost-to-separate-sentence-into-rows/description/)。

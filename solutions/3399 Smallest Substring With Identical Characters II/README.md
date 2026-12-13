@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-substring-with-identical-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-substring-with-identical-characters-ii/description/) · [源码文件](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-substring-with-identical-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-substring-with-identical-characters-ii/description/) | 源码：[JavaScript](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.js) · [Go](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.go) · [Rust](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3399 Smallest Substring With Identical Characters II.js](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.js)
 
 ```javascript
@@ -150,9 +152,128 @@ function minLength(s, numOps) {
 }
 ```
 
+### Go
+
+> 源码：[3399 Smallest Substring With Identical Characters II.go](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-substring-with-identical-characters-ii/description/
+
+func minLength(s string, numOps int) int {
+	check := func(m int) bool {
+		m++
+		cnt := 0
+		if m == 1 {
+			t := "01"
+			for i := range s {
+				if s[i] == t[i&1] {
+					cnt++
+				}
+			}
+			cnt = min(cnt, len(s)-cnt)
+		} else {
+			k := 0
+			for i := range s {
+				k++
+				if i == len(s)-1 || s[i] != s[i+1] {
+					cnt += k / (m + 1)
+					k = 0
+				}
+			}
+		}
+		return cnt <= numOps
+	}
+	return 1 + sort.Search(len(s), func(m int) bool { return check(m) })
+}
+```
+
+### Rust
+
+> 源码：[3399 Smallest Substring With Identical Characters II.rs](./3399%20Smallest%20Substring%20With%20Identical%20Characters%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-substring-with-identical-characters-ii/description/
+
+impl Solution {
+    fn check(lengths: &[u32], mut num_ops: u32, max_length: u32) -> bool {
+        if max_length == 1 {
+            [false, true].iter().copied().any(|mut flip| {
+                let mut num_ops = num_ops;
+
+                for &length in lengths {
+                    let required = u32::midpoint(u32::from(flip), length);
+
+                    if num_ops < required {
+                        return false;
+                    }
+
+                    num_ops -= required;
+                    flip ^= length % 2 == 0;
+                }
+
+                true
+            })
+        } else {
+            for &length in lengths {
+                if length > max_length {
+                    let required = length / (max_length + 1);
+
+                    if num_ops < required {
+                        return false;
+                    }
+
+                    num_ops -= required;
+                }
+            }
+
+            true
+        }
+    }
+
+    pub fn min_length(s: String, num_ops: i32) -> i32 {
+        let num_ops = num_ops.cast_unsigned();
+        let mut lengths = Vec::with_capacity(s.len());
+        let mut max_length = 0;
+        let mut length = 0;
+        let mut prev = 0;
+
+        for c in s.bytes() {
+            if c == prev {
+                length += 1;
+            } else {
+                lengths.push(length);
+                max_length = u32::max(max_length, length);
+                length = 1;
+            }
+
+            prev = c;
+        }
+
+        lengths.push(length);
+        max_length = u32::max(max_length, length);
+
+        let mut left = 1;
+        let mut right = max_length;
+
+        while left < right {
+            let middle = left.midpoint(right);
+
+            if Self::check(&lengths, num_ops, middle) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3399](https://leetcode.cn/problems/smallest-substring-with-identical-characters-ii/description/) · [LeetCode #3399](https://leetcode.com/problems/smallest-substring-with-identical-characters-ii/description/)。

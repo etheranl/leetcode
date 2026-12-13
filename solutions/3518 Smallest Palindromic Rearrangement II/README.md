@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`组合数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/description/) · [源码文件](./3518%20Smallest%20Palindromic%20Rearrangement%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/description/) | 源码：[JavaScript](./3518%20Smallest%20Palindromic%20Rearrangement%20II.js) · [Go](./3518%20Smallest%20Palindromic%20Rearrangement%20II.go) · [Rust](./3518%20Smallest%20Palindromic%20Rearrangement%20II.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3518 Smallest Palindromic Rearrangement II.js](./3518%20Smallest%20Palindromic%20Rearrangement%20II.js)
 
 ```javascript
@@ -211,9 +213,191 @@ var smallestPalindrome = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[3518 Smallest Palindromic Rearrangement II.go](./3518%20Smallest%20Palindromic%20Rearrangement%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/description/
+
+func smallestPalindrome(s string, k int) string {
+	const limit = 1_000_001
+	freq := [26]int{}
+	for i := 0; i < len(s); i++ {
+		freq[s[i]-'a']++
+	}
+	odd, mid := 0, 26
+	for i, v := range freq {
+		if v&1 == 1 {
+			odd++
+			mid = i
+		}
+	}
+	if odd > 1 {
+		return ""
+	}
+	half := [26]int{}
+	halfLen := 0
+	for i, v := range freq {
+		half[i] = v / 2
+		halfLen += half[i]
+	}
+	countPermutations := func(counts [26]int) int {
+		remaining := 0
+		for _, c := range counts {
+			remaining += c
+		}
+		perms := 1
+		for _, count := range counts {
+			if count == 0 {
+				continue
+			}
+			selected := count
+			if remaining-count < selected {
+				selected = remaining - count
+			}
+			combos := 1
+			for step := 1; step <= selected; step++ {
+				combos = combos * (remaining - step + 1) / step
+				if combos >= limit {
+					combos = limit
+					break
+				}
+			}
+			perms *= combos
+			if perms >= limit {
+				return limit
+			}
+			remaining -= count
+		}
+		return perms
+	}
+	if k > countPermutations(half) {
+		return ""
+	}
+	n := len(s)
+	pal := make([]byte, n)
+	rank, pos := k, 0
+	for t := 0; t < halfLen; t++ {
+		for i := 0; i < 26; i++ {
+			if half[i] == 0 {
+				continue
+			}
+			half[i]--
+			suffix := countPermutations(half)
+			if suffix >= rank {
+				pal[pos] = byte('a' + i)
+				pos++
+				break
+			}
+			rank -= suffix
+			half[i]++
+		}
+	}
+	if mid < 26 {
+		pal[halfLen] = byte('a' + mid)
+	}
+	for i := 0; i < halfLen; i++ {
+		pal[n-1-i] = pal[i]
+	}
+	return string(pal)
+}
+```
+
+### Rust
+
+> 源码：[3518 Smallest Palindromic Rearrangement II.rs](./3518%20Smallest%20Palindromic%20Rearrangement%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/description/
+
+impl Solution {
+    pub fn smallest_palindrome(s: String, k: i32) -> String {
+        let bytes = s.as_bytes();
+        let rank = k.max(1) as usize;
+        const COUNT_LIMIT: usize = 1_000_001;
+        let mut frequencies = [0usize; 26];
+        for &byte in bytes {
+            frequencies[(byte - b'a') as usize] += 1;
+        }
+        let mut odd_count = 0usize;
+        let mut middle_char_index = 26u8;
+        for char_index in 0..26 {
+            if frequencies[char_index] & 1 == 1 {
+                odd_count += 1;
+                middle_char_index = char_index as u8;
+            }
+        }
+        if odd_count > 1 {
+            return String::new();
+        }
+        let mut half_frequencies = [0usize; 26];
+        let mut half_length = 0usize;
+        for char_index in 0..26 {
+            half_frequencies[char_index] = frequencies[char_index] / 2;
+            half_length += half_frequencies[char_index];
+        }
+        let count_permutations = |counts: &[usize; 26]| -> usize {
+            let mut remaining: usize = counts.iter().sum();
+            let mut permutations = 1usize;
+            for &count in counts {
+                if count == 0 {
+                    continue;
+                }
+                let selected = count.min(remaining - count);
+                let mut combinations = 1usize;
+                for step in 1..=selected {
+                    combinations = combinations * (remaining - step + 1) / step;
+                    if combinations >= COUNT_LIMIT {
+                        combinations = COUNT_LIMIT;
+                        break;
+                    }
+                }
+                permutations *= combinations;
+                if permutations >= COUNT_LIMIT {
+                    return COUNT_LIMIT;
+                }
+                remaining -= count;
+            }
+            permutations
+        };
+        if rank > count_permutations(&half_frequencies) {
+            return String::new();
+        }
+        let length = bytes.len();
+        let mut palindrome = vec![0u8; length];
+        let mut remaining_rank = rank;
+        let mut position = 0usize;
+        for _ in 0..half_length {
+            for char_index in 0..26 {
+                if half_frequencies[char_index] == 0 {
+                    continue;
+                }
+                half_frequencies[char_index] -= 1;
+                let suffix_count = count_permutations(&half_frequencies);
+                if suffix_count >= remaining_rank {
+                    palindrome[position] = char_index as u8 + b'a';
+                    position += 1;
+                    break;
+                }
+                remaining_rank -= suffix_count;
+                half_frequencies[char_index] += 1;
+            }
+        }
+        if middle_char_index < 26 {
+            palindrome[half_length] = middle_char_index + b'a';
+        }
+        for index in 0..half_length {
+            palindrome[length - 1 - index] = palindrome[index];
+        }
+        String::from_utf8(palindrome).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3518](https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/description/) · [LeetCode #3518](https://leetcode.com/problems/smallest-palindromic-rearrangement-ii/description/)。

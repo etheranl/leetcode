@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-event-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-event-manager/description/) · [源码文件](./3885%20Design%20Event%20Manager.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-event-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-event-manager/description/) | 源码：[JavaScript](./3885%20Design%20Event%20Manager.js) · [Go](./3885%20Design%20Event%20Manager.go) · [Rust](./3885%20Design%20Event%20Manager.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3885 Design Event Manager.js](./3885%20Design%20Event%20Manager.js)
 
 ```javascript
@@ -218,9 +220,127 @@ EventManager.prototype.pollHighest = function() {
 };
 ```
 
+### Go
+
+> 源码：[3885 Design Event Manager.go](./3885%20Design%20Event%20Manager.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-event-manager/description/
+
+import "container/heap"
+
+type eventItem struct {
+	priority int
+	id       int
+}
+
+type eventHeap []eventItem
+
+func (h eventHeap) Len() int { return len(h) }
+func (h eventHeap) Less(i, j int) bool {
+	if h[i].priority != h[j].priority {
+		return h[i].priority > h[j].priority
+	}
+	return h[i].id < h[j].id
+}
+func (h eventHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *eventHeap) Push(x any)   { *h = append(*h, x.(eventItem)) }
+func (h *eventHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+type EventManager struct {
+	active map[int]int
+	h      eventHeap
+}
+
+func Constructor(events [][]int) EventManager {
+	active := make(map[int]int, len(events))
+	h := make(eventHeap, 0, len(events))
+	for _, e := range events {
+		id, p := e[0], e[1]
+		active[id] = p
+		h = append(h, eventItem{priority: p, id: id})
+	}
+	heap.Init(&h)
+	return EventManager{active: active, h: h}
+}
+
+func (this *EventManager) UpdatePriority(eventId int, newPriority int) {
+	this.active[eventId] = newPriority
+	heap.Push(&this.h, eventItem{priority: newPriority, id: eventId})
+}
+
+func (this *EventManager) PollHighest() int {
+	for this.h.Len() > 0 {
+		top := heap.Pop(&this.h).(eventItem)
+		if p, ok := this.active[top.id]; ok && p == top.priority {
+			delete(this.active, top.id)
+			return top.id
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3885 Design Event Manager.rs](./3885%20Design%20Event%20Manager.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-event-manager/description/
+
+use std::cell::RefCell;
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, HashMap};
+
+struct EventManager {
+    inner: RefCell<(BTreeSet<(Reverse<i32>, i32)>, HashMap<i32, i32>)>,
+}
+
+impl EventManager {
+    fn new(events: Vec<Vec<i32>>) -> Self {
+        let mut set = BTreeSet::new();
+        let mut map = HashMap::with_capacity(events.len());
+        for e in events {
+            let (id, p) = (e[0], e[1]);
+            set.insert((Reverse(p), id));
+            map.insert(id, p);
+        }
+        Self {
+            inner: RefCell::new((set, map)),
+        }
+    }
+
+    fn update_priority(&self, event_id: i32, new_priority: i32) {
+        let mut guard = self.inner.borrow_mut();
+        let (set, map) = &mut *guard;
+        if let Some(old) = map.insert(event_id, new_priority) {
+            set.remove(&(Reverse(old), event_id));
+        }
+        set.insert((Reverse(new_priority), event_id));
+    }
+
+    fn poll_highest(&self) -> i32 {
+        let mut guard = self.inner.borrow_mut();
+        let (set, map) = &mut *guard;
+        if let Some((_, id)) = set.pop_first() {
+            map.remove(&id);
+            id
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3885](https://leetcode.cn/problems/design-event-manager/description/) · [LeetCode #3885](https://leetcode.com/problems/design-event-manager/description/)。

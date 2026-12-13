@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-stepping-numbers-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-stepping-numbers-in-range/description/) · [源码文件](./2801%20Count%20Stepping%20Numbers%20in%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-stepping-numbers-in-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-stepping-numbers-in-range/description/) | 源码：[JavaScript](./2801%20Count%20Stepping%20Numbers%20in%20Range.js) · [Go](./2801%20Count%20Stepping%20Numbers%20in%20Range.go) · [Rust](./2801%20Count%20Stepping%20Numbers%20in%20Range.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2801 Count Stepping Numbers in Range.js](./2801%20Count%20Stepping%20Numbers%20in%20Range.js)
 
 ```javascript
@@ -166,9 +168,142 @@ function countSteppingNumbers(low, high) {
 }
 ```
 
+### Go
+
+> 源码：[2801 Count Stepping Numbers in Range.go](./2801%20Count%20Stepping%20Numbers%20in%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-stepping-numbers-in-range/description/
+
+func countSteppingNumbers(low string, high string) int {
+	const mod = 1e9 + 7
+	f := [110][10]int{}
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	num := high
+	var dfs func(int, int, bool, bool) int
+	dfs = func(pos, pre int, lead bool, limit bool) int {
+		if pos >= len(num) {
+			if lead {
+				return 0
+			}
+			return 1
+		}
+		if !lead && !limit && f[pos][pre] != -1 {
+			return f[pos][pre]
+		}
+		var ans int
+		up := 9
+		if limit {
+			up = int(num[pos] - '0')
+		}
+		for i := 0; i <= up; i++ {
+			if i == 0 && lead {
+				ans += dfs(pos+1, pre, true, limit && i == up)
+			} else if pre == -1 || abs(pre-i) == 1 {
+				ans += dfs(pos+1, i, false, limit && i == up)
+			}
+			ans %= mod
+		}
+		if !lead && !limit {
+			f[pos][pre] = ans
+		}
+		return ans
+	}
+	a := dfs(0, -1, true, true)
+	t := []byte(low)
+	for i := len(t) - 1; i >= 0; i-- {
+		if t[i] != '0' {
+			t[i]--
+			break
+		}
+		t[i] = '9'
+	}
+	num = string(t)
+	f = [110][10]int{}
+	for i := range f {
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	b := dfs(0, -1, true, true)
+	return (a - b + mod) % mod
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2801 Count Stepping Numbers in Range.rs](./2801%20Count%20Stepping%20Numbers%20in%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-stepping-numbers-in-range/description/
+
+impl Solution {
+    pub fn count_stepping_numbers(low: String, high: String) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn count_le(num: &[u8]) -> i64 {
+            fn dfs(
+                pos: usize,
+                pre: i32,
+                lead: bool,
+                limit: bool,
+                num: &[u8],
+                memo: &mut [[i64; 10]],
+            ) -> i64 {
+                if pos >= num.len() {
+                    return if lead { 0 } else { 1 };
+                }
+                if !lead && !limit && memo[pos][pre as usize] != -1 {
+                    return memo[pos][pre as usize];
+                }
+                let up = if limit { (num[pos] - b'0') as i32 } else { 9 };
+                let mut ans = 0i64;
+                for i in 0..=up {
+                    if i == 0 && lead {
+                        ans = (ans + dfs(pos + 1, pre, true, limit && i == up, num, memo)) % MOD;
+                    } else if pre == -1 || (pre - i).abs() == 1 {
+                        ans = (ans + dfs(pos + 1, i, false, limit && i == up, num, memo)) % MOD;
+                    }
+                }
+                if !lead && !limit {
+                    memo[pos][pre as usize] = ans;
+                }
+                ans
+            }
+
+            let mut memo = vec![[-1i64; 10]; num.len()];
+            dfs(0, -1, true, true, num, &mut memo)
+        }
+
+        let a = count_le(high.as_bytes());
+        let mut t = low.into_bytes();
+        for b in t.iter_mut().rev() {
+            if *b != b'0' {
+                *b -= 1;
+                break;
+            }
+            *b = b'9';
+        }
+        let b = count_le(&t);
+        ((a - b + MOD) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2801](https://leetcode.cn/problems/count-stepping-numbers-in-range/description/) · [LeetCode #2801](https://leetcode.com/problems/count-stepping-numbers-in-range/description/)。

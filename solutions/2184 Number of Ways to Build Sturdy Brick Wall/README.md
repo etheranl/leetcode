@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/description/) · [源码文件](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/description/) | 源码：[JavaScript](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.js) · [Go](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.go) · [Rust](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2184 Number of Ways to Build Sturdy Brick Wall.js](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.js)
 
@@ -181,10 +183,171 @@ var buildWall = function(height, width, bricks) {
 };
 ```
 
+### Go
+
+> 源码：[2184 Number of Ways to Build Sturdy Brick Wall.go](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/description/
+
+func buildWall(height int, width int, bricks []int) int {
+	mod := int(1e9) + 7
+	res := [][]int{}
+	t := []int{}
+	var dfs func(int)
+	dfs = func(v int) {
+		if v > width {
+			return
+		}
+		if v == width {
+			res = append(res, slices.Clone(t))
+			return
+		}
+		for _, x := range bricks {
+			t = append(t, x)
+			dfs(v + x)
+			t = t[:len(t)-1]
+		}
+	}
+	check := func(a, b []int) bool {
+		s1, s2 := a[0], b[0]
+		i, j := 1, 1
+		for i < len(a) && j < len(b) {
+			if s1 == s2 {
+				return false
+			}
+			if s1 < s2 {
+				s1 += a[i]
+				i++
+			} else {
+				s2 += b[j]
+				j++
+			}
+		}
+		return true
+	}
+	dfs(0)
+	n := len(res)
+	g := make([][]int, n)
+	for i := 0; i < n; i++ {
+		if check(res[i], res[i]) {
+			g[i] = append(g[i], i)
+		}
+		for j := i + 1; j < n; j++ {
+			if check(res[i], res[j]) {
+				g[i] = append(g[i], j)
+				g[j] = append(g[j], i)
+			}
+		}
+	}
+	dp := make([][]int, height)
+	for i := range dp {
+		dp[i] = make([]int, n)
+	}
+	for j := 0; j < n; j++ {
+		dp[0][j] = 1
+	}
+	for i := 1; i < height; i++ {
+		for j := 0; j < n; j++ {
+			for _, k := range g[j] {
+				dp[i][j] += dp[i-1][k]
+				dp[i][j] %= mod
+			}
+		}
+	}
+	ans := 0
+	for j := 0; j < n; j++ {
+		ans += dp[height-1][j]
+		ans %= mod
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2184 Number of Ways to Build Sturdy Brick Wall.rs](./2184%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/description/
+
+impl Solution {
+    pub fn build_wall(height: i32, width: i32, bricks: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let height = height as usize;
+        let mut res = Vec::new();
+        let mut t = Vec::new();
+
+        fn dfs(v: i32, width: i32, bricks: &[i32], t: &mut Vec<i32>, res: &mut Vec<Vec<i32>>) {
+            if v > width {
+                return;
+            }
+            if v == width {
+                res.push(t.clone());
+                return;
+            }
+            for &x in bricks {
+                t.push(x);
+                dfs(v + x, width, bricks, t, res);
+                t.pop();
+            }
+        }
+
+        fn check(a: &[i32], b: &[i32]) -> bool {
+            let (mut s1, mut s2) = (a[0], b[0]);
+            let (mut i, mut j) = (1, 1);
+            while i < a.len() && j < b.len() {
+                if s1 == s2 {
+                    return false;
+                }
+                if s1 < s2 {
+                    s1 += a[i];
+                    i += 1;
+                } else {
+                    s2 += b[j];
+                    j += 1;
+                }
+            }
+            true
+        }
+
+        dfs(0, width, &bricks, &mut t, &mut res);
+        let n = res.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 0..n {
+            if check(&res[i], &res[i]) {
+                g[i].push(i);
+            }
+            for j in (i + 1)..n {
+                if check(&res[i], &res[j]) {
+                    g[i].push(j);
+                    g[j].push(i);
+                }
+            }
+        }
+        let mut dp = vec![1i64; n];
+        for _ in 1..height {
+            let mut nxt = vec![0i64; n];
+            for j in 0..n {
+                for &k in &g[j] {
+                    nxt[j] = (nxt[j] + dp[k]) % MOD;
+                }
+            }
+            dp = nxt;
+        }
+        let mut ans = 0i64;
+        for v in dp {
+            ans = (ans + v) % MOD;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2184](https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/description/) · [LeetCode #2184](https://leetcode.com/problems/number-of-ways-to-build-sturdy-brick-wall/description/)。

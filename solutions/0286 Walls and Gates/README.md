@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/walls-and-gates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walls-and-gates/description/) · [源码文件](./286%20Walls%20and%20Gates.js)
+> [力扣中文题面](https://leetcode.cn/problems/walls-and-gates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/walls-and-gates/description/) | 源码：[JavaScript](./286%20Walls%20and%20Gates.js) · [Go](./286%20Walls%20and%20Gates.go) · [Rust](./286%20Walls%20and%20Gates.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[286 Walls and Gates.js](./286%20Walls%20and%20Gates.js)
 
 ```javascript
@@ -136,9 +138,96 @@ var wallsAndGates = function(rooms) {
 };
 ```
 
+### Go
+
+> 源码：[286 Walls and Gates.go](./286%20Walls%20and%20Gates.go)
+
+```go
+// @desc see:https://leetcode.com/problems/walls-and-gates/description/
+
+func wallsAndGates(rooms [][]int) {
+	m, n := len(rooms), len(rooms[0])
+	var q [][]int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if rooms[i][j] == 0 {
+				q = append(q, []int{i, j})
+			}
+		}
+	}
+	d := 0
+	dirs := []int{-1, 0, 1, 0, -1}
+	for len(q) > 0 {
+		d++
+		for i := len(q); i > 0; i-- {
+			p := q[0]
+			q = q[1:]
+			for j := 0; j < 4; j++ {
+				x, y := p[0]+dirs[j], p[1]+dirs[j+1]
+				if x >= 0 && x < m && y >= 0 && y < n && rooms[x][y] == math.MaxInt32 {
+					rooms[x][y] = d
+					q = append(q, []int{x, y})
+				}
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[286 Walls and Gates.rs](./286%20Walls%20and%20Gates.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/walls-and-gates/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn walls_and_gates(rooms: &mut Vec<Vec<i32>>) {
+        let n = rooms.len();
+        if n == 0 {
+            return;
+        }
+        let m = rooms[0].len();
+        if m == 0 {
+            return;
+        }
+        let mut queue: VecDeque<(usize, usize, i32)> = VecDeque::new();
+        for i in 0..n {
+            for j in 0..m {
+                if rooms[i][j] == 0 {
+                    queue.push_back((i, j, 0));
+                }
+            }
+        }
+        while let Some((i, j, dist)) = queue.pop_front() {
+            let dist = dist + 1;
+            if i > 0 && rooms[i - 1][j] > 0 && dist < rooms[i - 1][j] {
+                rooms[i - 1][j] = dist;
+                queue.push_back((i - 1, j, dist));
+            }
+            if j > 0 && rooms[i][j - 1] > 0 && dist < rooms[i][j - 1] {
+                rooms[i][j - 1] = dist;
+                queue.push_back((i, j - 1, dist));
+            }
+            if i + 1 < n && rooms[i + 1][j] > 0 && dist < rooms[i + 1][j] {
+                rooms[i + 1][j] = dist;
+                queue.push_back((i + 1, j, dist));
+            }
+            if j + 1 < m && rooms[i][j + 1] > 0 && dist < rooms[i][j + 1] {
+                rooms[i][j + 1] = dist;
+                queue.push_back((i, j + 1, dist));
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #286](https://leetcode.cn/problems/walls-and-gates/description/) · [LeetCode #286](https://leetcode.com/problems/walls-and-gates/description/)。

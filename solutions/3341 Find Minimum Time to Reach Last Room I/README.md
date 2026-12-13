@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`矩阵`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-reach-last-room-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-reach-last-room-i/description/) · [源码文件](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-time-to-reach-last-room-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-time-to-reach-last-room-i/description/) | 源码：[JavaScript](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.js) · [Go](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.go) · [Rust](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3341 Find Minimum Time to Reach Last Room I.js](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.js)
 
 ```javascript
@@ -226,9 +228,111 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3341 Find Minimum Time to Reach Last Room I.go](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-reach-last-room-i/description/
+
+func minTimeToReach(moveTime [][]int) int {
+	n, m := len(moveTime), len(moveTime[0])
+	dist := make([][]int, n)
+	for i := range dist {
+		dist[i] = make([]int, m)
+		for j := range dist[i] {
+			dist[i][j] = math.MaxInt32
+		}
+	}
+	dist[0][0] = 0
+
+	pq := &hp{}
+	heap.Init(pq)
+	heap.Push(pq, tuple{0, 0, 0})
+
+	dirs := []int{-1, 0, 1, 0, -1}
+	for {
+		p := heap.Pop(pq).(tuple)
+		d, i, j := p.dis, p.x, p.y
+
+		if i == n-1 && j == m-1 {
+			return d
+		}
+		if d > dist[i][j] {
+			continue
+		}
+
+		for k := 0; k < 4; k++ {
+			x, y := i+dirs[k], j+dirs[k+1]
+			if x >= 0 && x < n && y >= 0 && y < m {
+				t := max(moveTime[x][y], dist[i][j]) + 1
+				if dist[x][y] > t {
+					dist[x][y] = t
+					heap.Push(pq, tuple{t, x, y})
+				}
+			}
+		}
+	}
+}
+
+type tuple struct{ dis, x, y int }
+type hp []tuple
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }
+func (h *hp) Pop() (v any)      { a := *h; *h, v = a[:len(a)-1], a[len(a)-1]; return }
+```
+
+### Rust
+
+> 源码：[3341 Find Minimum Time to Reach Last Room I.rs](./3341%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-time-to-reach-last-room-i/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_time_to_reach(move_time: Vec<Vec<i32>>) -> i32 {
+        let (n, m) = (move_time.len(), move_time[0].len());
+        let mut dist = vec![vec![i32::MAX; m]; n];
+        dist[0][0] = 0;
+
+        let mut pq = BinaryHeap::new();
+        pq.push(Reverse((0, 0usize, 0usize)));
+        const DIRS: [(isize, isize); 4] = [(-1, 0), (0, 1), (1, 0), (0, -1)];
+
+        while let Some(Reverse((d, i, j))) = pq.pop() {
+            if i == n - 1 && j == m - 1 {
+                return d;
+            }
+            if d > dist[i][j] {
+                continue;
+            }
+            for &(di, dj) in &DIRS {
+                let x = i as isize + di;
+                let y = j as isize + dj;
+                if x >= 0 && x < n as isize && y >= 0 && y < m as isize {
+                    let (x, y) = (x as usize, y as usize);
+                    let t = move_time[x][y].max(d) + 1;
+                    if dist[x][y] > t {
+                        dist[x][y] = t;
+                        pq.push(Reverse((t, x, y)));
+                    }
+                }
+            }
+        }
+        unreachable!()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3341](https://leetcode.cn/problems/find-minimum-time-to-reach-last-room-i/description/) · [LeetCode #3341](https://leetcode.com/problems/find-minimum-time-to-reach-last-room-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-difference-between-target-and-chosen-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/description/) · [源码文件](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-difference-between-target-and-chosen-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/description/) | 源码：[JavaScript](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.js) · [Go](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.go) · [Rust](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1981 Minimize the Difference Between Target and Chosen Elements.js](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.js)
 
 ```javascript
@@ -174,10 +176,96 @@ var minimizeTheDifference = function(mat, target) {
 };
 ```
 
+### Go
+
+> 源码：[1981 Minimize the Difference Between Target and Chosen Elements.go](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/description/
+
+func minimizeTheDifference(mat [][]int, target int) int {
+	f := []int{1}
+	for _, row := range mat {
+		mx := slices.Max(row)
+		g := make([]int, len(f)+mx)
+		for _, x := range row {
+			for j := x; j < len(f)+x; j++ {
+				g[j] |= f[j-x]
+			}
+		}
+		f = g
+	}
+	ans := 1 << 30
+	for j, v := range f {
+		if v == 1 {
+			ans = min(ans, abs(j-target))
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1981 Minimize the Difference Between Target and Chosen Elements.rs](./1981%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/description/
+
+use std::collections::HashSet;
+use std::mem;
+
+impl Solution {
+    pub fn minimize_the_difference(mat: Vec<Vec<i32>>, target: i32) -> i32 {
+        let target = target as u16;
+        let mut cache = HashSet::from([0]);
+        let mut temp = HashSet::new();
+
+        for row in mat {
+            let iter = row.iter().map(|&value| value as u16);
+            let mut min_not_less = u16::MAX;
+
+            for &current in &cache {
+                for value in iter.clone() {
+                    let next = current + value;
+
+                    if next < target {
+                        temp.insert(next);
+                    } else {
+                        min_not_less = min_not_less.min(next);
+                    }
+                }
+            }
+
+            if min_not_less != u16::MAX {
+                temp.insert(min_not_less);
+            }
+
+            mem::swap(&mut cache, &mut temp);
+            temp.clear();
+        }
+
+        i32::from(
+            cache
+                .iter()
+                .fold(u16::MAX, |min, value| min.min(value.abs_diff(target))),
+        )
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1981](https://leetcode.cn/problems/minimize-the-difference-between-target-and-chosen-elements/description/) · [LeetCode #1981](https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/description/)。

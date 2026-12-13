@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Concurrency` | **标签**：`多线程`
 >
-> [力扣中文题面](https://leetcode.cn/problems/building-h2o/description/) · [LeetCode 英文题面](https://leetcode.com/problems/building-h2o/description/) · [源码文件](./1117%20Building%20H2O.py)
+> [力扣中文题面](https://leetcode.cn/problems/building-h2o/description/) · [LeetCode 英文题面](https://leetcode.com/problems/building-h2o/description/) | 源码：[Python](./1117%20Building%20H2O.py)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[1117 Building H2O.py](./1117%20Building%20H2O.py)
 
 ```python
@@ -117,5 +119,5 @@ class H2O:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1117](https://leetcode.cn/problems/building-h2o/description/) · [LeetCode #1117](https://leetcode.com/problems/building-h2o/description/)。

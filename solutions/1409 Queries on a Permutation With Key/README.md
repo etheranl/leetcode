@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/queries-on-a-permutation-with-key/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-on-a-permutation-with-key/description/) · [源码文件](./1409%20Queries%20on%20a%20Permutation%20With%20Key.js)
+> [力扣中文题面](https://leetcode.cn/problems/queries-on-a-permutation-with-key/description/) · [LeetCode 英文题面](https://leetcode.com/problems/queries-on-a-permutation-with-key/description/) | 源码：[JavaScript](./1409%20Queries%20on%20a%20Permutation%20With%20Key.js) · [Go](./1409%20Queries%20on%20a%20Permutation%20With%20Key.go) · [Rust](./1409%20Queries%20on%20a%20Permutation%20With%20Key.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1409 Queries on a Permutation With Key.js](./1409%20Queries%20on%20a%20Permutation%20With%20Key.js)
 
 ```javascript
@@ -120,9 +122,97 @@ function processQueries(queries, m) {
 }
 ```
 
+### Go
+
+> 源码：[1409 Queries on a Permutation With Key.go](./1409%20Queries%20on%20a%20Permutation%20With%20Key.go)
+
+```go
+// @desc see:https://leetcode.com/problems/queries-on-a-permutation-with-key/description/
+
+func processQueries(queries []int, m int) []int {
+	p := make([]int, m)
+	for i := range p {
+		p[i] = i + 1
+	}
+	ans := []int{}
+	for _, v := range queries {
+		j := 0
+		for i := range p {
+			if p[i] == v {
+				j = i
+				break
+			}
+		}
+		ans = append(ans, j)
+		p = append(p[:j], p[j+1:]...)
+		p = append([]int{v}, p...)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1409 Queries on a Permutation With Key.rs](./1409%20Queries%20on%20a%20Permutation%20With%20Key.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/queries-on-a-permutation-with-key/description/
+
+impl Solution {
+    fn add(tree: &mut [u16], mut index: usize, diff: u16) {
+        while let Some(value) = tree.get_mut(index) {
+            *value = value.wrapping_add(diff);
+            index |= index + 1;
+        }
+    }
+
+    fn sum_less_than(tree: &[u16], mut x: usize) -> u16 {
+        let mut result = 0;
+
+        while let Some(&value) = tree.get(x.wrapping_sub(1)) {
+            result += value;
+            x &= x - 1;
+        }
+
+        result
+    }
+
+    pub fn process_queries(queries: Vec<i32>, m: i32) -> Vec<i32> {
+        let mut queries = queries;
+        let n = queries.len();
+        let m = m.cast_unsigned() as usize;
+        let mut buffer = vec![0; n + m * 2].into_boxed_slice();
+        let (value_indices, tree) = buffer.split_at_mut(m);
+
+        for (index, slot) in (n + 1..).zip(&mut *value_indices) {
+            Self::add(tree, index, 1);
+            *slot = index as _;
+        }
+
+        let mut new_index = n;
+
+        for slot in &mut queries {
+            let query_index_in_tree = &mut value_indices[slot.cast_unsigned() as usize - 1];
+
+            *slot = i32::from(Self::sum_less_than(tree, usize::from(*query_index_in_tree)));
+
+            Self::add(tree, usize::from(*query_index_in_tree), u16::MAX);
+            Self::add(tree, new_index, 1);
+
+            *query_index_in_tree = new_index as _;
+
+            new_index -= 1;
+        }
+
+        queries
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1409](https://leetcode.cn/problems/queries-on-a-permutation-with-key/description/) · [LeetCode #1409](https://leetcode.com/problems/queries-on-a-permutation-with-key/description/)。

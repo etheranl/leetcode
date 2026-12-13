@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/roman-to-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/roman-to-integer/description/) · [源码文件](./13%20Roman%20to%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/roman-to-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/roman-to-integer/description/) | 源码：[JavaScript](./13%20Roman%20to%20Integer.js) · [Go](./13%20Roman%20to%20Integer.go) · [Rust](./13%20Roman%20to%20Integer.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[13 Roman to Integer.js](./13%20Roman%20to%20Integer.js)
 
 ```javascript
@@ -146,9 +148,69 @@ var romanToInt = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[13 Roman to Integer.go](./13%20Roman%20to%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/roman-to-integer/description/
+
+func romanToInt(s string) (ans int) {
+	d := map[byte]int{'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
+	for i := 0; i < len(s)-1; i++ {
+		if d[s[i]] < d[s[i+1]] {
+			ans -= d[s[i]]
+		} else {
+			ans += d[s[i]]
+		}
+	}
+	ans += d[s[len(s)-1]]
+	return
+}
+```
+
+### Rust
+
+> 源码：[13 Roman to Integer.rs](./13%20Roman%20to%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/roman-to-integer/description/
+
+impl Solution {
+    pub fn roman_to_int(s: String) -> i32 {
+        let d = vec![
+            ('I', 1),
+            ('V', 5),
+            ('X', 10),
+            ('L', 50),
+            ('C', 100),
+            ('D', 500),
+            ('M', 1000),
+        ]
+        .into_iter()
+        .collect::<std::collections::HashMap<_, _>>();
+
+        let s: Vec<char> = s.chars().collect();
+        let mut ans = 0;
+        let len = s.len();
+
+        for i in 0..len - 1 {
+            if d[&s[i]] < d[&s[i + 1]] {
+                ans -= d[&s[i]];
+            } else {
+                ans += d[&s[i]];
+            }
+        }
+
+        ans += d[&s[len - 1]];
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #13](https://leetcode.cn/problems/roman-to-integer/description/) · [LeetCode #13](https://leetcode.com/problems/roman-to-integer/description/)。

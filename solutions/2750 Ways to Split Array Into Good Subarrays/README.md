@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ways-to-split-array-into-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-split-array-into-good-subarrays/description/) · [源码文件](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/ways-to-split-array-into-good-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ways-to-split-array-into-good-subarrays/description/) | 源码：[JavaScript](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.js) · [Go](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.go) · [Rust](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2750 Ways to Split Array Into Good Subarrays.js](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.js)
 
 ```javascript
@@ -119,9 +121,50 @@ function numberOfGoodSubarraySplits(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2750 Ways to Split Array Into Good Subarrays.go](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ways-to-split-array-into-good-subarrays/description/
+
+func numberOfGoodSubarraySplits(nums []int) int {
+	const mod int = 1e9 + 7
+	ans, j := 1, -1
+	for i, x := range nums {
+		if x == 0 {
+			continue
+		}
+		if j > -1 {
+			ans = ans * (i - j) % mod
+		}
+		j = i
+	}
+	if j == -1 {
+		return 0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2750 Ways to Split Array Into Good Subarrays.rs](./2750%20Ways%20to%20Split%20Array%20Into%20Good%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ways-to-split-array-into-good-subarrays/description/
+
+impl Solution {
+    pub fn number_of_good_subarray_splits(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2750](https://leetcode.cn/problems/ways-to-split-array-into-good-subarrays/description/) · [LeetCode #2750](https://leetcode.com/problems/ways-to-split-array-into-good-subarrays/description/)。

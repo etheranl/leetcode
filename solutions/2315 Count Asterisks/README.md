@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-asterisks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-asterisks/description/) · [源码文件](./2315%20Count%20Asterisks.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-asterisks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-asterisks/description/) | 源码：[JavaScript](./2315%20Count%20Asterisks.js) · [Go](./2315%20Count%20Asterisks.go) · [Rust](./2315%20Count%20Asterisks.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2315 Count Asterisks.js](./2315%20Count%20Asterisks.js)
 
 ```javascript
@@ -123,9 +125,52 @@ function countAsterisks(s) {
 }
 ```
 
+### Go
+
+> 源码：[2315 Count Asterisks.go](./2315%20Count%20Asterisks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-asterisks/description/
+
+func countAsterisks(s string) (ans int) {
+	ok := 1
+	for _, c := range s {
+		if c == '*' {
+			ans += ok
+		} else if c == '|' {
+			ok ^= 1
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2315 Count Asterisks.rs](./2315%20Count%20Asterisks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-asterisks/description/
+
+impl Solution {
+    pub fn count_asterisks(s: String) -> i32 {
+        let mut ans = 0;
+        let mut ok = 1;
+        for &c in s.as_bytes() {
+            if c == b'*' {
+                ans += ok;
+            } else if c == b'|' {
+                ok ^= 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2315](https://leetcode.cn/problems/count-asterisks/description/) · [LeetCode #2315](https://leetcode.com/problems/count-asterisks/description/)。

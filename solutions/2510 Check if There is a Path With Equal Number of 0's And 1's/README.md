@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/) · [源码文件](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/) | 源码：[JavaScript](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.js) · [Go](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.go) · [Rust](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2510 Check if There is a Path With Equal Number of 0's And 1's.js](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.js)
 
 ```javascript
@@ -138,10 +140,115 @@ var isThereAPath = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[2510 Check if There is a Path With Equal Number of 0's And 1's.go](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/
+
+func isThereAPath(grid [][]int) bool {
+	m, n := len(grid), len(grid[0])
+	s := m + n - 1
+	if s%2 == 1 {
+		return false
+	}
+	s >>= 1
+	f := [100][100][200]int{}
+	var dfs func(i, j, k int) bool
+	dfs = func(i, j, k int) bool {
+		if i >= m || j >= n {
+			return false
+		}
+		k += grid[i][j]
+		if f[i][j][k] != 0 {
+			return f[i][j][k] == 1
+		}
+		f[i][j][k] = 2
+		if k > s || i+j+1-k > s {
+			return false
+		}
+		if i == m-1 && j == n-1 {
+			return k == s
+		}
+		res := dfs(i+1, j, k) || dfs(i, j+1, k)
+		if res {
+			f[i][j][k] = 1
+		}
+		return res
+	}
+	return dfs(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[2510 Check if There is a Path With Equal Number of 0's And 1's.rs](./2510%20Check%20if%20There%20is%20a%20Path%20With%20Equal%20Number%20of%200's%20And%201's.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/
+
+impl Solution {
+    pub fn is_there_a_path(grid: Vec<Vec<i32>>) -> bool {
+        let m = grid.len();
+        let n = grid[0].len();
+        let total = m + n - 1;
+        if total % 2 == 1 {
+            return false;
+        }
+        let s = total >> 1;
+        let stride_k = s + 1;
+        let stride_j = n * stride_k;
+        let mut f = vec![0u8; m * stride_j];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            k: usize,
+            m: usize,
+            n: usize,
+            s: usize,
+            stride_j: usize,
+            stride_k: usize,
+            grid: &[Vec<i32>],
+            f: &mut [u8],
+        ) -> bool {
+            if i >= m || j >= n {
+                return false;
+            }
+            let k = k + grid[i][j] as usize;
+            if k > s || i + j + 1 - k > s {
+                return false;
+            }
+            let idx = i * stride_j + j * stride_k + k;
+            if f[idx] != 0 {
+                return f[idx] == 1;
+            }
+            f[idx] = 2;
+            if i == m - 1 && j == n - 1 {
+                let res = k == s;
+                if res {
+                    f[idx] = 1;
+                }
+                return res;
+            }
+            let res = dfs(i + 1, j, k, m, n, s, stride_j, stride_k, grid, f)
+                || dfs(i, j + 1, k, m, n, s, stride_j, stride_k, grid, f);
+            if res {
+                f[idx] = 1;
+            }
+            res
+        }
+
+        dfs(0, 0, 0, m, n, s, stride_j, stride_k, &grid, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2510](https://leetcode.cn/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/) · [LeetCode #2510](https://leetcode.com/problems/check-if-there-is-a-path-with-equal-number-of-0s-and-1s/description/)。

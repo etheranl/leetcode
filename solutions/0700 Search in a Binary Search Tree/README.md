@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-in-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-a-binary-search-tree/description/) · [源码文件](./700%20Search%20in%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-in-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-a-binary-search-tree/description/) | 源码：[JavaScript](./700%20Search%20in%20a%20Binary%20Search%20Tree.js) · [Go](./700%20Search%20in%20a%20Binary%20Search%20Tree.go) · [Rust](./700%20Search%20in%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[700 Search in a Binary Search Tree.js](./700%20Search%20in%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -118,9 +120,70 @@ function searchBST(root, val) {
 }
 ```
 
+### Go
+
+> 源码：[700 Search in a Binary Search Tree.go](./700%20Search%20in%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-in-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+ func searchBST(root *TreeNode, val int) *TreeNode {
+    if root == nil || root.Val == val {
+        return root
+    }
+    if root.Val > val {
+        return searchBST(root.Left, val)
+    }
+    return searchBST(root.Right, val)
+}
+```
+
+### Rust
+
+> 源码：[700 Search in a Binary Search Tree.rs](./700%20Search%20in%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-in-a-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::cmp::Ordering;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn search_bst(root: Option<Rc<RefCell<TreeNode>>>, val: i32) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut node = root;
+
+        while let Some(node_rc) = node {
+            let node_ref = node_rc.borrow();
+
+            node = match val.cmp(&node_ref.val) {
+                Ordering::Less => node_ref.left.clone(),
+                Ordering::Equal => {
+                    drop(node_ref);
+
+                    return Some(node_rc);
+                }
+                Ordering::Greater => node_ref.right.clone(),
+            };
+        }
+
+        None
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #700](https://leetcode.cn/problems/search-in-a-binary-search-tree/description/) · [LeetCode #700](https://leetcode.com/problems/search-in-a-binary-search-tree/description/)。

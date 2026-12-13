@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-beautiful/description/) · [源码文件](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-the-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-the-array-beautiful/description/) | 源码：[JavaScript](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.js) · [Go](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.go) · [Rust](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3717 Minimum Operations to Make the Array Beautiful.js](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.js)
 
 ```javascript
@@ -123,9 +125,86 @@ function minOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3717 Minimum Operations to Make the Array Beautiful.go](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-beautiful/description/
+
+func minOperations(nums []int) int {
+	f := map[int]int{nums[0]: 0}
+
+	for i := 1; i < len(nums); i++ {
+		x := nums[i]
+		g := make(map[int]int)
+		for pre, s := range f {
+			cur := (x + pre - 1) / pre * pre
+			for cur <= 100 {
+				val := s + (cur - x)
+				if old, ok := g[cur]; !ok || old > val {
+					g[cur] = val
+				}
+				cur += pre
+			}
+		}
+		f = g
+	}
+
+	ans := math.MaxInt32
+	for _, v := range f {
+		ans = min(ans, v)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3717 Minimum Operations to Make the Array Beautiful.rs](./3717%20Minimum%20Operations%20to%20Make%20the%20Array%20Beautiful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-the-array-beautiful/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>) -> i32 {
+        let mut f: HashMap<i32, i32> = HashMap::new();
+        f.insert(nums[0], 0);
+
+        for i in 1..nums.len() {
+            let x = nums[i];
+            let mut g: HashMap<i32, i32> = HashMap::new();
+
+            for (&pre, &s) in f.iter() {
+                let mut cur = ((x + pre - 1) / pre) * pre;
+                while cur <= 100 {
+                    let val = s + (cur - x);
+                    match g.get(&cur) {
+                        None => {
+                            g.insert(cur, val);
+                        }
+                        Some(&old) => {
+                            if val < old {
+                                g.insert(cur, val);
+                            }
+                        }
+                    }
+                    cur += pre;
+                }
+            }
+            f = g;
+        }
+
+        *f.values().min().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3717](https://leetcode.cn/problems/minimum-operations-to-make-the-array-beautiful/description/) · [LeetCode #3717](https://leetcode.com/problems/minimum-operations-to-make-the-array-beautiful/description/)。

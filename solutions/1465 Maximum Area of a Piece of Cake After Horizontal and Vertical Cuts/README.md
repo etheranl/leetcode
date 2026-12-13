@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/) · [源码文件](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/) | 源码：[JavaScript](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.js) · [Go](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.go) · [Rust](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1465 Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts.js](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.js)
 
 ```javascript
@@ -132,9 +134,80 @@ function maxArea(h, w, horizontalCuts, verticalCuts) {
 }
 ```
 
+### Go
+
+> 源码：[1465 Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts.go](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/
+
+func maxArea(h int, w int, horizontalCuts []int, verticalCuts []int) int {
+	horizontalCuts = append(horizontalCuts, []int{0, h}...)
+	verticalCuts = append(verticalCuts, []int{0, w}...)
+	sort.Ints(horizontalCuts)
+	sort.Ints(verticalCuts)
+	x, y := 0, 0
+	const mod int = 1e9 + 7
+	for i := 1; i < len(horizontalCuts); i++ {
+		x = max(x, horizontalCuts[i]-horizontalCuts[i-1])
+	}
+	for i := 1; i < len(verticalCuts); i++ {
+		y = max(y, verticalCuts[i]-verticalCuts[i-1])
+	}
+	return (x * y) % mod
+}
+```
+
+### Rust
+
+> 源码：[1465 Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts.rs](./1465%20Maximum%20Area%20of%20a%20Piece%20of%20Cake%20After%20Horizontal%20and%20Vertical%20Cuts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/
+
+impl Solution {
+    pub fn max_area(
+        h: i32,
+        w: i32,
+        mut horizontal_cuts: Vec<i32>,
+        mut vertical_cuts: Vec<i32>,
+    ) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        horizontal_cuts.sort();
+        vertical_cuts.sort();
+
+        let m = horizontal_cuts.len();
+        let n = vertical_cuts.len();
+
+        let mut x = i64::max(
+            horizontal_cuts[0] as i64,
+            (h as i64) - (horizontal_cuts[m - 1] as i64),
+        );
+        let mut y = i64::max(
+            vertical_cuts[0] as i64,
+            (w as i64) - (vertical_cuts[n - 1] as i64),
+        );
+
+        for i in 1..m {
+            x = i64::max(
+                x,
+                (horizontal_cuts[i] as i64) - (horizontal_cuts[i - 1] as i64),
+            );
+        }
+
+        for i in 1..n {
+            y = i64::max(y, (vertical_cuts[i] as i64) - (vertical_cuts[i - 1] as i64));
+        }
+
+        ((x * y) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1465](https://leetcode.cn/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/) · [LeetCode #1465](https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/description/)。

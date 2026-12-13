@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-v/description/) · [源码文件](./1340%20Jump%20Game%20V.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-v/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-v/description/) | 源码：[JavaScript](./1340%20Jump%20Game%20V.js) · [Go](./1340%20Jump%20Game%20V.go) · [Rust](./1340%20Jump%20Game%20V.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1340 Jump Game V.js](./1340%20Jump%20Game%20V.js)
 
 ```javascript
@@ -155,9 +157,92 @@ function maxJumps(arr, d) {
 }
 ```
 
+### Go
+
+> 源码：[1340 Jump Game V.go](./1340%20Jump%20Game%20V.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-v/description/
+
+func maxJumps(arr []int, d int) (ans int) {
+	n := len(arr)
+	f := make([]int, n)
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if f[i] != 0 {
+			return f[i]
+		}
+		ans := 1
+		for j := i - 1; j >= 0; j-- {
+			if i-j > d || arr[j] >= arr[i] {
+				break
+			}
+			ans = max(ans, 1+dfs(j))
+		}
+		for j := i + 1; j < n; j++ {
+			if j-i > d || arr[j] >= arr[i] {
+				break
+			}
+			ans = max(ans, 1+dfs(j))
+		}
+		f[i] = ans
+		return ans
+	}
+	for i := 0; i < n; i++ {
+		ans = max(ans, dfs(i))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1340 Jump Game V.rs](./1340%20Jump%20Game%20V.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-v/description/
+
+impl Solution {
+    pub fn max_jumps(arr: Vec<i32>, d: i32) -> i32 {
+        fn dfs(i: usize, n: usize, d: usize, arr: &[i32], f: &mut Vec<i32>) -> i32 {
+            if f[i] != 0 {
+                return f[i];
+            }
+            let mut ans = 1;
+            let mut j = (i as isize) - 1;
+            while j >= 0 {
+                if i - (j as usize) > d || arr[j as usize] >= arr[i] {
+                    break;
+                }
+                ans = ans.max(1 + dfs(j as usize, n, d, arr, f));
+                j -= 1;
+            }
+            j = (i as isize) + 1;
+            while (j as usize) < n {
+                if j as usize - i > d || arr[j as usize] >= arr[i] {
+                    break;
+                }
+                ans = ans.max(1 + dfs(j as usize, n, d, arr, f));
+                j += 1;
+            }
+            f[i] = ans;
+            ans
+        }
+        let n = arr.len();
+        let d = d as usize;
+        let mut f = vec![0; n];
+        let mut ans = 0;
+        for i in 0..n {
+            ans = ans.max(dfs(i, n, d, &arr, &mut f));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1340](https://leetcode.cn/problems/jump-game-v/description/) · [LeetCode #1340](https://leetcode.com/problems/jump-game-v/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/) · [源码文件](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/) | 源码：[JavaScript](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.js) · [Go](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.go) · [Rust](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4066 Maximum Equal Adjacent Pairs After at Most One Replacement.js](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.js)
 
 ```javascript
@@ -180,9 +182,77 @@ function maxEqualAdjacentPairs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4066 Maximum Equal Adjacent Pairs After at Most One Replacement.go](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/
+
+func maxEqualAdjacentPairs(nums []int) int {
+	cnt := map[int64]int{}
+	ans, mx := 0, 0
+
+	for i := 0; i+1 < len(nums); i++ {
+		x, y := nums[i], nums[i+1]
+		if x == y {
+			ans++
+		} else {
+			if x > y {
+				x, y = y, x
+			}
+			key := int64(x)<<30 | int64(y)
+			cnt[key]++
+			if cnt[key] > mx {
+				mx = cnt[key]
+			}
+		}
+	}
+	ans += mx
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4066 Maximum Equal Adjacent Pairs After at Most One Replacement.rs](./4066%20Maximum%20Equal%20Adjacent%20Pairs%20After%20at%20Most%20One%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_equal_adjacent_pairs(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut counts = HashMap::<_, u32>::new();
+        let mut equal_pairs = 0;
+        let mut max_diff_pairs = 0;
+
+        for &[x, y] in nums.array_windows::<2>() {
+            let pair = match x.cmp(&y) {
+                Ordering::Less => (x, y),
+                Ordering::Equal => {
+                    equal_pairs += 1;
+
+                    continue;
+                }
+                Ordering::Greater => (y, x),
+            };
+
+            max_diff_pairs = max_diff_pairs.max(*counts.entry(pair).and_modify(|count| *count += 1).or_insert(1));
+        }
+
+        (equal_pairs + max_diff_pairs).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4066](https://leetcode.cn/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/) · [LeetCode #4066](https://leetcode.com/problems/maximum-equal-adjacent-pairs-after-at-most-one-replacement/description/)。

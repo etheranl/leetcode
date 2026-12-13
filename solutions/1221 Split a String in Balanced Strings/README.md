@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-a-string-in-balanced-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-string-in-balanced-strings/description/) · [源码文件](./1221%20Split%20a%20String%20in%20Balanced%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-a-string-in-balanced-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-string-in-balanced-strings/description/) | 源码：[JavaScript](./1221%20Split%20a%20String%20in%20Balanced%20Strings.js) · [Go](./1221%20Split%20a%20String%20in%20Balanced%20Strings.go) · [Rust](./1221%20Split%20a%20String%20in%20Balanced%20Strings.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1221 Split a String in Balanced Strings.js](./1221%20Split%20a%20String%20in%20Balanced%20Strings.js)
 
 ```javascript
@@ -128,9 +130,62 @@ var balancedStringSplit = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1221 Split a String in Balanced Strings.go](./1221%20Split%20a%20String%20in%20Balanced%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-a-string-in-balanced-strings/description/
+
+func balancedStringSplit(s string) int {
+	ans, l := 0, 0
+	for _, c := range s {
+		if c == 'L' {
+			l++
+		} else {
+			l--
+		}
+		if l == 0 {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1221 Split a String in Balanced Strings.rs](./1221%20Split%20a%20String%20in%20Balanced%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-a-string-in-balanced-strings/description/
+
+impl Solution {
+    pub fn balanced_string_split(s: String) -> i32 {
+        let mut result = 0;
+        let mut sum = 0;
+
+        for c in s.bytes() {
+            if c == b'L' {
+                sum -= 1;
+            } else {
+                sum += 1;
+            }
+
+            if sum == 0 {
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1221](https://leetcode.cn/problems/split-a-string-in-balanced-strings/description/) · [LeetCode #1221](https://leetcode.com/problems/split-a-string-in-balanced-strings/description/)。

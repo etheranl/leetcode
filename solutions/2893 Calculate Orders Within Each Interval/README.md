@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-orders-within-each-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-orders-within-each-interval/description/) · [源码文件](./2893%20Calculate%20Orders%20Within%20Each%20Interval.sql)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-orders-within-each-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-orders-within-each-interval/description/) | 源码：[SQL](./2893%20Calculate%20Orders%20Within%20Each%20Interval.sql)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2893 Calculate Orders Within Each Interval.sql](./2893%20Calculate%20Orders%20Within%20Each%20Interval.sql)
 
 ```sql
@@ -115,5 +117,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2893](https://leetcode.cn/problems/calculate-orders-within-each-interval/description/) · [LeetCode #2893](https://leetcode.com/problems/calculate-orders-within-each-interval/description/)。

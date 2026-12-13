@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`队列`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-maximum-mex-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-maximum-mex-array/description/) · [源码文件](./3948%20Lexicographically%20Maximum%20MEX%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-maximum-mex-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-maximum-mex-array/description/) | 源码：[JavaScript](./3948%20Lexicographically%20Maximum%20MEX%20Array.js) · [Go](./3948%20Lexicographically%20Maximum%20MEX%20Array.go) · [Rust](./3948%20Lexicographically%20Maximum%20MEX%20Array.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3948 Lexicographically Maximum MEX Array.js](./3948%20Lexicographically%20Maximum%20MEX%20Array.js)
 
 ```javascript
@@ -164,10 +166,96 @@ var maximumMEX = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3948 Lexicographically Maximum MEX Array.go](./3948%20Lexicographically%20Maximum%20MEX%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-maximum-mex-array/description/
+
+func maximumMEX(nums []int) (ans []int) {
+	n := len(nums)
+	// mex 最大是 n，>= n 的数无需考虑
+	pos := make([][]int, n+1) // n 作为哨兵
+	for i, x := range nums {
+		if x < n {
+			pos[x] = append(pos[x], i)
+		}
+	}
+
+	for i := 0; i < n; i++ {
+		start := i // 这一段的起点
+		// 枚举这一段的 mex，越大越好（字典序越大）
+		mex := 0
+		for ; ; mex++ {
+			// 清理在 start 之前的下标
+			for len(pos[mex]) > 0 && pos[mex][0] < start {
+				pos[mex] = pos[mex][1:]
+			}
+			if len(pos[mex]) == 0 {
+				break
+			}
+			// 这一段包含剩余元素中的最左边的 mex
+			i = max(i, pos[mex][0])
+		}
+		ans = append(ans, mex)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3948 Lexicographically Maximum MEX Array.rs](./3948%20Lexicographically%20Maximum%20MEX%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-maximum-mex-array/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn maximum_mex(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut pos = vec![VecDeque::new(); n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            if x >= 0 && (x as usize) < n {
+                pos[x as usize].push_back(i);
+            }
+        }
+
+        let mut ans = Vec::new();
+        let mut i = 0;
+        while i < n {
+            let start = i;
+            let mut mex = 0;
+            loop {
+                while let Some(&p) = pos[mex].front() {
+                    if p < start {
+                        pos[mex].pop_front();
+                    } else {
+                        break;
+                    }
+                }
+                if let Some(&p) = pos[mex].front() {
+                    i = i.max(p);
+                    mex += 1;
+                } else {
+                    break;
+                }
+            }
+            ans.push(mex as i32);
+            i += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3948](https://leetcode.cn/problems/lexicographically-maximum-mex-array/description/) · [LeetCode #3948](https://leetcode.com/problems/lexicographically-maximum-mex-array/description/)。

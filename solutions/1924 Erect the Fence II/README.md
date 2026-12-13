@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`、`最小圆覆盖`
 >
-> [力扣中文题面](https://leetcode.cn/problems/erect-the-fence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/erect-the-fence-ii/description/) · [源码文件](./1924%20Erect%20the%20Fence%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/erect-the-fence-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/erect-the-fence-ii/description/) | 源码：[JavaScript](./1924%20Erect%20the%20Fence%20II.js) · [Go](./1924%20Erect%20the%20Fence%20II.go) · [Rust](./1924%20Erect%20the%20Fence%20II.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1924 Erect the Fence II.js](./1924%20Erect%20the%20Fence%20II.js)
 
 ```javascript
@@ -166,10 +168,186 @@ var outerTrees = function(trees) {
 };
 ```
 
+### Go
+
+> 源码：[1924 Erect the Fence II.go](./1924%20Erect%20the%20Fence%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/erect-the-fence-ii/description/
+
+import (
+	"math"
+	"math/rand"
+)
+
+func outerTrees(trees [][]int) []float64 {
+	n := len(trees)
+	if n == 1 {
+		return []float64{float64(trees[0][0]), float64(trees[0][1]), 0}
+	}
+
+	pts := make([][2]float64, n)
+	for i, t := range trees {
+		pts[i] = [2]float64{float64(t[0]), float64(t[1])}
+	}
+	rand.Shuffle(n, func(i, j int) {
+		pts[i], pts[j] = pts[j], pts[i]
+	})
+
+	distance := func(p1, p2 [2]float64) float64 {
+		dx := p1[0] - p2[0]
+		dy := p1[1] - p2[1]
+		return math.Sqrt(dx*dx + dy*dy)
+	}
+
+	circleFromTwo := func(p1, p2 [2]float64) [3]float64 {
+		return [3]float64{(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, distance(p1, p2) / 2}
+	}
+
+	circleFromThree := func(p1, p2, p3 [2]float64) [3]float64 {
+		x1, y1 := p1[0], p1[1]
+		x2, y2 := p2[0], p2[1]
+		x3, y3 := p3[0], p3[1]
+		d := 2 * (x1*(y2-y3) + x2*(y3-y1) + x3*(y1-y2))
+		if math.Abs(d) < 1e-10 {
+			c12 := circleFromTwo(p1, p2)
+			c13 := circleFromTwo(p1, p3)
+			c23 := circleFromTwo(p2, p3)
+			best := c12
+			if c13[2] > best[2] {
+				best = c13
+			}
+			if c23[2] > best[2] {
+				best = c23
+			}
+			return best
+		}
+		s1 := x1*x1 + y1*y1
+		s2 := x2*x2 + y2*y2
+		s3 := x3*x3 + y3*y3
+		ux := (s1*(y2-y3) + s2*(y3-y1) + s3*(y1-y2)) / d
+		uy := (s1*(x3-x2) + s2*(x1-x3) + s3*(x2-x1)) / d
+		return [3]float64{ux, uy, distance([2]float64{ux, uy}, p1)}
+	}
+
+	isInside := func(p [2]float64, c [3]float64) bool {
+		return distance(p, [2]float64{c[0], c[1]}) <= c[2]+1e-7
+	}
+
+	var welzl func(points [][2]float64, boundary [][2]float64) [3]float64
+	welzl = func(points [][2]float64, boundary [][2]float64) [3]float64 {
+		if len(boundary) == 3 || len(points) == 0 {
+			switch len(boundary) {
+			case 0:
+				return [3]float64{0, 0, 0}
+			case 1:
+				return [3]float64{boundary[0][0], boundary[0][1], 0}
+			case 2:
+				return circleFromTwo(boundary[0], boundary[1])
+			default:
+				return circleFromThree(boundary[0], boundary[1], boundary[2])
+			}
+		}
+		p := points[0]
+		c := welzl(points[1:], boundary)
+		if isInside(p, c) {
+			return c
+		}
+		nextBoundary := make([][2]float64, len(boundary)+1)
+		copy(nextBoundary, boundary)
+		nextBoundary[len(boundary)] = p
+		return welzl(points[1:], nextBoundary)
+	}
+
+	res := welzl(pts, nil)
+	return []float64{res[0], res[1], res[2]}
+}
+```
+
+### Rust
+
+> 源码：[1924 Erect the Fence II.rs](./1924%20Erect%20the%20Fence%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/erect-the-fence-ii/description/
+
+impl Solution {
+    pub fn outer_trees(trees: Vec<Vec<i32>>) -> Vec<f64> {
+        #[inline]
+        fn dist(a: [f64; 2], b: [f64; 2]) -> f64 {
+            (a[0] - b[0]).hypot(a[1] - b[1])
+        }
+
+        #[inline]
+        fn in_circle(p: [f64; 2], c: [f64; 3]) -> bool {
+            dist(p, [c[0], c[1]]) <= c[2] + 1e-9
+        }
+
+        #[inline]
+        fn circle_two(a: [f64; 2], b: [f64; 2]) -> [f64; 3] {
+            [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, dist(a, b) * 0.5]
+        }
+
+        fn circle_three(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> [f64; 3] {
+            let (x1, y1) = (a[0], a[1]);
+            let (x2, y2) = (b[0], b[1]);
+            let (x3, y3) = (c[0], c[1]);
+            let d = 2.0 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+            if d.abs() < 1e-12 {
+                let c1 = circle_two(a, b);
+                let c2 = circle_two(b, c);
+                let c3 = circle_two(a, c);
+                return [c1, c2, c3]
+                    .into_iter()
+                    .max_by(|u, v| u[2].total_cmp(&v[2]))
+                    .unwrap();
+            }
+            let a2 = x1 * x1 + y1 * y1;
+            let b2 = x2 * x2 + y2 * y2;
+            let c2 = x3 * x3 + y3 * y3;
+            let ux = (a2 * (y2 - y3) + b2 * (y3 - y1) + c2 * (y1 - y2)) / d;
+            let uy = (a2 * (x3 - x2) + b2 * (x1 - x3) + c2 * (x2 - x1)) / d;
+            [ux, uy, dist([ux, uy], a)]
+        }
+
+        let mut pts: Vec<[f64; 2]> = trees
+            .into_iter()
+            .map(|t| [t[0] as f64, t[1] as f64])
+            .collect();
+        let mut rng: u64 = 0x9e37_79b9_7f4a_7c15;
+        for i in (1..pts.len()).rev() {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            let j = (rng as usize) % (i + 1);
+            pts.swap(i, j);
+        }
+
+        let mut c = [pts[0][0], pts[0][1], 0.0];
+        for i in 1..pts.len() {
+            if !in_circle(pts[i], c) {
+                c = [pts[i][0], pts[i][1], 0.0];
+                for j in 0..i {
+                    if !in_circle(pts[j], c) {
+                        c = circle_two(pts[i], pts[j]);
+                        for k in 0..j {
+                            if !in_circle(pts[k], c) {
+                                c = circle_three(pts[i], pts[j], pts[k]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        c.to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1924](https://leetcode.cn/problems/erect-the-fence-ii/description/) · [LeetCode #1924](https://leetcode.com/problems/erect-the-fence-ii/description/)。

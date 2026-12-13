@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/description/) · [源码文件](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.js)
+> [力扣中文题面](https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/description/) | 源码：[JavaScript](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.js) · [Go](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.go) · [Rust](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1926 Nearest Exit from Entrance in Maze.js](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.js)
 
 ```javascript
@@ -166,9 +168,109 @@ function nearestExit(maze, entrance) {
 }
 ```
 
+### Go
+
+> 源码：[1926 Nearest Exit from Entrance in Maze.go](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/description/
+
+func nearestExit(maze [][]byte, entrance []int) int {
+	m, n := len(maze), len(maze[0])
+	q := [][2]int{{entrance[0], entrance[1]}}
+	maze[entrance[0]][entrance[1]] = '+'
+	dirs := []int{-1, 0, 1, 0, -1}
+	for ans := 1; len(q) > 0; ans++ {
+		for k := len(q); k > 0; k-- {
+			p := q[0]
+			q = q[1:]
+			for l := 0; l < 4; l++ {
+				x, y := p[0]+dirs[l], p[1]+dirs[l+1]
+				if x >= 0 && x < m && y >= 0 && y < n && maze[x][y] == '.' {
+					if x == 0 || x == m-1 || y == 0 || y == n-1 {
+						return ans
+					}
+					q = append(q, [2]int{x, y})
+					maze[x][y] = '+'
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1926 Nearest Exit from Entrance in Maze.rs](./1926%20Nearest%20Exit%20from%20Entrance%20in%20Maze.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn nearest_exit(maze: Vec<Vec<char>>, entrance: Vec<i32>) -> i32 {
+        let mut maze = maze;
+        let [y, x] = entrance.try_into().ok().unwrap();
+        let y = y as u8;
+        let x = x as u8;
+
+        let mut queue = VecDeque::new();
+
+        maze[usize::from(y)][usize::from(x)] = '\0';
+
+        for neighbor in [(y.wrapping_sub(1), x), (y, x.wrapping_sub(1)), (y, x + 1), (y + 1, x)] {
+            if let Some(state) = maze
+                .get_mut(usize::from(neighbor.0))
+                .and_then(|row| row.get_mut(usize::from(neighbor.1)))
+                && *state == '.'
+            {
+                *state = '\0';
+
+                queue.push_back(neighbor);
+            }
+        }
+
+        let mut result = 1;
+
+        while !queue.is_empty() {
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for neighbor in [
+                    (node.0.wrapping_sub(1), node.1),
+                    (node.0, node.1.wrapping_sub(1)),
+                    (node.0, node.1 + 1),
+                    (node.0 + 1, node.1),
+                ] {
+                    if let Some(state) = maze
+                        .get_mut(usize::from(neighbor.0))
+                        .and_then(|row| row.get_mut(usize::from(neighbor.1)))
+                    {
+                        if *state == '.' {
+                            *state = '\0';
+
+                            queue.push_back(neighbor);
+                        }
+                    } else {
+                        return result;
+                    }
+                }
+            }
+
+            result += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1926](https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/description/) · [LeetCode #1926](https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/description/)。

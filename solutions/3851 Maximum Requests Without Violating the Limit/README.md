@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-requests-without-violating-the-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-requests-without-violating-the-limit/description/) · [源码文件](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-requests-without-violating-the-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-requests-without-violating-the-limit/description/) | 源码：[JavaScript](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.js) · [Go](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.go) · [Rust](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3851 Maximum Requests Without Violating the Limit.js](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.js)
 
 ```javascript
@@ -176,9 +178,88 @@ function maxRequests(requests, k, window) {
 }
 ```
 
+### Go
+
+> 源码：[3851 Maximum Requests Without Violating the Limit.go](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-requests-without-violating-the-limit/description/
+
+func maxRequests(requests [][]int, k int, window int) int {
+	g := make(map[int][]int)
+	for _, r := range requests {
+		u, t := r[0], r[1]
+		g[u] = append(g[u], t)
+	}
+	ans := len(requests)
+	for _, ts := range g {
+		sort.Ints(ts)
+		kept := make([]int, 0)
+		for _, t := range ts {
+			for len(kept) > 0 && t-kept[0] > window {
+				kept = kept[1:]
+			}
+			if len(kept) < k {
+				kept = append(kept, t)
+			} else {
+				ans--
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3851 Maximum Requests Without Violating the Limit.rs](./3851%20Maximum%20Requests%20Without%20Violating%20the%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-requests-without-violating-the-limit/description/
+
+use std::collections::{HashMap, VecDeque};
+
+impl Solution {
+    pub fn max_requests(requests: Vec<Vec<i32>>, k: i32, window: i32) -> i32 {
+        let mut g: HashMap<i32, Vec<i32>> = HashMap::new();
+        for r in &requests {
+            let u: i32 = r[0];
+            let t: i32 = r[1];
+            g.entry(u).or_insert_with(Vec::new).push(t);
+        }
+
+        let mut ans: i32 = requests.len() as i32;
+        let mut kept: VecDeque<i32> = VecDeque::new();
+
+        for ts in g.values_mut() {
+            ts.sort();
+            kept.clear();
+
+            for &t in ts.iter() {
+                while let Some(&front) = kept.front() {
+                    if t - front > window {
+                        kept.pop_front();
+                    } else {
+                        break;
+                    }
+                }
+
+                if kept.len() < k as usize {
+                    kept.push_back(t);
+                } else {
+                    ans -= 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3851](https://leetcode.cn/problems/maximum-requests-without-violating-the-limit/description/) · [LeetCode #3851](https://leetcode.com/problems/maximum-requests-without-violating-the-limit/description/)。

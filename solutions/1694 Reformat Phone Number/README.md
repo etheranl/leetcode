@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reformat-phone-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-phone-number/description/) · [源码文件](./1694%20Reformat%20Phone%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/reformat-phone-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reformat-phone-number/description/) | 源码：[JavaScript](./1694%20Reformat%20Phone%20Number.js) · [Go](./1694%20Reformat%20Phone%20Number.go) · [Rust](./1694%20Reformat%20Phone%20Number.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1694 Reformat Phone Number.js](./1694%20Reformat%20Phone%20Number.js)
 
 ```javascript
@@ -163,9 +165,58 @@ function reformatNumber(number) {
 }
 ```
 
+### Go
+
+> 源码：[1694 Reformat Phone Number.go](./1694%20Reformat%20Phone%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reformat-phone-number/description/
+
+func reformatNumber(number string) string {
+	number = strings.ReplaceAll(number, " ", "")
+	number = strings.ReplaceAll(number, "-", "")
+	n := len(number)
+	ans := []string{}
+	for i := 0; i < n/3; i++ {
+		ans = append(ans, number[i*3:i*3+3])
+	}
+	if n%3 == 1 {
+		ans[len(ans)-1] = ans[len(ans)-1][:2]
+		ans = append(ans, number[n-2:])
+	} else if n%3 == 2 {
+		ans = append(ans, number[n-2:])
+	}
+	return strings.Join(ans, "-")
+}
+```
+
+### Rust
+
+> 源码：[1694 Reformat Phone Number.rs](./1694%20Reformat%20Phone%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reformat-phone-number/description/
+
+impl Solution {
+    pub fn reformat_number(number: String) -> String {
+        let cs: Vec<char> = number.chars().filter(|&c| c != ' ' && c != '-').collect();
+        let n = cs.len();
+        cs.iter()
+            .enumerate()
+            .map(|(i, c)| {
+                if ((i + 1) % 3 == 0 && i < n - 2) || (n % 3 == 1 && i == n - 3) {
+                    return c.to_string() + &"-";
+                }
+                c.to_string()
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1694](https://leetcode.cn/problems/reformat-phone-number/description/) · [LeetCode #1694](https://leetcode.com/problems/reformat-phone-number/description/)。

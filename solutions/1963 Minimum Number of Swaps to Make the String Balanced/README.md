@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`双指针`、`字符串`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/) · [源码文件](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/) | 源码：[JavaScript](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.js) · [Go](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.go) · [Rust](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1963 Minimum Number of Swaps to Make the String Balanced.js](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.js)
 
 ```javascript
@@ -142,9 +144,56 @@ function minSwaps(s) {
 }
 ```
 
+### Go
+
+> 源码：[1963 Minimum Number of Swaps to Make the String Balanced.go](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/
+
+func minSwaps(s string) int {
+	x := 0
+	for _, c := range s {
+		if c == '[' {
+			x++
+		} else if x > 0 {
+			x--
+		}
+	}
+	return (x + 1) / 2
+}
+```
+
+### Rust
+
+> 源码：[1963 Minimum Number of Swaps to Make the String Balanced.rs](./1963%20Minimum%20Number%20of%20Swaps%20to%20Make%20the%20String%20Balanced.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/
+
+impl Solution {
+    pub fn min_swaps(s: String) -> i32 {
+        let mut stack = 0_u32;
+
+        for c in s.into_bytes() {
+            stack = stack.wrapping_add(if c == b'[' {
+                1
+            } else if stack == 0 {
+                0
+            } else {
+                u32::MAX
+            });
+        }
+
+        stack.div_ceil(2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1963](https://leetcode.cn/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/) · [LeetCode #1963](https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/description/)。

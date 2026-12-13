@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-unique-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-unique-word-abbreviation/description/) · [源码文件](./411%20Minimum%20Unique%20Word%20Abbreviation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-unique-word-abbreviation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-unique-word-abbreviation/description/) | 源码：[JavaScript](./411%20Minimum%20Unique%20Word%20Abbreviation.js) · [Go](./411%20Minimum%20Unique%20Word%20Abbreviation.go) · [Rust](./411%20Minimum%20Unique%20Word%20Abbreviation.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[411 Minimum Unique Word Abbreviation.js](./411%20Minimum%20Unique%20Word%20Abbreviation.js)
 
 ```javascript
@@ -183,9 +185,186 @@ var minAbbreviation = function(target, dictionary) {
 };
 ```
 
+### Go
+
+> 源码：[411 Minimum Unique Word Abbreviation.go](./411%20Minimum%20Unique%20Word%20Abbreviation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-unique-word-abbreviation/description/
+
+import (
+	"strconv"
+	"strings"
+)
+
+func minAbbreviation(target string, dictionary []string) string {
+	n := len(target)
+	minLength := n
+	result := target
+
+	var validDict []string
+	for _, word := range dictionary {
+		if len(word) == n {
+			validDict = append(validDict, word)
+		}
+	}
+
+	getAbbr := func(mask int) string {
+		var b strings.Builder
+		count := 0
+		for i := 0; i < n; i++ {
+			if mask&(1<<i) != 0 {
+				if count > 0 {
+					b.WriteString(strconv.Itoa(count))
+					count = 0
+				}
+				b.WriteByte(target[i])
+			} else {
+				count++
+			}
+		}
+		if count > 0 {
+			b.WriteString(strconv.Itoa(count))
+		}
+		return b.String()
+	}
+
+	conflicts := func(abbr, word string) bool {
+		i, j := 0, 0
+		for i < len(abbr) && j < len(word) {
+			if abbr[i] == word[j] {
+				i++
+				j++
+			} else if abbr[i] >= '0' && abbr[i] <= '9' {
+				num := 0
+				for i < len(abbr) && abbr[i] >= '0' && abbr[i] <= '9' {
+					num = num*10 + int(abbr[i]-'0')
+					i++
+				}
+				j += num
+			} else {
+				return false
+			}
+		}
+		return i == len(abbr) && j == len(word)
+	}
+
+	for mask := 0; mask < (1 << n); mask++ {
+		abbr := getAbbr(mask)
+		if len(abbr) <= minLength {
+			isValid := true
+			for _, word := range validDict {
+				if conflicts(abbr, word) {
+					isValid = false
+					break
+				}
+			}
+			if isValid {
+				if len(abbr) < minLength {
+					minLength = len(abbr)
+					result = abbr
+				} else if len(abbr) == minLength && abbr < result {
+					result = abbr
+				}
+			}
+		}
+	}
+
+	return result
+}
+```
+
+### Rust
+
+> 源码：[411 Minimum Unique Word Abbreviation.rs](./411%20Minimum%20Unique%20Word%20Abbreviation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-unique-word-abbreviation/description/
+
+impl Solution {
+    pub fn min_abbreviation(target: String, dictionary: Vec<String>) -> String {
+        let n = target.len();
+        let target: Vec<char> = target.chars().collect();
+        let dictionary: Vec<Vec<char>> = dictionary
+            .into_iter()
+            .filter(|s| s.len() == n)
+            .map(|s| s.chars().collect())
+            .collect();
+        let mut mask: u32 = 0;
+        let mut res: u32 = !0;
+        Self::dfs(0, &mut mask, &mut res, &target, &dictionary, n);
+        Self::abbreviate(&target, res, n)
+    }
+
+    fn dfs(
+        start: usize,
+        mask: &mut u32,
+        res: &mut u32,
+        target: &[char],
+        dictionary: &[Vec<char>],
+        n: usize,
+    ) {
+        if start == n {
+            for word in dictionary.iter() {
+                if Self::conflict(target, word, *mask, n) {
+                    return;
+                }
+            }
+            if Self::length(*mask, n) < Self::length(*res, n) {
+                *res = *mask;
+            }
+        } else {
+            Self::dfs(start + 1, mask, res, target, dictionary, n);
+            *mask |= 1 << start;
+            Self::dfs(start + 1, mask, res, target, dictionary, n);
+            *mask &= !(1 << start);
+        }
+    }
+
+    fn conflict(target: &[char], word: &[char], mask: u32, n: usize) -> bool {
+        (0..n).all(|i| mask & 1 << i == 0 || target[i] == word[i])
+    }
+
+    fn abbreviate(target: &[char], mask: u32, n: usize) -> String {
+        let mut i = 0;
+        let mut res = "".to_string();
+        while i < n {
+            if mask & 1 << i == 0 {
+                let mut size = 1;
+                while i + 1 < n && mask & 1 << (i + 1) == 0 {
+                    size += 1;
+                    i += 1;
+                }
+                res.push_str(&size.to_string());
+            } else {
+                res.push(target[i]);
+            }
+            i += 1;
+        }
+        res
+    }
+
+    fn length(mask: u32, n: usize) -> usize {
+        let mut i = 0;
+        let mut res = 0;
+        while i < n {
+            if mask & 1 << i == 0 {
+                while i + 1 < n && mask & 1 << (i + 1) == 0 {
+                    i += 1;
+                }
+            }
+            res += 1;
+            i += 1;
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #411](https://leetcode.cn/problems/minimum-unique-word-abbreviation/description/) · [LeetCode #411](https://leetcode.com/problems/minimum-unique-word-abbreviation/description/)。

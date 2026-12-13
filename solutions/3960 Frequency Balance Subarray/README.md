@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/frequency-balance-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-balance-subarray/description/) · [源码文件](./3960%20Frequency%20Balance%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/frequency-balance-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/frequency-balance-subarray/description/) | 源码：[JavaScript](./3960%20Frequency%20Balance%20Subarray.js) · [Go](./3960%20Frequency%20Balance%20Subarray.go) · [Rust](./3960%20Frequency%20Balance%20Subarray.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3960 Frequency Balance Subarray.js](./3960%20Frequency%20Balance%20Subarray.js)
 
 ```javascript
@@ -170,9 +172,87 @@ function getLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3960 Frequency Balance Subarray.go](./3960%20Frequency%20Balance%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/frequency-balance-subarray/description/
+
+func getLength(nums []int) int {
+	n := len(nums)
+	ans := 1
+	for l := 0; l < n; l++ {
+		cnt := make(map[int]int)
+		freq := make(map[int]int)
+		for r := l; r < n; r++ {
+			x := nums[r]
+			c := cnt[x]
+			if freq[c] > 0 {
+				freq[c]--
+				if freq[c] == 0 {
+					delete(freq, c)
+				}
+			}
+			cnt[x] = c + 1
+			freq[cnt[x]]++
+			cx := cnt[x]
+			if len(cnt) == 1 || (len(freq) == 2 && (freq[cx*2] > 0 || (cx%2 == 0 && freq[cx/2] > 0))) {
+				ans = max(ans, r-l+1)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3960 Frequency Balance Subarray.rs](./3960%20Frequency%20Balance%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/frequency-balance-subarray/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn get_length(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut ans = 1usize;
+        for l in 0..n {
+            let mut cnt: HashMap<i32, usize> = HashMap::new();
+            let mut freq: HashMap<usize, usize> = HashMap::new();
+            for r in l..n {
+                let x = nums[r];
+                let c = *cnt.get(&x).unwrap_or(&0);
+                if c > 0 {
+                    let f = freq.get_mut(&c).unwrap();
+                    *f -= 1;
+                    if *f == 0 {
+                        freq.remove(&c);
+                    }
+                }
+                let cx = c + 1;
+                cnt.insert(x, cx);
+                *freq.entry(cx).or_insert(0) += 1;
+
+                if cnt.len() == 1
+                    || (freq.len() == 2
+                        && (freq.contains_key(&(cx * 2))
+                            || (cx % 2 == 0 && freq.contains_key(&(cx / 2)))))
+                {
+                    ans = ans.max(r - l + 1);
+                }
+            }
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3960](https://leetcode.cn/problems/frequency-balance-subarray/description/) · [LeetCode #3960](https://leetcode.com/problems/frequency-balance-subarray/description/)。

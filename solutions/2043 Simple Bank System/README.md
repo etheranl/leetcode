@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/simple-bank-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simple-bank-system/description/) · [源码文件](./2043%20Simple%20Bank%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/simple-bank-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simple-bank-system/description/) | 源码：[JavaScript](./2043%20Simple%20Bank%20System.js) · [Go](./2043%20Simple%20Bank%20System.go) · [Rust](./2043%20Simple%20Bank%20System.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2043 Simple Bank System.js](./2043%20Simple%20Bank%20System.js)
 
 ```javascript
@@ -153,9 +155,115 @@ class Bank {
 }
 ```
 
+### Go
+
+> 源码：[2043 Simple Bank System.go](./2043%20Simple%20Bank%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/simple-bank-system/description/
+
+type Bank struct {
+	balance []int64
+	n       int
+}
+
+func Constructor(balance []int64) Bank {
+	return Bank{balance, len(balance)}
+}
+
+func (this *Bank) Transfer(account1 int, account2 int, money int64) bool {
+	if account1 > this.n || account2 > this.n || this.balance[account1-1] < money {
+		return false
+	}
+	this.balance[account1-1] -= money
+	this.balance[account2-1] += money
+	return true
+}
+
+func (this *Bank) Deposit(account int, money int64) bool {
+	if account > this.n {
+		return false
+	}
+	this.balance[account-1] += money
+	return true
+}
+
+func (this *Bank) Withdraw(account int, money int64) bool {
+	if account > this.n || this.balance[account-1] < money {
+		return false
+	}
+	this.balance[account-1] -= money
+	return true
+}
+
+/**
+ * Your Bank object will be instantiated and called as such:
+ * obj := Constructor(balance);
+ * param_1 := obj.Transfer(account1,account2,money);
+ * param_2 := obj.Deposit(account,money);
+ * param_3 := obj.Withdraw(account,money);
+ */
+```
+
+### Rust
+
+> 源码：[2043 Simple Bank System.rs](./2043%20Simple%20Bank%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/simple-bank-system/description/
+
+struct Bank {
+    balance: Vec<i64>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl Bank {
+    fn new(balance: Vec<i64>) -> Self {
+        Bank { balance }
+    }
+
+    fn transfer(&mut self, account1: i32, account2: i32, money: i64) -> bool {
+        let (account1, account2, n) = (account1 as usize, account2 as usize, self.balance.len());
+        if n < account1 || n < account2 {
+            return false;
+        }
+        if self.balance[account1 - 1] < money {
+            return false;
+        }
+        self.balance[account1 - 1] -= money;
+        self.balance[account2 - 1] += money;
+        true
+    }
+
+    fn deposit(&mut self, account: i32, money: i64) -> bool {
+        let (account, n) = (account as usize, self.balance.len());
+        if n < account {
+            return false;
+        }
+        self.balance[account - 1] += money;
+        true
+    }
+
+    fn withdraw(&mut self, account: i32, money: i64) -> bool {
+        let (account, n) = (account as usize, self.balance.len());
+        if n < account {
+            return false;
+        }
+        if self.balance[account - 1] < money {
+            return false;
+        }
+        self.balance[account - 1] -= money;
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2043](https://leetcode.cn/problems/simple-bank-system/description/) · [LeetCode #2043](https://leetcode.com/problems/simple-bank-system/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/merge-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-sorted-array/description/) · [源码文件](./88%20Merge%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/merge-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-sorted-array/description/) | 源码：[JavaScript](./88%20Merge%20Sorted%20Array.js) · [Go](./88%20Merge%20Sorted%20Array.go) · [Rust](./88%20Merge%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[88 Merge Sorted Array.js](./88%20Merge%20Sorted%20Array.js)
 
 ```javascript
@@ -135,9 +137,56 @@ var merge = function (nums1, m, nums2, n) {
 merge([0], 0, [1], 1)
 ```
 
+### Go
+
+> 源码：[88 Merge Sorted Array.go](./88%20Merge%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/merge-sorted-array/description/
+
+func merge(nums1 []int, m int, nums2 []int, n int) {
+	for i, j, k := m-1, n-1, m+n-1; j >= 0; k-- {
+		if i >= 0 && nums1[i] > nums2[j] {
+			nums1[k] = nums1[i]
+			i--
+		} else {
+			nums1[k] = nums2[j]
+			j--
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[88 Merge Sorted Array.rs](./88%20Merge%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/merge-sorted-array/description/
+
+impl Solution {
+    pub fn merge(nums1: &mut Vec<i32>, m: i32, nums2: &mut Vec<i32>, n: i32) {
+        let mut k = (m + n - 1) as usize;
+        let mut i = (m - 1) as isize;
+        let mut j = (n - 1) as isize;
+
+        while j >= 0 {
+            if i >= 0 && nums1[i as usize] > nums2[j as usize] {
+                nums1[k] = nums1[i as usize];
+                i -= 1;
+            } else {
+                nums1[k] = nums2[j as usize];
+                j -= 1;
+            }
+            k -= 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #88](https://leetcode.cn/problems/merge-sorted-array/description/) · [LeetCode #88](https://leetcode.com/problems/merge-sorted-array/description/)。

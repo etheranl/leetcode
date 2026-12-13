@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`Kosaraju 算法`、`Tarjan 强连通分量算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-paths-from-source-lead-to-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-paths-from-source-lead-to-destination/description/) · [源码文件](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-paths-from-source-lead-to-destination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-paths-from-source-lead-to-destination/description/) | 源码：[JavaScript](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.js) · [Go](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.go) · [Rust](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1059 All Paths from Source Lead to Destination.js](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.js)
 
 ```javascript
@@ -175,9 +177,99 @@ function leadsToDestination(n, edges, source, destination) {
 }
 ```
 
+### Go
+
+> 源码：[1059 All Paths from Source Lead to Destination.go](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-paths-from-source-lead-to-destination/description/
+
+func leadsToDestination(n int, edges [][]int, source int, destination int) bool {
+	g := make([][]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], e[1])
+	}
+	if len(g[destination]) > 0 {
+		return false
+	}
+
+	st := make([]int, n)
+
+	var dfs func(i int) bool
+	dfs = func(i int) bool {
+		if st[i] != 0 {
+			return st[i] == 2
+		}
+		if len(g[i]) == 0 {
+			return i == destination
+		}
+		st[i] = 1
+		for _, j := range g[i] {
+			if !dfs(j) {
+				return false
+			}
+		}
+		st[i] = 2
+		return true
+	}
+
+	return dfs(source)
+}
+```
+
+### Rust
+
+> 源码：[1059 All Paths from Source Lead to Destination.rs](./1059%20All%20Paths%20from%20Source%20Lead%20to%20Destination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-paths-from-source-lead-to-destination/description/
+
+impl Solution {
+    pub fn leads_to_destination(n: i32, edges: Vec<Vec<i32>>, source: i32, destination: i32) -> bool {
+        let n = n as usize;
+        let s = source as usize;
+        let d = destination as usize;
+        let mut visited: Vec<bool> = vec![false; n];
+        let mut graph: Vec<Vec<usize>> = vec![vec![]; n];
+        for edge in edges {
+            let u = edge[0] as usize;
+            let v = edge[1] as usize;
+            graph[u].push(v);
+        }
+        if !graph[d].is_empty() {
+            return false;
+        }
+        Self::dfs(s, &mut visited, &graph, d)
+    }
+
+    fn dfs(u: usize, visited: &mut [bool], graph: &[Vec<usize>], d: usize) -> bool {
+        if u == d {
+            true
+        } else {
+            if visited[u] {
+                false
+            } else {
+                visited[u] = true;
+                let mut count = 0;
+                for &v in &graph[u] {
+                    if !Self::dfs(v, visited, graph, d) {
+                        return false;
+                    } else {
+                        count += 1;
+                    }
+                }
+                visited[u] = false;
+                count != 0
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1059](https://leetcode.cn/problems/all-paths-from-source-lead-to-destination/description/) · [LeetCode #1059](https://leetcode.com/problems/all-paths-from-source-lead-to-destination/description/)。

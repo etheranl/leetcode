@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-linked-list/description/) · [源码文件](./206%20Reverse%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-linked-list/description/) | 源码：[JavaScript](./206%20Reverse%20Linked%20List.js) · [Go](./206%20Reverse%20Linked%20List.go) · [Rust](./206%20Reverse%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[206 Reverse Linked List.js](./206%20Reverse%20Linked%20List.js)
 
 ```javascript
@@ -120,9 +122,73 @@ var reverseList = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[206 Reverse Linked List.go](./206%20Reverse%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func reverseList(head *ListNode) *ListNode {
+	dummy := &ListNode{}
+	curr := head
+	for curr != nil {
+		next := curr.Next
+		curr.Next = dummy.Next
+		dummy.Next = curr
+		curr = next
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[206 Reverse Linked List.rs](./206%20Reverse%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn reverse_list(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut head = head;
+        let mut pre = None;
+        while let Some(mut node) = head {
+            head = node.next.take();
+            node.next = pre.take();
+            pre = Some(node);
+        }
+        pre
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #206](https://leetcode.cn/problems/reverse-linked-list/description/) · [LeetCode #206](https://leetcode.com/problems/reverse-linked-list/description/)。

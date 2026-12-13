@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-subtree-sizes-after-changes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subtree-sizes-after-changes/description/) · [源码文件](./3331%20Find%20Subtree%20Sizes%20After%20Changes.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-subtree-sizes-after-changes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-subtree-sizes-after-changes/description/) | 源码：[JavaScript](./3331%20Find%20Subtree%20Sizes%20After%20Changes.js) · [Go](./3331%20Find%20Subtree%20Sizes%20After%20Changes.go) · [Rust](./3331%20Find%20Subtree%20Sizes%20After%20Changes.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3331 Find Subtree Sizes After Changes.js](./3331%20Find%20Subtree%20Sizes%20After%20Changes.js)
 
 ```javascript
@@ -148,9 +150,92 @@ function findSubtreeSizes(parent, s) {
 }
 ```
 
+### Go
+
+> 源码：[3331 Find Subtree Sizes After Changes.go](./3331%20Find%20Subtree%20Sizes%20After%20Changes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-subtree-sizes-after-changes/description/
+
+func findSubtreeSizes(parent []int, s string) []int {
+	n := len(s)
+	g := make([][]int, n)
+	for i := 1; i < n; i++ {
+		g[parent[i]] = append(g[parent[i]], i)
+	}
+	d := [26][]int{}
+	ans := make([]int, n)
+	var dfs func(int, int)
+	dfs = func(i, fa int) {
+		ans[i] = 1
+		idx := int(s[i] - 'a')
+		d[idx] = append(d[idx], i)
+		for _, j := range g[i] {
+			dfs(j, i)
+		}
+		k := fa
+		if len(d[idx]) > 1 {
+			k = d[idx][len(d[idx])-2]
+		}
+		if k != -1 {
+			ans[k] += ans[i]
+		}
+		d[idx] = d[idx][:len(d[idx])-1]
+	}
+	dfs(0, -1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3331 Find Subtree Sizes After Changes.rs](./3331%20Find%20Subtree%20Sizes%20After%20Changes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-subtree-sizes-after-changes/description/
+
+impl Solution {
+    pub fn find_subtree_sizes(parent: Vec<i32>, s: String) -> Vec<i32> {
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            g[parent[i] as usize].push(i);
+        }
+
+        let mut d: [Vec<usize>; 26] = Default::default();
+        let mut ans = vec![0i32; n];
+        let mut stack = vec![(0usize, -1isize, false)];
+
+        while let Some((u, fa, visited)) = stack.pop() {
+            let idx = (s[u] - b'a') as usize;
+            if !visited {
+                ans[u] = 1;
+                d[idx].push(u);
+                stack.push((u, fa, true));
+                for &v in g[u].iter().rev() {
+                    stack.push((v, u as isize, false));
+                }
+            } else {
+                let k = if d[idx].len() > 1 {
+                    d[idx][d[idx].len() - 2] as isize
+                } else {
+                    fa
+                };
+                if k != -1 {
+                    ans[k as usize] += ans[u];
+                }
+                d[idx].pop();
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3331](https://leetcode.cn/problems/find-subtree-sizes-after-changes/description/) · [LeetCode #3331](https://leetcode.com/problems/find-subtree-sizes-after-changes/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-different-integers-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-different-integers-in-a-string/description/) · [源码文件](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-different-integers-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-different-integers-in-a-string/description/) | 源码：[JavaScript](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.js) · [Go](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.go) · [Rust](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1805 Number of Different Integers in a String.js](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.js)
 
 ```javascript
@@ -115,9 +117,70 @@ function numDifferentIntegers(word) {
 }
 ```
 
+### Go
+
+> 源码：[1805 Number of Different Integers in a String.go](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-different-integers-in-a-string/description/
+
+func numDifferentIntegers(word string) int {
+	s := map[string]struct{}{}
+	n := len(word)
+	for i := 0; i < n; i++ {
+		if word[i] >= '0' && word[i] <= '9' {
+			for i < n && word[i] == '0' {
+				i++
+			}
+			j := i
+			for j < n && word[j] >= '0' && word[j] <= '9' {
+				j++
+			}
+			s[word[i:j]] = struct{}{}
+			i = j
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[1805 Number of Different Integers in a String.rs](./1805%20Number%20of%20Different%20Integers%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-different-integers-in-a-string/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn num_different_integers(word: String) -> i32 {
+        let s = word.as_bytes();
+        let n = s.len();
+        let mut set = HashSet::new();
+        let mut i = 0;
+        while i < n {
+            if s[i] >= b'0' && s[i] <= b'9' {
+                let mut j = i;
+                while j < n && s[j] >= b'0' && s[j] <= b'9' {
+                    j += 1;
+                }
+                while i < j - 1 && s[i] == b'0' {
+                    i += 1;
+                }
+                set.insert(String::from_utf8(s[i..j].to_vec()).unwrap());
+                i = j;
+            } else {
+                i += 1;
+            }
+        }
+        set.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1805](https://leetcode.cn/problems/number-of-different-integers-in-a-string/description/) · [LeetCode #1805](https://leetcode.com/problems/number-of-different-integers-in-a-string/description/)。

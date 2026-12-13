@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-powerful-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-powerful-integers/description/) · [源码文件](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-powerful-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-powerful-integers/description/) | 源码：[JavaScript](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.js) · [Go](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.go) · [Rust](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2999 Count the Number of Powerful Integers.js](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.js)
 
 ```javascript
@@ -188,9 +190,132 @@ function numberOfPowerfulInt(start, finish, limit, s) {
 }
 ```
 
+### Go
+
+> 源码：[2999 Count the Number of Powerful Integers.go](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-powerful-integers/description/
+
+func numberOfPowerfulInt(start, finish int64, limit int, s string) int64 {
+	t := strconv.FormatInt(start-1, 10)
+	f := make([]int64, 20)
+	for i := range f {
+		f[i] = -1
+	}
+
+	var dfs func(int, bool) int64
+	dfs = func(pos int, lim bool) int64 {
+		if len(t) < len(s) {
+			return 0
+		}
+		if !lim && f[pos] != -1 {
+			return f[pos]
+		}
+		if len(t)-pos == len(s) {
+			if lim {
+				if s <= t[pos:] {
+					return 1
+				}
+				return 0
+			}
+			return 1
+		}
+
+		ans := int64(0)
+		up := 9
+		if lim {
+			up = int(t[pos] - '0')
+		}
+		up = min(up, limit)
+		for i := 0; i <= up; i++ {
+			ans += dfs(pos+1, lim && i == int(t[pos]-'0'))
+		}
+		if !lim {
+			f[pos] = ans
+		}
+		return ans
+	}
+
+	a := dfs(0, true)
+	t = strconv.FormatInt(finish, 10)
+	for i := range f {
+		f[i] = -1
+	}
+	b := dfs(0, true)
+	return b - a
+}
+```
+
+### Rust
+
+> 源码：[2999 Count the Number of Powerful Integers.rs](./2999%20Count%20the%20Number%20of%20Powerful%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-powerful-integers/description/
+
+impl Solution {
+    pub fn number_of_powerful_int(start: i64, finish: i64, limit: i32, s: String) -> i64 {
+        fn count(x: i64, limit: i32, s: &str) -> i64 {
+            let t = x.to_string();
+            if t.len() < s.len() {
+                return 0;
+            }
+
+            let t_bytes: Vec<u8> = t.bytes().collect();
+            let mut f = [-1_i64; 20];
+
+            fn dfs(pos: usize, lim: bool, t: &[u8], s: &str, limit: i32, f: &mut [i64; 20]) -> i64 {
+                if t.len() < s.len() {
+                    return 0;
+                }
+
+                if !lim && f[pos] != -1 {
+                    return f[pos];
+                }
+
+                if t.len() - pos == s.len() {
+                    if lim {
+                        let suffix = &t[pos..];
+                        let suffix_str = String::from_utf8_lossy(suffix);
+                        return if suffix_str.as_ref() >= s { 1 } else { 0 };
+                    } else {
+                        return 1;
+                    }
+                }
+
+                let mut ans = 0;
+                let up = if lim {
+                    (t[pos] - b'0').min(limit as u8)
+                } else {
+                    limit as u8
+                };
+
+                for i in 0..=up {
+                    let next_lim = lim && i == t[pos] - b'0';
+                    ans += dfs(pos + 1, next_lim, t, s, limit, f);
+                }
+
+                if !lim {
+                    f[pos] = ans;
+                }
+
+                ans
+            }
+
+            dfs(0, true, &t_bytes, s, limit, &mut f)
+        }
+
+        let a = count(start - 1, limit, &s);
+        let b = count(finish, limit, &s);
+        b - a
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2999](https://leetcode.cn/problems/count-the-number-of-powerful-integers/description/) · [LeetCode #2999](https://leetcode.com/problems/count-the-number-of-powerful-integers/description/)。

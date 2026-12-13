@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-xor-triplets-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-xor-triplets-i/description/) · [源码文件](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-unique-xor-triplets-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-unique-xor-triplets-i/description/) | 源码：[JavaScript](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.js) · [Go](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.go) · [Rust](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3513 Number of Unique XOR Triplets I.js](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.js)
 
 ```javascript
@@ -149,9 +151,43 @@ function uniqueXorTriplets(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3513 Number of Unique XOR Triplets I.go](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-unique-xor-triplets-i/description/
+
+func uniqueXorTriplets(nums []int) int {
+	n := len(nums)
+	if n <= 2 {
+		return n
+	}
+	return 1 << bits.Len(uint(n))
+}
+```
+
+### Rust
+
+> 源码：[3513 Number of Unique XOR Triplets I.rs](./3513%20Number%20of%20Unique%20XOR%20Triplets%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-unique-xor-triplets-i/description/
+
+impl Solution {
+    pub fn unique_xor_triplets(nums: Vec<i32>) -> i32 {
+        let length = nums.len() as i32;
+        if length < 3 {
+            return length;
+        }
+        1 << (length.ilog2() + 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3513](https://leetcode.cn/problems/number-of-unique-xor-triplets-i/description/) · [LeetCode #3513](https://leetcode.com/problems/number-of-unique-xor-triplets-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [源码文件](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) | 源码：[JavaScript](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.js) · [Go](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.go) · [Rust](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3107 Minimum Operations to Make Median of Array Equal to K.js](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.js)
 
 ```javascript
@@ -141,9 +143,77 @@ function minOperationsToMakeMedianK(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3107 Minimum Operations to Make Median of Array Equal to K.go](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/
+
+func minOperationsToMakeMedianK(nums []int, k int) (ans int64) {
+	sort.Ints(nums)
+	n := len(nums)
+	m := n >> 1
+	ans = int64(abs(nums[m] - k))
+	if nums[m] > k {
+		for i := m - 1; i >= 0 && nums[i] > k; i-- {
+			ans += int64(nums[i] - k)
+		}
+	} else {
+		for i := m + 1; i < n && nums[i] < k; i++ {
+			ans += int64(k - nums[i])
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3107 Minimum Operations to Make Median of Array Equal to K.rs](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/
+
+use std::cmp::Ordering;
+use std::iter;
+
+impl Solution {
+    pub fn min_operations_to_make_median_k(nums: Vec<i32>, k: i32) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+
+        nums.sort_unstable();
+
+        let half = nums.len() / 2;
+        let (left, &mut middle, right) = nums.select_nth_unstable(half);
+
+        match middle.cmp(&k) {
+            Ordering::Less => iter::once(middle)
+                .chain(right.iter().copied())
+                .map(|num| i64::from(k.saturating_sub(num)))
+                .sum(),
+            Ordering::Equal => 0,
+            Ordering::Greater => iter::once(middle)
+                .chain(left.iter().copied())
+                .map(|num| i64::from(num.saturating_sub(k)))
+                .sum(),
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3107](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [LeetCode #3107](https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/)。

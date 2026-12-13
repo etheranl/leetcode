@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/description/) · [源码文件](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/description/) | 源码：[JavaScript](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.js) · [Go](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.go) · [Rust](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1625 Lexicographically Smallest String After Applying Operations.js](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.js)
 
 ```javascript
@@ -155,9 +157,138 @@ function findLexSmallestString(s, a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1625 Lexicographically Smallest String After Applying Operations.go](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/description/
+
+func findLexSmallestString(s string, a int, b int) string {
+	q := []string{s}
+	vis := map[string]bool{s: true}
+	ans := s
+	n := len(s)
+	for len(q) > 0 {
+		s = q[0]
+		q = q[1:]
+		if ans > s {
+			ans = s
+		}
+		t1 := []byte(s)
+		for i := 1; i < n; i += 2 {
+			t1[i] = byte((int(t1[i]-'0')+a)%10 + '0')
+		}
+		t2 := s[n-b:] + s[:n-b]
+		for _, t := range []string{string(t1), t2} {
+			if !vis[t] {
+				vis[t] = true
+				q = append(q, t)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1625 Lexicographically Smallest String After Applying Operations.rs](./1625%20Lexicographically%20Smallest%20String%20After%20Applying%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/description/
+
+use std::num::NonZeroU8;
+
+// See <https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/discuss/899708/Proof-Group-Theory-or-Java-14ms-100-or-Optimal-O(N2)-time-O(N)-space>.
+
+impl Solution {
+    fn gcd(mut lhs: NonZeroU8, mut rhs: u8) -> NonZeroU8 {
+        while let Some(non_zero_rhs) = NonZeroU8::new(rhs) {
+            let new_rhs = lhs.get() % non_zero_rhs;
+
+            lhs = non_zero_rhs;
+            rhs = new_rhs;
+        }
+
+        lhs
+    }
+
+    fn add_from(s: &mut [u8], mut i: usize, k: u8) {
+        while let Some(c) = s.get_mut(i) {
+            *c += k;
+
+            if *c > b'9' {
+                *c -= 10;
+            }
+
+            i += 2;
+        }
+    }
+
+    fn add_even(s: &mut [u8], k: u8) {
+        Self::add_from(s, 0, k);
+    }
+
+    fn add_odd(s: &mut [u8], k: u8) {
+        Self::add_from(s, 1, k);
+    }
+
+    fn rotate(s: &mut [u8], k: u8) {
+        s.rotate_right(usize::from(k));
+    }
+
+    pub fn find_lex_smallest_string(s: String, a: i32, b: i32) -> String {
+        let mut s = s.into_bytes();
+        let s = s.as_mut_slice();
+        let n = s.len() as u8;
+        let a = a as u8;
+        let b = b as u8;
+        let a_step = Self::gcd(NonZeroU8::new(10).unwrap(), a);
+        let a_cycle = 10 / a_step;
+        let b_step = Self::gcd(NonZeroU8::new(n).unwrap(), b);
+        let b_cycle = n / b_step;
+        let mut best = s.to_vec().into_boxed_slice();
+
+        if b & 1 == 0 {
+            for _ in 0..a_cycle {
+                Self::add_odd(s, a_step.get());
+
+                for _ in 0..b_cycle {
+                    Self::rotate(s, b_step.get());
+
+                    if *s < *best {
+                        best.copy_from_slice(s);
+                    }
+                }
+            }
+        } else {
+            for _ in 0..a_cycle {
+                Self::add_odd(s, a_step.get());
+
+                for _ in 0..a_cycle {
+                    Self::add_even(s, a_step.get());
+
+                    for _ in 0..b_cycle {
+                        Self::rotate(s, b_step.get());
+
+                        if *s < *best {
+                            best.copy_from_slice(s);
+                        }
+                    }
+                }
+            }
+        }
+
+        String::from_utf8(Vec::from(best)).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1625](https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/description/) · [LeetCode #1625](https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/description/)。

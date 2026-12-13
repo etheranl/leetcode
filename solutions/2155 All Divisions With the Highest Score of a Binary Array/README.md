@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/) · [源码文件](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/) | 源码：[JavaScript](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.js) · [Go](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.go) · [Rust](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2155 All Divisions With the Highest Score of a Binary Array.js](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.js)
 
 ```javascript
@@ -161,9 +163,70 @@ function maxScoreIndices(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2155 All Divisions With the Highest Score of a Binary Array.go](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/
+
+func maxScoreIndices(nums []int) []int {
+	l0, r1 := 0, 0
+	for _, x := range nums {
+		r1 += x
+	}
+	mx := r1
+	ans := []int{0}
+	for i, x := range nums {
+		l0 += x ^ 1
+		r1 -= x
+		t := l0 + r1
+		if mx == t {
+			ans = append(ans, i+1)
+		} else if mx < t {
+			mx = t
+			ans = []int{i + 1}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2155 All Divisions With the Highest Score of a Binary Array.rs](./2155%20All%20Divisions%20With%20the%20Highest%20Score%20of%20a%20Binary%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/
+
+impl Solution {
+    pub fn max_score_indices(nums: Vec<i32>) -> Vec<i32> {
+        let mut l0 = 0;
+        let mut r1: i32 = nums.iter().sum();
+        let mut mx = r1;
+        let mut ans = vec![0];
+
+        for i in 1..=nums.len() {
+            let x = nums[i - 1];
+            l0 += x ^ 1;
+            r1 -= x;
+            let t = l0 + r1;
+            if mx == t {
+                ans.push(i as i32);
+            } else if mx < t {
+                mx = t;
+                ans = vec![i as i32];
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2155](https://leetcode.cn/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/) · [LeetCode #2155](https://leetcode.com/problems/all-divisions-with-the-highest-score-of-a-binary-array/description/)。

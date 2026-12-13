@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-the-middle-node-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/) · [源码文件](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-the-middle-node-of-a-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/) | 源码：[JavaScript](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.js) · [Go](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.go) · [Rust](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2095 Delete the Middle Node of a Linked List.js](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.js)
 
 ```javascript
@@ -141,9 +143,85 @@ function deleteMiddle(head) {
 }
 ```
 
+### Go
+
+> 源码：[2095 Delete the Middle Node of a Linked List.go](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func deleteMiddle(head *ListNode) *ListNode {
+	dummy := &ListNode{Val: 0, Next: head}
+	slow, fast := dummy, dummy.Next
+	for fast != nil && fast.Next != nil {
+		slow, fast = slow.Next, fast.Next.Next
+	}
+	slow.Next = slow.Next.Next
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[2095 Delete the Middle Node of a Linked List.rs](./2095%20Delete%20the%20Middle%20Node%20of%20a%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn delete_middle(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let mut slow = 0;
+        let mut fast = head.as_ref();
+
+        while let Some(node) = fast {
+            if node.next.is_none() {
+                break;
+            }
+            slow += 1;
+            fast = node.next.as_ref().unwrap().next.as_ref();
+        }
+
+        let mut dummy = Some(Box::new(ListNode { val: 0, next: head }));
+        let mut cur = dummy.as_mut();
+
+        for _ in 0..slow {
+            cur = cur.unwrap().next.as_mut();
+        }
+
+        let node = cur.unwrap();
+        node.next = node.next.as_mut().unwrap().next.take();
+
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2095](https://leetcode.cn/problems/delete-the-middle-node-of-a-linked-list/description/) · [LeetCode #2095](https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/description/)。

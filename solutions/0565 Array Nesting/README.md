@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-nesting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-nesting/description/) · [源码文件](./565%20Array%20Nesting.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-nesting/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-nesting/description/) | 源码：[JavaScript](./565%20Array%20Nesting.js) · [Go](./565%20Array%20Nesting.go) · [Rust](./565%20Array%20Nesting.rs)
 
 ## 题目描述
 
@@ -74,6 +74,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[565 Array Nesting.js](./565%20Array%20Nesting.js)
 
 ```javascript
@@ -101,9 +103,79 @@ var arrayNesting = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[565 Array Nesting.go](./565%20Array%20Nesting.go)
+
+```go
+// @desc see:https://leetcode.com/problems/array-nesting/description/
+
+func arrayNesting(nums []int) int {
+	n := len(nums)
+	vis := make([]bool, n)
+	ans := 0
+	for i := 0; i < n; i++ {
+		if vis[i] {
+			continue
+		}
+		cur, m := nums[i], 1
+		vis[cur] = true
+		for nums[cur] != nums[i] {
+			cur = nums[cur]
+			m++
+			vis[cur] = true
+		}
+		if m > ans {
+			ans = m
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[565 Array Nesting.rs](./565%20Array%20Nesting.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/array-nesting/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn array_nesting(nums: Vec<i32>) -> i32 {
+        let mut result = 0;
+        let mut nums = nums;
+
+        for i in 0..nums.len() {
+            if nums[i] != -1 {
+                let mut current = i;
+                let mut count = 1;
+
+                loop {
+                    let next = mem::replace(&mut nums[current], -1) as _;
+
+                    if next == i {
+                        break;
+                    }
+
+                    current = next;
+                    count += 1;
+                }
+
+                result = result.max(count);
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #565](https://leetcode.cn/problems/array-nesting/description/) · [LeetCode #565](https://leetcode.com/problems/array-nesting/description/)。

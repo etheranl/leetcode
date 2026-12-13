@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/coin-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-path/description/) · [源码文件](./656%20Coin%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/coin-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/coin-path/description/) | 源码：[JavaScript](./656%20Coin%20Path.js) · [Go](./656%20Coin%20Path.go) · [Rust](./656%20Coin%20Path.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[656 Coin Path.js](./656%20Coin%20Path.js)
 
 ```javascript
@@ -123,9 +125,88 @@ function cheapestJump(coins, maxJump) {
 }
 ```
 
+### Go
+
+> 源码：[656 Coin Path.go](./656%20Coin%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/coin-path/description/
+
+func cheapestJump(coins []int, maxJump int) (ans []int) {
+	n := len(coins)
+	if coins[n-1] == -1 {
+		return
+	}
+	f := make([]int, n)
+	f[n-1] = coins[n-1]
+	const inf = 1 << 30
+	for i := n - 2; i >= 0; i-- {
+		f[i] = inf
+		if coins[i] != -1 {
+			for j := i + 1; j < n && j < i+maxJump+1; j++ {
+				if f[i] > f[j]+coins[i] {
+					f[i] = f[j] + coins[i]
+				}
+			}
+		}
+	}
+	if f[0] == inf {
+		return
+	}
+	for i, s := 0, f[0]; i < n; i++ {
+		if f[i] == s {
+			s -= coins[i]
+			ans = append(ans, i+1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[656 Coin Path.rs](./656%20Coin%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/coin-path/description/
+
+impl Solution {
+    pub fn cheapest_jump(coins: Vec<i32>, max_jump: i32) -> Vec<i32> {
+        let n = coins.len();
+        if n == 0 || coins[n - 1] == -1 {
+            return Vec::new();
+        }
+        const INF: i64 = 1 << 60;
+        let mut f = vec![INF; n];
+        f[n - 1] = coins[n - 1] as i64;
+        let mj = max_jump as usize;
+        for i in (0..n - 1).rev() {
+            if coins[i] != -1 {
+                let end = n.min(i + mj + 1);
+                for j in (i + 1)..end {
+                    f[i] = f[i].min(f[j] + coins[i] as i64);
+                }
+            }
+        }
+        if f[0] >= INF {
+            return Vec::new();
+        }
+        let mut ans = Vec::new();
+        let mut s = f[0];
+        for i in 0..n {
+            if f[i] == s {
+                s -= coins[i] as i64;
+                ans.push((i + 1) as i32);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #656](https://leetcode.cn/problems/coin-path/description/) · [LeetCode #656](https://leetcode.com/problems/coin-path/description/)。

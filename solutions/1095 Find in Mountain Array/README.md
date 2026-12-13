@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`、`三分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-in-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-in-mountain-array/description/) · [源码文件](./1095%20Find%20in%20Mountain%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-in-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-in-mountain-array/description/) | 源码：[JavaScript](./1095%20Find%20in%20Mountain%20Array.js) · [Go](./1095%20Find%20in%20Mountain%20Array.go) · [Rust](./1095%20Find%20in%20Mountain%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1095 Find in Mountain Array.js](./1095%20Find%20in%20Mountain%20Array.js)
 
 ```javascript
@@ -156,9 +158,115 @@ function findInMountainArray(target, mountainArr) {
 }
 ```
 
+### Go
+
+> 源码：[1095 Find in Mountain Array.go](./1095%20Find%20in%20Mountain%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-in-mountain-array/description/
+
+/**
+ * // This is the MountainArray's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type MountainArray struct {
+ * }
+ *
+ * func (this *MountainArray) get(index int) int {}
+ * func (this *MountainArray) length() int {}
+ */
+
+func findInMountainArray(target int, mountainArr *MountainArray) int {
+	n := mountainArr.length()
+	l, r := 0, n-1
+	for l < r {
+		mid := (l + r) >> 1
+		if mountainArr.get(mid) > mountainArr.get(mid+1) {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	search := func(l, r, k int) int {
+		for l < r {
+			mid := (l + r) >> 1
+			if k*mountainArr.get(mid) >= k*target {
+				r = mid
+			} else {
+				l = mid + 1
+			}
+		}
+		if mountainArr.get(l) == target {
+			return l
+		}
+		return -1
+	}
+	ans := search(0, l, 1)
+	if ans == -1 {
+		return search(l+1, n-1, -1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1095 Find in Mountain Array.rs](./1095%20Find%20in%20Mountain%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-in-mountain-array/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn find_in_mountain_array(target: i32, mountain_arr: &MountainArray) -> i32 {
+        let n = mountain_arr.length();
+
+        // First find the maximum element in the array
+        let mut l = 0;
+        let mut r = n - 1;
+
+        while l < r {
+            let mid = (l + r) >> 1;
+            if mountain_arr.get(mid) > mountain_arr.get(mid + 1) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+
+        let left = Self::binary_search(mountain_arr, 0, l, 1, target);
+
+        if left == -1 {
+            Self::binary_search(mountain_arr, l, n - 1, -1, target)
+        } else {
+            left
+        }
+    }
+
+    #[allow(dead_code)]
+    fn binary_search(m: &MountainArray, mut l: i32, mut r: i32, k: i32, target: i32) -> i32 {
+        let n = m.length();
+
+        while l < r {
+            let mid = (l + r) >> 1;
+            if k * m.get(mid) >= k * target {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+
+        if m.get(l) == target {
+            l
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1095](https://leetcode.cn/problems/find-in-mountain-array/description/) · [LeetCode #1095](https://leetcode.com/problems/find-in-mountain-array/description/)。

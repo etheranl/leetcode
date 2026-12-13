@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/accounts-merge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/accounts-merge/description/) · [源码文件](./721%20Accounts%20Merge.js)
+> [力扣中文题面](https://leetcode.cn/problems/accounts-merge/description/) · [LeetCode 英文题面](https://leetcode.com/problems/accounts-merge/description/) | 源码：[JavaScript](./721%20Accounts%20Merge.js) · [Go](./721%20Accounts%20Merge.go) · [Rust](./721%20Accounts%20Merge.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[721 Accounts Merge.js](./721%20Accounts%20Merge.js)
 
 ```javascript
@@ -179,9 +181,176 @@ function accountsMerge(accounts) {
 }
 ```
 
+### Go
+
+> 源码：[721 Accounts Merge.go](./721%20Accounts%20Merge.go)
+
+```go
+// @desc see:https://leetcode.com/problems/accounts-merge/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func accountsMerge(accounts [][]string) (ans [][]string) {
+	n := len(accounts)
+	uf := newUnionFind(n)
+	d := make(map[string]int)
+	for i := 0; i < n; i++ {
+		for _, email := range accounts[i][1:] {
+			if j, ok := d[email]; ok {
+				uf.union(i, j)
+			} else {
+				d[email] = i
+			}
+		}
+	}
+	g := make(map[int]map[string]struct{})
+	for i := 0; i < n; i++ {
+		root := uf.find(i)
+		if _, ok := g[root]; !ok {
+			g[root] = make(map[string]struct{})
+		}
+		for _, email := range accounts[i][1:] {
+			g[root][email] = struct{}{}
+		}
+	}
+	for root, s := range g {
+		emails := []string{}
+		for email := range s {
+			emails = append(emails, email)
+		}
+		sort.Strings(emails)
+		account := append([]string{accounts[root][0]}, emails...)
+		ans = append(ans, account)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[721 Accounts Merge.rs](./721%20Accounts%20Merge.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/accounts-merge/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn accounts_merge(accounts: Vec<Vec<String>>) -> Vec<Vec<String>> {
+        // Group accounts by user name.
+
+        let mut user_names: HashMap<_, Vec<_>> = HashMap::new();
+
+        for user in &accounts {
+            let (name, emails) = user.split_first().unwrap();
+
+            user_names
+                .entry(name.as_str())
+                .and_modify(|accounts| accounts.push(emails))
+                .or_insert_with(|| vec![emails]);
+        }
+
+        // Get connected components in each group.
+
+        let mut result = Vec::new();
+        let mut graph = HashMap::<&str, Vec<&str>>::new();
+        let mut visited = HashSet::new();
+        let mut stack = Vec::new();
+
+        for (name, accounts) in user_names {
+            // Build connection graph.
+
+            for emails in accounts {
+                let (first_email, rest) = emails.split_first().unwrap();
+                let mut first_email_connections = graph.remove(first_email.as_str()).unwrap_or_default();
+
+                for email in rest {
+                    first_email_connections.push(email.as_str());
+
+                    graph
+                        .entry(email)
+                        .and_modify(|nexts| nexts.push(first_email))
+                        .or_insert_with(|| vec![first_email]);
+                }
+
+                graph.insert(first_email, first_email_connections);
+            }
+
+            // Find connected components.
+
+            for mut node in graph.keys().copied() {
+                if visited.insert(node) {
+                    let mut account = vec![name.to_string()];
+
+                    loop {
+                        account.push(node.to_string());
+
+                        for &next in &graph[node] {
+                            if visited.insert(next) {
+                                stack.push(next);
+                            }
+                        }
+
+                        if let Some(new_node) = stack.pop() {
+                            node = new_node;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    account[1..].sort_unstable();
+
+                    result.push(account);
+                }
+            }
+
+            visited.clear();
+            graph.clear();
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #721](https://leetcode.cn/problems/accounts-merge/description/) · [LeetCode #721](https://leetcode.com/problems/accounts-merge/description/)。

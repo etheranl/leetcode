@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/median-of-a-binary-search-tree-level/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-a-binary-search-tree-level/description/) · [源码文件](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.js)
+> [力扣中文题面](https://leetcode.cn/problems/median-of-a-binary-search-tree-level/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-of-a-binary-search-tree-level/description/) | 源码：[JavaScript](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.js) · [Go](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.go) · [Rust](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3831 Median of a Binary Search Tree Level.js](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.js)
 
 ```javascript
@@ -154,9 +156,80 @@ function levelMedian(root, level) {
 }
 ```
 
+### Go
+
+> 源码：[3831 Median of a Binary Search Tree Level.go](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.go)
+
+```go
+// @desc see:https://leetcode.com/problems/median-of-a-binary-search-tree-level/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func levelMedian(root *TreeNode, level int) int {
+	nums := make([]int, 0)
+
+	var dfs func(*TreeNode, int)
+	dfs = func(node *TreeNode, i int) {
+		if node == nil {
+			return
+		}
+		dfs(node.Left, i+1)
+		if i == level {
+			nums = append(nums, node.Val)
+		}
+		dfs(node.Right, i+1)
+	}
+
+	dfs(root, 0)
+	if len(nums) == 0 {
+		return -1
+	}
+	return nums[len(nums)/2]
+}
+```
+
+### Rust
+
+> 源码：[3831 Median of a Binary Search Tree Level.rs](./3831%20Median%20of%20a%20Binary%20Search%20Tree%20Level.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/median-of-a-binary-search-tree-level/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn level_median(root: Option<Rc<RefCell<TreeNode>>>, level: i32) -> i32 {
+        fn dfs(node: Option<&Rc<RefCell<TreeNode>>>, depth: i32, level: i32, nums: &mut Vec<i32>) {
+            let Some(rc) = node else { return };
+            let n = rc.borrow();
+            dfs(n.left.as_ref(), depth + 1, level, nums);
+            if depth == level {
+                nums.push(n.val);
+            }
+            dfs(n.right.as_ref(), depth + 1, level, nums);
+        }
+
+        let mut nums = Vec::new();
+        dfs(root.as_ref(), 0, level, &mut nums);
+        if nums.is_empty() {
+            -1
+        } else {
+            nums[nums.len() / 2]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3831](https://leetcode.cn/problems/median-of-a-binary-search-tree-level/description/) · [LeetCode #3831](https://leetcode.com/problems/median-of-a-binary-search-tree-level/description/)。

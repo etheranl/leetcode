@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reducing-dishes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reducing-dishes/description/) · [源码文件](./1402%20Reducing%20Dishes.js)
+> [力扣中文题面](https://leetcode.cn/problems/reducing-dishes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reducing-dishes/description/) | 源码：[JavaScript](./1402%20Reducing%20Dishes.js) · [Go](./1402%20Reducing%20Dishes.go) · [Rust](./1402%20Reducing%20Dishes.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1402 Reducing Dishes.js](./1402%20Reducing%20Dishes.js)
 
 ```javascript
@@ -136,9 +138,62 @@ function maxSatisfaction(satisfaction) {
 }
 ```
 
+### Go
+
+> 源码：[1402 Reducing Dishes.go](./1402%20Reducing%20Dishes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reducing-dishes/description/
+
+func maxSatisfaction(satisfaction []int) (ans int) {
+	sort.Slice(satisfaction, func(i, j int) bool { return satisfaction[i] > satisfaction[j] })
+	s := 0
+	for _, x := range satisfaction {
+		s += x
+		if s <= 0 {
+			break
+		}
+		ans += s
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1402 Reducing Dishes.rs](./1402%20Reducing%20Dishes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reducing-dishes/description/
+
+impl Solution {
+    pub fn max_satisfaction(satisfaction: Vec<i32>) -> i32 {
+        let mut satisfaction = satisfaction;
+
+        satisfaction.sort_unstable();
+
+        let mut sum = 0;
+        let mut result = 0;
+
+        for value in satisfaction.into_iter().rev() {
+            sum += value;
+
+            if sum <= 0 {
+                break;
+            }
+
+            result += sum;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1402](https://leetcode.cn/problems/reducing-dishes/description/) · [LeetCode #1402](https://leetcode.com/problems/reducing-dishes/description/)。

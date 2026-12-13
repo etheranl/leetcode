@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-ii/description/) · [源码文件](./132%20Palindrome%20Partitioning%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindrome-partitioning-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindrome-partitioning-ii/description/) | 源码：[JavaScript](./132%20Palindrome%20Partitioning%20II.js) · [Go](./132%20Palindrome%20Partitioning%20II.go) · [Rust](./132%20Palindrome%20Partitioning%20II.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[132 Palindrome Partitioning II.js](./132%20Palindrome%20Partitioning%20II.js)
 
 ```javascript
@@ -130,9 +132,101 @@ var minCut = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[132 Palindrome Partitioning II.go](./132%20Palindrome%20Partitioning%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-ii/description/
+
+func minCut(s string) int {
+	n := len(s)
+	g := make([][]bool, n)
+	f := make([]int, n)
+	for i := range g {
+		g[i] = make([]bool, n)
+		f[i] = i
+		for j := range g[i] {
+			g[i][j] = true
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			g[i][j] = s[i] == s[j] && g[i+1][j-1]
+		}
+	}
+	for i := 1; i < n; i++ {
+		for j := 0; j <= i; j++ {
+			if g[j][i] {
+				if j == 0 {
+					f[i] = 0
+				} else {
+					f[i] = min(f[i], f[j-1]+1)
+				}
+			}
+		}
+	}
+	return f[n-1]
+}
+```
+
+### Rust
+
+> 源码：[132 Palindrome Partitioning II.rs](./132%20Palindrome%20Partitioning%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindrome-partitioning-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_cut(s: String) -> i32 {
+        let s = s.into_bytes();
+        let mut palindromes = (0..s.len()).map(|i| (i, vec![i + 1])).collect::<HashMap<_, _>>();
+
+        for i in 1..s.len() {
+            let (left, right) = s.split_at(i);
+
+            for (j, _) in left
+                .iter()
+                .rev()
+                .zip(right)
+                .take_while(|(lhs, rhs)| lhs == rhs)
+                .enumerate()
+            {
+                palindromes.get_mut(&(i - 1 - j)).unwrap().push(i + 1 + j);
+            }
+
+            for (j, _) in left
+                .iter()
+                .rev()
+                .zip(&right[1..])
+                .take_while(|(lhs, rhs)| lhs == rhs)
+                .enumerate()
+            {
+                palindromes.get_mut(&(i - 1 - j)).unwrap().push(i + 2 + j);
+            }
+        }
+
+        let mut cache = vec![0; s.len()];
+
+        for i in (0..s.len() - 1).rev() {
+            cache[i] = palindromes[&i]
+                .iter()
+                .map(|j| cache.get(*j).map_or(0, |x| x + 1))
+                .min()
+                .unwrap();
+        }
+
+        cache[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #132](https://leetcode.cn/problems/palindrome-partitioning-ii/description/) · [LeetCode #132](https://leetcode.com/problems/palindrome-partitioning-ii/description/)。

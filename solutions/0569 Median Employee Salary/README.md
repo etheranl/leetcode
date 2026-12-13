@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/median-employee-salary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-employee-salary/description/) · [源码文件](./569%20Median%20Employee%20Salary.sql)
+> [力扣中文题面](https://leetcode.cn/problems/median-employee-salary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-employee-salary/description/) | 源码：[SQL](./569%20Median%20Employee%20Salary.sql)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[569 Median Employee Salary.sql](./569%20Median%20Employee%20Salary.sql)
 
 ```sql
@@ -133,5 +135,5 @@ WHERE rk >= n / 2 AND rk <= n / 2 + 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #569](https://leetcode.cn/problems/median-employee-salary/description/) · [LeetCode #569](https://leetcode.com/problems/median-employee-salary/description/)。

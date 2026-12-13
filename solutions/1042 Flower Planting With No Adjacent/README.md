@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`图的着色`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flower-planting-with-no-adjacent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flower-planting-with-no-adjacent/description/) · [源码文件](./1042%20Flower%20Planting%20With%20No%20Adjacent.js)
+> [力扣中文题面](https://leetcode.cn/problems/flower-planting-with-no-adjacent/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flower-planting-with-no-adjacent/description/) | 源码：[JavaScript](./1042%20Flower%20Planting%20With%20No%20Adjacent.js) · [Go](./1042%20Flower%20Planting%20With%20No%20Adjacent.go) · [Rust](./1042%20Flower%20Planting%20With%20No%20Adjacent.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1042 Flower Planting With No Adjacent.js](./1042%20Flower%20Planting%20With%20No%20Adjacent.js)
 
 ```javascript
@@ -146,9 +148,76 @@ function gardenNoAdj(n, paths) {
 }
 ```
 
+### Go
+
+> 源码：[1042 Flower Planting With No Adjacent.go](./1042%20Flower%20Planting%20With%20No%20Adjacent.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flower-planting-with-no-adjacent/description/
+
+func gardenNoAdj(n int, paths [][]int) []int {
+	g := make([][]int, n)
+	for _, p := range paths {
+		x, y := p[0]-1, p[1]-1
+		g[x] = append(g[x], y)
+		g[y] = append(g[y], x)
+	}
+	ans := make([]int, n)
+	for x := 0; x < n; x++ {
+		used := [5]bool{}
+		for _, y := range g[x] {
+			used[ans[y]] = true
+		}
+		for c := 1; c < 5; c++ {
+			if !used[c] {
+				ans[x] = c
+				break
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1042 Flower Planting With No Adjacent.rs](./1042%20Flower%20Planting%20With%20No%20Adjacent.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flower-planting-with-no-adjacent/description/
+
+impl Solution {
+    pub fn garden_no_adj(n: i32, paths: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut g = vec![vec![]; n];
+
+        for path in paths {
+            let (x, y) = (path[0] as usize - 1, path[1] as usize - 1);
+            g[x].push(y);
+            g[y].push(x);
+        }
+
+        let mut ans = vec![0; n];
+        for x in 0..n {
+            let mut used = [false; 5];
+            for &y in &g[x] {
+                used[ans[y] as usize] = true;
+            }
+            for c in 1..5 {
+                if !used[c] {
+                    ans[x] = c as i32;
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1042](https://leetcode.cn/problems/flower-planting-with-no-adjacent/description/) · [LeetCode #1042](https://leetcode.com/problems/flower-planting-with-no-adjacent/description/)。

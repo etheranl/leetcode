@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/k-radius-subarray-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-radius-subarray-averages/description/) · [源码文件](./2090%20K%20Radius%20Subarray%20Averages.js)
+> [力扣中文题面](https://leetcode.cn/problems/k-radius-subarray-averages/description/) · [LeetCode 英文题面](https://leetcode.com/problems/k-radius-subarray-averages/description/) | 源码：[JavaScript](./2090%20K%20Radius%20Subarray%20Averages.js) · [Go](./2090%20K%20Radius%20Subarray%20Averages.go) · [Rust](./2090%20K%20Radius%20Subarray%20Averages.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2090 K Radius Subarray Averages.js](./2090%20K%20Radius%20Subarray%20Averages.js)
 
 ```javascript
@@ -148,9 +150,76 @@ function getAverages(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2090 K Radius Subarray Averages.go](./2090%20K%20Radius%20Subarray%20Averages.go)
+
+```go
+// @desc see:https://leetcode.com/problems/k-radius-subarray-averages/description/
+
+func getAverages(nums []int, k int) []int {
+	ans := make([]int, len(nums))
+	for i := range ans {
+		ans[i] = -1
+	}
+	s := 0
+	for i, x := range nums {
+		s += x
+		if i >= k*2 {
+			ans[i-k] = s / (k*2 + 1)
+			s -= nums[i-k*2]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2090 K Radius Subarray Averages.rs](./2090%20K%20Radius%20Subarray%20Averages.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/k-radius-subarray-averages/description/
+
+use std::num::NonZeroU64;
+
+impl Solution {
+    pub fn get_averages(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let k = k.cast_unsigned() as usize;
+        let window_size = k * 2 + 1;
+        let window_size_u64 = NonZeroU64::new(window_size as _).unwrap();
+
+        if let Some(right) = nums.get(window_size..) {
+            let mut result = vec![-1; nums.len()];
+
+            let mut sum = nums[..window_size]
+                .iter()
+                .fold(0_u64, |sum, &x| sum + u64::from(x.cast_unsigned()));
+
+            result[k] = (sum / window_size_u64) as _;
+
+            for (target, (old, new)) in result[k + 1..].iter_mut().zip(nums.iter().zip(right)) {
+                sum = sum.wrapping_add((new - old) as _);
+
+                *target = (sum / window_size_u64) as _;
+            }
+
+            result
+        } else {
+            let mut nums = nums;
+
+            nums.fill(-1);
+
+            nums
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2090](https://leetcode.cn/problems/k-radius-subarray-averages/description/) · [LeetCode #2090](https://leetcode.com/problems/k-radius-subarray-averages/description/)。

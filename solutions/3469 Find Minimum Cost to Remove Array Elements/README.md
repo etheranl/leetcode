@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-minimum-cost-to-remove-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-cost-to-remove-array-elements/description/) · [源码文件](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-minimum-cost-to-remove-array-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-minimum-cost-to-remove-array-elements/description/) | 源码：[JavaScript](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.js) · [Go](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.go) · [Rust](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3469 Find Minimum Cost to Remove Array Elements.js](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.js)
 
 ```javascript
@@ -147,10 +149,98 @@ var minCost = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3469 Find Minimum Cost to Remove Array Elements.go](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-minimum-cost-to-remove-array-elements/description/
+
+func minCost(nums []int) int {
+	n := len(nums)
+	const inf = 2_000_000_000
+	dp := make([]int, n)
+	for i := 1; i < n; i++ {
+		dp[i] = inf
+	}
+
+	for i := 1; i+1 < n; i += 2 {
+		x, y := nums[i], nums[i+1]
+		mxXY := max(x, y)
+		bestI, bestI1 := inf, inf
+		for j := 0; j < i; j++ {
+			c := dp[j]
+			z := nums[j]
+			bestI = min(bestI, c+max(z, y))
+			bestI1 = min(bestI1, c+max(z, x))
+			dp[j] = c + mxXY
+		}
+		dp[i] = bestI
+		dp[i+1] = bestI1
+	}
+
+	last := 0
+	limit := n
+	if n%2 == 0 {
+		last = nums[n-1]
+		limit = n - 1
+	}
+	ans := inf
+	for j := 0; j < limit; j++ {
+		ans = min(ans, dp[j]+max(nums[j], last))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3469 Find Minimum Cost to Remove Array Elements.rs](./3469%20Find%20Minimum%20Cost%20to%20Remove%20Array%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-minimum-cost-to-remove-array-elements/description/
+
+impl Solution {
+    pub fn min_cost(nums: Vec<i32>) -> i32 {
+        const INF: i32 = i32::MAX / 2;
+        let n = nums.len();
+        let mut dp = vec![INF; n];
+        dp[0] = 0;
+
+        let mut i = 1;
+        while i + 1 < n {
+            let x = nums[i];
+            let y = nums[i + 1];
+            let mx_xy = x.max(y);
+            let mut best_i = INF;
+            let mut best_i1 = INF;
+            for j in 0..i {
+                let c = dp[j];
+                let z = nums[j];
+                best_i = best_i.min(c + z.max(y));
+                best_i1 = best_i1.min(c + z.max(x));
+                dp[j] = c + mx_xy;
+            }
+            dp[i] = best_i;
+            dp[i + 1] = best_i1;
+            i += 2;
+        }
+
+        let last = if n % 2 == 0 { nums[n - 1] } else { 0 };
+        let limit = if n % 2 == 0 { n - 1 } else { n };
+        let mut ans = INF;
+        for j in 0..limit {
+            ans = ans.min(dp[j] + nums[j].max(last));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3469](https://leetcode.cn/problems/find-minimum-cost-to-remove-array-elements/description/) · [LeetCode #3469](https://leetcode.com/problems/find-minimum-cost-to-remove-array-elements/description/)。

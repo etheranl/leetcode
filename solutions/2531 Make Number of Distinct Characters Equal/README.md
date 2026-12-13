@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-number-of-distinct-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-number-of-distinct-characters-equal/description/) · [源码文件](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-number-of-distinct-characters-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-number-of-distinct-characters-equal/description/) | 源码：[JavaScript](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.js) · [Go](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.go) · [Rust](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2531 Make Number of Distinct Characters Equal.js](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.js)
 
 ```javascript
@@ -156,9 +158,82 @@ function isItPossible(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[2531 Make Number of Distinct Characters Equal.go](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-number-of-distinct-characters-equal/description/
+
+func isItPossible(word1 string, word2 string) bool {
+	cnt1 := [26]int{}
+	cnt2 := [26]int{}
+	x, y := 0, 0
+	for _, c := range word1 {
+		cnt1[c-'a']++
+		if cnt1[c-'a'] == 1 {
+			x++
+		}
+	}
+	for _, c := range word2 {
+		cnt2[c-'a']++
+		if cnt2[c-'a'] == 1 {
+			y++
+		}
+	}
+	for i := range cnt1 {
+		for j := range cnt2 {
+			if cnt1[i] > 0 && cnt2[j] > 0 {
+				if i == j {
+					if x == y {
+						return true
+					}
+				} else {
+					a := x
+					if cnt1[i] == 1 {
+						a--
+					}
+					if cnt1[j] == 0 {
+						a++
+					}
+
+					b := y
+					if cnt2[j] == 1 {
+						b--
+					}
+					if cnt2[i] == 0 {
+						b++
+					}
+
+					if a == b {
+						return true
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2531 Make Number of Distinct Characters Equal.rs](./2531%20Make%20Number%20of%20Distinct%20Characters%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-number-of-distinct-characters-equal/description/
+
+impl Solution {
+    pub fn is_it_possible(word1: String, word2: String) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2531](https://leetcode.cn/problems/make-number-of-distinct-characters-equal/description/) · [LeetCode #2531](https://leetcode.com/problems/make-number-of-distinct-characters-equal/description/)。

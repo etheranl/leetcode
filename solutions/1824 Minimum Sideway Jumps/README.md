@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sideway-jumps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sideway-jumps/description/) · [源码文件](./1824%20Minimum%20Sideway%20Jumps.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sideway-jumps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sideway-jumps/description/) | 源码：[JavaScript](./1824%20Minimum%20Sideway%20Jumps.js) · [Go](./1824%20Minimum%20Sideway%20Jumps.go) · [Rust](./1824%20Minimum%20Sideway%20Jumps.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1824 Minimum Sideway Jumps.js](./1824%20Minimum%20Sideway%20Jumps.js)
 
 ```javascript
@@ -152,9 +154,69 @@ function minSideJumps(obstacles) {
 }
 ```
 
+### Go
+
+> 源码：[1824 Minimum Sideway Jumps.go](./1824%20Minimum%20Sideway%20Jumps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sideway-jumps/description/
+
+func minSideJumps(obstacles []int) int {
+	f := [3]int{1, 0, 1}
+	const inf = 1 << 30
+	for _, v := range obstacles[1:] {
+		for j := 0; j < 3; j++ {
+			if v == j+1 {
+				f[j] = inf
+				break
+			}
+		}
+		x := min(f[0], min(f[1], f[2])) + 1
+		for j := 0; j < 3; j++ {
+			if v != j+1 {
+				f[j] = min(f[j], x)
+			}
+		}
+	}
+	return min(f[0], min(f[1], f[2]))
+}
+```
+
+### Rust
+
+> 源码：[1824 Minimum Sideway Jumps.rs](./1824%20Minimum%20Sideway%20Jumps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sideway-jumps/description/
+
+impl Solution {
+    pub fn min_side_jumps(obstacles: Vec<i32>) -> i32 {
+        const INVALID: u32 = u32::MAX / 2;
+
+        let mut cache = (INVALID, 0, INVALID);
+
+        for state in obstacles {
+            cache = match state {
+                0 => (
+                    cache.0.min(cache.1.min(cache.2) + 1),
+                    cache.1.min(cache.0.min(cache.2) + 1),
+                    cache.2.min(cache.0.min(cache.1) + 1),
+                ),
+                1 => (INVALID, cache.1.min(cache.2 + 1), cache.2.min(cache.1 + 1)),
+                2 => (cache.0.min(cache.2 + 1), INVALID, cache.2.min(cache.0 + 1)),
+                _ => (cache.0.min(cache.1 + 1), cache.1.min(cache.0 + 1), INVALID),
+            };
+        }
+
+        cache.0.min(cache.1).min(cache.2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1824](https://leetcode.cn/problems/minimum-sideway-jumps/description/) · [LeetCode #1824](https://leetcode.com/problems/minimum-sideway-jumps/description/)。

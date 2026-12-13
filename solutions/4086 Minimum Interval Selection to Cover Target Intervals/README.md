@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-interval-selection-to-cover-target-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-interval-selection-to-cover-target-intervals/description/) · [源码文件](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-interval-selection-to-cover-target-intervals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-interval-selection-to-cover-target-intervals/description/) | 源码：[JavaScript](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.js) · [Go](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.go) · [Rust](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4086 Minimum Interval Selection to Cover Target Intervals.js](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.js)
 
 ```javascript
@@ -162,9 +164,74 @@ function minSelection(availableIntervals, targetIntervals) {
 }
 ```
 
+### Go
+
+> 源码：[4086 Minimum Interval Selection to Cover Target Intervals.go](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-interval-selection-to-cover-target-intervals/description/
+
+func minSelection(availableIntervals [][]int, targetIntervals [][]int) int {
+	sort.Slice(availableIntervals, func(a, b int) bool { return availableIntervals[a][0] < availableIntervals[b][0] })
+	sort.Slice(targetIntervals, func(a, b int) bool { return targetIntervals[a][0] < targetIntervals[b][0] })
+	ans, cur, i := 0, 0, 0
+	for _, t := range targetIntervals {
+		l, r := t[0], t[1]
+		for cur < r {
+			uncover := max(l, cur)
+			nxt := cur
+			for i < len(availableIntervals) && availableIntervals[i][0] <= uncover {
+				nxt = max(nxt, availableIntervals[i][1])
+				i++
+			}
+			if nxt < uncover || nxt == cur {
+				return -1
+			}
+			cur = nxt
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4086 Minimum Interval Selection to Cover Target Intervals.rs](./4086%20Minimum%20Interval%20Selection%20to%20Cover%20Target%20Intervals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-interval-selection-to-cover-target-intervals/description/
+
+impl Solution {
+    pub fn min_selection(mut available_intervals: Vec<Vec<i32>>, mut target_intervals: Vec<Vec<i32>>) -> i32 {
+        available_intervals.sort_unstable_by_key(|a| a[0]);
+        target_intervals.sort_unstable_by_key(|a| a[0]);
+
+        let (mut ans, mut cur, mut i) = (0i32, 0i32, 0usize);
+        for t in target_intervals {
+            let (l, r) = (t[0], t[1]);
+            while cur < r {
+                let uncover = l.max(cur);
+                let mut nxt = cur;
+                while i < available_intervals.len() && available_intervals[i][0] <= uncover {
+                    nxt = nxt.max(available_intervals[i][1]);
+                    i += 1;
+                }
+                if nxt < uncover || nxt == cur {
+                    return -1;
+                }
+                cur = nxt;
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4086](https://leetcode.cn/problems/minimum-interval-selection-to-cover-target-intervals/description/) · [LeetCode #4086](https://leetcode.com/problems/minimum-interval-selection-to-cover-target-intervals/description/)。

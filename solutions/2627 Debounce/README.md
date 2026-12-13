@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/debounce/description/) · [LeetCode 英文题面](https://leetcode.com/problems/debounce/description/) · [源码文件](./2627%20Debounce.js)
+> [力扣中文题面](https://leetcode.cn/problems/debounce/description/) · [LeetCode 英文题面](https://leetcode.com/problems/debounce/description/) | 源码：[JavaScript](./2627%20Debounce.js)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2627 Debounce.js](./2627%20Debounce.js)
 
 ```javascript
@@ -154,5 +156,5 @@ function debounce(fn, t) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2627](https://leetcode.cn/problems/debounce/description/) · [LeetCode #2627](https://leetcode.com/problems/debounce/description/)。

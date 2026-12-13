@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`有序集合`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-flowers-in-full-bloom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-flowers-in-full-bloom/description/) · [源码文件](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-flowers-in-full-bloom/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-flowers-in-full-bloom/description/) | 源码：[JavaScript](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.js) · [Go](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.go) · [Rust](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2251 Number of Flowers in Full Bloom.js](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.js)
 
 ```javascript
@@ -134,9 +136,88 @@ function search(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[2251 Number of Flowers in Full Bloom.go](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-flowers-in-full-bloom/description/
+
+func fullBloomFlowers(flowers [][]int, people []int) (ans []int) {
+	n := len(flowers)
+	start := make([]int, n)
+	end := make([]int, n)
+	for i, f := range flowers {
+		start[i] = f[0]
+		end[i] = f[1]
+	}
+	sort.Ints(start)
+	sort.Ints(end)
+	for _, p := range people {
+		r := sort.SearchInts(start, p+1)
+		l := sort.SearchInts(end, p)
+		ans = append(ans, r-l)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2251 Number of Flowers in Full Bloom.rs](./2251%20Number%20of%20Flowers%20in%20Full%20Bloom.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-flowers-in-full-bloom/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn full_bloom_flowers(flowers: Vec<Vec<i32>>, people: Vec<i32>) -> Vec<i32> {
+        let n = people.len();
+
+        // First sort the people vector based on the first item
+        let mut people: Vec<(usize, i32)> = people.into_iter().enumerate().map(|x| x).collect();
+
+        people.sort_by(|lhs, rhs| lhs.1.cmp(&rhs.1));
+
+        // Initialize the difference vector
+        let mut diff = BTreeMap::new();
+        let mut ret = vec![0; n];
+
+        for f in flowers {
+            let (left, right) = (f[0], f[1]);
+            diff.entry(left)
+                .and_modify(|x| {
+                    *x += 1;
+                })
+                .or_insert(1);
+
+            diff.entry(right + 1)
+                .and_modify(|x| {
+                    *x -= 1;
+                })
+                .or_insert(-1);
+        }
+
+        let mut sum = 0;
+        let mut i = 0;
+        for (k, v) in diff {
+            while i < n && people[i].1 < k {
+                ret[people[i].0] += sum;
+                i += 1;
+            }
+            sum += v;
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2251](https://leetcode.cn/problems/number-of-flowers-in-full-bloom/description/) · [LeetCode #2251](https://leetcode.com/problems/number-of-flowers-in-full-bloom/description/)。

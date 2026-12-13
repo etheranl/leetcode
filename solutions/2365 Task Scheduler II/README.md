@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/task-scheduler-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/task-scheduler-ii/description/) · [源码文件](./2365%20Task%20Scheduler%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/task-scheduler-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/task-scheduler-ii/description/) | 源码：[JavaScript](./2365%20Task%20Scheduler%20II.js) · [Go](./2365%20Task%20Scheduler%20II.go) · [Rust](./2365%20Task%20Scheduler%20II.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2365 Task Scheduler II.js](./2365%20Task%20Scheduler%20II.js)
 
 ```javascript
@@ -138,9 +140,58 @@ function taskSchedulerII(tasks, space) {
 }
 ```
 
+### Go
+
+> 源码：[2365 Task Scheduler II.go](./2365%20Task%20Scheduler%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/task-scheduler-ii/description/
+
+func taskSchedulerII(tasks []int, space int) (ans int64) {
+	day := map[int]int64{}
+	for _, task := range tasks {
+		ans++
+		if ans < day[task] {
+			ans = day[task]
+		}
+		day[task] = ans + int64(space) + 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2365 Task Scheduler II.rs](./2365%20Task%20Scheduler%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/task-scheduler-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn task_scheduler_ii(tasks: Vec<i32>, space: i32) -> i64 {
+        let space = u64::from(space.cast_unsigned() + 1);
+        let mut prev_days = HashMap::new();
+        let mut time = 0;
+
+        for task in tasks {
+            time = *prev_days
+                .entry(task)
+                .and_modify(|prev_day| *prev_day = time.max(*prev_day + space))
+                .or_insert(time)
+                + 1;
+        }
+
+        time as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2365](https://leetcode.cn/problems/task-scheduler-ii/description/) · [LeetCode #2365](https://leetcode.com/problems/task-scheduler-ii/description/)。

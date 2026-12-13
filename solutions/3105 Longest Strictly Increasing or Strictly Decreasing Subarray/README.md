@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/) · [源码文件](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/) | 源码：[JavaScript](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.js) · [Go](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.go) · [Rust](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3105 Longest Strictly Increasing or Strictly Decreasing Subarray.js](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.js)
 
 ```javascript
@@ -144,9 +146,79 @@ function longestMonotonicSubarray(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3105 Longest Strictly Increasing or Strictly Decreasing Subarray.go](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/
+
+func longestMonotonicSubarray(nums []int) int {
+	ans := 1
+	t := 1
+	for i, x := range nums[1:] {
+		if nums[i] < x {
+			t++
+			ans = max(ans, t)
+		} else {
+			t = 1
+		}
+	}
+	t = 1
+	for i, x := range nums[1:] {
+		if nums[i] > x {
+			t++
+			ans = max(ans, t)
+		} else {
+			t = 1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3105 Longest Strictly Increasing or Strictly Decreasing Subarray.rs](./3105%20Longest%20Strictly%20Increasing%20or%20Strictly%20Decreasing%20Subarray.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/
+
+impl Solution {
+    pub fn longest_monotonic_subarray(nums: Vec<i32>) -> i32 {
+        let mut result = 0_u32;
+        let mut prev = 0;
+        let mut decreasing_length = 0;
+        let mut increasing_length = 0;
+
+        for num in nums {
+            let num = num as u8;
+
+            if num < prev {
+                decreasing_length += 1;
+            } else {
+                decreasing_length = 1;
+            }
+
+            if num > prev {
+                increasing_length += 1;
+            } else {
+                increasing_length = 1;
+            }
+
+            result = result.max(decreasing_length).max(increasing_length);
+            prev = num;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3105](https://leetcode.cn/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/) · [LeetCode #3105](https://leetcode.com/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/description/)。

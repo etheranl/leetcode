@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`记忆化`、`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fibonacci-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fibonacci-number/description/) · [源码文件](./509%20Fibonacci%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/fibonacci-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fibonacci-number/description/) | 源码：[JavaScript](./509%20Fibonacci%20Number.js) · [Go](./509%20Fibonacci%20Number.go) · [Rust](./509%20Fibonacci%20Number.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[509 Fibonacci Number.js](./509%20Fibonacci%20Number.js)
 
 ```javascript
@@ -117,9 +119,46 @@ var fib = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[509 Fibonacci Number.go](./509%20Fibonacci%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fibonacci-number/description/
+
+func fib(n int) int {
+	a, b := 0, 1
+	for i := 0; i < n; i++ {
+		a, b = b, a+b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[509 Fibonacci Number.rs](./509%20Fibonacci%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fibonacci-number/description/
+
+impl Solution {
+    pub fn fib(n: i32) -> i32 {
+        let mut a = 0;
+        let mut b = 1;
+        for _ in 0..n {
+            let t = b;
+            b = a + b;
+            a = t;
+        }
+        a
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #509](https://leetcode.cn/problems/fibonacci-number/description/) · [LeetCode #509](https://leetcode.com/problems/fibonacci-number/description/)。

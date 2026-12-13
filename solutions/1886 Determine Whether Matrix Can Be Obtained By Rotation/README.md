@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/) · [源码文件](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.js)
+> [力扣中文题面](https://leetcode.cn/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/) | 源码：[JavaScript](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.js) · [Go](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.go) · [Rust](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1886 Determine Whether Matrix Can Be Obtained By Rotation.js](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.js)
 
 ```javascript
@@ -130,9 +132,81 @@ function findRotation(mat, target) {
 }
 ```
 
+### Go
+
+> 源码：[1886 Determine Whether Matrix Can Be Obtained By Rotation.go](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/
+
+func findRotation(mat [][]int, target [][]int) bool {
+    n := len(mat)
+    ok := 0b1111
+
+    for i := 0; i < n; i++ {
+        for j := 0; j < n; j++ {
+            if mat[i][j] != target[i][j] {
+                ok &= ^0b0001
+            }
+            if mat[j][n-1-i] != target[i][j] {
+                ok &= ^0b0010
+            }
+            if mat[n-1-i][n-1-j] != target[i][j] {
+                ok &= ^0b0100
+            }
+            if mat[n-1-j][i] != target[i][j] {
+                ok &= ^0b1000
+            }
+            if ok == 0 {
+                return false
+            }
+        }
+    }
+
+    return ok != 0
+}
+```
+
+### Rust
+
+> 源码：[1886 Determine Whether Matrix Can Be Obtained By Rotation.rs](./1886%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/
+
+impl Solution {
+    pub fn find_rotation(mat: Vec<Vec<i32>>, target: Vec<Vec<i32>>) -> bool {
+        let n = mat.len();
+        let mut ok: i32 = 0b1111;
+
+        for i in 0..n {
+            for j in 0..n {
+                if mat[i][j] != target[i][j] {
+                    ok &= !0b0001;
+                }
+                if mat[j][n - 1 - i] != target[i][j] {
+                    ok &= !0b0010;
+                }
+                if mat[n - 1 - i][n - 1 - j] != target[i][j] {
+                    ok &= !0b0100;
+                }
+                if mat[n - 1 - j][i] != target[i][j] {
+                    ok &= !0b1000;
+                }
+                if ok == 0 {
+                    return false;
+                }
+            }
+        }
+
+        ok != 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1886](https://leetcode.cn/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/) · [LeetCode #1886](https://leetcode.com/problems/determine-whether-matrix-can-be-obtained-by-rotation/description/)。

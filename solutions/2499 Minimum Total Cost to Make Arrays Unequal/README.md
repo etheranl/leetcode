@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-total-cost-to-make-arrays-unequal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/description/) · [源码文件](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-total-cost-to-make-arrays-unequal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/description/) | 源码：[JavaScript](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.js) · [Go](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.go) · [Rust](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2499 Minimum Total Cost to Make Arrays Unequal.js](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.js)
 
 ```javascript
@@ -167,10 +169,65 @@ var minimumTotalCost = function(nums1, nums2) {
 };
 ```
 
+### Go
+
+> 源码：[2499 Minimum Total Cost to Make Arrays Unequal.go](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/description/
+
+func minimumTotalCost(nums1 []int, nums2 []int) (ans int64) {
+	same, n := 0, len(nums1)
+	cnt := make([]int, n+1)
+	for i, a := range nums1 {
+		b := nums2[i]
+		if a == b {
+			same++
+			ans += int64(i)
+			cnt[a]++
+		}
+	}
+	var m, lead int
+	for i, v := range cnt {
+		if t := v*2 - same; t > 0 {
+			m = t
+			lead = i
+			break
+		}
+	}
+	for i, a := range nums1 {
+		b := nums2[i]
+		if m > 0 && a != b && a != lead && b != lead {
+			ans += int64(i)
+			m--
+		}
+	}
+	if m > 0 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2499 Minimum Total Cost to Make Arrays Unequal.rs](./2499%20Minimum%20Total%20Cost%20to%20Make%20Arrays%20Unequal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/description/
+
+impl Solution {
+    pub fn minimum_total_cost(nums1: Vec<i32>, nums2: Vec<i32>) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2499](https://leetcode.cn/problems/minimum-total-cost-to-make-arrays-unequal/description/) · [LeetCode #2499](https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/description/)。

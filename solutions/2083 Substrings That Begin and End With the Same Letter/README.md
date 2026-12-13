@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substrings-that-begin-and-end-with-the-same-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substrings-that-begin-and-end-with-the-same-letter/description/) · [源码文件](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.js)
+> [力扣中文题面](https://leetcode.cn/problems/substrings-that-begin-and-end-with-the-same-letter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substrings-that-begin-and-end-with-the-same-letter/description/) | 源码：[JavaScript](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.js) · [Go](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.go) · [Rust](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2083 Substrings That Begin and End With the Same Letter.js](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.js)
 
 ```javascript
@@ -124,9 +126,48 @@ var numberOfSubstrings = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[2083 Substrings That Begin and End With the Same Letter.go](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substrings-that-begin-and-end-with-the-same-letter/description/
+
+func numberOfSubstrings(s string) (ans int64) {
+	cnt := [26]int{}
+	for _, c := range s {
+		c -= 'a'
+		cnt[c]++
+		ans += int64(cnt[c])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2083 Substrings That Begin and End With the Same Letter.rs](./2083%20Substrings%20That%20Begin%20and%20End%20With%20the%20Same%20Letter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substrings-that-begin-and-end-with-the-same-letter/description/
+
+impl Solution {
+    pub fn number_of_substrings(s: String) -> i64 {
+        let mut cnt = [0; 26];
+        let mut ans = 0_i64;
+        for c in s.chars() {
+            let idx = (c as u8 - b'a') as usize;
+            cnt[idx] += 1;
+            ans += cnt[idx];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2083](https://leetcode.cn/problems/substrings-that-begin-and-end-with-the-same-letter/description/) · [LeetCode #2083](https://leetcode.com/problems/substrings-that-begin-and-end-with-the-same-letter/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`滑动窗口`、`单调队列`、`堆（优先队列）`、`区间最值查询`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sliding-window-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-window-maximum/description/) · [源码文件](./239%20Sliding%20Window%20Maximum.js)
+> [力扣中文题面](https://leetcode.cn/problems/sliding-window-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-window-maximum/description/) | 源码：[JavaScript](./239%20Sliding%20Window%20Maximum.js) · [Go](./239%20Sliding%20Window%20Maximum.go) · [Rust](./239%20Sliding%20Window%20Maximum.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[239 Sliding Window Maximum.js](./239%20Sliding%20Window%20Maximum.js)
 
 ```javascript
@@ -119,9 +121,83 @@ var maxSlidingWindow = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[239 Sliding Window Maximum.go](./239%20Sliding%20Window%20Maximum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sliding-window-maximum/description/
+
+func maxSlidingWindow(nums []int, k int) (ans []int) {
+	q := hp{}
+	for i, v := range nums[:k-1] {
+		heap.Push(&q, pair{v, i})
+	}
+	for i := k - 1; i < len(nums); i++ {
+		heap.Push(&q, pair{nums[i], i})
+		for q[0].i <= i-k {
+			heap.Pop(&q)
+		}
+		ans = append(ans, q[0].v)
+	}
+	return
+}
+
+type pair struct{ v, i int }
+
+type hp []pair
+
+func (h hp) Len() int { return len(h) }
+func (h hp) Less(i, j int) bool {
+	a, b := h[i], h[j]
+	return a.v > b.v || (a.v == b.v && i < j)
+}
+func (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[239 Sliding Window Maximum.rs](./239%20Sliding%20Window%20Maximum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sliding-window-maximum/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_sliding_window(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let k = k as usize;
+        let mut ans = Vec::new();
+        let mut q: VecDeque<usize> = VecDeque::new();
+
+        for i in 0..nums.len() {
+            if let Some(&front) = q.front() {
+                if i >= front + k {
+                    q.pop_front();
+                }
+            }
+            while let Some(&back) = q.back() {
+                if nums[back] <= nums[i] {
+                    q.pop_back();
+                } else {
+                    break;
+                }
+            }
+            q.push_back(i);
+            if i >= k - 1 {
+                ans.push(nums[*q.front().unwrap()]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #239](https://leetcode.cn/problems/sliding-window-maximum/description/) · [LeetCode #239](https://leetcode.com/problems/sliding-window-maximum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-total-value-of-covered-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-value-of-covered-indices/description/) · [源码文件](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-total-value-of-covered-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-total-value-of-covered-indices/description/) | 源码：[JavaScript](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.js) · [Go](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.go) · [Rust](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3952 Maximum Total Value of Covered Indices.js](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.js)
 
 ```javascript
@@ -156,10 +158,82 @@ var maxTotal = function(nums, s) {
 };
 ```
 
+### Go
+
+> 源码：[3952 Maximum Total Value of Covered Indices.go](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-total-value-of-covered-indices/description/
+
+func maxTotal(nums []int, s string) int64 {
+	n := len(nums)
+	var result int64
+	i := 0
+	for i < n {
+		if s[i] == '0' {
+			i++
+			continue
+		}
+		var mn int64
+		if i > 0 {
+			mn = int64(nums[i-1])
+		}
+		result += mn
+		j := i
+		for j < n && s[j] == '1' {
+			v := int64(nums[j])
+			result += v
+			if v < mn {
+				mn = v
+			}
+			j++
+		}
+		result -= mn
+		i = j
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3952 Maximum Total Value of Covered Indices.rs](./3952%20Maximum%20Total%20Value%20of%20Covered%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-total-value-of-covered-indices/description/
+
+impl Solution {
+    pub fn max_total(nums: Vec<i32>, s: String) -> i64 {
+        let bytes = s.as_bytes();
+        let n = nums.len();
+        let mut result = 0i64;
+        let mut i = 0;
+        while i < n {
+            if bytes[i] == b'0' {
+                i += 1;
+                continue;
+            }
+            let mut mn = if i > 0 { nums[i - 1] as i64 } else { 0 };
+            result += mn;
+            let mut j = i;
+            while j < n && bytes[j] == b'1' {
+                let v = nums[j] as i64;
+                result += v;
+                mn = mn.min(v);
+                j += 1;
+            }
+            result -= mn;
+            i = j;
+        }
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3952](https://leetcode.cn/problems/maximum-total-value-of-covered-indices/description/) · [LeetCode #3952](https://leetcode.com/problems/maximum-total-value-of-covered-indices/description/)。

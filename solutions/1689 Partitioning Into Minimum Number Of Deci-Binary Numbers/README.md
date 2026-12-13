@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/) · [源码文件](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/) | 源码：[JavaScript](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.js) · [Go](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.go) · [Rust](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1689 Partitioning Into Minimum Number Of Deci-Binary Numbers.js](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.js)
 
 ```javascript
@@ -93,9 +95,40 @@ function minPartitions(n) {
 }
 ```
 
+### Go
+
+> 源码：[1689 Partitioning Into Minimum Number Of Deci-Binary Numbers.go](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/
+
+func minPartitions(n string) (ans int) {
+	for _, c := range n {
+		ans = max(ans, int(c-'0'))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1689 Partitioning Into Minimum Number Of Deci-Binary Numbers.rs](./1689%20Partitioning%20Into%20Minimum%20Number%20Of%20Deci-Binary%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/
+
+impl Solution {
+    pub fn min_partitions(n: String) -> i32 {
+        n.as_bytes()
+            .iter()
+            .fold(0, |ans, &c| ans.max((c - b'0') as i32))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1689](https://leetcode.cn/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/) · [LeetCode #1689](https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/description/)。

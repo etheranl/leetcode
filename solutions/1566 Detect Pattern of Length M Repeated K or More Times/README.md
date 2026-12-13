@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/) · [源码文件](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.js)
+> [力扣中文题面](https://leetcode.cn/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/) | 源码：[JavaScript](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.js) · [Go](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.go) · [Rust](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1566 Detect Pattern of Length M Repeated K or More Times.js](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.js)
 
 ```javascript
@@ -146,9 +148,64 @@ function containsPattern(arr, m, k) {
 }
 ```
 
+### Go
+
+> 源码：[1566 Detect Pattern of Length M Repeated K or More Times.go](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.go)
+
+```go
+// @desc see:https://leetcode.com/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/
+
+func containsPattern(arr []int, m int, k int) bool {
+	cnt, target := 0, (k-1)*m
+	for i := m; i < len(arr); i++ {
+		if arr[i] == arr[i-m] {
+			cnt++
+			if cnt == target {
+				return true
+			}
+		} else {
+			cnt = 0
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[1566 Detect Pattern of Length M Repeated K or More Times.rs](./1566%20Detect%20Pattern%20of%20Length%20M%20Repeated%20K%20or%20More%20Times.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/
+
+impl Solution {
+    pub fn contains_pattern(arr: Vec<i32>, m: i32, k: i32) -> bool {
+        let m = m.cast_unsigned();
+        let k = k.cast_unsigned();
+        let required = m * (k - 1);
+        let mut length = 0;
+
+        for (old, new) in arr.iter().zip(&arr[m as usize..]) {
+            if old == new {
+                length += 1;
+
+                if length >= required {
+                    return true;
+                }
+            } else {
+                length = 0;
+            }
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1566](https://leetcode.cn/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/) · [LeetCode #1566](https://leetcode.com/problems/detect-pattern-of-length-m-repeated-k-or-more-times/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`递归`、`哈希表`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/basic-calculator-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator-iv/description/) · [源码文件](./770%20Basic%20Calculator%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/basic-calculator-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/basic-calculator-iv/description/) | 源码：[JavaScript](./770%20Basic%20Calculator%20IV.js) · [Go](./770%20Basic%20Calculator%20IV.go) · [Rust](./770%20Basic%20Calculator%20IV.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[770 Basic Calculator IV.js](./770%20Basic%20Calculator%20IV.js)
 
@@ -323,10 +325,462 @@ class Expression {
 }
 ```
 
+### Go
+
+> 源码：[770 Basic Calculator IV.go](./770%20Basic%20Calculator%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/basic-calculator-iv/description/
+
+import (
+	"sort"
+	"strconv"
+	"strings"
+)
+
+type calcTerm struct {
+	coeff int
+	vars  []string
+}
+
+func newCalcTerm(coeff int, vars []string) *calcTerm {
+	v := append([]string(nil), vars...)
+	sort.Strings(v)
+	return &calcTerm{coeff: coeff, vars: v}
+}
+
+func (t *calcTerm) multiply(other *calcTerm) *calcTerm {
+	vars := make([]string, 0, len(t.vars)+len(other.vars))
+	vars = append(vars, t.vars...)
+	vars = append(vars, other.vars...)
+	sort.Strings(vars)
+	return &calcTerm{coeff: t.coeff * other.coeff, vars: vars}
+}
+
+func (t *calcTerm) String() string {
+	if t.coeff == 0 {
+		return ""
+	}
+	if len(t.vars) == 0 {
+		return strconv.Itoa(t.coeff)
+	}
+	return strconv.Itoa(t.coeff) + "*" + strings.Join(t.vars, "*")
+}
+
+type calcExpr struct {
+	terms []*calcTerm
+}
+
+func (e *calcExpr) add(other *calcExpr, mult int) *calcExpr {
+	termMap := make(map[string]*calcTerm, len(e.terms))
+	for _, t := range e.terms {
+		termMap[strings.Join(t.vars, "*")] = t
+	}
+	for _, t := range other.terms {
+		key := strings.Join(t.vars, "*")
+		if existing, ok := termMap[key]; ok {
+			existing.coeff += t.coeff * mult
+		} else {
+			nt := newCalcTerm(t.coeff*mult, t.vars)
+			e.terms = append(e.terms, nt)
+			termMap[key] = nt
+		}
+	}
+	filtered := e.terms[:0]
+	for _, t := range e.terms {
+		if t.coeff != 0 {
+			filtered = append(filtered, t)
+		}
+	}
+	e.terms = filtered
+	return e
+}
+
+func (e *calcExpr) subtract(other *calcExpr) *calcExpr {
+	return e.add(other, -1)
+}
+
+func (e *calcExpr) multiply(other *calcExpr) *calcExpr {
+	res := &calcExpr{}
+	for _, t1 := range e.terms {
+		for _, t2 := range other.terms {
+			prod := t1.multiply(t2)
+			if prod.coeff != 0 {
+				res.add(&calcExpr{terms: []*calcTerm{prod}}, 1)
+			}
+		}
+	}
+	return res
+}
+
+func (e *calcExpr) toStringArray() []string {
+	sort.Slice(e.terms, func(i, j int) bool {
+		a, b := e.terms[i], e.terms[j]
+		if len(a.vars) != len(b.vars) {
+			return len(a.vars) > len(b.vars)
+		}
+		for k := 0; k < len(a.vars); k++ {
+			if a.vars[k] != b.vars[k] {
+				return a.vars[k] < b.vars[k]
+			}
+		}
+		return false
+	})
+	res := make([]string, 0, len(e.terms))
+	for _, t := range e.terms {
+		if s := t.String(); s != "" {
+			res = append(res, s)
+		}
+	}
+	return res
+}
+
+func basicCalculatorIV(expression string, evalvars []string, evalints []int) []string {
+	evalMap := make(map[string]int, len(evalvars))
+	for i, v := range evalvars {
+		evalMap[v] = evalints[i]
+	}
+
+	type token struct {
+		kind byte // '+', '-', '*', '(', ')', 'v', 'n'
+		str  string
+		num  int
+	}
+
+	var tokens []token
+	for i := 0; i < len(expression); {
+		c := expression[i]
+		if c == ' ' {
+			i++
+			continue
+		}
+		if c == '+' || c == '-' || c == '*' || c == '(' || c == ')' {
+			tokens = append(tokens, token{kind: c})
+			i++
+			continue
+		}
+		if c >= 'a' && c <= 'z' {
+			start := i
+			for i < len(expression) && expression[i] >= 'a' && expression[i] <= 'z' {
+				i++
+			}
+			tokens = append(tokens, token{kind: 'v', str: expression[start:i]})
+			continue
+		}
+		if c >= '0' && c <= '9' {
+			val := 0
+			for i < len(expression) && expression[i] >= '0' && expression[i] <= '9' {
+				val = val*10 + int(expression[i]-'0')
+				i++
+			}
+			tokens = append(tokens, token{kind: 'n', num: val})
+			continue
+		}
+		i++
+	}
+
+	var parseExpr func(pos int) (*calcExpr, int)
+	var parseTerm func(pos int) (*calcExpr, int)
+	var parseFactor func(pos int) (*calcExpr, int)
+
+	parseExpr = func(pos int) (*calcExpr, int) {
+		left, pos := parseTerm(pos)
+		for pos < len(tokens) && (tokens[pos].kind == '+' || tokens[pos].kind == '-') {
+			op := tokens[pos].kind
+			right, nextPos := parseTerm(pos + 1)
+			if op == '+' {
+				left = left.add(right, 1)
+			} else {
+				left = left.subtract(right)
+			}
+			pos = nextPos
+		}
+		return left, pos
+	}
+
+	parseTerm = func(pos int) (*calcExpr, int) {
+		left, pos := parseFactor(pos)
+		for pos < len(tokens) && tokens[pos].kind == '*' {
+			right, nextPos := parseFactor(pos + 1)
+			left = left.multiply(right)
+			pos = nextPos
+		}
+		return left, pos
+	}
+
+	parseFactor = func(pos int) (*calcExpr, int) {
+		tok := tokens[pos]
+		if tok.kind == '(' {
+			expr, nextPos := parseExpr(pos + 1)
+			return expr, nextPos + 1
+		}
+		if tok.kind == 'v' {
+			if val, ok := evalMap[tok.str]; ok {
+				return &calcExpr{terms: []*calcTerm{newCalcTerm(val, nil)}}, pos + 1
+			}
+			return &calcExpr{terms: []*calcTerm{newCalcTerm(1, []string{tok.str})}}, pos + 1
+		}
+		return &calcExpr{terms: []*calcTerm{newCalcTerm(tok.num, nil)}}, pos + 1
+	}
+
+	res, _ := parseExpr(0)
+	return res.toStringArray()
+}
+```
+
+### Rust
+
+> 源码：[770 Basic Calculator IV.rs](./770%20Basic%20Calculator%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/basic-calculator-iv/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::HashMap;
+use std::{iter, mem};
+
+#[derive(Default)]
+struct SymbolMap<'a> {
+    index_map: HashMap<&'a str, u8>,
+    values: Vec<&'a str>,
+}
+
+impl<'a> SymbolMap<'a> {
+    fn get_index(&mut self, symbol: &'a str) -> u8 {
+        if let Some(&index) = self.index_map.get(symbol) {
+            index
+        } else {
+            let index = self.index_map.len() as _;
+
+            self.index_map.insert(symbol, index);
+            self.values.push(symbol);
+
+            index
+        }
+    }
+
+    fn get_value(&self, index: u8) -> &'a str {
+        self.values[usize::from(index)]
+    }
+}
+
+type Item = Vec<(u8, u8)>;
+
+impl Solution {
+    fn atom<'a>(symbol_map: &mut SymbolMap<'a>, input: &'a str, values: &[i32]) -> Option<(Result<i32, u8>, &'a str)> {
+        let end = input
+            .bytes()
+            .position(|c| !matches!(c, b'-' | b'0'..=b'9'| b'a'..=b'z'))
+            .unwrap_or(input.len());
+
+        if end == 0 {
+            None
+        } else {
+            let (left, right) = input.split_at(end);
+
+            Some((
+                left.parse().map_or_else(
+                    |_| {
+                        let index = symbol_map.get_index(left);
+
+                        values.get(usize::from(index)).copied().ok_or(index)
+                    },
+                    Ok,
+                ),
+                right,
+            ))
+        }
+    }
+
+    fn factor<'a>(symbol_map: &mut SymbolMap<'a>, input: &'a str, values: &[i32]) -> (HashMap<Item, i32>, &'a str) {
+        if let Some((atom, input)) = Self::atom(symbol_map, input, values) {
+            let factor = match atom {
+                Ok(value) => (Vec::new(), value),
+                Err(symbol) => (vec![(symbol, 1)], 1),
+            };
+
+            (iter::once(factor).collect(), input)
+        } else {
+            let (result, input) = Self::expression(symbol_map, &input[1..], values);
+
+            (result, &input[1..])
+        }
+    }
+
+    fn merge_item(left_item: &[(u8, u8)], right_item: &[(u8, u8)], buffer: &mut Vec<(u8, u8)>) {
+        let mut left_iterator = left_item.iter().copied();
+        let mut right_iterator = right_item.iter().copied();
+
+        'outer: loop {
+            if let Some(mut left) = left_iterator.next() {
+                loop {
+                    if let Some(right) = right_iterator.next() {
+                        loop {
+                            match left.0.cmp(&right.0) {
+                                Ordering::Less => {
+                                    buffer.push(left);
+
+                                    if let Some(next_left) = left_iterator.next() {
+                                        left = next_left;
+                                    } else {
+                                        buffer.push(right);
+                                        buffer.extend(right_iterator);
+
+                                        break 'outer;
+                                    }
+                                }
+                                Ordering::Equal => {
+                                    buffer.push((left.0, left.1 + right.1));
+
+                                    continue 'outer;
+                                }
+                                Ordering::Greater => {
+                                    buffer.push(right);
+
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        buffer.push(left);
+                        buffer.extend(left_iterator);
+
+                        break 'outer;
+                    }
+                }
+            }
+
+            buffer.extend(right_iterator);
+
+            break;
+        }
+    }
+
+    fn term<'a>(symbol_map: &mut SymbolMap<'a>, input: &'a str, values: &[i32]) -> (HashMap<Item, i32>, &'a str) {
+        let (mut result, mut input) = Self::factor(symbol_map, input, values);
+        let mut item_buffer = Vec::new();
+        let mut result_buffer = HashMap::new();
+
+        while let Some(next_input) = input.strip_prefix(" * ") {
+            let (factor, next_input) = Self::factor(symbol_map, next_input, values);
+
+            for (left_item, left_count) in &result {
+                for (right_item, right_count) in &factor {
+                    Self::merge_item(left_item, right_item, &mut item_buffer);
+
+                    let new_count = left_count * right_count;
+
+                    result_buffer
+                        .entry(mem::take(&mut item_buffer))
+                        .and_modify(|count| *count += new_count)
+                        .or_insert(new_count);
+                }
+            }
+
+            input = next_input;
+            mem::swap(&mut result, &mut result_buffer);
+            result_buffer.clear();
+        }
+
+        (result, input)
+    }
+
+    fn expression<'a>(symbol_map: &mut SymbolMap<'a>, input: &'a str, values: &[i32]) -> (HashMap<Item, i32>, &'a str) {
+        let (mut result, mut input) = Self::term(symbol_map, input, values);
+
+        loop {
+            if let Some(next_input) = input.strip_prefix(" + ") {
+                let (term, next_input) = Self::term(symbol_map, next_input, values);
+
+                for (item, new_count) in term {
+                    result
+                        .entry(item)
+                        .and_modify(|count| *count += new_count)
+                        .or_insert(new_count);
+                }
+
+                input = next_input;
+            } else if let Some(next_input) = input.strip_prefix(" - ") {
+                let (term, next_input) = Self::term(symbol_map, next_input, values);
+
+                for (item, new_count) in term {
+                    result
+                        .entry(item)
+                        .and_modify(|count| *count -= new_count)
+                        .or_insert(-new_count);
+                }
+
+                input = next_input;
+            } else {
+                break;
+            }
+        }
+
+        (result, input)
+    }
+
+    pub fn basic_calculator_iv(expression: String, evalvars: Vec<String>, evalints: Vec<i32>) -> Vec<String> {
+        let mut symbol_map = SymbolMap::default();
+
+        for symbol in &evalvars {
+            symbol_map.get_index(symbol);
+        }
+
+        let mut result = Self::expression(&mut symbol_map, &expression, &evalints)
+            .0
+            .into_iter()
+            .filter_map(|(item, count)| {
+                if count == 0 {
+                    None
+                } else {
+                    let mut result = item
+                        .into_iter()
+                        .map(|(index, count)| (symbol_map.get_value(index), count))
+                        .collect::<Vec<_>>();
+
+                    result.sort_unstable_by_key(|&(symbol, _)| symbol);
+
+                    let degrees = result.iter().map(|&(_, count)| count).sum::<u8>();
+
+                    Some((result, count, degrees))
+                }
+            })
+            .collect::<Vec<_>>();
+
+        result.sort_unstable_by(|(lhs_item, _, lhs_degrees), (rhs_item, _, rhs_degrees)| {
+            rhs_degrees.cmp(lhs_degrees).then_with(|| {
+                let key_fn = |&(symbol, count)| (symbol, Reverse(count));
+                let lhs_it = lhs_item.iter().map(key_fn);
+                let rhs_it = rhs_item.iter().map(key_fn);
+
+                lhs_it.cmp(rhs_it)
+            })
+        });
+
+        result
+            .into_iter()
+            .map(|(item, count, _)| {
+                let mut result = count.to_string();
+
+                for (symbol, count) in item {
+                    for _ in 0..count {
+                        result.push('*');
+                        result.push_str(symbol);
+                    }
+                }
+
+                result
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #770](https://leetcode.cn/problems/basic-calculator-iv/description/) · [LeetCode #770](https://leetcode.com/problems/basic-calculator-iv/description/)。

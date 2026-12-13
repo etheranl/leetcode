@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`字典树`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-in-memory-file-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-in-memory-file-system/description/) · [源码文件](./588%20Design%20In-Memory%20File%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-in-memory-file-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-in-memory-file-system/description/) | 源码：[JavaScript](./588%20Design%20In-Memory%20File%20System.js) · [Go](./588%20Design%20In-Memory%20File%20System.go) · [Rust](./588%20Design%20In-Memory%20File%20System.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[588 Design In-Memory File System.js](./588%20Design%20In-Memory%20File%20System.js)
 
 ```javascript
@@ -190,9 +192,243 @@ FileSystem.prototype.readContentFromFile = function(filePath) {
 };
 ```
 
+### Go
+
+> 源码：[588 Design In-Memory File System.go](./588%20Design%20In-Memory%20File%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-in-memory-file-system/description/
+
+type Trie struct {
+	name     string
+	isFile   bool
+	content  strings.Builder
+	children map[string]*Trie
+}
+
+func newTrie() *Trie {
+	m := map[string]*Trie{}
+	return &Trie{children: m}
+}
+
+func (this *Trie) insert(path string, isFile bool) *Trie {
+	node := this
+	ps := strings.Split(path, "/")
+	for _, p := range ps[1:] {
+		if _, ok := node.children[p]; !ok {
+			node.children[p] = newTrie()
+		}
+		node, _ = node.children[p]
+	}
+	node.isFile = isFile
+	if isFile {
+		node.name = ps[len(ps)-1]
+	}
+	return node
+}
+
+func (this *Trie) search(path string) *Trie {
+	if path == "/" {
+		return this
+	}
+	node := this
+	ps := strings.Split(path, "/")
+	for _, p := range ps[1:] {
+		if _, ok := node.children[p]; !ok {
+			return nil
+		}
+		node, _ = node.children[p]
+	}
+	return node
+}
+
+type FileSystem struct {
+	root *Trie
+}
+
+func Constructor() FileSystem {
+	root := newTrie()
+	return FileSystem{root}
+}
+
+func (this *FileSystem) Ls(path string) []string {
+	var ans []string
+	node := this.root.search(path)
+	if node == nil {
+		return ans
+	}
+	if node.isFile {
+		ans = append(ans, node.name)
+		return ans
+	}
+	for v := range node.children {
+		ans = append(ans, v)
+	}
+	sort.Strings(ans)
+	return ans
+}
+
+func (this *FileSystem) Mkdir(path string) {
+	this.root.insert(path, false)
+}
+
+func (this *FileSystem) AddContentToFile(filePath string, content string) {
+	node := this.root.insert(filePath, true)
+	node.content.WriteString(content)
+}
+
+func (this *FileSystem) ReadContentFromFile(filePath string) string {
+	node := this.root.search(filePath)
+	return node.content.String()
+}
+
+/**
+ * Your FileSystem object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Ls(path);
+ * obj.Mkdir(path);
+ * obj.AddContentToFile(filePath,content);
+ * param_4 := obj.ReadContentFromFile(filePath);
+ */
+```
+
+### Rust
+
+> 源码：[588 Design In-Memory File System.rs](./588%20Design%20In-Memory%20File%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-in-memory-file-system/description/
+
+use std::collections::BTreeMap;
+
+#[derive(Debug)]
+enum Entry {
+    D(Dir),
+    F(File),
+}
+
+#[derive(Debug)]
+struct File {
+    name: String,
+    content: String,
+}
+
+impl File {
+    fn new(name: String, content: String) -> Self {
+        File { name, content }
+    }
+
+    fn name(&self) -> String {
+        self.name.to_string()
+    }
+
+    fn append(&mut self, content: String) {
+        self.content += &content;
+    }
+
+    fn content(&self) -> String {
+        self.content.to_string()
+    }
+}
+
+#[derive(Debug)]
+struct Dir {
+    name: String,
+    entries: BTreeMap<String, Entry>,
+}
+
+impl Dir {
+    fn new(name: String) -> Self {
+        let entries = BTreeMap::new();
+        Dir { name, entries }
+    }
+
+    fn list(&self) -> Vec<String> {
+        self.entries.keys().map(|s| s.to_string()).collect()
+    }
+}
+
+#[derive(Debug)]
+struct FileSystem {
+    root: Entry,
+}
+
+impl FileSystem {
+    fn new() -> Self {
+        let root = Entry::D(Dir::new("".to_string()));
+        FileSystem { root }
+    }
+
+    fn ls(&self, path: String) -> Vec<String> {
+        let mut e: &Entry = &self.root;
+        for name in path.split('/').filter(|s| !s.is_empty()) {
+            if let Entry::D(dir) = e {
+                e = &dir.entries[name];
+            } else {
+                panic!();
+            }
+        }
+        match e {
+            Entry::D(d) => d.list(),
+            Entry::F(f) => vec![f.name()],
+        }
+    }
+
+    fn mkdir(&mut self, path: String) {
+        let mut e: &mut Entry = &mut self.root;
+        for name in path.split('/').filter(|s| !s.is_empty()) {
+            if let Entry::D(dir) = e {
+                e = dir
+                    .entries
+                    .entry(name.to_string())
+                    .or_insert_with(|| Entry::D(Dir::new(name.to_string())))
+            } else {
+                panic!();
+            }
+        }
+    }
+
+    fn add_content_to_file(&mut self, path: String, content: String) {
+        let mut e: &mut Entry = &mut self.root;
+        for name in path.split('/').filter(|s| !s.is_empty()) {
+            if let Entry::D(dir) = e {
+                e = dir
+                    .entries
+                    .entry(name.to_string())
+                    .or_insert_with(|| Entry::F(File::new(name.to_string(), "".to_string())))
+            } else {
+                panic!();
+            }
+        }
+        if let Entry::F(file) = e {
+            file.append(content);
+        } else {
+            panic!();
+        }
+    }
+
+    fn read_content_from_file(&mut self, path: String) -> String {
+        let mut e: &mut Entry = &mut self.root;
+        for name in path.split('/').filter(|s| !s.is_empty()) {
+            if let Entry::D(dir) = e {
+                e = dir.entries.get_mut(name).unwrap();
+            } else {
+                panic!();
+            }
+        }
+        if let Entry::F(file) = e {
+            file.content()
+        } else {
+            panic!()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #588](https://leetcode.cn/problems/design-in-memory-file-system/description/) · [LeetCode #588](https://leetcode.com/problems/design-in-memory-file-system/description/)。

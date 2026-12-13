@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotate-non-negative-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-non-negative-elements/description/) · [源码文件](./3819%20Rotate%20Non%20Negative%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotate-non-negative-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-non-negative-elements/description/) | 源码：[JavaScript](./3819%20Rotate%20Non%20Negative%20Elements.js) · [Go](./3819%20Rotate%20Non%20Negative%20Elements.go) · [Rust](./3819%20Rotate%20Non%20Negative%20Elements.rs)
 
 ## 题目描述
 
@@ -141,6 +141,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3819 Rotate Non Negative Elements.js](./3819%20Rotate%20Non%20Negative%20Elements.js)
 
 ```javascript
@@ -170,9 +172,67 @@ function rotateElements(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3819 Rotate Non Negative Elements.go](./3819%20Rotate%20Non%20Negative%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotate-non-negative-elements/description/
+
+func rotateElements(nums []int, k int) []int {
+	t := make([]int, 0)
+	for _, x := range nums {
+		if x >= 0 {
+			t = append(t, x)
+		}
+	}
+	m := len(t)
+	d := make([]int, m)
+	for i, x := range t {
+		d[((i-k)%m+m)%m] = x
+	}
+	j := 0
+	for i, x := range nums {
+		if x >= 0 {
+			nums[i] = d[j]
+			j++
+		}
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[3819 Rotate Non Negative Elements.rs](./3819%20Rotate%20Non%20Negative%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotate-non-negative-elements/description/
+
+impl Solution {
+    pub fn rotate_elements(mut nums: Vec<i32>, k: i32) -> Vec<i32> {
+        let mut t: Vec<i32> = nums.iter().copied().filter(|&x| x >= 0).collect();
+        let m = t.len();
+        if m == 0 {
+            return nums;
+        }
+        let shift = (k as i64).rem_euclid(m as i64) as usize;
+        t.rotate_left(shift);
+        let mut j = 0;
+        for x in nums.iter_mut() {
+            if *x >= 0 {
+                *x = t[j];
+                j += 1;
+            }
+        }
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3819](https://leetcode.cn/problems/rotate-non-negative-elements/description/) · [LeetCode #3819](https://leetcode.com/problems/rotate-non-negative-elements/description/)。

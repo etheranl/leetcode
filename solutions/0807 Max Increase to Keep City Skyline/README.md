@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-increase-to-keep-city-skyline/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-increase-to-keep-city-skyline/description/) · [源码文件](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-increase-to-keep-city-skyline/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-increase-to-keep-city-skyline/description/) | 源码：[JavaScript](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.js) · [Go](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.go) · [Rust](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[807 Max Increase to Keep City Skyline.js](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.js)
 
 ```javascript
@@ -128,9 +130,66 @@ function maxIncreaseKeepingSkyline(grid) {
 }
 ```
 
+### Go
+
+> 源码：[807 Max Increase to Keep City Skyline.go](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-increase-to-keep-city-skyline/description/
+
+func maxIncreaseKeepingSkyline(grid [][]int) (ans int) {
+	rowMax := make([]int, len(grid))
+	colMax := make([]int, len(grid[0]))
+	for i, row := range grid {
+		for j, x := range row {
+			rowMax[i] = max(rowMax[i], x)
+			colMax[j] = max(colMax[j], x)
+		}
+	}
+	for i, row := range grid {
+		for j, x := range row {
+			ans += min(rowMax[i], colMax[j]) - x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[807 Max Increase to Keep City Skyline.rs](./807%20Max%20Increase%20to%20Keep%20City%20Skyline.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-increase-to-keep-city-skyline/description/
+
+impl Solution {
+    pub fn max_increase_keeping_skyline(grid: Vec<Vec<i32>>) -> i32 {
+        let row_maxes = grid
+            .iter()
+            .map(|row| row.iter().copied().max().unwrap())
+            .collect::<Vec<_>>();
+
+        let column_maxes = (0..grid.len())
+            .map(|i| grid.iter().map(|row| row[i]).max().unwrap())
+            .collect::<Vec<_>>();
+
+        let mut result = 0;
+
+        for (row, row_max) in grid.iter().zip(&row_maxes) {
+            for (height, column_max) in row.iter().zip(&column_maxes) {
+                result += row_max.min(column_max) - height;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #807](https://leetcode.cn/problems/max-increase-to-keep-city-skyline/description/) · [LeetCode #807](https://leetcode.com/problems/max-increase-to-keep-city-skyline/description/)。

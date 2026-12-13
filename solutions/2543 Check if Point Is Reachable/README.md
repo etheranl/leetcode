@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-point-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-point-is-reachable/description/) · [源码文件](./2543%20Check%20if%20Point%20Is%20Reachable.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-point-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-point-is-reachable/description/) | 源码：[JavaScript](./2543%20Check%20if%20Point%20Is%20Reachable.js) · [Go](./2543%20Check%20if%20Point%20Is%20Reachable.go) · [Rust](./2543%20Check%20if%20Point%20Is%20Reachable.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2543 Check if Point Is Reachable.js](./2543%20Check%20if%20Point%20Is%20Reachable.js)
 
 ```javascript
@@ -117,9 +119,44 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2543 Check if Point Is Reachable.go](./2543%20Check%20if%20Point%20Is%20Reachable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-point-is-reachable/description/
+
+func isReachable(targetX int, targetY int) bool {
+	x := gcd(targetX, targetY)
+	return x&(x-1) == 0
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2543 Check if Point Is Reachable.rs](./2543%20Check%20if%20Point%20Is%20Reachable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-point-is-reachable/description/
+
+impl Solution {
+    pub fn is_reachable(target_x: i32, target_y: i32) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2543](https://leetcode.cn/problems/check-if-point-is-reachable/description/) · [LeetCode #2543](https://leetcode.com/problems/check-if-point-is-reachable/description/)。

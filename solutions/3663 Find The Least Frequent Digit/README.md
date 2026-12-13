@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-least-frequent-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-least-frequent-digit/description/) · [源码文件](./3663%20Find%20The%20Least%20Frequent%20Digit.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-least-frequent-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-least-frequent-digit/description/) | 源码：[JavaScript](./3663%20Find%20The%20Least%20Frequent%20Digit.js) · [Go](./3663%20Find%20The%20Least%20Frequent%20Digit.go) · [Rust](./3663%20Find%20The%20Least%20Frequent%20Digit.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3663 Find The Least Frequent Digit.js](./3663%20Find%20The%20Least%20Frequent%20Digit.js)
 
 ```javascript
@@ -137,9 +139,65 @@ function getLeastFrequentDigit(n) {
 }
 ```
 
+### Go
+
+> 源码：[3663 Find The Least Frequent Digit.go](./3663%20Find%20The%20Least%20Frequent%20Digit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-least-frequent-digit/description/
+
+func getLeastFrequentDigit(n int) (ans int) {
+	cnt := [10]int{}
+	for ; n > 0; n /= 10 {
+		cnt[n%10]++
+	}
+	f := 1 << 30
+	for x, v := range cnt {
+		if v > 0 && v < f {
+			f = v
+			ans = x
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3663 Find The Least Frequent Digit.rs](./3663%20Find%20The%20Least%20Frequent%20Digit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-least-frequent-digit/description/
+
+impl Solution {
+    pub fn get_least_frequent_digit(n: i32) -> i32 {
+        let mut counts = [0_u8; 10];
+        let mut n = n.cast_unsigned();
+
+        while n != 0 {
+            counts[(n % 10) as usize] += 1;
+            n /= 10;
+        }
+
+        let mut min_digit = 0;
+        let mut min_count = u8::MAX;
+
+        (0..).zip(&counts).for_each(|(digit, &count)| {
+            if count != 0 && count < min_count {
+                min_digit = digit;
+                min_count = count;
+            }
+        });
+
+        min_digit
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3663](https://leetcode.cn/problems/find-the-least-frequent-digit/description/) · [LeetCode #3663](https://leetcode.com/problems/find-the-least-frequent-digit/description/)。

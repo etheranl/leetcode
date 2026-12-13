@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/percentage-of-letter-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/percentage-of-letter-in-string/description/) · [源码文件](./2278%20Percentage%20of%20Letter%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/percentage-of-letter-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/percentage-of-letter-in-string/description/) | 源码：[JavaScript](./2278%20Percentage%20of%20Letter%20in%20String.js) · [Go](./2278%20Percentage%20of%20Letter%20in%20String.go) · [Rust](./2278%20Percentage%20of%20Letter%20in%20String.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2278 Percentage of Letter in String.js](./2278%20Percentage%20of%20Letter%20in%20String.js)
 
 ```javascript
@@ -99,9 +101,36 @@ function percentageLetter(s, letter) {
 }
 ```
 
+### Go
+
+> 源码：[2278 Percentage of Letter in String.go](./2278%20Percentage%20of%20Letter%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/percentage-of-letter-in-string/description/
+
+func percentageLetter(s string, letter byte) int {
+	return strings.Count(s, string(letter)) * 100 / len(s)
+}
+```
+
+### Rust
+
+> 源码：[2278 Percentage of Letter in String.rs](./2278%20Percentage%20of%20Letter%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/percentage-of-letter-in-string/description/
+
+impl Solution {
+    pub fn percentage_letter(s: String, letter: char) -> i32 {
+        let count = s.chars().filter(|&c| c == letter).count();
+        (100 * count as i32 / s.len() as i32) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2278](https://leetcode.cn/problems/percentage-of-letter-in-string/description/) · [LeetCode #2278](https://leetcode.com/problems/percentage-of-letter-in-string/description/)。

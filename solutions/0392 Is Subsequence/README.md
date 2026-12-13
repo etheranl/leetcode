@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/is-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-subsequence/description/) · [源码文件](./392%20Is%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/is-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/is-subsequence/description/) | 源码：[JavaScript](./392%20Is%20Subsequence.js) · [Go](./392%20Is%20Subsequence.go) · [Rust](./392%20Is%20Subsequence.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[392 Is Subsequence.js](./392%20Is%20Subsequence.js)
 
 ```javascript
@@ -107,9 +109,54 @@ var isSubsequence = function (s, t) {
 };
 ```
 
+### Go
+
+> 源码：[392 Is Subsequence.go](./392%20Is%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/is-subsequence/description/
+
+func isSubsequence(s string, t string) bool {
+	i, j, m, n := 0, 0, len(s), len(t)
+	for i < m && j < n {
+		if s[i] == t[j] {
+			i++
+		}
+		j++
+	}
+	return i == m
+}
+```
+
+### Rust
+
+> 源码：[392 Is Subsequence.rs](./392%20Is%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/is-subsequence/description/
+
+impl Solution {
+    pub fn is_subsequence(s: String, t: String) -> bool {
+        let (s, t) = (s.as_bytes(), t.as_bytes());
+        let n = t.len();
+        let mut i = 0;
+        for &c in s.iter() {
+            while i < n && t[i] != c {
+                i += 1;
+            }
+            if i == n {
+                return false;
+            }
+            i += 1;
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #392](https://leetcode.cn/problems/is-subsequence/description/) · [LeetCode #392](https://leetcode.com/problems/is-subsequence/description/)。

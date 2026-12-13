@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rank-teams-by-votes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-teams-by-votes/description/) · [源码文件](./1366%20Rank%20Teams%20by%20Votes.js)
+> [力扣中文题面](https://leetcode.cn/problems/rank-teams-by-votes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rank-teams-by-votes/description/) | 源码：[JavaScript](./1366%20Rank%20Teams%20by%20Votes.js) · [Go](./1366%20Rank%20Teams%20by%20Votes.go) · [Rust](./1366%20Rank%20Teams%20by%20Votes.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1366 Rank Teams by Votes.js](./1366%20Rank%20Teams%20by%20Votes.js)
 
 ```javascript
@@ -139,9 +141,75 @@ function rankTeams(votes) {
 }
 ```
 
+### Go
+
+> 源码：[1366 Rank Teams by Votes.go](./1366%20Rank%20Teams%20by%20Votes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rank-teams-by-votes/description/
+
+func rankTeams(votes []string) string {
+	m := len(votes[0])
+	cnt := [26][27]int{}
+	for _, vote := range votes {
+		for i, ch := range vote {
+			cnt[ch-'A'][i]++
+		}
+	}
+	s := []rune(votes[0])
+	sort.Slice(s, func(i, j int) bool {
+		a, b := s[i]-'A', s[j]-'A'
+		for k := 0; k < m; k++ {
+			if cnt[a][k] != cnt[b][k] {
+				return cnt[a][k] > cnt[b][k]
+			}
+		}
+		return s[i] < s[j]
+	})
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[1366 Rank Teams by Votes.rs](./1366%20Rank%20Teams%20by%20Votes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rank-teams-by-votes/description/
+
+impl Solution {
+    pub fn rank_teams(votes: Vec<String>) -> String {
+        let m = votes[0].len();
+        let mut cnt = vec![vec![0; m + 1]; 26];
+
+        for vote in &votes {
+            for (i, ch) in vote.chars().enumerate() {
+                cnt[(ch as u8 - b'A') as usize][i] += 1;
+            }
+        }
+
+        let mut s: Vec<char> = votes[0].chars().collect();
+
+        s.sort_by(|&a, &b| {
+            let i = (a as u8 - b'A') as usize;
+            let j = (b as u8 - b'A') as usize;
+
+            for k in 0..m {
+                if cnt[i][k] != cnt[j][k] {
+                    return cnt[j][k].cmp(&cnt[i][k]);
+                }
+            }
+            a.cmp(&b)
+        });
+
+        s.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1366](https://leetcode.cn/problems/rank-teams-by-votes/description/) · [LeetCode #1366](https://leetcode.com/problems/rank-teams-by-votes/description/)。

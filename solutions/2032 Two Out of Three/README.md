@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-out-of-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-out-of-three/description/) · [源码文件](./2032%20Two%20Out%20of%20Three.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-out-of-three/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-out-of-three/description/) | 源码：[JavaScript](./2032%20Two%20Out%20of%20Three.js) · [Go](./2032%20Two%20Out%20of%20Three.go) · [Rust](./2032%20Two%20Out%20of%20Three.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2032 Two Out of Three.js](./2032%20Two%20Out%20of%20Three.js)
 
 ```javascript
@@ -123,9 +125,65 @@ function twoOutOfThree(nums1, nums2, nums3) {
 }
 ```
 
+### Go
+
+> 源码：[2032 Two Out of Three.go](./2032%20Two%20Out%20of%20Three.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-out-of-three/description/
+
+func twoOutOfThree(nums1 []int, nums2 []int, nums3 []int) (ans []int) {
+	get := func(nums []int) (s [101]int) {
+		for _, v := range nums {
+			s[v] = 1
+		}
+		return
+	}
+	s1, s2, s3 := get(nums1), get(nums2), get(nums3)
+	for i := 1; i <= 100; i++ {
+		if s1[i]+s2[i]+s3[i] > 1 {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2032 Two Out of Three.rs](./2032%20Two%20Out%20of%20Three.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-out-of-three/description/
+
+impl Solution {
+    pub fn two_out_of_three(nums1: Vec<i32>, nums2: Vec<i32>, nums3: Vec<i32>) -> Vec<i32> {
+        let get = |nums: Vec<i32>| -> [i32; 101] {
+            let mut s = [0; 101];
+            for v in nums {
+                s[v as usize] = 1;
+            }
+            s
+        };
+
+        let s1 = get(nums1);
+        let s2 = get(nums2);
+        let s3 = get(nums3);
+        let mut ans = Vec::new();
+
+        for i in 1..=100 {
+            if s1[i] + s2[i] + s3[i] > 1 {
+                ans.push(i as i32);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2032](https://leetcode.cn/problems/two-out-of-three/description/) · [LeetCode #2032](https://leetcode.com/problems/two-out-of-three/description/)。

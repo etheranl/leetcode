@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minesweeper/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minesweeper/description/) · [源码文件](./529%20Minesweeper.js)
+> [力扣中文题面](https://leetcode.cn/problems/minesweeper/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minesweeper/description/) | 源码：[JavaScript](./529%20Minesweeper.js) · [Go](./529%20Minesweeper.go) · [Rust](./529%20Minesweeper.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[529 Minesweeper.js](./529%20Minesweeper.js)
 
 ```javascript
@@ -144,9 +146,135 @@ var updateBoard = function (board, click) {
 };
 ```
 
+### Go
+
+> 源码：[529 Minesweeper.go](./529%20Minesweeper.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minesweeper/description/
+
+func updateBoard(board [][]byte, click []int) [][]byte {
+	m, n := len(board), len(board[0])
+	i, j := click[0], click[1]
+
+	var dfs func(i, j int)
+	dfs = func(i, j int) {
+		cnt := 0
+		for x := i - 1; x <= i+1; x++ {
+			for y := j - 1; y <= j+1; y++ {
+				if x >= 0 && x < m && y >= 0 && y < n && board[x][y] == 'M' {
+					cnt++
+				}
+			}
+		}
+		if cnt > 0 {
+			board[i][j] = byte(cnt + '0')
+			return
+		}
+		board[i][j] = 'B'
+		for x := i - 1; x <= i+1; x++ {
+			for y := j - 1; y <= j+1; y++ {
+				if x >= 0 && x < m && y >= 0 && y < n && board[x][y] == 'E' {
+					dfs(x, y)
+				}
+			}
+		}
+	}
+
+	if board[i][j] == 'M' {
+		board[i][j] = 'X'
+	} else {
+		dfs(i, j)
+	}
+	return board
+}
+```
+
+### Rust
+
+> 源码：[529 Minesweeper.rs](./529%20Minesweeper.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minesweeper/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    fn neighbors(board: &mut [Vec<char>], (row, column): (usize, usize), mut f: impl FnMut((usize, usize), &mut char)) {
+        for (r, c) in [
+            (row.wrapping_sub(1), column.wrapping_sub(1)),
+            (row.wrapping_sub(1), column),
+            (row.wrapping_sub(1), column + 1),
+            (row, column.wrapping_sub(1)),
+            (row, column + 1),
+            (row + 1, column.wrapping_sub(1)),
+            (row + 1, column),
+            (row + 1, column + 1),
+        ] {
+            if let Some(slot) = board.get_mut(r).and_then(|row| row.get_mut(c)) {
+                f((r, c), slot);
+            }
+        }
+    }
+
+    fn count_mines(board: &mut [Vec<char>], position: (usize, usize)) -> u8 {
+        let mut result = 0;
+
+        Self::neighbors(board, position, |_, slot| {
+            if *slot == 'M' {
+                result += 1;
+            }
+        });
+
+        result
+    }
+
+    pub fn update_board(board: Vec<Vec<char>>, click: Vec<i32>) -> Vec<Vec<char>> {
+        let mut board = board;
+        let [row, column] = click.as_slice().try_into().unwrap();
+        let mut position = (row as usize, column as usize);
+        let slot = &mut board[position.0][position.1];
+
+        if *slot == 'E' {
+            *slot = 'V';
+
+            let mut queue = VecDeque::new();
+
+            loop {
+                let count = Self::count_mines(&mut board, position);
+
+                board[position.0][position.1] = if count == 0 {
+                    Self::neighbors(&mut board, position, |next, slot| {
+                        if *slot == 'E' {
+                            *slot = 'V';
+                            queue.push_back(next);
+                        }
+                    });
+
+                    'B'
+                } else {
+                    char::from(b'0' + count)
+                };
+
+                if let Some(next) = queue.pop_front() {
+                    position = next;
+                } else {
+                    break;
+                }
+            }
+        } else {
+            *slot = 'X';
+        }
+
+        board
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #529](https://leetcode.cn/problems/minesweeper/description/) · [LeetCode #529](https://leetcode.com/problems/minesweeper/description/)。

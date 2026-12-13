@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-string-length-after-balanced-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-string-length-after-balanced-removals/description/) · [源码文件](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-string-length-after-balanced-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-string-length-after-balanced-removals/description/) | 源码：[JavaScript](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.js) · [Go](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.go) · [Rust](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3746 Minimum String Length After Balanced Removals.js](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.js)
 
 ```javascript
@@ -120,9 +122,50 @@ function minLengthAfterRemovals(s) {
 }
 ```
 
+### Go
+
+> 源码：[3746 Minimum String Length After Balanced Removals.go](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-string-length-after-balanced-removals/description/
+
+func minLengthAfterRemovals(s string) int {
+	a := strings.Count(s, "a")
+	b := len(s) - a
+	return abs(a - b)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3746 Minimum String Length After Balanced Removals.rs](./3746%20Minimum%20String%20Length%20After%20Balanced%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-string-length-after-balanced-removals/description/
+
+impl Solution {
+    pub fn min_length_after_removals(s: String) -> i32 {
+        let sum = s.bytes().map(u32::from).sum::<u32>();
+        let n = s.len() as u32;
+        let b_count = sum - u32::from(b'a') * n;
+        let a_count = n - b_count;
+
+        a_count.abs_diff(b_count).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3746](https://leetcode.cn/problems/minimum-string-length-after-balanced-removals/description/) · [LeetCode #3746](https://leetcode.com/problems/minimum-string-length-after-balanced-removals/description/)。

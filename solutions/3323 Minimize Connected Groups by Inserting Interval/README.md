@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`排序`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-connected-groups-by-inserting-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval/description/) · [源码文件](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-connected-groups-by-inserting-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval/description/) | 源码：[JavaScript](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.js) · [Go](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.go) · [Rust](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3323 Minimize Connected Groups by Inserting Interval.js](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.js)
 
 ```javascript
@@ -162,9 +164,70 @@ function minConnectedGroups(intervals, k) {
 }
 ```
 
+### Go
+
+> 源码：[3323 Minimize Connected Groups by Inserting Interval.go](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval/description/
+
+func minConnectedGroups(intervals [][]int, k int) int {
+	sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })
+	merged := [][]int{}
+	for _, interval := range intervals {
+		s, e := interval[0], interval[1]
+		if len(merged) == 0 || merged[len(merged)-1][1] < s {
+			merged = append(merged, interval)
+		} else {
+			merged[len(merged)-1][1] = max(merged[len(merged)-1][1], e)
+		}
+	}
+	ans := len(merged)
+	for i, interval := range merged {
+		j := sort.Search(len(merged), func(j int) bool { return merged[j][0] >= interval[1]+k+1 })
+		ans = min(ans, len(merged)-(j-i-1))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3323 Minimize Connected Groups by Inserting Interval.rs](./3323%20Minimize%20Connected%20Groups%20by%20Inserting%20Interval.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval/description/
+
+impl Solution {
+    pub fn min_connected_groups(mut intervals: Vec<Vec<i32>>, k: i32) -> i32 {
+        intervals.sort_unstable_by_key(|v| v[0]);
+        let mut merged: Vec<[i32; 2]> = Vec::new();
+        for interval in intervals {
+            let (s, e) = (interval[0], interval[1]);
+            if let Some(last) = merged.last_mut() {
+                if last[1] >= s {
+                    last[1] = last[1].max(e);
+                    continue;
+                }
+            }
+            merged.push([s, e]);
+        }
+
+        let k = k as i64;
+        let mut ans = merged.len();
+        for (i, &[_, end]) in merged.iter().enumerate() {
+            let limit = end as i64 + k + 1;
+            let j = merged.partition_point(|m| (m[0] as i64) < limit);
+            ans = ans.min(merged.len() - (j - i - 1));
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3323](https://leetcode.cn/problems/minimize-connected-groups-by-inserting-interval/description/) · [LeetCode #3323](https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval/description/)。

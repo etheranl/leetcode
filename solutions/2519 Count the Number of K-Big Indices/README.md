@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-k-big-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-k-big-indices/description/) · [源码文件](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-k-big-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-k-big-indices/description/) | 源码：[JavaScript](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.js) · [Go](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.go) · [Rust](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2519 Count the Number of K-Big Indices.js](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.js)
 
 ```javascript
@@ -143,9 +145,116 @@ function kBigIndices(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2519 Count the Number of K-Big Indices.go](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-k-big-indices/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func kBigIndices(nums []int, k int) (ans int) {
+	n := len(nums)
+	tree1 := newBinaryIndexedTree(n)
+	tree2 := newBinaryIndexedTree(n)
+	for _, v := range nums {
+		tree2.update(v, 1)
+	}
+	for _, v := range nums {
+		tree2.update(v, -1)
+		if tree1.query(v-1) >= k && tree2.query(v-1) >= k {
+			ans++
+		}
+		tree1.update(v, 1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2519 Count the Number of K-Big Indices.rs](./2519%20Count%20the%20Number%20of%20K-Big%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-k-big-indices/description/
+
+impl Solution {
+    pub fn k_big_indices(nums: Vec<i32>, k: i32) -> i32 {
+        struct Bit {
+            n: usize,
+            c: Vec<i32>,
+        }
+        impl Bit {
+            fn new(n: usize) -> Self {
+                Self {
+                    n,
+                    c: vec![0; n + 1],
+                }
+            }
+            fn update(&mut self, mut x: usize, delta: i32) {
+                while x <= self.n {
+                    self.c[x] += delta;
+                    x += x & x.wrapping_neg();
+                }
+            }
+            fn query(&self, mut x: usize) -> i32 {
+                let mut s = 0;
+                while x > 0 {
+                    s += self.c[x];
+                    x -= x & x.wrapping_neg();
+                }
+                s
+            }
+        }
+
+        let n = nums.len();
+        let mut tree1 = Bit::new(n);
+        let mut tree2 = Bit::new(n);
+        for &v in &nums {
+            tree2.update(v as usize, 1);
+        }
+        let mut ans = 0;
+        for &v in &nums {
+            let v = v as usize;
+            tree2.update(v, -1);
+            if tree1.query(v - 1) >= k && tree2.query(v - 1) >= k {
+                ans += 1;
+            }
+            tree1.update(v, 1);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2519](https://leetcode.cn/problems/count-the-number-of-k-big-indices/description/) · [LeetCode #2519](https://leetcode.com/problems/count-the-number-of-k-big-indices/description/)。

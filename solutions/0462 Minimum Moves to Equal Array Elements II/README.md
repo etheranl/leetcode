@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-ii/description/) · [源码文件](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-ii/description/) | 源码：[JavaScript](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.js) · [Go](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.go) · [Rust](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[462 Minimum Moves to Equal Array Elements II.js](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.js)
 
 ```javascript
@@ -129,9 +131,54 @@ var minMoves2 = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[462 Minimum Moves to Equal Array Elements II.go](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements-ii/description/
+
+func minMoves2(nums []int) int {
+	sort.Ints(nums)
+	k := nums[len(nums)>>1]
+	ans := 0
+	for _, v := range nums {
+		ans += abs(v - k)
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[462 Minimum Moves to Equal Array Elements II.rs](./462%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-moves-to-equal-array-elements-ii/description/
+
+impl Solution {
+    pub fn min_moves2(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        let k = nums[nums.len() / 2];
+        let mut ans = 0;
+        for num in nums.iter() {
+            ans += (num - k).abs();
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #462](https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-ii/description/) · [LeetCode #462](https://leetcode.com/problems/minimum-moves-to-equal-array-elements-ii/description/)。

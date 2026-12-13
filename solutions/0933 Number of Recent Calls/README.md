@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`设计`、`队列`、`数据流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-recent-calls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-recent-calls/description/) · [源码文件](./933%20Number%20of%20Recent%20Calls.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-recent-calls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-recent-calls/description/) | 源码：[JavaScript](./933%20Number%20of%20Recent%20Calls.js) · [Go](./933%20Number%20of%20Recent%20Calls.go) · [Rust](./933%20Number%20of%20Recent%20Calls.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[933 Number of Recent Calls.js](./933%20Number%20of%20Recent%20Calls.js)
 
 ```javascript
@@ -111,9 +113,75 @@ RecentCounter.prototype.ping = function (t) {
  */
 ```
 
+### Go
+
+> 源码：[933 Number of Recent Calls.go](./933%20Number%20of%20Recent%20Calls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-recent-calls/description/
+
+type RecentCounter struct {
+	q []int
+}
+
+func Constructor() RecentCounter {
+	return RecentCounter{[]int{}}
+}
+
+func (this *RecentCounter) Ping(t int) int {
+	this.q = append(this.q, t)
+	for this.q[0] < t-3000 {
+		this.q = this.q[1:]
+	}
+	return len(this.q)
+}
+
+/**
+ * Your RecentCounter object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Ping(t);
+ */
+```
+
+### Rust
+
+> 源码：[933 Number of Recent Calls.rs](./933%20Number%20of%20Recent%20Calls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-recent-calls/description/
+
+use std::collections::VecDeque;
+struct RecentCounter {
+    queue: VecDeque<i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl RecentCounter {
+    fn new() -> Self {
+        Self {
+            queue: VecDeque::new(),
+        }
+    }
+
+    fn ping(&mut self, t: i32) -> i32 {
+        self.queue.push_back(t);
+        while let Some(&v) = self.queue.front() {
+            if v >= t - 3000 {
+                break;
+            }
+            self.queue.pop_front();
+        }
+        self.queue.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #933](https://leetcode.cn/problems/number-of-recent-calls/description/) · [LeetCode #933](https://leetcode.com/problems/number-of-recent-calls/description/)。

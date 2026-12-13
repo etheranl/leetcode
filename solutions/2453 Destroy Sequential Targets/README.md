@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/destroy-sequential-targets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destroy-sequential-targets/description/) · [源码文件](./2453%20Destroy%20Sequential%20Targets.js)
+> [力扣中文题面](https://leetcode.cn/problems/destroy-sequential-targets/description/) · [LeetCode 英文题面](https://leetcode.com/problems/destroy-sequential-targets/description/) | 源码：[JavaScript](./2453%20Destroy%20Sequential%20Targets.js) · [Go](./2453%20Destroy%20Sequential%20Targets.go) · [Rust](./2453%20Destroy%20Sequential%20Targets.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2453 Destroy Sequential Targets.js](./2453%20Destroy%20Sequential%20Targets.js)
 
 ```javascript
@@ -122,10 +124,101 @@ var destroyTargets = function(nums, space) {
 };
 ```
 
+### Go
+
+> 源码：[2453 Destroy Sequential Targets.go](./2453%20Destroy%20Sequential%20Targets.go)
+
+```go
+// @desc see:https://leetcode.com/problems/destroy-sequential-targets/description/
+
+func destroyTargets(nums []int, space int) int {
+	cnt := map[int]int{}
+	for _, v := range nums {
+		cnt[v%space]++
+	}
+	ans, mx := 0, 0
+	for _, v := range nums {
+		t := cnt[v%space]
+		if t > mx || (t == mx && v < ans) {
+			ans = v
+			mx = t
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2453 Destroy Sequential Targets.rs](./2453%20Destroy%20Sequential%20Targets.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/destroy-sequential-targets/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn destroy_targets(nums: Vec<i32>, space: i32) -> i32 {
+        let space = NonZeroU32::new(space.cast_unsigned()).unwrap();
+        let buckets = space.get() as usize;
+        let mut state = (0, 0);
+
+        let update_state = |&new_state: &(u32, u32)| match new_state.0.cmp(&state.0) {
+            Ordering::Less => {}
+            Ordering::Equal => state.1 = state.1.min(new_state.1),
+            Ordering::Greater => state = new_state,
+        };
+
+        if buckets <= nums.len() {
+            let mut groups = vec![(0_u32, 0_u32); buckets].into_boxed_slice();
+
+            for num in nums {
+                let num = num.cast_unsigned();
+                let state = &mut groups[(num % space) as usize];
+
+                *state = if state.0 == 0 {
+                    (1, num)
+                } else {
+                    (state.0 + 1, state.1.min(num))
+                };
+            }
+
+            groups.iter().for_each(update_state);
+        } else {
+            let mut groups = HashMap::<u32, (u32, u32)>::new();
+
+            for num in nums {
+                let num = num.cast_unsigned();
+
+                match groups.entry(num % space) {
+                    Entry::Occupied(occupied_entry) => {
+                        let state = occupied_entry.into_mut();
+
+                        state.0 += 1;
+                        state.1 = state.1.min(num);
+                    }
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert((1, num));
+                    }
+                }
+            }
+
+            groups.values().for_each(update_state);
+        }
+
+        state.1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2453](https://leetcode.cn/problems/destroy-sequential-targets/description/) · [LeetCode #2453](https://leetcode.com/problems/destroy-sequential-targets/description/)。

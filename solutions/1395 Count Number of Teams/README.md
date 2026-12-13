@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-teams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-teams/description/) · [源码文件](./1395%20Count%20Number%20of%20Teams.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-teams/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-teams/description/) | 源码：[JavaScript](./1395%20Count%20Number%20of%20Teams.js) · [Go](./1395%20Count%20Number%20of%20Teams.go) · [Rust](./1395%20Count%20Number%20of%20Teams.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1395 Count Number of Teams.js](./1395%20Count%20Number%20of%20Teams.js)
 
 ```javascript
@@ -142,9 +144,148 @@ var numTeams = function (rating) {
 };
 ```
 
+### Go
+
+> 源码：[1395 Count Number of Teams.go](./1395%20Count%20Number%20of%20Teams.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-teams/description/
+
+func numTeams(rating []int) (ans int) {
+	n := len(rating)
+	for i, b := range rating {
+		l, r := 0, 0
+		for _, a := range rating[:i] {
+			if a < b {
+				l++
+			}
+		}
+		for _, c := range rating[i+1:] {
+			if c > b {
+				r++
+			}
+		}
+		ans += l * r
+		ans += (i - l) * (n - i - 1 - r)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1395 Count Number of Teams.rs](./1395%20Count%20Number%20of%20Teams.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-teams/description/
+
+impl Solution {
+    fn merge_to_buffer(data: &[(u32, u16, u16)], buffer: &mut [(u32, u16, u16)]) {
+        let (left_data, right_data) = data.split_at(data.len() / 2);
+        let mut left_iter = left_data.iter().copied();
+        let mut right_iter = right_data.iter().copied();
+        let mut left = left_iter.next().unwrap();
+        let mut right = right_iter.next().unwrap();
+        let mut right_used = 0;
+        let mut writer = buffer.iter_mut();
+        let mut write = |value| *writer.next().unwrap() = value;
+
+        loop {
+            if right.0 < left.0 {
+                right_used += 1;
+                write(right);
+
+                if let Some(new_right) = right_iter.next() {
+                    right = new_right;
+                } else {
+                    left.2 += right_used;
+                    write(left);
+
+                    for (target, mut value) in writer.zip(left_iter) {
+                        value.2 += right_used;
+                        *target = value;
+                    }
+
+                    break;
+                }
+            } else {
+                left.2 += right_used;
+                write(left);
+
+                if let Some(new_left) = left_iter.next() {
+                    left = new_left;
+                } else {
+                    write(right);
+
+                    for (target, value) in writer.zip(right_iter) {
+                        *target = value;
+                    }
+
+                    break;
+                }
+            }
+        }
+    }
+
+    fn merge_sort_to_buffer(data: &mut [(u32, u16, u16)], buffer: &mut [(u32, u16, u16)]) {
+        let n = data.len();
+
+        if n > 1 {
+            let (left, right) = data.split_at_mut(n / 2);
+
+            Self::merge_sort_to_self(left, buffer);
+            Self::merge_sort_to_self(right, buffer);
+            Self::merge_to_buffer(data, buffer);
+        } else {
+            buffer[..n].copy_from_slice(data);
+        }
+    }
+
+    fn merge_sort_to_self(data: &mut [(u32, u16, u16)], buffer: &mut [(u32, u16, u16)]) {
+        let n = data.len();
+
+        if n > 1 {
+            let (left, right) = data.split_at_mut(n / 2);
+            let (buffer_left, buffer_right) = buffer.split_at_mut(n / 2);
+
+            Self::merge_sort_to_buffer(left, buffer_left);
+            Self::merge_sort_to_buffer(right, buffer_right);
+            Self::merge_to_buffer(&buffer[..n], data);
+        }
+    }
+
+    pub fn num_teams(rating: Vec<i32>) -> i32 {
+        let n = rating.len();
+
+        let mut data = rating
+            .into_iter()
+            .zip(0..)
+            .map(|(value, i)| (value.cast_unsigned(), i, 0))
+            .collect::<Vec<_>>();
+
+        Self::merge_sort_to_self(&mut data, &mut vec![(0, 0, 0); n]);
+
+        let n = n as u16;
+        let mut result = 0;
+
+        for (new_index, (_, old_index, right_lesser)) in (0..).zip(data) {
+            let left_lesser = new_index - right_lesser;
+            let left_greater = old_index - left_lesser;
+            let right_greater = (n - 1 - new_index) - left_greater;
+
+            result +=
+                u32::from(left_lesser) * u32::from(right_greater) + u32::from(left_greater) * u32::from(right_lesser);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1395](https://leetcode.cn/problems/count-number-of-teams/description/) · [LeetCode #1395](https://leetcode.com/problems/count-number-of-teams/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`线段树`、`队列`、`数组`、`滑动窗口`、`单调队列`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-non-decreasing-subarrays-after-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-decreasing-subarrays-after-k-operations/description/) · [源码文件](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-non-decreasing-subarrays-after-k-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-non-decreasing-subarrays-after-k-operations/description/) | 源码：[JavaScript](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.js) · [Go](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.go) · [Rust](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3420 Count Non-Decreasing Subarrays After K Operations.js](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.js)
 
 ```javascript
@@ -131,9 +133,89 @@ function countNonDecreasingSubarrays(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3420 Count Non-Decreasing Subarrays After K Operations.go](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-non-decreasing-subarrays-after-k-operations/description/
+
+func countNonDecreasingSubarrays(nums []int, k int) int64 {
+	n := len(nums)
+	q := []int{}
+	var ans, cost int64
+	r := n - 1
+	for l := n - 1; l >= 0; l-- {
+		x := nums[l]
+		for len(q) > 0 && nums[q[len(q)-1]] <= x {
+			s := q[len(q)-1]
+			q = q[:len(q)-1]
+			end := r + 1
+			if len(q) > 0 {
+				end = q[len(q)-1]
+			}
+			cost += int64(end-s) * int64(x-nums[s])
+		}
+		q = append(q, l)
+		for cost > int64(k) {
+			cost -= int64(nums[q[0]] - nums[r])
+			if q[0] == r {
+				q = q[1:]
+			}
+			r--
+		}
+		ans += int64(r - l + 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3420 Count Non-Decreasing Subarrays After K Operations.rs](./3420%20Count%20Non-Decreasing%20Subarrays%20After%20K%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-non-decreasing-subarrays-after-k-operations/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn count_non_decreasing_subarrays(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let mut q: VecDeque<usize> = VecDeque::new();
+        let mut ans: i64 = 0;
+        let mut cost: i64 = 0;
+        let mut r = n as i64 - 1;
+        let k = k as i64;
+        for l in (0..n).rev() {
+            let x = nums[l] as i64;
+            while let Some(&s) = q.back() {
+                if nums[s] as i64 > x {
+                    break;
+                }
+                q.pop_back();
+                let end = q.back().copied().map(|idx| idx as i64).unwrap_or(r + 1);
+                cost += (x - nums[s] as i64) * (end - s as i64);
+            }
+            q.push_back(l);
+            while cost > k {
+                let s = *q.front().unwrap();
+                cost -= nums[s] as i64 - nums[r as usize] as i64;
+                if s as i64 == r {
+                    q.pop_front();
+                }
+                r -= 1;
+            }
+            ans += r - l as i64 + 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3420](https://leetcode.cn/problems/count-non-decreasing-subarrays-after-k-operations/description/) · [LeetCode #3420](https://leetcode.com/problems/count-non-decreasing-subarrays-after-k-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-cycle-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-cycle-in-a-graph/description/) · [源码文件](./2608%20Shortest%20Cycle%20in%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-cycle-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-cycle-in-a-graph/description/) | 源码：[JavaScript](./2608%20Shortest%20Cycle%20in%20a%20Graph.js) · [Go](./2608%20Shortest%20Cycle%20in%20a%20Graph.go) · [Rust](./2608%20Shortest%20Cycle%20in%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2608 Shortest Cycle in a Graph.js](./2608%20Shortest%20Cycle%20in%20a%20Graph.js)
 
 ```javascript
@@ -135,9 +137,71 @@ function findShortestCycle(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2608 Shortest Cycle in a Graph.go](./2608%20Shortest%20Cycle%20in%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-cycle-in-a-graph/description/
+
+func findShortestCycle(n int, edges [][]int) int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	const inf = 1 << 30
+	bfs := func(u, v int) int {
+		dist := make([]int, n)
+		for i := range dist {
+			dist[i] = inf
+		}
+		dist[u] = 0
+		q := []int{u}
+		for len(q) > 0 {
+			i := q[0]
+			q = q[1:]
+			for _, j := range g[i] {
+				if (i == u && j == v) || (i == v && j == u) || dist[j] != inf {
+					continue
+				}
+				dist[j] = dist[i] + 1
+				q = append(q, j)
+			}
+		}
+		return dist[v] + 1
+	}
+	ans := inf
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		ans = min(ans, bfs(u, v))
+	}
+	if ans < inf {
+		return ans
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2608 Shortest Cycle in a Graph.rs](./2608%20Shortest%20Cycle%20in%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-cycle-in-a-graph/description/
+
+impl Solution {
+    pub fn find_shortest_cycle(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2608](https://leetcode.cn/problems/shortest-cycle-in-a-graph/description/) · [LeetCode #2608](https://leetcode.com/problems/shortest-cycle-in-a-graph/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subarray-sum-with-one-deletion/description/) · [源码文件](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-alternating-subarray-sum-with-one-deletion/description/) | 源码：[JavaScript](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.js) · [Go](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.go) · [Rust](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4072 Maximum Alternating Subarray Sum With One Deletion.js](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.js)
 
 ```javascript
@@ -173,10 +175,69 @@ var maxAlternatingSum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4072 Maximum Alternating Subarray Sum With One Deletion.go](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-alternating-subarray-sum-with-one-deletion/description/
+
+import "math"
+
+func maxAlternatingSum(nums []int) int64 {
+	const negInf int64 = math.MinInt64 / 4
+	result := negInf
+	dp00, dp01 := negInf, negInf
+	dp10, dp11 := negInf, negInf
+	for _, v := range nums {
+		x := int64(v)
+		ndp10 := max(dp11+x, dp00)
+		ndp11 := max(dp10-x, dp01)
+		ndp00 := max(dp01, 0) + x
+		ndp01 := dp00 - x
+		dp10, dp11, dp00, dp01 = ndp10, ndp11, ndp00, ndp01
+		result = max(result, dp00, dp01, dp10, dp11)
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4072 Maximum Alternating Subarray Sum With One Deletion.rs](./4072%20Maximum%20Alternating%20Subarray%20Sum%20With%20One%20Deletion.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-alternating-subarray-sum-with-one-deletion/description/
+
+impl Solution {
+    pub fn max_alternating_sum(nums: Vec<i32>) -> i64 {
+        const NEG_INF: i64 = i64::MIN / 4;
+        let mut result = NEG_INF;
+        let (mut dp00, mut dp01) = (NEG_INF, NEG_INF);
+        let (mut dp10, mut dp11) = (NEG_INF, NEG_INF);
+
+        for v in nums {
+            let x = v as i64;
+            let ndp10 = (dp11 + x).max(dp00);
+            let ndp11 = (dp10 - x).max(dp01);
+            let ndp00 = dp01.max(0) + x;
+            let ndp01 = dp00 - x;
+            dp10 = ndp10;
+            dp11 = ndp11;
+            dp00 = ndp00;
+            dp01 = ndp01;
+            result = result.max(dp00).max(dp01).max(dp10).max(dp11);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4072](https://leetcode.cn/problems/maximum-alternating-subarray-sum-with-one-deletion/description/) · [LeetCode #4072](https://leetcode.com/problems/maximum-alternating-subarray-sum-with-one-deletion/description/)。

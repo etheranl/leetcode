@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-time-to-collect-garbage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage/description/) · [源码文件](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-amount-of-time-to-collect-garbage/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage/description/) | 源码：[JavaScript](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.js) · [Go](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.go) · [Rust](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2391 Minimum Amount of Time to Collect Garbage.js](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.js)
 
 ```javascript
@@ -146,9 +148,70 @@ function garbageCollection(garbage, travel) {
 }
 ```
 
+### Go
+
+> 源码：[2391 Minimum Amount of Time to Collect Garbage.go](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage/description/
+
+func garbageCollection(garbage []string, travel []int) (ans int) {
+	last := map[byte]int{}
+	for i, s := range garbage {
+		ans += len(s)
+		for j := range s {
+			last[s[j]] = i
+		}
+	}
+	ts := 0
+	for i := 1; i <= len(travel); i++ {
+		ts += travel[i-1]
+		for _, j := range last {
+			if i == j {
+				ans += ts
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2391 Minimum Amount of Time to Collect Garbage.rs](./2391%20Minimum%20Amount%20of%20Time%20to%20Collect%20Garbage.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn garbage_collection(garbage: Vec<String>, travel: Vec<i32>) -> i32 {
+        let mut last: HashMap<char, usize> = HashMap::new();
+        let mut ans = 0;
+        for (i, s) in garbage.iter().enumerate() {
+            ans += s.len() as i32;
+            for c in s.chars() {
+                last.insert(c, i);
+            }
+        }
+        let mut ts = 0;
+        for (i, t) in travel.iter().enumerate() {
+            ts += t;
+            for &j in last.values() {
+                if i + 1 == j {
+                    ans += ts;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2391](https://leetcode.cn/problems/minimum-amount-of-time-to-collect-garbage/description/) · [LeetCode #2391](https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage/description/)。

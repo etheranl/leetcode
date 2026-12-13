@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/dice-roll-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dice-roll-simulation/description/) · [源码文件](./1223%20Dice%20Roll%20Simulation.js)
+> [力扣中文题面](https://leetcode.cn/problems/dice-roll-simulation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/dice-roll-simulation/description/) | 源码：[JavaScript](./1223%20Dice%20Roll%20Simulation.js) · [Go](./1223%20Dice%20Roll%20Simulation.go) · [Rust](./1223%20Dice%20Roll%20Simulation.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1223 Dice Roll Simulation.js](./1223%20Dice%20Roll%20Simulation.js)
 
 ```javascript
@@ -159,10 +161,102 @@ var dieSimulator = function(n, rollMax) {
 };
 ```
 
+### Go
+
+> 源码：[1223 Dice Roll Simulation.go](./1223%20Dice%20Roll%20Simulation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/dice-roll-simulation/description/
+
+func dieSimulator(n int, rollMax []int) int {
+	f := make([][7][16]int, n)
+	const mod = 1e9 + 7
+	var dfs func(i, j, x int) int
+	dfs = func(i, j, x int) int {
+		if i >= n {
+			return 1
+		}
+		if f[i][j][x] != 0 {
+			return f[i][j][x]
+		}
+		ans := 0
+		for k := 1; k <= 6; k++ {
+			if k != j {
+				ans += dfs(i+1, k, 1)
+			} else if x < rollMax[j-1] {
+				ans += dfs(i+1, j, x+1)
+			}
+		}
+		f[i][j][x] = ans % mod
+		return f[i][j][x]
+	}
+	return dfs(0, 0, 0)
+}
+```
+
+### Rust
+
+> 源码：[1223 Dice Roll Simulation.rs](./1223%20Dice%20Roll%20Simulation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/dice-roll-simulation/description/
+
+impl Solution {
+    const MODULUS: u32 = 1_000_000_007;
+
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        let candidate = lhs + rhs;
+
+        candidate.checked_sub(Self::MODULUS).unwrap_or(candidate)
+    }
+
+    fn sub(lhs: u32, rhs: u32) -> u32 {
+        lhs.checked_sub(rhs).unwrap_or(lhs + Self::MODULUS - rhs)
+    }
+
+    pub fn die_simulator(n: i32, roll_max: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let roll_max = <[_; 6]>::try_from(roll_max).ok().unwrap().map(i32::cast_unsigned);
+        let mut cache = vec![([0_u32; 6], 1_u32); n + 1];
+        let mut prev = &cache[0];
+
+        for i in 1..=n {
+            let item = {
+                let mut choice = 0;
+                let mut total = 0;
+
+                let counts = roll_max.map(|limit| {
+                    let count = Self::sub(
+                        prev.1,
+                        cache
+                            .get(i.wrapping_sub(limit as usize + 1))
+                            .map_or(0, |(prev_counts, prev_sum)| Self::sub(*prev_sum, prev_counts[choice])),
+                    );
+
+                    total = Self::add(total, count);
+
+                    choice += 1;
+
+                    count
+                });
+
+                (counts, total)
+            };
+
+            cache[i] = item;
+            prev = &cache[i];
+        }
+
+        cache.last().unwrap().1 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1223](https://leetcode.cn/problems/dice-roll-simulation/description/) · [LeetCode #1223](https://leetcode.com/problems/dice-roll-simulation/description/)。

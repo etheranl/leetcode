@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-size-subarray-sum-equals-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/description/) · [源码文件](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-size-subarray-sum-equals-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/description/) | 源码：[JavaScript](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.js) · [Go](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.go) · [Rust](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[325 Maximum Size Subarray Sum Equals k.js](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.js)
 
 ```javascript
@@ -119,9 +121,61 @@ var maxSubArrayLen = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[325 Maximum Size Subarray Sum Equals k.go](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/description/
+
+func maxSubArrayLen(nums []int, k int) (ans int) {
+	d := map[int]int{0: -1}
+	s := 0
+	for i, x := range nums {
+		s += x
+		if j, ok := d[s-k]; ok && ans < i-j {
+			ans = i - j
+		}
+		if _, ok := d[s]; !ok {
+			d[s] = i
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[325 Maximum Size Subarray Sum Equals k.rs](./325%20Maximum%20Size%20Subarray%20Sum%20Equals%20k.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_sub_array_len(nums: Vec<i32>, k: i32) -> i32 {
+        let mut d = HashMap::new();
+        d.insert(0, -1);
+        let mut ans = 0;
+        let mut s = 0;
+
+        for (i, &x) in nums.iter().enumerate() {
+            s += x;
+            if let Some(&j) = d.get(&(s - k)) {
+                ans = ans.max((i as i32) - j);
+            }
+            d.entry(s).or_insert(i as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #325](https://leetcode.cn/problems/maximum-size-subarray-sum-equals-k/description/) · [LeetCode #325](https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/description/)。

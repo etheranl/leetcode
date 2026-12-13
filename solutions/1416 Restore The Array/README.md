@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/restore-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-the-array/description/) · [源码文件](./1416%20Restore%20The%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/restore-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/restore-the-array/description/) | 源码：[JavaScript](./1416%20Restore%20The%20Array.js) · [Go](./1416%20Restore%20The%20Array.go) · [Rust](./1416%20Restore%20The%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1416 Restore The Array.js](./1416%20Restore%20The%20Array.js)
 
 ```javascript
@@ -141,9 +143,112 @@ function numberOfArrays(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1416 Restore The Array.go](./1416%20Restore%20The%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/restore-the-array/description/
+
+func numberOfArrays(s string, k int) int {
+	const mod = int(1e9 + 7)
+	n := len(s)
+	f := make([]int, n+1)
+	f[n] = 1
+	for i := n - 1; i >= 0; i-- {
+		if s[i] == '0' {
+			continue
+		}
+		x := 0
+		for j := i; j < n; j++ {
+			x = x*10 + int(s[j]-'0')
+			if x > k {
+				break
+			}
+			f[i] = (f[i] + f[j+1]) % mod
+		}
+	}
+	return f[0]
+}
+```
+
+### Rust
+
+> 源码：[1416 Restore The Array.rs](./1416%20Restore%20The%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/restore-the-array/description/
+
+#[derive(Default)]
+struct Queue {
+    buffer: [u32; 16],
+    start: u8,
+}
+
+impl Queue {
+    const MASK: u8 = 16 - 1;
+
+    fn push_front(&mut self, value: u32) {
+        self.start = self.start.wrapping_sub(1) & Self::MASK;
+        self.buffer[usize::from(self.start)] = value;
+    }
+
+    fn iter(&self) -> impl Iterator<Item = u32> + '_ {
+        (self.start..).map(move |i| self.buffer[usize::from(i & Self::MASK)])
+    }
+
+    fn first(&self) -> u32 {
+        self.buffer[usize::from(self.start)]
+    }
+}
+
+impl Solution {
+    pub fn number_of_arrays(s: String, k: i32) -> i32 {
+        let s = s.as_bytes();
+        let k = k.cast_unsigned();
+        let mut cache = Queue::default();
+
+        cache.push_front(1);
+
+        for (i, c) in s.iter().copied().enumerate().rev() {
+            let mut count = 0;
+
+            if c != b'0' {
+                let mut value = u32::from(c - b'0');
+
+                if value <= k {
+                    let mut iter = s[i..].iter().copied().zip(cache.iter());
+
+                    count = iter.next().unwrap().1;
+
+                    for (c, prev) in iter {
+                        if let Some(next_value) = value
+                            .checked_mul(10)
+                            .and_then(|x| x.checked_add(u32::from(c - b'0')))
+                            .filter(|&x| x <= k)
+                        {
+                            value = next_value;
+                            count += prev;
+                            count = count.checked_sub(1_000_000_007).unwrap_or(count);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            cache.push_front(count);
+        }
+
+        cache.first() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1416](https://leetcode.cn/problems/restore-the-array/description/) · [LeetCode #1416](https://leetcode.com/problems/restore-the-array/description/)。

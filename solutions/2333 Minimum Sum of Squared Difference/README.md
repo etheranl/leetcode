@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-squared-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-squared-difference/description/) · [源码文件](./2333%20Minimum%20Sum%20of%20Squared%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-squared-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-squared-difference/description/) | 源码：[JavaScript](./2333%20Minimum%20Sum%20of%20Squared%20Difference.js) · [Go](./2333%20Minimum%20Sum%20of%20Squared%20Difference.go) · [Rust](./2333%20Minimum%20Sum%20of%20Squared%20Difference.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[2333 Minimum Sum of Squared Difference.js](./2333%20Minimum%20Sum%20of%20Squared%20Difference.js)
 
@@ -225,10 +227,101 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2333 Minimum Sum of Squared Difference.go](./2333%20Minimum%20Sum%20of%20Squared%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sum-of-squared-difference/description/
+
+func minSumSquareDiff(nums1 []int, nums2 []int, k1 int, k2 int) int64 {
+	k := k1 + k2
+	var s int64
+	mx := 0
+	cnt := make([]int, 100001)
+	for i, a := range nums1 {
+		v := abs(a - nums2[i])
+		cnt[v]++
+		s += int64(v)
+		mx = max(mx, v)
+	}
+	if s <= int64(k) {
+		return 0
+	}
+	for v := mx; v > 0 && k > 0; v-- {
+		if cnt[v] == 0 {
+			continue
+		}
+		take := min(cnt[v], k)
+		k -= take
+		cnt[v] -= take
+		cnt[v-1] += take
+	}
+	var ans int64
+	for v := 0; v <= mx; v++ {
+		ans += int64(v) * int64(v) * int64(cnt[v])
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2333 Minimum Sum of Squared Difference.rs](./2333%20Minimum%20Sum%20of%20Squared%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sum-of-squared-difference/description/
+
+impl Solution {
+    pub fn min_sum_square_diff(nums1: Vec<i32>, nums2: Vec<i32>, k1: i32, k2: i32) -> i64 {
+        let mut k = i64::from(k1) + i64::from(k2);
+        let mut s = 0i64;
+        let mut cnt = [0i32; 100_001];
+        let mut mx = 0usize;
+        for (a, b) in nums1.iter().zip(&nums2) {
+            let v = (a - b).unsigned_abs() as usize;
+            cnt[v] += 1;
+            s += v as i64;
+            mx = mx.max(v);
+        }
+        if s <= k {
+            return 0;
+        }
+        for v in (1..=mx).rev() {
+            if k == 0 {
+                break;
+            }
+            if cnt[v] == 0 {
+                continue;
+            }
+            let take = i64::from(cnt[v]).min(k) as i32;
+            k -= i64::from(take);
+            cnt[v] -= take;
+            cnt[v - 1] += take;
+        }
+        cnt[..=mx]
+            .iter()
+            .enumerate()
+            .map(|(v, &c)| {
+                let v = v as i64;
+                v * v * i64::from(c)
+            })
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2333](https://leetcode.cn/problems/minimum-sum-of-squared-difference/description/) · [LeetCode #2333](https://leetcode.com/problems/minimum-sum-of-squared-difference/description/)。

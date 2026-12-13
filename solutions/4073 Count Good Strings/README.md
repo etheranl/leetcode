@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-strings/description/) · [源码文件](./4073%20Count%20Good%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-strings/description/) | 源码：[JavaScript](./4073%20Count%20Good%20Strings.js) · [Go](./4073%20Count%20Good%20Strings.go) · [Rust](./4073%20Count%20Good%20Strings.rs)
 
 ## 题目描述
 
@@ -153,6 +153,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4073 Count Good Strings.js](./4073%20Count%20Good%20Strings.js)
 
 ```javascript
@@ -188,10 +190,82 @@ var countGoodStrings = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[4073 Count Good Strings.go](./4073%20Count%20Good%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-good-strings/description/
+
+func countGoodStrings(n int64) int {
+	const mod int64 = 1_000_000_007
+	k := n
+	var r00, r01, r10, r11 int64 = 1, 0, 0, 1
+	var a00, a01, a10, a11 int64 = 1, 1, 1, 0
+	for k > 0 {
+		if k&1 == 1 {
+			n00 := (r00*a00 + r01*a10) % mod
+			n01 := (r00*a01 + r01*a11) % mod
+			n10 := (r10*a00 + r11*a10) % mod
+			n11 := (r10*a01 + r11*a11) % mod
+			r00, r01, r10, r11 = n00, n01, n10, n11
+		}
+		n00 := (a00*a00 + a01*a10) % mod
+		n01 := (a00*a01 + a01*a11) % mod
+		n10 := (a10*a00 + a11*a10) % mod
+		n11 := (a10*a01 + a11*a11) % mod
+		a00, a01, a10, a11 = n00, n01, n10, n11
+		k >>= 1
+	}
+	return int((2 * r01) % mod)
+}
+```
+
+### Rust
+
+> 源码：[4073 Count Good Strings.rs](./4073%20Count%20Good%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-good-strings/description/
+
+impl Solution {
+    pub fn count_good_strings(n: i64) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut k = n;
+        let (mut r00, mut r01, mut r10, mut r11) = (1i64, 0i64, 0i64, 1i64);
+        let (mut a00, mut a01, mut a10, mut a11) = (1i64, 1i64, 1i64, 0i64);
+
+        while k > 0 {
+            if (k & 1) != 0 {
+                let n00 = (r00 * a00 + r01 * a10) % MOD;
+                let n01 = (r00 * a01 + r01 * a11) % MOD;
+                let n10 = (r10 * a00 + r11 * a10) % MOD;
+                let n11 = (r10 * a01 + r11 * a11) % MOD;
+                r00 = n00;
+                r01 = n01;
+                r10 = n10;
+                r11 = n11;
+            }
+            let n00 = (a00 * a00 + a01 * a10) % MOD;
+            let n01 = (a00 * a01 + a01 * a11) % MOD;
+            let n10 = (a10 * a00 + a11 * a10) % MOD;
+            let n11 = (a10 * a01 + a11 * a11) % MOD;
+            a00 = n00;
+            a01 = n01;
+            a10 = n10;
+            a11 = n11;
+            k >>= 1;
+        }
+
+        ((2 * r01) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4073](https://leetcode.cn/problems/count-good-strings/description/) · [LeetCode #4073](https://leetcode.com/problems/count-good-strings/description/)。

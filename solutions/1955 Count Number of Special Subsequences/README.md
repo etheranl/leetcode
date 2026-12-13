@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-special-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-special-subsequences/description/) · [源码文件](./1955%20Count%20Number%20of%20Special%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-special-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-special-subsequences/description/) | 源码：[JavaScript](./1955%20Count%20Number%20of%20Special%20Subsequences.js) · [Go](./1955%20Count%20Number%20of%20Special%20Subsequences.go) · [Rust](./1955%20Count%20Number%20of%20Special%20Subsequences.rs)
 
 ## 题目描述
 
@@ -154,6 +154,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1955 Count Number of Special Subsequences.js](./1955%20Count%20Number%20of%20Special%20Subsequences.js)
 
 ```javascript
@@ -189,9 +191,81 @@ function countSpecialSubsequences(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1955 Count Number of Special Subsequences.go](./1955%20Count%20Number%20of%20Special%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-special-subsequences/description/
+
+func countSpecialSubsequences(nums []int) int {
+	const mod = 1e9 + 7
+	n := len(nums)
+	f := make([][3]int, n)
+	if nums[0] == 0 {
+		f[0][0] = 1
+	}
+	for i := 1; i < n; i++ {
+		if nums[i] == 0 {
+			f[i][0] = (2*f[i-1][0] + 1) % mod
+			f[i][1] = f[i-1][1]
+			f[i][2] = f[i-1][2]
+		} else if nums[i] == 1 {
+			f[i][0] = f[i-1][0]
+			f[i][1] = (f[i-1][0] + 2*f[i-1][1]) % mod
+			f[i][2] = f[i-1][2]
+		} else {
+			f[i][0] = f[i-1][0]
+			f[i][1] = f[i-1][1]
+			f[i][2] = (f[i-1][1] + 2*f[i-1][2]) % mod
+		}
+	}
+	return f[n-1][2]
+}
+```
+
+### Rust
+
+> 源码：[1955 Count Number of Special Subsequences.rs](./1955%20Count%20Number%20of%20Special%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-special-subsequences/description/
+
+impl Solution {
+    pub fn count_special_subsequences(nums: Vec<i32>) -> i32 {
+        let mut cache_0 = 0;
+        let mut cache_1 = 0;
+        let mut cache_2 = 0;
+
+        let next = |lhs: &mut u32, rhs: u32| {
+            *lhs = *lhs + *lhs + rhs;
+
+            if *lhs > 1_000_000_007 {
+                *lhs -= 1_000_000_007;
+            }
+
+            if *lhs > 1_000_000_007 {
+                *lhs -= 1_000_000_007;
+            }
+        };
+
+        for num in &nums {
+            match num {
+                0 => next(&mut cache_0, 1),
+                1 => next(&mut cache_1, cache_0),
+                _ => next(&mut cache_2, cache_1),
+            }
+        }
+
+        cache_2 as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1955](https://leetcode.cn/problems/count-number-of-special-subsequences/description/) · [LeetCode #1955](https://leetcode.com/problems/count-number-of-special-subsequences/description/)。

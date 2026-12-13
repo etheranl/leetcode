@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-game/description/) · [源码文件](./293%20Flip%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-game/description/) | 源码：[JavaScript](./293%20Flip%20Game.js) · [Go](./293%20Flip%20Game.go) · [Rust](./293%20Flip%20Game.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[293 Flip Game.js](./293%20Flip%20Game.js)
 
 ```javascript
@@ -102,9 +104,51 @@ function generatePossibleNextMoves(currentState) {
 }
 ```
 
+### Go
+
+> 源码：[293 Flip Game.go](./293%20Flip%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-game/description/
+
+func generatePossibleNextMoves(currentState string) (ans []string) {
+	s := []byte(currentState)
+	for i := 0; i < len(s)-1; i++ {
+		if s[i] == '+' && s[i+1] == '+' {
+			s[i], s[i+1] = '-', '-'
+			ans = append(ans, string(s))
+			s[i], s[i+1] = '+', '+'
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[293 Flip Game.rs](./293%20Flip%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-game/description/
+
+impl Solution {
+    pub fn generate_possible_next_moves(s: String) -> Vec<String> {
+        let mut res: Vec<String> = vec![];
+        let n = s.len();
+        for i in 1..n {
+            if &s[i - 1..=i] == "++" {
+                res.push(format!("{}{}{}", &s[0..i - 1], "--", &s[i + 1..]));
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #293](https://leetcode.cn/problems/flip-game/description/) · [LeetCode #293](https://leetcode.com/problems/flip-game/description/)。

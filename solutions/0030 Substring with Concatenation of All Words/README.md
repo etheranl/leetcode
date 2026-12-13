@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/) · [源码文件](./30%20Substring%20with%20Concatenation%20of%20All%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/) | 源码：[JavaScript](./30%20Substring%20with%20Concatenation%20of%20All%20Words.js) · [Go](./30%20Substring%20with%20Concatenation%20of%20All%20Words.go) · [Rust](./30%20Substring%20with%20Concatenation%20of%20All%20Words.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[30 Substring with Concatenation of All Words.js](./30%20Substring%20with%20Concatenation%20of%20All%20Words.js)
 
 ```javascript
@@ -162,9 +164,92 @@ var findSubstring = function (s, words) {
 };
 ```
 
+### Go
+
+> 源码：[30 Substring with Concatenation of All Words.go](./30%20Substring%20with%20Concatenation%20of%20All%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/
+
+func findSubstring(s string, words []string) (ans []int) {
+	cnt := make(map[string]int)
+	for _, w := range words {
+		cnt[w]++
+	}
+	m, n, k := len(s), len(words), len(words[0])
+	for i := 0; i < k; i++ {
+		l, r := i, i
+		cnt1 := make(map[string]int)
+		for r+k <= m {
+			t := s[r : r+k]
+			r += k
+
+			if _, exists := cnt[t]; !exists {
+				cnt1 = make(map[string]int)
+				l = r
+				continue
+			}
+			cnt1[t]++
+			for cnt1[t] > cnt[t] {
+				w := s[l : l+k]
+				cnt1[w]--
+				if cnt1[w] == 0 {
+					delete(cnt1, w)
+				}
+				l += k
+			}
+			if r-l == n*k {
+				ans = append(ans, l)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[30 Substring with Concatenation of All Words.rs](./30%20Substring%20with%20Concatenation%20of%20All%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/
+
+impl Solution {
+    pub fn find_substring(s: String, words: Vec<String>) -> Vec<i32> {
+        if words.is_empty() {
+            Vec::new()
+        } else {
+            let word_length = words[0].len();
+            let num_words = words.len();
+            let window_length = word_length * num_words;
+            let mut words = words;
+
+            words.sort_unstable_by(|lhs, rhs| lhs.as_bytes().cmp(rhs.as_bytes()));
+
+            s.as_bytes()
+                .windows(window_length)
+                .enumerate()
+                .filter_map(move |(i, window)| {
+                    let mut window_words = window.chunks(word_length).collect::<Box<_>>();
+
+                    window_words.sort_unstable();
+
+                    window_words
+                        .iter()
+                        .map(AsRef::as_ref)
+                        .eq(words.iter().map(String::as_bytes))
+                        .then_some(i as _)
+                })
+                .collect()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #30](https://leetcode.cn/problems/substring-with-concatenation-of-all-words/description/) · [LeetCode #30](https://leetcode.com/problems/substring-with-concatenation-of-all-words/description/)。

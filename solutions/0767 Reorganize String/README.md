@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reorganize-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorganize-string/description/) · [源码文件](./767%20Reorganize%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reorganize-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorganize-string/description/) | 源码：[JavaScript](./767%20Reorganize%20String.js) · [Go](./767%20Reorganize%20String.go) · [Rust](./767%20Reorganize%20String.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[767 Reorganize String.js](./767%20Reorganize%20String.js)
 
 ```javascript
@@ -118,10 +120,111 @@ var reorganizeString = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[767 Reorganize String.go](./767%20Reorganize%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reorganize-string/description/
+
+func reorganizeString(s string) string {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		t := c - 'a'
+		cnt[t]++
+	}
+	mx := slices.Max(cnt)
+	n := len(s)
+	if mx > (n+1)/2 {
+		return ""
+	}
+	m := [][]int{}
+	for i, v := range cnt {
+		if v > 0 {
+			m = append(m, []int{v, i})
+		}
+	}
+	sort.Slice(m, func(i, j int) bool {
+		return m[i][0] > m[j][0]
+	})
+	ans := make([]byte, n)
+	k := 0
+	for _, e := range m {
+		v, i := e[0], e[1]
+		for v > 0 {
+			ans[k] = byte('a' + i)
+			k += 2
+			if k >= n {
+				k = 1
+			}
+			v--
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[767 Reorganize String.rs](./767%20Reorganize%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reorganize-string/description/
+
+use std::collections::{BinaryHeap, HashMap, VecDeque};
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn reorganize_string(s: String) -> String {
+        let mut map = HashMap::new();
+        let mut pq = BinaryHeap::new();
+        let mut ret = String::new();
+        let mut queue = VecDeque::new();
+        let n = s.len();
+
+        // Initialize the HashMap
+        for c in s.chars() {
+            map.entry(c)
+                .and_modify(|e| {
+                    *e += 1;
+                })
+                .or_insert(1);
+        }
+
+        // Initialize the binary heap
+        for (k, v) in map.iter() {
+            if 2 * *v - 1 > n {
+                return "".to_string();
+            } else {
+                pq.push((*v, *k));
+            }
+        }
+
+        while !pq.is_empty() {
+            let (v, k) = pq.pop().unwrap();
+            ret.push(k);
+            queue.push_back((v - 1, k));
+            if queue.len() == 2 {
+                let (v, k) = queue.pop_front().unwrap();
+                if v != 0 {
+                    pq.push((v, k));
+                }
+            }
+        }
+
+        if ret.len() == n {
+            ret
+        } else {
+            "".to_string()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #767](https://leetcode.cn/problems/reorganize-string/description/) · [LeetCode #767](https://leetcode.com/problems/reorganize-string/description/)。

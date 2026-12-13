@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`双指针`、`数论`、`排序`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-gcd-of-formed-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-gcd-of-formed-pairs/description/) · [源码文件](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-gcd-of-formed-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-gcd-of-formed-pairs/description/) | 源码：[JavaScript](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.js) · [Go](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.go) · [Rust](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.rs)
 
 ## 题目描述
 
@@ -193,6 +193,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3867 Sum of GCD of Formed Pairs.js](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.js)
 
 ```javascript
@@ -230,9 +232,93 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[3867 Sum of GCD of Formed Pairs.go](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-gcd-of-formed-pairs/description/
+
+func gcdSum(nums []int) int64 {
+	n := len(nums)
+	prefixGcd := make([]int, n)
+	mx := 0
+
+	for i, x := range nums {
+		if x > mx {
+			mx = x
+		}
+		prefixGcd[i] = gcd(x, mx)
+	}
+
+	sort.Ints(prefixGcd)
+
+	var ans int64
+	for i := 0; i < n/2; i++ {
+		ans += int64(gcd(prefixGcd[i], prefixGcd[n-i-1]))
+	}
+
+	return ans
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[3867 Sum of GCD of Formed Pairs.rs](./3867%20Sum%20of%20GCD%20of%20Formed%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-gcd-of-formed-pairs/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: NonZero<u32>) -> NonZero<u32> {
+        loop {
+            if let Some(z) = NonZero::new(x % y) {
+                (x, y) = (y.get(), z);
+            } else {
+                return y;
+            }
+        }
+    }
+
+    pub fn gcd_sum(nums: Vec<i32>) -> i64 {
+        let mut max = 0;
+
+        let mut prefix_grid = nums
+            .into_iter()
+            .map(|num| {
+                let num = NonZero::new(num.cast_unsigned()).unwrap();
+
+                max = max.max(num.get());
+
+                Self::gcd(max, num)
+            })
+            .collect::<Vec<_>>();
+
+        prefix_grid.sort_unstable();
+
+        let n = prefix_grid.len();
+        let (left, right) = prefix_grid.split_at(n / 2);
+
+        left.iter()
+            .zip(right.iter().rev())
+            .fold(0, |result, (&x, &y)| result + i64::from(Self::gcd(x.get(), y).get()))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3867](https://leetcode.cn/problems/sum-of-gcd-of-formed-pairs/description/) · [LeetCode #3867](https://leetcode.com/problems/sum-of-gcd-of-formed-pairs/description/)。

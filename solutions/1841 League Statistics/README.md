@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/league-statistics/description/) · [LeetCode 英文题面](https://leetcode.com/problems/league-statistics/description/) · [源码文件](./1841%20League%20Statistics.sql)
+> [力扣中文题面](https://leetcode.cn/problems/league-statistics/description/) · [LeetCode 英文题面](https://leetcode.com/problems/league-statistics/description/) | 源码：[SQL](./1841%20League%20Statistics.sql)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1841 League Statistics.sql](./1841%20League%20Statistics.sql)
 
 ```sql
@@ -174,5 +176,5 @@ ORDER BY points DESC, goal_diff DESC, team_name;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1841](https://leetcode.cn/problems/league-statistics/description/) · [LeetCode #1841](https://leetcode.com/problems/league-statistics/description/)。

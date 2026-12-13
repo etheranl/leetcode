@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-balanced-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-balanced-string/description/) · [源码文件](./3340%20Check%20Balanced%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-balanced-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-balanced-string/description/) | 源码：[JavaScript](./3340%20Check%20Balanced%20String.js) · [Go](./3340%20Check%20Balanced%20String.go) · [Rust](./3340%20Check%20Balanced%20String.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3340 Check Balanced String.js](./3340%20Check%20Balanced%20String.js)
 
 ```javascript
@@ -118,9 +120,43 @@ var isBalanced = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[3340 Check Balanced String.go](./3340%20Check%20Balanced%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-balanced-string/description/
+
+func isBalanced(num string) bool {
+	f := [2]int{}
+	for i, c := range num {
+		f[i&1] += int(c - '0')
+	}
+	return f[0] == f[1]
+}
+```
+
+### Rust
+
+> 源码：[3340 Check Balanced String.rs](./3340%20Check%20Balanced%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-balanced-string/description/
+
+impl Solution {
+    pub fn is_balanced(num: String) -> bool {
+        let mut f = [0; 2];
+        for (i, x) in num.as_bytes().iter().enumerate() {
+            f[i & 1] += (x - b'0') as i32;
+        }
+        f[0] == f[1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3340](https://leetcode.cn/problems/check-balanced-string/description/) · [LeetCode #3340](https://leetcode.com/problems/check-balanced-string/description/)。

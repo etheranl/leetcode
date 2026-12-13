@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-orders-in-the-backlog/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-orders-in-the-backlog/description/) · [源码文件](./1801%20Number%20of%20Orders%20in%20the%20Backlog.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-orders-in-the-backlog/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-orders-in-the-backlog/description/) | 源码：[JavaScript](./1801%20Number%20of%20Orders%20in%20the%20Backlog.js) · [Go](./1801%20Number%20of%20Orders%20in%20the%20Backlog.go) · [Rust](./1801%20Number%20of%20Orders%20in%20the%20Backlog.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1801 Number of Orders in the Backlog.js](./1801%20Number%20of%20Orders%20in%20the%20Backlog.js)
 
 ```javascript
@@ -213,10 +215,182 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[1801 Number of Orders in the Backlog.go](./1801%20Number%20of%20Orders%20in%20the%20Backlog.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-orders-in-the-backlog/description/
+
+func getNumberOfBacklogOrders(orders [][]int) (ans int) {
+	sell := hp{}
+	buy := hp{}
+	for _, e := range orders {
+		p, a, t := e[0], e[1], e[2]
+		if t == 0 {
+			for a > 0 && len(sell) > 0 && sell[0].p <= p {
+				q := heap.Pop(&sell).(pair)
+				x, y := q.p, q.a
+				if a >= y {
+					a -= y
+				} else {
+					heap.Push(&sell, pair{x, y - a})
+					a = 0
+				}
+			}
+			if a > 0 {
+				heap.Push(&buy, pair{-p, a})
+			}
+		} else {
+			for a > 0 && len(buy) > 0 && -buy[0].p >= p {
+				q := heap.Pop(&buy).(pair)
+				x, y := q.p, q.a
+				if a >= y {
+					a -= y
+				} else {
+					heap.Push(&buy, pair{x, y - a})
+					a = 0
+				}
+			}
+			if a > 0 {
+				heap.Push(&sell, pair{p, a})
+			}
+		}
+	}
+	const mod int = 1e9 + 7
+	for len(buy) > 0 {
+		ans += heap.Pop(&buy).(pair).a
+	}
+	for len(sell) > 0 {
+		ans += heap.Pop(&sell).(pair).a
+	}
+	return ans % mod
+}
+
+type pair struct{ p, a int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].p < h[j].p }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[1801 Number of Orders in the Backlog.rs](./1801%20Number%20of%20Orders%20in%20the%20Backlog.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-orders-in-the-backlog/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::BinaryHeap;
+use std::collections::binary_heap::PeekMut;
+
+struct Order {
+    price: u32,
+    amount: u32,
+}
+
+impl PartialEq for Order {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Order {}
+
+impl PartialOrd for Order {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Order {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.price.cmp(&other.price)
+    }
+}
+
+impl Solution {
+    pub fn get_number_of_backlog_orders(orders: Vec<Vec<i32>>) -> i32 {
+        let mut buy = BinaryHeap::<Order>::new();
+        let mut sell = BinaryHeap::<Reverse<Order>>::new();
+
+        'outer: for order in orders {
+            let [price, amount, order_type] = order.try_into().ok().unwrap();
+            let price = price.cast_unsigned();
+            let mut amount = amount.cast_unsigned();
+
+            if order_type == 0 {
+                while let Some(mut peek) = sell.peek_mut() {
+                    let top = &peek.0;
+
+                    if top.price <= price {
+                        if top.amount < amount {
+                            amount -= top.amount;
+                            PeekMut::pop(peek);
+                        } else {
+                            if top.amount == amount {
+                                PeekMut::pop(peek);
+                            } else {
+                                peek.0.amount -= amount;
+                            }
+
+                            continue 'outer;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+
+                buy.push(Order { price, amount });
+            } else {
+                while let Some(mut peek) = buy.peek_mut() {
+                    let top = &*peek;
+
+                    if top.price >= price {
+                        if top.amount < amount {
+                            amount -= top.amount;
+                            PeekMut::pop(peek);
+                        } else {
+                            if top.amount == amount {
+                                PeekMut::pop(peek);
+                            } else {
+                                peek.amount -= amount;
+                            }
+
+                            continue 'outer;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+
+                sell.push(Reverse(Order { price, amount }));
+            }
+        }
+
+        let add = |x: u32, y: u32| {
+            let z = x + y;
+
+            z.checked_sub(1_000_000_007).unwrap_or(z)
+        };
+
+        let buy_orders = buy.iter().fold(0, |sum, order| add(sum, order.amount));
+        let all_orders = sell.iter().fold(buy_orders, |sum, order| add(sum, order.0.amount));
+
+        all_orders as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1801](https://leetcode.cn/problems/number-of-orders-in-the-backlog/description/) · [LeetCode #1801](https://leetcode.com/problems/number-of-orders-in-the-backlog/description/)。

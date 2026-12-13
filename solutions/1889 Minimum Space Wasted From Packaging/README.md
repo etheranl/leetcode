@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-space-wasted-from-packaging/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-space-wasted-from-packaging/description/) · [源码文件](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-space-wasted-from-packaging/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-space-wasted-from-packaging/description/) | 源码：[JavaScript](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.js) · [Go](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.go) · [Rust](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1889 Minimum Space Wasted From Packaging.js](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.js)
 
 ```javascript
@@ -160,9 +162,116 @@ function search(nums, x, l) {
 }
 ```
 
+### Go
+
+> 源码：[1889 Minimum Space Wasted From Packaging.go](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-space-wasted-from-packaging/description/
+
+func minWastedSpace(packages []int, boxes [][]int) int {
+	n := len(packages)
+	inf := 1 << 62
+	sort.Ints(packages)
+	ans := inf
+	for _, box := range boxes {
+		sort.Ints(box)
+		if packages[n-1] > box[len(box)-1] {
+			continue
+		}
+		s, i := 0, 0
+		for _, b := range box {
+			j := sort.SearchInts(packages[i:], b+1) + i
+			s += (j - i) * b
+			i = j
+		}
+		ans = min(ans, s)
+	}
+	if ans == inf {
+		return -1
+	}
+	s := 0
+	for _, p := range packages {
+		s += p
+	}
+	const mod = 1e9 + 7
+	return (ans - s) % mod
+}
+```
+
+### Rust
+
+> 源码：[1889 Minimum Space Wasted From Packaging.rs](./1889%20Minimum%20Space%20Wasted%20From%20Packaging.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-space-wasted-from-packaging/description/
+
+impl Solution {
+    fn sort_as_u32(values: Vec<i32>) -> Vec<u32> {
+        let mut values = values.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        values.sort_unstable();
+
+        values
+    }
+
+    pub fn min_wasted_space(packages: Vec<i32>, boxes: Vec<Vec<i32>>) -> i32 {
+        let max_package = packages.iter().fold(0, |max, &size| max.max(size.cast_unsigned()));
+        let mut sums = vec![0_u64; max_package as usize + 1].into_boxed_slice();
+        let mut required_space = 0;
+
+        for &package in &packages {
+            let package = package.cast_unsigned();
+
+            required_space += u64::from(package);
+            sums[package as usize] += 1;
+        }
+
+        let mut sum = 0;
+
+        for target in &mut *sums {
+            sum += *target;
+            *target = sum;
+        }
+
+        let mut result = u64::MAX;
+
+        for boxes in boxes {
+            let boxes = Self::sort_as_u32(boxes);
+
+            if boxes.last().is_some_and(|&box_size| box_size >= max_package) {
+                let mut used = 0;
+                let mut prev_count = 0;
+
+                for size in boxes {
+                    if let Some(&current_count) = sums.get(size as usize) {
+                        used += u64::from(size) * (current_count - prev_count);
+                        prev_count = current_count;
+                    } else {
+                        used += u64::from(size) * (sum - prev_count);
+
+                        break;
+                    }
+                }
+
+                result = result.min(used);
+            }
+        }
+
+        if result != u64::MAX {
+            result -= required_space;
+            result %= 1_000_000_007;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1889](https://leetcode.cn/problems/minimum-space-wasted-from-packaging/description/) · [LeetCode #1889](https://leetcode.com/problems/minimum-space-wasted-from-packaging/description/)。

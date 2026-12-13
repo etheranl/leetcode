@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/calculate-digit-sum-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-digit-sum-of-a-string/description/) · [源码文件](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/calculate-digit-sum-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/calculate-digit-sum-of-a-string/description/) | 源码：[JavaScript](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.js) · [Go](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.go) · [Rust](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2243 Calculate Digit Sum of a String.js](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.js)
 
 ```javascript
@@ -124,9 +126,57 @@ var digitSum = function (s, k) {
 };
 ```
 
+### Go
+
+> 源码：[2243 Calculate Digit Sum of a String.go](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/calculate-digit-sum-of-a-string/description/
+
+func digitSum(s string, k int) string {
+	for len(s) > k {
+		t := &strings.Builder{}
+		n := len(s)
+		for i := 0; i < n; i += k {
+			x := 0
+			for j := i; j < i+k && j < n; j++ {
+				x += int(s[j] - '0')
+			}
+			t.WriteString(strconv.Itoa(x))
+		}
+		s = t.String()
+	}
+	return s
+}
+```
+
+### Rust
+
+> 源码：[2243 Calculate Digit Sum of a String.rs](./2243%20Calculate%20Digit%20Sum%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/calculate-digit-sum-of-a-string/description/
+
+impl Solution {
+    pub fn digit_sum(s: String, k: i32) -> String {
+        let mut s = s;
+        let k = k as usize;
+        while s.len() > k {
+            let mut t = Vec::new();
+            for chunk in s.as_bytes().chunks(k) {
+                let sum: i32 = chunk.iter().map(|&c| (c - b'0') as i32).sum();
+                t.push(sum.to_string());
+            }
+            s = t.join("");
+        }
+        s
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2243](https://leetcode.cn/problems/calculate-digit-sum-of-a-string/description/) · [LeetCode #2243](https://leetcode.com/problems/calculate-digit-sum-of-a-string/description/)。

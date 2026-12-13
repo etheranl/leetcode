@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/output-contest-matches/description/) · [LeetCode 英文题面](https://leetcode.com/problems/output-contest-matches/description/) · [源码文件](./544%20Output%20Contest%20Matches.js)
+> [力扣中文题面](https://leetcode.cn/problems/output-contest-matches/description/) · [LeetCode 英文题面](https://leetcode.com/problems/output-contest-matches/description/) | 源码：[JavaScript](./544%20Output%20Contest%20Matches.js) · [Go](./544%20Output%20Contest%20Matches.go) · [Rust](./544%20Output%20Contest%20Matches.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[544 Output Contest Matches.js](./544%20Output%20Contest%20Matches.js)
 
 ```javascript
@@ -116,9 +118,88 @@ function findContestMatch(n) {
 }
 ```
 
+### Go
+
+> 源码：[544 Output Contest Matches.go](./544%20Output%20Contest%20Matches.go)
+
+```go
+// @desc see:https://leetcode.com/problems/output-contest-matches/description/
+
+func findContestMatch(n int) string {
+	s := make([]string, n)
+	for i := 0; i < n; i++ {
+		s[i] = strconv.Itoa(i + 1)
+	}
+	for ; n > 1; n >>= 1 {
+		for i := 0; i < n>>1; i++ {
+			s[i] = fmt.Sprintf("(%s,%s)", s[i], s[n-i-1])
+		}
+	}
+	return s[0]
+}
+```
+
+### Rust
+
+> 源码：[544 Output Contest Matches.rs](./544%20Output%20Contest%20Matches.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/output-contest-matches/description/
+
+use std::collections::VecDeque;
+use std::fmt;
+
+enum Match {
+    Team(i32),
+    Pair(Box<Match>, Box<Match>),
+}
+
+impl Match {
+    fn new(n: i32) -> Self {
+        let mut matches: VecDeque<Match> = VecDeque::new();
+        for i in 1..=n {
+            matches.push_back(Match::team(i));
+        }
+        while matches.len() > 1 {
+            let mut temp: VecDeque<Match> = VecDeque::new();
+            while !matches.is_empty() {
+                let strong = matches.pop_front().unwrap();
+                let week = matches.pop_back().unwrap();
+                temp.push_back(Self::pair(strong, week));
+            }
+            matches = temp;
+        }
+        matches.pop_back().unwrap()
+    }
+    fn team(rank: i32) -> Self {
+        Match::Team(rank)
+    }
+
+    fn pair(strong: Match, week: Match) -> Self {
+        Match::Pair(Box::new(strong), Box::new(week))
+    }
+}
+
+impl fmt::Display for Match {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Match::Team(rank) => write!(f, "{}", rank),
+            Match::Pair(a, b) => write!(f, "({},{})", a, b),
+        }
+    }
+}
+
+impl Solution {
+    pub fn find_contest_match(n: i32) -> String {
+        Match::new(n).to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #544](https://leetcode.cn/problems/output-contest-matches/description/) · [LeetCode #544](https://leetcode.com/problems/output-contest-matches/description/)。

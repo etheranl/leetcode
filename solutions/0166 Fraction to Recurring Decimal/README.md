@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fraction-to-recurring-decimal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fraction-to-recurring-decimal/description/) · [源码文件](./166%20Fraction%20to%20Recurring%20Decimal.js)
+> [力扣中文题面](https://leetcode.cn/problems/fraction-to-recurring-decimal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fraction-to-recurring-decimal/description/) | 源码：[JavaScript](./166%20Fraction%20to%20Recurring%20Decimal.js) · [Go](./166%20Fraction%20to%20Recurring%20Decimal.go) · [Rust](./166%20Fraction%20to%20Recurring%20Decimal.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[166 Fraction to Recurring Decimal.js](./166%20Fraction%20to%20Recurring%20Decimal.js)
 
 ```javascript
@@ -144,9 +146,107 @@ var fractionToDecimal = function (numerator, denominator) {
 };
 ```
 
+### Go
+
+> 源码：[166 Fraction to Recurring Decimal.go](./166%20Fraction%20to%20Recurring%20Decimal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fraction-to-recurring-decimal/description/
+
+func fractionToDecimal(numerator int, denominator int) string {
+	if numerator == 0 {
+		return "0"
+	}
+	ans := ""
+	if (numerator > 0) != (denominator > 0) {
+		ans += "-"
+	}
+	a := int64(numerator)
+	b := int64(denominator)
+	a = abs(a)
+	b = abs(b)
+	ans += strconv.FormatInt(a/b, 10)
+	a %= b
+	if a == 0 {
+		return ans
+	}
+	ans += "."
+	d := make(map[int64]int)
+	for a != 0 {
+		if pos, ok := d[a]; ok {
+			ans = ans[:pos] + "(" + ans[pos:] + ")"
+			break
+		}
+		d[a] = len(ans)
+		a *= 10
+		ans += strconv.FormatInt(a/b, 10)
+		a %= b
+	}
+	return ans
+}
+
+func abs(x int64) int64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[166 Fraction to Recurring Decimal.rs](./166%20Fraction%20to%20Recurring%20Decimal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fraction-to-recurring-decimal/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn fraction_to_decimal(numerator: i32, denominator: i32) -> String {
+        if numerator == 0 {
+            return "0".to_string();
+        }
+        let mut ans = String::new();
+
+        let neg = (numerator > 0) ^ (denominator > 0);
+        if neg {
+            ans.push('-');
+        }
+
+        let mut a = (numerator as i64).abs();
+        let b = (denominator as i64).abs();
+
+        ans.push_str(&(a / b).to_string());
+        a %= b;
+
+        if a == 0 {
+            return ans;
+        }
+
+        ans.push('.');
+
+        let mut d: HashMap<i64, usize> = HashMap::new();
+        while a != 0 {
+            if let Some(&pos) = d.get(&a) {
+                ans.insert(pos, '(');
+                ans.push(')');
+                break;
+            }
+            d.insert(a, ans.len());
+            a *= 10;
+            ans.push_str(&(a / b).to_string());
+            a %= b;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #166](https://leetcode.cn/problems/fraction-to-recurring-decimal/description/) · [LeetCode #166](https://leetcode.com/problems/fraction-to-recurring-decimal/description/)。

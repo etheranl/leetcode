@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-runes-to-add-to-cast-spell/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/description/) · [源码文件](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-runes-to-add-to-cast-spell/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/description/) | 源码：[JavaScript](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.js) · [Go](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.go) · [Rust](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3383 Minimum Runes to Add to Cast Spell.js](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.js)
 
 ```javascript
@@ -166,9 +168,162 @@ function minRunesToAdd(n, crystals, flowFrom, flowTo) {
 }
 ```
 
+### Go
+
+> 源码：[3383 Minimum Runes to Add to Cast Spell.go](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/description/
+
+func minRunesToAdd(n int, crystals []int, flowFrom []int, flowTo []int) (ans int) {
+	g := make([][]int, n)
+	for i := 0; i < len(flowFrom); i++ {
+		a, b := flowFrom[i], flowTo[i]
+		g[a] = append(g[a], b)
+	}
+
+	vis := make([]int, n)
+	for _, x := range crystals {
+		vis[x] = 1
+	}
+
+	bfs := func(q []int) {
+		for len(q) > 0 {
+			a := q[0]
+			q = q[1:]
+			for _, b := range g[a] {
+				if vis[b] == 1 {
+					continue
+				}
+				vis[b] = 1
+				q = append(q, b)
+			}
+		}
+	}
+
+	seq := []int{}
+	var dfs func(a int)
+	dfs = func(a int) {
+		vis[a] = 2
+		for _, b := range g[a] {
+			if vis[b] > 0 {
+				continue
+			}
+			dfs(b)
+		}
+		seq = append(seq, a)
+	}
+
+	q := crystals
+	bfs(q)
+
+	for i := 0; i < n; i++ {
+		if vis[i] == 0 {
+			dfs(i)
+		}
+	}
+
+	for i, j := 0, len(seq)-1; i < j; i, j = i+1, j-1 {
+		seq[i], seq[j] = seq[j], seq[i]
+	}
+	for _, i := range seq {
+		if vis[i] == 2 {
+			q = []int{i}
+			vis[i] = 1
+			bfs(q)
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3383 Minimum Runes to Add to Cast Spell.rs](./3383%20Minimum%20Runes%20to%20Add%20to%20Cast%20Spell.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_runes_to_add(
+        n: i32,
+        crystals: Vec<i32>,
+        flow_from: Vec<i32>,
+        flow_to: Vec<i32>,
+    ) -> i32 {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for i in 0..flow_from.len() {
+            g[flow_from[i] as usize].push(flow_to[i] as usize);
+        }
+
+        let mut vis = vec![0u8; n];
+        let mut q = VecDeque::new();
+        for x in crystals {
+            let xu = x as usize;
+            if vis[xu] != 1 {
+                vis[xu] = 1;
+                q.push_back(xu);
+            }
+        }
+
+        let bfs = |vis: &mut [u8], q: &mut VecDeque<usize>| {
+            while let Some(a) = q.pop_front() {
+                for &b in &g[a] {
+                    if vis[b] != 1 {
+                        vis[b] = 1;
+                        q.push_back(b);
+                    }
+                }
+            }
+        };
+
+        bfs(&mut vis, &mut q);
+
+        let mut seq = Vec::new();
+        let mut idx = vec![0usize; n];
+        let mut stack = Vec::new();
+        for start in 0..n {
+            if vis[start] != 0 {
+                continue;
+            }
+            vis[start] = 2;
+            stack.push(start);
+            while let Some(&a) = stack.last() {
+                if idx[a] < g[a].len() {
+                    let b = g[a][idx[a]];
+                    idx[a] += 1;
+                    if vis[b] == 0 {
+                        vis[b] = 2;
+                        stack.push(b);
+                    }
+                } else {
+                    stack.pop();
+                    seq.push(a);
+                }
+            }
+        }
+
+        let mut ans = 0;
+        for &i in seq.iter().rev() {
+            if vis[i] == 2 {
+                vis[i] = 1;
+                q.push_back(i);
+                bfs(&mut vis, &mut q);
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3383](https://leetcode.cn/problems/minimum-runes-to-add-to-cast-spell/description/) · [LeetCode #3383](https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/description/)。

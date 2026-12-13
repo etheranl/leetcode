@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-numbers/description/) · [源码文件](./3490%20Count%20Beautiful%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-numbers/description/) | 源码：[JavaScript](./3490%20Count%20Beautiful%20Numbers.js) · [Go](./3490%20Count%20Beautiful%20Numbers.go) · [Rust](./3490%20Count%20Beautiful%20Numbers.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3490 Count Beautiful Numbers.js](./3490%20Count%20Beautiful%20Numbers.js)
 
 ```javascript
@@ -131,10 +133,142 @@ var beautifulNumbers = function(l, r) {
 };
 ```
 
+### Go
+
+> 源码：[3490 Count Beautiful Numbers.go](./3490%20Count%20Beautiful%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-beautiful-numbers/description/
+
+import (
+	"slices"
+	"strconv"
+)
+type tuple struct{ i, m, s int }
+
+var memo = map[tuple]int{}
+var high []byte
+
+func dfs(i, m, s int, isLimit, isNum bool) (res int) {
+	if i < 0 {
+		if s == 0 || m%s > 0 {
+			return 0
+		}
+		return 1
+	}
+	if !isLimit && isNum {
+		t := tuple{i, m, s}
+		if v, ok := memo[t]; ok {
+			return v
+		}
+		defer func() { memo[t] = res }()
+	}
+
+	hi := 9
+	if isLimit {
+		hi = int(high[i] - '0')
+	}
+
+	d := 0
+	if !isNum {
+		res = dfs(i-1, m, s, false, false) // 什么也不填
+		d = 1
+	}
+	// 枚举填数字 d
+	for ; d <= hi; d++ {
+		res += dfs(i-1, m*d, s+d, isLimit && d == hi, true)
+	}
+	return
+}
+
+func calc(r int) int {
+	high = []byte(strconv.Itoa(r))
+	slices.Reverse(high)
+	return dfs(len(high)-1, 1, 0, true, false)
+}
+
+func beautifulNumbers(l, r int) int {
+	return calc(r) - calc(l-1)
+}
+```
+
+### Rust
+
+> 源码：[3490 Count Beautiful Numbers.rs](./3490%20Count%20Beautiful%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-beautiful-numbers/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn beautiful_numbers(l: i32, r: i32) -> i32 {
+        fn dfs(
+            i: isize,
+            m: i64,
+            s: i32,
+            is_limit: bool,
+            is_num: bool,
+            high: &[u8],
+            memo: &mut HashMap<(isize, i64, i32), i32>,
+        ) -> i32 {
+            if i < 0 {
+                return if s > 0 && m % (s as i64) == 0 { 1 } else { 0 };
+            }
+            if !is_limit && is_num {
+                if let Some(&v) = memo.get(&(i, m, s)) {
+                    return v;
+                }
+            }
+
+            let hi = if is_limit {
+                (high[i as usize] - b'0') as i32
+            } else {
+                9
+            };
+
+            let mut res = 0i32;
+            let mut d = 0i32;
+            if !is_num {
+                res += dfs(i - 1, m, s, false, false, high, memo);
+                d = 1;
+            }
+            while d <= hi {
+                res += dfs(
+                    i - 1,
+                    m * (d as i64),
+                    s + d,
+                    is_limit && d == hi,
+                    true,
+                    high,
+                    memo,
+                );
+                d += 1;
+            }
+
+            if !is_limit && is_num {
+                memo.insert((i, m, s), res);
+            }
+            res
+        }
+
+        fn calc(x: i32, memo: &mut HashMap<(isize, i64, i32), i32>) -> i32 {
+            let mut high: Vec<u8> = x.to_string().into_bytes();
+            high.reverse();
+            dfs(high.len() as isize - 1, 1, 0, true, false, &high, memo)
+        }
+
+        let mut memo = HashMap::new();
+        calc(r, &mut memo) - calc(l - 1, &mut memo)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3490](https://leetcode.cn/problems/count-beautiful-numbers/description/) · [LeetCode #3490](https://leetcode.com/problems/count-beautiful-numbers/description/)。

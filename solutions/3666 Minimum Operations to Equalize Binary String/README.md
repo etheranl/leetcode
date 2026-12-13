@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`并查集`、`数学`、`字符串`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-equalize-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-equalize-binary-string/description/) · [源码文件](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-equalize-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-equalize-binary-string/description/) | 源码：[JavaScript](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.js) · [Go](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.go) · [Rust](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3666 Minimum Operations to Equalize Binary String.js](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.js)
 
 ```javascript
@@ -204,9 +206,118 @@ var minOperations = function(s, k) {
 };
 ```
 
+### Go
+
+> 源码：[3666 Minimum Operations to Equalize Binary String.go](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-equalize-binary-string/description/
+
+func minOperations(s string, k int) int {
+	n := len(s)
+
+	ts := [2]*redblacktree.Tree{
+		redblacktree.NewWithIntComparator(),
+		redblacktree.NewWithIntComparator(),
+	}
+
+	for i := 0; i <= n; i++ {
+		ts[i%2].Put(i, struct{}{})
+	}
+
+	cnt0 := strings.Count(s, "0")
+	ts[cnt0%2].Remove(cnt0)
+
+	q := []int{cnt0}
+	ans := 0
+
+	for len(q) > 0 {
+		nq := []int{}
+
+		for _, cur := range q {
+			if cur == 0 {
+				return ans
+			}
+
+			l := cur + k - 2*min(cur, k)
+			r := cur + k - 2*max(k-n+cur, 0)
+			t := ts[l%2]
+
+			node, found := t.Ceiling(l)
+			for found && node.Key.(int) <= r {
+				val := node.Key.(int)
+				nq = append(nq, val)
+				t.Remove(val)
+				node, found = t.Ceiling(l)
+			}
+		}
+
+		q = nq
+		ans++
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3666 Minimum Operations to Equalize Binary String.rs](./3666%20Minimum%20Operations%20to%20Equalize%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-equalize-binary-string/description/
+
+use std::collections::{BTreeSet, VecDeque};
+
+impl Solution {
+    pub fn min_operations(s: String, k: i32) -> i32 {
+        let n: i32 = s.len() as i32;
+        let k: i32 = k;
+
+        let mut ts: [BTreeSet<i32>; 2] = [BTreeSet::new(), BTreeSet::new()];
+        for i in 0..=n {
+            ts[(i % 2) as usize].insert(i);
+        }
+
+        let cnt0: i32 = s.bytes().filter(|&c| c == b'0').count() as i32;
+        ts[(cnt0 % 2) as usize].remove(&cnt0);
+
+        let mut q: VecDeque<i32> = VecDeque::new();
+        q.push_back(cnt0);
+
+        let mut ans: i32 = 0;
+
+        while !q.is_empty() {
+            let size = q.len();
+            for _ in 0..size {
+                let cur = q.pop_front().unwrap();
+                if cur == 0 {
+                    return ans;
+                }
+
+                let l = cur + k - 2 * cur.min(k);
+                let r = cur + k - 2 * (k - n + cur).max(0);
+
+                let parity = (l % 2) as usize;
+
+                let vals: Vec<i32> = ts[parity].range(l..=r).cloned().collect();
+
+                for v in vals {
+                    q.push_back(v);
+                    ts[parity].remove(&v);
+                }
+            }
+            ans += 1;
+        }
+
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3666](https://leetcode.cn/problems/minimum-operations-to-equalize-binary-string/description/) · [LeetCode #3666](https://leetcode.com/problems/minimum-operations-to-equalize-binary-string/description/)。

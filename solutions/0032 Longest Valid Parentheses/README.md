@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`动态规划`、`括号序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-valid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-valid-parentheses/description/) · [源码文件](./32%20Longest%20Valid%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-valid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-valid-parentheses/description/) | 源码：[JavaScript](./32%20Longest%20Valid%20Parentheses.js) · [Go](./32%20Longest%20Valid%20Parentheses.go) · [Rust](./32%20Longest%20Valid%20Parentheses.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[32 Longest Valid Parentheses.js](./32%20Longest%20Valid%20Parentheses.js)
 
 ```javascript
@@ -166,9 +168,61 @@ var longestValidParentheses = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[32 Longest Valid Parentheses.go](./32%20Longest%20Valid%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-valid-parentheses/description/
+
+func longestValidParentheses(s string) int {
+	n := len(s)
+	f := make([]int, n+1)
+	for i := 2; i <= n; i++ {
+		if s[i-1] == ')' {
+			if s[i-2] == '(' {
+				f[i] = f[i-2] + 2
+			} else if j := i - f[i-1] - 1; j > 0 && s[j-1] == '(' {
+				f[i] = f[i-1] + 2 + f[j-1]
+			}
+		}
+	}
+	return slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[32 Longest Valid Parentheses.rs](./32%20Longest%20Valid%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-valid-parentheses/description/
+
+impl Solution {
+    pub fn longest_valid_parentheses(s: String) -> i32 {
+        let mut ans = 0;
+        let mut f = vec![0; s.len() + 1];
+        let chars = s.as_bytes();
+        for i in 2..=s.len() {
+            if chars[i - 1] == b')' {
+                if chars[i - 2] == b'(' {
+                    f[i] = f[i - 2] + 2;
+                } else if (i as i32) - f[i - 1] - 1 > 0
+                    && chars[i - (f[i - 1] as usize) - 2] == b'('
+                {
+                    f[i] = f[i - 1] + 2 + f[i - (f[i - 1] as usize) - 2];
+                }
+                ans = ans.max(f[i]);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #32](https://leetcode.cn/problems/longest-valid-parentheses/description/) · [LeetCode #32](https://leetcode.com/problems/longest-valid-parentheses/description/)。

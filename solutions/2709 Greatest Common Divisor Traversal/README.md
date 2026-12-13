@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`数学`、`最大公约数`、`数论`、`质因数分解`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/greatest-common-divisor-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-common-divisor-traversal/description/) · [源码文件](./2709%20Greatest%20Common%20Divisor%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/greatest-common-divisor-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-common-divisor-traversal/description/) | 源码：[JavaScript](./2709%20Greatest%20Common%20Divisor%20Traversal.js) · [Go](./2709%20Greatest%20Common%20Divisor%20Traversal.go) · [Rust](./2709%20Greatest%20Common%20Divisor%20Traversal.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2709 Greatest Common Divisor Traversal.js](./2709%20Greatest%20Common%20Divisor%20Traversal.js)
 
 ```javascript
@@ -158,10 +160,108 @@ var canTraverseAllPairs = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2709 Greatest Common Divisor Traversal.go](./2709%20Greatest%20Common%20Divisor%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/greatest-common-divisor-traversal/description/
+
+const mx = 100010
+
+var p = make([][]int, mx)
+
+func init() {
+	for x := 1; x < mx; x++ {
+		v := x
+		i := 2
+		for i <= v/i {
+			if v%i == 0 {
+				p[x] = append(p[x], i)
+				for v%i == 0 {
+					v /= i
+				}
+			}
+			i++
+		}
+		if v > 1 {
+			p[x] = append(p[x], v)
+		}
+	}
+}
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func canTraverseAllPairs(nums []int) bool {
+	m := slices.Max(nums)
+	n := len(nums)
+	uf := newUnionFind(m + n + 1)
+	for i, x := range nums {
+		for _, j := range p[x] {
+			uf.union(i, j+n)
+		}
+	}
+	s := map[int]bool{}
+	for i := 0; i < n; i++ {
+		s[uf.find(i)] = true
+	}
+	return len(s) == 1
+}
+```
+
+### Rust
+
+> 源码：[2709 Greatest Common Divisor Traversal.rs](./2709%20Greatest%20Common%20Divisor%20Traversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/greatest-common-divisor-traversal/description/
+
+impl Solution {
+    pub fn can_traverse_all_pairs(nums: Vec<i32>) -> bool {
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2709](https://leetcode.cn/problems/greatest-common-divisor-traversal/description/) · [LeetCode #2709](https://leetcode.com/problems/greatest-common-divisor-traversal/description/)。

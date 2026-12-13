@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/) · [源码文件](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/) | 源码：[JavaScript](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.js) · [Go](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.go) · [Rust](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1784 Check if Binary String Has at Most One Segment of Ones.js](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.js)
 
 ```javascript
@@ -105,9 +107,35 @@ var checkOnesSegment = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1784 Check if Binary String Has at Most One Segment of Ones.go](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/
+
+func checkOnesSegment(s string) bool {
+	return !strings.Contains(s, "01")
+}
+```
+
+### Rust
+
+> 源码：[1784 Check if Binary String Has at Most One Segment of Ones.rs](./1784%20Check%20if%20Binary%20String%20Has%20at%20Most%20One%20Segment%20of%20Ones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/
+
+impl Solution {
+    pub fn check_ones_segment(s: String) -> bool {
+        !s.contains("01")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1784](https://leetcode.cn/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/) · [LeetCode #1784](https://leetcode.com/problems/check-if-binary-string-has-at-most-one-segment-of-ones/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-digits-that-divide-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-digits-that-divide-a-number/description/) · [源码文件](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-digits-that-divide-a-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-digits-that-divide-a-number/description/) | 源码：[JavaScript](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.js) · [Go](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.go) · [Rust](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2520 Count the Digits That Divide a Number.js](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.js)
 
 ```javascript
@@ -112,9 +114,48 @@ function countDigits(num) {
 }
 ```
 
+### Go
+
+> 源码：[2520 Count the Digits That Divide a Number.go](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-digits-that-divide-a-number/description/
+
+func countDigits(num int) (ans int) {
+	for x := num; x > 0; x /= 10 {
+		if num%(x%10) == 0 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2520 Count the Digits That Divide a Number.rs](./2520%20Count%20the%20Digits%20That%20Divide%20a%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-digits-that-divide-a-number/description/
+
+impl Solution {
+    pub fn count_digits(num: i32) -> i32 {
+        let mut ans = 0;
+        let mut cur = num;
+        while cur != 0 {
+            if num % (cur % 10) == 0 {
+                ans += 1;
+            }
+            cur /= 10;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2520](https://leetcode.cn/problems/count-the-digits-that-divide-a-number/description/) · [LeetCode #2520](https://leetcode.com/problems/count-the-digits-that-divide-a-number/description/)。

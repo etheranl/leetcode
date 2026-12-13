@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones-ii/description/) · [源码文件](./487%20Max%20Consecutive%20Ones%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones-ii/description/) | 源码：[JavaScript](./487%20Max%20Consecutive%20Ones%20II.js) · [Go](./487%20Max%20Consecutive%20Ones%20II.go) · [Rust](./487%20Max%20Consecutive%20Ones%20II.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[487 Max Consecutive Ones II.js](./487%20Max%20Consecutive%20Ones%20II.js)
 
 ```javascript
@@ -118,9 +120,57 @@ var findMaxConsecutiveOnes = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[487 Max Consecutive Ones II.go](./487%20Max%20Consecutive%20Ones%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-consecutive-ones-ii/description/
+
+func findMaxConsecutiveOnes(nums []int) int {
+	l, cnt := 0, 0
+	for _, x := range nums {
+		cnt += x ^ 1
+		if cnt > 1 {
+			cnt -= nums[l] ^ 1
+			l++
+		}
+	}
+	return len(nums) - l
+}
+```
+
+### Rust
+
+> 源码：[487 Max Consecutive Ones II.rs](./487%20Max%20Consecutive%20Ones%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-consecutive-ones-ii/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn find_max_consecutive_ones(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut res = 0;
+        let mut queue: VecDeque<usize> = VecDeque::from(vec![0, 0]);
+        for i in 0..n {
+            *queue.back_mut().unwrap() += 1;
+            if nums[i] == 0 {
+                queue.pop_front();
+                queue.push_back(0);
+            }
+            res = res.max(queue.iter().sum());
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #487](https://leetcode.cn/problems/max-consecutive-ones-ii/description/) · [LeetCode #487](https://leetcode.com/problems/max-consecutive-ones-ii/description/)。

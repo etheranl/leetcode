@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/knight-dialer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/knight-dialer/description/) · [源码文件](./935%20Knight%20Dialer.js)
+> [力扣中文题面](https://leetcode.cn/problems/knight-dialer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/knight-dialer/description/) | 源码：[JavaScript](./935%20Knight%20Dialer.js) · [Go](./935%20Knight%20Dialer.go) · [Rust](./935%20Knight%20Dialer.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[935 Knight Dialer.js](./935%20Knight%20Dialer.js)
 
 ```javascript
@@ -194,9 +196,90 @@ function knightDialer(n) {
 }
 ```
 
+### Go
+
+> 源码：[935 Knight Dialer.go](./935%20Knight%20Dialer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/knight-dialer/description/
+
+func knightDialer(n int) (ans int) {
+	f := make([]int, 10)
+	for i := range f {
+		f[i] = 1
+	}
+	const mod int = 1e9 + 7
+	for i := 1; i < n; i++ {
+		g := make([]int, 10)
+		g[0] = (f[4] + f[6]) % mod
+		g[1] = (f[6] + f[8]) % mod
+		g[2] = (f[7] + f[9]) % mod
+		g[3] = (f[4] + f[8]) % mod
+		g[4] = (f[0] + f[3] + f[9]) % mod
+		g[6] = (f[0] + f[1] + f[7]) % mod
+		g[7] = (f[2] + f[6]) % mod
+		g[8] = (f[1] + f[3]) % mod
+		g[9] = (f[2] + f[4]) % mod
+		f = g
+	}
+	for _, x := range f {
+		ans = (ans + x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[935 Knight Dialer.rs](./935%20Knight%20Dialer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/knight-dialer/description/
+
+impl Solution {
+    fn add(lhs: u32, rhs: u32) -> u32 {
+        let candidate = lhs + rhs;
+
+        candidate.checked_sub(1_000_000_007).unwrap_or(candidate)
+    }
+
+    pub fn knight_dialer(n: i32) -> i32 {
+        let n = n.cast_unsigned();
+
+        // 0 1 0
+        // 2   2
+        // 0 1 0
+        //   3
+
+        if n == 1 {
+            10
+        } else {
+            let mut cache = (1, 1, 1, 1);
+
+            for _ in 1..n {
+                cache = (
+                    Self::add(cache.1, cache.2),
+                    Self::add(cache.0, cache.0),
+                    Self::add(Self::add(cache.0, cache.0), cache.3),
+                    Self::add(cache.2, cache.2),
+                );
+            }
+
+            [
+                cache.0, cache.0, cache.0, cache.0, cache.1, cache.1, cache.2, cache.2, cache.3,
+            ]
+            .iter()
+            .copied()
+            .fold(0, Self::add) as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #935](https://leetcode.cn/problems/knight-dialer/description/) · [LeetCode #935](https://leetcode.com/problems/knight-dialer/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-to-get-food/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-to-get-food/description/) · [源码文件](./1730%20Shortest%20Path%20to%20Get%20Food.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-to-get-food/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-to-get-food/description/) | 源码：[JavaScript](./1730%20Shortest%20Path%20to%20Get%20Food.js) · [Go](./1730%20Shortest%20Path%20to%20Get%20Food.go) · [Rust](./1730%20Shortest%20Path%20to%20Get%20Food.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1730 Shortest Path to Get Food.js](./1730%20Shortest%20Path%20to%20Get%20Food.js)
 
 ```javascript
@@ -162,9 +164,100 @@ var getFood = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[1730 Shortest Path to Get Food.go](./1730%20Shortest%20Path%20to%20Get%20Food.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-to-get-food/description/
+
+func getFood(grid [][]byte) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := []int{-1, 0, 1, 0, -1}
+	type pair struct{ i, j int }
+	q := []pair{}
+	for i, x := 0, 1; i < m && x == 1; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == '*' {
+				q = append(q, pair{i, j})
+				x = 0
+				break
+			}
+		}
+	}
+	for len(q) > 0 {
+		ans++
+		for t := len(q); t > 0; t-- {
+			p := q[0]
+			q = q[1:]
+			for k := 0; k < 4; k++ {
+				x, y := p.i+dirs[k], p.j+dirs[k+1]
+				if x >= 0 && x < m && y >= 0 && y < n {
+					if grid[x][y] == '#' {
+						return ans
+					}
+					if grid[x][y] == 'O' {
+						grid[x][y] = 'X'
+						q = append(q, pair{x, y})
+					}
+				}
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1730 Shortest Path to Get Food.rs](./1730%20Shortest%20Path%20to%20Get%20Food.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-to-get-food/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn get_food(grid: Vec<Vec<char>>) -> i32 {
+        let n = grid.len();
+        let m = grid[0].len();
+        let mut queue: VecDeque<(usize, usize, i32)> = VecDeque::new();
+        let mut visited: Vec<Vec<bool>> = vec![vec![false; m]; n];
+        'outer: for i in 0..n {
+            for j in 0..m {
+                if grid[i][j] == '*' {
+                    queue.push_back((i, j, 0));
+                    visited[i][j] = true;
+                    break 'outer;
+                }
+            }
+        }
+        while let Some((i, j, d)) = queue.pop_front() {
+            for (di, dj) in &[(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                if grid[i][j] == '#' {
+                    return d;
+                }
+                let i = i as i32 + di;
+                let j = j as i32 + dj;
+                if 0 <= i && i < n as i32 && 0 <= j && j < m as i32 {
+                    let i = i as usize;
+                    let j = j as usize;
+                    if !visited[i][j] && grid[i][j] != 'X' {
+                        queue.push_back((i, j, d + 1));
+                        visited[i][j] = true;
+                    }
+                }
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1730](https://leetcode.cn/problems/shortest-path-to-get-food/description/) · [LeetCode #1730](https://leetcode.com/problems/shortest-path-to-get-food/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`、`树形 DP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-univalue-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-univalue-path/description/) · [源码文件](./687%20Longest%20Univalue%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-univalue-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-univalue-path/description/) | 源码：[JavaScript](./687%20Longest%20Univalue%20Path.js) · [Go](./687%20Longest%20Univalue%20Path.go) · [Rust](./687%20Longest%20Univalue%20Path.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[687 Longest Univalue Path.js](./687%20Longest%20Univalue%20Path.js)
 
 ```javascript
@@ -139,9 +141,108 @@ var longestUnivaluePath = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[687 Longest Univalue Path.go](./687%20Longest%20Univalue%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-univalue-path/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func longestUnivaluePath(root *TreeNode) (ans int) {
+	var dfs func(*TreeNode) int
+	dfs = func(root *TreeNode) int {
+		if root == nil {
+			return 0
+		}
+		l, r := dfs(root.Left), dfs(root.Right)
+		if root.Left != nil && root.Left.Val == root.Val {
+			l++
+		} else {
+			l = 0
+		}
+		if root.Right != nil && root.Right.Val == root.Val {
+			r++
+		} else {
+			r = 0
+		}
+		ans = max(ans, l+r)
+		return max(l, r)
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[687 Longest Univalue Path.rs](./687%20Longest%20Univalue%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-univalue-path/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, target: i32, ans: &mut i32) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+
+        let root = root.as_ref().unwrap().borrow();
+        let left = Self::dfs(&root.left, root.val, ans);
+        let right = Self::dfs(&root.right, root.val, ans);
+
+        *ans = (*ans).max(left + right);
+
+        if root.val == target {
+            return left.max(right) + 1;
+        }
+
+        0
+    }
+
+    pub fn longest_univalue_path(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        if root.is_none() {
+            return 0;
+        }
+
+        let mut ans = 0;
+        Self::dfs(&root, root.as_ref().unwrap().borrow().val, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #687](https://leetcode.cn/problems/longest-univalue-path/description/) · [LeetCode #687](https://leetcode.com/problems/longest-univalue-path/description/)。

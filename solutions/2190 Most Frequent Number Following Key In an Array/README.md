@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/most-frequent-number-following-key-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-number-following-key-in-an-array/description/) · [源码文件](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/most-frequent-number-following-key-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-frequent-number-following-key-in-an-array/description/) | 源码：[JavaScript](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.js) · [Go](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.go) · [Rust](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2190 Most Frequent Number Following Key In an Array.js](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.js)
 
 ```javascript
@@ -132,9 +134,58 @@ var mostFrequent = function (nums, key) {
 };
 ```
 
+### Go
+
+> 源码：[2190 Most Frequent Number Following Key In an Array.go](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/most-frequent-number-following-key-in-an-array/description/
+
+func mostFrequent(nums []int, key int) (ans int) {
+	cnt := [1001]int{}
+	mx := 0
+	for i, x := range nums[1:] {
+		if nums[i] == key {
+			cnt[x]++
+			if mx < cnt[x] {
+				mx = cnt[x]
+				ans = x
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2190 Most Frequent Number Following Key In an Array.rs](./2190%20Most%20Frequent%20Number%20Following%20Key%20In%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/most-frequent-number-following-key-in-an-array/description/
+
+impl Solution {
+    pub fn most_frequent(nums: Vec<i32>, key: i32) -> i32 {
+        let mut counts = [0_u16; 1000];
+        let mut prev = 0;
+
+        for num in nums {
+            if prev == key {
+                counts[num.cast_unsigned() as usize - 1] += 1;
+            }
+
+            prev = num;
+        }
+
+        (1..).zip(&counts).max_by_key(|&(_, &count)| count).unwrap().0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2190](https://leetcode.cn/problems/most-frequent-number-following-key-in-an-array/description/) · [LeetCode #2190](https://leetcode.com/problems/most-frequent-number-following-key-in-an-array/description/)。

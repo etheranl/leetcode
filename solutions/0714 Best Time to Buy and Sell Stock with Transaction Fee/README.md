@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/) · [源码文件](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.js)
+> [力扣中文题面](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/) | 源码：[JavaScript](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.js) · [Go](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.go) · [Rust](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[714 Best Time to Buy and Sell Stock with Transaction Fee.js](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.js)
 
 ```javascript
@@ -152,9 +154,69 @@ function maxProfit(prices, fee) {
 }
 ```
 
+### Go
+
+> 源码：[714 Best Time to Buy and Sell Stock with Transaction Fee.go](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.go)
+
+```go
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/
+
+func maxProfit(prices []int, fee int) int {
+	n := len(prices)
+	f := make([][2]int, n)
+	for i := range f {
+		f[i] = [2]int{-1, -1}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i][j] != -1 {
+			return f[i][j]
+		}
+		ans := dfs(i+1, j)
+		if j > 0 {
+			ans = max(ans, prices[i]+dfs(i+1, 0)-fee)
+		} else {
+			ans = max(ans, -prices[i]+dfs(i+1, 1))
+		}
+		f[i][j] = ans
+		return ans
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[714 Best Time to Buy and Sell Stock with Transaction Fee.rs](./714%20Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/
+
+impl Solution {
+    pub fn max_profit(prices: Vec<i32>, fee: i32) -> i32 {
+        let mut sold = 0;
+        let mut bought = i32::MIN;
+
+        for price in prices {
+            let new_sold = sold.max(bought + price);
+            let new_bought = bought.max(sold - (price + fee));
+
+            sold = new_sold;
+            bought = new_bought;
+        }
+
+        sold
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #714](https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/) · [LeetCode #714](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/description/)。

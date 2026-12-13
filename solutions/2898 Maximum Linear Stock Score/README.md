@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-linear-stock-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-linear-stock-score/description/) · [源码文件](./2898%20Maximum%20Linear%20Stock%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-linear-stock-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-linear-stock-score/description/) | 源码：[JavaScript](./2898%20Maximum%20Linear%20Stock%20Score.js) · [Go](./2898%20Maximum%20Linear%20Stock%20Score.go) · [Rust](./2898%20Maximum%20Linear%20Stock%20Score.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2898 Maximum Linear Stock Score.js](./2898%20Maximum%20Linear%20Stock%20Score.js)
 
 ```javascript
@@ -126,9 +128,52 @@ function maxScore(prices) {
 }
 ```
 
+### Go
+
+> 源码：[2898 Maximum Linear Stock Score.go](./2898%20Maximum%20Linear%20Stock%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-linear-stock-score/description/
+
+func maxScore(prices []int) (ans int64) {
+	cnt := map[int]int{}
+	for i, x := range prices {
+		cnt[x-i] += x
+	}
+	for _, v := range cnt {
+		ans = max(ans, int64(v))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2898 Maximum Linear Stock Score.rs](./2898%20Maximum%20Linear%20Stock%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-linear-stock-score/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_score(prices: Vec<i32>) -> i64 {
+        let mut cnt: HashMap<i32, i64> = HashMap::new();
+
+        for (i, x) in prices.iter().enumerate() {
+            let key = (*x as i32) - (i as i32);
+            let count = cnt.entry(key).or_insert(0);
+            *count += *x as i64;
+        }
+
+        *cnt.values().max().unwrap_or(&0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2898](https://leetcode.cn/problems/maximum-linear-stock-score/description/) · [LeetCode #2898](https://leetcode.com/problems/maximum-linear-stock-score/description/)。

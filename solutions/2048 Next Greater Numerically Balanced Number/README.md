@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`回溯`、`计数`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-greater-numerically-balanced-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-numerically-balanced-number/description/) · [源码文件](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-greater-numerically-balanced-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-greater-numerically-balanced-number/description/) | 源码：[JavaScript](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.js) · [Go](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.go) · [Rust](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2048 Next Greater Numerically Balanced Number.js](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.js)
 
 ```javascript
@@ -128,9 +130,72 @@ function nextBeautifulNumber(n) {
 }
 ```
 
+### Go
+
+> 源码：[2048 Next Greater Numerically Balanced Number.go](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-greater-numerically-balanced-number/description/
+
+func nextBeautifulNumber(n int) int {
+	for x := n + 1; ; x++ {
+		cnt := [10]int{}
+		for y := x; y > 0; y /= 10 {
+			cnt[y%10]++
+		}
+		ok := true
+		for y := x; y > 0; y /= 10 {
+			if y%10 != cnt[y%10] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return x
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2048 Next Greater Numerically Balanced Number.rs](./2048%20Next%20Greater%20Numerically%20Balanced%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-greater-numerically-balanced-number/description/
+
+impl Solution {
+    pub fn next_beautiful_number(n: i32) -> i32 {
+        let mut x = n + 1;
+        loop {
+            let mut cnt = [0; 10];
+            let mut y = x;
+            while y > 0 {
+                cnt[(y % 10) as usize] += 1;
+                y /= 10;
+            }
+            let mut ok = true;
+            let mut y2 = x;
+            while y2 > 0 {
+                let d = (y2 % 10) as usize;
+                if d != cnt[d] {
+                    ok = false;
+                    break;
+                }
+                y2 /= 10;
+            }
+            if ok {
+                return x;
+            }
+            x += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2048](https://leetcode.cn/problems/next-greater-numerically-balanced-number/description/) · [LeetCode #2048](https://leetcode.com/problems/next-greater-numerically-balanced-number/description/)。

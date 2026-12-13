@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-fixed-points-after-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-fixed-points-after-deletions/description/) · [源码文件](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-fixed-points-after-deletions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-fixed-points-after-deletions/description/) | 源码：[JavaScript](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.js) · [Go](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.go) · [Rust](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3920 Maximize Fixed Points After Deletions.js](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.js)
 
 ```javascript
@@ -153,10 +155,92 @@ var maxFixedPoints = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3920 Maximize Fixed Points After Deletions.go](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-fixed-points-after-deletions/description/
+
+import (
+	"cmp"
+	"slices"
+	"sort"
+)
+// 354. 俄罗斯套娃信封问题
+func maxEnvelopes(envelopes [][2]int) int {
+	slices.SortFunc(envelopes, func(a, b [2]int) int {
+		return cmp.Or(a[0]-b[0], b[1]-a[1])
+	})
+
+	g := []int{}
+	for _, e := range envelopes {
+		h := e[1]
+		j := sort.SearchInts(g, h+1) // 允许 LIS 相邻元素相等
+		if j < len(g) {
+			g[j] = h
+		} else {
+			g = append(g, h)
+		}
+	}
+	return len(g)
+}
+
+func maxFixedPoints(nums []int) int {
+	a := [][2]int{}
+	for i, x := range nums {
+		if i >= x {
+			a = append(a, [2]int{x, i - x})
+		}
+	}
+	return maxEnvelopes(a)
+}
+```
+
+### Rust
+
+> 源码：[3920 Maximize Fixed Points After Deletions.rs](./3920%20Maximize%20Fixed%20Points%20After%20Deletions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-fixed-points-after-deletions/description/
+
+impl Solution {
+    pub fn max_fixed_points(nums: Vec<i32>) -> i32 {
+        let mut envelopes: Vec<(i64, i64)> = nums
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, x)| {
+                let i = i as i64;
+                let x = x as i64;
+                if i >= x {
+                    Some((x, i - x))
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        envelopes.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
+
+        let mut g: Vec<i64> = Vec::new();
+        for (_, h) in envelopes {
+            let j = g.partition_point(|&v| v <= h);
+            if j < g.len() {
+                g[j] = h;
+            } else {
+                g.push(h);
+            }
+        }
+        g.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3920](https://leetcode.cn/problems/maximize-fixed-points-after-deletions/description/) · [LeetCode #3920](https://leetcode.com/problems/maximize-fixed-points-after-deletions/description/)。

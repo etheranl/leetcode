@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-loose-bounds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-loose-bounds/description/) · [源码文件](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subarrays-with-loose-bounds/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subarrays-with-loose-bounds/description/) | 源码：[JavaScript](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.js) · [Go](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.go) · [Rust](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4089 Count Subarrays With Loose Bounds.js](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.js)
 
 ```javascript
@@ -129,9 +131,59 @@ function countSubarrays(nums, minK, maxK) {
 }
 ```
 
+### Go
+
+> 源码：[4089 Count Subarrays With Loose Bounds.go](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subarrays-with-loose-bounds/description/
+
+func countSubarrays(nums []int, minK int, maxK int) (ans int64) {
+	l := 0
+	for r, x := range nums {
+		if x < minK || x > maxK {
+			l = r + 1
+		} else {
+			ans += int64(r - l + 1)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[4089 Count Subarrays With Loose Bounds.rs](./4089%20Count%20Subarrays%20With%20Loose%20Bounds.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subarrays-with-loose-bounds/description/
+
+impl Solution {
+    pub fn count_subarrays(nums: Vec<i32>, min_k: i32, max_k: i32) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let min_k = min_k.cast_unsigned();
+        let max_k = max_k.cast_unsigned();
+        let mut result = 0;
+        let mut length = 0;
+
+        for num in nums {
+            if num >= min_k && num <= max_k {
+                length += 1;
+                result += length;
+            } else {
+                length = 0;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4089](https://leetcode.cn/problems/count-subarrays-with-loose-bounds/description/) · [LeetCode #4089](https://leetcode.com/problems/count-subarrays-with-loose-bounds/description/)。

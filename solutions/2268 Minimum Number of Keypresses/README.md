@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-keypresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-keypresses/description/) · [源码文件](./2268%20Minimum%20Number%20of%20Keypresses.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-keypresses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-keypresses/description/) | 源码：[JavaScript](./2268%20Minimum%20Number%20of%20Keypresses.js) · [Go](./2268%20Minimum%20Number%20of%20Keypresses.go) · [Rust](./2268%20Minimum%20Number%20of%20Keypresses.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2268 Minimum Number of Keypresses.js](./2268%20Minimum%20Number%20of%20Keypresses.js)
 
 ```javascript
@@ -134,9 +136,56 @@ function minimumKeypresses(s) {
 }
 ```
 
+### Go
+
+> 源码：[2268 Minimum Number of Keypresses.go](./2268%20Minimum%20Number%20of%20Keypresses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-keypresses/description/
+
+func minimumKeypresses(s string) (ans int) {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	sort.Ints(cnt)
+	k := 1
+	for i := 1; i <= 26; i++ {
+		ans += k * cnt[26-i]
+		if i%9 == 0 {
+			k++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2268 Minimum Number of Keypresses.rs](./2268%20Minimum%20Number%20of%20Keypresses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-keypresses/description/
+
+impl Solution {
+    pub fn minimum_keypresses(s: String) -> i32 {
+        let mut cnt = [0i32; 26];
+        for &b in s.as_bytes() {
+            cnt[(b - b'a') as usize] += 1;
+        }
+        cnt.sort_unstable_by(|a, b| b.cmp(a));
+        let mut ans = 0;
+        for (i, &c) in cnt.iter().enumerate() {
+            ans += (i as i32 / 9 + 1) * c;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2268](https://leetcode.cn/problems/minimum-number-of-keypresses/description/) · [LeetCode #2268](https://leetcode.com/problems/minimum-number-of-keypresses/description/)。

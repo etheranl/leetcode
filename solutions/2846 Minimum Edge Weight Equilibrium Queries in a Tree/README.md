@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/) · [源码文件](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/) | 源码：[JavaScript](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.js) · [Go](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.go) · [Rust](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2846 Minimum Edge Weight Equilibrium Queries in a Tree.js](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.js)
 
 ```javascript
@@ -191,10 +193,163 @@ var minOperationsQueries = function(n, edges, queries) {
 };
 ```
 
+### Go
+
+> 源码：[2846 Minimum Edge Weight Equilibrium Queries in a Tree.go](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/
+
+func minOperationsQueries(n int, edges [][]int, queries [][]int) []int {
+	m := bits.Len(uint(n))
+	g := make([][][2]int, n)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, m)
+	}
+	p := make([]int, n)
+	cnt := make([][26]int, n)
+	cnt[0] = [26]int{}
+	depth := make([]int, n)
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]-1
+		g[u] = append(g[u], [2]int{v, w})
+		g[v] = append(g[v], [2]int{u, w})
+	}
+	q := []int{0}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		f[i][0] = p[i]
+		for j := 1; j < m; j++ {
+			f[i][j] = f[f[i][j-1]][j-1]
+		}
+		for _, nxt := range g[i] {
+			j, w := nxt[0], nxt[1]
+			if j != p[i] {
+				p[j] = i
+				cnt[j] = [26]int{}
+				for k := 0; k < 26; k++ {
+					cnt[j][k] = cnt[i][k]
+				}
+				cnt[j][w]++
+				depth[j] = depth[i] + 1
+				q = append(q, j)
+			}
+		}
+	}
+	ans := make([]int, len(queries))
+	for i, qq := range queries {
+		u, v := qq[0], qq[1]
+		x, y := u, v
+		if depth[x] < depth[y] {
+			x, y = y, x
+		}
+		for j := m - 1; j >= 0; j-- {
+			if depth[x]-depth[y] >= (1 << j) {
+				x = f[x][j]
+			}
+		}
+		for j := m - 1; j >= 0; j-- {
+			if f[x][j] != f[y][j] {
+				x, y = f[x][j], f[y][j]
+			}
+		}
+		if x != y {
+			x = p[x]
+		}
+		mx := 0
+		for j := 0; j < 26; j++ {
+			mx = max(mx, cnt[u][j]+cnt[v][j]-2*cnt[x][j])
+		}
+		ans[i] = depth[u] + depth[v] - 2*depth[x] - mx
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2846 Minimum Edge Weight Equilibrium Queries in a Tree.rs](./2846%20Minimum%20Edge%20Weight%20Equilibrium%20Queries%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn min_operations_queries(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        queries: Vec<Vec<i32>>,
+    ) -> Vec<i32> {
+        let n = n as usize;
+        let m = (usize::BITS - n.leading_zeros()).max(1) as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v, w) = (e[0] as usize, e[1] as usize, (e[2] - 1) as usize);
+            g[u].push((v, w));
+            g[v].push((u, w));
+        }
+
+        let mut f = vec![vec![0usize; m]; n];
+        let mut p = vec![0usize; n];
+        let mut cnt = vec![[0i32; 26]; n];
+        let mut depth = vec![0i32; n];
+        let mut q = VecDeque::from([0usize]);
+        while let Some(i) = q.pop_front() {
+            f[i][0] = p[i];
+            for j in 1..m {
+                f[i][j] = f[f[i][j - 1]][j - 1];
+            }
+            for &(j, w) in &g[i] {
+                if j != p[i] {
+                    p[j] = i;
+                    cnt[j] = cnt[i];
+                    cnt[j][w] += 1;
+                    depth[j] = depth[i] + 1;
+                    q.push_back(j);
+                }
+            }
+        }
+
+        queries
+            .into_iter()
+            .map(|qq| {
+                let (u, v) = (qq[0] as usize, qq[1] as usize);
+                let (mut x, mut y) = (u, v);
+                if depth[x] < depth[y] {
+                    std::mem::swap(&mut x, &mut y);
+                }
+                for j in (0..m).rev() {
+                    if depth[x] - depth[y] >= (1 << j) {
+                        x = f[x][j];
+                    }
+                }
+                for j in (0..m).rev() {
+                    if f[x][j] != f[y][j] {
+                        x = f[x][j];
+                        y = f[y][j];
+                    }
+                }
+                if x != y {
+                    x = p[x];
+                }
+                let mx = (0..26)
+                    .map(|j| cnt[u][j] + cnt[v][j] - 2 * cnt[x][j])
+                    .max()
+                    .unwrap_or(0);
+                depth[u] + depth[v] - 2 * depth[x] - mx
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2846](https://leetcode.cn/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/) · [LeetCode #2846](https://leetcode.com/problems/minimum-edge-weight-equilibrium-queries-in-a-tree/description/)。

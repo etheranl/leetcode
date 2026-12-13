@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/min-cost-climbing-stairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-cost-climbing-stairs/description/) · [源码文件](./746%20Min%20Cost%20Climbing%20Stairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/min-cost-climbing-stairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-cost-climbing-stairs/description/) | 源码：[JavaScript](./746%20Min%20Cost%20Climbing%20Stairs.js) · [Go](./746%20Min%20Cost%20Climbing%20Stairs.go) · [Rust](./746%20Min%20Cost%20Climbing%20Stairs.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[746 Min Cost Climbing Stairs.js](./746%20Min%20Cost%20Climbing%20Stairs.js)
 
 ```javascript
@@ -138,9 +140,65 @@ function minCostClimbingStairs(cost) {
 }
 ```
 
+### Go
+
+> 源码：[746 Min Cost Climbing Stairs.go](./746%20Min%20Cost%20Climbing%20Stairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/min-cost-climbing-stairs/description/
+
+func minCostClimbingStairs(cost []int) int {
+	n := len(cost)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+		if f[i] < 0 {
+			f[i] = cost[i] + min(dfs(i+1), dfs(i+2))
+		}
+		return f[i]
+	}
+	return min(dfs(0), dfs(1))
+}
+```
+
+### Rust
+
+> 源码：[746 Min Cost Climbing Stairs.rs](./746%20Min%20Cost%20Climbing%20Stairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/min-cost-climbing-stairs/description/
+
+impl Solution {
+    pub fn min_cost_climbing_stairs(cost: Vec<i32>) -> i32 {
+        let n = cost.len();
+        let mut f = vec![-1; n];
+
+        fn dfs(i: usize, cost: &Vec<i32>, f: &mut Vec<i32>, n: usize) -> i32 {
+            if i >= n {
+                return 0;
+            }
+            if f[i] < 0 {
+                let next1 = dfs(i + 1, cost, f, n);
+                let next2 = dfs(i + 2, cost, f, n);
+                f[i] = cost[i] + next1.min(next2);
+            }
+            f[i]
+        }
+
+        dfs(0, &cost, &mut f, n).min(dfs(1, &cost, &mut f, n))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #746](https://leetcode.cn/problems/min-cost-climbing-stairs/description/) · [LeetCode #746](https://leetcode.com/problems/min-cost-climbing-stairs/description/)。

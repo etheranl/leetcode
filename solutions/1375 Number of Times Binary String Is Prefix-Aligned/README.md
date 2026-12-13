@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-times-binary-string-is-prefix-aligned/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-times-binary-string-is-prefix-aligned/description/) · [源码文件](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-times-binary-string-is-prefix-aligned/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-times-binary-string-is-prefix-aligned/description/) | 源码：[JavaScript](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.js) · [Go](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.go) · [Rust](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1375 Number of Times Binary String Is Prefix-Aligned.js](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.js)
 
 ```javascript
@@ -120,9 +122,52 @@ function numTimesAllBlue(flips) {
 }
 ```
 
+### Go
+
+> 源码：[1375 Number of Times Binary String Is Prefix-Aligned.go](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-times-binary-string-is-prefix-aligned/description/
+
+func numTimesAllBlue(flips []int) (ans int) {
+	mx := 0
+	for i, x := range flips {
+		mx = max(mx, x)
+		if mx == i+1 {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1375 Number of Times Binary String Is Prefix-Aligned.rs](./1375%20Number%20of%20Times%20Binary%20String%20Is%20Prefix-Aligned.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-times-binary-string-is-prefix-aligned/description/
+
+impl Solution {
+    pub fn num_times_all_blue(flips: Vec<i32>) -> i32 {
+        let mut max = 0;
+        let mut result = 0;
+
+        for (i, flip) in (1..).zip(flips) {
+            max = max.max(flip.cast_unsigned());
+
+            result += i32::from(max == i);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1375](https://leetcode.cn/problems/number-of-times-binary-string-is-prefix-aligned/description/) · [LeetCode #1375](https://leetcode.com/problems/number-of-times-binary-string-is-prefix-aligned/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-subarray-with-at-most-k-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/) · [源码文件](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.js)
+> [力扣中文题面](https://leetcode.cn/problems/length-of-longest-subarray-with-at-most-k-frequency/description/) · [LeetCode 英文题面](https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/) | 源码：[JavaScript](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.js) · [Go](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.go) · [Rust](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2958 Length of Longest Subarray With at Most K Frequency.js](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.js)
 
 ```javascript
@@ -131,9 +133,59 @@ function maxSubarrayLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2958 Length of Longest Subarray With at Most K Frequency.go](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.go)
+
+```go
+// @desc see:https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/
+
+func maxSubarrayLength(nums []int, k int) (ans int) {
+	cnt := make(map[int]int)
+	for l, r := 0, 0; r < len(nums); r++ {
+		cnt[nums[r]]++
+		for cnt[nums[r]] > k {
+			cnt[nums[l]]--
+			l++
+		}
+		ans = max(ans, r-l+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2958 Length of Longest Subarray With at Most K Frequency.rs](./2958%20Length%20of%20Longest%20Subarray%20With%20at%20Most%20K%20Frequency.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/
+
+impl Solution {
+    pub fn max_subarray_length(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 0;
+        let mut cnt = std::collections::HashMap::new();
+
+        let mut l = 0;
+        for r in 0..nums.len() {
+            *cnt.entry(nums[r]).or_insert(0) += 1;
+
+            while cnt[&nums[r]] > k {
+                *cnt.get_mut(&nums[l]).unwrap() -= 1;
+                l += 1;
+            }
+
+            ans = ans.max((r - l + 1) as i32);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2958](https://leetcode.cn/problems/length-of-longest-subarray-with-at-most-k-frequency/description/) · [LeetCode #2958](https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/)。

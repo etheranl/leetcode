@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-splitting-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-splitting-a-string/description/) · [源码文件](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-after-splitting-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-after-splitting-a-string/description/) | 源码：[JavaScript](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.js) · [Go](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.go) · [Rust](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1422 Maximum Score After Splitting a String.js](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.js)
 
 ```javascript
@@ -129,9 +131,53 @@ function maxScore(s) {
 }
 ```
 
+### Go
+
+> 源码：[1422 Maximum Score After Splitting a String.go](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-after-splitting-a-string/description/
+
+func maxScore(s string) (ans int) {
+	l, r := 0, strings.Count(s, "1")
+	for _, c := range s[:len(s)-1] {
+		if c == '0' {
+			l++
+		} else {
+			r--
+		}
+		ans = max(ans, l+r)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1422 Maximum Score After Splitting a String.rs](./1422%20Maximum%20Score%20After%20Splitting%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-after-splitting-a-string/description/
+
+impl Solution {
+    pub fn max_score(s: String) -> i32 {
+        let mut l = 0;
+        let mut r = s.bytes().filter(|&b| b == b'1').count() as i32;
+        let mut ans = 0;
+        let cs = s.as_bytes();
+        for i in 0..s.len() - 1 {
+            l += ((cs[i] - b'0') ^ 1) as i32;
+            r -= (cs[i] - b'0') as i32;
+            ans = ans.max(l + r);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1422](https://leetcode.cn/problems/maximum-score-after-splitting-a-string/description/) · [LeetCode #1422](https://leetcode.com/problems/maximum-score-after-splitting-a-string/description/)。

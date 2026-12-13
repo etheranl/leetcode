@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`KMP 算法`、`Boyer–Moore 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/repeated-string-match/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-string-match/description/) · [源码文件](./686%20Repeated%20String%20Match.js)
+> [力扣中文题面](https://leetcode.cn/problems/repeated-string-match/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-string-match/description/) | 源码：[JavaScript](./686%20Repeated%20String%20Match.js) · [Go](./686%20Repeated%20String%20Match.go) · [Rust](./686%20Repeated%20String%20Match.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[686 Repeated String Match.js](./686%20Repeated%20String%20Match.js)
 
 ```javascript
@@ -117,9 +119,49 @@ function repeatedStringMatch(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[686 Repeated String Match.go](./686%20Repeated%20String%20Match.go)
+
+```go
+// @desc see:https://leetcode.com/problems/repeated-string-match/description/
+
+func repeatedStringMatch(a string, b string) int {
+	m, n := len(a), len(b)
+	ans := (n + m - 1) / m
+	t := strings.Repeat(a, ans)
+	for i := 0; i < 3; i++ {
+		if strings.Contains(t, b) {
+			return ans
+		}
+		ans++
+		t += a
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[686 Repeated String Match.rs](./686%20Repeated%20String%20Match.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/repeated-string-match/description/
+
+impl Solution {
+    pub fn repeated_string_match(a: String, b: String) -> i32 {
+        let max_repeats = (a.len() * 2 + b.len() - 2) / a.len();
+        let s = a.repeat(max_repeats);
+
+        s.find(b.as_str()).map_or(-1, |i| (i + b.len()).div_ceil(a.len()) as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #686](https://leetcode.cn/problems/repeated-string-match/description/) · [LeetCode #686](https://leetcode.com/problems/repeated-string-match/description/)。

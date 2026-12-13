@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/description/) · [源码文件](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/description/) | 源码：[JavaScript](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.js) · [Go](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.go) · [Rust](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3081 Replace Question Marks in String to Minimize Its Value.js](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.js)
 
 ```javascript
@@ -168,9 +170,137 @@ var minimizeStringValue = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[3081 Replace Question Marks in String to Minimize Its Value.go](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/description/
+
+func minimizeStringValue(s string) string {
+	cnt := [26]int{}
+	k := 0
+	for _, c := range s {
+		if c == '?' {
+			k++
+		} else {
+			cnt[c-'a']++
+		}
+	}
+	pq := hp{}
+	for i, c := range cnt {
+		heap.Push(&pq, pair{c, i})
+	}
+	t := make([]int, k)
+	for i := 0; i < k; i++ {
+		p := heap.Pop(&pq).(pair)
+		t[i] = p.c
+		p.v++
+		heap.Push(&pq, p)
+	}
+	sort.Ints(t)
+	cs := []byte(s)
+	j := 0
+	for i, c := range cs {
+		if c == '?' {
+			cs[i] = byte(t[j] + 'a')
+			j++
+		}
+	}
+	return string(cs)
+}
+
+type pair struct{ v, c int }
+type hp []pair
+
+func (h hp) Len() int           { return len(h) }
+func (h hp) Less(i, j int) bool { return h[i].v < h[j].v || h[i].v == h[j].v && h[i].c < h[j].c }
+func (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[3081 Replace Question Marks in String to Minimize Its Value.rs](./3081%20Replace%20Question%20Marks%20in%20String%20to%20Minimize%20Its%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/description/
+
+impl Solution {
+    pub fn minimize_string_value(s: String) -> String {
+        let mut counts = [0_u32; 26];
+        let mut extra = 0;
+
+        for c in s.bytes() {
+            *counts
+                .get_mut(usize::from(c).wrapping_sub(usize::from(b'a')))
+                .unwrap_or(&mut extra) += 1;
+        }
+
+        let mut counts_sorted = counts.each_mut();
+
+        counts_sorted.sort_unstable();
+
+        let mut sum = 0;
+        let mut i = 0;
+
+        for &&mut height in &counts_sorted {
+            if extra < height * i - sum {
+                break;
+            }
+
+            sum += height;
+            i += 1;
+        }
+
+        counts_sorted[..i as usize].sort_unstable_by_key(|x| &raw const **x);
+
+        let available = sum + extra;
+        let height_2 = available / i;
+        let width_1 = available % i;
+        let height_1 = height_2 + 1;
+
+        counts_sorted[..width_1 as usize]
+            .iter_mut()
+            .for_each(|x| **x = height_1 - **x);
+
+        counts_sorted[width_1 as usize..i as usize]
+            .iter_mut()
+            .for_each(|x| **x = height_2 - **x);
+
+        counts_sorted[i as usize..].iter_mut().for_each(|x| **x = 0);
+
+        let mut result = s.into_bytes();
+        let mut iter = 0;
+
+        for c in &mut result {
+            if *c == b'?' {
+                loop {
+                    let count = &mut counts[iter];
+
+                    if *count == 0 {
+                        iter += 1;
+                    } else {
+                        *count -= 1;
+
+                        break;
+                    }
+                }
+
+                *c = b'a' + iter as u8;
+            }
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3081](https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/description/) · [LeetCode #3081](https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/description/)。

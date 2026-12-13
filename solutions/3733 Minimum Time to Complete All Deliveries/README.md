@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-all-deliveries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-all-deliveries/description/) · [源码文件](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-complete-all-deliveries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-complete-all-deliveries/description/) | 源码：[JavaScript](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.js) · [Go](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.go) · [Rust](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3733 Minimum Time to Complete All Deliveries.js](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.js)
 
 ```javascript
@@ -149,10 +151,93 @@ var minimumTime = function(d, r) {
 };
 ```
 
+### Go
+
+> 源码：[3733 Minimum Time to Complete All Deliveries.go](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-all-deliveries/description/
+
+import "sort"
+func minimizeSet1(d1, d2, uniqueCnt1, uniqueCnt2 int) int {
+	l := lcm(d1, d2)
+	return sort.Search((uniqueCnt1+uniqueCnt2)*2-1, func(x int) bool {
+		left1 := max(uniqueCnt1-x/d2+x/l, 0)
+		left2 := max(uniqueCnt2-x/d1+x/l, 0)
+		common := x - x/d1 - x/d2 + x/l
+		return common >= left1+left2
+	})
+}
+
+func f(cnt, d int) int {
+	return cnt + (cnt-1)/(d-1)
+}
+
+func minimizeSet(d1, d2, uniqueCnt1, uniqueCnt2 int) int {
+	l := lcm(d1, d2)
+	return max(f(uniqueCnt1, d1), f(uniqueCnt2, d2), f(uniqueCnt1+uniqueCnt2, l))
+}
+
+func gcd(a, b int) int {
+	for a != 0 {
+		a, b = b%a, a
+	}
+	return b
+}
+
+func lcm(a, b int) int {
+	return a / gcd(a, b) * b
+}
+```
+
+### Rust
+
+> 源码：[3733 Minimum Time to Complete All Deliveries.rs](./3733%20Minimum%20Time%20to%20Complete%20All%20Deliveries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-complete-all-deliveries/description/
+
+impl Solution {
+    pub fn minimum_time(d: Vec<i32>, r: Vec<i32>) -> i64 {
+        fn gcd(mut a: i64, mut b: i64) -> i64 {
+            while b != 0 {
+                let t = a % b;
+                a = b;
+                b = t;
+            }
+            a
+        }
+
+        let d0 = d[0] as i64;
+        let d1 = d[1] as i64;
+        let r0 = r[0] as i64;
+        let r1 = r[1] as i64;
+        let l = (r0 as i128 / gcd(r0, r1) as i128) * r1 as i128;
+        let total_d = d0 + d1;
+
+        let mut left = total_d;
+        let mut right = total_d * 2 + 2;
+        while left <= right {
+            let mid = left + (right - left) / 2;
+            if mid - mid / r0 >= d0
+                && mid - mid / r1 >= d1
+                && (mid as i128 - (mid as i128) / l) >= total_d as i128
+            {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3733](https://leetcode.cn/problems/minimum-time-to-complete-all-deliveries/description/) · [LeetCode #3733](https://leetcode.com/problems/minimum-time-to-complete-all-deliveries/description/)。

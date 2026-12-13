@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/neighboring-bitwise-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/neighboring-bitwise-xor/description/) · [源码文件](./2683%20Neighboring%20Bitwise%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/neighboring-bitwise-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/neighboring-bitwise-xor/description/) | 源码：[JavaScript](./2683%20Neighboring%20Bitwise%20XOR.js) · [Go](./2683%20Neighboring%20Bitwise%20XOR.go) · [Rust](./2683%20Neighboring%20Bitwise%20XOR.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2683 Neighboring Bitwise XOR.js](./2683%20Neighboring%20Bitwise%20XOR.js)
 
 ```javascript
@@ -148,9 +150,39 @@ var doesValidArrayExist = function (derived) {
 };
 ```
 
+### Go
+
+> 源码：[2683 Neighboring Bitwise XOR.go](./2683%20Neighboring%20Bitwise%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/neighboring-bitwise-xor/description/
+
+func doesValidArrayExist(derived []int) bool {
+	s := 0
+	for _, x := range derived {
+		s ^= x
+	}
+	return s == 0
+}
+```
+
+### Rust
+
+> 源码：[2683 Neighboring Bitwise XOR.rs](./2683%20Neighboring%20Bitwise%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/neighboring-bitwise-xor/description/
+
+impl Solution {
+    pub fn does_valid_array_exist(derived: Vec<i32>) -> bool {
+        derived.iter().fold(0, |acc, &x| acc ^ x) == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2683](https://leetcode.cn/problems/neighboring-bitwise-xor/description/) · [LeetCode #2683](https://leetcode.com/problems/neighboring-bitwise-xor/description/)。

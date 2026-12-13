@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`并查集`、`图`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-walk-in-weighted-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/description/) · [源码文件](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-walk-in-weighted-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/description/) | 源码：[JavaScript](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.js) · [Go](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.go) · [Rust](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3108 Minimum Cost Walk in Weighted Graph.js](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.js)
 
 ```javascript
@@ -203,9 +205,156 @@ function minimumCost(n, edges, query) {
 }
 ```
 
+### Go
+
+> 源码：[3108 Minimum Cost Walk in Weighted Graph.go](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/description/
+
+type unionFind struct {
+	p, size []int
+}
+
+func newUnionFind(n int) *unionFind {
+	p := make([]int, n)
+	size := make([]int, n)
+	for i := range p {
+		p[i] = i
+		size[i] = 1
+	}
+	return &unionFind{p, size}
+}
+
+func (uf *unionFind) find(x int) int {
+	if uf.p[x] != x {
+		uf.p[x] = uf.find(uf.p[x])
+	}
+	return uf.p[x]
+}
+
+func (uf *unionFind) union(a, b int) bool {
+	pa, pb := uf.find(a), uf.find(b)
+	if pa == pb {
+		return false
+	}
+	if uf.size[pa] > uf.size[pb] {
+		uf.p[pb] = pa
+		uf.size[pa] += uf.size[pb]
+	} else {
+		uf.p[pa] = pb
+		uf.size[pb] += uf.size[pa]
+	}
+	return true
+}
+
+func (uf *unionFind) getSize(x int) int {
+	return uf.size[uf.find(x)]
+}
+
+func minimumCost(n int, edges [][]int, query [][]int) (ans []int) {
+	uf := newUnionFind(n)
+	g := make([]int, n)
+	for i := range g {
+		g[i] = -1
+	}
+	for _, e := range edges {
+		uf.union(e[0], e[1])
+	}
+	for _, e := range edges {
+		root := uf.find(e[0])
+		g[root] &= e[2]
+	}
+	f := func(u, v int) int {
+		if u == v {
+			return 0
+		}
+		a, b := uf.find(u), uf.find(v)
+		if a == b {
+			return g[a]
+		}
+		return -1
+	}
+	for _, q := range query {
+		ans = append(ans, f(q[0], q[1]))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3108 Minimum Cost Walk in Weighted Graph.rs](./3108%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/description/
+
+struct UnionFind {
+    p: Vec<usize>,
+    size: Vec<usize>,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        Self {
+            p: (0..n).collect(),
+            size: vec![1; n],
+        }
+    }
+
+    fn find(&mut self, mut x: usize) -> usize {
+        while self.p[x] != x {
+            self.p[x] = self.p[self.p[x]];
+            x = self.p[x];
+        }
+        x
+    }
+
+    fn union(&mut self, a: usize, b: usize) {
+        let mut pa = self.find(a);
+        let mut pb = self.find(b);
+        if pa == pb {
+            return;
+        }
+        if self.size[pa] < self.size[pb] {
+            std::mem::swap(&mut pa, &mut pb);
+        }
+        self.p[pb] = pa;
+        self.size[pa] += self.size[pb];
+    }
+}
+
+impl Solution {
+    pub fn minimum_cost(n: i32, edges: Vec<Vec<i32>>, query: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut uf = UnionFind::new(n);
+        for e in &edges {
+            uf.union(e[0] as usize, e[1] as usize);
+        }
+        let mut g = vec![-1i32; n];
+        for e in &edges {
+            let root = uf.find(e[0] as usize);
+            g[root] &= e[2];
+        }
+        query
+            .into_iter()
+            .map(|q| {
+                let (u, v) = (q[0] as usize, q[1] as usize);
+                if u == v {
+                    0
+                } else {
+                    let (a, b) = (uf.find(u), uf.find(v));
+                    if a == b { g[a] } else { -1 }
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3108](https://leetcode.cn/problems/minimum-cost-walk-in-weighted-graph/description/) · [LeetCode #3108](https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/description/)。

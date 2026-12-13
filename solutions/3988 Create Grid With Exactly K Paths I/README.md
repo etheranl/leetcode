@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`组合数学`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-grid-with-exactly-k-paths-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-grid-with-exactly-k-paths-i/description/) · [源码文件](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/create-grid-with-exactly-k-paths-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-grid-with-exactly-k-paths-i/description/) | 源码：[JavaScript](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.js) · [Go](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.go) · [Rust](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3988 Create Grid With Exactly K Paths I.js](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.js)
 
 ```javascript
@@ -172,10 +174,114 @@ var createGrid = function(m, n, k) {
 };
 ```
 
+### Go
+
+> 源码：[3988 Create Grid With Exactly K Paths I.go](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/create-grid-with-exactly-k-paths-i/description/
+
+import (
+	"bytes"
+	"math/bits"
+)
+
+func createGrid(k int) []string {
+	w := bits.Len(uint(k))
+	m := w * 2
+	n := w + 3
+
+	a := make([][]byte, m)
+	for i := range a {
+		a[i] = bytes.Repeat([]byte{'#'}, n)
+		a[i][n-1] = '.'
+	}
+
+	for j := range w {
+		i := j * 2
+		a[i][j] = '.'
+		a[i][j+1] = '.'
+		a[i+1][j] = '.'
+		a[i+1][j+1] = '.'
+	}
+
+	for i := range w {
+		if k>>i&1 > 0 {
+			for j := i + 2; j < n-1; j++ {
+				a[i*2][j] = '.'
+			}
+		}
+	}
+
+	ans := make([]string, m)
+	for i, row := range a {
+		ans[i] = string(row)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3988 Create Grid With Exactly K Paths I.rs](./3988%20Create%20Grid%20With%20Exactly%20K%20Paths%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/create-grid-with-exactly-k-paths-i/description/
+
+impl Solution {
+    pub fn create_grid(m: i32, n: i32, k: i32) -> Vec<String> {
+        let (m, n, k) = (m as usize, n as usize, k as usize);
+        let patterns: &[&[&[&str]]] = &[
+            &[],
+            &[&["."]],
+            &[&["..", ".."]],
+            &[&["..", "..", ".."], &["...", "..."]],
+            &[
+                &["..", "..", "..", ".."],
+                &["....", "...."],
+                &["..#", "...", "#.."],
+            ],
+        ];
+        if k >= patterns.len() {
+            return Vec::new();
+        }
+
+        for &pat in patterns[k] {
+            let pm = pat.len();
+            let pn = pat[0].len();
+            if pm > m || pn > n {
+                continue;
+            }
+            let r0 = m - pm;
+            let c0 = n - pn;
+            let mut grid = vec![vec![b'#'; n]; m];
+            for j in 0..=c0 {
+                grid[0][j] = b'.';
+            }
+            for i in 0..=r0 {
+                grid[i][c0] = b'.';
+            }
+            for i in 0..pm {
+                let row = pat[i].as_bytes();
+                for j in 0..pn {
+                    grid[r0 + i][c0 + j] = row[j];
+                }
+            }
+            return grid
+                .into_iter()
+                .map(|row| String::from_utf8(row).unwrap())
+                .collect();
+        }
+        Vec::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3988](https://leetcode.cn/problems/create-grid-with-exactly-k-paths-i/description/) · [LeetCode #3988](https://leetcode.com/problems/create-grid-with-exactly-k-paths-i/description/)。

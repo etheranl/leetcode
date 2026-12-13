@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-word-in-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-in-dictionary/description/) · [源码文件](./720%20Longest%20Word%20in%20Dictionary.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-word-in-dictionary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-in-dictionary/description/) | 源码：[JavaScript](./720%20Longest%20Word%20in%20Dictionary.js) · [Go](./720%20Longest%20Word%20in%20Dictionary.go) · [Rust](./720%20Longest%20Word%20in%20Dictionary.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[720 Longest Word in Dictionary.js](./720%20Longest%20Word%20in%20Dictionary.js)
 
 ```javascript
@@ -145,9 +147,124 @@ class Trie {
 }
 ```
 
+### Go
+
+> 源码：[720 Longest Word in Dictionary.go](./720%20Longest%20Word%20in%20Dictionary.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-word-in-dictionary/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func (t *Trie) insert(w string) {
+	node := t
+	for i := 0; i < len(w); i++ {
+		idx := w[i] - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = &Trie{}
+		}
+		node = node.children[idx]
+	}
+	node.isEnd = true
+}
+
+func (t *Trie) search(w string) bool {
+	node := t
+	for i := 0; i < len(w); i++ {
+		idx := w[i] - 'a'
+		if node.children[idx] == nil || !node.children[idx].isEnd {
+			return false
+		}
+		node = node.children[idx]
+	}
+	return true
+}
+
+func longestWord(words []string) string {
+	trie := &Trie{}
+	for _, w := range words {
+		trie.insert(w)
+	}
+
+	ans := ""
+	for _, w := range words {
+		if trie.search(w) && (len(ans) < len(w) || (len(ans) == len(w) && w < ans)) {
+			ans = w
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[720 Longest Word in Dictionary.rs](./720%20Longest%20Word%20in%20Dictionary.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-word-in-dictionary/description/
+
+struct Trie {
+    children: [Option<Box<Trie>>; 26],
+    is_end: bool,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie {
+            children: Default::default(),
+            is_end: false,
+        }
+    }
+
+    fn insert(&mut self, w: &str) {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            if node.children[idx].is_none() {
+                node.children[idx] = Some(Box::new(Trie::new()));
+            }
+            node = node.children[idx].as_mut().unwrap();
+        }
+        node.is_end = true;
+    }
+
+    fn search(&self, w: &str) -> bool {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            if node.children[idx].is_none() || !node.children[idx].as_ref().unwrap().is_end {
+                return false;
+            }
+            node = node.children[idx].as_ref().unwrap();
+        }
+        true
+    }
+}
+
+impl Solution {
+    pub fn longest_word(words: Vec<String>) -> String {
+        let mut trie = Trie::new();
+        for w in &words {
+            trie.insert(w);
+        }
+
+        let mut ans = String::new();
+        for w in words {
+            if trie.search(&w) && (ans.len() < w.len() || (ans.len() == w.len() && w < ans)) {
+                ans = w;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #720](https://leetcode.cn/problems/longest-word-in-dictionary/description/) · [LeetCode #720](https://leetcode.com/problems/longest-word-in-dictionary/description/)。

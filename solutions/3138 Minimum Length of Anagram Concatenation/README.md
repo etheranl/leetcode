@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-length-of-anagram-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-length-of-anagram-concatenation/description/) · [源码文件](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-length-of-anagram-concatenation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-length-of-anagram-concatenation/description/) | 源码：[JavaScript](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.js) · [Go](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.go) · [Rust](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3138 Minimum Length of Anagram Concatenation.js](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.js)
 
 ```javascript
@@ -146,9 +148,147 @@ function minAnagramLength(s) {
 }
 ```
 
+### Go
+
+> 源码：[3138 Minimum Length of Anagram Concatenation.go](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-length-of-anagram-concatenation/description/
+
+func minAnagramLength(s string) int {
+	n := len(s)
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	check := func(k int) bool {
+		for i := 0; i < n; i += k {
+			cnt1 := [26]int{}
+			for j := i; j < i+k; j++ {
+				cnt1[s[j]-'a']++
+			}
+			for j, v := range cnt {
+				if cnt1[j]*(n/k) != v {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	for i := 1; ; i++ {
+		if n%i == 0 && check(i) {
+			return i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3138 Minimum Length of Anagram Concatenation.rs](./3138%20Minimum%20Length%20of%20Anagram%20Concatenation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-length-of-anagram-concatenation/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::num::NonZero;
+
+impl Solution {
+    fn gcd(mut x: u32, mut y: u32) -> u32 {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    fn get_factors(value: NonZero<u32>) -> Vec<NonZero<u32>> {
+        let sqrt_value = value.isqrt();
+
+        let mut result = (2..sqrt_value.get())
+            .filter_map(NonZero::new)
+            .filter(|&x| value.get() % x == 0)
+            .collect::<Vec<_>>();
+
+        let n = result.len();
+
+        if sqrt_value.get() * sqrt_value.get() == value.get() {
+            result.push(sqrt_value);
+        }
+
+        result.reserve(n + 1);
+
+        for i in (0..n).rev() {
+            result.extend(result.get(i).copied().and_then(|x| NonZero::new(value.get() / x)));
+        }
+
+        result.push(value);
+
+        result
+    }
+
+    pub fn min_anagram_length(s: String) -> i32 {
+        let mut counts = HashMap::<_, u32>::new();
+
+        s.bytes().for_each(|chunk| match counts.entry(chunk) {
+            Entry::Occupied(occupied_entry) => *occupied_entry.into_mut() += 1,
+            Entry::Vacant(vacant_entry) => {
+                vacant_entry.insert(1);
+            }
+        });
+
+        let gcd = counts.values().copied().fold(0, Self::gcd);
+
+        let mut counts = [0_u32; 26];
+
+        let prefix_sums = s
+            .bytes()
+            .map(|c| {
+                counts[usize::from(c) - usize::from(b'a')] += 1;
+
+                counts
+            })
+            .collect::<Box<_>>();
+
+        let gcd = NonZero::new(gcd).unwrap();
+        let gcd_factors = Self::get_factors(gcd);
+
+        for &repeats in gcd_factors.iter().rev() {
+            let chunk_size = s.len() / repeats.get() as usize;
+
+            if (chunk_size - 1..)
+                .step_by(chunk_size)
+                .map_while(|i| {
+                    prefix_sums.get(i).map(|right| {
+                        let left = prefix_sums
+                            .get(i.wrapping_sub(chunk_size))
+                            .unwrap_or(const { &[0; 26] });
+
+                        (left, right)
+                    })
+                })
+                .all(|(left, right)| {
+                    right
+                        .iter()
+                        .zip(left)
+                        .zip(&counts)
+                        .all(|((right, left), &total)| (right - left) * repeats.get() == total)
+                })
+            {
+                return chunk_size as _;
+            }
+        }
+
+        s.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3138](https://leetcode.cn/problems/minimum-length-of-anagram-concatenation/description/) · [LeetCode #3138](https://leetcode.com/problems/minimum-length-of-anagram-concatenation/description/)。

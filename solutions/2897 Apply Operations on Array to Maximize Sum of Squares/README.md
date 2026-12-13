@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/) · [源码文件](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/) | 源码：[JavaScript](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.js) · [Go](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.go) · [Rust](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2897 Apply Operations on Array to Maximize Sum of Squares.js](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.js)
 
 ```javascript
@@ -133,9 +135,71 @@ function maxSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2897 Apply Operations on Array to Maximize Sum of Squares.go](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/
+
+func maxSum(nums []int, k int) (ans int) {
+	cnt := [31]int{}
+	for _, x := range nums {
+		for i := 0; i < 31; i++ {
+			if x>>i&1 == 1 {
+				cnt[i]++
+			}
+		}
+	}
+	const mod int = 1e9 + 7
+	for ; k > 0; k-- {
+		x := 0
+		for i := 0; i < 31; i++ {
+			if cnt[i] > 0 {
+				x |= 1 << i
+				cnt[i]--
+			}
+		}
+		ans = (ans + x*x) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2897 Apply Operations on Array to Maximize Sum of Squares.rs](./2897%20Apply%20Operations%20on%20Array%20to%20Maximize%20Sum%20of%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/
+
+impl Solution {
+    pub fn max_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let mut cnt = [0; 31];
+        for &x in &nums {
+            for (i, c) in cnt.iter_mut().enumerate() {
+                *c += (x >> i) & 1;
+            }
+        }
+        let mut ans = 0_i64;
+        for _ in 0..k {
+            let mut x = 0_i64;
+            for (i, c) in cnt.iter_mut().enumerate() {
+                if *c > 0 {
+                    x |= 1_i64 << i;
+                    *c -= 1;
+                }
+            }
+            ans = (ans + x * x) % 1_000_000_007;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2897](https://leetcode.cn/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/) · [LeetCode #2897](https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-three-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-three-strings-equal/description/) · [源码文件](./2937%20Make%20Three%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-three-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-three-strings-equal/description/) | 源码：[JavaScript](./2937%20Make%20Three%20Strings%20Equal.js) · [Go](./2937%20Make%20Three%20Strings%20Equal.go) · [Rust](./2937%20Make%20Three%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2937 Make Three Strings Equal.js](./2937%20Make%20Three%20Strings%20Equal.js)
 
 ```javascript
@@ -105,9 +107,57 @@ function findMinimumOperations(s1, s2, s3) {
 }
 ```
 
+### Go
+
+> 源码：[2937 Make Three Strings Equal.go](./2937%20Make%20Three%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-three-strings-equal/description/
+
+func findMinimumOperations(s1 string, s2 string, s3 string) int {
+	s := len(s1) + len(s2) + len(s3)
+	n := min(len(s1), len(s2), len(s3))
+	for i := range s1[:n] {
+		if !(s1[i] == s2[i] && s2[i] == s3[i]) {
+			if i == 0 {
+				return -1
+			}
+			return s - 3*i
+		}
+	}
+	return s - 3*n
+}
+```
+
+### Rust
+
+> 源码：[2937 Make Three Strings Equal.rs](./2937%20Make%20Three%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-three-strings-equal/description/
+
+impl Solution {
+    pub fn find_minimum_operations(s1: String, s2: String, s3: String) -> i32 {
+        let common_prefix_length = s1
+            .bytes()
+            .zip(s2.bytes())
+            .zip(s3.bytes())
+            .take_while(|((x, y), z)| x == y && x == z)
+            .count();
+
+        if common_prefix_length == 0 {
+            -1
+        } else {
+            ((s1.len() + s2.len() + s3.len()) - common_prefix_length * 3) as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2937](https://leetcode.cn/problems/make-three-strings-equal/description/) · [LeetCode #2937](https://leetcode.com/problems/make-three-strings-equal/description/)。

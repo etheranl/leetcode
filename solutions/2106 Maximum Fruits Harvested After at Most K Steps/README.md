@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-fruits-harvested-after-at-most-k-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-fruits-harvested-after-at-most-k-steps/description/) · [源码文件](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-fruits-harvested-after-at-most-k-steps/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-fruits-harvested-after-at-most-k-steps/description/) | 源码：[JavaScript](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.js) · [Go](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.go) · [Rust](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2106 Maximum Fruits Harvested After at Most K Steps.js](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.js)
 
 ```javascript
@@ -174,9 +176,68 @@ function maxTotalFruits(fruits, startPos, k) {
 }
 ```
 
+### Go
+
+> 源码：[2106 Maximum Fruits Harvested After at Most K Steps.go](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-fruits-harvested-after-at-most-k-steps/description/
+
+func maxTotalFruits(fruits [][]int, startPos int, k int) (ans int) {
+	var s, i int
+	for j, f := range fruits {
+		s += f[1]
+		for i <= j && f[0]-fruits[i][0]+min(abs(startPos-fruits[i][0]), abs(startPos-f[0])) > k {
+			s -= fruits[i][1]
+			i += 1
+		}
+		ans = max(ans, s)
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2106 Maximum Fruits Harvested After at Most K Steps.rs](./2106%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-fruits-harvested-after-at-most-k-steps/description/
+
+impl Solution {
+    pub fn max_total_fruits(fruits: Vec<Vec<i32>>, start_pos: i32, k: i32) -> i32 {
+        let mut ans = 0;
+        let mut s = 0;
+        let mut i = 0;
+        for j in 0..fruits.len() {
+            let pj = fruits[j][0];
+            let fj = fruits[j][1];
+            s += fj;
+            while i <= j
+                && pj - fruits[i][0]
+                    + std::cmp::min((start_pos - fruits[i][0]).abs(), (start_pos - pj).abs())
+                    > k
+            {
+                s -= fruits[i][1];
+                i += 1;
+            }
+            ans = ans.max(s)
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2106](https://leetcode.cn/problems/maximum-fruits-harvested-after-at-most-k-steps/description/) · [LeetCode #2106](https://leetcode.com/problems/maximum-fruits-harvested-after-at-most-k-steps/description/)。

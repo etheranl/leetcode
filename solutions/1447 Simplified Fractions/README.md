@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/simplified-fractions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simplified-fractions/description/) · [源码文件](./1447%20Simplified%20Fractions.js)
+> [力扣中文题面](https://leetcode.cn/problems/simplified-fractions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simplified-fractions/description/) | 源码：[JavaScript](./1447%20Simplified%20Fractions.js) · [Go](./1447%20Simplified%20Fractions.go) · [Rust](./1447%20Simplified%20Fractions.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1447 Simplified Fractions.js](./1447%20Simplified%20Fractions.js)
 
 ```javascript
@@ -107,9 +109,64 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[1447 Simplified Fractions.go](./1447%20Simplified%20Fractions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/simplified-fractions/description/
+
+func simplifiedFractions(n int) (ans []string) {
+	for i := 1; i < n; i++ {
+		for j := i + 1; j < n+1; j++ {
+			if gcd(i, j) == 1 {
+				ans = append(ans, strconv.Itoa(i)+"/"+strconv.Itoa(j))
+			}
+		}
+	}
+	return ans
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1447 Simplified Fractions.rs](./1447%20Simplified%20Fractions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/simplified-fractions/description/
+
+impl Solution {
+    fn gcd(a: i32, b: i32) -> i32 {
+        match b {
+            0 => a,
+            _ => Solution::gcd(b, a % b),
+        }
+    }
+
+    pub fn simplified_fractions(n: i32) -> Vec<String> {
+        let mut res = vec![];
+        for i in 1..n {
+            for j in i + 1..=n {
+                if Solution::gcd(i, j) == 1 {
+                    res.push(format!("{}/{}", i, j));
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1447](https://leetcode.cn/problems/simplified-fractions/description/) · [LeetCode #1447](https://leetcode.com/problems/simplified-fractions/description/)。

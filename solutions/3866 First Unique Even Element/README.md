@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/first-unique-even-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-even-element/description/) · [源码文件](./3866%20First%20Unique%20Even%20Element.js)
+> [力扣中文题面](https://leetcode.cn/problems/first-unique-even-element/description/) · [LeetCode 英文题面](https://leetcode.com/problems/first-unique-even-element/description/) | 源码：[JavaScript](./3866%20First%20Unique%20Even%20Element.js) · [Go](./3866%20First%20Unique%20Even%20Element.go) · [Rust](./3866%20First%20Unique%20Even%20Element.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3866 First Unique Even Element.js](./3866%20First%20Unique%20Even%20Element.js)
 
 ```javascript
@@ -122,9 +124,58 @@ function firstUniqueEven(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3866 First Unique Even Element.go](./3866%20First%20Unique%20Even%20Element.go)
+
+```go
+// @desc see:https://leetcode.com/problems/first-unique-even-element/description/
+
+func firstUniqueEven(nums []int) int {
+	cnt := make([]int, 101)
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for _, x := range nums {
+		if x%2 == 0 && cnt[x] == 1 {
+			return x
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3866 First Unique Even Element.rs](./3866%20First%20Unique%20Even%20Element.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/first-unique-even-element/description/
+
+impl Solution {
+    pub fn first_unique_even(nums: Vec<i32>) -> i32 {
+        let mut states = [0_u8; 100];
+
+        for &num in &nums {
+            if num & 1 == 0 {
+                let state = &mut states[num.cast_unsigned() as usize - 1];
+
+                *state = if *state == 0 { 1 } else { 2 };
+            }
+        }
+
+        nums.iter()
+            .copied()
+            .find(|&num| states[num.cast_unsigned() as usize - 1] == 1)
+            .unwrap_or(-1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3866](https://leetcode.cn/problems/first-unique-even-element/description/) · [LeetCode #3866](https://leetcode.com/problems/first-unique-even-element/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-number-of-subsequences-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-number-of-subsequences-in-a-string/description/) · [源码文件](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-number-of-subsequences-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-number-of-subsequences-in-a-string/description/) | 源码：[JavaScript](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.js) · [Go](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.go) · [Rust](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2207 Maximize Number of Subsequences in a String.js](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.js)
 
 ```javascript
@@ -144,9 +146,58 @@ function maximumSubsequenceCount(text, pattern) {
 }
 ```
 
+### Go
+
+> 源码：[2207 Maximize Number of Subsequences in a String.go](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-number-of-subsequences-in-a-string/description/
+
+func maximumSubsequenceCount(text string, pattern string) (ans int64) {
+	x, y := 0, 0
+	for _, c := range text {
+		if byte(c) == pattern[1] {
+			y++
+			ans += int64(x)
+		}
+		if byte(c) == pattern[0] {
+			x++
+		}
+	}
+	ans += int64(max(x, y))
+	return
+}
+```
+
+### Rust
+
+> 源码：[2207 Maximize Number of Subsequences in a String.rs](./2207%20Maximize%20Number%20of%20Subsequences%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-number-of-subsequences-in-a-string/description/
+
+impl Solution {
+    pub fn maximum_subsequence_count(text: String, pattern: String) -> i64 {
+        let [left, right] = pattern.into_bytes().try_into().ok().unwrap();
+        let mut left_count = 0_u64;
+        let mut right_count = 0_u64;
+        let mut result = 0;
+
+        for c in text.into_bytes() {
+            result += left_count * u64::from(c == right);
+            left_count += u64::from(c == left);
+            right_count += u64::from(c == right);
+        }
+
+        (result + left_count.max(right_count)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2207](https://leetcode.cn/problems/maximize-number-of-subsequences-in-a-string/description/) · [LeetCode #2207](https://leetcode.com/problems/maximize-number-of-subsequences-in-a-string/description/)。

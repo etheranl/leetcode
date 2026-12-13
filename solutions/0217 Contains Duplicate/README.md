@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate/description/) · [源码文件](./217%20Contains%20Duplicate.js)
+> [力扣中文题面](https://leetcode.cn/problems/contains-duplicate/description/) · [LeetCode 英文题面](https://leetcode.com/problems/contains-duplicate/description/) | 源码：[JavaScript](./217%20Contains%20Duplicate.js) · [Go](./217%20Contains%20Duplicate.go) · [Rust](./217%20Contains%20Duplicate.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[217 Contains Duplicate.js](./217%20Contains%20Duplicate.js)
 
 ```javascript
@@ -122,9 +124,48 @@ var containsDuplicate = function (nums) {
 containsDuplicate([1, 3, 4, 1])
 ```
 
+### Go
+
+> 源码：[217 Contains Duplicate.go](./217%20Contains%20Duplicate.go)
+
+```go
+// @desc see:https://leetcode.com/problems/contains-duplicate/description/
+
+func containsDuplicate(nums []int) bool {
+	sort.Ints(nums)
+	for i, v := range nums[1:] {
+		if v == nums[i] {
+			return true
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[217 Contains Duplicate.rs](./217%20Contains%20Duplicate.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/contains-duplicate/description/
+
+impl Solution {
+    pub fn contains_duplicate(mut nums: Vec<i32>) -> bool {
+        nums.sort();
+        let n = nums.len();
+        for i in 1..n {
+            if nums[i - 1] == nums[i] {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #217](https://leetcode.cn/problems/contains-duplicate/description/) · [LeetCode #217](https://leetcode.com/problems/contains-duplicate/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decompress-run-length-encoded-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decompress-run-length-encoded-list/description/) · [源码文件](./1313%20Decompress%20Run-Length%20Encoded%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/decompress-run-length-encoded-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decompress-run-length-encoded-list/description/) | 源码：[JavaScript](./1313%20Decompress%20Run-Length%20Encoded%20List.js) · [Go](./1313%20Decompress%20Run-Length%20Encoded%20List.go) · [Rust](./1313%20Decompress%20Run-Length%20Encoded%20List.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1313 Decompress Run-Length Encoded List.js](./1313%20Decompress%20Run-Length%20Encoded%20List.js)
 
 ```javascript
@@ -100,9 +102,51 @@ function decompressRLElist(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1313 Decompress Run-Length Encoded List.go](./1313%20Decompress%20Run-Length%20Encoded%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decompress-run-length-encoded-list/description/
+
+func decompressRLElist(nums []int) (ans []int) {
+	for i := 1; i < len(nums); i += 2 {
+		for j := 0; j < nums[i-1]; j++ {
+			ans = append(ans, nums[i])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1313 Decompress Run-Length Encoded List.rs](./1313%20Decompress%20Run-Length%20Encoded%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decompress-run-length-encoded-list/description/
+
+impl Solution {
+    pub fn decompress_rl_elist(nums: Vec<i32>) -> Vec<i32> {
+        let mut ans = Vec::new();
+        let n = nums.len();
+        let mut i = 0;
+        while i < n {
+            let freq = nums[i];
+            let val = nums[i + 1];
+            for _ in 0..freq {
+                ans.push(val);
+            }
+            i += 2;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1313](https://leetcode.cn/problems/decompress-run-length-encoded-list/description/) · [LeetCode #1313](https://leetcode.com/problems/decompress-run-length-encoded-list/description/)。

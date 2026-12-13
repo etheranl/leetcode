@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`排序`、`记忆化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-balanced-split-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-balanced-split-queries/description/) · [源码文件](./4142%20Smallest%20Balanced%20Split%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-balanced-split-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-balanced-split-queries/description/) | 源码：[JavaScript](./4142%20Smallest%20Balanced%20Split%20Queries.js) · [Go](./4142%20Smallest%20Balanced%20Split%20Queries.go) · [Rust](./4142%20Smallest%20Balanced%20Split%20Queries.rs)
 
 ## 题目描述
 
@@ -358,6 +358,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4142 Smallest Balanced Split Queries.js](./4142%20Smallest%20Balanced%20Split%20Queries.js)
 
 ```javascript
@@ -411,6 +413,127 @@ var balancedSplits = function(s, queries) {
   }
   return ans;
 };
+```
+
+### Go
+
+> 源码：[4142 Smallest Balanced Split Queries.go](./4142%20Smallest%20Balanced%20Split%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-balanced-split-queries/description/
+
+import "slices"
+
+func balancedSplits(s string, queries []string) []int {
+	n := len(s)
+	var first, last [26]int
+	for i := range first {
+		first[i] = -1
+		last[i] = -1
+	}
+	for i := 0; i < n; i++ {
+		c := int(s[i] - 'a')
+		if first[c] == -1 {
+			first[c] = i
+		}
+		last[c] = i
+	}
+
+	var cache [26 * 26]int
+	for i := range cache {
+		cache[i] = -2
+	}
+	var events [52]int
+	ans := make([]int, len(queries))
+
+	for q, qry := range queries {
+		c := int(qry[0] - 'a')
+		d := int(qry[1] - 'a')
+		key := c*26 + d
+		res := cache[key]
+		if res == -2 {
+			m := 0
+			for ch := c; ch <= d; ch++ {
+				if first[ch] != -1 {
+					events[m] = first[ch]
+					m++
+					events[m] = last[ch]
+					m++
+				}
+			}
+			if m == 0 {
+				res = 0
+			} else {
+				sub := events[:m]
+				slices.Sort(sub)
+				k := m >> 1
+				if sub[k-1] < sub[k] {
+					res = sub[k-1]
+				} else {
+					res = -1
+				}
+			}
+			cache[key] = res
+		}
+		ans[q] = res
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4142 Smallest Balanced Split Queries.rs](./4142%20Smallest%20Balanced%20Split%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-balanced-split-queries/description/
+
+impl Solution {
+    pub fn balanced_splits(s: String, queries: Vec<String>) -> Vec<i32> {
+        let mut first = [-1i32; 26];
+        let mut last = [-1i32; 26];
+        for (i, &b) in s.as_bytes().iter().enumerate() {
+            let c = (b - b'a') as usize;
+            if first[c] == -1 {
+                first[c] = i as i32;
+            }
+            last[c] = i as i32;
+        }
+
+        let mut cache = [-2i32; 26 * 26];
+        let mut ans = Vec::with_capacity(queries.len());
+        let mut events = Vec::with_capacity(52);
+
+        for q in queries {
+            let qb = q.as_bytes();
+            let c = (qb[0] - b'a') as usize;
+            let d = (qb[1] - b'a') as usize;
+            let key = c * 26 + d;
+            if cache[key] == -2 {
+                events.clear();
+                for ch in c..=d {
+                    if first[ch] != -1 {
+                        events.push(first[ch]);
+                        events.push(last[ch]);
+                    }
+                }
+                cache[key] = if events.is_empty() {
+                    0
+                } else {
+                    events.sort_unstable();
+                    let k = events.len() / 2;
+                    if events[k - 1] < events[k] {
+                        events[k - 1]
+                    } else {
+                        -1
+                    }
+                };
+            }
+            ans.push(cache[key]);
+        }
+        ans
+    }
+}
 ```
 
 ---

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/3sum-smaller/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-smaller/description/) · [源码文件](./259%203Sum%20Smaller.js)
+> [力扣中文题面](https://leetcode.cn/problems/3sum-smaller/description/) · [LeetCode 英文题面](https://leetcode.com/problems/3sum-smaller/description/) | 源码：[JavaScript](./259%203Sum%20Smaller.js) · [Go](./259%203Sum%20Smaller.go) · [Rust](./259%203Sum%20Smaller.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[259 3Sum Smaller.js](./259%203Sum%20Smaller.js)
 
 ```javascript
@@ -135,9 +137,65 @@ var threeSumSmaller = function (nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[259 3Sum Smaller.go](./259%203Sum%20Smaller.go)
+
+```go
+// @desc see:https://leetcode.com/problems/3sum-smaller/description/
+
+func threeSumSmaller(nums []int, target int) (ans int) {
+	sort.Ints(nums)
+	n := len(nums)
+	for i := 0; i < n-2; i++ {
+		j, k := i+1, n-1
+		for j < k {
+			x := nums[i] + nums[j] + nums[k]
+			if x < target {
+				ans += k - j
+				j++
+			} else {
+				k--
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[259 3Sum Smaller.rs](./259%203Sum%20Smaller.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/3sum-smaller/description/
+
+impl Solution {
+    pub fn three_sum_smaller(mut nums: Vec<i32>, target: i32) -> i32 {
+        nums.sort_unstable();
+        let n = nums.len();
+        let mut res = 0;
+        for i in 0..n {
+            let mut j = i + 1;
+            let mut k = n - 1;
+            while j < k {
+                if nums[i] + nums[j] + nums[k] < target {
+                    res += k - j;
+                    j += 1;
+                } else {
+                    k -= 1;
+                }
+            }
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #259](https://leetcode.cn/problems/3sum-smaller/description/) · [LeetCode #259](https://leetcode.com/problems/3sum-smaller/description/)。

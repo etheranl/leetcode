@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-69-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-69-number/description/) · [源码文件](./1323%20Maximum%2069%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-69-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-69-number/description/) | 源码：[JavaScript](./1323%20Maximum%2069%20Number.js) · [Go](./1323%20Maximum%2069%20Number.go) · [Rust](./1323%20Maximum%2069%20Number.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1323 Maximum 69 Number.js](./1323%20Maximum%2069%20Number.js)
 
 ```javascript
@@ -102,9 +104,37 @@ function maximum69Number(num) {
 }
 ```
 
+### Go
+
+> 源码：[1323 Maximum 69 Number.go](./1323%20Maximum%2069%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-69-number/description/
+
+func maximum69Number(num int) int {
+	s := strings.Replace(strconv.Itoa(num), "6", "9", 1)
+	ans, _ := strconv.Atoi(s)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1323 Maximum 69 Number.rs](./1323%20Maximum%2069%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-69-number/description/
+
+impl Solution {
+    pub fn maximum69_number(num: i32) -> i32 {
+        num.to_string().replacen('6', "9", 1).parse().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1323](https://leetcode.cn/problems/maximum-69-number/description/) · [LeetCode #1323](https://leetcode.com/problems/maximum-69-number/description/)。

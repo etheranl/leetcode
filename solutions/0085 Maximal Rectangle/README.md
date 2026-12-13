@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`动态规划`、`矩阵`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximal-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-rectangle/description/) · [源码文件](./85%20Maximal%20Rectangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximal-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-rectangle/description/) | 源码：[JavaScript](./85%20Maximal%20Rectangle.js) · [Go](./85%20Maximal%20Rectangle.go) · [Rust](./85%20Maximal%20Rectangle.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[85 Maximal Rectangle.js](./85%20Maximal%20Rectangle.js)
 
 ```javascript
@@ -150,9 +152,119 @@ var maximalRectangle = function (matrix) {
 };
 ```
 
+### Go
+
+> 源码：[85 Maximal Rectangle.go](./85%20Maximal%20Rectangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximal-rectangle/description/
+
+func maximalRectangle(matrix [][]byte) int {
+	n := len(matrix[0])
+	heights := make([]int, n)
+	ans := 0
+	for _, row := range matrix {
+		for j, v := range row {
+			if v == '1' {
+				heights[j]++
+			} else {
+				heights[j] = 0
+			}
+		}
+		ans = max(ans, largestRectangleArea(heights))
+	}
+	return ans
+}
+
+func largestRectangleArea(heights []int) int {
+	res, n := 0, len(heights)
+	var stk []int
+	left, right := make([]int, n), make([]int, n)
+	for i := range right {
+		right[i] = n
+	}
+	for i, h := range heights {
+		for len(stk) > 0 && heights[stk[len(stk)-1]] >= h {
+			right[stk[len(stk)-1]] = i
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		} else {
+			left[i] = -1
+		}
+		stk = append(stk, i)
+	}
+	for i, h := range heights {
+		res = max(res, h*(right[i]-left[i]-1))
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[85 Maximal Rectangle.rs](./85%20Maximal%20Rectangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximal-rectangle/description/
+
+impl Solution {
+    pub fn maximal_rectangle(matrix: Vec<Vec<char>>) -> i32 {
+        let n = matrix[0].len();
+        let mut heights = vec![0; n];
+        let mut ans = 0;
+
+        for row in matrix {
+            for j in 0..n {
+                if row[j] == '1' {
+                    heights[j] += 1;
+                } else {
+                    heights[j] = 0;
+                }
+            }
+            ans = ans.max(Self::largest_rectangle_area(&heights));
+        }
+
+        ans
+    }
+
+    fn largest_rectangle_area(heights: &Vec<i32>) -> i32 {
+        let mut res = 0;
+        let n = heights.len();
+        let mut stk: Vec<usize> = Vec::new();
+        let mut left = vec![0; n];
+        let mut right = vec![n; n];
+
+        for i in 0..n {
+            while let Some(&top) = stk.last() {
+                if heights[top] >= heights[i] {
+                    right[top] = i;
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            left[i] = if stk.is_empty() {
+                -1
+            } else {
+                stk[stk.len() - 1] as i32
+            };
+            stk.push(i);
+        }
+
+        for i in 0..n {
+            res = res.max(heights[i] * (right[i] as i32 - left[i] - 1));
+        }
+
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #85](https://leetcode.cn/problems/maximal-rectangle/description/) · [LeetCode #85](https://leetcode.com/problems/maximal-rectangle/description/)。

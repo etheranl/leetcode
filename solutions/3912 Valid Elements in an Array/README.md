@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-elements-in-an-array/description/) · [源码文件](./3912%20Valid%20Elements%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-elements-in-an-array/description/) | 源码：[JavaScript](./3912%20Valid%20Elements%20in%20an%20Array.js) · [Go](./3912%20Valid%20Elements%20in%20an%20Array.go) · [Rust](./3912%20Valid%20Elements%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3912 Valid Elements in an Array.js](./3912%20Valid%20Elements%20in%20an%20Array.js)
 
 ```javascript
@@ -175,9 +177,72 @@ function findValidElements(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3912 Valid Elements in an Array.go](./3912%20Valid%20Elements%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-elements-in-an-array/description/
+
+func findValidElements(nums []int) []int {
+	n := len(nums)
+	right := make([]int, n)
+	right[n-1] = nums[n-1]
+	for i := n - 2; i >= 0; i-- {
+		right[i] = max(right[i+1], nums[i])
+	}
+	left := 0
+	ans := []int{}
+	for i, x := range nums {
+		if x > left || i == n-1 || x > right[i+1] {
+			ans = append(ans, x)
+		}
+		left = max(left, x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3912 Valid Elements in an Array.rs](./3912%20Valid%20Elements%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-elements-in-an-array/description/
+
+impl Solution {
+    pub fn find_valid_elements(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut right_maxes = [0; 100];
+        let mut max = 0;
+
+        right_maxes.iter_mut().zip(&nums).rev().for_each(|(target, &num)| {
+            *target = max;
+            max = max.max(num);
+        });
+
+        max = 0;
+
+        let mut i = 0;
+
+        nums.retain(|&num| {
+            let retain = num > max || num > right_maxes[i];
+
+            max = max.max(num);
+            i += 1;
+
+            retain
+        });
+
+        nums.into_iter().map(u32::cast_signed).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3912](https://leetcode.cn/problems/valid-elements-in-an-array/description/) · [LeetCode #3912](https://leetcode.com/problems/valid-elements-in-an-array/description/)。

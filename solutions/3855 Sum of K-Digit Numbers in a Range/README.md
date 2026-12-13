@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`分治`、`组合数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-k-digit-numbers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-k-digit-numbers-in-a-range/description/) · [源码文件](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-k-digit-numbers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-k-digit-numbers-in-a-range/description/) | 源码：[JavaScript](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.js) · [Go](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.go) · [Rust](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3855 Sum of K-Digit Numbers in a Range.js](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.js)
 
 ```javascript
@@ -176,9 +178,90 @@ function qpow(a, n, mod) {
 }
 ```
 
+### Go
+
+> 源码：[3855 Sum of K-Digit Numbers in a Range.go](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-k-digit-numbers-in-a-range/description/
+
+func sumOfNumbers(l int, r int, k int) int {
+	const mod int64 = 1_000_000_007
+
+	n := int64(r - l + 1)
+
+	// ((l + r) * (r - l + 1) / 2) % mod
+	sum := int64(l+r) * n / 2 % mod
+
+	// pow(r - l + 1, k - 1, mod)
+	part1 := qpow(n%mod, int64(k-1), mod)
+
+	// (pow(10, k, mod) - 1)
+	part2 := (qpow(10, int64(k), mod) - 1 + mod) % mod
+
+	// Fermat inverse of 9
+	inv9 := qpow(9, mod-2, mod)
+
+	ans := sum
+	ans = ans * part1 % mod
+	ans = ans * part2 % mod
+	ans = ans * inv9 % mod
+
+	return int(ans)
+}
+
+func qpow(a int64, n int64, mod int64) int64 {
+	a %= mod
+	var ans int64 = 1
+	for n > 0 {
+		if n&1 == 1 {
+			ans = ans * a % mod
+		}
+		a = a * a % mod
+		n >>= 1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3855 Sum of K-Digit Numbers in a Range.rs](./3855%20Sum%20of%20K-Digit%20Numbers%20in%20a%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-k-digit-numbers-in-a-range/description/
+
+impl Solution {
+    pub fn sum_of_numbers(l: i32, r: i32, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn qpow(mut a: i64, mut n: i64) -> i64 {
+            a %= MOD;
+            let mut ans = 1i64;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        }
+
+        let n = (r - l + 1) as i64;
+        let sum = (l as i64 + r as i64) * n / 2 % MOD;
+        let part1 = qpow(n, (k - 1) as i64);
+        let part2 = (qpow(10, k as i64) - 1 + MOD) % MOD;
+        let inv9 = qpow(9, MOD - 2);
+
+        (sum * part1 % MOD * part2 % MOD * inv9 % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3855](https://leetcode.cn/problems/sum-of-k-digit-numbers-in-a-range/description/) · [LeetCode #3855](https://leetcode.com/problems/sum-of-k-digit-numbers-in-a-range/description/)。

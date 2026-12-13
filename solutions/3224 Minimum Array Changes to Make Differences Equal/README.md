@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/) · [源码文件](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/) | 源码：[JavaScript](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.js) · [Go](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.go) · [Rust](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3224 Minimum Array Changes to Make Differences Equal.js](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.js)
 
 ```javascript
@@ -192,9 +194,71 @@ function minChanges(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3224 Minimum Array Changes to Make Differences Equal.go](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/
+
+func minChanges(nums []int, k int) int {
+	d := make([]int, k+2)
+	n := len(nums)
+	for i := 0; i < n/2; i++ {
+		x, y := nums[i], nums[n-1-i]
+		if x > y {
+			x, y = y, x
+		}
+		d[0] += 1
+		d[y-x] -= 1
+		d[y-x+1] += 1
+		d[max(y, k-x)+1] -= 1
+		d[max(y, k-x)+1] += 2
+	}
+	ans, s := n, 0
+	for _, x := range d {
+		s += x
+		ans = min(ans, s)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3224 Minimum Array Changes to Make Differences Equal.rs](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/
+
+impl Solution {
+    pub fn min_changes(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let mut d = vec![0; (k + 2) as usize];
+        for i in 0..n / 2 {
+            let x = nums[i].min(nums[n - i - 1]);
+            let y = nums[i].max(nums[n - i - 1]);
+            d[0] += 1;
+            d[(y - x) as usize] -= 1;
+            d[(y - x + 1) as usize] += 1;
+            let idx = (y.max(k - x) + 1) as usize;
+            d[idx] -= 1;
+            d[idx] += 2;
+        }
+        let mut ans = n as i32;
+        let mut s = 0;
+        for x in d {
+            s += x;
+            ans = ans.min(s);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3224](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/) · [LeetCode #3224](https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/)。

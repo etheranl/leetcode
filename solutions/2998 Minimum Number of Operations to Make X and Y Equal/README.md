@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`记忆化`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/) · [源码文件](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/) | 源码：[JavaScript](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.js) · [Go](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.go) · [Rust](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2998 Minimum Number of Operations to Make X and Y Equal.js](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.js)
 
 ```javascript
@@ -135,9 +137,70 @@ function minimumOperationsToMakeEqual(x, y) {
 }
 ```
 
+### Go
+
+> 源码：[2998 Minimum Number of Operations to Make X and Y Equal.go](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/
+
+func minimumOperationsToMakeEqual(x int, y int) int {
+	f := map[int]int{}
+	var dfs func(int) int
+	dfs = func(x int) int {
+		if y >= x {
+			return y - x
+		}
+		if v, ok := f[x]; ok {
+			return v
+		}
+		a := x%5 + 1 + dfs(x/5)
+		b := 5 - x%5 + 1 + dfs(x/5+1)
+		c := x%11 + 1 + dfs(x/11)
+		d := 11 - x%11 + 1 + dfs(x/11+1)
+		f[x] = min(x-y, a, b, c, d)
+		return f[x]
+	}
+	return dfs(x)
+}
+```
+
+### Rust
+
+> 源码：[2998 Minimum Number of Operations to Make X and Y Equal.rs](./2998%20Minimum%20Number%20of%20Operations%20to%20Make%20X%20and%20Y%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn minimum_operations_to_make_equal(x: i32, y: i32) -> i32 {
+        fn dfs(x: i32, y: i32, f: &mut HashMap<i32, i32>) -> i32 {
+            if y >= x {
+                return y - x;
+            }
+            if let Some(&v) = f.get(&x) {
+                return v;
+            }
+            let a = x % 5 + 1 + dfs(x / 5, y, f);
+            let b = 5 - x % 5 + 1 + dfs(x / 5 + 1, y, f);
+            let c = x % 11 + 1 + dfs(x / 11, y, f);
+            let d = 11 - x % 11 + 1 + dfs(x / 11 + 1, y, f);
+            let res = (x - y).min(a).min(b).min(c).min(d);
+            f.insert(x, res);
+            res
+        }
+
+        let mut f = HashMap::new();
+        dfs(x, y, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2998](https://leetcode.cn/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/) · [LeetCode #2998](https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/description/)。

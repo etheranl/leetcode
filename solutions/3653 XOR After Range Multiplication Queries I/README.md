@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`分治`、`前缀和`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/xor-after-range-multiplication-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-after-range-multiplication-queries-i/description/) · [源码文件](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/xor-after-range-multiplication-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/xor-after-range-multiplication-queries-i/description/) | 源码：[JavaScript](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.js) · [Go](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.go) · [Rust](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3653 XOR After Range Multiplication Queries I.js](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.js)
 
 ```javascript
@@ -140,9 +142,59 @@ function xorAfterQueries(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3653 XOR After Range Multiplication Queries I.go](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/xor-after-range-multiplication-queries-i/description/
+
+func xorAfterQueries(nums []int, queries [][]int) int {
+	const mod = int(1e9 + 7)
+	for _, q := range queries {
+		l, r, k, v := q[0], q[1], q[2], q[3]
+		for idx := l; idx <= r; idx += k {
+			nums[idx] = nums[idx] * v % mod
+		}
+	}
+	ans := 0
+	for _, x := range nums {
+		ans ^= x
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3653 XOR After Range Multiplication Queries I.rs](./3653%20XOR%20After%20Range%20Multiplication%20Queries%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/xor-after-range-multiplication-queries-i/description/
+
+impl Solution {
+    pub fn xor_after_queries(mut nums: Vec<i32>, queries: Vec<Vec<i32>>) -> i32 {
+        let modv: i64 = 1_000_000_007;
+        for q in queries {
+            let (l, r, k, v) = (q[0] as usize, q[1] as usize, q[2] as usize, q[3] as i64);
+            let mut idx = l;
+            while idx <= r {
+                nums[idx] = ((nums[idx] as i64 * v) % modv) as i32;
+                idx += k;
+            }
+        }
+        let mut ans = 0;
+        for x in nums {
+            ans ^= x;
+        }
+        return ans;
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3653](https://leetcode.cn/problems/xor-after-range-multiplication-queries-i/description/) · [LeetCode #3653](https://leetcode.com/problems/xor-after-range-multiplication-queries-i/description/)。

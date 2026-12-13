@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二分查找`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-binary-search-tree-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-binary-search-tree-value/description/) · [源码文件](./270%20Closest%20Binary%20Search%20Tree%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-binary-search-tree-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-binary-search-tree-value/description/) | 源码：[JavaScript](./270%20Closest%20Binary%20Search%20Tree%20Value.js) · [Go](./270%20Closest%20Binary%20Search%20Tree%20Value.go) · [Rust](./270%20Closest%20Binary%20Search%20Tree%20Value.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[270 Closest Binary Search Tree Value.js](./270%20Closest%20Binary%20Search%20Tree%20Value.js)
 
 ```javascript
@@ -122,9 +124,86 @@ var closestValue = function (root, target) {
 };
 ```
 
+### Go
+
+> 源码：[270 Closest Binary Search Tree Value.go](./270%20Closest%20Binary%20Search%20Tree%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-binary-search-tree-value/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func closestValue(root *TreeNode, target float64) int {
+	ans := root.Val
+	diff := math.MaxFloat64
+	var dfs func(*TreeNode)
+	dfs = func(node *TreeNode) {
+		if node == nil {
+			return
+		}
+		nxt := math.Abs(float64(node.Val) - target)
+		if nxt < diff || (nxt == diff && node.Val < ans) {
+			diff = nxt
+			ans = node.Val
+		}
+		if target < float64(node.Val) {
+			dfs(node.Left)
+		} else {
+			dfs(node.Right)
+		}
+	}
+	dfs(root)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[270 Closest Binary Search Tree Value.rs](./270%20Closest%20Binary%20Search%20Tree%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-binary-search-tree-value/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn closest_value(root: Option<Rc<RefCell<TreeNode>>>, target: f64) -> i32 {
+        let mut ans = root.as_ref().map_or(0, |r| r.borrow().val);
+        let mut diff = f64::MAX;
+        let mut curr = root;
+        while let Some(rc) = curr {
+            let (val, next) = {
+                let node = rc.borrow();
+                let next = if target < node.val as f64 {
+                    node.left.clone()
+                } else {
+                    node.right.clone()
+                };
+                (node.val, next)
+            };
+            let nxt = (val as f64 - target).abs();
+            if nxt < diff || (nxt == diff && val < ans) {
+                diff = nxt;
+                ans = val;
+            }
+            curr = next;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #270](https://leetcode.cn/problems/closest-binary-search-tree-value/description/) · [LeetCode #270](https://leetcode.com/problems/closest-binary-search-tree-value/description/)。

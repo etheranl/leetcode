@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-array-non-decreasing-or-non-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-non-decreasing-or-non-increasing/description/) · [源码文件](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-array-non-decreasing-or-non-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-array-non-decreasing-or-non-increasing/description/) | 源码：[JavaScript](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.js) · [Go](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.go) · [Rust](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2263 Make Array Non-decreasing or Non-increasing.js](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.js)
 
 ```javascript
@@ -147,10 +149,82 @@ var convertArray = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[2263 Make Array Non-decreasing or Non-increasing.go](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-array-non-decreasing-or-non-increasing/description/
+
+func convertArray(nums []int) int {
+	return min(solve(nums), solve(reverse(nums)))
+}
+
+func solve(nums []int) int {
+	n := len(nums)
+	f := make([][1001]int, n+1)
+	for i := 1; i <= n; i++ {
+		mi := 1 << 30
+		for j := 0; j <= 1000; j++ {
+			mi = min(mi, f[i-1][j])
+			f[i][j] = mi + abs(nums[i-1]-j)
+		}
+	}
+	ans := 1 << 30
+	for _, x := range f[n] {
+		ans = min(ans, x)
+	}
+	return ans
+}
+
+func reverse(nums []int) []int {
+	for i, j := 0, len(nums)-1; i < j; i, j = i+1, j-1 {
+		nums[i], nums[j] = nums[j], nums[i]
+	}
+	return nums
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2263 Make Array Non-decreasing or Non-increasing.rs](./2263%20Make%20Array%20Non-decreasing%20or%20Non-increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-array-non-decreasing-or-non-increasing/description/
+
+impl Solution {
+    pub fn convert_array(nums: Vec<i32>) -> i32 {
+        fn solve(nums: &[i32]) -> i32 {
+            let max_v = (*nums.iter().max().unwrap_or(&0)).max(0) as usize;
+            let mut f = vec![0i32; max_v + 1];
+            for &x in nums {
+                let mut mi = i32::MAX;
+                for j in 0..=max_v {
+                    mi = mi.min(f[j]);
+                    f[j] = mi + (x - j as i32).abs();
+                }
+            }
+            *f.iter().min().unwrap_or(&0)
+        }
+
+        let mut rev = nums.clone();
+        rev.reverse();
+        solve(&nums).min(solve(&rev))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2263](https://leetcode.cn/problems/make-array-non-decreasing-or-non-increasing/description/) · [LeetCode #2263](https://leetcode.com/problems/make-array-non-decreasing-or-non-increasing/description/)。

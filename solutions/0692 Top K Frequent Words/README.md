@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`桶排序`、`计数`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/top-k-frequent-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/top-k-frequent-words/description/) · [源码文件](./692%20Top%20K%20Frequent%20Words.js)
+> [力扣中文题面](https://leetcode.cn/problems/top-k-frequent-words/description/) · [LeetCode 英文题面](https://leetcode.com/problems/top-k-frequent-words/description/) | 源码：[JavaScript](./692%20Top%20K%20Frequent%20Words.js) · [Go](./692%20Top%20K%20Frequent%20Words.go) · [Rust](./692%20Top%20K%20Frequent%20Words.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[692 Top K Frequent Words.js](./692%20Top%20K%20Frequent%20Words.js)
 
 ```javascript
@@ -115,9 +117,127 @@ function topKFrequent(words, k) {
 }
 ```
 
+### Go
+
+> 源码：[692 Top K Frequent Words.go](./692%20Top%20K%20Frequent%20Words.go)
+
+```go
+// @desc see:https://leetcode.com/problems/top-k-frequent-words/description/
+
+func topKFrequent(words []string, k int) (ans []string) {
+	cnt := map[string]int{}
+	for _, w := range words {
+		cnt[w]++
+	}
+	for w := range cnt {
+		ans = append(ans, w)
+	}
+	sort.Slice(ans, func(i, j int) bool { a, b := ans[i], ans[j]; return cnt[a] > cnt[b] || cnt[a] == cnt[b] && a < b })
+	return ans[:k]
+}
+```
+
+### Rust
+
+> 源码：[692 Top K Frequent Words.rs](./692%20Top%20K%20Frequent%20Words.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/top-k-frequent-words/description/
+
+use std::cmp::{Ordering, Reverse};
+use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{BuildHasherDefault, Hasher};
+use std::mem;
+
+impl Solution {
+    fn select_pivot(length: usize, rng: &mut impl Hasher) -> usize {
+        rng.write_usize(length);
+
+        (rng.finish() % (length as u64)) as _
+    }
+
+    fn partition<T: Ord>(values: &mut [T], rng: &mut impl Hasher) -> usize {
+        let length = values.len();
+        let pivot = Self::select_pivot(length, rng);
+
+        values.swap(pivot, length - 1);
+
+        let mut left = 0;
+        let mut right = length - 1;
+        let (key, rest) = values.split_last_mut().unwrap();
+
+        'outer: while left != right {
+            if rest[left] < *key {
+                left += 1;
+            } else {
+                loop {
+                    right -= 1;
+
+                    if left == right {
+                        break 'outer;
+                    }
+
+                    if rest[right] < *key {
+                        rest.swap(left, right);
+                        left += 1;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        values.swap(left, length - 1);
+
+        left
+    }
+
+    fn select_nth<T: Ord>(mut values: &mut [T], mut n: usize) {
+        let mut rng = DefaultHasher::new();
+
+        while values.len() > 1 {
+            let pivot = Self::partition(values, &mut rng);
+
+            match pivot.cmp(&n) {
+                Ordering::Less => {
+                    values = &mut values[pivot + 1..];
+                    n -= pivot + 1;
+                }
+                Ordering::Equal => break,
+                Ordering::Greater => values = &mut values[..pivot],
+            }
+        }
+    }
+
+    pub fn top_k_frequent(words: Vec<String>, k: i32) -> Vec<String> {
+        let k = k as usize;
+        let mut frequencies = HashMap::with_hasher(BuildHasherDefault::<DefaultHasher>::default());
+
+        for word in words {
+            frequencies.entry(word).and_modify(|count| *count += 1).or_insert(1);
+        }
+
+        let mut frequencies = frequencies
+            .into_iter()
+            .map(|(word, frequency)| (Reverse(frequency), word))
+            .collect::<Vec<_>>();
+
+        Self::select_nth(&mut frequencies, k);
+
+        let results = &mut frequencies[..k];
+
+        results.sort_unstable();
+
+        results.iter_mut().map(|(_, word)| mem::take(word)).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #692](https://leetcode.cn/problems/top-k-frequent-words/description/) · [LeetCode #692](https://leetcode.com/problems/top-k-frequent-words/description/)。

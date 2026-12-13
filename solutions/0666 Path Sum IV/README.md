@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`数组`、`哈希表`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-sum-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-iv/description/) · [源码文件](./666%20Path%20Sum%20IV.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-sum-iv/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-iv/description/) | 源码：[JavaScript](./666%20Path%20Sum%20IV.js) · [Go](./666%20Path%20Sum%20IV.go) · [Rust](./666%20Path%20Sum%20IV.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[666 Path Sum IV.js](./666%20Path%20Sum%20IV.js)
 
 ```javascript
@@ -132,10 +134,94 @@ var pathSum = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[666 Path Sum IV.go](./666%20Path%20Sum%20IV.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-sum-iv/description/
+
+func pathSum(nums []int) int {
+	ans := 0
+	mp := make(map[int]int)
+	for _, num := range nums {
+		mp[num/10] = num % 10
+	}
+	var dfs func(node, t int)
+	dfs = func(node, t int) {
+		if v, ok := mp[node]; ok {
+			t += v
+			d, p := node/10, node%10
+			l := (d+1)*10 + (p * 2) - 1
+			r := l + 1
+			if _, ok1 := mp[l]; !ok1 {
+				if _, ok2 := mp[r]; !ok2 {
+					ans += t
+					return
+				}
+			}
+			dfs(l, t)
+			dfs(r, t)
+		}
+	}
+	dfs(11, 0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[666 Path Sum IV.rs](./666%20Path%20Sum%20IV.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-sum-iv/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn path_sum(nums: Vec<i32>) -> i32 {
+        let mut tree: HashMap<(usize, usize), i32> = HashMap::new();
+        for x in nums {
+            let v = x % 10;
+            let p = ((x / 10) % 10 - 1) as usize;
+            let d = ((x / 100) - 1) as usize;
+            *tree.entry((d, p)).or_default() = v;
+        }
+        let mut res = 0;
+        let mut path: Vec<i32> = vec![];
+        Self::dfs((0, 0), &mut path, &mut res, &tree);
+        res
+    }
+
+    fn dfs(
+        start: (usize, usize),
+        path: &mut Vec<i32>,
+        sum: &mut i32,
+        tree: &HashMap<(usize, usize), i32>,
+    ) {
+        let val = tree[&start];
+        path.push(val);
+        let left = (start.0 + 1, start.1 * 2);
+        let right = (start.0 + 1, start.1 * 2 + 1);
+        if !tree.contains_key(&left) && !tree.contains_key(&right) {
+            *sum += path.iter().copied().sum::<i32>();
+        }
+        if tree.contains_key(&left) {
+            Self::dfs(left, path, sum, tree);
+        }
+        if tree.contains_key(&right) {
+            Self::dfs(right, path, sum, tree);
+        }
+        path.pop();
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #666](https://leetcode.cn/problems/path-sum-iv/description/) · [LeetCode #666](https://leetcode.com/problems/path-sum-iv/description/)。

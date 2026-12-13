@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`后缀数组`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-subpath/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subpath/description/) · [源码文件](./1923%20Longest%20Common%20Subpath.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-subpath/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-subpath/description/) | 源码：[JavaScript](./1923%20Longest%20Common%20Subpath.js) · [Go](./1923%20Longest%20Common%20Subpath.go) · [Rust](./1923%20Longest%20Common%20Subpath.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1923 Longest Common Subpath.js](./1923%20Longest%20Common%20Subpath.js)
 
@@ -241,10 +243,127 @@ function checkCommonSubpathExists(paths, length) {
 }
 ```
 
+### Go
+
+> 源码：[1923 Longest Common Subpath.go](./1923%20Longest%20Common%20Subpath.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-subpath/description/
+
+import (
+	"index/suffixarray"
+	"reflect"
+	"sort"
+	"unsafe"
+)
+func longestCommonSubpath(_ int, paths [][]int) (ans int) {
+	a := []int{}
+	minLen := int(1e9) // 二分右边界
+	for _, p := range paths {
+		minLen = min(minLen, len(p))
+		a = append(a, 1e9) // 用一个不存在 paths 中的数拼接所有路径
+		a = append(a, p...)
+	}
+	n, m := len(a), len(paths)
+
+	// 标记每个元素属于哪条路径
+	ids := make([]int, n)
+	id := -1
+	for i, v := range a {
+		if v == 1e9 {
+			id++
+			ids[i] = m
+		} else {
+			ids[i] = id
+		}
+	}
+
+	// 构建 a 的后缀数组和高度数组
+	s := make([]byte, 0, n*4)
+	for _, v := range a {
+		s = append(s, byte(v>>24), byte(v>>16), byte(v>>8), byte(v))
+	}
+	_sa := *(*[]int32)(unsafe.Pointer(reflect.ValueOf(suffixarray.New(s)).Elem().FieldByName("sa").Field(0).UnsafeAddr()))
+	sa := make([]int32, 0, n)
+	for _, v := range _sa {
+		if v&3 == 0 {
+			sa = append(sa, v>>2)
+		}
+	}
+	rank := make([]int, n)
+	for i := range rank {
+		rank[sa[i]] = i
+	}
+	height := make([]int, n)
+	h := 0
+	for i, rk := range rank {
+		if h > 0 {
+			h--
+		}
+		if rk > 0 {
+			for j := int(sa[rk-1]); i+h < n && j+h < n && a[i+h] == a[j+h]; h++ {
+			}
+		}
+		height[rk] = h
+	}
+
+	// 二分求答案
+	return sort.Search(minLen, func(limit int) bool {
+		limit++
+		vis := make([]int, m)
+		for i := 1; i < n; i++ {
+			if height[i] < limit {
+				continue
+			}
+			cnt := 0
+			for st := i; i < n && height[i] >= limit; i++ {
+				// 检查 sa[i] 和 sa[i-1]
+				if j := ids[sa[i]]; j < m && vis[j] != st {
+					vis[j] = st
+					cnt++
+				}
+				if j := ids[sa[i-1]]; j < m && vis[j] != st {
+					vis[j] = st
+					cnt++
+				}
+			}
+			// 连续 m 个属于不同路径的后缀长度均不小于 limit
+			if cnt == m {
+				return false
+			}
+		}
+		return true
+	})
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[1923 Longest Common Subpath.rs](./1923%20Longest%20Common%20Subpath.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-subpath/description/
+
+impl Solution {
+    pub fn longest_common_subpath(n: i32, paths: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #1923](https://leetcode.cn/problems/longest-common-subpath/description/) · [LeetCode #1923](https://leetcode.com/problems/longest-common-subpath/description/)。

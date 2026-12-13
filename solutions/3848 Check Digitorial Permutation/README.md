@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-digitorial-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-digitorial-permutation/description/) · [源码文件](./3848%20Check%20Digitorial%20Permutation.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-digitorial-permutation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-digitorial-permutation/description/) | 源码：[JavaScript](./3848%20Check%20Digitorial%20Permutation.js) · [Go](./3848%20Check%20Digitorial%20Permutation.go) · [Rust](./3848%20Check%20Digitorial%20Permutation.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3848 Check Digitorial Permutation.js](./3848%20Check%20Digitorial%20Permutation.js)
 
 ```javascript
@@ -134,9 +136,69 @@ function isDigitorialPermutation(n) {
 }
 ```
 
+### Go
+
+> 源码：[3848 Check Digitorial Permutation.go](./3848%20Check%20Digitorial%20Permutation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-digitorial-permutation/description/
+
+func isDigitorialPermutation(n int) bool {
+	f := make([]int, 10)
+	f[0] = 1
+	for i := 1; i < 10; i++ {
+		f[i] = f[i-1] * i
+	}
+
+	x := 0
+	y := n
+
+	for y > 0 {
+		x += f[y%10]
+		y /= 10
+	}
+
+	a := []byte(strconv.Itoa(x))
+	b := []byte(strconv.Itoa(n))
+
+	sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
+	sort.Slice(b, func(i, j int) bool { return b[i] < b[j] })
+
+	return string(a) == string(b)
+}
+```
+
+### Rust
+
+> 源码：[3848 Check Digitorial Permutation.rs](./3848%20Check%20Digitorial%20Permutation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-digitorial-permutation/description/
+
+impl Solution {
+    pub fn is_digitorial_permutation(n: i32) -> bool {
+        let mut fact = [1i32; 10];
+        for i in 1..10 {
+            fact[i] = fact[i - 1] * i as i32;
+        }
+        let mut x = 0;
+        let mut y = n;
+        while y > 0 {
+            x += fact[(y % 10) as usize];
+            y /= 10;
+        }
+        let mut a = x.to_string().into_bytes();
+        let mut b = n.to_string().into_bytes();
+        a.sort_unstable();
+        b.sort_unstable();
+        a == b
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3848](https://leetcode.cn/problems/check-digitorial-permutation/description/) · [LeetCode #3848](https://leetcode.com/problems/check-digitorial-permutation/description/)。

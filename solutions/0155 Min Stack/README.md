@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`
 >
-> [力扣中文题面](https://leetcode.cn/problems/min-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-stack/description/) · [源码文件](./155%20Min%20Stack.js)
+> [力扣中文题面](https://leetcode.cn/problems/min-stack/description/) · [LeetCode 英文题面](https://leetcode.com/problems/min-stack/description/) | 源码：[JavaScript](./155%20Min%20Stack.js) · [Go](./155%20Min%20Stack.go) · [Rust](./155%20Min%20Stack.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[155 Min Stack.js](./155%20Min%20Stack.js)
 
 ```javascript
@@ -133,9 +135,102 @@ MinStack.prototype.getMin = function () {
 };
 ```
 
+### Go
+
+> 源码：[155 Min Stack.go](./155%20Min%20Stack.go)
+
+```go
+// @desc see:https://leetcode.com/problems/min-stack/description/
+
+type MinStack struct {
+	stk1 []int
+	stk2 []int
+}
+
+func Constructor() MinStack {
+	return MinStack{[]int{}, []int{math.MaxInt32}}
+}
+
+func (this *MinStack) Push(val int) {
+	this.stk1 = append(this.stk1, val)
+	this.stk2 = append(this.stk2, min(val, this.stk2[len(this.stk2)-1]))
+}
+
+func (this *MinStack) Pop() {
+	this.stk1 = this.stk1[:len(this.stk1)-1]
+	this.stk2 = this.stk2[:len(this.stk2)-1]
+}
+
+func (this *MinStack) Top() int {
+	return this.stk1[len(this.stk1)-1]
+}
+
+func (this *MinStack) GetMin() int {
+	return this.stk2[len(this.stk2)-1]
+}
+
+/**
+ * Your MinStack object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Push(val);
+ * obj.Pop();
+ * param_3 := obj.Top();
+ * param_4 := obj.GetMin();
+ */
+```
+
+### Rust
+
+> 源码：[155 Min Stack.rs](./155%20Min%20Stack.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/min-stack/description/
+
+use std::collections::VecDeque;
+struct MinStack {
+    stk1: VecDeque<i32>,
+    stk2: VecDeque<i32>,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl MinStack {
+    fn new() -> Self {
+        Self {
+            stk1: VecDeque::new(),
+            stk2: VecDeque::new(),
+        }
+    }
+
+    fn push(&mut self, x: i32) {
+        self.stk1.push_back(x);
+        if self.stk2.is_empty() || *self.stk2.back().unwrap() >= x {
+            self.stk2.push_back(x);
+        }
+    }
+
+    fn pop(&mut self) {
+        let val = self.stk1.pop_back().unwrap();
+        if *self.stk2.back().unwrap() == val {
+            self.stk2.pop_back();
+        }
+    }
+
+    fn top(&self) -> i32 {
+        *self.stk1.back().unwrap()
+    }
+
+    fn get_min(&self) -> i32 {
+        *self.stk2.back().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #155](https://leetcode.cn/problems/min-stack/description/) · [LeetCode #155](https://leetcode.com/problems/min-stack/description/)。

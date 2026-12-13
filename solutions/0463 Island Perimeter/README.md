@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/island-perimeter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/island-perimeter/description/) · [源码文件](./463%20Island%20Perimeter.js)
+> [力扣中文题面](https://leetcode.cn/problems/island-perimeter/description/) · [LeetCode 英文题面](https://leetcode.com/problems/island-perimeter/description/) | 源码：[JavaScript](./463%20Island%20Perimeter.js) · [Go](./463%20Island%20Perimeter.go) · [Rust](./463%20Island%20Perimeter.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[463 Island Perimeter.js](./463%20Island%20Perimeter.js)
 
 ```javascript
@@ -113,9 +115,75 @@ var islandPerimeter = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[463 Island Perimeter.go](./463%20Island%20Perimeter.go)
+
+```go
+// @desc see:https://leetcode.com/problems/island-perimeter/description/
+
+func islandPerimeter(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	ans := 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				ans += 4
+				if i < m-1 && grid[i+1][j] == 1 {
+					ans -= 2
+				}
+				if j < n-1 && grid[i][j+1] == 1 {
+					ans -= 2
+				}
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[463 Island Perimeter.rs](./463%20Island%20Perimeter.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/island-perimeter/description/
+
+impl Solution {
+    pub fn island_perimeter(grid: Vec<Vec<i32>>) -> i32 {
+        let mut result = 0;
+
+        for (i, row) in grid.iter().enumerate() {
+            for (j, &cell) in row.iter().enumerate() {
+                if cell != 0 {
+                    if grid.get(i.wrapping_sub(1)).is_none_or(|r| r[j] == 0) {
+                        result += 1;
+                    }
+
+                    if row.get(j.wrapping_sub(1)).is_none_or(|&c| c == 0) {
+                        result += 1;
+                    }
+
+                    if row.get(j + 1).is_none_or(|&c| c == 0) {
+                        result += 1;
+                    }
+
+                    if grid.get(i + 1).is_none_or(|r| r[j] == 0) {
+                        result += 1;
+                    }
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #463](https://leetcode.cn/problems/island-perimeter/description/) · [LeetCode #463](https://leetcode.com/problems/island-perimeter/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-largest-power-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-largest-power-array/description/) · [源码文件](./4059%20Lexicographically%20Largest%20Power%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-largest-power-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-largest-power-array/description/) | 源码：[JavaScript](./4059%20Lexicographically%20Largest%20Power%20Array.js) · [Go](./4059%20Lexicographically%20Largest%20Power%20Array.go) · [Rust](./4059%20Lexicographically%20Largest%20Power%20Array.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4059 Lexicographically Largest Power Array.js](./4059%20Lexicographically%20Largest%20Power%20Array.js)
 
 ```javascript
@@ -182,10 +184,130 @@ var largestPower = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[4059 Lexicographically Largest Power Array.go](./4059%20Lexicographically%20Largest%20Power%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-largest-power-array/description/
+
+import (
+	"math/bits"
+	"slices"
+)
+func largestPower1(nums []int) []int {
+	ans := [15]int{}
+	slices.SortFunc(nums, func(a, b int) int { return b - a })
+	maxWidth := bits.Len(uint(nums[0]))
+	for i := maxWidth - 1; i >= 0; i-- {
+		// 找最长前缀连续 1
+		j := 0
+		for j < len(nums) && nums[j]>>i&1 > 0 {
+			j++
+		}
+		ans[14-i] = j
+
+		// [0, j-1] 这一位都是 1，后面无关紧要，为方便排序，全置为 0
+		for ; j < len(nums); j++ {
+			nums[j] &^= 1 << i
+		}
+		slices.SortFunc(nums, func(a, b int) int { return b - a })
+	}
+	return ans[:]
+}
+
+func largestPower(nums []int) []int {
+	ans := [15]int{}
+	groups := [][]int{nums}
+	maxWidth := bits.Len(uint(slices.Max(nums)))
+
+	for i := maxWidth - 1; i >= 0; i-- {
+		nxt := [][]int{}
+		cnt := 0
+
+		for j, a := range groups {
+			// 手动排 groups[j]
+			var ones, zeros []int
+			for _, x := range a {
+				if x>>i&1 > 0 {
+					ones = append(ones, x)
+				} else {
+					zeros = append(zeros, x)
+				}
+			}
+
+			cnt += len(ones)
+			// 1 排前面，0 排后面
+			if len(ones) > 0 {
+				nxt = append(nxt, ones)
+			}
+			if len(zeros) > 0 {
+				nxt = append(nxt, zeros)
+				// 遇到 0，剩下的 groups[j] 不再排序
+				nxt = append(nxt, groups[j+1:]...)
+				break
+			}
+		}
+
+		ans[14-i] = cnt
+		groups = nxt
+	}
+
+	return ans[:]
+}
+```
+
+### Rust
+
+> 源码：[4059 Lexicographically Largest Power Array.rs](./4059%20Lexicographically%20Largest%20Power%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-largest-power-array/description/
+
+impl Solution {
+    pub fn largest_power(nums: Vec<i32>) -> Vec<i32> {
+        let mut ans = vec![0i32; 15];
+        let mx = *nums.iter().max().unwrap_or(&0) as u32;
+        let max_width = (32 - mx.leading_zeros()) as usize;
+        let mut groups = vec![nums];
+
+        for i in (0..max_width).rev() {
+            let mut nxt = Vec::new();
+            let mut cnt = 0usize;
+            for (j, a) in groups.iter().enumerate() {
+                let mut ones = Vec::new();
+                let mut zeros = Vec::new();
+                for &x in a {
+                    if (x >> i) & 1 > 0 {
+                        ones.push(x);
+                    } else {
+                        zeros.push(x);
+                    }
+                }
+                cnt += ones.len();
+                if !ones.is_empty() {
+                    nxt.push(ones);
+                }
+                if !zeros.is_empty() {
+                    nxt.push(zeros);
+                    nxt.extend_from_slice(&groups[j + 1..]);
+                    break;
+                }
+            }
+            ans[14 - i] = cnt as i32;
+            groups = nxt;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4059](https://leetcode.cn/problems/lexicographically-largest-power-array/description/) · [LeetCode #4059](https://leetcode.com/problems/lexicographically-largest-power-array/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-arrays-with-max-difference/description/) · [源码文件](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divide-array-into-arrays-with-max-difference/description/) | 源码：[JavaScript](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.js) · [Go](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.go) · [Rust](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2966 Divide Array Into Arrays With Max Difference.js](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.js)
 
 ```javascript
@@ -143,9 +145,61 @@ function divideArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2966 Divide Array Into Arrays With Max Difference.go](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divide-array-into-arrays-with-max-difference/description/
+
+func divideArray(nums []int, k int) [][]int {
+	sort.Ints(nums)
+	ans := [][]int{}
+	for i := 0; i < len(nums); i += 3 {
+		t := slices.Clone(nums[i : i+3])
+		if t[2]-t[0] > k {
+			return [][]int{}
+		}
+		ans = append(ans, t)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2966 Divide Array Into Arrays With Max Difference.rs](./2966%20Divide%20Array%20Into%20Arrays%20With%20Max%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divide-array-into-arrays-with-max-difference/description/
+
+impl Solution {
+    pub fn divide_array(mut nums: Vec<i32>, k: i32) -> Vec<Vec<i32>> {
+        nums.sort();
+        let mut ans = Vec::new();
+        let n = nums.len();
+
+        for i in (0..n).step_by(3) {
+            if i + 2 >= n {
+                return vec![];
+            }
+
+            let t = &nums[i..i + 3];
+            if t[2] - t[0] > k {
+                return vec![];
+            }
+
+            ans.push(t.to_vec());
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2966](https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/description/) · [LeetCode #2966](https://leetcode.com/problems/divide-array-into-arrays-with-max-difference/description/)。

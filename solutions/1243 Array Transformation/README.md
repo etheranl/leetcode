@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/array-transformation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-transformation/description/) · [源码文件](./1243%20Array%20Transformation.js)
+> [力扣中文题面](https://leetcode.cn/problems/array-transformation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/array-transformation/description/) | 源码：[JavaScript](./1243%20Array%20Transformation.js) · [Go](./1243%20Array%20Transformation.go) · [Rust](./1243%20Array%20Transformation.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1243 Array Transformation.js](./1243%20Array%20Transformation.js)
 
 ```javascript
@@ -127,10 +129,79 @@ var transformArray = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[1243 Array Transformation.go](./1243%20Array%20Transformation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/array-transformation/description/
+
+func transformArray(arr []int) []int {
+	f := true
+	for f {
+		f = false
+		t := make([]int, len(arr))
+		copy(t, arr)
+		for i := 1; i < len(arr)-1; i++ {
+			if t[i] > t[i-1] && t[i] > t[i+1] {
+				arr[i]--
+				f = true
+			}
+			if t[i] < t[i-1] && t[i] < t[i+1] {
+				arr[i]++
+				f = true
+			}
+		}
+	}
+	return arr
+}
+```
+
+### Rust
+
+> 源码：[1243 Array Transformation.rs](./1243%20Array%20Transformation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/array-transformation/description/
+
+impl Solution {
+    pub fn transform_array(mut array: Vec<i32>) -> Vec<i32> {
+        let n = array.len();
+        let mut temp = vec![0; n];
+        loop {
+            if Self::next(&mut array, &mut temp, n) {
+                break;
+            }
+        }
+        array
+    }
+    fn next(arr: &mut Vec<i32>, temp: &mut Vec<i32>, n: usize) -> bool {
+        for i in 1..n - 1 {
+            temp[i] = arr[i];
+            if arr[i] > arr[i - 1] && arr[i] > arr[i + 1] {
+                temp[i] -= 1;
+            }
+            if arr[i] < arr[i - 1] && arr[i] < arr[i + 1] {
+                temp[i] += 1;
+            }
+        }
+        let mut res = true;
+        for i in 1..n - 1 {
+            if arr[i] != temp[i] {
+                res = false;
+                arr[i] = temp[i];
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1243](https://leetcode.cn/problems/array-transformation/description/) · [LeetCode #1243](https://leetcode.com/problems/array-transformation/description/)。

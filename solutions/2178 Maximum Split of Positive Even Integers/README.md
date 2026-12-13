@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-split-of-positive-even-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-split-of-positive-even-integers/description/) · [源码文件](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-split-of-positive-even-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-split-of-positive-even-integers/description/) | 源码：[JavaScript](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.js) · [Go](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.go) · [Rust](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2178 Maximum Split of Positive Even Integers.js](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.js)
 
 ```javascript
@@ -130,9 +132,56 @@ function maximumEvenSplit(finalSum) {
 }
 ```
 
+### Go
+
+> 源码：[2178 Maximum Split of Positive Even Integers.go](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-split-of-positive-even-integers/description/
+
+func maximumEvenSplit(finalSum int64) (ans []int64) {
+	if finalSum%2 == 1 {
+		return
+	}
+	for i := int64(2); i <= finalSum; i += 2 {
+		ans = append(ans, i)
+		finalSum -= i
+	}
+	ans[len(ans)-1] += finalSum
+	return
+}
+```
+
+### Rust
+
+> 源码：[2178 Maximum Split of Positive Even Integers.rs](./2178%20Maximum%20Split%20of%20Positive%20Even%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-split-of-positive-even-integers/description/
+
+impl Solution {
+    pub fn maximum_even_split(mut final_sum: i64) -> Vec<i64> {
+        let mut ans = Vec::new();
+        if final_sum % 2 != 0 {
+            return ans;
+        }
+        let mut i = 2;
+        while i <= final_sum {
+            ans.push(i);
+            final_sum -= i;
+            i += 2;
+        }
+        if let Some(last) = ans.last_mut() {
+            *last += final_sum;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2178](https://leetcode.cn/problems/maximum-split-of-positive-even-integers/description/) · [LeetCode #2178](https://leetcode.com/problems/maximum-split-of-positive-even-integers/description/)。

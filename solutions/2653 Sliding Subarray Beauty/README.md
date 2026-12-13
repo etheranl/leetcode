@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sliding-subarray-beauty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-subarray-beauty/description/) · [源码文件](./2653%20Sliding%20Subarray%20Beauty.js)
+> [力扣中文题面](https://leetcode.cn/problems/sliding-subarray-beauty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sliding-subarray-beauty/description/) | 源码：[JavaScript](./2653%20Sliding%20Subarray%20Beauty.js) · [Go](./2653%20Sliding%20Subarray%20Beauty.go) · [Rust](./2653%20Sliding%20Subarray%20Beauty.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2653 Sliding Subarray Beauty.js](./2653%20Sliding%20Subarray%20Beauty.js)
 
 ```javascript
@@ -151,9 +153,58 @@ function getSubarrayBeauty(nums, k, x) {
 }
 ```
 
+### Go
+
+> 源码：[2653 Sliding Subarray Beauty.go](./2653%20Sliding%20Subarray%20Beauty.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sliding-subarray-beauty/description/
+
+func getSubarrayBeauty(nums []int, k int, x int) []int {
+	n := len(nums)
+	cnt := [101]int{}
+	for _, x := range nums[:k] {
+		cnt[x+50]++
+	}
+	ans := make([]int, n-k+1)
+	f := func(x int) int {
+		s := 0
+		for i := 0; i < 50; i++ {
+			s += cnt[i]
+			if s >= x {
+				return i - 50
+			}
+		}
+		return 0
+	}
+	ans[0] = f(x)
+	for i, j := k, 1; i < n; i, j = i+1, j+1 {
+		cnt[nums[i]+50]++
+		cnt[nums[i-k]+50]--
+		ans[j] = f(x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2653 Sliding Subarray Beauty.rs](./2653%20Sliding%20Subarray%20Beauty.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sliding-subarray-beauty/description/
+
+impl Solution {
+    pub fn get_subarray_beauty(nums: Vec<i32>, k: i32, x: i32) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2653](https://leetcode.cn/problems/sliding-subarray-beauty/description/) · [LeetCode #2653](https://leetcode.com/problems/sliding-subarray-beauty/description/)。

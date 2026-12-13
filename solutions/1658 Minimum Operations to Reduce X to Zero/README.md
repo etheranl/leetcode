@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/description/) · [源码文件](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/description/) | 源码：[JavaScript](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.js) · [Go](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.go) · [Rust](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1658 Minimum Operations to Reduce X to Zero.js](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.js)
 
 ```javascript
@@ -139,9 +141,73 @@ function minOperations(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[1658 Minimum Operations to Reduce X to Zero.go](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/description/
+
+func minOperations(nums []int, x int) int {
+	s := -x
+	for _, v := range nums {
+		s += v
+	}
+	vis := map[int]int{0: -1}
+	mx, t := -1, 0
+	for i, v := range nums {
+		t += v
+		if _, ok := vis[t]; !ok {
+			vis[t] = i
+		}
+		if j, ok := vis[t-s]; ok {
+			mx = max(mx, i-j)
+		}
+	}
+	if mx == -1 {
+		return -1
+	}
+	return len(nums) - mx
+}
+```
+
+### Rust
+
+> 源码：[1658 Minimum Operations to Reduce X to Zero.rs](./1658%20Minimum%20Operations%20to%20Reduce%20X%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, x: i32) -> i32 {
+        let s = nums.iter().sum::<i32>() - x;
+        let mut vis: HashMap<i32, i32> = HashMap::new();
+        vis.insert(0, -1);
+        let mut mx = -1;
+        let mut t = 0;
+        for (i, v) in nums.iter().enumerate() {
+            t += v;
+            if !vis.contains_key(&t) {
+                vis.insert(t, i as i32);
+            }
+            if let Some(&j) = vis.get(&(t - s)) {
+                mx = mx.max((i as i32) - j);
+            }
+        }
+        if mx == -1 {
+            -1
+        } else {
+            (nums.len() as i32) - mx
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1658](https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/description/) · [LeetCode #1658](https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/description/)。

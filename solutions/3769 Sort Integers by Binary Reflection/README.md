@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-binary-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-binary-reflection/description/) · [源码文件](./3769%20Sort%20Integers%20by%20Binary%20Reflection.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-binary-reflection/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-binary-reflection/description/) | 源码：[JavaScript](./3769%20Sort%20Integers%20by%20Binary%20Reflection.js) · [Go](./3769%20Sort%20Integers%20by%20Binary%20Reflection.go) · [Rust](./3769%20Sort%20Integers%20by%20Binary%20Reflection.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3769 Sort Integers by Binary Reflection.js](./3769%20Sort%20Integers%20by%20Binary%20Reflection.js)
 
 ```javascript
@@ -139,9 +141,62 @@ function sortByReflection(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3769 Sort Integers by Binary Reflection.go](./3769%20Sort%20Integers%20by%20Binary%20Reflection.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-integers-by-binary-reflection/description/
+
+func sortByReflection(nums []int) []int {
+	f := func(x int) int {
+		y := 0
+		for x != 0 {
+			y = (y << 1) | (x & 1)
+			x >>= 1
+		}
+		return y
+	}
+
+	sort.Slice(nums, func(i, j int) bool {
+		fi := f(nums[i])
+		fj := f(nums[j])
+		if fi != fj {
+			return fi < fj
+		}
+		return nums[i] < nums[j]
+	})
+
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[3769 Sort Integers by Binary Reflection.rs](./3769%20Sort%20Integers%20by%20Binary%20Reflection.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-integers-by-binary-reflection/description/
+
+impl Solution {
+    pub fn sort_by_reflection(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+
+        nums.sort_unstable_by_key(|num| {
+            let num = num.cast_unsigned();
+
+            ((num << num.leading_zeros()).reverse_bits(), num)
+        });
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3769](https://leetcode.cn/problems/sort-integers-by-binary-reflection/description/) · [LeetCode #3769](https://leetcode.com/problems/sort-integers-by-binary-reflection/description/)。

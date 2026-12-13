@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`交互`、`摩尔投票算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/guess-the-majority-in-a-hidden-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-majority-in-a-hidden-array/description/) · [源码文件](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/guess-the-majority-in-a-hidden-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/guess-the-majority-in-a-hidden-array/description/) | 源码：[JavaScript](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.js) · [Go](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.go) · [Rust](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1538 Guess the Majority in a Hidden Array.js](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.js)
 
 ```javascript
@@ -169,9 +171,147 @@ function guessMajority(reader) {
 }
 ```
 
+### Go
+
+> 源码：[1538 Guess the Majority in a Hidden Array.go](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/guess-the-majority-in-a-hidden-array/description/
+
+/**
+ * // This is the ArrayReader's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type ArrayReader struct {
+ * }
+ * // Compares 4 different elements in the array
+ * // return 4 if the values of the 4 elements are the same (0 or 1).
+ * // return 2 if three elements have a value equal to 0 and one element has value equal to 1 or vice versa.
+ * // return 0 : if two element have a value equal to 0 and two elements have a value equal to 1.
+ * func (this *ArrayReader) query(a, b, c, d int) int {}
+ *
+ * // Returns the length of the array
+ * func (this *ArrayReader) length() int {}
+ */
+
+func guessMajority(reader *ArrayReader) int {
+	n := reader.length()
+	x := reader.query(0, 1, 2, 3)
+	a, b := 1, 0
+	k := 0
+	for i := 4; i < n; i++ {
+		if reader.query(0, 1, 2, i) == x {
+			a++
+		} else {
+			b++
+			k = i
+		}
+	}
+
+	y := reader.query(0, 1, 2, 4)
+	if reader.query(1, 2, 3, 4) == y {
+		a++
+	} else {
+		b++
+		k = 0
+	}
+	if reader.query(0, 2, 3, 4) == y {
+		a++
+	} else {
+		b++
+		k = 1
+	}
+	if reader.query(0, 1, 3, 4) == y {
+		a++
+	} else {
+		b++
+		k = 2
+	}
+	if a == b {
+		return -1
+	}
+	if a > b {
+		return 3
+	}
+	return k
+}
+```
+
+### Rust
+
+> 源码：[1538 Guess the Majority in a Hidden Array.rs](./1538%20Guess%20the%20Majority%20in%20a%20Hidden%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/guess-the-majority-in-a-hidden-array/description/
+
+struct ArrayReader {
+    nums: Vec<i32>,
+}
+
+impl ArrayReader {
+    fn new(nums: Vec<i32>) -> Self {
+        ArrayReader { nums }
+    }
+    fn query(&self, a: i32, b: i32, c: i32, d: i32) -> i32 {
+        let a = a as usize;
+        let b = b as usize;
+        let c = c as usize;
+        let d = d as usize;
+        let mut diff: i32 = 0;
+        for &i in &[a, b, c, d] {
+            if self.nums[i] == 1 {
+                diff += 1;
+            } else {
+                diff -= 1;
+            }
+        }
+        diff.abs()
+    }
+    fn length(&self) -> i32 {
+        self.nums.len() as i32
+    }
+}
+
+impl Solution {
+    pub fn get_majority(reader: &ArrayReader) -> i32 {
+        let n = reader.length() as usize;
+        let mut zero = 1;
+        let mut one = 0;
+        for i in 1..n {
+            let mut other = vec![];
+            for j in 1..n {
+                if j != i {
+                    other.push(j);
+                }
+                if other.len() == 3 {
+                    break;
+                }
+            }
+            let mut q1 = vec![0];
+            let mut q2 = vec![i as i32];
+            for j in other {
+                q1.push(j as i32);
+                q2.push(j as i32);
+            }
+            q2.sort_unstable();
+            if reader.query(q1[0], q1[1], q1[2], q1[3]) != reader.query(q2[0], q2[1], q2[2], q2[3])
+            {
+                one += 1;
+            } else {
+                zero += 1;
+            }
+            if one > n / 2 || zero > n / 2 {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1538](https://leetcode.cn/problems/guess-the-majority-in-a-hidden-array/description/) · [LeetCode #1538](https://leetcode.com/problems/guess-the-majority-in-a-hidden-array/description/)。

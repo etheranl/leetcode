@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-date-format/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-date-format/description/) · [源码文件](./1853%20Convert%20Date%20Format.sql)
+> [力扣中文题面](https://leetcode.cn/problems/convert-date-format/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-date-format/description/) | 源码：[SQL](./1853%20Convert%20Date%20Format.sql)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1853 Convert Date Format.sql](./1853%20Convert%20Date%20Format.sql)
 
 ```sql
@@ -94,5 +96,5 @@ SELECT DATE_FORMAT(day, '%W, %M %e, %Y') AS day FROM Days;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1853](https://leetcode.cn/problems/convert-date-format/description/) · [LeetCode #1853](https://leetcode.com/problems/convert-date-format/description/)。

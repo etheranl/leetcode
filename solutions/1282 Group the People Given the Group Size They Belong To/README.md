@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/group-the-people-given-the-group-size-they-belong-to/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/) · [源码文件](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.js)
+> [力扣中文题面](https://leetcode.cn/problems/group-the-people-given-the-group-size-they-belong-to/description/) · [LeetCode 英文题面](https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/) | 源码：[JavaScript](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.js) · [Go](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.go) · [Rust](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1282 Group the People Given the Group Size They Belong To.js](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.js)
 
 ```javascript
@@ -122,9 +124,65 @@ function groupThePeople(groupSizes) {
 }
 ```
 
+### Go
+
+> 源码：[1282 Group the People Given the Group Size They Belong To.go](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.go)
+
+```go
+// @desc see:https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/
+
+func groupThePeople(groupSizes []int) [][]int {
+	n := len(groupSizes)
+	g := make([][]int, n+1)
+	for i, v := range groupSizes {
+		g[v] = append(g[v], i)
+	}
+	ans := [][]int{}
+	for i, v := range g {
+		for j := 0; j < len(v); j += i {
+			ans = append(ans, v[j:j+i])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1282 Group the People Given the Group Size They Belong To.rs](./1282%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/
+
+impl Solution {
+    pub fn group_the_people(group_sizes: Vec<i32>) -> Vec<Vec<i32>> {
+        let n: usize = group_sizes.len();
+        let mut g: Vec<Vec<usize>> = vec![Vec::new(); n + 1];
+
+        for (i, &size) in group_sizes.iter().enumerate() {
+            g[size as usize].push(i);
+        }
+
+        let mut ans: Vec<Vec<i32>> = Vec::new();
+        for (i, v) in g.into_iter().enumerate() {
+            for j in (0..v.len()).step_by(i.max(1)) {
+                ans.push(
+                    v[j..(j + i).min(v.len())]
+                        .iter()
+                        .map(|&x| x as i32)
+                        .collect(),
+                );
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1282](https://leetcode.cn/problems/group-the-people-given-the-group-size-they-belong-to/description/) · [LeetCode #1282](https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/)。

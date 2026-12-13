@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/image-smoother/description/) · [LeetCode 英文题面](https://leetcode.com/problems/image-smoother/description/) · [源码文件](./661%20Image%20Smoother.js)
+> [力扣中文题面](https://leetcode.cn/problems/image-smoother/description/) · [LeetCode 英文题面](https://leetcode.com/problems/image-smoother/description/) | 源码：[JavaScript](./661%20Image%20Smoother.js) · [Go](./661%20Image%20Smoother.go) · [Rust](./661%20Image%20Smoother.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[661 Image Smoother.js](./661%20Image%20Smoother.js)
 
 ```javascript
@@ -140,9 +142,68 @@ function imageSmoother(img) {
 }
 ```
 
+### Go
+
+> 源码：[661 Image Smoother.go](./661%20Image%20Smoother.go)
+
+```go
+// @desc see:https://leetcode.com/problems/image-smoother/description/
+
+func imageSmoother(img [][]int) [][]int {
+	m, n := len(img), len(img[0])
+	ans := make([][]int, m)
+	for i, row := range img {
+		ans[i] = make([]int, n)
+		for j := range row {
+			s, cnt := 0, 0
+			for x := i - 1; x <= i+1; x++ {
+				for y := j - 1; y <= j+1; y++ {
+					if x >= 0 && x < m && y >= 0 && y < n {
+						cnt++
+						s += img[x][y]
+					}
+				}
+			}
+			ans[i][j] = s / cnt
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[661 Image Smoother.rs](./661%20Image%20Smoother.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/image-smoother/description/
+
+impl Solution {
+    pub fn image_smoother(img: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let m = img.len();
+        let n = img[0].len();
+        let mut ans = vec![vec![0; n]; m];
+        for i in 0..m {
+            for j in 0..n {
+                let mut s = 0;
+                let mut cnt = 0;
+                for x in i.saturating_sub(1)..=(i + 1).min(m - 1) {
+                    for y in j.saturating_sub(1)..=(j + 1).min(n - 1) {
+                        s += img[x][y];
+                        cnt += 1;
+                    }
+                }
+                ans[i][j] = s / cnt;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #661](https://leetcode.cn/problems/image-smoother/description/) · [LeetCode #661](https://leetcode.com/problems/image-smoother/description/)。

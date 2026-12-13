@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`队列`、`数组`、`前缀和`、`滑动窗口`、`单调队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-xor-with-bounded-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-xor-with-bounded-range/description/) · [源码文件](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-subarray-xor-with-bounded-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-subarray-xor-with-bounded-range/description/) | 源码：[JavaScript](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.js) · [Go](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.go) · [Rust](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3845 Maximum Subarray XOR with Bounded Range.js](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.js)
 
 ```javascript
@@ -169,9 +171,201 @@ var maxXor = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3845 Maximum Subarray XOR with Bounded Range.go](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-subarray-xor-with-bounded-range/description/
+
+type xorTrieNode struct {
+	children [2]*xorTrieNode
+	count    int
+}
+
+func updateTrie(root *xorTrieNode, value, delta int) {
+	cur := root
+	for bit := 14; bit >= 0; bit-- {
+		b := (value >> bit) & 1
+		if cur.children[b] == nil {
+			cur.children[b] = &xorTrieNode{}
+		}
+		cur = cur.children[b]
+		cur.count += delta
+	}
+}
+
+func getMaxXor(root *xorTrieNode, value int) int {
+	cur := root
+	ans := 0
+	for bit := 14; bit >= 0; bit-- {
+		b := (value >> bit) & 1
+		opp := 1 - b
+		if cur.children[opp] != nil && cur.children[opp].count > 0 {
+			ans |= 1 << bit
+			cur = cur.children[opp]
+		} else {
+			cur = cur.children[b]
+		}
+	}
+	return ans
+}
+
+func maxXor(nums []int, k int) int {
+	n := len(nums)
+	prefix := make([]int, n+1)
+	for i, x := range nums {
+		prefix[i+1] = prefix[i] ^ x
+	}
+	root := &xorTrieNode{}
+	maxq, minq := []int{}, []int{}
+	left, ans := 0, 0
+	updateTrie(root, prefix[0], 1)
+	for right, x := range nums {
+		for len(maxq) > 0 && nums[maxq[len(maxq)-1]] <= x {
+			maxq = maxq[:len(maxq)-1]
+		}
+		for len(minq) > 0 && nums[minq[len(minq)-1]] >= x {
+			minq = minq[:len(minq)-1]
+		}
+		maxq = append(maxq, right)
+		minq = append(minq, right)
+		for nums[maxq[0]]-nums[minq[0]] > k {
+			if maxq[0] == left {
+				maxq = maxq[1:]
+			}
+			if minq[0] == left {
+				minq = minq[1:]
+			}
+			updateTrie(root, prefix[left], -1)
+			left++
+		}
+		ans = max(ans, getMaxXor(root, prefix[right+1]))
+		updateTrie(root, prefix[right+1], 1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3845 Maximum Subarray XOR with Bounded Range.rs](./3845%20Maximum%20Subarray%20XOR%20with%20Bounded%20Range.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-subarray-xor-with-bounded-range/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_xor(nums: Vec<i32>, k: i32) -> i32 {
+        struct Trie {
+            ch: Vec<[usize; 2]>,
+            cnt: Vec<i32>,
+            max_bit: usize,
+        }
+
+        impl Trie {
+            fn new(max_bit: usize) -> Self {
+                Self {
+                    ch: vec![[0, 0]],
+                    cnt: vec![0],
+                    max_bit,
+                }
+            }
+
+            fn update(&mut self, val: i32, delta: i32) {
+                let mut cur = 0;
+                for bit in (0..=self.max_bit).rev() {
+                    let b = ((val >> bit) & 1) as usize;
+                    if self.ch[cur][b] == 0 {
+                        self.ch[cur][b] = self.ch.len();
+                        self.ch.push([0, 0]);
+                        self.cnt.push(0);
+                    }
+                    cur = self.ch[cur][b];
+                    self.cnt[cur] += delta;
+                }
+            }
+
+            fn query(&self, val: i32) -> i32 {
+                let mut cur = 0;
+                let mut ans = 0;
+                for bit in (0..=self.max_bit).rev() {
+                    let b = ((val >> bit) & 1) as usize;
+                    let opp = 1 - b;
+                    let nxt = self.ch[cur][opp];
+                    if nxt != 0 && self.cnt[nxt] > 0 {
+                        ans |= 1 << bit;
+                        cur = nxt;
+                    } else {
+                        cur = self.ch[cur][b];
+                    }
+                }
+                ans
+            }
+        }
+
+        let n = nums.len();
+        let mut prefix = vec![0i32; n + 1];
+        let mut or_all = 0u32;
+        for (i, &x) in nums.iter().enumerate() {
+            prefix[i + 1] = prefix[i] ^ x;
+            or_all |= x as u32;
+        }
+        let max_bit = (32 - or_all.leading_zeros() as usize)
+            .saturating_sub(1)
+            .max(14);
+
+        let mut trie = Trie::new(max_bit);
+        let mut maxq = VecDeque::new();
+        let mut minq = VecDeque::new();
+        let mut left = 0usize;
+        let mut ans = 0i32;
+
+        trie.update(prefix[0], 1);
+        for (right, &x) in nums.iter().enumerate() {
+            while let Some(&back) = maxq.back() {
+                if nums[back] <= x {
+                    maxq.pop_back();
+                } else {
+                    break;
+                }
+            }
+            while let Some(&back) = minq.back() {
+                if nums[back] >= x {
+                    minq.pop_back();
+                } else {
+                    break;
+                }
+            }
+            maxq.push_back(right);
+            minq.push_back(right);
+
+            while nums[*maxq.front().unwrap()] as i64 - nums[*minq.front().unwrap()] as i64
+                > k as i64
+            {
+                if *maxq.front().unwrap() == left {
+                    maxq.pop_front();
+                }
+                if *minq.front().unwrap() == left {
+                    minq.pop_front();
+                }
+                trie.update(prefix[left], -1);
+                left += 1;
+            }
+
+            ans = ans.max(trie.query(prefix[right + 1]));
+            trie.update(prefix[right + 1], 1);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3845](https://leetcode.cn/problems/maximum-subarray-xor-with-bounded-range/description/) · [LeetCode #3845](https://leetcode.com/problems/maximum-subarray-xor-with-bounded-range/description/)。

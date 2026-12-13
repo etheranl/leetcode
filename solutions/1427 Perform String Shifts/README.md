@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/perform-string-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perform-string-shifts/description/) · [源码文件](./1427%20Perform%20String%20Shifts.js)
+> [力扣中文题面](https://leetcode.cn/problems/perform-string-shifts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perform-string-shifts/description/) | 源码：[JavaScript](./1427%20Perform%20String%20Shifts.js) · [Go](./1427%20Perform%20String%20Shifts.go) · [Rust](./1427%20Perform%20String%20Shifts.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1427 Perform String Shifts.js](./1427%20Perform%20String%20Shifts.js)
 
 ```javascript
@@ -109,9 +111,65 @@ function stringShift(s, shift) {
 }
 ```
 
+### Go
+
+> 源码：[1427 Perform String Shifts.go](./1427%20Perform%20String%20Shifts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/perform-string-shifts/description/
+
+func stringShift(s string, shift [][]int) string {
+	x := 0
+	for _, e := range shift {
+		if e[0] == 0 {
+			e[1] = -e[1]
+		}
+		x += e[1]
+	}
+	n := len(s)
+	x = (x%n + n) % n
+	return s[n-x:] + s[:n-x]
+}
+```
+
+### Rust
+
+> 源码：[1427 Perform String Shifts.rs](./1427%20Perform%20String%20Shifts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/perform-string-shifts/description/
+
+impl Solution {
+    pub fn string_shift(s: String, shift: Vec<Vec<i32>>) -> String {
+        let v: Vec<char> = s.chars().collect();
+        let mut res = "".to_string();
+        let n = s.len();
+        let mut first = 0;
+        for x in shift {
+            let direction = x[0];
+            let amount = x[1];
+            if direction == 0 {
+                first += amount;
+            } else {
+                first -= amount;
+            }
+            if first < 0 {
+                first += n as i32;
+            }
+            first %= n as i32;
+        }
+        for i in 0..n {
+            res.push(v[(first as usize + i) % n]);
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1427](https://leetcode.cn/problems/perform-string-shifts/description/) · [LeetCode #1427](https://leetcode.com/problems/perform-string-shifts/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/user-activity-for-the-past-30-days-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/user-activity-for-the-past-30-days-ii/description/) · [源码文件](./1142%20User%20Activity%20for%20the%20Past%2030%20Days%20II.sql)
+> [力扣中文题面](https://leetcode.cn/problems/user-activity-for-the-past-30-days-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/user-activity-for-the-past-30-days-ii/description/) | 源码：[SQL](./1142%20User%20Activity%20for%20the%20Past%2030%20Days%20II.sql)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1142 User Activity for the Past 30 Days II.sql](./1142%20User%20Activity%20for%20the%20Past%2030%20Days%20II.sql)
 
 ```sql
@@ -112,5 +114,5 @@ FROM T;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1142](https://leetcode.cn/problems/user-activity-for-the-past-30-days-ii/description/) · [LeetCode #1142](https://leetcode.com/problems/user-activity-for-the-past-30-days-ii/description/)。

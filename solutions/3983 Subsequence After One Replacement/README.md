@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subsequence-after-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-after-one-replacement/description/) · [源码文件](./3983%20Subsequence%20After%20One%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/subsequence-after-one-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subsequence-after-one-replacement/description/) | 源码：[JavaScript](./3983%20Subsequence%20After%20One%20Replacement.js) · [Go](./3983%20Subsequence%20After%20One%20Replacement.go) · [Rust](./3983%20Subsequence%20After%20One%20Replacement.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3983 Subsequence After One Replacement.js](./3983%20Subsequence%20After%20One%20Replacement.js)
 
 ```javascript
@@ -159,9 +161,72 @@ function canMakeSubsequence(s, t) {
 }
 ```
 
+### Go
+
+> 源码：[3983 Subsequence After One Replacement.go](./3983%20Subsequence%20After%20One%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subsequence-after-one-replacement/description/
+
+func canMakeSubsequence(s string, t string) bool {
+	m, n := len(s), len(t)
+	i0, i1, j := 0, 0, 0
+
+	for i1 < m && j < n {
+		if s[i1] == t[j] {
+			i1++
+		}
+
+		if i1 < i0+1 {
+			i1 = i0 + 1
+		}
+
+		if s[i0] == t[j] {
+			i0++
+		}
+
+		j++
+	}
+
+	return i1 == m
+}
+```
+
+### Rust
+
+> 源码：[3983 Subsequence After One Replacement.rs](./3983%20Subsequence%20After%20One%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subsequence-after-one-replacement/description/
+
+impl Solution {
+    pub fn can_make_subsequence(s: String, t: String) -> bool {
+        let s = s.as_bytes();
+        let t = t.as_bytes();
+        let (m, n) = (s.len(), t.len());
+        let (mut i0, mut i1, mut j) = (0usize, 0usize, 0usize);
+
+        while i1 < m && j < n {
+            if s[i1] == t[j] {
+                i1 += 1;
+            }
+            if i1 < i0 + 1 {
+                i1 = i0 + 1;
+            }
+            if s[i0] == t[j] {
+                i0 += 1;
+            }
+            j += 1;
+        }
+
+        i1 == m
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3983](https://leetcode.cn/problems/subsequence-after-one-replacement/description/) · [LeetCode #3983](https://leetcode.com/problems/subsequence-after-one-replacement/description/)。

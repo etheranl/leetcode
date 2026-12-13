@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-value-of-the-rearranged-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-value-of-the-rearranged-number/description/) · [源码文件](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-value-of-the-rearranged-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-value-of-the-rearranged-number/description/) | 源码：[JavaScript](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.js) · [Go](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.go) · [Rust](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2165 Smallest Value of the Rearranged Number.js](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.js)
 
 ```javascript
@@ -143,9 +145,108 @@ var smallestNumber = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[2165 Smallest Value of the Rearranged Number.go](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-value-of-the-rearranged-number/description/
+
+func smallestNumber(num int64) (ans int64) {
+	neg := num < 0
+	num = max(num, -num)
+	cnt := make([]int, 10)
+
+	for num > 0 {
+		cnt[num%10]++
+		num /= 10
+	}
+
+	if neg {
+		for i := 9; i >= 0; i-- {
+			for cnt[i] > 0 {
+				ans = ans*10 + int64(i)
+				cnt[i]--
+			}
+		}
+		return -ans
+	}
+
+	if cnt[0] > 0 {
+		for i := 1; i < 10; i++ {
+			if cnt[i] > 0 {
+				cnt[i]--
+				ans = int64(i)
+				break
+			}
+		}
+	}
+
+	for i := 0; i < 10; i++ {
+		for cnt[i] > 0 {
+			ans = ans*10 + int64(i)
+			cnt[i]--
+		}
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2165 Smallest Value of the Rearranged Number.rs](./2165%20Smallest%20Value%20of%20the%20Rearranged%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-value-of-the-rearranged-number/description/
+
+impl Solution {
+    pub fn smallest_number(num: i64) -> i64 {
+        let mut neg = num < 0;
+        let mut num = num.abs();
+        let mut cnt = vec![0; 10];
+
+        while num > 0 {
+            cnt[(num % 10) as usize] += 1;
+            num /= 10;
+        }
+
+        let mut ans = 0;
+        if neg {
+            for i in (0..10).rev() {
+                while cnt[i] > 0 {
+                    ans = ans * 10 + i as i64;
+                    cnt[i] -= 1;
+                }
+            }
+            return -ans;
+        }
+
+        if cnt[0] > 0 {
+            for i in 1..10 {
+                if cnt[i] > 0 {
+                    cnt[i] -= 1;
+                    ans = i as i64;
+                    break;
+                }
+            }
+        }
+
+        for i in 0..10 {
+            while cnt[i] > 0 {
+                ans = ans * 10 + i as i64;
+                cnt[i] -= 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2165](https://leetcode.cn/problems/smallest-value-of-the-rearranged-number/description/) · [LeetCode #2165](https://leetcode.com/problems/smallest-value-of-the-rearranged-number/description/)。

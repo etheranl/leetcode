@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-transforms-into-another-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-transforms-into-another-string/description/) · [源码文件](./1153%20String%20Transforms%20Into%20Another%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-transforms-into-another-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-transforms-into-another-string/description/) | 源码：[JavaScript](./1153%20String%20Transforms%20Into%20Another%20String.js) · [Go](./1153%20String%20Transforms%20Into%20Another%20String.go) · [Rust](./1153%20String%20Transforms%20Into%20Another%20String.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1153 String Transforms Into Another String.js](./1153%20String%20Transforms%20Into%20Another%20String.js)
 
 ```javascript
@@ -121,9 +123,78 @@ function canConvert(str1, str2) {
 }
 ```
 
+### Go
+
+> 源码：[1153 String Transforms Into Another String.go](./1153%20String%20Transforms%20Into%20Another%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-transforms-into-another-string/description/
+
+func canConvert(str1 string, str2 string) bool {
+	if str1 == str2 {
+		return true
+	}
+	s := map[rune]bool{}
+	for _, c := range str2 {
+		s[c] = true
+		if len(s) == 26 {
+			return false
+		}
+	}
+	d := [26]int{}
+	for i, c := range str1 {
+		a, b := int(c-'a'), int(str2[i]-'a')
+		if d[a] == 0 {
+			d[a] = b + 1
+		} else if d[a] != b+1 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1153 String Transforms Into Another String.rs](./1153%20String%20Transforms%20Into%20Another%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-transforms-into-another-string/description/
+
+impl Solution {
+    pub fn can_convert(str1: String, str2: String) -> bool {
+        if str1 == str2 {
+            return true;
+        }
+        let mut seen = [false; 26];
+        let mut distinct = 0;
+        for b in str2.bytes() {
+            let idx = (b - b'a') as usize;
+            if !seen[idx] {
+                seen[idx] = true;
+                distinct += 1;
+                if distinct == 26 {
+                    return false;
+                }
+            }
+        }
+        let mut map = [None; 26];
+        for (a, b) in str1.bytes().zip(str2.bytes()) {
+            let idx = (a - b'a') as usize;
+            match map[idx] {
+                None => map[idx] = Some(b),
+                Some(prev) if prev != b => return false,
+                _ => {}
+            }
+        }
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1153](https://leetcode.cn/problems/string-transforms-into-another-string/description/) · [LeetCode #1153](https://leetcode.com/problems/string-transforms-into-another-string/description/)。

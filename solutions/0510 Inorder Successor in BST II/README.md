@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/inorder-successor-in-bst-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inorder-successor-in-bst-ii/description/) · [源码文件](./510%20Inorder%20Successor%20in%20BST%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/inorder-successor-in-bst-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/inorder-successor-in-bst-ii/description/) | 源码：[JavaScript](./510%20Inorder%20Successor%20in%20BST%20II.js) · [Go](./510%20Inorder%20Successor%20in%20BST%20II.go) · [Rust](./510%20Inorder%20Successor%20in%20BST%20II.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[510 Inorder Successor in BST II.js](./510%20Inorder%20Successor%20in%20BST%20II.js)
 
 ```javascript
@@ -139,9 +141,102 @@ var inorderSuccessor = function (node) {
 };
 ```
 
+### Go
+
+> 源码：[510 Inorder Successor in BST II.go](./510%20Inorder%20Successor%20in%20BST%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/inorder-successor-in-bst-ii/description/
+
+/**
+ * Definition for Node.
+ * type Node struct {
+ *     Val int
+ *     Left *Node
+ *     Right *Node
+ *     Parent *Node
+ * }
+ */
+
+func inorderSuccessor(node *Node) *Node {
+	if node.Right != nil {
+		node = node.Right
+		for node.Left != nil {
+			node = node.Left
+		}
+		return node
+	}
+	for node.Parent != nil && node == node.Parent.Right {
+		node = node.Parent
+	}
+	return node.Parent
+}
+```
+
+### Rust
+
+> 源码：[510 Inorder Successor in BST II.rs](./510%20Inorder%20Successor%20in%20BST%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/inorder-successor-in-bst-ii/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+    pub parent: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Self {
+            val,
+            left: None,
+            right: None,
+            parent: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn inorder_successor(
+        node: Option<Rc<RefCell<Node>>>,
+    ) -> Option<Rc<RefCell<Node>>> {
+        let mut cur = node?;
+        let right = cur.borrow().right.clone();
+        if let Some(mut r) = right {
+            loop {
+                let left = r.borrow().left.clone();
+                match left {
+                    Some(l) => r = l,
+                    None => return Some(r),
+                }
+            }
+        }
+        loop {
+            let parent = cur.borrow().parent.clone()?;
+            let is_right = parent
+                .borrow()
+                .right
+                .as_ref()
+                .is_some_and(|r| Rc::ptr_eq(r, &cur));
+            if !is_right {
+                return Some(parent);
+            }
+            cur = parent;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #510](https://leetcode.cn/problems/inorder-successor-in-bst-ii/description/) · [LeetCode #510](https://leetcode.com/problems/inorder-successor-in-bst-ii/description/)。

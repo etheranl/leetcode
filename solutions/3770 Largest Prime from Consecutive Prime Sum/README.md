@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-prime-from-consecutive-prime-sum/description/) · [源码文件](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-prime-from-consecutive-prime-sum/description/) | 源码：[JavaScript](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.js) · [Go](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.go) · [Rust](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3770 Largest Prime from Consecutive Prime Sum.js](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.js)
 
 ```javascript
@@ -146,9 +148,110 @@ function largestPrime(n) {
 function _sortedIndex(a, x) { let l = 0, r = a.length; while (l < r) { const m = (l + r) >>> 1; if (a[m] < x) l = m + 1; else r = m; } return l; }
 ```
 
+### Go
+
+> 源码：[3770 Largest Prime from Consecutive Prime Sum.go](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-prime-from-consecutive-prime-sum/description/
+
+const MX = 500000
+
+var (
+	isPrime = make([]bool, MX+1)
+	primes  []int
+	S       []int
+)
+
+func init() {
+	for i := range isPrime {
+		isPrime[i] = true
+	}
+	isPrime[0] = false
+	isPrime[1] = false
+
+	for i := 2; i <= MX; i++ {
+		if isPrime[i] {
+			primes = append(primes, i)
+			if i*i <= MX {
+				for j := i * i; j <= MX; j += i {
+					isPrime[j] = false
+				}
+			}
+		}
+	}
+
+	S = append(S, 0)
+	t := 0
+	for _, x := range primes {
+		t += x
+		if t > MX {
+			break
+		}
+		if isPrime[t] {
+			S = append(S, t)
+		}
+	}
+}
+
+func largestPrime(n int) int {
+	i := sort.SearchInts(S, n+1)
+	return S[i-1]
+}
+```
+
+### Rust
+
+> 源码：[3770 Largest Prime from Consecutive Prime Sum.rs](./3770%20Largest%20Prime%20from%20Consecutive%20Prime%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-prime-from-consecutive-prime-sum/description/
+
+impl Solution {
+    pub fn largest_prime(n: i32) -> i32 {
+        use std::sync::OnceLock;
+        static CONSEC_PRIMES: OnceLock<Vec<i32>> = OnceLock::new();
+        let s = CONSEC_PRIMES.get_or_init(|| {
+            const MX: usize = 500_000;
+            let mut is_prime = vec![true; MX + 1];
+            is_prime[0] = false;
+            is_prime[1] = false;
+            let mut primes = Vec::new();
+            for i in 2..=MX {
+                if is_prime[i] {
+                    primes.push(i);
+                    if i * i <= MX {
+                        let mut j = i * i;
+                        while j <= MX {
+                            is_prime[j] = false;
+                            j += i;
+                        }
+                    }
+                }
+            }
+            let mut res = vec![0i32];
+            let mut t = 0usize;
+            for p in primes {
+                t += p;
+                if t > MX {
+                    break;
+                }
+                if is_prime[t] {
+                    res.push(t as i32);
+                }
+            }
+            res
+        });
+
+        let idx = s.partition_point(|&x| x <= n);
+        s[idx - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3770](https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/description/) · [LeetCode #3770](https://leetcode.com/problems/largest-prime-from-consecutive-prime-sum/description/)。

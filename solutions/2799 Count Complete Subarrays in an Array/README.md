@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-complete-subarrays-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-subarrays-in-an-array/description/) · [源码文件](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-complete-subarrays-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-complete-subarrays-in-an-array/description/) | 源码：[JavaScript](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.js) · [Go](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.go) · [Rust](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2799 Count Complete Subarrays in an Array.js](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.js)
 
 ```javascript
@@ -125,9 +127,69 @@ function countCompleteSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2799 Count Complete Subarrays in an Array.go](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-complete-subarrays-in-an-array/description/
+
+func countCompleteSubarrays(nums []int) (ans int) {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	cnt := len(s)
+	for i := range nums {
+		s = map[int]bool{}
+		for _, x := range nums[i:] {
+			s[x] = true
+			if len(s) == cnt {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2799 Count Complete Subarrays in an Array.rs](./2799%20Count%20Complete%20Subarrays%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-complete-subarrays-in-an-array/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn count_complete_subarrays(nums: Vec<i32>) -> i32 {
+        let mut s = HashSet::new();
+        for &x in &nums {
+            s.insert(x);
+        }
+        let cnt = s.len();
+        let n = nums.len();
+        let mut ans = 0;
+
+        for i in 0..n {
+            s.clear();
+            for j in i..n {
+                s.insert(nums[j]);
+                if s.len() == cnt {
+                    ans += 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2799](https://leetcode.cn/problems/count-complete-subarrays-in-an-array/description/) · [LeetCode #2799](https://leetcode.com/problems/count-complete-subarrays-in-an-array/description/)。

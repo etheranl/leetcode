@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-completing-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-completing-word/description/) · [源码文件](./748%20Shortest%20Completing%20Word.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-completing-word/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-completing-word/description/) | 源码：[JavaScript](./748%20Shortest%20Completing%20Word.js) · [Go](./748%20Shortest%20Completing%20Word.go) · [Rust](./748%20Shortest%20Completing%20Word.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[748 Shortest Completing Word.js](./748%20Shortest%20Completing%20Word.js)
 
 ```javascript
@@ -144,9 +146,86 @@ function shortestCompletingWord(licensePlate, words) {
 }
 ```
 
+### Go
+
+> 源码：[748 Shortest Completing Word.go](./748%20Shortest%20Completing%20Word.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-completing-word/description/
+
+func shortestCompletingWord(licensePlate string, words []string) (ans string) {
+	cnt := [26]int{}
+	for _, c := range licensePlate {
+		if unicode.IsLetter(c) {
+			cnt[unicode.ToLower(c)-'a']++
+		}
+	}
+	for _, w := range words {
+		if len(ans) > 0 && len(ans) <= len(w) {
+			continue
+		}
+		t := [26]int{}
+		for _, c := range w {
+			t[c-'a']++
+		}
+		ok := true
+		for i, v := range cnt {
+			if t[i] < v {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans = w
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[748 Shortest Completing Word.rs](./748%20Shortest%20Completing%20Word.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-completing-word/description/
+
+impl Solution {
+    pub fn shortest_completing_word(license_plate: String, words: Vec<String>) -> String {
+        let mut cnt = vec![0; 26];
+        for c in license_plate.chars() {
+            if c.is_ascii_alphabetic() {
+                cnt[((c.to_ascii_lowercase() as u8) - b'a') as usize] += 1;
+            }
+        }
+        let mut ans = String::new();
+        for w in words {
+            if !ans.is_empty() && w.len() >= ans.len() {
+                continue;
+            }
+            let mut t = vec![0; 26];
+            for c in w.chars() {
+                t[((c as u8) - b'a') as usize] += 1;
+            }
+            let mut ok = true;
+            for i in 0..26 {
+                if t[i] < cnt[i] {
+                    ok = false;
+                    break;
+                }
+            }
+            if ok {
+                ans = w;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #748](https://leetcode.cn/problems/shortest-completing-word/description/) · [LeetCode #748](https://leetcode.com/problems/shortest-completing-word/description/)。

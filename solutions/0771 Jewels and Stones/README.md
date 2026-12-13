@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jewels-and-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jewels-and-stones/description/) · [源码文件](./771%20Jewels%20and%20Stones.js)
+> [力扣中文题面](https://leetcode.cn/problems/jewels-and-stones/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jewels-and-stones/description/) | 源码：[JavaScript](./771%20Jewels%20and%20Stones.js) · [Go](./771%20Jewels%20and%20Stones.go) · [Rust](./771%20Jewels%20and%20Stones.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[771 Jewels and Stones.js](./771%20Jewels%20and%20Stones.js)
 
 ```javascript
@@ -95,9 +97,50 @@ var numJewelsInStones = function (jewels, stones) {
 };
 ```
 
+### Go
+
+> 源码：[771 Jewels and Stones.go](./771%20Jewels%20and%20Stones.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jewels-and-stones/description/
+
+func numJewelsInStones(jewels string, stones string) (ans int) {
+	s := [128]int{}
+	for _, c := range jewels {
+		s[c] = 1
+	}
+	for _, c := range stones {
+		ans += s[c]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[771 Jewels and Stones.rs](./771%20Jewels%20and%20Stones.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jewels-and-stones/description/
+
+use std::collections::HashSet;
+impl Solution {
+    pub fn num_jewels_in_stones(jewels: String, stones: String) -> i32 {
+        let mut s = jewels.as_bytes().iter().collect::<HashSet<&u8>>();
+        let mut ans = 0;
+        for c in stones.as_bytes() {
+            if s.contains(c) {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #771](https://leetcode.cn/problems/jewels-and-stones/description/) · [LeetCode #771](https://leetcode.com/problems/jewels-and-stones/description/)。

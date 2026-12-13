@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`矩阵`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/) · [源码文件](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/) | 源码：[JavaScript](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.js) · [Go](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.go) · [Rust](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1439 Find the Kth Smallest Sum of a Matrix With Sorted Rows.js](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.js)
 
 ```javascript
@@ -128,9 +130,109 @@ function kthSmallest(mat, k) {
 }
 ```
 
+### Go
+
+> 源码：[1439 Find the Kth Smallest Sum of a Matrix With Sorted Rows.go](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/
+
+func kthSmallest(mat [][]int, k int) int {
+	pre := []int{0}
+	for _, row := range mat {
+		cur := []int{}
+		for _, a := range pre {
+			for _, b := range row {
+				cur = append(cur, a+b)
+			}
+		}
+		sort.Ints(cur)
+		pre = cur[:min(k, len(cur))]
+	}
+	return pre[k-1]
+}
+```
+
+### Rust
+
+> 源码：[1439 Find the Kth Smallest Sum of a Matrix With Sorted Rows.rs](./1439%20Find%20the%20Kth%20Smallest%20Sum%20of%20a%20Matrix%20With%20Sorted%20Rows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    sum: u32,
+    indices: [u8; 40],
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        u32::cmp(&other.sum, &self.sum)
+    }
+}
+
+impl Solution {
+    pub fn kth_smallest(mat: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mat = mat.as_slice();
+
+        assert!(mat.len() <= 40);
+
+        let mut item = Item {
+            sum: mat.iter().map(|row| row[0]).sum::<i32>().cast_unsigned(),
+            indices: [0; 40],
+        };
+
+        let mut queue = BinaryHeap::new();
+
+        for _ in 1..k.cast_unsigned() {
+            for (i, row) in mat.iter().map(Vec::as_slice).enumerate() {
+                let index = usize::from(item.indices[i]);
+
+                if let Some(&new_value) = row.get(index + 1) {
+                    item.indices[i] += 1;
+
+                    queue.push(Item {
+                        sum: (item.sum.cast_signed() - row[index] + new_value).cast_unsigned(),
+                        indices: item.indices,
+                    });
+
+                    item.indices[i] -= 1;
+                }
+
+                if index != 0 {
+                    break;
+                }
+            }
+
+            item = queue.pop().unwrap();
+        }
+
+        item.sum.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1439](https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/) · [LeetCode #1439](https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/description/)。

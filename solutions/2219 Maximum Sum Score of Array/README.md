@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-score-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-score-of-array/description/) · [源码文件](./2219%20Maximum%20Sum%20Score%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-score-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-score-of-array/description/) | 源码：[JavaScript](./2219%20Maximum%20Sum%20Score%20of%20Array.js) · [Go](./2219%20Maximum%20Sum%20Score%20of%20Array.go) · [Rust](./2219%20Maximum%20Sum%20Score%20of%20Array.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2219 Maximum Sum Score of Array.js](./2219%20Maximum%20Sum%20Score%20of%20Array.js)
 
 ```javascript
@@ -128,9 +130,53 @@ var maximumSumScore = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2219 Maximum Sum Score of Array.go](./2219%20Maximum%20Sum%20Score%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-score-of-array/description/
+
+func maximumSumScore(nums []int) int64 {
+	l, r := 0, 0
+	for _, x := range nums {
+		r += x
+	}
+	ans := math.MinInt64
+	for _, x := range nums {
+		l += x
+		ans = max(ans, max(l, r))
+		r -= x
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2219 Maximum Sum Score of Array.rs](./2219%20Maximum%20Sum%20Score%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-score-of-array/description/
+
+impl Solution {
+    pub fn maximum_sum_score(nums: Vec<i32>) -> i64 {
+        let mut l = 0;
+        let mut r: i64 = nums.iter().map(|&x| x as i64).sum();
+        let mut ans = std::i64::MIN;
+        for &x in &nums {
+            l += x as i64;
+            ans = ans.max(l).max(r);
+            r -= x as i64;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2219](https://leetcode.cn/problems/maximum-sum-score-of-array/description/) · [LeetCode #2219](https://leetcode.com/problems/maximum-sum-score-of-array/description/)。

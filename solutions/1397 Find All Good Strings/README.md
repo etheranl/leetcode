@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-good-strings/description/) · [源码文件](./1397%20Find%20All%20Good%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-good-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-good-strings/description/) | 源码：[JavaScript](./1397%20Find%20All%20Good%20Strings.js) · [Go](./1397%20Find%20All%20Good%20Strings.go) · [Rust](./1397%20Find%20All%20Good%20Strings.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1397 Find All Good Strings.js](./1397%20Find%20All%20Good%20Strings.js)
 
 ```javascript
@@ -157,10 +159,204 @@ var findGoodStrings = function(n, s1, s2, evil) {
 };
 ```
 
+### Go
+
+> 源码：[1397 Find All Good Strings.go](./1397%20Find%20All%20Good%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-good-strings/description/
+
+import "strings"
+
+func findGoodStrings(n int, s1 string, s2 string, evil string) int {
+	const mod int = 1e9 + 7
+	calcMaxMatchLengths := func(s string) []int {
+		n := len(s)
+		maxMatchLengths := make([]int, n)
+		cnt := 0
+		for i := 1; i < n; i++ {
+			b := s[i]
+			for cnt > 0 && s[cnt] != b {
+				cnt = maxMatchLengths[cnt-1]
+			}
+			if s[cnt] == b {
+				cnt++
+			}
+			maxMatchLengths[i] = cnt
+		}
+		return maxMatchLengths
+	}
+	maxMatchLengths := calcMaxMatchLengths(evil)
+
+	// <=s 的好字符串的数目
+	calc := func(s string) int {
+		dp := make([][]int, n)
+		for i := range dp {
+			dp[i] = make([]int, len(evil))
+			for j := range dp[i] {
+				dp[i][j] = -1
+			}
+		}
+		var f func(p, match int, isUpper bool) int
+		f = func(p, match int, isUpper bool) (cnt int) {
+			if match >= len(evil) {
+				return
+			}
+			if p >= n {
+				return 1
+			}
+			dv := &dp[p][match]
+			if !isUpper && *dv >= 0 {
+				return *dv
+			}
+			defer func() {
+				if !isUpper {
+					*dv = cnt
+				}
+			}()
+			up := byte('z')
+			if isUpper {
+				up = s[p]
+			}
+			for c := byte('a'); c <= up; c++ {
+				m := match
+				for m > 0 && evil[m] != c {
+					m = maxMatchLengths[m-1]
+				}
+				if evil[m] == c {
+					m++
+				}
+				cnt = (cnt + f(p+1, m, isUpper && c == up)) % mod
+			}
+			return
+		}
+		return f(0, 0, true)
+	}
+	ans := calc(s2) - calc(s1)
+	if !strings.Contains(s1, evil) {
+		ans++
+	}
+	return (ans%mod + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[1397 Find All Good Strings.rs](./1397%20Find%20All%20Good%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-good-strings/description/
+
+struct Context<'a> {
+    s: &'a [(u8, u8)],
+    evil: &'a [u8],
+    lookup_table: &'a [usize],
+    cache: Box<[u32]>,
+    plane_size: usize,
+}
+
+impl Solution {
+    fn build_lookup_table(s: &str) -> Box<[usize]> {
+        let s = s.as_bytes();
+        let mut result = vec![0; s.len()].into_boxed_slice();
+        let mut i = 1;
+        let mut matched = 0;
+
+        while let Some(&c) = s.get(i) {
+            loop {
+                if s[matched] == c {
+                    matched += 1;
+                    result[i] = matched;
+
+                    break;
+                } else if let Some(&next_matches) = result.get(matched.wrapping_sub(1)) {
+                    matched = next_matches;
+                } else {
+                    break;
+                }
+            }
+
+            i += 1;
+        }
+
+        result
+    }
+
+    fn helper(context: &mut Context, boundary: usize, i: usize, matched: usize) -> u32 {
+        if matched == context.evil.len() {
+            0
+        } else if let Some(&(low, high)) = context.s.get(i) {
+            let cache_index = context.plane_size * boundary + context.evil.len() * i + matched;
+            let mut candidate = context.cache[cache_index];
+
+            if candidate == u32::MAX {
+                let low = if boundary & 1 == 0 { b'a' } else { low };
+                let high = if boundary & 2 == 0 { b'z' } else { high };
+
+                candidate = 0;
+
+                for c in low..=high {
+                    let mut matched = matched;
+
+                    loop {
+                        if context.evil[matched] == c {
+                            matched += 1;
+
+                            break;
+                        } else if let Some(&next_matched) = context.lookup_table.get(matched.wrapping_sub(1)) {
+                            matched = next_matched;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    candidate += Self::helper(
+                        context,
+                        boundary & (usize::from(c == low) | (usize::from(c == high) << 1)),
+                        i + 1,
+                        matched,
+                    );
+
+                    candidate = candidate.checked_sub(1_000_000_007).unwrap_or(candidate);
+                }
+
+                context.cache[cache_index] = candidate;
+            }
+
+            candidate
+        } else {
+            1
+        }
+    }
+
+    pub fn find_good_strings(n: i32, s1: String, s2: String, evil: String) -> i32 {
+        let _ = n;
+        let s = s1.into_bytes().into_iter().zip(s2.into_bytes()).collect::<Box<_>>();
+        let lookup_table = Self::build_lookup_table(&evil);
+        let plane_size = evil.len() * s.len();
+
+        Self::helper(
+            &mut Context {
+                s: &s,
+                evil: evil.as_bytes(),
+                lookup_table: &lookup_table,
+                cache: vec![u32::MAX; plane_size * 4].into_boxed_slice(),
+                plane_size,
+            },
+            3,
+            0,
+            0,
+        ) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1397](https://leetcode.cn/problems/find-all-good-strings/description/) · [LeetCode #1397](https://leetcode.com/problems/find-all-good-strings/description/)。

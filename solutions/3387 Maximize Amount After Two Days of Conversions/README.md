@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-amount-after-two-days-of-conversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/description/) · [源码文件](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-amount-after-two-days-of-conversions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/description/) | 源码：[JavaScript](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.js) · [Go](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.go) · [Rust](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3387 Maximize Amount After Two Days of Conversions.js](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.js)
 
 ```javascript
@@ -198,9 +200,124 @@ function dfs(g, d, a, v) {
 }
 ```
 
+### Go
+
+> 源码：[3387 Maximize Amount After Two Days of Conversions.go](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/description/
+
+type Pair struct {
+	Key   string
+	Value float64
+}
+
+func maxAmount(initialCurrency string, pairs1 [][]string, rates1 []float64, pairs2 [][]string, rates2 []float64) (ans float64) {
+	d1 := build(pairs1, rates1, initialCurrency)
+	d2 := build(pairs2, rates2, initialCurrency)
+	for currency, rate := range d2 {
+		if val, found := d1[currency]; found {
+			ans = max(ans, val/rate)
+		}
+	}
+	return
+}
+
+func build(pairs [][]string, rates []float64, init string) map[string]float64 {
+	g := make(map[string][]Pair)
+	d := make(map[string]float64)
+
+	for i := 0; i < len(pairs); i++ {
+		a := pairs[i][0]
+		b := pairs[i][1]
+		r := rates[i]
+		g[a] = append(g[a], Pair{Key: b, Value: r})
+		g[b] = append(g[b], Pair{Key: a, Value: 1.0 / r})
+	}
+
+	dfs(g, d, init, 1.0)
+	return d
+}
+
+func dfs(g map[string][]Pair, d map[string]float64, a string, v float64) {
+	if _, found := d[a]; found {
+		return
+	}
+
+	d[a] = v
+	for _, pair := range g[a] {
+		b := pair.Key
+		r := pair.Value
+		if _, found := d[b]; !found {
+			dfs(g, d, b, v*r)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3387 Maximize Amount After Two Days of Conversions.rs](./3387%20Maximize%20Amount%20After%20Two%20Days%20of%20Conversions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_amount(
+        initial_currency: String,
+        pairs1: Vec<Vec<String>>,
+        rates1: Vec<f64>,
+        pairs2: Vec<Vec<String>>,
+        rates2: Vec<f64>,
+    ) -> f64 {
+        fn build(
+            pairs: &[Vec<String>],
+            rates: &[f64],
+            init: &str,
+        ) -> HashMap<String, f64> {
+            let mut g: HashMap<String, Vec<(String, f64)>> = HashMap::new();
+            for i in 0..pairs.len() {
+                let a = &pairs[i][0];
+                let b = &pairs[i][1];
+                let r = rates[i];
+                g.entry(a.clone()).or_default().push((b.clone(), r));
+                g.entry(b.clone()).or_default().push((a.clone(), 1.0 / r));
+            }
+            let mut d = HashMap::new();
+            let mut stack = vec![(init.to_string(), 1.0f64)];
+            d.insert(init.to_string(), 1.0f64);
+            while let Some((cur, val)) = stack.pop() {
+                if let Some(edges) = g.get(&cur) {
+                    for (nxt, r) in edges {
+                        if !d.contains_key(nxt) {
+                            let nv = val * r;
+                            d.insert(nxt.clone(), nv);
+                            stack.push((nxt.clone(), nv));
+                        }
+                    }
+                }
+            }
+            d
+        }
+
+        let d1 = build(&pairs1, &rates1, &initial_currency);
+        let d2 = build(&pairs2, &rates2, &initial_currency);
+        let mut ans = 0.0f64;
+        for (cur, r2) in &d2 {
+            if let Some(&r1) = d1.get(cur) {
+                ans = ans.max(r1 / r2);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3387](https://leetcode.cn/problems/maximize-amount-after-two-days-of-conversions/description/) · [LeetCode #3387](https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/description/)。

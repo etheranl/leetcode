@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`字符串`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-k-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-k-digits/description/) · [源码文件](./402%20Remove%20K%20Digits.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-k-digits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-k-digits/description/) | 源码：[JavaScript](./402%20Remove%20K%20Digits.js) · [Go](./402%20Remove%20K%20Digits.go) · [Rust](./402%20Remove%20K%20Digits.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[402 Remove K Digits.js](./402%20Remove%20K%20Digits.js)
 
 ```javascript
@@ -120,9 +122,93 @@ var removeKdigits = function (num, k) {
 };
 ```
 
+### Go
+
+> 源码：[402 Remove K Digits.go](./402%20Remove%20K%20Digits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-k-digits/description/
+
+func removeKdigits(num string, k int) string {
+	stk, remain := make([]byte, 0), len(num)-k
+	for i := 0; i < len(num); i++ {
+		n := len(stk)
+		for k > 0 && n > 0 && stk[n-1] > num[i] {
+			stk = stk[:n-1]
+			n, k = n-1, k-1
+		}
+		stk = append(stk, num[i])
+	}
+
+	for i := 0; i < len(stk) && i < remain; i++ {
+		if stk[i] != '0' {
+			return string(stk[i:remain])
+		}
+	}
+	return "0"
+}
+```
+
+### Rust
+
+> 源码：[402 Remove K Digits.rs](./402%20Remove%20K%20Digits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-k-digits/description/
+
+impl Solution {
+    pub fn remove_kdigits(num: String, k: i32) -> String {
+        let mut num = num;
+        let n = num.len();
+        let k = k as usize;
+
+        if k == n {
+            num.replace_range(.., "0");
+        } else {
+            let mut bytes = num.into_bytes();
+            let length = n - k;
+
+            let mut stack_top = bytes[..length]
+                .iter()
+                .zip(&bytes[1..])
+                .position(|(lhs, rhs)| lhs > rhs)
+                .unwrap_or(length);
+
+            let mut i = stack_top + 1;
+
+            while i - stack_top != k {
+                let start = i.saturating_sub(k);
+                let digit = bytes[i];
+                let insertion_point = start + bytes[start..stack_top].partition_point(|&d| d <= digit);
+
+                if insertion_point != length {
+                    bytes[insertion_point] = digit;
+                    stack_top = insertion_point + 1;
+                }
+
+                i += 1;
+            }
+
+            bytes.drain(stack_top..i);
+
+            if let Some(i) = bytes.iter().position(|&d| d != b'0') {
+                bytes.drain(..i);
+            } else {
+                bytes.truncate(1);
+            }
+
+            num = String::from_utf8(bytes).unwrap();
+        }
+
+        num
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #402](https://leetcode.cn/problems/remove-k-digits/description/) · [LeetCode #402](https://leetcode.com/problems/remove-k-digits/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/) · [源码文件](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/) | 源码：[JavaScript](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.js) · [Go](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.go) · [Rust](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1456 Maximum Number of Vowels in a Substring of Given Length.js](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.js)
 
 ```javascript
@@ -146,9 +148,69 @@ function maxVowels(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[1456 Maximum Number of Vowels in a Substring of Given Length.go](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/
+
+func maxVowels(s string, k int) int {
+	isVowel := func(c byte) bool {
+		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'
+	}
+	cnt := 0
+	for i := 0; i < k; i++ {
+		if isVowel(s[i]) {
+			cnt++
+		}
+	}
+	ans := cnt
+	for i := k; i < len(s); i++ {
+		if isVowel(s[i-k]) {
+			cnt--
+		}
+		if isVowel(s[i]) {
+			cnt++
+		}
+		ans = max(ans, cnt)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1456 Maximum Number of Vowels in a Substring of Given Length.rs](./1456%20Maximum%20Number%20of%20Vowels%20in%20a%20Substring%20of%20Given%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/
+
+impl Solution {
+    fn is_vowel(c: u8) -> bool {
+        matches!(c, b'a' | b'e' | b'i' | b'o' | b'u')
+    }
+
+    pub fn max_vowels(s: String, k: i32) -> i32 {
+        let (left, right) = s.as_bytes().split_at(k as _);
+        let mut count = left.iter().filter(|&&c| Self::is_vowel(c)).count();
+        let mut result = count;
+
+        for (old, &new) in s.bytes().zip(right) {
+            count -= usize::from(Self::is_vowel(old));
+            count += usize::from(Self::is_vowel(new));
+            result = result.max(count);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1456](https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/) · [LeetCode #1456](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/description/)。

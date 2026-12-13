@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`树状数组`、`线段树`、`数组`、`字符串`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/) · [源码文件](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/) | 源码：[JavaScript](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.js) · [Go](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.go) · [Rust](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3841 Palindromic Path Queries in a Tree.js](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.js)
 
 ```javascript
@@ -279,9 +281,309 @@ function palindromePath(n, edges, s, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3841 Palindromic Path Queries in a Tree.go](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/
+
+type BinaryIndexedTree struct {
+	n    int
+	tree []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n: n, tree: make([]int, n+1)}
+}
+
+func (b *BinaryIndexedTree) update(i, delta int) {
+	for i++; i <= b.n; i += i & -i {
+		b.tree[i] ^= delta
+	}
+}
+
+func (b *BinaryIndexedTree) query(i int) int {
+	res := 0
+	for ; i > 0; i -= i & -i {
+		res ^= b.tree[i]
+	}
+	return res
+}
+
+func palindromePath(n int, edges [][]int, s string, queries []string) []bool {
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+
+	parent := make([]int, n)
+	depth := make([]int, n)
+	tin := make([]int, n)
+	tout := make([]int, n)
+	timer := 0
+
+	var dfs func(int, int)
+	dfs = func(u, p int) {
+		if p == -1 {
+			parent[u] = 0
+		} else {
+			parent[u] = p
+		}
+		tin[u] = timer
+		timer++
+		for _, v := range g[u] {
+			if v != p {
+				depth[v] = depth[u] + 1
+				dfs(v, u)
+			}
+		}
+		tout[u] = timer
+	}
+	dfs(0, -1)
+
+	m := 1
+	for (1 << m) <= n {
+		m++
+	}
+	up := make([][]int, m)
+	up[0] = append([]int(nil), parent...)
+	for j := 1; j < m; j++ {
+		up[j] = make([]int, n)
+		for i := 0; i < n; i++ {
+			up[j][i] = up[j-1][up[j-1][i]]
+		}
+	}
+
+	bit := make([]int, n)
+	for i := 0; i < n; i++ {
+		bit[i] = 1 << (s[i] - 'a')
+	}
+
+	tree := NewBinaryIndexedTree(n)
+	for i := 0; i < n; i++ {
+		tree.update(tin[i], bit[i])
+		tree.update(tout[i], bit[i])
+	}
+
+	lca := func(u, v int) int {
+		if depth[u] < depth[v] {
+			u, v = v, u
+		}
+		d := depth[u] - depth[v]
+		for j := 0; d > 0; j++ {
+			if d&1 != 0 {
+				u = up[j][u]
+			}
+			d >>= 1
+		}
+		if u == v {
+			return u
+		}
+		for j := m - 1; j >= 0; j-- {
+			if up[j][u] != up[j][v] {
+				u = up[j][u]
+				v = up[j][v]
+			}
+		}
+		return parent[u]
+	}
+
+	ans := make([]bool, 0)
+	for _, q := range queries {
+		var op string
+		var u int
+		fmt.Sscanf(q, "%s %d", &op, &u)
+		if op == "update" {
+			var c string
+			fmt.Sscanf(q, "%s %d %s", &op, &u, &c)
+			y := 1 << (c[0] - 'a')
+			if bit[u] != y {
+				delta := bit[u] ^ y
+				tree.update(tin[u], delta)
+				tree.update(tout[u], delta)
+				bit[u] = y
+			}
+		} else {
+			var v int
+			fmt.Sscanf(q, "%s %d %d", &op, &u, &v)
+			w := lca(u, v)
+			mask := tree.query(tin[u]+1) ^ tree.query(tin[v]+1) ^ bit[w]
+			ans = append(ans, mask&(mask-1) == 0)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3841 Palindromic Path Queries in a Tree.rs](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    tree: Vec<i32>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            tree: vec![0; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut i: usize, delta: i32) {
+        i += 1;
+        while i <= self.n {
+            self.tree[i] ^= delta;
+            i += i & i.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut i: usize) -> i32 {
+        let mut res = 0;
+        while i > 0 {
+            res ^= self.tree[i];
+            i -= i & i.wrapping_neg();
+        }
+        res
+    }
+}
+
+impl Solution {
+    pub fn palindrome_path(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        s: String,
+        queries: Vec<String>,
+    ) -> Vec<bool> {
+        let n = n as usize;
+        let mut g = vec![vec![]; n];
+        for e in &edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        let mut parent = vec![0usize; n];
+        let mut depth = vec![0usize; n];
+        let mut tin = vec![0usize; n];
+        let mut tout = vec![0usize; n];
+        let mut timer = 0usize;
+
+        fn dfs(
+            u: usize,
+            p: usize,
+            g: &[Vec<usize>],
+            parent: &mut [usize],
+            depth: &mut [usize],
+            tin: &mut [usize],
+            tout: &mut [usize],
+            timer: &mut usize,
+        ) {
+            parent[u] = if p == usize::MAX { 0 } else { p };
+            tin[u] = *timer;
+            *timer += 1;
+            for &v in &g[u] {
+                if v != p {
+                    depth[v] = depth[u] + 1;
+                    dfs(v, u, g, parent, depth, tin, tout, timer);
+                }
+            }
+            tout[u] = *timer;
+        }
+        dfs(
+            0,
+            usize::MAX,
+            &g,
+            &mut parent,
+            &mut depth,
+            &mut tin,
+            &mut tout,
+            &mut timer,
+        );
+
+        let m = (32 - (n as u32).leading_zeros()) as usize;
+        let mut up = vec![vec![0usize; n]; m];
+        up[0].clone_from(&parent);
+        for j in 1..m {
+            for i in 0..n {
+                up[j][i] = up[j - 1][up[j - 1][i]];
+            }
+        }
+
+        let lca = |mut u: usize, mut v: usize| -> usize {
+            if depth[u] < depth[v] {
+                std::mem::swap(&mut u, &mut v);
+            }
+            let mut d = depth[u] - depth[v];
+            let mut j = 0;
+            while d > 0 {
+                if d & 1 == 1 {
+                    u = up[j][u];
+                }
+                d >>= 1;
+                j += 1;
+            }
+            if u == v {
+                return u;
+            }
+            for j in (0..m).rev() {
+                if up[j][u] != up[j][v] {
+                    u = up[j][u];
+                    v = up[j][v];
+                }
+            }
+            parent[u]
+        };
+
+        let bytes = s.as_bytes();
+        let mut bit = vec![0i32; n];
+        for i in 0..n {
+            bit[i] = 1 << (bytes[i] - b'a') as u32;
+        }
+
+        let mut tree = BinaryIndexedTree::new(n);
+        for i in 0..n {
+            tree.update(tin[i], bit[i]);
+            tree.update(tout[i], bit[i]);
+        }
+
+        let mut ans = Vec::new();
+        for q in &queries {
+            let parts: Vec<&str> = q.split(' ').collect();
+            let u: usize = parts[1].parse().unwrap();
+            if parts[0] == "update" {
+                let x = bit[u];
+                let y = 1 << (parts[2].as_bytes()[0] - b'a') as u32;
+                if x != y {
+                    let delta = x ^ y;
+                    tree.update(tin[u], delta);
+                    tree.update(tout[u], delta);
+                    bit[u] = y;
+                }
+            } else {
+                let v: usize = parts[2].parse().unwrap();
+                let w = lca(u, v);
+                let mask = tree.query(tin[u] + 1) ^ tree.query(tin[v] + 1) ^ bit[w];
+                ans.push(mask & (mask - 1) == 0);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3841](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/) · [LeetCode #3841](https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/)。

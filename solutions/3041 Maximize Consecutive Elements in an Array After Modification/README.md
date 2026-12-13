@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-consecutive-elements-in-an-array-after-modification/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-consecutive-elements-in-an-array-after-modification/description/) · [源码文件](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-consecutive-elements-in-an-array-after-modification/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-consecutive-elements-in-an-array-after-modification/description/) | 源码：[JavaScript](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.js) · [Go](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.go) · [Rust](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3041 Maximize Consecutive Elements in an Array After Modification.js](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.js)
 
 ```javascript
@@ -151,9 +153,74 @@ function maxSelectedElements(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3041 Maximize Consecutive Elements in an Array After Modification.go](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-consecutive-elements-in-an-array-after-modification/description/
+
+func maxSelectedElements(nums []int) int {
+	sort.Ints(nums)
+	ans, prev := 1, math.MinInt32
+	f0, f1 := 1, 1
+	for _, x := range nums {
+		if x == prev {
+			f1 = f0 + 1
+		} else if x == prev+1 {
+			f0++
+			f1++
+		} else if x == prev+2 {
+			f0 = f1 + 1
+			f1 = 1
+		} else {
+			f0, f1 = 1, 1
+		}
+		ans = max(ans, f0, f1)
+		prev = x
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3041 Maximize Consecutive Elements in an Array After Modification.rs](./3041%20Maximize%20Consecutive%20Elements%20in%20an%20Array%20After%20Modification.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-consecutive-elements-in-an-array-after-modification/description/
+
+impl Solution {
+    pub fn max_selected_elements(mut nums: Vec<i32>) -> i32 {
+        nums.sort_unstable();
+        let mut ans = 1;
+        let mut prev = i32::MIN;
+        let mut f0 = 1;
+        let mut f1 = 1;
+        for &x in &nums {
+            if x == prev {
+                f1 = f0 + 1;
+            } else if x == prev + 1 {
+                f0 += 1;
+                f1 += 1;
+            } else if x == prev + 2 {
+                f0 = f1 + 1;
+                f1 = 1;
+            } else {
+                f0 = 1;
+                f1 = 1;
+            }
+            ans = ans.max(f0).max(f1);
+            prev = x;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3041](https://leetcode.cn/problems/maximize-consecutive-elements-in-an-array-after-modification/description/) · [LeetCode #3041](https://leetcode.com/problems/maximize-consecutive-elements-in-an-array-after-modification/description/)。

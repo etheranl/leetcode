@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-divide-a-long-corridor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/description/) · [源码文件](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-divide-a-long-corridor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/description/) | 源码：[JavaScript](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.js) · [Go](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.go) · [Rust](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2147 Number of Ways to Divide a Long Corridor.js](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.js)
 
 ```javascript
@@ -170,9 +172,102 @@ function numberOfWays(corridor) {
 }
 ```
 
+### Go
+
+> 源码：[2147 Number of Ways to Divide a Long Corridor.go](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/description/
+
+func numberOfWays(corridor string) int {
+	n := len(corridor)
+	f := make([][3]int, n)
+	for i := range f {
+		f[i] = [3]int{-1, -1, -1}
+	}
+	const mod = 1e9 + 7
+	var dfs func(int, int) int
+	dfs = func(i, k int) int {
+		if i >= n {
+			if k == 2 {
+				return 1
+			}
+			return 0
+		}
+		if f[i][k] != -1 {
+			return f[i][k]
+		}
+		if corridor[i] == 'S' {
+			k++
+		}
+		if k > 2 {
+			return 0
+		}
+		f[i][k] = dfs(i+1, k)
+		if k == 2 {
+			f[i][k] = (f[i][k] + dfs(i+1, 0)) % mod
+		}
+		return f[i][k]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[2147 Number of Ways to Divide a Long Corridor.rs](./2147%20Number%20of%20Ways%20to%20Divide%20a%20Long%20Corridor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/description/
+
+impl Solution {
+    pub fn number_of_ways(corridor: String) -> i32 {
+        let n: usize = corridor.len();
+        let bytes = corridor.as_bytes();
+        let modv: i32 = 1_000_000_007;
+
+        let mut f = vec![vec![-1; 3]; n];
+
+        fn dfs(
+            i: usize,
+            k: usize,
+            n: usize,
+            bytes: &[u8],
+            f: &mut Vec<Vec<i32>>,
+            modv: i32,
+        ) -> i32 {
+            if i >= n {
+                return if k == 2 { 1 } else { 0 };
+            }
+            if f[i][k] != -1 {
+                return f[i][k];
+            }
+
+            let mut nk = k;
+            if bytes[i] == b'S' {
+                nk += 1;
+            }
+            if nk > 2 {
+                return 0;
+            }
+
+            let mut res = dfs(i + 1, nk, n, bytes, f, modv);
+            if nk == 2 {
+                res = (res + dfs(i + 1, 0, n, bytes, f, modv)) % modv;
+            }
+
+            f[i][k] = res;
+            res
+        }
+
+        dfs(0, 0, n, bytes, &mut f, modv)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2147](https://leetcode.cn/problems/number-of-ways-to-divide-a-long-corridor/description/) · [LeetCode #2147](https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/description/)。

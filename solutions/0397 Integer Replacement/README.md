@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`记忆化`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/integer-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-replacement/description/) · [源码文件](./397%20Integer%20Replacement.js)
+> [力扣中文题面](https://leetcode.cn/problems/integer-replacement/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-replacement/description/) | 源码：[JavaScript](./397%20Integer%20Replacement.js) · [Go](./397%20Integer%20Replacement.go) · [Rust](./397%20Integer%20Replacement.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[397 Integer Replacement.js](./397%20Integer%20Replacement.js)
 
 ```javascript
@@ -111,9 +113,67 @@ var integerReplacement = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[397 Integer Replacement.go](./397%20Integer%20Replacement.go)
+
+```go
+// @desc see:https://leetcode.com/problems/integer-replacement/description/
+
+func integerReplacement(n int) int {
+	ans := 0
+	for n != 1 {
+		if (n & 1) == 0 {
+			n >>= 1
+		} else if n != 3 && (n&3) == 3 {
+			n++
+		} else {
+			n--
+		}
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[397 Integer Replacement.rs](./397%20Integer%20Replacement.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/integer-replacement/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn helper(mut n: u32, cache: &mut HashMap<u32, u32>) -> u32 {
+        let base = n.trailing_zeros();
+
+        n >>= n.trailing_zeros();
+
+        if n < 4 {
+            base + n - 1
+        } else if let Some(&value) = cache.get(&n) {
+            base + value
+        } else {
+            let value = 1 + Self::helper(n - 1, cache).min(Self::helper(n + 1, cache));
+
+            cache.insert(n, value);
+
+            base + value
+        }
+    }
+
+    pub fn integer_replacement(n: i32) -> i32 {
+        Self::helper(n.cast_unsigned(), &mut HashMap::new()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #397](https://leetcode.cn/problems/integer-replacement/description/) · [LeetCode #397](https://leetcode.com/problems/integer-replacement/description/)。

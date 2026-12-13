@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cousins-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cousins-in-binary-tree/description/) · [源码文件](./993%20Cousins%20in%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/cousins-in-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cousins-in-binary-tree/description/) | 源码：[JavaScript](./993%20Cousins%20in%20Binary%20Tree.js) · [Go](./993%20Cousins%20in%20Binary%20Tree.go) · [Rust](./993%20Cousins%20in%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[993 Cousins in Binary Tree.js](./993%20Cousins%20in%20Binary%20Tree.js)
 
 ```javascript
@@ -161,9 +163,109 @@ function isCousins(root, x, y) {
 }
 ```
 
+### Go
+
+> 源码：[993 Cousins in Binary Tree.go](./993%20Cousins%20in%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cousins-in-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func isCousins(root *TreeNode, x int, y int) bool {
+	type pair struct{ node, parent *TreeNode }
+	var d1, d2 int
+	var p1, p2 *TreeNode
+	q := []pair{{root, nil}}
+	for depth := 0; len(q) > 0; depth++ {
+		for n := len(q); n > 0; n-- {
+			node, parent := q[0].node, q[0].parent
+			q = q[1:]
+			if node.Val == x {
+				d1, p1 = depth, parent
+			} else if node.Val == y {
+				d2, p2 = depth, parent
+			}
+			if node.Left != nil {
+				q = append(q, pair{node.Left, node})
+			}
+			if node.Right != nil {
+				q = append(q, pair{node.Right, node})
+			}
+		}
+	}
+	return d1 == d2 && p1 != p2
+}
+```
+
+### Rust
+
+> 源码：[993 Cousins in Binary Tree.rs](./993%20Cousins%20in%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cousins-in-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    fn find_node(
+        queue: &VecDeque<(Rc<RefCell<TreeNode>>, i32)>,
+        remaining: usize,
+        value: i32,
+        not_parent: i32,
+    ) -> bool {
+        for (node, parent) in queue.iter().take(remaining) {
+            if node.borrow().val == value {
+                return *parent != not_parent;
+            }
+        }
+
+        false
+    }
+
+    pub fn is_cousins(root: Option<Rc<RefCell<TreeNode>>>, x: i32, y: i32) -> bool {
+        let mut queue = VecDeque::from([(root.unwrap(), -1)]);
+
+        loop {
+            let mut remaining = queue.len();
+
+            while remaining != 0 {
+                let (node, parent) = queue.pop_front().unwrap();
+                let node = node.borrow();
+
+                remaining -= 1;
+
+                if node.val == x {
+                    return Self::find_node(&queue, remaining, y, parent);
+                } else if node.val == y {
+                    return Self::find_node(&queue, remaining, x, parent);
+                }
+
+                if let Some(left) = node.left.clone() {
+                    queue.push_back((left, node.val));
+                }
+
+                if let Some(right) = node.right.clone() {
+                    queue.push_back((right, node.val));
+                }
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #993](https://leetcode.cn/problems/cousins-in-binary-tree/description/) · [LeetCode #993](https://leetcode.com/problems/cousins-in-binary-tree/description/)。

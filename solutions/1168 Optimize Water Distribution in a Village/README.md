@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`Kruskal 算法`、`最小生成树`、`Prim 算法`、`堆（优先队列）`、`Boruvka 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/optimize-water-distribution-in-a-village/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimize-water-distribution-in-a-village/description/) · [源码文件](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.js)
+> [力扣中文题面](https://leetcode.cn/problems/optimize-water-distribution-in-a-village/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimize-water-distribution-in-a-village/description/) | 源码：[JavaScript](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.js) · [Go](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.go) · [Rust](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1168 Optimize Water Distribution in a Village.js](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.js)
 
 ```javascript
@@ -146,9 +148,118 @@ function minCostToSupplyWater(n, wells, pipes) {
 }
 ```
 
+### Go
+
+> 源码：[1168 Optimize Water Distribution in a Village.go](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.go)
+
+```go
+// @desc see:https://leetcode.com/problems/optimize-water-distribution-in-a-village/description/
+
+func minCostToSupplyWater(n int, wells []int, pipes [][]int) (ans int) {
+	for i, w := range wells {
+		pipes = append(pipes, []int{0, i + 1, w})
+	}
+	sort.Slice(pipes, func(i, j int) bool { return pipes[i][2] < pipes[j][2] })
+	p := make([]int, n+1)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	for _, x := range pipes {
+		pa, pb := find(x[0]), find(x[1])
+		if pa == pb {
+			continue
+		}
+		p[pa] = pb
+		ans += x[2]
+		n--
+		if n == 0 {
+			break
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1168 Optimize Water Distribution in a Village.rs](./1168%20Optimize%20Water%20Distribution%20in%20a%20Village.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/optimize-water-distribution-in-a-village/description/
+
+struct UnionFind {
+    p: Vec<usize>,
+    size: Vec<usize>,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        let p: Vec<usize> = (0..n).collect();
+        let size = vec![1; n];
+        UnionFind { p, size }
+    }
+
+    fn find(&mut self, x: usize) -> usize {
+        if self.p[x] != x {
+            self.p[x] = self.find(self.p[x]);
+        }
+        self.p[x]
+    }
+
+    fn union(&mut self, a: usize, b: usize) -> bool {
+        let pa = self.find(a);
+        let pb = self.find(b);
+        if pa == pb {
+            false
+        } else if self.size[pa] > self.size[pb] {
+            self.p[pb] = pa;
+            self.size[pa] += self.size[pb];
+            true
+        } else {
+            self.p[pa] = pb;
+            self.size[pb] += self.size[pa];
+            true
+        }
+    }
+}
+
+impl Solution {
+    pub fn min_cost_to_supply_water(n: i32, wells: Vec<i32>, pipes: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut pipes = pipes;
+        for i in 0..n {
+            pipes.push(vec![0, (i + 1) as i32, wells[i]]);
+        }
+        pipes.sort_by(|a, b| a[2].cmp(&b[2]));
+        let mut uf = UnionFind::new(n + 1);
+        let mut ans = 0;
+        for pipe in pipes {
+            let a = pipe[0] as usize;
+            let b = pipe[1] as usize;
+            let c = pipe[2];
+            if uf.union(a, b) {
+                ans += c;
+                if n == 0 {
+                    break;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1168](https://leetcode.cn/problems/optimize-water-distribution-in-a-village/description/) · [LeetCode #1168](https://leetcode.com/problems/optimize-water-distribution-in-a-village/description/)。

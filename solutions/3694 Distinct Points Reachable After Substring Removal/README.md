@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distinct-points-reachable-after-substring-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-points-reachable-after-substring-removal/description/) · [源码文件](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.js)
+> [力扣中文题面](https://leetcode.cn/problems/distinct-points-reachable-after-substring-removal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distinct-points-reachable-after-substring-removal/description/) | 源码：[JavaScript](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.js) · [Go](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.go) · [Rust](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3694 Distinct Points Reachable After Substring Removal.js](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.js)
 
 ```javascript
@@ -174,9 +176,85 @@ function distinctPoints(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3694 Distinct Points Reachable After Substring Removal.go](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distinct-points-reachable-after-substring-removal/description/
+
+func distinctPoints(s string, k int) int {
+	n := len(s)
+	f := make([]int, n+1)
+	g := make([]int, n+1)
+	x, y := 0, 0
+	for i := 1; i <= n; i++ {
+		c := s[i-1]
+		if c == 'U' {
+			y++
+		} else if c == 'D' {
+			y--
+		} else if c == 'L' {
+			x--
+		} else {
+			x++
+		}
+		f[i] = x
+		g[i] = y
+	}
+	st := make(map[int64]struct{})
+	for i := k; i <= n; i++ {
+		a := f[n] - (f[i] - f[i-k])
+		b := g[n] - (g[i] - g[i-k])
+		key := int64(a)*int64(n) + int64(b)
+		st[key] = struct{}{}
+	}
+	return len(st)
+}
+```
+
+### Rust
+
+> 源码：[3694 Distinct Points Reachable After Substring Removal.rs](./3694%20Distinct%20Points%20Reachable%20After%20Substring%20Removal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distinct-points-reachable-after-substring-removal/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn distinct_points(s: String, k: i32) -> i32 {
+        let n = s.len();
+        let mut f = vec![0; n + 1];
+        let mut g = vec![0; n + 1];
+        let mut x = 0;
+        let mut y = 0;
+        let bytes = s.as_bytes();
+        for i in 1..=n {
+            match bytes[i - 1] as char {
+                'U' => y += 1,
+                'D' => y -= 1,
+                'L' => x -= 1,
+                _ => x += 1,
+            }
+            f[i] = x;
+            g[i] = y;
+        }
+        let mut st = HashSet::new();
+        let k = k as usize;
+        for i in k..=n {
+            let a = f[n] - (f[i] - f[i - k]);
+            let b = g[n] - (g[i] - g[i - k]);
+            st.insert((a as i64) * (n as i64) + (b as i64));
+        }
+        st.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3694](https://leetcode.cn/problems/distinct-points-reachable-after-substring-removal/description/) · [LeetCode #3694](https://leetcode.com/problems/distinct-points-reachable-after-substring-removal/description/)。

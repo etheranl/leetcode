@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-collect-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-collect-elements/description/) · [源码文件](./2869%20Minimum%20Operations%20to%20Collect%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-collect-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-collect-elements/description/) | 源码：[JavaScript](./2869%20Minimum%20Operations%20to%20Collect%20Elements.js) · [Go](./2869%20Minimum%20Operations%20to%20Collect%20Elements.go) · [Rust](./2869%20Minimum%20Operations%20to%20Collect%20Elements.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2869 Minimum Operations to Collect Elements.js](./2869%20Minimum%20Operations%20to%20Collect%20Elements.js)
 
 ```javascript
@@ -118,9 +120,61 @@ function minOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2869 Minimum Operations to Collect Elements.go](./2869%20Minimum%20Operations%20to%20Collect%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-collect-elements/description/
+
+func minOperations(nums []int, k int) int {
+	isAdded := make([]bool, k)
+	count := 0
+	n := len(nums)
+	for i := n - 1; ; i-- {
+		if nums[i] > k || isAdded[nums[i]-1] {
+			continue
+		}
+		isAdded[nums[i]-1] = true
+		count++
+		if count == k {
+			return n - i
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2869 Minimum Operations to Collect Elements.rs](./2869%20Minimum%20Operations%20to%20Collect%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-collect-elements/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let target = (1 << (k.cast_unsigned() + 1)) - 2;
+        let mut state = 0_u64;
+        let mut result = 0;
+
+        for &num in nums.iter().rev() {
+            state |= 1 << num as u8;
+            result += 1;
+
+            if state & target == target {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2869](https://leetcode.cn/problems/minimum-operations-to-collect-elements/description/) · [LeetCode #2869](https://leetcode.com/problems/minimum-operations-to-collect-elements/description/)。

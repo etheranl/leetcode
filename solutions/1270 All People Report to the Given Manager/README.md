@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/all-people-report-to-the-given-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-people-report-to-the-given-manager/description/) · [源码文件](./1270%20All%20People%20Report%20to%20the%20Given%20Manager.sql)
+> [力扣中文题面](https://leetcode.cn/problems/all-people-report-to-the-given-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/all-people-report-to-the-given-manager/description/) | 源码：[SQL](./1270%20All%20People%20Report%20to%20the%20Given%20Manager.sql)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1270 All People Report to the Given Manager.sql](./1270%20All%20People%20Report%20to%20the%20Given%20Manager.sql)
 
 ```sql
@@ -120,5 +122,5 @@ WHERE e1.employee_id != 1 AND e3.manager_id = 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1270](https://leetcode.cn/problems/all-people-report-to-the-given-manager/description/) · [LeetCode #1270](https://leetcode.com/problems/all-people-report-to-the-given-manager/description/)。

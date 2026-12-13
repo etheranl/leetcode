@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/where-will-the-ball-fall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/where-will-the-ball-fall/description/) · [源码文件](./1706%20Where%20Will%20the%20Ball%20Fall.js)
+> [力扣中文题面](https://leetcode.cn/problems/where-will-the-ball-fall/description/) · [LeetCode 英文题面](https://leetcode.com/problems/where-will-the-ball-fall/description/) | 源码：[JavaScript](./1706%20Where%20Will%20the%20Ball%20Fall.js) · [Go](./1706%20Where%20Will%20the%20Ball%20Fall.go) · [Rust](./1706%20Where%20Will%20the%20Ball%20Fall.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1706 Where Will the Ball Fall.js](./1706%20Where%20Will%20the%20Ball%20Fall.js)
 
 ```javascript
@@ -159,9 +161,84 @@ var findBall = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[1706 Where Will the Ball Fall.go](./1706%20Where%20Will%20the%20Ball%20Fall.go)
+
+```go
+// @desc see:https://leetcode.com/problems/where-will-the-ball-fall/description/
+
+func findBall(grid [][]int) (ans []int) {
+	m, n := len(grid), len(grid[0])
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i == m {
+			return j
+		}
+		if j == 0 && grid[i][j] == -1 {
+			return -1
+		}
+		if j == n-1 && grid[i][j] == 1 {
+			return -1
+		}
+		if grid[i][j] == 1 && grid[i][j+1] == -1 {
+			return -1
+		}
+		if grid[i][j] == -1 && grid[i][j-1] == 1 {
+			return -1
+		}
+		if grid[i][j] == 1 {
+			return dfs(i+1, j+1)
+		}
+		return dfs(i+1, j-1)
+	}
+	for j := 0; j < n; j++ {
+		ans = append(ans, dfs(0, j))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1706 Where Will the Ball Fall.rs](./1706%20Where%20Will%20the%20Ball%20Fall.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/where-will-the-ball-fall/description/
+
+impl Solution {
+    fn dfs(grid: &Vec<Vec<i32>>, i: usize, j: usize) -> i32 {
+        if i == grid.len() {
+            return j as i32;
+        }
+        if grid[i][j] == 1 {
+            if j == grid[0].len() - 1 || grid[i][j + 1] == -1 {
+                return -1;
+            }
+            Self::dfs(grid, i + 1, j + 1)
+        } else {
+            if j == 0 || grid[i][j - 1] == 1 {
+                return -1;
+            }
+            Self::dfs(grid, i + 1, j - 1)
+        }
+    }
+
+    pub fn find_ball(grid: Vec<Vec<i32>>) -> Vec<i32> {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut ans = vec![0; n];
+        for i in 0..n {
+            ans[i] = Self::dfs(&grid, 0, i);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1706](https://leetcode.cn/problems/where-will-the-ball-fall/description/) · [LeetCode #1706](https://leetcode.com/problems/where-will-the-ball-fall/description/)。

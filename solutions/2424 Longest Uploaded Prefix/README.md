@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`设计`、`树状数组`、`线段树`、`哈希表`、`二分查找`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-uploaded-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uploaded-prefix/description/) · [源码文件](./2424%20Longest%20Uploaded%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-uploaded-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uploaded-prefix/description/) | 源码：[JavaScript](./2424%20Longest%20Uploaded%20Prefix.js) · [Go](./2424%20Longest%20Uploaded%20Prefix.go) · [Rust](./2424%20Longest%20Uploaded%20Prefix.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2424 Longest Uploaded Prefix.js](./2424%20Longest%20Uploaded%20Prefix.js)
 
 ```javascript
@@ -131,9 +133,86 @@ LUPrefix.prototype.longest = function() {
 };
 ```
 
+### Go
+
+> 源码：[2424 Longest Uploaded Prefix.go](./2424%20Longest%20Uploaded%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-uploaded-prefix/description/
+
+type LUPrefix struct {
+	r int
+	s []bool
+}
+
+func Constructor(n int) LUPrefix {
+	return LUPrefix{0, make([]bool, n+1)}
+}
+
+func (this *LUPrefix) Upload(video int) {
+	this.s[video] = true
+	for this.r+1 < len(this.s) && this.s[this.r+1] {
+		this.r++
+	}
+}
+
+func (this *LUPrefix) Longest() int {
+	return this.r
+}
+
+/**
+ * Your LUPrefix object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * obj.Upload(video);
+ * param_2 := obj.Longest();
+ */
+```
+
+### Rust
+
+> 源码：[2424 Longest Uploaded Prefix.rs](./2424%20Longest%20Uploaded%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-uploaded-prefix/description/
+
+pub struct LUPrefix {
+    states: Box<[i32]>,
+}
+
+impl LUPrefix {
+    fn new(n: i32) -> Self {
+        Self {
+            states: vec![0; n.cast_unsigned() as usize].into_boxed_slice(),
+        }
+    }
+
+    fn upload(&mut self, video: i32) {
+        let video = video.cast_unsigned() as usize;
+
+        let (start, end) = match (
+            self.states.get(video.wrapping_sub(2)).filter(|&&x| x != 0),
+            self.states.get(video).filter(|&&x| x != 0),
+        ) {
+            (None, None) => (video, video),
+            (None, Some(&end)) => (video, end as usize),
+            (Some(&start), None) => (start as usize, video),
+            (Some(&start), Some(&end)) => (start as usize, end as usize),
+        };
+
+        self.states[start - 1] = end as _;
+        self.states[end - 1] = start as _;
+    }
+
+    fn longest(&self) -> i32 {
+        self.states[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2424](https://leetcode.cn/problems/longest-uploaded-prefix/description/) · [LeetCode #2424](https://leetcode.com/problems/longest-uploaded-prefix/description/)。

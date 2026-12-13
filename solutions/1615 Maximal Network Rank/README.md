@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximal-network-rank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-network-rank/description/) · [源码文件](./1615%20Maximal%20Network%20Rank.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximal-network-rank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximal-network-rank/description/) | 源码：[JavaScript](./1615%20Maximal%20Network%20Rank.js) · [Go](./1615%20Maximal%20Network%20Rank.go) · [Rust](./1615%20Maximal%20Network%20Rank.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1615 Maximal Network Rank.js](./1615%20Maximal%20Network%20Rank.js)
 
 ```javascript
@@ -141,9 +143,102 @@ function maximalNetworkRank(n, roads) {
 }
 ```
 
+### Go
+
+> 源码：[1615 Maximal Network Rank.go](./1615%20Maximal%20Network%20Rank.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximal-network-rank/description/
+
+func maximalNetworkRank(n int, roads [][]int) (ans int) {
+	g := make([][]int, n)
+	cnt := make([]int, n)
+	for i := range g {
+		g[i] = make([]int, n)
+	}
+	for _, r := range roads {
+		a, b := r[0], r[1]
+		g[a][b], g[b][a] = 1, 1
+		cnt[a]++
+		cnt[b]++
+	}
+	for a := 0; a < n; a++ {
+		for b := a + 1; b < n; b++ {
+			ans = max(ans, cnt[a]+cnt[b]-g[a][b])
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1615 Maximal Network Rank.rs](./1615%20Maximal%20Network%20Rank.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximal-network-rank/description/
+
+struct BitSet(Box<[u8]>);
+
+impl BitSet {
+    fn new(n: usize) -> Self {
+        Self(vec![0; n.div_ceil(8)].into_boxed_slice())
+    }
+
+    fn get(&self, index: usize) -> bool {
+        self.0[index / 8] & (1 << (index % 8)) != 0
+    }
+
+    fn set(&mut self, index: usize) {
+        self.0[index / 8] |= 1 << (index % 8);
+    }
+}
+
+impl Solution {
+    pub fn maximal_network_rank(n: i32, roads: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut degrees = vec![0_u8; n].into_boxed_slice();
+        let mut connected = BitSet::new(n * n);
+
+        for road in roads {
+            let [from, to] = road.try_into().ok().unwrap();
+            let from = from.cast_unsigned() as usize;
+            let to = to.cast_unsigned() as usize;
+
+            degrees[from] += 1;
+            degrees[to] += 1;
+
+            let (from, to) = if to < from { (to, from) } else { (from, to) };
+
+            connected.set(n * from + to);
+        }
+
+        let mut result = 0;
+
+        for (from, &from_degree) in degrees.iter().enumerate() {
+            let base_index = n * from;
+            let mut to = from;
+
+            loop {
+                to += 1;
+
+                if let Some(&to_degree) = degrees.get(to) {
+                    result = result.max(from_degree + to_degree - u8::from(connected.get(base_index + to)));
+                } else {
+                    break;
+                }
+            }
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1615](https://leetcode.cn/problems/maximal-network-rank/description/) · [LeetCode #1615](https://leetcode.com/problems/maximal-network-rank/description/)。

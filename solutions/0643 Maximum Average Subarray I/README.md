@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subarray-i/description/) · [源码文件](./643%20Maximum%20Average%20Subarray%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-average-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-average-subarray-i/description/) | 源码：[JavaScript](./643%20Maximum%20Average%20Subarray%20I.js) · [Go](./643%20Maximum%20Average%20Subarray%20I.go) · [Rust](./643%20Maximum%20Average%20Subarray%20I.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[643 Maximum Average Subarray I.js](./643%20Maximum%20Average%20Subarray%20I.js)
 
 ```javascript
@@ -107,9 +109,52 @@ function findMaxAverage(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[643 Maximum Average Subarray I.go](./643%20Maximum%20Average%20Subarray%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-average-subarray-i/description/
+
+func findMaxAverage(nums []int, k int) float64 {
+	s := 0
+	for _, x := range nums[:k] {
+		s += x
+	}
+	ans := s
+	for i := k; i < len(nums); i++ {
+		s += nums[i] - nums[i-k]
+		ans = max(ans, s)
+	}
+	return float64(ans) / float64(k)
+}
+```
+
+### Rust
+
+> 源码：[643 Maximum Average Subarray I.rs](./643%20Maximum%20Average%20Subarray%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-average-subarray-i/description/
+
+impl Solution {
+    pub fn find_max_average(nums: Vec<i32>, k: i32) -> f64 {
+        let k = k as usize;
+        let n = nums.len();
+        let mut s = nums.iter().take(k).sum::<i32>();
+        let mut ans = s;
+        for i in k..n {
+            s += nums[i] - nums[i - k];
+            ans = ans.max(s);
+        }
+        f64::from(ans) / f64::from(k as i32)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #643](https://leetcode.cn/problems/maximum-average-subarray-i/description/) · [LeetCode #643](https://leetcode.com/problems/maximum-average-subarray-i/description/)。

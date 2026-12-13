@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`分治`、`矩阵`、`前缀和`、`快速选择`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/description/) · [源码文件](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/description/) | 源码：[JavaScript](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.js) · [Go](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.go) · [Rust](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1738 Find Kth Largest XOR Coordinate Value.js](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.js)
 
 ```javascript
@@ -155,9 +157,84 @@ function kthLargestValue(matrix, k) {
 }
 ```
 
+### Go
+
+> 源码：[1738 Find Kth Largest XOR Coordinate Value.go](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/description/
+
+func kthLargestValue(matrix [][]int, k int) int {
+	m, n := len(matrix), len(matrix[0])
+	s := make([][]int, m+1)
+	for i := range s {
+		s[i] = make([]int, n+1)
+	}
+	var ans []int
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			s[i+1][j+1] = s[i+1][j] ^ s[i][j+1] ^ s[i][j] ^ matrix[i][j]
+			ans = append(ans, s[i+1][j+1])
+		}
+	}
+	sort.Ints(ans)
+	return ans[len(ans)-k]
+}
+```
+
+### Rust
+
+> 源码：[1738 Find Kth Largest XOR Coordinate Value.rs](./1738%20Find%20Kth%20Largest%20XOR%20Coordinate%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn kth_largest_value(matrix: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut matrix = matrix;
+        let rows = matrix.len();
+        let columns = matrix.first().map_or(0, Vec::len);
+        let mut values = Vec::with_capacity(columns * rows);
+        let mut iter = matrix.iter_mut().map(Vec::as_mut_slice);
+        let mut top_row = iter.next().unwrap();
+        let mut xor = 0;
+
+        for value in &mut *top_row {
+            xor ^= *value;
+            *value = xor;
+
+            values.push(xor);
+        }
+
+        for row in iter {
+            let mut top_left = 0;
+            let mut left = 0;
+
+            for (value, top) in row.iter_mut().zip(top_row) {
+                *value ^= top_left ^ *top ^ left;
+
+                top_left = *top;
+                left = *value;
+
+                values.push(*value);
+            }
+
+            top_row = row;
+        }
+
+        *values
+            .select_nth_unstable_by_key(k.cast_unsigned() as usize - 1, |&x| Reverse(x))
+            .1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1738](https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/description/) · [LeetCode #1738](https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/description/)。

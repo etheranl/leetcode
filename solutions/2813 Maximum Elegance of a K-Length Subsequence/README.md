@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`哈希表`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-elegance-of-a-k-length-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/description/) · [源码文件](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-elegance-of-a-k-length-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/description/) | 源码：[JavaScript](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.js) · [Go](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.go) · [Rust](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2813 Maximum Elegance of a K-Length Subsequence.js](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.js)
 
 ```javascript
@@ -155,9 +157,91 @@ function findMaximumElegance(items, k) {
 }
 ```
 
+### Go
+
+> 源码：[2813 Maximum Elegance of a K-Length Subsequence.go](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/description/
+
+func findMaximumElegance(items [][]int, k int) int64 {
+	sort.Slice(items, func(i, j int) bool { return items[i][0] > items[j][0] })
+	tot := 0
+	vis := map[int]bool{}
+	dup := []int{}
+	for _, item := range items[:k] {
+		p, c := item[0], item[1]
+		tot += p
+		if vis[c] {
+			dup = append(dup, p)
+		} else {
+			vis[c] = true
+		}
+	}
+	ans := tot + len(vis)*len(vis)
+	for _, item := range items[k:] {
+		p, c := item[0], item[1]
+		if vis[c] || len(dup) == 0 {
+			continue
+		}
+		vis[c] = true
+		tot += p - dup[len(dup)-1]
+		dup = dup[:len(dup)-1]
+		ans = max(ans, tot+len(vis)*len(vis))
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2813 Maximum Elegance of a K-Length Subsequence.rs](./2813%20Maximum%20Elegance%20of%20a%20K-Length%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn find_maximum_elegance(mut items: Vec<Vec<i32>>, k: i32) -> i64 {
+        let k = k as usize;
+        items.sort_unstable_by(|a, b| b[0].cmp(&a[0]));
+        let mut tot = 0i64;
+        let mut vis = HashSet::new();
+        let mut dup = Vec::new();
+        for item in &items[..k] {
+            let p = item[0] as i64;
+            let c = item[1];
+            tot += p;
+            if !vis.insert(c) {
+                dup.push(p);
+            }
+        }
+        let d = vis.len() as i64;
+        let mut ans = tot + d * d;
+        for item in &items[k..] {
+            let p = item[0] as i64;
+            let c = item[1];
+            if vis.contains(&c) {
+                continue;
+            }
+            if let Some(old) = dup.pop() {
+                vis.insert(c);
+                tot += p - old;
+                let d = vis.len() as i64;
+                ans = ans.max(tot + d * d);
+            } else {
+                break;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2813](https://leetcode.cn/problems/maximum-elegance-of-a-k-length-subsequence/description/) · [LeetCode #2813](https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/description/)。

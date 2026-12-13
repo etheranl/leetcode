@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-beauty-of-all-substrings/description/) · [源码文件](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-beauty-of-all-substrings/description/) | 源码：[JavaScript](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.js) · [Go](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.go) · [Rust](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1781 Sum of Beauty of All Substrings.js](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.js)
 
 ```javascript
@@ -106,9 +108,72 @@ var beautySum = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1781 Sum of Beauty of All Substrings.go](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-beauty-of-all-substrings/description/
+
+func beautySum(s string) (ans int) {
+	for i := range s {
+		cnt := [26]int{}
+		for j := i; j < len(s); j++ {
+			cnt[s[j]-'a']++
+			mi, mx := 1000, 0
+			for _, v := range cnt {
+				if v > 0 {
+					if mi > v {
+						mi = v
+					}
+					if mx < v {
+						mx = v
+					}
+				}
+			}
+			ans += mx - mi
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1781 Sum of Beauty of All Substrings.rs](./1781%20Sum%20of%20Beauty%20of%20All%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-beauty-of-all-substrings/description/
+
+impl Solution {
+    pub fn beauty_sum(s: String) -> i32 {
+        let mut ans = 0;
+        let n = s.len();
+        let s: Vec<char> = s.chars().collect();
+
+        for i in 0..n {
+            let mut cnt = vec![0; 26];
+            for j in i..n {
+                cnt[s[j] as usize - 'a' as usize] += 1;
+                let mut mi = 1000;
+                let mut mx = 0;
+                for &v in &cnt {
+                    if v > 0 {
+                        mi = mi.min(v);
+                        mx = mx.max(v);
+                    }
+                }
+                ans += mx - mi;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1781](https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/description/) · [LeetCode #1781](https://leetcode.com/problems/sum-of-beauty-of-all-substrings/description/)。

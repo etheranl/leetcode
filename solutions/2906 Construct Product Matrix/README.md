@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-product-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-product-matrix/description/) · [源码文件](./2906%20Construct%20Product%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-product-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-product-matrix/description/) | 源码：[JavaScript](./2906%20Construct%20Product%20Matrix.js) · [Go](./2906%20Construct%20Product%20Matrix.go) · [Rust](./2906%20Construct%20Product%20Matrix.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2906 Construct Product Matrix.js](./2906%20Construct%20Product%20Matrix.js)
 
 ```javascript
@@ -136,9 +138,77 @@ var constructProductMatrix = function (grid) {
 };
 ```
 
+### Go
+
+> 源码：[2906 Construct Product Matrix.go](./2906%20Construct%20Product%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-product-matrix/description/
+
+func constructProductMatrix(grid [][]int) [][]int {
+	const mod int = 12345
+	n, m := len(grid), len(grid[0])
+	p := make([][]int, n)
+	for i := range p {
+		p[i] = make([]int, m)
+	}
+	suf := 1
+	for i := n - 1; i >= 0; i-- {
+		for j := m - 1; j >= 0; j-- {
+			p[i][j] = suf
+			suf = suf * grid[i][j] % mod
+		}
+	}
+	pre := 1
+	for i := 0; i < n; i++ {
+		for j := 0; j < m; j++ {
+			p[i][j] = p[i][j] * pre % mod
+			pre = pre * grid[i][j] % mod
+		}
+	}
+	return p
+}
+```
+
+### Rust
+
+> 源码：[2906 Construct Product Matrix.rs](./2906%20Construct%20Product%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-product-matrix/description/
+
+impl Solution {
+    pub fn construct_product_matrix(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let modulo: i32 = 12345;
+        let n = grid.len();
+        let m = grid[0].len();
+        let mut p: Vec<Vec<i32>> = vec![vec![0; m]; n];
+        let mut suf = 1;
+
+        for i in (0..n).rev() {
+            for j in (0..m).rev() {
+                p[i][j] = suf;
+                suf = (((suf as i64) * (grid[i][j] as i64)) % (modulo as i64)) as i32;
+            }
+        }
+
+        let mut pre = 1;
+
+        for i in 0..n {
+            for j in 0..m {
+                p[i][j] = (((p[i][j] as i64) * (pre as i64)) % (modulo as i64)) as i32;
+                pre = (((pre as i64) * (grid[i][j] as i64)) % (modulo as i64)) as i32;
+            }
+        }
+
+        p
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2906](https://leetcode.cn/problems/construct-product-matrix/description/) · [LeetCode #2906](https://leetcode.com/problems/construct-product-matrix/description/)。

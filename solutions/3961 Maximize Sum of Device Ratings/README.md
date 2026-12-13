@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-device-ratings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-device-ratings/description/) · [源码文件](./3961%20Maximize%20Sum%20of%20Device%20Ratings.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-sum-of-device-ratings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-sum-of-device-ratings/description/) | 源码：[JavaScript](./3961%20Maximize%20Sum%20of%20Device%20Ratings.js) · [Go](./3961%20Maximize%20Sum%20of%20Device%20Ratings.go) · [Rust](./3961%20Maximize%20Sum%20of%20Device%20Ratings.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3961 Maximize Sum of Device Ratings.js](./3961%20Maximize%20Sum%20of%20Device%20Ratings.js)
 
 ```javascript
@@ -179,9 +181,71 @@ function maxRatings(units) {
 }
 ```
 
+### Go
+
+> 源码：[3961 Maximize Sum of Device Ratings.go](./3961%20Maximize%20Sum%20of%20Device%20Ratings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-sum-of-device-ratings/description/
+
+func maxRatings(units [][]int) int64 {
+	n := len(units[0])
+	if n == 1 {
+		var ans int64
+		for _, x := range units {
+			ans += int64(x[0])
+		}
+		return ans
+	}
+
+	var ans int64
+	mn, mn2 := int(^uint(0)>>1), int(^uint(0)>>1)
+
+	for _, x := range units {
+		sort.Ints(x)
+		ans += int64(x[1])
+		if x[1] < mn2 {
+			mn2 = x[1]
+		}
+		if x[0] < mn {
+			mn = x[0]
+		}
+	}
+
+	return ans - int64(mn2-mn)
+}
+```
+
+### Rust
+
+> 源码：[3961 Maximize Sum of Device Ratings.rs](./3961%20Maximize%20Sum%20of%20Device%20Ratings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-sum-of-device-ratings/description/
+
+impl Solution {
+    pub fn max_ratings(units: Vec<Vec<i32>>) -> i64 {
+        if units[0].len() == 1 {
+            return units.into_iter().map(|x| x[0] as i64).sum();
+        }
+
+        let mut ans = 0i64;
+        let mut mn = i32::MAX;
+        let mut mn2 = i32::MAX;
+        for mut x in units {
+            x.sort_unstable();
+            ans += x[1] as i64;
+            mn2 = mn2.min(x[1]);
+            mn = mn.min(x[0]);
+        }
+        ans - (mn2 - mn) as i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3961](https://leetcode.cn/problems/maximize-sum-of-device-ratings/description/) · [LeetCode #3961](https://leetcode.com/problems/maximize-sum-of-device-ratings/description/)。

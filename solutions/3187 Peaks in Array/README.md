@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/peaks-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peaks-in-array/description/) · [源码文件](./3187%20Peaks%20in%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/peaks-in-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/peaks-in-array/description/) | 源码：[JavaScript](./3187%20Peaks%20in%20Array.js) · [Go](./3187%20Peaks%20in%20Array.go) · [Rust](./3187%20Peaks%20in%20Array.rs)
 
 ## 题目描述
 
@@ -126,6 +126,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3187 Peaks in Array.js](./3187%20Peaks%20in%20Array.js)
 
 ```javascript
@@ -199,9 +201,161 @@ var countOfPeaks = function (nums, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3187 Peaks in Array.go](./3187%20Peaks%20in%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/peaks-in-array/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) *BinaryIndexedTree {
+	return &BinaryIndexedTree{n: n, c: make([]int, n+1)}
+}
+
+func (bit *BinaryIndexedTree) update(x, delta int) {
+	for ; x <= bit.n; x += x & -x {
+		bit.c[x] += delta
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for ; x > 0; x -= x & -x {
+		s += bit.c[x]
+	}
+	return s
+}
+
+func countOfPeaks(nums []int, queries [][]int) (ans []int) {
+	n := len(nums)
+	tree := NewBinaryIndexedTree(n - 1)
+	update := func(i, val int) {
+		if i <= 0 || i >= n-1 {
+			return
+		}
+		if nums[i-1] < nums[i] && nums[i] > nums[i+1] {
+			tree.update(i, val)
+		}
+	}
+	for i := 1; i < n-1; i++ {
+		update(i, 1)
+	}
+	for _, q := range queries {
+		if q[0] == 1 {
+			l, r := q[1]+1, q[2]-1
+			t := 0
+			if l <= r {
+				t = tree.query(r) - tree.query(l-1)
+			}
+			ans = append(ans, t)
+		} else {
+			idx, val := q[1], q[2]
+			for i := idx - 1; i <= idx+1; i++ {
+				update(i, -1)
+			}
+			nums[idx] = val
+			for i := idx - 1; i <= idx+1; i++ {
+				update(i, 1)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3187 Peaks in Array.rs](./3187%20Peaks%20in%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/peaks-in-array/description/
+
+impl Solution {
+    pub fn count_of_peaks(mut nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        struct BinaryIndexedTree {
+            n: usize,
+            c: Vec<i32>,
+        }
+
+        impl BinaryIndexedTree {
+            fn new(n: usize) -> Self {
+                Self {
+                    n,
+                    c: vec![0; n + 1],
+                }
+            }
+
+            fn update(&mut self, mut x: usize, delta: i32) {
+                while x <= self.n {
+                    self.c[x] += delta;
+                    x += x & (!x + 1);
+                }
+            }
+
+            fn query(&self, mut x: usize) -> i32 {
+                let mut s = 0;
+                while x > 0 {
+                    s += self.c[x];
+                    x &= x - 1;
+                }
+                s
+            }
+        }
+
+        let n = nums.len();
+        let mut tree = BinaryIndexedTree::new(n - 1);
+
+        let mut update = |i: usize, val: i32, nums: &Vec<i32>, tree: &mut BinaryIndexedTree| {
+            if i == 0 || i >= n - 1 {
+                return;
+            }
+            if nums[i - 1] < nums[i] && nums[i] > nums[i + 1] {
+                tree.update(i, val);
+            }
+        };
+
+        for i in 1..n - 1 {
+            update(i, 1, &nums, &mut tree);
+        }
+
+        let mut ans = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let l = (q[1] + 1).max(1) as usize;
+                let r = (q[2] - 1).max(0) as usize;
+                if l > r {
+                    ans.push(0);
+                } else {
+                    ans.push(tree.query(r) - tree.query(l - 1));
+                }
+            } else {
+                let idx = q[1] as usize;
+                let val = q[2];
+                let left = if idx > 0 { idx - 1 } else { 0 };
+                let right = usize::min(idx + 1, n - 1);
+                for i in left..=right {
+                    update(i, -1, &nums, &mut tree);
+                }
+                nums[idx] = val;
+                for i in left..=right {
+                    update(i, 1, &nums, &mut tree);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3187](https://leetcode.cn/problems/peaks-in-array/description/) · [LeetCode #3187](https://leetcode.com/problems/peaks-in-array/description/)。

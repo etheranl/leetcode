@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/game-of-divisible-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/game-of-divisible-sums/description/) · [源码文件](./4113%20Game%20of%20Divisible%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/game-of-divisible-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/game-of-divisible-sums/description/) | 源码：[JavaScript](./4113%20Game%20of%20Divisible%20Sums.js) · [Go](./4113%20Game%20of%20Divisible%20Sums.go) · [Rust](./4113%20Game%20of%20Divisible%20Sums.rs)
 
 ## 题目描述
 
@@ -167,6 +167,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4113 Game of Divisible Sums.js](./4113%20Game%20of%20Divisible%20Sums.js)
 
 ```javascript
@@ -202,9 +204,101 @@ function maxDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4113 Game of Divisible Sums.go](./4113%20Game%20of%20Divisible%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/game-of-divisible-sums/description/
+
+func maxDifference(nums []int) int64 {
+	n := len(nums)
+	const INF int64 = 1 << 62
+	memo := make([]int64, n)
+	for i := range memo {
+		memo[i] = -INF
+	}
+	var dfs func(i int) int64
+	dfs = func(i int) int64 {
+		if i >= n {
+			return 0
+		}
+		if memo[i] != -INF {
+			return memo[i]
+		}
+		x := nums[i]
+		var res int64
+		if x%3 == 0 {
+			res = int64(x) - dfs(i+1)
+		} else {
+			res = int64(x) + dfs(i+1)
+		}
+		if i+1 < n {
+			s := int64(x + nums[i+1])
+			var t int64
+			if s%3 == 0 {
+				t = s - dfs(i+2)
+			} else {
+				t = s + dfs(i+2)
+			}
+			res = max(res, t)
+		}
+		memo[i] = res
+		return res
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[4113 Game of Divisible Sums.rs](./4113%20Game%20of%20Divisible%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/game-of-divisible-sums/description/
+
+impl Solution {
+    pub fn max_difference(nums: Vec<i32>) -> i64 {
+        let mut cache = [0; 2];
+        let (chunks, tail) = nums.as_chunks::<2>();
+
+        let mut right_num = if let &[last] = tail {
+            cache[0] = i64::from(last);
+
+            last
+        } else {
+            0
+        };
+
+        for &[num_1, num_2] in chunks.iter().rev() {
+            for (slot, first, second) in [(1, num_2, right_num), (0, num_1, num_2)] {
+                let sum = first;
+                let remainder_1 = sum % 3;
+                let next_1 = cache[1 - slot];
+                let sum = i64::from(sum);
+                let score_1 = if remainder_1 == 0 { sum - next_1 } else { sum + next_1 };
+
+                let sum = first + second;
+                let remainder_2 = sum % 3;
+                let next_2 = cache[slot];
+                let sum = i64::from(sum);
+                let score_2 = if remainder_2 == 0 { sum - next_2 } else { sum + next_2 };
+
+                cache[slot] = score_1.max(score_2);
+            }
+
+            right_num = num_1;
+        }
+
+        cache[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4113](https://leetcode.cn/problems/game-of-divisible-sums/description/) · [LeetCode #4113](https://leetcode.com/problems/game-of-divisible-sums/description/)。

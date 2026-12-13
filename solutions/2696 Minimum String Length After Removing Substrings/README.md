@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-string-length-after-removing-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/description/) · [源码文件](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-string-length-after-removing-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/description/) | 源码：[JavaScript](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.js) · [Go](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.go) · [Rust](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2696 Minimum String Length After Removing Substrings.js](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.js)
 
 ```javascript
@@ -120,9 +122,59 @@ function minLength(s) {
 }
 ```
 
+### Go
+
+> 源码：[2696 Minimum String Length After Removing Substrings.go](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-string-length-after-removing-substrings/description/
+
+func minLength(s string) int {
+	stk := []byte{' '}
+	for _, c := range s {
+		if (c == 'B' && stk[len(stk)-1] == 'A') || (c == 'D' && stk[len(stk)-1] == 'C') {
+			stk = stk[:len(stk)-1]
+		} else {
+			stk = append(stk, byte(c))
+		}
+	}
+	return len(stk) - 1
+}
+```
+
+### Rust
+
+> 源码：[2696 Minimum String Length After Removing Substrings.rs](./2696%20Minimum%20String%20Length%20After%20Removing%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-string-length-after-removing-substrings/description/
+
+impl Solution {
+    pub fn min_length(s: String) -> i32 {
+        let mut ans: Vec<u8> = Vec::new();
+
+        for c in s.bytes() {
+            if let Some(last) = ans.last() {
+                if *last == b'A' && c == b'B' {
+                    ans.pop();
+                } else if *last == b'C' && c == b'D' {
+                    ans.pop();
+                } else {
+                    ans.push(c);
+                }
+            } else {
+                ans.push(c);
+            }
+        }
+
+        ans.len() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2696](https://leetcode.cn/problems/minimum-string-length-after-removing-substrings/description/) · [LeetCode #2696](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/description/)。

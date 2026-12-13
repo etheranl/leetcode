@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-interval/description/) · [源码文件](./1272%20Remove%20Interval.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-interval/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-interval/description/) | 源码：[JavaScript](./1272%20Remove%20Interval.js) · [Go](./1272%20Remove%20Interval.go) · [Rust](./1272%20Remove%20Interval.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1272 Remove Interval.js](./1272%20Remove%20Interval.js)
 
 ```javascript
@@ -128,10 +130,66 @@ var removeInterval = function(intervals, toBeRemoved) {
 };
 ```
 
+### Go
+
+> 源码：[1272 Remove Interval.go](./1272%20Remove%20Interval.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-interval/description/
+
+func removeInterval(intervals [][]int, toBeRemoved []int) (ans [][]int) {
+	x, y := toBeRemoved[0], toBeRemoved[1]
+	for _, e := range intervals {
+		a, b := e[0], e[1]
+		if a >= y || b <= x {
+			ans = append(ans, e)
+		} else {
+			if a < x {
+				ans = append(ans, []int{a, x})
+			}
+			if b > y {
+				ans = append(ans, []int{y, b})
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1272 Remove Interval.rs](./1272%20Remove%20Interval.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-interval/description/
+
+impl Solution {
+    pub fn remove_interval(intervals: Vec<Vec<i32>>, to_be_removed: Vec<i32>) -> Vec<Vec<i32>> {
+        let l = to_be_removed[0];
+        let r = to_be_removed[1];
+        let mut res = vec![];
+        for interval in intervals {
+            if interval[1] < l || interval[0] > r {
+                res.push(interval);
+            } else {
+                if interval[0] < l {
+                    res.push(vec![interval[0], l.min(interval[1])]);
+                }
+                if interval[1] > r {
+                    res.push(vec![r.max(interval[0]), interval[1]]);
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1272](https://leetcode.cn/problems/remove-interval/description/) · [LeetCode #1272](https://leetcode.com/problems/remove-interval/description/)。

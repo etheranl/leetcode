@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-a-straight-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-a-straight-line/description/) · [源码文件](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-it-is-a-straight-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-it-is-a-straight-line/description/) | 源码：[JavaScript](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.js) · [Go](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.go) · [Rust](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1232 Check If It Is a Straight Line.js](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.js)
 
 ```javascript
@@ -97,10 +99,61 @@ var checkStraightLine = function(coords) {
 };
 ```
 
+### Go
+
+> 源码：[1232 Check If It Is a Straight Line.go](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-it-is-a-straight-line/description/
+
+func checkStraightLine(coordinates [][]int) bool {
+	x1, y1 := coordinates[0][0], coordinates[0][1]
+	x2, y2 := coordinates[1][0], coordinates[1][1]
+	for i := 2; i < len(coordinates); i++ {
+		x, y := coordinates[i][0], coordinates[i][1]
+		if (x-x1)*(y2-y1) != (y-y1)*(x2-x1) {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1232 Check If It Is a Straight Line.rs](./1232%20Check%20If%20It%20Is%20a%20Straight%20Line.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-it-is-a-straight-line/description/
+
+impl Solution {
+    fn get_point(p: &[i32]) -> [i32; 2] {
+        p.try_into().unwrap()
+    }
+
+    pub fn check_straight_line(coordinates: Vec<Vec<i32>>) -> bool {
+        let (left, right) = coordinates.split_at(2);
+        let [p_0, p_1] = <&[_; 2]>::try_from(left).unwrap();
+        let [x_0, y_0] = Self::get_point(p_0);
+        let [x_1, y_1] = Self::get_point(p_1);
+
+        let d_x = x_1 - x_0;
+        let d_y = y_1 - y_0;
+
+        right.iter().all(|p| {
+            let [x, y] = Self::get_point(p);
+
+            (y - y_0) * d_x == d_y * (x - x_0)
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1232](https://leetcode.cn/problems/check-if-it-is-a-straight-line/description/) · [LeetCode #1232](https://leetcode.com/problems/check-if-it-is-a-straight-line/description/)。

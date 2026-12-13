@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-beauty-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-beauty-in-the-array/description/) · [源码文件](./2012%20Sum%20of%20Beauty%20in%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-beauty-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-beauty-in-the-array/description/) | 源码：[JavaScript](./2012%20Sum%20of%20Beauty%20in%20the%20Array.js) · [Go](./2012%20Sum%20of%20Beauty%20in%20the%20Array.go) · [Rust](./2012%20Sum%20of%20Beauty%20in%20the%20Array.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2012 Sum of Beauty in the Array.js](./2012%20Sum%20of%20Beauty%20in%20the%20Array.js)
 
 ```javascript
@@ -142,9 +144,67 @@ function sumOfBeauties(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2012 Sum of Beauty in the Array.go](./2012%20Sum%20of%20Beauty%20in%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-beauty-in-the-array/description/
+
+func sumOfBeauties(nums []int) (ans int) {
+	n := len(nums)
+	right := make([]int, n)
+	right[n-1] = nums[n-1]
+	for i := n - 2; i > 0; i-- {
+		right[i] = min(right[i+1], nums[i])
+	}
+	for i, l := 1, nums[0]; i < n-1; i++ {
+		r := right[i+1]
+		if l < nums[i] && nums[i] < r {
+			ans += 2
+		} else if nums[i-1] < nums[i] && nums[i] < nums[i+1] {
+			ans++
+		}
+		l = max(l, nums[i])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2012 Sum of Beauty in the Array.rs](./2012%20Sum%20of%20Beauty%20in%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-beauty-in-the-array/description/
+
+impl Solution {
+    pub fn sum_of_beauties(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut right: Vec<i32> = vec![0; n];
+        right[n - 1] = nums[n - 1];
+        for i in (1..n - 1).rev() {
+            right[i] = right[i + 1].min(nums[i]);
+        }
+        let mut ans = 0;
+        let mut l = nums[0];
+        for i in 1..n - 1 {
+            let r = right[i + 1];
+            if l < nums[i] && nums[i] < r {
+                ans += 2;
+            } else if nums[i - 1] < nums[i] && nums[i] < nums[i + 1] {
+                ans += 1;
+            }
+            l = l.max(nums[i]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2012](https://leetcode.cn/problems/sum-of-beauty-in-the-array/description/) · [LeetCode #2012](https://leetcode.com/problems/sum-of-beauty-in-the-array/description/)。

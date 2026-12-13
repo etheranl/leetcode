@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-path-intersection-sum-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-path-intersection-sum-in-a-grid/description/) · [源码文件](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-path-intersection-sum-in-a-grid/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-path-intersection-sum-in-a-grid/description/) | 源码：[JavaScript](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.js) · [Go](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.go) · [Rust](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.rs)
 
 ## 题目描述
 
@@ -127,6 +127,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3938 Maximum Path Intersection Sum in a Grid.js](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.js)
 
 ```javascript
@@ -173,10 +175,120 @@ var maxScore = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[3938 Maximum Path Intersection Sum in a Grid.go](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-path-intersection-sum-in-a-grid/description/
+
+import "math"
+
+func maxScore(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	result := math.MinInt
+
+	if n >= 2 {
+		for i := 0; i < m; i++ {
+			row := grid[i]
+			curr := row[0] + row[1]
+			if curr > result {
+				result = curr
+			}
+			for j := 2; j < n; j++ {
+				if row[j-1] > curr {
+					curr = row[j-1]
+				}
+				curr += row[j]
+				if curr > result {
+					result = curr
+				}
+			}
+		}
+	}
+
+	if m >= 2 {
+		for j := 0; j < n; j++ {
+			curr := grid[0][j] + grid[1][j]
+			if curr > result {
+				result = curr
+			}
+			for i := 2; i < m; i++ {
+				prev := grid[i-1][j]
+				if prev > curr {
+					curr = prev
+				}
+				curr += grid[i][j]
+				if curr > result {
+					result = curr
+				}
+			}
+		}
+	}
+
+	for i := 1; i+1 < m; i++ {
+		row := grid[i]
+		for j := 1; j+1 < n; j++ {
+			if row[j] > result {
+				result = row[j]
+			}
+		}
+	}
+
+	return result
+}
+```
+
+### Rust
+
+> 源码：[3938 Maximum Path Intersection Sum in a Grid.rs](./3938%20Maximum%20Path%20Intersection%20Sum%20in%20a%20Grid.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-path-intersection-sum-in-a-grid/description/
+
+impl Solution {
+    pub fn max_score(grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut result = i64::MIN;
+
+        if n >= 2 {
+            for row in &grid {
+                let mut curr = row[0] as i64 + row[1] as i64;
+                result = result.max(curr);
+                for j in 2..n {
+                    curr = curr.max(row[j - 1] as i64) + row[j] as i64;
+                    result = result.max(curr);
+                }
+            }
+        }
+
+        if m >= 2 {
+            for j in 0..n {
+                let mut curr = grid[0][j] as i64 + grid[1][j] as i64;
+                result = result.max(curr);
+                for i in 2..m {
+                    curr = curr.max(grid[i - 1][j] as i64) + grid[i][j] as i64;
+                    result = result.max(curr);
+                }
+            }
+        }
+
+        for i in 1..m.saturating_sub(1) {
+            for j in 1..n.saturating_sub(1) {
+                result = result.max(grid[i][j] as i64);
+            }
+        }
+
+        result as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3938](https://leetcode.cn/problems/maximum-path-intersection-sum-in-a-grid/description/) · [LeetCode #3938](https://leetcode.com/problems/maximum-path-intersection-sum-in-a-grid/description/)。

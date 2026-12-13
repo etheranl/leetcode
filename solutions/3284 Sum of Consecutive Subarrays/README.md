@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-consecutive-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-consecutive-subarrays/description/) · [源码文件](./3284%20Sum%20of%20Consecutive%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-consecutive-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-consecutive-subarrays/description/) | 源码：[JavaScript](./3284%20Sum%20of%20Consecutive%20Subarrays.js) · [Go](./3284%20Sum%20of%20Consecutive%20Subarrays.go) · [Rust](./3284%20Sum%20of%20Consecutive%20Subarrays.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3284 Sum of Consecutive Subarrays.js](./3284%20Sum%20of%20Consecutive%20Subarrays.js)
 
 ```javascript
@@ -178,9 +180,107 @@ function getSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3284 Sum of Consecutive Subarrays.go](./3284%20Sum%20of%20Consecutive%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-consecutive-subarrays/description/
+
+func getSum(nums []int) int {
+	const mod int = 1e9 + 7
+	f, g := 1, 1
+	s, t := nums[0], nums[0]
+	ans := nums[0]
+
+	for i := 1; i < len(nums); i++ {
+		x, y := nums[i-1], nums[i]
+
+		if y-x == 1 {
+			f++
+			s += f * y
+			ans = (ans + s) % mod
+		} else {
+			f = 1
+			s = y
+		}
+
+		if y-x == -1 {
+			g++
+			t += g * y
+			ans = (ans + t) % mod
+		} else {
+			g = 1
+			t = y
+		}
+
+		if abs(y-x) != 1 {
+			ans = (ans + y) % mod
+		}
+	}
+
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3284 Sum of Consecutive Subarrays.rs](./3284%20Sum%20of%20Consecutive%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-consecutive-subarrays/description/
+
+impl Solution {
+    pub fn get_sum(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut f = 1i64;
+        let mut g = 1i64;
+        let mut s = nums[0] as i64;
+        let mut t = nums[0] as i64;
+        let mut ans = nums[0] as i64;
+
+        for w in nums.windows(2) {
+            let x = w[0] as i64;
+            let y = w[1] as i64;
+
+            if y - x == 1 {
+                f += 1;
+                s = (s + f * y) % MOD;
+                ans = (ans + s) % MOD;
+            } else {
+                f = 1;
+                s = y;
+            }
+
+            if y - x == -1 {
+                g += 1;
+                t = (t + g * y) % MOD;
+                ans = (ans + t) % MOD;
+            } else {
+                g = 1;
+                t = y;
+            }
+
+            if (y - x).abs() != 1 {
+                ans = (ans + y) % MOD;
+            }
+        }
+
+        (ans % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3284](https://leetcode.cn/problems/sum-of-consecutive-subarrays/description/) · [LeetCode #3284](https://leetcode.com/problems/sum-of-consecutive-subarrays/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/) · [源码文件](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/) | 源码：[JavaScript](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.js) · [Go](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.go) · [Rust](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2934 Minimum Operations to Maximize Last Elements in Arrays.js](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.js)
 
 ```javascript
@@ -158,9 +160,74 @@ function minOperations(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[2934 Minimum Operations to Maximize Last Elements in Arrays.go](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/
+
+func minOperations(nums1 []int, nums2 []int) int {
+	n := len(nums1)
+	f := func(x, y int) (cnt int) {
+		for i, a := range nums1[:n-1] {
+			b := nums2[i]
+			if a <= x && b <= y {
+				continue
+			}
+			if !(a <= y && b <= x) {
+				return -1
+			}
+			cnt++
+		}
+		return
+	}
+	a, b := f(nums1[n-1], nums2[n-1]), f(nums2[n-1], nums1[n-1])
+	if a+b == -2 {
+		return -1
+	}
+	return min(a, b+1)
+}
+```
+
+### Rust
+
+> 源码：[2934 Minimum Operations to Maximize Last Elements in Arrays.rs](./2934%20Minimum%20Operations%20to%20Maximize%20Last%20Elements%20in%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/
+
+impl Solution {
+    pub fn min_operations(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let n = nums1.len();
+        let count_swaps = |x: i32, y: i32| -> i32 {
+            let mut cnt = 0;
+            for i in 0..(n - 1) {
+                let (a, b) = (nums1[i], nums2[i]);
+                if a <= x && b <= y {
+                    continue;
+                }
+                if !(a <= y && b <= x) {
+                    return -1;
+                }
+                cnt += 1;
+            }
+            cnt
+        };
+        let a = count_swaps(nums1[n - 1], nums2[n - 1]);
+        let b = count_swaps(nums2[n - 1], nums1[n - 1]);
+        if a == -1 {
+            -1
+        } else {
+            a.min(b + 1)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2934](https://leetcode.cn/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/) · [LeetCode #2934](https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/description/)。

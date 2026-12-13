@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/description/) · [源码文件](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-non-overlapping-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/description/) | 源码：[JavaScript](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.js) · [Go](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.go) · [Rust](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1520 Maximum Number of Non-Overlapping Substrings.js](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.js)
 
 ```javascript
@@ -173,9 +175,114 @@ function maxNumOfSubstrings(s) {
 }
 ```
 
+### Go
+
+> 源码：[1520 Maximum Number of Non-Overlapping Substrings.go](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/description/
+
+func maxNumOfSubstrings(s string) (ans []string) {
+	first := [26]int{}
+	last := [26]int{}
+	for i := range first {
+		first[i] = -1
+	}
+	for i := range s {
+		x := int(s[i] - 'a')
+		if first[x] == -1 {
+			first[x] = i
+		}
+		last[x] = i
+	}
+	var segs [][2]int
+	for x, l := range first {
+		if l == -1 {
+			continue
+		}
+		r := last[x]
+		i := l
+		for ; i <= r; i++ {
+			y := int(s[i] - 'a')
+			if first[y] < l {
+				break
+			}
+			r = max(r, last[y])
+		}
+		if i > r {
+			segs = append(segs, [2]int{l, r})
+		}
+	}
+	sort.Slice(segs, func(i, j int) bool { return segs[i][1] < segs[j][1] })
+	end := -1
+	for _, e := range segs {
+		l, r := e[0], e[1]
+		if l > end {
+			ans = append(ans, s[l:r+1])
+			end = r
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1520 Maximum Number of Non-Overlapping Substrings.rs](./1520%20Maximum%20Number%20of%20Non-Overlapping%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/description/
+
+impl Solution {
+    pub fn max_num_of_substrings(s: String) -> Vec<String> {
+        let n = s.len();
+        let bs = s.as_bytes();
+        let mut first = [-1; 26];
+        let mut last = [0; 26];
+        for i in 0..n {
+            let x = (bs[i] - b'a') as usize;
+            if first[x] == -1 {
+                first[x] = i as i32;
+            }
+            last[x] = i as i32;
+        }
+        let mut segs = vec![];
+        for x in 0..26 {
+            if first[x] == -1 {
+                continue;
+            }
+            let l = first[x];
+            let mut r = last[x];
+            let mut i = l;
+            while i <= r {
+                let y = (bs[i as usize] - b'a') as usize;
+                if first[y] < l {
+                    break;
+                }
+                r = r.max(last[y]);
+                i += 1;
+            }
+            if i > r {
+                segs.push((l, r));
+            }
+        }
+        segs.sort_by_key(|&(_, r)| r);
+        let mut ans = vec![];
+        let mut end = -1;
+        for (l, r) in segs {
+            if l > end {
+                ans.push(s[l as usize..=r as usize].to_string());
+                end = r;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1520](https://leetcode.cn/problems/maximum-number-of-non-overlapping-substrings/description/) · [LeetCode #1520](https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/description/)。

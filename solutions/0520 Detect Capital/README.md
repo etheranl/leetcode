@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/detect-capital/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-capital/description/) · [源码文件](./520%20Detect%20Capital.js)
+> [力扣中文题面](https://leetcode.cn/problems/detect-capital/description/) · [LeetCode 英文题面](https://leetcode.com/problems/detect-capital/description/) | 源码：[JavaScript](./520%20Detect%20Capital.js) · [Go](./520%20Detect%20Capital.go) · [Rust](./520%20Detect%20Capital.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[520 Detect Capital.js](./520%20Detect%20Capital.js)
 
 ```javascript
@@ -106,9 +108,53 @@ var detectCapitalUse = function (word) {
 };
 ```
 
+### Go
+
+> 源码：[520 Detect Capital.go](./520%20Detect%20Capital.go)
+
+```go
+// @desc see:https://leetcode.com/problems/detect-capital/description/
+
+func detectCapitalUse(word string) bool {
+	cnt := 0
+	for _, c := range word {
+		if unicode.IsUpper(c) {
+			cnt++
+		}
+	}
+	return cnt == 0 || cnt == len(word) || (cnt == 1 && unicode.IsUpper(rune(word[0])))
+}
+```
+
+### Rust
+
+> 源码：[520 Detect Capital.rs](./520%20Detect%20Capital.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/detect-capital/description/
+
+impl Solution {
+    pub fn detect_capital_use(word: String) -> bool {
+        let mut iter = word.as_bytes().iter();
+        if iter.next().unwrap().is_ascii_uppercase() {
+            iter.next().is_none_or(|second| {
+                if second.is_ascii_uppercase() {
+                    iter.all(u8::is_ascii_uppercase)
+                } else {
+                    iter.all(u8::is_ascii_lowercase)
+                }
+            })
+        } else {
+            iter.all(u8::is_ascii_lowercase)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #520](https://leetcode.cn/problems/detect-capital/description/) · [LeetCode #520](https://leetcode.com/problems/detect-capital/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/removing-stars-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-stars-from-a-string/description/) · [源码文件](./2390%20Removing%20Stars%20From%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/removing-stars-from-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/removing-stars-from-a-string/description/) | 源码：[JavaScript](./2390%20Removing%20Stars%20From%20a%20String.js) · [Go](./2390%20Removing%20Stars%20From%20a%20String.go) · [Rust](./2390%20Removing%20Stars%20From%20a%20String.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2390 Removing Stars From a String.js](./2390%20Removing%20Stars%20From%20a%20String.js)
 
 ```javascript
@@ -127,9 +129,51 @@ function removeStars(s) {
 }
 ```
 
+### Go
+
+> 源码：[2390 Removing Stars From a String.go](./2390%20Removing%20Stars%20From%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/removing-stars-from-a-string/description/
+
+func removeStars(s string) string {
+	ans := []rune{}
+	for _, c := range s {
+		if c == '*' {
+			ans = ans[:len(ans)-1]
+		} else {
+			ans = append(ans, c)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2390 Removing Stars From a String.rs](./2390%20Removing%20Stars%20From%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/removing-stars-from-a-string/description/
+
+impl Solution {
+    pub fn remove_stars(s: String) -> String {
+        let mut ans = String::new();
+        for &c in s.as_bytes().iter() {
+            if c == b'*' {
+                ans.pop();
+            } else {
+                ans.push(char::from(c));
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2390](https://leetcode.cn/problems/removing-stars-from-a-string/description/) · [LeetCode #2390](https://leetcode.com/problems/removing-stars-from-a-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`字符串`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/) · [源码文件](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/) | 源码：[JavaScript](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.js) · [Go](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.go) · [Rust](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2002 Maximum Product of the Length of Two Palindromic Subsequences.js](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.js)
 
 ```javascript
@@ -145,10 +147,95 @@ var maxProduct = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2002 Maximum Product of the Length of Two Palindromic Subsequences.go](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/
+
+func maxProduct(s string) (ans int) {
+	n := len(s)
+	p := make([]bool, 1<<n)
+	for i := range p {
+		p[i] = true
+	}
+	for k := 1; k < 1<<n; k++ {
+		for i, j := 0, n-1; i < j; i, j = i+1, j-1 {
+			for i < j && (k>>i&1) == 0 {
+				i++
+			}
+			for i < j && (k>>j&1) == 0 {
+				j--
+			}
+			if i < j && s[i] != s[j] {
+				p[k] = false
+				break
+			}
+		}
+	}
+	for i := 1; i < 1<<n; i++ {
+		if p[i] {
+			a := bits.OnesCount(uint(i))
+			mx := (1<<n - 1) ^ i
+			for j := mx; j > 0; j = (j - 1) & mx {
+				if p[j] {
+					b := bits.OnesCount(uint(j))
+					ans = max(ans, a*b)
+				}
+			}
+		}
+	}
+	return
+
+}
+```
+
+### Rust
+
+> 源码：[2002 Maximum Product of the Length of Two Palindromic Subsequences.rs](./2002%20Maximum%20Product%20of%20the%20Length%20of%20Two%20Palindromic%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/
+
+impl Solution {
+    pub fn max_product(s: String) -> i32 {
+        let s = s.as_bytes();
+        let n = s.len();
+        let mut cache = vec![0_u8; 1 << n].into_boxed_slice();
+        let full_mask = cache.len() - 1;
+
+        for mask in 1..cache.len() {
+            cache[mask] = if mask.is_power_of_two() {
+                1
+            } else {
+                let first_index = mask.trailing_zeros();
+                let last_index = usize::BITS - 1 - mask.leading_zeros();
+
+                if s[first_index as usize] == s[last_index as usize] {
+                    cache[mask ^ (1 << first_index) ^ (1 << last_index)] + 2
+                } else {
+                    cache[mask ^ (1 << first_index)].max(cache[mask ^ (1 << last_index)])
+                }
+            };
+        }
+
+        let mut result = 0_u8;
+
+        for mask in 1..=(full_mask >> 1) {
+            result = result.max(cache[mask] * cache[full_mask ^ mask]);
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2002](https://leetcode.cn/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/) · [LeetCode #2002](https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/description/)。

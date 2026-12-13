@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/increasing-order-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-order-search-tree/description/) · [源码文件](./897%20Increasing%20Order%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/increasing-order-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-order-search-tree/description/) | 源码：[JavaScript](./897%20Increasing%20Order%20Search%20Tree.js) · [Go](./897%20Increasing%20Order%20Search%20Tree.go) · [Rust](./897%20Increasing%20Order%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[897 Increasing Order Search Tree.js](./897%20Increasing%20Order%20Search%20Tree.js)
 
 ```javascript
@@ -121,9 +123,82 @@ function increasingBST(root) {
 }
 ```
 
+### Go
+
+> 源码：[897 Increasing Order Search Tree.go](./897%20Increasing%20Order%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/increasing-order-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func increasingBST(root *TreeNode) *TreeNode {
+	dummy := &TreeNode{Val: 0, Right: root}
+	prev := dummy
+	var dfs func(root *TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		prev.Right = root
+		root.Left = nil
+		prev = root
+		dfs(root.Right)
+	}
+	dfs(root)
+	return dummy.Right
+}
+```
+
+### Rust
+
+> 源码：[897 Increasing Order Search Tree.rs](./897%20Increasing%20Order%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/increasing-order-search-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(
+        mut node: Option<Rc<RefCell<TreeNode>>>,
+        mut tail: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        while let Some(node_rc) = node.as_deref() {
+            let mut node_ref = node_rc.borrow_mut();
+            let left = node_ref.left.take();
+            let right = node_ref.right.take();
+            let new_right = Self::helper(right, tail);
+
+            node_ref.right = new_right;
+
+            drop(node_ref);
+
+            tail = node;
+            node = left;
+        }
+
+        tail
+    }
+
+    pub fn increasing_bst(root: Option<Rc<RefCell<TreeNode>>>) -> Option<Rc<RefCell<TreeNode>>> {
+        Self::helper(root, None)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #897](https://leetcode.cn/problems/increasing-order-search-tree/description/) · [LeetCode #897](https://leetcode.com/problems/increasing-order-search-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-x-value-of-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-value-of-array-ii/description/) · [源码文件](./3525%20Find%20X%20Value%20of%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-x-value-of-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-x-value-of-array-ii/description/) | 源码：[JavaScript](./3525%20Find%20X%20Value%20of%20Array%20II.js) · [Go](./3525%20Find%20X%20Value%20of%20Array%20II.go) · [Rust](./3525%20Find%20X%20Value%20of%20Array%20II.rs)
 
 ## 题目描述
 
@@ -183,6 +183,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3525 Find X Value of Array II.js](./3525%20Find%20X%20Value%20of%20Array%20II.js)
 
 ```javascript
@@ -285,9 +287,189 @@ function resultArray(nums, k, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3525 Find X Value of Array II.go](./3525%20Find%20X%20Value%20of%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-x-value-of-array-ii/description/
+
+type node struct {
+	l, r, prod int
+	cnt        []int
+}
+
+type segmentTree struct {
+	k  int
+	tr []*node
+}
+
+func newSegmentTree(nums []int, k int) *segmentTree {
+	n := len(nums)
+	tr := make([]*node, n<<2)
+	t := &segmentTree{k, tr}
+	t.build(1, 1, n, nums)
+	return t
+}
+
+func (t *segmentTree) merge(a, b *node) *node {
+	c := &node{prod: a.prod * b.prod % t.k, cnt: make([]int, t.k)}
+	copy(c.cnt, a.cnt)
+	for r, v := range b.cnt {
+		c.cnt[a.prod*r%t.k] += v
+	}
+	return c
+}
+
+func (t *segmentTree) pushup(u int) {
+	p := t.merge(t.tr[u<<1], t.tr[u<<1|1])
+	t.tr[u].prod = p.prod
+	copy(t.tr[u].cnt, p.cnt)
+}
+
+func (t *segmentTree) build(u, l, r int, nums []int) {
+	t.tr[u] = &node{l: l, r: r, prod: 1, cnt: make([]int, t.k)}
+	if l == r {
+		v := nums[l-1] % t.k
+		t.tr[u].prod = v
+		t.tr[u].cnt[v] = 1
+		return
+	}
+	mid := (l + r) >> 1
+	t.build(u<<1, l, mid, nums)
+	t.build(u<<1|1, mid+1, r, nums)
+	t.pushup(u)
+}
+
+func (t *segmentTree) modify(u, x, v int) {
+	if t.tr[u].l == t.tr[u].r {
+		v %= t.k
+		t.tr[u].prod = v
+		for i := range t.tr[u].cnt {
+			t.tr[u].cnt[i] = 0
+		}
+		t.tr[u].cnt[v] = 1
+		return
+	}
+	mid := (t.tr[u].l + t.tr[u].r) >> 1
+	if x <= mid {
+		t.modify(u<<1, x, v)
+	} else {
+		t.modify(u<<1|1, x, v)
+	}
+	t.pushup(u)
+}
+
+func (t *segmentTree) query(u, l, r int) *node {
+	if t.tr[u].l >= l && t.tr[u].r <= r {
+		return t.tr[u]
+	}
+	mid := (t.tr[u].l + t.tr[u].r) >> 1
+	if r <= mid {
+		return t.query(u<<1, l, r)
+	}
+	if l > mid {
+		return t.query(u<<1|1, l, r)
+	}
+	return t.merge(t.query(u<<1, l, r), t.query(u<<1|1, l, r))
+}
+
+func resultArray(nums []int, k int, queries [][]int) []int {
+	n := len(nums)
+	tree := newSegmentTree(nums, k)
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		tree.modify(1, q[0]+1, q[1])
+		ans[i] = tree.query(1, q[2]+1, n).cnt[q[3]]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3525 Find X Value of Array II.rs](./3525%20Find%20X%20Value%20of%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-x-value-of-array-ii/description/
+
+impl Solution {
+    pub fn result_array(nums: Vec<i32>, k: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let ku = k as usize;
+        let n = nums.len();
+
+        #[derive(Clone)]
+        struct Node {
+            prod: usize,
+            cnt: Vec<i32>,
+        }
+
+        let merge = |a: &Node, b: &Node| -> Node {
+            let mut cnt = a.cnt.clone();
+            for r in 0..ku {
+                cnt[a.prod * r % ku] += b.cnt[r];
+            }
+            Node {
+                prod: a.prod * b.prod % ku,
+                cnt,
+            }
+        };
+
+        let id = || Node {
+            prod: 1,
+            cnt: vec![0; ku],
+        };
+
+        let mut tr = vec![id(); 2 * n];
+        for i in 0..n {
+            let v = nums[i].rem_euclid(k) as usize;
+            tr[n + i].prod = v;
+            tr[n + i].cnt[v] = 1;
+        }
+        for i in (1..n).rev() {
+            tr[i] = merge(&tr[i << 1], &tr[i << 1 | 1]);
+        }
+
+        let mut ans = Vec::with_capacity(queries.len());
+        for q in queries {
+            let mut pos = q[0] as usize + n;
+            let v = q[1].rem_euclid(k) as usize;
+            tr[pos].prod = v;
+            tr[pos].cnt.fill(0);
+            tr[pos].cnt[v] = 1;
+            while pos > 1 {
+                pos >>= 1;
+                tr[pos] = merge(&tr[pos << 1], &tr[pos << 1 | 1]);
+            }
+
+            let mut l = q[2] as usize + n;
+            let mut r = 2 * n;
+            let mut res_l = id();
+            let mut res_r = id();
+            while l < r {
+                if l & 1 == 1 {
+                    res_l = merge(&res_l, &tr[l]);
+                    l += 1;
+                }
+                if r & 1 == 1 {
+                    r -= 1;
+                    res_r = merge(&tr[r], &res_r);
+                }
+                l >>= 1;
+                r >>= 1;
+            }
+            let res = merge(&res_l, &res_r);
+            ans.push(res.cnt[q[3] as usize]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3525](https://leetcode.cn/problems/find-x-value-of-array-ii/description/) · [LeetCode #3525](https://leetcode.com/problems/find-x-value-of-array-ii/description/)。

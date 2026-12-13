@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-energy-to-maintain-brightness/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-energy-to-maintain-brightness/description/) · [源码文件](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-energy-to-maintain-brightness/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-energy-to-maintain-brightness/description/) | 源码：[JavaScript](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.js) · [Go](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.go) · [Rust](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3951 Minimum Energy to Maintain Brightness.js](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.js)
 
 ```javascript
@@ -171,9 +173,72 @@ function minEnergy(n, brightness, intervals) {
 }
 ```
 
+### Go
+
+> 源码：[3951 Minimum Energy to Maintain Brightness.go](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-energy-to-maintain-brightness/description/
+
+func minEnergy(n int, brightness int, intervals [][]int) int64 {
+	sort.Slice(intervals, func(i, j int) bool {
+		return intervals[i][0] < intervals[j][0]
+	})
+	merged := [][]int{intervals[0]}
+	for _, x := range intervals[1:] {
+		if merged[len(merged)-1][1] < x[0] {
+			merged = append(merged, x)
+		} else {
+			if x[1] > merged[len(merged)-1][1] {
+				merged[len(merged)-1][1] = x[1]
+			}
+		}
+	}
+	ans := 0
+	for _, interval := range merged {
+		start := interval[0]
+		end := interval[1]
+		m := end - start + 1
+		ans += (brightness + 2) / 3 * m
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[3951 Minimum Energy to Maintain Brightness.rs](./3951%20Minimum%20Energy%20to%20Maintain%20Brightness.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-energy-to-maintain-brightness/description/
+
+impl Solution {
+    pub fn min_energy(_n: i32, brightness: i32, mut intervals: Vec<Vec<i32>>) -> i64 {
+        if intervals.is_empty() {
+            return 0;
+        }
+        intervals.sort_unstable_by_key(|x| x[0]);
+        let mut merged: Vec<[i32; 2]> = vec![[intervals[0][0], intervals[0][1]]];
+        for x in intervals.into_iter().skip(1) {
+            let last = merged.last_mut().unwrap();
+            if last[1] < x[0] {
+                merged.push([x[0], x[1]]);
+            } else {
+                last[1] = last[1].max(x[1]);
+            }
+        }
+        let cost_per_unit = (brightness as i64 + 2) / 3;
+        merged
+            .into_iter()
+            .map(|[start, end]| cost_per_unit * (end - start + 1) as i64)
+            .sum()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3951](https://leetcode.cn/problems/minimum-energy-to-maintain-brightness/description/) · [LeetCode #3951](https://leetcode.com/problems/minimum-energy-to-maintain-brightness/description/)。

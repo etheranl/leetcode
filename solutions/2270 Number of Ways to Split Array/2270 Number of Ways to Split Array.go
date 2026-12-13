@@ -1,0 +1,15 @@
+// @desc see:https://leetcode.com/problems/number-of-ways-to-split-array/description/
+
+func waysToSplitArray(nums []int) (ans int) {
+	var s, t int
+	for _, x := range nums {
+		s += x
+	}
+	for _, x := range nums[:len(nums)-1] {
+		t += x
+		if t >= s-t {
+			ans++
+		}
+	}
+	return
+}

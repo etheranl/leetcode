@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-pairs-with-smallest-sums/description/) · [源码文件](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-k-pairs-with-smallest-sums/description/) | 源码：[JavaScript](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.js) · [Go](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.go) · [Rust](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[373 Find K Pairs with Smallest Sums.js](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.js)
 
 ```javascript
@@ -149,9 +151,158 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[373 Find K Pairs with Smallest Sums.go](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-k-pairs-with-smallest-sums/description/
+
+func kSmallestPairs(nums1, nums2 []int, k int) (ans [][]int) {
+	m, n := len(nums1), len(nums2)
+	h := hp{nil, nums1, nums2}
+	for i := 0; i < k && i < m; i++ {
+		h.data = append(h.data, pair{i, 0})
+	}
+	for h.Len() > 0 && len(ans) < k {
+		p := heap.Pop(&h).(pair)
+		i, j := p.i, p.j
+		ans = append(ans, []int{nums1[i], nums2[j]})
+		if j+1 < n {
+			heap.Push(&h, pair{i, j + 1})
+		}
+	}
+	return
+}
+
+type pair struct{ i, j int }
+type hp struct {
+	data         []pair
+	nums1, nums2 []int
+}
+
+func (h hp) Len() int { return len(h.data) }
+func (h hp) Less(i, j int) bool {
+	a, b := h.data[i], h.data[j]
+	return h.nums1[a.i]+h.nums2[a.j] < h.nums1[b.i]+h.nums2[b.j]
+}
+func (h hp) Swap(i, j int) { h.data[i], h.data[j] = h.data[j], h.data[i] }
+func (h *hp) Push(v any)   { h.data = append(h.data, v.(pair)) }
+func (h *hp) Pop() any     { a := h.data; v := a[len(a)-1]; h.data = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[373 Find K Pairs with Smallest Sums.rs](./373%20Find%20K%20Pairs%20with%20Smallest%20Sums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-k-pairs-with-smallest-sums/description/
+
+use std::mem;
+
+impl Solution {
+    fn heap_push<T, K: Ord>(heap: &mut Vec<T>, value: T, mut get_key: impl FnMut(&T) -> K) {
+        let mut i = heap.len();
+        let key = get_key(&value);
+
+        heap.push(value);
+
+        loop {
+            let parent = i.wrapping_sub(1) / 2;
+
+            if let Some(parent_key) = heap.get(parent).map(&mut get_key) {
+                if key < parent_key {
+                    heap.swap(parent, i);
+                    i = parent;
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn heap_pop<T, K: Ord>(heap: &mut Vec<T>, mut get_key: impl FnMut(&T) -> K) -> Option<T> {
+        heap.pop().map(|mut result| {
+            if let Some(top) = heap.first_mut() {
+                mem::swap(top, &mut result);
+
+                let mut i = 0;
+                let key = get_key(top);
+
+                loop {
+                    let left = i * 2 + 1;
+
+                    if let Some(left_key) = heap.get(left).map(&mut get_key) {
+                        let right = left + 1;
+
+                        if let Some(right_key) = heap.get(right).map(&mut get_key) {
+                            let (child, child_key) = if right_key < left_key {
+                                (right, right_key)
+                            } else {
+                                (left, left_key)
+                            };
+
+                            if child_key < key {
+                                heap.swap(i, child);
+                                i = child;
+                            } else {
+                                break;
+                            }
+                        } else {
+                            if left_key < key {
+                                heap.swap(i, left);
+                            }
+
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            result
+        })
+    }
+
+    pub fn k_smallest_pairs(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> Vec<Vec<i32>> {
+        let k = k as _;
+        let mut result = Vec::with_capacity(k);
+
+        result.push(vec![nums1[0], nums2[0]]);
+
+        let mut node = (0, 0);
+        let mut queue = Vec::new();
+        let get_key = |&(i, j): &(usize, usize)| nums1[i] + nums2[j];
+
+        while result.len() != k {
+            if node.1 != nums2.len() - 1 {
+                Self::heap_push(&mut queue, (node.0, node.1 + 1), get_key);
+            }
+
+            if node.1 == 0 && node.0 != nums1.len() - 1 {
+                Self::heap_push(&mut queue, (node.0 + 1, node.1), get_key);
+            }
+
+            if let Some((i, j)) = Self::heap_pop(&mut queue, get_key) {
+                result.push(vec![nums1[i], nums2[j]]);
+                node = (i, j);
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #373](https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/description/) · [LeetCode #373](https://leetcode.com/problems/find-k-pairs-with-smallest-sums/description/)。

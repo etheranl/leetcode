@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-kill-all-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-kill-all-monsters/description/) · [源码文件](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-kill-all-monsters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-kill-all-monsters/description/) | 源码：[JavaScript](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.js) · [Go](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.go) · [Rust](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2403 Minimum Time to Kill All Monsters.js](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.js)
 
 ```javascript
@@ -174,9 +176,80 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[2403 Minimum Time to Kill All Monsters.go](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-kill-all-monsters/description/
+
+func minimumTime(power []int) int64 {
+	n := len(power)
+	f := make([]int64, 1<<n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(mask int) int64
+	dfs = func(mask int) int64 {
+		if mask == 0 {
+			return 0
+		}
+		if f[mask] != -1 {
+			return f[mask]
+		}
+		f[mask] = 1e18
+		gain := 1 + (n - bits.OnesCount(uint(mask)))
+		for i, x := range power {
+			if mask>>i&1 == 1 {
+				f[mask] = min(f[mask], dfs(mask^(1<<i))+int64(x+gain-1)/int64(gain))
+			}
+		}
+		return f[mask]
+	}
+	return dfs(1<<n - 1)
+}
+```
+
+### Rust
+
+> 源码：[2403 Minimum Time to Kill All Monsters.rs](./2403%20Minimum%20Time%20to%20Kill%20All%20Monsters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-kill-all-monsters/description/
+
+impl Solution {
+    pub fn minimum_time(power: Vec<i32>) -> i64 {
+        let n = power.len();
+        let total = 1usize << n;
+        let mut f = vec![-1i64; total];
+
+        fn dfs(mask: usize, n: usize, power: &[i32], f: &mut [i64]) -> i64 {
+            if mask == 0 {
+                return 0;
+            }
+            if f[mask] != -1 {
+                return f[mask];
+            }
+            let mut best = 1_000_000_000_000_000_000i64;
+            let gain = 1 + (n as i64 - mask.count_ones() as i64);
+            for (i, &x) in power.iter().enumerate() {
+                if (mask >> i) & 1 == 1 {
+                    let cost = (x as i64 + gain - 1) / gain;
+                    best = best.min(dfs(mask ^ (1 << i), n, power, f) + cost);
+                }
+            }
+            f[mask] = best;
+            best
+        }
+
+        dfs(total - 1, n, &power, &mut f)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2403](https://leetcode.cn/problems/minimum-time-to-kill-all-monsters/description/) · [LeetCode #2403](https://leetcode.com/problems/minimum-time-to-kill-all-monsters/description/)。

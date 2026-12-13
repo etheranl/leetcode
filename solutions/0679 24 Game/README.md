@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/24-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/24-game/description/) · [源码文件](./679%2024%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/24-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/24-game/description/) | 源码：[JavaScript](./679%2024%20Game.js) · [Go](./679%2024%20Game.go) · [Rust](./679%2024%20Game.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[679 24 Game.js](./679%2024%20Game.js)
 
 ```javascript
@@ -175,9 +177,128 @@ function judgePoint24(cards) {
 }
 ```
 
+### Go
+
+> 源码：[679 24 Game.go](./679%2024%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/24-game/description/
+
+func judgePoint24(cards []int) bool {
+	ops := [4]rune{'+', '-', '*', '/'}
+	nums := make([]float64, len(cards))
+	for i, num := range cards {
+		nums[i] = float64(num)
+	}
+	var dfs func([]float64) bool
+	dfs = func(nums []float64) bool {
+		n := len(nums)
+		if n == 1 {
+			return math.Abs(nums[0]-24) < 1e-6
+		}
+		ok := false
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				if i != j {
+					var nxt []float64
+					for k := 0; k < n; k++ {
+						if k != i && k != j {
+							nxt = append(nxt, nums[k])
+						}
+					}
+					for _, op := range ops {
+						switch op {
+						case '/':
+							if nums[j] == 0 {
+								continue
+							}
+							nxt = append(nxt, nums[i]/nums[j])
+						case '*':
+							nxt = append(nxt, nums[i]*nums[j])
+						case '+':
+							nxt = append(nxt, nums[i]+nums[j])
+						case '-':
+							nxt = append(nxt, nums[i]-nums[j])
+						}
+						ok = ok || dfs(nxt)
+						if ok {
+							return true
+						}
+						nxt = nxt[:len(nxt)-1]
+					}
+				}
+			}
+		}
+		return ok
+	}
+
+	return dfs(nums)
+}
+```
+
+### Rust
+
+> 源码：[679 24 Game.rs](./679%2024%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/24-game/description/
+
+impl Solution {
+    pub fn judge_point24(cards: Vec<i32>) -> bool {
+        fn dfs(nums: Vec<f64>) -> bool {
+            let n = nums.len();
+            if n == 1 {
+                return (nums[0] - 24.0).abs() < 1e-6;
+            }
+            for i in 0..n {
+                for j in 0..n {
+                    if i == j {
+                        continue;
+                    }
+                    let mut nxt = Vec::new();
+                    for k in 0..n {
+                        if k != i && k != j {
+                            nxt.push(nums[k]);
+                        }
+                    }
+                    for op in 0..4 {
+                        let mut nxt2 = nxt.clone();
+                        match op {
+                            0 => {
+                                nxt2.push(nums[i] + nums[j]);
+                            }
+                            1 => {
+                                nxt2.push(nums[i] - nums[j]);
+                            }
+                            2 => {
+                                nxt2.push(nums[i] * nums[j]);
+                            }
+                            3 => {
+                                if nums[j].abs() < 1e-6 {
+                                    continue;
+                                }
+                                nxt2.push(nums[i] / nums[j]);
+                            }
+                            _ => {}
+                        }
+                        if dfs(nxt2) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            false
+        }
+
+        let nums: Vec<f64> = cards.into_iter().map(|x| x as f64).collect();
+        dfs(nums)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #679](https://leetcode.cn/problems/24-game/description/) · [LeetCode #679](https://leetcode.com/problems/24-game/description/)。

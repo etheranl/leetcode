@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`桥`、`双连通分量`
 >
-> [力扣中文题面](https://leetcode.cn/problems/critical-connections-in-a-network/description/) · [LeetCode 英文题面](https://leetcode.com/problems/critical-connections-in-a-network/description/) · [源码文件](./1192%20Critical%20Connections%20in%20a%20Network.js)
+> [力扣中文题面](https://leetcode.cn/problems/critical-connections-in-a-network/description/) · [LeetCode 英文题面](https://leetcode.com/problems/critical-connections-in-a-network/description/) | 源码：[JavaScript](./1192%20Critical%20Connections%20in%20a%20Network.js) · [Go](./1192%20Critical%20Connections%20in%20a%20Network.go) · [Rust](./1192%20Critical%20Connections%20in%20a%20Network.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1192 Critical Connections in a Network.js](./1192%20Critical%20Connections%20in%20a%20Network.js)
 
 ```javascript
@@ -143,9 +145,113 @@ function criticalConnections(n, connections) {
 }
 ```
 
+### Go
+
+> 源码：[1192 Critical Connections in a Network.go](./1192%20Critical%20Connections%20in%20a%20Network.go)
+
+```go
+// @desc see:https://leetcode.com/problems/critical-connections-in-a-network/description/
+
+func criticalConnections(n int, connections [][]int) (ans [][]int) {
+	now := 0
+	g := make([][]int, n)
+	dfn := make([]int, n)
+	low := make([]int, n)
+	for _, e := range connections {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	var tarjan func(int, int)
+	tarjan = func(a, fa int) {
+		now++
+		dfn[a], low[a] = now, now
+		for _, b := range g[a] {
+			if b == fa {
+				continue
+			}
+			if dfn[b] == 0 {
+				tarjan(b, a)
+				low[a] = min(low[a], low[b])
+				if low[b] > dfn[a] {
+					ans = append(ans, []int{a, b})
+				}
+			} else {
+				low[a] = min(low[a], dfn[b])
+			}
+		}
+	}
+	tarjan(0, -1)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1192 Critical Connections in a Network.rs](./1192%20Critical%20Connections%20in%20a%20Network.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/critical-connections-in-a-network/description/
+
+impl Solution {
+    fn dfs(
+        graph: &[Vec<i32>],
+        vertex: i32,
+        parent: i32,
+        time: &mut u32,
+        states: &mut [u32],
+        result: &mut Vec<Vec<i32>>,
+    ) -> u32 {
+        let discovery_time = *time;
+        let mut low = discovery_time;
+
+        *time += 1;
+        states[vertex as usize] = discovery_time;
+
+        for &next in &graph[vertex as usize] {
+            if next != parent {
+                let state = &mut states[next as usize];
+
+                if *state == u32::MAX {
+                    let next_low = Self::dfs(graph, next, vertex, time, states, result);
+
+                    if next_low > discovery_time {
+                        result.push(vec![vertex, next]);
+                    }
+
+                    low = low.min(next_low);
+                } else {
+                    low = low.min(*state);
+                }
+            }
+        }
+
+        states[vertex as usize] = low;
+
+        low
+    }
+
+    pub fn critical_connections(n: i32, connections: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut graph = vec![Vec::new(); n as _];
+
+        for [from, to] in connections.iter().map(Vec::as_slice).flat_map(<[i32; 2]>::try_from) {
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+        }
+
+        let mut result = Vec::new();
+
+        Self::dfs(&graph, 0, -1, &mut 0, &mut vec![u32::MAX; graph.len()], &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1192](https://leetcode.cn/problems/critical-connections-in-a-network/description/) · [LeetCode #1192](https://leetcode.com/problems/critical-connections-in-a-network/description/)。

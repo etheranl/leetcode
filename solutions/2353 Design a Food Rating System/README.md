@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`字符串`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-food-rating-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-food-rating-system/description/) · [源码文件](./2353%20Design%20a%20Food%20Rating%20System.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-food-rating-system/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-food-rating-system/description/) | 源码：[JavaScript](./2353%20Design%20a%20Food%20Rating%20System.js) · [Go](./2353%20Design%20a%20Food%20Rating%20System.go) · [Rust](./2353%20Design%20a%20Food%20Rating%20System.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2353 Design a Food Rating System.js](./2353%20Design%20a%20Food%20Rating%20System.js)
 
 ```javascript
@@ -237,10 +239,319 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[2353 Design a Food Rating System.go](./2353%20Design%20a%20Food%20Rating%20System.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-food-rating-system/description/
+
+import "container/heap"
+
+type foodItem struct {
+	food   string
+	rating int
+}
+
+type foodHeap []foodItem
+
+func (h foodHeap) Len() int { return len(h) }
+func (h foodHeap) Less(i, j int) bool {
+	if h[i].rating != h[j].rating {
+		return h[i].rating > h[j].rating
+	}
+	return h[i].food < h[j].food
+}
+func (h foodHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *foodHeap) Push(x interface{}) { *h = append(*h, x.(foodItem)) }
+func (h *foodHeap) Pop() interface{} {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+type FoodRatings struct {
+	foodToCuisine  map[string]string
+	foodToRating   map[string]int
+	cuisineToFoods map[string]*foodHeap
+}
+
+func Constructor(foods []string, cuisines []string, ratings []int) FoodRatings {
+	fr := FoodRatings{
+		foodToCuisine:  make(map[string]string, len(foods)),
+		foodToRating:   make(map[string]int, len(foods)),
+		cuisineToFoods: make(map[string]*foodHeap),
+	}
+	for i, food := range foods {
+		cuisine := cuisines[i]
+		rating := ratings[i]
+		fr.foodToCuisine[food] = cuisine
+		fr.foodToRating[food] = rating
+		h, ok := fr.cuisineToFoods[cuisine]
+		if !ok {
+			h = &foodHeap{}
+			fr.cuisineToFoods[cuisine] = h
+		}
+		heap.Push(h, foodItem{food: food, rating: rating})
+	}
+	return fr
+}
+
+func (this *FoodRatings) ChangeRating(food string, newRating int) {
+	cuisine := this.foodToCuisine[food]
+	this.foodToRating[food] = newRating
+	heap.Push(this.cuisineToFoods[cuisine], foodItem{food: food, rating: newRating})
+}
+
+func (this *FoodRatings) HighestRated(cuisine string) string {
+	h := this.cuisineToFoods[cuisine]
+	for h.Len() > 0 {
+		top := (*h)[0]
+		if this.foodToRating[top.food] == top.rating {
+			return top.food
+		}
+		heap.Pop(h)
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2353 Design a Food Rating System.rs](./2353%20Design%20a%20Food%20Rating%20System.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-food-rating-system/description/
+
+use std::cmp::Reverse;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::convert;
+
+fn encode_name(name: &str) -> u64 {
+    let mut result = 0;
+    let mut offset = 64;
+
+    for c in name.bytes() {
+        offset -= 5;
+        result |= u64::from(c & 0b_11111) << offset;
+    }
+
+    result
+}
+
+fn decode_name(mut name: u64, buffer: String) -> String {
+    let mut result = buffer.into_bytes();
+
+    result.clear();
+
+    loop {
+        result.push((name >> 59) as u8 | 0b_0110_0000);
+
+        name <<= 5;
+
+        if name == 0 {
+            break;
+        }
+    }
+
+    String::from_utf8(result).unwrap()
+}
+
+fn get_stat(stats: &[(u32, u64, u16)], index: u16) -> (u32, Reverse<u64>) {
+    let (rating, food_name, _) = stats[usize::from(index)];
+
+    (rating, Reverse(food_name))
+}
+
+fn heap_sift_down(
+    heap: &mut [u16],
+    stats: &mut [(u32, u64, u16)],
+    stat_index: usize,
+    rating: u32,
+    food_name: u64,
+    mut heap_index: usize,
+) {
+    let stat = (rating, Reverse(food_name));
+
+    loop {
+        let left_child_heap_index = heap_index * 2 + 1;
+
+        if let Some(&left_child_stat_index) = heap.get(left_child_heap_index) {
+            let right_child_heap_index = left_child_heap_index + 1;
+
+            let child_heap_index = if let Some(&right_child_stat_index) = heap.get(right_child_heap_index) {
+                if get_stat(stats, right_child_stat_index) > get_stat(stats, left_child_stat_index) {
+                    right_child_heap_index
+                } else {
+                    left_child_heap_index
+                }
+            } else {
+                left_child_heap_index
+            };
+
+            let child_stat_index = heap[child_heap_index];
+
+            if get_stat(stats, child_stat_index) > stat {
+                heap[heap_index] = child_stat_index;
+                stats[usize::from(child_stat_index)].2 = heap_index as _;
+                heap_index = child_heap_index;
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+
+    heap[heap_index] = stat_index as _;
+    stats[stat_index].2 = heap_index as _;
+}
+
+fn heap_sift_up(
+    heap: &mut [u16],
+    stats: &mut [(u32, u64, u16)],
+    stat_index: usize,
+    rating: u32,
+    food_name: u64,
+    mut heap_index: usize,
+) {
+    let stat = (rating, Reverse(food_name));
+
+    loop {
+        let parent_heap_index = heap_index.wrapping_sub(1) / 2;
+
+        if let Some(&parent_stat_index) = heap.get(parent_heap_index) {
+            let parent_stat = get_stat(stats, parent_stat_index);
+
+            if stat > parent_stat {
+                heap[heap_index] = parent_stat_index;
+                stats[usize::from(parent_stat_index)].2 = heap_index as _;
+                heap_index = parent_heap_index;
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+
+    heap[heap_index] = stat_index as _;
+    stats[stat_index].2 = heap_index as _;
+}
+
+fn heap_build(heap: &mut Box<[u16]>, stats: &mut [(u32, u64, u16)]) {
+    let n = stats.len();
+
+    *heap = (0..n as _).collect();
+
+    for i in (0..n / 2).rev() {
+        let (rating, food_name, heap_index) = stats[i];
+
+        heap_sift_down(heap, stats, i, rating, food_name, usize::from(heap_index));
+    }
+}
+
+fn heap_update(heap: &mut [u16], stats: &mut [(u32, u64, u16)], stat_index: u16, rating: u32) {
+    let stat_index = usize::from(stat_index);
+    let stat = &mut stats[stat_index];
+
+    if rating != stat.0 {
+        let (old_rating, food_name, heap_index) = *stat;
+        let heap_index = usize::from(heap_index);
+
+        stat.0 = rating;
+
+        if rating < old_rating {
+            heap_sift_down(heap, stats, stat_index, rating, food_name, heap_index);
+        } else {
+            heap_sift_up(heap, stats, stat_index, rating, food_name, heap_index);
+        }
+    }
+}
+
+struct Ratings {
+    heap: Box<[u16]>,
+    stats: Vec<(u32, u64, u16)>,
+}
+
+pub struct FoodRatings {
+    food_to_cuisine: HashMap<u64, (u64, u16)>,
+    cuisine_ratings: HashMap<u64, Ratings>,
+}
+
+impl FoodRatings {
+    fn new(foods: Vec<String>, cuisines: Vec<String>, ratings: Vec<i32>) -> Self {
+        let mut food_to_cuisine = HashMap::new();
+        let mut cuisine_ratings = HashMap::<_, Ratings>::new();
+
+        foods
+            .into_iter()
+            .zip(cuisines)
+            .zip(ratings)
+            .for_each(|((food, cuisine), rating)| {
+                let food = encode_name(&convert::identity(food));
+                let cuisine = encode_name(&convert::identity(cuisine));
+
+                let stat_index = match cuisine_ratings.entry(cuisine) {
+                    Entry::Occupied(occupied_entry) => {
+                        let stats = &mut occupied_entry.into_mut().stats;
+                        let stat_index = stats.len() as _;
+
+                        stats.push((rating.cast_unsigned(), food, stat_index));
+
+                        stat_index
+                    }
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert(Ratings {
+                            heap: Box::new([]),
+                            stats: vec![(rating.cast_unsigned(), food, 0)],
+                        });
+
+                        0
+                    }
+                };
+
+                food_to_cuisine.insert(food, (cuisine, stat_index));
+            });
+
+        for ratings in cuisine_ratings.values_mut() {
+            heap_build(&mut ratings.heap, &mut ratings.stats);
+        }
+
+        Self {
+            food_to_cuisine,
+            cuisine_ratings,
+        }
+    }
+
+    fn change_rating(&mut self, food: String, new_rating: i32) {
+        let food = encode_name(&convert::identity(food));
+        let new_rating = new_rating.cast_unsigned();
+        let (cuisine, stat_index) = self.food_to_cuisine[&food];
+        let ratings = self.cuisine_ratings.get_mut(&cuisine).unwrap();
+
+        heap_update(&mut ratings.heap, &mut ratings.stats, stat_index, new_rating);
+    }
+
+    fn highest_rated(&self, cuisine: String) -> String {
+        let encoded_cuisine = encode_name(&cuisine);
+        let ratings = &self.cuisine_ratings[&encoded_cuisine];
+        let stat_index = ratings.heap[0];
+        let food_name = ratings.stats[usize::from(stat_index)].1;
+
+        decode_name(food_name, cuisine)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2353](https://leetcode.cn/problems/design-a-food-rating-system/description/) · [LeetCode #2353](https://leetcode.com/problems/design-a-food-rating-system/description/)。

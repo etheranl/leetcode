@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-balanced-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-balanced-subsequence-sum/description/) · [源码文件](./2926%20Maximum%20Balanced%20Subsequence%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-balanced-subsequence-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-balanced-subsequence-sum/description/) | 源码：[JavaScript](./2926%20Maximum%20Balanced%20Subsequence%20Sum.js) · [Go](./2926%20Maximum%20Balanced%20Subsequence%20Sum.go) · [Rust](./2926%20Maximum%20Balanced%20Subsequence%20Sum.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2926 Maximum Balanced Subsequence Sum.js](./2926%20Maximum%20Balanced%20Subsequence%20Sum.js)
 
 ```javascript
@@ -207,9 +209,130 @@ function maxBalancedSubsequenceSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2926 Maximum Balanced Subsequence Sum.go](./2926%20Maximum%20Balanced%20Subsequence%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-balanced-subsequence-sum/description/
+
+const inf int = 1e18
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func NewBinaryIndexedTree(n int) BinaryIndexedTree {
+	c := make([]int, n+1)
+	for i := range c {
+		c[i] = -inf
+	}
+	return BinaryIndexedTree{n: n, c: c}
+}
+
+func (bit *BinaryIndexedTree) update(x, v int) {
+	for x <= bit.n {
+		bit.c[x] = max(bit.c[x], v)
+		x += x & -x
+	}
+}
+
+func (bit *BinaryIndexedTree) query(x int) int {
+	mx := -inf
+	for x > 0 {
+		mx = max(mx, bit.c[x])
+		x -= x & -x
+	}
+	return mx
+}
+
+func maxBalancedSubsequenceSum(nums []int) int64 {
+	n := len(nums)
+	arr := make([]int, n)
+	for i, x := range nums {
+		arr[i] = x - i
+	}
+	sort.Ints(arr)
+	m := 0
+	for i, x := range arr {
+		if i == 0 || x != arr[i-1] {
+			arr[m] = x
+			m++
+		}
+	}
+	arr = arr[:m]
+	tree := NewBinaryIndexedTree(m)
+	for i, x := range nums {
+		j := sort.SearchInts(arr, x-i) + 1
+		v := max(tree.query(j), 0) + x
+		tree.update(j, v)
+	}
+	return int64(tree.query(m))
+}
+```
+
+### Rust
+
+> 源码：[2926 Maximum Balanced Subsequence Sum.rs](./2926%20Maximum%20Balanced%20Subsequence%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-balanced-subsequence-sum/description/
+
+struct BinaryIndexedTree {
+    n: usize,
+    c: Vec<i64>,
+}
+
+impl BinaryIndexedTree {
+    fn new(n: usize) -> Self {
+        Self {
+            n,
+            c: vec![i64::MIN / 4; n + 1],
+        }
+    }
+
+    fn update(&mut self, mut x: usize, v: i64) {
+        while x <= self.n {
+            self.c[x] = self.c[x].max(v);
+            x += x & x.wrapping_neg();
+        }
+    }
+
+    fn query(&self, mut x: usize) -> i64 {
+        let mut mx = i64::MIN / 4;
+        while x > 0 {
+            mx = mx.max(self.c[x]);
+            x -= x & x.wrapping_neg();
+        }
+        mx
+    }
+}
+
+impl Solution {
+    pub fn max_balanced_subsequence_sum(nums: Vec<i32>) -> i64 {
+        let mut arr: Vec<i64> = nums
+            .iter()
+            .enumerate()
+            .map(|(i, &x)| x as i64 - i as i64)
+            .collect();
+        arr.sort_unstable();
+        arr.dedup();
+        let m = arr.len();
+        let mut tree = BinaryIndexedTree::new(m);
+        for (i, &x) in nums.iter().enumerate() {
+            let j = arr.partition_point(|&v| v < x as i64 - i as i64) + 1;
+            let v = tree.query(j).max(0) + x as i64;
+            tree.update(j, v);
+        }
+        tree.query(m)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2926](https://leetcode.cn/problems/maximum-balanced-subsequence-sum/description/) · [LeetCode #2926](https://leetcode.com/problems/maximum-balanced-subsequence-sum/description/)。

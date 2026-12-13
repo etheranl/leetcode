@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-two-chessboard-squares-have-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-two-chessboard-squares-have-the-same-color/description/) · [源码文件](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-two-chessboard-squares-have-the-same-color/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-two-chessboard-squares-have-the-same-color/description/) | 源码：[JavaScript](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.js) · [Go](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.go) · [Rust](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3274 Check if Two Chessboard Squares Have the Same Color.js](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.js)
 
 ```javascript
@@ -111,9 +113,38 @@ function checkTwoChessboards(coordinate1, coordinate2) {
 }
 ```
 
+### Go
+
+> 源码：[3274 Check if Two Chessboard Squares Have the Same Color.go](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-two-chessboard-squares-have-the-same-color/description/
+
+func checkTwoChessboards(coordinate1 string, coordinate2 string) bool {
+	x := coordinate1[0] - coordinate2[0]
+	y := coordinate1[1] - coordinate2[1]
+	return (x+y)%2 == 0
+}
+```
+
+### Rust
+
+> 源码：[3274 Check if Two Chessboard Squares Have the Same Color.rs](./3274%20Check%20if%20Two%20Chessboard%20Squares%20Have%20the%20Same%20Color.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-two-chessboard-squares-have-the-same-color/description/
+
+impl Solution {
+    pub fn check_two_chessboards(coordinate1: String, coordinate2: String) -> bool {
+        ((coordinate1.bytes().sum::<u8>() ^ coordinate2.bytes().sum::<u8>()) & 1) == 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3274](https://leetcode.cn/problems/check-if-two-chessboard-squares-have-the-same-color/description/) · [LeetCode #3274](https://leetcode.com/problems/check-if-two-chessboard-squares-have-the-same-color/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`数组`、`字符串`、`矩阵`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`、`A* 搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-maze-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze-iii/description/) · [源码文件](./499%20The%20Maze%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-maze-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-maze-iii/description/) | 源码：[JavaScript](./499%20The%20Maze%20III.js) · [Go](./499%20The%20Maze%20III.go) · [Rust](./499%20The%20Maze%20III.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[499 The Maze III.js](./499%20The%20Maze%20III.js)
 
 ```javascript
@@ -187,9 +189,162 @@ var findShortestWay = function(maze, ball, hole) {
 };
 ```
 
+### Go
+
+> 源码：[499 The Maze III.go](./499%20The%20Maze%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-maze-iii/description/
+
+func findShortestWay(maze [][]int, ball []int, hole []int) string {
+	m, n := len(maze), len(maze[0])
+	r, c := ball[0], ball[1]
+	rh, ch := hole[0], hole[1]
+	q := [][]int{[]int{r, c}}
+	dist := make([][]int, m)
+	path := make([][]string, m)
+	for i := range dist {
+		dist[i] = make([]int, n)
+		path[i] = make([]string, n)
+		for j := range dist[i] {
+			dist[i][j] = math.MaxInt32
+			path[i][j] = ""
+		}
+	}
+	dist[r][c] = 0
+	dirs := map[string][]int{"u": {-1, 0}, "d": {1, 0}, "l": {0, -1}, "r": {0, 1}}
+	for len(q) > 0 {
+		p := q[0]
+		q = q[1:]
+		i, j := p[0], p[1]
+		for d, dir := range dirs {
+			a, b := dir[0], dir[1]
+			x, y := i, j
+			step := dist[i][j]
+			for x+a >= 0 && x+a < m && y+b >= 0 && y+b < n && maze[x+a][y+b] == 0 && (x != rh || y != ch) {
+				x += a
+				y += b
+				step++
+			}
+			if dist[x][y] > step || (dist[x][y] == step && (path[i][j]+d) < path[x][y]) {
+				dist[x][y] = step
+				path[x][y] = path[i][j] + d
+				if x != rh || y != ch {
+					q = append(q, []int{x, y})
+				}
+			}
+		}
+	}
+	if path[rh][ch] == "" {
+		return "impossible"
+	}
+	return path[rh][ch]
+}
+```
+
+### Rust
+
+> 源码：[499 The Maze III.rs](./499%20The%20Maze%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-maze-iii/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn find_shortest_way(maze: Vec<Vec<i32>>, ball: Vec<i32>, hole: Vec<i32>) -> String {
+        let start_r = ball[0] as usize;
+        let start_c = ball[1] as usize;
+        let end_r = hole[0] as usize;
+        let end_c = hole[1] as usize;
+        let n = maze.len();
+        let m = maze[0].len();
+        let mut states = vec![vec![(std::usize::MAX, "".to_string()); m]; n];
+        let mut queue: BinaryHeap<(Reverse<usize>, Reverse<String>, usize, usize)> =
+            BinaryHeap::new();
+        queue.push((Reverse(0), Reverse("".to_string()), start_r, start_c));
+        while let Some((Reverse(dist), Reverse(path), r, c)) = queue.pop() {
+            if r == end_r && c == end_c {
+                return path;
+            }
+            let mut i = r;
+            let j = c;
+            let mut d = 0;
+            let mut p = path.to_string();
+            p.push('u');
+            while i > 0 && maze[i - 1][j] == 0 {
+                i -= 1;
+                d += 1;
+                if i == end_r && j == end_c {
+                    break;
+                }
+            }
+            if d > 0 && (d, p.to_string()) < states[i][j] {
+                states[i][j] = (d, p.to_string());
+                queue.push((Reverse(dist + d), Reverse(p), i, j));
+            }
+
+            let i = r;
+            let mut j = c;
+            let mut d = 0;
+            let mut p = path.to_string();
+            p.push('l');
+            while j > 0 && maze[i][j - 1] == 0 {
+                j -= 1;
+                d += 1;
+                if i == end_r && j == end_c {
+                    break;
+                }
+            }
+            if d > 0 && (d, p.to_string()) < states[i][j] {
+                states[i][j] = (d, p.to_string());
+                queue.push((Reverse(dist + d), Reverse(p), i, j));
+            }
+
+            let mut i = r;
+            let j = c;
+            let mut d = 0;
+            let mut p = path.to_string();
+            p.push('d');
+            while i + 1 < n && maze[i + 1][j] == 0 {
+                i += 1;
+                d += 1;
+                if i == end_r && j == end_c {
+                    break;
+                }
+            }
+            if d > 0 && (d, p.to_string()) < states[i][j] {
+                states[i][j] = (d, p.to_string());
+                queue.push((Reverse(dist + d), Reverse(p), i, j));
+            }
+
+            let i = r;
+            let mut j = c;
+            let mut d = 0;
+            let mut p = path.to_string();
+            p.push('r');
+            while j + 1 < m && maze[i][j + 1] == 0 {
+                j += 1;
+                d += 1;
+                if i == end_r && j == end_c {
+                    break;
+                }
+            }
+            if d > 0 && (d, p.to_string()) < states[i][j] {
+                states[i][j] = (d, p.to_string());
+                queue.push((Reverse(dist + d), Reverse(p), i, j));
+            }
+        }
+        "impossible".to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #499](https://leetcode.cn/problems/the-maze-iii/description/) · [LeetCode #499](https://leetcode.com/problems/the-maze-iii/description/)。

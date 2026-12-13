@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`pandas` | **标签**：`Pandas`
 >
-> [力扣中文题面](https://leetcode.cn/problems/create-a-new-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-a-new-column/description/) · [源码文件](./2881%20Create%20a%20New%20Column.py)
+> [力扣中文题面](https://leetcode.cn/problems/create-a-new-column/description/) · [LeetCode 英文题面](https://leetcode.com/problems/create-a-new-column/description/) | 源码：[Python](./2881%20Create%20a%20New%20Column.py)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### Python
+
 > 源码：[2881 Create a New Column.py](./2881%20Create%20a%20New%20Column.py)
 
 ```python
@@ -106,5 +108,5 @@ def createBonusColumn(employees: pd.DataFrame) -> pd.DataFrame:
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2881](https://leetcode.cn/problems/create-a-new-column/description/) · [LeetCode #2881](https://leetcode.com/problems/create-a-new-column/description/)。

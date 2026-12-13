@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`哈希表`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-update-after-k-th-largest-insertion-ii/description/) · [源码文件](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-update-after-k-th-largest-insertion-ii/description/) | 源码：[JavaScript](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.js) · [Go](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.go) · [Rust](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.rs)
 
 ## 题目描述
 
@@ -180,6 +180,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3930 Power Update After K-th Largest Insertion II.js](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.js)
 
 ```javascript
@@ -250,9 +252,169 @@ var powerUpdate = function(nums, p, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3930 Power Update After K-th Largest Insertion II.go](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/power-update-after-k-th-largest-insertion-ii/description/
+
+import "sort"
+
+func powerUpdate(nums []int, p int, queries [][]int) []int {
+	all := make([]int, len(nums)+len(queries))
+	copy(all, nums)
+	for i, q := range queries {
+		all[len(nums)+i] = q[0]
+	}
+	sort.Ints(all)
+
+	vals := make([]int, 0, len(all))
+	rank := make(map[int]int, len(all))
+	for i, v := range all {
+		if i == 0 || v != all[i-1] {
+			vals = append(vals, v)
+			rank[v] = len(vals)
+		}
+	}
+
+	m := len(vals)
+	bit := make([]int, m+1)
+	add := func(idx, delta int) {
+		for ; idx <= m; idx += idx & -idx {
+			bit[idx] += delta
+		}
+	}
+	maxBit := 1
+	for (maxBit << 1) <= m {
+		maxBit <<= 1
+	}
+
+	for _, v := range nums {
+		add(rank[v], 1)
+	}
+
+	const mod = int64(1000000007)
+	modPow := func(base, exp int64) int64 {
+		var res int64 = 1
+		b := base % mod
+		e := exp
+		for e > 0 {
+			if e&1 != 0 {
+				res = (res * b) % mod
+			}
+			b = (b * b) % mod
+			e >>= 1
+		}
+		return res
+	}
+
+	total := len(nums)
+	curP := int64(p) % mod
+	ans := make([]int, len(queries))
+	for i, q := range queries {
+		val, k := q[0], q[1]
+		add(rank[val], 1)
+		total++
+		rem := total - k + 1
+		idx := 0
+		for step := maxBit; step > 0; step >>= 1 {
+			next := idx + step
+			if next <= m && bit[next] < rem {
+				idx = next
+				rem -= bit[next]
+			}
+		}
+		curP = modPow(curP, int64(vals[idx]))
+		ans[i] = int(curP)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3930 Power Update After K-th Largest Insertion II.rs](./3930%20Power%20Update%20After%20K-th%20Largest%20Insertion%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/power-update-after-k-th-largest-insertion-ii/description/
+
+impl Solution {
+    pub fn power_update(nums: Vec<i32>, p: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        const MOD: i64 = 1_000_000_007;
+
+        let mut vals = Vec::with_capacity(nums.len() + queries.len());
+        vals.extend_from_slice(&nums);
+        for q in &queries {
+            vals.push(q[0]);
+        }
+        vals.sort_unstable();
+        vals.dedup();
+
+        let m = vals.len();
+        let mut bit = vec![0usize; m + 1];
+        let add = |bit: &mut [usize], mut idx: usize, delta: usize| {
+            while idx <= m {
+                bit[idx] += delta;
+                idx += idx & idx.wrapping_neg();
+            }
+        };
+
+        let mut max_bit = 1usize;
+        while (max_bit << 1) <= m {
+            max_bit <<= 1;
+        }
+
+        for &x in &nums {
+            let r = vals.binary_search(&x).unwrap() + 1;
+            add(&mut bit, r, 1);
+        }
+
+        let mod_pow = |base: i64, mut exp: i64| -> i64 {
+            let mut res = 1_i64;
+            let mut b = base % MOD;
+            while exp > 0 {
+                if exp & 1 == 1 {
+                    res = (res * b) % MOD;
+                }
+                b = (b * b) % MOD;
+                exp >>= 1;
+            }
+            res
+        };
+
+        let mut total = nums.len();
+        let mut cur_p = (p as i64).rem_euclid(MOD);
+        let mut ans = Vec::with_capacity(queries.len());
+
+        for q in queries {
+            let val = q[0];
+            let k = q[1] as usize;
+            let r = vals.binary_search(&val).unwrap() + 1;
+            add(&mut bit, r, 1);
+            total += 1;
+            let mut rem = total - k + 1;
+            let mut idx = 0usize;
+            let mut step = max_bit;
+            while step > 0 {
+                let next = idx + step;
+                if next <= m && bit[next] < rem {
+                    idx = next;
+                    rem -= bit[next];
+                }
+                step >>= 1;
+            }
+            cur_p = mod_pow(cur_p, vals[idx] as i64);
+            ans.push(cur_p as i32);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3930](https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-ii/description/) · [LeetCode #3930](https://leetcode.com/problems/power-update-after-k-th-largest-insertion-ii/description/)。

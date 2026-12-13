@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/construct-2d-grid-matching-graph-layout/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-2d-grid-matching-graph-layout/description/) · [源码文件](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.js)
+> [力扣中文题面](https://leetcode.cn/problems/construct-2d-grid-matching-graph-layout/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-2d-grid-matching-graph-layout/description/) | 源码：[JavaScript](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.js) · [Go](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.go) · [Rust](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3311 Construct 2D Grid Matching Graph Layout.js](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.js)
 
 ```javascript
@@ -187,9 +189,164 @@ function constructGridLayout(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[3311 Construct 2D Grid Matching Graph Layout.go](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.go)
+
+```go
+// @desc see:https://leetcode.com/problems/construct-2d-grid-matching-graph-layout/description/
+
+func constructGridLayout(n int, edges [][]int) [][]int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+
+	deg := make([]int, 5)
+	for i := range deg {
+		deg[i] = -1
+	}
+
+	for x := 0; x < n; x++ {
+		deg[len(g[x])] = x
+	}
+
+	var row []int
+	if deg[1] != -1 {
+		row = append(row, deg[1])
+	} else if deg[4] == -1 {
+		x := deg[2]
+		for _, y := range g[x] {
+			if len(g[y]) == 2 {
+				row = append(row, x, y)
+				break
+			}
+		}
+	} else {
+		x := deg[2]
+		row = append(row, x)
+		pre := x
+		x = g[x][0]
+		for len(g[x]) > 2 {
+			row = append(row, x)
+			for _, y := range g[x] {
+				if y != pre && len(g[y]) < 4 {
+					pre = x
+					x = y
+					break
+				}
+			}
+		}
+		row = append(row, x)
+	}
+
+	ans := [][]int{row}
+	vis := make([]bool, n)
+	rowSize := len(row)
+	for i := 0; i < n/rowSize-1; i++ {
+		for _, x := range row {
+			vis[x] = true
+		}
+		nxt := []int{}
+		for _, x := range row {
+			for _, y := range g[x] {
+				if !vis[y] {
+					nxt = append(nxt, y)
+					break
+				}
+			}
+		}
+		ans = append(ans, nxt)
+		row = nxt
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3311 Construct 2D Grid Matching Graph Layout.rs](./3311%20Construct%202D%20Grid%20Matching%20Graph%20Layout.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/construct-2d-grid-matching-graph-layout/description/
+
+impl Solution {
+    pub fn construct_grid_layout(n: i32, edges: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let n = n as usize;
+        let mut g = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v) = (e[0] as usize, e[1] as usize);
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        let mut deg = [None; 5];
+        for (x, adj) in g.iter().enumerate() {
+            deg[adj.len()] = Some(x);
+        }
+
+        let mut row = Vec::new();
+        if let Some(x) = deg[1] {
+            row.push(x);
+        } else if deg[4].is_none() {
+            let x = deg[2].unwrap();
+            for &y in &g[x] {
+                if g[y].len() == 2 {
+                    row.push(x);
+                    row.push(y);
+                    break;
+                }
+            }
+        } else {
+            let mut x = deg[2].unwrap();
+            row.push(x);
+            let mut pre = x;
+            x = g[x][0];
+            while g[x].len() > 2 {
+                row.push(x);
+                for &y in &g[x] {
+                    if y != pre && g[y].len() < 4 {
+                        pre = x;
+                        x = y;
+                        break;
+                    }
+                }
+            }
+            row.push(x);
+        }
+
+        let row_size = row.len();
+        let mut ans = Vec::with_capacity(n / row_size);
+        ans.push(row.iter().map(|&x| x as i32).collect());
+        let mut vis = vec![false; n];
+
+        for _ in 0..(n / row_size - 1) {
+            for &x in &row {
+                vis[x] = true;
+            }
+            let mut nxt = Vec::with_capacity(row_size);
+            for &x in &row {
+                for &y in &g[x] {
+                    if !vis[y] {
+                        nxt.push(y);
+                        break;
+                    }
+                }
+            }
+            ans.push(nxt.iter().map(|&x| x as i32).collect());
+            row = nxt;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3311](https://leetcode.cn/problems/construct-2d-grid-matching-graph-layout/description/) · [LeetCode #3311](https://leetcode.com/problems/construct-2d-grid-matching-graph-layout/description/)。

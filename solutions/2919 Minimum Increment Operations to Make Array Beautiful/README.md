@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-increment-operations-to-make-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/description/) · [源码文件](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-increment-operations-to-make-array-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/description/) | 源码：[JavaScript](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.js) · [Go](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.go) · [Rust](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2919 Minimum Increment Operations to Make Array Beautiful.js](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.js)
 
 ```javascript
@@ -167,9 +169,52 @@ function minIncrementOperations(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2919 Minimum Increment Operations to Make Array Beautiful.go](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/description/
+
+func minIncrementOperations(nums []int, k int) int64 {
+	var f, g, h int
+	for _, x := range nums {
+		f, g, h = g, h, min(f, g, h)+max(k-x, 0)
+	}
+	return int64(min(f, g, h))
+}
+```
+
+### Rust
+
+> 源码：[2919 Minimum Increment Operations to Make Array Beautiful.rs](./2919%20Minimum%20Increment%20Operations%20to%20Make%20Array%20Beautiful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/description/
+
+impl Solution {
+    pub fn min_increment_operations(nums: Vec<i32>, k: i32) -> i64 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+        let mut cache = (0, 0, 0);
+
+        for num in nums {
+            cache = (
+                cache.0.min(cache.1).min(cache.2) + u64::from(k.saturating_sub(num)),
+                cache.0,
+                cache.1,
+            );
+        }
+
+        cache.0.min(cache.1).min(cache.2) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2919](https://leetcode.cn/problems/minimum-increment-operations-to-make-array-beautiful/description/) · [LeetCode #2919](https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/description/)。

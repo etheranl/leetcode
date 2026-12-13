@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-k-to-reduce-array-within-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-k-to-reduce-array-within-limit/description/) · [源码文件](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-k-to-reduce-array-within-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-k-to-reduce-array-within-limit/description/) | 源码：[JavaScript](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.js) · [Go](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.go) · [Rust](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3824 Minimum K to Reduce Array Within Limit.js](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.js)
 
 ```javascript
@@ -145,9 +147,65 @@ function minimumK(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3824 Minimum K to Reduce Array Within Limit.go](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-k-to-reduce-array-within-limit/description/
+
+func minimumK(nums []int) int {
+	check := func(k int) bool {
+		t := 0
+		for _, x := range nums {
+			t += (x + k - 1) / k
+		}
+		return t <= k*k
+	}
+
+	return sort.Search(100000, func(k int) bool {
+		if k == 0 {
+			return false
+		}
+		return check(k)
+	})
+}
+```
+
+### Rust
+
+> 源码：[3824 Minimum K to Reduce Array Within Limit.rs](./3824%20Minimum%20K%20to%20Reduce%20Array%20Within%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-k-to-reduce-array-within-limit/description/
+
+impl Solution {
+    pub fn minimum_k(nums: Vec<i32>) -> i32 {
+        let check = |k: i64| -> bool {
+            let mut t = 0i64;
+            for &x in &nums {
+                t += (x as i64 + k - 1) / k;
+            }
+            t <= k * k
+        };
+
+        let (mut l, mut r) = (1i64, 100_000i64);
+        while l < r {
+            let mid = (l + r) >> 1;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3824](https://leetcode.cn/problems/minimum-k-to-reduce-array-within-limit/description/) · [LeetCode #3824](https://leetcode.com/problems/minimum-k-to-reduce-array-within-limit/description/)。

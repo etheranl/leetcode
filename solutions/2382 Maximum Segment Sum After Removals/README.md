@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`并查集`、`数组`、`有序集合`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-segment-sum-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-segment-sum-after-removals/description/) · [源码文件](./2382%20Maximum%20Segment%20Sum%20After%20Removals.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-segment-sum-after-removals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-segment-sum-after-removals/description/) | 源码：[JavaScript](./2382%20Maximum%20Segment%20Sum%20After%20Removals.js) · [Go](./2382%20Maximum%20Segment%20Sum%20After%20Removals.go) · [Rust](./2382%20Maximum%20Segment%20Sum%20After%20Removals.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2382 Maximum Segment Sum After Removals.js](./2382%20Maximum%20Segment%20Sum%20After%20Removals.js)
 
 ```javascript
@@ -175,10 +177,143 @@ function findRoot(parents, x) {
 }
 ```
 
+### Go
+
+> 源码：[2382 Maximum Segment Sum After Removals.go](./2382%20Maximum%20Segment%20Sum%20After%20Removals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-segment-sum-after-removals/description/
+
+func maximumSegmentSum(nums []int, removeQueries []int) []int64 {
+	n := len(nums)
+	p := make([]int, n)
+	s := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+	var find func(x int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+	merge := func(a, b int) {
+		pa, pb := find(a), find(b)
+		p[pa] = pb
+		s[pb] += s[pa]
+	}
+	mx := 0
+	ans := make([]int64, n)
+	for j := n - 1; j > 0; j-- {
+		i := removeQueries[j]
+		s[i] = nums[i]
+		if i > 0 && s[find(i-1)] > 0 {
+			merge(i, i-1)
+		}
+		if i < n-1 && s[find(i+1)] > 0 {
+			merge(i, i+1)
+		}
+		mx = max(mx, s[find(i)])
+		ans[j-1] = int64(mx)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2382 Maximum Segment Sum After Removals.rs](./2382%20Maximum%20Segment%20Sum%20After%20Removals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-segment-sum-after-removals/description/
+
+use std::cell::Cell;
+use std::iter;
+
+struct Item {
+    end_index: Cell<usize>,
+    sum: Cell<u64>,
+}
+
+impl Solution {
+    fn filter(item: &Item) -> Option<(&Item, u64)> {
+        let item_sum = item.sum.get();
+
+        (item_sum != 0).then_some((item, item_sum))
+    }
+
+    pub fn maximum_segment_sum(nums: Vec<i32>, remove_queries: Vec<i32>) -> Vec<i64> {
+        let n = remove_queries.len();
+
+        let items = iter::repeat_with(|| Item {
+            sum: Cell::new(0),
+            end_index: Cell::new(0),
+        })
+        .take(n)
+        .collect::<Box<_>>();
+
+        let mut result = vec![0; n];
+        let mut max_sum = 0;
+
+        result
+            .iter_mut()
+            .zip(&remove_queries)
+            .rev()
+            .for_each(|(target, &index)| {
+                *target = max_sum as _;
+
+                let mut index = index.cast_unsigned() as usize;
+                let mut end = &items[index];
+                let mut sum = u64::from(nums[index].cast_unsigned());
+                let other_end;
+
+                'block: {
+                    let (other, other_sum) = match (
+                        items.get(index.wrapping_sub(1)).and_then(Self::filter),
+                        items.get(index + 1).and_then(Self::filter),
+                    ) {
+                        (None, None) => {
+                            other_end = end;
+
+                            break 'block;
+                        }
+                        (None, Some((other, other_sum))) | (Some((other, other_sum)), None) => (other, other_sum),
+                        (Some((left, left_sum)), Some((right, right_sum))) => {
+                            index = left.end_index.get();
+                            end = &items[index];
+                            sum += left_sum;
+
+                            (right, right_sum)
+                        }
+                    };
+
+                    let other_end_index = other.end_index.get();
+
+                    other_end = &items[other_end_index];
+
+                    sum += other_sum;
+
+                    end.end_index.set(other_end_index);
+                    end.sum.set(sum);
+                }
+
+                other_end.end_index.set(index);
+                other_end.sum.set(sum);
+
+                max_sum = max_sum.max(sum);
+            });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2382](https://leetcode.cn/problems/maximum-segment-sum-after-removals/description/) · [LeetCode #2382](https://leetcode.com/problems/maximum-segment-sum-after-removals/description/)。

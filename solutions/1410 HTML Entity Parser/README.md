@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/html-entity-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/html-entity-parser/description/) · [源码文件](./1410%20HTML%20Entity%20Parser.js)
+> [力扣中文题面](https://leetcode.cn/problems/html-entity-parser/description/) · [LeetCode 英文题面](https://leetcode.com/problems/html-entity-parser/description/) | 源码：[JavaScript](./1410%20HTML%20Entity%20Parser.js) · [Go](./1410%20HTML%20Entity%20Parser.go) · [Rust](./1410%20HTML%20Entity%20Parser.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1410 HTML Entity Parser.js](./1410%20HTML%20Entity%20Parser.js)
 
 ```javascript
@@ -159,9 +161,86 @@ function entityParser(text) {
 }
 ```
 
+### Go
+
+> 源码：[1410 HTML Entity Parser.go](./1410%20HTML%20Entity%20Parser.go)
+
+```go
+// @desc see:https://leetcode.com/problems/html-entity-parser/description/
+
+func entityParser(text string) string {
+	d := map[string]string{
+		"&quot;":  "\"",
+		"&apos;":  "'",
+		"&amp;":   "&",
+		"&gt;":    ">",
+		"&lt;":    "<",
+		"&frasl;": "/",
+	}
+	var ans strings.Builder
+	i, n := 0, len(text)
+
+	for i < n {
+		found := false
+		for l := 1; l < 8; l++ {
+			j := i + l
+			if j <= n {
+				t := text[i:j]
+				if val, ok := d[t]; ok {
+					ans.WriteString(val)
+					i = j
+					found = true
+					break
+				}
+			}
+		}
+		if !found {
+			ans.WriteByte(text[i])
+			i++
+		}
+	}
+
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[1410 HTML Entity Parser.rs](./1410%20HTML%20Entity%20Parser.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/html-entity-parser/description/
+
+impl Solution {
+    pub fn entity_parser(text: String) -> String {
+        let mut result = Vec::new();
+        let mut bytes = text.as_bytes();
+
+        loop {
+            let (c, rest) = match bytes {
+                [b'&', b'q', b'u', b'o', b't', b';', rest @ ..] => (b'"', rest),
+                [b'&', b'a', b'p', b'o', b's', b';', rest @ ..] => (b'\'', rest),
+                [b'&', b'a', b'm', b'p', b';', rest @ ..] => (b'&', rest),
+                [b'&', b'g', b't', b';', rest @ ..] => (b'>', rest),
+                [b'&', b'l', b't', b';', rest @ ..] => (b'<', rest),
+                [b'&', b'f', b'r', b'a', b's', b'l', b';', rest @ ..] => (b'/', rest),
+                [c, rest @ ..] => (*c, rest),
+                [] => break,
+            };
+
+            result.push(c);
+            bytes = rest;
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1410](https://leetcode.cn/problems/html-entity-parser/description/) · [LeetCode #1410](https://leetcode.com/problems/html-entity-parser/description/)。

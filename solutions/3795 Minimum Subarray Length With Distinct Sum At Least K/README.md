@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/) · [源码文件](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/) | 源码：[JavaScript](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.js) · [Go](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.go) · [Rust](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3795 Minimum Subarray Length With Distinct Sum At Least K.js](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.js)
 
 ```javascript
@@ -146,9 +148,82 @@ function minLength(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3795 Minimum Subarray Length With Distinct Sum At Least K.go](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/
+
+func minLength(nums []int, k int) int {
+	n := len(nums)
+	ans := n + 1
+	cnt := map[int]int{}
+	l := 0
+	var s int64 = 0
+	for r := 0; r < n; r++ {
+		cnt[nums[r]]++
+		if cnt[nums[r]] == 1 {
+			s += int64(nums[r])
+		}
+		for s >= int64(k) {
+			if r-l+1 < ans {
+				ans = r - l + 1
+			}
+			if cnt[nums[l]]--; cnt[nums[l]] == 0 {
+				s -= int64(nums[l])
+			}
+			l++
+		}
+	}
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3795 Minimum Subarray Length With Distinct Sum At Least K.rs](./3795%20Minimum%20Subarray%20Length%20With%20Distinct%20Sum%20At%20Least%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_length(nums: Vec<i32>, k: i32) -> i32 {
+        let n = nums.len();
+        let k = k as i64;
+        let mut ans = n + 1;
+        let mut cnt: HashMap<i32, usize> = HashMap::new();
+        let mut l = 0;
+        let mut s = 0i64;
+        for r in 0..n {
+            let entry = cnt.entry(nums[r]).or_insert(0);
+            *entry += 1;
+            if *entry == 1 {
+                s += nums[r] as i64;
+            }
+            while s >= k {
+                ans = ans.min(r - l + 1);
+                let left_cnt = cnt.get_mut(&nums[l]).unwrap();
+                *left_cnt -= 1;
+                if *left_cnt == 0 {
+                    s -= nums[l] as i64;
+                }
+                l += 1;
+            }
+        }
+        if ans > n { -1 } else { ans as i32 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3795](https://leetcode.cn/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/) · [LeetCode #3795](https://leetcode.com/problems/minimum-subarray-length-with-distinct-sum-at-least-k/description/)。

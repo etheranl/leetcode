@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/) · [源码文件](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/) | 源码：[JavaScript](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.js) · [Go](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.go) · [Rust](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.rs)
 
 ## 题目描述
 
@@ -156,6 +156,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4016 Maximum Area of Two Non-Overlapping Square Submatrices.js](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.js)
 
 ```javascript
@@ -223,9 +225,157 @@ function transpose(mat) {
 }
 ```
 
+### Go
+
+> 源码：[4016 Maximum Area of Two Non-Overlapping Square Submatrices.go](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/
+
+func maxArea(mat [][]int) int {
+	return max(calc(mat), calc(transpose(mat)))
+}
+
+func calc(mat [][]int) int {
+	m, n := len(mat), len(mat[0])
+
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	g := make([]int, m+1)
+	suf := make([]int, m+1)
+
+	for i := m - 1; i > 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			if mat[i][j] != 0 {
+				f[i][j] = min(
+					f[i+1][j],
+					f[i][j+1],
+					f[i+1][j+1],
+				) + 1
+				if f[i][j] > g[i] {
+					g[i] = f[i][j]
+				}
+			}
+		}
+		suf[i] = max(suf[i+1], g[i])
+	}
+
+	f = make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	g = make([]int, m+1)
+	pre := make([]int, m+1)
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if mat[i-1][j-1] != 0 {
+				f[i][j] = min(
+					f[i-1][j],
+					f[i][j-1],
+					f[i-1][j-1],
+				) + 1
+				if f[i][j] > g[i] {
+					g[i] = f[i][j]
+				}
+			}
+		}
+		pre[i] = max(pre[i-1], g[i])
+	}
+
+	ans := 0
+	for i := 1; i < m; i++ {
+		t := min(pre[i], suf[i])
+		if t*t > ans {
+			ans = t * t
+		}
+	}
+	return ans
+}
+
+func transpose(mat [][]int) [][]int {
+	m, n := len(mat), len(mat[0])
+	ans := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, m)
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			ans[j][i] = mat[i][j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4016 Maximum Area of Two Non-Overlapping Square Submatrices.rs](./4016%20Maximum%20Area%20of%20Two%20Non-Overlapping%20Square%20Submatrices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/
+
+impl Solution {
+    fn calc(mat: &[Vec<i32>]) -> i32 {
+        let (m, n) = (mat.len(), mat[0].len());
+        let mut f = vec![vec![0i32; n + 1]; m + 1];
+        let mut g = vec![0i32; m + 1];
+        let mut suf = vec![0i32; m + 1];
+
+        for i in (1..m).rev() {
+            for j in (0..n).rev() {
+                if mat[i][j] != 0 {
+                    f[i][j] = f[i + 1][j].min(f[i][j + 1]).min(f[i + 1][j + 1]) + 1;
+                    g[i] = g[i].max(f[i][j]);
+                }
+            }
+            suf[i] = suf[i + 1].max(g[i]);
+        }
+
+        let mut f = vec![vec![0i32; n + 1]; m + 1];
+        let mut g = vec![0i32; m + 1];
+        let mut pre = vec![0i32; m + 1];
+
+        for i in 1..=m {
+            for j in 1..=n {
+                if mat[i - 1][j - 1] != 0 {
+                    f[i][j] = f[i - 1][j].min(f[i][j - 1]).min(f[i - 1][j - 1]) + 1;
+                    g[i] = g[i].max(f[i][j]);
+                }
+            }
+            pre[i] = pre[i - 1].max(g[i]);
+        }
+
+        let mut ans = 0;
+        for i in 1..m {
+            let t = pre[i].min(suf[i]);
+            ans = ans.max(t * t);
+        }
+        ans
+    }
+
+    fn transpose(mat: &[Vec<i32>]) -> Vec<Vec<i32>> {
+        let (m, n) = (mat.len(), mat[0].len());
+        let mut ans = vec![vec![0; m]; n];
+        for i in 0..m {
+            for j in 0..n {
+                ans[j][i] = mat[i][j];
+            }
+        }
+        ans
+    }
+
+    pub fn max_area(mat: Vec<Vec<i32>>) -> i32 {
+        Self::calc(&mat).max(Self::calc(&Self::transpose(&mat)))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4016](https://leetcode.cn/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/) · [LeetCode #4016](https://leetcode.com/problems/maximum-area-of-two-non-overlapping-square-submatrices/description/)。

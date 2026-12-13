@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-swap/description/) · [源码文件](./670%20Maximum%20Swap.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-swap/description/) | 源码：[JavaScript](./670%20Maximum%20Swap.js) · [Go](./670%20Maximum%20Swap.go) · [Rust](./670%20Maximum%20Swap.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[670 Maximum Swap.js](./670%20Maximum%20Swap.js)
 
 ```javascript
@@ -112,9 +114,83 @@ function maximumSwap(num) {
 }
 ```
 
+### Go
+
+> 源码：[670 Maximum Swap.go](./670%20Maximum%20Swap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-swap/description/
+
+func maximumSwap(num int) int {
+	s := []byte(strconv.Itoa(num))
+	n := len(s)
+	d := make([]int, n)
+	for i := range d {
+		d[i] = i
+	}
+	for i := n - 2; i >= 0; i-- {
+		if s[i] <= s[d[i+1]] {
+			d[i] = d[i+1]
+		}
+	}
+	for i, j := range d {
+		if s[i] < s[j] {
+			s[i], s[j] = s[j], s[i]
+			break
+		}
+	}
+	ans, _ := strconv.Atoi(string(s))
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[670 Maximum Swap.rs](./670%20Maximum%20Swap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-swap/description/
+
+impl Solution {
+    pub fn maximum_swap(mut num: i32) -> i32 {
+        let mut list = {
+            let mut res = Vec::new();
+            while num != 0 {
+                res.push(num % 10);
+                num /= 10;
+            }
+            res
+        };
+        let n = list.len();
+        let idx = {
+            let mut i = 0;
+            (0..n)
+                .map(|j| {
+                    if list[j] > list[i] {
+                        i = j;
+                    }
+                    i
+                })
+                .collect::<Vec<usize>>()
+        };
+        for i in (0..n).rev() {
+            if list[i] != list[idx[i]] {
+                list.swap(i, idx[i]);
+                break;
+            }
+        }
+        let mut res = 0;
+        for i in list.iter().rev() {
+            res = res * 10 + i;
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #670](https://leetcode.cn/problems/maximum-swap/description/) · [LeetCode #670](https://leetcode.com/problems/maximum-swap/description/)。

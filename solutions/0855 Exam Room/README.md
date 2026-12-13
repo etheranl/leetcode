@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`有序集合`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/exam-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exam-room/description/) · [源码文件](./855%20Exam%20Room.js)
+> [力扣中文题面](https://leetcode.cn/problems/exam-room/description/) · [LeetCode 英文题面](https://leetcode.com/problems/exam-room/description/) | 源码：[JavaScript](./855%20Exam%20Room.js) · [Go](./855%20Exam%20Room.go) · [Rust](./855%20Exam%20Room.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[855 Exam Room.js](./855%20Exam%20Room.js)
 
@@ -545,9 +547,332 @@ class TreeSet {
 }
 ```
 
+### Go
+
+> 源码：[855 Exam Room.go](./855%20Exam%20Room.go)
+
+```go
+// @desc see:https://leetcode.com/problems/exam-room/description/
+
+type ExamRoom struct {
+	rbt   *redblacktree.Tree
+	left  map[int]int
+	right map[int]int
+	n     int
+}
+
+func Constructor(n int) ExamRoom {
+	dist := func(s []int) int {
+		if s[0] == -1 || s[1] == n {
+			return s[1] - s[0] - 1
+		}
+		return (s[1] - s[0]) >> 1
+	}
+	cmp := func(a, b any) int {
+		x, y := a.([]int), b.([]int)
+		d1, d2 := dist(x), dist(y)
+		if d1 == d2 {
+			return x[0] - y[0]
+		}
+		return d2 - d1
+	}
+	this := ExamRoom{redblacktree.NewWith(cmp), map[int]int{}, map[int]int{}, n}
+	this.add([]int{-1, n})
+	return this
+}
+
+func (this *ExamRoom) Seat() int {
+	s := this.rbt.Left().Key.([]int)
+	p := (s[0] + s[1]) >> 1
+	if s[0] == -1 {
+		p = 0
+	} else if s[1] == this.n {
+		p = this.n - 1
+	}
+	this.del(s)
+	this.add([]int{s[0], p})
+	this.add([]int{p, s[1]})
+	return p
+}
+
+func (this *ExamRoom) Leave(p int) {
+	l, _ := this.left[p]
+	r, _ := this.right[p]
+	this.del([]int{l, p})
+	this.del([]int{p, r})
+	this.add([]int{l, r})
+}
+
+func (this *ExamRoom) add(s []int) {
+	this.rbt.Put(s, struct{}{})
+	this.left[s[1]] = s[0]
+	this.right[s[0]] = s[1]
+}
+
+func (this *ExamRoom) del(s []int) {
+	this.rbt.Remove(s)
+	delete(this.left, s[1])
+	delete(this.right, s[0])
+}
+
+/**
+ * Your ExamRoom object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * param_1 := obj.Seat();
+ * obj.Leave(p);
+ */
+```
+
+### Rust
+
+> 源码：[855 Exam Room.rs](./855%20Exam%20Room.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/exam-room/description/
+
+use std::cmp::Reverse;
+use std::collections::HashMap;
+
+#[derive(Clone)]
+struct Chunk {
+    start: u32,
+    end: u32,
+}
+
+impl Chunk {
+    fn end(&self) -> u32 {
+        self.end & 0x7fff_ffff
+    }
+
+    fn seat(&self) -> u32 {
+        if self.start == 0 {
+            0
+        } else if self.end & 0x8000_0000 == 0 {
+            u32::midpoint(self.start, self.end)
+        } else {
+            self.end()
+        }
+    }
+
+    fn key(&self) -> (Reverse<u32>, u32) {
+        let distance = if self.start == 0 {
+            self.end
+        } else if self.end & 0x8000_0000 == 0 {
+            (self.end - self.start) / 2
+        } else {
+            self.end() - self.start
+        };
+
+        (Reverse(distance), self.start)
+    }
+}
+
+pub struct ExamRoom {
+    heap: Vec<Chunk>,
+    starts: HashMap<u32, usize>,
+    ends: HashMap<u32, usize>,
+    n: u32,
+}
+
+impl ExamRoom {
+    fn new(n: i32) -> Self {
+        let n = n.cast_unsigned() - 1;
+
+        Self {
+            heap: vec![Chunk {
+                start: 0,
+                end: n | 0x8000_0000,
+            }],
+            starts: HashMap::from([(0, 0)]),
+            ends: HashMap::from([(n, 0)]),
+            n,
+        }
+    }
+
+    fn set_chunk(&mut self, index: usize, value: Chunk) {
+        self.starts.insert(value.start, index);
+        self.ends.insert(value.end(), index);
+        self.heap[index] = value;
+    }
+
+    fn heap_sift_up(&mut self, mut index: usize, value: Chunk) {
+        loop {
+            let parent_index = index.wrapping_sub(1) / 2;
+
+            if let Some(parent) = self.heap.get(parent_index).cloned() {
+                if value.key() < parent.key() {
+                    self.set_chunk(index, parent);
+
+                    index = parent_index;
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+
+        self.set_chunk(index, value);
+    }
+
+    fn heap_sift_down(&mut self, mut index: usize, value: Chunk) {
+        loop {
+            let left_index = index * 2 + 1;
+
+            if let Some(left_value) = self.heap.get(left_index).cloned() {
+                let right_index = left_index + 1;
+
+                if let Some(right_value) = self.heap.get(right_index).cloned() {
+                    let (child_index, child_value) = if right_value.key() < left_value.key() {
+                        (right_index, right_value)
+                    } else {
+                        (left_index, left_value)
+                    };
+
+                    if child_value.key() < value.key() {
+                        self.set_chunk(index, child_value);
+
+                        index = child_index;
+                    } else {
+                        break;
+                    }
+                } else {
+                    if left_value.key() < value.key() {
+                        self.set_chunk(index, left_value);
+
+                        index = left_index;
+                    }
+
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+
+        self.set_chunk(index, value);
+    }
+
+    fn heap_remove(&mut self, index: usize) -> Chunk {
+        let replace_value = self.heap.pop().unwrap();
+
+        let result = if index == self.heap.len() {
+            replace_value
+        } else {
+            let result = self.heap[index].clone();
+
+            if replace_value.key() < result.key() {
+                self.heap_sift_up(index, replace_value);
+            } else {
+                self.heap_sift_down(index, replace_value);
+            }
+
+            result
+        };
+
+        self.starts.remove(&result.start);
+        self.ends.remove(&result.end());
+
+        result
+    }
+
+    fn heap_insert(&mut self, value: Chunk) {
+        let index = self.heap.len();
+
+        self.heap.push(Chunk { start: 0, end: 0 }); // The value here does not matter.
+        self.heap_sift_up(index, value);
+    }
+
+    fn seat(&mut self) -> i32 {
+        let chunk = self.heap[0].clone();
+        let seat = chunk.seat();
+
+        if seat == chunk.start {
+            if seat == chunk.end() {
+                self.heap_remove(self.starts[&seat]);
+            } else {
+                self.starts.remove(&seat);
+
+                self.heap_sift_down(
+                    0,
+                    Chunk {
+                        start: chunk.start + 1,
+                        ..chunk
+                    },
+                );
+            }
+        } else if seat == chunk.end() {
+            self.ends.remove(&chunk.end());
+
+            self.heap_sift_down(
+                0,
+                Chunk {
+                    end: chunk.end() - 1,
+                    ..chunk
+                },
+            );
+        } else {
+            self.heap_sift_down(0, Chunk { end: seat - 1, ..chunk });
+
+            self.heap_insert(Chunk {
+                start: seat + 1,
+                ..chunk
+            });
+        }
+
+        seat as _
+    }
+
+    fn leave(&mut self, p: i32) {
+        let p = p.cast_unsigned();
+
+        if let Some(&left_chunk_index) = self.ends.get(&(p.wrapping_sub(1))) {
+            if self.starts.contains_key(&(p + 1)) {
+                let left_chunk = self.heap_remove(left_chunk_index);
+                let right_chunk_index = self.starts.remove(&(p + 1)).unwrap();
+
+                self.heap_sift_up(
+                    right_chunk_index,
+                    Chunk {
+                        end: self.heap[right_chunk_index].end,
+                        ..left_chunk
+                    },
+                );
+            } else {
+                self.ends.remove(&(p - 1));
+
+                self.heap_sift_up(
+                    left_chunk_index,
+                    Chunk {
+                        start: self.heap[left_chunk_index].start,
+                        end: if p == self.n { p | 0x8000_0000 } else { p },
+                    },
+                );
+            }
+        } else if let Some(right_chunk_index) = self.starts.remove(&(p + 1)) {
+            let right_chunk_end = self.heap[right_chunk_index].end;
+
+            self.heap_sift_up(
+                right_chunk_index,
+                Chunk {
+                    start: p,
+                    end: right_chunk_end,
+                },
+            );
+        } else {
+            self.heap_insert(Chunk {
+                start: p,
+                end: if p == self.n { p | 0x8000_0000 } else { p },
+            });
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #855](https://leetcode.cn/problems/exam-room/description/) · [LeetCode #855](https://leetcode.com/problems/exam-room/description/)。

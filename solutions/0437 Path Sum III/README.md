@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-sum-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-iii/description/) · [源码文件](./437%20Path%20Sum%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-sum-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-sum-iii/description/) | 源码：[JavaScript](./437%20Path%20Sum%20III.js) · [Go](./437%20Path%20Sum%20III.go) · [Rust](./437%20Path%20Sum%20III.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[437 Path Sum III.js](./437%20Path%20Sum%20III.js)
 
 ```javascript
@@ -145,9 +147,102 @@ var pathSum = function (root, targetSum) {
 };
 ```
 
+### Go
+
+> 源码：[437 Path Sum III.go](./437%20Path%20Sum%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-sum-iii/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func pathSum(root *TreeNode, targetSum int) int {
+	cnt := map[int]int{0: 1}
+	var dfs func(*TreeNode, int) int
+	dfs = func(node *TreeNode, s int) int {
+		if node == nil {
+			return 0
+		}
+		s += node.Val
+		ans := cnt[s-targetSum]
+		cnt[s]++
+		ans += dfs(node.Left, s) + dfs(node.Right, s)
+		cnt[s]--
+		return ans
+	}
+	return dfs(root, 0)
+}
+```
+
+### Rust
+
+> 源码：[437 Path Sum III.rs](./437%20Path%20Sum%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-sum-iii/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn path_sum(root: Option<Rc<RefCell<TreeNode>>>, target_sum: i32) -> i32 {
+        let mut cnt = HashMap::new();
+        cnt.insert(0, 1);
+
+        fn dfs(
+            node: Option<Rc<RefCell<TreeNode>>>,
+            s: i64,
+            target: i64,
+            cnt: &mut HashMap<i64, i32>,
+        ) -> i32 {
+            if let Some(n) = node {
+                let n = n.borrow();
+                let s = s + n.val as i64;
+                let ans = cnt.get(&(s - target)).copied().unwrap_or(0);
+                *cnt.entry(s).or_insert(0) += 1;
+                let ans = ans
+                    + dfs(n.left.clone(), s, target, cnt)
+                    + dfs(n.right.clone(), s, target, cnt);
+                *cnt.get_mut(&s).unwrap() -= 1;
+                ans
+            } else {
+                0
+            }
+        }
+
+        dfs(root, 0, target_sum as i64, &mut cnt)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #437](https://leetcode.cn/problems/path-sum-iii/description/) · [LeetCode #437](https://leetcode.com/problems/path-sum-iii/description/)。

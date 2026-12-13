@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-window-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-window-subsequence/description/) · [源码文件](./727%20Minimum%20Window%20Subsequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-window-subsequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-window-subsequence/description/) | 源码：[JavaScript](./727%20Minimum%20Window%20Subsequence.js) · [Go](./727%20Minimum%20Window%20Subsequence.go) · [Rust](./727%20Minimum%20Window%20Subsequence.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[727 Minimum Window Subsequence.js](./727%20Minimum%20Window%20Subsequence.js)
 
 ```javascript
@@ -146,9 +148,98 @@ function minWindow(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[727 Minimum Window Subsequence.go](./727%20Minimum%20Window%20Subsequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-window-subsequence/description/
+
+func minWindow(s1 string, s2 string) string {
+	m, n := len(s1), len(s2)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			if s1[i-1] == s2[j-1] {
+				if j == 1 {
+					f[i][j] = i
+				} else {
+					f[i][j] = f[i-1][j-1]
+				}
+			} else {
+				f[i][j] = f[i-1][j]
+			}
+		}
+	}
+	p, k := 0, m+1
+	for i := 1; i <= m; i++ {
+		if s1[i-1] == s2[n-1] && f[i][n] > 0 {
+			j := f[i][n] - 1
+			if i-j < k {
+				k = i - j
+				p = j
+			}
+		}
+	}
+	if k > m {
+		return ""
+	}
+	return s1[p : p+k]
+}
+```
+
+### Rust
+
+> 源码：[727 Minimum Window Subsequence.rs](./727%20Minimum%20Window%20Subsequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-window-subsequence/description/
+
+impl Solution {
+    pub fn min_window(s: String, t: String) -> String {
+        let m = t.len();
+        let n = s.len();
+        let s: Vec<char> = s.chars().collect();
+        let t: Vec<char> = t.chars().collect();
+        let mut dp: Vec<Vec<usize>> = vec![vec![0; n + 1]; m + 1];
+        for j in 0..=n {
+            dp[0][j] = j + 1;
+        }
+        for i in 1..=m {
+            for j in 1..=n {
+                if t[i - 1] == s[j - 1] {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = dp[i][j - 1];
+                }
+            }
+        }
+        let mut start = 0;
+        let mut len = std::usize::MAX;
+        for j in 1..=n {
+            if dp[m][j] != 0 {
+                if j - dp[m][j] + 1 < len {
+                    start = dp[m][j] - 1;
+                    len = j - dp[m][j] + 1;
+                }
+            }
+        }
+        if len == std::usize::MAX {
+            "".to_string()
+        } else {
+            s[start..start + len].iter().collect()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #727](https://leetcode.cn/problems/minimum-window-subsequence/description/) · [LeetCode #727](https://leetcode.com/problems/minimum-window-subsequence/description/)。

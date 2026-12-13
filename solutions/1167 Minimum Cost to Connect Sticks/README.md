@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-connect-sticks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-connect-sticks/description/) · [源码文件](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-connect-sticks/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-connect-sticks/description/) | 源码：[JavaScript](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.js) · [Go](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.go) · [Rust](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1167 Minimum Cost to Connect Sticks.js](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.js)
 
 ```javascript
@@ -178,9 +180,69 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[1167 Minimum Cost to Connect Sticks.go](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-connect-sticks/description/
+
+func connectSticks(sticks []int) (ans int) {
+	hp := &hp{sticks}
+	heap.Init(hp)
+	for hp.Len() > 1 {
+		x, y := heap.Pop(hp).(int), heap.Pop(hp).(int)
+		ans += x + y
+		heap.Push(hp, x+y)
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[1167 Minimum Cost to Connect Sticks.rs](./1167%20Minimum%20Cost%20to%20Connect%20Sticks.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-connect-sticks/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn connect_sticks(sticks: Vec<i32>) -> i32 {
+        let mut queue: BinaryHeap<Reverse<i32>> = BinaryHeap::new();
+        let mut res = 0;
+        for stick in sticks {
+            queue.push(Reverse(stick));
+        }
+        while queue.len() > 1 {
+            let x = queue.pop().unwrap().0;
+            let y = queue.pop().unwrap().0;
+            let z = x + y;
+            res += z;
+            queue.push(Reverse(z));
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1167](https://leetcode.cn/problems/minimum-cost-to-connect-sticks/description/) · [LeetCode #1167](https://leetcode.com/problems/minimum-cost-to-connect-sticks/description/)。

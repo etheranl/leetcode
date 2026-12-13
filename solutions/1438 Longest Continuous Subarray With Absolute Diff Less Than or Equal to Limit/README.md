@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`有序集合`、`滑动窗口`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/) · [源码文件](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/) | 源码：[JavaScript](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.js) · [Go](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.go) · [Rust](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 ```
 
 ## 代码实现 / Implementation
+
+### JavaScript
 
 > 源码：[1438 Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.js](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.js)
 
@@ -528,9 +530,91 @@ class TreapMultiSet {
 }
 ```
 
+### Go
+
+> 源码：[1438 Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.go](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/
+
+func longestSubarray(nums []int, limit int) (ans int) {
+	merge := func(st *redblacktree.Tree[int, int], x, v int) {
+		c, _ := st.Get(x)
+		if c+v == 0 {
+			st.Remove(x)
+		} else {
+			st.Put(x, c+v)
+		}
+	}
+	st := redblacktree.New[int, int]()
+	j := 0
+	for i, x := range nums {
+		merge(st, x, 1)
+		for ; st.Right().Key-st.Left().Key > limit; j++ {
+			merge(st, nums[j], -1)
+		}
+		ans = max(ans, i-j+1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1438 Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit.rs](./1438%20Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn longest_subarray(nums: Vec<i32>, limit: i32) -> i32 {
+        let mut min_stack = VecDeque::new();
+        let mut max_stack = VecDeque::new();
+        let mut left_iter = nums.iter().copied();
+        let mut result = 0;
+
+        for &num in &nums {
+            while min_stack.back().is_some_and(|&item| item > num) {
+                min_stack.pop_back();
+            }
+
+            min_stack.push_back(num);
+
+            while max_stack.back().is_some_and(|&item| item < num) {
+                max_stack.pop_back();
+            }
+
+            max_stack.push_back(num);
+
+            let max = max_stack[0];
+            let min = min_stack[0];
+
+            if max - min > limit {
+                let old = left_iter.next().unwrap();
+
+                if old == min {
+                    min_stack.pop_front();
+                }
+
+                if old == max {
+                    max_stack.pop_front();
+                }
+            } else {
+                result += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1438](https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/) · [LeetCode #1438](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/)。

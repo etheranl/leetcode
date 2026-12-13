@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cyclically-shift-rows-and-columns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cyclically-shift-rows-and-columns/description/) · [源码文件](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.js)
+> [力扣中文题面](https://leetcode.cn/problems/cyclically-shift-rows-and-columns/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cyclically-shift-rows-and-columns/description/) | 源码：[JavaScript](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.js) · [Go](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.go) · [Rust](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4052 Cyclically Shift Rows and Columns.js](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.js)
 
 ```javascript
@@ -166,9 +168,95 @@ function cyclicShift(n, grid, rowShift, colShift) {
 }
 ```
 
+### Go
+
+> 源码：[4052 Cyclically Shift Rows and Columns.go](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cyclically-shift-rows-and-columns/description/
+
+func cyclicShift(n int, grid [][]int, rowShift []int, colShift []int) [][]int {
+	t := make([][]int, n)
+	for i := range t {
+		t[i] = make([]int, n)
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			t[i][(j-rowShift[i]+n)%n] = grid[i][j]
+		}
+	}
+	ans := make([][]int, n)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for j := 0; j < n; j++ {
+		for i := 0; i < n; i++ {
+			ans[(i-colShift[j]+n)%n][j] = t[i][j]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4052 Cyclically Shift Rows and Columns.rs](./4052%20Cyclically%20Shift%20Rows%20and%20Columns.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cyclically-shift-rows-and-columns/description/
+
+impl Solution {
+    fn gcd(mut x: usize, mut y: usize) -> usize {
+        while y != 0 {
+            (x, y) = (y, x % y);
+        }
+
+        x
+    }
+
+    pub fn cyclic_shift(n: i32, grid: Vec<Vec<i32>>, row_shift: Vec<i32>, col_shift: Vec<i32>) -> Vec<Vec<i32>> {
+        let n = n.cast_unsigned() as usize;
+        let mut grid = grid;
+
+        grid.iter_mut()
+            .zip(row_shift)
+            .for_each(|(row, shift)| row.rotate_left(shift.cast_unsigned() as _));
+
+        for (column, shift) in col_shift.into_iter().enumerate() {
+            let shift = shift.cast_unsigned() as usize;
+
+            for start_row in 0..Self::gcd(shift, n) {
+                let mut row = start_row;
+                let saved = grid[start_row][column];
+
+                loop {
+                    let mut next_row = row + shift;
+
+                    if next_row >= n {
+                        next_row -= n;
+                    }
+
+                    if next_row == start_row {
+                        break;
+                    }
+
+                    grid[row][column] = grid[next_row][column];
+                    row = next_row;
+                }
+
+                grid[row][column] = saved;
+            }
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4052](https://leetcode.cn/problems/cyclically-shift-rows-and-columns/description/) · [LeetCode #4052](https://leetcode.com/problems/cyclically-shift-rows-and-columns/description/)。

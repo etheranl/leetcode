@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-remove-to-make-valid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/description/) · [源码文件](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-remove-to-make-valid-parentheses/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/description/) | 源码：[JavaScript](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.js) · [Go](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.go) · [Rust](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1249 Minimum Remove to Make Valid Parentheses.js](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.js)
 
 ```javascript
@@ -149,9 +151,105 @@ function minRemoveToMakeValid(s) {
 }
 ```
 
+### Go
+
+> 源码：[1249 Minimum Remove to Make Valid Parentheses.go](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/description/
+
+func minRemoveToMakeValid(s string) string {
+	stk := []byte{}
+	x := 0
+	for i := range s {
+		c := s[i]
+		if c == ')' && x == 0 {
+			continue
+		}
+		if c == '(' {
+			x++
+		} else if c == ')' {
+			x--
+		}
+		stk = append(stk, c)
+	}
+	ans := []byte{}
+	x = 0
+	for i := len(stk) - 1; i >= 0; i-- {
+		c := stk[i]
+		if c == '(' && x == 0 {
+			continue
+		}
+		if c == ')' {
+			x++
+		} else if c == '(' {
+			x--
+		}
+		ans = append(ans, c)
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1249 Minimum Remove to Make Valid Parentheses.rs](./1249%20Minimum%20Remove%20to%20Make%20Valid%20Parentheses.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/description/
+
+impl Solution {
+    pub fn min_remove_to_make_valid(s: String) -> String {
+        let bs = s.as_bytes();
+        let mut right = {
+            let mut left = 0;
+            let mut right = 0;
+            for c in bs.iter() {
+                match c {
+                    &b'(' => {
+                        left += 1;
+                    }
+                    &b')' if right < left => {
+                        right += 1;
+                    }
+                    _ => {}
+                }
+            }
+            right
+        };
+        let mut has_left = 0;
+        let mut res = vec![];
+        for c in bs.iter() {
+            match c {
+                &b'(' => {
+                    if has_left < right {
+                        has_left += 1;
+                        res.push(*c);
+                    }
+                }
+                &b')' => {
+                    if has_left != 0 && right != 0 {
+                        right -= 1;
+                        has_left -= 1;
+                        res.push(*c);
+                    }
+                }
+                _ => {
+                    res.push(*c);
+                }
+            }
+        }
+        String::from_utf8_lossy(&res).to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1249](https://leetcode.cn/problems/minimum-remove-to-make-valid-parentheses/description/) · [LeetCode #1249](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/description/)。

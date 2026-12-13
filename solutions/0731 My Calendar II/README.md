@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`线段树`、`数组`、`二分查找`、`有序集合`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/my-calendar-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-ii/description/) · [源码文件](./731%20My%20Calendar%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/my-calendar-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/my-calendar-ii/description/) | 源码：[JavaScript](./731%20My%20Calendar%20II.js) · [Go](./731%20My%20Calendar%20II.go) · [Rust](./731%20My%20Calendar%20II.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[731 My Calendar II.js](./731%20My%20Calendar%20II.js)
 
 ```javascript
@@ -137,9 +139,118 @@ MyCalendarTwo.prototype.book = function (startTime, endTime) {
  */
 ```
 
+### Go
+
+> 源码：[731 My Calendar II.go](./731%20My%20Calendar%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/my-calendar-ii/description/
+
+type MyCalendarTwo struct {
+	rbt *redblacktree.Tree[int, int]
+}
+
+func Constructor() MyCalendarTwo {
+	return MyCalendarTwo{rbt: redblacktree.New[int, int]()}
+}
+
+func (this *MyCalendarTwo) Book(startTime int, endTime int) bool {
+	merge := func(x, v int) {
+		c, _ := this.rbt.Get(x)
+		if c+v == 0 {
+			this.rbt.Remove(x)
+		} else {
+			this.rbt.Put(x, c+v)
+		}
+	}
+
+	merge(startTime, 1)
+	merge(endTime, -1)
+
+	s := 0
+	for _, v := range this.rbt.Values() {
+		s += v
+		if s > 2 {
+			merge(startTime, -1)
+			merge(endTime, 1)
+			return false
+		}
+	}
+	return true
+}
+
+/**
+ * Your MyCalendarTwo object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Book(startTime,endTime);
+ */
+```
+
+### Rust
+
+> 源码：[731 My Calendar II.rs](./731%20My%20Calendar%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/my-calendar-ii/description/
+
+use std::collections::BTreeMap;
+
+pub struct MyCalendarTwo {
+    events: BTreeMap<i32, i8>,
+}
+
+impl MyCalendarTwo {
+    fn new() -> Self {
+        Self {
+            events: BTreeMap::new(),
+        }
+    }
+
+    fn book(&mut self, left: i32, right: i32) -> bool {
+        let mut iter = self.events.iter().map(|(&k, &v)| (k, v));
+        let mut count = 0;
+
+        while let Some((mut x, mut event)) = iter.next() {
+            if x <= left {
+                count += event;
+            } else {
+                count += 1;
+
+                if count == 3 {
+                    return false;
+                }
+
+                while x < right {
+                    count += event;
+
+                    if count == 3 {
+                        return false;
+                    }
+
+                    if let Some((next_x, next_event)) = iter.next() {
+                        x = next_x;
+                        event = next_event;
+                    } else {
+                        break;
+                    }
+                }
+
+                break;
+            }
+        }
+
+        self.events.entry(left).and_modify(|event| *event += 1).or_insert(1);
+        self.events.entry(right).and_modify(|event| *event -= 1).or_insert(-1);
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #731](https://leetcode.cn/problems/my-calendar-ii/description/) · [LeetCode #731](https://leetcode.com/problems/my-calendar-ii/description/)。

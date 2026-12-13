@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`前缀和`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/power-of-heroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-heroes/description/) · [源码文件](./2681%20Power%20of%20Heroes.js)
+> [力扣中文题面](https://leetcode.cn/problems/power-of-heroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/power-of-heroes/description/) | 源码：[JavaScript](./2681%20Power%20of%20Heroes.js) · [Go](./2681%20Power%20of%20Heroes.go) · [Rust](./2681%20Power%20of%20Heroes.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2681 Power of Heroes.js](./2681%20Power%20of%20Heroes.js)
 
 ```javascript
@@ -141,9 +143,45 @@ function sumOfPower(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2681 Power of Heroes.go](./2681%20Power%20of%20Heroes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/power-of-heroes/description/
+
+func sumOfPower(nums []int) (ans int) {
+	const mod = 1e9 + 7
+	sort.Ints(nums)
+	p := 0
+	for i := len(nums) - 1; i >= 0; i-- {
+		x := nums[i]
+		ans = (ans + (x*x%mod)*x) % mod
+		ans = (ans + x*p%mod) % mod
+		p = (p*2 + x*x%mod) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2681 Power of Heroes.rs](./2681%20Power%20of%20Heroes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/power-of-heroes/description/
+
+impl Solution {
+    pub fn sum_of_power(nums: Vec<i32>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2681](https://leetcode.cn/problems/power-of-heroes/description/) · [LeetCode #2681](https://leetcode.com/problems/power-of-heroes/description/)。

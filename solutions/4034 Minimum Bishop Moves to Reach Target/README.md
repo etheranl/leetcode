@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-bishop-moves-to-reach-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bishop-moves-to-reach-target/description/) · [源码文件](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-bishop-moves-to-reach-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-bishop-moves-to-reach-target/description/) | 源码：[JavaScript](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.js) · [Go](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.go) · [Rust](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4034 Minimum Bishop Moves to Reach Target.js](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.js)
 
 ```javascript
@@ -142,9 +144,58 @@ function minBishopMoves(source, target) {
 }
 ```
 
+### Go
+
+> 源码：[4034 Minimum Bishop Moves to Reach Target.go](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-bishop-moves-to-reach-target/description/
+
+func minBishopMoves(source []int, target []int) int {
+	sr, sc := source[0], source[1]
+	tr, tc := target[0], target[1]
+	if (sr+sc)%2 != (tr+tc)%2 {
+		return -1
+	}
+	if abs(sr-tr) == abs(sc-tc) {
+		return 1
+	}
+	return 2
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[4034 Minimum Bishop Moves to Reach Target.rs](./4034%20Minimum%20Bishop%20Moves%20to%20Reach%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-bishop-moves-to-reach-target/description/
+
+impl Solution {
+    pub fn min_bishop_moves(source: Vec<i32>, target: Vec<i32>) -> i32 {
+        let [x_1, y_1] = <[_; 2]>::try_from(source).ok().unwrap();
+        let [x_2, y_2] = <[_; 2]>::try_from(target).ok().unwrap();
+
+        if ((x_1 ^ y_1) ^ (x_2 ^ y_2)) & 1 == 0 {
+            1 << u8::from(x_1.abs_diff(x_2) != y_1.abs_diff(y_2))
+        } else {
+            -1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4034](https://leetcode.cn/problems/minimum-bishop-moves-to-reach-target/description/) · [LeetCode #4034](https://leetcode.com/problems/minimum-bishop-moves-to-reach-target/description/)。

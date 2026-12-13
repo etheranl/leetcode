@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-distinct-numbers-on-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-distinct-numbers-on-board/description/) · [源码文件](./2549%20Count%20Distinct%20Numbers%20on%20Board.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-distinct-numbers-on-board/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-distinct-numbers-on-board/description/) | 源码：[JavaScript](./2549%20Count%20Distinct%20Numbers%20on%20Board.js) · [Go](./2549%20Count%20Distinct%20Numbers%20on%20Board.go) · [Rust](./2549%20Count%20Distinct%20Numbers%20on%20Board.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2549 Count Distinct Numbers on Board.js](./2549%20Count%20Distinct%20Numbers%20on%20Board.js)
 
 ```javascript
@@ -114,9 +116,35 @@ function distinctIntegers(n) {
 }
 ```
 
+### Go
+
+> 源码：[2549 Count Distinct Numbers on Board.go](./2549%20Count%20Distinct%20Numbers%20on%20Board.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-distinct-numbers-on-board/description/
+
+func distinctIntegers(n int) int {
+	return max(1, n-1)
+}
+```
+
+### Rust
+
+> 源码：[2549 Count Distinct Numbers on Board.rs](./2549%20Count%20Distinct%20Numbers%20on%20Board.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-distinct-numbers-on-board/description/
+
+impl Solution {
+    pub fn distinct_integers(n: i32) -> i32 {
+        (1).max(n - 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2549](https://leetcode.cn/problems/count-distinct-numbers-on-board/description/) · [LeetCode #2549](https://leetcode.com/problems/count-distinct-numbers-on-board/description/)。

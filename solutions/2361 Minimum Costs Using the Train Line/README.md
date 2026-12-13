@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-costs-using-the-train-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-costs-using-the-train-line/description/) · [源码文件](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-costs-using-the-train-line/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-costs-using-the-train-line/description/) | 源码：[JavaScript](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.js) · [Go](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.go) · [Rust](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.rs)
 
 ## 题目描述
 
@@ -150,6 +150,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2361 Minimum Costs Using the Train Line.js](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.js)
 
 ```javascript
@@ -176,9 +178,59 @@ function minimumCosts(regular, express, expressCost) {
 }
 ```
 
+### Go
+
+> 源码：[2361 Minimum Costs Using the Train Line.go](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-costs-using-the-train-line/description/
+
+func minimumCosts(regular []int, express []int, expressCost int) []int64 {
+	n := len(regular)
+	f := make([]int, n+1)
+	g := make([]int, n+1)
+	g[0] = 1 << 30
+	cost := make([]int64, n)
+	for i := 1; i <= n; i++ {
+		a, b := regular[i-1], express[i-1]
+		f[i] = min(f[i-1]+a, g[i-1]+a)
+		g[i] = min(f[i-1]+expressCost+b, g[i-1]+b)
+		cost[i-1] = int64(min(f[i], g[i]))
+	}
+	return cost
+}
+```
+
+### Rust
+
+> 源码：[2361 Minimum Costs Using the Train Line.rs](./2361%20Minimum%20Costs%20Using%20the%20Train%20Line.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-costs-using-the-train-line/description/
+
+impl Solution {
+    pub fn minimum_costs(regular: Vec<i32>, express: Vec<i32>, express_cost: i32) -> Vec<i64> {
+        let n = regular.len();
+        let mut f = vec![0i64; n + 1];
+        let mut g = vec![0i64; n + 1];
+        g[0] = i64::MAX / 2;
+        let ec = express_cost as i64;
+        let mut cost = vec![0i64; n];
+        for i in 1..=n {
+            let a = regular[i - 1] as i64;
+            let b = express[i - 1] as i64;
+            f[i] = (f[i - 1] + a).min(g[i - 1] + a);
+            g[i] = (f[i - 1] + ec + b).min(g[i - 1] + b);
+            cost[i - 1] = f[i].min(g[i]);
+        }
+        cost
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2361](https://leetcode.cn/problems/minimum-costs-using-the-train-line/description/) · [LeetCode #2361](https://leetcode.com/problems/minimum-costs-using-the-train-line/description/)。

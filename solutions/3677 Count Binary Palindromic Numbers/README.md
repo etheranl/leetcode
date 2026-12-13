@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-binary-palindromic-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-binary-palindromic-numbers/description/) · [源码文件](./3677%20Count%20Binary%20Palindromic%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-binary-palindromic-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-binary-palindromic-numbers/description/) | 源码：[JavaScript](./3677%20Count%20Binary%20Palindromic%20Numbers.js) · [Go](./3677%20Count%20Binary%20Palindromic%20Numbers.go) · [Rust](./3677%20Count%20Binary%20Palindromic%20Numbers.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3677 Count Binary Palindromic Numbers.js](./3677%20Count%20Binary%20Palindromic%20Numbers.js)
 
 ```javascript
@@ -125,10 +127,128 @@ var countBinaryPalindromes = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[3677 Count Binary Palindromic Numbers.go](./3677%20Count%20Binary%20Palindromic%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-binary-palindromic-numbers/description/
+
+import (
+	"math/bits"
+	"strconv"
+)
+func countBinaryPalindromes1(n int64) int {
+	s := strconv.FormatUint(uint64(n), 2)
+	m := len(s)
+
+	// 二进制长度小于 m，随便填
+	ans := 1
+	// 枚举二进制长度，最高位填 1，回文数左半的其余位置随便填
+	for i := 1; i < m; i++ {
+		ans += 1 << ((i - 1) / 2)
+	}
+
+	var dfs func(int, int, bool) int
+	dfs = func(i, pal int, limit bool) (res int) {
+		if !limit {
+			// 回文数左半的其余位置随便填
+			return 1 << ((m+1)/2 - i)
+		}
+
+		if i == (m+1)/2 {
+			// 左半反转到右半
+			// 如果 m 是奇数，那么去掉回文中心再反转
+			for v := pal >> (m % 2); v > 0; v /= 2 {
+				pal = pal*2 + v%2
+			}
+			if pal > int(n) {
+				return 0
+			}
+			return 1
+		}
+
+		up := int(s[i] - '0')
+		for d := 0; d <= up; d++ {
+			res += dfs(i+1, pal*2+d, limit && d == up)
+		}
+		return res
+	}
+
+	// 最高位一定是 1，从 i=1 开始填
+	return ans + dfs(1, 1, true)
+}
+
+func countBinaryPalindromes(n int64) int {
+	if n == 0 {
+		return 1
+	}
+
+	m := bits.Len(uint(n))
+	k := (m - 1) / 2
+
+	// 二进制长度小于 m
+	ans := 2<<k - 1
+	if m%2 == 0 {
+		ans += 1 << k
+	}
+
+	// 二进制长度等于 m，且回文数的左半小于 n 的左半
+	left := n >> (m / 2)
+	ans += int(left) - 1<<k
+
+	// 二进制长度等于 m，且回文数的左半等于 n 的左半
+	right := bits.Reverse32(uint32(left>>(m%2))) >> (32 - m/2)
+	if left<<(m/2)|int64(right) <= n {
+		ans++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3677 Count Binary Palindromic Numbers.rs](./3677%20Count%20Binary%20Palindromic%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-binary-palindromic-numbers/description/
+
+impl Solution {
+    pub fn count_binary_palindromes(n: i64) -> i32 {
+        if n == 0 {
+            return 1;
+        }
+        let m = (64 - n.leading_zeros()) as usize;
+        let k = (m - 1) / 2;
+
+        let mut ans = (2i64 << k) - 1;
+        if m % 2 == 0 {
+            ans += 1i64 << k;
+        }
+
+        let half = m / 2;
+        let left = n >> half;
+        ans += left - (1i64 << k);
+
+        let right = if half == 0 {
+            0
+        } else {
+            ((left >> (m % 2)) as u64).reverse_bits() >> (64 - half)
+        };
+        if ((left << half) | (right as i64)) <= n {
+            ans += 1;
+        }
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3677](https://leetcode.cn/problems/count-binary-palindromic-numbers/description/) · [LeetCode #3677](https://leetcode.com/problems/count-binary-palindromic-numbers/description/)。

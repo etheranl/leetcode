@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/) · [源码文件](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/) | 源码：[JavaScript](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.js) · [Go](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.go) · [Rust](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1150 Check If a Number Is Majority Element in a Sorted Array.js](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.js)
 
 ```javascript
@@ -107,9 +109,53 @@ function isMajorityElement(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[1150 Check If a Number Is Majority Element in a Sorted Array.go](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/
+
+func isMajorityElement(nums []int, target int) bool {
+	left := sort.SearchInts(nums, target)
+	right := sort.SearchInts(nums, target+1)
+	return right-left > len(nums)/2
+}
+```
+
+### Rust
+
+> 源码：[1150 Check If a Number Is Majority Element in a Sorted Array.rs](./1150%20Check%20If%20a%20Number%20Is%20Majority%20Element%20in%20a%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/
+
+impl Solution {
+    pub fn is_majority_element(nums: Vec<i32>, target: i32) -> bool {
+        let mut first: Option<usize> = None;
+        let mut last: Option<usize> = None;
+        let n = nums.len();
+        for i in 0..n {
+            if nums[i] == target {
+                if first.is_none() {
+                    first = Some(i);
+                }
+                last = Some(i);
+            }
+        }
+        if let Some(first) = first {
+            last.unwrap() - first + 1 > n / 2
+        } else {
+            false
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1150](https://leetcode.cn/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/) · [LeetCode #1150](https://leetcode.com/problems/check-if-a-number-is-majority-element-in-a-sorted-array/description/)。

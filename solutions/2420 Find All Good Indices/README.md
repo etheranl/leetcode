@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-good-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-good-indices/description/) · [源码文件](./2420%20Find%20All%20Good%20Indices.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-good-indices/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-good-indices/description/) | 源码：[JavaScript](./2420%20Find%20All%20Good%20Indices.js) · [Go](./2420%20Find%20All%20Good%20Indices.go) · [Rust](./2420%20Find%20All%20Good%20Indices.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2420 Find All Good Indices.js](./2420%20Find%20All%20Good%20Indices.js)
 
 ```javascript
@@ -138,10 +140,110 @@ var goodIndices = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[2420 Find All Good Indices.go](./2420%20Find%20All%20Good%20Indices.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-good-indices/description/
+
+func goodIndices(nums []int, k int) []int {
+	n := len(nums)
+	decr := make([]int, n)
+	incr := make([]int, n)
+	for i := range decr {
+		decr[i] = 1
+		incr[i] = 1
+	}
+	for i := 2; i < n; i++ {
+		if nums[i-1] <= nums[i-2] {
+			decr[i] = decr[i-1] + 1
+		}
+	}
+	for i := n - 3; i >= 0; i-- {
+		if nums[i+1] <= nums[i+2] {
+			incr[i] = incr[i+1] + 1
+		}
+	}
+	ans := []int{}
+	for i := k; i < n-k; i++ {
+		if decr[i] >= k && incr[i] >= k {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2420 Find All Good Indices.rs](./2420%20Find%20All%20Good%20Indices.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-good-indices/description/
+
+impl Solution {
+    pub fn good_indices(nums: Vec<i32>, k: i32) -> Vec<i32> {
+        if k == 1 {
+            let mut nums = nums;
+            let n = nums.len() as i32;
+
+            nums.clear();
+            nums.extend(k..n - k);
+
+            return nums;
+        }
+
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned() as usize;
+        let mut left_length = 0;
+        let mut left_prev = 0;
+
+        for &num in nums[..k - 1].iter().rev() {
+            if num < left_prev {
+                break;
+            }
+
+            left_prev = num;
+            left_length += 1;
+        }
+
+        left_prev = nums.get(k.wrapping_sub(2)).copied().unwrap_or(0);
+
+        let mut right_length = 0;
+        let mut right_prev = u32::MAX;
+
+        for &num in nums[k + 1..k * 2].iter().rev() {
+            if right_prev < num {
+                break;
+            }
+
+            right_prev = num;
+            right_length += 1;
+        }
+
+        right_prev = nums[k * 2 - 1];
+
+        (k..)
+            .zip(nums[k - 1..].iter().zip(&nums[k * 2..]))
+            .filter_map(|(i, (&left_num, &right_num))| {
+                left_length = if left_prev < left_num { 1 } else { left_length + 1 };
+                left_prev = left_num;
+                right_length = if right_num < right_prev { 1 } else { right_length + 1 };
+                right_prev = right_num;
+
+                (left_length >= k && right_length >= k).then_some(i as _)
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2420](https://leetcode.cn/problems/find-all-good-indices/description/) · [LeetCode #2420](https://leetcode.com/problems/find-all-good-indices/description/)。

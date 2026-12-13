@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/crawler-log-folder/description/) · [LeetCode 英文题面](https://leetcode.com/problems/crawler-log-folder/description/) · [源码文件](./1598%20Crawler%20Log%20Folder.js)
+> [力扣中文题面](https://leetcode.cn/problems/crawler-log-folder/description/) · [LeetCode 英文题面](https://leetcode.com/problems/crawler-log-folder/description/) | 源码：[JavaScript](./1598%20Crawler%20Log%20Folder.js) · [Go](./1598%20Crawler%20Log%20Folder.go) · [Rust](./1598%20Crawler%20Log%20Folder.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1598 Crawler Log Folder.js](./1598%20Crawler%20Log%20Folder.js)
 
 ```javascript
@@ -124,9 +126,53 @@ function minOperations(logs) {
 }
 ```
 
+### Go
+
+> 源码：[1598 Crawler Log Folder.go](./1598%20Crawler%20Log%20Folder.go)
+
+```go
+// @desc see:https://leetcode.com/problems/crawler-log-folder/description/
+
+func minOperations(logs []string) int {
+	ans := 0
+	for _, v := range logs {
+		if v == "../" {
+			if ans > 0 {
+				ans--
+			}
+		} else if v[0] != '.' {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1598 Crawler Log Folder.rs](./1598%20Crawler%20Log%20Folder.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/crawler-log-folder/description/
+
+impl Solution {
+    pub fn min_operations(logs: Vec<String>) -> i32 {
+        let mut depth = 0;
+        for log in logs.iter() {
+            if log == "../" {
+                depth = (0).max(depth - 1);
+            } else if log != "./" {
+                depth += 1;
+            }
+        }
+        depth
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1598](https://leetcode.cn/problems/crawler-log-folder/description/) · [LeetCode #1598](https://leetcode.com/problems/crawler-log-folder/description/)。

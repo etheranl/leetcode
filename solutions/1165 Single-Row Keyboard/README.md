@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-row-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-row-keyboard/description/) · [源码文件](./1165%20Single-Row%20Keyboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-row-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-row-keyboard/description/) | 源码：[JavaScript](./1165%20Single-Row%20Keyboard.js) · [Go](./1165%20Single-Row%20Keyboard.go) · [Rust](./1165%20Single-Row%20Keyboard.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1165 Single-Row Keyboard.js](./1165%20Single-Row%20Keyboard.js)
 
 ```javascript
@@ -112,9 +114,64 @@ function calculateTime(keyboard, word) {
 }
 ```
 
+### Go
+
+> 源码：[1165 Single-Row Keyboard.go](./1165%20Single-Row%20Keyboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-row-keyboard/description/
+
+func calculateTime(keyboard string, word string) (ans int) {
+	pos := [26]int{}
+	for i, c := range keyboard {
+		pos[c-'a'] = i
+	}
+	i := 0
+	for _, c := range word {
+		j := pos[c-'a']
+		ans += abs(i - j)
+		i = j
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1165 Single-Row Keyboard.rs](./1165%20Single-Row%20Keyboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-row-keyboard/description/
+
+impl Solution {
+    pub fn calculate_time(keyboard: String, word: String) -> i32 {
+        let mut indexes: Vec<i32> = vec![0; 26];
+        for (i, b) in keyboard.bytes().enumerate() {
+            indexes[(b - b'a') as usize] = i as i32;
+        }
+        let mut prev = 0;
+        let mut sum = 0;
+        for b in word.bytes() {
+            let index = indexes[(b - b'a') as usize];
+            sum += (index - prev).abs();
+            prev = index;
+        }
+        sum
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1165](https://leetcode.cn/problems/single-row-keyboard/description/) · [LeetCode #1165](https://leetcode.com/problems/single-row-keyboard/description/)。

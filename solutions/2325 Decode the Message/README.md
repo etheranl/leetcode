@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/decode-the-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-the-message/description/) · [源码文件](./2325%20Decode%20the%20Message.js)
+> [力扣中文题面](https://leetcode.cn/problems/decode-the-message/description/) · [LeetCode 英文题面](https://leetcode.com/problems/decode-the-message/description/) | 源码：[JavaScript](./2325%20Decode%20the%20Message.js) · [Go](./2325%20Decode%20the%20Message.go) · [Rust](./2325%20Decode%20the%20Message.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2325 Decode the Message.js](./2325%20Decode%20the%20Message.js)
 
 ```javascript
@@ -124,9 +126,59 @@ function decodeMessage(key, message) {
 }
 ```
 
+### Go
+
+> 源码：[2325 Decode the Message.go](./2325%20Decode%20the%20Message.go)
+
+```go
+// @desc see:https://leetcode.com/problems/decode-the-message/description/
+
+func decodeMessage(key string, message string) string {
+	d := [128]byte{}
+	d[' '] = ' '
+	for i, j := 0, 0; i < len(key); i++ {
+		if d[key[i]] == 0 {
+			d[key[i]] = byte('a' + j)
+			j++
+		}
+	}
+	ans := []byte(message)
+	for i, c := range ans {
+		ans[i] = d[c]
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[2325 Decode the Message.rs](./2325%20Decode%20the%20Message.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/decode-the-message/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn decode_message(key: String, message: String) -> String {
+        let mut d = HashMap::new();
+        for c in key.as_bytes() {
+            if *c == b' ' || d.contains_key(c) {
+                continue;
+            }
+            d.insert(c, char::from((97 + d.len()) as u8));
+        }
+        message
+            .as_bytes()
+            .iter()
+            .map(|c| d.get(c).unwrap_or(&' '))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2325](https://leetcode.cn/problems/decode-the-message/description/) · [LeetCode #2325](https://leetcode.com/problems/decode-the-message/description/)。

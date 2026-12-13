@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/button-with-longest-push-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/button-with-longest-push-time/description/) · [源码文件](./3386%20Button%20with%20Longest%20Push%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/button-with-longest-push-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/button-with-longest-push-time/description/) | 源码：[JavaScript](./3386%20Button%20with%20Longest%20Push%20Time.js) · [Go](./3386%20Button%20with%20Longest%20Push%20Time.go) · [Rust](./3386%20Button%20with%20Longest%20Push%20Time.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3386 Button with Longest Push Time.js](./3386%20Button%20with%20Longest%20Push%20Time.js)
 
 ```javascript
@@ -146,9 +148,75 @@ function buttonWithLongestTime(events) {
 }
 ```
 
+### Go
+
+> 源码：[3386 Button with Longest Push Time.go](./3386%20Button%20with%20Longest%20Push%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/button-with-longest-push-time/description/
+
+func buttonWithLongestTime(events [][]int) int {
+	ans, t := events[0][0], events[0][1]
+	for k, e := range events[1:] {
+		i, t2, t1 := e[0], e[1], events[k][1]
+		d := t2 - t1
+		if d > t || (d == t && i < ans) {
+			ans, t = i, d
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3386 Button with Longest Push Time.rs](./3386%20Button%20with%20Longest%20Push%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/button-with-longest-push-time/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn button_with_longest_time(events: Vec<Vec<i32>>) -> i32 {
+        let mut max_index = 0;
+        let mut max_duration = 0;
+        let mut prev_index = 0;
+        let mut prev_time = 0;
+
+        events
+            .iter()
+            .filter_map(|event| <[i32; 2]>::try_from(event.as_slice()).ok())
+            .map(|event| event.map(i32::cast_unsigned))
+            .for_each(|[index, time]| {
+                let duration = time - prev_time;
+
+                match duration.cmp(&max_duration) {
+                    Ordering::Less => {}
+                    Ordering::Equal => {
+                        if index < max_index {
+                            max_index = index;
+                        }
+                    }
+                    Ordering::Greater => {
+                        max_duration = duration;
+                        max_index = index;
+                    }
+                }
+
+                prev_index = index;
+                prev_time = time;
+            });
+
+        max_index.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3386](https://leetcode.cn/problems/button-with-longest-push-time/description/) · [LeetCode #3386](https://leetcode.com/problems/button-with-longest-push-time/description/)。

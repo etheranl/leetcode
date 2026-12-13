@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/largest-element-in-an-array-after-merge-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-element-in-an-array-after-merge-operations/description/) · [源码文件](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/largest-element-in-an-array-after-merge-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/largest-element-in-an-array-after-merge-operations/description/) | 源码：[JavaScript](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.js) · [Go](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.go) · [Rust](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2789 Largest Element in an Array after Merge Operations.js](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.js)
 
 ```javascript
@@ -122,9 +124,63 @@ function maxArrayValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2789 Largest Element in an Array after Merge Operations.go](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/largest-element-in-an-array-after-merge-operations/description/
+
+func maxArrayValue(nums []int) int64 {
+	n := len(nums)
+	ans, t := nums[n-1], nums[n-1]
+	for i := n - 2; i >= 0; i-- {
+		if nums[i] <= t {
+			t += nums[i]
+		} else {
+			t = nums[i]
+		}
+		ans = max(ans, t)
+	}
+	return int64(ans)
+}
+```
+
+### Rust
+
+> 源码：[2789 Largest Element in an Array after Merge Operations.rs](./2789%20Largest%20Element%20in%20an%20Array%20after%20Merge%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/largest-element-in-an-array-after-merge-operations/description/
+
+impl Solution {
+    pub fn max_array_value(nums: Vec<i32>) -> i64 {
+        let mut stack = Vec::<u64>::new();
+
+        for &num in nums.iter().rev() {
+            let mut num = u64::from(num.cast_unsigned());
+
+            while let Some(&top) = stack.last() {
+                if top < num {
+                    break;
+                }
+
+                num += top;
+                stack.pop();
+            }
+
+            stack.push(num);
+        }
+
+        stack.iter().fold(0, |max, &num| max.max(num)) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2789](https://leetcode.cn/problems/largest-element-in-an-array-after-merge-operations/description/) · [LeetCode #2789](https://leetcode.com/problems/largest-element-in-an-array-after-merge-operations/description/)。

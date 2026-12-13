@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flip-columns-for-maximum-number-of-equal-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-columns-for-maximum-number-of-equal-rows/description/) · [源码文件](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.js)
+> [力扣中文题面](https://leetcode.cn/problems/flip-columns-for-maximum-number-of-equal-rows/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flip-columns-for-maximum-number-of-equal-rows/description/) | 源码：[JavaScript](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.js) · [Go](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.go) · [Rust](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1072 Flip Columns For Maximum Number of Equal Rows.js](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.js)
 
 ```javascript
@@ -140,9 +142,67 @@ function maxEqualRowsAfterFlips(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[1072 Flip Columns For Maximum Number of Equal Rows.go](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flip-columns-for-maximum-number-of-equal-rows/description/
+
+func maxEqualRowsAfterFlips(matrix [][]int) (ans int) {
+	cnt := map[string]int{}
+	for _, row := range matrix {
+		s := []byte{}
+		for _, x := range row {
+			if row[0] == 1 {
+				x ^= 1
+			}
+			s = append(s, byte(x)+'0')
+		}
+		t := string(s)
+		cnt[t]++
+		ans = max(ans, cnt[t])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1072 Flip Columns For Maximum Number of Equal Rows.rs](./1072%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flip-columns-for-maximum-number-of-equal-rows/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_equal_rows_after_flips(matrix: Vec<Vec<i32>>) -> i32 {
+        let mut buckets = HashMap::new();
+        let mut result = 0;
+
+        for row in &matrix {
+            let (&first, rest) = row.split_first().unwrap();
+            let mut key = [0_u8; 38];
+
+            for (i, &value) in rest.iter().enumerate() {
+                if value != first {
+                    key[i / 8] |= 1 << (i % 8);
+                }
+            }
+
+            result = result.max(*buckets.entry(key).and_modify(|count| *count += 1).or_insert(1));
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1072](https://leetcode.cn/problems/flip-columns-for-maximum-number-of-equal-rows/description/) · [LeetCode #1072](https://leetcode.com/problems/flip-columns-for-maximum-number-of-equal-rows/description/)。

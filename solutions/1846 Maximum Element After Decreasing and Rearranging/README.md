@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-element-after-decreasing-and-rearranging/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging/description/) · [源码文件](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-element-after-decreasing-and-rearranging/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging/description/) | 源码：[JavaScript](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.js) · [Go](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.go) · [Rust](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1846 Maximum Element After Decreasing and Rearranging.js](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.js)
 
 ```javascript
@@ -136,9 +138,50 @@ function maximumElementAfterDecrementingAndRearranging(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1846 Maximum Element After Decreasing and Rearranging.go](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging/description/
+
+func maximumElementAfterDecrementingAndRearranging(arr []int) int {
+    slices.Sort(arr)
+
+    arr[0] = 1
+    for i := 1; i < len(arr); i++ {
+        arr[i] = min(arr[i], arr[i-1]+1)
+    }
+
+    return arr[len(arr)-1]
+}
+```
+
+### Rust
+
+> 源码：[1846 Maximum Element After Decreasing and Rearranging.rs](./1846%20Maximum%20Element%20After%20Decreasing%20and%20Rearranging.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging/description/
+
+impl Solution {
+    pub fn maximum_element_after_decrementing_and_rearranging(mut arr: Vec<i32>) -> i32 {
+        arr.sort_unstable();
+
+        arr[0] = 1;
+
+        for i in 1..arr.len() {
+            arr[i] = arr[i].min(arr[i - 1] + 1);
+        }
+
+        *arr.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1846](https://leetcode.cn/problems/maximum-element-after-decreasing-and-rearranging/description/) · [LeetCode #1846](https://leetcode.com/problems/maximum-element-after-decreasing-and-rearranging/description/)。

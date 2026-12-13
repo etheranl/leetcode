@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-divisible-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-divisible-substrings/description/) · [源码文件](./2950%20Number%20of%20Divisible%20Substrings.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-divisible-substrings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-divisible-substrings/description/) | 源码：[JavaScript](./2950%20Number%20of%20Divisible%20Substrings.js) · [Go](./2950%20Number%20of%20Divisible%20Substrings.go) · [Rust](./2950%20Number%20of%20Divisible%20Substrings.rs)
 
 ## 题目描述
 
@@ -188,6 +188,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2950 Number of Divisible Substrings.js](./2950%20Number%20of%20Divisible%20Substrings.js)
 
 ```javascript
@@ -228,9 +230,73 @@ function countDivisibleSubstrings(word) {
 }
 ```
 
+### Go
+
+> 源码：[2950 Number of Divisible Substrings.go](./2950%20Number%20of%20Divisible%20Substrings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-divisible-substrings/description/
+
+func countDivisibleSubstrings(word string) (ans int) {
+	d := []string{"ab", "cde", "fgh", "ijk", "lmn", "opq", "rst", "uvw", "xyz"}
+	mp := [26]int{}
+	for i, s := range d {
+		for _, c := range s {
+			mp[c-'a'] = i + 1
+		}
+	}
+	n := len(word)
+	for i := 0; i < n; i++ {
+		s := 0
+		for j := i; j < n; j++ {
+			s += mp[word[j]-'a']
+			if s%(j-i+1) == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2950 Number of Divisible Substrings.rs](./2950%20Number%20of%20Divisible%20Substrings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-divisible-substrings/description/
+
+impl Solution {
+    pub fn count_divisible_substrings(word: String) -> i32 {
+        let d = vec!["ab", "cde", "fgh", "ijk", "lmn", "opq", "rst", "uvw", "xyz"];
+        let mut mp = vec![0; 26];
+
+        for (i, s) in d.iter().enumerate() {
+            s.chars().for_each(|c| {
+                mp[(c as usize) - ('a' as usize)] = (i + 1) as i32;
+            });
+        }
+
+        let mut ans = 0;
+        let n = word.len();
+
+        for i in 0..n {
+            let mut s = 0;
+
+            for j in i..n {
+                s += mp[(word.as_bytes()[j] as usize) - ('a' as usize)];
+                ans += (s % ((j - i + 1) as i32) == 0) as i32;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2950](https://leetcode.cn/problems/number-of-divisible-substrings/description/) · [LeetCode #2950](https://leetcode.com/problems/number-of-divisible-substrings/description/)。

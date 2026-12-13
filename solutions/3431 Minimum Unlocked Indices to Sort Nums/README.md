@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-unlocked-indices-to-sort-nums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-unlocked-indices-to-sort-nums/description/) · [源码文件](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-unlocked-indices-to-sort-nums/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-unlocked-indices-to-sort-nums/description/) | 源码：[JavaScript](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.js) · [Go](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.go) · [Rust](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3431 Minimum Unlocked Indices to Sort Nums.js](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.js)
 
 ```javascript
@@ -174,9 +176,87 @@ function minUnlockedIndices(nums, locked) {
 }
 ```
 
+### Go
+
+> 源码：[3431 Minimum Unlocked Indices to Sort Nums.go](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-unlocked-indices-to-sort-nums/description/
+
+func minUnlockedIndices(nums []int, locked []int) (ans int) {
+	n := len(nums)
+	first2, first3 := n, n
+	last1, last2 := -1, -1
+	for i, x := range nums {
+		if x == 1 {
+			last1 = i
+		} else if x == 2 {
+			if i < first2 {
+				first2 = i
+			}
+			last2 = i
+		} else {
+			if i < first3 {
+				first3 = i
+			}
+		}
+	}
+	if first3 < last1 {
+		return -1
+	}
+	for i, st := range locked {
+		if st == 1 && ((first2 <= i && i < last1) || (first3 <= i && i < last2)) {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3431 Minimum Unlocked Indices to Sort Nums.rs](./3431%20Minimum%20Unlocked%20Indices%20to%20Sort%20Nums.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-unlocked-indices-to-sort-nums/description/
+
+impl Solution {
+    pub fn min_unlocked_indices(nums: Vec<i32>, locked: Vec<i32>) -> i32 {
+        let n = nums.len() as isize;
+        let (mut first2, mut first3) = (n, n);
+        let (mut last1, mut last2) = (-1isize, -1isize);
+
+        for (i, &x) in nums.iter().enumerate() {
+            let idx = i as isize;
+            if x == 1 {
+                last1 = idx;
+            } else if x == 2 {
+                first2 = first2.min(idx);
+                last2 = idx;
+            } else {
+                first3 = first3.min(idx);
+            }
+        }
+
+        if first3 < last1 {
+            return -1;
+        }
+
+        let mut ans = 0i32;
+        for (i, &st) in locked.iter().enumerate() {
+            let idx = i as isize;
+            if st == 1 && ((first2 <= idx && idx < last1) || (first3 <= idx && idx < last2)) {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3431](https://leetcode.cn/problems/minimum-unlocked-indices-to-sort-nums/description/) · [LeetCode #3431](https://leetcode.com/problems/minimum-unlocked-indices-to-sort-nums/description/)。

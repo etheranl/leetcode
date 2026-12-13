@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/can-make-palindrome-from-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-make-palindrome-from-substring/description/) · [源码文件](./1177%20Can%20Make%20Palindrome%20from%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/can-make-palindrome-from-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/can-make-palindrome-from-substring/description/) | 源码：[JavaScript](./1177%20Can%20Make%20Palindrome%20from%20Substring.js) · [Go](./1177%20Can%20Make%20Palindrome%20from%20Substring.go) · [Rust](./1177%20Can%20Make%20Palindrome%20from%20Substring.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1177 Can Make Palindrome from Substring.js](./1177%20Can%20Make%20Palindrome%20from%20Substring.js)
 
 ```javascript
@@ -116,9 +118,82 @@ function canMakePaliQueries(s, queries) {
 }
 ```
 
+### Go
+
+> 源码：[1177 Can Make Palindrome from Substring.go](./1177%20Can%20Make%20Palindrome%20from%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/can-make-palindrome-from-substring/description/
+
+func canMakePaliQueries(s string, queries [][]int) (ans []bool) {
+	n := len(s)
+	ss := make([][26]int, n+1)
+	for i := 1; i <= n; i++ {
+		for j := 0; j < 26; j++ {
+			ss[i][j] = ss[i-1][j]
+		}
+		ss[i][s[i-1]-'a']++
+	}
+	for _, q := range queries {
+		l, r, k := q[0], q[1], q[2]
+		x := 0
+		for j := 0; j < 26; j++ {
+			x += (ss[r+1][j] - ss[l][j]) & 1
+		}
+		ans = append(ans, x/2 <= k)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1177 Can Make Palindrome from Substring.rs](./1177%20Can%20Make%20Palindrome%20from%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/can-make-palindrome-from-substring/description/
+
+impl Solution {
+    pub fn can_make_pali_queries(s: String, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let length = queries.iter().map(|query| query[1]).max().unwrap() as usize + 1;
+        let mut state = 0_u32;
+
+        let states = s
+            .bytes()
+            .take(length)
+            .map(|c| {
+                state ^= 1 << (c - b'a');
+
+                state
+            })
+            .collect::<Vec<_>>();
+
+        drop(s);
+
+        queries
+            .iter()
+            .map(|query| {
+                let [left, right, k] = query.as_slice().try_into().unwrap();
+
+                let (left, right, k) = (
+                    left.cast_unsigned() as usize,
+                    right.cast_unsigned() as usize,
+                    k.cast_unsigned(),
+                );
+
+                let state = states[right] ^ states.get(left.wrapping_sub(1)).copied().unwrap_or(0);
+
+                state.count_ones() / 2 <= k
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1177](https://leetcode.cn/problems/can-make-palindrome-from-substring/description/) · [LeetCode #1177](https://leetcode.com/problems/can-make-palindrome-from-substring/description/)。

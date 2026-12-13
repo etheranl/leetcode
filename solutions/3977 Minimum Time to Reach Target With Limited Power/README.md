@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`动态规划`、`最短路`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-reach-target-with-limited-power/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-reach-target-with-limited-power/description/) · [源码文件](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-reach-target-with-limited-power/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-reach-target-with-limited-power/description/) | 源码：[JavaScript](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.js) · [Go](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.go) · [Rust](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.rs)
 
 ## 题目描述
 
@@ -174,6 +174,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3977 Minimum Time to Reach Target With Limited Power.js](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.js)
 
 ```javascript
@@ -287,9 +289,159 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3977 Minimum Time to Reach Target With Limited Power.go](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-reach-target-with-limited-power/description/
+
+type State struct {
+	d int64
+	p int
+	u int
+}
+
+type PQ []State
+
+func (h PQ) Len() int { return len(h) }
+func (h PQ) Less(i, j int) bool {
+	if h[i].d != h[j].d {
+		return h[i].d < h[j].d
+	}
+	return h[i].p < h[j].p
+}
+func (h PQ) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+
+func (h *PQ) Push(x interface{}) { *h = append(*h, x.(State)) }
+func (h *PQ) Pop() interface{} {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+func minTimeMaxPower(
+	n int,
+	edges [][]int,
+	power int,
+	cost []int,
+	source int,
+	target int,
+) []int64 {
+
+	inf := int64(1 << 62)
+
+	g := make([][][]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], []int{e[1], e[2]})
+	}
+
+	dist := make([][]int64, n)
+	for i := range dist {
+		dist[i] = make([]int64, power+1)
+		for j := range dist[i] {
+			dist[i][j] = inf
+		}
+	}
+
+	pq := &PQ{}
+	heap.Push(pq, State{0, -power, source})
+
+	dist[source][power] = 0
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(State)
+		d := cur.d
+		p := -cur.p
+		u := cur.u
+
+		if u == target {
+			return []int64{d, int64(p)}
+		}
+
+		if d > dist[u][p] || p < cost[u] {
+			continue
+		}
+
+		p -= cost[u]
+
+		for _, e := range g[u] {
+			v, t := e[0], e[1]
+			nd := d + int64(t)
+
+			if nd < dist[v][p] {
+				dist[v][p] = nd
+				heap.Push(pq, State{nd, -p, v})
+			}
+		}
+	}
+
+	return []int64{-1, -1}
+}
+```
+
+### Rust
+
+> 源码：[3977 Minimum Time to Reach Target With Limited Power.rs](./3977%20Minimum%20Time%20to%20Reach%20Target%20With%20Limited%20Power.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-reach-target-with-limited-power/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_time_max_power(
+        n: i32,
+        edges: Vec<Vec<i32>>,
+        power: i32,
+        cost: Vec<i32>,
+        source: i32,
+        target: i32,
+    ) -> Vec<i64> {
+        const INF: i64 = i64::MAX / 4;
+        let n_us = n as usize;
+        let power_us = power as usize;
+        let source = source as usize;
+        let target = target as usize;
+
+        let mut g = vec![Vec::new(); n_us];
+        for e in edges {
+            g[e[0] as usize].push((e[1] as usize, e[2] as i64));
+        }
+
+        let mut dist = vec![vec![INF; power_us + 1]; n_us];
+        let mut pq = BinaryHeap::new();
+        dist[source][power_us] = 0;
+        pq.push((Reverse(0i64), power_us, source));
+
+        while let Some((Reverse(d), mut p, u)) = pq.pop() {
+            if u == target {
+                return vec![d, p as i64];
+            }
+            let c = cost[u] as usize;
+            if d > dist[u][p] || p < c {
+                continue;
+            }
+            p -= c;
+            for &(v, t) in &g[u] {
+                let nd = d + t;
+                if nd < dist[v][p] {
+                    dist[v][p] = nd;
+                    pq.push((Reverse(nd), p, v));
+                }
+            }
+        }
+
+        vec![-1, -1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3977](https://leetcode.cn/problems/minimum-time-to-reach-target-with-limited-power/description/) · [LeetCode #3977](https://leetcode.com/problems/minimum-time-to-reach-target-with-limited-power/description/)。

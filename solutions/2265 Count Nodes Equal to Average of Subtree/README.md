@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-nodes-equal-to-average-of-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/description/) · [源码文件](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-nodes-equal-to-average-of-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/description/) | 源码：[JavaScript](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.js) · [Go](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.go) · [Rust](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2265 Count Nodes Equal to Average of Subtree.js](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.js)
 
 ```javascript
@@ -150,9 +152,81 @@ function averageOfSubtree(root) {
 }
 ```
 
+### Go
+
+> 源码：[2265 Count Nodes Equal to Average of Subtree.go](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func averageOfSubtree(root *TreeNode) (ans int) {
+	var dfs func(root *TreeNode) (int, int)
+	dfs = func(root *TreeNode) (int, int) {
+		if root == nil {
+			return 0, 0
+		}
+		ls, ln := dfs(root.Left)
+		rs, rn := dfs(root.Right)
+		s, n := ls+rs+root.Val, ln+rn+1
+		if s/n == root.Val {
+			ans++
+		}
+		return s, n
+	}
+	dfs(root)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2265 Count Nodes Equal to Average of Subtree.rs](./2265%20Count%20Nodes%20Equal%20to%20Average%20of%20Subtree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: Option<&RefCell<TreeNode>>, result: &mut i32) -> (u32, u32) {
+        node.map_or((0, 0), |node| {
+            let node = node.borrow();
+            let node = &*node;
+            let value = node.val.cast_unsigned();
+            let (left_count, left_sum) = Self::helper(node.left.as_deref(), result);
+            let (right_count, right_sum) = Self::helper(node.right.as_deref(), result);
+            let count = left_count + right_count + 1;
+            let sum = left_sum + right_sum + value;
+
+            *result += i32::from(value == sum / count);
+
+            (count, sum)
+        })
+    }
+
+    pub fn average_of_subtree(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        let mut result = 0;
+
+        Self::helper(root.as_deref(), &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2265](https://leetcode.cn/problems/count-nodes-equal-to-average-of-subtree/description/) · [LeetCode #2265](https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/description/)。

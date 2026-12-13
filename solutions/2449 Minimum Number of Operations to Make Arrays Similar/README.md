@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-arrays-similar/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/description/) · [源码文件](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-operations-to-make-arrays-similar/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/description/) | 源码：[JavaScript](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.js) · [Go](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.go) · [Rust](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2449 Minimum Number of Operations to Make Arrays Similar.js](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.js)
 
 ```javascript
@@ -153,9 +155,104 @@ function makeSimilar(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2449 Minimum Number of Operations to Make Arrays Similar.go](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/description/
+
+func makeSimilar(nums []int, target []int) int64 {
+	sort.Ints(nums)
+	sort.Ints(target)
+	a1, a2, b1, b2 := []int{}, []int{}, []int{}, []int{}
+	for _, v := range nums {
+		if v%2 == 0 {
+			a1 = append(a1, v)
+		} else {
+			a2 = append(a2, v)
+		}
+	}
+	for _, v := range target {
+		if v%2 == 0 {
+			b1 = append(b1, v)
+		} else {
+			b2 = append(b2, v)
+		}
+	}
+	ans := 0
+	for i := 0; i < len(a1); i++ {
+		ans += abs(a1[i] - b1[i])
+	}
+	for i := 0; i < len(a2); i++ {
+		ans += abs(a2[i] - b2[i])
+	}
+	return int64(ans / 4)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2449 Minimum Number of Operations to Make Arrays Similar.rs](./2449%20Minimum%20Number%20of%20Operations%20to%20Make%20Arrays%20Similar.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/description/
+
+use std::mem;
+
+impl Solution {
+    fn partition(nums: &mut [u32]) -> (&mut [u32], &mut [u32]) {
+        let mut iter = nums.iter_mut();
+        let mut split = 0;
+
+        while let Some(left) = iter.next() {
+            if !left.is_multiple_of(2) {
+                if let Some(right) = iter.rfind(|right| right.is_multiple_of(2)) {
+                    mem::swap(left, right);
+                } else {
+                    break;
+                }
+            }
+
+            split += 1;
+        }
+
+        nums.split_at_mut(split)
+    }
+
+    pub fn make_similar(nums: Vec<i32>, target: Vec<i32>) -> i64 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut target = target.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let (nums_left, nums_right) = Self::partition(&mut nums);
+        let (target_left, target_right) = Self::partition(&mut target);
+
+        let mut result = 0;
+
+        for (nums, target) in [(nums_left, target_left), (nums_right, target_right)] {
+            nums.sort_unstable();
+            target.sort_unstable();
+
+            nums.iter()
+                .zip(&*target)
+                .for_each(|(&num, &target)| result += u64::from(num.abs_diff(target)));
+        }
+
+        (result / 4).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2449](https://leetcode.cn/problems/minimum-number-of-operations-to-make-arrays-similar/description/) · [LeetCode #2449](https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/description/)。

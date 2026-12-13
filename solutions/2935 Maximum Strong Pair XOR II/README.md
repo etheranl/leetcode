@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`字典树`、`数组`、`哈希表`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-strong-pair-xor-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strong-pair-xor-ii/description/) · [源码文件](./2935%20Maximum%20Strong%20Pair%20XOR%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-strong-pair-xor-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-strong-pair-xor-ii/description/) | 源码：[JavaScript](./2935%20Maximum%20Strong%20Pair%20XOR%20II.js) · [Go](./2935%20Maximum%20Strong%20Pair%20XOR%20II.go) · [Rust](./2935%20Maximum%20Strong%20Pair%20XOR%20II.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2935 Maximum Strong Pair XOR II.js](./2935%20Maximum%20Strong%20Pair%20XOR%20II.js)
 
 ```javascript
@@ -175,9 +177,155 @@ function maximumStrongPairXor(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2935 Maximum Strong Pair XOR II.go](./2935%20Maximum%20Strong%20Pair%20XOR%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-strong-pair-xor-ii/description/
+
+type Trie struct {
+	children [2]*Trie
+	cnt      int
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+
+func (t *Trie) insert(x int) {
+	node := t
+	for i := 20; i >= 0; i-- {
+		v := (x >> uint(i)) & 1
+		if node.children[v] == nil {
+			node.children[v] = newTrie()
+		}
+		node = node.children[v]
+		node.cnt++
+	}
+}
+
+func (t *Trie) search(x int) int {
+	node := t
+	ans := 0
+	for i := 20; i >= 0; i-- {
+		v := (x >> uint(i)) & 1
+		if node.children[v^1] != nil && node.children[v^1].cnt > 0 {
+			ans |= 1 << uint(i)
+			node = node.children[v^1]
+		} else {
+			node = node.children[v]
+		}
+	}
+	return ans
+}
+
+func (t *Trie) remove(x int) {
+	node := t
+	for i := 20; i >= 0; i-- {
+		v := (x >> uint(i)) & 1
+		node = node.children[v]
+		node.cnt--
+	}
+}
+
+func maximumStrongPairXor(nums []int) (ans int) {
+	sort.Ints(nums)
+	tree := newTrie()
+	i := 0
+	for _, y := range nums {
+		tree.insert(y)
+		for ; y > nums[i]*2; i++ {
+			tree.remove(nums[i])
+		}
+		ans = max(ans, tree.search(y))
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2935 Maximum Strong Pair XOR II.rs](./2935%20Maximum%20Strong%20Pair%20XOR%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-strong-pair-xor-ii/description/
+
+struct Trie {
+    children: Vec<[usize; 2]>,
+    cnt: Vec<i32>,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Self {
+            children: vec![[0, 0]],
+            cnt: vec![0],
+        }
+    }
+
+    fn insert(&mut self, x: i32) {
+        let mut node = 0;
+        for i in (0..=29).rev() {
+            let v = ((x >> i) & 1) as usize;
+            if self.children[node][v] == 0 {
+                self.children[node][v] = self.children.len();
+                self.children.push([0, 0]);
+                self.cnt.push(0);
+            }
+            node = self.children[node][v];
+            self.cnt[node] += 1;
+        }
+    }
+
+    fn remove(&mut self, x: i32) {
+        let mut node = 0;
+        for i in (0..=29).rev() {
+            let v = ((x >> i) & 1) as usize;
+            node = self.children[node][v];
+            self.cnt[node] -= 1;
+        }
+    }
+
+    fn search(&self, x: i32) -> i32 {
+        let mut node = 0;
+        let mut ans = 0;
+        for i in (0..=29).rev() {
+            let v = ((x >> i) & 1) as usize;
+            let nxt = self.children[node][v ^ 1];
+            if nxt != 0 && self.cnt[nxt] > 0 {
+                ans |= 1 << i;
+                node = nxt;
+            } else {
+                node = self.children[node][v];
+            }
+        }
+        ans
+    }
+}
+
+impl Solution {
+    pub fn maximum_strong_pair_xor(mut nums: Vec<i32>) -> i32 {
+        nums.sort_unstable();
+        let mut tree = Trie::new();
+        let mut i = 0;
+        let mut ans = 0;
+        for &y in &nums {
+            tree.insert(y);
+            while (y as i64) > (nums[i] as i64) * 2 {
+                tree.remove(nums[i]);
+                i += 1;
+            }
+            ans = ans.max(tree.search(y));
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2935](https://leetcode.cn/problems/maximum-strong-pair-xor-ii/description/) · [LeetCode #2935](https://leetcode.com/problems/maximum-strong-pair-xor-ii/description/)。

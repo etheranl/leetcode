@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`计数`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reordered-power-of-2/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reordered-power-of-2/description/) · [源码文件](./869%20Reordered%20Power%20of%202.js)
+> [力扣中文题面](https://leetcode.cn/problems/reordered-power-of-2/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reordered-power-of-2/description/) | 源码：[JavaScript](./869%20Reordered%20Power%20of%202.js) · [Go](./869%20Reordered%20Power%20of%202.go) · [Rust](./869%20Reordered%20Power%20of%202.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[869 Reordered Power of 2.js](./869%20Reordered%20Power%20of%202.js)
 
 ```javascript
@@ -119,9 +121,67 @@ function reorderedPowerOf2(n) {
 }
 ```
 
+### Go
+
+> 源码：[869 Reordered Power of 2.go](./869%20Reordered%20Power%20of%202.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reordered-power-of-2/description/
+
+func reorderedPowerOf2(n int) bool {
+	target := f(n)
+	for i := 1; i <= 1000000000; i <<= 1 {
+		if bytes.Equal(target, f(i)) {
+			return true
+		}
+	}
+	return false
+}
+
+func f(x int) []byte {
+	cnt := make([]byte, 10)
+	for x > 0 {
+		cnt[x%10]++
+		x /= 10
+	}
+	return cnt
+}
+```
+
+### Rust
+
+> 源码：[869 Reordered Power of 2.rs](./869%20Reordered%20Power%20of%202.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reordered-power-of-2/description/
+
+impl Solution {
+    pub fn reordered_power_of2(n: i32) -> bool {
+        fn f(mut x: i32) -> [u8; 10] {
+            let mut cnt = [0u8; 10];
+            while x > 0 {
+                cnt[(x % 10) as usize] += 1;
+                x /= 10;
+            }
+            cnt
+        }
+
+        let target = f(n);
+        let mut i = 1i32;
+        while i <= 1_000_000_000 {
+            if target == f(i) {
+                return true;
+            }
+            i <<= 1;
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #869](https://leetcode.cn/problems/reordered-power-of-2/description/) · [LeetCode #869](https://leetcode.com/problems/reordered-power-of-2/description/)。

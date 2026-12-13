@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-subarray-gcd-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarray-gcd-score/description/) · [源码文件](./3574%20Maximize%20Subarray%20GCD%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-subarray-gcd-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-subarray-gcd-score/description/) | 源码：[JavaScript](./3574%20Maximize%20Subarray%20GCD%20Score.js) · [Go](./3574%20Maximize%20Subarray%20GCD%20Score.go) · [Rust](./3574%20Maximize%20Subarray%20GCD%20Score.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3574 Maximize Subarray GCD Score.js](./3574%20Maximize%20Subarray%20GCD%20Score.js)
 
 ```javascript
@@ -185,9 +187,108 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[3574 Maximize Subarray GCD Score.go](./3574%20Maximize%20Subarray%20GCD%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-subarray-gcd-score/description/
+
+func maxGCDScore(nums []int, k int) int64 {
+	n := len(nums)
+	cnt := make([]int, n)
+	for i, x := range nums {
+		for x%2 == 0 {
+			cnt[i]++
+			x /= 2
+		}
+	}
+
+	ans := 0
+	for l := 0; l < n; l++ {
+		g := 0
+		mi := math.MaxInt32
+		t := 0
+		for r := l; r < n; r++ {
+			g = gcd(g, nums[r])
+			if cnt[r] < mi {
+				mi = cnt[r]
+				t = 1
+			} else if cnt[r] == mi {
+				t++
+			}
+			length := r - l + 1
+			score := g * length
+			if t <= k {
+				score *= 2
+			}
+			ans = max(ans, score)
+		}
+	}
+
+	return int64(ans)
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+```
+
+### Rust
+
+> 源码：[3574 Maximize Subarray GCD Score.rs](./3574%20Maximize%20Subarray%20GCD%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-subarray-gcd-score/description/
+
+impl Solution {
+    pub fn max_gcd_score(nums: Vec<i32>, k: i32) -> i64 {
+        let n = nums.len();
+        let mut cnt = vec![0i32; n];
+        for i in 0..n {
+            let mut x = nums[i];
+            while x % 2 == 0 {
+                cnt[i] += 1;
+                x /= 2;
+            }
+        }
+
+        let mut ans: i64 = 0;
+        for l in 0..n {
+            let mut g: i32 = 0;
+            let mut mi: i32 = 1 << 30;
+            let mut t: i32 = 0;
+            for r in l..n {
+                g = Self::gcd(g, nums[r]);
+                if cnt[r] < mi {
+                    mi = cnt[r];
+                    t = 1;
+                } else if cnt[r] == mi {
+                    t += 1;
+                }
+                let val = if t > k { g as i64 } else { (g * 2) as i64 };
+                ans = ans.max((r as i64 - l as i64 + 1) * val);
+            }
+        }
+        ans
+    }
+
+    fn gcd(a: i32, b: i32) -> i32 {
+        if b == 0 {
+            a
+        } else {
+            Self::gcd(b, a % b)
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3574](https://leetcode.cn/problems/maximize-subarray-gcd-score/description/) · [LeetCode #3574](https://leetcode.com/problems/maximize-subarray-gcd-score/description/)。

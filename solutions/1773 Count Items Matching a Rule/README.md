@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-items-matching-a-rule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-items-matching-a-rule/description/) · [源码文件](./1773%20Count%20Items%20Matching%20a%20Rule.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-items-matching-a-rule/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-items-matching-a-rule/description/) | 源码：[JavaScript](./1773%20Count%20Items%20Matching%20a%20Rule.js) · [Go](./1773%20Count%20Items%20Matching%20a%20Rule.go) · [Rust](./1773%20Count%20Items%20Matching%20a%20Rule.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1773 Count Items Matching a Rule.js](./1773%20Count%20Items%20Matching%20a%20Rule.js)
 
 ```javascript
@@ -106,9 +108,48 @@ function countMatches(items, ruleKey, ruleValue) {
 }
 ```
 
+### Go
+
+> 源码：[1773 Count Items Matching a Rule.go](./1773%20Count%20Items%20Matching%20a%20Rule.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-items-matching-a-rule/description/
+
+func countMatches(items [][]string, ruleKey string, ruleValue string) (ans int) {
+	i := map[byte]int{'t': 0, 'c': 1, 'n': 2}[ruleKey[0]]
+	for _, v := range items {
+		if v[i] == ruleValue {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1773 Count Items Matching a Rule.rs](./1773%20Count%20Items%20Matching%20a%20Rule.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-items-matching-a-rule/description/
+
+impl Solution {
+    pub fn count_matches(items: Vec<Vec<String>>, rule_key: String, rule_value: String) -> i32 {
+        let key = if rule_key == "type" {
+            0
+        } else if rule_key == "color" {
+            1
+        } else {
+            2
+        };
+        items.iter().filter(|v| v[key] == rule_value).count() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1773](https://leetcode.cn/problems/count-items-matching-a-rule/description/) · [LeetCode #1773](https://leetcode.com/problems/count-items-matching-a-rule/description/)。

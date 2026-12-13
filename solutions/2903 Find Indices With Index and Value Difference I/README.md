@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-indices-with-index-and-value-difference-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-indices-with-index-and-value-difference-i/description/) · [源码文件](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-indices-with-index-and-value-difference-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-indices-with-index-and-value-difference-i/description/) | 源码：[JavaScript](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.js) · [Go](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.go) · [Rust](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2903 Find Indices With Index and Value Difference I.js](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.js)
 
 ```javascript
@@ -165,9 +167,75 @@ function findIndices(nums, indexDifference, valueDifference) {
 }
 ```
 
+### Go
+
+> 源码：[2903 Find Indices With Index and Value Difference I.go](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-indices-with-index-and-value-difference-i/description/
+
+func findIndices(nums []int, indexDifference int, valueDifference int) []int {
+	mi, mx := 0, 0
+	for i := indexDifference; i < len(nums); i++ {
+		j := i - indexDifference
+		if nums[j] < nums[mi] {
+			mi = j
+		}
+		if nums[j] > nums[mx] {
+			mx = j
+		}
+		if nums[i]-nums[mi] >= valueDifference {
+			return []int{mi, i}
+		}
+		if nums[mx]-nums[i] >= valueDifference {
+			return []int{mx, i}
+		}
+	}
+	return []int{-1, -1}
+}
+```
+
+### Rust
+
+> 源码：[2903 Find Indices With Index and Value Difference I.rs](./2903%20Find%20Indices%20With%20Index%20and%20Value%20Difference%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-indices-with-index-and-value-difference-i/description/
+
+impl Solution {
+    pub fn find_indices(nums: Vec<i32>, index_difference: i32, value_difference: i32) -> Vec<i32> {
+        let index_difference = index_difference as usize;
+        let mut mi = 0;
+        let mut mx = 0;
+
+        for i in index_difference..nums.len() {
+            let j = i - index_difference;
+
+            if nums[j] < nums[mi] {
+                mi = j;
+            }
+
+            if nums[j] > nums[mx] {
+                mx = j;
+            }
+
+            if nums[i] - nums[mi] >= value_difference {
+                return vec![mi as i32, i as i32];
+            }
+
+            if nums[mx] - nums[i] >= value_difference {
+                return vec![mx as i32, i as i32];
+            }
+        }
+
+        vec![-1, -1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2903](https://leetcode.cn/problems/find-indices-with-index-and-value-difference-i/description/) · [LeetCode #2903](https://leetcode.com/problems/find-indices-with-index-and-value-difference-i/description/)。

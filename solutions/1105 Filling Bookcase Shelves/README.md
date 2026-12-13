@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/filling-bookcase-shelves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filling-bookcase-shelves/description/) · [源码文件](./1105%20Filling%20Bookcase%20Shelves.js)
+> [力扣中文题面](https://leetcode.cn/problems/filling-bookcase-shelves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/filling-bookcase-shelves/description/) | 源码：[JavaScript](./1105%20Filling%20Bookcase%20Shelves.js) · [Go](./1105%20Filling%20Bookcase%20Shelves.go) · [Rust](./1105%20Filling%20Bookcase%20Shelves.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1105 Filling Bookcase Shelves.js](./1105%20Filling%20Bookcase%20Shelves.js)
 
 ```javascript
@@ -143,9 +145,83 @@ function minHeightShelves(books, shelfWidth) {
 }
 ```
 
+### Go
+
+> 源码：[1105 Filling Bookcase Shelves.go](./1105%20Filling%20Bookcase%20Shelves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/filling-bookcase-shelves/description/
+
+func minHeightShelves(books [][]int, shelfWidth int) int {
+	n := len(books)
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		w, h := books[i-1][0], books[i-1][1]
+		f[i] = f[i-1] + h
+		for j := i - 1; j > 0; j-- {
+			w += books[j-1][0]
+			if w > shelfWidth {
+				break
+			}
+			h = max(h, books[j-1][1])
+			f[i] = min(f[i], f[j-1]+h)
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[1105 Filling Bookcase Shelves.rs](./1105%20Filling%20Bookcase%20Shelves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/filling-bookcase-shelves/description/
+
+impl Solution {
+    pub fn min_height_shelves(books: Vec<Vec<i32>>, shelf_width: i32) -> i32 {
+        let books = books
+            .into_iter()
+            .map(|book| {
+                let [thickness, height] = book.try_into().ok().unwrap();
+
+                (thickness.cast_unsigned(), height.cast_unsigned())
+            })
+            .collect::<Vec<_>>();
+
+        let shelf_width = shelf_width.cast_unsigned();
+        let mut cache = Vec::with_capacity(books.len());
+        let mut result = 0;
+
+        for &(thickness, height) in &books {
+            let mut level_width = thickness;
+            let mut level_height = height;
+            let mut min_height = result + level_height;
+
+            for (&bottom_height, &(thickness, height)) in cache.iter().zip(&books).rev() {
+                level_width += thickness;
+
+                if level_width <= shelf_width {
+                    level_height = level_height.max(height);
+                    min_height = min_height.min(bottom_height + level_height);
+                } else {
+                    break;
+                }
+            }
+
+            cache.push(result);
+            result = min_height;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1105](https://leetcode.cn/problems/filling-bookcase-shelves/description/) · [LeetCode #1105](https://leetcode.com/problems/filling-bookcase-shelves/description/)。

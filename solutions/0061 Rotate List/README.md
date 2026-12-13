@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotate-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-list/description/) · [源码文件](./61%20Rotate%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotate-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotate-list/description/) | 源码：[JavaScript](./61%20Rotate%20List.js) · [Go](./61%20Rotate%20List.go) · [Rust](./61%20Rotate%20List.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[61 Rotate List.js](./61%20Rotate%20List.js)
 
 ```javascript
@@ -131,9 +133,109 @@ var rotateRight = function (head, k) {
 };
 ```
 
+### Go
+
+> 源码：[61 Rotate List.go](./61%20Rotate%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotate-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func rotateRight(head *ListNode, k int) *ListNode {
+	if head == nil || head.Next == nil {
+		return head
+	}
+	cur := head
+	n := 0
+	for cur != nil {
+		cur = cur.Next
+		n++
+	}
+	k %= n
+	if k == 0 {
+		return head
+	}
+	fast, slow := head, head
+	for i := 0; i < k; i++ {
+		fast = fast.Next
+	}
+	for fast.Next != nil {
+		fast = fast.Next
+		slow = slow.Next
+	}
+	ans := slow.Next
+	slow.Next = nil
+	fast.Next = head
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[61 Rotate List.rs](./61%20Rotate%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotate-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn rotate_right(mut head: Option<Box<ListNode>>, mut k: i32) -> Option<Box<ListNode>> {
+        if head.is_none() || k == 0 {
+            return head;
+        }
+        let n = {
+            let mut cur = &head;
+            let mut res = 0;
+            while cur.is_some() {
+                cur = &cur.as_ref().unwrap().next;
+                res += 1;
+            }
+            res
+        };
+        k = k % n;
+        if k == 0 {
+            return head;
+        }
+
+        let mut cur = &mut head;
+        for _ in 0..n - k - 1 {
+            cur = &mut cur.as_mut().unwrap().next;
+        }
+        let mut res = cur.as_mut().unwrap().next.take();
+        cur = &mut res;
+        while cur.is_some() {
+            cur = &mut cur.as_mut().unwrap().next;
+        }
+        *cur = head.take();
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #61](https://leetcode.cn/problems/rotate-list/description/) · [LeetCode #61](https://leetcode.com/problems/rotate-list/description/)。

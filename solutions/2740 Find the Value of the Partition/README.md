@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-value-of-the-partition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-value-of-the-partition/description/) · [源码文件](./2740%20Find%20the%20Value%20of%20the%20Partition.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-value-of-the-partition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-value-of-the-partition/description/) | 源码：[JavaScript](./2740%20Find%20the%20Value%20of%20the%20Partition.js) · [Go](./2740%20Find%20the%20Value%20of%20the%20Partition.go) · [Rust](./2740%20Find%20the%20Value%20of%20the%20Partition.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2740 Find the Value of the Partition.js](./2740%20Find%20the%20Value%20of%20the%20Partition.js)
 
 ```javascript
@@ -119,9 +121,45 @@ function findValueOfPartition(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2740 Find the Value of the Partition.go](./2740%20Find%20the%20Value%20of%20the%20Partition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-value-of-the-partition/description/
+
+func findValueOfPartition(nums []int) int {
+	sort.Ints(nums)
+	ans := 1 << 30
+	for i, x := range nums[1:] {
+		ans = min(ans, x-nums[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2740 Find the Value of the Partition.rs](./2740%20Find%20the%20Value%20of%20the%20Partition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-value-of-the-partition/description/
+
+impl Solution {
+    pub fn find_value_of_partition(mut nums: Vec<i32>) -> i32 {
+        nums.sort();
+        let mut ans = i32::MAX;
+        for i in 1..nums.len() {
+            ans = ans.min(nums[i] - nums[i - 1]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2740](https://leetcode.cn/problems/find-the-value-of-the-partition/description/) · [LeetCode #2740](https://leetcode.com/problems/find-the-value-of-the-partition/description/)。

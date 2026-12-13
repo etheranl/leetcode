@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`图`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-if-path-exists-in-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-path-exists-in-graph/description/) · [源码文件](./1971%20Find%20if%20Path%20Exists%20in%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-if-path-exists-in-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-path-exists-in-graph/description/) | 源码：[JavaScript](./1971%20Find%20if%20Path%20Exists%20in%20Graph.js) · [Go](./1971%20Find%20if%20Path%20Exists%20in%20Graph.go) · [Rust](./1971%20Find%20if%20Path%20Exists%20in%20Graph.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1971 Find if Path Exists in Graph.js](./1971%20Find%20if%20Path%20Exists%20in%20Graph.js)
 
 ```javascript
@@ -129,9 +131,82 @@ function validPath(n, edges, source, destination) {
 }
 ```
 
+### Go
+
+> 源码：[1971 Find if Path Exists in Graph.go](./1971%20Find%20if%20Path%20Exists%20in%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-if-path-exists-in-graph/description/
+
+func validPath(n int, edges [][]int, source int, destination int) bool {
+	vis := make([]bool, n)
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	var dfs func(int) bool
+	dfs = func(i int) bool {
+		if i == destination {
+			return true
+		}
+		vis[i] = true
+		for _, j := range g[i] {
+			if !vis[j] && dfs(j) {
+				return true
+			}
+		}
+		return false
+	}
+	return dfs(source)
+}
+```
+
+### Rust
+
+> 源码：[1971 Find if Path Exists in Graph.rs](./1971%20Find%20if%20Path%20Exists%20in%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-if-path-exists-in-graph/description/
+
+impl Solution {
+    pub fn valid_path(n: i32, edges: Vec<Vec<i32>>, source: i32, destination: i32) -> bool {
+        let n = n as usize;
+        let source = source as usize;
+        let destination = destination as usize;
+
+        let mut g = vec![Vec::new(); n];
+        let mut vis = vec![false; n];
+
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            g[u].push(v);
+            g[v].push(u);
+        }
+
+        fn dfs(g: &Vec<Vec<usize>>, vis: &mut Vec<bool>, i: usize, destination: usize) -> bool {
+            if i == destination {
+                return true;
+            }
+            vis[i] = true;
+            for &j in &g[i] {
+                if !vis[j] && dfs(g, vis, j, destination) {
+                    return true;
+                }
+            }
+            false
+        }
+
+        dfs(&g, &mut vis, source, destination)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1971](https://leetcode.cn/problems/find-if-path-exists-in-graph/description/) · [LeetCode #1971](https://leetcode.com/problems/find-if-path-exists-in-graph/description/)。

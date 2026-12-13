@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones-iii/description/) · [源码文件](./1004%20Max%20Consecutive%20Ones%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/max-consecutive-ones-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/max-consecutive-ones-iii/description/) | 源码：[JavaScript](./1004%20Max%20Consecutive%20Ones%20III.js) · [Go](./1004%20Max%20Consecutive%20Ones%20III.go) · [Rust](./1004%20Max%20Consecutive%20Ones%20III.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1004 Max Consecutive Ones III.js](./1004%20Max%20Consecutive%20Ones%20III.js)
 
 ```javascript
@@ -129,9 +131,76 @@ function longestOnes(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[1004 Max Consecutive Ones III.go](./1004%20Max%20Consecutive%20Ones%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/max-consecutive-ones-iii/description/
+
+func longestOnes(nums []int, k int) int {
+	l, cnt := 0, 0
+	for _, x := range nums {
+		cnt += x ^ 1
+		if cnt > k {
+			cnt -= nums[l] ^ 1
+			l++
+		}
+	}
+	return len(nums) - l
+}
+```
+
+### Rust
+
+> 源码：[1004 Max Consecutive Ones III.rs](./1004%20Max%20Consecutive%20Ones%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/max-consecutive-ones-iii/description/
+
+impl Solution {
+    pub fn longest_ones(nums: Vec<i32>, k: i32) -> i32 {
+        let mut zeros = 0;
+        let mut i = 0;
+
+        while zeros != k {
+            if let Some(&num) = nums.get(i) {
+                i += 1;
+
+                if num == 0 {
+                    zeros += 1;
+                }
+            } else {
+                return i as _;
+            }
+        }
+
+        let mut result = i;
+        let mut start = 0;
+
+        while let Some(&num) = nums.get(i) {
+            i += 1;
+
+            if num == 0 {
+                while nums[start] != 0 {
+                    start += 1;
+                }
+
+                start += 1;
+            }
+
+            result = result.max(i - start);
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1004](https://leetcode.cn/problems/max-consecutive-ones-iii/description/) · [LeetCode #1004](https://leetcode.com/problems/max-consecutive-ones-iii/description/)。

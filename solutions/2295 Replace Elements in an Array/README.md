@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-elements-in-an-array/description/) · [源码文件](./2295%20Replace%20Elements%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-elements-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-elements-in-an-array/description/) | 源码：[JavaScript](./2295%20Replace%20Elements%20in%20an%20Array.js) · [Go](./2295%20Replace%20Elements%20in%20an%20Array.go) · [Rust](./2295%20Replace%20Elements%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2295 Replace Elements in an Array.js](./2295%20Replace%20Elements%20in%20an%20Array.js)
 
 ```javascript
@@ -127,9 +129,66 @@ function arrayChange(nums, operations) {
 }
 ```
 
+### Go
+
+> 源码：[2295 Replace Elements in an Array.go](./2295%20Replace%20Elements%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-elements-in-an-array/description/
+
+func arrayChange(nums []int, operations [][]int) []int {
+	d := map[int]int{}
+	for i, x := range nums {
+		d[x] = i
+	}
+	for _, op := range operations {
+		x, y := op[0], op[1]
+		nums[d[x]] = y
+		d[y] = d[x]
+	}
+	return nums
+}
+```
+
+### Rust
+
+> 源码：[2295 Replace Elements in an Array.rs](./2295%20Replace%20Elements%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-elements-in-an-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn array_change(nums: Vec<i32>, operations: Vec<Vec<i32>>) -> Vec<i32> {
+        let mut nums = nums;
+        let mut operations = operations;
+        let mut replacements = HashMap::new();
+
+        while let Some(operation) = operations.pop() {
+            let [from, to] = operation.try_into().ok().unwrap();
+            let to = replacements.get(&to).copied().unwrap_or(to);
+
+            replacements.insert(from, to);
+        }
+
+        drop(operations);
+
+        for num in &mut nums {
+            if let Some(replacement) = replacements.get(num) {
+                *num = *replacement;
+            }
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2295](https://leetcode.cn/problems/replace-elements-in-an-array/description/) · [LeetCode #2295](https://leetcode.com/problems/replace-elements-in-an-array/description/)。

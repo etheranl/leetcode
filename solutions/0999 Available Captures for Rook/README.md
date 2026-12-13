@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/available-captures-for-rook/description/) · [LeetCode 英文题面](https://leetcode.com/problems/available-captures-for-rook/description/) · [源码文件](./999%20Available%20Captures%20for%20Rook.js)
+> [力扣中文题面](https://leetcode.cn/problems/available-captures-for-rook/description/) · [LeetCode 英文题面](https://leetcode.com/problems/available-captures-for-rook/description/) | 源码：[JavaScript](./999%20Available%20Captures%20for%20Rook.js) · [Go](./999%20Available%20Captures%20for%20Rook.go) · [Rust](./999%20Available%20Captures%20for%20Rook.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[999 Available Captures for Rook.js](./999%20Available%20Captures%20for%20Rook.js)
 
 ```javascript
@@ -156,9 +158,82 @@ function numRookCaptures(board) {
 }
 ```
 
+### Go
+
+> 源码：[999 Available Captures for Rook.go](./999%20Available%20Captures%20for%20Rook.go)
+
+```go
+// @desc see:https://leetcode.com/problems/available-captures-for-rook/description/
+
+func numRookCaptures(board [][]byte) (ans int) {
+    dirs := []int{-1, 0, 1, 0, -1}
+    n := len(board)
+    for i := 0; i < n; i++ {
+        for j := 0; j < n; j++ {
+            if board[i][j] == 'R' {
+                for k := 0; k < 4; k++ {
+                    x, y := i + dirs[k], j + dirs[k+1]
+                    for x >= 0 && x < n && y >= 0 && y < n && board[x][y] != 'B' {
+                        if board[x][y] == 'p' {
+                            ans++
+                            break
+                        }
+                        x += dirs[k]
+                        y += dirs[k+1]
+                    }
+                }
+                return
+            }
+        }
+    }
+    return
+}
+```
+
+### Rust
+
+> 源码：[999 Available Captures for Rook.rs](./999%20Available%20Captures%20for%20Rook.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/available-captures-for-rook/description/
+
+impl Solution {
+    pub fn num_rook_captures(board: Vec<Vec<char>>) -> i32 {
+        let dirs = [-1, 0, 1, 0, -1];
+        let n = board.len();
+        for i in 0..n {
+            for j in 0..n {
+                if board[i][j] == 'R' {
+                    let mut ans = 0;
+                    for k in 0..4 {
+                        let mut x = i as i32 + dirs[k];
+                        let mut y = j as i32 + dirs[k + 1];
+                        while x >= 0
+                            && x < n as i32
+                            && y >= 0
+                            && y < n as i32
+                            && board[x as usize][y as usize] != 'B'
+                        {
+                            if board[x as usize][y as usize] == 'p' {
+                                ans += 1;
+                                break;
+                            }
+                            x += dirs[k];
+                            y += dirs[k + 1];
+                        }
+                    }
+                    return ans;
+                }
+            }
+        }
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #999](https://leetcode.cn/problems/available-captures-for-rook/description/) · [LeetCode #999](https://leetcode.com/problems/available-captures-for-rook/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-average-of-smallest-and-largest-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-average-of-smallest-and-largest-elements/description/) · [源码文件](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-average-of-smallest-and-largest-elements/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-average-of-smallest-and-largest-elements/description/) | 源码：[JavaScript](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.js) · [Go](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.go) · [Rust](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.rs)
 
 ## 题目描述
 
@@ -200,6 +200,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3194 Minimum Average of Smallest and Largest Elements.js](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.js)
 
 ```javascript
@@ -222,9 +224,44 @@ function minimumAverage(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3194 Minimum Average of Smallest and Largest Elements.go](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-average-of-smallest-and-largest-elements/description/
+
+func minimumAverage(nums []int) float64 {
+	sort.Ints(nums)
+	n := len(nums)
+	ans := 1 << 30
+	for i, x := range nums[:n/2] {
+		ans = min(ans, x+nums[n-i-1])
+	}
+	return float64(ans) / 2
+}
+```
+
+### Rust
+
+> 源码：[3194 Minimum Average of Smallest and Largest Elements.rs](./3194%20Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-average-of-smallest-and-largest-elements/description/
+
+impl Solution {
+    pub fn minimum_average(mut nums: Vec<i32>) -> f64 {
+        nums.sort();
+        let n = nums.len();
+        let ans = (0..n / 2).map(|i| nums[i] + nums[n - i - 1]).min().unwrap();
+        ans as f64 / 2.0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3194](https://leetcode.cn/problems/minimum-average-of-smallest-and-largest-elements/description/) · [LeetCode #3194](https://leetcode.com/problems/minimum-average-of-smallest-and-largest-elements/description/)。

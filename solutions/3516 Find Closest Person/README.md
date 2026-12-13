@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-closest-person/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-person/description/) · [源码文件](./3516%20Find%20Closest%20Person.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-closest-person/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-closest-person/description/) | 源码：[JavaScript](./3516%20Find%20Closest%20Person.js) · [Go](./3516%20Find%20Closest%20Person.go) · [Rust](./3516%20Find%20Closest%20Person.rs)
 
 ## 题目描述
 
@@ -136,6 +136,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3516 Find Closest Person.js](./3516%20Find%20Closest%20Person.js)
 
 ```javascript
@@ -156,9 +158,57 @@ var findClosest = function (x, y, z) {
 };
 ```
 
+### Go
+
+> 源码：[3516 Find Closest Person.go](./3516%20Find%20Closest%20Person.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-closest-person/description/
+
+func findClosest(x int, y int, z int) int {
+	a, b := abs(x-z), abs(y-z)
+	if a == b {
+		return 0
+	}
+	if a < b {
+		return 1
+	}
+	return 2
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3516 Find Closest Person.rs](./3516%20Find%20Closest%20Person.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-closest-person/description/
+
+impl Solution {
+    pub fn find_closest(x: i32, y: i32, z: i32) -> i32 {
+        let a = (x - z).abs();
+        let b = (y - z).abs();
+        if a == b {
+            0
+        } else if a < b {
+            1
+        } else {
+            2
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3516](https://leetcode.cn/problems/find-closest-person/description/) · [LeetCode #3516](https://leetcode.com/problems/find-closest-person/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-in-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-in-arrays/description/) · [源码文件](./624%20Maximum%20Distance%20in%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-distance-in-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-distance-in-arrays/description/) | 源码：[JavaScript](./624%20Maximum%20Distance%20in%20Arrays.js) · [Go](./624%20Maximum%20Distance%20in%20Arrays.go) · [Rust](./624%20Maximum%20Distance%20in%20Arrays.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[624 Maximum Distance in Arrays.js](./624%20Maximum%20Distance%20in%20Arrays.js)
 
 ```javascript
@@ -119,9 +121,63 @@ var maxDistance = function (arrays) {
 };
 ```
 
+### Go
+
+> 源码：[624 Maximum Distance in Arrays.go](./624%20Maximum%20Distance%20in%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-distance-in-arrays/description/
+
+func maxDistance(arrays [][]int) (ans int) {
+	mi, mx := arrays[0][0], arrays[0][len(arrays[0])-1]
+	for _, arr := range arrays[1:] {
+		a, b := abs(arr[0]-mx), abs(arr[len(arr)-1]-mi)
+		ans = max(ans, max(a, b))
+		mi = min(mi, arr[0])
+		mx = max(mx, arr[len(arr)-1])
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[624 Maximum Distance in Arrays.rs](./624%20Maximum%20Distance%20in%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-distance-in-arrays/description/
+
+impl Solution {
+    pub fn max_distance(arrays: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        let mut mi = arrays[0][0];
+        let mut mx = arrays[0][arrays[0].len() - 1];
+
+        for i in 1..arrays.len() {
+            let arr = &arrays[i];
+            let a = (arr[0] - mx).abs();
+            let b = (arr[arr.len() - 1] - mi).abs();
+            ans = ans.max(a).max(b);
+
+            mi = mi.min(arr[0]);
+            mx = mx.max(arr[arr.len() - 1]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #624](https://leetcode.cn/problems/maximum-distance-in-arrays/description/) · [LeetCode #624](https://leetcode.com/problems/maximum-distance-in-arrays/description/)。

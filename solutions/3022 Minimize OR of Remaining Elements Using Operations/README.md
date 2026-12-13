@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-or-of-remaining-elements-using-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/description/) · [源码文件](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-or-of-remaining-elements-using-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/description/) | 源码：[JavaScript](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.js) · [Go](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.go) · [Rust](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3022 Minimize OR of Remaining Elements Using Operations.js](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.js)
 
 ```javascript
@@ -134,9 +136,79 @@ var minOrAfterOperations = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[3022 Minimize OR of Remaining Elements Using Operations.go](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/description/
+
+func minOrAfterOperations(nums []int, k int) int {
+    ans := 0
+    rans := 0
+    for i := 29; i >= 0; i-- {
+        test := ans + (1 << i)
+        cnt := 0
+        val := 0
+        for _, num := range nums {
+            if val == 0 {
+                val = test & num
+            } else {
+                val &= test & num
+            }
+            if val != 0 {
+                cnt++
+            }
+        }
+        if cnt > k {
+            rans += (1 << i)
+        } else {
+            ans += (1 << i)
+        }
+    }
+    return rans
+}
+```
+
+### Rust
+
+> 源码：[3022 Minimize OR of Remaining Elements Using Operations.rs](./3022%20Minimize%20OR%20of%20Remaining%20Elements%20Using%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/description/
+
+impl Solution {
+    pub fn min_or_after_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 0i32;
+        let mut rans = 0i32;
+        for i in (0..=29).rev() {
+            let test = ans | (1 << i);
+            let mut cnt = 0;
+            let mut val = 0;
+            for &num in &nums {
+                if val == 0 {
+                    val = test & num;
+                } else {
+                    val &= test & num;
+                }
+                if val != 0 {
+                    cnt += 1;
+                }
+            }
+            if cnt > k {
+                rans |= 1 << i;
+            } else {
+                ans |= 1 << i;
+            }
+        }
+        rans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3022](https://leetcode.cn/problems/minimize-or-of-remaining-elements-using-operations/description/) · [LeetCode #3022](https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hexspeak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hexspeak/description/) · [源码文件](./1271%20Hexspeak.js)
+> [力扣中文题面](https://leetcode.cn/problems/hexspeak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hexspeak/description/) | 源码：[JavaScript](./1271%20Hexspeak.js) · [Go](./1271%20Hexspeak.go) · [Rust](./1271%20Hexspeak.rs)
 
 ## 题目描述
 
@@ -74,6 +74,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1271 Hexspeak.js](./1271%20Hexspeak.js)
 
 ```javascript
@@ -99,10 +101,58 @@ var toHexspeak = function(num) {
 };
 ```
 
+### Go
+
+> 源码：[1271 Hexspeak.go](./1271%20Hexspeak.go)
+
+```go
+// @desc see:https://leetcode.com/problems/hexspeak/description/
+
+func toHexspeak(num string) string {
+	x, _ := strconv.Atoi(num)
+	t := strings.ToUpper(fmt.Sprintf("%x", x))
+	t = strings.ReplaceAll(t, "0", "O")
+	t = strings.ReplaceAll(t, "1", "I")
+	for _, c := range t {
+		if c >= '2' && c <= '9' {
+			return "ERROR"
+		}
+	}
+	return t
+}
+```
+
+### Rust
+
+> 源码：[1271 Hexspeak.rs](./1271%20Hexspeak.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/hexspeak/description/
+
+#[allow(clippy::wrong_self_convention)]
+impl Solution {
+    pub fn to_hexspeak(num: String) -> String {
+        let x: i64 = num.parse::<i64>().unwrap();
+        let s = format!("{:X}", x);
+        let mut res: Vec<char> = vec![];
+        for c in s.chars() {
+            match c {
+                '0' => res.push('O'),
+                '1' => res.push('I'),
+                c @ 'A'..='F' => res.push(c),
+                _ => return "ERROR".to_string(),
+            }
+        }
+        res.iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1271](https://leetcode.cn/problems/hexspeak/description/) · [LeetCode #1271](https://leetcode.com/problems/hexspeak/description/)。

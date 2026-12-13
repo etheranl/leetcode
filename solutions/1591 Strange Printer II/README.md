@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`拓扑排序`、`数组`、`有向无环图`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/strange-printer-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strange-printer-ii/description/) · [源码文件](./1591%20Strange%20Printer%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/strange-printer-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/strange-printer-ii/description/) | 源码：[JavaScript](./1591%20Strange%20Printer%20II.js) · [Go](./1591%20Strange%20Printer%20II.go) · [Rust](./1591%20Strange%20Printer%20II.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1591 Strange Printer II.js](./1591%20Strange%20Printer%20II.js)
 
 ```javascript
@@ -169,10 +171,226 @@ var isPrintable = function(targetGrid) {
 };
 ```
 
+### Go
+
+> 源码：[1591 Strange Printer II.go](./1591%20Strange%20Printer%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/strange-printer-ii/description/
+
+func isPrintable(a [][]int) (ans bool) {
+	var mix, miy, mxx, mxy [61]int
+	for i := 1; i < 61; i++ {
+		mix[i] = 99
+		miy[i] = 99
+	}
+	for i, row := range a {
+		for j, v := range row {
+			mix[v] = min(mix[v], i)
+			miy[v] = min(miy[v], j)
+			mxx[v] = max(mxx[v], i)
+			mxy[v] = max(mxy[v], j)
+		}
+	}
+	g := [61][]int{}
+	deg := [61]int{-1}
+	for v := 1; v < 60; v++ {
+		if mix[v] == 99 {
+			continue
+		}
+		for w := v + 1; w < 61; w++ {
+			if mix[w] == 99 {
+				continue
+			}
+			up, down, l, r := max(mix[v], mix[w]), min(mxx[v], mxx[w]), max(miy[v], miy[w]), min(mxy[v], mxy[w])
+			if up > down || l > r {
+				continue
+			}
+			hasV, hasW := false, false
+			for _, row := range a[up : down+1] {
+				for _, x := range row[l : r+1] {
+					if x == v {
+						if hasW {
+							return
+						}
+						hasV = true
+					} else if x == w {
+						if hasV {
+							return
+						}
+						hasW = true
+					}
+				}
+			}
+			if hasV {
+				g[w] = append(g[w], v)
+				deg[v]++
+			} else if hasW {
+				g[v] = append(g[v], w)
+				deg[w]++
+			}
+		}
+	}
+	q := []int{}
+	for i, d := range deg[:] {
+		if d == 0 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		v := q[0]
+		q = q[1:]
+		for _, w := range g[v] {
+			if deg[w]--; deg[w] == 0 {
+				q = append(q, w)
+			}
+		}
+	}
+	for _, d := range deg[1:] {
+		if d > 0 {
+			return
+		}
+	}
+	return true
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+```
+
+### Rust
+
+> 源码：[1591 Strange Printer II.rs](./1591%20Strange%20Printer%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/strange-printer-ii/description/
+
+struct Context {
+    graph: [u64; 60],
+    visited: u64,
+    path: u64,
+}
+
+impl Solution {
+    fn check_cycle(context: &mut Context, node: u8) -> bool {
+        let mut nexts = context.graph[usize::from(node)] & !(1 << node);
+
+        while nexts != 0 {
+            let next = nexts.trailing_zeros() as u8;
+            let next_probe = 1 << next;
+
+            if context.visited & next_probe == 0 {
+                context.visited |= next_probe;
+                context.path |= next_probe;
+
+                if Self::check_cycle(context, next) {
+                    return true;
+                }
+            } else if context.path & next_probe != 0 {
+                return true;
+            }
+
+            context.path &= !next_probe;
+            nexts &= nexts - 1;
+        }
+
+        false
+    }
+
+    pub fn is_printable(target_grid: Vec<Vec<i32>>) -> bool {
+        // Calculate color bounds.
+
+        let mut bounds = [(u8::MAX, u8::MAX, 0, 0); 60];
+
+        for (y, row) in (0..).zip(&target_grid) {
+            for (x, &color) in (0..).zip(row) {
+                let bound = &mut bounds[color.cast_unsigned() as usize - 1];
+
+                *bound = (bound.0.min(y), bound.1.min(x), y, bound.3.max(x));
+            }
+        }
+
+        let mut row_operations = [(0_u64, 0_u64); 61];
+        let mut column_operations = [(0_u64, 0_u64); 61];
+
+        for (color, bound) in (0..).zip(bounds) {
+            if bound.0 != u8::MAX {
+                let probe = 1 << color;
+
+                row_operations[usize::from(bound.0)].0 |= probe;
+                row_operations[usize::from(bound.2) + 1].1 |= probe;
+                column_operations[usize::from(bound.1)].0 |= probe;
+                column_operations[usize::from(bound.3) + 1].1 |= probe;
+            }
+        }
+
+        // Generate dependency graph.
+
+        let mut context = Context {
+            graph: [0; 60],
+            visited: 0,
+            path: 0,
+        };
+
+        let mut row_colors = 0;
+        let mut max_color = 0;
+
+        for (row, row_operation) in target_grid.iter().zip(row_operations) {
+            row_colors |= row_operation.0;
+            row_colors &= !row_operation.1;
+
+            let mut column_colors = 0;
+
+            for (&color, column_operation) in row.iter().zip(column_operations) {
+                let color = color.cast_unsigned() as usize - 1;
+
+                column_colors |= column_operation.0;
+                column_colors &= !column_operation.1;
+
+                context.graph[color] |= row_colors & column_colors;
+                max_color = max_color.max(color as u8);
+            }
+        }
+
+        // Cycle detection.
+
+        for node in 0..=max_color {
+            let probe = 1 << node;
+
+            if context.visited & probe == 0 {
+                context.visited |= probe;
+                context.path |= probe;
+
+                if Self::check_cycle(&mut context, node) {
+                    return false;
+                }
+
+                context.path &= !probe;
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1591](https://leetcode.cn/problems/strange-printer-ii/description/) · [LeetCode #1591](https://leetcode.com/problems/strange-printer-ii/description/)。

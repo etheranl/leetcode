@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`贪心`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-array-hopping-score-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-array-hopping-score-ii/description/) · [源码文件](./3221%20Maximum%20Array%20Hopping%20Score%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-array-hopping-score-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-array-hopping-score-ii/description/) | 源码：[JavaScript](./3221%20Maximum%20Array%20Hopping%20Score%20II.js) · [Go](./3221%20Maximum%20Array%20Hopping%20Score%20II.go) · [Rust](./3221%20Maximum%20Array%20Hopping%20Score%20II.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3221 Maximum Array Hopping Score II.js](./3221%20Maximum%20Array%20Hopping%20Score%20II.js)
 
 ```javascript
@@ -126,9 +128,64 @@ function maxScore(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3221 Maximum Array Hopping Score II.go](./3221%20Maximum%20Array%20Hopping%20Score%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-array-hopping-score-ii/description/
+
+func maxScore(nums []int) (ans int64) {
+	stk := []int{}
+	for i, x := range nums {
+		for len(stk) > 0 && nums[stk[len(stk)-1]] <= x {
+			stk = stk[:len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	i := 0
+	for _, j := range stk {
+		ans += int64((j - i) * nums[j])
+		i = j
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3221 Maximum Array Hopping Score II.rs](./3221%20Maximum%20Array%20Hopping%20Score%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-array-hopping-score-ii/description/
+
+impl Solution {
+    pub fn max_score(nums: Vec<i32>) -> i64 {
+        let mut stk: Vec<usize> = Vec::new();
+        for (i, &x) in nums.iter().enumerate() {
+            while let Some(&top) = stk.last() {
+                if nums[top] <= x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            stk.push(i);
+        }
+        let mut ans = 0i64;
+        let mut i = 0;
+        for j in stk {
+            ans += (j - i) as i64 * nums[j] as i64;
+            i = j;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3221](https://leetcode.cn/problems/maximum-array-hopping-score-ii/description/) · [LeetCode #3221](https://leetcode.com/problems/maximum-array-hopping-score-ii/description/)。

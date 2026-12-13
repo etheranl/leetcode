@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/) · [源码文件](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/) | 源码：[JavaScript](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.js) · [Go](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.go) · [Rust](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1618 Maximum Font to Fit a Sentence in a Screen.js](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.js)
 
 ```javascript
@@ -173,9 +175,113 @@ var maxFont = function (text, w, h, fonts, fontInfo) {
 };
 ```
 
+### Go
+
+> 源码：[1618 Maximum Font to Fit a Sentence in a Screen.go](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/
+
+/**
+ * // This is the FontInfo's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type FontInfo interface {
+ *     GetWidth(fontSize int, ch byte) int
+ *     GetHeight(fontSize int) int
+ * }
+ */
+
+func maxFont(text string, w int, h int, fonts []int, fontInfo FontInfo) int {
+	check := func(size int) bool {
+		if fontInfo.GetHeight(size) > h {
+			return false
+		}
+		width := 0
+		for i := 0; i < len(text); i++ {
+			width += fontInfo.GetWidth(size, text[i])
+			if width > w {
+				return false
+			}
+		}
+		return true
+	}
+
+	left, right := 0, len(fonts)-1
+	for left < right {
+		mid := (left + right + 1) >> 1
+		if check(fonts[mid]) {
+			left = mid
+		} else {
+			right = mid - 1
+		}
+	}
+	if check(fonts[left]) {
+		return fonts[left]
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1618 Maximum Font to Fit a Sentence in a Screen.rs](./1618%20Maximum%20Font%20to%20Fit%20a%20Sentence%20in%20a%20Screen.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/
+
+pub struct FontInfo;
+impl FontInfo {
+    pub fn get_width(&self, _font_size: i32, _ch: char) -> i32 {
+        0
+    }
+    pub fn get_height(&self, _font_size: i32) -> i32 {
+        0
+    }
+}
+
+impl Solution {
+    pub fn max_font(
+        text: String,
+        w: i32,
+        h: i32,
+        fonts: Vec<i32>,
+        font_info: &FontInfo,
+    ) -> i32 {
+        if fonts.is_empty() {
+            return -1;
+        }
+        let check = |size: i32| -> bool {
+            if font_info.get_height(size) > h {
+                return false;
+            }
+            let mut width: i64 = 0;
+            for c in text.chars() {
+                width += font_info.get_width(size, c) as i64;
+                if width > w as i64 {
+                    return false;
+                }
+            }
+            width <= w as i64
+        };
+
+        let mut left = 0usize;
+        let mut right = fonts.len() - 1;
+        while left < right {
+            let mid = (left + right + 1) / 2;
+            if check(fonts[mid]) {
+                left = mid;
+            } else {
+                right = mid - 1;
+            }
+        }
+        if check(fonts[left]) { fonts[left] } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1618](https://leetcode.cn/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/) · [LeetCode #1618](https://leetcode.com/problems/maximum-font-to-fit-a-sentence-in-a-screen/description/)。

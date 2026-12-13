@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-removals-from-source-string/description/) · [源码文件](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-removals-from-source-string/description/) | 源码：[JavaScript](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.js) · [Go](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.go) · [Rust](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.rs)
 
 ## 题目描述
 
@@ -152,6 +152,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3316 Find Maximum Removals From Source String.js](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.js)
 
 ```javascript
@@ -188,9 +190,90 @@ function maxRemovals(source, pattern, targetIndices) {
 }
 ```
 
+### Go
+
+> 源码：[3316 Find Maximum Removals From Source String.go](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-removals-from-source-string/description/
+
+func maxRemovals(source string, pattern string, targetIndices []int) int {
+	m, n := len(source), len(pattern)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+		for j := range f[i] {
+			f[i][j] = -math.MaxInt32 / 2
+		}
+	}
+	f[0][0] = 0
+
+	s := make([]int, m)
+	for _, i := range targetIndices {
+		s[i] = 1
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 0; j <= n; j++ {
+			f[i][j] = f[i-1][j] + s[i-1]
+			if j > 0 && source[i-1] == pattern[j-1] {
+				f[i][j] = max(f[i][j], f[i-1][j-1])
+			}
+		}
+	}
+
+	return f[m][n]
+}
+```
+
+### Rust
+
+> 源码：[3316 Find Maximum Removals From Source String.rs](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-removals-from-source-string/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn max_removals(source: String, pattern: String, target_indices: Vec<i32>) -> i32 {
+        let mut source = source.into_bytes();
+        let pattern = pattern.as_bytes();
+        let pattern_len = pattern.len();
+        let target_indices_len = target_indices.len() as u32;
+
+        for i in target_indices {
+            source[i.cast_unsigned() as usize] |= 1 << 7;
+        }
+
+        let mut cache = vec![u32::MAX / 2; pattern_len].into_boxed_slice();
+
+        for c in source {
+            let is_target = c >= 1 << 7;
+            let c = c & ((1 << 7) - 1);
+            let mut old = 0;
+            let iter = cache.iter_mut().zip(pattern);
+
+            if is_target {
+                iter.for_each(|(target, &pattern)| {
+                    old = mem::replace(target, if pattern == c { (*target).min(old + 1) } else { *target });
+                });
+            } else {
+                iter.for_each(|(target, &pattern)| {
+                    old = mem::replace(target, if pattern == c { old } else { *target });
+                });
+            }
+        }
+
+        (target_indices_len - *cache.last().unwrap()).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3316](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/) · [LeetCode #3316](https://leetcode.com/problems/find-maximum-removals-from-source-string/description/)。

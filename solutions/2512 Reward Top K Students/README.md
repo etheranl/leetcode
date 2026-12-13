@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reward-top-k-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reward-top-k-students/description/) · [源码文件](./2512%20Reward%20Top%20K%20Students.js)
+> [力扣中文题面](https://leetcode.cn/problems/reward-top-k-students/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reward-top-k-students/description/) | 源码：[JavaScript](./2512%20Reward%20Top%20K%20Students.js) · [Go](./2512%20Reward%20Top%20K%20Students.go) · [Rust](./2512%20Reward%20Top%20K%20Students.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2512 Reward Top K Students.js](./2512%20Reward%20Top%20K%20Students.js)
 
 ```javascript
@@ -145,9 +147,90 @@ function topStudents(positive_feedback, negative_feedback, report, student_id, k
 }
 ```
 
+### Go
+
+> 源码：[2512 Reward Top K Students.go](./2512%20Reward%20Top%20K%20Students.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reward-top-k-students/description/
+
+func topStudents(positive_feedback []string, negative_feedback []string, report []string, student_id []int, k int) (ans []int) {
+	ps := map[string]bool{}
+	ns := map[string]bool{}
+	for _, s := range positive_feedback {
+		ps[s] = true
+	}
+	for _, s := range negative_feedback {
+		ns[s] = true
+	}
+	arr := [][2]int{}
+	for i, sid := range student_id {
+		t := 0
+		for _, w := range strings.Split(report[i], " ") {
+			if ps[w] {
+				t += 3
+			} else if ns[w] {
+				t -= 1
+			}
+		}
+		arr = append(arr, [2]int{t, sid})
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i][0] > arr[j][0] || (arr[i][0] == arr[j][0] && arr[i][1] < arr[j][1]) })
+	for _, v := range arr[:k] {
+		ans = append(ans, v[1])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2512 Reward Top K Students.rs](./2512%20Reward%20Top%20K%20Students.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reward-top-k-students/description/
+
+use std::collections::{HashMap, HashSet};
+impl Solution {
+    pub fn top_students(
+        positive_feedback: Vec<String>,
+        negative_feedback: Vec<String>,
+        report: Vec<String>,
+        student_id: Vec<i32>,
+        k: i32,
+    ) -> Vec<i32> {
+        let n = student_id.len();
+        let ps = positive_feedback.iter().collect::<HashSet<&String>>();
+        let ns = negative_feedback.iter().collect::<HashSet<&String>>();
+        let mut map = HashMap::new();
+        for i in 0..n {
+            let id = student_id[i];
+            let mut count = 0;
+            for s in report[i].split(' ') {
+                let s = &s.to_string();
+                if ps.contains(s) {
+                    count += 3;
+                } else if ns.contains(s) {
+                    count -= 1;
+                }
+            }
+            map.insert(id, count);
+        }
+        let mut t = map.into_iter().collect::<Vec<(i32, i32)>>();
+        t.sort_by(|a, b| {
+            if a.1 == b.1 {
+                return a.0.cmp(&b.0);
+            }
+            b.1.cmp(&a.1)
+        });
+        t.iter().map(|v| v.0).collect::<Vec<i32>>()[0..k as usize].to_vec()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2512](https://leetcode.cn/problems/reward-top-k-students/description/) · [LeetCode #2512](https://leetcode.com/problems/reward-top-k-students/description/)。

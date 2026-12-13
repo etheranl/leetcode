@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/beautiful-arrangement-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-arrangement-ii/description/) · [源码文件](./667%20Beautiful%20Arrangement%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/beautiful-arrangement-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-arrangement-ii/description/) | 源码：[JavaScript](./667%20Beautiful%20Arrangement%20II.js) · [Go](./667%20Beautiful%20Arrangement%20II.go) · [Rust](./667%20Beautiful%20Arrangement%20II.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[667 Beautiful Arrangement II.js](./667%20Beautiful%20Arrangement%20II.js)
 
 ```javascript
@@ -107,9 +109,77 @@ function constructArray(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[667 Beautiful Arrangement II.go](./667%20Beautiful%20Arrangement%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/beautiful-arrangement-ii/description/
+
+func constructArray(n int, k int) []int {
+	l, r := 1, n
+	ans := make([]int, n)
+	for i := 0; i < k; i++ {
+		if i%2 == 0 {
+			ans[i] = l
+			l++
+		} else {
+			ans[i] = r
+			r--
+		}
+	}
+	for i := k; i < n; i++ {
+		if k%2 == 0 {
+			ans[i] = r
+			r--
+		} else {
+			ans[i] = l
+			l++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[667 Beautiful Arrangement II.rs](./667%20Beautiful%20Arrangement%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/beautiful-arrangement-ii/description/
+
+impl Solution {
+    pub fn construct_array(n: i32, k: i32) -> Vec<i32> {
+        let mut result = vec![0; n as _];
+        let (left, right) = result.split_at_mut((n - k) as _);
+        let mut x = 1;
+
+        for target in left {
+            *target = x;
+            x += 1;
+        }
+
+        for target in right.iter_mut().skip(1).step_by(2) {
+            *target = x;
+            x += 1;
+        }
+
+        x = n;
+
+        for target in right.iter_mut().step_by(2) {
+            *target = x;
+            x -= 1;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #667](https://leetcode.cn/problems/beautiful-arrangement-ii/description/) · [LeetCode #667](https://leetcode.com/problems/beautiful-arrangement-ii/description/)。

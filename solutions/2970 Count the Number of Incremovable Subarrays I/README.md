@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-incremovable-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-i/description/) · [源码文件](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-incremovable-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-i/description/) | 源码：[JavaScript](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.js) · [Go](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.go) · [Rust](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2970 Count the Number of Incremovable Subarrays I.js](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.js)
 
 ```javascript
@@ -174,9 +176,119 @@ function incremovableSubarrayCount(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2970 Count the Number of Incremovable Subarrays I.go](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-i/description/
+
+func incremovableSubarrayCount(nums []int) int {
+	i, n := 0, len(nums)
+	for i+1 < n && nums[i] < nums[i+1] {
+		i++
+	}
+	if i == n-1 {
+		return n * (n + 1) / 2
+	}
+	ans := i + 2
+	for j := n - 1; j > 0; j-- {
+		for i >= 0 && nums[i] >= nums[j] {
+			i--
+		}
+		ans += i + 2
+		if nums[j-1] >= nums[j] {
+			break
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2970 Count the Number of Incremovable Subarrays I.rs](./2970%20Count%20the%20Number%20of%20Incremovable%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-i/description/
+
+impl Solution {
+    fn sum(min: usize, max: usize) -> u64 {
+        let min = min as u64;
+        let max = max as u64;
+
+        (min + max) * (max - min + 1) / 2
+    }
+
+    pub fn incremovable_subarray_count(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        // Find the longest increasing prefix.
+
+        let mut increasing_prefix_length = 0;
+        let mut left = 0;
+        let mut iter = nums.iter().copied();
+
+        loop {
+            if let Some(num) = iter.next() {
+                if left < num {
+                    increasing_prefix_length += 1;
+                    left = num;
+                } else {
+                    left = num;
+                    break;
+                }
+            } else {
+                return Self::sum(1, nums.len()) as _;
+            }
+        }
+
+        // Find the longest increasing suffix.
+
+        let mut right = u32::MAX;
+        let mut increasing_suffix_length = 0;
+
+        loop {
+            if let Some(num) = iter.next_back() {
+                if num < right {
+                    increasing_suffix_length += 1;
+                    right = num;
+                } else {
+                    break;
+                }
+            } else {
+                increasing_suffix_length += usize::from(left < right);
+
+                break;
+            }
+        }
+
+        // Count results only contain elements from the prefix or suffix, also empty array.
+
+        let mut result = (1 + increasing_prefix_length + increasing_suffix_length) as u64;
+
+        // Count results contain elements from both the prefix and suffix.
+
+        let prefix = &nums[..increasing_prefix_length];
+        let mut start = 0;
+
+        for &num in &nums[nums.len() - increasing_suffix_length..] {
+            while prefix.get(start).is_some_and(|&x| x < num) {
+                start += 1;
+            }
+
+            result += start as u64;
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2970](https://leetcode.cn/problems/count-the-number-of-incremovable-subarrays-i/description/) · [LeetCode #2970](https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-i/description/)。

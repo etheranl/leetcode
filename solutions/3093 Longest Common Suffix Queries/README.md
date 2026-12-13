@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-common-suffix-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-suffix-queries/description/) · [源码文件](./3093%20Longest%20Common%20Suffix%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-common-suffix-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-common-suffix-queries/description/) | 源码：[JavaScript](./3093%20Longest%20Common%20Suffix%20Queries.js) · [Go](./3093%20Longest%20Common%20Suffix%20Queries.go) · [Rust](./3093%20Longest%20Common%20Suffix%20Queries.rs)
 
 ## 题目描述
 
@@ -132,6 +132,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3093 Longest Common Suffix Queries.js](./3093%20Longest%20Common%20Suffix%20Queries.js)
 
 ```javascript
@@ -192,9 +194,142 @@ function stringIndices(wordsContainer, wordsQuery) {
 }
 ```
 
+### Go
+
+> 源码：[3093 Longest Common Suffix Queries.go](./3093%20Longest%20Common%20Suffix%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-common-suffix-queries/description/
+
+const inf = 1 << 30
+
+type Trie struct {
+	children [26]*Trie
+	length   int
+	idx      int
+}
+
+func newTrie() *Trie {
+	return &Trie{length: inf, idx: inf}
+}
+
+func (t *Trie) insert(w string, i int) {
+	node := t
+	if node.length > len(w) {
+		node.length = len(w)
+		node.idx = i
+	}
+	for k := len(w) - 1; k >= 0; k-- {
+		idx := int(w[k] - 'a')
+		if node.children[idx] == nil {
+			node.children[idx] = newTrie()
+		}
+		node = node.children[idx]
+		if node.length > len(w) {
+			node.length = len(w)
+			node.idx = i
+		}
+	}
+}
+
+func (t *Trie) query(w string) int {
+	node := t
+	for k := len(w) - 1; k >= 0; k-- {
+		idx := int(w[k] - 'a')
+		if node.children[idx] == nil {
+			break
+		}
+		node = node.children[idx]
+	}
+	return node.idx
+}
+
+func stringIndices(wordsContainer []string, wordsQuery []string) (ans []int) {
+	trie := newTrie()
+	for i, w := range wordsContainer {
+		trie.insert(w, i)
+	}
+	for _, w := range wordsQuery {
+		ans = append(ans, trie.query(w))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3093 Longest Common Suffix Queries.rs](./3093%20Longest%20Common%20Suffix%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-common-suffix-queries/description/
+
+const INF: i32 = i32::MAX;
+
+struct TrieNode {
+    children: [Option<Box<TrieNode>>; 26],
+    length: i32,
+    idx: i32,
+}
+
+impl TrieNode {
+    fn new() -> Self {
+        Self {
+            children: Default::default(),
+            length: INF,
+            idx: INF,
+        }
+    }
+
+    fn insert(&mut self, w: &[u8], i: i32) {
+        let len = w.len() as i32;
+        if self.length > len {
+            self.length = len;
+            self.idx = i;
+        }
+        let mut node = self;
+        for c in w.iter().rev() {
+            let idx = (*c - b'a') as usize;
+            if node.children[idx].is_none() {
+                node.children[idx] = Some(Box::new(TrieNode::new()));
+            }
+            node = node.children[idx].as_mut().unwrap();
+            if node.length > len {
+                node.length = len;
+                node.idx = i;
+            }
+        }
+    }
+
+    fn query(&self, w: &[u8]) -> i32 {
+        let mut node = self;
+        for c in w.iter().rev() {
+            let idx = (*c - b'a') as usize;
+            match &node.children[idx] {
+                Some(child) => node = child,
+                None => break,
+            }
+        }
+        node.idx
+    }
+}
+
+impl Solution {
+    pub fn string_indices(words_container: Vec<String>, words_query: Vec<String>) -> Vec<i32> {
+        let mut trie = TrieNode::new();
+        for (i, w) in words_container.iter().enumerate() {
+            trie.insert(w.as_bytes(), i as i32);
+        }
+        words_query
+            .iter()
+            .map(|w| trie.query(w.as_bytes()))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3093](https://leetcode.cn/problems/longest-common-suffix-queries/description/) · [LeetCode #3093](https://leetcode.com/problems/longest-common-suffix-queries/description/)。

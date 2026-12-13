@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`二分查找`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/) · [源码文件](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/) | 源码：[JavaScript](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.js) · [Go](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.go) · [Rust](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3113 Find the Number of Subarrays Where Boundary Elements Are Maximum.js](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.js)
 
 ```javascript
@@ -177,9 +179,64 @@ function numberOfSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3113 Find the Number of Subarrays Where Boundary Elements Are Maximum.go](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/
+
+func numberOfSubarrays(nums []int) (ans int64) {
+	stk := [][2]int{}
+	for _, x := range nums {
+		for len(stk) > 0 && stk[len(stk)-1][0] < x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) == 0 || stk[len(stk)-1][0] > x {
+			stk = append(stk, [2]int{x, 1})
+		} else {
+			stk[len(stk)-1][1]++
+		}
+		ans += int64(stk[len(stk)-1][1])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3113 Find the Number of Subarrays Where Boundary Elements Are Maximum.rs](./3113%20Find%20the%20Number%20of%20Subarrays%20Where%20Boundary%20Elements%20Are%20Maximum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/
+
+impl Solution {
+    pub fn number_of_subarrays(nums: Vec<i32>) -> i64 {
+        let mut stk: Vec<(i32, i64)> = Vec::new();
+        let mut ans = 0i64;
+        for x in nums {
+            while let Some(&(top, _)) = stk.last() {
+                if top < x {
+                    stk.pop();
+                } else {
+                    break;
+                }
+            }
+            if let Some(last) = stk.last_mut().filter(|(top, _)| *top == x) {
+                last.1 += 1;
+            } else {
+                stk.push((x, 1));
+            }
+            ans += stk.last().unwrap().1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3113](https://leetcode.cn/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/) · [LeetCode #3113](https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/description/)。

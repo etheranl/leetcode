@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-between-two-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-between-two-values/description/) · [源码文件](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-difference-between-two-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-difference-between-two-values/description/) | 源码：[JavaScript](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.js) · [Go](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.go) · [Rust](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3880 Minimum Absolute Difference Between Two Values.js](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.js)
 
 ```javascript
@@ -138,9 +140,66 @@ function minAbsoluteDifference(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3880 Minimum Absolute Difference Between Two Values.go](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-between-two-values/description/
+
+func minAbsoluteDifference(nums []int) int {
+	n := len(nums)
+	ans := n + 1
+
+	last := []int{-ans, -ans, -ans}
+
+	for i, x := range nums {
+		if x != 0 {
+			ans = min(ans, i-last[3-x])
+			last[x] = i
+		}
+	}
+
+	if ans > n {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3880 Minimum Absolute Difference Between Two Values.rs](./3880%20Minimum%20Absolute%20Difference%20Between%20Two%20Values.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-difference-between-two-values/description/
+
+impl Solution {
+    pub fn min_absolute_difference(nums: Vec<i32>) -> i32 {
+        let mut prev = 0;
+        let mut prev_index = 0;
+        let mut result = u32::MAX;
+
+        (0_u32..).zip(nums).for_each(|(i, num)| {
+            if num != 0 {
+                if prev + num == 3 {
+                    result = result.min(i - prev_index);
+                }
+
+                prev = num;
+                prev_index = i;
+            }
+        });
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3880](https://leetcode.cn/problems/minimum-absolute-difference-between-two-values/description/) · [LeetCode #3880](https://leetcode.com/problems/minimum-absolute-difference-between-two-values/description/)。

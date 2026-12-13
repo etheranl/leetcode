@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`二分查找`、`字符串匹配`、`哈希函数`、`滚动哈希`、`KMP 算法`、`Boyer–Moore 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-beautiful-indices-in-the-given-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/description/) · [源码文件](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-beautiful-indices-in-the-given-array-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/description/) | 源码：[JavaScript](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.js) · [Go](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.go) · [Rust](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3006 Find Beautiful Indices in the Given Array I.js](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.js)
 
 ```javascript
@@ -147,9 +149,159 @@ var beautifulIndices = function(s, a, b, k) {
 };
 ```
 
+### Go
+
+> 源码：[3006 Find Beautiful Indices in the Given Array I.go](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/description/
+
+func beautifulIndices(s string, a string, b string, k int) []int {
+
+	s_len := len(s)
+	a_len := len(a)
+	b_len := len(b)
+
+	final := make([]int, 0)
+	lps_a := make([]int, a_len)
+	lps_b := make([]int, b_len)
+	a_index := make([]int, 0)
+	b_index := make([]int, 0)
+
+	var pat func(lps []int, s_l int, pattern string)
+
+	pat = func(lps []int, s_l int, pattern string) {
+
+		l := 0
+		lps[0] = 0
+		i := 1
+
+		for i < s_l {
+			if pattern[i] == pattern[l] {
+				l++
+				lps[i] = l
+				i++
+			} else {
+				if l != 0 {
+					l = lps[l-1]
+				} else {
+					lps[i] = l
+					i++
+				}
+			}
+		}
+	}
+
+	pat(lps_a, a_len, a)
+	pat(lps_b, b_len, b)
+
+	var kmp func(pat string, pat_l int, lps []int, index *[]int)
+
+	kmp = func(pat string, pat_l int, lps []int, index *[]int) {
+		i := 0
+		j := 0
+		for s_len-i >= pat_l-j {
+			if s[i] == pat[j] {
+				i++
+				j++
+			}
+			if j == pat_l {
+				*index = append(*index, i-pat_l)
+				j = lps[j-1]
+			} else if s[i] != pat[j] {
+				if j != 0 {
+					j = lps[j-1]
+				} else {
+					i++
+				}
+			}
+		}
+	}
+
+	kmp(a, a_len, lps_a, &a_index)
+	kmp(b, b_len, lps_b, &b_index)
+
+	i := 0
+	j := 0
+
+	for i < len(a_index) && j < len(b_index) {
+		if a_index[i]+k >= b_index[j] && a_index[i]-k <= b_index[j] {
+			final = append(final, a_index[i])
+			i++
+		} else if a_index[i]-k > b_index[j] {
+			j++
+		} else {
+			i++
+		}
+	}
+
+	return final
+}
+```
+
+### Rust
+
+> 源码：[3006 Find Beautiful Indices in the Given Array I.rs](./3006%20Find%20Beautiful%20Indices%20in%20the%20Given%20Array%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/description/
+
+impl Solution {
+    pub fn beautiful_indices(s: String, a: String, b: String, k: i32) -> Vec<i32> {
+        fn kmp_find(s: &[u8], pat: &[u8]) -> Vec<i32> {
+            let m = pat.len();
+            let mut lps = vec![0usize; m];
+            let mut len = 0;
+            for i in 1..m {
+                while len > 0 && pat[i] != pat[len] {
+                    len = lps[len - 1];
+                }
+                if pat[i] == pat[len] {
+                    len += 1;
+                    lps[i] = len;
+                }
+            }
+            let mut res = Vec::new();
+            let mut j = 0;
+            for i in 0..s.len() {
+                while j > 0 && s[i] != pat[j] {
+                    j = lps[j - 1];
+                }
+                if s[i] == pat[j] {
+                    j += 1;
+                    if j == m {
+                        res.push((i + 1 - m) as i32);
+                        j = lps[j - 1];
+                    }
+                }
+            }
+            res
+        }
+
+        let sb = s.as_bytes();
+        let a_idx = kmp_find(sb, a.as_bytes());
+        let b_idx = kmp_find(sb, b.as_bytes());
+        let mut ans = Vec::new();
+        let mut i = 0;
+        let mut j = 0;
+        while i < a_idx.len() && j < b_idx.len() {
+            if (a_idx[i] - b_idx[j]).abs() <= k {
+                ans.push(a_idx[i]);
+                i += 1;
+            } else if a_idx[i] - b_idx[j] > k {
+                j += 1;
+            } else {
+                i += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3006](https://leetcode.cn/problems/find-beautiful-indices-in-the-given-array-i/description/) · [LeetCode #3006](https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/description/)。

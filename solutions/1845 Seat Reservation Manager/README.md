@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/seat-reservation-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/seat-reservation-manager/description/) · [源码文件](./1845%20Seat%20Reservation%20Manager.js)
+> [力扣中文题面](https://leetcode.cn/problems/seat-reservation-manager/description/) · [LeetCode 英文题面](https://leetcode.com/problems/seat-reservation-manager/description/) | 源码：[JavaScript](./1845%20Seat%20Reservation%20Manager.js) · [Go](./1845%20Seat%20Reservation%20Manager.go) · [Rust](./1845%20Seat%20Reservation%20Manager.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1845 Seat Reservation Manager.js](./1845%20Seat%20Reservation%20Manager.js)
 
 ```javascript
@@ -137,9 +139,87 @@ SeatManager.prototype.unreserve = function(seatNumber) {
 };
 ```
 
+### Go
+
+> 源码：[1845 Seat Reservation Manager.go](./1845%20Seat%20Reservation%20Manager.go)
+
+```go
+// @desc see:https://leetcode.com/problems/seat-reservation-manager/description/
+
+type SeatManager struct {
+	q hp
+}
+
+func Constructor(n int) SeatManager {
+	q := hp{}
+	for i := 1; i <= n; i++ {
+		heap.Push(&q, i)
+	}
+	return SeatManager{q}
+}
+
+func (this *SeatManager) Reserve() int {
+	return heap.Pop(&this.q).(int)
+}
+
+func (this *SeatManager) Unreserve(seatNumber int) {
+	heap.Push(&this.q, seatNumber)
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+/**
+ * Your SeatManager object will be instantiated and called as such:
+ * obj := Constructor(n);
+ * param_1 := obj.Reserve();
+ * obj.Unreserve(seatNumber);
+ */
+```
+
+### Rust
+
+> 源码：[1845 Seat Reservation Manager.rs](./1845%20Seat%20Reservation%20Manager.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/seat-reservation-manager/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+pub struct SeatManager {
+    heap: BinaryHeap<Reverse<i32>>,
+}
+
+impl SeatManager {
+    fn new(n: i32) -> Self {
+        Self {
+            heap: (1..=n).map(Reverse).collect(),
+        }
+    }
+
+    fn reserve(&mut self) -> i32 {
+        self.heap.pop().unwrap().0
+    }
+
+    fn unreserve(&mut self, seat_number: i32) {
+        self.heap.push(Reverse(seat_number));
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1845](https://leetcode.cn/problems/seat-reservation-manager/description/) · [LeetCode #1845](https://leetcode.com/problems/seat-reservation-manager/description/)。

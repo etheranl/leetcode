@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`哈希表`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-distance-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-distance-in-a-binary-tree/description/) · [源码文件](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-distance-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-distance-in-a-binary-tree/description/) | 源码：[JavaScript](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.js) · [Go](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.go) · [Rust](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -77,6 +77,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1740 Find Distance in a Binary Tree.js](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -129,10 +131,120 @@ var findDistance = function(root, p, q) {
 };
 ```
 
+### Go
+
+> 源码：[1740 Find Distance in a Binary Tree.go](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-distance-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func findDistance(root *TreeNode, p int, q int) int {
+	var lca func(root *TreeNode, p int, q int) *TreeNode
+	lca = func(root *TreeNode, p int, q int) *TreeNode {
+		if root == nil || root.Val == p || root.Val == q {
+			return root
+		}
+		left, right := lca(root.Left, p, q), lca(root.Right, p, q)
+		if left == nil {
+			return right
+		}
+		if right == nil {
+			return left
+		}
+		return root
+	}
+	var dfs func(root *TreeNode, v int) int
+	dfs = func(root *TreeNode, v int) int {
+		if root == nil {
+			return -1
+		}
+		if root.Val == v {
+			return 0
+		}
+		left, right := dfs(root.Left, v), dfs(root.Right, v)
+		if left == -1 && right == -1 {
+			return -1
+		}
+		return 1 + max(left, right)
+	}
+	g := lca(root, p, q)
+	return dfs(g, p) + dfs(g, q)
+}
+```
+
+### Rust
+
+> 源码：[1740 Find Distance in a Binary Tree.rs](./1740%20Find%20Distance%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-distance-in-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn find_distance(root: Option<Rc<RefCell<TreeNode>>>, p: i32, q: i32) -> i32 {
+        fn lca(
+            node: Option<Rc<RefCell<TreeNode>>>,
+            p: i32,
+            q: i32,
+        ) -> Option<Rc<RefCell<TreeNode>>> {
+            let rc = node?;
+            let val = rc.borrow().val;
+            if val == p || val == q {
+                return Some(rc);
+            }
+            let (left, right) = {
+                let b = rc.borrow();
+                (b.left.clone(), b.right.clone())
+            };
+            let l = lca(left, p, q);
+            let r = lca(right, p, q);
+            match (l, r) {
+                (None, r) => r,
+                (l, None) => l,
+                (Some(_), Some(_)) => Some(rc),
+            }
+        }
+
+        fn dist(node: &Option<Rc<RefCell<TreeNode>>>, target: i32) -> i32 {
+            let Some(rc) = node else {
+                return -1;
+            };
+            let b = rc.borrow();
+            if b.val == target {
+                return 0;
+            }
+            let l = dist(&b.left, target);
+            if l >= 0 {
+                return l + 1;
+            }
+            let r = dist(&b.right, target);
+            if r >= 0 {
+                return r + 1;
+            }
+            -1
+        }
+
+        let ancestor = lca(root, p, q);
+        dist(&ancestor, p) + dist(&ancestor, q)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1740](https://leetcode.cn/problems/find-distance-in-a-binary-tree/description/) · [LeetCode #1740](https://leetcode.com/problems/find-distance-in-a-binary-tree/description/)。

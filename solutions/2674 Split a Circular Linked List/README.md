@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-a-circular-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-circular-linked-list/description/) · [源码文件](./2674%20Split%20a%20Circular%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-a-circular-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-a-circular-linked-list/description/) | 源码：[JavaScript](./2674%20Split%20a%20Circular%20Linked%20List.js) · [Go](./2674%20Split%20a%20Circular%20Linked%20List.go) · [Rust](./2674%20Split%20a%20Circular%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2674 Split a Circular Linked List.js](./2674%20Split%20a%20Circular%20Linked%20List.js)
 
 ```javascript
@@ -110,9 +112,75 @@ function splitCircularLinkedList(list) {
 }
 ```
 
+### Go
+
+> 源码：[2674 Split a Circular Linked List.go](./2674%20Split%20a%20Circular%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-a-circular-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func splitCircularLinkedList(list *ListNode) []*ListNode {
+	a, b := list, list
+	for b.Next != list && b.Next.Next != list {
+		a = a.Next
+		b = b.Next.Next
+	}
+	if b.Next != list {
+		b = b.Next
+	}
+	list2 := a.Next
+	b.Next = list2
+	a.Next = list
+	return []*ListNode{list, list2}
+}
+```
+
+### Rust
+
+> 源码：[2674 Split a Circular Linked List.rs](./2674%20Split%20a%20Circular%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-a-circular-linked-list/description/
+
+impl Solution {
+    pub fn split_circular_linked_list(
+        mut list: Option<Box<ListNode>>,
+    ) -> Vec<Option<Box<ListNode>>> {
+        let Some(head_ref) = list.as_deref() else {
+            return vec![None, None];
+        };
+        let head_ptr = std::ptr::from_ref(head_ref);
+        let mut n = 1usize;
+        let mut cur = head_ref;
+        while let Some(next) = cur.next.as_deref() {
+            if std::ptr::eq(std::ptr::from_ref(next), head_ptr) {
+                break;
+            }
+            n += 1;
+            cur = next;
+        }
+
+        let steps = n.div_ceil(2) - 1;
+        let mut tail = list.as_deref_mut().unwrap();
+        for _ in 0..steps {
+            tail = tail.next.as_deref_mut().unwrap();
+        }
+        let second = tail.next.take();
+        vec![list, second]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2674](https://leetcode.cn/problems/split-a-circular-linked-list/description/) · [LeetCode #2674](https://leetcode.com/problems/split-a-circular-linked-list/description/)。

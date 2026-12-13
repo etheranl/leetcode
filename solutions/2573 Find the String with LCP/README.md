@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`并查集`、`数组`、`字符串`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-string-with-lcp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-string-with-lcp/description/) · [源码文件](./2573%20Find%20the%20String%20with%20LCP.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-string-with-lcp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-string-with-lcp/description/) | 源码：[JavaScript](./2573%20Find%20the%20String%20with%20LCP.js) · [Go](./2573%20Find%20the%20String%20with%20LCP.go) · [Rust](./2573%20Find%20the%20String%20with%20LCP.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2573 Find the String with LCP.js](./2573%20Find%20the%20String%20with%20LCP.js)
 
 ```javascript
@@ -168,9 +170,108 @@ function findTheString(lcp) {
 }
 ```
 
+### Go
+
+> 源码：[2573 Find the String with LCP.go](./2573%20Find%20the%20String%20with%20LCP.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-string-with-lcp/description/
+
+func findTheString(lcp [][]int) string {
+	i, n := 0, len(lcp)
+	s := make([]byte, n)
+	for c := 'a'; c <= 'z'; c++ {
+		for i < n && s[i] != 0 {
+			i++
+		}
+		if i == n {
+			break
+		}
+		for j := i; j < n; j++ {
+			if lcp[i][j] > 0 {
+				s[j] = byte(c)
+			}
+		}
+	}
+	if bytes.IndexByte(s, 0) >= 0 {
+		return ""
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := n - 1; j >= 0; j-- {
+			if s[i] == s[j] {
+				if i == n-1 || j == n-1 {
+					if lcp[i][j] != 1 {
+						return ""
+					}
+				} else if lcp[i][j] != lcp[i+1][j+1]+1 {
+					return ""
+				}
+			} else if lcp[i][j] > 0 {
+				return ""
+			}
+		}
+	}
+	return string(s)
+}
+```
+
+### Rust
+
+> 源码：[2573 Find the String with LCP.rs](./2573%20Find%20the%20String%20with%20LCP.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-string-with-lcp/description/
+
+impl Solution {
+    pub fn find_the_string(lcp: Vec<Vec<i32>>) -> String {
+        let n = lcp.len();
+        let mut s = vec!['\0'; n];
+        let mut i = 0;
+
+        for c in b'a'..=b'z' {
+            while i < n && s[i] != '\0' {
+                i += 1;
+            }
+            if i == n {
+                break;
+            }
+            for j in i..n {
+                if lcp[i][j] > 0 {
+                    s[j] = c as char;
+                }
+            }
+        }
+
+        for i in 0..n {
+            if s[i] == '\0' {
+                return "".to_string();
+            }
+        }
+
+        for i in (0..n).rev() {
+            for j in (0..n).rev() {
+                if s[i] == s[j] {
+                    if i == n - 1 || j == n - 1 {
+                        if lcp[i][j] != 1 {
+                            return "".to_string();
+                        }
+                    } else if lcp[i][j] != lcp[i + 1][j + 1] + 1 {
+                        return "".to_string();
+                    }
+                } else if lcp[i][j] > 0 {
+                    return "".to_string();
+                }
+            }
+        }
+
+        s.into_iter().collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2573](https://leetcode.cn/problems/find-the-string-with-lcp/description/) · [LeetCode #2573](https://leetcode.com/problems/find-the-string-with-lcp/description/)。

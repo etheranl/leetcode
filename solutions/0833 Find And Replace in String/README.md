@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-and-replace-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-and-replace-in-string/description/) · [源码文件](./833%20Find%20And%20Replace%20in%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-and-replace-in-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-and-replace-in-string/description/) | 源码：[JavaScript](./833%20Find%20And%20Replace%20in%20String.js) · [Go](./833%20Find%20And%20Replace%20in%20String.go) · [Rust](./833%20Find%20And%20Replace%20in%20String.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[833 Find And Replace in String.js](./833%20Find%20And%20Replace%20in%20String.js)
 
 ```javascript
@@ -155,9 +157,75 @@ function findReplaceString(s, indices, sources, targets) {
 }
 ```
 
+### Go
+
+> 源码：[833 Find And Replace in String.go](./833%20Find%20And%20Replace%20in%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-and-replace-in-string/description/
+
+func findReplaceString(s string, indices []int, sources []string, targets []string) string {
+	n := len(s)
+	d := make([]int, n)
+	for k, i := range indices {
+		if strings.HasPrefix(s[i:], sources[k]) {
+			d[i] = k + 1
+		}
+	}
+	ans := &strings.Builder{}
+	for i := 0; i < n; {
+		if d[i] > 0 {
+			ans.WriteString(targets[d[i]-1])
+			i += len(sources[d[i]-1])
+		} else {
+			ans.WriteByte(s[i])
+			i++
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[833 Find And Replace in String.rs](./833%20Find%20And%20Replace%20in%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-and-replace-in-string/description/
+
+impl Solution {
+    pub fn find_replace_string(s: String, indices: Vec<i32>, sources: Vec<String>, targets: Vec<String>) -> String {
+        let mut instructions = indices
+            .iter()
+            .zip(&sources)
+            .zip(&targets)
+            .map(|((&index, source), target)| (index as usize, source.as_str(), target.as_str()))
+            .collect::<Vec<_>>();
+
+        instructions.sort_unstable_by_key(|&(i, _, _)| i);
+
+        let mut result = String::with_capacity(s.len());
+        let mut i = 0;
+
+        for &(index, source, target) in &instructions {
+            if s[index..].starts_with(source) {
+                result.push_str(&s[i..index]);
+                result.push_str(target);
+                i = index + source.len();
+            }
+        }
+
+        result.push_str(&s[i..]);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #833](https://leetcode.cn/problems/find-and-replace-in-string/description/) · [LeetCode #833](https://leetcode.com/problems/find-and-replace-in-string/description/)。

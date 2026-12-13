@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-lonely-numbers-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/description/) · [源码文件](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-lonely-numbers-in-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/description/) | 源码：[JavaScript](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.js) · [Go](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.go) · [Rust](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2150 Find All Lonely Numbers in the Array.js](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.js)
 
 ```javascript
@@ -121,9 +123,68 @@ function findLonely(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2150 Find All Lonely Numbers in the Array.go](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/description/
+
+func findLonely(nums []int) (ans []int) {
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	for x, v := range cnt {
+		if v == 1 && cnt[x-1] == 0 && cnt[x+1] == 0 {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2150 Find All Lonely Numbers in the Array.rs](./2150%20Find%20All%20Lonely%20Numbers%20in%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn find_lonely(nums: Vec<i32>) -> Vec<i32> {
+        let mut counts = HashMap::new();
+
+        for num in nums {
+            match counts.entry(num) {
+                Entry::Occupied(entry) => *entry.into_mut() = true,
+                Entry::Vacant(entry) => {
+                    entry.insert(false);
+                }
+            }
+        }
+
+        counts
+            .iter()
+            .filter_map(|(&k, &v)| {
+                if v || counts.contains_key(&(k - 1)) || counts.contains_key(&(k + 1)) {
+                    None
+                } else {
+                    Some(k)
+                }
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2150](https://leetcode.cn/problems/find-all-lonely-numbers-in-the-array/description/) · [LeetCode #2150](https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/description/)。

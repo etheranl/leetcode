@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ones-and-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ones-and-zeroes/description/) · [源码文件](./474%20Ones%20and%20Zeroes.js)
+> [力扣中文题面](https://leetcode.cn/problems/ones-and-zeroes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ones-and-zeroes/description/) | 源码：[JavaScript](./474%20Ones%20and%20Zeroes.js) · [Go](./474%20Ones%20and%20Zeroes.go) · [Rust](./474%20Ones%20and%20Zeroes.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[474 Ones and Zeroes.js](./474%20Ones%20and%20Zeroes.js)
 
 ```javascript
@@ -135,9 +137,75 @@ var findMaxForm = function (strs, m, n) {
 };
 ```
 
+### Go
+
+> 源码：[474 Ones and Zeroes.go](./474%20Ones%20and%20Zeroes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ones-and-zeroes/description/
+
+func findMaxForm(strs []string, m int, n int) int {
+	sz := len(strs)
+	f := make([][][]int, sz+1)
+	for i := range f {
+		f[i] = make([][]int, m+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, n+1)
+		}
+	}
+	for i := 1; i <= sz; i++ {
+		a, b := count(strs[i-1])
+		for j := 0; j <= m; j++ {
+			for k := 0; k <= n; k++ {
+				f[i][j][k] = f[i-1][j][k]
+				if j >= a && k >= b {
+					f[i][j][k] = max(f[i][j][k], f[i-1][j-a][k-b]+1)
+				}
+			}
+		}
+	}
+	return f[sz][m][n]
+}
+
+func count(s string) (int, int) {
+	a := strings.Count(s, "0")
+	return a, len(s) - a
+}
+```
+
+### Rust
+
+> 源码：[474 Ones and Zeroes.rs](./474%20Ones%20and%20Zeroes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ones-and-zeroes/description/
+
+impl Solution {
+    pub fn find_max_form(strs: Vec<String>, m: i32, n: i32) -> i32 {
+        let sz = strs.len();
+        let m = m as usize;
+        let n = n as usize;
+        let mut f = vec![vec![vec![0; n + 1]; m + 1]; sz + 1];
+        for i in 1..=sz {
+            let a = strs[i - 1].chars().filter(|&c| c == '0').count();
+            let b = strs[i - 1].len() - a;
+            for j in 0..=m {
+                for k in 0..=n {
+                    f[i][j][k] = f[i - 1][j][k];
+                    if j >= a && k >= b {
+                        f[i][j][k] = f[i][j][k].max(f[i - 1][j - a][k - b] + 1);
+                    }
+                }
+            }
+        }
+        f[sz][m][n] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #474](https://leetcode.cn/problems/ones-and-zeroes/description/) · [LeetCode #474](https://leetcode.com/problems/ones-and-zeroes/description/)。

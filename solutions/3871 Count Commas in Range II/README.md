@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-commas-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-commas-in-range-ii/description/) · [源码文件](./3871%20Count%20Commas%20in%20Range%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-commas-in-range-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-commas-in-range-ii/description/) | 源码：[JavaScript](./3871%20Count%20Commas%20in%20Range%20II.js) · [Go](./3871%20Count%20Commas%20in%20Range%20II.go) · [Rust](./3871%20Count%20Commas%20in%20Range%20II.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3871 Count Commas in Range II.js](./3871%20Count%20Commas%20in%20Range%20II.js)
 
 ```javascript
@@ -135,9 +137,71 @@ function countCommas(n) {
 }
 ```
 
+### Go
+
+> 源码：[3871 Count Commas in Range II.go](./3871%20Count%20Commas%20in%20Range%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-commas-in-range-ii/description/
+
+func countCommas(n int64) (ans int64) {
+	for x := int64(1000); x <= n; x *= 1000 {
+		ans += n - x + 1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3871 Count Commas in Range II.rs](./3871%20Count%20Commas%20in%20Range%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-commas-in-range-ii/description/
+
+impl Solution {
+    pub fn count_commas(n: i64) -> i64 {
+        let n = n.cast_unsigned();
+        let mut result = 0;
+
+        'b_0: {
+            'b_1: {
+                'b_2: {
+                    'b_3: {
+                        'b_4: {
+                            match n {
+                                0..1_000 => break 'b_0,
+                                1_000..1_000_000 => break 'b_1,
+                                1_000_000..1_000_000_000 => break 'b_2,
+                                1_000_000_000..1_000_000_000_000 => break 'b_3,
+                                1_000_000_000_000..1_000_000_000_000_000 => break 'b_4,
+                                _ => {}
+                            }
+
+                            result += n - 999_999_999_999_999;
+                        }
+
+                        result += n - 999_999_999_999;
+                    }
+
+                    result += n - 999_999_999;
+                }
+
+                result += n - 999_999;
+            }
+
+            result += n - 999;
+        }
+
+        result.cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3871](https://leetcode.cn/problems/count-commas-in-range-ii/description/) · [LeetCode #3871](https://leetcode.com/problems/count-commas-in-range-ii/description/)。

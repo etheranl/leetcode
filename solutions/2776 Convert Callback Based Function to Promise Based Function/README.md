@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`JavaScript` | **标签**：`JavaScript`
 >
-> [力扣中文题面](https://leetcode.cn/problems/convert-callback-based-function-to-promise-based-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-callback-based-function-to-promise-based-function/description/) · [源码文件](./2776%20Convert%20Callback%20Based%20Function%20to%20Promise%20Based%20Function.js)
+> [力扣中文题面](https://leetcode.cn/problems/convert-callback-based-function-to-promise-based-function/description/) · [LeetCode 英文题面](https://leetcode.com/problems/convert-callback-based-function-to-promise-based-function/description/) | 源码：[JavaScript](./2776%20Convert%20Callback%20Based%20Function%20to%20Promise%20Based%20Function.js)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2776 Convert Callback Based Function to Promise Based Function.js](./2776%20Convert%20Callback%20Based%20Function%20to%20Promise%20Based%20Function.js)
 
 ```javascript
@@ -140,5 +142,5 @@ function promisify(fn) {
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2776](https://leetcode.cn/problems/convert-callback-based-function-to-promise-based-function/description/) · [LeetCode #2776](https://leetcode.com/problems/convert-callback-based-function-to-promise-based-function/description/)。

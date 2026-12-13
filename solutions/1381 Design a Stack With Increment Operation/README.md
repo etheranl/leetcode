@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/design-a-stack-with-increment-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-stack-with-increment-operation/description/) · [源码文件](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.js)
+> [力扣中文题面](https://leetcode.cn/problems/design-a-stack-with-increment-operation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/design-a-stack-with-increment-operation/description/) | 源码：[JavaScript](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.js) · [Go](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.go) · [Rust](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1381 Design a Stack With Increment Operation.js](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.js)
 
 ```javascript
@@ -146,9 +148,115 @@ class CustomStack {
 }
 ```
 
+### Go
+
+> 源码：[1381 Design a Stack With Increment Operation.go](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/design-a-stack-with-increment-operation/description/
+
+type CustomStack struct {
+	stk []int
+	add []int
+	i   int
+}
+
+func Constructor(maxSize int) CustomStack {
+	return CustomStack{make([]int, maxSize), make([]int, maxSize), 0}
+}
+
+func (this *CustomStack) Push(x int) {
+	if this.i < len(this.stk) {
+		this.stk[this.i] = x
+		this.i++
+	}
+}
+
+func (this *CustomStack) Pop() int {
+	if this.i <= 0 {
+		return -1
+	}
+	this.i--
+	ans := this.stk[this.i] + this.add[this.i]
+	if this.i > 0 {
+		this.add[this.i-1] += this.add[this.i]
+	}
+	this.add[this.i] = 0
+	return ans
+}
+
+func (this *CustomStack) Increment(k int, val int) {
+	if this.i > 0 {
+		this.add[min(k, this.i)-1] += val
+	}
+}
+
+/**
+ * Your CustomStack object will be instantiated and called as such:
+ * obj := Constructor(maxSize);
+ * obj.Push(x);
+ * param_2 := obj.Pop();
+ * obj.Increment(k,val);
+ */
+```
+
+### Rust
+
+> 源码：[1381 Design a Stack With Increment Operation.rs](./1381%20Design%20a%20Stack%20With%20Increment%20Operation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/design-a-stack-with-increment-operation/description/
+
+pub struct CustomStack {
+    buffer: Box<[(i32, i32)]>,
+    length: usize,
+}
+
+impl CustomStack {
+    fn new(max_size: i32) -> Self {
+        Self {
+            buffer: vec![(0, 0); max_size as _].into_boxed_slice(),
+            length: 0,
+        }
+    }
+
+    fn push(&mut self, x: i32) {
+        if let Some(slot) = self.buffer.get_mut(self.length) {
+            *slot = (x, 0);
+
+            self.length += 1;
+        }
+    }
+
+    fn pop(&mut self) -> i32 {
+        if let Some(&top) = self.buffer.get(self.length.wrapping_sub(1)) {
+            self.length -= 1;
+
+            if let Some(new_top) = self.buffer.get_mut(self.length.wrapping_sub(1)) {
+                new_top.1 += top.1;
+            }
+
+            top.0 + top.1
+        } else {
+            -1
+        }
+    }
+
+    fn increment(&mut self, k: i32, val: i32) {
+        if let Some((_, extra)) = self
+            .buffer
+            .get_mut((k.cast_unsigned() as usize).min(self.length).wrapping_sub(1))
+        {
+            *extra += val;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1381](https://leetcode.cn/problems/design-a-stack-with-increment-operation/description/) · [LeetCode #1381](https://leetcode.com/problems/design-a-stack-with-increment-operation/description/)。

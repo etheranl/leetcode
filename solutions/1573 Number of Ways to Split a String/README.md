@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-split-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-split-a-string/description/) · [源码文件](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-ways-to-split-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-ways-to-split-a-string/description/) | 源码：[JavaScript](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.js) · [Go](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.go) · [Rust](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1573 Number of Ways to Split a String.js](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.js)
 
 ```javascript
@@ -158,10 +160,94 @@ var numWays = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[1573 Number of Ways to Split a String.go](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-ways-to-split-a-string/description/
+
+func numWays(s string) int {
+	cnt := 0
+	for _, c := range s {
+		if c == '1' {
+			cnt++
+		}
+	}
+	m := cnt % 3
+	if m != 0 {
+		return 0
+	}
+	const mod = 1e9 + 7
+	n := len(s)
+	if cnt == 0 {
+		return (n - 1) * (n - 2) / 2 % mod
+	}
+	cnt /= 3
+	find := func(x int) int {
+		t := 0
+		for i := 0; ; i++ {
+			if s[i] == '1' {
+				t++
+				if t == x {
+					return i
+				}
+			}
+		}
+	}
+	i1, i2 := find(cnt), find(cnt+1)
+	j1, j2 := find(cnt*2), find(cnt*2+1)
+	return (i2 - i1) * (j2 - j1) % mod
+}
+```
+
+### Rust
+
+> 源码：[1573 Number of Ways to Split a String.rs](./1573%20Number%20of%20Ways%20to%20Split%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-ways-to-split-a-string/description/
+
+impl Solution {
+    pub fn num_ways(s: String) -> i32 {
+        let ones = s.bytes().filter(|&c| c == b'1').count();
+
+        if ones % 3 == 0 {
+            (if ones == 0 {
+                let n = s.len() as u64;
+
+                (n - 1) * (n - 2) / 2
+            } else {
+                let substring_ones = ones / 3;
+                let mut iter = (0..).zip(s.bytes()).filter(|&(_, c)| c == b'1').map(|(i, _)| i);
+                let start_1 = iter.nth(substring_ones - 1).unwrap();
+                let end_1 = iter.next().unwrap();
+                let length_1 = end_1 - start_1;
+
+                let start_2 = if substring_ones == 1 {
+                    end_1
+                } else {
+                    iter.nth(substring_ones - 2).unwrap()
+                };
+
+                let end_2 = iter.next().unwrap();
+
+                let length_2 = end_2 - start_2;
+
+                length_1 * length_2
+            } % 1_000_000_007) as _
+        } else {
+            0
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1573](https://leetcode.cn/problems/number-of-ways-to-split-a-string/description/) · [LeetCode #1573](https://leetcode.com/problems/number-of-ways-to-split-a-string/description/)。

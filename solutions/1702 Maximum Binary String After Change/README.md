@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-string-after-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-string-after-change/description/) · [源码文件](./1702%20Maximum%20Binary%20String%20After%20Change.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-binary-string-after-change/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-binary-string-after-change/description/) | 源码：[JavaScript](./1702%20Maximum%20Binary%20String%20After%20Change.js) · [Go](./1702%20Maximum%20Binary%20String%20After%20Change.go) · [Rust](./1702%20Maximum%20Binary%20String%20After%20Change.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1702 Maximum Binary String After Change.js](./1702%20Maximum%20Binary%20String%20After%20Change.js)
 
 ```javascript
@@ -130,9 +132,58 @@ function maximumBinaryString(binary) {
 }
 ```
 
+### Go
+
+> 源码：[1702 Maximum Binary String After Change.go](./1702%20Maximum%20Binary%20String%20After%20Change.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-binary-string-after-change/description/
+
+func maximumBinaryString(binary string) string {
+	k := strings.IndexByte(binary, '0')
+	if k == -1 {
+		return binary
+	}
+	for _, c := range binary[k+1:] {
+		if c == '0' {
+			k++
+		}
+	}
+	ans := []byte(binary)
+	for i := range ans {
+		ans[i] = '1'
+	}
+	ans[k] = '0'
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1702 Maximum Binary String After Change.rs](./1702%20Maximum%20Binary%20String%20After%20Change.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-binary-string-after-change/description/
+
+impl Solution {
+    pub fn maximum_binary_string(binary: String) -> String {
+        if let Some(k) = binary.find('0') {
+            let k = k + binary[k + 1..].chars().filter(|&c| c == '0').count();
+            return format!(
+                "{}{}{}",
+                "1".repeat(k),
+                "0",
+                "1".repeat(binary.len() - k - 1)
+            );
+        }
+        binary
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1702](https://leetcode.cn/problems/maximum-binary-string-after-change/description/) · [LeetCode #1702](https://leetcode.com/problems/maximum-binary-string-after-change/description/)。

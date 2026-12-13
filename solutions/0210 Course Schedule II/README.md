@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`拓扑排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/course-schedule-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-ii/description/) · [源码文件](./210%20Course%20Schedule%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/course-schedule-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/course-schedule-ii/description/) | 源码：[JavaScript](./210%20Course%20Schedule%20II.js) · [Go](./210%20Course%20Schedule%20II.go) · [Rust](./210%20Course%20Schedule%20II.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[210 Course Schedule II.js](./210%20Course%20Schedule%20II.js)
 
 ```javascript
@@ -125,9 +127,96 @@ var findOrder = function (numCourses, prerequisites) {
 };
 ```
 
+### Go
+
+> 源码：[210 Course Schedule II.go](./210%20Course%20Schedule%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/course-schedule-ii/description/
+
+func findOrder(numCourses int, prerequisites [][]int) []int {
+	g := make([][]int, numCourses)
+	indeg := make([]int, numCourses)
+	for _, p := range prerequisites {
+		a, b := p[0], p[1]
+		g[b] = append(g[b], a)
+		indeg[a]++
+	}
+	q := []int{}
+	for i, x := range indeg {
+		if x == 0 {
+			q = append(q, i)
+		}
+	}
+	ans := []int{}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		ans = append(ans, i)
+		for _, j := range g[i] {
+			indeg[j]--
+			if indeg[j] == 0 {
+				q = append(q, j)
+			}
+		}
+	}
+	if len(ans) == numCourses {
+		return ans
+	}
+	return []int{}
+}
+```
+
+### Rust
+
+> 源码：[210 Course Schedule II.rs](./210%20Course%20Schedule%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/course-schedule-ii/description/
+
+impl Solution {
+    pub fn find_order(num_courses: i32, prerequisites: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = num_courses as usize;
+        let mut adjacency = vec![vec![]; n];
+        let mut entry = vec![0; n];
+        // init
+        for iter in prerequisites.iter() {
+            let (a, b) = (iter[0], iter[1]);
+            adjacency[b as usize].push(a);
+            entry[a as usize] += 1;
+        }
+        // construct deque & reslut
+        let mut deque = std::collections::VecDeque::new();
+        for index in 0..n {
+            if entry[index] == 0 {
+                deque.push_back(index);
+            }
+        }
+        let mut result = vec![];
+        // bfs
+        while !deque.is_empty() {
+            let head = deque.pop_front().unwrap();
+            result.push(head as i32);
+            // update degree of entry
+            for &out_entry in adjacency[head].iter() {
+                entry[out_entry as usize] -= 1;
+                if entry[out_entry as usize] == 0 {
+                    deque.push_back(out_entry as usize);
+                }
+            }
+        }
+        if result.len() == n {
+            result
+        } else {
+            vec![]
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #210](https://leetcode.cn/problems/course-schedule-ii/description/) · [LeetCode #210](https://leetcode.com/problems/course-schedule-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-if-digit-game-can-be-won/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-digit-game-can-be-won/description/) · [源码文件](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-if-digit-game-can-be-won/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-if-digit-game-can-be-won/description/) | 源码：[JavaScript](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.js) · [Go](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.go) · [Rust](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3232 Find if Digit Game Can Be Won.js](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.js)
 
 ```javascript
@@ -130,9 +132,54 @@ function canAliceWin(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3232 Find if Digit Game Can Be Won.go](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-if-digit-game-can-be-won/description/
+
+func canAliceWin(nums []int) bool {
+	a, b := 0, 0
+	for _, x := range nums {
+		if x < 10 {
+			a += x
+		} else {
+			b += x
+		}
+	}
+	return a != b
+}
+```
+
+### Rust
+
+> 源码：[3232 Find if Digit Game Can Be Won.rs](./3232%20Find%20if%20Digit%20Game%20Can%20Be%20Won.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-if-digit-game-can-be-won/description/
+
+impl Solution {
+    pub fn can_alice_win(nums: Vec<i32>) -> bool {
+        let mut diff = 0;
+
+        for num in nums {
+            if matches!(num, 0..10) {
+                diff += num;
+            } else {
+                diff -= num;
+            }
+        }
+
+        diff != 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3232](https://leetcode.cn/problems/find-if-digit-game-can-be-won/description/) · [LeetCode #3232](https://leetcode.com/problems/find-if-digit-game-can-be-won/description/)。

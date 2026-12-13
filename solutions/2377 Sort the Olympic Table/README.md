@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-the-olympic-table/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-olympic-table/description/) · [源码文件](./2377%20Sort%20the%20Olympic%20Table.sql)
+> [力扣中文题面](https://leetcode.cn/problems/sort-the-olympic-table/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-the-olympic-table/description/) | 源码：[SQL](./2377%20Sort%20the%20Olympic%20Table.sql)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2377 Sort the Olympic Table.sql](./2377%20Sort%20the%20Olympic%20Table.sql)
 
 ```sql
@@ -113,5 +115,5 @@ ORDER BY 2 DESC, 3 DESC, 4 DESC, 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2377](https://leetcode.cn/problems/sort-the-olympic-table/description/) · [LeetCode #2377](https://leetcode.com/problems/sort-the-olympic-table/description/)。

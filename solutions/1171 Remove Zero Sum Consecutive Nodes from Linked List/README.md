@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/) · [源码文件](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/) | 源码：[JavaScript](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.js) · [Go](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.go) · [Rust](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1171 Remove Zero Sum Consecutive Nodes from Linked List.js](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.js)
 
 ```javascript
@@ -130,9 +132,94 @@ function removeZeroSumSublists(head) {
 }
 ```
 
+### Go
+
+> 源码：[1171 Remove Zero Sum Consecutive Nodes from Linked List.go](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func removeZeroSumSublists(head *ListNode) *ListNode {
+	dummy := &ListNode{0, head}
+	last := map[int]*ListNode{}
+	cur := dummy
+	s := 0
+	for cur != nil {
+		s += cur.Val
+		last[s] = cur
+		cur = cur.Next
+	}
+	s = 0
+	cur = dummy
+	for cur != nil {
+		s += cur.Val
+		cur.Next = last[s].Next
+		cur = cur.Next
+	}
+	return dummy.Next
+}
+```
+
+### Rust
+
+> 源码：[1171 Remove Zero Sum Consecutive Nodes from Linked List.rs](./1171%20Remove%20Zero%20Sum%20Consecutive%20Nodes%20from%20Linked%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn remove_zero_sum_sublists(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+        let dummy = Some(Box::new(ListNode { val: 0, next: head }));
+        let mut last = std::collections::HashMap::new();
+        let mut s = 0;
+        let mut p = dummy.as_ref();
+        while let Some(node) = p {
+            s += node.val;
+            last.insert(s, node);
+            p = node.next.as_ref();
+        }
+
+        let mut dummy = Some(Box::new(ListNode::new(0)));
+        let mut q = dummy.as_mut();
+        s = 0;
+        while let Some(cur) = q {
+            s += cur.val;
+            if let Some(node) = last.get(&s) {
+                cur.next = node.next.clone();
+            }
+            q = cur.next.as_mut();
+        }
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1171](https://leetcode.cn/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/) · [LeetCode #1171](https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/description/)。

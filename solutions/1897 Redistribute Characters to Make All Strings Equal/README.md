@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/redistribute-characters-to-make-all-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/redistribute-characters-to-make-all-strings-equal/description/) · [源码文件](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/redistribute-characters-to-make-all-strings-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/redistribute-characters-to-make-all-strings-equal/description/) | 源码：[JavaScript](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.js) · [Go](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.go) · [Rust](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1897 Redistribute Characters to Make All Strings Equal.js](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.js)
 
 ```javascript
@@ -108,9 +110,56 @@ function makeEqual(words) {
 }
 ```
 
+### Go
+
+> 源码：[1897 Redistribute Characters to Make All Strings Equal.go](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/redistribute-characters-to-make-all-strings-equal/description/
+
+func makeEqual(words []string) bool {
+	cnt := [26]int{}
+	for _, w := range words {
+		for _, c := range w {
+			cnt[c-'a']++
+		}
+	}
+	n := len(words)
+	for _, v := range cnt {
+		if v%n != 0 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1897 Redistribute Characters to Make All Strings Equal.rs](./1897%20Redistribute%20Characters%20to%20Make%20All%20Strings%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/redistribute-characters-to-make-all-strings-equal/description/
+
+impl Solution {
+    pub fn make_equal(words: Vec<String>) -> bool {
+        let mut cnt = std::collections::HashMap::new();
+
+        for word in words.iter() {
+            for c in word.chars() {
+                *cnt.entry(c).or_insert(0) += 1;
+            }
+        }
+
+        let n = words.len();
+        cnt.values().all(|&v| v % n == 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1897](https://leetcode.cn/problems/redistribute-characters-to-make-all-strings-equal/description/) · [LeetCode #1897](https://leetcode.com/problems/redistribute-characters-to-make-all-strings-equal/description/)。

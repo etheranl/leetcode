@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reconstruct-a-2-row-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/description/) · [源码文件](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/reconstruct-a-2-row-binary-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/description/) | 源码：[JavaScript](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.js) · [Go](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.go) · [Rust](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1253 Reconstruct a 2-Row Binary Matrix.js](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.js)
 
 ```javascript
@@ -154,9 +156,100 @@ function reconstructMatrix(upper, lower, colsum) {
 }
 ```
 
+### Go
+
+> 源码：[1253 Reconstruct a 2-Row Binary Matrix.go](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/description/
+
+func reconstructMatrix(upper int, lower int, colsum []int) [][]int {
+	n := len(colsum)
+	ans := make([][]int, 2)
+	for i := range ans {
+		ans[i] = make([]int, n)
+	}
+	for j, v := range colsum {
+		if v == 2 {
+			ans[0][j], ans[1][j] = 1, 1
+			upper--
+			lower--
+		}
+		if v == 1 {
+			if upper > lower {
+				upper--
+				ans[0][j] = 1
+			} else {
+				lower--
+				ans[1][j] = 1
+			}
+		}
+		if upper < 0 || lower < 0 {
+			break
+		}
+	}
+	if upper != 0 || lower != 0 {
+		return [][]int{}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1253 Reconstruct a 2-Row Binary Matrix.rs](./1253%20Reconstruct%20a%202-Row%20Binary%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/description/
+
+impl Solution {
+    fn helper(mut upper: u32, mut lower: u32, colsum: Vec<i32>) -> Option<Vec<Vec<i32>>> {
+        let mut row_0 = vec![0; colsum.len()];
+        let mut row_1 = vec![0; colsum.len()];
+
+        for ((top, bottom), sum) in row_0.iter_mut().zip(&mut row_1).zip(colsum) {
+            match sum {
+                0 => {}
+                1 => {
+                    if lower < upper {
+                        *top = 1;
+                        upper -= 1;
+                    } else {
+                        if lower == 0 {
+                            return None;
+                        }
+
+                        *bottom = 1;
+                        lower -= 1;
+                    }
+                }
+                _ => {
+                    if upper == 0 || lower == 0 {
+                        return None;
+                    }
+
+                    *top = 1;
+                    *bottom = 1;
+
+                    upper -= 1;
+                    lower -= 1;
+                }
+            }
+        }
+
+        (lower == 0 && upper == 0).then(|| vec![row_0, row_1])
+    }
+
+    pub fn reconstruct_matrix(upper: i32, lower: i32, colsum: Vec<i32>) -> Vec<Vec<i32>> {
+        Self::helper(upper.cast_unsigned(), lower.cast_unsigned(), colsum).unwrap_or_default()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1253](https://leetcode.cn/problems/reconstruct-a-2-row-binary-matrix/description/) · [LeetCode #1253](https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/description/)。

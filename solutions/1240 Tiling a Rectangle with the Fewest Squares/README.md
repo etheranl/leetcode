@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tiling-a-rectangle-with-the-fewest-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/description/) · [源码文件](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.js)
+> [力扣中文题面](https://leetcode.cn/problems/tiling-a-rectangle-with-the-fewest-squares/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/description/) | 源码：[JavaScript](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.js) · [Go](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.go) · [Rust](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1240 Tiling a Rectangle with the Fewest Squares.js](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.js)
 
 ```javascript
@@ -164,9 +166,143 @@ function tilingRectangle(n, m) {
 }
 ```
 
+### Go
+
+> 源码：[1240 Tiling a Rectangle with the Fewest Squares.go](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/description/
+
+func tilingRectangle(n int, m int) int {
+	ans := n * m
+	filled := make([]int, n)
+	var dfs func(i, j, t int)
+	dfs = func(i, j, t int) {
+		if j == m {
+			i++
+			j = 0
+		}
+		if i == n {
+			ans = t
+			return
+		}
+		if filled[i]>>j&1 == 1 {
+			dfs(i, j+1, t)
+		} else if t+1 < ans {
+			var r, c int
+			for k := i; k < n; k++ {
+				if filled[k]>>j&1 == 1 {
+					break
+				}
+				r++
+			}
+			for k := j; k < m; k++ {
+				if filled[i]>>k&1 == 1 {
+					break
+				}
+				c++
+			}
+			mx := min(r, c)
+			for w := 1; w <= mx; w++ {
+				for k := 0; k < w; k++ {
+					filled[i+w-1] |= 1 << (j + k)
+					filled[i+k] |= 1 << (j + w - 1)
+				}
+				dfs(i, j+w, t+1)
+			}
+			for x := i; x < i+mx; x++ {
+				for y := j; y < j+mx; y++ {
+					filled[x] ^= 1 << y
+				}
+			}
+		}
+	}
+	dfs(0, 0, 0)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1240 Tiling a Rectangle with the Fewest Squares.rs](./1240%20Tiling%20a%20Rectangle%20with%20the%20Fewest%20Squares.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/description/
+
+struct Context<'a> {
+    rows: usize,
+    column_heights: &'a mut [usize],
+    remaining: usize,
+    used_squares: usize,
+    result: usize,
+}
+
+impl Solution {
+    fn dfs(context: &mut Context) {
+        if context.used_squares + 1 < context.result {
+            let (start, start_height) = context
+                .column_heights
+                .iter()
+                .copied()
+                .enumerate()
+                .min_by_key(|&(_, height)| height)
+                .unwrap();
+
+            let max_length = (context.rows - start_height).min(
+                context.column_heights[start + 1..]
+                    .iter()
+                    .copied()
+                    .take_while(|&height| height == start_height)
+                    .count()
+                    + 1,
+            );
+
+            if max_length * max_length == context.remaining {
+                context.result = context.used_squares + 1;
+            } else {
+                let saved_remaining = context.remaining;
+
+                context.used_squares += 1;
+
+                for length in (1..=max_length).rev() {
+                    context.column_heights[start..start + length].fill(start_height + length);
+                    context.remaining = saved_remaining - length * length;
+                    Self::dfs(context);
+                    context.column_heights[start + length - 1] = start_height;
+                }
+
+                context.remaining = saved_remaining;
+                context.used_squares -= 1;
+            }
+        }
+    }
+
+    pub fn tiling_rectangle(n: i32, m: i32) -> i32 {
+        let n = n as usize;
+        let m = m as usize;
+        let (rows, columns) = if m < n { (n, m) } else { (m, n) };
+
+        let mut buffer = [0; 13];
+
+        let mut context = Context {
+            rows,
+            column_heights: &mut buffer[..columns],
+            remaining: (columns * rows),
+            used_squares: 0,
+            result: usize::MAX,
+        };
+
+        Self::dfs(&mut context);
+
+        context.result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1240](https://leetcode.cn/problems/tiling-a-rectangle-with-the-fewest-squares/description/) · [LeetCode #1240](https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/description/)。

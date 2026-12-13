@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`数学`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/path-in-zigzag-labelled-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-in-zigzag-labelled-binary-tree/description/) · [源码文件](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/path-in-zigzag-labelled-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/path-in-zigzag-labelled-binary-tree/description/) | 源码：[JavaScript](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.js) · [Go](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.go) · [Rust](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1104 Path In Zigzag Labelled Binary Tree.js](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.js)
 
 ```javascript
@@ -109,10 +111,90 @@ var pathInZigZagTree = function(label) {
 };
 ```
 
+### Go
+
+> 源码：[1104 Path In Zigzag Labelled Binary Tree.go](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/path-in-zigzag-labelled-binary-tree/description/
+
+func pathInZigZagTree(label int) (ans []int) {
+	x, i := 1, 1
+	for x<<1 <= label {
+		x <<= 1
+		i++
+	}
+	for ; i > 0; i-- {
+		ans = append(ans, label)
+		label = ((1 << (i - 1)) + (1 << i) - 1 - label) >> 1
+	}
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1104 Path In Zigzag Labelled Binary Tree.rs](./1104%20Path%20In%20Zigzag%20Labelled%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/path-in-zigzag-labelled-binary-tree/description/
+
+impl Solution {
+    fn flip(n: i32) -> i32 {
+        let start = 1 << (31 - n.leading_zeros());
+        let end = (start << 1) - 1;
+
+        end - (n - start)
+    }
+
+    pub fn path_in_zig_zag_tree(label: i32) -> Vec<i32> {
+        let digits = 32 - label.leading_zeros();
+        let label = if digits & 1 == 0 { Self::flip(label) } else { label };
+        let mut result = Vec::with_capacity(digits as _);
+        let mut probe = 1 << (digits - 1);
+
+        probe >>= 1;
+        result.push(1);
+
+        let mut prev = 1_i32;
+
+        while probe != 0 {
+            prev *= 2;
+
+            if label & probe != 0 {
+                prev += 1;
+            }
+
+            probe >>= 1;
+            result.push(Self::flip(prev));
+
+            if probe == 0 {
+                break;
+            }
+
+            prev *= 2;
+
+            if label & probe != 0 {
+                prev += 1;
+            }
+
+            probe >>= 1;
+            result.push(prev);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1104](https://leetcode.cn/problems/path-in-zigzag-labelled-binary-tree/description/) · [LeetCode #1104](https://leetcode.com/problems/path-in-zigzag-labelled-binary-tree/description/)。

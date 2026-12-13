@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`哈希函数`、`滚动哈希`、`KMP 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-happy-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-happy-prefix/description/) · [源码文件](./1392%20Longest%20Happy%20Prefix.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-happy-prefix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-happy-prefix/description/) | 源码：[JavaScript](./1392%20Longest%20Happy%20Prefix.js) · [Go](./1392%20Longest%20Happy%20Prefix.go) · [Rust](./1392%20Longest%20Happy%20Prefix.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1392 Longest Happy Prefix.js](./1392%20Longest%20Happy%20Prefix.js)
 
 ```javascript
@@ -105,9 +107,56 @@ function longestPrefix(s) {
 }
 ```
 
+### Go
+
+> 源码：[1392 Longest Happy Prefix.go](./1392%20Longest%20Happy%20Prefix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-happy-prefix/description/
+
+func longestPrefix(s string) string {
+	base := 131
+	n := len(s)
+	p := make([]int, n+10)
+	h := make([]int, n+10)
+	p[0] = 1
+	for i, c := range s {
+		p[i+1] = p[i] * base
+		h[i+1] = h[i]*base + int(c)
+	}
+	for l := n - 1; l > 0; l-- {
+		prefix, suffix := h[l], h[n]-h[n-l]*p[l]
+		if prefix == suffix {
+			return s[:l]
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[1392 Longest Happy Prefix.rs](./1392%20Longest%20Happy%20Prefix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-happy-prefix/description/
+
+impl Solution {
+    pub fn longest_prefix(s: String) -> String {
+        let n = s.len();
+        for i in (0..n).rev() {
+            if s[0..i] == s[n - i..n] {
+                return s[0..i].to_string();
+            }
+        }
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1392](https://leetcode.cn/problems/longest-happy-prefix/description/) · [LeetCode #1392](https://leetcode.com/problems/longest-happy-prefix/description/)。

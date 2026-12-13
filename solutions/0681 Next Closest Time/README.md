@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/next-closest-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-closest-time/description/) · [源码文件](./681%20Next%20Closest%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/next-closest-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/next-closest-time/description/) | 源码：[JavaScript](./681%20Next%20Closest%20Time.js) · [Go](./681%20Next%20Closest%20Time.go) · [Rust](./681%20Next%20Closest%20Time.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[681 Next Closest Time.js](./681%20Next%20Closest%20Time.js)
 
 ```javascript
@@ -127,10 +129,104 @@ var nextClosestTime = function(time) {
 };
 ```
 
+### Go
+
+> 源码：[681 Next Closest Time.go](./681%20Next%20Closest%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/next-closest-time/description/
+
+import "sort"
+
+func nextClosestTime(time string) string {
+	seen := make(map[byte]bool)
+	var sortedDigits []byte
+	for i := 0; i < len(time); i++ {
+		if time[i] == ':' {
+			continue
+		}
+		if !seen[time[i]] {
+			seen[time[i]] = true
+			sortedDigits = append(sortedDigits, time[i])
+		}
+	}
+	sort.Slice(sortedDigits, func(i, j int) bool {
+		return sortedDigits[i] < sortedDigits[j]
+	})
+
+	buf := []byte(time)
+	for i := 3; i >= 0; i-- {
+		pos := i
+		if i >= 2 {
+			pos = i + 1
+		}
+		curDigit := buf[pos]
+		for _, digit := range sortedDigits {
+			if digit > curDigit {
+				cand := append([]byte(nil), buf...)
+				cand[pos] = digit
+				h := int(cand[0]-'0')*10 + int(cand[1]-'0')
+				m := int(cand[3]-'0')*10 + int(cand[4]-'0')
+				if h < 24 && m < 60 {
+					return string(cand)
+				}
+			}
+		}
+		buf[pos] = sortedDigits[0]
+	}
+
+	d := sortedDigits[0]
+	return string([]byte{d, d, ':', d, d})
+}
+```
+
+### Rust
+
+> 源码：[681 Next Closest Time.rs](./681%20Next%20Closest%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/next-closest-time/description/
+
+impl Solution {
+    pub fn next_closest_time(time: String) -> String {
+        let h = time[..2].parse::<usize>().unwrap();
+        let m = time[3..].parse::<usize>().unwrap();
+        let a = h / 10;
+        let b = h % 10;
+        let c = m / 10;
+        let d = m % 10;
+        let set = 1 << a | 1 << b | 1 << c | 1 << d;
+        let mut found = false;
+        for _ in 0..2 {
+            for i in 0..24 {
+                for j in 0..60 {
+                    if !found {
+                        if i == h && j == m {
+                            found = true;
+                        }
+                    } else {
+                        let a = i / 10;
+                        let b = i % 10;
+                        let c = j / 10;
+                        let d = j % 10;
+                        let next_set = 1 << a | 1 << b | 1 << c | 1 << d;
+                        if (next_set | set) == set {
+                            return format!("{}{}:{}{}", a, b, c, d);
+                        }
+                    }
+                }
+            }
+        }
+        "".to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #681](https://leetcode.cn/problems/next-closest-time/description/) · [LeetCode #681](https://leetcode.com/problems/next-closest-time/description/)。

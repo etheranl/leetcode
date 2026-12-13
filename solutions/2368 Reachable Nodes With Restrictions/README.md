@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reachable-nodes-with-restrictions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reachable-nodes-with-restrictions/description/) · [源码文件](./2368%20Reachable%20Nodes%20With%20Restrictions.js)
+> [力扣中文题面](https://leetcode.cn/problems/reachable-nodes-with-restrictions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reachable-nodes-with-restrictions/description/) | 源码：[JavaScript](./2368%20Reachable%20Nodes%20With%20Restrictions.js) · [Go](./2368%20Reachable%20Nodes%20With%20Restrictions.go) · [Rust](./2368%20Reachable%20Nodes%20With%20Restrictions.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2368 Reachable Nodes With Restrictions.js](./2368%20Reachable%20Nodes%20With%20Restrictions.js)
 
 ```javascript
@@ -135,9 +137,101 @@ function reachableNodes(n, edges, restricted) {
 }
 ```
 
+### Go
+
+> 源码：[2368 Reachable Nodes With Restrictions.go](./2368%20Reachable%20Nodes%20With%20Restrictions.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reachable-nodes-with-restrictions/description/
+
+func reachableNodes(n int, edges [][]int, restricted []int) int {
+	g := make([][]int, n)
+	vis := make([]bool, n)
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a] = append(g[a], b)
+		g[b] = append(g[b], a)
+	}
+	for _, i := range restricted {
+		vis[i] = true
+	}
+	var dfs func(int) int
+	dfs = func(i int) (ans int) {
+		vis[i] = true
+		ans = 1
+		for _, j := range g[i] {
+			if !vis[j] {
+				ans += dfs(j)
+			}
+		}
+		return
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[2368 Reachable Nodes With Restrictions.rs](./2368%20Reachable%20Nodes%20With%20Restrictions.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reachable-nodes-with-restrictions/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn reachable_nodes(n: i32, edges: Vec<Vec<i32>>, restricted: Vec<i32>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut visited = vec![false; n].into_boxed_slice();
+
+        for x in restricted {
+            visited[x.cast_unsigned() as usize] = true;
+        }
+
+        let mut neighbors = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = <[_; 2]>::map(edge.try_into().ok().unwrap(), i32::cast_unsigned);
+            let (from_usize, to_usize) = (from as usize, to as usize);
+
+            if !(visited[from_usize] || visited[to_usize]) {
+                neighbors[from_usize].push(to);
+                neighbors[to_usize].push(from);
+            }
+        }
+
+        let mut result = 1;
+        let mut queue = VecDeque::new();
+        let mut node = 0;
+
+        visited[0] = true;
+
+        loop {
+            for &neighbor in &neighbors[node as usize] {
+                if let state @ false = &mut visited[neighbor as usize] {
+                    *state = true;
+                    result += 1;
+
+                    queue.push_back(neighbor);
+                }
+            }
+
+            if let Some(next_node) = queue.pop_front() {
+                node = next_node;
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2368](https://leetcode.cn/problems/reachable-nodes-with-restrictions/description/) · [LeetCode #2368](https://leetcode.com/problems/reachable-nodes-with-restrictions/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/a-number-after-a-double-reversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/a-number-after-a-double-reversal/description/) · [源码文件](./2119%20A%20Number%20After%20a%20Double%20Reversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/a-number-after-a-double-reversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/a-number-after-a-double-reversal/description/) | 源码：[JavaScript](./2119%20A%20Number%20After%20a%20Double%20Reversal.js) · [Go](./2119%20A%20Number%20After%20a%20Double%20Reversal.go) · [Rust](./2119%20A%20Number%20After%20a%20Double%20Reversal.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2119 A Number After a Double Reversal.js](./2119%20A%20Number%20After%20a%20Double%20Reversal.js)
 
 ```javascript
@@ -105,9 +107,35 @@ var isSameAfterReversals = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[2119 A Number After a Double Reversal.go](./2119%20A%20Number%20After%20a%20Double%20Reversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/a-number-after-a-double-reversal/description/
+
+func isSameAfterReversals(num int) bool {
+	return num == 0 || num%10 != 0
+}
+```
+
+### Rust
+
+> 源码：[2119 A Number After a Double Reversal.rs](./2119%20A%20Number%20After%20a%20Double%20Reversal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/a-number-after-a-double-reversal/description/
+
+impl Solution {
+    pub fn is_same_after_reversals(num: i32) -> bool {
+        num == 0 || num % 10 != 0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2119](https://leetcode.cn/problems/a-number-after-a-double-reversal/description/) · [LeetCode #2119](https://leetcode.com/problems/a-number-after-a-double-reversal/description/)。

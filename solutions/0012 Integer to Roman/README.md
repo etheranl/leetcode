@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/integer-to-roman/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-to-roman/description/) · [源码文件](./12%20Integer%20to%20Roman.js)
+> [力扣中文题面](https://leetcode.cn/problems/integer-to-roman/description/) · [LeetCode 英文题面](https://leetcode.com/problems/integer-to-roman/description/) | 源码：[JavaScript](./12%20Integer%20to%20Roman.js) · [Go](./12%20Integer%20to%20Roman.go) · [Rust](./12%20Integer%20to%20Roman.rs)
 
 ## 题目描述
 
@@ -163,6 +163,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[12 Integer to Roman.js](./12%20Integer%20to%20Roman.js)
 
 ```javascript
@@ -188,9 +190,58 @@ var intToRoman = function (num) {
 };
 ```
 
+### Go
+
+> 源码：[12 Integer to Roman.go](./12%20Integer%20to%20Roman.go)
+
+```go
+// @desc see:https://leetcode.com/problems/integer-to-roman/description/
+
+func intToRoman(num int) string {
+	cs := []string{"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"}
+	vs := []int{1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1}
+	ans := &strings.Builder{}
+	for i, v := range vs {
+		for num >= v {
+			num -= v
+			ans.WriteString(cs[i])
+		}
+	}
+	return ans.String()
+}
+```
+
+### Rust
+
+> 源码：[12 Integer to Roman.rs](./12%20Integer%20to%20Roman.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/integer-to-roman/description/
+
+impl Solution {
+    pub fn int_to_roman(num: i32) -> String {
+        let cs = [
+            "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I",
+        ];
+        let vs = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+        let mut num = num;
+        let mut ans = String::new();
+
+        for (i, &v) in vs.iter().enumerate() {
+            while num >= v {
+                num -= v;
+                ans.push_str(cs[i]);
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #12](https://leetcode.cn/problems/integer-to-roman/description/) · [LeetCode #12](https://leetcode.com/problems/integer-to-roman/description/)。

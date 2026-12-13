@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/fixed-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fixed-point/description/) · [源码文件](./1064%20Fixed%20Point.js)
+> [力扣中文题面](https://leetcode.cn/problems/fixed-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/fixed-point/description/) | 源码：[JavaScript](./1064%20Fixed%20Point.js) · [Go](./1064%20Fixed%20Point.go) · [Rust](./1064%20Fixed%20Point.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1064 Fixed Point.js](./1064%20Fixed%20Point.js)
 
 ```javascript
@@ -118,9 +120,53 @@ function fixedPoint(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1064 Fixed Point.go](./1064%20Fixed%20Point.go)
+
+```go
+// @desc see:https://leetcode.com/problems/fixed-point/description/
+
+func fixedPoint(arr []int) int {
+	left, right := 0, len(arr)-1
+	for left < right {
+		mid := (left + right) >> 1
+		if arr[mid] >= mid {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	if arr[left] == left {
+		return left
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1064 Fixed Point.rs](./1064%20Fixed%20Point.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/fixed-point/description/
+
+impl Solution {
+    pub fn fixed_point(a: Vec<i32>) -> i32 {
+        for i in 0..a.len() {
+            if i as i32 == a[i] {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1064](https://leetcode.cn/problems/fixed-point/description/) · [LeetCode #1064](https://leetcode.com/problems/fixed-point/description/)。

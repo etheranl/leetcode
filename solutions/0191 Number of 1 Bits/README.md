@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-1-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-1-bits/description/) · [源码文件](./191%20Number%20of%201%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-1-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-1-bits/description/) | 源码：[JavaScript](./191%20Number%20of%201%20Bits.js) · [Go](./191%20Number%20of%201%20Bits.go) · [Rust](./191%20Number%20of%201%20Bits.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[191 Number of 1 Bits.js](./191%20Number%20of%201%20Bits.js)
 
 ```javascript
@@ -126,9 +128,40 @@ var hammingWeight = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[191 Number of 1 Bits.go](./191%20Number%20of%201%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-1-bits/description/
+
+func hammingWeight(num uint32) int {
+	ans := 0
+	for num != 0 {
+		num &= num - 1
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[191 Number of 1 Bits.rs](./191%20Number%20of%201%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-1-bits/description/
+
+impl Solution {
+    pub fn hammingWeight(n: u32) -> i32 {
+        n.count_ones() as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #191](https://leetcode.cn/problems/number-of-1-bits/description/) · [LeetCode #191](https://leetcode.com/problems/number-of-1-bits/description/)。

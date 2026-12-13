@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/summary-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/summary-ranges/description/) · [源码文件](./228%20Summary%20Ranges.js)
+> [力扣中文题面](https://leetcode.cn/problems/summary-ranges/description/) · [LeetCode 英文题面](https://leetcode.com/problems/summary-ranges/description/) | 源码：[JavaScript](./228%20Summary%20Ranges.js) · [Go](./228%20Summary%20Ranges.go) · [Rust](./228%20Summary%20Ranges.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[228 Summary Ranges.js](./228%20Summary%20Ranges.js)
 
 ```javascript
@@ -126,9 +128,80 @@ var summaryRanges = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[228 Summary Ranges.go](./228%20Summary%20Ranges.go)
+
+```go
+// @desc see:https://leetcode.com/problems/summary-ranges/description/
+
+func summaryRanges(nums []int) (ans []string) {
+	f := func(i, j int) string {
+		if i == j {
+			return strconv.Itoa(nums[i])
+		}
+		return strconv.Itoa(nums[i]) + "->" + strconv.Itoa(nums[j])
+	}
+	for i, j, n := 0, 0, len(nums); i < n; i = j + 1 {
+		j = i
+		for j+1 < n && nums[j+1] == nums[j]+1 {
+			j++
+		}
+		ans = append(ans, f(i, j))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[228 Summary Ranges.rs](./228%20Summary%20Ranges.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/summary-ranges/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn summary_ranges(nums: Vec<i32>) -> Vec<String> {
+        if nums.is_empty() {
+            return vec![];
+        }
+
+        let mut ret = Vec::new();
+        let mut start = nums[0];
+        let mut prev = nums[0];
+        let mut current = 0;
+        let n = nums.len();
+
+        for i in 1..n {
+            current = nums[i];
+            if current != prev + 1 {
+                if start == prev {
+                    ret.push(start.to_string());
+                } else {
+                    ret.push(start.to_string() + "->" + &prev.to_string());
+                }
+                start = current;
+                prev = current;
+            } else {
+                prev = current;
+            }
+        }
+
+        if start == prev {
+            ret.push(start.to_string());
+        } else {
+            ret.push(start.to_string() + "->" + &prev.to_string());
+        }
+
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #228](https://leetcode.cn/problems/summary-ranges/description/) · [LeetCode #228](https://leetcode.com/problems/summary-ranges/description/)。

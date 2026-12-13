@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-almost-missing-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-almost-missing-integer/description/) · [源码文件](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-largest-almost-missing-integer/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-largest-almost-missing-integer/description/) | 源码：[JavaScript](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.js) · [Go](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.go) · [Rust](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3471 Find the Largest Almost Missing Integer.js](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.js)
 
 ```javascript
@@ -179,9 +181,99 @@ function largestInteger(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3471 Find the Largest Almost Missing Integer.go](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-largest-almost-missing-integer/description/
+
+func largestInteger(nums []int, k int) int {
+    if k == 1 {
+        cnt := make(map[int]int)
+        for _, x := range nums {
+            cnt[x]++
+        }
+        ans := -1
+        for x, v := range cnt {
+            if v == 1 {
+                ans = max(ans, x)
+            }
+        }
+        return ans
+    }
+
+    n := len(nums)
+    if k == n {
+        return slices.Max(nums)
+    }
+
+    f := func(k int) int {
+        for i, x := range nums {
+            if i != k && x == nums[k] {
+                return -1
+            }
+        }
+        return nums[k]
+    }
+
+    return max(f(0), f(n-1))
+}
+```
+
+### Rust
+
+> 源码：[3471 Find the Largest Almost Missing Integer.rs](./3471%20Find%20the%20Largest%20Almost%20Missing%20Integer.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-largest-almost-missing-integer/description/
+
+impl Solution {
+    pub fn largest_integer(nums: Vec<i32>, k: i32) -> i32 {
+        match *nums {
+            [] => -1,
+            [x] => x,
+            [head, .., tail] => {
+                let k = k.cast_unsigned() as usize;
+                let mut result = -1;
+
+                if k == nums.len() {
+                    for &num in &nums {
+                        result = result.max(num);
+                    }
+                } else {
+                    let mut counts = [0_u8; 51];
+
+                    for &num in &nums {
+                        counts[num.cast_unsigned() as usize] += 1;
+                    }
+
+                    if k == 1 {
+                        if let Some(i) = counts.iter().rposition(|&count| count == 1) {
+                            result = i as _;
+                        }
+                    } else {
+                        if counts[head.cast_unsigned() as usize] == 1 {
+                            result = head;
+                        }
+
+                        if counts[tail.cast_unsigned() as usize] == 1 {
+                            result = result.max(tail);
+                        }
+                    }
+                }
+
+                result
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3471](https://leetcode.cn/problems/find-the-largest-almost-missing-integer/description/) · [LeetCode #3471](https://leetcode.com/problems/find-the-largest-almost-missing-integer/description/)。

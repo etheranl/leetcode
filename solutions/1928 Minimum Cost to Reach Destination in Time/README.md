@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`数组`、`动态规划`、`Dijkstra 算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/) · [源码文件](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/) | 源码：[JavaScript](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.js) · [Go](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.go) · [Rust](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1928 Minimum Cost to Reach Destination in Time.js](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.js)
 
 ```javascript
@@ -163,9 +165,137 @@ function minCost(maxTime, edges, passingFees) {
 }
 ```
 
+### Go
+
+> 源码：[1928 Minimum Cost to Reach Destination in Time.go](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/
+
+func minCost(maxTime int, edges [][]int, passingFees []int) int {
+	m, n := maxTime, len(passingFees)
+	f := make([][]int, m+1)
+	const inf int = 1 << 30
+	for i := range f {
+		f[i] = make([]int, n)
+		for j := range f[i] {
+			f[i][j] = inf
+		}
+	}
+	f[0][0] = passingFees[0]
+	for i := 1; i <= m; i++ {
+		for _, e := range edges {
+			x, y, t := e[0], e[1], e[2]
+			if t <= i {
+				f[i][x] = min(f[i][x], f[i-t][y]+passingFees[x])
+				f[i][y] = min(f[i][y], f[i-t][x]+passingFees[y])
+			}
+		}
+	}
+	ans := inf
+	for i := 1; i <= m; i++ {
+		ans = min(ans, f[i][n-1])
+	}
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1928 Minimum Cost to Reach Destination in Time.rs](./1928%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+struct Item {
+    cost: u32,
+    countdown: u16,
+    node: u16,
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.cost.cmp(&self.cost)
+    }
+}
+
+impl Solution {
+    pub fn min_cost(max_time: i32, edges: Vec<Vec<i32>>, passing_fees: Vec<i32>) -> i32 {
+        let max_time = max_time as u16;
+        let n = passing_fees.len();
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to, time] = <[_; 3]>::map(edge.try_into().ok().unwrap(), |x| x as u16);
+
+            graph[usize::from(from)].push((to, time));
+            graph[usize::from(to)].push((from, time));
+        }
+
+        let mut queue = BinaryHeap::new();
+        let mut countdowns = vec![0; n].into_boxed_slice();
+
+        let mut item = Item {
+            cost: passing_fees[n - 1].cast_unsigned(),
+            countdown: max_time,
+            node: n as u16 - 1,
+        };
+
+        loop {
+            let countdown = &mut countdowns[usize::from(item.node)];
+
+            if *countdown < item.countdown {
+                *countdown = item.countdown;
+
+                for &(neighbor, time) in &graph[usize::from(item.node)] {
+                    if let Some(candidate_countdown) = item.countdown.checked_sub(time) {
+                        queue.push(Item {
+                            cost: item.cost + passing_fees[usize::from(neighbor)].cast_unsigned(),
+                            countdown: candidate_countdown,
+                            node: neighbor,
+                        });
+                    }
+                }
+            }
+
+            if let Some(next) = queue.pop() {
+                if next.node == 0 {
+                    return next.cost as _;
+                }
+
+                item = next;
+            } else {
+                return -1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1928](https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/description/) · [LeetCode #1928](https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/)。

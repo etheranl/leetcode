@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`分治`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-partition-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-partition-a-binary-string/description/) · [源码文件](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-partition-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-partition-a-binary-string/description/) | 源码：[JavaScript](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.js) · [Go](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.go) · [Rust](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -148,6 +148,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3864 Minimum Cost to Partition a Binary String.js](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.js)
 
 ```javascript
@@ -180,9 +182,81 @@ function minCost(s, encCost, flatCost) {
 }
 ```
 
+### Go
+
+> 源码：[3864 Minimum Cost to Partition a Binary String.go](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-partition-a-binary-string/description/
+
+func minCost(s string, encCost int, flatCost int) int64 {
+	n := len(s)
+	pre := make([]int, n+1)
+
+	for i := 1; i <= n; i++ {
+		pre[i] = pre[i-1] + int(s[i-1]-'0')
+	}
+
+	var dfs func(int, int) int64
+	dfs = func(l, r int) int64 {
+		x := pre[r] - pre[l]
+
+		var res int64
+		if x != 0 {
+			res = int64(r-l) * int64(x) * int64(encCost)
+		} else {
+			res = int64(flatCost)
+		}
+
+		if (r-l)%2 == 0 {
+			m := (l + r) / 2
+			res = min(res, dfs(l, m)+dfs(m, r))
+		}
+
+		return res
+	}
+
+	return dfs(0, n)
+}
+```
+
+### Rust
+
+> 源码：[3864 Minimum Cost to Partition a Binary String.rs](./3864%20Minimum%20Cost%20to%20Partition%20a%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-partition-a-binary-string/description/
+
+impl Solution {
+    pub fn min_cost(s: String, enc_cost: i32, flat_cost: i32) -> i64 {
+        let n = s.len();
+        let mut pre = vec![0i64; n + 1];
+        for (i, &b) in s.as_bytes().iter().enumerate() {
+            pre[i + 1] = pre[i] + (b - b'0') as i64;
+        }
+
+        fn dfs(l: usize, r: usize, pre: &[i64], enc: i64, flat: i64) -> i64 {
+            let x = pre[r] - pre[l];
+            let mut res = if x != 0 {
+                (r - l) as i64 * x * enc
+            } else {
+                flat
+            };
+            if (r - l) % 2 == 0 {
+                let m = (l + r) / 2;
+                res = res.min(dfs(l, m, pre, enc, flat) + dfs(m, r, pre, enc, flat));
+            }
+            res
+        }
+
+        dfs(0, n, &pre, enc_cost as i64, flat_cost as i64)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3864](https://leetcode.cn/problems/minimum-cost-to-partition-a-binary-string/description/) · [LeetCode #3864](https://leetcode.com/problems/minimum-cost-to-partition-a-binary-string/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-resilient-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-resilient-subarray-i/description/) · [源码文件](./4075%20Longest%20Resilient%20Subarray%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-resilient-subarray-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-resilient-subarray-i/description/) | 源码：[JavaScript](./4075%20Longest%20Resilient%20Subarray%20I.js) · [Go](./4075%20Longest%20Resilient%20Subarray%20I.go) · [Rust](./4075%20Longest%20Resilient%20Subarray%20I.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4075 Longest Resilient Subarray I.js](./4075%20Longest%20Resilient%20Subarray%20I.js)
 
 ```javascript
@@ -158,9 +160,60 @@ function resilientSubarray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[4075 Longest Resilient Subarray I.go](./4075%20Longest%20Resilient%20Subarray%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-resilient-subarray-i/description/
+
+func resilientSubarray(nums []int, k int) int {
+	ans, cnt := 0, 0
+	for i, v := range nums {
+		x := v % k
+		if i > 0 && nums[i-1]%k == x {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		if x*(cnt-1)%k == 0 {
+			ans = max(ans, cnt)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4075 Longest Resilient Subarray I.rs](./4075%20Longest%20Resilient%20Subarray%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-resilient-subarray-i/description/
+
+impl Solution {
+    pub fn resilient_subarray(nums: Vec<i32>, k: i32) -> i32 {
+        let mut ans = 0i32;
+        let mut cnt = 0i32;
+        for (i, &v) in nums.iter().enumerate() {
+            let x = v % k;
+            if i > 0 && nums[i - 1] % k == x {
+                cnt += 1;
+            } else {
+                cnt = 1;
+            }
+            if (x as i64 * (cnt as i64 - 1)) % (k as i64) == 0 {
+                ans = ans.max(cnt);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #4075](https://leetcode.cn/problems/longest-resilient-subarray-i/description/) · [LeetCode #4075](https://leetcode.com/problems/longest-resilient-subarray-i/description/)。

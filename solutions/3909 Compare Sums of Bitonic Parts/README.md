@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/compare-sums-of-bitonic-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compare-sums-of-bitonic-parts/description/) · [源码文件](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.js)
+> [力扣中文题面](https://leetcode.cn/problems/compare-sums-of-bitonic-parts/description/) · [LeetCode 英文题面](https://leetcode.com/problems/compare-sums-of-bitonic-parts/description/) | 源码：[JavaScript](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.js) · [Go](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.go) · [Rust](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.rs)
 
 ## 题目描述
 
@@ -151,6 +151,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3909 Compare Sums of Bitonic Parts.js](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.js)
 
 ```javascript
@@ -179,9 +181,69 @@ function compareBitonicSums(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3909 Compare Sums of Bitonic Parts.go](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.go)
+
+```go
+// @desc see:https://leetcode.com/problems/compare-sums-of-bitonic-parts/description/
+
+func compareBitonicSums(nums []int) int {
+	var l, r int64
+	l = int64(nums[0])
+	r = 0
+	for _, x := range nums {
+		r += int64(x)
+	}
+	for i := 1; i < len(nums); i++ {
+		if nums[i-1] > nums[i] {
+			break
+		}
+		l += int64(nums[i])
+		r -= int64(nums[i-1])
+	}
+	if l == r {
+		return -1
+	}
+	if l > r {
+		return 0
+	}
+	return 1
+}
+```
+
+### Rust
+
+> 源码：[3909 Compare Sums of Bitonic Parts.rs](./3909%20Compare%20Sums%20of%20Bitonic%20Parts.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/compare-sums-of-bitonic-parts/description/
+
+impl Solution {
+    pub fn compare_bitonic_sums(nums: Vec<i32>) -> i32 {
+        let mut l = nums[0] as i64;
+        let mut r: i64 = nums.iter().map(|&x| x as i64).sum();
+        for i in 1..nums.len() {
+            if nums[i - 1] > nums[i] {
+                break;
+            }
+            l += nums[i] as i64;
+            r -= nums[i - 1] as i64;
+        }
+        if l == r {
+            -1
+        } else if l > r {
+            0
+        } else {
+            1
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3909](https://leetcode.cn/problems/compare-sums-of-bitonic-parts/description/) · [LeetCode #3909](https://leetcode.com/problems/compare-sums-of-bitonic-parts/description/)。

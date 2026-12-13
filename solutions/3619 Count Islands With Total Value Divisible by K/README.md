@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`并查集`、`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-islands-with-total-value-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-islands-with-total-value-divisible-by-k/description/) · [源码文件](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-islands-with-total-value-divisible-by-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-islands-with-total-value-divisible-by-k/description/) | 源码：[JavaScript](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.js) · [Go](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.go) · [Rust](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3619 Count Islands With Total Value Divisible by K.js](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.js)
 
 ```javascript
@@ -148,9 +150,109 @@ function countIslands(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3619 Count Islands With Total Value Divisible by K.go](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-islands-with-total-value-divisible-by-k/description/
+
+func countIslands(grid [][]int, k int) (ans int) {
+	m, n := len(grid), len(grid[0])
+	dirs := []int{-1, 0, 1, 0, -1}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		s := grid[i][j]
+		grid[i][j] = 0
+		for d := 0; d < 4; d++ {
+			x, y := i+dirs[d], j+dirs[d+1]
+			if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] > 0 {
+				s += dfs(x, y)
+			}
+		}
+		return s
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] > 0 && dfs(i, j)%k == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3619 Count Islands With Total Value Divisible by K.rs](./3619%20Count%20Islands%20With%20Total%20Value%20Divisible%20by%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-islands-with-total-value-divisible-by-k/description/
+
+use std::num::NonZero;
+
+impl Solution {
+    pub fn count_islands(grid: Vec<Vec<i32>>, k: i32) -> i32 {
+        let mut grid = grid;
+        let k = NonZero::<u64>::new(u64::from(k.cast_unsigned())).unwrap();
+        let mut result = 0;
+        let mut stack = Vec::new();
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+
+        for y in 0..rows {
+            for x in 0..columns {
+                if let Some(state) = grid
+                    .get_mut(y)
+                    .and_then(|row| row.get_mut(x))
+                    .filter(|state| **state != 0)
+                {
+                    let mut sum = u64::from(state.cast_unsigned());
+
+                    *state = 0;
+
+                    let mut node = (y, x);
+
+                    loop {
+                        for neighbor in [
+                            (node.0.wrapping_sub(1), node.1),
+                            (node.0, node.1.wrapping_sub(1)),
+                            (node.0, node.1 + 1),
+                            (node.0 + 1, node.1),
+                        ] {
+                            if let Some(state) = grid
+                                .get_mut(neighbor.0)
+                                .and_then(|row| row.get_mut(neighbor.1))
+                                .filter(|state| **state != 0)
+                            {
+                                sum += u64::from(state.cast_unsigned());
+                                *state = 0;
+                                stack.push((neighbor.0 as u16, neighbor.1 as u16));
+                            }
+                        }
+
+                        if let Some(neighbor) = stack.pop() {
+                            node = (usize::from(neighbor.0), usize::from(neighbor.1));
+                        } else {
+                            break;
+                        }
+                    }
+
+                    result += i32::from(sum % k == 0);
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3619](https://leetcode.cn/problems/count-islands-with-total-value-divisible-by-k/description/) · [LeetCode #3619](https://leetcode.com/problems/count-islands-with-total-value-divisible-by-k/description/)。

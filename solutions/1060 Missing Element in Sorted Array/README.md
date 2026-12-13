@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/missing-element-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-element-in-sorted-array/description/) · [源码文件](./1060%20Missing%20Element%20in%20Sorted%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/missing-element-in-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/missing-element-in-sorted-array/description/) | 源码：[JavaScript](./1060%20Missing%20Element%20in%20Sorted%20Array.js) · [Go](./1060%20Missing%20Element%20in%20Sorted%20Array.go) · [Rust](./1060%20Missing%20Element%20in%20Sorted%20Array.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1060 Missing Element in Sorted Array.js](./1060%20Missing%20Element%20in%20Sorted%20Array.js)
 
 ```javascript
@@ -133,10 +135,63 @@ var missingElement = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1060 Missing Element in Sorted Array.go](./1060%20Missing%20Element%20in%20Sorted%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/missing-element-in-sorted-array/description/
+
+func missingElement(nums []int, k int) int {
+	missing := func(i int) int {
+		return nums[i] - nums[0] - i
+	}
+	n := len(nums)
+	if k > missing(n-1) {
+		return nums[n-1] + k - missing(n-1)
+	}
+	l, r := 0, n-1
+	for l < r {
+		mid := (l + r) >> 1
+		if missing(mid) >= k {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return nums[l-1] + k - missing(l-1)
+}
+```
+
+### Rust
+
+> 源码：[1060 Missing Element in Sorted Array.rs](./1060%20Missing%20Element%20in%20Sorted%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/missing-element-in-sorted-array/description/
+
+impl Solution {
+    pub fn missing_element(nums: Vec<i32>, k: i32) -> i32 {
+        let mut l = 0;
+        let mut h = nums.len();
+        while l < h {
+            let m = l + (h - l) / 2;
+            if nums[m] - nums[0] < k + m as i32 {
+                l = m + 1;
+            } else {
+                h = m;
+            }
+        }
+        nums[0] + l as i32 + k - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1060](https://leetcode.cn/problems/missing-element-in-sorted-array/description/) · [LeetCode #1060](https://leetcode.com/problems/missing-element-in-sorted-array/description/)。

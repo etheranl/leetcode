@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/description/) · [源码文件](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/description/) | 源码：[JavaScript](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.js) · [Go](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.go) · [Rust](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -76,6 +76,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[448 Find All Numbers Disappeared in an Array.js](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.js)
 
 ```javascript
@@ -98,9 +100,58 @@ var findDisappearedNumbers = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[448 Find All Numbers Disappeared in an Array.go](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/description/
+
+func findDisappearedNumbers(nums []int) (ans []int) {
+	n := len(nums)
+	s := make([]bool, n+1)
+	for _, x := range nums {
+		s[x] = true
+	}
+	for i := 1; i <= n; i++ {
+		if !s[i] {
+			ans = append(ans, i)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[448 Find All Numbers Disappeared in an Array.rs](./448%20Find%20All%20Numbers%20Disappeared%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/description/
+
+impl Solution {
+    pub fn find_disappeared_numbers(nums: Vec<i32>) -> Vec<i32> {
+        const MARKER: i32 = 1 << 31;
+
+        let mut nums = nums;
+
+        for i in 0..nums.len() {
+            let index = ((nums[i] & !MARKER) - 1) as usize;
+
+            nums[index] |= MARKER;
+        }
+
+        (1..=nums.len() as _)
+            .filter(|i| nums[(i - 1) as usize] & MARKER == 0)
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #448](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array/description/) · [LeetCode #448](https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/description/)。

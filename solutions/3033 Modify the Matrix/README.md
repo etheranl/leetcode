@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/modify-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/modify-the-matrix/description/) · [源码文件](./3033%20Modify%20the%20Matrix.js)
+> [力扣中文题面](https://leetcode.cn/problems/modify-the-matrix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/modify-the-matrix/description/) | 源码：[JavaScript](./3033%20Modify%20the%20Matrix.js) · [Go](./3033%20Modify%20the%20Matrix.go) · [Rust](./3033%20Modify%20the%20Matrix.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3033 Modify the Matrix.js](./3033%20Modify%20the%20Matrix.js)
 
 ```javascript
@@ -115,9 +117,63 @@ function modifiedMatrix(matrix) {
 }
 ```
 
+### Go
+
+> 源码：[3033 Modify the Matrix.go](./3033%20Modify%20the%20Matrix.go)
+
+```go
+// @desc see:https://leetcode.com/problems/modify-the-matrix/description/
+
+func modifiedMatrix(matrix [][]int) [][]int {
+	m, n := len(matrix), len(matrix[0])
+	for j := 0; j < n; j++ {
+		mx := -1
+		for i := 0; i < m; i++ {
+			mx = max(mx, matrix[i][j])
+		}
+		for i := 0; i < m; i++ {
+			if matrix[i][j] == -1 {
+				matrix[i][j] = mx
+			}
+		}
+	}
+	return matrix
+}
+```
+
+### Rust
+
+> 源码：[3033 Modify the Matrix.rs](./3033%20Modify%20the%20Matrix.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/modify-the-matrix/description/
+
+impl Solution {
+    pub fn modified_matrix(matrix: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut matrix = matrix;
+        let columns = matrix.first().map_or(0, Vec::len);
+
+        (0..columns).for_each(|column| {
+            let max = matrix.iter().fold(i32::MIN, |max, row| max.max(row[column]));
+
+            for row in &mut matrix {
+                let value = &mut row[column];
+
+                if *value == -1 {
+                    *value = max;
+                }
+            }
+        });
+
+        matrix
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3033](https://leetcode.cn/problems/modify-the-matrix/description/) · [LeetCode #3033](https://leetcode.com/problems/modify-the-matrix/description/)。

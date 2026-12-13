@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/description/) · [源码文件](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-to-zero/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/description/) | 源码：[JavaScript](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.js) · [Go](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.go) · [Rust](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1342 Number of Steps to Reduce a Number to Zero.js](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.js)
 
 ```javascript
@@ -101,9 +103,53 @@ function numberOfSteps(num) {
 }
 ```
 
+### Go
+
+> 源码：[1342 Number of Steps to Reduce a Number to Zero.go](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/description/
+
+func numberOfSteps(num int) int {
+	ans := 0
+	for num != 0 {
+		if (num & 1) == 1 {
+			num--
+		} else {
+			num >>= 1
+		}
+		ans++
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1342 Number of Steps to Reduce a Number to Zero.rs](./1342%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/description/
+
+impl Solution {
+    pub fn number_of_steps(mut num: i32) -> i32 {
+        let mut count = 0;
+        while num != 0 {
+            if num % 2 == 0 {
+                num >>= 1;
+            } else {
+                num -= 1;
+            }
+            count += 1;
+        }
+        count
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1342](https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-to-zero/description/) · [LeetCode #1342](https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/description/)。

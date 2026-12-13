@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-good-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-pairs/description/) · [源码文件](./1512%20Number%20of%20Good%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-good-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-good-pairs/description/) | 源码：[JavaScript](./1512%20Number%20of%20Good%20Pairs.js) · [Go](./1512%20Number%20of%20Good%20Pairs.go) · [Rust](./1512%20Number%20of%20Good%20Pairs.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1512 Number of Good Pairs.js](./1512%20Number%20of%20Good%20Pairs.js)
 
 ```javascript
@@ -105,9 +107,46 @@ var numIdenticalPairs = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1512 Number of Good Pairs.go](./1512%20Number%20of%20Good%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-good-pairs/description/
+
+func numIdenticalPairs(nums []int) (ans int) {
+	cnt := [101]int{}
+	for _, x := range nums {
+		ans += cnt[x]
+		cnt[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1512 Number of Good Pairs.rs](./1512%20Number%20of%20Good%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-good-pairs/description/
+
+impl Solution {
+    pub fn num_identical_pairs(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut cnt = [0; 101];
+        for &x in nums.iter() {
+            ans += cnt[x as usize];
+            cnt[x as usize] += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1512](https://leetcode.cn/problems/number-of-good-pairs/description/) · [LeetCode #1512](https://leetcode.com/problems/number-of-good-pairs/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`数论`、`质因数分解`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-kth-factor-of-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-kth-factor-of-n/description/) · [源码文件](./1492%20The%20kth%20Factor%20of%20n.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-kth-factor-of-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-kth-factor-of-n/description/) | 源码：[JavaScript](./1492%20The%20kth%20Factor%20of%20n.js) · [Go](./1492%20The%20kth%20Factor%20of%20n.go) · [Rust](./1492%20The%20kth%20Factor%20of%20n.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1492 The kth Factor of n.js](./1492%20The%20kth%20Factor%20of%20n.js)
 
 ```javascript
@@ -114,9 +116,82 @@ function kthFactor(n, k) {
 }
 ```
 
+### Go
+
+> 源码：[1492 The kth Factor of n.go](./1492%20The%20kth%20Factor%20of%20n.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-kth-factor-of-n/description/
+
+func kthFactor(n int, k int) int {
+	for i := 1; i <= n; i++ {
+		if n%i == 0 {
+			k--
+			if k == 0 {
+				return i
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1492 The kth Factor of n.rs](./1492%20The%20kth%20Factor%20of%20n.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-kth-factor-of-n/description/
+
+impl Solution {
+    pub fn kth_factor(n: i32, k: i32) -> i32 {
+        let n = n.cast_unsigned();
+        let mut k = k as usize - 1;
+        let mut lhs = 1;
+        let sqrt_n = n.isqrt();
+        let mut factors = Vec::new();
+
+        (loop {
+            if lhs < sqrt_n {
+                if n.is_multiple_of(lhs) {
+                    if k == 0 {
+                        break lhs;
+                    }
+
+                    k -= 1;
+                    factors.push(n / lhs);
+                }
+
+                lhs += 1;
+            } else {
+                if n.is_multiple_of(lhs) {
+                    if k == 0 {
+                        break lhs;
+                    }
+
+                    k -= 1;
+
+                    let rhs = n / lhs;
+
+                    if lhs != rhs {
+                        factors.push(rhs);
+                    }
+                }
+
+                break factors
+                    .get(factors.len().wrapping_sub(k + 1))
+                    .copied()
+                    .unwrap_or(u32::MAX);
+            }
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1492](https://leetcode.cn/problems/the-kth-factor-of-n/description/) · [LeetCode #1492](https://leetcode.com/problems/the-kth-factor-of-n/description/)。

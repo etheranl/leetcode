@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/single-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number-ii/description/) · [源码文件](./137%20Single%20Number%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/single-number-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-number-ii/description/) | 源码：[JavaScript](./137%20Single%20Number%20II.js) · [Go](./137%20Single%20Number%20II.go) · [Rust](./137%20Single%20Number%20II.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[137 Single Number II.js](./137%20Single%20Number%20II.js)
 
 ```javascript
@@ -100,9 +102,49 @@ var singleNumber = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[137 Single Number II.go](./137%20Single%20Number%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/single-number-ii/description/
+
+func singleNumber(nums []int) int {
+	ans := int32(0)
+	for i := 0; i < 32; i++ {
+		cnt := int32(0)
+		for _, num := range nums {
+			cnt += int32(num) >> i & 1
+		}
+		cnt %= 3
+		ans |= cnt << i
+	}
+	return int(ans)
+}
+```
+
+### Rust
+
+> 源码：[137 Single Number II.rs](./137%20Single%20Number%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/single-number-ii/description/
+
+impl Solution {
+    pub fn single_number(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        for i in 0..32 {
+            let cnt = nums.iter().map(|num| (num >> i) & 1).sum::<i32>();
+            ans |= cnt % 3 << i;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #137](https://leetcode.cn/problems/single-number-ii/description/) · [LeetCode #137](https://leetcode.com/problems/single-number-ii/description/)。

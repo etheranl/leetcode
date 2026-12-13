@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-special-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-special-characters-ii/description/) · [源码文件](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-special-characters-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-special-characters-ii/description/) | 源码：[JavaScript](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.js) · [Go](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.go) · [Rust](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3121 Count the Number of Special Characters II.js](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.js)
 
 ```javascript
@@ -150,9 +152,66 @@ function numberOfSpecialChars(word) {
 }
 ```
 
+### Go
+
+> 源码：[3121 Count the Number of Special Characters II.go](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-special-characters-ii/description/
+
+func numberOfSpecialChars(word string) (ans int) {
+	first := make([]int, 'z'+1)
+	last := make([]int, 'z'+1)
+	for i, c := range word {
+		if first[c] == 0 {
+			first[c] = i + 1
+		}
+		last[c] = i + 1
+	}
+	for i := 0; i < 26; i++ {
+		if last['a'+i] > 0 && last['a'+i] < first['A'+i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3121 Count the Number of Special Characters II.rs](./3121%20Count%20the%20Number%20of%20Special%20Characters%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-special-characters-ii/description/
+
+impl Solution {
+    pub fn number_of_special_chars(word: String) -> i32 {
+        let mut first = [0; 128];
+        let mut last = [0; 128];
+        for (i, ch) in word.chars().enumerate() {
+            let j = ch as u8 as usize;
+            let pos = (i + 1) as i32;
+            if first[j] == 0 {
+                first[j] = pos;
+            }
+            last[j] = pos;
+        }
+        let mut ans = 0;
+        for i in 0..26 {
+            let a = (b'a' + i) as usize;
+            let b = (b'A' + i) as usize;
+            if last[a] > 0 && last[a] < first[b] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3121](https://leetcode.cn/problems/count-the-number-of-special-characters-ii/description/) · [LeetCode #3121](https://leetcode.com/problems/count-the-number-of-special-characters-ii/description/)。

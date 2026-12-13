@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-with-k-different-integers/description/) · [源码文件](./992%20Subarrays%20with%20K%20Different%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-with-k-different-integers/description/) | 源码：[JavaScript](./992%20Subarrays%20with%20K%20Different%20Integers.js) · [Go](./992%20Subarrays%20with%20K%20Different%20Integers.go) · [Rust](./992%20Subarrays%20with%20K%20Different%20Integers.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[992 Subarrays with K Different Integers.js](./992%20Subarrays%20with%20K%20Different%20Integers.js)
 
 ```javascript
@@ -122,10 +124,143 @@ var subarraysWithKDistinct = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[992 Subarrays with K Different Integers.go](./992%20Subarrays%20with%20K%20Different%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subarrays-with-k-different-integers/description/
+
+func subarraysWithKDistinct(nums []int, k int) (ans int) {
+	f := func(k int) []int {
+		n := len(nums)
+		pos := make([]int, n)
+		cnt := make([]int, n+1)
+		s, j := 0, 0
+		for i, x := range nums {
+			cnt[x]++
+			if cnt[x] == 1 {
+				s++
+			}
+			for ; s > k; j++ {
+				cnt[nums[j]]--
+				if cnt[nums[j]] == 0 {
+					s--
+				}
+			}
+			pos[i] = j
+		}
+		return pos
+	}
+	left, right := f(k), f(k-1)
+	for i := range left {
+		ans += right[i] - left[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[992 Subarrays with K Different Integers.rs](./992%20Subarrays%20with%20K%20Different%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subarrays-with-k-different-integers/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::collections::hash_map::{Entry, OccupiedEntry};
+
+impl Solution {
+    fn unwrap_occupied<K, V>(entry: Entry<K, V>) -> OccupiedEntry<K, V> {
+        match entry {
+            Entry::Occupied(entry) => entry,
+            Entry::Vacant(_) => unreachable!(),
+        }
+    }
+
+    fn fetch_add(value: &mut usize) -> usize {
+        let result = *value;
+
+        *value += 1;
+
+        result
+    }
+
+    pub fn subarrays_with_k_distinct(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k as usize;
+        let mut result = 0;
+        let mut window = HashMap::<_, (u16, u16)>::new();
+        let mut min_start = 0;
+        let mut max_start = 0;
+
+        for &num in &nums {
+            window
+                .entry(num)
+                .and_modify(|count| {
+                    count.0 += 1;
+                    count.1 += 1;
+                })
+                .or_insert((1, 1));
+
+            match window.len().cmp(&k) {
+                Ordering::Less => {}
+                Ordering::Equal => {
+                    loop {
+                        let entry = Self::unwrap_occupied(window.entry(nums[max_start]));
+
+                        if entry.get().1 == 1 {
+                            break;
+                        }
+
+                        entry.into_mut().1 -= 1;
+                        max_start += 1;
+                    }
+
+                    result += max_start - min_start + 1;
+                }
+                Ordering::Greater => {
+                    loop {
+                        let entry = Self::unwrap_occupied(window.entry(nums[Self::fetch_add(&mut min_start)]));
+
+                        if entry.get().0 == 1 {
+                            entry.remove();
+
+                            break;
+                        }
+
+                        entry.into_mut().0 -= 1;
+                    }
+
+                    loop {
+                        match window.entry(nums[max_start]) {
+                            Entry::Occupied(entry) => {
+                                if entry.get().1 == 1 {
+                                    break;
+                                }
+
+                                entry.into_mut().1 -= 1;
+                                max_start += 1;
+                            }
+                            Entry::Vacant(_) => max_start += 1,
+                        }
+                    }
+
+                    result += max_start - min_start + 1;
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #992](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/) · [LeetCode #992](https://leetcode.com/problems/subarrays-with-k-different-integers/description/)。

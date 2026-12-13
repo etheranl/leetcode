@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`数论`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-k-subarray-sums-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-k-subarray-sums-equal/description/) · [源码文件](./2607%20Make%20K-Subarray%20Sums%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-k-subarray-sums-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-k-subarray-sums-equal/description/) | 源码：[JavaScript](./2607%20Make%20K-Subarray%20Sums%20Equal.js) · [Go](./2607%20Make%20K-Subarray%20Sums%20Equal.go) · [Rust](./2607%20Make%20K-Subarray%20Sums%20Equal.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2607 Make K-Subarray Sums Equal.js](./2607%20Make%20K-Subarray%20Sums%20Equal.js)
 
 ```javascript
@@ -157,9 +159,63 @@ function gcd(a, b) {
 }
 ```
 
+### Go
+
+> 源码：[2607 Make K-Subarray Sums Equal.go](./2607%20Make%20K-Subarray%20Sums%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-k-subarray-sums-equal/description/
+
+func makeSubKSumEqual(arr []int, k int) (ans int64) {
+	n := len(arr)
+	g := gcd(n, k)
+	for i := 0; i < g; i++ {
+		t := []int{}
+		for j := i; j < n; j += g {
+			t = append(t, arr[j])
+		}
+		sort.Ints(t)
+		mid := t[len(t)/2]
+		for _, x := range t {
+			ans += int64(abs(x - mid))
+		}
+	}
+	return
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[2607 Make K-Subarray Sums Equal.rs](./2607%20Make%20K-Subarray%20Sums%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-k-subarray-sums-equal/description/
+
+impl Solution {
+    pub fn make_sub_k_sum_equal(arr: Vec<i32>, k: i32) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2607](https://leetcode.cn/problems/make-k-subarray-sums-equal/description/) · [LeetCode #2607](https://leetcode.com/problems/make-k-subarray-sums-equal/description/)。

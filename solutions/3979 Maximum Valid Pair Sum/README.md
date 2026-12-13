@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-valid-pair-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-valid-pair-sum/description/) · [源码文件](./3979%20Maximum%20Valid%20Pair%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-valid-pair-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-valid-pair-sum/description/) | 源码：[JavaScript](./3979%20Maximum%20Valid%20Pair%20Sum.js) · [Go](./3979%20Maximum%20Valid%20Pair%20Sum.go) · [Rust](./3979%20Maximum%20Valid%20Pair%20Sum.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3979 Maximum Valid Pair Sum.js](./3979%20Maximum%20Valid%20Pair%20Sum.js)
 
 ```javascript
@@ -140,9 +142,49 @@ function maxValidPairSum(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3979 Maximum Valid Pair Sum.go](./3979%20Maximum%20Valid%20Pair%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-valid-pair-sum/description/
+
+func maxValidPairSum(nums []int, k int) int {
+	var ans, x int
+	for j := k; j < len(nums); j++ {
+		y := nums[j]
+		x = max(x, nums[j-k])
+		ans = max(ans, x+y)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3979 Maximum Valid Pair Sum.rs](./3979%20Maximum%20Valid%20Pair%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-valid-pair-sum/description/
+
+impl Solution {
+    pub fn max_valid_pair_sum(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k as usize;
+        let mut ans = 0;
+        let mut x = 0;
+        for j in k..nums.len() {
+            let y = nums[j];
+            x = x.max(nums[j - k]);
+            ans = ans.max(x + y);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3979](https://leetcode.cn/problems/maximum-valid-pair-sum/description/) · [LeetCode #3979](https://leetcode.com/problems/maximum-valid-pair-sum/description/)。

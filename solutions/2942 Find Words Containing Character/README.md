@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-words-containing-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-words-containing-character/description/) · [源码文件](./2942%20Find%20Words%20Containing%20Character.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-words-containing-character/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-words-containing-character/description/) | 源码：[JavaScript](./2942%20Find%20Words%20Containing%20Character.js) · [Go](./2942%20Find%20Words%20Containing%20Character.go) · [Rust](./2942%20Find%20Words%20Containing%20Character.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2942 Find Words Containing Character.js](./2942%20Find%20Words%20Containing%20Character.js)
 
 ```javascript
@@ -116,9 +118,47 @@ function findWordsContaining(words, x) {
 }
 ```
 
+### Go
+
+> 源码：[2942 Find Words Containing Character.go](./2942%20Find%20Words%20Containing%20Character.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-words-containing-character/description/
+
+func findWordsContaining(words []string, x byte) (ans []int) {
+	for i, w := range words {
+		for _, c := range w {
+			if byte(c) == x {
+				ans = append(ans, i)
+				break
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2942 Find Words Containing Character.rs](./2942%20Find%20Words%20Containing%20Character.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-words-containing-character/description/
+
+impl Solution {
+    pub fn find_words_containing(words: Vec<String>, x: char) -> Vec<i32> {
+        words
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, w)| w.contains(x).then(|| i as i32))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2942](https://leetcode.cn/problems/find-words-containing-character/description/) · [LeetCode #2942](https://leetcode.com/problems/find-words-containing-character/description/)。

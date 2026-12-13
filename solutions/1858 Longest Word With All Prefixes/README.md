@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`字典树`、`数组`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-word-with-all-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-with-all-prefixes/description/) · [源码文件](./1858%20Longest%20Word%20With%20All%20Prefixes.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-word-with-all-prefixes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-word-with-all-prefixes/description/) | 源码：[JavaScript](./1858%20Longest%20Word%20With%20All%20Prefixes.js) · [Go](./1858%20Longest%20Word%20With%20All%20Prefixes.go) · [Rust](./1858%20Longest%20Word%20With%20All%20Prefixes.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1858 Longest Word With All Prefixes.js](./1858%20Longest%20Word%20With%20All%20Prefixes.js)
 
 ```javascript
@@ -160,9 +162,125 @@ var longestWord = function (words) {
 };
 ```
 
+### Go
+
+> 源码：[1858 Longest Word With All Prefixes.go](./1858%20Longest%20Word%20With%20All%20Prefixes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-word-with-all-prefixes/description/
+
+type Trie struct {
+	children [26]*Trie
+	isEnd    bool
+}
+
+func newTrie() *Trie {
+	return &Trie{}
+}
+
+func (t *Trie) insert(w string) {
+	node := t
+	for _, c := range w {
+		idx := c - 'a'
+		if node.children[idx] == nil {
+			node.children[idx] = newTrie()
+		}
+		node = node.children[idx]
+	}
+	node.isEnd = true
+}
+
+func (t *Trie) search(w string) bool {
+	node := t
+	for _, c := range w {
+		idx := c - 'a'
+		node = node.children[idx]
+		if !node.isEnd {
+			return false
+		}
+	}
+	return true
+}
+
+func longestWord(words []string) string {
+	trie := newTrie()
+	for _, w := range words {
+		trie.insert(w)
+	}
+	ans := ""
+	for _, w := range words {
+		if (len(w) > len(ans) || (len(w) == len(ans) && w < ans)) && trie.search(w) {
+			ans = w
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1858 Longest Word With All Prefixes.rs](./1858%20Longest%20Word%20With%20All%20Prefixes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-word-with-all-prefixes/description/
+
+struct Trie {
+    children: [Option<Box<Trie>>; 26],
+    is_end: bool,
+}
+
+impl Trie {
+    fn new() -> Self {
+        Trie {
+            children: Default::default(),
+            is_end: false,
+        }
+    }
+
+    fn insert(&mut self, w: &str) {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            node = node.children[idx].get_or_insert_with(|| Box::new(Trie::new()));
+        }
+        node.is_end = true;
+    }
+
+    fn search(&self, w: &str) -> bool {
+        let mut node = self;
+        for c in w.chars() {
+            let idx = (c as usize) - ('a' as usize);
+            if let Some(next_node) = &node.children[idx] {
+                node = next_node.as_ref();
+                if !node.is_end {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+}
+
+impl Solution {
+    pub fn longest_word(words: Vec<String>) -> String {
+        let mut trie = Trie::new();
+        for w in &words {
+            trie.insert(w);
+        }
+        let mut ans = String::new();
+        for w in &words {
+            if (w.len() > ans.len() || (w.len() == ans.len() && w < &ans)) && trie.search(w) {
+                ans = w.clone();
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1858](https://leetcode.cn/problems/longest-word-with-all-prefixes/description/) · [LeetCode #1858](https://leetcode.com/problems/longest-word-with-all-prefixes/description/)。

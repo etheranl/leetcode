@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/subdomain-visit-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subdomain-visit-count/description/) · [源码文件](./811%20Subdomain%20Visit%20Count.js)
+> [力扣中文题面](https://leetcode.cn/problems/subdomain-visit-count/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subdomain-visit-count/description/) | 源码：[JavaScript](./811%20Subdomain%20Visit%20Count.js) · [Go](./811%20Subdomain%20Visit%20Count.go) · [Rust](./811%20Subdomain%20Visit%20Count.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[811 Subdomain Visit Count.js](./811%20Subdomain%20Visit%20Count.js)
 
 ```javascript
@@ -134,10 +136,74 @@ function getSubdomains(domain) {
 }
 ```
 
+### Go
+
+> 源码：[811 Subdomain Visit Count.go](./811%20Subdomain%20Visit%20Count.go)
+
+```go
+// @desc see:https://leetcode.com/problems/subdomain-visit-count/description/
+
+func subdomainVisits(cpdomains []string) []string {
+	cnt := map[string]int{}
+	for _, s := range cpdomains {
+		i := strings.IndexByte(s, ' ')
+		v, _ := strconv.Atoi(s[:i])
+		for ; i < len(s); i++ {
+			if s[i] == ' ' || s[i] == '.' {
+				cnt[s[i+1:]] += v
+			}
+		}
+	}
+	ans := make([]string, 0, len(cnt))
+	for s, v := range cnt {
+		ans = append(ans, strconv.Itoa(v)+" "+s)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[811 Subdomain Visit Count.rs](./811%20Subdomain%20Visit%20Count.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/subdomain-visit-count/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn subdomain_visits(cpdomains: Vec<String>) -> Vec<String> {
+        let mut counts = HashMap::new();
+
+        for cpdomain in &cpdomains {
+            let split = cpdomain.find(' ').unwrap();
+            let count = cpdomain[..split].parse::<u32>().unwrap();
+            let mut domain = &cpdomain[split + 1..];
+
+            loop {
+                counts.entry(domain).and_modify(|c| *c += count).or_insert(count);
+
+                if let Some(i) = domain.find('.') {
+                    domain = &domain[i + 1..];
+                } else {
+                    break;
+                }
+            }
+        }
+
+        counts
+            .into_iter()
+            .map(|(domain, count)| format!("{count} {domain}"))
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #811](https://leetcode.cn/problems/subdomain-visit-count/description/) · [LeetCode #811](https://leetcode.com/problems/subdomain-visit-count/description/)。

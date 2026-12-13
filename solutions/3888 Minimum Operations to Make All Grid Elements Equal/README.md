@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-all-grid-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-all-grid-elements-equal/description/) · [源码文件](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-all-grid-elements-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-all-grid-elements-equal/description/) | 源码：[JavaScript](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.js) · [Go](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.go) · [Rust](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3888 Minimum Operations to Make All Grid Elements Equal.js](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.js)
 
 ```javascript
@@ -180,9 +182,120 @@ function minOperations(grid, k) {
 }
 ```
 
+### Go
+
+> 源码：[3888 Minimum Operations to Make All Grid Elements Equal.go](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-all-grid-elements-equal/description/
+
+func minOperations(grid [][]int, k int) int64 {
+	m, n := len(grid), len(grid[0])
+	maxVal := grid[0][0]
+	for _, row := range grid {
+		maxVal = max(maxVal, slices.Max(row))
+	}
+
+	check := func(target int) int64 {
+		diff := make([][]int64, m+2)
+		for i := range diff {
+			diff[i] = make([]int64, n+2)
+		}
+		var totalOps int64
+
+		for i := 1; i <= m; i++ {
+			for j := 1; j <= n; j++ {
+				diff[i][j] += diff[i-1][j] + diff[i][j-1] - diff[i-1][j-1]
+				curVal := int64(grid[i-1][j-1]) + diff[i][j]
+
+				if curVal > int64(target) {
+					return -1
+				}
+
+				if curVal < int64(target) {
+					if i+k-1 > m || j+k-1 > n {
+						return -1
+					}
+					needed := int64(target) - curVal
+					totalOps += needed
+					diff[i][j] += needed
+					diff[i+k][j] -= needed
+					diff[i][j+k] -= needed
+					diff[i+k][j+k] += needed
+				}
+			}
+		}
+		return totalOps
+	}
+
+	for t := maxVal; t <= maxVal+1; t++ {
+		if res := check(t); res != -1 {
+			return res
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3888 Minimum Operations to Make All Grid Elements Equal.rs](./3888%20Minimum%20Operations%20to%20Make%20All%20Grid%20Elements%20Equal.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-make-all-grid-elements-equal/description/
+
+impl Solution {
+    pub fn min_operations(grid: Vec<Vec<i32>>, k: i32) -> i64 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let k = k as usize;
+        let max_val = grid
+            .iter()
+            .flat_map(|r| r.iter())
+            .copied()
+            .max()
+            .unwrap() as i64;
+
+        let check = |target: i64| -> Option<i64> {
+            let mut diff = vec![vec![0i64; n + 2]; m + 2];
+            let mut total_ops = 0i64;
+            for i in 1..=m {
+                for j in 1..=n {
+                    diff[i][j] += diff[i - 1][j] + diff[i][j - 1] - diff[i - 1][j - 1];
+                    let cur_val = grid[i - 1][j - 1] as i64 + diff[i][j];
+                    if cur_val > target {
+                        return None;
+                    }
+                    if cur_val < target {
+                        if i + k - 1 > m || j + k - 1 > n {
+                            return None;
+                        }
+                        let needed = target - cur_val;
+                        total_ops += needed;
+                        diff[i][j] += needed;
+                        diff[i + k][j] -= needed;
+                        diff[i][j + k] -= needed;
+                        diff[i + k][j + k] += needed;
+                    }
+                }
+            }
+            Some(total_ops)
+        };
+
+        for t in max_val..=max_val + 1 {
+            if let Some(res) = check(t) {
+                return res;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3888](https://leetcode.cn/problems/minimum-operations-to-make-all-grid-elements-equal/description/) · [LeetCode #3888](https://leetcode.com/problems/minimum-operations-to-make-all-grid-elements-equal/description/)。

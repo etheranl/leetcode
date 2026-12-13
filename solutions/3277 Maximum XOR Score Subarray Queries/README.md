@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-score-subarray-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-score-subarray-queries/description/) · [源码文件](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-xor-score-subarray-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-xor-score-subarray-queries/description/) | 源码：[JavaScript](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.js) · [Go](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.go) · [Rust](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.rs)
 
 ## 题目描述
 
@@ -174,6 +174,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3277 Maximum XOR Score Subarray Queries.js](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.js)
 
 ```javascript
@@ -206,9 +208,68 @@ function maximumSubarrayXor(nums, queries) {
 }
 ```
 
+### Go
+
+> 源码：[3277 Maximum XOR Score Subarray Queries.go](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-xor-score-subarray-queries/description/
+
+func maximumSubarrayXor(nums []int, queries [][]int) (ans []int) {
+	n := len(nums)
+	f := make([][]int, n)
+	g := make([][]int, n)
+	for i := 0; i < n; i++ {
+		f[i] = make([]int, n)
+		g[i] = make([]int, n)
+	}
+	for i := n - 1; i >= 0; i-- {
+		f[i][i] = nums[i]
+		g[i][i] = nums[i]
+		for j := i + 1; j < n; j++ {
+			f[i][j] = f[i][j-1] ^ f[i+1][j]
+			g[i][j] = max(f[i][j], max(g[i][j-1], g[i+1][j]))
+		}
+	}
+	for _, q := range queries {
+		l, r := q[0], q[1]
+		ans = append(ans, g[l][r])
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3277 Maximum XOR Score Subarray Queries.rs](./3277%20Maximum%20XOR%20Score%20Subarray%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-xor-score-subarray-queries/description/
+
+impl Solution {
+    pub fn maximum_subarray_xor(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = nums.len();
+        let mut f = vec![vec![0i32; n]; n];
+        let mut g = vec![vec![0i32; n]; n];
+        for i in (0..n).rev() {
+            f[i][i] = nums[i];
+            g[i][i] = nums[i];
+            for j in (i + 1)..n {
+                f[i][j] = f[i][j - 1] ^ f[i + 1][j];
+                g[i][j] = f[i][j].max(g[i][j - 1]).max(g[i + 1][j]);
+            }
+        }
+        queries
+            .into_iter()
+            .map(|q| g[q[0] as usize][q[1] as usize])
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3277](https://leetcode.cn/problems/maximum-xor-score-subarray-queries/description/) · [LeetCode #3277](https://leetcode.com/problems/maximum-xor-score-subarray-queries/description/)。

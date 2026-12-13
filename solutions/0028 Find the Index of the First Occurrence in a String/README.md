@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`字符串匹配`、`KMP 算法`、`Boyer–Moore 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/description/) · [源码文件](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/description/) | 源码：[JavaScript](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.js) · [Go](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.go) · [Rust](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[28 Find the Index of the First Occurrence in a String.js](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.js)
 
 ```javascript
@@ -100,9 +102,51 @@ var strStr = function (haystack, needle) {
 };
 ```
 
+### Go
+
+> 源码：[28 Find the Index of the First Occurrence in a String.go](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/description/
+
+func strStr(haystack string, needle string) int {
+	n, m := len(haystack), len(needle)
+	for i := 0; i <= n-m; i++ {
+		if haystack[i:i+m] == needle {
+			return i
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[28 Find the Index of the First Occurrence in a String.rs](./28%20Find%20the%20Index%20of%20the%20First%20Occurrence%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/description/
+
+impl Solution {
+    pub fn str_str(haystack: String, needle: String) -> i32 {
+        let n = haystack.len();
+        let m = needle.len();
+        if m > n {
+            return -1;
+        }
+        for i in 0..=n - m {
+            if &haystack[i..i + m] == needle {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #28](https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/description/) · [LeetCode #28](https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/description/)。

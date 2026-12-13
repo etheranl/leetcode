@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`、`字符串`、`枚举`、`数论`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-substrings-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-substrings-i/description/) · [源码文件](./2947%20Count%20Beautiful%20Substrings%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-beautiful-substrings-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-beautiful-substrings-i/description/) | 源码：[JavaScript](./2947%20Count%20Beautiful%20Substrings%20I.js) · [Go](./2947%20Count%20Beautiful%20Substrings%20I.go) · [Rust](./2947%20Count%20Beautiful%20Substrings%20I.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2947 Count Beautiful Substrings I.js](./2947%20Count%20Beautiful%20Substrings%20I.js)
 
 ```javascript
@@ -147,9 +149,71 @@ function beautifulSubstrings(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2947 Count Beautiful Substrings I.go](./2947%20Count%20Beautiful%20Substrings%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-beautiful-substrings-i/description/
+
+func beautifulSubstrings(s string, k int) (ans int) {
+	n := len(s)
+	vs := [26]int{}
+	for _, c := range "aeiou" {
+		vs[c-'a'] = 1
+	}
+	for i := 0; i < n; i++ {
+		vowels := 0
+		for j := i; j < n; j++ {
+			vowels += vs[s[j]-'a']
+			consonants := j - i + 1 - vowels
+			if vowels == consonants && vowels*consonants%k == 0 {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2947 Count Beautiful Substrings I.rs](./2947%20Count%20Beautiful%20Substrings%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-beautiful-substrings-i/description/
+
+impl Solution {
+    pub fn beautiful_substrings(s: String, k: i32) -> i32 {
+        let n = s.len();
+        let s = s.as_bytes();
+
+        let mut vs = [0; 26];
+        for &c in b"aeiou" {
+            vs[(c - b'a') as usize] = 1;
+        }
+
+        let mut ans = 0;
+
+        for i in 0..n {
+            let mut vowels = 0;
+            for j in i..n {
+                vowels += vs[(s[j] - b'a') as usize];
+                let consonants = (j - i + 1) as i32 - vowels;
+                if vowels == consonants && (vowels * consonants) % k == 0 {
+                    ans += 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2947](https://leetcode.cn/problems/count-beautiful-substrings-i/description/) · [LeetCode #2947](https://leetcode.com/problems/count-beautiful-substrings-i/description/)。

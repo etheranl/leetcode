@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`数组`、`矩阵`、`二分图`、`最大流`、`图的匹配`、`最大匹配`、`Edmonds–Karp 算法`、`Dinic 算法`、`MPM 算法`、`Push-Relabel 算法`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-accepted-invitations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-accepted-invitations/description/) · [源码文件](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-accepted-invitations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-accepted-invitations/description/) | 源码：[JavaScript](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.js) · [Go](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.go) · [Rust](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1820 Maximum Number of Accepted Invitations.js](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.js)
 
 ```javascript
@@ -141,10 +143,129 @@ var maximumInvitations = function(grid) {
 };
 ```
 
+### Go
+
+> 源码：[1820 Maximum Number of Accepted Invitations.go](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-accepted-invitations/description/
+
+func maximumInvitations(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	var vis map[int]bool
+	match := make([]int, n)
+	for i := range match {
+		match[i] = -1
+	}
+	var find func(i int) bool
+	find = func(i int) bool {
+		for j, v := range grid[i] {
+			if v == 1 && !vis[j] {
+				vis[j] = true
+				if match[j] == -1 || find(match[j]) {
+					match[j] = i
+					return true
+				}
+			}
+		}
+		return false
+	}
+	ans := 0
+	for i := 0; i < m; i++ {
+		vis = map[int]bool{}
+		if find(i) {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1820 Maximum Number of Accepted Invitations.rs](./1820%20Maximum%20Number%20of%20Accepted%20Invitations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-accepted-invitations/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn maximum_invitations(grid: Vec<Vec<i32>>) -> i32 {
+        let n = grid.len();
+        let m = grid[0].len();
+        let mut graph: Vec<Vec<i32>> = vec![vec![0; n + m + 2]; n + m + 2];
+        for i in 0..n {
+            let u = 0;
+            let v = 1 + i;
+            graph[u][v] = 1;
+        }
+        for j in 0..m {
+            let u = 1 + n + j;
+            let v = 1 + n + m;
+            graph[u][v] = 1;
+        }
+        for i in 0..n {
+            for j in 0..m {
+                let u = 1 + i;
+                let v = 1 + n + j;
+                if grid[i][j] == 1 {
+                    graph[u][v] = 1;
+                }
+            }
+        }
+        let mut res = 0;
+        while let Some(path) = bfs(&graph) {
+            update(&mut graph, path);
+            res += 1;
+        }
+        res
+    }
+}
+
+fn bfs(graph: &[Vec<i32>]) -> Option<Vec<usize>> {
+    let n = graph.len();
+    let mut visited = vec![false; n];
+    let mut queue: VecDeque<usize> = VecDeque::new();
+    queue.push_back(0);
+    visited[0] = true;
+    let mut res = vec![0; n];
+    while let Some(u) = queue.pop_front() {
+        for v in 0..n {
+            if !visited[v] && graph[u][v] == 1 {
+                visited[v] = true;
+                queue.push_back(v);
+                res[v] = u;
+            }
+        }
+    }
+    if visited[n - 1] {
+        Some(res)
+    } else {
+        None
+    }
+}
+
+fn update(graph: &mut Vec<Vec<i32>>, path: Vec<usize>) {
+    let n = graph.len();
+    let mut v = n - 1;
+    loop {
+        let u = path[v];
+        graph[u][v] -= 1;
+        graph[v][u] += 1;
+        v = u;
+        if u == 0 {
+            break;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1820](https://leetcode.cn/problems/maximum-number-of-accepted-invitations/description/) · [LeetCode #1820](https://leetcode.com/problems/maximum-number-of-accepted-invitations/description/)。

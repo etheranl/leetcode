@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/recover-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-binary-search-tree/description/) · [源码文件](./99%20Recover%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/recover-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/recover-binary-search-tree/description/) | 源码：[JavaScript](./99%20Recover%20Binary%20Search%20Tree.js) · [Go](./99%20Recover%20Binary%20Search%20Tree.go) · [Rust](./99%20Recover%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[99 Recover Binary Search Tree.js](./99%20Recover%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -121,9 +123,139 @@ var recoverTree = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[99 Recover Binary Search Tree.go](./99%20Recover%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/recover-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func recoverTree(root *TreeNode) {
+	var prev, first, second *TreeNode
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		if prev != nil && prev.Val > root.Val {
+			if first == nil {
+				first = prev
+			}
+			second = root
+		}
+		prev = root
+		dfs(root.Right)
+	}
+	dfs(root)
+	first.Val, second.Val = second.Val, first.Val
+}
+```
+
+### Rust
+
+> 源码：[99 Recover Binary Search Tree.rs](./99%20Recover%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/recover-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::mem;
+use std::rc::Rc;
+
+enum State {
+    Initial,
+    GotPrev(Rc<RefCell<TreeNode>>, i32),
+    GotFirst(Rc<RefCell<TreeNode>>, Rc<RefCell<TreeNode>>, i32),
+    GotSecond(Rc<RefCell<TreeNode>>, Rc<RefCell<TreeNode>>),
+}
+
+impl Solution {
+    #[expect(clippy::needless_pass_by_ref_mut, reason = "required")]
+    pub fn recover_tree(root: &mut Option<Rc<RefCell<TreeNode>>>) {
+        let mut state = State::Initial;
+        let mut current = root.clone().unwrap();
+
+        'outer: loop {
+            let current_ref = current.borrow();
+
+            if let Some(left) = &current_ref.left {
+                let mut node = Rc::clone(left);
+
+                loop {
+                    let mut node_ref = node.borrow_mut();
+
+                    if let Some(right) = node_ref.right.clone() {
+                        if Rc::ptr_eq(&right, &current) {
+                            node_ref.right = None;
+
+                            break;
+                        }
+
+                        drop(node_ref);
+                        node = right;
+                    } else {
+                        let left = Rc::clone(left);
+
+                        drop(current_ref);
+
+                        node_ref.right = Some(mem::replace(&mut current, left));
+
+                        continue 'outer;
+                    }
+                }
+            }
+
+            let current_val = current_ref.val;
+            let maybe_right = current_ref.right.clone();
+
+            drop(current_ref);
+
+            match state {
+                State::Initial => state = State::GotPrev(current, current_val),
+                State::GotPrev(previous, previous_val) => {
+                    state = if current_val < previous_val {
+                        State::GotFirst(previous, current, current_val)
+                    } else {
+                        State::GotPrev(current, current_val)
+                    }
+                }
+                State::GotFirst(first_left, first_right, previous_val) => {
+                    state = if current_val < previous_val {
+                        State::GotSecond(first_left, current)
+                    } else {
+                        State::GotFirst(first_left, first_right, current_val)
+                    }
+                }
+                State::GotSecond(..) => {}
+            }
+
+            if let Some(right) = maybe_right {
+                current = right;
+            } else {
+                break;
+            }
+        }
+
+        if let State::GotFirst(first, second, _) | State::GotSecond(first, second) = state {
+            mem::swap(&mut first.borrow_mut().val, &mut second.borrow_mut().val);
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #99](https://leetcode.cn/problems/recover-binary-search-tree/description/) · [LeetCode #99](https://leetcode.com/problems/recover-binary-search-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`二叉树`、`最近公共祖先`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/) · [源码文件](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/) | 源码：[JavaScript](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.js) · [Go](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.go) · [Rust](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[235 Lowest Common Ancestor of a Binary Search Tree.js](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -113,9 +115,85 @@ var lowestCommonAncestor = function (root, p, q) {
 };
 ```
 
+### Go
+
+> 源码：[235 Lowest Common Ancestor of a Binary Search Tree.go](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val   int
+ *     Left  *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+
+func lowestCommonAncestor(root, p, q *TreeNode) *TreeNode {
+	for {
+		if root.Val < min(p.Val, q.Val) {
+			root = root.Right
+		} else if root.Val > max(p.Val, q.Val) {
+			root = root.Left
+		} else {
+			return root
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[235 Lowest Common Ancestor of a Binary Search Tree.rs](./235%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::mem;
+use std::rc::Rc;
+
+impl Solution {
+    #[expect(clippy::single_option_map, reason = "required")]
+    pub fn lowest_common_ancestor(
+        root: Option<Rc<RefCell<TreeNode>>>,
+        p: Option<Rc<RefCell<TreeNode>>>,
+        q: Option<Rc<RefCell<TreeNode>>>,
+    ) -> Option<Rc<RefCell<TreeNode>>> {
+        root.map(|mut root| {
+            let mut p = p.unwrap().borrow().val;
+            let mut q = q.unwrap().borrow().val;
+
+            if p > q {
+                mem::swap(&mut p, &mut q);
+            }
+
+            loop {
+                root = {
+                    let root_ref = root.borrow();
+
+                    if q < root_ref.val {
+                        root_ref.left.clone().unwrap()
+                    } else if p > root_ref.val {
+                        root_ref.right.clone().unwrap()
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            root
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #235](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/description/) · [LeetCode #235](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`数组`、`字符串`、`回溯`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-search/description/) · [源码文件](./79%20Word%20Search.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-search/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-search/description/) | 源码：[JavaScript](./79%20Word%20Search.js) · [Go](./79%20Word%20Search.go) · [Rust](./79%20Word%20Search.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[79 Word Search.js](./79%20Word%20Search.js)
 
 ```javascript
@@ -136,9 +138,105 @@ var exist = function (board, word) {
 };
 ```
 
+### Go
+
+> 源码：[79 Word Search.go](./79%20Word%20Search.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-search/description/
+
+func exist(board [][]byte, word string) bool {
+	m, n := len(board), len(board[0])
+	var dfs func(int, int, int) bool
+	dfs = func(i, j, k int) bool {
+		if k == len(word)-1 {
+			return board[i][j] == word[k]
+		}
+		if board[i][j] != word[k] {
+			return false
+		}
+		dirs := [5]int{-1, 0, 1, 0, -1}
+		c := board[i][j]
+		board[i][j] = '0'
+		for u := 0; u < 4; u++ {
+			x, y := i+dirs[u], j+dirs[u+1]
+			if x >= 0 && x < m && y >= 0 && y < n && board[x][y] != '0' && dfs(x, y, k+1) {
+				return true
+			}
+		}
+		board[i][j] = c
+		return false
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if dfs(i, j, 0) {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[79 Word Search.rs](./79%20Word%20Search.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-search/description/
+
+impl Solution {
+    fn dfs(
+        i: usize,
+        j: usize,
+        c: usize,
+        word: &[u8],
+        board: &Vec<Vec<char>>,
+        vis: &mut Vec<Vec<bool>>,
+    ) -> bool {
+        if (board[i][j] as u8) != word[c] {
+            return false;
+        }
+        if c == word.len() - 1 {
+            return true;
+        }
+        vis[i][j] = true;
+        let dirs = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+        for [x, y] in dirs.into_iter() {
+            let i = x + (i as i32);
+            let j = y + (j as i32);
+            if i < 0 || i == (board.len() as i32) || j < 0 || j == (board[0].len() as i32) {
+                continue;
+            }
+            let (i, j) = (i as usize, j as usize);
+            if !vis[i][j] && Self::dfs(i, j, c + 1, word, board, vis) {
+                return true;
+            }
+        }
+        vis[i][j] = false;
+        false
+    }
+
+    pub fn exist(board: Vec<Vec<char>>, word: String) -> bool {
+        let m = board.len();
+        let n = board[0].len();
+        let word = word.as_bytes();
+        let mut vis = vec![vec![false; n]; m];
+        for i in 0..m {
+            for j in 0..n {
+                if Self::dfs(i, j, 0, word, &board, &mut vis) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #79](https://leetcode.cn/problems/word-search/description/) · [LeetCode #79](https://leetcode.com/problems/word-search/description/)。

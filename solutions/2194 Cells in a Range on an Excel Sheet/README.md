@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/cells-in-a-range-on-an-excel-sheet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/) · [源码文件](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.js)
+> [力扣中文题面](https://leetcode.cn/problems/cells-in-a-range-on-an-excel-sheet/description/) · [LeetCode 英文题面](https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/) | 源码：[JavaScript](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.js) · [Go](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.go) · [Rust](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2194 Cells in a Range on an Excel Sheet.js](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.js)
 
 ```javascript
@@ -128,9 +130,52 @@ function cellsInRange(s) {
 }
 ```
 
+### Go
+
+> 源码：[2194 Cells in a Range on an Excel Sheet.go](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.go)
+
+```go
+// @desc see:https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/
+
+func cellsInRange(s string) (ans []string) {
+	for i := s[0]; i <= s[3]; i++ {
+		for j := s[1]; j <= s[4]; j++ {
+			ans = append(ans, string(i)+string(j))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2194 Cells in a Range on an Excel Sheet.rs](./2194%20Cells%20in%20a%20Range%20on%20an%20Excel%20Sheet.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/
+
+use std::str;
+
+impl Solution {
+    pub fn cells_in_range(s: String) -> Vec<String> {
+        let [column_0, row_0, _, column_1, row_1] = s.into_bytes().try_into().ok().unwrap();
+        let mut result = Vec::with_capacity(usize::from(column_1 - column_0 + 1));
+
+        for column in column_0..=column_1 {
+            for row in row_0..=row_1 {
+                result.push(str::from_utf8(&[column, row]).unwrap().to_string());
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2194](https://leetcode.cn/problems/cells-in-a-range-on-an-excel-sheet/description/) · [LeetCode #2194](https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/description/)。

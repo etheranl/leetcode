@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-xor/description/) · [源码文件](./2429%20Minimize%20XOR.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-xor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-xor/description/) | 源码：[JavaScript](./2429%20Minimize%20XOR.js) · [Go](./2429%20Minimize%20XOR.go) · [Rust](./2429%20Minimize%20XOR.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2429 Minimize XOR.js](./2429%20Minimize%20XOR.js)
 
 ```javascript
@@ -129,9 +131,71 @@ function minimizeXor(num1, num2) {
 }
 ```
 
+### Go
+
+> 源码：[2429 Minimize XOR.go](./2429%20Minimize%20XOR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-xor/description/
+
+func minimizeXor(num1 int, num2 int) int {
+	cnt := bits.OnesCount(uint(num2))
+	x := 0
+	for i := 30; i >= 0 && cnt > 0; i-- {
+		if num1>>i&1 == 1 {
+			x |= 1 << i
+			cnt--
+		}
+	}
+	for i := 0; cnt > 0; i++ {
+		if num1>>i&1 == 0 {
+			x |= 1 << i
+			cnt--
+		}
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2429 Minimize XOR.rs](./2429%20Minimize%20XOR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-xor/description/
+
+impl Solution {
+    pub fn minimize_xor(num1: i32, mut num2: i32) -> i32 {
+        let mut cnt = 0;
+        while num2 > 0 {
+            num2 -= num2 & -num2;
+            cnt += 1;
+        }
+        let mut x = 0;
+        let mut c = cnt;
+        for i in (0..=30).rev() {
+            if c > 0 && (num1 >> i) & 1 == 1 {
+                x |= 1 << i;
+                c -= 1;
+            }
+        }
+        for i in 0..=30 {
+            if c == 0 {
+                break;
+            }
+            if ((num1 >> i) & 1) == 0 {
+                x |= 1 << i;
+                c -= 1;
+            }
+        }
+        x
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2429](https://leetcode.cn/problems/minimize-xor/description/) · [LeetCode #2429](https://leetcode.com/problems/minimize-xor/description/)。

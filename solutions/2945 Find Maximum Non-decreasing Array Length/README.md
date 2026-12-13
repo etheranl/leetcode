@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`队列`、`数组`、`二分查找`、`动态规划`、`前缀和`、`单调队列`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-non-decreasing-array-length/description/) · [源码文件](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-non-decreasing-array-length/description/) | 源码：[JavaScript](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.js) · [Go](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.go) · [Rust](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2945 Find Maximum Non-decreasing Array Length.js](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.js)
 
 ```javascript
@@ -134,9 +136,61 @@ function findMaximumLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2945 Find Maximum Non-decreasing Array Length.go](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-maximum-non-decreasing-array-length/description/
+
+func findMaximumLength(nums []int) int {
+	n := len(nums)
+	f := make([]int, n+1)
+	pre := make([]int, n+2)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	for i := 1; i <= n; i++ {
+		pre[i] = max(pre[i], pre[i-1])
+		f[i] = f[pre[i]] + 1
+		j := sort.SearchInts(s, s[i]*2-s[pre[i]])
+		pre[j] = max(pre[j], i)
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[2945 Find Maximum Non-decreasing Array Length.rs](./2945%20Find%20Maximum%20Non-decreasing%20Array%20Length.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-maximum-non-decreasing-array-length/description/
+
+impl Solution {
+    pub fn find_maximum_length(nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut f = vec![0i32; n + 1];
+        let mut pre = vec![0usize; n + 2];
+        let mut s = vec![0i64; n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            s[i + 1] = s[i] + x as i64;
+        }
+        for i in 1..=n {
+            pre[i] = pre[i].max(pre[i - 1]);
+            f[i] = f[pre[i]] + 1;
+            let j = s.partition_point(|&v| v < s[i] * 2 - s[pre[i]]);
+            pre[j] = pre[j].max(i);
+        }
+        f[n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2945](https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/description/) · [LeetCode #2945](https://leetcode.com/problems/find-maximum-non-decreasing-array-length/description/)。

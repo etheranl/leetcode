@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-list/description/) · [源码文件](./86%20Partition%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-list/description/) | 源码：[JavaScript](./86%20Partition%20List.js) · [Go](./86%20Partition%20List.go) · [Rust](./86%20Partition%20List.rs)
 
 ## 题目描述
 
@@ -85,6 +85,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[86 Partition List.js](./86%20Partition%20List.js)
 
 ```javascript
@@ -122,9 +124,88 @@ var partition = function (head, x) {
 };
 ```
 
+### Go
+
+> 源码：[86 Partition List.go](./86%20Partition%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-list/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func partition(head *ListNode, x int) *ListNode {
+	l, r := &ListNode{}, &ListNode{}
+	tl, tr := l, r
+	for ; head != nil; head = head.Next {
+		if head.Val < x {
+			tl.Next = head
+			tl = tl.Next
+		} else {
+			tr.Next = head
+			tr = tr.Next
+		}
+	}
+	tr.Next = nil
+	tl.Next = r.Next
+	return l.Next
+}
+```
+
+### Rust
+
+> 源码：[86 Partition List.rs](./86%20Partition%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-list/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn partition(head: Option<Box<ListNode>>, x: i32) -> Option<Box<ListNode>> {
+        let mut l = ListNode::new(0);
+        let mut r = ListNode::new(0);
+        let mut tl = &mut l;
+        let mut tr = &mut r;
+        let mut current = head;
+        while let Some(mut node) = current {
+            current = node.next.take();
+            if node.val < x {
+                tl.next = Some(node);
+                tl = tl.next.as_mut().unwrap();
+            } else {
+                tr.next = Some(node);
+                tr = tr.next.as_mut().unwrap();
+            }
+        }
+        tr.next = None;
+        tl.next = r.next;
+        l.next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #86](https://leetcode.cn/problems/partition-list/description/) · [LeetCode #86](https://leetcode.com/problems/partition-list/description/)。

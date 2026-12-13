@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`、`计数排序`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-string-anti-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-string-anti-palindrome/description/) · [源码文件](./3088%20Make%20String%20Anti-palindrome.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-string-anti-palindrome/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-string-anti-palindrome/description/) | 源码：[JavaScript](./3088%20Make%20String%20Anti-palindrome.js) · [Go](./3088%20Make%20String%20Anti-palindrome.go) · [Rust](./3088%20Make%20String%20Anti-palindrome.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3088 Make String Anti-palindrome.js](./3088%20Make%20String%20Anti-palindrome.js)
 
 ```javascript
@@ -143,9 +145,70 @@ function makeAntiPalindrome(s) {
 }
 ```
 
+### Go
+
+> 源码：[3088 Make String Anti-palindrome.go](./3088%20Make%20String%20Anti-palindrome.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-string-anti-palindrome/description/
+
+func makeAntiPalindrome(s string) string {
+	cs := []byte(s)
+	sort.Slice(cs, func(i, j int) bool { return cs[i] < cs[j] })
+	n := len(cs)
+	m := n / 2
+	if cs[m] == cs[m-1] {
+		i := m
+		for i < n && cs[i] == cs[i-1] {
+			i++
+		}
+		for j := m; j < n && cs[j] == cs[n-j-1]; i, j = i+1, j+1 {
+			if i >= n {
+				return "-1"
+			}
+			cs[i], cs[j] = cs[j], cs[i]
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[3088 Make String Anti-palindrome.rs](./3088%20Make%20String%20Anti-palindrome.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-string-anti-palindrome/description/
+
+impl Solution {
+    pub fn make_anti_palindrome(s: String) -> String {
+        let mut cs = s.into_bytes();
+        cs.sort_unstable();
+        let n = cs.len();
+        let m = n / 2;
+        if m > 0 && cs[m] == cs[m - 1] {
+            let mut i = m;
+            while i < n && cs[i] == cs[i - 1] {
+                i += 1;
+            }
+            let mut j = m;
+            while j < n && cs[j] == cs[n - j - 1] {
+                if i >= n {
+                    return "-1".to_string();
+                }
+                cs.swap(i, j);
+                i += 1;
+                j += 1;
+            }
+        }
+        String::from_utf8(cs).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3088](https://leetcode.cn/problems/make-string-anti-palindrome/description/) · [LeetCode #3088](https://leetcode.com/problems/make-string-anti-palindrome/description/)。

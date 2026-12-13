@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-arrays-identical/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-arrays-identical/description/) · [源码文件](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-make-arrays-identical/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-make-arrays-identical/description/) | 源码：[JavaScript](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.js) · [Go](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.go) · [Rust](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3424 Minimum Cost to Make Arrays Identical.js](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.js)
 
 ```javascript
@@ -137,9 +139,67 @@ function minCost(arr, brr, k) {
 }
 ```
 
+### Go
+
+> 源码：[3424 Minimum Cost to Make Arrays Identical.go](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-arrays-identical/description/
+
+func minCost(arr []int, brr []int, k int64) int64 {
+	calc := func(a, b []int) (ans int64) {
+		for i := range a {
+			ans += int64(abs(a[i] - b[i]))
+		}
+		return
+	}
+	c1 := calc(arr, brr)
+	sort.Ints(arr)
+	sort.Ints(brr)
+	c2 := calc(arr, brr) + k
+	return min(c1, c2)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[3424 Minimum Cost to Make Arrays Identical.rs](./3424%20Minimum%20Cost%20to%20Make%20Arrays%20Identical.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-make-arrays-identical/description/
+
+impl Solution {
+    pub fn min_cost(mut arr: Vec<i32>, mut brr: Vec<i32>, k: i64) -> i64 {
+        let c1: i64 = arr
+            .iter()
+            .zip(&brr)
+            .map(|(a, b)| (*a - *b).abs() as i64)
+            .sum();
+
+        arr.sort_unstable();
+        brr.sort_unstable();
+
+        let c2: i64 = k + arr
+            .iter()
+            .zip(&brr)
+            .map(|(a, b)| (*a - *b).abs() as i64)
+            .sum::<i64>();
+
+        c1.min(c2)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3424](https://leetcode.cn/problems/minimum-cost-to-make-arrays-identical/description/) · [LeetCode #3424](https://leetcode.com/problems/minimum-cost-to-make-arrays-identical/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/employees-with-missing-information/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employees-with-missing-information/description/) · [源码文件](./1965%20Employees%20With%20Missing%20Information.sql)
+> [力扣中文题面](https://leetcode.cn/problems/employees-with-missing-information/description/) · [LeetCode 英文题面](https://leetcode.com/problems/employees-with-missing-information/description/) | 源码：[SQL](./1965%20Employees%20With%20Missing%20Information.sql)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1965 Employees With Missing Information.sql](./1965%20Employees%20With%20Missing%20Information.sql)
 
 ```sql
@@ -137,5 +139,5 @@ ORDER BY 1;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1965](https://leetcode.cn/problems/employees-with-missing-information/description/) · [LeetCode #1965](https://leetcode.com/problems/employees-with-missing-information/description/)。

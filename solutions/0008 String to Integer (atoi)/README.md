@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/string-to-integer-atoi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-to-integer-atoi/description/) · [源码文件](./8%20String%20to%20Integer%20%28atoi%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/string-to-integer-atoi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/string-to-integer-atoi/description/) | 源码：[JavaScript](./8%20String%20to%20Integer%20%28atoi%29.js) · [Go](./8%20String%20to%20Integer%20%28atoi%29.go) · [Rust](./8%20String%20to%20Integer%20%28atoi%29.rs)
 
 ## 题目描述
 
@@ -178,6 +178,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[8 String to Integer (atoi).js](./8%20String%20to%20Integer%20%28atoi%29.js)
 
 ```javascript
@@ -203,9 +205,138 @@ var myAtoi = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[8 String to Integer (atoi).go](./8%20String%20to%20Integer%20%28atoi%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/string-to-integer-atoi/description/
+
+func myAtoi(s string) int {
+	i, n := 0, len(s)
+	num := 0
+
+	for i < n && s[i] == ' ' {
+		i++
+	}
+	if i == n {
+		return 0
+	}
+
+	sign := 1
+	if s[i] == '-' {
+		sign = -1
+		i++
+	} else if s[i] == '+' {
+		i++
+	}
+
+	for i < n && s[i] >= '0' && s[i] <= '9' {
+		num = num*10 + int(s[i]-'0')
+		i++
+		if num > math.MaxInt32 {
+			break
+		}
+	}
+
+	if num > math.MaxInt32 {
+		if sign == -1 {
+			return math.MinInt32
+		}
+		return math.MaxInt32
+	}
+	return sign * num
+}
+```
+
+### Rust
+
+> 源码：[8 String to Integer (atoi).rs](./8%20String%20to%20Integer%20%28atoi%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/string-to-integer-atoi/description/
+
+use std::vec;
+
+impl Solution {
+    fn parse_positive(first_char: u8, iter: vec::IntoIter<u8>) -> i32 {
+        let mut result = i32::from(first_char - b'0');
+
+        for c in iter {
+            if c.is_ascii_digit() {
+                if let Some(new_result) = result.checked_mul(10).and_then(|r| r.checked_add(i32::from(c - b'0'))) {
+                    result = new_result;
+                } else {
+                    return i32::MAX;
+                }
+            } else {
+                break;
+            }
+        }
+
+        result
+    }
+
+    fn parse_negaitive(mut iter: vec::IntoIter<u8>) -> i32 {
+        for c in iter.by_ref() {
+            match c {
+                b'0' => {}
+                b'1'..=b'9' => {
+                    let mut result = -i32::from(c - b'0');
+
+                    for c in iter {
+                        if c.is_ascii_digit() {
+                            if let Some(new_result) =
+                                result.checked_mul(10).and_then(|r| r.checked_sub(i32::from(c - b'0')))
+                            {
+                                result = new_result;
+                            } else {
+                                return i32::MIN;
+                            }
+                        } else {
+                            break;
+                        }
+                    }
+
+                    return result;
+                }
+                _ => break,
+            }
+        }
+
+        0
+    }
+
+    pub fn my_atoi(str: String) -> i32 {
+        // \s*[+-]?\d+
+
+        let mut iter = str.into_bytes().into_iter();
+
+        for c in iter.by_ref() {
+            match c {
+                b'+' => match iter.next() {
+                    Some(c) if c.is_ascii_digit() => return Self::parse_positive(c, iter),
+                    _ => break,
+                },
+                b'-' => return Self::parse_negaitive(iter),
+                b'0'..=b'9' => return Self::parse_positive(c, iter),
+                _ => {
+                    if !c.is_ascii_whitespace() {
+                        break;
+                    }
+                }
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #8](https://leetcode.cn/problems/string-to-integer-atoi/description/) · [LeetCode #8](https://leetcode.com/problems/string-to-integer-atoi/description/)。

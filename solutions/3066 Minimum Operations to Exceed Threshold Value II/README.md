@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-exceed-threshold-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-exceed-threshold-value-ii/description/) · [源码文件](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-exceed-threshold-value-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-exceed-threshold-value-ii/description/) | 源码：[JavaScript](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.js) · [Go](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.go) · [Rust](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3066 Minimum Operations to Exceed Threshold Value II.js](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.js)
 
 ```javascript
@@ -197,9 +199,72 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3066 Minimum Operations to Exceed Threshold Value II.go](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-exceed-threshold-value-ii/description/
+
+func minOperations(nums []int, k int) (ans int) {
+	pq := &hp{nums}
+	heap.Init(pq)
+	for ; pq.Len() > 1 && pq.IntSlice[0] < k; ans++ {
+		x, y := heap.Pop(pq).(int), heap.Pop(pq).(int)
+		heap.Push(pq, x*2+y)
+	}
+	return
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Pop() interface{} {
+	old := h.IntSlice
+	n := len(old)
+	x := old[n-1]
+	h.IntSlice = old[0 : n-1]
+	return x
+}
+func (h *hp) Push(x interface{}) {
+	h.IntSlice = append(h.IntSlice, x.(int))
+}
+```
+
+### Rust
+
+> 源码：[3066 Minimum Operations to Exceed Threshold Value II.rs](./3066%20Minimum%20Operations%20to%20Exceed%20Threshold%20Value%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-exceed-threshold-value-ii/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, k: i32) -> i32 {
+        let mut pq = BinaryHeap::new();
+
+        for &x in &nums {
+            pq.push(-(x as i64));
+        }
+
+        let mut ans = 0;
+
+        while pq.len() > 1 && -pq.peek().unwrap() < k as i64 {
+            let x = -pq.pop().unwrap();
+            let y = -pq.pop().unwrap();
+            pq.push(-(x * 2 + y));
+            ans += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3066](https://leetcode.cn/problems/minimum-operations-to-exceed-threshold-value-ii/description/) · [LeetCode #3066](https://leetcode.com/problems/minimum-operations-to-exceed-threshold-value-ii/description/)。

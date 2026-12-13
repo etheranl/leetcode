@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`动态规划`、`背包问题`、`滑动窗口`、`多重背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-sub-multisets-with-bounded-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-sub-multisets-with-bounded-sum/description/) · [源码文件](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-sub-multisets-with-bounded-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-sub-multisets-with-bounded-sum/description/) | 源码：[JavaScript](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.js) · [Go](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.go) · [Rust](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2902 Count of Sub-Multisets With Bounded Sum.js](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.js)
 
 ```javascript
@@ -135,9 +137,98 @@ function countSubMultisets(nums, l, r) {
 }
 ```
 
+### Go
+
+> 源码：[2902 Count of Sub-Multisets With Bounded Sum.go](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-sub-multisets-with-bounded-sum/description/
+
+func countSubMultisets(nums []int, l int, r int) int {
+	multiset := make(map[int]int)
+	for _, num := range nums {
+		multiset[num]++
+	}
+	mem := make([]int, r+1)
+	mem[0] = 1
+	prefix := make([]int, len(mem))
+	for num, occ := range multiset {
+		copy(prefix, mem)
+		for sum := num; sum <= r; sum++ {
+			prefix[sum] = (prefix[sum] + prefix[sum-num]) % mod
+		}
+		for sum := r; sum >= 0; sum-- {
+			if num > 0 {
+				mem[sum] = prefix[sum]
+				if sum >= num*(occ+1) {
+					mem[sum] = (mem[sum] - prefix[sum-num*(occ+1)] + mod) % mod
+				}
+			} else {
+				mem[sum] = (mem[sum] * (occ + 1)) % mod
+			}
+		}
+	}
+	var result int
+	for sum := l; sum <= r; sum++ {
+		result = (result + mem[sum]) % mod
+	}
+	return result
+}
+var mod int = 1e9 + 7
+```
+
+### Rust
+
+> 源码：[2902 Count of Sub-Multisets With Bounded Sum.rs](./2902%20Count%20of%20Sub-Multisets%20With%20Bounded%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-sub-multisets-with-bounded-sum/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_sub_multisets(nums: Vec<i32>, l: i32, r: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let mut multiset: HashMap<usize, usize> = HashMap::new();
+        for num in nums {
+            *multiset.entry(num as usize).or_insert(0) += 1;
+        }
+        let (l, r) = (l as usize, r as usize);
+        let mut mem = vec![0i64; r + 1];
+        mem[0] = 1;
+        let mut prefix = vec![0i64; r + 1];
+        for (num, occ) in multiset {
+            if num == 0 {
+                let mult = occ as i64 + 1;
+                for v in &mut mem {
+                    *v = *v * mult % MOD;
+                }
+                continue;
+            }
+            prefix.copy_from_slice(&mem);
+            for sum in num..=r {
+                prefix[sum] = (prefix[sum] + prefix[sum - num]) % MOD;
+            }
+            let span = num.saturating_mul(occ + 1);
+            for sum in (0..=r).rev() {
+                mem[sum] = prefix[sum];
+                if sum >= span {
+                    mem[sum] = (mem[sum] - prefix[sum - span] + MOD) % MOD;
+                }
+            }
+        }
+        let mut result = 0i64;
+        for &val in &mem[l..=r] {
+            result = (result + val) % MOD;
+        }
+        result as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2902](https://leetcode.cn/problems/count-of-sub-multisets-with-bounded-sum/description/) · [LeetCode #2902](https://leetcode.com/problems/count-of-sub-multisets-with-bounded-sum/description/)。

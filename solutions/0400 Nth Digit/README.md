@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/nth-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nth-digit/description/) · [源码文件](./400%20Nth%20Digit.js)
+> [力扣中文题面](https://leetcode.cn/problems/nth-digit/description/) · [LeetCode 英文题面](https://leetcode.com/problems/nth-digit/description/) | 源码：[JavaScript](./400%20Nth%20Digit.js) · [Go](./400%20Nth%20Digit.go) · [Rust](./400%20Nth%20Digit.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[400 Nth Digit.js](./400%20Nth%20Digit.js)
 
 ```javascript
@@ -116,9 +118,56 @@ var findNthDigit = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[400 Nth Digit.go](./400%20Nth%20Digit.go)
+
+```go
+// @desc see:https://leetcode.com/problems/nth-digit/description/
+
+func findNthDigit(n int) int {
+	k, cnt := 1, 9
+	for k*cnt < n {
+		n -= k * cnt
+		k++
+		cnt *= 10
+	}
+	num := int(math.Pow10(k-1)) + (n-1)/k
+	idx := (n - 1) % k
+	return int(strconv.Itoa(num)[idx] - '0')
+}
+```
+
+### Rust
+
+> 源码：[400 Nth Digit.rs](./400%20Nth%20Digit.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/nth-digit/description/
+
+impl Solution {
+    pub fn find_nth_digit(n: i32) -> i32 {
+        const POWERS_OF_TEN: [i32; 9] = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000];
+        const BOUNDARIES: [i32; 9] = [1, 10, 190, 2_890, 38_890, 488_890, 5_888_890, 68_888_890, 788_888_890];
+
+        let (number_length, total_digits) = match BOUNDARIES.binary_search(&n) {
+            Ok(i) => (i as i32 + 1, BOUNDARIES[i]),
+            Err(i) => (i as i32, BOUNDARIES[i - 1]),
+        };
+
+        let remaining_digits = n - total_digits;
+        let number = POWERS_OF_TEN[(number_length - 1) as usize] + remaining_digits / number_length;
+        let digit_index = remaining_digits % number_length;
+
+        (number / POWERS_OF_TEN[(number_length - 1 - digit_index) as usize]) % 10
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #400](https://leetcode.cn/problems/nth-digit/description/) · [LeetCode #400](https://leetcode.com/problems/nth-digit/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/) · [源码文件](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/) | 源码：[JavaScript](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.js) · [Go](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.go) · [Rust](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2855 Minimum Right Shifts to Sort the Array.js](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.js)
 
 ```javascript
@@ -111,9 +113,81 @@ function minimumRightShifts(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2855 Minimum Right Shifts to Sort the Array.go](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/
+
+func minimumRightShifts(nums []int) int {
+	n := len(nums)
+	i := 1
+	for i < n && nums[i-1] < nums[i] {
+		i++
+	}
+	k := i + 1
+	for k < n && nums[k-1] < nums[k] && nums[k] < nums[0] {
+		k++
+	}
+	if k < n {
+		return -1
+	}
+	return n - i
+}
+```
+
+### Rust
+
+> 源码：[2855 Minimum Right Shifts to Sort the Array.rs](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/
+
+impl Solution {
+    pub fn minimum_right_shifts(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.iter().copied();
+        let first = iter.next().unwrap();
+        let mut prev = first;
+
+        loop {
+            if let Some(num) = iter.next() {
+                if num < prev {
+                    prev = num;
+
+                    break;
+                }
+
+                prev = num;
+            } else {
+                return 0;
+            }
+        }
+
+        if prev >= first {
+            return -1;
+        }
+
+        let mut shift = 1;
+
+        for num in iter {
+            if num < prev || num > first {
+                return -1;
+            }
+
+            prev = num;
+            shift += 1;
+        }
+
+        shift
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2855](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/) · [LeetCode #2855](https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/)。

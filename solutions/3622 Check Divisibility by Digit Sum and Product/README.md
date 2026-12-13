@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-divisibility-by-digit-sum-and-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/description/) · [源码文件](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-divisibility-by-digit-sum-and-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/description/) | 源码：[JavaScript](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.js) · [Go](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.go) · [Rust](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3622 Check Divisibility by Digit Sum and Product.js](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.js)
 
 ```javascript
@@ -124,9 +126,62 @@ function checkDivisibility(n) {
 }
 ```
 
+### Go
+
+> 源码：[3622 Check Divisibility by Digit Sum and Product.go](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/description/
+
+func checkDivisibility(n int) bool {
+	s, p := 0, 1
+	x := n
+	for x != 0 {
+		v := x % 10
+		x /= 10
+		s += v
+		p *= v
+	}
+	return n%(s+p) == 0
+}
+```
+
+### Rust
+
+> 源码：[3622 Check Divisibility by Digit Sum and Product.rs](./3622%20Check%20Divisibility%20by%20Digit%20Sum%20and%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/description/
+
+impl Solution {
+    pub fn check_divisibility(n: i32) -> bool {
+        let n = n.cast_unsigned();
+        let mut sum = 0;
+        let mut product = 1;
+        let mut x = n;
+
+        loop {
+            let digit = x % 10;
+
+            x /= 10;
+
+            sum += digit;
+            product *= digit;
+
+            if x == 0 {
+                break;
+            }
+        }
+
+        n.is_multiple_of(sum + product)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3622](https://leetcode.cn/problems/check-divisibility-by-digit-sum-and-product/description/) · [LeetCode #3622](https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/description/)。

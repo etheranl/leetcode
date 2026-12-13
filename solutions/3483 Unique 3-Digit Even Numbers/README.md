@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`递归`、`数组`、`哈希表`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-3-digit-even-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-3-digit-even-numbers/description/) · [源码文件](./3483%20Unique%203-Digit%20Even%20Numbers.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-3-digit-even-numbers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-3-digit-even-numbers/description/) | 源码：[JavaScript](./3483%20Unique%203-Digit%20Even%20Numbers.js) · [Go](./3483%20Unique%203-Digit%20Even%20Numbers.go) · [Rust](./3483%20Unique%203-Digit%20Even%20Numbers.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3483 Unique 3-Digit Even Numbers.js](./3483%20Unique%203-Digit%20Even%20Numbers.js)
 
 ```javascript
@@ -145,9 +147,81 @@ function totalNumbers(digits) {
 }
 ```
 
+### Go
+
+> 源码：[3483 Unique 3-Digit Even Numbers.go](./3483%20Unique%203-Digit%20Even%20Numbers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-3-digit-even-numbers/description/
+
+func totalNumbers(digits []int) int {
+	s := make(map[int]struct{})
+	for i, a := range digits {
+		if a%2 == 1 {
+			continue
+		}
+		for j, b := range digits {
+			if i == j {
+				continue
+			}
+			for k, c := range digits {
+				if c == 0 || k == i || k == j {
+					continue
+				}
+				s[c*100+b*10+a] = struct{}{}
+			}
+		}
+	}
+	return len(s)
+}
+```
+
+### Rust
+
+> 源码：[3483 Unique 3-Digit Even Numbers.rs](./3483%20Unique%203-Digit%20Even%20Numbers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-3-digit-even-numbers/description/
+
+impl Solution {
+    pub fn total_numbers(digits: Vec<i32>) -> i32 {
+        let mut counts = [0_u8; 10];
+
+        for digit in digits {
+            counts[digit.cast_unsigned() as usize] += 1;
+        }
+
+        let mut result = 0;
+
+        for i in 1..10 {
+            if counts[i] > 0 {
+                counts[i] -= 1;
+
+                for j in 0..10 {
+                    if counts[j] > 0 {
+                        counts[j] -= 1;
+
+                        for k in (0..10).step_by(2) {
+                            result += i32::from(counts[k] > 0);
+                        }
+
+                        counts[j] += 1;
+                    }
+                }
+
+                counts[i] += 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3483](https://leetcode.cn/problems/unique-3-digit-even-numbers/description/) · [LeetCode #3483](https://leetcode.com/problems/unique-3-digit-even-numbers/description/)。

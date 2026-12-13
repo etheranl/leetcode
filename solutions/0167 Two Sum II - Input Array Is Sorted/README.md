@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/) · [源码文件](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.js)
+> [力扣中文题面](https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/description/) · [LeetCode 英文题面](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/) | 源码：[JavaScript](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.js) · [Go](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.go) · [Rust](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[167 Two Sum II - Input Array Is Sorted.js](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.js)
 
 ```javascript
@@ -114,9 +116,59 @@ var twoSum = function (numbers, target) {
 };
 ```
 
+### Go
+
+> 源码：[167 Two Sum II - Input Array Is Sorted.go](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.go)
+
+```go
+// @desc see:https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/
+
+func twoSum(numbers []int, target int) []int {
+	for i, n := 0, len(numbers); ; i++ {
+		x := target - numbers[i]
+		j := sort.SearchInts(numbers[i+1:], x) + i + 1
+		if j < n && numbers[j] == x {
+			return []int{i + 1, j + 1}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[167 Two Sum II - Input Array Is Sorted.rs](./167%20Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn two_sum(numbers: Vec<i32>, target: i32) -> Vec<i32> {
+        let n = numbers.len();
+        let mut l = 0;
+        let mut r = n - 1;
+        loop {
+            match (numbers[l] + numbers[r]).cmp(&target) {
+                Ordering::Less => {
+                    l += 1;
+                }
+                Ordering::Greater => {
+                    r -= 1;
+                }
+                Ordering::Equal => {
+                    break;
+                }
+            }
+        }
+        vec![(l as i32) + 1, (r as i32) + 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #167](https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/description/) · [LeetCode #167](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/)。

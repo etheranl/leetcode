@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-taken-to-cross-the-door/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-taken-to-cross-the-door/description/) · [源码文件](./2534%20Time%20Taken%20to%20Cross%20the%20Door.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-taken-to-cross-the-door/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-taken-to-cross-the-door/description/) | 源码：[JavaScript](./2534%20Time%20Taken%20to%20Cross%20the%20Door.js) · [Go](./2534%20Time%20Taken%20to%20Cross%20the%20Door.go) · [Rust](./2534%20Time%20Taken%20to%20Cross%20the%20Door.rs)
 
 ## 题目描述
 
@@ -128,6 +128,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2534 Time Taken to Cross the Door.js](./2534%20Time%20Taken%20to%20Cross%20the%20Door.js)
 
 ```javascript
@@ -167,9 +169,93 @@ function timeTaken(arrival, state) {
 }
 ```
 
+### Go
+
+> 源码：[2534 Time Taken to Cross the Door.go](./2534%20Time%20Taken%20to%20Cross%20the%20Door.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-taken-to-cross-the-door/description/
+
+func timeTaken(arrival []int, state []int) []int {
+	n := len(arrival)
+	q := [2][]int{}
+	t, i, st := 0, 0, 1
+	ans := make([]int, n)
+
+	for i < n || len(q[0]) > 0 || len(q[1]) > 0 {
+		for i < n && arrival[i] <= t {
+			q[state[i]] = append(q[state[i]], i)
+			i++
+		}
+
+		if len(q[0]) > 0 && len(q[1]) > 0 {
+			ans[q[st][0]] = t
+			q[st] = q[st][1:]
+		} else if len(q[0]) > 0 || len(q[1]) > 0 {
+			if len(q[0]) == 0 {
+				st = 1
+			} else {
+				st = 0
+			}
+			ans[q[st][0]] = t
+			q[st] = q[st][1:]
+		} else {
+			st = 1
+		}
+
+		t++
+	}
+
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2534 Time Taken to Cross the Door.rs](./2534%20Time%20Taken%20to%20Cross%20the%20Door.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-taken-to-cross-the-door/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn time_taken(arrival: Vec<i32>, state: Vec<i32>) -> Vec<i32> {
+        let n = arrival.len();
+        let mut q = vec![VecDeque::new(), VecDeque::new()];
+        let mut t = 0;
+        let mut i = 0;
+        let mut st = 1;
+        let mut ans = vec![-1; n];
+
+        while i < n || !q[0].is_empty() || !q[1].is_empty() {
+            while i < n && arrival[i] <= t {
+                q[state[i] as usize].push_back(i);
+                i += 1;
+            }
+
+            if !q[0].is_empty() && !q[1].is_empty() {
+                ans[*q[st].front().unwrap()] = t;
+                q[st].pop_front();
+            } else if !q[0].is_empty() || !q[1].is_empty() {
+                st = if q[0].is_empty() { 1 } else { 0 };
+                ans[*q[st].front().unwrap()] = t;
+                q[st].pop_front();
+            } else {
+                st = 1;
+            }
+
+            t += 1;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2534](https://leetcode.cn/problems/time-taken-to-cross-the-door/description/) · [LeetCode #2534](https://leetcode.com/problems/time-taken-to-cross-the-door/description/)。

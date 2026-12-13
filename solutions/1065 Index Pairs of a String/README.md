@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`字符串`、`排序`、`AC 自动机`
 >
-> [力扣中文题面](https://leetcode.cn/problems/index-pairs-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/index-pairs-of-a-string/description/) · [源码文件](./1065%20Index%20Pairs%20of%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/index-pairs-of-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/index-pairs-of-a-string/description/) | 源码：[JavaScript](./1065%20Index%20Pairs%20of%20a%20String.js) · [Go](./1065%20Index%20Pairs%20of%20a%20String.go) · [Rust](./1065%20Index%20Pairs%20of%20a%20String.rs)
 
 ## 题目描述
 
@@ -75,6 +75,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1065 Index Pairs of a String.js](./1065%20Index%20Pairs%20of%20a%20String.js)
 
 ```javascript
@@ -104,10 +106,62 @@ var indexPairs = function(text, words) {
 };
 ```
 
+### Go
+
+> 源码：[1065 Index Pairs of a String.go](./1065%20Index%20Pairs%20of%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/index-pairs-of-a-string/description/
+
+func indexPairs(text string, words []string) (ans [][]int) {
+	s := map[string]bool{}
+	for _, w := range words {
+		s[w] = true
+	}
+	n := len(text)
+	for i := 0; i < n; i++ {
+		for j := i; j < n; j++ {
+			if s[text[i:j+1]] {
+				ans = append(ans, []int{i, j})
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1065 Index Pairs of a String.rs](./1065%20Index%20Pairs%20of%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/index-pairs-of-a-string/description/
+
+use std::collections::HashSet;
+use std::iter::FromIterator;
+
+impl Solution {
+    pub fn index_pairs(text: String, words: Vec<String>) -> Vec<Vec<i32>> {
+        let n = text.len();
+        let mut res: Vec<Vec<i32>> = vec![];
+        let hs: HashSet<String> = HashSet::from_iter(words);
+        for i in 0..n {
+            for j in i..n {
+                if hs.contains(&text[i..=j]) {
+                    res.push(vec![i as i32, j as i32]);
+                }
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1065](https://leetcode.cn/problems/index-pairs-of-a-string/description/) · [LeetCode #1065](https://leetcode.com/problems/index-pairs-of-a-string/description/)。

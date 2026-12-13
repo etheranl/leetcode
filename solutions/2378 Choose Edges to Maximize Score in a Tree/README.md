@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/choose-edges-to-maximize-score-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-edges-to-maximize-score-in-a-tree/description/) · [源码文件](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/choose-edges-to-maximize-score-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-edges-to-maximize-score-in-a-tree/description/) | 源码：[JavaScript](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.js) · [Go](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.go) · [Rust](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -119,6 +119,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2378 Choose Edges to Maximize Score in a Tree.js](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.js)
 
 ```javascript
@@ -161,10 +163,77 @@ var maxScore = function(edges) {
 };
 ```
 
+### Go
+
+> 源码：[2378 Choose Edges to Maximize Score in a Tree.go](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/choose-edges-to-maximize-score-in-a-tree/description/
+
+func maxScore(edges [][]int) int64 {
+	n := len(edges)
+	g := make([][][2]int, n)
+	for i := 1; i < n; i++ {
+		p, w := edges[i][0], edges[i][1]
+		g[p] = append(g[p], [2]int{i, w})
+	}
+	var dfs func(int) [2]int
+	dfs = func(i int) [2]int {
+		var a, b, t int
+		for _, e := range g[i] {
+			j, w := e[0], e[1]
+			s := dfs(j)
+			a += s[1]
+			b += s[1]
+			t = max(t, s[0]-s[1]+w)
+		}
+		b += t
+		return [2]int{a, b}
+	}
+	return int64(dfs(0)[1])
+}
+```
+
+### Rust
+
+> 源码：[2378 Choose Edges to Maximize Score in a Tree.rs](./2378%20Choose%20Edges%20to%20Maximize%20Score%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/choose-edges-to-maximize-score-in-a-tree/description/
+
+impl Solution {
+    pub fn max_score(edges: Vec<Vec<i32>>) -> i64 {
+        let n = edges.len();
+        let mut g = vec![Vec::new(); n];
+        for i in 1..n {
+            let p = edges[i][0] as usize;
+            let w = edges[i][1] as i64;
+            g[p].push((i, w));
+        }
+
+        fn dfs(i: usize, g: &[Vec<(usize, i64)>]) -> (i64, i64) {
+            let mut a = 0i64;
+            let mut b = 0i64;
+            let mut t = 0i64;
+            for &(j, w) in &g[i] {
+                let s = dfs(j, g);
+                a += s.1;
+                b += s.1;
+                t = t.max(s.0 - s.1 + w);
+            }
+            b += t;
+            (a, b)
+        }
+
+        dfs(0, &g).1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2378](https://leetcode.cn/problems/choose-edges-to-maximize-score-in-a-tree/description/) · [LeetCode #2378](https://leetcode.com/problems/choose-edges-to-maximize-score-in-a-tree/description/)。

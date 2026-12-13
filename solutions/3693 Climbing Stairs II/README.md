@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
 >
-> [力扣中文题面](https://leetcode.cn/problems/climbing-stairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/climbing-stairs-ii/description/) · [源码文件](./3693%20Climbing%20Stairs%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/climbing-stairs-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/climbing-stairs-ii/description/) | 源码：[JavaScript](./3693%20Climbing%20Stairs%20II.js) · [Go](./3693%20Climbing%20Stairs%20II.go) · [Rust](./3693%20Climbing%20Stairs%20II.rs)
 
 ## 题目描述
 
@@ -183,6 +183,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3693 Climbing Stairs II.js](./3693%20Climbing%20Stairs%20II.js)
 
 ```javascript
@@ -209,9 +211,57 @@ function climbStairs(n, costs) {
 }
 ```
 
+### Go
+
+> 源码：[3693 Climbing Stairs II.go](./3693%20Climbing%20Stairs%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/climbing-stairs-ii/description/
+
+func climbStairs(n int, costs []int) int {
+	const inf = int(1e9)
+	f := make([]int, n+1)
+	for i := range f {
+		f[i] = inf
+	}
+	f[0] = 0
+	for i := 1; i <= n; i++ {
+		x := costs[i-1]
+		for j := max(0, i-3); j < i; j++ {
+			f[i] = min(f[i], f[j]+x+(i-j)*(i-j))
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[3693 Climbing Stairs II.rs](./3693%20Climbing%20Stairs%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/climbing-stairs-ii/description/
+
+impl Solution {
+    pub fn climb_stairs(n: i32, costs: Vec<i32>) -> i32 {
+        let n = n as usize;
+        let inf = i32::MAX / 2;
+        let mut f = vec![inf; n + 1];
+        f[0] = 0;
+        for i in 1..=n {
+            let x = costs[i - 1];
+            for j in (i.saturating_sub(3))..i {
+                f[i] = f[i].min(f[j] + x + ((i - j) * (i - j)) as i32);
+            }
+        }
+        f[n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3693](https://leetcode.cn/problems/climbing-stairs-ii/description/) · [LeetCode #3693](https://leetcode.com/problems/climbing-stairs-ii/description/)。

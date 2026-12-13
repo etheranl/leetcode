@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`、`扫描线`
 >
-> [力扣中文题面](https://leetcode.cn/problems/perfect-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-rectangle/description/) · [源码文件](./391%20Perfect%20Rectangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/perfect-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/perfect-rectangle/description/) | 源码：[JavaScript](./391%20Perfect%20Rectangle.js) · [Go](./391%20Perfect%20Rectangle.go) · [Rust](./391%20Perfect%20Rectangle.rs)
 
 ## 题目描述
 
@@ -80,6 +80,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[391 Perfect Rectangle.js](./391%20Perfect%20Rectangle.js)
 
 ```javascript
@@ -114,9 +116,131 @@ var isRectangleCover = function (rectangles) {
 };
 ```
 
+### Go
+
+> 源码：[391 Perfect Rectangle.go](./391%20Perfect%20Rectangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/perfect-rectangle/description/
+
+type pair struct {
+	first  int
+	second int
+}
+
+func isRectangleCover(rectangles [][]int) bool {
+	area := 0
+	minX, minY := rectangles[0][0], rectangles[0][1]
+	maxX, maxY := rectangles[0][2], rectangles[0][3]
+
+	cnt := make(map[pair]int)
+	for _, r := range rectangles {
+		area += (r[2] - r[0]) * (r[3] - r[1])
+
+		minX = min(minX, r[0])
+		minY = min(minY, r[1])
+		maxX = max(maxX, r[2])
+		maxY = max(maxY, r[3])
+
+		cnt[pair{r[0], r[1]}]++
+		cnt[pair{r[0], r[3]}]++
+		cnt[pair{r[2], r[3]}]++
+		cnt[pair{r[2], r[1]}]++
+	}
+
+	if area != (maxX-minX)*(maxY-minY) ||
+		cnt[pair{minX, minY}] != 1 ||
+		cnt[pair{minX, maxY}] != 1 ||
+		cnt[pair{maxX, maxY}] != 1 ||
+		cnt[pair{maxX, minY}] != 1 {
+		return false
+	}
+
+	delete(cnt, pair{minX, minY})
+	delete(cnt, pair{minX, maxY})
+	delete(cnt, pair{maxX, maxY})
+	delete(cnt, pair{maxX, minY})
+
+	for _, c := range cnt {
+		if c != 2 && c != 4 {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[391 Perfect Rectangle.rs](./391%20Perfect%20Rectangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/perfect-rectangle/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn is_rectangle_cover(rectangles: Vec<Vec<i32>>) -> bool {
+        const BOTTOM_LEFT_CORNER: u8 = 1;
+        const BOTTOM_RIGHT_CORNER: u8 = 2;
+        const TOP_LEFT_CORNER: u8 = 4;
+        const TOP_RIGHT_CORNER: u8 = 8;
+        const BOTTOM_SIDE: u8 = BOTTOM_LEFT_CORNER | BOTTOM_RIGHT_CORNER;
+        const LEFT_SIDE: u8 = BOTTOM_LEFT_CORNER | TOP_LEFT_CORNER;
+        const TOP_SIDE: u8 = TOP_LEFT_CORNER | TOP_RIGHT_CORNER;
+        const RIGHT_SIDE: u8 = BOTTOM_RIGHT_CORNER | TOP_RIGHT_CORNER;
+        const CROSS_CORNER: u8 = BOTTOM_SIDE | TOP_SIDE;
+
+        let mut points = HashMap::new();
+
+        for rectangle in rectangles {
+            let [left, bottom, right, top] = rectangle.as_slice().try_into().unwrap();
+
+            for (point, corner) in [
+                ((left, bottom), (BOTTOM_LEFT_CORNER)),
+                ((left, top), (TOP_LEFT_CORNER)),
+                ((right, bottom), (BOTTOM_RIGHT_CORNER)),
+                ((right, top), (TOP_RIGHT_CORNER)),
+            ] {
+                match points.entry(point) {
+                    Entry::Occupied(entry) => {
+                        if entry.get() & corner == 0 {
+                            *entry.into_mut() |= corner;
+                        } else {
+                            return false;
+                        }
+                    }
+                    Entry::Vacant(entry) => {
+                        entry.insert(corner);
+                    }
+                }
+            }
+        }
+
+        let mut corners = 0;
+
+        for &corner in points.values() {
+            match corner {
+                BOTTOM_LEFT_CORNER | BOTTOM_RIGHT_CORNER | TOP_LEFT_CORNER | TOP_RIGHT_CORNER
+                    if corners & corner == 0 =>
+                {
+                    corners |= corner;
+                }
+                BOTTOM_SIDE | LEFT_SIDE | TOP_SIDE | RIGHT_SIDE | CROSS_CORNER => {}
+                _ => return false,
+            }
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #391](https://leetcode.cn/problems/perfect-rectangle/description/) · [LeetCode #391](https://leetcode.com/problems/perfect-rectangle/description/)。

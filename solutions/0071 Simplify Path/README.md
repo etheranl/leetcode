@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/simplify-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simplify-path/description/) · [源码文件](./71%20Simplify%20Path.js)
+> [力扣中文题面](https://leetcode.cn/problems/simplify-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/simplify-path/description/) | 源码：[JavaScript](./71%20Simplify%20Path.js) · [Go](./71%20Simplify%20Path.go) · [Rust](./71%20Simplify%20Path.rs)
 
 ## 题目描述
 
@@ -155,6 +155,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[71 Simplify Path.js](./71%20Simplify%20Path.js)
 
 ```javascript
@@ -176,9 +178,58 @@ var simplifyPath = function (path) {
 };
 ```
 
+### Go
+
+> 源码：[71 Simplify Path.go](./71%20Simplify%20Path.go)
+
+```go
+// @desc see:https://leetcode.com/problems/simplify-path/description/
+
+func simplifyPath(path string) string {
+	var stk []string
+	for _, s := range strings.Split(path, "/") {
+		if s == "" || s == "." {
+			continue
+		}
+		if s == ".." {
+			if len(stk) > 0 {
+				stk = stk[0 : len(stk)-1]
+			}
+		} else {
+			stk = append(stk, s)
+		}
+	}
+	return "/" + strings.Join(stk, "/")
+}
+```
+
+### Rust
+
+> 源码：[71 Simplify Path.rs](./71%20Simplify%20Path.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/simplify-path/description/
+
+impl Solution {
+    pub fn simplify_path(path: String) -> String {
+        let mut stk = Vec::new();
+        for s in path.split('/') {
+            match s {
+                "" | "." => continue,
+                ".." => {
+                    stk.pop();
+                }
+                _ => stk.push(s),
+            }
+        }
+        "/".to_string() + &stk.join("/")
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #71](https://leetcode.cn/problems/simplify-path/description/) · [LeetCode #71](https://leetcode.com/problems/simplify-path/description/)。

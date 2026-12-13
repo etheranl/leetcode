@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/) · [源码文件](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.js)
+> [力扣中文题面](https://leetcode.cn/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/) | 源码：[JavaScript](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.js) · [Go](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.go) · [Rust](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1452 People Whose List of Favorite Companies Is Not a Subset of Another List.js](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.js)
 
 ```javascript
@@ -143,9 +145,115 @@ function peopleIndexes(favoriteCompanies) {
 }
 ```
 
+### Go
+
+> 源码：[1452 People Whose List of Favorite Companies Is Not a Subset of Another List.go](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.go)
+
+```go
+// @desc see:https://leetcode.com/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/
+
+func peopleIndexes(favoriteCompanies [][]string) (ans []int) {
+	n := len(favoriteCompanies)
+	d := make(map[string]int)
+	idx := 0
+	nums := make([]map[int]struct{}, n)
+
+	for i := 0; i < n; i++ {
+		nums[i] = make(map[int]struct{})
+		for _, s := range favoriteCompanies[i] {
+			if _, ok := d[s]; !ok {
+				d[s] = idx
+				idx++
+			}
+			nums[i][d[s]] = struct{}{}
+		}
+	}
+
+	check := func(a, b map[int]struct{}) bool {
+		for x := range a {
+			if _, ok := b[x]; !ok {
+				return false
+			}
+		}
+		return true
+	}
+	for i := 0; i < n; i++ {
+		ok := true
+		for j := 0; j < n && ok; j++ {
+			if i != j && check(nums[i], nums[j]) {
+				ok = false
+			}
+		}
+		if ok {
+			ans = append(ans, i)
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[1452 People Whose List of Favorite Companies Is Not a Subset of Another List.rs](./1452%20People%20Whose%20List%20of%20Favorite%20Companies%20Is%20Not%20a%20Subset%20of%20Another%20List.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/
+
+use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn people_indexes(favorite_companies: Vec<Vec<String>>) -> Vec<i32> {
+        let mut ids = HashMap::new();
+
+        let mut favorite_companies = (0..)
+            .zip(favorite_companies)
+            .map(|(i, list)| {
+                (
+                    i,
+                    list.into_iter()
+                        .map(|company| {
+                            let candidate = ids.len();
+
+                            *ids.entry(company).or_insert(candidate as u16)
+                        })
+                        .collect::<HashSet<_>>(),
+                )
+            })
+            .collect::<Vec<_>>();
+
+        favorite_companies.sort_unstable_by_key(|(_, list)| Reverse(list.len()));
+
+        let mut result = Vec::new();
+
+        for (i, list) in &favorite_companies {
+            let mut iter = favorite_companies.iter();
+
+            loop {
+                if let Some((_, prev)) = iter.next().filter(|(_, prev)| list.len() < prev.len()) {
+                    if list.iter().all(|company| prev.contains(company)) {
+                        break;
+                    }
+                } else {
+                    result.push(*i);
+
+                    break;
+                }
+            }
+        }
+
+        result.sort_unstable();
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1452](https://leetcode.cn/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/) · [LeetCode #1452](https://leetcode.com/problems/people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list/description/)。

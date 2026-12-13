@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-every-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-every-position/description/) · [源码文件](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-reach-every-position/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-reach-every-position/description/) | 源码：[JavaScript](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.js) · [Go](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.go) · [Rust](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3502 Minimum Cost to Reach Every Position.js](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.js)
 
 ```javascript
@@ -137,9 +139,54 @@ function minCosts(cost) {
 }
 ```
 
+### Go
+
+> 源码：[3502 Minimum Cost to Reach Every Position.go](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-every-position/description/
+
+func minCosts(cost []int) []int {
+	n := len(cost)
+	ans := make([]int, n)
+	mi := cost[0]
+	for i, c := range cost {
+		mi = min(mi, c)
+		ans[i] = mi
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3502 Minimum Cost to Reach Every Position.rs](./3502%20Minimum%20Cost%20to%20Reach%20Every%20Position.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-reach-every-position/description/
+
+impl Solution {
+    pub fn min_costs(cost: Vec<i32>) -> Vec<i32> {
+        let mut cost = cost;
+        let mut min = i32::MAX;
+
+        for cost in &mut cost {
+            if *cost < min {
+                min = *cost;
+            } else {
+                *cost = min;
+            }
+        }
+
+        cost
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3502](https://leetcode.cn/problems/minimum-cost-to-reach-every-position/description/) · [LeetCode #3502](https://leetcode.com/problems/minimum-cost-to-reach-every-position/description/)。

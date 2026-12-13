@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rotating-the-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotating-the-box/description/) · [源码文件](./1861%20Rotating%20the%20Box.js)
+> [力扣中文题面](https://leetcode.cn/problems/rotating-the-box/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rotating-the-box/description/) | 源码：[JavaScript](./1861%20Rotating%20the%20Box.js) · [Go](./1861%20Rotating%20the%20Box.go) · [Rust](./1861%20Rotating%20the%20Box.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1861 Rotating the Box.js](./1861%20Rotating%20the%20Box.js)
 
 ```javascript
@@ -163,9 +165,88 @@ function rotateTheBox(boxGrid) {
 }
 ```
 
+### Go
+
+> 源码：[1861 Rotating the Box.go](./1861%20Rotating%20the%20Box.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rotating-the-box/description/
+
+func rotateTheBox(boxGrid [][]byte) [][]byte {
+	m, n := len(boxGrid), len(boxGrid[0])
+	ans := make([][]byte, n)
+	for i := range ans {
+		ans[i] = make([]byte, m)
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			ans[j][m-i-1] = boxGrid[i][j]
+		}
+	}
+	for j := 0; j < m; j++ {
+		q := []int{}
+		for i := n - 1; i >= 0; i-- {
+			if ans[i][j] == '*' {
+				q = []int{}
+			} else if ans[i][j] == '.' {
+				q = append(q, i)
+			} else if len(q) > 0 {
+				ans[q[0]][j] = '#'
+				q = q[1:]
+				ans[i][j] = '.'
+				q = append(q, i)
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1861 Rotating the Box.rs](./1861%20Rotating%20the%20Box.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rotating-the-box/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn rotate_the_box(box_grid: Vec<Vec<char>>) -> Vec<Vec<char>> {
+        let m: usize = box_grid.len();
+        let n: usize = box_grid[0].len();
+        let mut ans: Vec<Vec<char>> = vec![vec![' '; m]; n];
+
+        for i in 0..m {
+            for j in 0..n {
+                ans[j][m - i - 1] = box_grid[i][j];
+            }
+        }
+
+        for j in 0..m {
+            let mut q: VecDeque<usize> = VecDeque::new();
+            for i in (0..n).rev() {
+                if ans[i][j] == '*' {
+                    q.clear();
+                } else if ans[i][j] == '.' {
+                    q.push_back(i);
+                } else if !q.is_empty() {
+                    let t = q.pop_front().unwrap();
+                    ans[t][j] = '#';
+                    ans[i][j] = '.';
+                    q.push_back(i);
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1861](https://leetcode.cn/problems/rotating-the-box/description/) · [LeetCode #1861](https://leetcode.com/problems/rotating-the-box/description/)。

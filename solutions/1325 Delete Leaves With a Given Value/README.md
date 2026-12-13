@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-leaves-with-a-given-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-leaves-with-a-given-value/description/) · [源码文件](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-leaves-with-a-given-value/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-leaves-with-a-given-value/description/) | 源码：[JavaScript](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.js) · [Go](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.go) · [Rust](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1325 Delete Leaves With a Given Value.js](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.js)
 
 ```javascript
@@ -124,9 +126,77 @@ function removeLeafNodes(root, target) {
 }
 ```
 
+### Go
+
+> 源码：[1325 Delete Leaves With a Given Value.go](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-leaves-with-a-given-value/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func removeLeafNodes(root *TreeNode, target int) *TreeNode {
+	if root == nil {
+		return nil
+	}
+	root.Left = removeLeafNodes(root.Left, target)
+	root.Right = removeLeafNodes(root.Right, target)
+	if root.Left == nil && root.Right == nil && root.Val == target {
+		return nil
+	}
+	return root
+}
+```
+
+### Rust
+
+> 源码：[1325 Delete Leaves With a Given Value.rs](./1325%20Delete%20Leaves%20With%20a%20Given%20Value.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-leaves-with-a-given-value/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn helper(node: &mut Option<Rc<RefCell<TreeNode>>>, target: i32) {
+        if let Some(node_cell) = node.as_deref() {
+            let mut node_borrow = node_cell.borrow_mut();
+            let node_ref = &mut *node_borrow;
+
+            Self::helper(&mut node_ref.left, target);
+            Self::helper(&mut node_ref.right, target);
+
+            let need_to_delete = node_ref.val == target && node_ref.left.is_none() && node_ref.right.is_none();
+
+            drop(node_borrow);
+
+            if need_to_delete {
+                *node = None;
+            }
+        }
+    }
+
+    pub fn remove_leaf_nodes(root: Option<Rc<RefCell<TreeNode>>>, target: i32) -> Option<Rc<RefCell<TreeNode>>> {
+        let mut root = root;
+
+        Self::helper(&mut root, target);
+
+        root
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1325](https://leetcode.cn/problems/delete-leaves-with-a-given-value/description/) · [LeetCode #1325](https://leetcode.com/problems/delete-leaves-with-a-given-value/description/)。

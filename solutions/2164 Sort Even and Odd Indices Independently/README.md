@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-even-and-odd-indices-independently/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-even-and-odd-indices-independently/description/) · [源码文件](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-even-and-odd-indices-independently/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-even-and-odd-indices-independently/description/) | 源码：[JavaScript](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.js) · [Go](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.go) · [Rust](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2164 Sort Even and Odd Indices Independently.js](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.js)
 
 ```javascript
@@ -136,9 +138,80 @@ function sortEvenOdd(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2164 Sort Even and Odd Indices Independently.go](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-even-and-odd-indices-independently/description/
+
+func sortEvenOdd(nums []int) []int {
+	n := len(nums)
+	var a []int
+	var b []int
+	for i, v := range nums {
+		if i%2 == 0 {
+			a = append(a, v)
+		} else {
+			b = append(b, v)
+		}
+	}
+	ans := make([]int, n)
+	sort.Ints(a)
+	sort.Slice(b, func(i, j int) bool {
+		return b[i] > b[j]
+	})
+	for i, j := 0, 0; j < len(a); i, j = i+2, j+1 {
+		ans[i] = a[j]
+	}
+	for i, j := 1, 0; j < len(b); i, j = i+2, j+1 {
+		ans[i] = b[j]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2164 Sort Even and Odd Indices Independently.rs](./2164%20Sort%20Even%20and%20Odd%20Indices%20Independently.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-even-and-odd-indices-independently/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn sort_even_odd(nums: Vec<i32>) -> Vec<i32> {
+        let mut nums = nums;
+        let mut buffer = Vec::<i32>::with_capacity(nums.len().div_ceil(2));
+
+        buffer.extend(nums.iter().step_by(2));
+        buffer.sort_unstable();
+
+        for (target, &source) in nums.iter_mut().step_by(2).zip(&buffer) {
+            *target = source;
+        }
+
+        buffer.clear();
+
+        let nums_1 = &mut nums[1..];
+
+        buffer.extend(nums_1.iter().step_by(2));
+        buffer.sort_unstable_by_key(|&num| Reverse(num));
+
+        for (target, &source) in nums_1.iter_mut().step_by(2).zip(&buffer) {
+            *target = source;
+        }
+
+        nums
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2164](https://leetcode.cn/problems/sort-even-and-odd-indices-independently/description/) · [LeetCode #2164](https://leetcode.com/problems/sort-even-and-odd-indices-independently/description/)。

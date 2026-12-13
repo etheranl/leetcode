@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/swap-for-longest-repeated-character-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-for-longest-repeated-character-substring/description/) · [源码文件](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/swap-for-longest-repeated-character-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-for-longest-repeated-character-substring/description/) | 源码：[JavaScript](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.js) · [Go](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.go) · [Rust](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1156 Swap For Longest Repeated Character Substring.js](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.js)
 
 ```javascript
@@ -137,9 +139,118 @@ function maxRepOpt1(text) {
 }
 ```
 
+### Go
+
+> 源码：[1156 Swap For Longest Repeated Character Substring.go](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/swap-for-longest-repeated-character-substring/description/
+
+func maxRepOpt1(text string) (ans int) {
+	cnt := [26]int{}
+	for _, c := range text {
+		cnt[c-'a']++
+	}
+	n := len(text)
+	for i, j := 0, 0; i < n; i = j {
+		j = i
+		for j < n && text[j] == text[i] {
+			j++
+		}
+		l := j - i
+		k := j + 1
+		for k < n && text[k] == text[i] {
+			k++
+		}
+		r := k - j - 1
+		ans = max(ans, min(l+r+1, cnt[text[i]-'a']))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1156 Swap For Longest Repeated Character Substring.rs](./1156%20Swap%20For%20Longest%20Repeated%20Character%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/swap-for-longest-repeated-character-substring/description/
+
+use std::iter;
+
+impl Solution {
+    fn helper(text: &[u8], start: usize, diff: usize) -> u32 {
+        let mut i = start;
+
+        let iter_1 = iter::from_fn(move || {
+            text.get(i).map(|&c| {
+                i = i.wrapping_add(diff);
+
+                usize::from(c) - usize::from(b'a')
+            })
+        });
+
+        let iter_2 = iter_1.clone();
+        let mut counts = [0_u32; 26];
+
+        for c in iter_1 {
+            counts[c] += 1;
+        }
+
+        let mut result = 0;
+        let mut block_1 = (0, 0);
+        let mut block_2 = (0, 0);
+        let mut block_3 = (0, 0);
+
+        for c in iter_2 {
+            counts[c] -= 1;
+
+            if c == block_3.0 {
+                // Update blocks.
+
+                block_3.1 += 1;
+            } else {
+                // Append to a block.
+
+                result = result.max(block_3.1 + u32::from(counts[block_3.0] != 0));
+
+                // Join two blocks.
+
+                if block_1.0 == block_3.0 && block_2.1 == 1 {
+                    result = result.max(block_1.1 + block_3.1 + u32::from(counts[block_1.0] != 0));
+                }
+
+                // Update blocks.
+
+                block_1 = block_2;
+                block_2 = block_3;
+                block_3 = (c, 1);
+            }
+        }
+
+        // Join two blocks.
+
+        if block_1.0 == block_3.0 && block_2.1 == 1 {
+            result = result.max(block_1.1 + block_3.1);
+        }
+
+        result.max(block_3.1)
+    }
+
+    pub fn max_rep_opt1(text: String) -> i32 {
+        let text = text.as_bytes();
+        let forward = Self::helper(text, 0, 1);
+        let backward = Self::helper(text, text.len().wrapping_sub(1), usize::MAX);
+
+        forward.max(backward) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1156](https://leetcode.cn/problems/swap-for-longest-repeated-character-substring/description/) · [LeetCode #1156](https://leetcode.com/problems/swap-for-longest-repeated-character-substring/description/)。

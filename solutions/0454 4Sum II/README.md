@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/4sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4sum-ii/description/) · [源码文件](./454%204Sum%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/4sum-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/4sum-ii/description/) | 源码：[JavaScript](./454%204Sum%20II.js) · [Go](./454%204Sum%20II.go) · [Rust](./454%204Sum%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[454 4Sum II.js](./454%204Sum%20II.js)
 
 ```javascript
@@ -119,9 +121,67 @@ var fourSumCount = function (nums1, nums2, nums3, nums4) {
 };
 ```
 
+### Go
+
+> 源码：[454 4Sum II.go](./454%204Sum%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/4sum-ii/description/
+
+func fourSumCount(nums1 []int, nums2 []int, nums3 []int, nums4 []int) (ans int) {
+	cnt := map[int]int{}
+	for _, a := range nums1 {
+		for _, b := range nums2 {
+			cnt[a+b]++
+		}
+	}
+	for _, c := range nums3 {
+		for _, d := range nums4 {
+			ans += cnt[-(c + d)]
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[454 4Sum II.rs](./454%204Sum%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/4sum-ii/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn four_sum_count(
+        nums1: Vec<i32>,
+        nums2: Vec<i32>,
+        nums3: Vec<i32>,
+        nums4: Vec<i32>,
+    ) -> i32 {
+        let mut cnt = HashMap::new();
+        for &a in &nums1 {
+            for &b in &nums2 {
+                *cnt.entry(a + b).or_insert(0) += 1;
+            }
+        }
+        let mut ans = 0;
+        for &c in &nums3 {
+            for &d in &nums4 {
+                if let Some(&count) = cnt.get(&(0 - (c + d))) {
+                    ans += count;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #454](https://leetcode.cn/problems/4sum-ii/description/) · [LeetCode #454](https://leetcode.com/problems/4sum-ii/description/)。

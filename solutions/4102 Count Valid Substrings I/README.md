@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-substrings-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-substrings-i/description/) · [源码文件](./4102%20Count%20Valid%20Substrings%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-substrings-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-substrings-i/description/) | 源码：[JavaScript](./4102%20Count%20Valid%20Substrings%20I.js) · [Go](./4102%20Count%20Valid%20Substrings%20I.go) · [Rust](./4102%20Count%20Valid%20Substrings%20I.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4102 Count Valid Substrings I.js](./4102%20Count%20Valid%20Substrings%20I.js)
 
 ```javascript
@@ -170,10 +172,87 @@ var countValidSubstrings = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[4102 Count Valid Substrings I.go](./4102%20Count%20Valid%20Substrings%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-substrings-i/description/
+
+func countValidSubstrings1(s string) (ans int64) {
+	prev := make([][3]int, len(s)+1)
+	last := [3]int{}
+	for i, ch := range s {
+		i++              // 下标从 1 开始，这样可以用 0 表示不存在
+		last[ch-'a'] = i // 维护最近的每种字母的下标
+		prev[i] = last
+		left := prev[prev[last[2]][1]][0] // 最近的 'c' 的最近的 'b' 的最近的 'a' 的下标
+		ans += int64(i - left)            // 子串左端点最小值为 left+1
+	}
+	return
+}
+
+func countValidSubstrings(s string) (ans int64) {
+	lastA, lastAB, lastABC := -1, -1, -1
+	for i, ch := range s {
+		if ch == 'a' {
+			lastA = i
+		} else if ch == 'b' {
+			lastAB = lastA
+		} else {
+			lastABC = lastAB
+		}
+		ans += int64(i - lastABC) // 子串左端点最小值为 lastABC+1
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[4102 Count Valid Substrings I.rs](./4102%20Count%20Valid%20Substrings%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-substrings-i/description/
+
+impl Solution {
+    pub fn count_valid_substrings(s: String) -> i64 {
+        let mut expected = b'a';
+        let mut length = 0;
+        let mut result = 0;
+
+        for c in s.bytes() {
+            'block: {
+                if c == expected {
+                    if c == b'c' {
+                        expected = b'a';
+                        length = 2;
+
+                        break 'block;
+                    }
+
+                    expected += 1;
+                } else {
+                    expected = if c == b'a' { b'b' } else { b'a' };
+                }
+
+                length += 1;
+            }
+
+            result += length;
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4102](https://leetcode.cn/problems/count-valid-substrings-i/description/) · [LeetCode #4102](https://leetcode.com/problems/count-valid-substrings-i/description/)。

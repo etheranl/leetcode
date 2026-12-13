@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`枚举`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-integer-added-to-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-integer-added-to-array-ii/description/) · [源码文件](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-integer-added-to-array-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-integer-added-to-array-ii/description/) | 源码：[JavaScript](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.js) · [Go](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.go) · [Rust](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3132 Find the Integer Added to Array II.js](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.js)
 
 ```javascript
@@ -139,9 +141,79 @@ function minimumAddedInteger(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[3132 Find the Integer Added to Array II.go](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-integer-added-to-array-ii/description/
+
+func minimumAddedInteger(nums1 []int, nums2 []int) int {
+	sort.Ints(nums1)
+	sort.Ints(nums2)
+	ans := 1 << 30
+	f := func(x int) bool {
+		i, j, cnt := 0, 0, 0
+		for i < len(nums1) && j < len(nums2) {
+			if nums2[j]-nums1[i] != x {
+				cnt++
+			} else {
+				j++
+			}
+			i++
+		}
+		return cnt <= 2
+	}
+	for _, a := range nums1[:3] {
+		x := nums2[0] - a
+		if f(x) {
+			ans = min(ans, x)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3132 Find the Integer Added to Array II.rs](./3132%20Find%20the%20Integer%20Added%20to%20Array%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-integer-added-to-array-ii/description/
+
+impl Solution {
+    pub fn minimum_added_integer(mut nums1: Vec<i32>, mut nums2: Vec<i32>) -> i32 {
+        nums1.sort_unstable();
+        nums2.sort_unstable();
+
+        let check = |x: i32| -> bool {
+            let (mut i, mut j, mut cnt) = (0usize, 0usize, 0);
+            while i < nums1.len() && j < nums2.len() {
+                if nums2[j] - nums1[i] != x {
+                    cnt += 1;
+                } else {
+                    j += 1;
+                }
+                i += 1;
+            }
+            cnt <= 2
+        };
+
+        let mut ans = i32::MAX;
+        for &a in &nums1[..3] {
+            let x = nums2[0] - a;
+            if check(x) {
+                ans = ans.min(x);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3132](https://leetcode.cn/problems/find-the-integer-added-to-array-ii/description/) · [LeetCode #3132](https://leetcode.com/problems/find-the-integer-added-to-array-ii/description/)。

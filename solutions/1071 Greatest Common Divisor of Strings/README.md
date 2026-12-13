@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`最大公约数`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/greatest-common-divisor-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-common-divisor-of-strings/description/) · [源码文件](./1071%20Greatest%20Common%20Divisor%20of%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/greatest-common-divisor-of-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/greatest-common-divisor-of-strings/description/) | 源码：[JavaScript](./1071%20Greatest%20Common%20Divisor%20of%20Strings.js) · [Go](./1071%20Greatest%20Common%20Divisor%20of%20Strings.go) · [Rust](./1071%20Greatest%20Common%20Divisor%20of%20Strings.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1071 Greatest Common Divisor of Strings.js](./1071%20Greatest%20Common%20Divisor%20of%20Strings.js)
 
 ```javascript
@@ -124,10 +126,58 @@ var gcdOfStrings = function(str1, str2) {
 };
 ```
 
+### Go
+
+> 源码：[1071 Greatest Common Divisor of Strings.go](./1071%20Greatest%20Common%20Divisor%20of%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/greatest-common-divisor-of-strings/description/
+
+func gcdOfStrings(str1 string, str2 string) string {
+	if str1+str2 != str2+str1 {
+		return ""
+	}
+	n := gcd(len(str1), len(str2))
+	return str1[:n]
+}
+
+func gcd(a, b int) int {
+	if b == 0 {
+		return a
+	}
+	return gcd(b, a%b)
+}
+```
+
+### Rust
+
+> 源码：[1071 Greatest Common Divisor of Strings.rs](./1071%20Greatest%20Common%20Divisor%20of%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/greatest-common-divisor-of-strings/description/
+
+impl Solution {
+    pub fn gcd_of_strings(str1: String, str2: String) -> String {
+        if str1.clone() + &str2 != str2.clone() + &str1 {
+            return String::from("");
+        }
+        fn gcd(a: usize, b: usize) -> usize {
+            if b == 0 {
+                return a;
+            }
+            gcd(b, a % b)
+        }
+
+        let (m, n) = (str1.len().max(str2.len()), str1.len().min(str2.len()));
+        str1[..gcd(m, n)].to_string()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1071](https://leetcode.cn/problems/greatest-common-divisor-of-strings/description/) · [LeetCode #1071](https://leetcode.com/problems/greatest-common-divisor-of-strings/description/)。

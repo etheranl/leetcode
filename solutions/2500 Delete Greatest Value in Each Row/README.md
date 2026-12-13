@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`排序`、`模拟`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/delete-greatest-value-in-each-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-greatest-value-in-each-row/description/) · [源码文件](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.js)
+> [力扣中文题面](https://leetcode.cn/problems/delete-greatest-value-in-each-row/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-greatest-value-in-each-row/description/) | 源码：[JavaScript](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.js) · [Go](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.go) · [Rust](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2500 Delete Greatest Value in Each Row.js](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.js)
 
 ```javascript
@@ -131,9 +133,65 @@ function deleteGreatestValue(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2500 Delete Greatest Value in Each Row.go](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.go)
+
+```go
+// @desc see:https://leetcode.com/problems/delete-greatest-value-in-each-row/description/
+
+func deleteGreatestValue(grid [][]int) (ans int) {
+	for _, row := range grid {
+		sort.Ints(row)
+	}
+	for j := range grid[0] {
+		t := 0
+		for i := range grid {
+			if t < grid[i][j] {
+				t = grid[i][j]
+			}
+		}
+		ans += t
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2500 Delete Greatest Value in Each Row.rs](./2500%20Delete%20Greatest%20Value%20in%20Each%20Row.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/delete-greatest-value-in-each-row/description/
+
+impl Solution {
+    pub fn delete_greatest_value(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        for i in 0..grid.len() {
+            grid[i].sort();
+        }
+
+        let mut ans = 0;
+        for j in 0..grid[0].len() {
+            let mut mx = 0;
+
+            for i in 0..grid.len() {
+                if grid[i][j] > mx {
+                    mx = grid[i][j];
+                }
+            }
+
+            ans += mx;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2500](https://leetcode.cn/problems/delete-greatest-value-in-each-row/description/) · [LeetCode #2500](https://leetcode.com/problems/delete-greatest-value-in-each-row/description/)。

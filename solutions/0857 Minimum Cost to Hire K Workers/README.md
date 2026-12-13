@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-hire-k-workers/description/) · [源码文件](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-to-hire-k-workers/description/) | 源码：[JavaScript](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.js) · [Go](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.go) · [Rust](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[857 Minimum Cost to Hire K Workers.js](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.js)
 
 ```javascript
@@ -178,10 +180,113 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[857 Minimum Cost to Hire K Workers.go](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-to-hire-k-workers/description/
+
+func mincostToHireWorkers(quality []int, wage []int, k int) float64 {
+	t := []pair{}
+	for i, q := range quality {
+		t = append(t, pair{float64(wage[i]) / float64(q), q})
+	}
+	sort.Slice(t, func(i, j int) bool { return t[i].x < t[j].x })
+	tot := 0
+	var ans float64 = 1e18
+	pq := hp{}
+	for _, e := range t {
+		tot += e.q
+		heap.Push(&pq, e.q)
+		if pq.Len() == k {
+			ans = min(ans, float64(tot)*e.x)
+			tot -= heap.Pop(&pq).(int)
+		}
+	}
+	return ans
+}
+
+type pair struct {
+	x float64
+	q int
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h *hp) Push(v any) { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+func (h *hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+```
+
+### Rust
+
+> 源码：[857 Minimum Cost to Hire K Workers.rs](./857%20Minimum%20Cost%20to%20Hire%20K%20Workers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-to-hire-k-workers/description/
+
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    fn compare_unit_wage((lhs_quality, lhs_wage): (u32, u32), (rhs_quality, rhs_wage): (u32, u32)) -> Ordering {
+        (lhs_wage * rhs_quality).cmp(&(rhs_wage * lhs_quality))
+    }
+
+    pub fn mincost_to_hire_workers(quality: Vec<i32>, wage: Vec<i32>, k: i32) -> f64 {
+        let k = k.cast_unsigned() as usize;
+
+        let mut workers = quality
+            .iter()
+            .zip(&wage)
+            .map(|(&quality, &wage)| (quality.cast_unsigned(), wage.cast_unsigned()))
+            .collect::<Vec<_>>();
+
+        workers.sort_unstable_by(|&lhs, &rhs| Self::compare_unit_wage(lhs, rhs));
+
+        let (left, right) = workers.split_at(k);
+        let mut heap = left.iter().map(|&(quality, _)| quality).collect::<BinaryHeap<_>>();
+        let mut total_quality = heap.iter().sum::<u32>();
+
+        let unit_wage = left
+            .iter()
+            .copied()
+            .max_by(|&lhs, &rhs| Self::compare_unit_wage(lhs, rhs))
+            .unwrap();
+
+        let mut result = f64::from(total_quality) * f64::from(unit_wage.1) / f64::from(unit_wage.0);
+
+        for &(quality, wage) in right {
+            let mut top = heap.peek_mut().unwrap();
+
+            if quality < *top {
+                total_quality -= *top - quality;
+                *top = quality;
+
+                let new_total_wage = f64::from(total_quality) * f64::from(wage) / f64::from(quality);
+
+                if new_total_wage < result {
+                    result = new_total_wage;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #857](https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/description/) · [LeetCode #857](https://leetcode.com/problems/minimum-cost-to-hire-k-workers/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/intersection-of-three-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-three-sorted-arrays/description/) · [源码文件](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/intersection-of-three-sorted-arrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/intersection-of-three-sorted-arrays/description/) | 源码：[JavaScript](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.js) · [Go](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.go) · [Rust](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.rs)
 
 ## 题目描述
 
@@ -73,6 +73,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1213 Intersection of Three Sorted Arrays.js](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.js)
 
 ```javascript
@@ -110,10 +112,68 @@ var arraysIntersection = function(arr1, arr2, arr3) {
 };
 ```
 
+### Go
+
+> 源码：[1213 Intersection of Three Sorted Arrays.go](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/intersection-of-three-sorted-arrays/description/
+
+func arraysIntersection(arr1 []int, arr2 []int, arr3 []int) (ans []int) {
+	cnt := [2001]int{}
+	for _, x := range arr1 {
+		cnt[x]++
+	}
+	for _, x := range arr2 {
+		cnt[x]++
+	}
+	for _, x := range arr3 {
+		cnt[x]++
+		if cnt[x] == 3 {
+			ans = append(ans, x)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1213 Intersection of Three Sorted Arrays.rs](./1213%20Intersection%20of%20Three%20Sorted%20Arrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/intersection-of-three-sorted-arrays/description/
+
+use std::collections::BTreeMap;
+
+impl Solution {
+    pub fn arrays_intersection(arr1: Vec<i32>, arr2: Vec<i32>, arr3: Vec<i32>) -> Vec<i32> {
+        let mut btm: BTreeMap<i32, i32> = BTreeMap::new();
+        for x in arr1 {
+            *btm.entry(x).or_default() += 1;
+        }
+        for x in arr2 {
+            *btm.entry(x).or_default() += 1;
+        }
+        for x in arr3 {
+            *btm.entry(x).or_default() += 1;
+        }
+        let mut res = vec![];
+        for (k, v) in btm {
+            if v == 3 {
+                res.push(k);
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1213](https://leetcode.cn/problems/intersection-of-three-sorted-arrays/description/) · [LeetCode #1213](https://leetcode.com/problems/intersection-of-three-sorted-arrays/description/)。

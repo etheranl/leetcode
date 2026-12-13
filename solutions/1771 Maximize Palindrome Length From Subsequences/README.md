@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximize-palindrome-length-from-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/description/) · [源码文件](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximize-palindrome-length-from-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/description/) | 源码：[JavaScript](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.js) · [Go](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.go) · [Rust](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1771 Maximize Palindrome Length From Subsequences.js](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.js)
 
 ```javascript
@@ -151,9 +153,73 @@ function longestPalindrome(word1, word2) {
 }
 ```
 
+### Go
+
+> 源码：[1771 Maximize Palindrome Length From Subsequences.go](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/description/
+
+func longestPalindrome(word1 string, word2 string) (ans int) {
+	s := word1 + word2
+	n := len(s)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+		f[i][i] = 1
+	}
+	for i := n - 2; i >= 0; i-- {
+		for j := i + 1; j < n; j++ {
+			if s[i] == s[j] {
+				f[i][j] = f[i+1][j-1] + 2
+				if i < len(word1) && j >= len(word1) && ans < f[i][j] {
+					ans = f[i][j]
+				}
+			} else {
+				f[i][j] = max(f[i+1][j], f[i][j-1])
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1771 Maximize Palindrome Length From Subsequences.rs](./1771%20Maximize%20Palindrome%20Length%20From%20Subsequences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/description/
+
+impl Solution {
+    pub fn longest_palindrome(word1: String, word2: String) -> i32 {
+        let s: Vec<char> = format!("{}{}", word1, word2).chars().collect();
+        let n = s.len();
+        let mut f = vec![vec![0; n]; n];
+        for i in 0..n {
+            f[i][i] = 1;
+        }
+        let mut ans = 0;
+        for i in (0..n - 1).rev() {
+            for j in i + 1..n {
+                if s[i] == s[j] {
+                    f[i][j] = f[i + 1][j - 1] + 2;
+                    if i < word1.len() && j >= word1.len() {
+                        ans = ans.max(f[i][j]);
+                    }
+                } else {
+                    f[i][j] = f[i + 1][j].max(f[i][j - 1]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1771](https://leetcode.cn/problems/maximize-palindrome-length-from-subsequences/description/) · [LeetCode #1771](https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/description/)。

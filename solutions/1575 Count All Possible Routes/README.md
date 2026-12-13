@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`记忆化`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-all-possible-routes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-all-possible-routes/description/) · [源码文件](./1575%20Count%20All%20Possible%20Routes.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-all-possible-routes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-all-possible-routes/description/) | 源码：[JavaScript](./1575%20Count%20All%20Possible%20Routes.js) · [Go](./1575%20Count%20All%20Possible%20Routes.go) · [Rust](./1575%20Count%20All%20Possible%20Routes.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1575 Count All Possible Routes.js](./1575%20Count%20All%20Possible%20Routes.js)
 
 ```javascript
@@ -164,9 +166,140 @@ function countRoutes(locations, start, finish, fuel) {
 }
 ```
 
+### Go
+
+> 源码：[1575 Count All Possible Routes.go](./1575%20Count%20All%20Possible%20Routes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-all-possible-routes/description/
+
+func countRoutes(locations []int, start int, finish int, fuel int) int {
+	n := len(locations)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, fuel+1)
+		for j := range f[i] {
+			f[i][j] = -1
+		}
+	}
+	const mod = 1e9 + 7
+	var dfs func(int, int) int
+	dfs = func(i, k int) (ans int) {
+		if k < abs(locations[i]-locations[finish]) {
+			return 0
+		}
+		if f[i][k] != -1 {
+			return f[i][k]
+		}
+		if i == finish {
+			ans = 1
+		}
+		for j, x := range locations {
+			if j != i {
+				ans = (ans + dfs(j, k-abs(locations[i]-x))) % mod
+			}
+		}
+		f[i][k] = ans
+		return
+	}
+	return dfs(start, fuel)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1575 Count All Possible Routes.rs](./1575%20Count%20All%20Possible%20Routes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-all-possible-routes/description/
+
+impl Solution {
+    fn normalize(mut x: u32) -> u32 {
+        const MODULUS: u32 = 1_000_000_007;
+
+        x = x.checked_sub(MODULUS).unwrap_or(x);
+
+        x.checked_sub(MODULUS).unwrap_or(x)
+    }
+
+    pub fn count_routes(locations: Vec<i32>, start: i32, finish: i32, fuel: i32) -> i32 {
+        // Sort locations.
+
+        let mut locations = locations.into_boxed_slice();
+
+        let start_location = locations[start.cast_unsigned() as usize];
+        let finish_location = locations[finish.cast_unsigned() as usize];
+
+        locations.sort_unstable();
+
+        let start = locations.binary_search(&start_location).unwrap();
+        let finish = locations.binary_search(&finish_location).unwrap();
+
+        // Dynamic programming.
+
+        let n = locations.len();
+        let fuel = fuel.cast_unsigned() as usize;
+        let mut cache = vec![(0_u32, 0_u32); n * (fuel + 1)].into_boxed_slice();
+        let index = |fuel, i| n.wrapping_mul(fuel).wrapping_add(i);
+
+        for fuel in 1..=fuel {
+            for (i, &location) in locations.iter().enumerate() {
+                let location = location.cast_unsigned() as usize;
+
+                // Move left.
+
+                let left = i.wrapping_sub(1);
+
+                let left_count = locations
+                    .get(left)
+                    .and_then(|&left_location| {
+                        let next = cache.get(index(
+                            fuel.wrapping_sub(location - left_location.cast_unsigned() as usize),
+                            left,
+                        ))?;
+
+                        Some(Self::normalize(next.0 * 2 + u32::from(left == finish) + next.1))
+                    })
+                    .unwrap_or(0);
+
+                // Move right.
+
+                let right = i + 1;
+
+                let right_count = locations
+                    .get(right)
+                    .and_then(|&right_location| {
+                        let next = cache.get(index(
+                            fuel.wrapping_sub(right_location.cast_unsigned() as usize - location),
+                            right,
+                        ))?;
+
+                        Some(Self::normalize(next.0 + u32::from(right == finish) + next.1 * 2))
+                    })
+                    .unwrap_or(0);
+
+                cache[index(fuel, i)] = (left_count, right_count);
+            }
+        }
+
+        let count = cache[index(fuel, start)];
+
+        Self::normalize(count.0 + u32::from(start == finish) + count.1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1575](https://leetcode.cn/problems/count-all-possible-routes/description/) · [LeetCode #1575](https://leetcode.com/problems/count-all-possible-routes/description/)。

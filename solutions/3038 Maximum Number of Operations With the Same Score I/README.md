@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-i/description/) · [源码文件](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-i/description/) | 源码：[JavaScript](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.js) · [Go](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.go) · [Rust](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3038 Maximum Number of Operations With the Same Score I.js](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.js)
 
 ```javascript
@@ -117,9 +119,43 @@ function maxOperations(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3038 Maximum Number of Operations With the Same Score I.go](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-i/description/
+
+func maxOperations(nums []int) (ans int) {
+	s, n := nums[0]+nums[1], len(nums)
+	for i := 0; i+1 < n && nums[i]+nums[i+1] == s; i += 2 {
+		ans++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3038 Maximum Number of Operations With the Same Score I.rs](./3038%20Maximum%20Number%20of%20Operations%20With%20the%20Same%20Score%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-i/description/
+
+impl Solution {
+    pub fn max_operations(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.as_chunks::<2>().0.iter().map(|&[x, y]| x + y);
+        let first = iter.next().unwrap();
+
+        (iter.take_while(|&sum| sum == first).count() + 1) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3038](https://leetcode.cn/problems/maximum-number-of-operations-with-the-same-score-i/description/) · [LeetCode #3038](https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-i/description/)。

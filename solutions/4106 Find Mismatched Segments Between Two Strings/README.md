@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-mismatched-segments-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mismatched-segments-between-two-strings/description/) · [源码文件](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-mismatched-segments-between-two-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-mismatched-segments-between-two-strings/description/) | 源码：[JavaScript](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.js) · [Go](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.go) · [Rust](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4106 Find Mismatched Segments Between Two Strings.js](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.js)
 
 ```javascript
@@ -146,9 +148,72 @@ function findMismatchedSegments(s1, s2) {
 }
 ```
 
+### Go
+
+> 源码：[4106 Find Mismatched Segments Between Two Strings.go](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-mismatched-segments-between-two-strings/description/
+
+func findMismatchedSegments(s1 string, s2 string) [][]string {
+	ans := [][]string{}
+	n := len(s1)
+	i := 0
+	for i < n {
+		if s1[i] == s2[i] {
+			i++
+			continue
+		}
+		j := i + 1
+		for j < n && s1[j] != s2[j] {
+			j++
+		}
+		ans = append(ans, []string{s1[i:j], s2[i:j]})
+		i = j
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4106 Find Mismatched Segments Between Two Strings.rs](./4106%20Find%20Mismatched%20Segments%20Between%20Two%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-mismatched-segments-between-two-strings/description/
+
+impl Solution {
+    pub fn find_mismatched_segments(s1: String, s2: String) -> Vec<Vec<String>> {
+        let mut result = Vec::new();
+        let mut start = 0;
+        let mut i = 0;
+
+        s1.bytes().zip(s2.bytes()).for_each(|(x, y)| {
+            if x == y {
+                if start < i {
+                    result.push(vec![s1[start..i].to_string(), s2[start..i].to_string()]);
+                }
+
+                i += 1;
+                start = i;
+            } else {
+                i += 1;
+            }
+        });
+
+        if start < i {
+            result.push(vec![s1[start..i].to_string(), s2[start..i].to_string()]);
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4106](https://leetcode.cn/problems/find-mismatched-segments-between-two-strings/description/) · [LeetCode #4106](https://leetcode.com/problems/find-mismatched-segments-between-two-strings/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`图`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-edge-values-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-edge-values-in-a-graph/description/) · [源码文件](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-sum-of-edge-values-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-sum-of-edge-values-in-a-graph/description/) | 源码：[JavaScript](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.js) · [Go](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.go) · [Rust](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3547 Maximum Sum of Edge Values in a Graph.js](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.js)
 
 ```javascript
@@ -120,10 +122,58 @@ var maxScore = function(n, edges) {
 };
 ```
 
+### Go
+
+> 源码：[3547 Maximum Sum of Edge Values in a Graph.go](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-sum-of-edge-values-in-a-graph/description/
+
+func maxScore(n int, edges [][]int) int64 {
+	a, b := int64(n), int64(n)
+	var ans int64
+	for c := int64(n - 1); c >= 1; c-- {
+		ans += a * c
+		a = b
+		b = c
+	}
+	if len(edges) == n {
+		ans += a * b
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3547 Maximum Sum of Edge Values in a Graph.rs](./3547%20Maximum%20Sum%20of%20Edge%20Values%20in%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-sum-of-edge-values-in-a-graph/description/
+
+impl Solution {
+    pub fn max_score(n: i32, edges: Vec<Vec<i32>>) -> i64 {
+        let n64 = n as i64;
+        let mut a = n64;
+        let mut b = n64;
+        let mut ans = 0i64;
+        for c in (1..n64).rev() {
+            ans += a * c;
+            a = b;
+            b = c;
+        }
+        if edges.len() == n as usize {
+            ans += a * b;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3547](https://leetcode.cn/problems/maximum-sum-of-edge-values-in-a-graph/description/) · [LeetCode #3547](https://leetcode.com/problems/maximum-sum-of-edge-values-in-a-graph/description/)。

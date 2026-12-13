@@ -1,0 +1,29 @@
+// @desc see:https://leetcode.com/problems/count-square-sum-triples/description/
+
+impl Solution {
+    pub fn count_triples(n: i32) -> i32 {
+        let n = u16::from(n as u8);
+        let mut result = 0;
+
+        for c in 5..=n {
+            let c_squared = c * c;
+            let half_c_squared = c_squared / 2;
+
+            for a in 1_u16.. {
+                let a_squared = a * a;
+
+                if a_squared <= half_c_squared {
+                    let b_squared = c_squared - a_squared;
+
+                    if b_squared.isqrt().pow(2) == b_squared {
+                        result += 2;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        result
+    }
+}

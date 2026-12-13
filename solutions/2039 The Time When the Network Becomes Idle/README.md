@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-time-when-the-network-becomes-idle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/) · [源码文件](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-time-when-the-network-becomes-idle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/) | 源码：[JavaScript](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.js) · [Go](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.go) · [Rust](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2039 The Time When the Network Becomes Idle.js](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.js)
 
 ```javascript
@@ -178,9 +180,102 @@ function networkBecomesIdle(edges, patience) {
 }
 ```
 
+### Go
+
+> 源码：[2039 The Time When the Network Becomes Idle.go](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/
+
+func networkBecomesIdle(edges [][]int, patience []int) (ans int) {
+	n := len(patience)
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0], e[1]
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	q := []int{0}
+	vis := make([]bool, n)
+	vis[0] = true
+	for d := 1; len(q) > 0; d++ {
+		t := d * 2
+		for i := len(q); i > 0; i-- {
+			u := q[0]
+			q = q[1:]
+			for _, v := range g[u] {
+				if !vis[v] {
+					vis[v] = true
+					q = append(q, v)
+					ans = max(ans, (t-1)/patience[v]*patience[v]+t+1)
+				}
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2039 The Time When the Network Becomes Idle.rs](./2039%20The%20Time%20When%20the%20Network%20Becomes%20Idle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/
+
+use std::collections::VecDeque;
+use std::mem;
+use std::num::NonZeroU32;
+
+impl Solution {
+    pub fn network_becomes_idle(edges: Vec<Vec<i32>>, patience: Vec<i32>) -> i32 {
+        let mut graph = vec![Vec::new(); patience.len()].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from.cast_unsigned();
+            let to = to.cast_unsigned();
+
+            graph[from as usize].push(to);
+            graph[to as usize].push(from);
+        }
+
+        let mut states = patience;
+        let mut queue = VecDeque::from([0_u32]);
+        let mut double_distance = 0_u32;
+        let mut distance_minus_1 = u32::MAX;
+        let mut result = 0_u32;
+
+        loop {
+            double_distance += 4;
+            distance_minus_1 = distance_minus_1.wrapping_add(2);
+
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                for &neighbor in &graph[node as usize] {
+                    if let Some(patience) = NonZeroU32::new(mem::take(&mut states[neighbor as usize]).cast_unsigned()) {
+                        result = result.max(double_distance - distance_minus_1 % patience);
+
+                        queue.push_back(neighbor);
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2039](https://leetcode.cn/problems/the-time-when-the-network-becomes-idle/description/) · [LeetCode #2039](https://leetcode.com/problems/the-time-when-the-network-becomes-idle/description/)。

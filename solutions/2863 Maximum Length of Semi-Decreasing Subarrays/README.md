@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-semi-decreasing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-semi-decreasing-subarrays/description/) · [源码文件](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-length-of-semi-decreasing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-length-of-semi-decreasing-subarrays/description/) | 源码：[JavaScript](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.js) · [Go](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.go) · [Rust](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2863 Maximum Length of Semi-Decreasing Subarrays.js](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.js)
 
 ```javascript
@@ -126,9 +128,68 @@ function maxSubarrayLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2863 Maximum Length of Semi-Decreasing Subarrays.go](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-length-of-semi-decreasing-subarrays/description/
+
+func maxSubarrayLength(nums []int) (ans int) {
+	d := map[int][]int{}
+	for i, x := range nums {
+		d[x] = append(d[x], i)
+	}
+	keys := []int{}
+	for x := range d {
+		keys = append(keys, x)
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i] > keys[j] })
+	k := 1 << 30
+	for _, x := range keys {
+		idx := d[x]
+		ans = max(ans, idx[len(idx)-1]-k+1)
+		k = min(k, idx[0])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2863 Maximum Length of Semi-Decreasing Subarrays.rs](./2863%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-length-of-semi-decreasing-subarrays/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn max_subarray_length(nums: Vec<i32>) -> i32 {
+        let mut d: HashMap<i32, Vec<usize>> = HashMap::new();
+        for (i, x) in nums.into_iter().enumerate() {
+            d.entry(x).or_default().push(i);
+        }
+        let mut keys: Vec<i32> = d.keys().copied().collect();
+        keys.sort_unstable_by(|a, b| b.cmp(a));
+        let mut k = usize::MAX;
+        let mut ans = 0i32;
+        for x in keys {
+            let idx = &d[&x];
+            let last = idx[idx.len() - 1];
+            if last >= k {
+                ans = ans.max((last - k + 1) as i32);
+            }
+            k = k.min(idx[0]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2863](https://leetcode.cn/problems/maximum-length-of-semi-decreasing-subarrays/description/) · [LeetCode #2863](https://leetcode.com/problems/maximum-length-of-semi-decreasing-subarrays/description/)。

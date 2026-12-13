@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-and-sum-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-sum-of-array/description/) · [源码文件](./2172%20Maximum%20AND%20Sum%20of%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-and-sum-of-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-and-sum-of-array/description/) | 源码：[JavaScript](./2172%20Maximum%20AND%20Sum%20of%20Array.js) · [Go](./2172%20Maximum%20AND%20Sum%20of%20Array.go) · [Rust](./2172%20Maximum%20AND%20Sum%20of%20Array.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2172 Maximum AND Sum of Array.js](./2172%20Maximum%20AND%20Sum%20of%20Array.js)
 
 ```javascript
@@ -139,9 +141,107 @@ function maximumANDSum(nums, numSlots) {
 }
 ```
 
+### Go
+
+> 源码：[2172 Maximum AND Sum of Array.go](./2172%20Maximum%20AND%20Sum%20of%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-and-sum-of-array/description/
+
+func maximumANDSum(nums []int, numSlots int) int {
+	n := len(nums)
+	m := numSlots << 1
+	f := make([]int, 1<<m)
+	for i := range f {
+		cnt := bits.OnesCount(uint(i))
+		if cnt > n {
+			continue
+		}
+		for j := 0; j < m; j++ {
+			if i>>j&1 == 1 {
+				f[i] = max(f[i], f[i^(1<<j)]+(nums[cnt-1]&(j/2+1)))
+			}
+		}
+	}
+	return slices.Max(f)
+}
+```
+
+### Rust
+
+> 源码：[2172 Maximum AND Sum of Array.rs](./2172%20Maximum%20AND%20Sum%20of%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-and-sum-of-array/description/
+
+impl Solution {
+    fn count_numbers(mut x: u16) -> u8 {
+        let mut result = 0;
+
+        while x != 0 {
+            let digit = x % 3;
+
+            x /= 3;
+
+            result += digit as u8;
+        }
+
+        result
+    }
+
+    pub fn maximum_and_sum(nums: Vec<i32>, num_slots: i32) -> i32 {
+        let n = nums.len() as u8;
+        let num_slots = num_slots.cast_unsigned() as usize;
+        let configurations = u16::pow(3, num_slots as _);
+        let mut cache = vec![0_u8; usize::from(configurations)].into_boxed_slice();
+        let mut result = 0;
+
+        for configuration in 1..configurations {
+            let count = Self::count_numbers(configuration);
+
+            if count > n {
+                continue;
+            }
+
+            let num = nums[usize::from(count - 1)] as u8;
+            let mut iter = configuration;
+            let mut slot = 1;
+            let mut probe = 1;
+            let mut max = 0;
+
+            loop {
+                let digit = iter % 3;
+
+                iter /= 3;
+
+                if digit != 0 {
+                    max = max.max(cache[usize::from(configuration - probe)] + (slot & num));
+                }
+
+                if iter == 0 {
+                    break;
+                }
+
+                slot += 1;
+                probe *= 3;
+            }
+
+            cache[usize::from(configuration)] = max;
+
+            if count == n {
+                result = result.max(max);
+            }
+        }
+
+        i32::from(result)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2172](https://leetcode.cn/problems/maximum-and-sum-of-array/description/) · [LeetCode #2172](https://leetcode.com/problems/maximum-and-sum-of-array/description/)。

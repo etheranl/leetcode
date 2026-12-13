@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-such-that-maximum-difference-is-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/description/) · [源码文件](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-such-that-maximum-difference-is-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/description/) | 源码：[JavaScript](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.js) · [Go](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.go) · [Rust](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2294 Partition Array Such That Maximum Difference Is K.js](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.js)
 
 ```javascript
@@ -131,9 +133,54 @@ function partitionArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[2294 Partition Array Such That Maximum Difference Is K.go](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/description/
+
+func partitionArray(nums []int, k int) int {
+	sort.Ints(nums)
+	ans, a := 1, nums[0]
+	for _, b := range nums {
+		if b-a > k {
+			a = b
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2294 Partition Array Such That Maximum Difference Is K.rs](./2294%20Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/description/
+
+impl Solution {
+    pub fn partition_array(mut nums: Vec<i32>, k: i32) -> i32 {
+        nums.sort();
+        let mut ans = 1;
+        let mut a = nums[0];
+
+        for &b in nums.iter() {
+            if b - a > k {
+                a = b;
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2294](https://leetcode.cn/problems/partition-array-such-that-maximum-difference-is-k/description/) · [LeetCode #2294](https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/description/)。

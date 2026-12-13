@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`动态规划`、`排序`、`最长上升子序列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/russian-doll-envelopes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/russian-doll-envelopes/description/) · [源码文件](./354%20Russian%20Doll%20Envelopes.js)
+> [力扣中文题面](https://leetcode.cn/problems/russian-doll-envelopes/description/) · [LeetCode 英文题面](https://leetcode.com/problems/russian-doll-envelopes/description/) | 源码：[JavaScript](./354%20Russian%20Doll%20Envelopes.js) · [Go](./354%20Russian%20Doll%20Envelopes.go) · [Rust](./354%20Russian%20Doll%20Envelopes.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[354 Russian Doll Envelopes.js](./354%20Russian%20Doll%20Envelopes.js)
 
 ```javascript
@@ -105,9 +107,89 @@ var maxEnvelopes = function (envelopes) {
 };
 ```
 
+### Go
+
+> 源码：[354 Russian Doll Envelopes.go](./354%20Russian%20Doll%20Envelopes.go)
+
+```go
+// @desc see:https://leetcode.com/problems/russian-doll-envelopes/description/
+
+func maxEnvelopes(envelopes [][]int) int {
+	sort.Slice(envelopes, func(i, j int) bool {
+		if envelopes[i][0] != envelopes[j][0] {
+			return envelopes[i][0] < envelopes[j][0]
+		}
+		return envelopes[j][1] < envelopes[i][1]
+	})
+	n := len(envelopes)
+	d := make([]int, n+1)
+	d[1] = envelopes[0][1]
+	size := 1
+	for _, e := range envelopes[1:] {
+		x := e[1]
+		if x > d[size] {
+			size++
+			d[size] = x
+		} else {
+			left, right := 1, size
+			for left < right {
+				mid := (left + right) >> 1
+				if d[mid] >= x {
+					right = mid
+				} else {
+					left = mid + 1
+				}
+			}
+			if d[left] < x {
+				left = 1
+			}
+			d[left] = x
+		}
+	}
+	return size
+}
+```
+
+### Rust
+
+> 源码：[354 Russian Doll Envelopes.rs](./354%20Russian%20Doll%20Envelopes.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/russian-doll-envelopes/description/
+
+use std::cmp::Reverse;
+
+impl Solution {
+    pub fn max_envelopes(envelopes: Vec<Vec<i32>>) -> i32 {
+        let mut envelopes = envelopes;
+
+        envelopes.sort_unstable_by_key(|envelope| {
+            let [w, h] = envelope.as_slice().try_into().unwrap();
+
+            (w, Reverse(h))
+        });
+
+        let mut cache = Vec::with_capacity(envelopes.len());
+
+        for height in envelopes.into_iter().map(|envelope| envelope[1]) {
+            if let Err(index) = cache.binary_search(&height) {
+                if let Some(value) = cache.get_mut(index) {
+                    *value = height;
+                } else {
+                    cache.push(height);
+                }
+            }
+        }
+
+        cache.len() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #354](https://leetcode.cn/problems/russian-doll-envelopes/description/) · [LeetCode #354](https://leetcode.com/problems/russian-doll-envelopes/description/)。

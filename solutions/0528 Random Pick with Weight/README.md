@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`二分查找`、`前缀和`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/random-pick-with-weight/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-with-weight/description/) · [源码文件](./528%20Random%20Pick%20with%20Weight.js)
+> [力扣中文题面](https://leetcode.cn/problems/random-pick-with-weight/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-with-weight/description/) | 源码：[JavaScript](./528%20Random%20Pick%20with%20Weight.js) · [Go](./528%20Random%20Pick%20with%20Weight.go) · [Rust](./528%20Random%20Pick%20with%20Weight.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[528 Random Pick with Weight.js](./528%20Random%20Pick%20with%20Weight.js)
 
 ```javascript
@@ -129,9 +131,97 @@ Solution.prototype.pickIndex = function () {
 };
 ```
 
+### Go
+
+> 源码：[528 Random Pick with Weight.go](./528%20Random%20Pick%20with%20Weight.go)
+
+```go
+// @desc see:https://leetcode.com/problems/random-pick-with-weight/description/
+
+type Solution struct {
+	s []int
+}
+
+func Constructor(w []int) Solution {
+	n := len(w)
+	s := make([]int, n+1)
+	for i := 0; i < n; i++ {
+		s[i+1] = s[i] + w[i]
+	}
+	return Solution{s}
+}
+
+func (this *Solution) PickIndex() int {
+	n := len(this.s)
+	x := 1 + rand.Intn(this.s[n-1])
+	left, right := 1, n-1
+	for left < right {
+		mid := (left + right) >> 1
+		if this.s[mid] >= x {
+			right = mid
+		} else {
+			left = mid + 1
+		}
+	}
+	return left - 1
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(w);
+ * param_1 := obj.PickIndex();
+ */
+```
+
+### Rust
+
+> 源码：[528 Random Pick with Weight.rs](./528%20Random%20Pick%20with%20Weight.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/random-pick-with-weight/description/
+
+use std::cell::Cell;
+
+pub struct Solution {
+    prefix: Vec<i64>,
+    rng: Cell<u64>,
+}
+
+impl Solution {
+    pub fn new(w: Vec<i32>) -> Self {
+        let mut prefix = Vec::with_capacity(w.len() + 1);
+        prefix.push(0);
+        for x in w {
+            let last = *prefix.last().unwrap();
+            prefix.push(last + x as i64);
+        }
+        Self {
+            prefix,
+            rng: Cell::new(0x9E37_79B9_7F4A_7C15),
+        }
+    }
+
+    fn next_rand(&self) -> u64 {
+        let mut x = self.rng.get();
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng.set(x);
+        x
+    }
+
+    pub fn pick_index(&self) -> i32 {
+        let total = *self.prefix.last().unwrap() as u64;
+        let x = 1 + (self.next_rand() % total) as i64;
+        let idx = self.prefix.partition_point(|&v| v < x);
+        (idx - 1) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #528](https://leetcode.cn/problems/random-pick-with-weight/description/) · [LeetCode #528](https://leetcode.com/problems/random-pick-with-weight/description/)。

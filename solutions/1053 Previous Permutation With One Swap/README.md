@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/previous-permutation-with-one-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/previous-permutation-with-one-swap/description/) · [源码文件](./1053%20Previous%20Permutation%20With%20One%20Swap.js)
+> [力扣中文题面](https://leetcode.cn/problems/previous-permutation-with-one-swap/description/) · [LeetCode 英文题面](https://leetcode.com/problems/previous-permutation-with-one-swap/description/) | 源码：[JavaScript](./1053%20Previous%20Permutation%20With%20One%20Swap.js) · [Go](./1053%20Previous%20Permutation%20With%20One%20Swap.go) · [Rust](./1053%20Previous%20Permutation%20With%20One%20Swap.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1053 Previous Permutation With One Swap.js](./1053%20Previous%20Permutation%20With%20One%20Swap.js)
 
 ```javascript
@@ -125,9 +127,72 @@ function prevPermOpt1(arr) {
 }
 ```
 
+### Go
+
+> 源码：[1053 Previous Permutation With One Swap.go](./1053%20Previous%20Permutation%20With%20One%20Swap.go)
+
+```go
+// @desc see:https://leetcode.com/problems/previous-permutation-with-one-swap/description/
+
+func prevPermOpt1(arr []int) []int {
+	n := len(arr)
+	for i := n - 1; i > 0; i-- {
+		if arr[i-1] > arr[i] {
+			for j := n - 1; j > i-1; j-- {
+				if arr[j] < arr[i-1] && arr[j] != arr[j-1] {
+					arr[i-1], arr[j] = arr[j], arr[i-1]
+					return arr
+				}
+			}
+		}
+	}
+	return arr
+}
+```
+
+### Rust
+
+> 源码：[1053 Previous Permutation With One Swap.rs](./1053%20Previous%20Permutation%20With%20One%20Swap.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/previous-permutation-with-one-swap/description/
+
+impl Solution {
+    pub fn prev_perm_opt1(arr: Vec<i32>) -> Vec<i32> {
+        let mut arr = arr;
+        let mut i = arr.len() - 1;
+        let mut prev = arr[i];
+
+        loop {
+            i = i.wrapping_sub(1);
+
+            if let Some(&num) = arr.get(i) {
+                if prev < num {
+                    let swap_with_candidates = &arr[i + 1..];
+                    let j = swap_with_candidates.partition_point(|&x| x < num);
+                    let swap_with_value = swap_with_candidates[j - 1];
+                    let k = swap_with_candidates[..j - 1].partition_point(|&x| x < swap_with_value);
+
+                    arr.swap(i, i + 1 + k);
+
+                    break;
+                }
+
+                prev = num;
+            } else {
+                break;
+            }
+        }
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1053](https://leetcode.cn/problems/previous-permutation-with-one-swap/description/) · [LeetCode #1053](https://leetcode.com/problems/previous-permutation-with-one-swap/description/)。

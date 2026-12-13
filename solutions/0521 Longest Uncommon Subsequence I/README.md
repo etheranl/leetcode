@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-uncommon-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uncommon-subsequence-i/description/) · [源码文件](./521%20Longest%20Uncommon%20Subsequence%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-uncommon-subsequence-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-uncommon-subsequence-i/description/) | 源码：[JavaScript](./521%20Longest%20Uncommon%20Subsequence%20I.js) · [Go](./521%20Longest%20Uncommon%20Subsequence%20I.go) · [Rust](./521%20Longest%20Uncommon%20Subsequence%20I.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[521 Longest Uncommon Subsequence I.js](./521%20Longest%20Uncommon%20Subsequence%20I.js)
 
 ```javascript
@@ -107,9 +109,44 @@ var findLUSlength = function (a, b) {
 };
 ```
 
+### Go
+
+> 源码：[521 Longest Uncommon Subsequence I.go](./521%20Longest%20Uncommon%20Subsequence%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-uncommon-subsequence-i/description/
+
+func findLUSlength(a string, b string) int {
+	if a == b {
+		return -1
+	}
+	if len(a) > len(b) {
+		return len(a)
+	}
+	return len(b)
+}
+```
+
+### Rust
+
+> 源码：[521 Longest Uncommon Subsequence I.rs](./521%20Longest%20Uncommon%20Subsequence%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-uncommon-subsequence-i/description/
+
+impl Solution {
+    pub fn find_lu_slength(a: String, b: String) -> i32 {
+        if a == b {
+            return -1;
+        }
+        a.len().max(b.len()) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #521](https://leetcode.cn/problems/longest-uncommon-subsequence-i/description/) · [LeetCode #521](https://leetcode.com/problems/longest-uncommon-subsequence-i/description/)。

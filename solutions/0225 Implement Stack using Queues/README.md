@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`设计`、`队列`
 >
-> [力扣中文题面](https://leetcode.cn/problems/implement-stack-using-queues/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-stack-using-queues/description/) · [源码文件](./225%20Implement%20Stack%20using%20Queues.js)
+> [力扣中文题面](https://leetcode.cn/problems/implement-stack-using-queues/description/) · [LeetCode 英文题面](https://leetcode.com/problems/implement-stack-using-queues/description/) | 源码：[JavaScript](./225%20Implement%20Stack%20using%20Queues.js) · [Go](./225%20Implement%20Stack%20using%20Queues.go) · [Rust](./225%20Implement%20Stack%20using%20Queues.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[225 Implement Stack using Queues.js](./225%20Implement%20Stack%20using%20Queues.js)
 
 ```javascript
@@ -154,9 +156,116 @@ MyStack.prototype.empty = function () {
 };
 ```
 
+### Go
+
+> 源码：[225 Implement Stack using Queues.go](./225%20Implement%20Stack%20using%20Queues.go)
+
+```go
+// @desc see:https://leetcode.com/problems/implement-stack-using-queues/description/
+
+type MyStack struct {
+	q1 []int
+	q2 []int
+}
+
+func Constructor() MyStack {
+	return MyStack{}
+}
+
+func (this *MyStack) Push(x int) {
+	this.q2 = append(this.q2, x)
+	for len(this.q1) > 0 {
+		this.q2 = append(this.q2, this.q1[0])
+		this.q1 = this.q1[1:]
+	}
+	this.q1, this.q2 = this.q2, this.q1
+}
+
+func (this *MyStack) Pop() int {
+	x := this.q1[0]
+	this.q1 = this.q1[1:]
+	return x
+}
+
+func (this *MyStack) Top() int {
+	return this.q1[0]
+}
+
+func (this *MyStack) Empty() bool {
+	return len(this.q1) == 0
+}
+
+/**
+ * Your MyStack object will be instantiated and called as such:
+ * obj := Constructor();
+ * obj.Push(x);
+ * param_2 := obj.Pop();
+ * param_3 := obj.Top();
+ * param_4 := obj.Empty();
+ */
+```
+
+### Rust
+
+> 源码：[225 Implement Stack using Queues.rs](./225%20Implement%20Stack%20using%20Queues.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/implement-stack-using-queues/description/
+
+use std::collections::VecDeque;
+
+struct MyStack {
+    /// There could only be two status at all time
+    /// 1. One contains N elements, the other is empty
+    /// 2. One contains N - 1 elements, the other contains exactly 1 element
+    q_1: VecDeque<i32>,
+    q_2: VecDeque<i32>,
+    // Either 1 or 2, originally begins from 1
+    index: i32,
+}
+
+impl MyStack {
+    fn new() -> Self {
+        Self {
+            q_1: VecDeque::new(),
+            q_2: VecDeque::new(),
+            index: 1,
+        }
+    }
+
+    fn move_data(&mut self) {
+        // Always move from q1 to q2
+        assert!(self.q_2.len() == 1);
+        while !self.q_1.is_empty() {
+            self.q_2.push_back(self.q_1.pop_front().unwrap());
+        }
+        let tmp = self.q_1.clone();
+        self.q_1 = self.q_2.clone();
+        self.q_2 = tmp;
+    }
+
+    fn push(&mut self, x: i32) {
+        self.q_2.push_back(x);
+        self.move_data();
+    }
+
+    fn pop(&mut self) -> i32 {
+        self.q_1.pop_front().unwrap()
+    }
+
+    fn top(&mut self) -> i32 {
+        *self.q_1.front().unwrap()
+    }
+
+    fn empty(&self) -> bool {
+        self.q_1.is_empty()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #225](https://leetcode.cn/problems/implement-stack-using-queues/description/) · [LeetCode #225](https://leetcode.com/problems/implement-stack-using-queues/description/)。

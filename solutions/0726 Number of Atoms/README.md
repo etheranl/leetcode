@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`哈希表`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-atoms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-atoms/description/) · [源码文件](./726%20Number%20of%20Atoms.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-atoms/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-atoms/description/) | 源码：[JavaScript](./726%20Number%20of%20Atoms.js) · [Go](./726%20Number%20of%20Atoms.go) · [Rust](./726%20Number%20of%20Atoms.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[726 Number of Atoms.js](./726%20Number%20of%20Atoms.js)
 
 ```javascript
@@ -163,9 +165,160 @@ var countOfAtoms = function (formula) {
 };
 ```
 
+### Go
+
+> 源码：[726 Number of Atoms.go](./726%20Number%20of%20Atoms.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-atoms/description/
+
+func countOfAtoms(formula string) string {
+	cnt := map[string]int{}
+	var stack []int
+	multiplier, freq := 1, 0
+	for i := len(formula) - 1; i >= 0; i-- {
+		c := formula[i]
+		if c >= 'a' && c <= 'z' {
+			end := i
+			i--
+			for i >= 0 && formula[i] >= 'a' && formula[i] <= 'z' {
+				i--
+			}
+			cnt[formula[i:end+1]] += max(freq, 1) * multiplier
+			freq = 0
+		} else if c >= 'A' && c <= 'Z' {
+			cnt[formula[i:i+1]] += max(freq, 1) * multiplier
+			freq = 0
+		} else if c >= '0' && c <= '9' {
+			freq = int(c - '0')
+			p := 10
+			for i-1 >= 0 && formula[i-1] >= '0' && formula[i-1] <= '9' {
+				i--
+				freq += p * int(formula[i]-'0')
+				p *= 10
+			}
+		} else if c == ')' {
+			stack = append(stack, multiplier)
+			multiplier *= max(freq, 1)
+			freq = 0
+		} else {
+			multiplier = stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+		}
+	}
+	keys := make([]string, 0, len(cnt))
+	for k := range cnt {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	ans := []byte{}
+	for _, key := range keys {
+		ans = append(ans, key...)
+		if cnt[key] > 1 {
+			ans = append(ans, strconv.Itoa(cnt[key])...)
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[726 Number of Atoms.rs](./726%20Number%20of%20Atoms.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-atoms/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn number(mut input: &[u8]) -> (u32, &[u8]) {
+        let mut result = 0;
+        let mut base = 1;
+
+        while let Some((last @ b'0'..=b'9', rest)) = input.split_last() {
+            result += u32::from(last - b'0') * base;
+            base *= 10;
+
+            input = rest;
+        }
+
+        if result == 0 {
+            result = 1;
+        }
+
+        (result, input)
+    }
+
+    fn atom(input: &[u8]) -> Option<(&[u8], &[u8])> {
+        let i = input.iter().rposition(|c| !c.is_ascii_lowercase())?;
+
+        input[i].is_ascii_uppercase().then(|| {
+            let (rest, result) = input.split_at(i);
+
+            (result, rest)
+        })
+    }
+
+    fn group<'a>(mut input: &'a [u8], factor: u32, counts: &mut HashMap<&'a [u8], u32>) -> Option<&'a [u8]> {
+        input = input.split_last().filter(|(c, _)| **c == b')')?.1;
+        input = Self::formula(input, factor, counts).unwrap();
+
+        Some(input.split_last().unwrap().1)
+    }
+
+    fn item<'a>(input: &'a [u8], factor: u32, counts: &mut HashMap<&'a [u8], u32>) -> Option<&'a [u8]> {
+        match Self::atom(input) {
+            None => Self::group(input, factor, counts),
+            Some((name, next_input)) => {
+                counts.entry(name).and_modify(|c| *c += factor).or_insert(factor);
+                Some(next_input)
+            }
+        }
+    }
+
+    fn formula<'a>(mut input: &'a [u8], factor: u32, counts: &mut HashMap<&'a [u8], u32>) -> Option<&'a [u8]> {
+        loop {
+            let (count, next_input) = Self::number(input);
+
+            if let Some(next_input) = Self::item(next_input, count * factor, counts) {
+                input = next_input;
+            } else {
+                return Some(next_input);
+            }
+        }
+    }
+
+    pub fn count_of_atoms(formula: String) -> String {
+        use std::io::Write;
+
+        let mut counts = HashMap::new();
+
+        Self::formula(formula.as_bytes(), 1, &mut counts).unwrap();
+
+        let mut counts = counts.into_iter().collect::<Vec<_>>();
+
+        counts.sort_unstable_by_key(|&(name, _)| name);
+
+        let mut result = Vec::new();
+
+        for (name, count) in counts {
+            result.extend(name);
+
+            if count > 1 {
+                write!(&mut result, "{count}").unwrap();
+            }
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #726](https://leetcode.cn/problems/number-of-atoms/description/) · [LeetCode #726](https://leetcode.com/problems/number-of-atoms/description/)。

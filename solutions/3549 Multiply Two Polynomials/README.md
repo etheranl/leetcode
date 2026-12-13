@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/multiply-two-polynomials/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multiply-two-polynomials/description/) · [源码文件](./3549%20Multiply%20Two%20Polynomials.js)
+> [力扣中文题面](https://leetcode.cn/problems/multiply-two-polynomials/description/) · [LeetCode 英文题面](https://leetcode.com/problems/multiply-two-polynomials/description/) | 源码：[JavaScript](./3549%20Multiply%20Two%20Polynomials.js) · [Go](./3549%20Multiply%20Two%20Polynomials.go) · [Rust](./3549%20Multiply%20Two%20Polynomials.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3549 Multiply Two Polynomials.js](./3549%20Multiply%20Two%20Polynomials.js)
 
 ```javascript
@@ -215,9 +217,174 @@ function fft(re, im, invert) {
 }
 ```
 
+### Go
+
+> 源码：[3549 Multiply Two Polynomials.go](./3549%20Multiply%20Two%20Polynomials.go)
+
+```go
+// @desc see:https://leetcode.com/problems/multiply-two-polynomials/description/
+
+func multiply(poly1 []int, poly2 []int) []int64 {
+	if len(poly1) == 0 || len(poly2) == 0 {
+		return []int64{}
+	}
+
+	m := len(poly1) + len(poly2) - 1
+	n := 1
+	for n < m {
+		n <<= 1
+	}
+
+	fa := make([]complex128, n)
+	fb := make([]complex128, n)
+	for i := 0; i < len(poly1); i++ {
+		fa[i] = complex(float64(poly1[i]), 0)
+	}
+	for i := 0; i < len(poly2); i++ {
+		fb[i] = complex(float64(poly2[i]), 0)
+	}
+
+	fft(fa, false)
+	fft(fb, false)
+	for i := 0; i < n; i++ {
+		fa[i] *= fb[i]
+	}
+	fft(fa, true)
+
+	res := make([]int64, m)
+	for i := 0; i < m; i++ {
+		res[i] = int64(math.Round(real(fa[i])))
+	}
+	return res
+}
+
+func fft(a []complex128, invert bool) {
+	n := len(a)
+	for i, j := 1, 0; i < n; i++ {
+		bit := n >> 1
+		for ; j&bit != 0; bit >>= 1 {
+			j ^= bit
+		}
+		j ^= bit
+		if i < j {
+			a[i], a[j] = a[j], a[i]
+		}
+	}
+
+	for length := 2; length <= n; length <<= 1 {
+		angle := 2 * math.Pi / float64(length)
+		if invert {
+			angle = -angle
+		}
+		wlen := cmplx.Rect(1, angle)
+		for i := 0; i < n; i += length {
+			w := complex(1, 0)
+			half := length >> 1
+			for j := 0; j < half; j++ {
+				u := a[i+j]
+				v := a[i+j+half] * w
+				a[i+j] = u + v
+				a[i+j+half] = u - v
+				w *= wlen
+			}
+		}
+	}
+
+	if invert {
+		for i := range a {
+			a[i] /= complex(float64(n), 0)
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3549 Multiply Two Polynomials.rs](./3549%20Multiply%20Two%20Polynomials.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/multiply-two-polynomials/description/
+
+impl Solution {
+    pub fn multiply(poly1: Vec<i32>, poly2: Vec<i32>) -> Vec<i64> {
+        if poly1.is_empty() || poly2.is_empty() {
+            return Vec::new();
+        }
+
+        fn fft(a: &mut [(f64, f64)], invert: bool) {
+            let n = a.len();
+            let mut j = 0usize;
+            for i in 1..n {
+                let mut bit = n >> 1;
+                while (j & bit) != 0 {
+                    j ^= bit;
+                    bit >>= 1;
+                }
+                j ^= bit;
+                if i < j {
+                    a.swap(i, j);
+                }
+            }
+
+            let mut len = 2usize;
+            while len <= n {
+                let mut angle = 2.0 * std::f64::consts::PI / (len as f64);
+                if invert {
+                    angle = -angle;
+                }
+                let wlen = (angle.cos(), angle.sin());
+                let half = len >> 1;
+                for i in (0..n).step_by(len) {
+                    let mut w = (1.0f64, 0.0f64);
+                    for j in 0..half {
+                        let u = a[i + j];
+                        let b = a[i + j + half];
+                        let v = (b.0 * w.0 - b.1 * w.1, b.0 * w.1 + b.1 * w.0);
+                        a[i + j] = (u.0 + v.0, u.1 + v.1);
+                        a[i + j + half] = (u.0 - v.0, u.1 - v.1);
+                        w = (w.0 * wlen.0 - w.1 * wlen.1, w.0 * wlen.1 + w.1 * wlen.0);
+                    }
+                }
+                len <<= 1;
+            }
+
+            if invert {
+                let inv_n = 1.0 / (n as f64);
+                for c in a.iter_mut() {
+                    c.0 *= inv_n;
+                    c.1 *= inv_n;
+                }
+            }
+        }
+
+        let m = poly1.len() + poly2.len() - 1;
+        let n = m.next_power_of_two();
+        let mut fa = vec![(0.0f64, 0.0f64); n];
+        let mut fb = vec![(0.0f64, 0.0f64); n];
+        for (i, &x) in poly1.iter().enumerate() {
+            fa[i].0 = x as f64;
+        }
+        for (i, &x) in poly2.iter().enumerate() {
+            fb[i].0 = x as f64;
+        }
+
+        fft(&mut fa, false);
+        fft(&mut fb, false);
+        for i in 0..n {
+            let (ar, ai) = fa[i];
+            let (br, bi) = fb[i];
+            fa[i] = (ar * br - ai * bi, ar * bi + ai * br);
+        }
+        fft(&mut fa, true);
+
+        (0..m).map(|i| fa[i].0.round() as i64).collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3549](https://leetcode.cn/problems/multiply-two-polynomials/description/) · [LeetCode #3549](https://leetcode.com/problems/multiply-two-polynomials/description/)。

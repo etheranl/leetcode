@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`数学`、`最大公约数`、`欧几里得算法`、`扩展欧几里得算法`、`裴蜀定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/water-and-jug-problem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/water-and-jug-problem/description/) · [源码文件](./365%20Water%20and%20Jug%20Problem.js)
+> [力扣中文题面](https://leetcode.cn/problems/water-and-jug-problem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/water-and-jug-problem/description/) | 源码：[JavaScript](./365%20Water%20and%20Jug%20Problem.js) · [Go](./365%20Water%20and%20Jug%20Problem.go) · [Rust](./365%20Water%20and%20Jug%20Problem.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[365 Water and Jug Problem.js](./365%20Water%20and%20Jug%20Problem.js)
 
 ```javascript
@@ -140,9 +142,66 @@ var canMeasureWater = function (x, y, target) {
 };
 ```
 
+### Go
+
+> 源码：[365 Water and Jug Problem.go](./365%20Water%20and%20Jug%20Problem.go)
+
+```go
+// @desc see:https://leetcode.com/problems/water-and-jug-problem/description/
+
+func canMeasureWater(x int, y int, z int) bool {
+	type pair struct{ x, y int }
+	vis := map[pair]bool{}
+	var dfs func(int, int) bool
+	dfs = func(i, j int) bool {
+		st := pair{i, j}
+		if vis[st] {
+			return false
+		}
+		vis[st] = true
+		if i == z || j == z || i+j == z {
+			return true
+		}
+		if dfs(x, j) || dfs(i, y) || dfs(0, j) || dfs(i, 0) {
+			return true
+		}
+		a := min(i, y-j)
+		b := min(j, x-i)
+		return dfs(i-a, j+a) || dfs(i+b, j-b)
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[365 Water and Jug Problem.rs](./365%20Water%20and%20Jug%20Problem.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/water-and-jug-problem/description/
+
+impl Solution {
+    fn gcd(mut x: i32, mut y: i32) -> i32 {
+        while y != 0 {
+            let next_y = x % y;
+
+            x = y;
+            y = next_y;
+        }
+
+        x
+    }
+
+    pub fn can_measure_water(x: i32, y: i32, z: i32) -> bool {
+        z == 0 || (z <= x + y && z % Self::gcd(x, y) == 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #365](https://leetcode.cn/problems/water-and-jug-problem/description/) · [LeetCode #365](https://leetcode.com/problems/water-and-jug-problem/description/)。

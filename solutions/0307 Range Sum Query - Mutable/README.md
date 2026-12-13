@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`树状数组`、`线段树`、`数组`、`分治`
 >
-> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-mutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-mutable/description/) · [源码文件](./307%20Range%20Sum%20Query%20-%20Mutable.js)
+> [力扣中文题面](https://leetcode.cn/problems/range-sum-query-mutable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/range-sum-query-mutable/description/) | 源码：[JavaScript](./307%20Range%20Sum%20Query%20-%20Mutable.js) · [Go](./307%20Range%20Sum%20Query%20-%20Mutable.go) · [Rust](./307%20Range%20Sum%20Query%20-%20Mutable.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[307 Range Sum Query - Mutable.js](./307%20Range%20Sum%20Query%20-%20Mutable.js)
 
 ```javascript
@@ -149,9 +151,121 @@ NumArray.prototype.sumRange = function (left, right) {
 };
 ```
 
+### Go
+
+> 源码：[307 Range Sum Query - Mutable.go](./307%20Range%20Sum%20Query%20-%20Mutable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/range-sum-query-mutable/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (t *BinaryIndexedTree) update(x, delta int) {
+	for ; x <= t.n; x += x & -x {
+		t.c[x] += delta
+	}
+}
+
+func (t *BinaryIndexedTree) query(x int) (s int) {
+	for ; x > 0; x -= x & -x {
+		s += t.c[x]
+	}
+	return s
+}
+
+type NumArray struct {
+	tree *BinaryIndexedTree
+}
+
+func Constructor(nums []int) NumArray {
+	tree := newBinaryIndexedTree(len(nums))
+	for i, v := range nums {
+		tree.update(i+1, v)
+	}
+	return NumArray{tree}
+}
+
+func (t *NumArray) Update(index int, val int) {
+	prev := t.SumRange(index, index)
+	t.tree.update(index+1, val-prev)
+}
+
+func (t *NumArray) SumRange(left int, right int) int {
+	return t.tree.query(right+1) - t.tree.query(left)
+}
+
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * obj := Constructor(nums);
+ * obj.Update(index,val);
+ * param_2 := obj.SumRange(left,right);
+ */
+```
+
+### Rust
+
+> 源码：[307 Range Sum Query - Mutable.rs](./307%20Range%20Sum%20Query%20-%20Mutable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/range-sum-query-mutable/description/
+
+pub struct NumArray {
+    tree: Box<[i32]>,
+}
+
+impl NumArray {
+    fn new(nums: Vec<i32>) -> Self {
+        Self {
+            tree: (0..nums.len()).map(|i| nums[i & (i + 1)..=i].iter().sum()).collect(),
+        }
+    }
+
+    fn prefix_sum(tree: &[i32], mut length: usize) -> i32 {
+        let mut result = 0;
+
+        while let Some(value) = tree.get(length.wrapping_sub(1)) {
+            result += value;
+            length &= length - 1;
+        }
+
+        result
+    }
+
+    fn update(&mut self, index: i32, val: i32) {
+        let tree = self.tree.as_mut();
+        let mut index = index as usize;
+        let old_val = Self::prefix_sum(tree, index + 1) - Self::prefix_sum(tree, index);
+        let diff = val - old_val;
+
+        tree[index] += diff;
+        index |= index + 1;
+
+        while let Some(value) = tree.get_mut(index) {
+            *value += diff;
+            index |= index + 1;
+        }
+    }
+
+    fn sum_range(&self, i: i32, j: i32) -> i32 {
+        let tree = self.tree.as_ref();
+
+        Self::prefix_sum(tree, j as usize + 1) - Self::prefix_sum(tree, i as _)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #307](https://leetcode.cn/problems/range-sum-query-mutable/description/) · [LeetCode #307](https://leetcode.com/problems/range-sum-query-mutable/description/)。

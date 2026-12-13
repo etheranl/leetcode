@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/choose-k-elements-with-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-k-elements-with-maximum-sum/description/) · [源码文件](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/choose-k-elements-with-maximum-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/choose-k-elements-with-maximum-sum/description/) | 源码：[JavaScript](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.js) · [Go](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.go) · [Rust](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3478 Choose K Elements With Maximum Sum.js](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.js)
 
 ```javascript
@@ -204,9 +206,94 @@ class _PQ {
 }
 ```
 
+### Go
+
+> 源码：[3478 Choose K Elements With Maximum Sum.go](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/choose-k-elements-with-maximum-sum/description/
+
+func findMaxSum(nums1 []int, nums2 []int, k int) []int64 {
+	n := len(nums1)
+	arr := make([][2]int, n)
+	for i, x := range nums1 {
+		arr[i] = [2]int{x, i}
+	}
+	ans := make([]int64, n)
+	sort.Slice(arr, func(i, j int) bool { return arr[i][0] < arr[j][0] })
+	pq := hp{}
+	var s int64
+	j := 0
+	for h, e := range arr {
+		x, i := e[0], e[1]
+		for j < h && arr[j][0] < x {
+			y := nums2[arr[j][1]]
+			heap.Push(&pq, y)
+			s += int64(y)
+			if pq.Len() > k {
+				s -= int64(heap.Pop(&pq).(int))
+			}
+			j++
+		}
+		ans[i] = s
+	}
+	return ans
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] < h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+```
+
+### Rust
+
+> 源码：[3478 Choose K Elements With Maximum Sum.rs](./3478%20Choose%20K%20Elements%20With%20Maximum%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/choose-k-elements-with-maximum-sum/description/
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn find_max_sum(nums1: Vec<i32>, nums2: Vec<i32>, k: i32) -> Vec<i64> {
+        let n = nums1.len();
+        let k = k as usize;
+        let mut arr: Vec<(i32, usize)> = nums1.iter().enumerate().map(|(i, &x)| (x, i)).collect();
+        arr.sort_unstable_by_key(|&(x, _)| x);
+
+        let mut ans = vec![0i64; n];
+        let mut pq: BinaryHeap<Reverse<i32>> = BinaryHeap::new();
+        let mut s = 0i64;
+        let mut j = 0usize;
+
+        for (h, &(x, i)) in arr.iter().enumerate() {
+            while j < h && arr[j].0 < x {
+                let y = nums2[arr[j].1];
+                pq.push(Reverse(y));
+                s += y as i64;
+                if pq.len() > k {
+                    s -= pq.pop().unwrap().0 as i64;
+                }
+                j += 1;
+            }
+            ans[i] = s;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3478](https://leetcode.cn/problems/choose-k-elements-with-maximum-sum/description/) · [LeetCode #3478](https://leetcode.com/problems/choose-k-elements-with-maximum-sum/description/)。

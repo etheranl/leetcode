@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-postorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-postorder-traversal/description/) · [源码文件](./590%20N-ary%20Tree%20Postorder%20Traversal.js)
+> [力扣中文题面](https://leetcode.cn/problems/n-ary-tree-postorder-traversal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/n-ary-tree-postorder-traversal/description/) | 源码：[JavaScript](./590%20N-ary%20Tree%20Postorder%20Traversal.js) · [Go](./590%20N-ary%20Tree%20Postorder%20Traversal.go)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[590 N-ary Tree Postorder Traversal.js](./590%20N-ary%20Tree%20Postorder%20Traversal.js)
 
 ```javascript
@@ -116,9 +118,40 @@ var postorder = function (root) {
 };
 ```
 
+### Go
+
+> 源码：[590 N-ary Tree Postorder Traversal.go](./590%20N-ary%20Tree%20Postorder%20Traversal.go)
+
+```go
+// @desc see:https://leetcode.com/problems/n-ary-tree-postorder-traversal/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+func postorder(root *Node) (ans []int) {
+	var dfs func(*Node)
+	dfs = func(root *Node) {
+		if root == nil {
+			return
+		}
+		for _, child := range root.Children {
+			dfs(child)
+		}
+		ans = append(ans, root.Val)
+	}
+	dfs(root)
+	return
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #590](https://leetcode.cn/problems/n-ary-tree-postorder-traversal/description/) · [LeetCode #590](https://leetcode.com/problems/n-ary-tree-postorder-traversal/description/)。

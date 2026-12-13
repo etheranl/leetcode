@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-of-operating-a-centennial-wheel/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/description/) · [源码文件](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-profit-of-operating-a-centennial-wheel/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/description/) | 源码：[JavaScript](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.js) · [Go](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.go) · [Rust](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1599 Maximum Profit of Operating a Centennial Wheel.js](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.js)
 
 ```javascript
@@ -151,9 +153,74 @@ function minOperationsMaxProfit(customers, boardingCost, runningCost) {
 }
 ```
 
+### Go
+
+> 源码：[1599 Maximum Profit of Operating a Centennial Wheel.go](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/description/
+
+func minOperationsMaxProfit(customers []int, boardingCost int, runningCost int) int {
+	ans := -1
+	t, mx := 0, 0
+	wait, i := 0, 0
+	for wait > 0 || i < len(customers) {
+		if i < len(customers) {
+			wait += customers[i]
+		}
+		up := min(4, wait)
+		wait -= up
+		t += up*boardingCost - runningCost
+		i++
+		if t > mx {
+			mx = t
+			ans = i
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1599 Maximum Profit of Operating a Centennial Wheel.rs](./1599%20Maximum%20Profit%20of%20Operating%20a%20Centennial%20Wheel.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/description/
+
+impl Solution {
+    pub fn min_operations_max_profit(
+        customers: Vec<i32>,
+        boarding_cost: i32,
+        running_cost: i32,
+    ) -> i32 {
+        let mut ans = -1;
+        let mut mx = 0;
+        let mut t = 0;
+        let mut wait = 0;
+        let mut i = 0;
+
+        while wait > 0 || i < customers.len() {
+            wait += if i < customers.len() { customers[i] } else { 0 };
+            let up = std::cmp::min(4, wait);
+            wait -= up;
+            i += 1;
+            t += up * boarding_cost - running_cost;
+
+            if t > mx {
+                mx = t;
+                ans = i as i32;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1599](https://leetcode.cn/problems/maximum-profit-of-operating-a-centennial-wheel/description/) · [LeetCode #1599](https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/description/)。

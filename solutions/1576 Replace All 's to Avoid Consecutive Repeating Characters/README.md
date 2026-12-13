@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/) · [源码文件](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/) | 源码：[JavaScript](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.js) · [Go](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.go) · [Rust](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.rs)
 
 ## 题目描述
 
@@ -84,6 +84,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1576 Replace All 's to Avoid Consecutive Repeating Characters.js](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.js)
 
 ```javascript
@@ -113,9 +115,76 @@ function modifyString(s) {
 }
 ```
 
+### Go
+
+> 源码：[1576 Replace All 's to Avoid Consecutive Repeating Characters.go](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/
+
+func modifyString(s string) string {
+	n := len(s)
+	cs := []byte(s)
+	for i := range s {
+		if cs[i] == '?' {
+			for c := byte('a'); c <= byte('c'); c++ {
+				if (i > 0 && cs[i-1] == c) || (i+1 < n && cs[i+1] == c) {
+					continue
+				}
+				cs[i] = c
+				break
+			}
+		}
+	}
+	return string(cs)
+}
+```
+
+### Rust
+
+> 源码：[1576 Replace All 's to Avoid Consecutive Repeating Characters.rs](./1576%20Replace%20All%20's%20to%20Avoid%20Consecutive%20Repeating%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/
+
+impl Solution {
+    pub fn modify_string(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut iter = s.iter_mut();
+        let mut left = 0;
+        let mut middle = iter.next().unwrap();
+
+        for right in iter {
+            if *middle == b'?' {
+                *middle = b'a'
+                    + if *right == b'?' {
+                        u8::from(left == b'a')
+                    } else {
+                        match left {
+                            b'a' => 1 + u8::from(*right == b'b'),
+                            b'b' => u8::from(*right == b'a') * 2,
+                            _ => u8::from(*right == b'a'),
+                        }
+                    };
+            }
+
+            left = *middle;
+            middle = right;
+        }
+
+        if *middle == b'?' {
+            *middle = b'a' + u8::from(left == b'a');
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1576](https://leetcode.cn/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/) · [LeetCode #1576](https://leetcode.com/problems/replace-all-s-to-avoid-consecutive-repeating-characters/description/)。

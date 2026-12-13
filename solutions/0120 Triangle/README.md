@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/triangle/description/) · [源码文件](./120%20Triangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/triangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/triangle/description/) | 源码：[JavaScript](./120%20Triangle.js) · [Go](./120%20Triangle.go) · [Rust](./120%20Triangle.rs)
 
 ## 题目描述
 
@@ -102,6 +102,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[120 Triangle.js](./120%20Triangle.js)
 
 ```javascript
@@ -122,9 +124,52 @@ var minimumTotal = function (triangle) {
 };
 ```
 
+### Go
+
+> 源码：[120 Triangle.go](./120%20Triangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/triangle/description/
+
+func minimumTotal(triangle [][]int) int {
+	n := len(triangle)
+	f := make([][]int, n+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	for i := n - 1; i >= 0; i-- {
+		for j := 0; j <= i; j++ {
+			f[i][j] = min(f[i+1][j], f[i+1][j+1]) + triangle[i][j]
+		}
+	}
+	return f[0][0]
+}
+```
+
+### Rust
+
+> 源码：[120 Triangle.rs](./120%20Triangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/triangle/description/
+
+impl Solution {
+    pub fn minimum_total(triangle: Vec<Vec<i32>>) -> i32 {
+        let n = triangle.len();
+        let mut f = vec![vec![0; n + 1]; n + 1];
+        for i in (0..n).rev() {
+            for j in 0..=i {
+                f[i][j] = f[i + 1][j].min(f[i + 1][j + 1]) + triangle[i][j];
+            }
+        }
+        f[0][0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #120](https://leetcode.cn/problems/triangle/description/) · [LeetCode #120](https://leetcode.com/problems/triangle/description/)。

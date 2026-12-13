@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`数学`、`动态规划`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/unique-binary-search-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-binary-search-trees/description/) · [源码文件](./96%20Unique%20Binary%20Search%20Trees.js)
+> [力扣中文题面](https://leetcode.cn/problems/unique-binary-search-trees/description/) · [LeetCode 英文题面](https://leetcode.com/problems/unique-binary-search-trees/description/) | 源码：[JavaScript](./96%20Unique%20Binary%20Search%20Trees.js) · [Go](./96%20Unique%20Binary%20Search%20Trees.go) · [Rust](./96%20Unique%20Binary%20Search%20Trees.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[96 Unique Binary Search Trees.js](./96%20Unique%20Binary%20Search%20Trees.js)
 
 ```javascript
@@ -100,9 +102,50 @@ var numTrees = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[96 Unique Binary Search Trees.go](./96%20Unique%20Binary%20Search%20Trees.go)
+
+```go
+// @desc see:https://leetcode.com/problems/unique-binary-search-trees/description/
+
+func numTrees(n int) int {
+	f := make([]int, n+1)
+	f[0] = 1
+	for i := 1; i <= n; i++ {
+		for j := 0; j < i; j++ {
+			f[i] += f[j] * f[i-j-1]
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[96 Unique Binary Search Trees.rs](./96%20Unique%20Binary%20Search%20Trees.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/unique-binary-search-trees/description/
+
+impl Solution {
+    pub fn num_trees(n: i32) -> i32 {
+        let n = n as usize;
+        let mut f = vec![0; n + 1];
+        f[0] = 1;
+        for i in 1..=n {
+            for j in 0..i {
+                f[i] += f[j] * f[i - j - 1];
+            }
+        }
+        f[n] as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #96](https://leetcode.cn/problems/unique-binary-search-trees/description/) · [LeetCode #96](https://leetcode.com/problems/unique-binary-search-trees/description/)。

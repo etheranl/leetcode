@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/the-latest-time-to-catch-a-bus/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-latest-time-to-catch-a-bus/description/) · [源码文件](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.js)
+> [力扣中文题面](https://leetcode.cn/problems/the-latest-time-to-catch-a-bus/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-latest-time-to-catch-a-bus/description/) | 源码：[JavaScript](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.js) · [Go](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.go) · [Rust](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2332 The Latest Time to Catch a Bus.js](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.js)
 
 ```javascript
@@ -140,9 +142,111 @@ var latestTimeCatchTheBus = function (buses, passengers, capacity) {
 };
 ```
 
+### Go
+
+> 源码：[2332 The Latest Time to Catch a Bus.go](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.go)
+
+```go
+// @desc see:https://leetcode.com/problems/the-latest-time-to-catch-a-bus/description/
+
+func latestTimeCatchTheBus(buses []int, passengers []int, capacity int) int {
+	sort.Ints(buses)
+	sort.Ints(passengers)
+	j, c := 0, 0
+	for _, t := range buses {
+		c = capacity
+		for c > 0 && j < len(passengers) && passengers[j] <= t {
+			j++
+			c--
+		}
+	}
+	j--
+	ans := buses[len(buses)-1]
+	if c == 0 {
+		ans = passengers[j]
+	}
+	for j >= 0 && ans == passengers[j] {
+		ans--
+		j--
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2332 The Latest Time to Catch a Bus.rs](./2332%20The%20Latest%20Time%20to%20Catch%20a%20Bus.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/the-latest-time-to-catch-a-bus/description/
+
+impl Solution {
+    fn helper(buses: &[u32], passengers: &[u32], capacity: u32) -> u32 {
+        let mut buses_iter = buses.iter().copied();
+        let mut passengers_iter = passengers.iter().copied();
+        let mut prev_passenger = 0;
+        let mut result = 0;
+
+        'outer: while let Some(mut bus) = buses_iter.next() {
+            let mut available = capacity;
+
+            loop {
+                if let Some(passenger) = passengers_iter.next() {
+                    while bus < passenger {
+                        if let Some(next_bus) = buses_iter.next() {
+                            bus = next_bus;
+                            available = capacity;
+                        } else {
+                            if prev_passenger != bus {
+                                result = bus;
+                            }
+
+                            break 'outer;
+                        }
+                    }
+
+                    available -= 1;
+
+                    if prev_passenger != passenger - 1 {
+                        result = passenger - 1;
+                    }
+
+                    prev_passenger = passenger;
+
+                    if available == 0 {
+                        continue 'outer;
+                    }
+                } else {
+                    if let Some(last) = buses_iter.last() {
+                        result = last;
+                    } else if prev_passenger != bus {
+                        result = bus;
+                    }
+
+                    break 'outer;
+                }
+            }
+        }
+
+        result
+    }
+
+    pub fn latest_time_catch_the_bus(buses: Vec<i32>, passengers: Vec<i32>, capacity: i32) -> i32 {
+        let mut buses = buses.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut passengers = passengers.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        buses.sort_unstable();
+        passengers.sort_unstable();
+
+        Self::helper(&buses, &passengers, capacity.cast_unsigned()) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2332](https://leetcode.cn/problems/the-latest-time-to-catch-a-bus/description/) · [LeetCode #2332](https://leetcode.com/problems/the-latest-time-to-catch-a-bus/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`字符串`、`回溯`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/iterator-for-combination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/iterator-for-combination/description/) · [源码文件](./1286%20Iterator%20for%20Combination.js)
+> [力扣中文题面](https://leetcode.cn/problems/iterator-for-combination/description/) · [LeetCode 英文题面](https://leetcode.com/problems/iterator-for-combination/description/) | 源码：[JavaScript](./1286%20Iterator%20for%20Combination.js) · [Go](./1286%20Iterator%20for%20Combination.go) · [Rust](./1286%20Iterator%20for%20Combination.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1286 Iterator for Combination.js](./1286%20Iterator%20for%20Combination.js)
 
 ```javascript
@@ -125,10 +127,129 @@ CombinationIterator.prototype.hasNext = function() {
 };
 ```
 
+### Go
+
+> 源码：[1286 Iterator for Combination.go](./1286%20Iterator%20for%20Combination.go)
+
+```go
+// @desc see:https://leetcode.com/problems/iterator-for-combination/description/
+
+type CombinationIterator struct {
+	cs  []string
+	idx int
+}
+
+func Constructor(characters string, combinationLength int) CombinationIterator {
+	t := []byte{}
+	n := len(characters)
+	cs := []string{}
+	var dfs func(int)
+	dfs = func(i int) {
+		if len(t) == combinationLength {
+			cs = append(cs, string(t))
+			return
+		}
+		if i == n {
+			return
+		}
+		t = append(t, characters[i])
+		dfs(i + 1)
+		t = t[:len(t)-1]
+		dfs(i + 1)
+	}
+	dfs(0)
+	return CombinationIterator{cs, 0}
+}
+
+func (this *CombinationIterator) Next() string {
+	ans := this.cs[this.idx]
+	this.idx++
+	return ans
+}
+
+func (this *CombinationIterator) HasNext() bool {
+	return this.idx < len(this.cs)
+}
+
+/**
+ * Your CombinationIterator object will be instantiated and called as such:
+ * obj := Constructor(characters, combinationLength);
+ * param_1 := obj.Next();
+ * param_2 := obj.HasNext();
+ */
+```
+
+### Rust
+
+> 源码：[1286 Iterator for Combination.rs](./1286%20Iterator%20for%20Combination.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/iterator-for-combination/description/
+
+pub struct CombinationIterator {
+    characters: Box<[u8]>,
+    buffer: Box<[u8]>,
+    i: usize,
+}
+
+impl CombinationIterator {
+    fn new(characters: String, combination_length: i32) -> Self {
+        let combination_length = combination_length as usize;
+        let mut buffer = (0..combination_length as u8).collect::<Box<_>>();
+
+        *buffer.last_mut().unwrap() = combination_length.wrapping_sub(2) as _;
+
+        Self {
+            characters: characters.into_bytes().into_boxed_slice(),
+            buffer,
+            i: combination_length - 1,
+        }
+    }
+
+    fn next(&mut self) -> String {
+        let characters = self.characters.as_ref();
+        let buffer = self.buffer.as_mut();
+        let i = &mut self.i;
+        let max_first = (characters.len() - buffer.len()) as u8;
+
+        loop {
+            let value = &mut buffer[*i];
+
+            if *value == max_first + *i as u8 {
+                *i -= 1;
+            } else {
+                *value = value.wrapping_add(1);
+
+                let mut prev = *value;
+
+                for target in &mut buffer[*i + 1..] {
+                    prev += 1;
+                    *target = prev;
+                }
+
+                *i = buffer.len() - 1;
+
+                break;
+            }
+        }
+
+        self.buffer
+            .iter()
+            .map(|&i| char::from(self.characters[usize::from(i)]))
+            .collect()
+    }
+
+    fn has_next(&self) -> bool {
+        self.buffer[0] != (self.characters.len() - self.buffer.len()) as u8
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1286](https://leetcode.cn/problems/iterator-for-combination/description/) · [LeetCode #1286](https://leetcode.com/problems/iterator-for-combination/description/)。

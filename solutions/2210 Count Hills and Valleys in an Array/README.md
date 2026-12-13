@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-hills-and-valleys-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-hills-and-valleys-in-an-array/description/) · [源码文件](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-hills-and-valleys-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-hills-and-valleys-in-an-array/description/) | 源码：[JavaScript](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.js) · [Go](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.go) · [Rust](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2210 Count Hills and Valleys in an Array.js](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.js)
 
 ```javascript
@@ -138,9 +140,64 @@ function countHillValley(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2210 Count Hills and Valleys in an Array.go](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-hills-and-valleys-in-an-array/description/
+
+func countHillValley(nums []int) int {
+	ans := 0
+	for i, j := 1, 0; i < len(nums)-1; i++ {
+		if nums[i] == nums[i+1] {
+			continue
+		}
+		if nums[i] > nums[j] && nums[i] > nums[i+1] {
+			ans++
+		}
+		if nums[i] < nums[j] && nums[i] < nums[i+1] {
+			ans++
+		}
+		j = i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2210 Count Hills and Valleys in an Array.rs](./2210%20Count%20Hills%20and%20Valleys%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-hills-and-valleys-in-an-array/description/
+
+impl Solution {
+    pub fn count_hill_valley(nums: Vec<i32>) -> i32 {
+        let mut ans = 0;
+        let mut j = 0;
+
+        for i in 1..nums.len() - 1 {
+            if nums[i] == nums[i + 1] {
+                continue;
+            }
+            if nums[i] > nums[j] && nums[i] > nums[i + 1] {
+                ans += 1;
+            }
+            if nums[i] < nums[j] && nums[i] < nums[i + 1] {
+                ans += 1;
+            }
+            j = i;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2210](https://leetcode.cn/problems/count-hills-and-valleys-in-an-array/description/) · [LeetCode #2210](https://leetcode.com/problems/count-hills-and-valleys-in-an-array/description/)。

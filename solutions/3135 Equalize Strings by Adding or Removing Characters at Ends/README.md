@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`、`动态规划`、`滑动窗口`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/) · [源码文件](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.js)
+> [力扣中文题面](https://leetcode.cn/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/) | 源码：[JavaScript](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.js) · [Go](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.go) · [Rust](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.rs)
 
 ## 题目描述
 
@@ -164,6 +164,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3135 Equalize Strings by Adding or Removing Characters at Ends.js](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.js)
 
 ```javascript
@@ -190,9 +192,65 @@ function minOperations(initial, target) {
 }
 ```
 
+### Go
+
+> 源码：[3135 Equalize Strings by Adding or Removing Characters at Ends.go](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.go)
+
+```go
+// @desc see:https://leetcode.com/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/
+
+func minOperations(initial string, target string) int {
+	m, n := len(initial), len(target)
+	f := make([][]int, m+1)
+	for i := range f {
+		f[i] = make([]int, n+1)
+	}
+	mx := 0
+	for i, a := range initial {
+		for j, b := range target {
+			if a == b {
+				f[i+1][j+1] = f[i][j] + 1
+				mx = max(mx, f[i+1][j+1])
+			}
+		}
+	}
+	return m + n - 2*mx
+}
+```
+
+### Rust
+
+> 源码：[3135 Equalize Strings by Adding or Removing Characters at Ends.rs](./3135%20Equalize%20Strings%20by%20Adding%20or%20Removing%20Characters%20at%20Ends.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/
+
+impl Solution {
+    pub fn min_operations(initial: String, target: String) -> i32 {
+        let a = initial.as_bytes();
+        let b = target.as_bytes();
+        let (m, n) = (a.len(), b.len());
+        let mut f = vec![0usize; n + 1];
+        let mut mx = 0usize;
+
+        for &ca in a {
+            for j in (0..n).rev() {
+                if ca == b[j] {
+                    f[j + 1] = f[j] + 1;
+                    mx = mx.max(f[j + 1]);
+                } else {
+                    f[j + 1] = 0;
+                }
+            }
+        }
+        (m + n - 2 * mx) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3135](https://leetcode.cn/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/) · [LeetCode #3135](https://leetcode.com/problems/equalize-strings-by-adding-or-removing-characters-at-ends/description/)。

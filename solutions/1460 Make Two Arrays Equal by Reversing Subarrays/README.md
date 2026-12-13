@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-two-arrays-equal-by-reversing-subarrays/description/) · [源码文件](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.js)
+> [力扣中文题面](https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/make-two-arrays-equal-by-reversing-subarrays/description/) | 源码：[JavaScript](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.js) · [Go](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.go) · [Rust](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1460 Make Two Arrays Equal by Reversing Subarrays.js](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.js)
 
 ```javascript
@@ -111,9 +113,39 @@ function canBeEqual(target, arr) {
 }
 ```
 
+### Go
+
+> 源码：[1460 Make Two Arrays Equal by Reversing Subarrays.go](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.go)
+
+```go
+// @desc see:https://leetcode.com/problems/make-two-arrays-equal-by-reversing-subarrays/description/
+
+func canBeEqual(target []int, arr []int) bool {
+	sort.Ints(target)
+	sort.Ints(arr)
+	return reflect.DeepEqual(target, arr)
+}
+```
+
+### Rust
+
+> 源码：[1460 Make Two Arrays Equal by Reversing Subarrays.rs](./1460%20Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/make-two-arrays-equal-by-reversing-subarrays/description/
+
+impl Solution {
+    pub fn can_be_equal(mut target: Vec<i32>, mut arr: Vec<i32>) -> bool {
+        target.sort();
+        arr.sort();
+        target == arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1460](https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/description/) · [LeetCode #1460](https://leetcode.com/problems/make-two-arrays-equal-by-reversing-subarrays/description/)。

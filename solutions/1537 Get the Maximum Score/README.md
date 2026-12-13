@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`双指针`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/get-the-maximum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-the-maximum-score/description/) · [源码文件](./1537%20Get%20the%20Maximum%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/get-the-maximum-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/get-the-maximum-score/description/) | 源码：[JavaScript](./1537%20Get%20the%20Maximum%20Score.js) · [Go](./1537%20Get%20the%20Maximum%20Score.go) · [Rust](./1537%20Get%20the%20Maximum%20Score.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1537 Get the Maximum Score.js](./1537%20Get%20the%20Maximum%20Score.js)
 
 ```javascript
@@ -142,9 +144,122 @@ function maxSum(nums1, nums2) {
 }
 ```
 
+### Go
+
+> 源码：[1537 Get the Maximum Score.go](./1537%20Get%20the%20Maximum%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/get-the-maximum-score/description/
+
+func maxSum(nums1 []int, nums2 []int) int {
+	const mod int = 1e9 + 7
+	m, n := len(nums1), len(nums2)
+	i, j := 0, 0
+	f, g := 0, 0
+	for i < m || j < n {
+		if i == m {
+			g += nums2[j]
+			j++
+		} else if j == n {
+			f += nums1[i]
+			i++
+		} else if nums1[i] < nums2[j] {
+			f += nums1[i]
+			i++
+		} else if nums1[i] > nums2[j] {
+			g += nums2[j]
+			j++
+		} else {
+			f = max(f, g) + nums1[i]
+			g = f
+			i++
+			j++
+		}
+	}
+	return max(f, g) % mod
+}
+```
+
+### Rust
+
+> 源码：[1537 Get the Maximum Score.rs](./1537%20Get%20the%20Maximum%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/get-the-maximum-score/description/
+
+use std::cmp::Ordering;
+use std::mem;
+
+impl Solution {
+    fn make_iter(nums: &[i32]) -> impl Iterator<Item = u32> + '_ {
+        nums.iter().copied().map(i32::cast_unsigned)
+    }
+
+    pub fn max_sum(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let mut left_iter = Self::make_iter(&nums1);
+        let mut right_iter = Self::make_iter(&nums2);
+        let mut left_sum: u64;
+        let mut right_sum: u64;
+        let mut result = 0_u64;
+
+        // Both unknown.
+
+        'outer: loop {
+            left_sum = 0;
+            right_sum = 0;
+
+            if let Some(mut left) = left_iter.next() {
+                left_sum += u64::from(left);
+
+                // Has left.
+
+                for right in right_iter.by_ref() {
+                    right_sum += u64::from(right);
+
+                    // Has left and right.
+
+                    loop {
+                        match left.cmp(&right) {
+                            Ordering::Less => {
+                                // Has right.
+
+                                if let Some(new_left) = left_iter.next() {
+                                    left = new_left;
+                                    left_sum += u64::from(new_left);
+                                } else {
+                                    break 'outer;
+                                }
+                            }
+                            Ordering::Equal => {
+                                result += left_sum.max(right_sum);
+
+                                continue 'outer;
+                            }
+                            Ordering::Greater => break,
+                        }
+                    }
+                }
+
+                mem::swap(&mut left_sum, &mut right_sum);
+                right_iter = left_iter;
+            }
+
+            break;
+        }
+
+        for num in right_iter {
+            right_sum += u64::from(num);
+        }
+
+        ((result + left_sum.max(right_sum)) % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1537](https://leetcode.cn/problems/get-the-maximum-score/description/) · [LeetCode #1537](https://leetcode.com/problems/get-the-maximum-score/description/)。

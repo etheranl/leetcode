@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`字符串`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-rounding-error-to-meet-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-rounding-error-to-meet-target/description/) · [源码文件](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-rounding-error-to-meet-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-rounding-error-to-meet-target/description/) | 源码：[JavaScript](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.js) · [Go](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.go) · [Rust](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1058 Minimize Rounding Error to Meet Target.js](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.js)
 
 ```javascript
@@ -141,10 +143,86 @@ var minimizeError = function(prices, target) {
 };
 ```
 
+### Go
+
+> 源码：[1058 Minimize Rounding Error to Meet Target.go](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-rounding-error-to-meet-target/description/
+
+func minimizeError(prices []string, target int) string {
+	arr := []float64{}
+	mi := 0
+	for _, p := range prices {
+		price, _ := strconv.ParseFloat(p, 64)
+		mi += int(math.Floor(price))
+		d := price - float64(math.Floor(price))
+		if d > 0 {
+			arr = append(arr, d)
+		}
+	}
+	if target < mi || target > mi+len(arr) {
+		return "-1"
+	}
+	d := target - mi
+	sort.Float64s(arr)
+	ans := float64(d)
+	for i := 0; i < d; i++ {
+		ans -= arr[len(arr)-i-1]
+	}
+	for i := d; i < len(arr); i++ {
+		ans += arr[len(arr)-i-1]
+	}
+	return fmt.Sprintf("%.3f", ans)
+}
+```
+
+### Rust
+
+> 源码：[1058 Minimize Rounding Error to Meet Target.rs](./1058%20Minimize%20Rounding%20Error%20to%20Meet%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-rounding-error-to-meet-target/description/
+
+impl Solution {
+    pub fn minimize_error(prices: Vec<String>, target: i32) -> String {
+        let prices: Vec<f64> = prices
+            .into_iter()
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect();
+        let floor: i32 = prices.iter().map(|x| x.floor() as i32).sum();
+        let ceil: i32 = prices.iter().map(|x| x.ceil() as i32).sum();
+        let n = prices.len();
+        if target < floor || target > ceil {
+            return "-1".to_string();
+        }
+        let m = (target - floor) as usize;
+        let mut diff = vec![];
+        for i in 0..n {
+            if prices[i].floor() as i32 != prices[i].ceil() as i32 {
+                diff.push(prices[i].ceil() as f64 - prices[i]);
+            }
+        }
+        let mut sum = 0.0;
+        diff.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        for i in 0..diff.len() {
+            if i < m {
+                sum += diff[i];
+            } else {
+                sum += 1.0 - diff[i];
+            }
+        }
+
+        format!("{:.3}", sum)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1058](https://leetcode.cn/problems/minimize-rounding-error-to-meet-target/description/) · [LeetCode #1058](https://leetcode.com/problems/minimize-rounding-error-to-meet-target/description/)。

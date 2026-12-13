@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`线段树`、`数组`、`有序集合`、`扫描线`
 >
-> [力扣中文题面](https://leetcode.cn/problems/rectangle-area-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-area-ii/description/) · [源码文件](./850%20Rectangle%20Area%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/rectangle-area-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/rectangle-area-ii/description/) | 源码：[JavaScript](./850%20Rectangle%20Area%20II.js) · [Go](./850%20Rectangle%20Area%20II.go) · [Rust](./850%20Rectangle%20Area%20II.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[850 Rectangle Area II.js](./850%20Rectangle%20Area%20II.js)
 
 ```javascript
@@ -162,10 +164,412 @@ var rectangleArea = function(rectangles) {
 };
 ```
 
+### Go
+
+> 源码：[850 Rectangle Area II.go](./850%20Rectangle%20Area%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/rectangle-area-ii/description/
+
+func rectangleArea(rectangles [][]int) int {
+	var mod int = 1e9 + 7
+	segs := [][]int{}
+	alls := map[int]bool{}
+	for _, e := range rectangles {
+		x1, y1, x2, y2 := e[0], e[1], e[2], e[3]
+		segs = append(segs, []int{x1, y1, y2, 1})
+		segs = append(segs, []int{x2, y1, y2, -1})
+		alls[y1] = true
+		alls[y2] = true
+	}
+	nums := []int{}
+	for v := range alls {
+		nums = append(nums, v)
+	}
+	sort.Ints(nums)
+	sort.Slice(segs, func(i, j int) bool { return segs[i][0] < segs[j][0] })
+	m := map[int]int{}
+	for i, v := range nums {
+		m[v] = i
+	}
+	tree := newSegmentTree(nums)
+	ans := 0
+	for i, e := range segs {
+		x, y1, y2, k := e[0], e[1], e[2], e[3]
+		if i > 0 {
+			ans += tree.query() * (x - segs[i-1][0])
+			ans %= mod
+		}
+		tree.modify(1, m[y1], m[y2]-1, k)
+	}
+	return ans
+}
+
+type node struct {
+	l      int
+	r      int
+	cnt    int
+	length int
+}
+
+type segmentTree struct {
+	tr   []*node
+	nums []int
+}
+
+func newSegmentTree(nums []int) *segmentTree {
+	n := len(nums) - 1
+	tr := make([]*node, n<<2)
+	for i := range tr {
+		tr[i] = &node{}
+	}
+	t := &segmentTree{tr, nums}
+	t.build(1, 0, n-1)
+	return t
+}
+
+func (t *segmentTree) build(u, l, r int) {
+	t.tr[u].l, t.tr[u].r = l, r
+	if l == r {
+		return
+	}
+	mid := (l + r) >> 1
+	t.build(u<<1, l, mid)
+	t.build(u<<1|1, mid+1, r)
+}
+
+func (t *segmentTree) modify(u, l, r, k int) {
+	if t.tr[u].l >= l && t.tr[u].r <= r {
+		t.tr[u].cnt += k
+	} else {
+		mid := (t.tr[u].l + t.tr[u].r) >> 1
+		if l <= mid {
+			t.modify(u<<1, l, r, k)
+		}
+		if r > mid {
+			t.modify(u<<1|1, l, r, k)
+		}
+	}
+	t.pushup(u)
+}
+
+func (t *segmentTree) query() int {
+	return t.tr[1].length
+}
+
+func (t *segmentTree) pushup(u int) {
+	if t.tr[u].cnt > 0 {
+		t.tr[u].length = t.nums[t.tr[u].r+1] - t.nums[t.tr[u].l]
+	} else if t.tr[u].l == t.tr[u].r {
+		t.tr[u].length = 0
+	} else {
+		t.tr[u].length = t.tr[u<<1].length + t.tr[u<<1|1].length
+	}
+}
+```
+
+### Rust
+
+> 源码：[850 Rectangle Area II.rs](./850%20Rectangle%20Area%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/rectangle-area-ii/description/
+
+// See <https://en.wikipedia.org/wiki/Klee%27s_measure_problem>.
+
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
+
+struct Node {
+    count: u32,
+    covered: u32,
+}
+
+struct Tree<'a> {
+    root: &'a mut Node,
+    left: &'a mut [Node],
+    right: &'a mut [Node],
+    start: u32,
+    length: u32,
+}
+
+impl<'a> Tree<'a> {
+    fn from_slice(slice: &'a mut [Node], start: u32) -> Self {
+        let length = slice.len().div_ceil(2);
+        let (root, children) = slice.split_first_mut().unwrap();
+        let left_length = length / 2;
+        let (left, right) = children.split_at_mut((left_length * 2).saturating_sub(1));
+
+        Self {
+            root,
+            left,
+            right,
+            start,
+            length: length as _,
+        }
+    }
+
+    fn as_non_leaf_tree(&mut self) -> NonLeafTree<'_> {
+        let left_length = self.length / 2;
+
+        NonLeafTree {
+            root: self.root,
+            left: Tree::from_slice(self.left, self.start),
+            right: Tree::from_slice(self.right, self.start + left_length),
+            start: self.start,
+            length: self.length,
+        }
+    }
+
+    fn end(&self) -> u32 {
+        self.start + self.length
+    }
+}
+
+struct NonLeafTree<'a> {
+    root: &'a mut Node,
+    left: Tree<'a>,
+    right: Tree<'a>,
+    start: u32,
+    length: u32,
+}
+
+impl NonLeafTree<'_> {
+    fn middle(&self) -> u32 {
+        self.start + self.length / 2
+    }
+}
+
+impl Solution {
+    fn segment_tree_insert(tree: &mut Tree, ys: &[u32], start: u32, end: u32) {
+        fn insert_left_aligned(mut tree: NonLeafTree, ys: &[u32], start: u32, end: u32) {
+            let middle = tree.middle();
+
+            if end < middle {
+                insert_left_aligned(tree.left.as_non_leaf_tree(), ys, start, end);
+            } else {
+                insert_aligned(tree.left.root, ys, start, middle);
+
+                if end > middle {
+                    insert_left_aligned(tree.right.as_non_leaf_tree(), ys, middle, end);
+                }
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn insert_right_aligned(mut tree: NonLeafTree, ys: &[u32], start: u32, end: u32) {
+            let middle = tree.middle();
+
+            if start > middle {
+                insert_right_aligned(tree.right.as_non_leaf_tree(), ys, start, end);
+            } else {
+                insert_aligned(tree.right.root, ys, middle, end);
+
+                if start < middle {
+                    insert_right_aligned(tree.left.as_non_leaf_tree(), ys, start, middle);
+                }
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn insert_not_aligned(mut tree: NonLeafTree, ys: &[u32], start: u32, end: u32) {
+            let middle = tree.middle();
+
+            match start.cmp(&middle) {
+                Ordering::Less => match end.cmp(&middle) {
+                    Ordering::Less => insert_not_aligned(tree.left.as_non_leaf_tree(), ys, start, end),
+                    Ordering::Equal => insert_right_aligned(tree.left.as_non_leaf_tree(), ys, start, end),
+                    Ordering::Greater => {
+                        insert_right_aligned(tree.left.as_non_leaf_tree(), ys, start, middle);
+                        insert_left_aligned(tree.right.as_non_leaf_tree(), ys, middle, end);
+                    }
+                },
+                Ordering::Equal => insert_left_aligned(tree.right.as_non_leaf_tree(), ys, start, end),
+                Ordering::Greater => insert_not_aligned(tree.right.as_non_leaf_tree(), ys, start, end),
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn insert_aligned(root: &mut Node, ys: &[u32], start: u32, end: u32) {
+            if root.count == 0 {
+                root.covered = ys[end as usize] - ys[start as usize];
+            }
+
+            root.count += 1;
+        }
+
+        if start == tree.start {
+            if end == tree.end() {
+                insert_aligned(tree.root, ys, start, end);
+            } else {
+                insert_left_aligned(tree.as_non_leaf_tree(), ys, start, end);
+            }
+        } else if end == tree.end() {
+            insert_right_aligned(tree.as_non_leaf_tree(), ys, start, end);
+        } else {
+            insert_not_aligned(tree.as_non_leaf_tree(), ys, start, end);
+        }
+    }
+
+    fn segment_tree_remove(tree: &mut Tree, start: u32, end: u32) {
+        fn remove_left_aligned(mut tree: NonLeafTree, end: u32) {
+            let middle = tree.middle();
+
+            if end < middle {
+                remove_left_aligned(tree.left.as_non_leaf_tree(), end);
+            } else {
+                remove_aligned(&mut tree.left);
+
+                if end > middle {
+                    remove_left_aligned(tree.right.as_non_leaf_tree(), end);
+                }
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn remove_right_aligned(mut tree: NonLeafTree, start: u32) {
+            let middle = tree.middle();
+
+            if start > middle {
+                remove_right_aligned(tree.right.as_non_leaf_tree(), start);
+            } else {
+                remove_aligned(&mut tree.right);
+
+                if start < middle {
+                    remove_right_aligned(tree.left.as_non_leaf_tree(), start);
+                }
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn remove_not_aligned(mut tree: NonLeafTree, start: u32, end: u32) {
+            let middle = tree.middle();
+
+            match start.cmp(&middle) {
+                Ordering::Less => match end.cmp(&middle) {
+                    Ordering::Less => remove_not_aligned(tree.left.as_non_leaf_tree(), start, end),
+                    Ordering::Equal => remove_right_aligned(tree.left.as_non_leaf_tree(), start),
+                    Ordering::Greater => {
+                        remove_right_aligned(tree.left.as_non_leaf_tree(), start);
+                        remove_left_aligned(tree.right.as_non_leaf_tree(), end);
+                    }
+                },
+                Ordering::Equal => remove_left_aligned(tree.right.as_non_leaf_tree(), end),
+                Ordering::Greater => remove_not_aligned(tree.right.as_non_leaf_tree(), start, end),
+            }
+
+            if tree.root.count == 0 {
+                tree.root.covered = tree.left.root.covered + tree.right.root.covered;
+            }
+        }
+
+        fn remove_aligned(tree: &mut Tree) {
+            tree.root.count -= 1;
+
+            if tree.root.count == 0 {
+                tree.root.covered = if let (Some(left), Some(right)) = (tree.left.first(), tree.right.first()) {
+                    left.covered + right.covered
+                } else {
+                    0
+                };
+            }
+        }
+
+        if start == tree.start {
+            if end == tree.end() {
+                remove_aligned(tree);
+            } else {
+                remove_left_aligned(tree.as_non_leaf_tree(), end);
+            }
+        } else if end == tree.end() {
+            remove_right_aligned(tree.as_non_leaf_tree(), start);
+        } else {
+            remove_not_aligned(tree.as_non_leaf_tree(), start, end);
+        }
+    }
+
+    pub fn rectangle_area(rectangles: Vec<Vec<i32>>) -> i32 {
+        // Build events and compress y coordinates.
+
+        let mut events = Vec::with_capacity(rectangles.len() * 2);
+        let mut ys = HashSet::new();
+
+        for rectangle in &rectangles {
+            let [x_1, y_1, x_2, y_2] = rectangle.as_slice().try_into().unwrap();
+
+            let (x_1, y_1, x_2, y_2) = (
+                x_1.cast_unsigned(),
+                y_1.cast_unsigned(),
+                x_2.cast_unsigned(),
+                y_2.cast_unsigned(),
+            );
+
+            ys.extend([y_1, y_2]);
+
+            events.push((x_1, y_1, y_2));
+            events.push((x_2, y_1 | 0x8000_0000, y_2));
+        }
+
+        let mut ys = ys.into_iter().collect::<Vec<_>>();
+
+        ys.sort_unstable();
+
+        let y_map = ys.iter().copied().zip(0..).collect::<HashMap<_, _>>();
+
+        events.sort_unstable_by_key(|&(x, _, _)| x);
+
+        // Build segment tree.
+
+        let mut nodes = (0..ys.len() * 2 - 3)
+            .map(|_| Node { count: 0, covered: 0 })
+            .collect::<Vec<_>>();
+
+        let mut tree = Tree::from_slice(&mut nodes, 0);
+
+        // Run events and calculate result.
+
+        let mut result = 0;
+        let mut prev_x = 0;
+
+        for &(x, y_1, y_2) in &events {
+            if x != prev_x {
+                result += u64::from(tree.root.covered) * u64::from(x - prev_x);
+
+                prev_x = x;
+            }
+
+            if y_1 & 0x8000_0000 == 0 {
+                Self::segment_tree_insert(&mut tree, &ys, y_map[&y_1], y_map[&y_2]);
+            } else {
+                Self::segment_tree_remove(&mut tree, y_map[&(y_1 & 0x7FFF_FFFF)], y_map[&y_2]);
+            }
+        }
+
+        (result % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #850](https://leetcode.cn/problems/rectangle-area-ii/description/) · [LeetCode #850](https://leetcode.com/problems/rectangle-area-ii/description/)。

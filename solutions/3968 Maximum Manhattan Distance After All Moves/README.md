@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-manhattan-distance-after-all-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-manhattan-distance-after-all-moves/description/) · [源码文件](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-manhattan-distance-after-all-moves/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-manhattan-distance-after-all-moves/description/) | 源码：[JavaScript](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.js) · [Go](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.go) · [Rust](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3968 Maximum Manhattan Distance After All Moves.js](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.js)
 
 ```javascript
@@ -157,9 +159,71 @@ function maxDistance(moves) {
 }
 ```
 
+### Go
+
+> 源码：[3968 Maximum Manhattan Distance After All Moves.go](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-manhattan-distance-after-all-moves/description/
+
+func maxDistance(moves string) int {
+    x, y, z := 0, 0, 0
+    for _, c := range moves {
+        if c == 'U' {
+            x -= 1
+        } else if c == 'D' {
+            x += 1
+        } else if c == 'L' {
+            y -= 1
+        } else if c == 'R' {
+            y += 1
+        } else {
+            z += 1
+        }
+    }
+    return abs(x) + abs(y) + z
+}
+
+func abs(x int) int {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+```
+
+### Rust
+
+> 源码：[3968 Maximum Manhattan Distance After All Moves.rs](./3968%20Maximum%20Manhattan%20Distance%20After%20All%20Moves.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-manhattan-distance-after-all-moves/description/
+
+impl Solution {
+    pub fn max_distance(moves: String) -> i32 {
+        let mut h = 0_i32;
+        let mut v = 0_i32;
+        let mut slots = 0;
+
+        for m in moves.bytes() {
+            match m {
+                b'U' => v += 1,
+                b'D' => v -= 1,
+                b'L' => h += 1,
+                b'R' => h -= 1,
+                _ => slots += 1,
+            }
+        }
+
+        h.abs() + v.abs() + slots
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3968](https://leetcode.cn/problems/maximum-manhattan-distance-after-all-moves/description/) · [LeetCode #3968](https://leetcode.com/problems/maximum-manhattan-distance-after-all-moves/description/)。

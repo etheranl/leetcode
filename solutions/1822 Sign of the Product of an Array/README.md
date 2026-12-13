@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sign-of-the-product-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sign-of-the-product-of-an-array/description/) · [源码文件](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/sign-of-the-product-of-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sign-of-the-product-of-an-array/description/) | 源码：[JavaScript](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.js) · [Go](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.go) · [Rust](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1822 Sign of the Product of an Array.js](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.js)
 
 ```javascript
@@ -135,9 +137,53 @@ var arraySign = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[1822 Sign of the Product of an Array.go](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sign-of-the-product-of-an-array/description/
+
+func arraySign(nums []int) int {
+	ans := 1
+	for _, v := range nums {
+		if v == 0 {
+			return 0
+		}
+		if v < 0 {
+			ans *= -1
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1822 Sign of the Product of an Array.rs](./1822%20Sign%20of%20the%20Product%20of%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sign-of-the-product-of-an-array/description/
+
+impl Solution {
+    pub fn array_sign(nums: Vec<i32>) -> i32 {
+        let mut ans = 1;
+        for &num in nums.iter() {
+            if num == 0 {
+                return 0;
+            }
+            if num < 0 {
+                ans *= -1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1822](https://leetcode.cn/problems/sign-of-the-product-of-an-array/description/) · [LeetCode #1822](https://leetcode.com/problems/sign-of-the-product-of-an-array/description/)。

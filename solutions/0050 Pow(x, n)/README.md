@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`递归`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/powx-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/powx-n/description/) · [源码文件](./50%20Pow%28x%2C%20n%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/powx-n/description/) · [LeetCode 英文题面](https://leetcode.com/problems/powx-n/description/) | 源码：[JavaScript](./50%20Pow%28x%2C%20n%29.js) · [Go](./50%20Pow%28x%2C%20n%29.go) · [Rust](./50%20Pow%28x%2C%20n%29.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[50 Pow(x, n).js](./50%20Pow%28x%2C%20n%29.js)
 
 ```javascript
@@ -116,9 +118,69 @@ var myPow = function (x, n) {
 };
 ```
 
+### Go
+
+> 源码：[50 Pow(x, n).go](./50%20Pow%28x%2C%20n%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/powx-n/description/
+
+func myPow(x float64, n int) float64 {
+	qpow := func(a float64, n int) float64 {
+		ans := 1.0
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans *= a
+			}
+			a *= a
+		}
+		return ans
+	}
+	if n >= 0 {
+		return qpow(x, n)
+	}
+	return 1 / qpow(x, -n)
+}
+```
+
+### Rust
+
+> 源码：[50 Pow(x, n).rs](./50%20Pow%28x%2C%20n%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/powx-n/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn my_pow(x: f64, n: i32) -> f64 {
+        let mut x = x;
+        let n = n as i64;
+        if n >= 0 {
+            Self::quick_pow(&mut x, n)
+        } else {
+            1.0 / Self::quick_pow(&mut x, -n)
+        }
+    }
+
+    #[allow(dead_code)]
+    fn quick_pow(x: &mut f64, mut n: i64) -> f64 {
+        // `n` should greater or equal to zero
+        let mut ret = 1.0;
+        while n != 0 {
+            if (n & 0x1) == 1 {
+                ret *= *x;
+            }
+            *x *= *x;
+            n >>= 1;
+        }
+        ret
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #50](https://leetcode.cn/problems/powx-n/description/) · [LeetCode #50](https://leetcode.com/problems/powx-n/description/)。

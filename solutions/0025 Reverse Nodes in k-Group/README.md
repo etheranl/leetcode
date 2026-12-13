@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`递归`、`链表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-nodes-in-k-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-nodes-in-k-group/description/) · [源码文件](./25%20Reverse%20Nodes%20in%20k-Group.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-nodes-in-k-group/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-nodes-in-k-group/description/) | 源码：[JavaScript](./25%20Reverse%20Nodes%20in%20k-Group.js) · [Go](./25%20Reverse%20Nodes%20in%20k-Group.go) · [Rust](./25%20Reverse%20Nodes%20in%20k-Group.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[25 Reverse Nodes in k-Group.js](./25%20Reverse%20Nodes%20in%20k-Group.js)
 
 ```javascript
@@ -146,9 +148,123 @@ var reverseKGroup = function (head, k) {
 };
 ```
 
+### Go
+
+> 源码：[25 Reverse Nodes in k-Group.go](./25%20Reverse%20Nodes%20in%20k-Group.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-nodes-in-k-group/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func reverseKGroup(head *ListNode, k int) *ListNode {
+	dummy := &ListNode{Next: head}
+	pre := dummy
+
+	for pre != nil {
+		cur := pre
+		for i := 0; i < k; i++ {
+			cur = cur.Next
+			if cur == nil {
+				return dummy.Next
+			}
+		}
+
+		node := pre.Next
+		nxt := cur.Next
+		cur.Next = nil
+		pre.Next = reverse(node)
+		node.Next = nxt
+		pre = node
+	}
+	return dummy.Next
+}
+
+func reverse(head *ListNode) *ListNode {
+	var dummy *ListNode
+	cur := head
+	for cur != nil {
+		nxt := cur.Next
+		cur.Next = dummy
+		dummy = cur
+		cur = nxt
+	}
+	return dummy
+}
+```
+
+### Rust
+
+> 源码：[25 Reverse Nodes in k-Group.rs](./25%20Reverse%20Nodes%20in%20k-Group.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-nodes-in-k-group/description/
+
+// Definition for singly-linked list.
+// #[derive(PartialEq, Eq, Clone, Debug)]
+// pub struct ListNode {
+//   pub val: i32,
+//   pub next: Option<Box<ListNode>>
+// }
+//
+// impl ListNode {
+//   #[inline]
+//   fn new(val: i32) -> Self {
+//     ListNode {
+//       next: None,
+//       val
+//     }
+//   }
+// }
+impl Solution {
+    pub fn reverse_k_group(head: Option<Box<ListNode>>, k: i32) -> Option<Box<ListNode>> {
+        fn reverse(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+            let mut head = head;
+            let mut pre = None;
+            while let Some(mut node) = head {
+                head = node.next.take();
+                node.next = pre.take();
+                pre = Some(node);
+            }
+            pre
+        }
+
+        let mut dummy = Some(Box::new(ListNode::new(0)));
+        let mut pre = &mut dummy;
+        let mut cur = head;
+        while cur.is_some() {
+            let mut q = &mut cur;
+            for _ in 0..k - 1 {
+                if q.is_none() {
+                    break;
+                }
+                q = &mut q.as_mut().unwrap().next;
+            }
+            if q.is_none() {
+                pre.as_mut().unwrap().next = cur;
+                return dummy.unwrap().next;
+            }
+
+            let b = q.as_mut().unwrap().next.take();
+            pre.as_mut().unwrap().next = reverse(cur);
+            while pre.is_some() && pre.as_mut().unwrap().next.is_some() {
+                pre = &mut pre.as_mut().unwrap().next;
+            }
+            cur = b;
+        }
+        dummy.unwrap().next
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #25](https://leetcode.cn/problems/reverse-nodes-in-k-group/description/) · [LeetCode #25](https://leetcode.com/problems/reverse-nodes-in-k-group/description/)。

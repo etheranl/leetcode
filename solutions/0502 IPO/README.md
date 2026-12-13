@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/ipo/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ipo/description/) · [源码文件](./502%20IPO.js)
+> [力扣中文题面](https://leetcode.cn/problems/ipo/description/) · [LeetCode 英文题面](https://leetcode.com/problems/ipo/description/) | 源码：[JavaScript](./502%20IPO.js) · [Go](./502%20IPO.go) · [Rust](./502%20IPO.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[502 IPO.js](./502%20IPO.js)
 
 ```javascript
@@ -162,9 +164,97 @@ class Heap {
 }
 ```
 
+### Go
+
+> 源码：[502 IPO.go](./502%20IPO.go)
+
+```go
+// @desc see:https://leetcode.com/problems/ipo/description/
+
+func findMaximizedCapital(k int, w int, profits []int, capital []int) int {
+	q1 := hp2{}
+	for i, c := range capital {
+		heap.Push(&q1, pair{c, profits[i]})
+	}
+	q2 := hp{}
+	for k > 0 {
+		for len(q1) > 0 && q1[0].c <= w {
+			heap.Push(&q2, heap.Pop(&q1).(pair).p)
+		}
+		if q2.Len() == 0 {
+			break
+		}
+		w += heap.Pop(&q2).(int)
+		k--
+	}
+	return w
+}
+
+type hp struct{ sort.IntSlice }
+
+func (h hp) Less(i, j int) bool { return h.IntSlice[i] > h.IntSlice[j] }
+func (h *hp) Push(v any)        { h.IntSlice = append(h.IntSlice, v.(int)) }
+func (h *hp) Pop() any {
+	a := h.IntSlice
+	v := a[len(a)-1]
+	h.IntSlice = a[:len(a)-1]
+	return v
+}
+
+type pair struct{ c, p int }
+type hp2 []pair
+
+func (h hp2) Len() int           { return len(h) }
+func (h hp2) Less(i, j int) bool { return h[i].c < h[j].c }
+func (h hp2) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *hp2) Push(v any)        { *h = append(*h, v.(pair)) }
+func (h *hp2) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }
+```
+
+### Rust
+
+> 源码：[502 IPO.rs](./502%20IPO.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/ipo/description/
+
+use std::collections::BinaryHeap;
+
+impl Solution {
+    pub fn find_maximized_capital(k: i32, w: i32, profits: Vec<i32>, capital: Vec<i32>) -> i32 {
+        let mut w = w;
+        let mut projects = profits.into_iter().zip(capital).collect::<Vec<_>>();
+        let mut queue = BinaryHeap::with_capacity(projects.len());
+
+        projects.sort_unstable_by_key(|&(_, capital)| capital);
+
+        let mut project_iter = projects.into_iter().peekable();
+
+        for _ in 0..k {
+            while let Some(profit) = project_iter
+                .peek()
+                .and_then(|&(profit, capital)| (capital <= w).then_some(profit))
+            {
+                queue.push(profit);
+                project_iter.next();
+            }
+
+            if let Some(profit) = queue.pop() {
+                w += profit;
+            } else {
+                break;
+            }
+        }
+
+        w
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #502](https://leetcode.cn/problems/ipo/description/) · [LeetCode #502](https://leetcode.com/problems/ipo/description/)。

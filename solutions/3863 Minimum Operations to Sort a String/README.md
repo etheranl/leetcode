@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-a-string/description/) · [源码文件](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-sort-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-sort-a-string/description/) | 源码：[JavaScript](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.js) · [Go](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.go) · [Rust](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3863 Minimum Operations to Sort a String.js](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.js)
 
 ```javascript
@@ -183,9 +185,89 @@ function minOperations(s) {
 }
 ```
 
+### Go
+
+> 源码：[3863 Minimum Operations to Sort a String.go](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-a-string/description/
+
+func minOperations(s string) int {
+	n := len(s)
+
+	sorted := true
+	for i := 1; i < n; i++ {
+		if s[i] < s[i-1] {
+			sorted = false
+			break
+		}
+	}
+
+	if sorted {
+		return 0
+	}
+
+	if n == 2 {
+		return -1
+	}
+
+	mn, mx := s[0], s[0]
+	for i := 1; i < n; i++ {
+		if s[i] < mn {
+			mn = s[i]
+		}
+		if s[i] > mx {
+			mx = s[i]
+		}
+	}
+
+	if s[0] == mn || s[n-1] == mx {
+		return 1
+	}
+
+	for i := 1; i < n-1; i++ {
+		if s[i] == mn || s[i] == mx {
+			return 2
+		}
+	}
+
+	return 3
+}
+```
+
+### Rust
+
+> 源码：[3863 Minimum Operations to Sort a String.rs](./3863%20Minimum%20Operations%20to%20Sort%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-sort-a-string/description/
+
+impl Solution {
+    pub fn min_operations(s: String) -> i32 {
+        let b = s.as_bytes();
+        let n = b.len();
+        if b.windows(2).all(|w| w[0] <= w[1]) {
+            return 0;
+        }
+        if n == 2 {
+            return -1;
+        }
+        let mn = *b.iter().min().unwrap();
+        let mx = *b.iter().max().unwrap();
+        if b[0] == mn || b[n - 1] == mx {
+            return 1;
+        }
+        if b[1..n - 1].iter().any(|&c| c == mn || c == mx) {
+            return 2;
+        }
+        3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3863](https://leetcode.cn/problems/minimum-operations-to-sort-a-string/description/) · [LeetCode #3863](https://leetcode.com/problems/minimum-operations-to-sort-a-string/description/)。

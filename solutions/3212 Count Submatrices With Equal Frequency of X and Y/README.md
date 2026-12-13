@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/) · [源码文件](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/) | 源码：[JavaScript](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.js) · [Go](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.go) · [Rust](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3212 Count Submatrices With Equal Frequency of X and Y.js](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.js)
 
 ```javascript
@@ -147,9 +149,78 @@ function numberOfSubmatrices(grid) {
 }
 ```
 
+### Go
+
+> 源码：[3212 Count Submatrices With Equal Frequency of X and Y.go](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/
+
+func numberOfSubmatrices(grid [][]byte) (ans int) {
+	m, n := len(grid), len(grid[0])
+	s := make([][][]int, m+1)
+	for i := range s {
+		s[i] = make([][]int, n+1)
+		for j := range s[i] {
+			s[i][j] = make([]int, 2)
+		}
+	}
+
+	for i := 1; i <= m; i++ {
+		for j := 1; j <= n; j++ {
+			s[i][j][0] = s[i-1][j][0] + s[i][j-1][0] - s[i-1][j-1][0]
+			if grid[i-1][j-1] == 'X' {
+				s[i][j][0]++
+			}
+			s[i][j][1] = s[i-1][j][1] + s[i][j-1][1] - s[i-1][j-1][1]
+			if grid[i-1][j-1] == 'Y' {
+				s[i][j][1]++
+			}
+			if s[i][j][0] > 0 && s[i][j][0] == s[i][j][1] {
+				ans++
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3212 Count Submatrices With Equal Frequency of X and Y.rs](./3212%20Count%20Submatrices%20With%20Equal%20Frequency%20of%20X%20and%20Y.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/
+
+impl Solution {
+    pub fn number_of_submatrices(grid: Vec<Vec<char>>) -> i32 {
+        let m = grid.len();
+        let n = grid[0].len();
+        let mut s = vec![vec![vec![0i32; 2]; n + 1]; m + 1];
+        let mut ans = 0;
+
+        for i in 1..=m {
+            for j in 1..=n {
+                s[i][j][0] = s[i - 1][j][0] + s[i][j - 1][0] - s[i - 1][j - 1][0]
+                    + if grid[i - 1][j - 1] == 'X' { 1 } else { 0 };
+
+                s[i][j][1] = s[i - 1][j][1] + s[i][j - 1][1] - s[i - 1][j - 1][1]
+                    + if grid[i - 1][j - 1] == 'Y' { 1 } else { 0 };
+
+                if s[i][j][0] > 0 && s[i][j][0] == s[i][j][1] {
+                    ans += 1;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3212](https://leetcode.cn/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/) · [LeetCode #3212](https://leetcode.com/problems/count-submatrices-with-equal-frequency-of-x-and-y/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`、`动态规划`、`后缀数组`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-repeating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-repeating-substring/description/) · [源码文件](./1062%20Longest%20Repeating%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-repeating-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-repeating-substring/description/) | 源码：[JavaScript](./1062%20Longest%20Repeating%20Substring.js) · [Go](./1062%20Longest%20Repeating%20Substring.go) · [Rust](./1062%20Longest%20Repeating%20Substring.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1062 Longest Repeating Substring.js](./1062%20Longest%20Repeating%20Substring.js)
 
 ```javascript
@@ -148,9 +150,64 @@ function longestRepeatingSubstring(s) {
 }
 ```
 
+### Go
+
+> 源码：[1062 Longest Repeating Substring.go](./1062%20Longest%20Repeating%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-repeating-substring/description/
+
+func longestRepeatingSubstring(s string) (ans int) {
+	n := len(s)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, n)
+	}
+	for i := 1; i < n; i++ {
+		for j := 0; j < i; j++ {
+			if s[i] == s[j] {
+				if j > 0 {
+					f[i][j] = f[i-1][j-1]
+				}
+				f[i][j]++
+				ans = max(ans, f[i][j])
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1062 Longest Repeating Substring.rs](./1062%20Longest%20Repeating%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-repeating-substring/description/
+
+impl Solution {
+    pub fn longest_repeating_substring(s: String) -> i32 {
+        let n = s.len();
+        let mut f = vec![vec![0; n]; n];
+        let mut ans = 0;
+        let s = s.as_bytes();
+
+        for i in 1..n {
+            for j in 0..i {
+                if s[i] == s[j] {
+                    f[i][j] = if j > 0 { f[i - 1][j - 1] + 1 } else { 1 };
+                    ans = ans.max(f[i][j]);
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1062](https://leetcode.cn/problems/longest-repeating-substring/description/) · [LeetCode #1062](https://leetcode.com/problems/longest-repeating-substring/description/)。

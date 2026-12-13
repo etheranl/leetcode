@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`动态规划`、`回溯`、`位掩码`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-repeating-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-repeating-integers/description/) · [源码文件](./1655%20Distribute%20Repeating%20Integers.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-repeating-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-repeating-integers/description/) | 源码：[JavaScript](./1655%20Distribute%20Repeating%20Integers.js) · [Go](./1655%20Distribute%20Repeating%20Integers.go) · [Rust](./1655%20Distribute%20Repeating%20Integers.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1655 Distribute Repeating Integers.js](./1655%20Distribute%20Repeating%20Integers.js)
 
 ```javascript
@@ -180,9 +182,147 @@ function canDistribute(nums, quantity) {
 }
 ```
 
+### Go
+
+> 源码：[1655 Distribute Repeating Integers.go](./1655%20Distribute%20Repeating%20Integers.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-repeating-integers/description/
+
+func canDistribute(nums []int, quantity []int) bool {
+	m := len(quantity)
+	s := make([]int, 1<<m)
+	for i := 1; i < 1<<m; i++ {
+		for j := 0; j < m; j++ {
+			if i>>j&1 == 1 {
+				s[i] = s[i^(1<<j)] + quantity[j]
+				break
+			}
+		}
+	}
+	cnt := map[int]int{}
+	for _, x := range nums {
+		cnt[x]++
+	}
+	n := len(cnt)
+	arr := make([]int, 0, n)
+	for _, x := range cnt {
+		arr = append(arr, x)
+	}
+	f := make([][]bool, n)
+	for i := range f {
+		f[i] = make([]bool, 1<<m)
+		f[i][0] = true
+	}
+	for i := 0; i < n; i++ {
+		for j := 0; j < 1<<m; j++ {
+			if i > 0 && f[i-1][j] {
+				f[i][j] = true
+				continue
+			}
+			for k := j; k > 0; k = (k - 1) & j {
+				ok1 := (i == 0 && j == k) || (i > 0 && f[i-1][j-k])
+				ok2 := s[k] <= arr[i]
+				if ok1 && ok2 {
+					f[i][j] = true
+					break
+				}
+			}
+		}
+	}
+	return f[n-1][(1<<m)-1]
+}
+```
+
+### Rust
+
+> 源码：[1655 Distribute Repeating Integers.rs](./1655%20Distribute%20Repeating%20Integers.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-repeating-integers/description/
+
+use std::mem;
+
+impl Solution {
+    fn count_nums(nums: Vec<i32>) -> Box<[u32]> {
+        let mut counts = [0; 1000];
+        let mut unique_numbers = Vec::with_capacity(50);
+
+        for num in nums {
+            let index = num.cast_unsigned() as usize - 1;
+            let count = &mut counts[index];
+
+            if *count == 0 {
+                unique_numbers.push(index as _);
+            }
+
+            *count += 1;
+        }
+
+        let mut unique_numbers = unique_numbers.into_boxed_slice();
+
+        for slot in &mut *unique_numbers {
+            *slot = counts[*slot as usize];
+        }
+
+        unique_numbers
+    }
+
+    fn get_quantity_sums(value: Vec<i32>) -> ([u32; 1024], usize) {
+        let n = value.len();
+        let mut result = [0_u32; 1024];
+
+        assert!(n <= 10);
+
+        for bits in 1..(1 << n) {
+            result[bits] = result[bits & (bits - 1)] + value[bits.trailing_zeros() as usize].cast_unsigned();
+        }
+
+        (result, n)
+    }
+
+    pub fn can_distribute(nums: Vec<i32>, quantity: Vec<i32>) -> bool {
+        let counts = Self::count_nums(nums);
+        let (quantity_sums, n) = Self::get_quantity_sums(quantity);
+        let cache_size = 1 << n;
+        let mut buffer = [false; 2048];
+        let (mut cache, mut temp) = buffer[..cache_size * 2].split_at_mut(cache_size);
+
+        cache[0] = true;
+
+        for &count in &*counts {
+            for (target_bits, target) in (0_u16..).zip(&mut *temp) {
+                let mut selected_bits = target_bits;
+
+                // See <https://cp-algorithms.com/algebra/all-submasks.html>.
+
+                *target = loop {
+                    if quantity_sums[usize::from(selected_bits)] <= count
+                        && cache[usize::from(target_bits ^ selected_bits)]
+                    {
+                        break true;
+                    }
+
+                    if selected_bits == 0 {
+                        break false;
+                    }
+
+                    selected_bits = (selected_bits - 1) & target_bits;
+                };
+            }
+
+            mem::swap(&mut cache, &mut temp);
+        }
+
+        *cache.last().unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1655](https://leetcode.cn/problems/distribute-repeating-integers/description/) · [LeetCode #1655](https://leetcode.com/problems/distribute-repeating-integers/description/)。

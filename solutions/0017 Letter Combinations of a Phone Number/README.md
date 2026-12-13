@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/letter-combinations-of-a-phone-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-combinations-of-a-phone-number/description/) · [源码文件](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.js)
+> [力扣中文题面](https://leetcode.cn/problems/letter-combinations-of-a-phone-number/description/) · [LeetCode 英文题面](https://leetcode.com/problems/letter-combinations-of-a-phone-number/description/) | 源码：[JavaScript](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.js) · [Go](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.go) · [Rust](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.rs)
 
 ## 题目描述
 
@@ -83,6 +83,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[17 Letter Combinations of a Phone Number.js](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.js)
 
 ```javascript
@@ -107,9 +109,67 @@ var letterCombinations = function (digits) {
 };
 ```
 
+### Go
+
+> 源码：[17 Letter Combinations of a Phone Number.go](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.go)
+
+```go
+// @desc see:https://leetcode.com/problems/letter-combinations-of-a-phone-number/description/
+
+func letterCombinations(digits string) []string {
+	ans := []string{}
+	if len(digits) == 0 {
+		return ans
+	}
+	ans = append(ans, "")
+	d := []string{"abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"}
+	for _, i := range digits {
+		s := d[i-'2']
+		t := []string{}
+		for _, a := range ans {
+			for _, b := range s {
+				t = append(t, a+string(b))
+			}
+		}
+		ans = t
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[17 Letter Combinations of a Phone Number.rs](./17%20Letter%20Combinations%20of%20a%20Phone%20Number.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/letter-combinations-of-a-phone-number/description/
+
+impl Solution {
+    pub fn letter_combinations(digits: String) -> Vec<String> {
+        let mut ans: Vec<String> = Vec::new();
+        if digits.is_empty() {
+            return ans;
+        }
+        ans.push("".to_string());
+        let d = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
+        for i in digits.chars() {
+            let s = &d[((i as u8) - b'2') as usize];
+            let mut t: Vec<String> = Vec::new();
+            for a in &ans {
+                for b in s.chars() {
+                    t.push(format!("{}{}", a, b));
+                }
+            }
+            ans = t;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #17](https://leetcode.cn/problems/letter-combinations-of-a-phone-number/description/) · [LeetCode #17](https://leetcode.com/problems/letter-combinations-of-a-phone-number/description/)。

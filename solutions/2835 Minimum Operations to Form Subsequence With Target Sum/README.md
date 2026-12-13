@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-form-subsequence-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/description/) · [源码文件](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-form-subsequence-with-target-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/description/) | 源码：[JavaScript](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.js) · [Go](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.go) · [Rust](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.rs)
 
 ## 题目描述
 
@@ -115,6 +115,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2835 Minimum Operations to Form Subsequence With Target Sum.js](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.js)
 
 ```javascript
@@ -170,9 +172,105 @@ function minOperations(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2835 Minimum Operations to Form Subsequence With Target Sum.go](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/description/
+
+func minOperations(nums []int, target int) (ans int) {
+	s := 0
+	cnt := [32]int{}
+	for _, x := range nums {
+		s += x
+		for i := 0; i < 32; i++ {
+			if x>>i&1 > 0 {
+				cnt[i]++
+			}
+		}
+	}
+	if s < target {
+		return -1
+	}
+	var i, j int
+	for {
+		for i < 32 && target>>i&1 == 0 {
+			i++
+		}
+		if i == 32 {
+			return
+		}
+		for j < i {
+			cnt[j+1] += cnt[j] >> 1
+			cnt[j] %= 2
+			j++
+		}
+		for cnt[j] == 0 {
+			cnt[j] = 1
+			j++
+		}
+		ans += j - i
+		cnt[j]--
+		j = i
+		i++
+	}
+}
+```
+
+### Rust
+
+> 源码：[2835 Minimum Operations to Form Subsequence With Target Sum.rs](./2835%20Minimum%20Operations%20to%20Form%20Subsequence%20With%20Target%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/description/
+
+impl Solution {
+    pub fn min_operations(nums: Vec<i32>, target: i32) -> i32 {
+        let mut s = 0i64;
+        let mut cnt = [0i64; 32];
+        for x in nums {
+            s += x as i64;
+            for i in 0..31 {
+                if (x >> i) & 1 == 1 {
+                    cnt[i] += 1;
+                }
+            }
+        }
+        if s < target as i64 {
+            return -1;
+        }
+        let mut ans = 0i32;
+        let mut i = 0usize;
+        let mut j = 0usize;
+        loop {
+            while i < 32 && ((target >> i) & 1) == 0 {
+                i += 1;
+            }
+            if i == 32 {
+                return ans;
+            }
+            while j < i {
+                cnt[j + 1] += cnt[j] >> 1;
+                cnt[j] %= 2;
+                j += 1;
+            }
+            while cnt[j] == 0 {
+                cnt[j] = 1;
+                j += 1;
+            }
+            ans += (j - i) as i32;
+            cnt[j] -= 1;
+            j = i;
+            i += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2835](https://leetcode.cn/problems/minimum-operations-to-form-subsequence-with-target-sum/description/) · [LeetCode #2835](https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-delete-getrandom-o1-duplicates-allowed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/description/) · [源码文件](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-delete-getrandom-o1-duplicates-allowed/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/description/) | 源码：[JavaScript](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.js) · [Go](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.go) · [Rust](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[381 Insert Delete GetRandom O(1) - Duplicates allowed.js](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.js)
 
 ```javascript
@@ -145,9 +147,144 @@ RandomizedCollection.prototype.getRandom = function () {
 };
 ```
 
+### Go
+
+> 源码：[381 Insert Delete GetRandom O(1) - Duplicates allowed.go](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/description/
+
+import "math/rand"
+
+type RandomizedCollection struct {
+	values    []int
+	positions map[int]map[int]struct{}
+}
+
+func Constructor() RandomizedCollection {
+	return RandomizedCollection{
+		positions: make(map[int]map[int]struct{}),
+	}
+}
+
+func (this *RandomizedCollection) Insert(val int) bool {
+	set := this.positions[val]
+	if set == nil {
+		set = make(map[int]struct{})
+		this.positions[val] = set
+	}
+	absent := len(set) == 0
+	set[len(this.values)] = struct{}{}
+	this.values = append(this.values, val)
+	return absent
+}
+
+func (this *RandomizedCollection) Remove(val int) bool {
+	set := this.positions[val]
+	if len(set) == 0 {
+		return false
+	}
+	var idx int
+	for k := range set {
+		idx = k
+		break
+	}
+	delete(set, idx)
+
+	lastIdx := len(this.values) - 1
+	lastVal := this.values[lastIdx]
+	if idx != lastIdx {
+		this.values[idx] = lastVal
+		lastSet := this.positions[lastVal]
+		delete(lastSet, lastIdx)
+		lastSet[idx] = struct{}{}
+	}
+	this.values = this.values[:lastIdx]
+	return true
+}
+
+func (this *RandomizedCollection) GetRandom() int {
+	return this.values[rand.Intn(len(this.values))]
+}
+```
+
+### Rust
+
+> 源码：[381 Insert Delete GetRandom O(1) - Duplicates allowed.rs](./381%20Insert%20Delete%20GetRandom%20O%281%29%20-%20Duplicates%20allowed.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/description/
+
+use std::collections::{HashMap, HashSet};
+
+struct RandomizedCollection {
+    seed: u64,
+    numbers: Vec<i32>,
+    map: HashMap<i32, HashSet<usize>>,
+}
+
+impl RandomizedCollection {
+    fn new() -> Self {
+        Self {
+            seed: 0x9e3779b97f4a7c15,
+            numbers: Vec::new(),
+            map: HashMap::new(),
+        }
+    }
+
+    fn next_u64(&mut self) -> u64 {
+        let mut x = self.seed;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.seed = x;
+        x
+    }
+
+    fn insert(&mut self, val: i32) -> bool {
+        let idx = self.numbers.len();
+        self.numbers.push(val);
+        let entry = self.map.entry(val).or_default();
+        let first = entry.is_empty();
+        entry.insert(idx);
+        first
+    }
+
+    fn remove(&mut self, val: i32) -> bool {
+        let Some(indices) = self.map.get_mut(&val) else {
+            return false;
+        };
+        let Some(&idx) = indices.iter().next() else {
+            return false;
+        };
+        indices.remove(&idx);
+        let last_idx = self.numbers.len() - 1;
+        let last_val = self.numbers[last_idx];
+        if idx != last_idx {
+            self.numbers[idx] = last_val;
+            if let Some(last_set) = self.map.get_mut(&last_val) {
+                last_set.remove(&last_idx);
+                last_set.insert(idx);
+            }
+        }
+        self.numbers.pop();
+        if self.map.get(&val).is_some_and(|s| s.is_empty()) {
+            self.map.remove(&val);
+        }
+        true
+    }
+
+    fn get_random(&mut self) -> i32 {
+        let idx = (self.next_u64() as usize) % self.numbers.len();
+        self.numbers[idx]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #381](https://leetcode.cn/problems/insert-delete-getrandom-o1-duplicates-allowed/description/) · [LeetCode #381](https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/description/)。

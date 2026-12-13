@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`广度优先搜索`、`图`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-reversals-so-every-node-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/description/) · [源码文件](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-edge-reversals-so-every-node-is-reachable/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/description/) | 源码：[JavaScript](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.js) · [Go](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.go) · [Rust](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2858 Minimum Edge Reversals So Every Node Is Reachable.js](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.js)
 
 ```javascript
@@ -146,9 +148,67 @@ function minEdgeReversals(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2858 Minimum Edge Reversals So Every Node Is Reachable.go](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/description/
+
+func minEdgeReversals(n int, edges [][]int) []int {
+	g := make([][][2]int, n)
+	for _, e := range edges {
+		x, y := e[0], e[1]
+		g[x] = append(g[x], [2]int{y, 1})
+		g[y] = append(g[y], [2]int{x, -1})
+	}
+	ans := make([]int, n)
+	var dfs func(int, int)
+	var dfs2 func(int, int)
+	dfs = func(i, fa int) {
+		for _, ne := range g[i] {
+			j, k := ne[0], ne[1]
+			if j != fa {
+				if k < 0 {
+					ans[0]++
+				}
+				dfs(j, i)
+			}
+		}
+	}
+	dfs2 = func(i, fa int) {
+		for _, ne := range g[i] {
+			j, k := ne[0], ne[1]
+			if j != fa {
+				ans[j] = ans[i] + k
+				dfs2(j, i)
+			}
+		}
+	}
+	dfs(0, -1)
+	dfs2(0, -1)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2858 Minimum Edge Reversals So Every Node Is Reachable.rs](./2858%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/description/
+
+impl Solution {
+    pub fn min_edge_reversals(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2858](https://leetcode.cn/problems/minimum-edge-reversals-so-every-node-is-reachable/description/) · [LeetCode #2858](https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/description/)。

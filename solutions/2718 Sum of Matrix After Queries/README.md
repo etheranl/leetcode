@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-matrix-after-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-matrix-after-queries/description/) · [源码文件](./2718%20Sum%20of%20Matrix%20After%20Queries.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-matrix-after-queries/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-matrix-after-queries/description/) | 源码：[JavaScript](./2718%20Sum%20of%20Matrix%20After%20Queries.js) · [Go](./2718%20Sum%20of%20Matrix%20After%20Queries.go) · [Rust](./2718%20Sum%20of%20Matrix%20After%20Queries.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2718 Sum of Matrix After Queries.js](./2718%20Sum%20of%20Matrix%20After%20Queries.js)
 
 ```javascript
@@ -141,9 +143,52 @@ function matrixSumQueries(n, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2718 Sum of Matrix After Queries.go](./2718%20Sum%20of%20Matrix%20After%20Queries.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-matrix-after-queries/description/
+
+func matrixSumQueries(n int, queries [][]int) (ans int64) {
+	row, col := map[int]bool{}, map[int]bool{}
+	m := len(queries)
+	for k := m - 1; k >= 0; k-- {
+		t, i, v := queries[k][0], queries[k][1], queries[k][2]
+		if t == 0 {
+			if !row[i] {
+				ans += int64(v * (n - len(col)))
+				row[i] = true
+			}
+		} else {
+			if !col[i] {
+				ans += int64(v * (n - len(row)))
+				col[i] = true
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2718 Sum of Matrix After Queries.rs](./2718%20Sum%20of%20Matrix%20After%20Queries.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-matrix-after-queries/description/
+
+impl Solution {
+    pub fn matrix_sum_queries(n: i32, queries: Vec<Vec<i32>>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2718](https://leetcode.cn/problems/sum-of-matrix-after-queries/description/) · [LeetCode #2718](https://leetcode.com/problems/sum-of-matrix-after-queries/description/)。

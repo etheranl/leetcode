@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-k-distinct-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-k-distinct-groups/description/) · [源码文件](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-array-into-k-distinct-groups/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-array-into-k-distinct-groups/description/) | 源码：[JavaScript](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.js) · [Go](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.go) · [Rust](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3659 Partition Array Into K-Distinct Groups.js](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.js)
 
 ```javascript
@@ -163,9 +165,76 @@ function partitionArray(nums, k) {
 }
 ```
 
+### Go
+
+> 源码：[3659 Partition Array Into K-Distinct Groups.go](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-array-into-k-distinct-groups/description/
+
+func partitionArray(nums []int, k int) bool {
+	n := len(nums)
+	if n%k != 0 {
+		return false
+	}
+	m := n / k
+	mx := slices.Max(nums)
+	cnt := make([]int, mx+1)
+	for _, x := range nums {
+		if cnt[x]++; cnt[x] > m {
+			return false
+		}
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[3659 Partition Array Into K-Distinct Groups.rs](./3659%20Partition%20Array%20Into%20K-Distinct%20Groups.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-array-into-k-distinct-groups/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+impl Solution {
+    pub fn partition_array(nums: Vec<i32>, k: i32) -> bool {
+        let k = k.cast_unsigned();
+        let n = nums.len() as u32;
+
+        n.is_multiple_of(k) && {
+            let groups = n / k;
+            let mut counts = HashMap::<i32, u32>::new();
+
+            nums.iter().all(|&num| {
+                match counts.entry(num) {
+                    Entry::Occupied(occupied_entry) => {
+                        let count = occupied_entry.into_mut();
+
+                        if *count == groups {
+                            return false;
+                        }
+
+                        *count += 1;
+                    }
+                    Entry::Vacant(vacant_entry) => {
+                        vacant_entry.insert(1);
+                    }
+                }
+
+                true
+            })
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3659](https://leetcode.cn/problems/partition-array-into-k-distinct-groups/description/) · [LeetCode #3659](https://leetcode.com/problems/partition-array-into-k-distinct-groups/description/)。

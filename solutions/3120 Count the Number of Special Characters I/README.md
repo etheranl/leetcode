@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-special-characters-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-special-characters-i/description/) · [源码文件](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-the-number-of-special-characters-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-the-number-of-special-characters-i/description/) | 源码：[JavaScript](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.js) · [Go](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.go) · [Rust](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3120 Count the Number of Special Characters I.js](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.js)
 
 ```javascript
@@ -137,9 +139,54 @@ function numberOfSpecialChars(word) {
 }
 ```
 
+### Go
+
+> 源码：[3120 Count the Number of Special Characters I.go](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-the-number-of-special-characters-i/description/
+
+func numberOfSpecialChars(word string) (ans int) {
+	s := make([]bool, 'z'+1)
+	for _, c := range word {
+		s[c] = true
+	}
+	for i := 0; i < 26; i++ {
+		if s['a'+i] && s['A'+i] {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3120 Count the Number of Special Characters I.rs](./3120%20Count%20the%20Number%20of%20Special%20Characters%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-the-number-of-special-characters-i/description/
+
+impl Solution {
+    pub fn number_of_special_chars(word: String) -> i32 {
+        let mut s = [false; 128];
+        for ch in word.chars() {
+            s[ch as u8 as usize] = true;
+        }
+        let mut ans = 0;
+        for i in 0..26 {
+            if s[(b'a' + i) as usize] && s[(b'A' + i) as usize] {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3120](https://leetcode.cn/problems/count-the-number-of-special-characters-i/description/) · [LeetCode #3120](https://leetcode.com/problems/count-the-number-of-special-characters-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`深度优先搜索`、`图`、`拓扑排序`、`记忆化`、`动态规划`、`Kosaraju 算法`、`Tarjan 强连通分量算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-visited-nodes-in-a-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/description/) · [源码文件](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-visited-nodes-in-a-directed-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/description/) | 源码：[JavaScript](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.js) · [Go](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.go) · [Rust](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2876 Count Visited Nodes in a Directed Graph.js](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.js)
 
 ```javascript
@@ -144,9 +146,83 @@ function countVisitedNodes(edges) {
 }
 ```
 
+### Go
+
+> 源码：[2876 Count Visited Nodes in a Directed Graph.go](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/description/
+
+func countVisitedNodes(edges []int) []int {
+	n := len(edges)
+	ans := make([]int, n)
+	vis := make([]int, n)
+	for i := range ans {
+		if ans[i] == 0 {
+			cnt, j := 0, i
+			for vis[j] == 0 {
+				cnt++
+				vis[j] = cnt
+				j = edges[j]
+			}
+			cycle, total := 0, cnt+ans[j]
+			if ans[j] == 0 {
+				cycle = cnt - vis[j] + 1
+			}
+			j = i
+			for ans[j] == 0 {
+				ans[j] = max(total, cycle)
+				total--
+				j = edges[j]
+			}
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2876 Count Visited Nodes in a Directed Graph.rs](./2876%20Count%20Visited%20Nodes%20in%20a%20Directed%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/description/
+
+impl Solution {
+    pub fn count_visited_nodes(edges: Vec<i32>) -> Vec<i32> {
+        let n = edges.len();
+        let mut ans = vec![0i32; n];
+        let mut vis = vec![0i32; n];
+        for i in 0..n {
+            if ans[i] == 0 {
+                let mut cnt = 0i32;
+                let mut j = i;
+                while vis[j] == 0 {
+                    cnt += 1;
+                    vis[j] = cnt;
+                    j = edges[j] as usize;
+                }
+                let mut cycle = 0;
+                let mut total = cnt + ans[j];
+                if ans[j] == 0 {
+                    cycle = cnt - vis[j] + 1;
+                }
+                j = i;
+                while ans[j] == 0 {
+                    ans[j] = total.max(cycle);
+                    total -= 1;
+                    j = edges[j] as usize;
+                }
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2876](https://leetcode.cn/problems/count-visited-nodes-in-a-directed-graph/description/) · [LeetCode #2876](https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/card-flipping-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/card-flipping-game/description/) · [源码文件](./822%20Card%20Flipping%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/card-flipping-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/card-flipping-game/description/) | 源码：[JavaScript](./822%20Card%20Flipping%20Game.js) · [Go](./822%20Card%20Flipping%20Game.go) · [Rust](./822%20Card%20Flipping%20Game.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[822 Card Flipping Game.js](./822%20Card%20Flipping%20Game.js)
 
 ```javascript
@@ -138,9 +140,79 @@ function flipgame(fronts, backs) {
 }
 ```
 
+### Go
+
+> 源码：[822 Card Flipping Game.go](./822%20Card%20Flipping%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/card-flipping-game/description/
+
+func flipgame(fronts []int, backs []int) int {
+	s := map[int]struct{}{}
+	for i, a := range fronts {
+		if a == backs[i] {
+			s[a] = struct{}{}
+		}
+	}
+	ans := 9999
+	for _, v := range fronts {
+		if _, ok := s[v]; !ok {
+			ans = min(ans, v)
+		}
+	}
+	for _, v := range backs {
+		if _, ok := s[v]; !ok {
+			ans = min(ans, v)
+		}
+	}
+	return ans % 9999
+}
+```
+
+### Rust
+
+> 源码：[822 Card Flipping Game.rs](./822%20Card%20Flipping%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/card-flipping-game/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn flipgame(fronts: Vec<i32>, backs: Vec<i32>) -> i32 {
+        let n = fronts.len();
+        let mut s: HashSet<i32> = HashSet::new();
+
+        for i in 0..n {
+            if fronts[i] == backs[i] {
+                s.insert(fronts[i]);
+            }
+        }
+
+        let mut ans = 9999;
+        for &v in fronts.iter() {
+            if !s.contains(&v) {
+                ans = ans.min(v);
+            }
+        }
+        for &v in backs.iter() {
+            if !s.contains(&v) {
+                ans = ans.min(v);
+            }
+        }
+
+        if ans == 9999 {
+            0
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #822](https://leetcode.cn/problems/card-flipping-game/description/) · [LeetCode #822](https://leetcode.com/problems/card-flipping-game/description/)。

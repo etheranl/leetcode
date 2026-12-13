@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-to-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-to-people/description/) · [源码文件](./1103%20Distribute%20Candies%20to%20People.js)
+> [力扣中文题面](https://leetcode.cn/problems/distribute-candies-to-people/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distribute-candies-to-people/description/) | 源码：[JavaScript](./1103%20Distribute%20Candies%20to%20People.js) · [Go](./1103%20Distribute%20Candies%20to%20People.go) · [Rust](./1103%20Distribute%20Candies%20to%20People.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1103 Distribute Candies to People.js](./1103%20Distribute%20Candies%20to%20People.js)
 
 ```javascript
@@ -115,9 +117,58 @@ function distributeCandies(candies, num_people) {
 }
 ```
 
+### Go
+
+> 源码：[1103 Distribute Candies to People.go](./1103%20Distribute%20Candies%20to%20People.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distribute-candies-to-people/description/
+
+func distributeCandies(candies int, num_people int) []int {
+	ans := make([]int, num_people)
+	for i := 0; candies > 0; i++ {
+		ans[i%num_people] += min(candies, i+1)
+		candies -= min(candies, i+1)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1103 Distribute Candies to People.rs](./1103%20Distribute%20Candies%20to%20People.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distribute-candies-to-people/description/
+
+impl Solution {
+    pub fn distribute_candies(candies: i32, num_people: i32) -> Vec<i32> {
+        let mut candies = candies.cast_unsigned();
+        let num_people = num_people.cast_unsigned();
+        let mut required = 1;
+        let mut result = vec![0; num_people as usize];
+
+        loop {
+            for target in &mut result {
+                if candies <= required {
+                    *target += candies as i32;
+
+                    return result;
+                }
+
+                *target += required as i32;
+                candies -= required;
+                required += 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1103](https://leetcode.cn/problems/distribute-candies-to-people/description/) · [LeetCode #1103](https://leetcode.com/problems/distribute-candies-to-people/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`设计`、`数组`、`哈希表`、`数学`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/insert-delete-getrandom-o1/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-delete-getrandom-o1/description/) · [源码文件](./380%20Insert%20Delete%20GetRandom%20O%281%29.js)
+> [力扣中文题面](https://leetcode.cn/problems/insert-delete-getrandom-o1/description/) · [LeetCode 英文题面](https://leetcode.com/problems/insert-delete-getrandom-o1/description/) | 源码：[JavaScript](./380%20Insert%20Delete%20GetRandom%20O%281%29.js) · [Go](./380%20Insert%20Delete%20GetRandom%20O%281%29.go) · [Rust](./380%20Insert%20Delete%20GetRandom%20O%281%29.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[380 Insert Delete GetRandom O(1).js](./380%20Insert%20Delete%20GetRandom%20O%281%29.js)
 
 ```javascript
@@ -154,9 +156,121 @@ RandomizedSet.prototype.getRandom = function () {
 };
 ```
 
+### Go
+
+> 源码：[380 Insert Delete GetRandom O(1).go](./380%20Insert%20Delete%20GetRandom%20O%281%29.go)
+
+```go
+// @desc see:https://leetcode.com/problems/insert-delete-getrandom-o1/description/
+
+type RandomizedSet struct {
+	d map[int]int
+	q []int
+}
+
+func Constructor() RandomizedSet {
+	return RandomizedSet{map[int]int{}, []int{}}
+}
+
+func (this *RandomizedSet) Insert(val int) bool {
+	if _, ok := this.d[val]; ok {
+		return false
+	}
+	this.d[val] = len(this.q)
+	this.q = append(this.q, val)
+	return true
+}
+
+func (this *RandomizedSet) Remove(val int) bool {
+	if _, ok := this.d[val]; !ok {
+		return false
+	}
+	i := this.d[val]
+	this.d[this.q[len(this.q)-1]] = i
+	this.q[i] = this.q[len(this.q)-1]
+	this.q = this.q[:len(this.q)-1]
+	delete(this.d, val)
+	return true
+}
+
+func (this *RandomizedSet) GetRandom() int {
+	return this.q[rand.Intn(len(this.q))]
+}
+
+/**
+ * Your RandomizedSet object will be instantiated and called as such:
+ * obj := Constructor();
+ * param_1 := obj.Insert(val);
+ * param_2 := obj.Remove(val);
+ * param_3 := obj.GetRandom();
+ */
+```
+
+### Rust
+
+> 源码：[380 Insert Delete GetRandom O(1).rs](./380%20Insert%20Delete%20GetRandom%20O%281%29.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/insert-delete-getrandom-o1/description/
+
+use std::cell::Cell;
+use std::collections::HashMap;
+
+pub struct RandomizedSet {
+    pos: HashMap<i32, usize>,
+    vals: Vec<i32>,
+    rng: Cell<u64>,
+}
+
+impl RandomizedSet {
+    pub fn new() -> Self {
+        Self {
+            pos: HashMap::new(),
+            vals: Vec::new(),
+            rng: Cell::new(0x9E37_79B9_7F4A_7C15),
+        }
+    }
+
+    fn next_rand(&self) -> u64 {
+        let mut x = self.rng.get();
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng.set(x);
+        x
+    }
+
+    pub fn insert(&mut self, val: i32) -> bool {
+        if self.pos.contains_key(&val) {
+            return false;
+        }
+        self.pos.insert(val, self.vals.len());
+        self.vals.push(val);
+        true
+    }
+
+    pub fn remove(&mut self, val: i32) -> bool {
+        let Some(idx) = self.pos.remove(&val) else {
+            return false;
+        };
+        let last = self.vals.pop().unwrap();
+        if idx < self.vals.len() {
+            self.vals[idx] = last;
+            self.pos.insert(last, idx);
+        }
+        true
+    }
+
+    pub fn get_random(&self) -> i32 {
+        let idx = (self.next_rand() % (self.vals.len() as u64)) as usize;
+        self.vals[idx]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #380](https://leetcode.cn/problems/insert-delete-getrandom-o1/description/) · [LeetCode #380](https://leetcode.com/problems/insert-delete-getrandom-o1/description/)。

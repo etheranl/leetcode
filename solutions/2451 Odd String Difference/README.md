@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/odd-string-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-string-difference/description/) · [源码文件](./2451%20Odd%20String%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/odd-string-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/odd-string-difference/description/) | 源码：[JavaScript](./2451%20Odd%20String%20Difference.js) · [Go](./2451%20Odd%20String%20Difference.go) · [Rust](./2451%20Odd%20String%20Difference.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2451 Odd String Difference.js](./2451%20Odd%20String%20Difference.js)
 
 ```javascript
@@ -122,9 +124,67 @@ function oddString(words) {
 }
 ```
 
+### Go
+
+> 源码：[2451 Odd String Difference.go](./2451%20Odd%20String%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/odd-string-difference/description/
+
+func oddString(words []string) string {
+	d := map[string][]string{}
+	for _, s := range words {
+		m := len(s)
+		cs := make([]byte, m-1)
+		for i := 0; i < m-1; i++ {
+			cs[i] = s[i+1] - s[i]
+		}
+		t := string(cs)
+		d[t] = append(d[t], s)
+	}
+	for _, ss := range d {
+		if len(ss) == 1 {
+			return ss[0]
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[2451 Odd String Difference.rs](./2451%20Odd%20String%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/odd-string-difference/description/
+
+use std::collections::HashMap;
+impl Solution {
+    pub fn odd_string(words: Vec<String>) -> String {
+        let n = words[0].len();
+        let mut map: HashMap<String, (bool, usize)> = HashMap::new();
+        for (i, word) in words.iter().enumerate() {
+            let mut k = String::new();
+            for j in 1..n {
+                k.push_str(&(word.as_bytes()[j] - word.as_bytes()[j - 1]).to_string());
+                k.push(',');
+            }
+            let new_is_only = !map.contains_key(&k);
+            map.insert(k, (new_is_only, i));
+        }
+        for (is_only, i) in map.values() {
+            if *is_only {
+                return words[*i].clone();
+            }
+        }
+        String::new()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2451](https://leetcode.cn/problems/odd-string-difference/description/) · [LeetCode #2451](https://leetcode.com/problems/odd-string-difference/description/)。

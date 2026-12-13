@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-all-valid-pickup-and-delivery-options/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-all-valid-pickup-and-delivery-options/description/) · [源码文件](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-all-valid-pickup-and-delivery-options/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-all-valid-pickup-and-delivery-options/description/) | 源码：[JavaScript](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.js) · [Go](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.go) · [Rust](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1359 Count All Valid Pickup and Delivery Options.js](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.js)
 
 ```javascript
@@ -127,10 +129,48 @@ function countOrders(n) {
 }
 ```
 
+### Go
+
+> 源码：[1359 Count All Valid Pickup and Delivery Options.go](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-all-valid-pickup-and-delivery-options/description/
+
+func countOrders(n int) int {
+	const mod = 1e9 + 7
+	f := 1
+	for i := 2; i <= n; i++ {
+		f = f * i * (2*i - 1) % mod
+	}
+	return f
+}
+```
+
+### Rust
+
+> 源码：[1359 Count All Valid Pickup and Delivery Options.rs](./1359%20Count%20All%20Valid%20Pickup%20and%20Delivery%20Options.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-all-valid-pickup-and-delivery-options/description/
+
+const MOD: i64 = (1e9 as i64) + 7;
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn count_orders(n: i32) -> i32 {
+        let mut f = 1;
+        for i in 2..=n as i64 {
+            f = (i * (2 * i - 1) * f) % MOD;
+        }
+        f as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1359](https://leetcode.cn/problems/count-all-valid-pickup-and-delivery-options/description/) · [LeetCode #1359](https://leetcode.com/problems/count-all-valid-pickup-and-delivery-options/description/)。

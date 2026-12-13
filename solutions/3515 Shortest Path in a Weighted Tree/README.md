@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`树状数组`、`线段树`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-weighted-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-weighted-tree/description/) · [源码文件](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-path-in-a-weighted-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-path-in-a-weighted-tree/description/) | 源码：[JavaScript](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.js) · [Go](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.go) · [Rust](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.rs)
 
 ## 题目描述
 
@@ -135,6 +135,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3515 Shortest Path in a Weighted Tree.js](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.js)
 
 ```javascript
@@ -223,10 +225,198 @@ var treeQueries = function(n, edges, queries) {
 };
 ```
 
+### Go
+
+> 源码：[3515 Shortest Path in a Weighted Tree.go](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-weighted-tree/description/
+
+func treeQueries(n int, edges [][]int, queries [][]int) []int {
+	type edge struct {
+		to, w int
+	}
+	adj := make([][]edge, n)
+	for _, e := range edges {
+		u, v, w := e[0]-1, e[1]-1, e[2]
+		adj[u] = append(adj[u], edge{v, w})
+		adj[v] = append(adj[v], edge{u, w})
+	}
+
+	L := make([]int, n)
+	R := make([]int, n)
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	dist := make([]int64, n)
+	edgeW := make([]int, n)
+
+	type frame struct {
+		u    int
+		exit bool
+	}
+	cnt := 0
+	stk := []frame{{0, false}}
+	for len(stk) > 0 {
+		f := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		if !f.exit {
+			u := f.u
+			L[u] = cnt
+			cnt++
+			stk = append(stk, frame{u, true})
+			for _, e := range adj[u] {
+				if e.to == parent[u] {
+					continue
+				}
+				parent[e.to] = u
+				edgeW[e.to] = e.w
+				dist[e.to] = dist[u] + int64(e.w)
+				stk = append(stk, frame{e.to, false})
+			}
+		} else {
+			R[f.u] = cnt
+		}
+	}
+
+	bit := make([]int64, n+1)
+	add := func(i int, delta int64) {
+		for x := i + 1; x <= n; x += x & -x {
+			bit[x] += delta
+		}
+	}
+	query := func(i int) int64 {
+		var sum int64
+		for x := i + 1; x > 0; x -= x & -x {
+			sum += bit[x]
+		}
+		return sum
+	}
+
+	var res []int
+	for _, q := range queries {
+		if q[0] == 1 {
+			u, v, w := q[1]-1, q[2]-1, q[3]
+			if L[u] > L[v] {
+				v = u
+			}
+			diff := w - edgeW[v]
+			if diff != 0 {
+				add(L[v], int64(diff))
+				add(R[v], int64(-diff))
+				edgeW[v] = w
+			}
+		} else {
+			x := q[1] - 1
+			res = append(res, int(dist[x]+query(L[x])))
+		}
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3515 Shortest Path in a Weighted Tree.rs](./3515%20Shortest%20Path%20in%20a%20Weighted%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-path-in-a-weighted-tree/description/
+
+impl Solution {
+    pub fn tree_queries(n: i32, edges: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n as usize;
+        let mut adj = vec![Vec::new(); n];
+        for e in edges {
+            let (u, v, w) = (e[0] as usize - 1, e[1] as usize - 1, e[2]);
+            adj[u].push((v, w));
+            adj[v].push((u, w));
+        }
+
+        let mut l = vec![0usize; n];
+        let mut r = vec![0usize; n];
+        let mut parent = vec![usize::MAX; n];
+        let mut dist = vec![0i64; n];
+        let mut edge_w = vec![0i32; n];
+
+        enum Step {
+            Enter(usize),
+            Exit(usize),
+        }
+
+        let mut cnt = 0usize;
+        let mut stk = Vec::with_capacity(2 * n);
+        stk.push(Step::Enter(0));
+        while let Some(step) = stk.pop() {
+            match step {
+                Step::Enter(u) => {
+                    l[u] = cnt;
+                    cnt += 1;
+                    stk.push(Step::Exit(u));
+                    for &(v, w) in &adj[u] {
+                        if v == parent[u] {
+                            continue;
+                        }
+                        parent[v] = u;
+                        edge_w[v] = w;
+                        dist[v] = dist[u] + w as i64;
+                        stk.push(Step::Enter(v));
+                    }
+                }
+                Step::Exit(u) => {
+                    r[u] = cnt;
+                }
+            }
+        }
+
+        let mut bit = vec![0i64; n + 1];
+        let add = |bit: &mut [i64], idx: usize, delta: i64| {
+            let mut x = idx + 1;
+            while x <= n {
+                bit[x] += delta;
+                x += x & (!x + 1);
+            }
+        };
+        let query = |bit: &[i64], idx: usize| -> i64 {
+            let mut sum = 0i64;
+            let mut x = idx + 1;
+            while x > 0 {
+                sum += bit[x];
+                x -= x & (!x + 1);
+            }
+            sum
+        };
+
+        let mut res = Vec::new();
+        for q in queries {
+            if q[0] == 1 {
+                let mut u = q[1] as usize - 1;
+                let mut v = q[2] as usize - 1;
+                let w = q[3];
+                if l[u] > l[v] {
+                    std::mem::swap(&mut u, &mut v);
+                }
+                let diff = w as i64 - edge_w[v] as i64;
+                if diff != 0 {
+                    add(&mut bit, l[v], diff);
+                    add(&mut bit, r[v], -diff);
+                    edge_w[v] = w;
+                }
+            } else {
+                let x = q[1] as usize - 1;
+                res.push((dist[x] + query(&bit, l[x])) as i32);
+            }
+        }
+
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3515](https://leetcode.cn/problems/shortest-path-in-a-weighted-tree/description/) · [LeetCode #3515](https://leetcode.com/problems/shortest-path-in-a-weighted-tree/description/)。

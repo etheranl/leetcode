@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-all-ones-multiple/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-all-ones-multiple/description/) · [源码文件](./3790%20Smallest%20All-Ones%20Multiple.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-all-ones-multiple/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-all-ones-multiple/description/) | 源码：[JavaScript](./3790%20Smallest%20All-Ones%20Multiple.js) · [Go](./3790%20Smallest%20All-Ones%20Multiple.go) · [Rust](./3790%20Smallest%20All-Ones%20Multiple.rs)
 
 ## 题目描述
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3790 Smallest All-Ones Multiple.js](./3790%20Smallest%20All-Ones%20Multiple.js)
 
 ```javascript
@@ -134,9 +136,65 @@ function minAllOneMultiple(k) {
 }
 ```
 
+### Go
+
+> 源码：[3790 Smallest All-Ones Multiple.go](./3790%20Smallest%20All-Ones%20Multiple.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-all-ones-multiple/description/
+
+func minAllOneMultiple(k int) int {
+	if k&1 == 0 {
+		return -1
+	}
+
+	x := 1 % k
+	ans := 1
+
+	for i := 0; i < k; i++ {
+		x = (x*10 + 1) % k
+		ans++
+		if x == 0 {
+			return ans
+		}
+	}
+
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[3790 Smallest All-Ones Multiple.rs](./3790%20Smallest%20All-Ones%20Multiple.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-all-ones-multiple/description/
+
+impl Solution {
+    pub fn min_all_one_multiple(k: i32) -> i32 {
+        if k % 2 == 0 || k % 5 == 0 {
+            return -1;
+        }
+        let mut x = 1 % k;
+        let mut ans = 1;
+        if x == 0 {
+            return ans;
+        }
+        for _ in 0..k {
+            x = (x * 10 + 1) % k;
+            ans += 1;
+            if x == 0 {
+                return ans;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3790](https://leetcode.cn/problems/smallest-all-ones-multiple/description/) · [LeetCode #3790](https://leetcode.com/problems/smallest-all-ones-multiple/description/)。

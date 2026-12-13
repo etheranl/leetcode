@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/) · [源码文件](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/) | 源码：[JavaScript](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.js) · [Go](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.go) · [Rust](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2834 Find the Minimum Possible Sum of a Beautiful Array.js](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.js)
 
 ```javascript
@@ -140,9 +142,51 @@ function minimumPossibleSum(n, target) {
 }
 ```
 
+### Go
+
+> 源码：[2834 Find the Minimum Possible Sum of a Beautiful Array.go](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/
+
+func minimumPossibleSum(n int, target int) int {
+	const mod int = 1e9 + 7
+	m := target / 2
+	if n <= m {
+		return (n + 1) * n / 2 % mod
+	}
+	a := (m + 1) * m / 2 % mod
+	b := (target + target + n - m - 1) * (n - m) / 2 % mod
+	return (a + b) % mod
+}
+```
+
+### Rust
+
+> 源码：[2834 Find the Minimum Possible Sum of a Beautiful Array.rs](./2834%20Find%20the%20Minimum%20Possible%20Sum%20of%20a%20Beautiful%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/
+
+impl Solution {
+    pub fn minimum_possible_sum(n: i32, target: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let n = n as i64;
+        let target = target as i64;
+        let m = target / 2;
+        if n <= m {
+            return ((1 + n) * n / 2 % MOD) as i32;
+        }
+        let a = (1 + m) * m / 2 % MOD;
+        let b = (target + target + n - m - 1) * (n - m) / 2 % MOD;
+        ((a + b) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2834](https://leetcode.cn/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/) · [LeetCode #2834](https://leetcode.com/problems/find-the-minimum-possible-sum-of-a-beautiful-array/description/)。

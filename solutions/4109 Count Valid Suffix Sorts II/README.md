@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`字符串匹配`、`滑动窗口`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-suffix-sorts-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-suffix-sorts-ii/description/) · [源码文件](./4109%20Count%20Valid%20Suffix%20Sorts%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-suffix-sorts-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-suffix-sorts-ii/description/) | 源码：[JavaScript](./4109%20Count%20Valid%20Suffix%20Sorts%20II.js) · [Go](./4109%20Count%20Valid%20Suffix%20Sorts%20II.go) · [Rust](./4109%20Count%20Valid%20Suffix%20Sorts%20II.rs)
 
 ## 题目描述
 
@@ -145,6 +145,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4109 Count Valid Suffix Sorts II.js](./4109%20Count%20Valid%20Suffix%20Sorts%20II.js)
 
 ```javascript
@@ -221,10 +223,205 @@ var countSuffix = function(nums, target) {
 };
 ```
 
+### Go
+
+> 源码：[4109 Count Valid Suffix Sorts II.go](./4109%20Count%20Valid%20Suffix%20Sorts%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-suffix-sorts-ii/description/
+
+func countSuffix(nums []int, target []int) []int {
+	n, m := len(nums), len(target)
+	sLen := n + 1 + m
+	s := make([]int, sLen)
+	maxVal := 0
+	for i, x := range nums {
+		s[i] = x
+		if x > maxVal {
+			maxVal = x
+		}
+	}
+	s[n] = 0
+	for i, x := range target {
+		s[n+1+i] = x
+		if x > maxVal {
+			maxVal = x
+		}
+	}
+
+	z := make([]int, sLen)
+	for i, l, r := 1, 0, 0; i < sLen; i++ {
+		if i <= r {
+			z[i] = min(r-i+1, z[i-l])
+		}
+		for i+z[i] < sLen && s[z[i]] == s[i+z[i]] {
+			z[i]++
+		}
+		if i+z[i]-1 > r {
+			l, r = i, i+z[i]-1
+		}
+	}
+
+	prefix := make([]int, m)
+	for i := 0; i+1 < m; i++ {
+		if target[i] >= target[i+1] {
+			prefix[i+1] = prefix[i]
+		} else {
+			prefix[i+1] = i + 1
+		}
+	}
+
+	cnt := make([]int, maxVal+1)
+	nonZero := 0
+	for _, x := range nums {
+		if cnt[x] == 0 {
+			nonZero++
+		}
+		cnt[x]++
+	}
+
+	result := make([]int, m-n+1)
+	for i := 0; i < m; i++ {
+		x := target[i]
+		if cnt[x] == 0 {
+			nonZero++
+		}
+		cnt[x]--
+		if cnt[x] == 0 {
+			nonZero--
+		}
+
+		k := i - n + 1
+		if k < 0 {
+			continue
+		}
+
+		if nonZero == 0 {
+			hi := min(z[n+1+k], n-1)
+			lo := max(prefix[i]-k, 0)
+			if hi >= lo {
+				result[k] = hi - lo + 1
+			} else {
+				result[k] = 0
+			}
+		} else {
+			result[k] = 0
+		}
+
+		out := target[k]
+		if cnt[out] == 0 {
+			nonZero++
+		}
+		cnt[out]++
+		if cnt[out] == 0 {
+			nonZero--
+		}
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4109 Count Valid Suffix Sorts II.rs](./4109%20Count%20Valid%20Suffix%20Sorts%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-suffix-sorts-ii/description/
+
+impl Solution {
+    pub fn count_suffix(nums: Vec<i32>, target: Vec<i32>) -> Vec<i32> {
+        let (n, m) = (nums.len(), target.len());
+        if m < n {
+            return Vec::new();
+        }
+        let max_val = nums
+            .iter()
+            .chain(target.iter())
+            .copied()
+            .max()
+            .unwrap_or(0) as usize;
+
+        let s_len = n + 1 + m;
+        let mut s = Vec::with_capacity(s_len);
+        s.extend_from_slice(&nums);
+        s.push(0);
+        s.extend_from_slice(&target);
+
+        let mut z = vec![0usize; s_len];
+        let (mut l, mut r) = (0usize, 0usize);
+        for i in 1..s_len {
+            if i <= r {
+                z[i] = (r - i + 1).min(z[i - l]);
+            }
+            while i + z[i] < s_len && s[z[i]] == s[i + z[i]] {
+                z[i] += 1;
+            }
+            if i + z[i] > r + 1 {
+                l = i;
+                r = i + z[i] - 1;
+            }
+        }
+
+        let mut prefix = vec![0usize; m];
+        for i in 0..m.saturating_sub(1) {
+            prefix[i + 1] = if target[i] >= target[i + 1] {
+                prefix[i]
+            } else {
+                i + 1
+            };
+        }
+
+        let mut cnt = vec![0i32; max_val + 1];
+        let mut non_zero = 0usize;
+        for &x in &nums {
+            let ux = x as usize;
+            if cnt[ux] == 0 {
+                non_zero += 1;
+            }
+            cnt[ux] += 1;
+        }
+
+        let mut result = vec![0i32; m - n + 1];
+        for i in 0..m {
+            let x = target[i] as usize;
+            if cnt[x] == 0 {
+                non_zero += 1;
+            }
+            cnt[x] -= 1;
+            if cnt[x] == 0 {
+                non_zero -= 1;
+            }
+
+            if i + 1 < n {
+                continue;
+            }
+            let k = i + 1 - n;
+
+            if non_zero == 0 {
+                let hi = z[n + 1 + k].min(n - 1);
+                let lo = prefix[i].saturating_sub(k);
+                result[k] = if hi >= lo { (hi - lo + 1) as i32 } else { 0 };
+            }
+
+            let out = target[k] as usize;
+            if cnt[out] == 0 {
+                non_zero += 1;
+            }
+            cnt[out] += 1;
+            if cnt[out] == 0 {
+                non_zero -= 1;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #4109](https://leetcode.cn/problems/count-valid-suffix-sorts-ii/description/) · [LeetCode #4109](https://leetcode.com/problems/count-valid-suffix-sorts-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/search-in-a-sorted-array-of-unknown-size/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/description/) · [源码文件](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.js)
+> [力扣中文题面](https://leetcode.cn/problems/search-in-a-sorted-array-of-unknown-size/description/) · [LeetCode 英文题面](https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/description/) | 源码：[JavaScript](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.js) · [Go](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.go) · [Rust](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[702 Search in a Sorted Array of Unknown Size.js](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.js)
 
 ```javascript
@@ -130,9 +132,80 @@ function search(reader, target) {
 }
 ```
 
+### Go
+
+> 源码：[702 Search in a Sorted Array of Unknown Size.go](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.go)
+
+```go
+// @desc see:https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/description/
+
+/**
+ * // This is the ArrayReader's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * type ArrayReader struct {
+ * }
+ *
+ * func (this *ArrayReader) get(index int) int {}
+ */
+
+func search(reader ArrayReader, target int) int {
+	r := 1
+	for reader.get(r) < target {
+		r <<= 1
+	}
+	l := r >> 1
+	for l < r {
+		mid := (l + r) >> 1
+		if reader.get(mid) >= target {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	if reader.get(l) == target {
+		return l
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[702 Search in a Sorted Array of Unknown Size.rs](./702%20Search%20in%20a%20Sorted%20Array%20of%20Unknown%20Size.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/description/
+
+pub struct ArrayReader;
+impl ArrayReader {
+    pub fn get(&self, _index: i32) -> i32 {
+        0
+    }
+}
+
+impl Solution {
+    pub fn search(reader: &ArrayReader, target: i32) -> i32 {
+        let mut r = 1i32;
+        while reader.get(r) < target {
+            r <<= 1;
+        }
+        let mut l = r >> 1;
+        while l < r {
+            let mid = l + ((r - l) >> 1);
+            if reader.get(mid) >= target {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        if reader.get(l) == target { l } else { -1 }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #702](https://leetcode.cn/problems/search-in-a-sorted-array-of-unknown-size/description/) · [LeetCode #702](https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/description/)。

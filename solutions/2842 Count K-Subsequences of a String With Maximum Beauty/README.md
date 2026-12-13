@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`数学`、`字符串`、`组合数学`、`排序`、`费马小定理`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/) · [源码文件](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/) | 源码：[JavaScript](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.js) · [Go](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.go) · [Rust](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.rs)
 
 ## 题目描述
 
@@ -138,6 +138,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2842 Count K-Subsequences of a String With Maximum Beauty.js](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.js)
 
 ```javascript
@@ -196,9 +198,140 @@ function countKSubsequencesWithMaxBeauty(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[2842 Count K-Subsequences of a String With Maximum Beauty.go](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/
+
+func countKSubsequencesWithMaxBeauty(s string, k int) int {
+	f := [26]int{}
+	cnt := 0
+	for _, c := range s {
+		f[c-'a']++
+		if f[c-'a'] == 1 {
+			cnt++
+		}
+	}
+	if cnt < k {
+		return 0
+	}
+	vs := []int{}
+	for _, x := range f {
+		if x > 0 {
+			vs = append(vs, x)
+		}
+	}
+	sort.Slice(vs, func(i, j int) bool {
+		return vs[i] > vs[j]
+	})
+	const mod int = 1e9 + 7
+	ans := 1
+	val := vs[k-1]
+	x := 0
+	for _, v := range vs {
+		if v == val {
+			x++
+		}
+	}
+	for _, v := range vs {
+		if v == val {
+			break
+		}
+		k--
+		ans = ans * v % mod
+	}
+	c := make([][]int, x+1)
+	for i := range c {
+		c[i] = make([]int, x+1)
+		c[i][0] = 1
+		for j := 1; j <= i; j++ {
+			c[i][j] = (c[i-1][j-1] + c[i-1][j]) % mod
+		}
+	}
+	qpow := func(a, n int) int {
+		ans := 1
+		for ; n > 0; n >>= 1 {
+			if n&1 == 1 {
+				ans = ans * a % mod
+			}
+			a = a * a % mod
+		}
+		return ans
+	}
+	ans = (ans * c[x][k] % mod) * qpow(val, k) % mod
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2842 Count K-Subsequences of a String With Maximum Beauty.rs](./2842%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/
+
+impl Solution {
+    pub fn count_k_subsequences_with_max_beauty(s: String, k: i32) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+
+        fn qpow(mut a: i64, mut n: i64) -> i64 {
+            let mut ans = 1i64;
+            a %= MOD;
+            while n > 0 {
+                if n & 1 == 1 {
+                    ans = ans * a % MOD;
+                }
+                a = a * a % MOD;
+                n >>= 1;
+            }
+            ans
+        }
+
+        let mut f = [0i64; 26];
+        let mut cnt = 0;
+        for b in s.bytes() {
+            let idx = (b - b'a') as usize;
+            if f[idx] == 0 {
+                cnt += 1;
+            }
+            f[idx] += 1;
+        }
+        if cnt < k {
+            return 0;
+        }
+        let mut vs: Vec<i64> = f.into_iter().filter(|&x| x > 0).collect();
+        vs.sort_unstable_by(|a, b| b.cmp(a));
+
+        let mut k = k as usize;
+        let val = vs[k - 1];
+        let x = vs.iter().filter(|&&v| v == val).count();
+        let mut ans = 1i64;
+        for &v in &vs {
+            if v == val {
+                break;
+            }
+            k -= 1;
+            ans = ans * v % MOD;
+        }
+
+        let mut c = vec![vec![0i64; x + 1]; x + 1];
+        for i in 0..=x {
+            c[i][0] = 1;
+            for j in 1..=i {
+                c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
+            }
+        }
+        ans = (ans * c[x][k] % MOD) * qpow(val, k as i64) % MOD;
+        ans as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2842](https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/) · [LeetCode #2842](https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/description/)。

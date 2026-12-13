@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-smallest-letter-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-smallest-letter-greater-than-target/description/) · [源码文件](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-smallest-letter-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-smallest-letter-greater-than-target/description/) | 源码：[JavaScript](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.js) · [Go](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.go) · [Rust](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[744 Find Smallest Letter Greater Than Target.js](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.js)
 
 ```javascript
@@ -118,9 +120,46 @@ var nextGreatestLetter = function(letters, target) {
 };
 ```
 
+### Go
+
+> 源码：[744 Find Smallest Letter Greater Than Target.go](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-smallest-letter-greater-than-target/description/
+
+func nextGreatestLetter(letters []byte, target byte) byte {
+	i := sort.Search(len(letters), func(i int) bool { return letters[i] > target })
+	return letters[i%len(letters)]
+}
+```
+
+### Rust
+
+> 源码：[744 Find Smallest Letter Greater Than Target.rs](./744%20Find%20Smallest%20Letter%20Greater%20Than%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-smallest-letter-greater-than-target/description/
+
+impl Solution {
+    pub fn next_greatest_letter(letters: Vec<char>, target: char) -> char {
+        let mut l = 0;
+        let mut r = letters.len();
+        while l < r {
+            let mid = l + (r - l) / 2;
+            if letters[mid] > target {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        letters[l % letters.len()]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #744](https://leetcode.cn/problems/find-smallest-letter-greater-than-target/description/) · [LeetCode #744](https://leetcode.com/problems/find-smallest-letter-greater-than-target/description/)。

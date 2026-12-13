@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-in-base-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-in-base-k/description/) · [源码文件](./1837%20Sum%20of%20Digits%20in%20Base%20K.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-digits-in-base-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-digits-in-base-k/description/) | 源码：[JavaScript](./1837%20Sum%20of%20Digits%20in%20Base%20K.js) · [Go](./1837%20Sum%20of%20Digits%20in%20Base%20K.go) · [Rust](./1837%20Sum%20of%20Digits%20in%20Base%20K.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1837 Sum of Digits in Base K.js](./1837%20Sum%20of%20Digits%20in%20Base%20K.js)
 
 ```javascript
@@ -100,9 +102,44 @@ var sumBase = function (n, k) {
 };
 ```
 
+### Go
+
+> 源码：[1837 Sum of Digits in Base K.go](./1837%20Sum%20of%20Digits%20in%20Base%20K.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-digits-in-base-k/description/
+
+func sumBase(n int, k int) (ans int) {
+	for n > 0 {
+		ans += n % k
+		n /= k
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1837 Sum of Digits in Base K.rs](./1837%20Sum%20of%20Digits%20in%20Base%20K.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-digits-in-base-k/description/
+
+impl Solution {
+    pub fn sum_base(mut n: i32, k: i32) -> i32 {
+        let mut ans = 0;
+        while n != 0 {
+            ans += n % k;
+            n /= k;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1837](https://leetcode.cn/problems/sum-of-digits-in-base-k/description/) · [LeetCode #1837](https://leetcode.com/problems/sum-of-digits-in-base-k/description/)。

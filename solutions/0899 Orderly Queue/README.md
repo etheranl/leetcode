@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`排序`、`最小表示法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/orderly-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/orderly-queue/description/) · [源码文件](./899%20Orderly%20Queue.js)
+> [力扣中文题面](https://leetcode.cn/problems/orderly-queue/description/) · [LeetCode 英文题面](https://leetcode.com/problems/orderly-queue/description/) | 源码：[JavaScript](./899%20Orderly%20Queue.js) · [Go](./899%20Orderly%20Queue.go) · [Rust](./899%20Orderly%20Queue.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[899 Orderly Queue.js](./899%20Orderly%20Queue.js)
 
 ```javascript
@@ -123,9 +125,118 @@ function orderlyQueue(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[899 Orderly Queue.go](./899%20Orderly%20Queue.go)
+
+```go
+// @desc see:https://leetcode.com/problems/orderly-queue/description/
+
+func orderlyQueue(s string, k int) string {
+	if k == 1 {
+		ans := s
+		for i := 0; i < len(s)-1; i++ {
+			s = s[1:] + s[:1]
+			if s < ans {
+				ans = s
+			}
+		}
+		return ans
+	}
+	t := []byte(s)
+	sort.Slice(t, func(i, j int) bool { return t[i] < t[j] })
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[899 Orderly Queue.rs](./899%20Orderly%20Queue.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/orderly-queue/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    fn duval(s: &mut [u8]) {
+        // See <https://cp-algorithms.com/string/lyndon_factorization.html>.
+
+        let length = s.len();
+        let mut i = 0;
+        let mut split = 0;
+        let char_at = |raw: usize| s.get(raw.checked_sub(length).unwrap_or(raw));
+
+        while i < length {
+            let mut k = i;
+            let mut j = i + 1;
+
+            while let Some(right) = char_at(j) {
+                match char_at(k).unwrap().cmp(right) {
+                    Ordering::Less => {
+                        // `s[i..=j]` is simple.
+
+                        k = i;
+                        j += 1;
+                    }
+                    Ordering::Equal => {
+                        // `s[i..=j]` is pre-simple.
+
+                        k += 1;
+                        j += 1;
+                    }
+                    Ordering::Greater => {
+                        // Split `s[i..=j]`.
+
+                        break;
+                    }
+                }
+            }
+
+            split = i;
+
+            while i <= k {
+                i += j - k;
+            }
+        }
+
+        s.rotate_left(split);
+    }
+
+    fn counting_sort(mut s: &mut [u8]) {
+        let mut counts = [0_u16; 26];
+
+        for &c in &*s {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        for (c, &count) in (b'a'..).zip(&counts) {
+            let (left, right) = s.split_at_mut(usize::from(count));
+
+            left.fill(c);
+
+            s = right;
+        }
+    }
+
+    pub fn orderly_queue(s: String, k: i32) -> String {
+        let mut s = s.into_bytes();
+
+        if k == 1 {
+            Self::duval(&mut s);
+        } else {
+            Self::counting_sort(&mut s);
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #899](https://leetcode.cn/problems/orderly-queue/description/) · [LeetCode #899](https://leetcode.com/problems/orderly-queue/description/)。

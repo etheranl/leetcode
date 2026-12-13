@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`极小化极大`、`数组`、`数学`、`动态规划`、`博弈`、`零和博弈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/stone-game-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-iii/description/) · [源码文件](./1406%20Stone%20Game%20III.js)
+> [力扣中文题面](https://leetcode.cn/problems/stone-game-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/stone-game-iii/description/) | 源码：[JavaScript](./1406%20Stone%20Game%20III.js) · [Go](./1406%20Stone%20Game%20III.go) · [Rust](./1406%20Stone%20Game%20III.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1406 Stone Game III.js](./1406%20Stone%20Game%20III.js)
 
 ```javascript
@@ -163,9 +165,104 @@ function stoneGameIII(stoneValue) {
 }
 ```
 
+### Go
+
+> 源码：[1406 Stone Game III.go](./1406%20Stone%20Game%20III.go)
+
+```go
+// @desc see:https://leetcode.com/problems/stone-game-iii/description/
+
+func stoneGameIII(stoneValue []int) string {
+	n := len(stoneValue)
+	f := make([]int, n)
+
+	for i := range f {
+		f[i] = -1 << 30
+	}
+
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i >= n {
+			return 0
+		}
+
+		if f[i] != -1<<30 {
+			return f[i]
+		}
+
+		ans := -1 << 30
+		s := 0
+
+		for j := i; j < i+3 && j < n; j++ {
+			s += stoneValue[j]
+			ans = max(ans, s-dfs(j+1))
+		}
+
+		f[i] = ans
+		return ans
+	}
+
+	res := dfs(0)
+
+	if res == 0 {
+		return "Tie"
+	}
+	if res > 0 {
+		return "Alice"
+	}
+	return "Bob"
+}
+```
+
+### Rust
+
+> 源码：[1406 Stone Game III.rs](./1406%20Stone%20Game%20III.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/stone-game-iii/description/
+
+impl Solution {
+    pub fn stone_game_iii(stone_value: Vec<i32>) -> String {
+        let n = stone_value.len();
+        let mut f = vec![None; n];
+
+        fn dfs(i: usize, stone_value: &Vec<i32>, f: &mut Vec<Option<i32>>) -> i32 {
+            if i >= stone_value.len() {
+                return 0;
+            }
+
+            if let Some(v) = f[i] {
+                return v;
+            }
+
+            let mut ans = i32::MIN;
+            let mut s = 0;
+
+            for j in i..(i + 3).min(stone_value.len()) {
+                s += stone_value[j];
+                ans = ans.max(s - dfs(j + 1, stone_value, f));
+            }
+
+            f[i] = Some(ans);
+            ans
+        }
+
+        let res = dfs(0, &stone_value, &mut f);
+
+        if res == 0 {
+            "Tie".to_string()
+        } else if res > 0 {
+            "Alice".to_string()
+        } else {
+            "Bob".to_string()
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1406](https://leetcode.cn/problems/stone-game-iii/description/) · [LeetCode #1406](https://leetcode.com/problems/stone-game-iii/description/)。

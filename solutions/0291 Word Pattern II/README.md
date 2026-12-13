@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`回溯`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-pattern-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-pattern-ii/description/) · [源码文件](./291%20Word%20Pattern%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-pattern-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-pattern-ii/description/) | 源码：[JavaScript](./291%20Word%20Pattern%20II.js) · [Go](./291%20Word%20Pattern%20II.go) · [Rust](./291%20Word%20Pattern%20II.rs)
 
 ## 题目描述
 
@@ -82,6 +82,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[291 Word Pattern II.js](./291%20Word%20Pattern%20II.js)
 
 ```javascript
@@ -129,9 +131,111 @@ var wordPatternMatch = function(pattern, s) {
 };
 ```
 
+### Go
+
+> 源码：[291 Word Pattern II.go](./291%20Word%20Pattern%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-pattern-ii/description/
+
+func wordPatternMatch(pattern string, s string) bool {
+	m, n := len(pattern), len(s)
+	vis := map[string]bool{}
+	d := map[byte]string{}
+	var dfs func(i, j int) bool
+	dfs = func(i, j int) bool {
+		if i == m && j == n {
+			return true
+		}
+		if i == m || j == n || m-i > n-j {
+			return false
+		}
+		c := pattern[i]
+		for k := j + 1; k <= n; k++ {
+			t := s[j:k]
+			if v, ok := d[c]; ok && v == t {
+				if dfs(i+1, k) {
+					return true
+				}
+			}
+			if _, ok := d[c]; !ok && !vis[t] {
+				d[c] = t
+				vis[t] = true
+				if dfs(i+1, k) {
+					return true
+				}
+				delete(d, c)
+				vis[t] = false
+			}
+		}
+		return false
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[291 Word Pattern II.rs](./291%20Word%20Pattern%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-pattern-ii/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn word_pattern_match(pattern: String, s: String) -> bool {
+        let mut map: Vec<&str> = vec![""; 26];
+        let mut set: HashSet<&str> = HashSet::new();
+        let n = pattern.len();
+        let pattern: Vec<char> = pattern.chars().collect();
+        Self::dfs(0, &mut map, &mut set, &pattern, &s, n)
+    }
+
+    fn dfs<'a>(
+        start: usize,
+        map: &mut Vec<&'a str>,
+        set: &mut HashSet<&'a str>,
+        pattern: &[char],
+        s: &'a str,
+        n: usize,
+    ) -> bool {
+        if start == n {
+            s.is_empty()
+        } else {
+            let i = (pattern[start] as u8 - b'a') as usize;
+            if !map[i].is_empty() {
+                let size = map[i].len();
+                if s.starts_with(&map[i]) {
+                    Self::dfs(start + 1, map, set, pattern, &s[size..], n)
+                } else {
+                    false
+                }
+            } else {
+                let k = s.len();
+                for size in 1..=k {
+                    let t = &s[..size];
+                    if !set.contains(t) {
+                        map[i] = t;
+                        set.insert(t);
+                        if Self::dfs(start + 1, map, set, pattern, &s[size..], n) {
+                            return true;
+                        }
+                        map[i] = "";
+                        set.remove(t);
+                    }
+                }
+                false
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #291](https://leetcode.cn/problems/word-pattern-ii/description/) · [LeetCode #291](https://leetcode.com/problems/word-pattern-ii/description/)。

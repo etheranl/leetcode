@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-good-days-to-rob-the-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-good-days-to-rob-the-bank/description/) · [源码文件](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-good-days-to-rob-the-bank/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-good-days-to-rob-the-bank/description/) | 源码：[JavaScript](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.js) · [Go](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.go) · [Rust](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2100 Find Good Days to Rob the Bank.js](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.js)
 
 ```javascript
@@ -138,9 +140,83 @@ function goodDaysToRobBank(security, time) {
 }
 ```
 
+### Go
+
+> 源码：[2100 Find Good Days to Rob the Bank.go](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-good-days-to-rob-the-bank/description/
+
+func goodDaysToRobBank(security []int, time int) []int {
+	n := len(security)
+	if n <= time*2 {
+		return []int{}
+	}
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := 1; i < n; i++ {
+		if security[i] <= security[i-1] {
+			left[i] = left[i-1] + 1
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		if security[i] <= security[i+1] {
+			right[i] = right[i+1] + 1
+		}
+	}
+	var ans []int
+	for i := time; i < n-time; i++ {
+		if time <= left[i] && time <= right[i] {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2100 Find Good Days to Rob the Bank.rs](./2100%20Find%20Good%20Days%20to%20Rob%20the%20Bank.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-good-days-to-rob-the-bank/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn good_days_to_rob_bank(security: Vec<i32>, time: i32) -> Vec<i32> {
+        let time = time as usize;
+        let n = security.len();
+        if time * 2 >= n {
+            return vec![];
+        }
+        let mut g = vec![0; n];
+        for i in 1..n {
+            g[i] = match security[i].cmp(&security[i - 1]) {
+                Ordering::Less => -1,
+                Ordering::Greater => 1,
+                Ordering::Equal => 0,
+            };
+        }
+        let (mut a, mut b) = (vec![0; n + 1], vec![0; n + 1]);
+        for i in 1..=n {
+            a[i] = a[i - 1] + (if g[i - 1] == 1 { 1 } else { 0 });
+            b[i] = b[i - 1] + (if g[i - 1] == -1 { 1 } else { 0 });
+        }
+        let mut res = vec![];
+        for i in time..n - time {
+            if a[i + 1] - a[i + 1 - time] == 0 && b[i + 1 + time] - b[i + 1] == 0 {
+                res.push(i as i32);
+            }
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2100](https://leetcode.cn/problems/find-good-days-to-rob-the-bank/description/) · [LeetCode #2100](https://leetcode.com/problems/find-good-days-to-rob-the-bank/description/)。

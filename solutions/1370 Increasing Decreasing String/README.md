@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/increasing-decreasing-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-decreasing-string/description/) · [源码文件](./1370%20Increasing%20Decreasing%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/increasing-decreasing-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/increasing-decreasing-string/description/) | 源码：[JavaScript](./1370%20Increasing%20Decreasing%20String.js) · [Go](./1370%20Increasing%20Decreasing%20String.go) · [Rust](./1370%20Increasing%20Decreasing%20String.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1370 Increasing Decreasing String.js](./1370%20Increasing%20Decreasing%20String.js)
 
 ```javascript
@@ -130,9 +132,96 @@ var sortString = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[1370 Increasing Decreasing String.go](./1370%20Increasing%20Decreasing%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/increasing-decreasing-string/description/
+
+func sortString(s string) string {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	n := len(s)
+	ans := make([]byte, 0, n)
+	for len(ans) < n {
+		for i := 0; i < 26; i++ {
+			if cnt[i] > 0 {
+				ans = append(ans, byte(i)+'a')
+				cnt[i]--
+			}
+		}
+		for i := 25; i >= 0; i-- {
+			if cnt[i] > 0 {
+				ans = append(ans, byte(i)+'a')
+				cnt[i]--
+			}
+		}
+	}
+	return string(ans)
+}
+```
+
+### Rust
+
+> 源码：[1370 Increasing Decreasing String.rs](./1370%20Increasing%20Decreasing%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/increasing-decreasing-string/description/
+
+impl Solution {
+    pub fn sort_string(s: String) -> String {
+        let mut counts = [0_u16; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let mut result = s.into_bytes();
+        let mut iter = result.iter_mut();
+        let mut slot = iter.next().unwrap();
+
+        'outer: loop {
+            for (c, count) in (b'a'..).zip(&mut counts) {
+                if *count != 0 {
+                    *count -= 1;
+
+                    *slot = c;
+
+                    if let Some(next_slot) = iter.next() {
+                        slot = next_slot;
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+
+            for (c, count) in (b'a'..=b'z').zip(counts.iter_mut()).rev() {
+                if *count != 0 {
+                    *count -= 1;
+
+                    *slot = c;
+
+                    if let Some(next_slot) = iter.next() {
+                        slot = next_slot;
+                    } else {
+                        break 'outer;
+                    }
+                }
+            }
+        }
+
+        String::from_utf8(result).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1370](https://leetcode.cn/problems/increasing-decreasing-string/description/) · [LeetCode #1370](https://leetcode.com/problems/increasing-decreasing-string/description/)。

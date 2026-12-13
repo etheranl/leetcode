@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`贪心`、`哈希表`、`字符串`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-for-at-most-k-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/description/) · [源码文件](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-deletions-for-at-most-k-distinct-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/description/) | 源码：[JavaScript](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.js) · [Go](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.go) · [Rust](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3545 Minimum Deletions for At Most K Distinct Characters.js](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.js)
 
 ```javascript
@@ -135,9 +137,54 @@ function minDeletion(s, k) {
 }
 ```
 
+### Go
+
+> 源码：[3545 Minimum Deletions for At Most K Distinct Characters.go](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/description/
+
+func minDeletion(s string, k int) (ans int) {
+	cnt := make([]int, 26)
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	sort.Ints(cnt)
+	for i := 0; i+k < len(cnt); i++ {
+		ans += cnt[i]
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3545 Minimum Deletions for At Most K Distinct Characters.rs](./3545%20Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/description/
+
+impl Solution {
+    pub fn min_deletion(s: String, k: i32) -> i32 {
+        let mut counts = [0_u8; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        counts
+            .select_nth_unstable(26 - k.cast_unsigned() as usize)
+            .0
+            .iter()
+            .fold(0, |sum, &count| sum + i32::from(count))
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3545](https://leetcode.cn/problems/minimum-deletions-for-at-most-k-distinct-characters/description/) · [LeetCode #3545](https://leetcode.com/problems/minimum-deletions-for-at-most-k-distinct-characters/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-rectangles-that-can-form-the-largest-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-rectangles-that-can-form-the-largest-square/description/) · [源码文件](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-rectangles-that-can-form-the-largest-square/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-rectangles-that-can-form-the-largest-square/description/) | 源码：[JavaScript](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.js) · [Go](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.go) · [Rust](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.rs)
 
 ## 题目描述
 
@@ -96,6 +96,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1725 Number Of Rectangles That Can Form The Largest Square.js](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.js)
 
 ```javascript
@@ -125,9 +127,65 @@ function countGoodRectangles(rectangles) {
 }
 ```
 
+### Go
+
+> 源码：[1725 Number Of Rectangles That Can Form The Largest Square.go](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-rectangles-that-can-form-the-largest-square/description/
+
+func countGoodRectangles(rectangles [][]int) (ans int) {
+	mx := 0
+	for _, e := range rectangles {
+		x := min(e[0], e[1])
+		if mx < x {
+			mx = x
+			ans = 1
+		} else if mx == x {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1725 Number Of Rectangles That Can Form The Largest Square.rs](./1725%20Number%20Of%20Rectangles%20That%20Can%20Form%20The%20Largest%20Square.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-rectangles-that-can-form-the-largest-square/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn count_good_rectangles(rectangles: Vec<Vec<i32>>) -> i32 {
+        let mut max_length = 0;
+        let mut count = 0;
+
+        for rectangle in rectangles {
+            let [length, width] = rectangle.try_into().ok().unwrap();
+            let min_length = length.min(width);
+
+            match min_length.cmp(&max_length) {
+                Ordering::Less => {}
+                Ordering::Equal => count += 1,
+                Ordering::Greater => {
+                    max_length = min_length;
+                    count = 1;
+                }
+            }
+        }
+
+        count
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1725](https://leetcode.cn/problems/number-of-rectangles-that-can-form-the-largest-square/description/) · [LeetCode #1725](https://leetcode.com/problems/number-of-rectangles-that-can-form-the-largest-square/description/)。

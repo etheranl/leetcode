@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/2-keys-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/2-keys-keyboard/description/) · [源码文件](./650%202%20Keys%20Keyboard.js)
+> [力扣中文题面](https://leetcode.cn/problems/2-keys-keyboard/description/) · [LeetCode 英文题面](https://leetcode.com/problems/2-keys-keyboard/description/) | 源码：[JavaScript](./650%202%20Keys%20Keyboard.js) · [Go](./650%202%20Keys%20Keyboard.go) · [Rust](./650%202%20Keys%20Keyboard.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[650 2 Keys Keyboard.js](./650%202%20Keys%20Keyboard.js)
 
 ```javascript
@@ -118,9 +120,92 @@ var minSteps = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[650 2 Keys Keyboard.go](./650%202%20Keys%20Keyboard.go)
+
+```go
+// @desc see:https://leetcode.com/problems/2-keys-keyboard/description/
+
+func minSteps(n int) int {
+	f := make([]int, n+1)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(n int) int {
+		if n == 1 {
+			return 0
+		}
+		if f[n] != -1 {
+			return f[n]
+		}
+		ans := n
+		for i := 2; i*i <= n; i++ {
+			if n%i == 0 {
+				ans = min(ans, dfs(n/i)+i)
+			}
+		}
+		return ans
+	}
+	return dfs(n)
+}
+```
+
+### Rust
+
+> 源码：[650 2 Keys Keyboard.rs](./650%202%20Keys%20Keyboard.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/2-keys-keyboard/description/
+
+use std::cmp::Ordering;
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn min_steps(n: i32) -> i32 {
+        if n == 1 {
+            0
+        } else {
+            let n = n as usize;
+            let mut visited = vec![false; n * n];
+            let mut queue = VecDeque::from([(1_usize, 0_usize)]);
+            let mut depth = 1;
+
+            visited[n] = true;
+
+            loop {
+                for _ in 0..queue.len() {
+                    let (notepad, clipboard) = queue.pop_front().unwrap();
+                    let paste = notepad + clipboard;
+
+                    match paste.cmp(&n) {
+                        Ordering::Less => {
+                            if !mem::replace(&mut visited[n * paste + clipboard], true) {
+                                queue.push_back((paste, clipboard));
+                            }
+                        }
+                        Ordering::Equal => return depth,
+                        Ordering::Greater => {}
+                    }
+
+                    if !mem::replace(&mut visited[n * notepad + notepad], true) {
+                        queue.push_back((notepad, notepad));
+                    }
+                }
+
+                depth += 1;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #650](https://leetcode.cn/problems/2-keys-keyboard/description/) · [LeetCode #650](https://leetcode.com/problems/2-keys-keyboard/description/)。

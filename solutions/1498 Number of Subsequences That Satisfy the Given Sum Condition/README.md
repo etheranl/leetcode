@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/) · [源码文件](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/) | 源码：[JavaScript](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.js) · [Go](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.go) · [Rust](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1498 Number of Subsequences That Satisfy the Given Sum Condition.js](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.js)
 
 ```javascript
@@ -142,9 +144,75 @@ function search(nums, x, left) {
 }
 ```
 
+### Go
+
+> 源码：[1498 Number of Subsequences That Satisfy the Given Sum Condition.go](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/
+
+func numSubseq(nums []int, target int) (ans int) {
+	sort.Ints(nums)
+	n := len(nums)
+	f := make([]int, n+1)
+	f[0] = 1
+	const mod int = 1e9 + 7
+	for i := 1; i <= n; i++ {
+		f[i] = f[i-1] * 2 % mod
+	}
+	for i, x := range nums {
+		if x*2 > target {
+			break
+		}
+		j := sort.SearchInts(nums[i+1:], target-x+1) + i
+		ans = (ans + f[j-i]) % mod
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1498 Number of Subsequences That Satisfy the Given Sum Condition.rs](./1498%20Number%20of%20Subsequences%20That%20Satisfy%20the%20Given%20Sum%20Condition.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/
+
+impl Solution {
+    pub fn num_subseq(mut nums: Vec<i32>, target: i32) -> i32 {
+        nums.sort();
+        const MOD: i32 = 1_000_000_007;
+        let n = nums.len();
+        let mut f = vec![1; n + 1];
+        for i in 1..=n {
+            f[i] = (f[i - 1] * 2) % MOD;
+        }
+        let mut ans = 0;
+        for i in 0..n {
+            if nums[i] * 2 > target {
+                break;
+            }
+            let mut l = i + 1;
+            let mut r = n;
+            while l < r {
+                let m = (l + r) / 2;
+                if nums[m] > target - nums[i] {
+                    r = m;
+                } else {
+                    l = m + 1;
+                }
+            }
+            let j = l - 1;
+            ans = (ans + f[j - i]) % MOD;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1498](https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/) · [LeetCode #1498](https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/difference-of-number-of-distinct-values-on-diagonals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/description/) · [源码文件](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.js)
+> [力扣中文题面](https://leetcode.cn/problems/difference-of-number-of-distinct-values-on-diagonals/description/) · [LeetCode 英文题面](https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/description/) | 源码：[JavaScript](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.js) · [Go](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.go) · [Rust](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2711 Difference of Number of Distinct Values on Diagonals.js](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.js)
 
 ```javascript
@@ -143,9 +145,111 @@ function differenceOfDistinctValues(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2711 Difference of Number of Distinct Values on Diagonals.go](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.go)
+
+```go
+// @desc see:https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/description/
+
+func differenceOfDistinctValues(grid [][]int) [][]int {
+	m, n := len(grid), len(grid[0])
+	ans := make([][]int, m)
+	for i := range grid {
+		ans[i] = make([]int, n)
+		for j := range grid[i] {
+			x, y := i, j
+			s := map[int]bool{}
+			for x > 0 && y > 0 {
+				x, y = x-1, y-1
+				s[grid[x][y]] = true
+			}
+			tl := len(s)
+			x, y = i, j
+			s = map[int]bool{}
+			for x+1 < m && y+1 < n {
+				x, y = x+1, y+1
+				s[grid[x][y]] = true
+			}
+			br := len(s)
+			ans[i][j] = abs(tl - br)
+		}
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2711 Difference of Number of Distinct Values on Diagonals.rs](./2711%20Difference%20of%20Number%20of%20Distinct%20Values%20on%20Diagonals.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/description/
+
+impl Solution {
+    fn make_iter(grid: &mut [Vec<i32>], mut start_column: usize) -> impl Iterator<Item = &mut i32> {
+        grid.iter_mut()
+            .map_while(move |row| row.get_mut(start_column).inspect(|_| start_column += 1))
+    }
+
+    fn process(grid: &mut [Vec<i32>], start_column: usize) {
+        let mut right_counts = [0_u8; 51];
+        let mut unique_right_count = 0;
+
+        for value in Self::make_iter(grid, start_column) {
+            let count = &mut right_counts[value.cast_unsigned() as usize];
+
+            unique_right_count += u32::from(*count == 0);
+            *count += 1;
+        }
+
+        let mut left_counts = [0_u8; 51];
+        let mut unique_left_count = 0;
+
+        for target in Self::make_iter(grid, start_column) {
+            let value = target.cast_unsigned() as usize;
+            let right_count = &mut right_counts[value];
+
+            *right_count -= 1;
+            unique_right_count -= u32::from(*right_count == 0);
+
+            *target = u32::abs_diff(unique_left_count, unique_right_count).cast_signed();
+
+            let left_count = &mut left_counts[value];
+
+            unique_left_count += u32::from(*left_count == 0);
+            *left_count += 1;
+        }
+    }
+
+    pub fn difference_of_distinct_values(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+        let mut grid = grid;
+        let columns = grid.first().map_or(0, Vec::len);
+
+        for start_column in 0..columns {
+            Self::process(&mut grid, start_column);
+        }
+
+        for y in 1..grid.len() {
+            Self::process(&mut grid[y..], 0);
+        }
+
+        grid
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2711](https://leetcode.cn/problems/difference-of-number-of-distinct-values-on-diagonals/description/) · [LeetCode #2711](https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/description/)。

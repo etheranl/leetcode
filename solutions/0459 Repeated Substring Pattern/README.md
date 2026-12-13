@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`字符串匹配`、`KMP 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/repeated-substring-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-substring-pattern/description/) · [源码文件](./459%20Repeated%20Substring%20Pattern.js)
+> [力扣中文题面](https://leetcode.cn/problems/repeated-substring-pattern/description/) · [LeetCode 英文题面](https://leetcode.com/problems/repeated-substring-pattern/description/) | 源码：[JavaScript](./459%20Repeated%20Substring%20Pattern.js) · [Go](./459%20Repeated%20Substring%20Pattern.go) · [Rust](./459%20Repeated%20Substring%20Pattern.rs)
 
 ## 题目描述
 
@@ -87,6 +87,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[459 Repeated Substring Pattern.js](./459%20Repeated%20Substring%20Pattern.js)
 
 ```javascript
@@ -103,9 +105,35 @@ var repeatedSubstringPattern = function (s) {
 };
 ```
 
+### Go
+
+> 源码：[459 Repeated Substring Pattern.go](./459%20Repeated%20Substring%20Pattern.go)
+
+```go
+// @desc see:https://leetcode.com/problems/repeated-substring-pattern/description/
+
+func repeatedSubstringPattern(s string) bool {
+	return strings.Index(s[1:]+s, s) < len(s)-1
+}
+```
+
+### Rust
+
+> 源码：[459 Repeated Substring Pattern.rs](./459%20Repeated%20Substring%20Pattern.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/repeated-substring-pattern/description/
+
+impl Solution {
+    pub fn repeated_substring_pattern(s: String) -> bool {
+        (s.clone() + &s)[1..s.len() * 2 - 1].contains(&s)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #459](https://leetcode.cn/problems/repeated-substring-pattern/description/) · [LeetCode #459](https://leetcode.com/problems/repeated-substring-pattern/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/asteroid-collision/description/) · [LeetCode 英文题面](https://leetcode.com/problems/asteroid-collision/description/) · [源码文件](./735%20Asteroid%20Collision.js)
+> [力扣中文题面](https://leetcode.cn/problems/asteroid-collision/description/) · [LeetCode 英文题面](https://leetcode.com/problems/asteroid-collision/description/) | 源码：[JavaScript](./735%20Asteroid%20Collision.js) · [Go](./735%20Asteroid%20Collision.go) · [Rust](./735%20Asteroid%20Collision.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[735 Asteroid Collision.js](./735%20Asteroid%20Collision.js)
 
 ```javascript
@@ -144,9 +146,65 @@ function asteroidCollision(asteroids) {
 }
 ```
 
+### Go
+
+> 源码：[735 Asteroid Collision.go](./735%20Asteroid%20Collision.go)
+
+```go
+// @desc see:https://leetcode.com/problems/asteroid-collision/description/
+
+func asteroidCollision(asteroids []int) (stk []int) {
+	for _, x := range asteroids {
+		if x > 0 {
+			stk = append(stk, x)
+		} else {
+			for len(stk) > 0 && stk[len(stk)-1] > 0 && stk[len(stk)-1] < -x {
+				stk = stk[:len(stk)-1]
+			}
+			if len(stk) > 0 && stk[len(stk)-1] == -x {
+				stk = stk[:len(stk)-1]
+			} else if len(stk) == 0 || stk[len(stk)-1] < 0 {
+				stk = append(stk, x)
+			}
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[735 Asteroid Collision.rs](./735%20Asteroid%20Collision.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/asteroid-collision/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn asteroid_collision(asteroids: Vec<i32>) -> Vec<i32> {
+        let mut stk = Vec::new();
+        for &x in &asteroids {
+            if x > 0 {
+                stk.push(x);
+            } else {
+                while !stk.is_empty() && *stk.last().unwrap() > 0 && *stk.last().unwrap() < -x {
+                    stk.pop();
+                }
+                if !stk.is_empty() && *stk.last().unwrap() == -x {
+                    stk.pop();
+                } else if stk.is_empty() || *stk.last().unwrap() < 0 {
+                    stk.push(x);
+                }
+            }
+        }
+        stk
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #735](https://leetcode.cn/problems/asteroid-collision/description/) · [LeetCode #735](https://leetcode.com/problems/asteroid-collision/description/)。

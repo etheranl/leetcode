@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/faulty-sensor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/faulty-sensor/description/) · [源码文件](./1826%20Faulty%20Sensor.js)
+> [力扣中文题面](https://leetcode.cn/problems/faulty-sensor/description/) · [LeetCode 英文题面](https://leetcode.com/problems/faulty-sensor/description/) | 源码：[JavaScript](./1826%20Faulty%20Sensor.js) · [Go](./1826%20Faulty%20Sensor.go) · [Rust](./1826%20Faulty%20Sensor.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1826 Faulty Sensor.js](./1826%20Faulty%20Sensor.js)
 
 ```javascript
@@ -133,9 +135,78 @@ function badSensor(sensor1, sensor2) {
 }
 ```
 
+### Go
+
+> 源码：[1826 Faulty Sensor.go](./1826%20Faulty%20Sensor.go)
+
+```go
+// @desc see:https://leetcode.com/problems/faulty-sensor/description/
+
+func badSensor(sensor1 []int, sensor2 []int) int {
+	i, n := 0, len(sensor1)
+	for ; i < n-1 && sensor1[i] == sensor2[i]; i++ {
+	}
+	for ; i < n-1; i++ {
+		if sensor1[i+1] != sensor2[i] {
+			return 1
+		}
+		if sensor1[i] != sensor2[i+1] {
+			return 2
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1826 Faulty Sensor.rs](./1826%20Faulty%20Sensor.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/faulty-sensor/description/
+
+impl Solution {
+    pub fn bad_sensor(sensor1: Vec<i32>, sensor2: Vec<i32>) -> i32 {
+        let p1 = bad(&sensor1, &sensor2);
+        let p2 = bad(&sensor2, &sensor1);
+        if p1 && !p2 {
+            return 1;
+        }
+        if !p1 && p2 {
+            return 2;
+        }
+        -1
+    }
+}
+
+fn bad(s1: &[i32], s2: &[i32]) -> bool {
+    let n1 = s1.len();
+    let n2 = s2.len();
+    if n1 != n2 {
+        return false;
+    }
+    let mut i = 0;
+    while i < n1 {
+        if s1[i] != s2[i] {
+            break;
+        }
+        i += 1;
+    }
+    if i == n1 {
+        return false;
+    }
+    if s1[i..n1 - 1] != s2[i + 1..n2] || s1[n1 - 1] == s2[i] {
+        return false;
+    }
+
+    true
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #1826](https://leetcode.cn/problems/faulty-sensor/description/) · [LeetCode #1826](https://leetcode.com/problems/faulty-sensor/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/vowel-consonant-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowel-consonant-score/description/) · [源码文件](./3813%20Vowel-Consonant%20Score.js)
+> [力扣中文题面](https://leetcode.cn/problems/vowel-consonant-score/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowel-consonant-score/description/) | 源码：[JavaScript](./3813%20Vowel-Consonant%20Score.js) · [Go](./3813%20Vowel-Consonant%20Score.go) · [Rust](./3813%20Vowel-Consonant%20Score.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3813 Vowel-Consonant Score.js](./3813%20Vowel-Consonant%20Score.js)
 
 ```javascript
@@ -153,9 +155,62 @@ function vowelConsonantScore(s) {
 }
 ```
 
+### Go
+
+> 源码：[3813 Vowel-Consonant Score.go](./3813%20Vowel-Consonant%20Score.go)
+
+```go
+// @desc see:https://leetcode.com/problems/vowel-consonant-score/description/
+
+func vowelConsonantScore(s string) int {
+	v, c := 0, 0
+	for _, ch := range s {
+		if unicode.IsLetter(ch) {
+			c++
+			if strings.ContainsRune("aeiou", ch) {
+				v++
+			}
+		}
+	}
+	c -= v
+	if c == 0 {
+		return 0
+	}
+	return v / c
+}
+```
+
+### Rust
+
+> 源码：[3813 Vowel-Consonant Score.rs](./3813%20Vowel-Consonant%20Score.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/vowel-consonant-score/description/
+
+impl Solution {
+    pub fn vowel_consonant_score(s: String) -> i32 {
+        let mut vowels = 0_u32;
+        let mut consonants = 0_u32;
+
+        for c in s.into_bytes() {
+            if c.is_ascii_lowercase() {
+                if matches!(c, b'a' | b'e' | b'i' | b'o' | b'u') {
+                    vowels += 1;
+                } else {
+                    consonants += 1;
+                }
+            }
+        }
+
+        vowels.checked_div(consonants).unwrap_or(0).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3813](https://leetcode.cn/problems/vowel-consonant-score/description/) · [LeetCode #3813](https://leetcode.com/problems/vowel-consonant-score/description/)。

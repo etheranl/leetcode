@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/print-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-binary-tree/description/) · [源码文件](./655%20Print%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/print-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/print-binary-tree/description/) | 源码：[JavaScript](./655%20Print%20Binary%20Tree.js) · [Go](./655%20Print%20Binary%20Tree.go) · [Rust](./655%20Print%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[655 Print Binary Tree.js](./655%20Print%20Binary%20Tree.js)
 
 ```javascript
@@ -139,9 +141,131 @@ function printTree(root) {
 }
 ```
 
+### Go
+
+> 源码：[655 Print Binary Tree.go](./655%20Print%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/print-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func printTree(root *TreeNode) [][]string {
+	var height func(root *TreeNode) int
+	height = func(root *TreeNode) int {
+		if root == nil {
+			return -1
+		}
+		return 1 + max(height(root.Left), height(root.Right))
+	}
+	h := height(root)
+	m, n := h+1, (1<<(h+1))-1
+	ans := make([][]string, m)
+	for i := range ans {
+		ans[i] = make([]string, n)
+		for j := range ans[i] {
+			ans[i][j] = ""
+		}
+	}
+	var dfs func(root *TreeNode, r, c int)
+	dfs = func(root *TreeNode, r, c int) {
+		if root == nil {
+			return
+		}
+		ans[r][c] = strconv.Itoa(root.Val)
+		dfs(root.Left, r+1, c-int(math.Pow(float64(2), float64(h-r-1))))
+		dfs(root.Right, r+1, c+int(math.Pow(float64(2), float64(h-r-1))))
+	}
+
+	dfs(root, 0, (n-1)/2)
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[655 Print Binary Tree.rs](./655%20Print%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/print-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+impl Solution {
+    fn get_height(root: &Option<Rc<RefCell<TreeNode>>>, h: u32) -> u32 {
+        if let Some(node) = root {
+            let node = node.borrow();
+            return Self::get_height(&node.left, h + 1).max(Self::get_height(&node.right, h + 1));
+        }
+        h - 1
+    }
+
+    fn dfs(
+        root: &Option<Rc<RefCell<TreeNode>>>,
+        i: usize,
+        j: usize,
+        res: &mut Vec<Vec<String>>,
+        height: u32,
+    ) {
+        if root.is_none() {
+            return;
+        }
+        let node = root.as_ref().unwrap().borrow();
+        res[i][j] = node.val.to_string();
+        Self::dfs(
+            &node.left,
+            i + 1,
+            j - (2usize).pow(height - (i as u32) - 1),
+            res,
+            height,
+        );
+        Self::dfs(
+            &node.right,
+            i + 1,
+            j + (2usize).pow(height - (i as u32) - 1),
+            res,
+            height,
+        );
+    }
+
+    pub fn print_tree(root: Option<Rc<RefCell<TreeNode>>>) -> Vec<Vec<String>> {
+        let height = Self::get_height(&root, 0);
+        let m = (height + 1) as usize;
+        let n = (2usize).pow(height + 1) - 1;
+        let mut res = vec![vec![String::new(); n]; m];
+        Self::dfs(&root, 0, (n - 1) >> 1, &mut res, height);
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #655](https://leetcode.cn/problems/print-binary-tree/description/) · [LeetCode #655](https://leetcode.com/problems/print-binary-tree/description/)。

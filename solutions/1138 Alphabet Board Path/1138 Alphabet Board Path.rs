@@ -1,0 +1,42 @@
+// @desc see:https://leetcode.com/problems/alphabet-board-path/description/
+
+use std::iter;
+
+impl Solution {
+    pub fn alphabet_board_path(target: String) -> String {
+        let mut result = String::new();
+        let mut prev = 0;
+
+        for c in target.bytes() {
+            let c = c - b'a';
+            let prev_row = usize::from(prev / 5);
+            let prev_column = usize::from(prev % 5);
+            let row = usize::from(c / 5);
+            let column = usize::from(c % 5);
+
+            if prev_row < row {
+                if prev_column < column {
+                    result.extend(iter::repeat_n('R', column - prev_column));
+                } else {
+                    result.extend(iter::repeat_n('L', prev_column - column));
+                }
+
+                result.extend(iter::repeat_n('D', row - prev_row));
+            } else {
+                result.extend(iter::repeat_n('U', prev_row - row));
+
+                if prev_column < column {
+                    result.extend(iter::repeat_n('R', column - prev_column));
+                } else {
+                    result.extend(iter::repeat_n('L', prev_column - column));
+                }
+            }
+
+            result.push('!');
+
+            prev = c;
+        }
+
+        result
+    }
+}

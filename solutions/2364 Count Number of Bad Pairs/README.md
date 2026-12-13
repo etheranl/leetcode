@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-bad-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-bad-pairs/description/) · [源码文件](./2364%20Count%20Number%20of%20Bad%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-bad-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-bad-pairs/description/) | 源码：[JavaScript](./2364%20Count%20Number%20of%20Bad%20Pairs.js) · [Go](./2364%20Count%20Number%20of%20Bad%20Pairs.go) · [Rust](./2364%20Count%20Number%20of%20Bad%20Pairs.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2364 Count Number of Bad Pairs.js](./2364%20Count%20Number%20of%20Bad%20Pairs.js)
 
 ```javascript
@@ -117,9 +119,51 @@ function countBadPairs(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2364 Count Number of Bad Pairs.go](./2364%20Count%20Number%20of%20Bad%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-bad-pairs/description/
+
+func countBadPairs(nums []int) (ans int64) {
+	cnt := map[int]int{}
+	for i, x := range nums {
+		x = i - x
+		ans += int64(i - cnt[x])
+		cnt[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2364 Count Number of Bad Pairs.rs](./2364%20Count%20Number%20of%20Bad%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-bad-pairs/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn count_bad_pairs(nums: Vec<i32>) -> i64 {
+        let mut cnt: HashMap<i32, i64> = HashMap::new();
+        let mut ans: i64 = 0;
+        for (i, &num) in nums.iter().enumerate() {
+            let x = i as i32 - num;
+            let count = *cnt.get(&x).unwrap_or(&0);
+            ans += i as i64 - count;
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2364](https://leetcode.cn/problems/count-number-of-bad-pairs/description/) · [LeetCode #2364](https://leetcode.com/problems/count-number-of-bad-pairs/description/)。

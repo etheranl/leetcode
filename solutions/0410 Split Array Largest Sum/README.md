@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`动态规划`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/split-array-largest-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-largest-sum/description/) · [源码文件](./410%20Split%20Array%20Largest%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/split-array-largest-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-largest-sum/description/) | 源码：[JavaScript](./410%20Split%20Array%20Largest%20Sum.js) · [Go](./410%20Split%20Array%20Largest%20Sum.go) · [Rust](./410%20Split%20Array%20Largest%20Sum.rs)
 
 ## 题目描述
 
@@ -105,6 +105,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[410 Split Array Largest Sum.js](./410%20Split%20Array%20Largest%20Sum.js)
 
 ```javascript
@@ -135,9 +137,94 @@ var splitArray = function (nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[410 Split Array Largest Sum.go](./410%20Split%20Array%20Largest%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/split-array-largest-sum/description/
+
+func splitArray(nums []int, k int) int {
+	left, right := 0, 0
+	for _, x := range nums {
+		left = max(left, x)
+		right += x
+	}
+	return left + sort.Search(right-left, func(mx int) bool {
+		mx += left
+		s, cnt := 1<<30, 0
+		for _, x := range nums {
+			s += x
+			if s > mx {
+				s = x
+				cnt++
+			}
+		}
+		return cnt <= k
+	})
+}
+```
+
+### Rust
+
+> 源码：[410 Split Array Largest Sum.rs](./410%20Split%20Array%20Largest%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/split-array-largest-sum/description/
+
+impl Solution {
+    fn helper(nums: &[i32], m: i32, max_sum: i32) -> bool {
+        let mut sum = 0;
+        let mut count = 1;
+
+        for &num in nums {
+            sum += num;
+
+            if sum > max_sum {
+                count += 1;
+
+                if count > m {
+                    return false;
+                }
+
+                sum = num;
+            }
+        }
+
+        true
+    }
+
+    pub fn split_array(nums: Vec<i32>, m: i32) -> i32 {
+        let mut sum = 0;
+        let mut max = 0;
+
+        for &num in &nums {
+            sum += num;
+            max = max.max(num);
+        }
+
+        let mut left = ((sum + (m - 1)) / m).max(max);
+        let mut right = sum;
+
+        while left != right {
+            let middle = i32::midpoint(left, right);
+
+            if Self::helper(&nums, m, middle) {
+                right = middle;
+            } else {
+                left = middle + 1;
+            }
+        }
+
+        left
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #410](https://leetcode.cn/problems/split-array-largest-sum/description/) · [LeetCode #410](https://leetcode.com/problems/split-array-largest-sum/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/longest-square-streak-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-square-streak-in-an-array/description/) · [源码文件](./2501%20Longest%20Square%20Streak%20in%20an%20Array.js)
+> [力扣中文题面](https://leetcode.cn/problems/longest-square-streak-in-an-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-square-streak-in-an-array/description/) | 源码：[JavaScript](./2501%20Longest%20Square%20Streak%20in%20an%20Array.js) · [Go](./2501%20Longest%20Square%20Streak%20in%20an%20Array.go) · [Rust](./2501%20Longest%20Square%20Streak%20in%20an%20Array.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2501 Longest Square Streak in an Array.js](./2501%20Longest%20Square%20Streak%20in%20an%20Array.js)
 
 ```javascript
@@ -125,9 +127,72 @@ var longestSquareStreak = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[2501 Longest Square Streak in an Array.go](./2501%20Longest%20Square%20Streak%20in%20an%20Array.go)
+
+```go
+// @desc see:https://leetcode.com/problems/longest-square-streak-in-an-array/description/
+
+func longestSquareStreak(nums []int) int {
+	s := map[int]bool{}
+	for _, x := range nums {
+		s[x] = true
+	}
+	ans := -1
+	for x := range s {
+		t := 0
+		for s[x] {
+			x *= x
+			t++
+		}
+		if t > 1 {
+			ans = max(ans, t)
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2501 Longest Square Streak in an Array.rs](./2501%20Longest%20Square%20Streak%20in%20an%20Array.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/longest-square-streak-in-an-array/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn longest_square_streak(nums: Vec<i32>) -> i32 {
+        let mut nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+
+        nums.sort_unstable_by(|lhs, rhs| rhs.cmp(lhs));
+
+        let mut lengths = HashMap::new();
+        let mut result = 0_u32;
+
+        for num in nums {
+            let length = num
+                .checked_mul(num)
+                .and_then(|squared| lengths.get(&squared))
+                .copied()
+                .unwrap_or(0)
+                + 1;
+
+            lengths.insert(num, length);
+            result = result.max(length);
+        }
+
+        if result < 2 { -1 } else { result as _ }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2501](https://leetcode.cn/problems/longest-square-streak-in-an-array/description/) · [LeetCode #2501](https://leetcode.com/problems/longest-square-streak-in-an-array/description/)。

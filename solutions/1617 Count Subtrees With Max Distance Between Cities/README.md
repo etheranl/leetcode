@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`动态规划`、`位掩码`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-subtrees-with-max-distance-between-cities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/description/) · [源码文件](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-subtrees-with-max-distance-between-cities/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/description/) | 源码：[JavaScript](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.js) · [Go](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.go) · [Rust](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.rs)
 
 ## 题目描述
 
@@ -118,6 +118,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1617 Count Subtrees With Max Distance Between Cities.js](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.js)
 
 ```javascript
@@ -197,9 +199,162 @@ function numberOfLeadingZeros(i) {
 }
 ```
 
+### Go
+
+> 源码：[1617 Count Subtrees With Max Distance Between Cities.go](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/description/
+
+func countSubgraphsForEachDiameter(n int, edges [][]int) []int {
+	g := make([][]int, n)
+	for _, e := range edges {
+		u, v := e[0]-1, e[1]-1
+		g[u] = append(g[u], v)
+		g[v] = append(g[v], u)
+	}
+	ans := make([]int, n-1)
+	var msk, nxt, mx int
+	var dfs func(int, int)
+	dfs = func(u, d int) {
+		msk ^= 1 << u
+		if mx < d {
+			mx, nxt = d, u
+		}
+		for _, v := range g[u] {
+			if msk>>v&1 == 1 {
+				dfs(v, d+1)
+			}
+		}
+	}
+	for mask := 1; mask < 1<<n; mask++ {
+		if mask&(mask-1) == 0 {
+			continue
+		}
+		msk, mx = mask, 0
+		cur := bits.Len(uint(msk)) - 1
+		dfs(cur, 0)
+		if msk == 0 {
+			msk, mx = mask, 0
+			dfs(nxt, 0)
+			ans[mx-1]++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1617 Count Subtrees With Max Distance Between Cities.rs](./1617%20Count%20Subtrees%20With%20Max%20Distance%20Between%20Cities.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/description/
+
+enum ChildrenDepths {
+    None,
+    Single(u8),
+    Multiple(u8, u8),
+}
+
+impl Solution {
+    fn dfs(graph: &[u16; 16], visited: &mut u16, node: u8) -> (u8, u8) {
+        let mut children = graph[usize::from(node)];
+        let mut max_distance = 0;
+        let mut max_depth = 0;
+        let mut children_depths = ChildrenDepths::None;
+
+        while children != 0 {
+            let child = children.trailing_zeros() as _;
+
+            children &= children - 1;
+
+            let probe = 1_u16 << child;
+
+            if *visited & probe == 0 {
+                *visited |= probe;
+
+                let (child_max_distance, child_depth) = Self::dfs(graph, visited, child);
+
+                max_distance = max_distance.max(child_max_distance);
+                max_depth = max_depth.max(child_depth + 1);
+
+                children_depths = match children_depths {
+                    ChildrenDepths::None => ChildrenDepths::Single(child_depth),
+                    ChildrenDepths::Single(depth) => {
+                        if child_depth > depth {
+                            ChildrenDepths::Multiple(child_depth, depth)
+                        } else {
+                            ChildrenDepths::Multiple(depth, child_depth)
+                        }
+                    }
+                    ChildrenDepths::Multiple(existing_depth_1, existing_depth_2) => {
+                        if child_depth > existing_depth_2 {
+                            if child_depth > existing_depth_1 {
+                                ChildrenDepths::Multiple(child_depth, existing_depth_1)
+                            } else {
+                                ChildrenDepths::Multiple(existing_depth_1, child_depth)
+                            }
+                        } else {
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+
+        (
+            max_distance.max(match children_depths {
+                ChildrenDepths::None => 0,
+                ChildrenDepths::Single(depth) => depth + 1,
+                ChildrenDepths::Multiple(depth_1, depth_2) => depth_1 + depth_2 + 2,
+            }),
+            max_depth,
+        )
+    }
+
+    pub fn count_subgraphs_for_each_diameter(n: i32, edges: Vec<Vec<i32>>) -> Vec<i32> {
+        let n = n.cast_unsigned() as usize;
+        let mut graph = [0_u16; 16];
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from - 1;
+            let to = to - 1;
+
+            graph[from.cast_unsigned() as usize] |= 1 << to;
+            graph[to.cast_unsigned() as usize] |= 1 << from;
+        }
+
+        let mut result = vec![0; n - 1];
+
+        for subset in 3_u16..(1 << n) {
+            if !subset.is_power_of_two() {
+                let mut subgraph = graph;
+
+                for neighbor in &mut subgraph[..n] {
+                    *neighbor &= subset;
+                }
+
+                let node = subset.trailing_zeros() as _;
+                let mut visited = 1_u16 << node;
+                let candidate_max_distance = Self::dfs(&subgraph, &mut visited, node).0;
+
+                if visited == subset {
+                    result[usize::from(candidate_max_distance) - 1] += 1;
+                }
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1617](https://leetcode.cn/problems/count-subtrees-with-max-distance-between-cities/description/) · [LeetCode #1617](https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/description/)。

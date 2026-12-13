@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-ii/description/) · [源码文件](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-ii/description/) | 源码：[JavaScript](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.js) · [Go](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.go) · [Rust](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.rs)
 
 ## 题目描述
 
@@ -140,6 +140,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3603 Minimum Cost Path with Alternating Directions II.js](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.js)
 
 ```javascript
@@ -168,10 +170,82 @@ var minCost = function(m, n, waitCost) {
 };
 ```
 
+### Go
+
+> 源码：[3603 Minimum Cost Path with Alternating Directions II.go](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-ii/description/
+
+import "math"
+
+func minCost(m int, n int, waitCost [][]int) int64 {
+	const inf = int64(math.MaxInt64 / 2)
+	dp := make([]int64, n)
+	for j := range dp {
+		dp[j] = inf
+	}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			prev := inf
+			if i == 0 && j == 0 {
+				prev = 0
+			}
+			if i > 0 && dp[j] < prev {
+				prev = dp[j]
+			}
+			if j > 0 && dp[j-1] < prev {
+				prev = dp[j-1]
+			}
+			var wait int64
+			if !(i == 0 && j == 0) && !(i == m-1 && j == n-1) {
+				wait = int64(waitCost[i][j])
+			}
+			dp[j] = prev + wait + int64(i+1)*int64(j+1)
+		}
+	}
+	return dp[n-1]
+}
+```
+
+### Rust
+
+> 源码：[3603 Minimum Cost Path with Alternating Directions II.rs](./3603%20Minimum%20Cost%20Path%20with%20Alternating%20Directions%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-ii/description/
+
+impl Solution {
+    pub fn min_cost(m: i32, n: i32, wait_cost: Vec<Vec<i32>>) -> i64 {
+        let m = m as usize;
+        let n = n as usize;
+        let mut dp = vec![i64::MAX; n];
+        for i in 0..m {
+            for j in 0..n {
+                let mut prev = if i == 0 && j == 0 { 0 } else { i64::MAX };
+                if i > 0 {
+                    prev = prev.min(dp[j]);
+                }
+                if j > 0 {
+                    prev = prev.min(dp[j - 1]);
+                }
+                let wait = if (i == 0 && j == 0) || (i == m - 1 && j == n - 1) {
+                    0
+                } else {
+                    wait_cost[i][j] as i64
+                };
+                dp[j] = prev + wait + ((i + 1) * (j + 1)) as i64;
+            }
+        }
+        dp[n - 1]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
 - 题目来源：[力扣中文 #3603](https://leetcode.cn/problems/minimum-cost-path-with-alternating-directions-ii/description/) · [LeetCode #3603](https://leetcode.com/problems/minimum-cost-path-with-alternating-directions-ii/description/)。

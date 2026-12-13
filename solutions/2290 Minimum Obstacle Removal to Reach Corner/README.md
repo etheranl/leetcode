@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`图`、`数组`、`矩阵`、`最短路`、`Dijkstra 算法`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/) · [源码文件](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/) | 源码：[JavaScript](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.js) · [Go](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.go) · [Rust](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2290 Minimum Obstacle Removal to Reach Corner.js](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.js)
 
 ```javascript
@@ -176,9 +178,111 @@ function minimumObstacles(grid) {
 }
 ```
 
+### Go
+
+> 源码：[2290 Minimum Obstacle Removal to Reach Corner.go](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/
+
+func minimumObstacles(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	q := doublylinkedlist.New()
+	type tuple struct{ i, j, k int }
+	q.Add(tuple{0, 0, 0})
+	vis := make([][]bool, m)
+	for i := range vis {
+		vis[i] = make([]bool, n)
+	}
+	dirs := [5]int{-1, 0, 1, 0, -1}
+	for {
+		v, _ := q.Get(0)
+		p := v.(tuple)
+		q.Remove(0)
+		i, j, k := p.i, p.j, p.k
+		if i == m-1 && j == n-1 {
+			return k
+		}
+		if vis[i][j] {
+			continue
+		}
+		vis[i][j] = true
+		for h := 0; h < 4; h++ {
+			x, y := i+dirs[h], j+dirs[h+1]
+			if x >= 0 && x < m && y >= 0 && y < n {
+				if grid[x][y] == 0 {
+					q.Insert(0, tuple{x, y, k})
+				} else {
+					q.Add(tuple{x, y, k + 1})
+				}
+			}
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[2290 Minimum Obstacle Removal to Reach Corner.rs](./2290%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/
+
+use std::collections::VecDeque;
+use std::mem;
+
+impl Solution {
+    pub fn minimum_obstacles(grid: Vec<Vec<i32>>) -> i32 {
+        let mut grid = grid;
+        let rows = grid.len();
+        let columns = grid.first().map_or(0, Vec::len);
+        let target = (rows as i32 - 1, columns as i32 - 1);
+        let mut distance = 0;
+        let mut queue_1 = VecDeque::new();
+        let mut queue_2 = VecDeque::new();
+        let mut node = (0_i32, 0_i32);
+
+        loop {
+            for neighbor in [
+                (node.0.wrapping_sub(1), node.1),
+                (node.0, node.1.wrapping_sub(1)),
+                (node.0, node.1 + 1),
+                (node.0 + 1, node.1),
+            ] {
+                if neighbor == target {
+                    return distance;
+                }
+
+                if let Some(state) = grid
+                    .get_mut(neighbor.0 as usize)
+                    .and_then(|row| row.get_mut(neighbor.1 as usize))
+                {
+                    let queue = match *state {
+                        0 => &mut queue_1,
+                        1 => &mut queue_2,
+                        _ => continue,
+                    };
+
+                    *state = 2;
+                    queue.push_back((neighbor.0, neighbor.1));
+                }
+            }
+
+            if queue_1.is_empty() {
+                mem::swap(&mut queue_1, &mut queue_2);
+                distance += 1;
+            }
+
+            node = queue_1.pop_front().unwrap();
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2290](https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/description/) · [LeetCode #2290](https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/)。

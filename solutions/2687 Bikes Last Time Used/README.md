@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/bikes-last-time-used/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bikes-last-time-used/description/) · [源码文件](./2687%20Bikes%20Last%20Time%20Used.sql)
+> [力扣中文题面](https://leetcode.cn/problems/bikes-last-time-used/description/) · [LeetCode 英文题面](https://leetcode.com/problems/bikes-last-time-used/description/) | 源码：[SQL](./2687%20Bikes%20Last%20Time%20Used.sql)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[2687 Bikes Last Time Used.sql](./2687%20Bikes%20Last%20Time%20Used.sql)
 
 ```sql
@@ -107,5 +109,5 @@ ORDER BY end_time DESC;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2687](https://leetcode.cn/problems/bikes-last-time-used/description/) · [LeetCode #2687](https://leetcode.com/problems/bikes-last-time-used/description/)。

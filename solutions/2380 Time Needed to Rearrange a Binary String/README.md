@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`、`动态规划`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-rearrange-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-rearrange-a-binary-string/description/) · [源码文件](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/time-needed-to-rearrange-a-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/time-needed-to-rearrange-a-binary-string/description/) | 源码：[JavaScript](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.js) · [Go](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.go) · [Rust](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2380 Time Needed to Rearrange a Binary String.js](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.js)
 
 ```javascript
@@ -121,10 +123,64 @@ var secondsToRemoveOccurrences = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2380 Time Needed to Rearrange a Binary String.go](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/time-needed-to-rearrange-a-binary-string/description/
+
+func secondsToRemoveOccurrences(s string) int {
+	cs := []byte(s)
+	ans := 0
+	find := true
+	for find {
+		find = false
+		for i := 0; i < len(cs)-1; i++ {
+			if cs[i] == '0' && cs[i+1] == '1' {
+				cs[i], cs[i+1] = cs[i+1], cs[i]
+				i++
+				find = true
+			}
+		}
+		if find {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2380 Time Needed to Rearrange a Binary String.rs](./2380%20Time%20Needed%20to%20Rearrange%20a%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/time-needed-to-rearrange-a-binary-string/description/
+
+impl Solution {
+    pub fn seconds_to_remove_occurrences(s: String) -> i32 {
+        let mut zeroes = 0;
+        let mut cost = 0_u16;
+
+        s.bytes().skip_while(|&c| c == b'1').for_each(|c| {
+            if c == b'0' {
+                zeroes += 1;
+            } else {
+                cost = zeroes.max(cost + 1);
+            }
+        });
+
+        i32::from(cost)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2380](https://leetcode.cn/problems/time-needed-to-rearrange-a-binary-string/description/) · [LeetCode #2380](https://leetcode.com/problems/time-needed-to-rearrange-a-binary-string/description/)。

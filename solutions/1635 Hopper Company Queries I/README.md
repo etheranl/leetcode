@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
 >
-> [力扣中文题面](https://leetcode.cn/problems/hopper-company-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hopper-company-queries-i/description/) · [源码文件](./1635%20Hopper%20Company%20Queries%20I.sql)
+> [力扣中文题面](https://leetcode.cn/problems/hopper-company-queries-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/hopper-company-queries-i/description/) | 源码：[SQL](./1635%20Hopper%20Company%20Queries%20I.sql)
 
 ## 题目描述
 
@@ -189,6 +189,8 @@ flowchart LR
 
 ## 代码实现 / Implementation
 
+### SQL
+
 > 源码：[1635 Hopper Company Queries I.sql](./1635%20Hopper%20Company%20Queries%20I.sql)
 
 ```sql
@@ -224,5 +226,5 @@ GROUP BY month;
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1635](https://leetcode.cn/problems/hopper-company-queries-i/description/) · [LeetCode #1635](https://leetcode.com/problems/hopper-company-queries-i/description/)。

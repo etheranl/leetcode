@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-string/description/) · [源码文件](./3675%20Minimum%20Operations%20to%20Transform%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-transform-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-transform-string/description/) | 源码：[JavaScript](./3675%20Minimum%20Operations%20to%20Transform%20String.js) · [Go](./3675%20Minimum%20Operations%20to%20Transform%20String.go) · [Rust](./3675%20Minimum%20Operations%20to%20Transform%20String.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3675 Minimum Operations to Transform String.js](./3675%20Minimum%20Operations%20to%20Transform%20String.js)
 
 ```javascript
@@ -131,9 +133,41 @@ function minOperations(s) {
 }
 ```
 
+### Go
+
+> 源码：[3675 Minimum Operations to Transform String.go](./3675%20Minimum%20Operations%20to%20Transform%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-string/description/
+
+func minOperations(s string) (ans int) {
+	for _, c := range s {
+		if c != 'a' {
+			ans = max(ans, 26-int(c-'a'))
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[3675 Minimum Operations to Transform String.rs](./3675%20Minimum%20Operations%20to%20Transform%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-operations-to-transform-string/description/
+
+impl Solution {
+    pub fn min_operations(s: String) -> i32 {
+        u32::from(s.bytes().filter(|&c| c != b'a').min().map_or(0, |c| b'z' + 1 - c)).cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3675](https://leetcode.cn/problems/minimum-operations-to-transform-string/description/) · [LeetCode #3675](https://leetcode.com/problems/minimum-operations-to-transform-string/description/)。

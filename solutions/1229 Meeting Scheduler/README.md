@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/meeting-scheduler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-scheduler/description/) · [源码文件](./1229%20Meeting%20Scheduler.js)
+> [力扣中文题面](https://leetcode.cn/problems/meeting-scheduler/description/) · [LeetCode 英文题面](https://leetcode.com/problems/meeting-scheduler/description/) | 源码：[JavaScript](./1229%20Meeting%20Scheduler.js) · [Go](./1229%20Meeting%20Scheduler.go) · [Rust](./1229%20Meeting%20Scheduler.rs)
 
 ## 题目描述
 
@@ -91,6 +91,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1229 Meeting Scheduler.js](./1229%20Meeting%20Scheduler.js)
 
 ```javascript
@@ -130,9 +132,78 @@ function minAvailableDuration(slots1, slots2, duration) {
 }
 ```
 
+### Go
+
+> 源码：[1229 Meeting Scheduler.go](./1229%20Meeting%20Scheduler.go)
+
+```go
+// @desc see:https://leetcode.com/problems/meeting-scheduler/description/
+
+func minAvailableDuration(slots1 [][]int, slots2 [][]int, duration int) []int {
+	sort.Slice(slots1, func(i, j int) bool { return slots1[i][0] < slots1[j][0] })
+	sort.Slice(slots2, func(i, j int) bool { return slots2[i][0] < slots2[j][0] })
+	i, j, m, n := 0, 0, len(slots1), len(slots2)
+	for i < m && j < n {
+		start := max(slots1[i][0], slots2[j][0])
+		end := min(slots1[i][1], slots2[j][1])
+		if end-start >= duration {
+			return []int{start, start + duration}
+		}
+		if slots1[i][1] < slots2[j][1] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return []int{}
+}
+```
+
+### Rust
+
+> 源码：[1229 Meeting Scheduler.rs](./1229%20Meeting%20Scheduler.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/meeting-scheduler/description/
+
+impl Solution {
+    pub fn min_available_duration(
+        mut slots1: Vec<Vec<i32>>,
+        mut slots2: Vec<Vec<i32>>,
+        duration: i32,
+    ) -> Vec<i32> {
+        slots1.sort_by_key(|slot| slot[0]);
+        slots2.sort_by_key(|slot| slot[0]);
+
+        let (mut i, mut j) = (0, 0);
+        let (m, n) = (slots1.len(), slots2.len());
+
+        while i < m && j < n {
+            let (start1, end1) = (slots1[i][0], slots1[i][1]);
+            let (start2, end2) = (slots2[j][0], slots2[j][1]);
+
+            let start = start1.max(start2);
+            let end = end1.min(end2);
+
+            if end - start >= duration {
+                return vec![start, start + duration];
+            }
+
+            if end1 < end2 {
+                i += 1;
+            } else {
+                j += 1;
+            }
+        }
+
+        vec![]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1229](https://leetcode.cn/problems/meeting-scheduler/description/) · [LeetCode #1229](https://leetcode.com/problems/meeting-scheduler/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/password-strength/description/) · [LeetCode 英文题面](https://leetcode.com/problems/password-strength/description/) · [源码文件](./3941%20Password%20Strength.js)
+> [力扣中文题面](https://leetcode.cn/problems/password-strength/description/) · [LeetCode 英文题面](https://leetcode.com/problems/password-strength/description/) | 源码：[JavaScript](./3941%20Password%20Strength.js) · [Go](./3941%20Password%20Strength.go) · [Rust](./3941%20Password%20Strength.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3941 Password Strength.js](./3941%20Password%20Strength.js)
 
 ```javascript
@@ -153,9 +155,73 @@ function passwordStrength(password) {
 }
 ```
 
+### Go
+
+> 源码：[3941 Password Strength.go](./3941%20Password%20Strength.go)
+
+```go
+// @desc see:https://leetcode.com/problems/password-strength/description/
+
+func passwordStrength(password string) (ans int) {
+	st := map[rune]struct{}{}
+
+	for _, ch := range password {
+		st[ch] = struct{}{}
+	}
+
+	for ch := range st {
+		switch {
+		case unicode.IsLower(ch):
+			ans += 1
+		case unicode.IsUpper(ch):
+			ans += 2
+		case unicode.IsDigit(ch):
+			ans += 3
+		default:
+			ans += 5
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[3941 Password Strength.rs](./3941%20Password%20Strength.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/password-strength/description/
+
+impl Solution {
+    pub fn password_strength(password: String) -> i32 {
+        let mut lower_cases = 0_u32;
+        let mut upper_cases = 0_u32;
+        let mut digits = 0_u16;
+        let mut specials = 0_u8;
+
+        for c in password.into_bytes() {
+            match c {
+                b'a'..=b'z' => lower_cases |= 1 << (c - b'a'),
+                b'A'..=b'Z' => upper_cases |= 1 << (c - b'A'),
+                b'0'..=b'9' => digits |= 1 << (c - b'0'),
+                b'!' => specials |= 1,
+                b'#' => specials |= 2,
+                b'$' => specials |= 4,
+                _ => specials |= 8,
+            }
+        }
+
+        (lower_cases.count_ones() + upper_cases.count_ones() * 2 + digits.count_ones() * 3 + specials.count_ones() * 5)
+            .cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3941](https://leetcode.cn/problems/password-strength/description/) · [LeetCode #3941](https://leetcode.com/problems/password-strength/description/)。

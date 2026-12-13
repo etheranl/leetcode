@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/tuple-with-same-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tuple-with-same-product/description/) · [源码文件](./1726%20Tuple%20with%20Same%20Product.js)
+> [力扣中文题面](https://leetcode.cn/problems/tuple-with-same-product/description/) · [LeetCode 英文题面](https://leetcode.com/problems/tuple-with-same-product/description/) | 源码：[JavaScript](./1726%20Tuple%20with%20Same%20Product.js) · [Go](./1726%20Tuple%20with%20Same%20Product.go) · [Rust](./1726%20Tuple%20with%20Same%20Product.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1726 Tuple with Same Product.js](./1726%20Tuple%20with%20Same%20Product.js)
 
 ```javascript
@@ -117,9 +119,62 @@ function tupleSameProduct(nums) {
 }
 ```
 
+### Go
+
+> 源码：[1726 Tuple with Same Product.go](./1726%20Tuple%20with%20Same%20Product.go)
+
+```go
+// @desc see:https://leetcode.com/problems/tuple-with-same-product/description/
+
+func tupleSameProduct(nums []int) int {
+	cnt := map[int]int{}
+	for i := 1; i < len(nums); i++ {
+		for j := 0; j < i; j++ {
+			x := nums[i] * nums[j]
+			cnt[x]++
+		}
+	}
+	ans := 0
+	for _, v := range cnt {
+		ans += v * (v - 1) / 2
+	}
+	return ans << 3
+}
+```
+
+### Rust
+
+> 源码：[1726 Tuple with Same Product.rs](./1726%20Tuple%20with%20Same%20Product.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/tuple-with-same-product/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn tuple_same_product(nums: Vec<i32>) -> i32 {
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        let mut ans = 0;
+
+        for i in 1..nums.len() {
+            for j in 0..i {
+                let x = nums[i] * nums[j];
+                *cnt.entry(x).or_insert(0) += 1;
+            }
+        }
+
+        for v in cnt.values() {
+            ans += (v * (v - 1)) / 2;
+        }
+
+        ans << 3
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1726](https://leetcode.cn/problems/tuple-with-same-product/description/) · [LeetCode #1726](https://leetcode.com/problems/tuple-with-same-product/description/)。

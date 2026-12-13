@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/change-the-root-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-the-root-of-a-binary-tree/description/) · [源码文件](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/change-the-root-of-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/change-the-root-of-a-binary-tree/description/) | 源码：[JavaScript](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.js) · [Go](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.go) · [Rust](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -86,6 +86,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1666 Change the Root of a Binary Tree.js](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -130,9 +132,117 @@ var flipBinaryTree = function (root, leaf) {
 };
 ```
 
+### Go
+
+> 源码：[1666 Change the Root of a Binary Tree.go](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/change-the-root-of-a-binary-tree/description/
+
+/**
+ * // Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Left *Node
+ *     Right *Node
+ *     Parent *Node
+ * }
+ */
+
+func flipBinaryTree(root *Node, leaf *Node) *Node {
+	cur := leaf
+	p := cur.Parent
+	for cur != root {
+		gp := p.Parent
+		if cur.Left != nil {
+			cur.Right = cur.Left
+		}
+		cur.Left = p
+		p.Parent = cur
+		if p.Left == cur {
+			p.Left = nil
+		} else if p.Right == cur {
+			p.Right = nil
+		}
+		cur = p
+		p = gp
+	}
+	leaf.Parent = nil
+	return leaf
+}
+```
+
+### Rust
+
+> 源码：[1666 Change the Root of a Binary Tree.rs](./1666%20Change%20the%20Root%20of%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/change-the-root-of-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub left: Option<Rc<RefCell<Node>>>,
+    pub right: Option<Rc<RefCell<Node>>>,
+    pub parent: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Node {
+            val,
+            left: None,
+            right: None,
+            parent: None,
+        }
+    }
+}
+
+impl Solution {
+    pub fn flip_binary_tree(
+        root: Option<Rc<RefCell<Node>>>,
+        leaf: Option<Rc<RefCell<Node>>>,
+    ) -> Option<Rc<RefCell<Node>>> {
+        let (Some(root_rc), Some(leaf_rc)) = (root, leaf) else {
+            return None;
+        };
+        let mut cur = Rc::clone(&leaf_rc);
+        let mut p_opt = cur.borrow().parent.clone();
+        while !Rc::ptr_eq(&cur, &root_rc) {
+            let p = p_opt.expect("parent must exist before reaching root");
+            let gp = p.borrow().parent.clone();
+            {
+                let mut cur_b = cur.borrow_mut();
+                if cur_b.left.is_some() {
+                    cur_b.right = cur_b.left.take();
+                }
+                cur_b.left = Some(Rc::clone(&p));
+            }
+            {
+                let mut p_b = p.borrow_mut();
+                p_b.parent = Some(Rc::clone(&cur));
+                if p_b.left.as_ref().is_some_and(|l| Rc::ptr_eq(l, &cur)) {
+                    p_b.left = None;
+                } else if p_b.right.as_ref().is_some_and(|r| Rc::ptr_eq(r, &cur)) {
+                    p_b.right = None;
+                }
+            }
+            cur = p;
+            p_opt = gp;
+        }
+        leaf_rc.borrow_mut().parent = None;
+        Some(leaf_rc)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1666](https://leetcode.cn/problems/change-the-root-of-a-binary-tree/description/) · [LeetCode #1666](https://leetcode.com/problems/change-the-root-of-a-binary-tree/description/)。

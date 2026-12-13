@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`、`背包问题`、`0-1 背包`
 >
-> [力扣中文题面](https://leetcode.cn/problems/partition-equal-subset-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-equal-subset-sum/description/) · [源码文件](./416%20Partition%20Equal%20Subset%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/partition-equal-subset-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/partition-equal-subset-sum/description/) | 源码：[JavaScript](./416%20Partition%20Equal%20Subset%20Sum.js) · [Go](./416%20Partition%20Equal%20Subset%20Sum.go) · [Rust](./416%20Partition%20Equal%20Subset%20Sum.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[416 Partition Equal Subset Sum.js](./416%20Partition%20Equal%20Subset%20Sum.js)
 
 ```javascript
@@ -125,9 +127,70 @@ var canPartition = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[416 Partition Equal Subset Sum.go](./416%20Partition%20Equal%20Subset%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/partition-equal-subset-sum/description/
+
+func canPartition(nums []int) bool {
+	s := 0
+	for _, x := range nums {
+		s += x
+	}
+	if s%2 == 1 {
+		return false
+	}
+	n, m := len(nums), s>>1
+	f := make([][]bool, n+1)
+	for i := range f {
+		f[i] = make([]bool, m+1)
+	}
+	f[0][0] = true
+	for i := 1; i <= n; i++ {
+		x := nums[i-1]
+		for j := 0; j <= m; j++ {
+			f[i][j] = f[i-1][j] || (j >= x && f[i-1][j-x])
+		}
+	}
+	return f[n][m]
+}
+```
+
+### Rust
+
+> 源码：[416 Partition Equal Subset Sum.rs](./416%20Partition%20Equal%20Subset%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/partition-equal-subset-sum/description/
+
+impl Solution {
+    pub fn can_partition(nums: Vec<i32>) -> bool {
+        let s: i32 = nums.iter().sum();
+        if s % 2 != 0 {
+            return false;
+        }
+        let m = (s / 2) as usize;
+        let n = nums.len();
+        let mut f = vec![vec![false; m + 1]; n + 1];
+        f[0][0] = true;
+
+        for i in 1..=n {
+            let x = nums[i - 1] as usize;
+            for j in 0..=m {
+                f[i][j] = f[i - 1][j] || (j >= x && f[i - 1][j - x]);
+            }
+        }
+
+        f[n][m]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #416](https://leetcode.cn/problems/partition-equal-subset-sum/description/) · [LeetCode #416](https://leetcode.com/problems/partition-equal-subset-sum/description/)。

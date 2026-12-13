@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/swap-adjacent-in-lr-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-adjacent-in-lr-string/description/) · [源码文件](./777%20Swap%20Adjacent%20in%20LR%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/swap-adjacent-in-lr-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/swap-adjacent-in-lr-string/description/) | 源码：[JavaScript](./777%20Swap%20Adjacent%20in%20LR%20String.js) · [Go](./777%20Swap%20Adjacent%20in%20LR%20String.go) · [Rust](./777%20Swap%20Adjacent%20in%20LR%20String.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[777 Swap Adjacent in LR String.js](./777%20Swap%20Adjacent%20in%20LR%20String.js)
 
 ```javascript
@@ -136,10 +138,78 @@ var canTransform = function(start, result) {
 };
 ```
 
+### Go
+
+> 源码：[777 Swap Adjacent in LR String.go](./777%20Swap%20Adjacent%20in%20LR%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/swap-adjacent-in-lr-string/description/
+
+func canTransform(start string, end string) bool {
+	n := len(start)
+	i, j := 0, 0
+	for {
+		for i < n && start[i] == 'X' {
+			i++
+		}
+		for j < n && end[j] == 'X' {
+			j++
+		}
+		if i == n && j == n {
+			return true
+		}
+		if i == n || j == n || start[i] != end[j] {
+			return false
+		}
+		if start[i] == 'L' && i < j {
+			return false
+		}
+		if start[i] == 'R' && i > j {
+			return false
+		}
+		i, j = i+1, j+1
+	}
+}
+```
+
+### Rust
+
+> 源码：[777 Swap Adjacent in LR String.rs](./777%20Swap%20Adjacent%20in%20LR%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/swap-adjacent-in-lr-string/description/
+
+impl Solution {
+    pub fn can_transform(start: String, end: String) -> bool {
+        let filter = |&(_, c): &(usize, u8)| c != b'X';
+        let mut left_iter = start.bytes().enumerate().filter(filter);
+        let mut right_iter = end.bytes().enumerate().filter(filter);
+
+        loop {
+            match (left_iter.next(), right_iter.next()) {
+                (None, None) => return true,
+                (Some((left_index, b'L')), Some((right_index, b'L'))) => {
+                    if left_index < right_index {
+                        return false;
+                    }
+                }
+                (Some((left_index, b'R')), Some((right_index, b'R'))) => {
+                    if right_index < left_index {
+                        return false;
+                    }
+                }
+                _ => return false,
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #777](https://leetcode.cn/problems/swap-adjacent-in-lr-string/description/) · [LeetCode #777](https://leetcode.com/problems/swap-adjacent-in-lr-string/description/)。

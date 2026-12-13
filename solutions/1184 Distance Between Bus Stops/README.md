@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/distance-between-bus-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distance-between-bus-stops/description/) · [源码文件](./1184%20Distance%20Between%20Bus%20Stops.js)
+> [力扣中文题面](https://leetcode.cn/problems/distance-between-bus-stops/description/) · [LeetCode 英文题面](https://leetcode.com/problems/distance-between-bus-stops/description/) | 源码：[JavaScript](./1184%20Distance%20Between%20Bus%20Stops.js) · [Go](./1184%20Distance%20Between%20Bus%20Stops.go) · [Rust](./1184%20Distance%20Between%20Bus%20Stops.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1184 Distance Between Bus Stops.js](./1184%20Distance%20Between%20Bus%20Stops.js)
 
 ```javascript
@@ -118,9 +120,54 @@ var distanceBetweenBusStops = function (distance, start, destination) {
 };
 ```
 
+### Go
+
+> 源码：[1184 Distance Between Bus Stops.go](./1184%20Distance%20Between%20Bus%20Stops.go)
+
+```go
+// @desc see:https://leetcode.com/problems/distance-between-bus-stops/description/
+
+func distanceBetweenBusStops(distance []int, start int, destination int) int {
+	s, t := 0, 0
+	for _, x := range distance {
+		s += x
+	}
+	for start != destination {
+		t += distance[start]
+		start = (start + 1) % len(distance)
+	}
+	return min(t, s-t)
+}
+```
+
+### Rust
+
+> 源码：[1184 Distance Between Bus Stops.rs](./1184%20Distance%20Between%20Bus%20Stops.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/distance-between-bus-stops/description/
+
+impl Solution {
+    pub fn distance_between_bus_stops(distance: Vec<i32>, start: i32, destination: i32) -> i32 {
+        let s: i32 = distance.iter().sum();
+        let mut t = 0;
+        let n = distance.len();
+        let mut start = start as usize;
+        let destination = destination as usize;
+
+        while start != destination {
+            t += distance[start];
+            start = (start + 1) % n;
+        }
+
+        t.min(s - t)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1184](https://leetcode.cn/problems/distance-between-bus-stops/description/) · [LeetCode #1184](https://leetcode.com/problems/distance-between-bus-stops/description/)。

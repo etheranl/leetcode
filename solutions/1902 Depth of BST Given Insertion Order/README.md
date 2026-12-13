@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`二叉搜索树`、`数组`、`二叉树`、`有序集合`
 >
-> [力扣中文题面](https://leetcode.cn/problems/depth-of-bst-given-insertion-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/depth-of-bst-given-insertion-order/description/) · [源码文件](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.js)
+> [力扣中文题面](https://leetcode.cn/problems/depth-of-bst-given-insertion-order/description/) · [LeetCode 英文题面](https://leetcode.com/problems/depth-of-bst-given-insertion-order/description/) | 源码：[JavaScript](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.js) · [Go](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.go) · [Rust](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1902 Depth of BST Given Insertion Order.js](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.js)
 
 ```javascript
@@ -151,10 +153,96 @@ var maxDepthBST = function(order) {
 };
 ```
 
+### Go
+
+> 源码：[1902 Depth of BST Given Insertion Order.go](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.go)
+
+```go
+// @desc see:https://leetcode.com/problems/depth-of-bst-given-insertion-order/description/
+
+func maxDepthBST(order []int) int {
+	n := len(order)
+	parents := make([]int, n+1)
+	insertOrders := make([]int, n+1)
+	for i, v := range order {
+		insertOrders[v] = i + 1
+	}
+
+	var stack []int
+	for node := 0; node <= n; node++ {
+		insertOrder := insertOrders[node]
+		for len(stack) > 0 && insertOrders[stack[len(stack)-1]] > insertOrder {
+			prevNode := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			if insertOrders[parents[prevNode]] < insertOrder {
+				parents[prevNode] = node
+			}
+		}
+		if len(stack) > 0 {
+			parents[node] = stack[len(stack)-1]
+		}
+		stack = append(stack, node)
+	}
+
+	depths := make([]int, n+1)
+	ans := 0
+	for _, num := range order {
+		depths[num] = depths[parents[num]] + 1
+		if depths[num] > ans {
+			ans = depths[num]
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1902 Depth of BST Given Insertion Order.rs](./1902%20Depth%20of%20BST%20Given%20Insertion%20Order.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/depth-of-bst-given-insertion-order/description/
+
+impl Solution {
+    pub fn max_depth_bst(order: Vec<i32>) -> i32 {
+        let n = order.len();
+        let mut parents = vec![0usize; n + 1];
+        let mut insert_orders = vec![0usize; n + 1];
+        for (i, &val) in order.iter().enumerate() {
+            insert_orders[val as usize] = i + 1;
+        }
+        let mut stack: Vec<usize> = Vec::with_capacity(n + 1);
+        for node in 0..=n {
+            let cur_ord = insert_orders[node];
+            while let Some(&prev) = stack.last()
+                && insert_orders[prev] > cur_ord
+            {
+                stack.pop();
+                if insert_orders[parents[prev]] < cur_ord {
+                    parents[prev] = node;
+                }
+            }
+            if let Some(&top) = stack.last() {
+                parents[node] = top;
+            }
+            stack.push(node);
+        }
+        let mut depths = vec![0i32; n + 1];
+        let mut ans = 0;
+        for num in order {
+            let u = num as usize;
+            depths[u] = depths[parents[u]] + 1;
+            ans = ans.max(depths[u]);
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1902](https://leetcode.cn/problems/depth-of-bst-given-insertion-order/description/) · [LeetCode #1902](https://leetcode.com/problems/depth-of-bst-given-insertion-order/description/)。

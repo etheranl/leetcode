@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-skips-to-arrive-at-meeting-on-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/description/) · [源码文件](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-skips-to-arrive-at-meeting-on-time/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/description/) | 源码：[JavaScript](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.js) · [Go](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.go) · [Rust](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1883 Minimum Skips to Arrive at Meeting On Time.js](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.js)
 
 ```javascript
@@ -170,9 +172,89 @@ function minSkips(dist, speed, hoursBefore) {
 }
 ```
 
+### Go
+
+> 源码：[1883 Minimum Skips to Arrive at Meeting On Time.go](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/description/
+
+func minSkips(dist []int, speed int, hoursBefore int) int {
+	n := len(dist)
+	f := make([][]float64, n+1)
+	for i := range f {
+		f[i] = make([]float64, n+1)
+		for j := range f[i] {
+			f[i][j] = 1e20
+		}
+	}
+	f[0][0] = 0
+	eps := 1e-8
+	for i := 1; i <= n; i++ {
+		for j := 0; j <= i; j++ {
+			if j < i {
+				f[i][j] = math.Min(f[i][j], math.Ceil(f[i-1][j]+float64(dist[i-1])/float64(speed)-eps))
+			}
+			if j > 0 {
+				f[i][j] = math.Min(f[i][j], f[i-1][j-1]+float64(dist[i-1])/float64(speed))
+			}
+		}
+	}
+	for j := 0; j <= n; j++ {
+		if f[n][j] <= float64(hoursBefore) {
+			return j
+		}
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[1883 Minimum Skips to Arrive at Meeting On Time.rs](./1883%20Minimum%20Skips%20to%20Arrive%20at%20Meeting%20On%20Time.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/description/
+
+use std::mem;
+use std::num::NonZeroU32;
+
+impl Solution {
+    fn make_whole(mut x: u32, base: NonZeroU32) -> u32 {
+        x += base.get() - 1;
+
+        x - x % base
+    }
+
+    pub fn min_skips(dist: Vec<i32>, speed: i32, hours_before: i32) -> i32 {
+        let dist = dist.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let speed = NonZeroU32::new(speed.cast_unsigned()).unwrap();
+        let hours_before = hours_before.cast_unsigned();
+
+        speed.get().checked_mul(hours_before).map_or(0, |scaled_hours_before| {
+            let n = dist.len();
+            let mut cache = vec![0; n].into_boxed_slice();
+
+            for &road in &dist {
+                let mut top_left = u32::MAX;
+
+                for target in &mut *cache {
+                    top_left = mem::replace(target, Self::make_whole(*target, speed).min(top_left) + road);
+                }
+            }
+
+            let i = cache.partition_point(|&x| x > scaled_hours_before);
+
+            if i == n { -1 } else { i as _ }
+        })
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1883](https://leetcode.cn/problems/minimum-skips-to-arrive-at-meeting-on-time/description/) · [LeetCode #1883](https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/description/)。

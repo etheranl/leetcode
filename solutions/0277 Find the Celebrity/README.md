@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`图`、`双指针`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-celebrity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-celebrity/description/) · [源码文件](./277%20Find%20the%20Celebrity.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-celebrity/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-celebrity/description/) | 源码：[JavaScript](./277%20Find%20the%20Celebrity.js) · [Go](./277%20Find%20the%20Celebrity.go) · [Rust](./277%20Find%20the%20Celebrity.rs)
 
 ## 题目描述
 
@@ -129,6 +129,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[277 Find the Celebrity.js](./277%20Find%20the%20Celebrity.js)
 
 ```javascript
@@ -165,9 +167,95 @@ var solution = function(knows) {
 };
 ```
 
+### Go
+
+> 源码：[277 Find the Celebrity.go](./277%20Find%20the%20Celebrity.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-celebrity/description/
+
+/**
+ * The knows API is already defined for you.
+ *     knows := func(a int, b int) bool
+ */
+func solution(knows func(a int, b int) bool) func(n int) int {
+	return func(n int) int {
+		ans := 0
+		for i := 1; i < n; i++ {
+			if knows(ans, i) {
+				ans = i
+			}
+		}
+		for i := 0; i < n; i++ {
+			if ans != i {
+				if knows(ans, i) || !knows(i, ans) {
+					return -1
+				}
+			}
+		}
+		return ans
+	}
+}
+```
+
+### Rust
+
+> 源码：[277 Find the Celebrity.rs](./277%20Find%20the%20Celebrity.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-celebrity/description/
+
+struct Solution {
+    adj: Vec<Vec<bool>>,
+    n: usize,
+}
+
+impl Solution {
+    pub fn new(graph: Vec<Vec<i32>>) -> Self {
+        let n = graph.len();
+        let mut adj = vec![vec![false; n]; n];
+        for i in 0..n {
+            for j in 0..n {
+                adj[i][j] = graph[i][j] == 1;
+            }
+        }
+        Solution { adj, n }
+    }
+
+    fn knows(&self, a: i32, b: i32) -> bool {
+        self.adj[a as usize][b as usize]
+    }
+}
+
+impl Solution {
+    pub fn find_celebrity(&self, n: i32) -> i32 {
+        let n = n as usize;
+        for i in 0..n {
+            let mut x = 0;
+            let mut y = 0;
+            for j in 0..n {
+                if i != j {
+                    if self.knows(i as i32, j as i32) {
+                        x += 1;
+                    }
+                    if self.knows(j as i32, i as i32) {
+                        y += 1;
+                    }
+                }
+            }
+            if x == 0 && y == n - 1 {
+                return i as i32;
+            }
+        }
+        -1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #277](https://leetcode.cn/problems/find-the-celebrity/description/) · [LeetCode #277](https://leetcode.com/problems/find-the-celebrity/description/)。

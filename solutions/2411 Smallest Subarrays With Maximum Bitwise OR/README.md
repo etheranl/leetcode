@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`二分查找`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-subarrays-with-maximum-bitwise-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/description/) · [源码文件](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-subarrays-with-maximum-bitwise-or/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/description/) | 源码：[JavaScript](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.js) · [Go](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.go) · [Rust](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2411 Smallest Subarrays With Maximum Bitwise OR.js](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.js)
 
 ```javascript
@@ -137,9 +139,68 @@ function smallestSubarrays(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2411 Smallest Subarrays With Maximum Bitwise OR.go](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/description/
+
+func smallestSubarrays(nums []int) []int {
+	n := len(nums)
+	f := make([]int, 32)
+	for i := range f {
+		f[i] = -1
+	}
+	ans := make([]int, n)
+	for i := n - 1; i >= 0; i-- {
+		t := 1
+		for j := 0; j < 32; j++ {
+			if ((nums[i] >> j) & 1) == 1 {
+				f[j] = i
+			} else if f[j] != -1 {
+				t = max(t, f[j]-i+1)
+			}
+		}
+		ans[i] = t
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2411 Smallest Subarrays With Maximum Bitwise OR.rs](./2411%20Smallest%20Subarrays%20With%20Maximum%20Bitwise%20OR.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/description/
+
+impl Solution {
+    pub fn smallest_subarrays(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut ans = vec![1; n];
+        let mut f = vec![-1; 32];
+
+        for i in (0..n).rev() {
+            let mut t = 1;
+            for j in 0..32 {
+                if (nums[i] >> j) & 1 != 0 {
+                    f[j] = i as i32;
+                } else if f[j] != -1 {
+                    t = t.max(f[j] - i as i32 + 1);
+                }
+            }
+            ans[i] = t;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2411](https://leetcode.cn/problems/smallest-subarrays-with-maximum-bitwise-or/description/) · [LeetCode #2411](https://leetcode.com/problems/smallest-subarrays-with-maximum-bitwise-or/description/)。

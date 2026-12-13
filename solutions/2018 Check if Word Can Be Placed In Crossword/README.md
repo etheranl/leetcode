@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`、`矩阵`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-word-can-be-placed-in-crossword/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/description/) · [源码文件](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-word-can-be-placed-in-crossword/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/description/) | 源码：[JavaScript](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.js) · [Go](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.go) · [Rust](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2018 Check if Word Can Be Placed In Crossword.js](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.js)
 
 ```javascript
@@ -196,10 +198,133 @@ var placeWordInCrossword = function(board, word) {
 };
 ```
 
+### Go
+
+> 源码：[2018 Check if Word Can Be Placed In Crossword.go](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/description/
+
+func placeWordInCrossword(board [][]byte, word string) bool {
+	m, n := len(board), len(board[0])
+	k := len(word)
+	check := func(i, j, a, b int) bool {
+		x, y := i+a*k, j+b*k
+		if x >= 0 && x < m && y >= 0 && y < n && board[x][y] != '#' {
+			return false
+		}
+		for _, c := range word {
+			if i < 0 || i >= m || j < 0 || j >= n || (board[i][j] != ' ' && board[i][j] != byte(c)) {
+				return false
+			}
+			i, j = i+a, j+b
+		}
+		return true
+	}
+	for i := range board {
+		for j := range board[i] {
+			leftToRight := (j == 0 || board[i][j-1] == '#') && check(i, j, 0, 1)
+			rightToLeft := (j == n-1 || board[i][j+1] == '#') && check(i, j, 0, -1)
+			upToDown := (i == 0 || board[i-1][j] == '#') && check(i, j, 1, 0)
+			downToUp := (i == m-1 || board[i+1][j] == '#') && check(i, j, -1, 0)
+			if leftToRight || rightToLeft || upToDown || downToUp {
+				return true
+			}
+		}
+	}
+	return false
+}
+```
+
+### Rust
+
+> 源码：[2018 Check if Word Can Be Placed In Crossword.rs](./2018%20Check%20if%20Word%20Can%20Be%20Placed%20In%20Crossword.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/description/
+
+impl Solution {
+    fn check(mut line_iter: impl Iterator<Item = u8>, word: &[u8]) -> bool {
+        'outer: loop {
+            let mut word_iter = word.iter().copied();
+
+            loop {
+                let c = word_iter.next();
+
+                if let Some(pattern) = line_iter.next() {
+                    match pattern {
+                        b' ' => {
+                            if c.is_some() {
+                                continue;
+                            }
+                        }
+                        b'#' => {
+                            if c.is_none() {
+                                return true;
+                            }
+
+                            break;
+                        }
+                        _ => {
+                            if c == Some(pattern) {
+                                continue;
+                            }
+                        }
+                    }
+                } else {
+                    return c.is_none();
+                }
+
+                loop {
+                    match line_iter.next() {
+                        None => return false,
+                        Some(b'#') => continue 'outer,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn place_word_in_crossword(board: Vec<Vec<char>>, word: String) -> bool {
+        let rows = board.len();
+        let columns = board.first().map_or(0, Vec::len);
+        let mut flat_board = Vec::with_capacity(columns * rows);
+
+        for row in board {
+            flat_board.extend(row.into_iter().map(|c| c as u8));
+        }
+
+        let word = word.as_bytes();
+
+        for row in flat_board.chunks_exact(columns) {
+            if Self::check(row.iter().copied(), word) || Self::check(row.iter().copied().rev(), word) {
+                return true;
+            }
+        }
+
+        let mut iter = flat_board.iter().copied();
+
+        for _ in 0..columns {
+            let column_iter = iter.clone().step_by(columns);
+
+            if Self::check(column_iter.clone(), word) || Self::check(column_iter.rev(), word) {
+                return true;
+            }
+
+            iter.next();
+        }
+
+        false
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2018](https://leetcode.cn/problems/check-if-word-can-be-placed-in-crossword/description/) · [LeetCode #2018](https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/description/)。

@@ -1,7 +1,7 @@
 Dual License Notice
 ===================
 
-1. Source Code (`solutions/**/*.{js,sql,py,sh}`, `templates/**/*.js`, `scripts/**/*.js`, `site/**`):
+1. Source Code (`solutions/**/*.{js,go,rs,sql,py,sh}`, `templates/**`, `scripts/**/*.js`, `site/**`):
    Licensed under the MIT License (below).
    Portions adapted from upstream open-source repositories retain their respective
    licenses (Apache-2.0 / MIT) and are credited in README.md and per-problem READMEs.

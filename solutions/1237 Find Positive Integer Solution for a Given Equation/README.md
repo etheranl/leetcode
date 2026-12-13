@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数学`、`双指针`、`二分查找`、`交互`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-positive-integer-solution-for-a-given-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-positive-integer-solution-for-a-given-equation/description/) · [源码文件](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-positive-integer-solution-for-a-given-equation/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-positive-integer-solution-for-a-given-equation/description/) | 源码：[JavaScript](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.js) · [Go](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.go) · [Rust](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.rs)
 
 ## 题目描述
 
@@ -114,6 +114,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1237 Find Positive Integer Solution for a Given Equation.js](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.js)
 
 ```javascript
@@ -156,9 +158,74 @@ function findSolution(customfunction, z) {
 }
 ```
 
+### Go
+
+> 源码：[1237 Find Positive Integer Solution for a Given Equation.go](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-positive-integer-solution-for-a-given-equation/description/
+
+/**
+ * This is the declaration of customFunction API.
+ * @param  x    int
+ * @param  x    int
+ * @return 	    Returns f(x, y) for any given positive integers x and y.
+ *			    Note that f(x, y) is increasing with respect to both x and y.
+ *              i.e. f(x, y) < f(x + 1, y), f(x, y) < f(x, y + 1)
+ */
+
+func findSolution(customFunction func(int, int) int, z int) (ans [][]int) {
+	for x := 1; x <= 1000; x++ {
+		y := 1 + sort.Search(999, func(y int) bool { return customFunction(x, y+1) >= z })
+		if customFunction(x, y) == z {
+			ans = append(ans, []int{x, y})
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1237 Find Positive Integer Solution for a Given Equation.rs](./1237%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-positive-integer-solution-for-a-given-equation/description/
+
+use std::cmp::Ordering;
+
+impl Solution {
+    pub fn find_solution(customfunction: &CustomFunction, z: i32) -> Vec<Vec<i32>> {
+        let mut x = 1;
+        let mut y = 1000;
+        let mut result = Vec::new();
+
+        loop {
+            match customfunction.f(x, y).cmp(&z) {
+                Ordering::Less => x += 1,
+                Ordering::Equal => {
+                    result.push(vec![x, y]);
+
+                    x += 1;
+                    y -= 1;
+                }
+                Ordering::Greater => y -= 1,
+            }
+
+            if x == 1001 || y == 0 {
+                break;
+            }
+        }
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1237](https://leetcode.cn/problems/find-positive-integer-solution-for-a-given-equation/description/) · [LeetCode #1237](https://leetcode.com/problems/find-positive-integer-solution-for-a-given-equation/description/)。

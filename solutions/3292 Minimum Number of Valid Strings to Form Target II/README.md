@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`线段树`、`数组`、`字符串`、`二分查找`、`动态规划`、`字符串匹配`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-ii/description/) · [源码文件](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-ii/description/) | 源码：[JavaScript](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.js) · [Go](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.go) · [Rust](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.rs)
 
 ## 题目描述
 
@@ -144,6 +144,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3292 Minimum Number of Valid Strings to Form Target II.js](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.js)
 
 ```javascript
@@ -224,9 +226,185 @@ function minValidStrings(words, target) {
 }
 ```
 
+### Go
+
+> 源码：[3292 Minimum Number of Valid Strings to Form Target II.go](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-ii/description/
+
+type Hashing struct {
+	p   []int64
+	h   []int64
+	mod int64
+}
+
+func NewHashing(word string, base int64, mod int64) *Hashing {
+	n := len(word)
+	p := make([]int64, n+1)
+	h := make([]int64, n+1)
+	p[0] = 1
+	for i := 1; i <= n; i++ {
+		p[i] = (p[i-1] * base) % mod
+		h[i] = (h[i-1]*base + int64(word[i-1])) % mod
+	}
+	return &Hashing{p, h, mod}
+}
+
+func (hashing *Hashing) Query(l, r int) int64 {
+	return (hashing.h[r] - hashing.h[l-1]*hashing.p[r-l+1]%hashing.mod + hashing.mod) % hashing.mod
+}
+
+func minValidStrings(words []string, target string) (ans int) {
+	base, mod := int64(13331), int64(998244353)
+	hashing := NewHashing(target, base, mod)
+
+	m, n := 0, len(target)
+	for _, w := range words {
+		m = max(m, len(w))
+	}
+
+	s := make([]map[int64]bool, m+1)
+
+	f := func(i int) int {
+		l, r := 0, int(math.Min(float64(n-i), float64(m)))
+		for l < r {
+			mid := (l + r + 1) >> 1
+			sub := hashing.Query(i+1, i+mid)
+			if s[mid][sub] {
+				l = mid
+			} else {
+				r = mid - 1
+			}
+		}
+		return l
+	}
+
+	for _, w := range words {
+		h := int64(0)
+		for j := 0; j < len(w); j++ {
+			h = (h*base + int64(w[j])) % mod
+			if s[j+1] == nil {
+				s[j+1] = make(map[int64]bool)
+			}
+			s[j+1][h] = true
+		}
+	}
+
+	var last, mx int
+
+	for i := 0; i < n; i++ {
+		dist := f(i)
+		mx = max(mx, i+dist)
+		if i == last {
+			if i == mx {
+				return -1
+			}
+			last = mx
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3292 Minimum Number of Valid Strings to Form Target II.rs](./3292%20Minimum%20Number%20of%20Valid%20Strings%20to%20Form%20Target%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-ii/description/
+
+use std::cmp::max;
+use std::collections::HashSet;
+
+struct Hashing {
+    p: Vec<i64>,
+    h: Vec<i64>,
+    base: i64,
+    modv: i64,
+}
+
+impl Hashing {
+    fn new(word: &str, base: i64, modv: i64) -> Self {
+        let n = word.len();
+        let mut p = vec![0; n + 1];
+        let mut h = vec![0; n + 1];
+        let bytes = word.as_bytes();
+        p[0] = 1;
+        for i in 1..=n {
+            p[i] = p[i - 1] * base % modv;
+            h[i] = (h[i - 1] * base + bytes[i - 1] as i64) % modv;
+        }
+        Self { p, h, base, modv }
+    }
+
+    fn query(&self, l: usize, r: usize) -> i64 {
+        let mut res = self.h[r] - self.h[l - 1] * self.p[r - l + 1] % self.modv;
+        if res < 0 {
+            res += self.modv;
+        }
+        res % self.modv
+    }
+}
+
+impl Solution {
+    pub fn min_valid_strings(words: Vec<String>, target: String) -> i32 {
+        let base = 13331;
+        let modv = 998_244_353;
+        let hashing = Hashing::new(&target, base, modv);
+        let m = words.iter().map(|w| w.len()).max().unwrap_or(0);
+        let mut s: Vec<HashSet<i64>> = vec![HashSet::new(); m + 1];
+
+        for w in &words {
+            let mut h = 0i64;
+            for (j, &b) in w.as_bytes().iter().enumerate() {
+                h = (h * base + b as i64) % modv;
+                s[j + 1].insert(h);
+            }
+        }
+
+        let n = target.len();
+        let bytes = target.as_bytes();
+        let mut ans = 0;
+        let mut last = 0;
+        let mut mx = 0;
+
+        let f = |i: usize, n: usize, m: usize, s: &Vec<HashSet<i64>>, hashing: &Hashing| -> usize {
+            let mut l = 0;
+            let mut r = std::cmp::min(n - i, m);
+            while l < r {
+                let mid = (l + r + 1) >> 1;
+                let sub = hashing.query(i + 1, i + mid);
+                if s[mid].contains(&sub) {
+                    l = mid;
+                } else {
+                    r = mid - 1;
+                }
+            }
+            l
+        };
+
+        for i in 0..n {
+            let dist = f(i, n, m, &s, &hashing);
+            mx = max(mx, i + dist);
+            if i == last {
+                if i == mx {
+                    return -1;
+                }
+                last = mx;
+                ans += 1;
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3292](https://leetcode.cn/problems/minimum-number-of-valid-strings-to-form-target-ii/description/) · [LeetCode #3292](https://leetcode.com/problems/minimum-number-of-valid-strings-to-form-target-ii/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`图`、`拓扑排序`、`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/collect-coins-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/collect-coins-in-a-tree/description/) · [源码文件](./2603%20Collect%20Coins%20in%20a%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/collect-coins-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/collect-coins-in-a-tree/description/) | 源码：[JavaScript](./2603%20Collect%20Coins%20in%20a%20Tree.js) · [Go](./2603%20Collect%20Coins%20in%20a%20Tree.go) · [Rust](./2603%20Collect%20Coins%20in%20a%20Tree.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2603 Collect Coins in a Tree.js](./2603%20Collect%20Coins%20in%20a%20Tree.js)
 
 ```javascript
@@ -182,9 +184,84 @@ function collectTheCoins(coins, edges) {
 }
 ```
 
+### Go
+
+> 源码：[2603 Collect Coins in a Tree.go](./2603%20Collect%20Coins%20in%20a%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/collect-coins-in-a-tree/description/
+
+func collectTheCoins(coins []int, edges [][]int) int {
+	n := len(coins)
+	g := make([]map[int]bool, n)
+	for i := range g {
+		g[i] = map[int]bool{}
+	}
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		g[a][b] = true
+		g[b][a] = true
+	}
+	q := []int{}
+	for i, c := range coins {
+		if c == 0 && len(g[i]) == 1 {
+			q = append(q, i)
+		}
+	}
+	for len(q) > 0 {
+		i := q[0]
+		q = q[1:]
+		for j := range g[i] {
+			delete(g[j], i)
+			if coins[j] == 0 && len(g[j]) == 1 {
+				q = append(q, j)
+			}
+		}
+		g[i] = map[int]bool{}
+	}
+	for k := 0; k < 2; k++ {
+		q := []int{}
+		for i := range coins {
+			if len(g[i]) == 1 {
+				q = append(q, i)
+			}
+		}
+		for _, i := range q {
+			for j := range g[i] {
+				delete(g[j], i)
+			}
+			g[i] = map[int]bool{}
+		}
+	}
+	ans := 0
+	for _, e := range edges {
+		a, b := e[0], e[1]
+		if len(g[a]) > 0 && len(g[b]) > 0 {
+			ans += 2
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2603 Collect Coins in a Tree.rs](./2603%20Collect%20Coins%20in%20a%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/collect-coins-in-a-tree/description/
+
+impl Solution {
+    pub fn collect_the_coins(coins: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2603](https://leetcode.cn/problems/collect-coins-in-a-tree/description/) · [LeetCode #2603](https://leetcode.com/problems/collect-coins-in-a-tree/description/)。

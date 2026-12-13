@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/separate-black-and-white-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-black-and-white-balls/description/) · [源码文件](./2938%20Separate%20Black%20and%20White%20Balls.js)
+> [力扣中文题面](https://leetcode.cn/problems/separate-black-and-white-balls/description/) · [LeetCode 英文题面](https://leetcode.com/problems/separate-black-and-white-balls/description/) | 源码：[JavaScript](./2938%20Separate%20Black%20and%20White%20Balls.js) · [Go](./2938%20Separate%20Black%20and%20White%20Balls.go) · [Rust](./2938%20Separate%20Black%20and%20White%20Balls.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2938 Separate Black and White Balls.js](./2938%20Separate%20Black%20and%20White%20Balls.js)
 
 ```javascript
@@ -127,9 +129,55 @@ function minimumSteps(s) {
 }
 ```
 
+### Go
+
+> 源码：[2938 Separate Black and White Balls.go](./2938%20Separate%20Black%20and%20White%20Balls.go)
+
+```go
+// @desc see:https://leetcode.com/problems/separate-black-and-white-balls/description/
+
+func minimumSteps(s string) (ans int64) {
+	n := len(s)
+	cnt := 0
+	for i := n - 1; i >= 0; i-- {
+		if s[i] == '1' {
+			cnt++
+			ans += int64(n - i - cnt)
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2938 Separate Black and White Balls.rs](./2938%20Separate%20Black%20and%20White%20Balls.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/separate-black-and-white-balls/description/
+
+impl Solution {
+    pub fn minimum_steps(s: String) -> i64 {
+        let mut blacks = 0_u64;
+        let mut result = 0_u64;
+
+        for c in s.bytes() {
+            if c == b'0' {
+                result += blacks;
+            } else {
+                blacks += 1;
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2938](https://leetcode.cn/problems/separate-black-and-white-balls/description/) · [LeetCode #2938](https://leetcode.com/problems/separate-black-and-white-balls/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-make-rope-colorful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-make-rope-colorful/description/) · [源码文件](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-make-rope-colorful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-make-rope-colorful/description/) | 源码：[JavaScript](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.js) · [Go](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.go) · [Rust](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.rs)
 
 ## 题目描述
 
@@ -94,6 +94,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1578 Minimum Time to Make Rope Colorful.js](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.js)
 
 ```javascript
@@ -128,9 +130,70 @@ function minCost(colors, neededTime) {
 }
 ```
 
+### Go
+
+> 源码：[1578 Minimum Time to Make Rope Colorful.go](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-make-rope-colorful/description/
+
+func minCost(colors string, neededTime []int) (ans int) {
+	n := len(colors)
+	for i, j := 0, 0; i < n; i = j {
+		j = i
+		s, mx := 0, 0
+		for j < n && colors[j] == colors[i] {
+			s += neededTime[j]
+			mx = max(mx, neededTime[j])
+			j++
+		}
+		if j-i > 1 {
+			ans += s - mx
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[1578 Minimum Time to Make Rope Colorful.rs](./1578%20Minimum%20Time%20to%20Make%20Rope%20Colorful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-make-rope-colorful/description/
+
+impl Solution {
+    pub fn min_cost(colors: String, needed_time: Vec<i32>) -> i32 {
+        let n = needed_time.len();
+        let mut ans = 0;
+        let bytes = colors.as_bytes();
+        let mut i = 0;
+
+        while i < n {
+            let mut j = i;
+            let mut s = 0;
+            let mut mx = 0;
+
+            while j < n && bytes[j] == bytes[i] {
+                s += needed_time[j];
+                mx = mx.max(needed_time[j]);
+                j += 1;
+            }
+
+            if j - i > 1 {
+                ans += s - mx;
+            }
+            i = j;
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1578](https://leetcode.cn/problems/minimum-time-to-make-rope-colorful/description/) · [LeetCode #1578](https://leetcode.com/problems/minimum-time-to-make-rope-colorful/description/)。

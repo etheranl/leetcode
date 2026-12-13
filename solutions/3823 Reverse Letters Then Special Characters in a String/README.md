@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/reverse-letters-then-special-characters-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-letters-then-special-characters-in-a-string/description/) · [源码文件](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/reverse-letters-then-special-characters-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reverse-letters-then-special-characters-in-a-string/description/) | 源码：[JavaScript](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.js) · [Go](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.go) · [Rust](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3823 Reverse Letters Then Special Characters in a String.js](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.js)
 
 ```javascript
@@ -167,9 +169,82 @@ function reverseByType(s) {
 }
 ```
 
+### Go
+
+> 源码：[3823 Reverse Letters Then Special Characters in a String.go](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/reverse-letters-then-special-characters-in-a-string/description/
+
+func reverseByType(s string) string {
+	a := make([]byte, 0)
+	b := make([]byte, 0)
+	t := []byte(s)
+
+	for _, c := range t {
+		if (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') {
+			a = append(a, c)
+		} else {
+			b = append(b, c)
+		}
+	}
+
+	j, k := len(a), len(b)
+	for i := 0; i < len(t); i++ {
+		if (t[i] >= 'A' && t[i] <= 'Z') || (t[i] >= 'a' && t[i] <= 'z') {
+			j--
+			t[i] = a[j]
+		} else {
+			k--
+			t[i] = b[k]
+		}
+	}
+
+	return string(t)
+}
+```
+
+### Rust
+
+> 源码：[3823 Reverse Letters Then Special Characters in a String.rs](./3823%20Reverse%20Letters%20Then%20Special%20Characters%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/reverse-letters-then-special-characters-in-a-string/description/
+
+use std::mem;
+
+impl Solution {
+    pub fn reverse_by_type(s: String) -> String {
+        let mut s = s.into_bytes();
+        let mut iter = s.iter_mut().filter(|c| c.is_ascii_lowercase());
+
+        while let Some(left) = iter.next() {
+            if let Some(right) = iter.next_back() {
+                mem::swap(left, right);
+            } else {
+                break;
+            }
+        }
+
+        let mut iter = s.iter_mut().filter(|c| !c.is_ascii_lowercase());
+
+        while let Some(left) = iter.next() {
+            if let Some(right) = iter.next_back() {
+                mem::swap(left, right);
+            } else {
+                break;
+            }
+        }
+
+        String::from_utf8(s).unwrap()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3823](https://leetcode.cn/problems/reverse-letters-then-special-characters-in-a-string/description/) · [LeetCode #3823](https://leetcode.com/problems/reverse-letters-then-special-characters-in-a-string/description/)。

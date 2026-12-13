@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`、`匈牙利算法`、`二分图`、`图的匹配`、`最小费用流`、`SSP 算法`、`完美匹配`、`网络流`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-compatibility-score-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-compatibility-score-sum/description/) · [源码文件](./1947%20Maximum%20Compatibility%20Score%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-compatibility-score-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-compatibility-score-sum/description/) | 源码：[JavaScript](./1947%20Maximum%20Compatibility%20Score%20Sum.js) · [Go](./1947%20Maximum%20Compatibility%20Score%20Sum.go) · [Rust](./1947%20Maximum%20Compatibility%20Score%20Sum.rs)
 
 ## 题目描述
 
@@ -111,6 +111,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1947 Maximum Compatibility Score Sum.js](./1947%20Maximum%20Compatibility%20Score%20Sum.js)
 
 ```javascript
@@ -158,9 +160,93 @@ var maxCompatibilitySum = function (students, mentors) {
 };
 ```
 
+### Go
+
+> 源码：[1947 Maximum Compatibility Score Sum.go](./1947%20Maximum%20Compatibility%20Score%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-compatibility-score-sum/description/
+
+func maxCompatibilitySum(students [][]int, mentors [][]int) (ans int) {
+	m, n := len(students), len(students[0])
+	g := make([][]int, m)
+	vis := make([]bool, m)
+	for i, x := range students {
+		g[i] = make([]int, m)
+		for j, y := range mentors {
+			for k := 0; k < n; k++ {
+				if x[k] == y[k] {
+					g[i][j]++
+				}
+			}
+		}
+	}
+	var dfs func(int, int)
+	dfs = func(i, s int) {
+		if i == m {
+			ans = max(ans, s)
+			return
+		}
+		for j := 0; j < m; j++ {
+			if !vis[j] {
+				vis[j] = true
+				dfs(i+1, s+g[i][j])
+				vis[j] = false
+			}
+		}
+	}
+	dfs(0, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[1947 Maximum Compatibility Score Sum.rs](./1947%20Maximum%20Compatibility%20Score%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-compatibility-score-sum/description/
+
+impl Solution {
+    pub fn max_compatibility_sum(students: Vec<Vec<i32>>, mentors: Vec<Vec<i32>>) -> i32 {
+        let mut ans = 0;
+        let m = students.len();
+        let mut vis = vec![false; m];
+        let mut g = vec![vec![0; m]; m];
+
+        for i in 0..m {
+            for j in 0..m {
+                for k in 0..students[i].len() {
+                    if students[i][k] == mentors[j][k] {
+                        g[i][j] += 1;
+                    }
+                }
+            }
+        }
+
+        fn dfs(i: usize, s: i32, m: usize, g: &Vec<Vec<i32>>, vis: &mut Vec<bool>, ans: &mut i32) {
+            if i >= m {
+                *ans = (*ans).max(s);
+                return;
+            }
+            for j in 0..m {
+                if !vis[j] {
+                    vis[j] = true;
+                    dfs(i + 1, s + g[i][j], m, g, vis, ans);
+                    vis[j] = false;
+                }
+            }
+        }
+
+        dfs(0, 0, m, &g, &mut vis, &mut ans);
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1947](https://leetcode.cn/problems/maximum-compatibility-score-sum/description/) · [LeetCode #1947](https://leetcode.com/problems/maximum-compatibility-score-sum/description/)。

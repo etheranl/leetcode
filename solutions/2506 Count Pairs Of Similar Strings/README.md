@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-similar-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-similar-strings/description/) · [源码文件](./2506%20Count%20Pairs%20Of%20Similar%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-pairs-of-similar-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-pairs-of-similar-strings/description/) | 源码：[JavaScript](./2506%20Count%20Pairs%20Of%20Similar%20Strings.js) · [Go](./2506%20Count%20Pairs%20Of%20Similar%20Strings.go) · [Rust](./2506%20Count%20Pairs%20Of%20Similar%20Strings.rs)
 
 ## 题目描述
 
@@ -103,6 +103,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2506 Count Pairs Of Similar Strings.js](./2506%20Count%20Pairs%20Of%20Similar%20Strings.js)
 
 ```javascript
@@ -129,9 +131,56 @@ function similarPairs(words) {
 }
 ```
 
+### Go
+
+> 源码：[2506 Count Pairs Of Similar Strings.go](./2506%20Count%20Pairs%20Of%20Similar%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-pairs-of-similar-strings/description/
+
+func similarPairs(words []string) (ans int) {
+	cnt := map[int]int{}
+	for _, s := range words {
+		x := 0
+		for _, c := range s {
+			x |= 1 << (c - 'a')
+		}
+		ans += cnt[x]
+		cnt[x]++
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2506 Count Pairs Of Similar Strings.rs](./2506%20Count%20Pairs%20Of%20Similar%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-pairs-of-similar-strings/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn similar_pairs(words: Vec<String>) -> i32 {
+        let mut ans = 0;
+        let mut cnt: HashMap<i32, i32> = HashMap::new();
+        for s in words {
+            let mut x = 0;
+            for c in s.chars() {
+                x |= 1 << ((c as u8) - b'a');
+            }
+            ans += cnt.get(&x).unwrap_or(&0);
+            *cnt.entry(x).or_insert(0) += 1;
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2506](https://leetcode.cn/problems/count-pairs-of-similar-strings/description/) · [LeetCode #2506](https://leetcode.com/problems/count-pairs-of-similar-strings/description/)。

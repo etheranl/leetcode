@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`最大公约数`、`数论`、`欧几里得算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-subsequences-with-equal-gcd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/description/) · [源码文件](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-the-number-of-subsequences-with-equal-gcd/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/description/) | 源码：[JavaScript](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.js) · [Go](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.go) · [Rust](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3336 Find the Number of Subsequences With Equal GCD.js](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.js)
 
 ```javascript
@@ -193,9 +195,118 @@ function subsequencePairCount(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3336 Find the Number of Subsequences With Equal GCD.go](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/description/
+
+func subsequencePairCount(nums []int) int {
+	const mod = 1_000_000_007
+	n := len(nums)
+	m := slices.Max(nums)
+	f := make([][][]int, n)
+	for i := range f {
+		f[i] = make([][]int, m+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, m+1)
+			for k := range f[i][j] {
+				f[i][j][k] = -1
+			}
+		}
+	}
+	var gcd func(int, int) int
+	gcd = func(a, b int) int {
+		if b == 0 {
+			return a
+		}
+		return gcd(b, a%b)
+	}
+	var dfs func(i, j, k int) int
+	dfs = func(i, j, k int) int {
+		if i < 0 {
+			if j == k {
+				return 1
+			}
+			return 0
+		}
+		res := &f[i][j][k]
+		if *res < 0 {
+			x := nums[i]
+			*res = ((dfs(i-1, j, k)+
+				dfs(i-1, gcd(x, j), k))%mod +
+				dfs(i-1, j, gcd(x, k))) % mod
+		}
+		return *res
+	}
+	return (dfs(n-1, 0, 0) - 1 + mod) % mod
+}
+```
+
+### Rust
+
+> 源码：[3336 Find the Number of Subsequences With Equal GCD.rs](./3336%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/description/
+
+impl Solution {
+    pub fn subsequence_pair_count(nums: Vec<i32>) -> i32 {
+        fn gcd(mut first: usize, mut second: usize) -> usize {
+            while second != 0 {
+                let remainder = first % second;
+                first = second;
+                second = remainder;
+            }
+            first
+        }
+        const MOD: i32 = 1_000_000_007;
+        const GCD_STATE_COUNT: usize = 201;
+        let mut dp = [[0i32; GCD_STATE_COUNT]; GCD_STATE_COUNT];
+        dp[0][0] = 1;
+        for &num in nums.iter() {
+            let value = num as usize;
+            let mut gcd_with_value = [0usize; GCD_STATE_COUNT];
+            for gcd_value in 0..GCD_STATE_COUNT {
+                gcd_with_value[gcd_value] = gcd(gcd_value, value);
+            }
+            let mut next_dp = dp;
+            for first_gcd in 0..GCD_STATE_COUNT {
+                for second_gcd in 0..GCD_STATE_COUNT {
+                    let count = dp[first_gcd][second_gcd];
+                    if count == 0 {
+                        continue;
+                    }
+                    let next_first_gcd = gcd_with_value[first_gcd];
+                    let next_second_gcd = gcd_with_value[second_gcd];
+                    next_dp[next_first_gcd][second_gcd] += count;
+                    if next_dp[next_first_gcd][second_gcd] >= MOD {
+                        next_dp[next_first_gcd][second_gcd] -= MOD;
+                    }
+                    next_dp[first_gcd][next_second_gcd] += count;
+                    if next_dp[first_gcd][next_second_gcd] >= MOD {
+                        next_dp[first_gcd][next_second_gcd] -= MOD;
+                    }
+                }
+            }
+            dp = next_dp;
+        }
+        let mut answer = 0;
+        for gcd_value in 1..GCD_STATE_COUNT {
+            answer += dp[gcd_value][gcd_value];
+            if answer >= MOD {
+                answer -= MOD;
+            }
+        }
+        answer
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3336](https://leetcode.cn/problems/find-the-number-of-subsequences-with-equal-gcd/description/) · [LeetCode #3336](https://leetcode.com/problems/find-the-number-of-subsequences-with-equal-gcd/description/)。

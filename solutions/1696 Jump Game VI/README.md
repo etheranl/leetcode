@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`数组`、`动态规划`、`单调队列`、`堆（优先队列）`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-vi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-vi/description/) · [源码文件](./1696%20Jump%20Game%20VI.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-vi/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-vi/description/) | 源码：[JavaScript](./1696%20Jump%20Game%20VI.js) · [Go](./1696%20Jump%20Game%20VI.go) · [Rust](./1696%20Jump%20Game%20VI.rs)
 
 ## 题目描述
 
@@ -107,6 +107,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1696 Jump Game VI.js](./1696%20Jump%20Game%20VI.js)
 
 ```javascript
@@ -145,9 +147,133 @@ var maxResult = function(nums, k) {
 };
 ```
 
+### Go
+
+> 源码：[1696 Jump Game VI.go](./1696%20Jump%20Game%20VI.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-vi/description/
+
+func maxResult(nums []int, k int) int {
+	n := len(nums)
+	f := make([]int, n)
+	q := Deque{}
+	q.PushBack(0)
+	for i := 0; i < n; i++ {
+		if i-q.Front() > k {
+			q.PopFront()
+		}
+		f[i] = nums[i] + f[q.Front()]
+		for !q.Empty() && f[i] >= f[q.Back()] {
+			q.PopBack()
+		}
+		q.PushBack(i)
+	}
+	return f[n-1]
+}
+
+type Deque struct{ l, r []int }
+
+func (q Deque) Empty() bool {
+	return len(q.l) == 0 && len(q.r) == 0
+}
+
+func (q Deque) Size() int {
+	return len(q.l) + len(q.r)
+}
+
+func (q *Deque) PushFront(v int) {
+	q.l = append(q.l, v)
+}
+
+func (q *Deque) PushBack(v int) {
+	q.r = append(q.r, v)
+}
+
+func (q *Deque) PopFront() (v int) {
+	if len(q.l) > 0 {
+		q.l, v = q.l[:len(q.l)-1], q.l[len(q.l)-1]
+	} else {
+		v, q.r = q.r[0], q.r[1:]
+	}
+	return
+}
+
+func (q *Deque) PopBack() (v int) {
+	if len(q.r) > 0 {
+		q.r, v = q.r[:len(q.r)-1], q.r[len(q.r)-1]
+	} else {
+		v, q.l = q.l[0], q.l[1:]
+	}
+	return
+}
+
+func (q Deque) Front() int {
+	if len(q.l) > 0 {
+		return q.l[len(q.l)-1]
+	}
+	return q.r[0]
+}
+
+func (q Deque) Back() int {
+	if len(q.r) > 0 {
+		return q.r[len(q.r)-1]
+	}
+	return q.l[0]
+}
+
+func (q Deque) Get(i int) int {
+	if i < len(q.l) {
+		return q.l[len(q.l)-1-i]
+	}
+	return q.r[i-len(q.l)]
+}
+```
+
+### Rust
+
+> 源码：[1696 Jump Game VI.rs](./1696%20Jump%20Game%20VI.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-vi/description/
+
+use std::collections::VecDeque;
+
+impl Solution {
+    pub fn max_result(nums: Vec<i32>, k: i32) -> i32 {
+        let k = k.cast_unsigned();
+        let mut queue = VecDeque::<(u32, i32)>::new();
+        let mut current_cost = 0;
+
+        for (i, cost) in (0_u32..).zip(nums) {
+            current_cost = loop {
+                if let Some(&(left_index, left_cost)) = queue.front() {
+                    if left_index + k >= i {
+                        break left_cost + cost;
+                    }
+
+                    queue.pop_front();
+                } else {
+                    break cost;
+                }
+            };
+
+            while queue.back().is_some_and(|back| back.1 <= current_cost) {
+                queue.pop_back();
+            }
+
+            queue.push_back((i, current_cost));
+        }
+
+        current_cost
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1696](https://leetcode.cn/problems/jump-game-vi/description/) · [LeetCode #1696](https://leetcode.com/problems/jump-game-vi/description/)。

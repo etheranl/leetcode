@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`树`、`深度优先搜索`、`设计`、`队列`、`迭代器`
 >
-> [力扣中文题面](https://leetcode.cn/problems/flatten-nested-list-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-nested-list-iterator/description/) · [源码文件](./341%20Flatten%20Nested%20List%20Iterator.js)
+> [力扣中文题面](https://leetcode.cn/problems/flatten-nested-list-iterator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/flatten-nested-list-iterator/description/) | 源码：[JavaScript](./341%20Flatten%20Nested%20List%20Iterator.js) · [Go](./341%20Flatten%20Nested%20List%20Iterator.go) · [Rust](./341%20Flatten%20Nested%20List%20Iterator.rs)
 
 ## 题目描述
 
@@ -88,6 +88,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[341 Flatten Nested List Iterator.js](./341%20Flatten%20Nested%20List%20Iterator.js)
 
 ```javascript
@@ -151,9 +153,123 @@ NestedIterator.prototype.next = function () {
 };
 ```
 
+### Go
+
+> 源码：[341 Flatten Nested List Iterator.go](./341%20Flatten%20Nested%20List%20Iterator.go)
+
+```go
+// @desc see:https://leetcode.com/problems/flatten-nested-list-iterator/description/
+
+/**
+ * // This is the interface that allows for creating nested lists.
+ * // You should not implement it, or speculate about its implementation
+ * type NestedInteger struct {
+ * }
+ *
+ * // Return true if this NestedInteger holds a single integer, rather than a nested list.
+ * func (this NestedInteger) IsInteger() bool {}
+ *
+ * // Return the single integer that this NestedInteger holds, if it holds a single integer
+ * // The result is undefined if this NestedInteger holds a nested list
+ * // So before calling this method, you should have a check
+ * func (this NestedInteger) GetInteger() int {}
+ *
+ * // Set this NestedInteger to hold a single integer.
+ * func (n *NestedInteger) SetInteger(value int) {}
+ *
+ * // Set this NestedInteger to hold a nested list and adds a nested integer to it.
+ * func (this *NestedInteger) Add(elem NestedInteger) {}
+ *
+ * // Return the nested list that this NestedInteger holds, if it holds a nested list
+ * // The list length is zero if this NestedInteger holds a single integer
+ * // You can access NestedInteger's List element directly if you want to modify it
+ * func (this NestedInteger) GetList() []*NestedInteger {}
+ */
+
+type NestedIterator struct {
+	nums []int
+	i    int
+}
+
+func Constructor(nestedList []*NestedInteger) *NestedIterator {
+	var dfs func([]*NestedInteger)
+	nums := []int{}
+	i := -1
+	dfs = func(ls []*NestedInteger) {
+		for _, x := range ls {
+			if x.IsInteger() {
+				nums = append(nums, x.GetInteger())
+			} else {
+				dfs(x.GetList())
+			}
+		}
+	}
+	dfs(nestedList)
+	return &NestedIterator{nums, i}
+}
+
+func (this *NestedIterator) Next() int {
+	this.i++
+	return this.nums[this.i]
+}
+
+func (this *NestedIterator) HasNext() bool {
+	return this.i+1 < len(this.nums)
+}
+```
+
+### Rust
+
+> 源码：[341 Flatten Nested List Iterator.rs](./341%20Flatten%20Nested%20List%20Iterator.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/flatten-nested-list-iterator/description/
+
+// #[derive(Debug, PartialEq, Eq)]
+// pub enum NestedInteger {
+//   Int(i32),
+//   List(Vec<NestedInteger>)
+// }
+struct NestedIterator {
+    nums: Vec<i32>,
+    i: usize,
+}
+
+/**
+ * `&self` means the method takes an immutable reference.
+ * If you need a mutable reference, change it to `&mut self` instead.
+ */
+impl NestedIterator {
+    fn new(nested_list: Vec<NestedInteger>) -> Self {
+        let mut nums = Vec::new();
+        Self::dfs(&nested_list, &mut nums);
+        NestedIterator { nums, i: 0 }
+    }
+
+    fn next(&mut self) -> i32 {
+        let result = self.nums[self.i];
+        self.i += 1;
+        result
+    }
+
+    fn has_next(&self) -> bool {
+        self.i < self.nums.len()
+    }
+
+    fn dfs(nested_list: &Vec<NestedInteger>, nums: &mut Vec<i32>) {
+        for ni in nested_list {
+            match ni {
+                NestedInteger::Int(x) => nums.push(*x),
+                NestedInteger::List(list) => Self::dfs(list, nums),
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #341](https://leetcode.cn/problems/flatten-nested-list-iterator/description/) · [LeetCode #341](https://leetcode.com/problems/flatten-nested-list-iterator/description/)。

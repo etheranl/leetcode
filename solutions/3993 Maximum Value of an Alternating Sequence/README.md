@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-an-alternating-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-an-alternating-sequence/description/) · [源码文件](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-value-of-an-alternating-sequence/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-value-of-an-alternating-sequence/description/) | 源码：[JavaScript](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.js) · [Go](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.go) · [Rust](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.rs)
 
 ## 题目描述
 
@@ -143,6 +143,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3993 Maximum Value of an Alternating Sequence.js](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.js)
 
 ```javascript
@@ -164,9 +166,41 @@ function maximumValue(n, s, m) {
 }
 ```
 
+### Go
+
+> 源码：[3993 Maximum Value of an Alternating Sequence.go](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-value-of-an-alternating-sequence/description/
+
+func maximumValue(n int, s int, m int) int64 {
+	if n == 1 {
+		return int64(s)
+	}
+	return int64(s) + int64(n/2)*int64(m-1) + 1
+}
+```
+
+### Rust
+
+> 源码：[3993 Maximum Value of an Alternating Sequence.rs](./3993%20Maximum%20Value%20of%20an%20Alternating%20Sequence.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-value-of-an-alternating-sequence/description/
+
+impl Solution {
+    pub fn maximum_value(n: i32, s: i32, m: i32) -> i64 {
+        if n == 1 {
+            return s as i64;
+        }
+        s as i64 + (n / 2) as i64 * (m - 1) as i64 + 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3993](https://leetcode.cn/problems/maximum-value-of-an-alternating-sequence/description/) · [LeetCode #3993](https://leetcode.com/problems/maximum-value-of-an-alternating-sequence/description/)。

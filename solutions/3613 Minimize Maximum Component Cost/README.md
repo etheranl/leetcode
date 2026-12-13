@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`并查集`、`图`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-component-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-component-cost/description/) · [源码文件](./3613%20Minimize%20Maximum%20Component%20Cost.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-maximum-component-cost/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-maximum-component-cost/description/) | 源码：[JavaScript](./3613%20Minimize%20Maximum%20Component%20Cost.js) · [Go](./3613%20Minimize%20Maximum%20Component%20Cost.go) · [Rust](./3613%20Minimize%20Maximum%20Component%20Cost.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3613 Minimize Maximum Component Cost.js](./3613%20Minimize%20Maximum%20Component%20Cost.js)
 
 ```javascript
@@ -161,9 +163,95 @@ function minCost(n, edges, k) {
 }
 ```
 
+### Go
+
+> 源码：[3613 Minimize Maximum Component Cost.go](./3613%20Minimize%20Maximum%20Component%20Cost.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-maximum-component-cost/description/
+
+func minCost(n int, edges [][]int, k int) int {
+	p := make([]int, n)
+	for i := range p {
+		p[i] = i
+	}
+
+	var find func(int) int
+	find = func(x int) int {
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	if k == n {
+		return 0
+	}
+
+	slices.SortFunc(edges, func(a, b []int) int {
+		return a[2] - b[2]
+	})
+
+	cnt := n
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		pu, pv := find(u), find(v)
+		if pu != pv {
+			p[pu] = pv
+			if cnt--; cnt <= k {
+				return w
+			}
+		}
+	}
+
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3613 Minimize Maximum Component Cost.rs](./3613%20Minimize%20Maximum%20Component%20Cost.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-maximum-component-cost/description/
+
+impl Solution {
+    pub fn min_cost(n: i32, mut edges: Vec<Vec<i32>>, k: i32) -> i32 {
+        if k == n {
+            return 0;
+        }
+        let n_usize = n as usize;
+        let mut p: Vec<usize> = (0..n_usize).collect();
+
+        fn find(p: &mut [usize], x: usize) -> usize {
+            if p[x] != x {
+                p[x] = find(p, p[x]);
+            }
+            p[x]
+        }
+
+        edges.sort_unstable_by_key(|e| e[2]);
+        let mut cnt = n;
+        for e in &edges {
+            let pu = find(&mut p, e[0] as usize);
+            let pv = find(&mut p, e[1] as usize);
+            if pu != pv {
+                p[pu] = pv;
+                cnt -= 1;
+                if cnt <= k {
+                    return e[2];
+                }
+            }
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3613](https://leetcode.cn/problems/minimize-maximum-component-cost/description/) · [LeetCode #3613](https://leetcode.com/problems/minimize-maximum-component-cost/description/)。

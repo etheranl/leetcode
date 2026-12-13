@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-array-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-sum/description/) · [源码文件](./3366%20Minimum%20Array%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-array-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-sum/description/) | 源码：[JavaScript](./3366%20Minimum%20Array%20Sum.js) · [Go](./3366%20Minimum%20Array%20Sum.go) · [Rust](./3366%20Minimum%20Array%20Sum.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3366 Minimum Array Sum.js](./3366%20Minimum%20Array%20Sum.js)
 
 ```javascript
@@ -189,9 +191,115 @@ function minArraySum(nums, d, op1, op2) {
 }
 ```
 
+### Go
+
+> 源码：[3366 Minimum Array Sum.go](./3366%20Minimum%20Array%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-array-sum/description/
+
+func minArraySum(nums []int, d int, op1 int, op2 int) int {
+	n := len(nums)
+	const inf = int(1e9)
+	f := make([][][]int, n+1)
+	for i := range f {
+		f[i] = make([][]int, op1+1)
+		for j := range f[i] {
+			f[i][j] = make([]int, op2+1)
+			for k := range f[i][j] {
+				f[i][j][k] = inf
+			}
+		}
+	}
+	f[0][0][0] = 0
+	for i := 1; i <= n; i++ {
+		x := nums[i-1]
+		for j := 0; j <= op1; j++ {
+			for k := 0; k <= op2; k++ {
+				f[i][j][k] = f[i-1][j][k] + x
+				if j > 0 {
+					f[i][j][k] = min(f[i][j][k], f[i-1][j-1][k]+(x+1)/2)
+				}
+				if k > 0 && x >= d {
+					f[i][j][k] = min(f[i][j][k], f[i-1][j][k-1]+(x-d))
+				}
+				if j > 0 && k > 0 {
+					y := (x + 1) / 2
+					if y >= d {
+						f[i][j][k] = min(f[i][j][k], f[i-1][j-1][k-1]+(y-d))
+					}
+					if x >= d {
+						f[i][j][k] = min(f[i][j][k], f[i-1][j-1][k-1]+(x-d+1)/2)
+					}
+				}
+			}
+		}
+	}
+	ans := inf
+	for j := 0; j <= op1; j++ {
+		for k := 0; k <= op2; k++ {
+			ans = min(ans, f[n][j][k])
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3366 Minimum Array Sum.rs](./3366%20Minimum%20Array%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-array-sum/description/
+
+impl Solution {
+    pub fn min_array_sum(nums: Vec<i32>, k: i32, op1: i32, op2: i32) -> i32 {
+        const INF: i32 = 1_000_000_000;
+        let op1 = op1 as usize;
+        let op2 = op2 as usize;
+        let mut f = vec![vec![INF; op2 + 1]; op1 + 1];
+        f[0][0] = 0;
+
+        for x in nums {
+            let mut nf = vec![vec![INF; op2 + 1]; op1 + 1];
+            for j in 0..=op1 {
+                for c in 0..=op2 {
+                    let mut best = f[j][c] + x;
+                    if j > 0 {
+                        best = best.min(f[j - 1][c] + (x + 1) / 2);
+                    }
+                    if c > 0 && x >= k {
+                        best = best.min(f[j][c - 1] + (x - k));
+                    }
+                    if j > 0 && c > 0 {
+                        let y = (x + 1) / 2;
+                        if y >= k {
+                            best = best.min(f[j - 1][c - 1] + (y - k));
+                        }
+                        if x >= k {
+                            best = best.min(f[j - 1][c - 1] + (x - k + 1) / 2);
+                        }
+                    }
+                    nf[j][c] = best;
+                }
+            }
+            f = nf;
+        }
+
+        let mut ans = INF;
+        for row in f {
+            for val in row {
+                ans = ans.min(val);
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3366](https://leetcode.cn/problems/minimum-array-sum/description/) · [LeetCode #3366](https://leetcode.com/problems/minimum-array-sum/description/)。

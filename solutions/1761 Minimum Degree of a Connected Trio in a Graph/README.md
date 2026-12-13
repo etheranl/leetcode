@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`图`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/) · [源码文件](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/) | 源码：[JavaScript](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.js) · [Go](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.go) · [Rust](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.rs)
 
 ## 题目描述
 
@@ -99,6 +99,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1761 Minimum Degree of a Connected Trio in a Graph.js](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.js)
 
 ```javascript
@@ -139,9 +141,96 @@ function minTrioDegree(n, edges) {
 }
 ```
 
+### Go
+
+> 源码：[1761 Minimum Degree of a Connected Trio in a Graph.go](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/
+
+func minTrioDegree(n int, edges [][]int) int {
+	g := make([][]bool, n)
+	deg := make([]int, n)
+	for i := range g {
+		g[i] = make([]bool, n)
+	}
+	for _, e := range edges {
+		u, v := e[0]-1, e[1]-1
+		g[u][v], g[v][u] = true, true
+		deg[u]++
+		deg[v]++
+	}
+	ans := 1 << 30
+	for i := 0; i < n; i++ {
+		for j := i + 1; j < n; j++ {
+			if g[i][j] {
+				for k := j + 1; k < n; k++ {
+					if g[i][k] && g[j][k] {
+						ans = min(ans, deg[i]+deg[j]+deg[k]-6)
+					}
+				}
+			}
+		}
+	}
+	if ans == 1<<30 {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[1761 Minimum Degree of a Connected Trio in a Graph.rs](./1761%20Minimum%20Degree%20of%20a%20Connected%20Trio%20in%20a%20Graph.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/
+
+impl Solution {
+    pub fn min_trio_degree(n: i32, edges: Vec<Vec<i32>>) -> i32 {
+        let n = n.cast_unsigned() as usize;
+        let mut graph = vec![Vec::new(); n].into_boxed_slice();
+        let mut matrix = vec![false; n * n].into_boxed_slice();
+
+        for edge in edges {
+            let [from, to] = edge.try_into().ok().unwrap();
+            let from = from as u16 - 1;
+            let to = to as u16 - 1;
+
+            graph[usize::from(from)].push(to);
+            graph[usize::from(to)].push(from);
+            matrix[n * usize::from(from) + usize::from(to)] = true;
+            matrix[n * usize::from(to) + usize::from(from)] = true;
+        }
+
+        let mut result = usize::MAX / 2;
+
+        for (x, x_neighbors) in (0..).zip(&*graph) {
+            if x_neighbors.len() < result + 2 {
+                for &y in x_neighbors {
+                    let y_neighbors = &graph[usize::from(y)];
+
+                    if x_neighbors.len() + y_neighbors.len() < result + 4 {
+                        for &z in y_neighbors {
+                            if matrix[n * x + usize::from(z)] {
+                                result =
+                                    result.min(x_neighbors.len() + y_neighbors.len() + graph[usize::from(z)].len() - 6);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1761](https://leetcode.cn/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/) · [LeetCode #1761](https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/description/)。

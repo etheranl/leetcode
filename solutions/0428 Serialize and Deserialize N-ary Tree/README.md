@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`广度优先搜索`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/description/) · [源码文件](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/description/) | 源码：[JavaScript](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.js) · [Go](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.go) · [Rust](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.rs)
 
 ## 题目描述
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[428 Serialize and Deserialize N-ary Tree.js](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.js)
 
 ```javascript
@@ -167,9 +169,160 @@ class Codec {
 }
 ```
 
+### Go
+
+> 源码：[428 Serialize and Deserialize N-ary Tree.go](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/description/
+
+/**
+ * Definition for a Node.
+ * type Node struct {
+ *     Val int
+ *     Children []*Node
+ * }
+ */
+
+type Codec struct {
+}
+
+func Constructor() *Codec {
+	return &Codec{}
+}
+
+func (this *Codec) serialize(root *Node) string {
+	if root == nil {
+		return ""
+	}
+	ans := []string{strconv.Itoa(root.Val)}
+	q := []*Node{root}
+	for len(q) > 0 {
+		node := q[0]
+		q = q[1:]
+		for _, child := range node.Children {
+			ans = append(ans, strconv.Itoa(child.Val))
+			q = append(q, child)
+		}
+		ans = append(ans, "#")
+	}
+	return strings.Join(ans, ",")
+}
+
+func (this *Codec) deserialize(data string) *Node {
+	if data == "" {
+		return nil
+	}
+	vals := strings.Split(data, ",")
+	v, _ := strconv.Atoi(vals[0])
+	root := &Node{Val: v}
+	q := []*Node{root}
+	i := 1
+	for len(q) > 0 {
+		node := q[0]
+		q = q[1:]
+		for i < len(vals) && vals[i] != "#" {
+			v, _ = strconv.Atoi(vals[i])
+			child := &Node{Val: v}
+			node.Children = append(node.Children, child)
+			q = append(q, child)
+			i++
+		}
+		i++
+	}
+	return root
+}
+
+/**
+ * Your Codec object will be instantiated and called as such:
+ * obj := Constructor();
+ * data := obj.serialize(root);
+ * ans := obj.deserialize(data);
+ */
+```
+
+### Rust
+
+> 源码：[428 Serialize and Deserialize N-ary Tree.rs](./428%20Serialize%20and%20Deserialize%20N-ary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Node {
+    pub val: i32,
+    pub children: Vec<Option<Rc<RefCell<Node>>>>,
+}
+
+impl Node {
+    #[inline]
+    pub fn new(val: i32) -> Self {
+        Self {
+            val,
+            children: Vec::new(),
+        }
+    }
+}
+
+pub struct Codec {}
+
+impl Codec {
+    pub fn new() -> Self {
+        Self {}
+    }
+
+    pub fn serialize(&self, root: Option<Rc<RefCell<Node>>>) -> String {
+        let Some(root_rc) = root else {
+            return String::new();
+        };
+        let mut ans = vec![root_rc.borrow().val.to_string()];
+        let mut q = VecDeque::new();
+        q.push_back(root_rc);
+        while let Some(rc) = q.pop_front() {
+            let children = rc.borrow().children.clone();
+            for child_opt in children {
+                if let Some(child) = child_opt {
+                    ans.push(child.borrow().val.to_string());
+                    q.push_back(child);
+                }
+            }
+            ans.push("#".to_string());
+        }
+        ans.join(",")
+    }
+
+    pub fn deserialize(&self, data: String) -> Option<Rc<RefCell<Node>>> {
+        if data.is_empty() {
+            return None;
+        }
+        let vals: Vec<&str> = data.split(',').collect();
+        let root_val: i32 = vals[0].parse().unwrap();
+        let root = Rc::new(RefCell::new(Node::new(root_val)));
+        let mut q = VecDeque::new();
+        q.push_back(root.clone());
+        let mut i = 1;
+        while let Some(node) = q.pop_front() {
+            while i < vals.len() && vals[i] != "#" {
+                let v: i32 = vals[i].parse().unwrap();
+                let child = Rc::new(RefCell::new(Node::new(v)));
+                node.borrow_mut().children.push(Some(child.clone()));
+                q.push_back(child);
+                i += 1;
+            }
+            i += 1;
+        }
+        Some(root)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #428](https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/description/) · [LeetCode #428](https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/description/)。

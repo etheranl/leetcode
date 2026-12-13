@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/optimal-account-balancing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimal-account-balancing/description/) · [源码文件](./465%20Optimal%20Account%20Balancing.js)
+> [力扣中文题面](https://leetcode.cn/problems/optimal-account-balancing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/optimal-account-balancing/description/) | 源码：[JavaScript](./465%20Optimal%20Account%20Balancing.js) · [Go](./465%20Optimal%20Account%20Balancing.go) · [Rust](./465%20Optimal%20Account%20Balancing.rs)
 
 ## 题目描述
 
@@ -108,6 +108,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[465 Optimal Account Balancing.js](./465%20Optimal%20Account%20Balancing.js)
 
 ```javascript
@@ -151,9 +153,101 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[465 Optimal Account Balancing.go](./465%20Optimal%20Account%20Balancing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/optimal-account-balancing/description/
+
+func minTransfers(transactions [][]int) int {
+	g := [12]int{}
+	for _, t := range transactions {
+		g[t[0]] -= t[2]
+		g[t[1]] += t[2]
+	}
+	nums := []int{}
+	for _, x := range g {
+		if x != 0 {
+			nums = append(nums, x)
+		}
+	}
+	m := len(nums)
+	f := make([]int, 1<<m)
+	for i := 1; i < 1<<m; i++ {
+		f[i] = 1 << 29
+		s := 0
+		for j, x := range nums {
+			if i>>j&1 == 1 {
+				s += x
+			}
+		}
+		if s == 0 {
+			f[i] = bits.OnesCount(uint(i)) - 1
+			for j := (i - 1) & i; j > 0; j = (j - 1) & i {
+				f[i] = min(f[i], f[j]+f[i^j])
+			}
+		}
+	}
+	return f[1<<m-1]
+}
+```
+
+### Rust
+
+> 源码：[465 Optimal Account Balancing.rs](./465%20Optimal%20Account%20Balancing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/optimal-account-balancing/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn min_transfers(transactions: Vec<Vec<i32>>) -> i32 {
+        let mut balance: HashMap<i32, i32> = HashMap::new();
+        for t in transactions {
+            *balance.entry(t[0]).or_default() -= t[2];
+            *balance.entry(t[1]).or_default() += t[2];
+        }
+        let mut debts = vec![];
+        for &v in balance.values() {
+            if v != 0 {
+                debts.push(v);
+            }
+        }
+        let n = debts.len();
+        let mut res = std::usize::MAX;
+        Self::dfs(0, 0, &mut debts, &mut res, n);
+        res as i32
+    }
+
+    fn dfs(start: usize, cur: usize, debts: &mut Vec<i32>, min: &mut usize, n: usize) {
+        if start == n {
+            *min = cur.min(*min);
+        } else {
+            if debts[start] == 0 {
+                Self::dfs(start + 1, cur, debts, min, n);
+            } else {
+                let transaction = debts[start];
+                debts[start] -= transaction;
+                for i in start + 1..n {
+                    if debts[i] * transaction < 0 {
+                        debts[i] += transaction;
+                        Self::dfs(start + 1, cur + 1, debts, min, n);
+                        debts[i] -= transaction;
+                    }
+                }
+                debts[start] += transaction;
+            }
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #465](https://leetcode.cn/problems/optimal-account-balancing/description/) · [LeetCode #465](https://leetcode.com/problems/optimal-account-balancing/description/)。

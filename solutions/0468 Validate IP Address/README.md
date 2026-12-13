@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/validate-ip-address/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-ip-address/description/) · [源码文件](./468%20Validate%20IP%20Address.js)
+> [力扣中文题面](https://leetcode.cn/problems/validate-ip-address/description/) · [LeetCode 英文题面](https://leetcode.com/problems/validate-ip-address/description/) | 源码：[JavaScript](./468%20Validate%20IP%20Address.js) · [Go](./468%20Validate%20IP%20Address.go) · [Rust](./468%20Validate%20IP%20Address.rs)
 
 ## 题目描述
 
@@ -139,6 +139,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[468 Validate IP Address.js](./468%20Validate%20IP%20Address.js)
 
 ```javascript
@@ -157,9 +159,159 @@ var validIPAddress = function (queryIP) {
 };
 ```
 
+### Go
+
+> 源码：[468 Validate IP Address.go](./468%20Validate%20IP%20Address.go)
+
+```go
+// @desc see:https://leetcode.com/problems/validate-ip-address/description/
+
+func validIPAddress(queryIP string) string {
+	if isIPv4(queryIP) {
+		return "IPv4"
+	}
+	if isIPv6(queryIP) {
+		return "IPv6"
+	}
+	return "Neither"
+}
+
+func isIPv4(s string) bool {
+	if strings.HasSuffix(s, ".") {
+		return false
+	}
+	ss := strings.Split(s, ".")
+	if len(ss) != 4 {
+		return false
+	}
+	for _, t := range ss {
+		if len(t) == 0 || (len(t) > 1 && t[0] == '0') {
+			return false
+		}
+		x := convert(t)
+		if x < 0 || x > 255 {
+			return false
+		}
+	}
+	return true
+}
+
+func isIPv6(s string) bool {
+	if strings.HasSuffix(s, ":") {
+		return false
+	}
+	ss := strings.Split(s, ":")
+	if len(ss) != 8 {
+		return false
+	}
+	for _, t := range ss {
+		if len(t) < 1 || len(t) > 4 {
+			return false
+		}
+		for _, c := range t {
+			if !unicode.IsDigit(c) && !strings.ContainsRune("0123456789abcdefABCDEF", c) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func convert(s string) int {
+	x := 0
+	for _, c := range s {
+		if !unicode.IsDigit(c) {
+			return -1
+		}
+		x = x*10 + int(c-'0')
+		if x > 255 {
+			return x
+		}
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[468 Validate IP Address.rs](./468%20Validate%20IP%20Address.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/validate-ip-address/description/
+
+impl Solution {
+    pub fn valid_ip_address(query_ip: String) -> String {
+        if Self::is_ipv4(&query_ip) {
+            return "IPv4".to_string();
+        }
+        if Self::is_ipv6(&query_ip) {
+            return "IPv6".to_string();
+        }
+        "Neither".to_string()
+    }
+
+    fn is_ipv4(s: &str) -> bool {
+        if s.ends_with('.') {
+            return false;
+        }
+        let ss: Vec<&str> = s.split('.').collect();
+        if ss.len() != 4 {
+            return false;
+        }
+        for t in ss {
+            if t.is_empty() || (t.len() > 1 && t.starts_with('0')) {
+                return false;
+            }
+            match Self::convert(t) {
+                Some(x) if x <= 255 => {
+                    continue;
+                }
+                _ => {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    fn is_ipv6(s: &str) -> bool {
+        if s.ends_with(':') {
+            return false;
+        }
+        let ss: Vec<&str> = s.split(':').collect();
+        if ss.len() != 8 {
+            return false;
+        }
+        for t in ss {
+            if t.len() < 1 || t.len() > 4 {
+                return false;
+            }
+            if !t.chars().all(|c| c.is_digit(16)) {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn convert(s: &str) -> Option<i32> {
+        let mut x = 0;
+        for c in s.chars() {
+            if !c.is_digit(10) {
+                return None;
+            }
+            x = x * 10 + (c.to_digit(10).unwrap() as i32);
+            if x > 255 {
+                return Some(x);
+            }
+        }
+        Some(x)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #468](https://leetcode.cn/problems/validate-ip-address/description/) · [LeetCode #468](https://leetcode.com/problems/validate-ip-address/description/)。

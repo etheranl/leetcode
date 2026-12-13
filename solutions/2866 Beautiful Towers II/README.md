@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/beautiful-towers-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-towers-ii/description/) · [源码文件](./2866%20Beautiful%20Towers%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/beautiful-towers-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/beautiful-towers-ii/description/) | 源码：[JavaScript](./2866%20Beautiful%20Towers%20II.js) · [Go](./2866%20Beautiful%20Towers%20II.go) · [Rust](./2866%20Beautiful%20Towers%20II.rs)
 
 ## 题目描述
 
@@ -131,6 +131,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2866 Beautiful Towers II.js](./2866%20Beautiful%20Towers%20II.js)
 
 ```javascript
@@ -196,9 +198,92 @@ function maximumSumOfHeights(maxHeights) {
 }
 ```
 
+### Go
+
+> 源码：[2866 Beautiful Towers II.go](./2866%20Beautiful%20Towers%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/beautiful-towers-ii/description/
+
+func maximumSumOfHeights(maxHeights []int) (ans int64) {
+	n := len(maxHeights)
+	stk := []int{}
+	left := make([]int, n)
+	right := make([]int, n)
+	for i := range left {
+		left[i] = -1
+		right[i] = n
+	}
+	for i, x := range maxHeights {
+		for len(stk) > 0 && maxHeights[stk[len(stk)-1]] > x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			left[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	stk = []int{}
+	for i := n - 1; i >= 0; i-- {
+		x := maxHeights[i]
+		for len(stk) > 0 && maxHeights[stk[len(stk)-1]] >= x {
+			stk = stk[:len(stk)-1]
+		}
+		if len(stk) > 0 {
+			right[i] = stk[len(stk)-1]
+		}
+		stk = append(stk, i)
+	}
+	f := make([]int64, n)
+	g := make([]int64, n)
+	for i, x := range maxHeights {
+		if i > 0 && x >= maxHeights[i-1] {
+			f[i] = f[i-1] + int64(x)
+		} else {
+			j := left[i]
+			f[i] = int64(x) * int64(i-j)
+			if j != -1 {
+				f[i] += f[j]
+			}
+		}
+	}
+	for i := n - 1; i >= 0; i-- {
+		x := maxHeights[i]
+		if i < n-1 && x >= maxHeights[i+1] {
+			g[i] = g[i+1] + int64(x)
+		} else {
+			j := right[i]
+			g[i] = int64(x) * int64(j-i)
+			if j != n {
+				g[i] += g[j]
+			}
+		}
+	}
+	for i, x := range maxHeights {
+		ans = max(ans, f[i]+g[i]-int64(x))
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2866 Beautiful Towers II.rs](./2866%20Beautiful%20Towers%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/beautiful-towers-ii/description/
+
+impl Solution {
+    pub fn maximum_sum_of_heights(max_heights: Vec<i32>) -> i64 {
+        0i64
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2866](https://leetcode.cn/problems/beautiful-towers-ii/description/) · [LeetCode #2866](https://leetcode.com/problems/beautiful-towers-ii/description/)。

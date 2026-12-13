@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`几何`、`数组`、`哈希表`、`数学`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-area-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-area-rectangle/description/) · [源码文件](./939%20Minimum%20Area%20Rectangle.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-area-rectangle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-area-rectangle/description/) | 源码：[JavaScript](./939%20Minimum%20Area%20Rectangle.js) · [Go](./939%20Minimum%20Area%20Rectangle.go) · [Rust](./939%20Minimum%20Area%20Rectangle.rs)
 
 ## 题目描述
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[939 Minimum Area Rectangle.js](./939%20Minimum%20Area%20Rectangle.js)
 
 ```javascript
@@ -110,10 +112,142 @@ var minAreaRect = function(points) {
 };
 ```
 
+### Go
+
+> 源码：[939 Minimum Area Rectangle.go](./939%20Minimum%20Area%20Rectangle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-area-rectangle/description/
+
+func minAreaRect(points [][]int) int {
+	d := map[int][]int{}
+	xs := []int{}
+	for _, p := range points {
+		x, y := p[0], p[1]
+		d[x] = append(d[x], y)
+	}
+	for x := range d {
+		xs = append(xs, x)
+	}
+	sort.Ints(xs)
+	type pair struct{ x, y int }
+	pos := map[pair]int{}
+	ans := 1 << 30
+	for _, x := range xs {
+		ys := d[x]
+		sort.Ints(ys)
+		for i, y1 := range ys {
+			for _, y2 := range ys[i+1:] {
+				p := pair{y1, y2}
+				if x1, ok := pos[p]; ok {
+					ans = min(ans, (x-x1)*(y2-y1))
+				}
+				pos[p] = x
+			}
+		}
+	}
+	if ans == 1<<30 {
+		return 0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[939 Minimum Area Rectangle.rs](./939%20Minimum%20Area%20Rectangle.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-area-rectangle/description/
+
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::iter;
+
+impl Solution {
+    fn get_aligned_points<'a>(left: &'a [i32], right: &'a [i32]) -> impl Iterator<Item = i32> + 'a {
+        let mut left_iter = left.iter().copied();
+        let mut right_iter = right.iter().copied();
+
+        iter::from_fn(move || {
+            let mut left = left_iter.next()?;
+            let mut right = right_iter.next()?;
+
+            loop {
+                match left.cmp(&right) {
+                    Ordering::Less => left = left_iter.next()?,
+                    Ordering::Equal => return Some(left),
+                    Ordering::Greater => right = right_iter.next()?,
+                }
+            }
+        })
+    }
+
+    fn get_min_gap(left: &[i32], right: &[i32]) -> Option<i32> {
+        let mut iter = Self::get_aligned_points(left, right);
+        let first = iter.next()?;
+
+        iter.next().map(|second| {
+            let mut result = second - first;
+            let mut prev = second;
+
+            for y in iter {
+                result = result.min(y - prev);
+                prev = y;
+            }
+
+            result
+        })
+    }
+
+    pub fn min_area_rect(points: Vec<Vec<i32>>) -> i32 {
+        let mut points_by_x = HashMap::new();
+
+        for point in &points {
+            let [x, y] = point.as_slice().try_into().unwrap();
+
+            points_by_x
+                .entry(x)
+                .and_modify(|ys| Vec::push(ys, y))
+                .or_insert_with(|| vec![y]);
+        }
+
+        let mut points = points_by_x.into_iter().collect::<Vec<_>>();
+
+        for (_, ys) in &mut points {
+            ys.sort_unstable();
+        }
+
+        points.sort_unstable_by_key(|&(x, _)| x);
+
+        let mut result = i32::MAX;
+
+        for (i, (right, right_points)) in points.iter().enumerate() {
+            let right = *right;
+
+            for (left, left_points) in points[..i].iter().rev() {
+                let left = *left;
+
+                if left > right - result {
+                    if let Some(gap) = Self::get_min_gap(left_points, right_points) {
+                        result = result.min((right - left) * gap);
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+
+        if result == i32::MAX { 0 } else { result }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #939](https://leetcode.cn/problems/minimum-area-rectangle/description/) · [LeetCode #939](https://leetcode.com/problems/minimum-area-rectangle/description/)。

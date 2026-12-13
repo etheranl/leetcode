@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-valid-substrings-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-substrings-ii/description/) · [源码文件](./4104%20Count%20Valid%20Substrings%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-valid-substrings-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-valid-substrings-ii/description/) | 源码：[JavaScript](./4104%20Count%20Valid%20Substrings%20II.js) · [Go](./4104%20Count%20Valid%20Substrings%20II.go) · [Rust](./4104%20Count%20Valid%20Substrings%20II.rs)
 
 ## 题目描述
 
@@ -158,6 +158,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4104 Count Valid Substrings II.js](./4104%20Count%20Valid%20Substrings%20II.js)
 
 ```javascript
@@ -183,10 +185,65 @@ var countValidSubstrings = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[4104 Count Valid Substrings II.go](./4104%20Count%20Valid%20Substrings%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-valid-substrings-ii/description/
+
+func countValidSubstrings(s string) int64 {
+	var result int64
+	dp0, dp1, dp2 := -1, -1, -1
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case 'a':
+			dp0 = i
+		case 'b':
+			dp1 = dp0
+		case 'c':
+			dp2 = dp1
+		}
+		result += int64(i - dp2)
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[4104 Count Valid Substrings II.rs](./4104%20Count%20Valid%20Substrings%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-valid-substrings-ii/description/
+
+impl Solution {
+    pub fn count_valid_substrings(s: String) -> i64 {
+        let mut a = 0;
+        let mut ab = 0;
+        let mut abc = 0;
+        let mut result = 0;
+
+        (1..).zip(s.bytes()).for_each(|(i, c)| {
+            match c {
+                b'a' => a = i,
+                b'b' => ab = a,
+                _ => abc = ab,
+            }
+
+            result += i - abc;
+        });
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4104](https://leetcode.cn/problems/count-valid-substrings-ii/description/) · [LeetCode #4104](https://leetcode.com/problems/count-valid-substrings-ii/description/)。

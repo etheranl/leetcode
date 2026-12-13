@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`链表`、`双指针`、`Floyd 判圈算法`
 >
-> [力扣中文题面](https://leetcode.cn/problems/linked-list-cycle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-cycle/description/) · [源码文件](./141%20Linked%20List%20Cycle.js)
+> [力扣中文题面](https://leetcode.cn/problems/linked-list-cycle/description/) · [LeetCode 英文题面](https://leetcode.com/problems/linked-list-cycle/description/) | 源码：[JavaScript](./141%20Linked%20List%20Cycle.js) · [Go](./141%20Linked%20List%20Cycle.go)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[141 Linked List Cycle.js](./141%20Linked%20List%20Cycle.js)
 
 ```javascript
@@ -126,9 +128,35 @@ var hasCycle = function (head) {
 };
 ```
 
+### Go
+
+> 源码：[141 Linked List Cycle.go](./141%20Linked%20List%20Cycle.go)
+
+```go
+// @desc see:https://leetcode.com/problems/linked-list-cycle/description/
+
+/**
+ * Definition for singly-linked list.
+ * type ListNode struct {
+ *     Val int
+ *     Next *ListNode
+ * }
+ */
+func hasCycle(head *ListNode) bool {
+	s := map[*ListNode]bool{}
+	for ; head != nil; head = head.Next {
+		if s[head] {
+			return true
+		}
+		s[head] = true
+	}
+	return false
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #141](https://leetcode.cn/problems/linked-list-cycle/description/) · [LeetCode #141](https://leetcode.com/problems/linked-list-cycle/description/)。

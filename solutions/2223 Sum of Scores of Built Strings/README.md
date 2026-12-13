@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`字符串`、`二分查找`、`字符串匹配`、`后缀数组`、`哈希函数`、`滚动哈希`、`KMP 算法`、`扩展 KMP`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sum-of-scores-of-built-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-scores-of-built-strings/description/) · [源码文件](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.js)
+> [力扣中文题面](https://leetcode.cn/problems/sum-of-scores-of-built-strings/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sum-of-scores-of-built-strings/description/) | 源码：[JavaScript](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.js) · [Go](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.go) · [Rust](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2223 Sum of Scores of Built Strings.js](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.js)
 
 ```javascript
@@ -132,10 +134,54 @@ var sumScores = function(s) {
 };
 ```
 
+### Go
+
+> 源码：[2223 Sum of Scores of Built Strings.go](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sum-of-scores-of-built-strings/description/
+
+func sumScores(s string) int64 {
+	n := len(s)
+	z := make([]int, n)
+	for i, l, r := 1, 0, 0; i < n; i++ {
+		if i <= r {
+			z[i] = min(r-i+1, z[i-l])
+		}
+		for i+z[i] < n && s[z[i]] == s[i+z[i]] {
+			z[i]++
+		}
+		if i+z[i]-1 > r {
+			l, r = i, i+z[i]-1
+		}
+	}
+	ans := int64(n)
+	for _, x := range z {
+		ans += int64(x)
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2223 Sum of Scores of Built Strings.rs](./2223%20Sum%20of%20Scores%20of%20Built%20Strings.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sum-of-scores-of-built-strings/description/
+
+impl Solution {
+    pub fn sum_scores(s: String) -> i64 {
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #2223](https://leetcode.cn/problems/sum-of-scores-of-built-strings/description/) · [LeetCode #2223](https://leetcode.com/problems/sum-of-scores-of-built-strings/description/)。

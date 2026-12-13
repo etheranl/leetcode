@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`字符串`、`动态规划`、`组合数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-number-of-balanced-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-balanced-permutations/description/) · [源码文件](./3343%20Count%20Number%20of%20Balanced%20Permutations.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-number-of-balanced-permutations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-number-of-balanced-permutations/description/) | 源码：[JavaScript](./3343%20Count%20Number%20of%20Balanced%20Permutations.js) · [Go](./3343%20Count%20Number%20of%20Balanced%20Permutations.go) · [Rust](./3343%20Count%20Number%20of%20Balanced%20Permutations.rs)
 
 ## 题目描述
 
@@ -137,6 +137,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3343 Count Number of Balanced Permutations.js](./3343%20Count%20Number%20of%20Balanced%20Permutations.js)
 
 ```javascript
@@ -201,9 +203,163 @@ function countBalancedPermutations(num) {
 }
 ```
 
+### Go
+
+> 源码：[3343 Count Number of Balanced Permutations.go](./3343%20Count%20Number%20of%20Balanced%20Permutations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-number-of-balanced-permutations/description/
+
+const (
+	MX  = 80
+	MOD = 1_000_000_007
+)
+
+var c [MX][MX]int
+
+func init() {
+	c[0][0] = 1
+	for i := 1; i < MX; i++ {
+		c[i][0] = 1
+		for j := 1; j <= i; j++ {
+			c[i][j] = (c[i-1][j] + c[i-1][j-1]) % MOD
+		}
+	}
+}
+
+func countBalancedPermutations(num string) int {
+	var cnt [10]int
+	s := 0
+	for _, ch := range num {
+		cnt[ch-'0']++
+		s += int(ch - '0')
+	}
+
+	if s%2 != 0 {
+		return 0
+	}
+
+	n := len(num)
+	m := n/2 + 1
+	f := make([][][][]int, 10)
+	for i := range f {
+		f[i] = make([][][]int, s/2+1)
+		for j := range f[i] {
+			f[i][j] = make([][]int, m)
+			for k := range f[i][j] {
+				f[i][j][k] = make([]int, m+1)
+				for l := range f[i][j][k] {
+					f[i][j][k][l] = -1
+				}
+			}
+		}
+	}
+
+	var dfs func(i, j, a, b int) int
+	dfs = func(i, j, a, b int) int {
+		if i > 9 {
+			if j == 0 && a == 0 && b == 0 {
+				return 1
+			}
+			return 0
+		}
+		if a == 0 && j > 0 {
+			return 0
+		}
+		if f[i][j][a][b] != -1 {
+			return f[i][j][a][b]
+		}
+		ans := 0
+		for l := 0; l <= min(cnt[i], a); l++ {
+			r := cnt[i] - l
+			if r >= 0 && r <= b && l*i <= j {
+				t := c[a][l] * c[b][r] % MOD * dfs(i+1, j-l*i, a-l, b-r) % MOD
+				ans = (ans + t) % MOD
+			}
+		}
+		f[i][j][a][b] = ans
+		return ans
+	}
+
+	return dfs(0, s/2, n/2, (n+1)/2)
+}
+```
+
+### Rust
+
+> 源码：[3343 Count Number of Balanced Permutations.rs](./3343%20Count%20Number%20of%20Balanced%20Permutations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-number-of-balanced-permutations/description/
+
+impl Solution {
+    pub fn count_balanced_permutations(num: String) -> i32 {
+        const MX: usize = 81;
+        const MOD: i64 = 1_000_000_007;
+
+        let mut c = [[0i64; MX]; MX];
+        c[0][0] = 1;
+        for i in 1..MX {
+            c[i][0] = 1;
+            for j in 1..=i {
+                c[i][j] = (c[i - 1][j] + c[i - 1][j - 1]) % MOD;
+            }
+        }
+
+        let mut cnt = [0usize; 10];
+        let mut s = 0usize;
+        for &ch in num.as_bytes() {
+            let d = (ch - b'0') as usize;
+            cnt[d] += 1;
+            s += d;
+        }
+        if s % 2 != 0 {
+            return 0;
+        }
+
+        let n = num.len();
+        let m = n / 2 + 1;
+        let mut memo = vec![vec![vec![vec![-1i64; m + 1]; m]; s / 2 + 1]; 10];
+
+        fn dfs(
+            i: usize,
+            j: usize,
+            a: usize,
+            b: usize,
+            cnt: &[usize; 10],
+            c: &[[i64; MX]; MX],
+            memo: &mut [Vec<Vec<Vec<i64>>>],
+        ) -> i64 {
+            if i > 9 {
+                return if j == 0 && a == 0 && b == 0 { 1 } else { 0 };
+            }
+            if a == 0 && j > 0 {
+                return 0;
+            }
+            if memo[i][j][a][b] != -1 {
+                return memo[i][j][a][b];
+            }
+            let mut ans = 0i64;
+            for l in 0..=cnt[i].min(a) {
+                let r = cnt[i] - l;
+                if r <= b && l * i <= j {
+                    let ways = c[a][l] * c[b][r] % MOD;
+                    let sub = dfs(i + 1, j - l * i, a - l, b - r, cnt, c, memo);
+                    ans = (ans + ways * sub % MOD) % MOD;
+                }
+            }
+            memo[i][j][a][b] = ans;
+            ans
+        }
+
+        dfs(0, s / 2, n / 2, (n + 1) / 2, &cnt, &c, &mut memo) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3343](https://leetcode.cn/problems/count-number-of-balanced-permutations/description/) · [LeetCode #3343](https://leetcode.com/problems/count-number-of-balanced-permutations/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-addition-to-make-integer-beautiful/description/) · [源码文件](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-addition-to-make-integer-beautiful/description/) | 源码：[JavaScript](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.js) · [Go](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.go) · [Rust](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.rs)
 
 ## 题目描述
 
@@ -116,6 +116,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2457 Minimum Addition to Make Integer Beautiful.js](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.js)
 
 ```javascript
@@ -150,9 +152,94 @@ function makeIntegerBeautiful(n, target) {
 }
 ```
 
+### Go
+
+> 源码：[2457 Minimum Addition to Make Integer Beautiful.go](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-addition-to-make-integer-beautiful/description/
+
+func makeIntegerBeautiful(n int64, target int) (x int64) {
+	f := func(x int64) (y int) {
+		for ; x > 0; x /= 10 {
+			y += int(x % 10)
+		}
+		return
+	}
+	for f(n+x) > target {
+		y := n + x
+		var p int64 = 10
+		for y%10 == 0 {
+			y /= 10
+			p *= 10
+		}
+		x = (y/10+1)*p - n
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2457 Minimum Addition to Make Integer Beautiful.rs](./2457%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-addition-to-make-integer-beautiful/description/
+
+impl Solution {
+    pub fn make_integer_beautiful(n: i64, target: i32) -> i64 {
+        let n = n.cast_unsigned();
+        let target = target as u8;
+        let mut x = n;
+        let mut digits_buffer = [0_u8; 12];
+        let mut i = digits_buffer.len();
+
+        while x != 0 {
+            i -= 1;
+            digits_buffer[i] = (x % 10) as u8;
+            x /= 10;
+        }
+
+        let digits = &digits_buffer[i..];
+        let last_non_zero_index = digits.iter().rposition(|&digit| digit != 0).unwrap();
+        let (left, right) = digits.split_at(last_non_zero_index);
+        let mut consecutive_nines = 0_u8;
+        let mut sum = 0;
+        let mut exponent = digits.len() as u32;
+
+        for &digit in left {
+            sum += digit;
+
+            if digit == 9 {
+                consecutive_nines += 1;
+            } else {
+                consecutive_nines = 0;
+            }
+
+            if target < sum + 1 - 9 * consecutive_nines {
+                let base = u64::pow(10, exponent);
+
+                return (base - n % base) as _;
+            }
+
+            exponent -= 1;
+        }
+
+        (if target < sum + right[0] {
+            let base = u64::pow(10, exponent);
+
+            base - n % base
+        } else {
+            0
+        }) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2457](https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/description/) · [LeetCode #2457](https://leetcode.com/problems/minimum-addition-to-make-integer-beautiful/description/)。

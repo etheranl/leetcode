@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`交互`、`字符串匹配`、`滑动窗口`、`哈希函数`、`滚动哈希`
 >
-> [力扣中文题面](https://leetcode.cn/problems/find-pattern-in-infinite-stream-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-pattern-in-infinite-stream-ii/description/) · [源码文件](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/find-pattern-in-infinite-stream-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-pattern-in-infinite-stream-ii/description/) | 源码：[JavaScript](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.js) · [Go](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.go) · [Rust](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3037 Find Pattern in Infinite Stream II.js](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.js)
 
 ```javascript
@@ -157,10 +159,100 @@ var findPattern = function(stream, pattern) {
 };
 ```
 
+### Go
+
+> 源码：[3037 Find Pattern in Infinite Stream II.go](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/find-pattern-in-infinite-stream-ii/description/
+
+/**
+ * Definition for an infinite stream.
+ * type InfiniteStream interface {
+ *     Next() int
+ * }
+ */
+func findPattern(stream InfiniteStream, pattern []int) int {
+	m := len(pattern)
+	failure := make([]int, m)
+	prefixLen := 0
+	for i := 1; i < m; i++ {
+		for prefixLen > 0 && pattern[prefixLen] != pattern[i] {
+			prefixLen = failure[prefixLen-1]
+		}
+		if pattern[prefixLen] == pattern[i] {
+			prefixLen++
+		}
+		failure[i] = prefixLen
+	}
+
+	patternIdx := 0
+	for streamIdx := 0; ; streamIdx++ {
+		bit := stream.Next()
+		for patternIdx > 0 && pattern[patternIdx] != bit {
+			patternIdx = failure[patternIdx-1]
+		}
+		if pattern[patternIdx] == bit {
+			patternIdx++
+		}
+		if patternIdx == m {
+			return streamIdx - m + 1
+		}
+	}
+}
+```
+
+### Rust
+
+> 源码：[3037 Find Pattern in Infinite Stream II.rs](./3037%20Find%20Pattern%20in%20Infinite%20Stream%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/find-pattern-in-infinite-stream-ii/description/
+
+pub struct InfiniteStream;
+
+impl InfiniteStream {
+    pub fn next(&mut self) -> i32 {
+        0
+    }
+}
+
+impl Solution {
+    pub fn find_pattern(stream: &mut InfiniteStream, pattern: Vec<i32>) -> i32 {
+        let m = pattern.len();
+        let mut lps = vec![0usize; m];
+        let mut len = 0usize;
+        for i in 1..m {
+            while len > 0 && pattern[i] != pattern[len] {
+                len = lps[len - 1];
+            }
+            if pattern[i] == pattern[len] {
+                len += 1;
+                lps[i] = len;
+            }
+        }
+        let mut pat_idx = 0usize;
+        for stream_idx in 0usize.. {
+            let bit = stream.next();
+            while pat_idx > 0 && pattern[pat_idx] != bit {
+                pat_idx = lps[pat_idx - 1];
+            }
+            if pattern[pat_idx] == bit {
+                pat_idx += 1;
+            }
+            if pat_idx == m {
+                return (stream_idx + 1 - m) as i32;
+            }
+        }
+        unreachable!()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #3037](https://leetcode.cn/problems/find-pattern-in-infinite-stream-ii/description/) · [LeetCode #3037](https://leetcode.com/problems/find-pattern-in-infinite-stream-ii/description/)。

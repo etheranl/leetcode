@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`哈希表`、`字符串`、`计数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/check-if-all-characters-have-equal-number-of-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/) · [源码文件](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.js)
+> [力扣中文题面](https://leetcode.cn/problems/check-if-all-characters-have-equal-number-of-occurrences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/) | 源码：[JavaScript](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.js) · [Go](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.go) · [Rust](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.rs)
 
 ## 题目描述
 
@@ -81,6 +81,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1941 Check if All Characters Have Equal Number of Occurrences.js](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.js)
 
 ```javascript
@@ -102,9 +104,59 @@ function areOccurrencesEqual(s) {
 }
 ```
 
+### Go
+
+> 源码：[1941 Check if All Characters Have Equal Number of Occurrences.go](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.go)
+
+```go
+// @desc see:https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/
+
+func areOccurrencesEqual(s string) bool {
+	cnt := [26]int{}
+	for _, c := range s {
+		cnt[c-'a']++
+	}
+	v := 0
+	for _, x := range cnt {
+		if x == 0 {
+			continue
+		}
+		if v > 0 && v != x {
+			return false
+		}
+		v = x
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[1941 Check if All Characters Have Equal Number of Occurrences.rs](./1941%20Check%20if%20All%20Characters%20Have%20Equal%20Number%20of%20Occurrences.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/
+
+impl Solution {
+    pub fn are_occurrences_equal(s: String) -> bool {
+        let mut counts = [0_u16; 26];
+
+        for c in s.bytes() {
+            counts[usize::from(c) - usize::from(b'a')] += 1;
+        }
+
+        let mut iter = counts.iter().copied().filter(|&count| count != 0);
+        let first = iter.next().unwrap();
+
+        iter.all(|c| c == first)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1941](https://leetcode.cn/problems/check-if-all-characters-have-equal-number-of-occurrences/description/) · [LeetCode #1941](https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/)。

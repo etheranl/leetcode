@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`二分查找`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-good-base/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-good-base/description/) · [源码文件](./483%20Smallest%20Good%20Base.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-good-base/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-good-base/description/) | 源码：[JavaScript](./483%20Smallest%20Good%20Base.js) · [Go](./483%20Smallest%20Good%20Base.go) · [Rust](./483%20Smallest%20Good%20Base.rs)
 
 ## 题目描述
 
@@ -125,6 +125,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[483 Smallest Good Base.js](./483%20Smallest%20Good%20Base.js)
 
 ```javascript
@@ -152,9 +154,85 @@ var smallestGoodBase = function (n) {
 };
 ```
 
+### Go
+
+> 源码：[483 Smallest Good Base.go](./483%20Smallest%20Good%20Base.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-good-base/description/
+
+import (
+	"math"
+	"math/bits"
+	"strconv"
+)
+
+func smallestGoodBase(n string) string {
+	nVal, _ := strconv.Atoi(n)
+	mMax := bits.Len(uint(nVal)) - 1
+	for m := mMax; m > 1; m-- {
+		k := int(math.Pow(float64(nVal), 1/float64(m)))
+		mul, sum := 1, 1
+		for i := 0; i < m; i++ {
+			mul *= k
+			sum += mul
+		}
+		if sum == nVal {
+			return strconv.Itoa(k)
+		}
+	}
+	return strconv.Itoa(nVal - 1)
+}
+```
+
+### Rust
+
+> 源码：[483 Smallest Good Base.rs](./483%20Smallest%20Good%20Base.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-good-base/description/
+
+impl Solution {
+    fn write_u64(value: u64, mut target: String) -> String {
+        use std::fmt::Write;
+
+        target.clear();
+
+        write!(target, "{value}").unwrap();
+
+        target
+    }
+
+    fn get_value(base: u64, length: u32) -> u64 {
+        let base = u128::from(base);
+
+        ((base.pow(length) - 1) / (base - 1)) as _
+    }
+
+    pub fn smallest_good_base(n: String) -> String {
+        let n_value = n.parse::<u64>().unwrap();
+
+        #[expect(clippy::cast_precision_loss, reason = "optimal")]
+        let n_f64 = n_value as f64;
+
+        for length in (3..65 - n_value.leading_zeros()).rev() {
+            let base = n_f64.powf(f64::from(length - 1).recip()) as u64;
+
+            if Self::get_value(base, length) == n_value {
+                return Self::write_u64(base, n);
+            }
+        }
+
+        Self::write_u64(n_value - 1, n)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Go 题解实现参考自 [halfrost/LeetCode-Go](https://github.com/halfrost/LeetCode-Go)（MIT）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #483](https://leetcode.cn/problems/smallest-good-base/description/) · [LeetCode #483](https://leetcode.com/problems/smallest-good-base/description/)。

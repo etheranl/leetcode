@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`前缀和`、`滑动窗口`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-size-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-size-subarray-sum/description/) · [源码文件](./209%20Minimum%20Size%20Subarray%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-size-subarray-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-size-subarray-sum/description/) | 源码：[JavaScript](./209%20Minimum%20Size%20Subarray%20Sum.js) · [Go](./209%20Minimum%20Size%20Subarray%20Sum.go) · [Rust](./209%20Minimum%20Size%20Subarray%20Sum.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[209 Minimum Size Subarray Sum.js](./209%20Minimum%20Size%20Subarray%20Sum.js)
 
 ```javascript
@@ -129,9 +131,66 @@ var minSubArrayLen = function (target, nums) {
 };
 ```
 
+### Go
+
+> 源码：[209 Minimum Size Subarray Sum.go](./209%20Minimum%20Size%20Subarray%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-size-subarray-sum/description/
+
+func minSubArrayLen(target int, nums []int) int {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	ans := n + 1
+	for i, x := range s {
+		j := sort.SearchInts(s, x+target)
+		if j <= n {
+			ans = min(ans, j-i)
+		}
+	}
+	if ans == n+1 {
+		return 0
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[209 Minimum Size Subarray Sum.rs](./209%20Minimum%20Size%20Subarray%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-size-subarray-sum/description/
+
+impl Solution {
+    pub fn min_sub_array_len(target: i32, nums: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let mut res = n + 1;
+        let mut sum = 0;
+        let mut i = 0;
+        for j in 0..n {
+            sum += nums[j];
+
+            while sum >= target {
+                res = res.min(j - i + 1);
+                sum -= nums[i];
+                i += 1;
+            }
+        }
+        if res == n + 1 {
+            return 0;
+        }
+        res as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #209](https://leetcode.cn/problems/minimum-size-subarray-sum/description/) · [LeetCode #209](https://leetcode.com/problems/minimum-size-subarray-sum/description/)。

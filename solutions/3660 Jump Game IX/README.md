@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game-ix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-ix/description/) · [源码文件](./3660%20Jump%20Game%20IX.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game-ix/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game-ix/description/) | 源码：[JavaScript](./3660%20Jump%20Game%20IX.js) · [Go](./3660%20Jump%20Game%20IX.go) · [Rust](./3660%20Jump%20Game%20IX.rs)
 
 ## 题目描述
 
@@ -134,6 +134,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3660 Jump Game IX.js](./3660%20Jump%20Game%20IX.js)
 
 ```javascript
@@ -161,9 +163,70 @@ function maxValue(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3660 Jump Game IX.go](./3660%20Jump%20Game%20IX.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game-ix/description/
+
+func maxValue(nums []int) []int {
+	n := len(nums)
+	ans := make([]int, n)
+	preMax := make([]int, n)
+	preMax[0] = nums[0]
+	for i := 1; i < n; i++ {
+		preMax[i] = max(preMax[i-1], nums[i])
+	}
+	sufMin := 1 << 30
+	for i := n - 1; i >= 0; i-- {
+		if preMax[i] > sufMin {
+			ans[i] = ans[i+1]
+		} else {
+			ans[i] = preMax[i]
+		}
+		sufMin = min(sufMin, nums[i])
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3660 Jump Game IX.rs](./3660%20Jump%20Game%20IX.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game-ix/description/
+
+impl Solution {
+    pub fn max_value(nums: Vec<i32>) -> Vec<i32> {
+        let n = nums.len();
+        let mut ans = vec![0; n];
+        let mut pre_max = vec![nums[0]; n];
+
+        for i in 1..n {
+            pre_max[i] = pre_max[i - 1].max(nums[i]);
+        }
+
+        let mut suf_min = i32::MAX;
+
+        for i in (0..n).rev() {
+            ans[i] = if i == n - 1 || pre_max[i] <= suf_min {
+                pre_max[i]
+            } else {
+                ans[i + 1]
+            };
+            suf_min = suf_min.min(nums[i]);
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3660](https://leetcode.cn/problems/jump-game-ix/description/) · [LeetCode #3660](https://leetcode.com/problems/jump-game-ix/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`广度优先搜索`、`数组`、`动态规划`、`回溯`、`位掩码`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-break-locks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-break-locks-i/description/) · [源码文件](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-break-locks-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-break-locks-i/description/) | 源码：[JavaScript](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.js) · [Go](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.go) · [Rust](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.rs)
 
 ## 题目描述
 
@@ -198,6 +198,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3376 Minimum Time to Break Locks I.js](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.js)
 
 ```javascript
@@ -241,9 +243,84 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[3376 Minimum Time to Break Locks I.go](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-break-locks-i/description/
+
+func findMinimumTime(strength []int, K int) int {
+	n := len(strength)
+	f := make([]int, 1<<n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i == 1<<n-1 {
+			return 0
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		x := 1 + K*bits.OnesCount(uint(i))
+		f[i] = 1 << 30
+		for j, s := range strength {
+			if i>>j&1 == 0 {
+				f[i] = min(f[i], dfs(i|1<<j)+(s+x-1)/x)
+			}
+		}
+		return f[i]
+	}
+	return dfs(0)
+}
+```
+
+### Rust
+
+> 源码：[3376 Minimum Time to Break Locks I.rs](./3376%20Minimum%20Time%20to%20Break%20Locks%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-break-locks-i/description/
+
+impl Solution {
+    fn iter_bits(mut x: u8, mut f: impl FnMut(u8)) {
+        while x != 0 {
+            let bit = x.isolate_lowest_one();
+
+            f(bit);
+
+            x ^= bit;
+        }
+    }
+
+    pub fn find_minimum_time(strength: Vec<i32>, k: i32) -> i32 {
+        let strength = strength.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let k = k.cast_unsigned();
+        let cache = &mut [0_u32; 256][..1 << strength.len()];
+
+        for i in 1..cache.len() {
+            let factor = 1 + k * (i.count_ones() - 1);
+            let mut cost = u32::MAX;
+
+            Self::iter_bits(i as _, |bit| {
+                cost = cost
+                    .min(cache[usize::from(i as u8 ^ bit)] + strength[bit.trailing_zeros() as usize].div_ceil(factor));
+            });
+
+            cache[i] = cost;
+        }
+
+        cache.last().unwrap().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3376](https://leetcode.cn/problems/minimum-time-to-break-locks-i/description/) · [LeetCode #3376](https://leetcode.com/problems/minimum-time-to-break-locks-i/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`
 >
-> [力扣中文题面](https://leetcode.cn/problems/remove-9/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-9/description/) · [源码文件](./660%20Remove%209.js)
+> [力扣中文题面](https://leetcode.cn/problems/remove-9/description/) · [LeetCode 英文题面](https://leetcode.com/problems/remove-9/description/) | 源码：[JavaScript](./660%20Remove%209.js) · [Go](./660%20Remove%209.go) · [Rust](./660%20Remove%209.rs)
 
 ## 题目描述
 
@@ -70,6 +70,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[660 Remove 9.js](./660%20Remove%209.js)
 
 ```javascript
@@ -95,10 +97,51 @@ var newInteger = function(n) {
 };
 ```
 
+### Go
+
+> 源码：[660 Remove 9.go](./660%20Remove%209.go)
+
+```go
+// @desc see:https://leetcode.com/problems/remove-9/description/
+
+func newInteger(n int) int {
+	result := 0
+	base := 1
+	for n > 0 {
+		result += (n % 9) * base
+		n /= 9
+		base *= 10
+	}
+	return result
+}
+```
+
+### Rust
+
+> 源码：[660 Remove 9.rs](./660%20Remove%209.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/remove-9/description/
+
+impl Solution {
+    pub fn new_integer(mut n: i32) -> i32 {
+        let mut res = 0;
+        let mut base = 1;
+        while n > 0 {
+            res += n % 9 * base;
+            n /= 9;
+            base *= 10;
+        }
+        res
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [warycat/rustgym](https://github.com/warycat/rustgym)（MIT）。
 - 题目来源：[力扣中文 #660](https://leetcode.cn/problems/remove-9/description/) · [LeetCode #660](https://leetcode.com/problems/remove-9/description/)。

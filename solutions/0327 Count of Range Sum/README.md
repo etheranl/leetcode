@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`二分查找`、`分治`、`有序集合`、`树堆`、`归并排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-of-range-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-range-sum/description/) · [源码文件](./327%20Count%20of%20Range%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-of-range-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-of-range-sum/description/) | 源码：[JavaScript](./327%20Count%20of%20Range%20Sum.js) · [Go](./327%20Count%20of%20Range%20Sum.go) · [Rust](./327%20Count%20of%20Range%20Sum.rs)
 
 ## 题目描述
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[327 Count of Range Sum.js](./327%20Count%20of%20Range%20Sum.js)
 
 ```javascript
@@ -117,9 +119,212 @@ var countRangeSum = function (nums, lower, upper) {
 };
 ```
 
+### Go
+
+> 源码：[327 Count of Range Sum.go](./327%20Count%20of%20Range%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-of-range-sum/description/
+
+type BinaryIndexedTree struct {
+	n int
+	c []int
+}
+
+func newBinaryIndexedTree(n int) *BinaryIndexedTree {
+	c := make([]int, n+1)
+	return &BinaryIndexedTree{n, c}
+}
+
+func (this *BinaryIndexedTree) update(x, delta int) {
+	for x <= this.n {
+		this.c[x] += delta
+		x += x & -x
+	}
+}
+
+func (this *BinaryIndexedTree) query(x int) int {
+	s := 0
+	for x > 0 {
+		s += this.c[x]
+		x -= x & -x
+	}
+	return s
+}
+
+func countRangeSum(nums []int, lower int, upper int) (ans int) {
+	n := len(nums)
+	s := make([]int, n+1)
+	for i, x := range nums {
+		s[i+1] = s[i] + x
+	}
+	arr := make([]int, (n+1)*3)
+	for i, j := 0, 0; i <= n; i, j = i+1, j+3 {
+		arr[j] = s[i]
+		arr[j+1] = s[i] - lower
+		arr[j+2] = s[i] - upper
+	}
+	sort.Ints(arr)
+	m := 0
+	for i := range arr {
+		if i == 0 || arr[i] != arr[i-1] {
+			arr[m] = arr[i]
+			m++
+		}
+	}
+	arr = arr[:m]
+	tree := newBinaryIndexedTree(m)
+	for _, x := range s {
+		l := sort.SearchInts(arr, x-upper) + 1
+		r := sort.SearchInts(arr, x-lower) + 1
+		ans += tree.query(r) - tree.query(l-1)
+		tree.update(sort.SearchInts(arr, x)+1, 1)
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[327 Count of Range Sum.rs](./327%20Count%20of%20Range%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-of-range-sum/description/
+
+impl Solution {
+    fn merge_sort_to_self(sums: &mut [i64], buffer: &mut [i64], lower: i32, upper: i32, result: &mut i32) {
+        if sums.len() > 1 {
+            let half = sums.len() / 2;
+            let (left_sums, right_sums) = sums.split_at_mut(half);
+            let (left_buffer, right_buffer) = buffer.split_at_mut(half);
+
+            Self::merge_sort_to_buffer(left_sums, left_buffer, lower, upper, result);
+            Self::merge_sort_to_buffer(right_sums, right_buffer, lower, upper, result);
+            Self::merge_to_buffer(left_buffer, right_buffer, sums, lower, upper, result);
+        }
+    }
+
+    fn merge_sort_to_buffer(sums: &mut [i64], buffer: &mut [i64], lower: i32, upper: i32, result: &mut i32) {
+        if sums.len() > 1 {
+            let half = sums.len() / 2;
+            let (left_sums, right_sums) = sums.split_at_mut(half);
+            let (left_buffer, right_buffer) = buffer.split_at_mut(half);
+
+            Self::merge_sort_to_self(left_sums, left_buffer, lower, upper, result);
+            Self::merge_sort_to_self(right_sums, right_buffer, lower, upper, result);
+            Self::merge_to_buffer(left_sums, right_sums, buffer, lower, upper, result);
+        } else {
+            buffer.copy_from_slice(sums);
+        }
+    }
+
+    fn count_range(left_sums: &[i64], right_sums: &[i64], lower: i32, upper: i32, result: &mut i32) {
+        let mut i = 0;
+        let mut j = 0;
+
+        'outer: for left_sum in left_sums {
+            let right_lower = left_sum + i64::from(lower);
+            let right_upper = left_sum + i64::from(upper);
+
+            loop {
+                if let Some(&right_sum) = right_sums.get(i) {
+                    if right_sum < right_lower {
+                        i += 1;
+                    } else {
+                        break;
+                    }
+                } else {
+                    break 'outer;
+                }
+            }
+
+            j = j.max(i);
+
+            while let Some(&right_sum) = right_sums.get(j) {
+                if right_sum <= right_upper {
+                    j += 1;
+                } else {
+                    break;
+                }
+            }
+
+            *result += (j - i) as i32;
+        }
+    }
+
+    fn merge_to_buffer(
+        left_sums: &[i64],
+        right_sums: &[i64],
+        buffer: &mut [i64],
+        lower: i32,
+        upper: i32,
+        result: &mut i32,
+    ) {
+        Self::count_range(left_sums, right_sums, lower, upper, result);
+
+        let mut i = 0;
+        let mut j = 0;
+        let mut k = 0;
+        let mut left_sum = left_sums[0];
+        let mut right_sum = right_sums[0];
+
+        loop {
+            if right_sum < left_sum {
+                buffer[k] = right_sum;
+
+                j += 1;
+                k += 1;
+
+                if let Some(&next_right_sum) = right_sums.get(j) {
+                    right_sum = next_right_sum;
+                } else {
+                    buffer[k..].copy_from_slice(&left_sums[i..]);
+
+                    break;
+                }
+            } else {
+                buffer[k] = left_sum;
+
+                i += 1;
+                k += 1;
+
+                if let Some(&next_left_sum) = left_sums.get(i) {
+                    left_sum = next_left_sum;
+                } else {
+                    buffer[k..].copy_from_slice(&right_sums[j..]);
+
+                    break;
+                }
+            }
+        }
+    }
+
+    pub fn count_range_sum(nums: Vec<i32>, lower: i32, upper: i32) -> i32 {
+        let mut sum = 0;
+        let mut prefix_sums = Vec::with_capacity(nums.len() + 1);
+
+        prefix_sums.push(0_i64);
+
+        prefix_sums.extend(nums.into_iter().map(|num| {
+            sum += i64::from(num);
+
+            sum
+        }));
+
+        let mut buffer = vec![0; prefix_sums.len()];
+        let mut result = 0;
+
+        Self::merge_sort_to_self(&mut prefix_sums, &mut buffer, lower, upper, &mut result);
+
+        result
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #327](https://leetcode.cn/problems/count-of-range-sum/description/) · [LeetCode #327](https://leetcode.com/problems/count-of-range-sum/description/)。

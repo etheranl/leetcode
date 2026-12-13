@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/vowel-spellchecker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowel-spellchecker/description/) · [源码文件](./966%20Vowel%20Spellchecker.js)
+> [力扣中文题面](https://leetcode.cn/problems/vowel-spellchecker/description/) · [LeetCode 英文题面](https://leetcode.com/problems/vowel-spellchecker/description/) | 源码：[JavaScript](./966%20Vowel%20Spellchecker.js) · [Go](./966%20Vowel%20Spellchecker.go) · [Rust](./966%20Vowel%20Spellchecker.rs)
 
 ## 题目描述
 
@@ -120,6 +120,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[966 Vowel Spellchecker.js](./966%20Vowel%20Spellchecker.js)
 
 ```javascript
@@ -179,9 +181,118 @@ function spellchecker(wordlist, queries) {
 }
 ```
 
+### Go
+
+> 源码：[966 Vowel Spellchecker.go](./966%20Vowel%20Spellchecker.go)
+
+```go
+// @desc see:https://leetcode.com/problems/vowel-spellchecker/description/
+
+func spellchecker(wordlist []string, queries []string) (ans []string) {
+	s := map[string]bool{}
+	low := map[string]string{}
+	pat := map[string]string{}
+	f := func(w string) string {
+		res := []byte(w)
+		for i := range res {
+			if res[i] == 'a' || res[i] == 'e' || res[i] == 'i' || res[i] == 'o' || res[i] == 'u' {
+				res[i] = '*'
+			}
+		}
+		return string(res)
+	}
+	for _, w := range wordlist {
+		s[w] = true
+		t := strings.ToLower(w)
+		if _, ok := low[t]; !ok {
+			low[t] = w
+		}
+		if _, ok := pat[f(t)]; !ok {
+			pat[f(t)] = w
+		}
+	}
+	for _, q := range queries {
+		if s[q] {
+			ans = append(ans, q)
+			continue
+		}
+		q = strings.ToLower(q)
+		if s, ok := low[q]; ok {
+			ans = append(ans, s)
+			continue
+		}
+		q = f(q)
+		if s, ok := pat[q]; ok {
+			ans = append(ans, s)
+			continue
+		}
+		ans = append(ans, "")
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[966 Vowel Spellchecker.rs](./966%20Vowel%20Spellchecker.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/vowel-spellchecker/description/
+
+use std::collections::{HashMap, HashSet};
+
+impl Solution {
+    pub fn spellchecker(wordlist: Vec<String>, queries: Vec<String>) -> Vec<String> {
+        let s: HashSet<String> = wordlist.iter().cloned().collect();
+        let mut low: HashMap<String, String> = HashMap::new();
+        let mut pat: HashMap<String, String> = HashMap::new();
+
+        let f = |w: &str| -> String {
+            w.chars()
+                .map(|c| match c {
+                    'a' | 'e' | 'i' | 'o' | 'u' => '*',
+                    _ => c,
+                })
+                .collect()
+        };
+
+        for w in &wordlist {
+            let mut t = w.to_lowercase();
+            if !low.contains_key(&t) {
+                low.insert(t.clone(), w.clone());
+            }
+            t = f(&t);
+            if !pat.contains_key(&t) {
+                pat.insert(t.clone(), w.clone());
+            }
+        }
+
+        let mut ans: Vec<String> = Vec::new();
+        for query in queries {
+            if s.contains(&query) {
+                ans.push(query);
+                continue;
+            }
+            let mut q = query.to_lowercase();
+            if let Some(v) = low.get(&q) {
+                ans.push(v.clone());
+                continue;
+            }
+            q = f(&q);
+            if let Some(v) = pat.get(&q) {
+                ans.push(v.clone());
+                continue;
+            }
+            ans.push("".to_string());
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #966](https://leetcode.cn/problems/vowel-spellchecker/description/) · [LeetCode #966](https://leetcode.com/problems/vowel-spellchecker/description/)。

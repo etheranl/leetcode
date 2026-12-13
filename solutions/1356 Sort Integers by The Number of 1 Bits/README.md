@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数组`、`计数`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-the-number-of-1-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/description/) · [源码文件](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.js)
+> [力扣中文题面](https://leetcode.cn/problems/sort-integers-by-the-number-of-1-bits/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/description/) | 源码：[JavaScript](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.js) · [Go](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.go) · [Rust](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.rs)
 
 ## 题目描述
 
@@ -95,6 +95,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1356 Sort Integers by The Number of 1 Bits.js](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.js)
 
 ```javascript
@@ -127,9 +129,54 @@ function bitCount(i) {
 }
 ```
 
+### Go
+
+> 源码：[1356 Sort Integers by The Number of 1 Bits.go](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.go)
+
+```go
+// @desc see:https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/description/
+
+func sortByBits(arr []int) []int {
+	for i, v := range arr {
+		arr[i] += bits.OnesCount(uint(v)) * 100000
+	}
+	sort.Ints(arr)
+	for i := range arr {
+		arr[i] %= 100000
+	}
+	return arr
+}
+```
+
+### Rust
+
+> 源码：[1356 Sort Integers by The Number of 1 Bits.rs](./1356%20Sort%20Integers%20by%20The%20Number%20of%201%20Bits.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/description/
+
+impl Solution {
+    pub fn sort_by_bits(mut arr: Vec<i32>) -> Vec<i32> {
+        let n = arr.len();
+
+        for i in 0..n {
+            arr[i] += arr[i].count_ones() as i32 * 100000;
+        }
+
+        arr.sort();
+
+        for i in 0..n {
+            arr[i] %= 100000;
+        }
+
+        arr
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1356](https://leetcode.cn/problems/sort-integers-by-the-number-of-1-bits/description/) · [LeetCode #1356](https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/description/)。

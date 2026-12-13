@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`二分查找`、`字符串匹配`
 >
-> [力扣中文题面](https://leetcode.cn/problems/shortest-matching-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-matching-substring/description/) · [源码文件](./3455%20Shortest%20Matching%20Substring.js)
+> [力扣中文题面](https://leetcode.cn/problems/shortest-matching-substring/description/) · [LeetCode 英文题面](https://leetcode.com/problems/shortest-matching-substring/description/) | 源码：[JavaScript](./3455%20Shortest%20Matching%20Substring.js) · [Go](./3455%20Shortest%20Matching%20Substring.go) · [Rust](./3455%20Shortest%20Matching%20Substring.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3455 Shortest Matching Substring.js](./3455%20Shortest%20Matching%20Substring.js)
 
 ```javascript
@@ -209,9 +211,176 @@ var shortestMatchingSubstring = function(s, p) {
 };
 ```
 
+### Go
+
+> 源码：[3455 Shortest Matching Substring.go](./3455%20Shortest%20Matching%20Substring.go)
+
+```go
+// @desc see:https://leetcode.com/problems/shortest-matching-substring/description/
+
+func shortestMatchingSubstring(s string, p string) int {
+	star := 0
+	for p[star] != '*' {
+		star++
+	}
+	star2 := star + 1
+	for p[star2] != '*' {
+		star2++
+	}
+	a, b, c := p[:star], p[star+1:star2], p[star2+1:]
+	A, B, C := matchStarts(s, a), matchStarts(s, b), matchStarts(s, c)
+	ans := len(s) + 1
+	j, k := 0, 0
+	for _, i := range A {
+		for j < len(B) && B[j] < i+len(a) {
+			j++
+		}
+		if j == len(B) {
+			break
+		}
+		for k < len(C) && C[k] < B[j]+len(b) {
+			k++
+		}
+		if k == len(C) {
+			break
+		}
+		ans = min(ans, C[k]+len(c)-i)
+	}
+	if ans > len(s) {
+		return -1
+	}
+	return ans
+}
+
+func matchStarts(s, pat string) []int {
+	n := len(s)
+	if pat == "" {
+		res := make([]int, n+1)
+		for i := 0; i <= n; i++ {
+			res[i] = i
+		}
+		return res
+	}
+	m := len(pat)
+	lps := make([]int, m)
+	for i, length := 1, 0; i < m; {
+		if pat[i] == pat[length] {
+			length++
+			lps[i] = length
+			i++
+		} else if length > 0 {
+			length = lps[length-1]
+		} else {
+			i++
+		}
+	}
+	res := make([]int, 0)
+	for i, j := 0, 0; i < n; {
+		if s[i] == pat[j] {
+			i++
+			j++
+			if j == m {
+				res = append(res, i-m)
+				j = lps[j-1]
+			}
+		} else if j > 0 {
+			j = lps[j-1]
+		} else {
+			i++
+		}
+	}
+	return res
+}
+```
+
+### Rust
+
+> 源码：[3455 Shortest Matching Substring.rs](./3455%20Shortest%20Matching%20Substring.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/shortest-matching-substring/description/
+
+impl Solution {
+    pub fn shortest_matching_substring(s: String, p: String) -> i32 {
+        fn match_starts(s: &[u8], pat: &[u8]) -> Vec<usize> {
+            let n = s.len();
+            if pat.is_empty() {
+                return (0..=n).collect();
+            }
+            let m = pat.len();
+            let mut lps = vec![0usize; m];
+            let (mut i, mut length) = (1usize, 0usize);
+            while i < m {
+                if pat[i] == pat[length] {
+                    length += 1;
+                    lps[i] = length;
+                    i += 1;
+                } else if length > 0 {
+                    length = lps[length - 1];
+                } else {
+                    i += 1;
+                }
+            }
+
+            let mut res = Vec::new();
+            let (mut i, mut j) = (0usize, 0usize);
+            while i < n {
+                if s[i] == pat[j] {
+                    i += 1;
+                    j += 1;
+                    if j == m {
+                        res.push(i - m);
+                        j = lps[j - 1];
+                    }
+                } else if j > 0 {
+                    j = lps[j - 1];
+                } else {
+                    i += 1;
+                }
+            }
+            res
+        }
+
+        let sb = s.as_bytes();
+        let pb = p.as_bytes();
+        let star = pb.iter().position(|&c| c == b'*').unwrap();
+        let star2 = star + 1 + pb[star + 1..].iter().position(|&c| c == b'*').unwrap();
+        let (a, b, c) = (&pb[..star], &pb[star + 1..star2], &pb[star2 + 1..]);
+
+        let aa = match_starts(sb, a);
+        let bb = match_starts(sb, b);
+        let cc = match_starts(sb, c);
+
+        let mut ans = sb.len() + 1;
+        let (mut j, mut k) = (0usize, 0usize);
+        for &i in &aa {
+            while j < bb.len() && bb[j] < i + a.len() {
+                j += 1;
+            }
+            if j == bb.len() {
+                break;
+            }
+            while k < cc.len() && cc[k] < bb[j] + b.len() {
+                k += 1;
+            }
+            if k == cc.len() {
+                break;
+            }
+            ans = ans.min(cc[k] + c.len() - i);
+        }
+
+        if ans > sb.len() {
+            -1
+        } else {
+            ans as i32
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3455](https://leetcode.cn/problems/shortest-matching-substring/description/) · [LeetCode #3455](https://leetcode.com/problems/shortest-matching-substring/description/)。

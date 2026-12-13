@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/) · [源码文件](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/) | 源码：[JavaScript](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.js) · [Go](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.go) · [Rust](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.rs)
 
 ## 题目描述
 
@@ -110,6 +110,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2909 Minimum Sum of Mountain Triplets II.js](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.js)
 
 ```javascript
@@ -141,9 +143,77 @@ function minimumSum(nums) {
 }
 ```
 
+### Go
+
+> 源码：[2909 Minimum Sum of Mountain Triplets II.go](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/
+
+func minimumSum(nums []int) int {
+	n := len(nums)
+	const inf = 1 << 30
+	right := make([]int, n+1)
+	right[n] = inf
+	for i := n - 1; i >= 0; i-- {
+		right[i] = min(right[i+1], nums[i])
+	}
+	ans, left := inf, inf
+	for i, x := range nums {
+		if left < x && right[i+1] < x {
+			ans = min(ans, left+x+right[i+1])
+		}
+		left = min(left, x)
+	}
+	if ans == inf {
+		return -1
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2909 Minimum Sum of Mountain Triplets II.rs](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/
+
+impl Solution {
+    pub fn minimum_sum(nums: Vec<i32>) -> i32 {
+        let nums = nums.into_iter().map(i32::cast_unsigned).collect::<Vec<_>>();
+        let mut min = u32::MAX;
+
+        let left_mins = nums[..nums.len() - 2]
+            .iter()
+            .map(|&num| {
+                min = min.min(num);
+
+                min
+            })
+            .collect::<Box<_>>();
+
+        let mut iter = nums[1..].iter();
+        let mut right_min = *iter.next_back().unwrap();
+        let mut result = u32::MAX;
+
+        iter.zip(&*left_mins).rev().for_each(|(&num, &left_min)| {
+            if left_min < num && right_min < num {
+                result = result.min(left_min + right_min + num);
+            }
+
+            right_min = right_min.min(num);
+        });
+
+        result as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2909](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/) · [LeetCode #2909](https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/)。

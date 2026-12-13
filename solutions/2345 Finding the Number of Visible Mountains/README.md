@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`排序`、`单调栈`
 >
-> [力扣中文题面](https://leetcode.cn/problems/finding-the-number-of-visible-mountains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-number-of-visible-mountains/description/) · [源码文件](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.js)
+> [力扣中文题面](https://leetcode.cn/problems/finding-the-number-of-visible-mountains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/finding-the-number-of-visible-mountains/description/) | 源码：[JavaScript](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.js) · [Go](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.go) · [Rust](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.rs)
 
 ## 题目描述
 
@@ -97,6 +97,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2345 Finding the Number of Visible Mountains.js](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.js)
 
 ```javascript
@@ -140,10 +142,73 @@ var visibleMountains = function(peaks) {
 };
 ```
 
+### Go
+
+> 源码：[2345 Finding the Number of Visible Mountains.go](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.go)
+
+```go
+// @desc see:https://leetcode.com/problems/finding-the-number-of-visible-mountains/description/
+
+func visibleMountains(peaks [][]int) (ans int) {
+	n := len(peaks)
+	type pair struct{ l, r int }
+	arr := make([]pair, n)
+	for _, p := range peaks {
+		x, y := p[0], p[1]
+		arr = append(arr, pair{x - y, x + y})
+	}
+	sort.Slice(arr, func(i, j int) bool { return arr[i].l < arr[j].l || (arr[i].l == arr[j].l && arr[i].r > arr[j].r) })
+	cur := math.MinInt32
+	for i, e := range arr {
+		l, r := e.l, e.r
+		if r <= cur {
+			continue
+		}
+		cur = r
+		if !(i < n-1 && l == arr[i+1].l && r == arr[i+1].r) {
+			ans++
+		}
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2345 Finding the Number of Visible Mountains.rs](./2345%20Finding%20the%20Number%20of%20Visible%20Mountains.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/finding-the-number-of-visible-mountains/description/
+
+impl Solution {
+    pub fn visible_mountains(peaks: Vec<Vec<i32>>) -> i32 {
+        let n = peaks.len();
+        let mut arr: Vec<(i32, i32)> = peaks
+            .iter()
+            .map(|p| (p[0] - p[1], p[0] + p[1]))
+            .collect();
+        arr.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)));
+        let mut cur = i32::MIN;
+        let mut ans = 0;
+        for i in 0..n {
+            let (l, r) = arr[i];
+            if r <= cur {
+                continue;
+            }
+            cur = r;
+            if !(i + 1 < n && l == arr[i + 1].0 && r == arr[i + 1].1) {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2345](https://leetcode.cn/problems/finding-the-number-of-visible-mountains/description/) · [LeetCode #2345](https://leetcode.com/problems/finding-the-number-of-visible-mountains/description/)。

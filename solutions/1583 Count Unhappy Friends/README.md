@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-unhappy-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unhappy-friends/description/) · [源码文件](./1583%20Count%20Unhappy%20Friends.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-unhappy-friends/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-unhappy-friends/description/) | 源码：[JavaScript](./1583%20Count%20Unhappy%20Friends.js) · [Go](./1583%20Count%20Unhappy%20Friends.go) · [Rust](./1583%20Count%20Unhappy%20Friends.rs)
 
 ## 题目描述
 
@@ -124,6 +124,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1583 Count Unhappy Friends.js](./1583%20Count%20Unhappy%20Friends.js)
 
 ```javascript
@@ -167,9 +169,96 @@ function unhappyFriends(n, preferences, pairs) {
 }
 ```
 
+### Go
+
+> 源码：[1583 Count Unhappy Friends.go](./1583%20Count%20Unhappy%20Friends.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-unhappy-friends/description/
+
+func unhappyFriends(n int, preferences [][]int, pairs [][]int) (ans int) {
+	d := make([][]int, n)
+	for i := range d {
+		d[i] = make([]int, n)
+	}
+
+	for i := 0; i < n; i++ {
+		for j := 0; j < n-1; j++ {
+			d[i][preferences[i][j]] = j
+		}
+	}
+
+	p := make([]int, n)
+	for _, e := range pairs {
+		x, y := e[0], e[1]
+		p[x] = y
+		p[y] = x
+	}
+
+	for x := 0; x < n; x++ {
+		y := p[x]
+		for i := 0; i < d[x][y]; i++ {
+			u := preferences[x][i]
+			v := p[u]
+			if d[u][x] < d[u][v] {
+				ans++
+				break
+			}
+		}
+	}
+
+	return
+}
+```
+
+### Rust
+
+> 源码：[1583 Count Unhappy Friends.rs](./1583%20Count%20Unhappy%20Friends.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-unhappy-friends/description/
+
+impl Solution {
+    pub fn unhappy_friends(n: i32, preferences: Vec<Vec<i32>>, pairs: Vec<Vec<i32>>) -> i32 {
+        let n = n as usize;
+        let mut d = vec![vec![0usize; n]; n];
+        for i in 0..n {
+            for j in 0..(n - 1) {
+                let friend = preferences[i][j] as usize;
+                d[i][friend] = j;
+            }
+        }
+
+        let mut p = vec![0usize; n];
+        for e in pairs {
+            let x = e[0] as usize;
+            let y = e[1] as usize;
+            p[x] = y;
+            p[y] = x;
+        }
+
+        let mut ans = 0;
+
+        for x in 0..n {
+            let y = p[x];
+            for i in 0..d[x][y] {
+                let u = preferences[x][i] as usize;
+                let v = p[u];
+                if d[u][x] < d[u][v] {
+                    ans += 1;
+                    break;
+                }
+            }
+        }
+
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1583](https://leetcode.cn/problems/count-unhappy-friends/description/) · [LeetCode #1583](https://leetcode.com/problems/count-unhappy-friends/description/)。

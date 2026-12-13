@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-performing-multiplication-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/description/) · [源码文件](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-score-from-performing-multiplication-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/description/) | 源码：[JavaScript](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.js) · [Go](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.go) · [Rust](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1770 Maximum Score from Performing Multiplication Operations.js](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.js)
 
 ```javascript
@@ -137,9 +139,73 @@ function maximumScore(nums, multipliers) {
 }
 ```
 
+### Go
+
+> 源码：[1770 Maximum Score from Performing Multiplication Operations.go](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/description/
+
+func maximumScore(nums []int, multipliers []int) int {
+	n, m := len(nums), len(multipliers)
+	f := make([][]int, m)
+	for i := range f {
+		f[i] = make([]int, m)
+		for j := range f[i] {
+			f[i][j] = 1 << 30
+		}
+	}
+	var dfs func(i, j int) int
+	dfs = func(i, j int) int {
+		if i >= m || j >= m || i+j >= m {
+			return 0
+		}
+		if f[i][j] != 1<<30 {
+			return f[i][j]
+		}
+		k := i + j
+		a := dfs(i+1, j) + nums[i]*multipliers[k]
+		b := dfs(i, j+1) + nums[n-j-1]*multipliers[k]
+		f[i][j] = max(a, b)
+		return f[i][j]
+	}
+	return dfs(0, 0)
+}
+```
+
+### Rust
+
+> 源码：[1770 Maximum Score from Performing Multiplication Operations.rs](./1770%20Maximum%20Score%20from%20Performing%20Multiplication%20Operations.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/description/
+
+impl Solution {
+    pub fn maximum_score(nums: Vec<i32>, multipliers: Vec<i32>) -> i32 {
+        let n = nums.len();
+        let m = multipliers.len();
+        let mut cache = vec![0; m + 1].into_boxed_slice();
+
+        for (length, &multiplier) in (n - m + 1..).zip(multipliers.iter().rev()) {
+            let mut iter = cache[..=n + 1 - length].iter_mut();
+            let mut target = iter.next().unwrap();
+
+            for (start, top_right) in iter.enumerate() {
+                *target = (*target + nums[start + length - 1] * multiplier).max(*top_right + nums[start] * multiplier);
+
+                target = top_right;
+            }
+        }
+
+        cache[0]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1770](https://leetcode.cn/problems/maximum-score-from-performing-multiplication-operations/description/) · [LeetCode #1770](https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/description/)。

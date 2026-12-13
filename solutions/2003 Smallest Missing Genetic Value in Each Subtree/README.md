@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`并查集`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-genetic-value-in-each-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/description/) · [源码文件](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.js)
+> [力扣中文题面](https://leetcode.cn/problems/smallest-missing-genetic-value-in-each-subtree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/description/) | 源码：[JavaScript](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.js) · [Go](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.go) · [Rust](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.rs)
 
 ## 题目描述
 
@@ -133,6 +133,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2003 Smallest Missing Genetic Value in Each Subtree.js](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.js)
 
 ```javascript
@@ -188,9 +190,119 @@ function smallestMissingValueSubtree(parents, nums) {
 }
 ```
 
+### Go
+
+> 源码：[2003 Smallest Missing Genetic Value in Each Subtree.go](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/description/
+
+func smallestMissingValueSubtree(parents []int, nums []int) []int {
+	n := len(nums)
+	g := make([][]int, n)
+	vis := make([]bool, n)
+	has := make([]bool, n+2)
+	idx := -1
+	ans := make([]int, n)
+	for i, p := range parents {
+		if i > 0 {
+			g[p] = append(g[p], i)
+		}
+		if nums[i] == 1 {
+			idx = i
+		}
+		ans[i] = 1
+	}
+	if idx < 0 {
+		return ans
+	}
+	var dfs func(int)
+	dfs = func(i int) {
+		if vis[i] {
+			return
+		}
+		vis[i] = true
+		if nums[i] < len(has) {
+			has[nums[i]] = true
+		}
+		for _, j := range g[i] {
+			dfs(j)
+		}
+	}
+	for i := 2; idx != -1; idx = parents[idx] {
+		dfs(idx)
+		for has[i] {
+			i++
+		}
+		ans[idx] = i
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[2003 Smallest Missing Genetic Value in Each Subtree.rs](./2003%20Smallest%20Missing%20Genetic%20Value%20in%20Each%20Subtree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/description/
+
+impl Solution {
+    pub fn smallest_missing_value_subtree(parents: Vec<i32>, nums: Vec<i32>) -> Vec<i32> {
+        fn dfs(
+            i: usize,
+            vis: &mut Vec<bool>,
+            has: &mut Vec<bool>,
+            g: &Vec<Vec<usize>>,
+            nums: &Vec<i32>,
+        ) {
+            if vis[i] {
+                return;
+            }
+            vis[i] = true;
+            if nums[i] < (has.len() as i32) {
+                has[nums[i] as usize] = true;
+            }
+            for &j in &g[i] {
+                dfs(j, vis, has, g, nums);
+            }
+        }
+
+        let n = nums.len();
+        let mut ans = vec![1; n];
+        let mut g: Vec<Vec<usize>> = vec![vec![]; n];
+        let mut idx = -1;
+        for (i, &p) in parents.iter().enumerate() {
+            if i > 0 {
+                g[p as usize].push(i);
+            }
+            if nums[i] == 1 {
+                idx = i as i32;
+            }
+        }
+        if idx == -1 {
+            return ans;
+        }
+        let mut vis = vec![false; n];
+        let mut has = vec![false; (n + 2) as usize];
+        let mut i = 2;
+        let mut idx_mut = idx;
+        while idx_mut != -1 {
+            dfs(idx_mut as usize, &mut vis, &mut has, &g, &nums);
+            while has[i] {
+                i += 1;
+            }
+            ans[idx_mut as usize] = i as i32;
+            idx_mut = parents[idx_mut as usize];
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2003](https://leetcode.cn/problems/smallest-missing-genetic-value-in-each-subtree/description/) · [LeetCode #2003](https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`字典树`、`数组`、`哈希表`、`字符串`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/extra-characters-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/extra-characters-in-a-string/description/) · [源码文件](./2707%20Extra%20Characters%20in%20a%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/extra-characters-in-a-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/extra-characters-in-a-string/description/) | 源码：[JavaScript](./2707%20Extra%20Characters%20in%20a%20String.js) · [Go](./2707%20Extra%20Characters%20in%20a%20String.go) · [Rust](./2707%20Extra%20Characters%20in%20a%20String.rs)
 
 ## 题目描述
 
@@ -109,6 +109,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2707 Extra Characters in a String.js](./2707%20Extra%20Characters%20in%20a%20String.js)
 
 ```javascript
@@ -137,9 +139,62 @@ var minExtraChar = function (s, dictionary) {
 };
 ```
 
+### Go
+
+> 源码：[2707 Extra Characters in a String.go](./2707%20Extra%20Characters%20in%20a%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/extra-characters-in-a-string/description/
+
+func minExtraChar(s string, dictionary []string) int {
+	ss := map[string]bool{}
+	for _, w := range dictionary {
+		ss[w] = true
+	}
+	n := len(s)
+	f := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		f[i] = f[i-1] + 1
+		for j := 0; j < i; j++ {
+			if ss[s[j:i]] && f[j] < f[i] {
+				f[i] = f[j]
+			}
+		}
+	}
+	return f[n]
+}
+```
+
+### Rust
+
+> 源码：[2707 Extra Characters in a String.rs](./2707%20Extra%20Characters%20in%20a%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/extra-characters-in-a-string/description/
+
+use std::collections::HashSet;
+
+impl Solution {
+    pub fn min_extra_char(s: String, dictionary: Vec<String>) -> i32 {
+        let ss: HashSet<String> = dictionary.into_iter().collect();
+        let n = s.len();
+        let mut f = vec![0; n + 1];
+        for i in 1..=n {
+            f[i] = f[i - 1] + 1;
+            for j in 0..i {
+                if ss.contains(&s[j..i]) {
+                    f[i] = f[i].min(f[j]);
+                }
+            }
+        }
+        f[n]
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2707](https://leetcode.cn/problems/extra-characters-in-a-string/description/) · [LeetCode #2707](https://leetcode.com/problems/extra-characters-in-a-string/description/)。

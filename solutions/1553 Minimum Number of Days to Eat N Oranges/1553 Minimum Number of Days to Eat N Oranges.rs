@@ -1,0 +1,23 @@
+// @desc see:https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    fn helper(cache: &mut HashMap<u32, u32>, n: u32) -> u32 {
+        if n < 3 {
+            n
+        } else if let Some(&result) = cache.get(&n) {
+            result
+        } else {
+            let result = (Self::helper(cache, n / 2) + n % 2).min(Self::helper(cache, n / 3) + n % 3) + 1;
+
+            cache.insert(n, result);
+
+            result
+        }
+    }
+
+    pub fn min_days(n: i32) -> i32 {
+        Self::helper(&mut HashMap::new(), n.cast_unsigned()) as _
+    }
+}

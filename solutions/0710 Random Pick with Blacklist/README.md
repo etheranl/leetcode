@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`数学`、`二分查找`、`排序`、`随机化`
 >
-> [力扣中文题面](https://leetcode.cn/problems/random-pick-with-blacklist/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-with-blacklist/description/) · [源码文件](./710%20Random%20Pick%20with%20Blacklist.js)
+> [力扣中文题面](https://leetcode.cn/problems/random-pick-with-blacklist/description/) · [LeetCode 英文题面](https://leetcode.com/problems/random-pick-with-blacklist/description/) | 源码：[JavaScript](./710%20Random%20Pick%20with%20Blacklist.js) · [Go](./710%20Random%20Pick%20with%20Blacklist.go) · [Rust](./710%20Random%20Pick%20with%20Blacklist.rs)
 
 ## 题目描述
 
@@ -90,6 +90,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[710 Random Pick with Blacklist.js](./710%20Random%20Pick%20with%20Blacklist.js)
 
 ```javascript
@@ -124,10 +126,112 @@ Solution.prototype.pick = function() {
 };
 ```
 
+### Go
+
+> 源码：[710 Random Pick with Blacklist.go](./710%20Random%20Pick%20with%20Blacklist.go)
+
+```go
+// @desc see:https://leetcode.com/problems/random-pick-with-blacklist/description/
+
+type Solution struct {
+	d map[int]int
+	k int
+}
+
+func Constructor(n int, blacklist []int) Solution {
+	k := n - len(blacklist)
+	i := k
+	black := map[int]bool{}
+	for _, b := range blacklist {
+		black[b] = true
+	}
+	d := map[int]int{}
+	for _, b := range blacklist {
+		if b < k {
+			for black[i] {
+				i++
+			}
+			d[b] = i
+			i++
+		}
+	}
+	return Solution{d, k}
+}
+
+func (this *Solution) Pick() int {
+	x := rand.Intn(this.k)
+	if v, ok := this.d[x]; ok {
+		return v
+	}
+	return x
+}
+
+/**
+ * Your Solution object will be instantiated and called as such:
+ * obj := Constructor(n, blacklist);
+ * param_1 := obj.Pick();
+ */
+```
+
+### Rust
+
+> 源码：[710 Random Pick with Blacklist.rs](./710%20Random%20Pick%20with%20Blacklist.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/random-pick-with-blacklist/description/
+
+use std::cell::Cell;
+use std::collections::{HashMap, HashSet};
+
+pub struct Solution {
+    map: HashMap<i32, i32>,
+    k: i32,
+    rng: Cell<u64>,
+}
+
+impl Solution {
+    pub fn new(n: i32, blacklist: Vec<i32>) -> Self {
+        let k = n - blacklist.len() as i32;
+        let black: HashSet<i32> = blacklist.iter().copied().collect();
+        let mut map = HashMap::new();
+        let mut i = k;
+        for b in blacklist {
+            if b < k {
+                while black.contains(&i) {
+                    i += 1;
+                }
+                map.insert(b, i);
+                i += 1;
+            }
+        }
+        Self {
+            map,
+            k,
+            rng: Cell::new(0x9E37_79B9_7F4A_7C15),
+        }
+    }
+
+    fn next_rand(&self) -> u64 {
+        let mut x = self.rng.get();
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng.set(x);
+        x
+    }
+
+    pub fn pick(&self) -> i32 {
+        let x = (self.next_rand() % (self.k as u64)) as i32;
+        *self.map.get(&x).unwrap_or(&x)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- Rust 题解实现参考自 [tan-wei/leetcode-rust](https://github.com/tan-wei/leetcode-rust)。
 - 题目来源：[力扣中文 #710](https://leetcode.cn/problems/random-pick-with-blacklist/description/) · [LeetCode #710](https://leetcode.com/problems/random-pick-with-blacklist/description/)。

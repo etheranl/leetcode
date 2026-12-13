@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/) · [源码文件](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/) | 源码：[JavaScript](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.js) · [Go](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.go) · [Rust](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3818 Minimum Prefix Removal to Make Array Strictly Increasing.js](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.js)
 
 ```javascript
@@ -138,9 +140,55 @@ function minimumPrefixLength(nums) {
 }
 ```
 
+### Go
+
+> 源码：[3818 Minimum Prefix Removal to Make Array Strictly Increasing.go](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/
+
+func minimumPrefixLength(nums []int) int {
+	for i := len(nums) - 1; i > 0; i-- {
+		if nums[i-1] >= nums[i] {
+			return i
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[3818 Minimum Prefix Removal to Make Array Strictly Increasing.rs](./3818%20Minimum%20Prefix%20Removal%20to%20Make%20Array%20Strictly%20Increasing.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/
+
+impl Solution {
+    pub fn minimum_prefix_length(nums: Vec<i32>) -> i32 {
+        let mut iter = nums.iter().copied();
+
+        iter.next_back()
+            .and_then(|mut right| {
+                iter.rposition(|left| {
+                    if left < right {
+                        right = left;
+
+                        false
+                    } else {
+                        true
+                    }
+                })
+            })
+            .map_or(0, |i| i as i32 + 1)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3818](https://leetcode.cn/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/) · [LeetCode #3818](https://leetcode.com/problems/minimum-prefix-removal-to-make-array-strictly-increasing/description/)。

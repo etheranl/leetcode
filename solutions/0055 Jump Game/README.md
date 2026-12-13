@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/jump-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game/description/) · [源码文件](./55%20Jump%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/jump-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/jump-game/description/) | 源码：[JavaScript](./55%20Jump%20Game.js) · [Go](./55%20Jump%20Game.go) · [Rust](./55%20Jump%20Game.rs)
 
 ## 题目描述
 
@@ -104,6 +104,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[55 Jump Game.js](./55%20Jump%20Game.js)
 
 ```javascript
@@ -125,9 +127,53 @@ var canJump = function (nums) {
 };
 ```
 
+### Go
+
+> 源码：[55 Jump Game.go](./55%20Jump%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/jump-game/description/
+
+func canJump(nums []int) bool {
+	mx := 0
+	for i, x := range nums {
+		if mx < i {
+			return false
+		}
+		mx = max(mx, i+x)
+	}
+	return true
+}
+```
+
+### Rust
+
+> 源码：[55 Jump Game.rs](./55%20Jump%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/jump-game/description/
+
+impl Solution {
+    #[allow(dead_code)]
+    pub fn can_jump(nums: Vec<i32>) -> bool {
+        let n = nums.len();
+        let mut mx = 0;
+
+        for i in 0..n {
+            if mx < i {
+                return false;
+            }
+            mx = std::cmp::max(mx, i + (nums[i] as usize));
+        }
+
+        true
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #55](https://leetcode.cn/problems/jump-game/description/) · [LeetCode #55](https://leetcode.com/problems/jump-game/description/)。

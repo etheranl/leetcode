@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`位运算`、`数学`、`双指针`、`字符串`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-flips-to-reverse-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-flips-to-reverse-binary-string/description/) · [源码文件](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-number-of-flips-to-reverse-binary-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-number-of-flips-to-reverse-binary-string/description/) | 源码：[JavaScript](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.js) · [Go](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.go) · [Rust](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.rs)
 
 ## 题目描述
 
@@ -89,6 +89,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3750 Minimum Number of Flips to Reverse Binary String.js](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.js)
 
 ```javascript
@@ -113,9 +115,52 @@ function minimumFlips(n) {
 }
 ```
 
+### Go
+
+> 源码：[3750 Minimum Number of Flips to Reverse Binary String.go](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-number-of-flips-to-reverse-binary-string/description/
+
+func minimumFlips(n int) int {
+    s := strconv.FormatInt(int64(n), 2)
+    m := len(s)
+    cnt := 0
+    for i := 0; i < m/2; i++ {
+        if s[i] != s[m-i-1] {
+            cnt++
+        }
+    }
+    return cnt * 2
+}
+```
+
+### Rust
+
+> 源码：[3750 Minimum Number of Flips to Reverse Binary String.rs](./3750%20Minimum%20Number%20of%20Flips%20to%20Reverse%20Binary%20String.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-number-of-flips-to-reverse-binary-string/description/
+
+impl Solution {
+    pub fn minimum_flips(n: i32) -> i32 {
+        let mut reversed = 0;
+        let mut x = n;
+
+        while x != 0 {
+            reversed = (reversed << 1) | (x & 1);
+            x >>= 1;
+        }
+
+        (n ^ reversed).count_ones().cast_signed()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #3750](https://leetcode.cn/problems/minimum-number-of-flips-to-reverse-binary-string/description/) · [LeetCode #3750](https://leetcode.com/problems/minimum-number-of-flips-to-reverse-binary-string/description/)。

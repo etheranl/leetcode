@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`二分查找`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-eat-all-grains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-eat-all-grains/description/) · [源码文件](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-time-to-eat-all-grains/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-time-to-eat-all-grains/description/) | 源码：[JavaScript](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.js) · [Go](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.go) · [Rust](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2604 Minimum Time to Eat All Grains.js](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.js)
 
 ```javascript
@@ -168,9 +170,123 @@ function minimumTime(hens, grains) {
 }
 ```
 
+### Go
+
+> 源码：[2604 Minimum Time to Eat All Grains.go](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-time-to-eat-all-grains/description/
+
+func minimumTime(hens []int, grains []int) int {
+	sort.Ints(hens)
+	sort.Ints(grains)
+	m := len(grains)
+	l, r := 0, abs(hens[0]-grains[0])+grains[m-1]-grains[0]
+	check := func(t int) bool {
+		j := 0
+		for _, x := range hens {
+			if j == m {
+				return true
+			}
+			y := grains[j]
+			if y <= x {
+				d := x - y
+				if d > t {
+					return false
+				}
+				for j < m && grains[j] <= x {
+					j++
+				}
+				for j < m && min(d, grains[j]-x)+grains[j]-y <= t {
+					j++
+				}
+			} else {
+				for j < m && grains[j]-x <= t {
+					j++
+				}
+			}
+		}
+		return j == m
+	}
+	for l < r {
+		mid := (l + r) >> 1
+		if check(mid) {
+			r = mid
+		} else {
+			l = mid + 1
+		}
+	}
+	return l
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2604 Minimum Time to Eat All Grains.rs](./2604%20Minimum%20Time%20to%20Eat%20All%20Grains.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-time-to-eat-all-grains/description/
+
+impl Solution {
+    pub fn minimum_time(mut hens: Vec<i32>, mut grains: Vec<i32>) -> i32 {
+        hens.sort_unstable();
+        grains.sort_unstable();
+        let m = grains.len();
+        let mut l = 0i64;
+        let mut r = (hens[0] as i64 - grains[0] as i64).abs()
+            + (grains[m - 1] as i64 - grains[0] as i64);
+
+        let check = |t: i64| -> bool {
+            let mut j = 0usize;
+            for &hx in &hens {
+                if j == m {
+                    return true;
+                }
+                let x = hx as i64;
+                let y = grains[j] as i64;
+                if y <= x {
+                    let d = x - y;
+                    if d > t {
+                        return false;
+                    }
+                    while j < m && (grains[j] as i64) <= x {
+                        j += 1;
+                    }
+                    while j < m && d.min(grains[j] as i64 - x) + (grains[j] as i64 - y) <= t {
+                        j += 1;
+                    }
+                } else {
+                    while j < m && grains[j] as i64 - x <= t {
+                        j += 1;
+                    }
+                }
+            }
+            j == m
+        };
+
+        while l < r {
+            let mid = l + ((r - l) >> 1);
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        l as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2604](https://leetcode.cn/problems/minimum-time-to-eat-all-grains/description/) · [LeetCode #2604](https://leetcode.com/problems/minimum-time-to-eat-all-grains/description/)。

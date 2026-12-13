@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`动态规划`
 >
-> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-jumps-to-reach-the-last-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-jumps-to-reach-the-last-index/description/) · [源码文件](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.js)
+> [力扣中文题面](https://leetcode.cn/problems/maximum-number-of-jumps-to-reach-the-last-index/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-number-of-jumps-to-reach-the-last-index/description/) | 源码：[JavaScript](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.js) · [Go](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.go) · [Rust](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.rs)
 
 ## 题目描述
 
@@ -122,6 +122,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2770 Maximum Number of Jumps to Reach the Last Index.js](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.js)
 
 ```javascript
@@ -157,9 +159,91 @@ function maximumJumps(nums, target) {
 }
 ```
 
+### Go
+
+> 源码：[2770 Maximum Number of Jumps to Reach the Last Index.go](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.go)
+
+```go
+// @desc see:https://leetcode.com/problems/maximum-number-of-jumps-to-reach-the-last-index/description/
+
+func maximumJumps(nums []int, target int) int {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = -1
+	}
+	var dfs func(int) int
+	dfs = func(i int) int {
+		if i == n-1 {
+			return 0
+		}
+		if f[i] != -1 {
+			return f[i]
+		}
+		f[i] = -(1 << 30)
+		for j := i + 1; j < n; j++ {
+			if abs(nums[i]-nums[j]) <= target {
+				f[i] = max(f[i], 1+dfs(j))
+			}
+		}
+		return f[i]
+	}
+	ans := dfs(0)
+	if ans < 0 {
+		return -1
+	}
+	return ans
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[2770 Maximum Number of Jumps to Reach the Last Index.rs](./2770%20Maximum%20Number%20of%20Jumps%20to%20Reach%20the%20Last%20Index.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/maximum-number-of-jumps-to-reach-the-last-index/description/
+
+impl Solution {
+    pub fn maximum_jumps(nums: Vec<i32>, target: i32) -> i32 {
+        let n = nums.len();
+        let mut f = vec![-1; n];
+
+        fn dfs(i: usize, nums: &Vec<i32>, target: i32, f: &mut Vec<i32>) -> i32 {
+            if i == nums.len() - 1 {
+                return 0;
+            }
+            if f[i] != -1 {
+                return f[i];
+            }
+            f[i] = -(1 << 30);
+            for j in i + 1..nums.len() {
+                if (nums[i] - nums[j]).abs() <= target {
+                    f[i] = f[i].max(1 + dfs(j, nums, target, f));
+                }
+            }
+            f[i]
+        }
+
+        let ans = dfs(0, &nums, target, &mut f);
+        if ans < 0 {
+            -1
+        } else {
+            ans
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2770](https://leetcode.cn/problems/maximum-number-of-jumps-to-reach-the-last-index/description/) · [LeetCode #2770](https://leetcode.com/problems/maximum-number-of-jumps-to-reach-the-last-index/description/)。

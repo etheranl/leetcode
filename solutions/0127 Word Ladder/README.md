@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`哈希表`、`字符串`、`双向搜索`
 >
-> [力扣中文题面](https://leetcode.cn/problems/word-ladder/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-ladder/description/) · [源码文件](./127%20Word%20Ladder.js)
+> [力扣中文题面](https://leetcode.cn/problems/word-ladder/description/) · [LeetCode 英文题面](https://leetcode.com/problems/word-ladder/description/) | 源码：[JavaScript](./127%20Word%20Ladder.js) · [Go](./127%20Word%20Ladder.go) · [Rust](./127%20Word%20Ladder.rs)
 
 ## 题目描述
 
@@ -146,6 +146,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[127 Word Ladder.js](./127%20Word%20Ladder.js)
 
 ```javascript
@@ -188,9 +190,121 @@ var ladderLength = function (beginWord, endWord, wordList) {
 };
 ```
 
+### Go
+
+> 源码：[127 Word Ladder.go](./127%20Word%20Ladder.go)
+
+```go
+// @desc see:https://leetcode.com/problems/word-ladder/description/
+
+func ladderLength(beginWord string, endWord string, wordList []string) int {
+	words := make(map[string]bool)
+	for _, word := range wordList {
+		words[word] = true
+	}
+	q := []string{beginWord}
+	ans := 1
+	for len(q) > 0 {
+		ans++
+		for i := len(q); i > 0; i-- {
+			s := q[0]
+			q = q[1:]
+			chars := []byte(s)
+			for j := 0; j < len(chars); j++ {
+				ch := chars[j]
+				for k := 'a'; k <= 'z'; k++ {
+					chars[j] = byte(k)
+					t := string(chars)
+					if !words[t] {
+						continue
+					}
+					if t == endWord {
+						return ans
+					}
+					q = append(q, t)
+					words[t] = false
+				}
+				chars[j] = ch
+			}
+		}
+	}
+	return 0
+}
+```
+
+### Rust
+
+> 源码：[127 Word Ladder.rs](./127%20Word%20Ladder.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/word-ladder/description/
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::iter;
+
+impl Solution {
+    pub fn ladder_length(begin_word: String, end_word: String, word_list: Vec<String>) -> i32 {
+        let mut graph = HashMap::new();
+
+        // Build graph.
+
+        for word in word_list.iter().map(String::as_bytes) {
+            for i in 0..word.len() {
+                let key = (&word[..i], &word[i + 1..]);
+
+                match graph.entry(key) {
+                    Entry::Vacant(entry) => {
+                        entry.insert(vec![word]);
+                    }
+                    Entry::Occupied(entry) => {
+                        entry.into_mut().push(word);
+                    }
+                }
+            }
+        }
+
+        // BFS.
+
+        let mut queue = iter::once(begin_word.as_bytes()).collect::<VecDeque<_>>();
+        let mut visited = iter::once(begin_word.as_bytes()).collect::<HashSet<_>>();
+        let mut length = 1;
+
+        loop {
+            for _ in 0..queue.len() {
+                let current = queue.pop_front().unwrap();
+
+                if current == end_word.as_bytes() {
+                    return length;
+                }
+
+                for i in 0..current.len() {
+                    if let Some(nexts) = graph.get(&(&current[..i], &current[i + 1..])) {
+                        for next in nexts {
+                            if visited.insert(next) {
+                                queue.push_back(next);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if queue.is_empty() {
+                break;
+            }
+
+            length += 1;
+        }
+
+        0
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #127](https://leetcode.cn/problems/word-ladder/description/) · [LeetCode #127](https://leetcode.com/problems/word-ladder/description/)。

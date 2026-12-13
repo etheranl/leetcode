@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
 >
-> [力扣中文题面](https://leetcode.cn/problems/1-bit-and-2-bit-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/1-bit-and-2-bit-characters/description/) · [源码文件](./717%201-bit%20and%202-bit%20Characters.js)
+> [力扣中文题面](https://leetcode.cn/problems/1-bit-and-2-bit-characters/description/) · [LeetCode 英文题面](https://leetcode.com/problems/1-bit-and-2-bit-characters/description/) | 源码：[JavaScript](./717%201-bit%20and%202-bit%20Characters.js) · [Go](./717%201-bit%20and%202-bit%20Characters.go) · [Rust](./717%201-bit%20and%202-bit%20Characters.rs)
 
 ## 题目描述
 
@@ -101,6 +101,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[717 1-bit and 2-bit Characters.js](./717%201-bit%20and%202-bit%20Characters.js)
 
 ```javascript
@@ -122,9 +124,44 @@ var isOneBitCharacter = function (bits) {
 };
 ```
 
+### Go
+
+> 源码：[717 1-bit and 2-bit Characters.go](./717%201-bit%20and%202-bit%20Characters.go)
+
+```go
+// @desc see:https://leetcode.com/problems/1-bit-and-2-bit-characters/description/
+
+func isOneBitCharacter(bits []int) bool {
+	i, n := 0, len(bits)
+	for i < n-1 {
+		i += bits[i] + 1
+	}
+	return i == n-1
+}
+```
+
+### Rust
+
+> 源码：[717 1-bit and 2-bit Characters.rs](./717%201-bit%20and%202-bit%20Characters.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/1-bit-and-2-bit-characters/description/
+
+impl Solution {
+    pub fn is_one_bit_character(bits: Vec<i32>) -> bool {
+        let mut i = 0usize;
+        let n = bits.len();
+        while i < n - 1 {
+            i += (bits[i] + 1) as usize;
+        }
+        i == n - 1
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #717](https://leetcode.cn/problems/1-bit-and-2-bit-characters/description/) · [LeetCode #717](https://leetcode.com/problems/1-bit-and-2-bit-characters/description/)。

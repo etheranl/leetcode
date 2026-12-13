@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`有序集合`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-sum-difference/description/) · [源码文件](./1818%20Minimum%20Absolute%20Sum%20Difference.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimum-absolute-sum-difference/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-absolute-sum-difference/description/) | 源码：[JavaScript](./1818%20Minimum%20Absolute%20Sum%20Difference.js) · [Go](./1818%20Minimum%20Absolute%20Sum%20Difference.go) · [Rust](./1818%20Minimum%20Absolute%20Sum%20Difference.rs)
 
 ## 题目描述
 
@@ -112,6 +112,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1818 Minimum Absolute Sum Difference.js](./1818%20Minimum%20Absolute%20Sum%20Difference.js)
 
 ```javascript
@@ -164,9 +166,92 @@ function search(nums, x) {
 }
 ```
 
+### Go
+
+> 源码：[1818 Minimum Absolute Sum Difference.go](./1818%20Minimum%20Absolute%20Sum%20Difference.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimum-absolute-sum-difference/description/
+
+func minAbsoluteSumDiff(nums1 []int, nums2 []int) int {
+	n := len(nums1)
+	nums := make([]int, n)
+	copy(nums, nums1)
+	sort.Ints(nums)
+	s, mx := 0, 0
+	const mod int = 1e9 + 7
+	for i, a := range nums1 {
+		b := nums2[i]
+		s = (s + abs(a-b)) % mod
+	}
+	for i, a := range nums1 {
+		b := nums2[i]
+		d1, d2 := abs(a-b), 1<<30
+		j := sort.SearchInts(nums, b)
+		if j < n {
+			d2 = min(d2, abs(nums[j]-b))
+		}
+		if j > 0 {
+			d2 = min(d2, abs(nums[j-1]-b))
+		}
+		mx = max(mx, d1-d2)
+	}
+	return (s - mx + mod) % mod
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+### Rust
+
+> 源码：[1818 Minimum Absolute Sum Difference.rs](./1818%20Minimum%20Absolute%20Sum%20Difference.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimum-absolute-sum-difference/description/
+
+impl Solution {
+    pub fn min_absolute_sum_diff(nums1: Vec<i32>, nums2: Vec<i32>) -> i32 {
+        let nums_1_sorted = {
+            let mut nums_1_sorted = nums1.clone().into_boxed_slice();
+
+            nums_1_sorted.sort_unstable();
+
+            nums_1_sorted
+        };
+
+        let mut original_sum = 0;
+        let mut max_diff = 0;
+
+        for (&num_1, &num_2) in nums1.iter().zip(&nums2) {
+            let original_diff = (num_1 - num_2).abs();
+
+            original_sum += i64::from(original_diff);
+
+            let i = nums_1_sorted.partition_point(|&x| x < num_2);
+
+            if let Some(left) = nums_1_sorted.get(i.wrapping_sub(1)) {
+                max_diff = max_diff.max(original_diff - (num_2 - left));
+            }
+
+            if let Some(right) = nums_1_sorted.get(i) {
+                max_diff = max_diff.max(original_diff - (right - num_2));
+            }
+        }
+
+        ((original_sum - i64::from(max_diff)) % 1_000_000_007) as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #1818](https://leetcode.cn/problems/minimum-absolute-sum-difference/description/) · [LeetCode #1818](https://leetcode.com/problems/minimum-absolute-sum-difference/description/)。

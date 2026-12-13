@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-values-with-equally-spaced-occurrences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-values-with-equally-spaced-occurrences-ii/description/) · [源码文件](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-values-with-equally-spaced-occurrences-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-values-with-equally-spaced-occurrences-ii/description/) | 源码：[JavaScript](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.js) · [Go](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.go) · [Rust](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.rs)
 
 ## 题目描述
 
@@ -123,6 +123,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4049 Count Values With Equally Spaced Occurrences II.js](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.js)
 
 ```javascript
@@ -163,9 +165,96 @@ function countSpecialIntegers(nums) {
 }
 ```
 
+### Go
+
+> 源码：[4049 Count Values With Equally Spaced Occurrences II.go](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-values-with-equally-spaced-occurrences-ii/description/
+
+func countSpecialIntegers(nums []int) int {
+	g := make(map[int][]int)
+	for i, x := range nums {
+		g[x] = append(g[x], i)
+	}
+
+	ans := 0
+	for _, pos := range g {
+		if len(pos) < 3 {
+			continue
+		}
+
+		d := pos[1] - pos[0]
+		ok := true
+		for i := 1; i < len(pos); i++ {
+			if pos[i]-pos[i-1] != d {
+				ok = false
+				break
+			}
+		}
+
+		if ok {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4049 Count Values With Equally Spaced Occurrences II.rs](./4049%20Count%20Values%20With%20Equally%20Spaced%20Occurrences%20II.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-values-with-equally-spaced-occurrences-ii/description/
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+enum State {
+    One(u32),
+    Two(u32, u32),
+    Valid(u32, u32),
+    Bad,
+}
+
+impl Solution {
+    pub fn count_special_integers(nums: Vec<i32>) -> i32 {
+        let mut states = HashMap::new();
+
+        (0..).zip(nums).for_each(|(i, num)| match states.entry(num) {
+            Entry::Occupied(occupied_entry) => {
+                let state = occupied_entry.into_mut();
+
+                *state = match *state {
+                    State::One(prev) => State::Two(i, i - prev),
+                    State::Two(prev, step) | State::Valid(prev, step) => {
+                        if i == prev + step {
+                            State::Valid(i, step)
+                        } else {
+                            State::Bad
+                        }
+                    }
+                    State::Bad => return,
+                };
+            }
+            Entry::Vacant(vacant_entry) => {
+                vacant_entry.insert(State::One(i));
+            }
+        });
+
+        states
+            .values()
+            .filter(|state| matches!(state, State::Valid(..)))
+            .count() as _
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #4049](https://leetcode.cn/problems/count-values-with-equally-spaced-occurrences-ii/description/) · [LeetCode #4049](https://leetcode.com/problems/count-values-with-equally-spaced-occurrences-ii/description/)。

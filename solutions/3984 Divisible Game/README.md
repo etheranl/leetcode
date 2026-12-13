@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`动态规划`、`枚举`、`数论`
 >
-> [力扣中文题面](https://leetcode.cn/problems/divisible-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisible-game/description/) · [源码文件](./3984%20Divisible%20Game.js)
+> [力扣中文题面](https://leetcode.cn/problems/divisible-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/divisible-game/description/) | 源码：[JavaScript](./3984%20Divisible%20Game.js) · [Go](./3984%20Divisible%20Game.go) · [Rust](./3984%20Divisible%20Game.rs)
 
 ## 题目描述
 
@@ -130,6 +130,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3984 Divisible Game.js](./3984%20Divisible%20Game.js)
 
 ```javascript
@@ -210,10 +212,143 @@ var divisibleGame = function(nums) {
 };
 ```
 
+### Go
+
+> 源码：[3984 Divisible Game.go](./3984%20Divisible%20Game.go)
+
+```go
+// @desc see:https://leetcode.com/problems/divisible-game/description/
+
+import (
+	"math"
+)
+const mx = 1_000_001
+
+var primeDivisors [mx][]int32
+
+// 预处理每个数的质因子
+func init() {
+	for i := int32(2); i < mx; i++ {
+		if primeDivisors[i] == nil { // i 是质数
+			for j := i; j < mx; j += i { // 枚举 i 的倍数 j
+				primeDivisors[j] = append(primeDivisors[j], i) // i 是 j 的质因子
+			}
+		}
+	}
+}
+
+func divisibleGame(nums []int) (ans int) {
+	const mod = 1_000_000_007
+
+	n := len(nums)
+	sum := make([]int, n+1)
+	for i, x := range nums {
+		sum[i+1] = sum[i] + x
+	}
+	if sum[n] == n {
+		// 每个数都是 1
+		// 最优是只选一个 1（分数差为 -1），最小 k 为 2
+		return mod - 2
+	}
+
+	f := map[int32]int{}
+	last := map[int32]int{}
+	maxDiff, bestK := math.MinInt, int32(0)
+
+	for i, x := range nums {
+		for _, p := range primeDivisors[x] {
+			diff := max(f[p]-sum[i]+sum[last[p]], 0) + x
+			f[p] = diff
+			if diff > maxDiff || diff == maxDiff && p < bestK {
+				maxDiff, bestK = diff, p
+			}
+			last[p] = i + 1
+		}
+	}
+
+	return maxDiff * int(bestK) % mod
+}
+```
+
+### Rust
+
+> 源码：[3984 Divisible Game.rs](./3984%20Divisible%20Game.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/divisible-game/description/
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+static SPF: OnceLock<Vec<i32>> = OnceLock::new();
+
+fn get_spf() -> &'static [i32] {
+    SPF.get_or_init(|| {
+        const MX: usize = 1_000_001;
+        let mut spf = vec![0i32; MX];
+        for i in 2..MX {
+            if spf[i] == 0 {
+                spf[i] = i as i32;
+                if i * i < MX {
+                    for j in (i * i..MX).step_by(i) {
+                        if spf[j] == 0 {
+                            spf[j] = i as i32;
+                        }
+                    }
+                }
+            }
+        }
+        spf
+    })
+}
+
+impl Solution {
+    pub fn divisible_game(nums: Vec<i32>) -> i32 {
+        const MOD: i64 = 1_000_000_007;
+        let spf = get_spf();
+        let n = nums.len();
+        let mut sum = vec![0i64; n + 1];
+        for (i, &x) in nums.iter().enumerate() {
+            sum[i + 1] = sum[i] + x as i64;
+        }
+        if sum[n] == n as i64 {
+            return (MOD - 2) as i32;
+        }
+
+        let mut f: HashMap<i32, i64> = HashMap::new();
+        let mut last: HashMap<i32, usize> = HashMap::new();
+        let mut max_diff = i64::MIN;
+        let mut best_k = 0i32;
+
+        for (i, &x) in nums.iter().enumerate() {
+            let mut y = x;
+            while y > 1 {
+                let p = spf[y as usize];
+                while y % p == 0 {
+                    y /= p;
+                }
+                let prev_f = *f.get(&p).unwrap_or(&0);
+                let prev_idx = *last.get(&p).unwrap_or(&0);
+                let diff = (prev_f - sum[i] + sum[prev_idx]).max(0) + x as i64;
+                f.insert(p, diff);
+                if diff > max_diff || (diff == max_diff && p < best_k) {
+                    max_diff = diff;
+                    best_k = p;
+                }
+                last.insert(p, i + 1);
+            }
+        }
+
+        ((max_diff % MOD) * (best_k as i64) % MOD) as i32
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #3984](https://leetcode.cn/problems/divisible-game/description/) · [LeetCode #3984](https://leetcode.com/problems/divisible-game/description/)。

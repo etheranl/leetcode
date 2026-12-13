@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`双指针`、`字符串`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/) · [源码文件](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.js)
+> [力扣中文题面](https://leetcode.cn/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/) · [LeetCode 英文题面](https://leetcode.com/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/) | 源码：[JavaScript](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.js) · [Go](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.go) · [Rust](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.rs)
 
 ## 题目描述
 
@@ -117,6 +117,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3734 Lexicographically Smallest Palindromic Permutation Greater Than Target.js](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.js)
 
 ```javascript
@@ -186,9 +188,184 @@ var lexPalindromicPermutation = function(s, target) {
 };
 ```
 
+### Go
+
+> 源码：[3734 Lexicographically Smallest Palindromic Permutation Greater Than Target.go](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.go)
+
+```go
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/
+
+func lexPalindromicPermutation(s string, target string) string {
+	build := func(left string, middle byte, n int) string {
+		b := []byte(left)
+		for i, j := 0, len(b)-1; i < j; i, j = i+1, j-1 {
+			b[i], b[j] = b[j], b[i]
+		}
+		right := string(b)
+		if n%2 == 1 {
+			return left + string(middle) + right
+		}
+		return left + right
+	}
+
+	n := len(s)
+	freq := make([]int, 26)
+	for i := 0; i < n; i++ {
+		freq[s[i]-'a']++
+	}
+	odd := 0
+	var middle byte
+	for i, v := range freq {
+		if v%2 == 1 {
+			odd++
+			middle = byte('a' + i)
+		}
+	}
+	if odd > 1 {
+		return ""
+	}
+	half := make([]int, 26)
+	for i, v := range freq {
+		half[i] = v / 2
+	}
+	halfLen := n / 2
+	targetHalf := target[:halfLen]
+	remaining := append([]int(nil), half...)
+	matched := 0
+	for i := 0; i < halfLen; i++ {
+		x := int(targetHalf[i] - 'a')
+		if remaining[x] == 0 {
+			break
+		}
+		remaining[x]--
+		matched++
+	}
+	if matched == halfLen {
+		cand := build(targetHalf, middle, n)
+		if cand > target {
+			return cand
+		}
+	}
+	last := matched
+	if matched == halfLen {
+		last = halfLen - 1
+	}
+	for pos := last; pos >= 0; pos-- {
+		rem := append([]int(nil), half...)
+		valid := true
+		for i := 0; i < pos; i++ {
+			x := int(targetHalf[i] - 'a')
+			if rem[x] == 0 {
+				valid = false
+				break
+			}
+			rem[x]--
+		}
+		if !valid {
+			continue
+		}
+		targetChar := int(targetHalf[pos] - 'a')
+		for c := targetChar + 1; c < 26; c++ {
+			if rem[c] == 0 {
+				continue
+			}
+			left := targetHalf[:pos] + string(byte('a'+c))
+			rem[c]--
+			for x := 0; x < 26; x++ {
+				for rem[x] > 0 {
+					left += string(byte('a' + x))
+					rem[x]--
+				}
+			}
+			cand := build(left, middle, n)
+			if cand > target {
+				return cand
+			}
+			rem = append([]int(nil), half...)
+			for i := 0; i < pos; i++ {
+				rem[targetHalf[i]-'a']--
+			}
+		}
+	}
+	return ""
+}
+```
+
+### Rust
+
+> 源码：[3734 Lexicographically Smallest Palindromic Permutation Greater Than Target.rs](./3734%20Lexicographically%20Smallest%20Palindromic%20Permutation%20Greater%20Than%20Target.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/
+
+impl Solution {
+    pub fn lex_palindromic_permutation(s: String, target: String) -> String {
+        let mut freq = [0usize; 26];
+        s.bytes().for_each(|ch| freq[(ch - b'a') as usize] += 1);
+        if freq.iter().filter(|&&cnt| cnt & 1 != 0).count() > 1 {
+            return String::new();
+        }
+        let mid = freq.iter().position(|cnt| cnt & 1 != 0);
+        freq.iter_mut().for_each(|cnt| *cnt /= 2);
+        let mut ans = s.into_bytes();
+        let tgt = target.as_bytes();
+        let half = ans.len() / 2;
+        let make = |buf: &mut [u8]| {
+            if let Some(ch) = mid {
+                buf[half] = b'a' + ch as u8;
+            }
+            let len = buf.len();
+            for idx in 0..half {
+                let ch = buf[idx];
+                buf[len - 1 - idx] = ch;
+            }
+        };
+        let mut pos = 0;
+        while pos < half {
+            let ch = (tgt[pos] - b'a') as usize;
+            if freq[ch] == 0 {
+                break;
+            }
+            ans[pos] = tgt[pos];
+            freq[ch] -= 1;
+            pos += 1;
+        }
+        if pos == half {
+            make(&mut ans);
+            if ans.as_slice() > tgt {
+                return String::from_utf8(ans).unwrap();
+            }
+        }
+        loop {
+            if pos < half {
+                let min = (tgt[pos] - b'a' + 1) as usize;
+                if let Some(ch) = (min..26).find(|&ch| freq[ch] != 0) {
+                    ans[pos] = b'a' + ch as u8;
+                    freq[ch] -= 1;
+                    let mut dst = pos + 1;
+                    for (ch, &cnt) in freq.iter().enumerate() {
+                        for off in 0..cnt {
+                            ans[dst + off] = b'a' + ch as u8;
+                        }
+                        dst += cnt;
+                    }
+                    make(&mut ans);
+                    return String::from_utf8(ans).unwrap();
+                }
+            }
+            if pos == 0 {
+                return String::new();
+            }
+            pos -= 1;
+            freq[(tgt[pos] - b'a') as usize] += 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3734](https://leetcode.cn/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/) · [LeetCode #3734](https://leetcode.com/problems/lexicographically-smallest-palindromic-permutation-greater-than-target/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`二叉搜索树`、`数组`、`二分查找`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/closest-nodes-queries-in-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/description/) · [源码文件](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/closest-nodes-queries-in-a-binary-search-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/description/) | 源码：[JavaScript](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.js) · [Go](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.go) · [Rust](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.rs)
 
 ## 题目描述
 
@@ -93,6 +93,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2476 Closest Nodes Queries in a Binary Search Tree.js](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.js)
 
 ```javascript
@@ -154,9 +156,115 @@ function closestNodes(root, queries) {
 }
 ```
 
+### Go
+
+> 源码：[2476 Closest Nodes Queries in a Binary Search Tree.go](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func closestNodes(root *TreeNode, queries []int) (ans [][]int) {
+	nums := []int{}
+	var dfs func(*TreeNode)
+	dfs = func(root *TreeNode) {
+		if root == nil {
+			return
+		}
+		dfs(root.Left)
+		nums = append(nums, root.Val)
+		dfs(root.Right)
+	}
+	dfs(root)
+	for _, x := range queries {
+		i := sort.SearchInts(nums, x+1) - 1
+		j := sort.SearchInts(nums, x)
+		mi, mx := -1, -1
+		if i >= 0 {
+			mi = nums[i]
+		}
+		if j < len(nums) {
+			mx = nums[j]
+		}
+		ans = append(ans, []int{mi, mx})
+	}
+	return
+}
+```
+
+### Rust
+
+> 源码：[2476 Closest Nodes Queries in a Binary Search Tree.rs](./2476%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/description/
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    fn dfs(mut node: Rc<RefCell<TreeNode>>, result: &mut Vec<i32>) {
+        loop {
+            let node_ref = node.borrow();
+            let left = node_ref.left.clone();
+            let val = node_ref.val;
+            let right = node_ref.right.clone();
+
+            drop(node_ref);
+            drop(node);
+
+            if let Some(left) = left {
+                Self::dfs(left, result);
+            }
+
+            result.push(val);
+
+            if let Some(right) = right {
+                node = right;
+            } else {
+                break;
+            }
+        }
+    }
+
+    pub fn closest_nodes(root: Option<Rc<RefCell<TreeNode>>>, queries: Vec<i32>) -> Vec<Vec<i32>> {
+        let mut values = Vec::new();
+
+        Self::dfs(root.unwrap(), &mut values);
+
+        queries
+            .into_iter()
+            .map(|query| {
+                let (lower_bound, upper_bound) = match values.binary_search(&query) {
+                    Ok(i) => {
+                        let value = values[i];
+
+                        (value, value)
+                    }
+                    Err(i) => (
+                        values.get(i.wrapping_sub(1)).copied().unwrap_or(-1),
+                        values.get(i).copied().unwrap_or(-1),
+                    ),
+                };
+
+                vec![lower_bound, upper_bound]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2476](https://leetcode.cn/problems/closest-nodes-queries-in-a-binary-search-tree/description/) · [LeetCode #2476](https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/description/)。

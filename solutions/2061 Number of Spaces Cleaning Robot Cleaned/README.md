@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`、`模拟`
 >
-> [力扣中文题面](https://leetcode.cn/problems/number-of-spaces-cleaning-robot-cleaned/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-spaces-cleaning-robot-cleaned/description/) · [源码文件](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.js)
+> [力扣中文题面](https://leetcode.cn/problems/number-of-spaces-cleaning-robot-cleaned/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-spaces-cleaning-robot-cleaned/description/) | 源码：[JavaScript](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.js) · [Go](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.go) · [Rust](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.rs)
 
 ## 题目描述
 
@@ -100,6 +100,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2061 Number of Spaces Cleaning Robot Cleaned.js](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.js)
 
 ```javascript
@@ -144,10 +146,90 @@ var numberOfCleanRooms = function(room) {
 };
 ```
 
+### Go
+
+> 源码：[2061 Number of Spaces Cleaning Robot Cleaned.go](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.go)
+
+```go
+// @desc see:https://leetcode.com/problems/number-of-spaces-cleaning-robot-cleaned/description/
+
+func numberOfCleanRooms(room [][]int) (ans int) {
+	m, n := len(room), len(room[0])
+	vis := make([][][4]bool, m)
+	for i := range vis {
+		vis[i] = make([][4]bool, n)
+	}
+	dirs := [5]int{0, 1, 0, -1, 0}
+	var dfs func(i, j, k int)
+	dfs = func(i, j, k int) {
+		if vis[i][j][k] {
+			return
+		}
+		if room[i][j] == 0 {
+			ans++
+			room[i][j] = -1
+		}
+		vis[i][j][k] = true
+		x, y := i+dirs[k], j+dirs[k+1]
+		if x >= 0 && x < m && y >= 0 && y < n && room[x][y] != 1 {
+			dfs(x, y, k)
+		} else {
+			dfs(i, j, (k+1)%4)
+		}
+	}
+	dfs(0, 0, 0)
+	return
+}
+```
+
+### Rust
+
+> 源码：[2061 Number of Spaces Cleaning Robot Cleaned.rs](./2061%20Number%20of%20Spaces%20Cleaning%20Robot%20Cleaned.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/number-of-spaces-cleaning-robot-cleaned/description/
+
+impl Solution {
+    pub fn number_of_clean_rooms(room: Vec<Vec<i32>>) -> i32 {
+        let mut room = room;
+        let m = room.len();
+        let n = room[0].len();
+        let mut vis = vec![vec![[false; 4]; n]; m];
+        let dirs = [0isize, 1, 0, -1, 0];
+        let (mut i, mut j, mut k) = (0usize, 0usize, 0usize);
+        let mut ans = 0;
+        loop {
+            if vis[i][j][k] {
+                break;
+            }
+            if room[i][j] == 0 {
+                ans += 1;
+                room[i][j] = -1;
+            }
+            vis[i][j][k] = true;
+            let x = i as isize + dirs[k];
+            let y = j as isize + dirs[k + 1];
+            if x >= 0
+                && x < m as isize
+                && y >= 0
+                && y < n as isize
+                && room[x as usize][y as usize] != 1
+            {
+                i = x as usize;
+                j = y as usize;
+            } else {
+                k = (k + 1) % 4;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #2061](https://leetcode.cn/problems/number-of-spaces-cleaning-robot-cleaned/description/) · [LeetCode #2061](https://leetcode.com/problems/number-of-spaces-cleaning-robot-cleaned/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`二分查找`、`动态规划`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-difference-of-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/description/) · [源码文件](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.js)
+> [力扣中文题面](https://leetcode.cn/problems/minimize-the-maximum-difference-of-pairs/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/description/) | 源码：[JavaScript](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.js) · [Go](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.go) · [Rust](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.rs)
 
 ## 题目描述
 
@@ -98,6 +98,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2616 Minimize the Maximum Difference of Pairs.js](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.js)
 
 ```javascript
@@ -136,9 +138,74 @@ function minimizeMax(nums, p) {
 }
 ```
 
+### Go
+
+> 源码：[2616 Minimize the Maximum Difference of Pairs.go](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.go)
+
+```go
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/description/
+
+func minimizeMax(nums []int, p int) int {
+	sort.Ints(nums)
+	n := len(nums)
+	r := nums[n-1] - nums[0] + 1
+	return sort.Search(r, func(diff int) bool {
+		cnt := 0
+		for i := 0; i < n-1; i++ {
+			if nums[i+1]-nums[i] <= diff {
+				cnt++
+				i++
+			}
+		}
+		return cnt >= p
+	})
+}
+```
+
+### Rust
+
+> 源码：[2616 Minimize the Maximum Difference of Pairs.rs](./2616%20Minimize%20the%20Maximum%20Difference%20of%20Pairs.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/description/
+
+impl Solution {
+    pub fn minimize_max(mut nums: Vec<i32>, p: i32) -> i32 {
+        nums.sort();
+        let n = nums.len();
+        let (mut l, mut r) = (0, nums[n - 1] - nums[0] + 1);
+
+        let check = |diff: i32| -> bool {
+            let mut cnt = 0;
+            let mut i = 0;
+            while i < n - 1 {
+                if nums[i + 1] - nums[i] <= diff {
+                    cnt += 1;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            cnt >= p
+        };
+
+        while l < r {
+            let mid = (l + r) / 2;
+            if check(mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+
+        l
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #2616](https://leetcode.cn/problems/minimize-the-maximum-difference-of-pairs/description/) · [LeetCode #2616](https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/description/)。

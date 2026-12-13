@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`广度优先搜索`、`二叉树`
 >
-> [力扣中文题面](https://leetcode.cn/problems/pseudo-palindromic-paths-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pseudo-palindromic-paths-in-a-binary-tree/description/) · [源码文件](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/pseudo-palindromic-paths-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/pseudo-palindromic-paths-in-a-binary-tree/description/) | 源码：[JavaScript](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.js) · [Go](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.go) · [Rust](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -121,6 +121,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1457 Pseudo-Palindromic Paths in a Binary Tree.js](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -155,9 +157,94 @@ function pseudoPalindromicPaths(root) {
 }
 ```
 
+### Go
+
+> 源码：[1457 Pseudo-Palindromic Paths in a Binary Tree.go](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/pseudo-palindromic-paths-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func pseudoPalindromicPaths(root *TreeNode) int {
+	var dfs func(*TreeNode, int) int
+	dfs = func(root *TreeNode, mask int) int {
+		if root == nil {
+			return 0
+		}
+		mask ^= 1 << root.Val
+		if root.Left == nil && root.Right == nil {
+			if mask&(mask-1) == 0 {
+				return 1
+			}
+			return 0
+		}
+		return dfs(root.Left, mask) + dfs(root.Right, mask)
+	}
+	return dfs(root, 0)
+}
+```
+
+### Rust
+
+> 源码：[1457 Pseudo-Palindromic Paths in a Binary Tree.rs](./1457%20Pseudo-Palindromic%20Paths%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/pseudo-palindromic-paths-in-a-binary-tree/description/
+
+// Definition for a binary tree node.
+// #[derive(Debug, PartialEq, Eq)]
+// pub struct TreeNode {
+//   pub val: i32,
+//   pub left: Option<Rc<RefCell<TreeNode>>>,
+//   pub right: Option<Rc<RefCell<TreeNode>>>,
+// }
+//
+// impl TreeNode {
+//   #[inline]
+//   pub fn new(val: i32) -> Self {
+//     TreeNode {
+//       val,
+//       left: None,
+//       right: None
+//     }
+//   }
+// }
+use std::cell::RefCell;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn pseudo_palindromic_paths(root: Option<Rc<RefCell<TreeNode>>>) -> i32 {
+        fn dfs(root: Option<Rc<RefCell<TreeNode>>>, mask: i32) -> i32 {
+            if let Some(node) = root {
+                let mut mask = mask;
+                let val = node.borrow().val;
+                mask ^= 1 << val;
+
+                if node.borrow().left.is_none() && node.borrow().right.is_none() {
+                    return if (mask & (mask - 1)) == 0 { 1 } else { 0 };
+                }
+
+                return (dfs(node.borrow().left.clone(), mask)
+                    + dfs(node.borrow().right.clone(), mask));
+            }
+            0
+        }
+
+        dfs(root, 0)
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #1457](https://leetcode.cn/problems/pseudo-palindromic-paths-in-a-binary-tree/description/) · [LeetCode #1457](https://leetcode.com/problems/pseudo-palindromic-paths-in-a-binary-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`
 >
-> [力扣中文题面](https://leetcode.cn/problems/duplicate-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/duplicate-zeros/description/) · [源码文件](./1089%20Duplicate%20Zeros.js)
+> [力扣中文题面](https://leetcode.cn/problems/duplicate-zeros/description/) · [LeetCode 英文题面](https://leetcode.com/problems/duplicate-zeros/description/) | 源码：[JavaScript](./1089%20Duplicate%20Zeros.js) · [Go](./1089%20Duplicate%20Zeros.go) · [Rust](./1089%20Duplicate%20Zeros.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[1089 Duplicate Zeros.js](./1089%20Duplicate%20Zeros.js)
 
 ```javascript
@@ -124,10 +126,76 @@ var duplicateZeros = function(arr) {
 };
 ```
 
+### Go
+
+> 源码：[1089 Duplicate Zeros.go](./1089%20Duplicate%20Zeros.go)
+
+```go
+// @desc see:https://leetcode.com/problems/duplicate-zeros/description/
+
+func duplicateZeros(arr []int) {
+	n := len(arr)
+	i, k := -1, 0
+	for k < n {
+		i, k = i+1, k+1
+		if arr[i] == 0 {
+			k++
+		}
+	}
+	j := n - 1
+	if k == n+1 {
+		arr[j] = 0
+		i, j = i-1, j-1
+	}
+	for j >= 0 {
+		arr[j] = arr[i]
+		if arr[i] == 0 {
+			j--
+			arr[j] = arr[i]
+		}
+		i, j = i-1, j-1
+	}
+}
+```
+
+### Rust
+
+> 源码：[1089 Duplicate Zeros.rs](./1089%20Duplicate%20Zeros.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/duplicate-zeros/description/
+
+impl Solution {
+    pub fn duplicate_zeros(arr: &mut Vec<i32>) {
+        let n = arr.len();
+        let mut i = 0;
+        let mut j = 0;
+        while j < n {
+            if arr[i] == 0 {
+                j += 1;
+            }
+            j += 1;
+            i += 1;
+        }
+        while i > 0 {
+            if arr[i - 1] == 0 {
+                if j <= n {
+                    arr[j - 1] = arr[i - 1];
+                }
+                j -= 1;
+            }
+            arr[j - 1] = arr[i - 1];
+            i -= 1;
+            j -= 1;
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
 - 题目来源：[力扣中文 #1089](https://leetcode.cn/problems/duplicate-zeros/description/) · [LeetCode #1089](https://leetcode.com/problems/duplicate-zeros/description/)。

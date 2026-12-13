@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`深度优先搜索`、`广度优先搜索`、`并查集`、`图`、`数组`、`枚举`
 >
-> [力扣中文题面](https://leetcode.cn/problems/count-connected-subgraphs-with-even-node-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-connected-subgraphs-with-even-node-sum/description/) · [源码文件](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.js)
+> [力扣中文题面](https://leetcode.cn/problems/count-connected-subgraphs-with-even-node-sum/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-connected-subgraphs-with-even-node-sum/description/) | 源码：[JavaScript](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.js) · [Go](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.go) · [Rust](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.rs)
 
 ## 题目描述
 
@@ -184,6 +184,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[3910 Count Connected Subgraphs with Even Node Sum.js](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.js)
 
 ```javascript
@@ -236,9 +238,111 @@ function evenSumSubgraphs(nums, edges) {
 }
 ```
 
+### Go
+
+> 源码：[3910 Count Connected Subgraphs with Even Node Sum.go](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.go)
+
+```go
+// @desc see:https://leetcode.com/problems/count-connected-subgraphs-with-even-node-sum/description/
+
+func evenSumSubgraphs(nums []int, edges [][]int) int {
+	n := len(nums)
+	g := make([][]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], e[1])
+		g[e[1]] = append(g[e[1]], e[0])
+	}
+	m := (1 << n) - 1
+	ans := 0
+	var vis int
+
+	var dfs func(int)
+	dfs = func(u int) {
+		vis |= 1 << u
+		for _, v := range g[u] {
+			if (vis >> v & 1) == 0 {
+				dfs(v)
+			}
+		}
+	}
+
+	for sub := 1; sub <= m; sub++ {
+		s := 0
+		for i := 0; i < n; i++ {
+			if sub>>i&1 == 1 {
+				s += nums[i]
+			}
+		}
+		if s%2 != 0 {
+			continue
+		}
+		vis = m ^ sub
+		dfs(bits.Len(uint(sub)) - 1)
+		if vis == m {
+			ans++
+		}
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[3910 Count Connected Subgraphs with Even Node Sum.rs](./3910%20Count%20Connected%20Subgraphs%20with%20Even%20Node%20Sum.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/count-connected-subgraphs-with-even-node-sum/description/
+
+impl Solution {
+    pub fn even_sum_subgraphs(nums: Vec<i32>, edges: Vec<Vec<i32>>) -> i32 {
+        let n = nums.len();
+        let mut g = vec![0usize; n];
+        for e in edges {
+            let u = e[0] as usize;
+            let v = e[1] as usize;
+            g[u] |= 1 << v;
+            g[v] |= 1 << u;
+        }
+
+        fn dfs(u: usize, g: &[usize], vis: &mut usize) {
+            *vis |= 1 << u;
+            let mut rem = g[u] & !*vis;
+            while rem != 0 {
+                let v = rem.trailing_zeros() as usize;
+                if (*vis >> v) & 1 == 0 {
+                    dfs(v, g, vis);
+                }
+                rem &= rem - 1;
+            }
+        }
+
+        let m = (1usize << n) - 1;
+        let mut ans = 0;
+        for sub in 1..=m {
+            let mut s = 0_i64;
+            for i in 0..n {
+                if (sub >> i) & 1 == 1 {
+                    s += nums[i] as i64;
+                }
+            }
+            if s % 2 != 0 {
+                continue;
+            }
+            let mut vis = m ^ sub;
+            let start = sub.trailing_zeros() as usize;
+            dfs(start, &g, &mut vis);
+            if vis == m {
+                ans += 1;
+            }
+        }
+        ans
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
 - 题目来源：[力扣中文 #3910](https://leetcode.cn/problems/count-connected-subgraphs-with-even-node-sum/description/) · [LeetCode #3910](https://leetcode.com/problems/count-connected-subgraphs-with-even-node-sum/description/)。

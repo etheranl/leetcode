@@ -2,7 +2,7 @@
 
 > **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`广度优先搜索`、`二叉树`、`排序`
 >
-> [力扣中文题面](https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/description/) · [源码文件](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.js)
+> [力扣中文题面](https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/description/) | 源码：[JavaScript](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.js) · [Go](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.go) · [Rust](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.rs)
 
 ## 题目描述
 
@@ -92,6 +92,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[2583 Kth Largest Sum in a Binary Tree.js](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.js)
 
 ```javascript
@@ -139,9 +141,99 @@ function kthLargestLevelSum(root, k) {
 }
 ```
 
+### Go
+
+> 源码：[2583 Kth Largest Sum in a Binary Tree.go](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.go)
+
+```go
+// @desc see:https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/description/
+
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func kthLargestLevelSum(root *TreeNode, k int) int64 {
+	arr := []int{}
+	q := []*TreeNode{root}
+	for len(q) > 0 {
+		t := 0
+		for n := len(q); n > 0; n-- {
+			root = q[0]
+			q = q[1:]
+			t += root.Val
+			if root.Left != nil {
+				q = append(q, root.Left)
+			}
+			if root.Right != nil {
+				q = append(q, root.Right)
+			}
+		}
+		arr = append(arr, t)
+	}
+	if n := len(arr); n >= k {
+		sort.Ints(arr)
+		return int64(arr[n-k])
+	}
+	return -1
+}
+```
+
+### Rust
+
+> 源码：[2583 Kth Largest Sum in a Binary Tree.rs](./2583%20Kth%20Largest%20Sum%20in%20a%20Binary%20Tree.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/description/
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::rc::Rc;
+
+impl Solution {
+    pub fn kth_largest_level_sum(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i64 {
+        let k = k.cast_unsigned() as usize;
+        let mut queue = VecDeque::from_iter(root);
+        let mut sums = Vec::new();
+
+        while !queue.is_empty() {
+            let mut sum = 0;
+
+            for _ in 0..queue.len() {
+                let node = queue.pop_front().unwrap();
+
+                let (val, left, right) = {
+                    let node_ref = node.borrow();
+
+                    (node_ref.val, node_ref.left.clone(), node_ref.right.clone())
+                };
+
+                sum += u64::from(val.cast_unsigned());
+
+                queue.extend(left.into_iter().chain(right));
+            }
+
+            sums.push(sum);
+        }
+
+        let rows = sums.len();
+
+        if rows < k {
+            -1
+        } else {
+            *sums.select_nth_unstable(rows - k).1 as _
+        }
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- Rust 题解实现参考自 [EFanZh/LeetCode](https://github.com/EFanZh/LeetCode)（MIT）。
 - 题目来源：[力扣中文 #2583](https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/description/) · [LeetCode #2583](https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree/description/)。

@@ -2,7 +2,7 @@
 
 > **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树状数组`、`线段树`、`数组`、`哈希表`、`前缀和`、`滑动窗口`、`哈希函数`
 >
-> [力扣中文题面](https://leetcode.cn/problems/valid-k-unique-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-k-unique-subarrays-i/description/) · [源码文件](./4033%20Valid%20K-Unique%20Subarrays%20I.js)
+> [力扣中文题面](https://leetcode.cn/problems/valid-k-unique-subarrays-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/valid-k-unique-subarrays-i/description/) | 源码：[JavaScript](./4033%20Valid%20K-Unique%20Subarrays%20I.js) · [Go](./4033%20Valid%20K-Unique%20Subarrays%20I.go) · [Rust](./4033%20Valid%20K-Unique%20Subarrays%20I.rs)
 
 ## 题目描述
 
@@ -164,6 +164,8 @@ flowchart TD
 
 ## 代码实现 / Implementation
 
+### JavaScript
+
 > 源码：[4033 Valid K-Unique Subarrays I.js](./4033%20Valid%20K-Unique%20Subarrays%20I.js)
 
 ```javascript
@@ -236,10 +238,139 @@ var validSubarrays = function(nums, k, queries) {
 };
 ```
 
+### Go
+
+> 源码：[4033 Valid K-Unique Subarrays I.go](./4033%20Valid%20K-Unique%20Subarrays%20I.go)
+
+```go
+// @desc see:https://leetcode.com/problems/valid-k-unique-subarrays-i/description/
+
+import "math/rand/v2"
+func validSubarrays(nums []int, k int, l0 int, r0 int, q int) []bool {
+	n := len(nums)
+	sum := make([]uint64, n+1)
+	hash := map[int]uint64{}
+	for i, x := range nums {
+		// 把 nums[i] 映射成一个随机的 uint64
+		if _, ok := hash[x]; !ok {
+			hash[x] = rand.Uint64()
+		}
+		sum[i+1] = sum[i] ^ hash[x]
+	}
+
+	calcLeft := func(k int) []int {
+		lefts := make([]int, n)
+		cnt := map[int]int{}
+		l := 0
+		for i, x := range nums {
+			cnt[x]++
+			for len(cnt) >= k {
+				v := nums[l]
+				if cnt[v] > 1 {
+					cnt[v]--
+				} else {
+					delete(cnt, v) // 保证 len(cnt) 是窗口内的不同元素个数
+				}
+				l++
+			}
+			lefts[i] = l
+		}
+		return lefts
+	}
+
+	l1 := calcLeft(k + 1)
+	l2 := calcLeft(k)
+
+	ans := make([]bool, q)
+	l, r := l0, r0
+	for i := range ans {
+		if i > 0 {
+			g := r - l
+			if ans[i-1] {
+				g = l + r
+			}
+			l = (l ^ g) % n
+			r = (r ^ g) % n
+			if l > r {
+				l, r = r, l
+			}
+		}
+		ans[i] = sum[r+1] == sum[l] && l1[r] <= l && l < l2[r]
+	}
+	return ans
+}
+```
+
+### Rust
+
+> 源码：[4033 Valid K-Unique Subarrays I.rs](./4033%20Valid%20K-Unique%20Subarrays%20I.rs)
+
+```rust
+// @desc see:https://leetcode.com/problems/valid-k-unique-subarrays-i/description/
+
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn valid_subarrays(nums: Vec<i32>, k: i32, queries: Vec<Vec<i32>>) -> Vec<bool> {
+        let n = nums.len();
+        let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next_u64 = || -> u64 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+
+        let mut sum = vec![0_u64; n + 1];
+        let mut hash: HashMap<i32, u64> = HashMap::new();
+        for (i, &x) in nums.iter().enumerate() {
+            let h = *hash.entry(x).or_insert_with(&mut next_u64);
+            sum[i + 1] = sum[i] ^ h;
+        }
+
+        let calc_left = |target: usize| -> Vec<usize> {
+            let mut lefts = vec![0usize; n];
+            let mut cnt: HashMap<i32, usize> = HashMap::new();
+            let mut l = 0usize;
+            for (i, &x) in nums.iter().enumerate() {
+                *cnt.entry(x).or_insert(0) += 1;
+                while cnt.len() >= target && l <= i {
+                    let v = nums[l];
+                    if let Some(c) = cnt.get_mut(&v) {
+                        if *c > 1 {
+                            *c -= 1;
+                        } else {
+                            cnt.remove(&v);
+                        }
+                    }
+                    l += 1;
+                }
+                lefts[i] = l;
+            }
+            lefts
+        };
+
+        let k = k as usize;
+        let l1 = calc_left(k + 1);
+        let l2 = calc_left(k);
+
+        queries
+            .into_iter()
+            .map(|q| {
+                let l = q[0] as usize;
+                let r = q[1] as usize;
+                sum[r + 1] == sum[l] && l1[r] <= l && l < l2[r]
+            })
+            .collect()
+    }
+}
+```
+
 ---
 
 ## 参考与致谢 / References & Acknowledgements
 
-- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
-- 算法思路与实现参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- 题目描述、原题配图、中英文解题思路及部分多语言题解参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 算法思路参考自 [kamyu104/LeetCode-Solutions](https://github.com/kamyu104/LeetCode-Solutions)。
+- Go 题解实现参考自 [EndlessCheng/codeforces-go](https://github.com/EndlessCheng/codeforces-go)。
 - 题目来源：[力扣中文 #4033](https://leetcode.cn/problems/valid-k-unique-subarrays-i/description/) · [LeetCode #4033](https://leetcode.com/problems/valid-k-unique-subarrays-i/description/)。
